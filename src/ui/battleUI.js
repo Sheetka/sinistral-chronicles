@@ -12,126 +12,189 @@
   function BattleUI(app) {
     this.app = app;
     this.menuMode = "root"; // "root" | "magic" | "ip" | "target"
-    this.pendingAction = null; // { type, skillId, targetSide, candidates, selectedIndex }
+    this.pendingAction = null;
     this.selectedRosterHeroId = "maxim";
+    this.combatBarPinned = false;
 
     this.els = {
-      versionBadge: document.getElementById("version-badge"),
-      modeBtn: document.getElementById("btn-mode"),
-      viewBtn: document.getElementById("btn-view"),
-      encounterSelect: document.getElementById("encounter-select"),
-      restartBtn: document.getElementById("btn-restart"),
+      appShell: document.getElementById("app-shell"),
+      mainBarShell: document.getElementById("main-bar-shell"),
+      combatBarHandle: document.getElementById("combat-bar-handle"),
+      locationPill: document.getElementById("location-pill"),
+      versionTag: document.getElementById("version-tag"),
+      bagBtn: document.getElementById("btn-bag"),
       partyBtn: document.getElementById("btn-party"),
+      skillsBtn: document.getElementById("btn-skills"),
+      mapBtn: document.getElementById("btn-map"),
+      fleeBtn: document.getElementById("btn-flee"),
+      devBtn: document.getElementById("btn-dev"),
+
+      terrainBadge: document.getElementById("terrain-badge"),
+      worldLastLog: document.getElementById("world-last-log"),
+
       turnStrip: document.getElementById("turn-strip"),
       roundBadge: document.getElementById("round-badge"),
       partyStrip: document.getElementById("party-strip"),
       commandTitle: document.getElementById("command-title"),
       commandBody: document.getElementById("command-body"),
-      logTitle: document.getElementById("log-title"),
       logList: document.getElementById("log-list"),
       overlay: document.getElementById("battle-overlay"),
       overlayContent: document.getElementById("overlay-content"),
+
       partyModal: document.getElementById("party-modal"),
       partyModalBody: document.getElementById("party-modal-body"),
       partyModalClose: document.getElementById("btn-close-party"),
-      partyModalApply: document.getElementById("btn-apply-party")
+      partyModalApply: document.getElementById("btn-apply-party"),
+      bagModal: document.getElementById("bag-modal"),
+      bagModalBody: document.getElementById("bag-modal-body"),
+      skillsModal: document.getElementById("skills-modal"),
+      skillsModalBody: document.getElementById("skills-modal-body"),
+      mapModal: document.getElementById("map-modal"),
+      mapModalBody: document.getElementById("map-modal-body"),
+      devModal: document.getElementById("dev-modal"),
+      devModalBody: document.getElementById("dev-modal-body")
     };
 
-    if (this.els.versionBadge && RPG.VERSION) {
-      this.els.versionBadge.textContent = RPG.VERSION.label;
+    if (this.els.versionTag && RPG.VERSION) {
+      this.els.versionTag.textContent = RPG.VERSION.tag;
     }
 
     this._bindStaticEvents();
-    this._populateEncounters();
   }
+
+  BattleUI.prototype.isAnyModalOpen = function () {
+    return (
+      !this.els.partyModal.classList.contains("hidden") ||
+      !this.els.bagModal.classList.contains("hidden") ||
+      !this.els.skillsModal.classList.contains("hidden") ||
+      !this.els.mapModal.classList.contains("hidden") ||
+      !this.els.devModal.classList.contains("hidden")
+    );
+  };
+
+  BattleUI.prototype.closeAllModals = function () {
+    this.els.partyModal.classList.add("hidden");
+    this.els.bagModal.classList.add("hidden");
+    this.els.skillsModal.classList.add("hidden");
+    this.els.mapModal.classList.add("hidden");
+    this.els.devModal.classList.add("hidden");
+  };
+
+  BattleUI.prototype.setCombatBarPinned = function (pinned) {
+    this.combatBarPinned = !!pinned;
+    if (this.els.mainBarShell) {
+      this.els.mainBarShell.classList.toggle("is-expanded", this.combatBarPinned);
+    }
+  };
 
   BattleUI.prototype._bindStaticEvents = function () {
     var self = this;
 
-    if (this.els.modeBtn) {
-      this.els.modeBtn.addEventListener("click", function () {
-        if (self.app.mode === "overworld") {
-          self.app.startEncounter(self.els.encounterSelect.value, false, null);
-        } else {
-          self.app.enterOverworld();
-        }
-      });
-    }
+    this.els.bagBtn.addEventListener("click", function () { self.openBagModal(); });
+    this.els.partyBtn.addEventListener("click", function () { self.openPartyModal(); });
+    this.els.skillsBtn.addEventListener("click", function () { self.openSkillsModal(); });
+    this.els.mapBtn.addEventListener("click", function () { self.openMapModal(); });
+    this.els.devBtn.addEventListener("click", function () { self.openDevModal(); });
 
-    if (this.els.viewBtn) {
-      this.els.viewBtn.addEventListener("click", function () {
-        self.app.toggleRenderMode();
-      });
-    }
-
-    this.els.encounterSelect.addEventListener("change", function () {
-      self.app.startEncounter(self.els.encounterSelect.value, false, null);
-    });
-
-    this.els.restartBtn.addEventListener("click", function () {
-      if (self.app.mode === "overworld") {
-        self.app.overworld.respawnAllPacks();
-        self.renderAll();
-      } else {
-        self.app.startEncounter(self.app.currentEncounterId, true, self.app.activePackId);
+    this.els.fleeBtn.addEventListener("click", function () {
+      if (self.app.mode === "battle") {
+        self.setCombatBarPinned(false);
+        self.app.returnToWorld(false);
       }
     });
 
-    this.els.partyBtn.addEventListener("click", function () {
-      self.openPartyModal();
+    this.els.combatBarHandle.addEventListener("click", function () {
+      self.setCombatBarPinned(!self.combatBarPinned);
     });
 
-    this.els.partyModalClose.addEventListener("click", function () {
-      self.closePartyModal(false);
-    });
-
+    this.els.partyModalClose.addEventListener("click", function () { self.closeAllModals(); });
     this.els.partyModalApply.addEventListener("click", function () {
-      self.closePartyModal(true);
+      self.closeAllModals();
+      self.renderAll();
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-close-modal");
+        var el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+    });
+
+    // Click backdrop to close centered modals
+    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal].forEach(function (backdrop) {
+      backdrop.addEventListener("click", function (ev) {
+        if (ev.target === backdrop) {
+          backdrop.classList.add("hidden");
+        }
+      });
     });
 
     document.addEventListener("keydown", function (e) {
-      if (!self.els.partyModal.classList.contains("hidden")) {
-        if (e.key === "Escape") self.closePartyModal(false);
+      // Escape closes any open modal first
+      if (self.isAnyModalOpen()) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          self.closeAllModals();
+        }
         return;
       }
 
-      if (e.key === "v" || e.key === "V") {
-        if (document.activeElement && document.activeElement.tagName === "SELECT") return;
+      // Tab toggles the expandable Main Bar during Combat
+      if (e.key === "Tab" && self.app.mode === "battle") {
         e.preventDefault();
-        self.app.toggleRenderMode();
+        self.setCombatBarPinned(!self.combatBarPinned);
         return;
       }
 
+      // Global shortcuts for Main Bar & Dev Tools
+      if (e.key === "b" || e.key === "B") {
+        e.preventDefault();
+        self.openBagModal();
+        return;
+      }
       if (e.key === "p" || e.key === "P") {
-        if (document.activeElement && document.activeElement.tagName === "SELECT") return;
         e.preventDefault();
         self.openPartyModal();
         return;
       }
+      if (e.key === "k" || e.key === "K") {
+        e.preventDefault();
+        self.openSkillsModal();
+        return;
+      }
+      if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        self.openMapModal();
+        return;
+      }
+      if (e.key === "`" || e.key === "F2") {
+        e.preventDefault();
+        self.openDevModal();
+        return;
+      }
+      if (e.key === "v" || e.key === "V") {
+        e.preventDefault();
+        self.app.toggleRenderMode();
+        return;
+      }
 
-      if (self.app.mode === "overworld") {
-        if (e.key === "e" || e.key === "E" || e.key === " ") {
-          var res = self.app.overworld.interact();
+      if (self.app.mode === "world") {
+        if (e.key === "e" || e.key === "E" || e.key === " " || e.key === "Enter") {
+          var res = self.app.world.interact();
           if (res) {
             e.preventDefault();
-            self.renderAll();
+            if (res.type === "battle") {
+              self.app.triggerWorldBattle(res);
+            } else {
+              self.renderAll();
+            }
           }
         }
         return;
       }
 
       self._handleBattleKeydown(e);
-    });
-  };
-
-  BattleUI.prototype._populateEncounters = function () {
-    var sel = this.els.encounterSelect;
-    sel.innerHTML = "";
-    RPG.Data.ENCOUNTERS.forEach(function (enc) {
-      var opt = document.createElement("option");
-      opt.value = enc.id;
-      opt.textContent = enc.name;
-      sel.appendChild(opt);
     });
   };
 
@@ -143,123 +206,41 @@
   };
 
   BattleUI.prototype.renderAll = function () {
-    this._renderTopBar();
-    if (this.app.mode === "overworld") {
-      this._renderOverworldHud();
+    var isBattle = this.app.mode === "battle";
+    this.els.appShell.classList.toggle("mode-battle", isBattle);
+    this.els.appShell.classList.toggle("mode-world", !isBattle);
+    this.els.fleeBtn.classList.toggle("hidden", !isBattle);
+    this.els.devBtn.classList.toggle("is-debug-on", this.app.renderMode === "debug");
+
+    if (!isBattle) {
+      this.setCombatBarPinned(false);
+      this.els.overlay.classList.add("hidden");
+      this._renderWorldStatus();
     } else {
       var engine = this.app.engine;
       if (!engine) return;
-      this.els.encounterSelect.value = this.app.currentEncounterId;
+      this.els.locationPill.textContent = engine.encounter ? engine.encounter.name : "Battle";
       this._renderTurnStrip(engine);
       this._renderBattlePartyStrip(engine);
       this._renderCommandPanel(engine);
-      this._renderLog(engine.log, "Combat Log");
+      this._renderCombatLog(engine);
       this._renderOverlay(engine);
     }
   };
 
-  BattleUI.prototype._renderTopBar = function () {
-    if (this.els.modeBtn) {
-      this.els.modeBtn.textContent = this.app.mode === "overworld" ? "Mode: Overworld" : "Mode: Battle";
-    }
-    if (this.els.viewBtn) {
-      var isDebug = this.app.renderMode === "debug";
-      this.els.viewBtn.textContent = isDebug ? "View: Debug Flat" : "View: 2.5D Diorama";
-      this.els.viewBtn.classList.toggle("is-debug", isDebug);
-    }
-    this.els.restartBtn.textContent = this.app.mode === "overworld" ? "Respawn Clearing" : "Restart Fight";
+  BattleUI.prototype._renderWorldStatus = function () {
+    var world = this.app.world;
+    var terrain = world.getCurrentTerrainInfo();
+    this.els.locationPill.textContent = world.currentMap.name;
+    this.els.terrainBadge.textContent = terrain.label;
+    this.els.terrainBadge.classList.toggle("is-wild", !!terrain.isWild);
+    this.els.terrainBadge.classList.toggle("is-safe", !terrain.isWild);
+
+    var latest = world.log && world.log.length > 0 ? world.log[0].text : "";
+    this.els.worldLastLog.textContent = latest;
   };
 
-  // --- OVERWORLD CLEARING HUD ---
-  BattleUI.prototype._renderOverworldHud = function () {
-    var self = this;
-    var ow = this.app.overworld;
-    var ps = this.app.partyState;
-    var prog = RPG.Engine.Party.getRecruitProgress(ps);
-    var activePacks = ow.packs.filter(function (p) { return !p.defeated; }).length;
-
-    this.els.overlay.classList.add("hidden");
-    this.els.roundBadge.textContent = "CLEARING";
-    this.els.turnStrip.innerHTML =
-      '<span class="turn-pill is-zone">' + escapeHtml(ow.zoneName) + "</span>" +
-      '<span class="turn-pill is-recruit-pill">★ Wandering Heroes: ' + prog.recruited + "/" + prog.total + "</span>" +
-      '<span class="turn-pill is-hero">Active Patrols: ' + activePacks + "/" + ow.packs.length + "</span>" +
-      '<span class="turn-pill">Campfire: Walk near &amp; [E] to Heal</span>';
-
-    // Party status cards (reflecting current overworld HP/MP)
-    var html = "";
-    ps.activeIds.forEach(function (hid) {
-      var h = ps.roster[hid];
-      if (!h) return;
-      var stats = RPG.Engine.Party.computeHeroStats(h, ps);
-      var hpPct = Math.round((h.hp / stats.maxHp) * 100);
-      var mpPct = stats.maxMp > 0 ? Math.round((h.mp / stats.maxMp) * 100) : 0;
-      var hpCls = hpPct <= 25 ? "low" : hpPct <= 50 ? "mid" : "";
-
-      html +=
-        '<div class="hero-card">' +
-          '<div class="hero-card-head">' +
-            '<span class="hero-name">' + escapeHtml(h.name) + "</span>" +
-            '<span class="hero-meta">Lv ' + h.level + " · " + escapeHtml(h.role) + "</span>" +
-          "</div>" +
-          '<div class="bar-row">' +
-            '<span class="bar-label">HP</span>' +
-            '<div class="bar-track"><div class="bar-fill hp ' + hpCls + '" style="width:' + hpPct + '%"></div></div>' +
-            '<span class="bar-val">' + h.hp + "/" + stats.maxHp + "</span>" +
-          "</div>" +
-          '<div class="bar-row">' +
-            '<span class="bar-label">MP</span>' +
-            '<div class="bar-track"><div class="bar-fill mp" style="width:' + mpPct + '%"></div></div>' +
-            '<span class="bar-val">' + h.mp + "/" + stats.maxMp + "</span>" +
-          "</div>" +
-          '<div class="hero-statuses"><span class="roster-sub">Roster: ' + Object.keys(ps.roster).length + " heroes</span></div>" +
-        "</div>";
-    });
-    this.els.partyStrip.innerHTML = html;
-
-    // Overworld command dock: quick actions & pack destinations
-    this.els.commandTitle.textContent = "Whispering Clearing — Walk or Quick Engage";
-    var btnsHtml = '<div class="ow-actions">';
-    btnsHtml +=
-      '<button class="ow-btn" data-ow-action="rest">' +
-        '<strong>Rest at Campfire</strong>' +
-        '<small>Restore full party HP &amp; MP</small>' +
-      "</button>";
-
-    ow.packs.forEach(function (pk) {
-      var recruitPending = pk.recruitHeroId && !ps.roster[pk.recruitHeroId];
-      var recruitTag = recruitPending ? " · ★ " + RPG.Data.HEROES[pk.recruitHeroId].name : "";
-      btnsHtml +=
-        '<button class="ow-btn' + (pk.defeated ? " is-cleared" : "") + '" data-ow-pack="' + pk.id + '">' +
-          '<strong>' + escapeHtml(pk.label) + (pk.defeated ? " ✓" : "") + "</strong>" +
-          '<small>' + (pk.defeated ? "Cleared (click to rematch)" : "Walk into pack or click to engage" + escapeHtml(recruitTag)) + "</small>" +
-        "</button>";
-    });
-    btnsHtml += "</div>";
-    this.els.commandBody.innerHTML = btnsHtml;
-
-    var restBtn = this.els.commandBody.querySelector('[data-ow-action="rest"]');
-    if (restBtn) {
-      restBtn.addEventListener("click", function () {
-        ow.interact(ow.landmarks[0]);
-        self.renderAll();
-      });
-    }
-
-    this.els.commandBody.querySelectorAll("[data-ow-pack]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var packId = btn.getAttribute("data-ow-pack");
-        var pack = ow.packs.find(function (p) { return p.id === packId; });
-        if (pack) {
-          self.app.triggerOverworldEncounter(pack);
-        }
-      });
-    });
-
-    this._renderLog(ow.log, "Clearing Log");
-  };
-
-  // --- BATTLE HUD ---
+  // --- COMBAT UI (SEPARATE FROM OVERWORLD) ---
   BattleUI.prototype._renderTurnStrip = function (engine) {
     this.els.roundBadge.textContent = "ROUND " + engine.round;
     var order = engine.getUpcomingTurnOrder();
@@ -331,11 +312,9 @@
 
     this.els.partyStrip.innerHTML = html;
 
-    var cards = this.els.partyStrip.querySelectorAll(".hero-card");
-    cards.forEach(function (card) {
+    this.els.partyStrip.querySelectorAll(".hero-card").forEach(function (card) {
       card.addEventListener("click", function () {
-        var uid = card.getAttribute("data-unit-id");
-        self.handleUnitClick(uid);
+        self.handleUnitClick(card.getAttribute("data-unit-id"));
       });
     });
   };
@@ -346,7 +325,7 @@
 
     if (engine.phase === "victory" || engine.phase === "defeat") {
       this.els.commandTitle.textContent = engine.phase === "victory" ? "Battle Won" : "Defeated";
-      this.els.commandBody.innerHTML = '<div class="empty-hint">Use the dialog above to return to the clearing or continue.</div>';
+      this.els.commandBody.innerHTML = '<div class="empty-hint">Use the dialog above to continue.</div>';
       return;
     }
 
@@ -359,30 +338,16 @@
     var hero = this.app.partyState.roster[active.heroId];
     var ipSkills = RPG.Engine.Party.getHeroIpSkills(hero, this.app.partyState);
     var magicSkills = RPG.Engine.Party.getHeroMagicSkills(hero);
-    var recruitables = engine.getRecruitableEnemies();
 
     if (this.menuMode === "root") {
       this.els.commandTitle.textContent = active.name + " — Choose Command";
       var hasReadyIp = ipSkills.some(function (entry) { return active.ip >= entry.skill.ipCost; });
-      var recruitBtnHtml = "";
-      if (recruitables.length > 0) {
-        var firstRec = recruitables[0];
-        var odds = RPG.Engine.Formulas.calculateRecruitChance(active, firstRec);
-        recruitBtnHtml =
-          '<button class="cmd-btn is-recruit-btn" data-cmd="recruit">' +
-            '<span class="kbd">5</span>' +
-            '<strong>★ Recruit ' + escapeHtml(firstRec.name) + " (" + odds.percent + "%)</strong>" +
-            "<small>Weaken HP &amp; Stun/Poison to boost odds" + (odds.usesIpResonance ? " · +15% IP Resonance ready!" : " · >=50 IP adds +15%") + "</small>" +
-          "</button>";
-      }
-
       this.els.commandBody.innerHTML =
-        '<div class="cmd-grid' + (recruitables.length > 0 ? " has-recruit" : "") + '">' +
+        '<div class="cmd-grid">' +
           '<button class="cmd-btn" data-cmd="attack"><span class="kbd">1</span><strong>Attack</strong><small>Physical strike (+8 IP)</small></button>' +
           '<button class="cmd-btn" data-cmd="magic"><span class="kbd">2</span><strong>Magic</strong><small>' + magicSkills.length + " spells (MP)</small></button>" +
           '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip"><span class="kbd">3</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>" +
           '<button class="cmd-btn" data-cmd="defend"><span class="kbd">4</span><strong>Defend</strong><small>-45% dmg taken, +12 IP</small></button>' +
-          recruitBtnHtml +
         "</div>";
 
       this.els.commandBody.querySelectorAll(".cmd-btn").forEach(function (btn) {
@@ -414,7 +379,7 @@
       this.els.commandTitle.textContent = active.name + " — Gear-Linked IP Skills (" + active.ip + "% IP)";
       var ipHtml = '<div class="skill-list">';
       if (ipSkills.length === 0) {
-        ipHtml += '<div class="empty-hint">No gear equipped. Equip gear in Party &amp; Gear to unlock IP skills.</div>';
+        ipHtml += '<div class="empty-hint">No gear equipped. Equip gear in Party Setup to unlock IP skills.</div>';
       } else {
         ipSkills.forEach(function (entry) {
           var sk = entry.skill;
@@ -444,38 +409,19 @@
         var u = engine.getUnit(cid);
         if (!u) return;
         var activeCls = idx === pa.selectedIndex ? " is-chosen" : "";
-        var extraInfo = "";
-        if (pa.type === "recruit") {
-          var rc = RPG.Engine.Formulas.calculateRecruitChance(active, u);
-          extraInfo = ' <span class="recruit-odds">★ ' + rc.percent + "%</span>";
-        } else if (u.side === "enemy" && pa.element) {
+        var weakInfo = "";
+        if (u.side === "enemy" && pa.element) {
           var aff = RPG.Engine.Formulas.getElementAffinity(u, pa.element);
-          if (aff.type === "weak") extraInfo = ' <span class="aff-weak">WEAK</span>';
-          else if (aff.type === "resist") extraInfo = ' <span class="aff-resist">RESIST</span>';
+          if (aff.type === "weak") weakInfo = ' <span class="aff-weak">WEAK</span>';
+          else if (aff.type === "resist") weakInfo = ' <span class="aff-resist">RESIST</span>';
         }
         tHtml +=
           '<button class="target-chip' + activeCls + '" data-target-idx="' + idx + '">' +
-            escapeHtml(u.name) + " (" + u.hp + "/" + u.maxHp + ")" + extraInfo +
+            escapeHtml(u.name) + " (" + u.hp + "/" + u.maxHp + ")" + weakInfo +
           "</button>";
       });
-      tHtml += "</div>";
-
-      if (pa.type === "recruit" && targetUnit) {
-        var detail = RPG.Engine.Formulas.calculateRecruitChance(active, targetUnit);
-        tHtml +=
-          '<div class="recruit-hint">' +
-            "Odds: <strong>" + detail.percent + "%</strong> " +
-            "(Base " + detail.breakdown.base + "%" +
-            " + Low HP +" + detail.breakdown.hpBonus + "%" +
-            (detail.breakdown.statusBonus > 0 ? " + Status +" + detail.breakdown.statusBonus + "%" : "") +
-            (detail.breakdown.ipBonus > 0 ? " + IP Resonance +" + detail.breakdown.ipBonus + "% (-15 IP)" : "") +
-            (detail.breakdown.pityBonus > 0 ? " + Resolve +" + detail.breakdown.pityBonus + "%" : "") +
-            ")" +
-            (targetUnit.recruitQuote ? ' — <em>"' + escapeHtml(targetUnit.recruitQuote) + '"</em>' : "") +
-          "</div>";
-      }
-
       tHtml +=
+        "</div>" +
         '<div class="sub-actions">' +
           '<button class="primary-btn" id="btn-confirm-target">Confirm' + (targetUnit ? " (" + escapeHtml(targetUnit.name) + ")" : "") + " [Enter]</button>" +
           '<button class="link-btn" data-back="1">Cancel [Esc]</button>' +
@@ -498,15 +444,11 @@
 
       var confirmBtn = document.getElementById("btn-confirm-target");
       if (confirmBtn) {
-        confirmBtn.addEventListener("click", function () {
-          self._confirmPendingTarget();
-        });
+        confirmBtn.addEventListener("click", function () { self._confirmPendingTarget(); });
       }
       var backBtn = this.els.commandBody.querySelector("[data-back]");
       if (backBtn) {
-        backBtn.addEventListener("click", function () {
-          self._cancelSubmenu();
-        });
+        backBtn.addEventListener("click", function () { self._cancelSubmenu(); });
       }
     }
   };
@@ -520,9 +462,7 @@
     });
     var backBtn = this.els.commandBody.querySelector("[data-back]");
     if (backBtn) {
-      backBtn.addEventListener("click", function () {
-        self._cancelSubmenu();
-      });
+      backBtn.addEventListener("click", function () { self._cancelSubmenu(); });
     }
   };
 
@@ -550,23 +490,6 @@
     if (cmd === "ip") {
       this.menuMode = "ip";
       this._renderCommandPanel(engine);
-      return;
-    }
-    if (cmd === "recruit") {
-      var recs = engine.getRecruitableEnemies().map(function (u) { return u.id; });
-      if (recs.length === 0) return;
-      this.menuMode = "target";
-      this.pendingAction = {
-        type: "recruit",
-        label: "Recruit Hero",
-        element: null,
-        targetSide: "enemy",
-        candidates: recs,
-        selectedIndex: 0
-      };
-      this._syncTargetHighlight();
-      this._renderCommandPanel(engine);
-      this._renderBattlePartyStrip(engine);
       return;
     }
     if (cmd === "attack") {
@@ -693,7 +616,6 @@
       else if (e.key === "2") { e.preventDefault(); this._selectRootCommand("magic"); }
       else if (e.key === "3") { e.preventDefault(); this._selectRootCommand("ip"); }
       else if (e.key === "4") { e.preventDefault(); this._selectRootCommand("defend"); }
-      else if (e.key === "5") { e.preventDefault(); this._selectRootCommand("recruit"); }
     } else if (this.menuMode === "target" && this.pendingAction) {
       var len = this.pendingAction.candidates.length;
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
@@ -715,12 +637,9 @@
     }
   };
 
-  BattleUI.prototype._renderLog = function (entries, title) {
-    if (this.els.logTitle && title) {
-      this.els.logTitle.textContent = title;
-    }
+  BattleUI.prototype._renderCombatLog = function (engine) {
     var html = "";
-    (entries || []).slice(0, 14).forEach(function (entry) {
+    engine.log.slice(0, 14).forEach(function (entry) {
       html += '<div class="log-entry tone-' + entry.tone + '">' + escapeHtml(entry.text) + "</div>";
     });
     this.els.logList.innerHTML = html;
@@ -751,20 +670,6 @@
           "</div>";
       });
 
-      var recruitHtml = "";
-      if (r.recruitedHeroes && r.recruitedHeroes.length > 0) {
-        r.recruitedHeroes.forEach(function (rec) {
-          var ipNames = (rec.ipSkills || []).map(function (s) { return s.skill.name; }).join(", ");
-          recruitHtml +=
-            '<div class="recruit-box">' +
-              "<strong>★ New Hero Recruited:</strong> " + escapeHtml(rec.hero.name) +
-              " (Lv " + rec.hero.level + " " + escapeHtml(rec.hero.role) + ")" +
-              (ipNames ? " — IP Skill: <strong>" + escapeHtml(ipNames) + "</strong>" : "") +
-              " · " + (rec.addedToActive ? "Joined Active Party" : "Ready in Party & Gear") +
-            "</div>";
-        });
-      }
-
       var lootHtml = "";
       if (r.loot) {
         var ipSk = RPG.Data.SKILLS[r.loot.ipSkillId];
@@ -775,98 +680,70 @@
           "</div>";
       }
 
-      var encIndex = RPG.Data.ENCOUNTERS.findIndex(function (e) { return e.id === self.app.currentEncounterId; });
-      var nextEnc = RPG.Data.ENCOUNTERS[encIndex + 1];
+      var returnLabel = this.app.world.areaType === "instance"
+        ? "Return to " + this.app.world.currentMap.name
+        : "Return to Overworld";
 
       this.els.overlayContent.innerHTML =
         "<h2>Victory</h2>" +
         '<p class="overlay-sub">Encounter cleared. Active heroes gained ' + r.totalExp + " EXP (Reserve heroes gained 50%).</p>" +
-        recruitHtml +
         '<div class="reward-list">' + expRows + "</div>" +
         lootHtml +
         '<div class="overlay-actions">' +
-          '<button class="primary-btn" id="btn-return-clearing">Return to Clearing</button>' +
-          (nextEnc ? '<button class="secondary-btn" id="btn-next-enc">Next: ' + escapeHtml(nextEnc.name) + "</button>" : "") +
-          '<button class="secondary-btn" id="btn-overlay-party">Party &amp; Gear</button>' +
+          '<button class="primary-btn" id="btn-return-world">' + escapeHtml(returnLabel) + "</button>" +
           '<button class="secondary-btn" id="btn-replay-enc">Fight Again</button>' +
         "</div>";
 
-      document.getElementById("btn-return-clearing").addEventListener("click", function () {
-        self.app.enterOverworld();
-      });
-      var nextBtn = document.getElementById("btn-next-enc");
-      if (nextBtn) {
-        nextBtn.addEventListener("click", function () {
-          self.app.startEncounter(nextEnc.id, true, null);
-        });
-      }
-      document.getElementById("btn-overlay-party").addEventListener("click", function () {
-        self.openPartyModal();
+      document.getElementById("btn-return-world").addEventListener("click", function () {
+        self.app.returnToWorld(true);
       });
       document.getElementById("btn-replay-enc").addEventListener("click", function () {
-        self.app.startEncounter(self.app.currentEncounterId, true, self.app.activePackId);
+        self.app.startEncounter(self.app.currentEncounterId, true, self.app.activeBattleMeta);
       });
     } else {
       this.els.overlayContent.innerHTML =
         "<h2>Party Defeated</h2>" +
-        '<p class="overlay-sub">Rest at the clearing campfire, adjust your party &amp; IP gear, and challenge them again.</p>' +
+        '<p class="overlay-sub">Rest at Elcid Village Inn, refine your gear IP skills, and challenge the path again.</p>' +
         '<div class="overlay-actions">' +
-          '<button class="primary-btn" id="btn-wake-campfire">Wake at Campfire</button>' +
+          '<button class="primary-btn" id="btn-wake-inn">Wake at Elcid Inn</button>' +
           '<button class="secondary-btn" id="btn-retry-defeat">Heal &amp; Retry</button>' +
-          '<button class="secondary-btn" id="btn-defeat-party">Party &amp; Gear</button>' +
         "</div>";
 
-      document.getElementById("btn-wake-campfire").addEventListener("click", function () {
-        self.app.overworld.resetPlayerToCampfire();
-        self.app.enterOverworld();
+      document.getElementById("btn-wake-inn").addEventListener("click", function () {
+        self.app.world.recoverAtVillageInn();
+        self.app.returnToWorld(false);
       });
       document.getElementById("btn-retry-defeat").addEventListener("click", function () {
-        self.app.startEncounter(self.app.currentEncounterId, true, self.app.activePackId);
-      });
-      document.getElementById("btn-defeat-party").addEventListener("click", function () {
-        self.openPartyModal();
+        self.app.startEncounter(self.app.currentEncounterId, true, self.app.activeBattleMeta);
       });
     }
   };
 
-  // --- PARTY & GEAR MANAGEMENT MODAL ---
+  // --- CENTERED MODAL 1: PARTY & GEAR (READ-ONLY DURING COMBAT) ---
   BattleUI.prototype.openPartyModal = function () {
+    this.closeAllModals();
     this.els.partyModal.classList.remove("hidden");
-    this.els.partyModalApply.textContent = this.app.mode === "overworld" ? "Apply & Return to Clearing" : "Apply & Restart Fight";
     this._renderPartyModal();
-  };
-
-  BattleUI.prototype.closePartyModal = function (applyChanges) {
-    this.els.partyModal.classList.add("hidden");
-    if (applyChanges) {
-      if (this.app.mode === "overworld") {
-        this.renderAll();
-      } else {
-        this.app.startEncounter(this.app.currentEncounterId, true, this.app.activePackId);
-      }
-    }
   };
 
   BattleUI.prototype._renderPartyModal = function () {
     var self = this;
     var ps = this.app.partyState;
+    var inCombat = this.app.mode === "battle";
     var heroIds = Object.keys(ps.roster);
-    var prog = RPG.Engine.Party.getRecruitProgress(ps);
 
     var rosterHtml = "";
     heroIds.forEach(function (hid) {
       var h = ps.roster[hid];
-      var tmpl = RPG.Data.HEROES[hid];
       var isActive = ps.activeIds.indexOf(hid) !== -1;
       var isSel = self.selectedRosterHeroId === hid;
-      var star = tmpl && tmpl.starter === false ? "★ " : "";
       rosterHtml +=
         '<div class="roster-item ' + (isSel ? "is-selected" : "") + '" data-select-hero="' + hid + '">' +
           '<div>' +
-            '<strong>' + star + escapeHtml(h.name) + "</strong>" +
-            '<div class="roster-sub">Lv ' + h.level + " · " + escapeHtml(h.role) + "</div>" +
+            '<strong>' + escapeHtml(h.name) + "</strong>" +
+            '<div class="roster-sub">Lv ' + h.level + " · " + escapeHtml(h.role) + " · HP " + h.hp + "</div>" +
           "</div>" +
-          '<button class="toggle-party-btn ' + (isActive ? "active" : "") + '" data-toggle-hero="' + hid + '">' +
+          '<button class="toggle-party-btn ' + (isActive ? "active" : "") + '" data-toggle-hero="' + hid + '"' + (inCombat ? " disabled" : "") + ">" +
             (isActive ? "Active" : "Reserve") +
           "</button>" +
         "</div>";
@@ -898,7 +775,7 @@
       slotHtml +=
         '<div class="gear-slot-row">' +
           '<label>' + slot.toUpperCase() + "</label>" +
-          '<select class="gear-select" data-slot="' + slot + '">' + options + "</select>" +
+          '<select class="gear-select" data-slot="' + slot + '"' + (inCombat ? " disabled" : "") + ">" + options + "</select>" +
         "</div>";
     });
 
@@ -912,19 +789,28 @@
       return '<span class="mini-pill">' + escapeHtml(sk.name) + " (" + sk.mpCost + " MP)</span>";
     }).join(" ");
 
+    var readOnlyBanner = inCombat
+      ? '<div class="combat-readonly-banner"><strong>Read-Only During Combat:</strong> Inspect your party stats and IP skills here. Swap formation or gear outside battle.</div>'
+      : "";
+
     this.els.partyModalBody.innerHTML =
+      readOnlyBanner +
       '<div class="modal-grid">' +
         '<div class="modal-col">' +
-          '<div class="section-label">Roster (' + ps.activeIds.length + "/4 Active · ★ " + prog.recruited + "/" + prog.total + " Recruited)</div>" +
+          '<div class="section-label">Heroes (' + ps.activeIds.length + "/4 Active)</div>" +
           '<div class="roster-list">' + rosterHtml + "</div>" +
+          '<div class="monster-slot-card">' +
+            '<strong>5th Slot: Companion Monster</strong><br/>' +
+            "Empty — Monster Catching unlocks as a dedicated skill in the next patch." +
+          "</div>" +
         "</div>" +
         '<div class="modal-col detail-col">' +
           '<div class="detail-header">' +
             "<h3>" + escapeHtml(selHero.name) + " <span>Lv " + selHero.level + " " + escapeHtml(selHero.role) + "</span></h3>" +
           "</div>" +
           '<div class="stat-grid">' +
-            "<div><span>HP</span><strong>" + stats.maxHp + "</strong></div>" +
-            "<div><span>MP</span><strong>" + stats.maxMp + "</strong></div>" +
+            "<div><span>HP</span><strong>" + selHero.hp + "/" + stats.maxHp + "</strong></div>" +
+            "<div><span>MP</span><strong>" + selHero.mp + "/" + stats.maxMp + "</strong></div>" +
             "<div><span>ATK</span><strong>" + stats.atk + "</strong></div>" +
             "<div><span>DEF</span><strong>" + stats.def + "</strong></div>" +
             "<div><span>MAG</span><strong>" + stats.mag + "</strong></div>" +
@@ -947,27 +833,195 @@
       });
     });
 
-    this.els.partyModalBody.querySelectorAll("[data-toggle-hero]").forEach(function (btn) {
-      btn.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        var hid = btn.getAttribute("data-toggle-hero");
-        RPG.Engine.Party.toggleActiveParty(ps, hid);
-        self._renderPartyModal();
+    if (!inCombat) {
+      this.els.partyModalBody.querySelectorAll("[data-toggle-hero]").forEach(function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          RPG.Engine.Party.toggleActiveParty(ps, btn.getAttribute("data-toggle-hero"));
+          self._renderPartyModal();
+        });
+      });
+
+      this.els.partyModalBody.querySelectorAll(".gear-select").forEach(function (sel) {
+        sel.addEventListener("change", function () {
+          var slot = sel.getAttribute("data-slot");
+          var uid = sel.value;
+          if (uid) RPG.Engine.Party.equipGear(ps, selHero.id, uid);
+          else RPG.Engine.Party.unequipSlot(ps, selHero.id, slot);
+          self._renderPartyModal();
+        });
+      });
+    }
+  };
+
+  // --- CENTERED MODAL 2: GLOBAL BAG (ACCESSIBLE EVERYWHERE) ---
+  BattleUI.prototype.openBagModal = function () {
+    this.closeAllModals();
+    this.els.bagModal.classList.remove("hidden");
+    this._renderBagModal();
+  };
+
+  BattleUI.prototype._renderBagModal = function () {
+    var self = this;
+    var entries = RPG.Engine.Party.getBagEntries(this.app.partyState);
+    var inCombat = this.app.mode === "battle";
+
+    var html = '<p class="overlay-sub">Your Global Bag is accessible everywhere. Future gathered resources from Instances will flow straight into this bag.</p>';
+    if (entries.length === 0) {
+      html += '<div class="empty-hint">Your bag is currently empty.</div>';
+    } else {
+      html += '<div class="bag-grid">';
+      entries.forEach(function (entry) {
+        var canUse = !inCombat && (entry.item.healHp || entry.item.healMp);
+        html +=
+          '<div class="bag-row">' +
+            '<div class="bag-item-meta">' +
+              '<div><strong style="color:' + entry.item.color + '">' + escapeHtml(entry.item.name) + '</strong><span class="bag-qty">x' + entry.qty + "</span></div>" +
+              '<div class="bag-desc">' + escapeHtml(entry.item.description) + "</div>" +
+            "</div>" +
+            (canUse
+              ? '<button class="secondary-btn" data-use-item="' + entry.item.id + '">Use on Party</button>'
+              : '<span class="roster-sub">' + (inCombat ? "Out of battle only" : entry.item.category) + "</span>") +
+          "</div>";
+      });
+      html += "</div>";
+    }
+
+    this.els.bagModalBody.innerHTML = html;
+
+    this.els.bagModalBody.querySelectorAll("[data-use-item]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var used = RPG.Engine.Party.useBagItem(self.app.partyState, btn.getAttribute("data-use-item"));
+        if (used) {
+          self.app.world._addLog("Used " + used.name + " from Global Bag.", "heal");
+          var l = self.app.world.getLeader();
+          self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
+          self._renderBagModal();
+          self.renderAll();
+        }
+      });
+    });
+  };
+
+  // --- CENTERED MODAL 3: SKILLS (PLANNED NEXT PATCH) ---
+  BattleUI.prototype.openSkillsModal = function () {
+    this.closeAllModals();
+    this.els.skillsModal.classList.remove("hidden");
+    this.els.skillsModalBody.innerHTML =
+      '<p class="overlay-sub">RuneScape-inspired skill progression &amp; Melvor-style offline idle gathering at Instance nodes are scheduled for the next patch.</p>' +
+      '<div class="planned-list">' +
+        '<div class="planned-card"><strong>Woodcutting</strong><small>Walk to trees in Whispering Woods or Elcid Village and chop offline.</small></div>' +
+        '<div class="planned-card"><strong>Mining</strong><small>Extract Copper &amp; Sinistral Crystal veins inside Instances.</small></div>' +
+        '<div class="planned-card"><strong>Fishing</strong><small>Fish rivers in village &amp; woodland instances straight into your Bag.</small></div>' +
+        '<div class="planned-card"><strong>Monster Catching</strong><small>Catch wild monsters during manual battles for your 5th party slot.</small></div>' +
+      "</div>";
+  };
+
+  // --- CENTERED MODAL 4: WORLD MAP (PLANNED LATER) ---
+  BattleUI.prototype.openMapModal = function () {
+    this.closeAllModals();
+    this.els.mapModal.classList.remove("hidden");
+    this.els.mapModalBody.innerHTML =
+      '<p class="overlay-sub">Interactive World Map &amp; fast-travel markers will be implemented later.</p>' +
+      '<div class="reward-list">' +
+        '<div class="reward-row"><span><strong>Alefia Continent</strong></span><span>Overworld (Wild Areas)</span></div>' +
+        '<div class="reward-row"><span><strong>Elcid Village</strong></span><span>2-Tile Coastal Village</span></div>' +
+        '<div class="reward-row"><span><strong>Whispering Woods</strong></span><span>Overworld Instance</span></div>' +
+        '<div class="reward-row"><span><strong>Sinistral Peak</strong></span><span>Dungeon Instance</span></div>' +
+      "</div>";
+  };
+
+  // --- CENTERED MODAL 5: DEVELOPER TOOLS (VISIBLY SEPARATE) ---
+  BattleUI.prototype.openDevModal = function () {
+    this.closeAllModals();
+    this.els.devModal.classList.remove("hidden");
+    this._renderDevModal();
+  };
+
+  BattleUI.prototype._renderDevModal = function () {
+    var self = this;
+    var isDebug = this.app.renderMode === "debug";
+    var ver = RPG.VERSION ? RPG.VERSION.tag + " — " + RPG.VERSION.codename : "dev";
+
+    var encBtns = RPG.Data.ENCOUNTERS.map(function (enc) {
+      return '<button class="secondary-btn" data-dev-enc="' + enc.id + '">' + escapeHtml(enc.name) + "</button>";
+    }).join("");
+
+    this.els.devModalBody.innerHTML =
+      '<p class="overlay-sub">Build: <code>' + escapeHtml(ver) + "</code></p>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Render Mode (Shortcut: V)</div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="primary-btn" id="dev-toggle-view">Current: ' + (isDebug ? "Debug Flat (Switch to Diorama/SNES)" : "Normal / 2.5D Diorama (Switch to Debug Flat)") + "</button>" +
+        "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Teleport to Area</div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="secondary-btn" data-dev-jump="overworld">Alefia Overworld</button>' +
+          '<button class="secondary-btn" data-dev-jump="instance_elcid">Elcid Village</button>' +
+          '<button class="secondary-btn" data-dev-jump="instance_woods">Whispering Woods</button>' +
+          '<button class="secondary-btn" data-dev-jump="instance_tower">Sinistral Peak (1F)</button>' +
+        "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Launch Manual Test Battle</div>' +
+        '<div class="dev-btn-grid">' + encBtns + "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Utilities</div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="secondary-btn" id="dev-heal">Full Heal Party</button>' +
+          '<button class="secondary-btn" id="dev-respawn">Respawn Instance Monsters</button>' +
+          (this.app.mode === "battle" ? '<button class="secondary-btn" id="dev-restart-fight">Restart Current Battle</button>' : "") +
+        "</div>" +
+      "</div>";
+
+    document.getElementById("dev-toggle-view").addEventListener("click", function () {
+      self.app.toggleRenderMode();
+      self._renderDevModal();
+    });
+
+    this.els.devModalBody.querySelectorAll("[data-dev-jump]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = btn.getAttribute("data-dev-jump");
+        self.closeAllModals();
+        if (target === "overworld") {
+          self.app.world.enterOverworld(RPG.Data.OVERWORLD_MAP.spawn);
+        } else {
+          self.app.world.enterInstance(target);
+        }
+        self.app.returnToWorld(false);
       });
     });
 
-    this.els.partyModalBody.querySelectorAll(".gear-select").forEach(function (sel) {
-      sel.addEventListener("change", function () {
-        var slot = sel.getAttribute("data-slot");
-        var uid = sel.value;
-        if (uid) {
-          RPG.Engine.Party.equipGear(ps, selHero.id, uid);
-        } else {
-          RPG.Engine.Party.unequipSlot(ps, selHero.id, slot);
-        }
-        self._renderPartyModal();
+    this.els.devModalBody.querySelectorAll("[data-dev-enc]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var encId = btn.getAttribute("data-dev-enc");
+        self.closeAllModals();
+        self.app.startEncounter(encId, false, { source: "dev" });
       });
     });
+
+    document.getElementById("dev-heal").addEventListener("click", function () {
+      RPG.Engine.Party.restParty(self.app.partyState);
+      self.app.world._addLog("[Dev] Party fully healed.", "heal");
+      self.renderAll();
+      self._renderDevModal();
+    });
+
+    document.getElementById("dev-respawn").addEventListener("click", function () {
+      self.app.world.respawnInstanceMonsters();
+      self.renderAll();
+    });
+
+    var restartFightBtn = document.getElementById("dev-restart-fight");
+    if (restartFightBtn) {
+      restartFightBtn.addEventListener("click", function () {
+        self.closeAllModals();
+        self.app.startEncounter(self.app.currentEncounterId, true, self.app.activeBattleMeta);
+      });
+    }
   };
 
   RPG.UI.BattleUI = BattleUI;

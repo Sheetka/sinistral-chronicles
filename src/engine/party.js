@@ -83,7 +83,14 @@
     var state = {
       roster: {},
       activeIds: ["maxim", "selan", "guy", "tia"],
-      inventory: []
+      companionMonster: null, // Reserved 5th party slot (4 Heroes + 1 Catchable Monster, unlocked via Catching skill)
+      monsterStable: [],
+      inventory: [],
+      bag: {
+        healing_herb: 3,
+        mana_tonic: 2,
+        camp_ration: 2
+      }
     };
 
     Object.keys(RPG.Data.HEROES).forEach(function (heroId) {
@@ -292,6 +299,45 @@
     return { recruited: recruited, total: total };
   }
 
+  function addBagItem(partyState, itemId, qty) {
+    if (!RPG.Data.ITEMS || !RPG.Data.ITEMS[itemId]) return 0;
+    var amount = Math.max(1, qty || 1);
+    partyState.bag = partyState.bag || {};
+    partyState.bag[itemId] = (partyState.bag[itemId] || 0) + amount;
+    return partyState.bag[itemId];
+  }
+
+  function useBagItem(partyState, itemId) {
+    if (!partyState.bag || !partyState.bag[itemId] || partyState.bag[itemId] <= 0) return null;
+    var item = RPG.Data.ITEMS && RPG.Data.ITEMS[itemId];
+    if (!item || (!item.healHp && !item.healMp)) return null;
+
+    partyState.bag[itemId] -= 1;
+    if (partyState.bag[itemId] <= 0) delete partyState.bag[itemId];
+
+    partyState.activeIds.forEach(function (hid) {
+      var hero = partyState.roster[hid];
+      if (!hero) return;
+      var stats = computeHeroStats(hero, partyState);
+      if (item.healHp) hero.hp = Math.min(stats.maxHp, hero.hp + item.healHp);
+      if (item.healMp) hero.mp = Math.min(stats.maxMp, hero.mp + item.healMp);
+    });
+    return item;
+  }
+
+  function getBagEntries(partyState) {
+    var bag = partyState.bag || {};
+    var entries = [];
+    Object.keys(bag).forEach(function (itemId) {
+      var qty = bag[itemId];
+      var def = RPG.Data.ITEMS && RPG.Data.ITEMS[itemId];
+      if (qty > 0 && def) {
+        entries.push({ item: def, qty: qty });
+      }
+    });
+    return entries;
+  }
+
   RPG.Engine.Party = {
     createInitialPartyState: createInitialPartyState,
     computeHeroStats: computeHeroStats,
@@ -305,6 +351,9 @@
     addGearToInventory: addGearToInventory,
     grantExp: grantExp,
     recruitHero: recruitHero,
-    getRecruitProgress: getRecruitProgress
+    getRecruitProgress: getRecruitProgress,
+    addBagItem: addBagItem,
+    useBagItem: useBagItem,
+    getBagEntries: getBagEntries
   };
 })((window.RPG = window.RPG || {}));

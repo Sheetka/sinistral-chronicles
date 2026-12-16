@@ -1,30 +1,30 @@
-# Sinistral Chronicles — Prototype (`v0.2.0-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.3.0-alpha.001`)
 
-A 2.5D diorama turn-based JRPG prototype inspired by *Lufia II: Rise of the Sinistrals* with a Pokémon-style recruitable hero roster (up to 4 active heroes in battle) and a walkable overworld clearing.
+A classic 16-bit SNES tile-grid JRPG Overworld & Instance explorer paired with a Lufia II rear-view **2.5D Diorama** turn-based battle system.
 
 ## Versioning Convention
 
-Releases use semantic pre-release tags with 3-digit build/patch codes (`v<major>.<minor>.<patch>-<alpha|beta>.<NNN>`):
+Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<minor>.<patch>-<alpha|beta>.<NNN>`):
 - `v0.1.0-alpha.001` — Battle system baseline, environment setup, and smoke tests
-- `v0.2.0-alpha.001` — 2.5D Diorama depth pass + flat Debug View, mid-battle hero recruitment, and walkable Whispering Clearing overworld
+- `v0.2.0-alpha.001` — 2.5D Diorama depth pass + flat Debug View
+- `v0.3.0-alpha.001` — SNES tile-grid Overworld (multi-tile portals & Pokémon-style wild areas), grid-based Instances (roaming Lufia-style monsters), 4-directional sprites, clean Main Top Bar with hover/Tab expandable combat handle, Global Bag, and separated Dev Tools
 
 ## How to Play
 
 Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No installation or local server is required.
 
-- **Walkable Overworld Clearing:** Explore the *Whispering Clearing* using `WASD` / `Arrow Keys` or click-to-walk. Rest at the **Campfire** (`E` or click) to restore HP/MP, inspect the **Ancient Waystone**, and approach roaming enemy patrols to transition straight into battle.
-- **2.5D Diorama & Debug View (`V`):** Toggle between the **2.5D Diorama** depth pass (soft background depth-of-field, drifting light rays, subtle parallax camera sway, blurred foreground leaves/stones) and the clean, flat **Debug View** (hitboxes, collision bounds, patrol radii, and live telemetry).
-- **Mid-Battle Hero Recruitment (`5`):** Wandering heroes (**Lexis**, **Rhea**, **Kael**) appear alongside enemy patrols. Weaken their HP, inflict Stun/Poison, or charge `>=50%` IP for IP Resonance to boost your Recruit odds and add them (with their signature IP gear) to your roster.
-- **Gear-Linked IP Skills:** Taking damage, defending, and hitting weaknesses charges each hero's **IP Gauge (0–100%)**. Every Weapon, Armor, and Accessory grants a specific IP Skill. Open **Party & Gear** (`P`) to swap active heroes and gear loadouts.
-- **Elements & Statuses:** Exploit Fire, Ice, Lightning, and Holy weaknesses (`1.5x` damage + bonus IP), avoid Resistances (`0.5x`), and manage Poison, Stun, ATK Up, and DEF Up.
+- **Overworld (World Map):** Strict 4-directional tile-by-tile movement (`WASD` / `Arrow Keys` or click any tile) with single-file party followers. Walk across **Tall Grass**, **Dark Woods**, or **Highland Pass** wild areas for random manual battles, or step onto multi-tile landmarks (**Elcid Village**, **Whispering Woods**, **Sinistral Peak**) to enter Instances.
+- **Instances (Village, Overworld Instance, Dungeon):** Crisp tile-grid local areas featuring wooden bridges, rivers, buildings, NPCs (`E` to talk / rest at Elcid Inn), and visible 2D monsters walking tile-by-tile on the grid with **front, back, and side** sprites.
+- **Main Top Bar & Separate Combat UI:**
+  - Outside combat, the screen stays ultra-clean SNES style: **Main Top Bar** (`Bag [B]`, `Party [P]`, `Skills [K]`, `Map [M]`, plus visibly separated `Dev` tools with version number underneath) + Tile-Grid Canvas + slim bottom status strip.
+  - During manual combat, the Main Bar auto-collapses into a protruding top handle (**hover** or press **`Tab`** to expand it anytime for Bag, Read-Only Party inspection, Flee, or Dev Tools).
+- **Battle System (2.5D Diorama + Debug View):** Lufia II rear-view combat with Gear-linked IP skills, elemental weaknesses, statuses, soft background DOF, drifting light rays, subtle parallax sway, and blurred foreground foliage — toggle clean flat **Debug View** via `V` or **Dev Tools**.
 
 ## Project Structure (Engine-Agnostic Core)
 
-The codebase separates game data, battle/overworld rules, and visuals so the exact same rules can later port cleanly into Godot HD-2D:
-
-- `src/version.js` — Centralized semantic pre-release version metadata (`RPG.VERSION`).
-- `src/data/` — Pure data tables for elements, status effects, spells/IP skills, gear, starter & recruitable heroes, and enemies/encounters.
-- `src/engine/` — Pure JavaScript combat & recruitment math (`formulas.js`), party/leveling/recruitment state (`party.js`), turn-based battle state machine (`battleEngine.js`), and walkable overworld simulation (`overworld.js`) with zero DOM or Canvas dependencies.
-- `src/render/` — Swappable pixel sprites (`sprites.js`), Lufia II rear-view 2.5D Diorama + flat Debug View battle renderer (`battleCanvas.js`), and overworld clearing renderer with JRPG battle transitions (`overworldCanvas.js`). To swap any placeholder sprite for custom PNG art, add its path to `RPG.Render.SPRITE_OVERRIDES`.
-- `src/ui/` — Unified Overworld & Battle HUD, command menus, mid-battle recruitment prompts, victory/level-up screen, and Party & Gear modal (`battleUI.js`).
-- `scripts/smoke-test.js` — Zero-dependency Node.js smoke test covering data, combat, recruitment, and overworld simulation.
+- `src/version.js` — Semantic pre-release version metadata (`RPG.VERSION`).
+- `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `heroes.js`, `enemies.js`, `worldMaps.js`).
+- `src/engine/` — Pure JS combat math (`formulas.js`), party/gear/Global Bag (`party.js`), turn-based combat (`battleEngine.js`), and strict 4-directional tile-grid world/instance simulation (`worldEngine.js`).
+- `src/render/` — 4-directional pixel sprite bank (`sprites.js`), SNES tile-grid Overworld & Instance renderer (`worldCanvas.js`), and 2.5D Diorama + Debug View battle renderer (`battleCanvas.js`).
+- `src/ui/` — Unified Main Bar, hover-expand combat menu, centered overlay modals (Bag, Party, Skills, Map, Dev Tools), and Combat HUD (`battleUI.js`).
+- `scripts/smoke-test.js` — Zero-dependency Node.js smoke test suite.

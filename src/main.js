@@ -2,49 +2,48 @@
   function GameApp() {
     this.partyState = RPG.Engine.Party.createInitialPartyState();
     this.currentEncounterId = RPG.Data.ENCOUNTERS[0].id;
-    this.activePackId = null;
+    this.activeBattleMeta = null;
 
-    this.mode = "overworld"; // "overworld" | "battle"
-    this.renderMode = "diorama"; // "diorama" | "debug"
+    this.mode = "world"; // "world" (Overworld + Instances) | "battle" (Manual Combat)
+    this.renderMode = "diorama"; // "diorama" (SNES World / 2.5D Diorama Battle) | "debug" (Clean Flat Grid)
 
+    this.world = new RPG.Engine.TileWorldEngine(this.partyState);
     this.engine = null;
-    this.overworld = new RPG.Engine.OverworldEngine(this.partyState);
     this.isAnimating = false;
     this._lastFrame = 0;
     this._timeouts = [];
 
-    // Battle transition state when stepping into an overworld encounter
+    // JRPG encounter transition state
     this.transitioning = false;
     this.transitionTimer = 0;
-    this.transitionDuration = 0.45;
-    this.pendingPack = null;
+    this.transitionDuration = 0.44;
+    this.pendingBattleEvent = null;
 
-    // Held movement keys for overworld clearing
+    // Strict 4-directional held input keys
     this.keys = { up: false, down: false, left: false, right: false };
 
     var canvas = document.getElementById("battle-canvas");
     this.canvas = canvas;
     this.battleRenderer = new RPG.Render.BattleCanvasRenderer(canvas);
-    this.overworldRenderer = new RPG.Render.OverworldCanvasRenderer(canvas);
-    // Keep alias for compatibility
+    this.worldRenderer = new RPG.Render.TileWorldCanvasRenderer(canvas);
     this.renderer = this.battleRenderer;
 
     this.ui = new RPG.UI.BattleUI(this);
 
     this._bindCanvasInput(canvas);
-    this._bindOverworldKeys();
-    this.enterOverworld();
+    this._bindWorldKeys();
+    this.ui.renderAll();
     this._startLoop();
   }
 
   GameApp.prototype.toggleRenderMode = function () {
     this.renderMode = this.renderMode === "diorama" ? "debug" : "diorama";
     this.battleRenderer.setRenderMode(this.renderMode);
-    this.overworldRenderer.setRenderMode(this.renderMode);
+    this.worldRenderer.setRenderMode(this.renderMode);
     this.ui.renderAll();
   };
 
-  GameApp.prototype._bindOverworldKeys = function () {
+  GameApp.prototype._bindWorldKeys = function () {
     var self = this;
     function setKey(e, isDown) {
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") self.keys.up = isDown;
@@ -53,7 +52,8 @@
       else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") self.keys.right = isDown;
     }
     window.addEventListener("keydown", function (e) {
-      if (self.mode === "overworld" && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.key) !== -1) {
+      if (self.mode === "world" && !self.ui.isAnyModalOpen() &&
+          ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.key) !== -1) {
         e.preventDefault();
       }
       setKey(e, true);
@@ -73,31 +73,24 @@
     var self = this;
 
     canvas.addEventListener("click", function (e) {
+      if (self.ui.isAnyModalOpen()) return;
       var rect = canvas.getBoundingClientRect();
       var scaleX = canvas.width / rect.width;
       var scaleY = canvas.height / rect.height;
       var cx = (e.clientX - rect.left) * scaleX;
       var cy = (e.clientY - rect.top) * scaleY;
 
-      if (self.mode === "overworld") {
+      if (self.mode === "world") {
         if (self.transitioning) return;
-        var clickedPack = self.overworld.getPackByPoint(cx, cy);
-        if (clickedPack) {
-          self.overworld.setMoveTarget(clickedPack.x, clickedPack.y);
+        if (self.world.activeDialog) {
+          self.world.clearDialog();
+          self.ui.renderAll();
           return;
         }
-        var clickedLm = self.overworld.getLandmarkByPoint(cx, cy);
-        if (clickedLm) {
-          var dist = Math.hypot(self.overworld.player.x - clickedLm.x, self.overworld.player.y - clickedLm.y);
-          if (dist <= clickedLm.radius + 18) {
-            self.overworld.interact(clickedLm);
-            self.ui.renderAll();
-          } else {
-            self.overworld.setMoveTarget(clickedLm.x + 28, clickedLm.y);
-          }
-          return;
+        var tile = self.worldRenderer.getTileAtPoint(cx, cy, self.world);
+        if (tile) {
+          self.world.setTileWalkTarget(tile.tx, tile.ty);
         }
-        self.overworld.setMoveTarget(cx, cy);
         return;
       }
 
@@ -112,16 +105,14 @@
       var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       var ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
       self.battleRenderer.setPointerNormalized(nx, ny);
-      self.overworldRenderer.setPointerNormalized(nx, ny);
 
       var scaleX = canvas.width / rect.width;
       var scaleY = canvas.height / rect.height;
       var cx = (e.clientX - rect.left) * scaleX;
       var cy = (e.clientY - rect.top) * scaleY;
 
-      if (self.mode === "overworld") {
-        var hoverable = self.overworld.getPackByPoint(cx, cy) || self.overworld.getLandmarkByPoint(cx, cy);
-        canvas.style.cursor = hoverable ? "pointer" : "crosshair";
+      if (self.mode === "world") {
+        canvas.style.cursor = "pointer";
       } else {
         var unitId = self.battleRenderer.getUnitAtPoint(cx, cy);
         canvas.style.cursor = unitId ? "pointer" : "default";
@@ -130,7 +121,6 @@
 
     canvas.addEventListener("mouseleave", function () {
       self.battleRenderer.setPointerNormalized(0, 0);
-      self.overworldRenderer.setPointerNormalized(0, 0);
     });
   };
 
@@ -148,37 +138,40 @@
     this._timeouts.push(id);
   };
 
-  GameApp.prototype.enterOverworld = function () {
-    this._clearTimeouts();
-    this.isAnimating = false;
-    this.transitioning = false;
-    this.transitionTimer = 0;
-    this.pendingPack = null;
-    this.mode = "overworld";
-    this.overworld.clearMoveTarget();
-    this.overworld.graceTimer = 1.25;
-    this.ui.renderAll();
-  };
-
-  GameApp.prototype.triggerOverworldEncounter = function (pack) {
+  GameApp.prototype.triggerWorldBattle = function (battleEvent) {
     if (this.transitioning) return;
     this.transitioning = true;
     this.transitionTimer = 0;
-    this.pendingPack = pack;
-    this.overworld.clearMoveTarget();
-    this.overworld._addLog("Engaging " + pack.label + "!", "weak");
+    this.pendingBattleEvent = battleEvent;
+    this.world.autoPath = [];
     this.ui.renderAll();
   };
 
-  GameApp.prototype.startEncounter = function (encounterId, healBeforeStart, packId) {
+  GameApp.prototype.returnToWorld = function (wasVictory) {
     this._clearTimeouts();
     this.isAnimating = false;
     this.transitioning = false;
     this.transitionTimer = 0;
-    this.pendingPack = null;
+    this.pendingBattleEvent = null;
+
+    if (wasVictory && this.activeBattleMeta && this.activeBattleMeta.monsterId) {
+      this.world.markMonsterDefeated(this.activeBattleMeta.monsterId);
+    }
+    this.activeBattleMeta = null;
+    this.mode = "world";
+    this.world.safeSteps = 4;
+    this.ui.renderAll();
+  };
+
+  GameApp.prototype.startEncounter = function (encounterId, healBeforeStart, battleMeta) {
+    this._clearTimeouts();
+    this.isAnimating = false;
+    this.transitioning = false;
+    this.transitionTimer = 0;
+    this.pendingBattleEvent = null;
     this.mode = "battle";
     this.currentEncounterId = encounterId;
-    this.activePackId = packId || null;
+    this.activeBattleMeta = battleMeta || null;
 
     var encounter = RPG.Data.ENCOUNTERS[0];
     for (var i = 0; i < RPG.Data.ENCOUNTERS.length; i++) {
@@ -194,6 +187,7 @@
 
     this.battleRenderer.resetEffects();
     this.engine = new RPG.Engine.BattleEngine(this.partyState, encounter);
+    this.ui.setCombatBarPinned(false);
     this.ui.resetForTurn();
     this._checkAutoTurn();
   };
@@ -207,9 +201,6 @@
     var self = this;
     if (!this.engine || this.engine.phase === "victory" || this.engine.phase === "defeat") {
       this.isAnimating = false;
-      if (this.engine && this.engine.phase === "victory" && this.activePackId) {
-        this.overworld.markPackDefeated(this.activePackId);
-      }
       this.ui.renderAll();
       return;
     }
@@ -263,22 +254,27 @@
       var dt = Math.min(0.05, (ts - self._lastFrame) / 1000);
       self._lastFrame = ts;
 
-      if (self.mode === "overworld") {
-        self.overworldRenderer.update(dt);
+      if (self.mode === "world") {
+        self.worldRenderer.update(dt);
         if (self.transitioning) {
           self.transitionTimer += dt;
           var progress = Math.min(1, self.transitionTimer / self.transitionDuration);
-          self.overworldRenderer.render(self.overworld, progress);
-          if (self.transitionTimer >= self.transitionDuration && self.pendingPack) {
-            var pack = self.pendingPack;
-            self.startEncounter(pack.encounterId, false, pack.id);
+          self.worldRenderer.render(self.world, progress);
+          if (self.transitionTimer >= self.transitionDuration && self.pendingBattleEvent) {
+            var ev = self.pendingBattleEvent;
+            self.startEncounter(ev.encounterId, false, ev);
           }
         } else {
-          var modalOpen = !document.getElementById("party-modal").classList.contains("hidden");
-          var res = self.overworld.update(dt, modalOpen ? null : self.keys);
-          self.overworldRenderer.render(self.overworld, 0);
-          if (res && res.triggeredPack) {
-            self.triggerOverworldEncounter(res.triggeredPack);
+          var modalOpen = self.ui.isAnyModalOpen();
+          var prevTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
+          var worldEvent = self.world.update(dt, modalOpen ? null : self.keys);
+          self.worldRenderer.render(self.world, 0);
+
+          var nextTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
+          if (worldEvent && worldEvent.type === "battle") {
+            self.triggerWorldBattle(worldEvent);
+          } else if (worldEvent || prevTileKey !== nextTileKey) {
+            self.ui.renderAll();
           }
         }
       } else if (self.engine) {
