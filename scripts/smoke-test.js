@@ -59,7 +59,9 @@ var coreScripts = [
   "src/engine/worldEngine.js",
   "src/engine/saveManager.js",
   "src/engine/sfx.js",
-  "src/render/gearLayers.js"
+  "src/render/gearLayers.js",
+  "src/render/portraits.js",
+  "src/ui/victoryReveal.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -749,6 +751,138 @@ assert.strictEqual(RPG.Data.SKILLS[supportIntent.skillId].category, "heal", "The
 
 // (final PASS log is emitted after the async save/load tests)
 
+// 7l. Hero portraits (E14, D55/D56/D58) — one shared module, bust-crop contract, cache
+var Portraits = RPG.Render && RPG.Render.Portraits;
+assert.ok(Portraits && typeof Portraits.heroPortraitHtml === "function" && typeof Portraits.monsterPortraitHtml === "function", "RPG.Render.Portraits must expose heroPortraitHtml + monsterPortraitHtml");
+assert.strictEqual(typeof Portraits.heroPortraitUrl, "function", "heroPortraitUrl should be exported for non-HTML callers");
+assert.strictEqual(typeof Portraits.monsterPortraitUrl, "function", "monsterPortraitUrl should be exported for non-HTML callers");
+// D55 contract (field-by-field: the object comes from the vm realm)
+assert.strictEqual(Portraits.BUST.srcW, 32, "D55: the world hero sprite is 32 wide");
+assert.strictEqual(Portraits.BUST.srcH, 40, "D55: the world hero sprite is 40 tall");
+assert.strictEqual(Portraits.BUST.crop, 20, "D55: the bust is a 20x20 block");
+assert.strictEqual(Portraits.BUST.offsetX, 6, "D55: top-CENTRE -> (32 - 20) / 2 = 6");
+assert.strictEqual(Portraits.BUST.offsetY, 0, "D55: the bust starts on row 0");
+assert.strictEqual(Portraits.BUST.scale, 4, "D55: nearest-neighbour x4");
+assert.strictEqual(Portraits.BUST.out, 80, "D55: 80x80 CSS px");
+assert.strictEqual(Portraits.BUST.crop * Portraits.BUST.scale, Portraits.BUST.out, "crop x scale must equal the output size");
+
+// Headless (no canvas/DOM in this sandbox): every helper degrades to ""
+var portraitParty = RPG.Engine.Party.createInitialPartyState();
+assert.strictEqual(Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty), "", "without a document/canvas the hero portrait degrades to an empty string");
+assert.strictEqual(Portraits.monsterPortraitHtml({ spriteKey: "mon_wayay", name: "Wayay" }, "front"), "", "without a document/canvas the monster portrait degrades to an empty string");
+assert.strictEqual(Portraits.heroPortraitHtml(null, portraitParty), "", "a missing hero must not throw");
+assert.strictEqual(Portraits.monsterPortraitHtml(null, "front"), "", "a missing species must not throw");
+
+// Stub canvas + sprite layer: geometry, x4 nearest-neighbour, data-URL string cache
+(function () {
+  var draws = [];
+  var spriteCalls = [];
+  var made = 0;
+  sandbox.document = {
+    createElement: function (tag) {
+      assert.strictEqual(tag, "canvas", "portraits must only create canvases");
+      made++;
+      var canvas = {
+        width: 0,
+        height: 0,
+        _ctx: null,
+        getContext: function (type) {
+          assert.strictEqual(type, "2d", "portrait canvases need a 2d context");
+          if (!canvas._ctx) {
+            canvas._ctx = {
+              imageSmoothingEnabled: true,
+              drawImage: function () {
+                draws.push({
+                  smoothing: canvas._ctx.imageSmoothingEnabled,
+                  args: Array.prototype.slice.call(arguments, 1)
+                });
+              }
+            };
+          }
+          return canvas._ctx;
+        },
+        toDataURL: function () { return "data:image/png;base64,PORTRAIT" + made; }
+      };
+      return canvas;
+    }
+  };
+  var realSprites = RPG.Render.Sprites;
+  RPG.Render.Sprites = {
+    getDirectionalSprite: function (spriteKey, dir, frame, palette) {
+      spriteCalls.push({ spriteKey: spriteKey, dir: dir, frame: frame, palette: palette });
+      return { width: 32, height: 40 };
+    },
+    getSprite: function (spriteKey, palette, pose, view) {
+      spriteCalls.push({ spriteKey: spriteKey, view: view });
+      return { width: 56, height: 60, toDataURL: function () { return "data:image/png;base64,MON" + view; } };
+    }
+  };
+  Portraits.clearCache();
+  var html = Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty);
+  assert.ok(html.indexOf('<img class="hero-portrait"') === 0, "heroPortraitHtml renders an <img class=\"hero-portrait\"> (the frame is CSS)");
+  assert.ok(html.indexOf("data:image/png;base64,PORTRAIT") !== -1, "the <img> src is the cropped data URL");
+  assert.ok(html.indexOf("alt=\"") !== -1, "the portrait <img> carries an alt");
+  assert.strictEqual(spriteCalls.length, 1, "the down-facing world sprite is the only sprite lookup");
+  assert.strictEqual(spriteCalls[0].dir, "down", "D55: the bust is cropped from the DOWN-facing sprite");
+  assert.strictEqual(spriteCalls[0].frame, 0, "the idle frame is the bust source");
+  var kaelGearUid = portraitParty.roster.kael.equipment.weapon;
+  var kaelGearId = null;
+  (portraitParty.inventory || []).forEach(function (it) {
+    if (it && it.uid === kaelGearUid) kaelGearId = it.gearId;
+  });
+  assert.ok(!!kaelGearId && !!spriteCalls[0].palette, "Kael's default weapon resolves to an inventory gear id");
+  assert.strictEqual(spriteCalls[0].palette.gearWeapon, kaelGearId, "the palette comes from Avatar.getHeroVisual (equipped gear id included)");
+  assert.strictEqual(draws.length, 1, "one drawImage per portrait");
+  assert.strictEqual(draws[0].smoothing, false, "nearest-neighbour: imageSmoothingEnabled must be false");
+  assert.deepStrictEqual(draws[0].args.slice(0, 4), [6, 0, 20, 20], "D55 source rect = top-centre 20x20 block (x=6, y=0, w=20, h=20)");
+  assert.deepStrictEqual(draws[0].args.slice(4, 8), [0, 0, 80, 80], "D55 destination = 80x80 at the origin");
+  assert.strictEqual(made, 1, "exactly one 80x80 portrait canvas is created");
+
+  // Cached as a data-URL STRING: a repeat render makes no canvas / sprite / draw call
+  draws = [];
+  var htmlAgain = Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty);
+  assert.strictEqual(htmlAgain, html, "a repeated hero portrait reuses the cached data URL");
+  assert.strictEqual(draws.length, 0, "a cache hit must not redraw");
+  assert.strictEqual(made, 1, "a cache hit must not create another canvas");
+
+  // A different look (no gear) is a different cache key -> its own bust
+  var bareHero = { id: "kael", name: "Kael", role: "Vanguard", level: 1, equipment: { weapon: null, armor: null, accessory: null } };
+  var bareHtml = Portraits.heroPortraitHtml(bareHero, portraitParty);
+  assert.ok(bareHtml && bareHtml !== html, "a gear-less look must produce its own portrait, not the cached geared one");
+  assert.strictEqual(spriteCalls.length, 2, "the gear-less look triggers one more sprite build");
+
+  // Monster portraits (D58): view picks the sprite, cached per sprite + view
+  var species = { spriteKey: "mon_wayay", name: "Wayay" };
+  var monHtml = Portraits.monsterPortraitHtml(species, "front");
+  assert.ok(monHtml.indexOf('<img class="monster-portrait"') === 0 && monHtml.indexOf("MONfront") !== -1, "monsterPortraitHtml renders the front-view monster portrait");
+  assert.strictEqual(spriteCalls[spriteCalls.length - 1].view, "front", "the requested view reaches Sprites.getSprite");
+  assert.strictEqual(Portraits.monsterPortraitHtml(species, "front"), monHtml, "monster portraits are cached per sprite + view");
+  assert.strictEqual(spriteCalls.length, 3, "a cached monster portrait makes no new sprite lookup");
+  var monBack = Portraits.monsterPortraitHtml(species, "back");
+  assert.ok(monBack.indexOf("MONback") !== -1 && monBack !== monHtml, "front and back views are separate cache entries");
+  assert.strictEqual(spriteCalls.length, 4, "the back view triggers its own sprite lookup");
+
+  // Tainted canvas: toDataURL throws -> "" (never a crash, nothing cached)
+  var realCreate = sandbox.document.createElement;
+  sandbox.document.createElement = function (tag) {
+    var c = realCreate(tag);
+    c.toDataURL = function () { throw new Error("tainted canvas"); };
+    return c;
+  };
+  Portraits.clearCache();
+  assert.strictEqual(Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty), "", "a tainted canvas degrades to an empty hero portrait");
+  RPG.Render.Sprites.getSprite = function () {
+    return { width: 56, height: 60, toDataURL: function () { throw new Error("tainted sprite canvas"); } };
+  };
+  assert.strictEqual(Portraits.monsterPortraitHtml(species, "front"), "", "a tainted canvas degrades to an empty monster portrait");
+
+  // Restore the sandbox for the remaining blocks
+  Portraits.clearCache();
+  sandbox.document.createElement = realCreate;
+  delete sandbox.document;
+  RPG.Render.Sprites = realSprites;
+})();
+
 // 8. Save/Load persistence (Task A) — async tail
 function makeMemoryStorage() {
   var map = {};
@@ -1162,6 +1296,164 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
         assert.strictEqual(rehydrated.kael.woodcutting.level, 1, "E8: a save without lifeSkills normalizes to defaults");
         return saves.clear();
       });
+  })
+  .then(function () {
+    // 11. Victory overlay reveal engine (E27 / D49 / D51) — pure schedule, staggered
+    //     reveal with fake timers, EXP count-up, the level_up sound call site, skip/cancel.
+    var VR = RPG.UI && RPG.UI.VictoryReveal;
+    assert.ok(VR && typeof VR.start === "function", "E27: RPG.UI.VictoryReveal should be registered");
+    assert.strictEqual(VR.REVEAL.rowDelay, 140, "E27 (D51): reward rows reveal ~140 ms apart");
+    assert.strictEqual(VR.REVEAL.countMs, 400, "E27 (D51): each EXP count-up runs ~400 ms");
+
+    // Pure schedule: one step per row, DOM order, non-EXP rows appear without a count-up.
+    var plan = VR.planReveal([
+      { countTo: 50, levelUp: false },
+      { countTo: 120, levelUp: true },
+      { countTo: null, levelUp: false },
+      { countTo: 0, levelUp: false }
+    ]);
+    assert.strictEqual(plan.length, 4, "E27: planReveal keeps one step per reward row");
+    assert.strictEqual(plan.map(function (s) { return s.atMs; }).join(","), "0,140,280,420", "E27: reveal steps are rowDelay apart");
+    assert.strictEqual(plan.map(function (s) { return s.countMs; }).join(","), "400,400,0,0", "E27: only EXP rows get a count-up");
+    assert.strictEqual(plan.map(function (s) { return s.levelUp; }).join(","), "false,true,false,false", "E27: levelUp flags survive planning");
+
+    // Headless / no-container guards.
+    assert.strictEqual(VR.start(null), null, "E27: start() without a container is a no-op");
+    assert.strictEqual(VR.finish(), false, "E27: finish() without a running reveal reports false");
+    assert.strictEqual(VR.isRunning(), false, "E27: isRunning() is false after the no-op");
+
+    // Fake DOM rows + fake timers -> deterministic reveal order.
+    function makeRow(countTo, levelUp) {
+      var classes = [];
+      var exp = { textContent: "" };
+      return {
+        dataset: { countTo: countTo === null ? "" : String(countTo), levelUp: levelUp ? "1" : "" },
+        classList: {
+          add: function (c) { if (classes.indexOf(c) < 0) classes.push(c); },
+          remove: function (c) { var i = classes.indexOf(c); if (i >= 0) classes.splice(i, 1); },
+          contains: function (c) { return classes.indexOf(c) >= 0; }
+        },
+        querySelector: function (sel) { return sel === VR.EXP_SELECTOR ? exp : null; },
+        classes: classes,
+        exp: exp
+      };
+    }
+    function makeContainer(rows) {
+      return { querySelectorAll: function (sel) { return sel === VR.PLAN_ROW_SELECTOR ? rows : []; } };
+    }
+    function makeTimers() {
+      var seq = 0;
+      var queue = [];
+      var clock = { now: 0 };
+      clock.setTimeout = function (fn, ms) {
+        var id = ++seq;
+        queue.push({ id: id, at: clock.now + (ms || 0), fn: fn, dead: false });
+        return id;
+      };
+      clock.clearTimeout = function (id) {
+        queue.forEach(function (t) { if (t.id === id) t.dead = true; });
+      };
+      // advance(ms): run every due timer in time order, like a real event loop.
+      clock.advance = function (ms) {
+        var target = clock.now + ms;
+        for (;;) {
+          var next = null;
+          queue.forEach(function (t) {
+            if (t.dead || t.at > target) return;
+            if (!next || t.at < next.at || (t.at === next.at && t.id < next.id)) next = t;
+          });
+          if (!next) break;
+          next.dead = true;
+          clock.now = next.at;
+          next.fn();
+        }
+        clock.now = target;
+      };
+      return clock;
+    }
+    // Staggered reveal: row 1 at 0 ms, row 2 at 140 ms (fires level_up), row 3 at 280 ms.
+    var rows = [makeRow(50, false), makeRow(120, true), makeRow(null, false)];
+    var sounds = 0;
+    var clock = makeTimers();
+    VR.start(makeContainer(rows), {
+      setTimeout: clock.setTimeout,
+      clearTimeout: clock.clearTimeout,
+      sound: function () { sounds++; }
+    });
+    assert.strictEqual(VR.isRunning(), true, "E27: the reveal starts in the running state");
+    assert.ok(rows.every(function (r) { return r.classes.indexOf(VR.PENDING_CLASS) >= 0; }), "E27: every row starts pending (hidden)");
+    assert.strictEqual(sounds, 0, "E27: no level_up sound before the first row appears");
+
+    clock.advance(0);
+    assert.ok(rows[0].classes.indexOf(VR.REVEALED_CLASS) >= 0, "E27: row 1 reveals immediately");
+    assert.strictEqual(rows[1].classes.indexOf(VR.REVEALED_CLASS), -1, "E27: row 2 waits for its 140 ms slot");
+    assert.strictEqual(sounds, 0, "E27: a row without LEVEL UP stays silent");
+
+    clock.advance(140);
+    assert.ok(rows[1].classes.indexOf(VR.REVEALED_CLASS) >= 0, "E27: row 2 reveals ~140 ms later");
+    assert.strictEqual(sounds, 1, "E27: the LEVEL UP row fires level_up once, as it reveals");
+    assert.strictEqual(rows[1].exp.textContent, "0", "E27: the EXP count-up starts at 0");
+    assert.strictEqual(rows[2].classes.indexOf(VR.REVEALED_CLASS), -1, "E27: row 3 is still waiting");
+
+    clock.advance(140);
+    assert.ok(rows[2].classes.indexOf(VR.REVEALED_CLASS) >= 0, "E27: the non-EXP row still appears in sequence");
+    assert.strictEqual(VR.isRunning(), false, "E27: the reveal ends after the last row (Continue can leave)");
+
+    clock.advance(400);
+    assert.strictEqual(rows[0].exp.textContent, "50", "E27: row 1 counted up to its own gain");
+    assert.strictEqual(rows[1].exp.textContent, "120", "E27: the EXP count-up ends on the exact gain");
+    assert.strictEqual(sounds, 1, "E27: level_up fires once per LEVEL UP row, never twice");
+
+    // Skip: one press completes the whole reveal, and still voices level_up once.
+    var rows2 = [makeRow(10, false), makeRow(80, true), makeRow(null, false)];
+    var sounds2 = 0;
+    var clock2 = makeTimers();
+    VR.start(makeContainer(rows2), {
+      setTimeout: clock2.setTimeout,
+      clearTimeout: clock2.clearTimeout,
+      sound: function () { sounds2++; }
+    });
+    clock2.advance(0);
+    assert.strictEqual(VR.finish(), true, "E27: finish() skips the rest of a running reveal");
+    assert.ok(rows2.every(function (r) {
+      return r.classes.indexOf(VR.REVEALED_CLASS) >= 0 && r.classes.indexOf(VR.PENDING_CLASS) < 0;
+    }), "E27: finish() reveals every row at once");
+    assert.strictEqual(rows2[1].exp.textContent, "80", "E27: finish() lands every EXP number on its final value");
+    assert.strictEqual(sounds2, 1, "E27: skipping still fires level_up once for the pending LEVEL UP row");
+    assert.strictEqual(VR.finish(), false, "E27: a second finish() is a no-op");
+    clock2.advance(500);
+    assert.strictEqual(sounds2, 1, "E27: cleared timers never fire after finish()");
+
+    // Cancel: leaving combat drops the reveal without revealing the rest.
+    var rows3 = [makeRow(10, true), makeRow(20, false)];
+    var clock3 = makeTimers();
+    VR.start(makeContainer(rows3), {
+      setTimeout: clock3.setTimeout,
+      clearTimeout: clock3.clearTimeout,
+      sound: function () {}
+    });
+    clock3.advance(0);
+    VR.cancel();
+    assert.strictEqual(VR.isRunning(), false, "E27: cancel() stops the reveal");
+    assert.ok(rows3.every(function (r) { return r.classes.indexOf(VR.PENDING_CLASS) < 0; }), "E27: cancel() never leaves a row stuck hidden");
+    clock3.advance(500);
+    assert.strictEqual(rows3[1].exp.textContent, "", "E27: cancelled rows are never revealed or counted up");
+
+    // The real call site: with no timer available the card reveals at once and the default
+    // sound path calls Sfx.play("level_up") exactly once.
+    var played = [];
+    var sfxApi = RPG.Engine.Sfx;
+    var origPlay = sfxApi.play;
+    sfxApi.play = function (name) { played.push(name); return true; };
+    try {
+      var rows4 = [makeRow(30, false), makeRow(60, true)];
+      VR.start(makeContainer(rows4));
+      assert.ok(rows4.every(function (r) { return r.classes.indexOf(VR.REVEALED_CLASS) >= 0; }), "E27: with no timer available the card reveals instantly");
+      assert.strictEqual(played.join(","), "level_up", "E27: the default sound path calls Sfx.play(\"level_up\") exactly once");
+    } finally {
+      sfxApi.play = origPlay;
+      VR.cancel();
+    }
   })
   .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, the leader/avatar model and gear-on-sprites verified.");

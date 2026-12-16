@@ -19,20 +19,11 @@
     }).join(" ");
   }
 
-  // Renders a live pixel-sprite portrait for a species (front or back view) as a data URL.
+  // E14 (D58): monster portraits moved into the shared portrait module
+  // (src/render/portraits.js — one copy for hero busts + monster portraits).
+  // This thin forwarder keeps the three call sites in this file unchanged.
   function monsterPortraitHtml(species, view) {
-    if (!species) return "";
-    var src = "";
-    try {
-      if (RPG.Render && RPG.Render.Sprites && RPG.Render.Sprites.getSprite) {
-        var canvas = RPG.Render.Sprites.getSprite(species.spriteKey, species.palette, "idle", view || "front");
-        if (canvas && canvas.toDataURL) src = canvas.toDataURL();
-      }
-    } catch (err) {
-      src = "";
-    }
-    if (!src) return "";
-    return '<img class="monster-portrait" src="' + src + '" alt="' + escapeHtml(species.name) + '" />';
+    return RPG.Render && RPG.Render.Portraits ? RPG.Render.Portraits.monsterPortraitHtml(species, view) : "";
   }
 
   function BattleUI(app) {
@@ -372,6 +363,7 @@
     if (!isBattle) {
       this.setCombatBarPinned(false);
       this.els.overlay.classList.add("hidden");
+      this._resetOverlayReveal(); // E27: leaving combat drops any running reward reveal
       this._renderWorldStatus();
     } else {
       this.setNavDrawerOpen(false); // never leave the drawer over a battle
@@ -869,7 +861,27 @@
 
   BattleUI.prototype._handleBattleKeydown = function (e) {
     var engine = this.app.engine;
-    if (!engine || engine.phase !== "player_input" || this.app.isAnimating) return;
+    if (!engine) return;
+
+    // E27 (D49): the victory overlay is keyboard-drivable — Continue/Leave in the
+    // existing document handler (never a second listener). Escape closes modals earlier
+    // in that handler, so it only reaches here when the overlay is really on top.
+    if (engine.phase === "victory") {
+      var Reveal = RPG.UI && RPG.UI.VictoryReveal;
+      var revealing = !!(Reveal && Reveal.isRunning());
+      if (e.key === "Enter" || e.key === " " || e.key === "z" || e.key === "Z") {
+        e.preventDefault();
+        if (revealing) Reveal.finish();       // 1st press finishes the reveal
+        else this.app.returnToWorld(true);    // 2nd press continues to the map
+      } else if (e.key === "l" || e.key === "L" || e.key === "Escape") {
+        e.preventDefault();
+        this._resetOverlayReveal();           // Leave Combat: straight back to the map
+        this.app.returnToWorld(true);
+      }
+      return;
+    }
+
+    if (engine.phase !== "player_input" || this.app.isAnimating) return;
 
     if (e.key === "Escape" || e.key === "x" || e.key === "X") {
       if (this.menuMode !== "root") {
@@ -915,51 +927,73 @@
     this.els.logList.innerHTML = html;
   };
 
+  // E27: cancel a running reward reveal + forget the last rendered overlay state.
+  BattleUI.prototype._resetOverlayReveal = function () {
+    if (RPG.UI && RPG.UI.VictoryReveal) RPG.UI.VictoryReveal.cancel();
+    this._overlayKey = null;
+    this._overlayPhase = null;
+  };
+
   BattleUI.prototype._renderOverlay = function (engine) {
     var self = this;
     if (engine.phase !== "victory" && engine.phase !== "defeat") {
       this.els.overlay.classList.add("hidden");
+      this._resetOverlayReveal();
       return;
     }
+
+    // E27: rebuild the card only when the overlay really changed (a new victory/defeat).
+    // renderAll() runs many times while a battle resolves; without this guard every call
+    // would re-write the innerHTML and restart the staggered reveal (D51).
+    var overlayHidden = this.els.overlay.classList.contains("hidden");
+    var overlayKey = engine.phase === "victory" ? engine.rewards : engine;
+    if (!overlayHidden && this._overlayKey === overlayKey && this._overlayPhase === engine.phase) return;
+    this._resetOverlayReveal();
+    this._overlayKey = overlayKey;
+    this._overlayPhase = engine.phase;
 
     this.els.overlay.classList.remove("hidden");
     if (engine.phase === "victory") {
       var r = engine.rewards;
       var expRows = "";
       r.expResults.forEach(function (er) {
-        var lvlUp = er.newLevel > er.oldLevel
+        var levelled = er.newLevel > er.oldLevel;
+        var lvlUp = levelled
           ? ' <span class="lvl-up">LEVEL UP! Lv ' + er.oldLevel + " -> " + er.newLevel + "</span>"
           : " (Lv " + er.newLevel + ")";
         var learned = er.learnedSkills.length > 0
           ? ' <span class="learned-tag">Learned: ' + escapeHtml(er.learnedSkills.join(", ")) + "</span>"
           : "";
+        // E27 (D51): data-reveal-row = staggered reveal, data-count-to = EXP count-up,
+        // data-level-up = the level_up sound fires the moment this row appears.
         expRows +=
-          '<div class="reward-row">' +
+          '<div class="reward-row" data-reveal-row data-count-to="' + er.gainedExp + '"' + (levelled ? ' data-level-up="1"' : "") + ">" +
             "<span>" + escapeHtml(er.name) + (er.isActive ? "" : " <small>(Reserve)</small>") + "</span>" +
-            "<span>+" + er.gainedExp + " EXP" + lvlUp + learned + "</span>" +
+            '<span>+<span class="exp-num" data-exp-count>' + er.gainedExp + "</span> EXP" + lvlUp + learned + "</span>" +
           "</div>";
       });
 
       // Companion monster EXP (separate stream) + caught monster summary
       var monsterRows = "";
       ((r.expResults && r.expResults.monsterResults) || []).forEach(function (mr) {
-        var mLvlUp = mr.newLevel > mr.oldLevel
+        var mLevelled = mr.newLevel > mr.oldLevel;
+        var mLvlUp = mLevelled
           ? ' <span class="lvl-up">LEVEL UP! Lv ' + mr.oldLevel + " -> " + mr.newLevel + "</span>"
           : " (Lv " + mr.newLevel + ")";
         var mLearned = mr.learnedSkills.length > 0
           ? ' <span class="learned-tag">Learned: ' + escapeHtml(mr.learnedSkills.join(", ")) + "</span>"
           : "";
         monsterRows +=
-          '<div class="reward-row monster-row">' +
+          '<div class="reward-row monster-row" data-reveal-row data-count-to="' + mr.gainedExp + '"' + (mLevelled ? ' data-level-up="1"' : "") + ">" +
             "<span>" + escapeHtml(mr.name) + " <small>(Companion)</small></span>" +
-            "<span>+" + mr.gainedExp + " EXP" + mLvlUp + mLearned + "</span>" +
+            '<span>+<span class="exp-num" data-exp-count>' + mr.gainedExp + "</span> EXP" + mLvlUp + mLearned + "</span>" +
           "</div>";
       });
 
       var caughtHtml = "";
       if (r.caughtMonsters && r.caughtMonsters.length > 0) {
         caughtHtml =
-          '<div class="catch-reward-box">' +
+          '<div class="catch-reward-box" data-reveal-row>' +
             "<strong>Monsters Caught:</strong> " +
             r.caughtMonsters.map(function (cm) {
               return escapeHtml(cm.name) + " (Lv " + cm.level + ")";
@@ -972,7 +1006,7 @@
       if (r.loot) {
         var ipSk = RPG.Data.SKILLS[r.loot.ipSkillId];
         lootHtml =
-          '<div class="loot-box">' +
+          '<div class="loot-box" data-reveal-row>' +
             "<strong>Gear Obtained:</strong> " + escapeHtml(r.loot.name) + " (" + r.loot.slot + ")" +
             (ipSk ? " — Grants IP Skill <strong>" + escapeHtml(ipSk.name) + "</strong>" : "") +
           "</div>";
@@ -988,31 +1022,49 @@
         '<div class="reward-list">' + expRows + monsterRows + "</div>" +
         caughtHtml +
         lootHtml +
-        '<div class="overlay-actions">' +
-          '<button class="primary-btn" id="btn-return-world">' + escapeHtml(returnLabel) + "</button>" +
+        '<div class="overlay-actions overlay-actions-mid">' +
           '<button class="secondary-btn" id="btn-replay-enc">Fight Again</button>' +
+        "</div>" +
+        // E27 (D49): sticky footer — the reward list scrolls, these two never leave the screen.
+        '<div class="overlay-footer">' +
+          '<button class="primary-btn" id="btn-return-world">' + escapeHtml(returnLabel) + "</button>" +
+          '<button class="secondary-btn" id="btn-leave-combat">Leave Combat</button>' +
         "</div>";
 
       document.getElementById("btn-return-world").addEventListener("click", function () {
+        // E27: while rows are still appearing, the first press only completes the reveal.
+        if (RPG.UI && RPG.UI.VictoryReveal && RPG.UI.VictoryReveal.finish()) return;
+        self.app.returnToWorld(true);
+      });
+      document.getElementById("btn-leave-combat").addEventListener("click", function () {
+        self._resetOverlayReveal(); // Leave Combat skips the rest of the reveal
         self.app.returnToWorld(true);
       });
       document.getElementById("btn-replay-enc").addEventListener("click", function () {
+        self._resetOverlayReveal();
         self.app.startEncounter(self.app.currentEncounterId, true, self.app.activeBattleMeta);
       });
+
+      // D51: rows appear one by one ~140 ms apart, each EXP count-up ~400 ms, level_up sound
+      // at the moment a row with a LEVEL UP tag appears.
+      if (RPG.UI && RPG.UI.VictoryReveal) RPG.UI.VictoryReveal.start(this.els.overlayContent);
     } else {
       this.els.overlayContent.innerHTML =
         "<h2>Party Defeated</h2>" +
         '<p class="overlay-sub">Rest at Elcid Village Inn, refine your gear IP skills, and challenge the path again.</p>' +
-        '<div class="overlay-actions">' +
+        // E27 (D49): same card structure as victory — scrollable body + sticky footer.
+        '<div class="overlay-footer">' +
           '<button class="primary-btn" id="btn-wake-inn">Wake at Elcid Inn</button>' +
           '<button class="secondary-btn" id="btn-retry-defeat">Heal &amp; Retry</button>' +
         "</div>";
 
       document.getElementById("btn-wake-inn").addEventListener("click", function () {
+        self._resetOverlayReveal();
         self.app.world.recoverAtVillageInn();
         self.app.returnToWorld(false);
       });
       document.getElementById("btn-retry-defeat").addEventListener("click", function () {
+        self._resetOverlayReveal();
         self.app.startEncounter(self.app.currentEncounterId, true, self.app.activeBattleMeta);
       });
     }
@@ -1043,11 +1095,16 @@
         : "";
       var toggleDisabled = inCombat || (isLeader && leaderLocked); // a locked leader cannot leave slot 1
       var isSel = self.selectedRosterHeroId === hid;
+      // E14 (D55/D56): the bust portrait heads every roster row (20x20 crop, x4).
+      var bustHtml = RPG.Render && RPG.Render.Portraits ? RPG.Render.Portraits.heroPortraitHtml(h, ps) : "";
       rosterHtml +=
         '<div class="roster-item ' + (isSel ? "is-selected" : "") + '" data-select-hero="' + hid + '">' +
-          "<div>" +
-            "<strong>" + escapeHtml(h.name) + "</strong>" + leaderBadge +
-            '<div class="roster-sub">Lv ' + h.level + " · " + escapeHtml(h.role) + " · HP " + h.hp + "</div>" +
+          '<div class="roster-main">' +
+            (bustHtml ? '<div class="portrait-frame">' + bustHtml + "</div>" : "") +
+            "<div>" +
+              "<strong>" + escapeHtml(h.name) + "</strong>" + leaderBadge +
+              '<div class="roster-sub">Lv ' + h.level + " · " + escapeHtml(h.role) + " · HP " + h.hp + "</div>" +
+            "</div>" +
           "</div>" +
           '<button class="toggle-party-btn ' + (isActive ? "active" : "") + '" data-toggle-hero="' + hid + '"' + (toggleDisabled ? " disabled" : "") + ">" +
             (isActive ? "Active" : "Reserve") +
@@ -1104,15 +1161,23 @@
       var cStats = RPG.Engine.Party.computeMonsterStats(companion);
       var cStanceId = RPG.Engine.Party.getCompanionStance(companion);
       var cStanceLabel = cStanceId.charAt(0).toUpperCase() + cStanceId.slice(1);
+      // E14 (D58): the companion card carries a FRONT-view monster portrait
+      // through the same shared module (an inspect card, facing the player).
+      var companionPortrait = monsterPortraitHtml(cSpecies, "front");
       monsterSlotHtml =
         '<div class="monster-slot-card is-filled">' +
           "<strong>5th Slot: Companion</strong>" +
-          '<div class="monster-slot-main">' +
-            '<span class="monster-slot-name">' + escapeHtml(companion.name) + "</span>" +
-            '<span class="monster-slot-meta">Lv ' + companion.level + (cSpecies ? " · " + escapeHtml(cSpecies.role) : "") + "</span>" +
+          '<div class="companion-card-row">' +
+            (companionPortrait ? '<div class="portrait-frame is-monster">' + companionPortrait + "</div>" : "") +
+            '<div class="companion-card-info">' +
+              '<div class="monster-slot-main">' +
+                '<span class="monster-slot-name">' + escapeHtml(companion.name) + "</span>" +
+                '<span class="monster-slot-meta">Lv ' + companion.level + (cSpecies ? " · " + escapeHtml(cSpecies.role) : "") + "</span>" +
+              "</div>" +
+              '<div class="monster-slot-els">' + elementChipsHtml(cSpecies) + "</div>" +
+              '<div class="monster-slot-bars">HP ' + companion.hp + "/" + cStats.maxHp + " · MP " + companion.mp + "/" + cStats.maxMp + "</div>" +
+            "</div>" +
           "</div>" +
-          '<div class="monster-slot-els">' + elementChipsHtml(cSpecies) + "</div>" +
-          '<div class="monster-slot-bars">HP ' + companion.hp + "/" + cStats.maxHp + " · MP " + companion.mp + "/" + cStats.maxMp + "</div>" +
           '<div class="monster-slot-foot">Stance ' + escapeHtml(cStanceLabel) + " · Stable " + stableCount + "/" + RPG.Engine.Party.getStableCap() +
             ' · <button class="link-btn" data-open-monsters="1">Manage in Monsters [N]</button></div>' +
         "</div>";

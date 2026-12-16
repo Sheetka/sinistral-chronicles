@@ -1,0 +1,159 @@
+(function (RPG) {
+  RPG.Render = RPG.Render || {};
+
+  // =========================================================================
+  // E14 — HERO PORTRAITS (D55 / D56 / D58) — the ONE shared portrait module.
+  // Contract: docs/STYLE_GUIDE.md §3.
+  //  - Crop, don't redraw: the 20x20 top-centre block of the hero's DOWN-facing
+  //    32x40 world sprite, scaled x4 nearest-neighbour -> 80x80 CSS px.
+  //  - The frame is CSS (.portrait-frame, styles.css) — the bitmap stays frame-less.
+  //  - The look resolves ONLY through Avatar.getHeroVisual(hero, partyState), so
+  //    created avatars (E10b) and equipped gear (E11) show up for free.
+  //  - Taint-safe: toDataURL() throws on a tainted canvas -> try/catch, "".
+  //    We cache the returned data-URL STRING, never the canvas.
+  //  - monsterPortraitHtml moved here out of battleUI.js (D58: no second copy).
+  // =========================================================================
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // D55 constants — exported so the smoke test can pin the contract.
+  var BUST = {
+    srcW: 32,                // buildHeroDirectionalCanvas width (sprites.js:102)
+    srcH: 40,                // buildHeroDirectionalCanvas height
+    crop: 20,                // 20x20 bust block
+    offsetX: 6,              // top-CENTRE: (32 - 20) / 2 = 6 -> cols 6..25
+    offsetY: 0,              // rows 0..19 (the bust)
+    scale: 4,                // nearest-neighbour x4
+    out: 80                  // 80 x 80 CSS px
+  };
+
+  var urlCache = {}; // data-URL strings only (never canvases)
+
+  function toDataUrl(canvas) {
+    if (!canvas || typeof canvas.toDataURL !== "function") return "";
+    try {
+      return canvas.toDataURL();
+    } catch (err) {
+      return ""; // tainted canvas (cross-origin SPRITE_OVERRIDES) -> no portrait
+    }
+  }
+
+  // Mirrors Sprites' paletteHash (sprites.js:1013): the portrait cache key must
+  // change whenever the drawn bust would change — hair / cloak / armor / accent /
+  // hood / skin / archetype / body + the E11 gear fields. Add new look-affecting
+  // palette fields to BOTH hashes.
+  function lookSignature(palette) {
+    if (!palette) return "";
+    return [
+      palette.hair || "",
+      palette.cloak || "",
+      palette.armor || "",
+      palette.accent || "",
+      palette.hood ? "1" : "0",
+      palette.skin || "",
+      palette.archetype || "",
+      palette.body || "",
+      palette.gearWeapon || "",
+      palette.gearArmor || "",
+      palette.gearAccessory || ""
+    ].join("|");
+  }
+
+  function makeCanvas(width, height) {
+    if (typeof document === "undefined" || !document.createElement) return null;
+    var canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  }
+
+  // -------------------------------------------------------------------------
+  // HERO PORTRAIT (D55) — 20x20 bust crop of the down-facing world sprite, x4.
+  // Returns a data-URL string, or "" when a canvas / sprite layer is missing.
+  // -------------------------------------------------------------------------
+  function heroPortraitUrl(hero, partyState) {
+    if (!hero) return "";
+    if (!RPG.Render.Sprites || !RPG.Render.Sprites.getDirectionalSprite) return "";
+    if (!RPG.Engine.Avatar || !RPG.Engine.Avatar.getHeroVisual) return "";
+
+    var visual = RPG.Engine.Avatar.getHeroVisual(hero, partyState);
+    var key = "hero:" + visual.spriteKey + ":" + lookSignature(visual.palette);
+    if (Object.prototype.hasOwnProperty.call(urlCache, key)) return urlCache[key];
+
+    var url = "";
+    try {
+      // getDirectionalSprite(spriteKey, dir, frame, palette) — sprites.js:1056.
+      var sprite = RPG.Render.Sprites.getDirectionalSprite(visual.spriteKey, "down", 0, visual.palette);
+      if (sprite && sprite.width >= BUST.offsetX + BUST.crop && sprite.height >= BUST.offsetY + BUST.crop) {
+        var canvas = makeCanvas(BUST.out, BUST.out);
+        var ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+        if (ctx) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(
+            sprite,
+            BUST.offsetX, BUST.offsetY, BUST.crop, BUST.crop,
+            0, 0, BUST.out, BUST.out
+          );
+          url = toDataUrl(canvas);
+        }
+      }
+    } catch (err) {
+      url = "";
+    }
+    // Only cache successes: a late-loaded PNG override (SPRITE_OVERRIDES) can
+    // still fill the portrait in on a later render.
+    if (url) urlCache[key] = url;
+    return url;
+  }
+
+  // <img> only — the brass frame is the caller's .portrait-frame wrapper (CSS).
+  function heroPortraitHtml(hero, partyState) {
+    var src = heroPortraitUrl(hero, partyState);
+    if (!src) return "";
+    return '<img class="hero-portrait" src="' + src + '" alt="' + escapeHtml((hero && hero.name) || "Hero") + '" />';
+  }
+
+  // -------------------------------------------------------------------------
+  // MONSTER PORTRAIT (moved out of battleUI.js:23-36 — D58). view: "front" | "back".
+  // -------------------------------------------------------------------------
+  function monsterPortraitUrl(species, view) {
+    if (!species || !species.spriteKey) return "";
+    if (!RPG.Render.Sprites || !RPG.Render.Sprites.getSprite) return "";
+
+    var safeView = view === "back" ? "back" : "front";
+    var key = "mon:" + species.spriteKey + ":" + safeView;
+    if (Object.prototype.hasOwnProperty.call(urlCache, key)) return urlCache[key];
+
+    var url = "";
+    try {
+      var canvas = RPG.Render.Sprites.getSprite(species.spriteKey, species.palette, "idle", safeView);
+      url = toDataUrl(canvas);
+    } catch (err) {
+      url = "";
+    }
+    if (url) urlCache[key] = url;
+    return url;
+  }
+
+  function monsterPortraitHtml(species, view) {
+    var src = monsterPortraitUrl(species, view);
+    if (!src) return "";
+    return '<img class="monster-portrait" src="' + src + '" alt="' + escapeHtml((species && species.name) || "Monster") + '" />';
+  }
+
+  RPG.Render.Portraits = {
+    BUST: BUST,
+    heroPortraitUrl: heroPortraitUrl,
+    heroPortraitHtml: heroPortraitHtml,
+    monsterPortraitUrl: monsterPortraitUrl,
+    monsterPortraitHtml: monsterPortraitHtml,
+    clearCache: function () {
+      urlCache = {};
+    }
+  };
+})((window.RPG = window.RPG || {}));

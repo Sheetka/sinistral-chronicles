@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 7,
-    patch: 1,
+    patch: 3,
     stage: "alpha",
     build: "001",
-    codename: "Gothic Resonance",
-    tag: "v0.7.1-alpha.001",
-    label: "v0.7.1-alpha.001 (Alpha)"
+    codename: "Spoils of the Slain",
+    tag: "v0.7.3-alpha.001",
+    label: "v0.7.3-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
