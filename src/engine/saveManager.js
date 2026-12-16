@@ -4,13 +4,13 @@
   // Save persistence (Promise-based, zero dependencies, durable-only snapshots).
   // - Fixed storage key across releases; the envelope carries schema + gameVersion + revision.
   // - SAVE_POLICY decides when an old save is treated as stale:
-  //     "reset-on-any-version"   -> full RPG.VERSION.tag must match (current)
-  //     "reset-on-schema-change" -> only the envelope schema must match (future option)
+  //     "reset-on-any-version"   -> full RPG.VERSION.tag must match
+  //     "reset-on-schema-change" -> only the envelope schema must match (current since v0.7.0, schema 2)
   // - STALE_SAVE_POLICY decides what happens to a stale save: "delete" (current) | "keep".
   var SAVE_KEY = "sinistral.save.v1";
   var SAVE_BACKUP_KEY = "sinistral.save.v1.backup";
-  var SAVE_SCHEMA = 1;
-  var SAVE_POLICY = "reset-on-any-version";
+  var SAVE_SCHEMA = 2; // E8: meta.lifeSkills + meta.gathering joined the envelope (D6)
+  var SAVE_POLICY = "reset-on-schema-change";
   var STALE_SAVE_POLICY = "delete";
 
   var storageBackend = null;
@@ -148,9 +148,10 @@
         world: snapshot.world,
         // E10a — game-level meta (mode + campaign drawer) sits beside the party,
         // never inside it: E3's run state must survive a party swap.
+        // E8 adds meta.lifeSkills (per-hero skill state) + meta.gathering (idle session).
         meta: (snapshot.meta && typeof snapshot.meta === "object")
           ? snapshot.meta
-          : { mode: "campaign", campaignParty: null }
+          : { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null }
       };
       if (prev) writeRaw(SAVE_BACKUP_KEY, prevRaw);
       var ok = writeRaw(SAVE_KEY, JSON.stringify(envelope));

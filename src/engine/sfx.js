@@ -8,8 +8,8 @@
   // Everything here is a silent no-op when there is no window / AudioContext / localStorage
   // (the smoke test runs inside a bare vm sandbox). Nothing in this module ever throws.
   //
-  // Mute + volume persist under their own key so the SAVE_POLICY "reset-on-any-version"
-  // wipe of sinistral.save.v1 never resets a player's sound preference.
+  // Mute + volume persist under their own key so a save-schema wipe of sinistral.save.v1
+  // (SAVE_POLICY "reset-on-schema-change" since v0.7.0) never resets a player's sound preference.
 
   var STORAGE_KEY = "sinistral.settings.v1";
 

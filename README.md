@@ -1,4 +1,4 @@
-# Sinistral Chronicles — Prototype (`v0.6.6-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.7.0-alpha.001`)
 
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
@@ -19,6 +19,7 @@ Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<mino
 - `v0.6.4-alpha.001` — **Leader & avatar model (E10a) + item catalog (E9)**: Character 1 = leader = `activeIds[0]` (`leaderId` / `leaderLocked`; campaign locked to Kael) with a "★ Leader" badge in the Party modal, `src/engine/avatar.js` (`getHeroTemplate` / `getHeroVisual` / `createAvatar`), `src/data/characterParts.js` (body · skin · hair · cloak · armor · accent · archetype tables — 6 archetypes mirroring the lore heroes), authoritative archetypes + per-avatar skin colors in the sprite layer, a top-level `meta` save block plus a Dev Tools **Game Mode** switch (the campaign party goes into a save drawer, a fresh endgame party with one randomly generated Character 1 starts, switching back restores it exactly), and `src/data/itemCatalog.js` as a read-only catalog over gear + items
 - `v0.6.5-alpha.001` — **Gear visible on sprites (E11)**: new `src/render/gearLayers.js` draws the **equipped** gear on the hero — 9 per-item weapon silhouettes (sword · greatsword · dagger · rod · bow · spear · halberd · censer · katana) that replace the archetype weapon, 4 armor torso overlays (plate · robe · vest · mail) and 4 accessory emblems (harp · ring · crest · sigil) — on both the 32×40 overworld sprite (all four facings) and the 44×52 battle sprite (idle / attack / cast); `Avatar.getHeroVisual(hero, partyState)` resolves gear instance uids through the party inventory onto the palette and `paletteHash` keys on gear so the sprite cache refreshes the moment you equip or unequip
 - `v0.6.6-alpha.001` — **Companion auto-battle + intent preview (E15)**: the Companion (the 5th-slot party member; a wild species is still a *monster*) now **acts on its own** — its turn gets its own `companion_turn` phase and resolves automatically 460 ms after it comes up, so you never pick its command. A single **`NEXT · <move> → <target>`** pill on its unit card telegraphs the action it committed to at **round start** (it only re-plans if that plan became unusable, e.g. the target died). A **pre-battle stance** saved on the companion decides the plan: **Aggressive** (strongest affordable attack, area moves only vs 2+ foes), **Guard** (heals itself ≤60% HP, Defends ≤40%, self-buffs when healthy, never attacks) or **Support** (heals/buffs the party first, attacks only when nobody needs help) — picked in **Monsters (`N`) → Active Companion** and locked while a battle runs
+- `v0.7.0-alpha.001` — **Alefia's Bounty — Life Skills & Idle Gathering (E8)**: the Skills modal (`K`) is live. Three life skills — **Woodcutting · Mining · Fishing** (cap 10, `xpToNext = 50 + level*25`, yield `1 + floor(level/4)`) — train by interacting with **nodes in the instances**: `O` **Oak Tree** (3.0 s · 10 XP · `oak_log` + 10 % `amber_resin`), `C` **Copper Vein** (3.5 s · 14 XP · `copper_ore` + 10 % `rough_gem`), `X` **Sinistral Crystal Vein** (3.5 s · 25 XP · `sinistral_crystal`, 3 in Sinistral Peak) and `F` **Fishing Spot** (4.0 s · 12 XP · `river_trout` + 12 % `pale_carp`, river ripples in Elcid Village + the Whispering Woods bridge). One interact starts a **continuous cycle** that repeats until you move, interact elsewhere, enter a battle/portal or press **Stop** (new top-bar pill next to the location crest, click = Stop) — a modal only pauses it. Nodes never deplete and every active hero earns the same XP. Every harvest rolls the party bag (shared) — new `category: "resource"` items in `src/data/items.js`. **Offline idle**: closing the tab keeps producing at **25 % of the rate for up to 8 h**; the yield + XP is paid out (and logged) on the next boot, and the session resumes only if the hero still stands next to that node. State lives in the top-level `meta` (`meta.lifeSkills` per hero, `meta.gathering`), **`SAVE_SCHEMA` 1 → 2** with **`SAVE_POLICY = "reset-on-schema-change"`** (the v0.6.6 save is wiped once; from now on tag bumps keep saves). New `src/data/lifeSkills.js`, `src/engine/lifeSkills.js`, `src/ui/skillsUI.js`; the node art is redrawn (oak tree, copper-flecked boulder, crystal spire, water ripples)
 
 ## How to Play
 
@@ -34,10 +35,10 @@ Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No ins
 ## Project Structure (Engine-Agnostic Core)
 
 - `src/version.js` — Semantic pre-release version metadata (`RPG.VERSION`).
-- `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `itemCatalog.js`, `heroes.js`, `characterParts.js`, `monsters.js`, `enemies.js`, `worldMaps.js`, `lore.js`).
-- `src/engine/` — Pure JS combat math (`formulas.js`), hero templates & avatar visuals (`avatar.js`), party/gear/Global Bag (`party.js`), turn-based combat (`battleEngine.js`), strict 4-directional tile-grid world/instance simulation (`worldEngine.js`), save handling (`saveManager.js`), and zero-asset WebAudio sound effects (`sfx.js`).
+- `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `lifeSkills.js`, `itemCatalog.js`, `heroes.js`, `characterParts.js`, `monsters.js`, `enemies.js`, `worldMaps.js`, `lore.js`).
+- `src/engine/` — Pure JS combat math (`formulas.js`), hero templates & avatar visuals (`avatar.js`), party/gear/Global Bag (`party.js`), life-skill curves/harvest/offline math (`lifeSkills.js`), turn-based combat (`battleEngine.js`), strict 4-directional tile-grid world/instance simulation (`worldEngine.js`), save handling (`saveManager.js`), and zero-asset WebAudio sound effects (`sfx.js`).
 - `src/render/` — 4-directional pixel sprite bank (`sprites.js`), SNES tile-grid Overworld & Instance renderer (`worldCanvas.js`), and 2.5D Diorama + Debug View battle renderer (`battleCanvas.js`).
-- `src/ui/` — Unified Main Bar, hover-expand combat menu, centered overlay modals (Bag, Party, Monsters, Skills, Map, Dev Tools), and Combat HUD (`battleUI.js`).
+- `src/ui/` — Unified Main Bar, hover-expand combat menu, centered overlay modals (Bag, Party, Monsters, Skills, Map, Dev Tools), the Life Skills modal body (`skillsUI.js`), and Combat HUD (`battleUI.js`).
 - `scripts/smoke-test.js` — Zero-dependency Node.js smoke test suite.
 - `docs/ADDING_MONSTERS.md` — Authoring SOP / definition-of-done checklist for new companion monsters.
 
@@ -48,6 +49,15 @@ Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No ins
 - During battle, any **hero** can use the **★ Catch** command (`C`) on a weakened wild monster. Odds are tension-first: low at full HP, higher when the target is damaged, Stunned or Poisoned (hard cap 95%). Bosses cannot be caught.
 - Caught monsters join the stable at Lv 1 and level on their own EXP stream. Open **Monsters (`N`)** to inspect, swap the companion, or view the bestiary (`???` until discovered).
 - **Dev Tools** has an Easy Catch toggle (session only) that makes every catch succeed.
+
+## Life Skills & Idle Gathering
+
+- Walk next to a node in an instance and interact (`E`, or tap the node): **`O` Oak Tree** (Woodcutting), **`C` Copper Vein** and **`X` Sinistral Crystal Vein** (Mining), **`F` Fishing Spot** (Fishing — the ripples in Elcid's river and beside the Whispering Woods bridge).
+- The cycle repeats on its own (3.0 s · 3.5 s · 3.5 s · 4.0 s) and keeps producing until you **move away, interact elsewhere, enter a battle/portal, or press Stop** (the new top-bar pill next to the location crest is clickable, and so is the Stop button in the modal). An open modal pauses the timer — it never cancels it.
+- Every harvest puts the resources into the **Global Bag** (`B`) and awards the same XP to **all four active heroes**. Levels go to 10; the harvest yield grows at Lv 4 and Lv 8.
+- **Offline:** close the tab while gathering and the node keeps working at 25 % of the rate for up to 8 hours. The next time you load the save the yield and XP are granted (and logged), and the session resumes only if your hero still stands next to that node.
+- **Skills modal (`K`):** hero tabs, a card per skill (level, XP bar, yield, where to gather), the live session line with Stop, plus a Dev Tools row to grant XP / bump a level.
+- **Dev-only note:** the save policy is now `reset-on-schema-change` (schema 2) — the v0.6.6 save is reset once at `v0.7.0`, and later version bumps keep your progress. A save from an older schema is wiped on boot.
 
 ## Audio
 

@@ -2344,5 +2344,18 @@ input[type="range"] {
   }
 }
 
+/* --- E8: top-bar gathering pill (reuses .location-pill; click = Stop) --- */
+button.gather-pill {
+  cursor: pointer;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #f3e2b8;
+  border-color: var(--brass);
+}
+button.gather-pill:hover {
+  color: #fff4d6;
+  border-color: #ecd08f;
+  box-shadow: 0 0 8px rgba(201, 162, 94, 0.3);
+}
+
 
 

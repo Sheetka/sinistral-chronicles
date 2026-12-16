@@ -42,6 +42,7 @@ var coreScripts = [
   "src/data/skills.js",
   "src/data/gear.js",
   "src/data/items.js",
+  "src/data/lifeSkills.js",
   "src/data/itemCatalog.js",
   "src/data/heroes.js",
   "src/data/monsters.js",
@@ -52,6 +53,7 @@ var coreScripts = [
   "src/engine/formulas.js",
   "src/engine/avatar.js",
   "src/engine/party.js",
+  "src/engine/lifeSkills.js",
   "src/engine/battleEngine.js",
   "src/engine/worldEngine.js",
   "src/engine/saveManager.js",
@@ -680,19 +682,27 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(worldBack.currentInstanceId, "instance_woods", "Restored instance id should match");
     assert.strictEqual(worldBack.defeatedMonstersByInstance.instance_woods.fake_wolf, true, "Defeated monsters should round-trip");
 
-    // 8b. Stale version (reset-on-any-version)
+    // 8b. Schema-change policy (D6, v0.7.0): a different game version still loads,
+    //     a different schema is what makes a save stale.
     var stale = JSON.parse(saveStorage.getItem(saves.KEY));
     stale.gameVersion = "v0.0.1-alpha.001";
     saveStorage.setItem(saves.KEY, JSON.stringify(stale));
     return saves.peek();
   })
   .then(function (info) {
-    assert.strictEqual(info.exists, true, "Stale save should still exist");
-    assert.strictEqual(info.compatible, false, "An older-version save must be incompatible");
+    assert.strictEqual(info.exists, true, "Older-version save should still exist");
+    assert.strictEqual(info.compatible, true, "reset-on-schema-change: an older gameVersion stays compatible");
     return saves.load();
   })
   .then(function (res) {
-    assert.strictEqual(res.ok, false, "load() must refuse a stale-version save");
+    assert.strictEqual(res.ok, true, "load() must accept an older-version save under reset-on-schema-change");
+    var oldSchema = JSON.parse(saveStorage.getItem(saves.KEY));
+    oldSchema.schema = 1;
+    saveStorage.setItem(saves.KEY, JSON.stringify(oldSchema));
+    return saves.load();
+  })
+  .then(function (res) {
+    assert.strictEqual(res.ok, false, "load() must refuse a save from an older schema");
     assert.strictEqual(res.reason, "stale_version", "Refusal reason should be stale_version");
     return saves.clear();
   })
@@ -814,7 +824,174 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       });
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), instances, save/load, WebAudio SFX, the leader/avatar model and gear-on-sprites verified.");
+    // 11a. Life Skills & Idle Gathering (E8) — tables, curves, normalize, xp gain
+    var LS = RPG.Engine.LifeSkills;
+    var LSData = RPG.Data.LIFE_SKILLS;
+    assert.ok(LS && LSData, "E8: LifeSkills engine + data tables must exist");
+    assert.strictEqual(LSData.SKILLS.length, 3, "E8: three life skills (woodcutting, mining, fishing)");
+    ["O", "C", "X", "F"].forEach(function (glyph) {
+      var node = LS.getNode(glyph);
+      assert.ok(node, "E8: node glyph " + glyph + " must resolve");
+      assert.ok(RPG.Data.ITEMS[node.itemId], "E8: node " + glyph + " item '" + node.itemId + "' must exist in ITEMS");
+      if (node.rareItemId) assert.ok(RPG.Data.ITEMS[node.rareItemId], "E8: rare '" + node.rareItemId + "' must exist in ITEMS");
+    });
+    ["oak_log", "amber_resin", "copper_ore", "rough_gem", "sinistral_crystal", "river_trout", "pale_carp"].forEach(function (iid) {
+      assert.ok(RPG.Data.ITEMS[iid] && RPG.Data.ITEMS[iid].category === "resource", "E8: resource item " + iid + " must exist");
+    });
+    assert.strictEqual(LS.maxLevel(), 10, "E8: skill cap is 10");
+    assert.strictEqual(LS.xpToNext(1), 75, "E8: xpToNext(1) = 50 + 25");
+    assert.strictEqual(LS.xpToNext(9), 275, "E8: xpToNext(9) = 50 + 9*25");
+    assert.strictEqual(LS.yieldFor(1), 1, "E8: yield L1 = 1");
+    assert.strictEqual(LS.yieldFor(4), 2, "E8: yield L4 = 2");
+    assert.strictEqual(LS.yieldFor(8), 3, "E8: yield L8 = 3");
+    assert.strictEqual(LS.yieldFor(10), 3, "E8: yield L10 = 3");
+
+    // Defensive normalize: junk never throws, roster heroes always get entries, values clamp.
+    var pE8 = RPG.Engine.Party.createInitialPartyState();
+    assert.doesNotThrow(function () { LSData.normalize("junk", pE8); LSData.normalize({ kael: { woodcutting: "x" } }, null); });
+    var st = LSData.createInitial(pE8);
+    pE8.activeIds.forEach(function (hid) {
+      assert.strictEqual(st[hid].woodcutting.level, 1, "E8: fresh hero starts at level 1");
+      assert.strictEqual(st[hid].woodcutting.xp, 0, "E8: fresh hero starts at 0 xp");
+    });
+    var capped = LSData.normalize({ kael: { woodcutting: { level: 99, xp: 500 }, mining: { level: 0, xp: -5 } } }, pE8);
+    assert.strictEqual(capped.kael.woodcutting.level, 10, "E8: normalize clamps level to the cap");
+    assert.strictEqual(capped.kael.woodcutting.xp, 0, "E8: a capped skill holds 0 xp");
+    assert.strictEqual(capped.kael.mining.level, 1, "E8: normalize floors level at 1");
+    assert.strictEqual(capped.kael.mining.xp, 0, "E8: normalize floors xp at 0");
+
+    // gainXp: every active hero earns the same xp and levels up together (L2 needs 75).
+    var st2 = LSData.createInitial(pE8);
+    var gain = LS.gainXp(st2, pE8.activeIds, "woodcutting", 80);
+    assert.strictEqual(gain.levelUps.length, 4, "E8: all 4 active heroes level up together");
+    pE8.activeIds.forEach(function (hid) {
+      assert.strictEqual(st2[hid].woodcutting.level, 2, "E8: hero is level 2 after 80 xp");
+      assert.strictEqual(st2[hid].woodcutting.xp, 5, "E8: leftover xp carries over");
+    });
+    LS.gainXp(st2, pE8.activeIds, "woodcutting", 100000);
+    assert.strictEqual(st2.kael.woodcutting.level, 10, "E8: gainXp stops at the cap");
+    assert.strictEqual(st2.kael.woodcutting.xp, 0, "E8: capped skill burns further xp");
+  })
+  .then(function () {
+    // 11b. Roll + harvest + offline accrual (deterministic rng)
+    var LS = RPG.Engine.LifeSkills;
+    var LSData = RPG.Data.LIFE_SKILLS;
+    var pE8 = RPG.Engine.Party.createInitialPartyState();
+    var oak = LS.getNode("O");
+    assert.strictEqual(LS.rollHarvest(oak, 1, function () { return 0.01; }).rareItemId, "amber_resin", "E8: rng < 10 % drops the rare");
+    assert.strictEqual(LS.rollHarvest(oak, 1, function () { return 0.5; }).rareItemId, null, "E8: rng >= 10 % is a plain yield");
+    var st3 = LSData.createInitial(pE8);
+    var ev = LS.applyHarvest(pE8, st3, pE8.activeIds, oak, function () { return 0.5; });
+    assert.strictEqual(ev.type, "gather_yield", "E8: applyHarvest emits a gather_yield event");
+    assert.strictEqual(ev.itemId, "oak_log", "E8: oak tree yields an oak log");
+    assert.strictEqual(ev.qty, 1, "E8: level 1 yields 1 per harvest");
+    assert.strictEqual(pE8.bag.oak_log, 1, "E8: the log lands in the shared party bag");
+    assert.strictEqual(st3[pE8.activeIds[0]].woodcutting.xp, 10, "E8: woodcutting awards 10 xp");
+
+    var nowMs = Date.now();
+    var off = LS.resolveOffline({ glyph: "O", lastTickAt: nowMs - 3600 * 1000 }, nowMs, 1, function () { return 0.5; });
+    assert.strictEqual(off.cycles, 300, "E8: 1 h away at 25 % = 300 three-second cycles");
+    assert.strictEqual(off.qty, 300, "E8: offline yield is cycles * yieldFor(level)");
+    assert.strictEqual(off.xp, 3000, "E8: offline xp matches the live rate");
+    assert.strictEqual(off.capped, false, "E8: 1 h is not capped");
+    var longOff = LS.resolveOffline({ glyph: "O", lastTickAt: nowMs - 100 * 3600 * 1000 }, nowMs, 1, function () { return 0.5; });
+    assert.strictEqual(longOff.capped, true, "E8: more than 8 h is capped");
+    assert.strictEqual(longOff.seconds, 28800, "E8: the cap is 8 h real time");
+    assert.strictEqual(longOff.cycles, 2400, "E8: capped offline cycles = 8 h * 25 % / 3 s");
+    assert.strictEqual(LS.resolveOffline({ glyph: "O", lastTickAt: nowMs - 500 }, nowMs, 1, function () { return 0.5; }).cycles, 0, "E8: half a second away yields nothing");
+    assert.strictEqual(LS.resolveOffline({ glyph: "Z" }, nowMs, 1), null, "E8: unknown glyph resolves to null");
+
+    // Shared fixtures for 11c (world session + save round-trip).
+    var pW = RPG.Engine.Party.createInitialPartyState();
+    var w = new RPG.Engine.TileWorldEngine(pW);
+    var stW = LSData.createInitial(pW);
+    w.lifeSkillsState = stW;
+    w.enterInstance("instance_elcid");
+    w._initPartyChain(2, 2, "right"); // right next to the river Fishing Spot at (3,2)
+    global.__smokeE8 = { w: w, pW: pW, stW: stW, nowMs: nowMs };
+    assert.ok(global.__smokeE8, "E8: world fixtures ready");
+  })
+  .then(function () {
+    // 11c. World session: interact starts a continuous cycle, the tick pays out, a modal pauses,
+    //      and walking away cancels without a partial yield.
+    var LSData = RPG.Data.LIFE_SKILLS;
+    var fix = global.__smokeE8;
+    var w = fix.w;
+    var pW = fix.pW;
+    var stW = fix.stW;
+    var nowMs = fix.nowMs;
+    assert.strictEqual(w.getTileChar(3, 2), "F", "E8: Elcid Village has the fishing spot at (3,2)");
+    assert.strictEqual(w.isTileWalkable(3, 2), false, "E8: nodes are blocked tiles");
+    var startEv = w.interact();
+    assert.ok(startEv && startEv.type === "gather_start", "E8: interacting with a node starts a gathering session");
+    assert.strictEqual(w.gathering.skillId, "fishing", "E8: the F node trains fishing");
+    assert.strictEqual(w.update(2.0), null, "E8: no yield before the 4.0 s fishing cycle completes");
+    assert.ok(w.gatherProgress > 1.9, "E8: the timer ticks while the world updates");
+    var yieldEv = w.update(2.0);
+    assert.ok(yieldEv && yieldEv.type === "gather_yield", "E8: the cycle completes and yields");
+    assert.strictEqual(yieldEv.itemId, "river_trout", "E8: the fishing spot yields a river trout");
+    assert.strictEqual(pW.bag.river_trout, 1, "E8: the trout lands in the party bag");
+    assert.strictEqual(stW[pW.activeIds[0]].fishing.xp, 12, "E8: fishing awards 12 xp to the active heroes");
+    var beforePause = w.gatherProgress;
+    assert.strictEqual(w.update(9.0, null, { modalOpen: true }), null, "E8: a modal pauses the timer");
+    assert.strictEqual(w.gatherProgress, beforePause, "E8: the paused timer does not advance");
+    assert.ok(w.gathering, "E8: a modal never cancels the session");
+    assert.strictEqual(w._tryStartStep("down"), null, "E8: walking away is allowed");
+    assert.strictEqual(w.gathering, null, "E8: moving cancels the session");
+    assert.strictEqual(pW.bag.river_trout, 1, "E8: cancelling awards no partial yield");
+    assert.strictEqual(w.canGatherAt(3, 2), false, "E8: no longer adjacent to the node");
+    assert.strictEqual(w.startGathering("O", 3, 2), false, "E8: nodes only exist where their glyph is");
+
+    // Node placement + rectangular grids.
+    function countGlyph(iid, ch) {
+      return RPG.Data.INSTANCES[iid].grid.join("").split(ch).length - 1;
+    }
+    assert.strictEqual(countGlyph("instance_woods", "O"), 3, "E8: Whispering Woods keeps 3 oak trees");
+    assert.strictEqual(countGlyph("instance_woods", "C"), 2, "E8: Whispering Woods keeps 2 copper veins");
+    assert.strictEqual(countGlyph("instance_woods", "F"), 2, "E8: Whispering Woods gets 2 fishing spots");
+    assert.strictEqual(countGlyph("instance_elcid", "F"), 2, "E8: Elcid Village gets 2 fishing spots");
+    assert.strictEqual(countGlyph("instance_tower", "X"), 3, "E8: Sinistral Peak gets 3 crystal veins");
+    assert.strictEqual(countGlyph("instance_tower", "C"), 2, "E8: Sinistral Peak keeps 2 copper veins");
+    ["instance_elcid", "instance_woods", "instance_tower"].forEach(function (iid) {
+      var m = RPG.Data.INSTANCES[iid];
+      m.grid.forEach(function (row) {
+        assert.strictEqual(row.length, m.cols, "E8: " + iid + " rows stay rectangular");
+      });
+    });
+
+    // Save policy (D6) + meta.lifeSkills / meta.gathering round-trip.
+    assert.strictEqual(saves.SCHEMA, 2, "E8 (D6): SAVE_SCHEMA is 2");
+    assert.strictEqual(saves.SAVE_POLICY, "reset-on-schema-change", "E8 (D6): the save policy is schema-based");
+    return saves.clear()
+      .then(function () {
+        return saves.save({
+          party: RPG.Engine.Party.serialize(pW),
+          world: w.serialize(),
+          meta: {
+            mode: "campaign",
+            campaignParty: null,
+            lifeSkills: stW,
+            gathering: { glyph: "F", skillId: "fishing", tx: 3, ty: 2, instanceId: "instance_elcid", startedAt: nowMs, lastTickAt: nowMs }
+          }
+        });
+      })
+      .then(function (res) {
+        assert.strictEqual(res.ok, true, "E8: a save with lifeSkills + gathering succeeds");
+        return saves.load();
+      })
+      .then(function (res) {
+        assert.strictEqual(res.ok, true, "E8: the E8 save loads");
+        var meta = res.envelope.meta;
+        assert.ok(meta.lifeSkills[pW.activeIds[0]].fishing, "E8: meta.lifeSkills round-trips");
+        assert.strictEqual(meta.lifeSkills[pW.activeIds[0]].fishing.xp, 12, "E8: skill xp round-trips");
+        assert.strictEqual(meta.gathering.glyph, "F", "E8: meta.gathering round-trips");
+        var rehydrated = LSData.normalize(undefined, RPG.Engine.Party.createInitialPartyState());
+        assert.strictEqual(rehydrated.kael.woodcutting.level, 1, "E8: a save without lifeSkills normalizes to defaults");
+        return saves.clear();
+      });
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

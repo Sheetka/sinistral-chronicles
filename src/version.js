@@ -3,12 +3,12 @@
   // v<major>.<minor>.<patch>-<alpha|beta>.<3-digit-build>
   RPG.VERSION = {
     major: 0,
-    minor: 6,
-    patch: 6,
+    minor: 7,
+    patch: 0,
     stage: "alpha",
     build: "001",
-    codename: "Wayay & the Companion Rift",
-    tag: "v0.6.6-alpha.001",
-    label: "v0.6.6-alpha.001 (Alpha)"
+    codename: "Alefia's Bounty",
+    tag: "v0.7.0-alpha.001",
+    label: "v0.7.0-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

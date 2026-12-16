@@ -1404,7 +1404,7 @@
     var entries = RPG.Engine.Party.getBagEntries(this.app.partyState);
     var inCombat = this.app.mode === "battle";
 
-    var html = '<p class="overlay-sub">Your Global Bag is accessible everywhere. Future gathered resources from Instances will flow straight into this bag.</p>';
+    var html = '<p class="overlay-sub">Your Global Bag is accessible everywhere. Gathered resources (logs, ore, crystal, fish) flow straight into this bag.</p>';
     if (entries.length === 0) {
       html += '<div class="empty-hint">Your bag is currently empty.</div>';
     } else {
@@ -1441,18 +1441,14 @@
     });
   };
 
-  // --- CENTERED MODAL 3: SKILLS (PLANNED NEXT PATCH) ---
+  // --- CENTERED MODAL 3: LIFE SKILLS & IDLE GATHERING (E8) ---
+  // The body lives in src/ui/skillsUI.js so this file stays out of the growth path.
   BattleUI.prototype.openSkillsModal = function () {
     this.closeAllModals();
     this.els.skillsModal.classList.remove("hidden");
-    this.els.skillsModalBody.innerHTML =
-      '<p class="overlay-sub">RuneScape-inspired skill progression &amp; Melvor-style offline idle gathering at Instance nodes are scheduled for the next patch.</p>' +
-      '<div class="planned-list">' +
-        '<div class="planned-card"><strong>Woodcutting</strong><small>Walk to trees in Whispering Woods or Elcid Village and chop offline.</small></div>' +
-        '<div class="planned-card"><strong>Mining</strong><small>Extract Copper &amp; Sinistral Crystal veins inside Instances.</small></div>' +
-        '<div class="planned-card"><strong>Fishing</strong><small>Fish rivers in village &amp; woodland instances straight into your Bag.</small></div>' +
-        '<div class="planned-card"><strong>Monster Catching</strong><small>Catch wild monsters during manual battles for your 5th party slot.</small></div>' +
-      "</div>";
+    if (RPG.UI && RPG.UI.SkillsUI) {
+      RPG.UI.SkillsUI.render(this.els.skillsModalBody, { app: this.app });
+    }
   };
 
   // --- CENTERED MODAL 4: WORLD MAP (PLANNED LATER) ---

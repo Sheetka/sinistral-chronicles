@@ -39,7 +39,7 @@ At the **start of every new chat**, right after the first message and **before a
 1. **Roadmap check:** read `docs/ROADMAP.md` (Shipped · unblocked epics · blocked epics + their decisions). Verify the header line against reality (`git log -1 --oneline`, `src/version.js`, `git status --short`) and fix stale facts instead of trusting them.
 2. **Plan mode first:** if the user is **not** in Plan mode, ask them to switch (`Shift+Tab`) before anything gets edited — stay read-only until they confirm. Say so explicitly in the reply.
 3. **Topic-by-topic pass:** go through **every** topic of the request and decide for each whether you (a) have enough context, (b) need extra context (name the file/command you would read), or (c) have a tip/observation worth giving.
-4. **Questions before work:** list the questions that really block or shape the task (open decisions, scope, release/bump choice) and ask them with the question tool — one at a time, clickable options. Never start implementing on assumptions.
+4. **Questions before work:** ask **every** open design question immediately — the current epic's *and* every `D`-number still open anywhere in `docs/ROADMAP.md` — with the question tool, one at a time, clickable options, recommendation first. Keep asking until none are left; never start implementing on assumptions or while a decision is open. Record every answer in the roadmap's *Open decisions* section.
 5. Present the **session plan** — `This session / Done when / Next session / Files to read` (see `## Session planning (one chat = one session)` in `docs/ROADMAP.md`) — and wait for confirmation.
 
 ## Session Planning (one chat = one session)
@@ -51,7 +51,7 @@ At the **start of every new chat**, right after the first message and **before a
 ## Versioning & Save Policy
 - `RPG.VERSION.tag` lives in `src/version.js`. Bump it together with every `?v=<tag>` query string in `index.html` (styles.css + all `<script>` tags) so browsers fetch the new JS.
 - Saves live in `localStorage` under the fixed key `sinistral.save.v1` (+ `.backup` slot), managed by `src/engine/saveManager.js` (`RPG.Engine.SaveManager`).
-- `SaveManager.SAVE_POLICY = "reset-on-any-version"`: **any `RPG.VERSION.tag` change wipes existing saves** (on boot: delete + show "A new version … your progress has been reset"). Switchable to `"reset-on-schema-change"` (one line) — then migrations become required instead.
+- `SaveManager.SAVE_POLICY = "reset-on-schema-change"` (since `v0.7.0`, schema 2): **only a `SAVE_SCHEMA` change wipes saves** — a `RPG.VERSION.tag` bump keeps them, so every persisted field needs a defensive default in the rehydrate path (a missing key must never throw). `SAVE_SCHEMA` lives in `src/engine/saveManager.js`; bump it whenever a persisted shape actually changes.
 - `SaveManager.STALE_SAVE_POLICY = "delete"` controls how a stale save is treated on boot.
 - Snapshots are **durable-only** (`RPG.Engine.Party.serialize/rehydrate`, `TileWorldEngine.serialize/restore`); never persist transient state (animations, paths, toasts) and never save mid-battle.
 - `SaveManager` API stays Promise-based (`peek/save/load/clear/exportCode/importCode`). Dev Tools has Save Now / Copy Save Code / Import Code / Delete Save.

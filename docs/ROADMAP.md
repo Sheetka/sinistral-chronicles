@@ -1,14 +1,14 @@
 # Sinistral Chronicles — Roadmap
 
-_Living doc. Shipped tag: `v0.6.6-alpha.001` — E15, committed as `1fd896e` (2026-12-16, not pushed). Git `HEAD`: `1fd896e` + a docs-only follow-up; next code commit = E8 (`v0.7.0`)._
+_Living doc. Shipped tag: `v0.7.0-alpha.001` — **E8 Life Skills & Idle Gathering ("Alefia's Bounty")**, working tree, uncommitted (2026-12-16). Previous commit: `1fd896e` = E15 (`v0.6.6`, not pushed). **`SAVE_SCHEMA` = 2 · `SAVE_POLICY = "reset-on-schema-change"`** since `v0.7.0` (D6) — tag bumps no longer wipe saves; only a schema change does._
 
-**Next session:** E8 — Life Skills (`v0.7.0`; answer **D6** first, and **D28** for whether E18 lands before it). **After that:** E3 spine (`v0.7.x`), then **E19 — Sound design pass** (`v0.7.1` S1 `sfx.js` v2 → `v0.7.2` S2 `music.js` + `assets/audio/`; **D29 answered** = hybrid, D30–D32 open). **Dump #4 backlog (unplaced):** E16 lore · E17 style · E18 interactables — answer D24–D28.
+**Next session:** **E3 spine** (`v0.7.x` — seeded `RPG.Rand`, `runState`, campaign gate) **or** **E19 S1** (`sfx.js` v2, zero assets) — both unblocked. **After that:** E19 S2 `music.js` + `assets/audio/` (`v0.7.2`, D30–D32 answered) · then the backlog: **E18** chests + traps (`objects[]`) · **E17** style guide (phase 1 docs, before E14) · **E16** lore (before E12). **All decisions D1–D32 are answered.**
 
 ## How to use this file in a new chat
 
 Paste this as the first message:
 
-> "Read `docs/ROADMAP.md`. Show me what's shipped, what's unblocked, and recommend the next task. Kick-off first: verify the header facts against the repo, go through every topic, say where you need more context or have a tip, and ask me your questions before starting — I'll be in Plan mode."
+> "Read `docs/ROADMAP.md`. Show me what's shipped, what's unblocked, and recommend the next task. Kick-off first: verify the header facts against the repo, go through every topic, say where you need more context or have a tip, and ask me **every** open decision (this epic's and the rest of the roadmap's) before starting — I'll be in Plan mode."
 
 Rules for the assistant:
 
@@ -16,8 +16,9 @@ Rules for the assistant:
 - One epic per task; split M/L epics into _data → engine → UI_ tasks.
 - **New code goes in NEW small files.** Treat `src/render/worldCanvas.js` (2158 lines), `src/render/battleCanvas.js` (1809), `src/ui/battleUI.js` (1686) and `src/render/sprites.js` (1064) as read-only unless the epic is explicitly visual. New UI goes in `src/ui/<name>UI.js`.
 - New modules must be added to `scripts/smoke-test.js` `coreScripts` (line 38) and get 1–2 asserts.
-- A version bump = **27 `?v=` spots** (26 scripts + `styles.css`) **+ the visible `<span id="version-tag">`** in `index.html` + `src/version.js` + a `README.md` log line — do them as **one edit pass** at the end of an epic. Every bump wipes `localStorage` (`SAVE_POLICY = "reset-on-any-version"`).
+- A version bump = **30 `?v=` spots** (29 scripts + `styles.css`) **+ the visible `<span id="version-tag">`** in `index.html` + `src/version.js` + a `README.md` log line — do them as **one edit pass** at the end of an epic. Since `v0.7.0` (schema 2) `SAVE_POLICY = "reset-on-schema-change"`: a tag bump keeps saves, only a `SAVE_SCHEMA` change resets them — so every new persisted field needs a defensive default in the rehydrate path.
 - **Kick-off (do this before any edit):** verify the header line against `git log -1 --oneline`, `src/version.js` and `git status --short`; make sure the user is in **Plan mode** (ask them to press `Shift+Tab` if not); then go **topic by topic** through the request and state for each whether context is missing or a tip applies; ask the blocking questions (question tool, one at a time) and wait.
+- **Ask every open design question immediately (user instruction, 2026-12-16).** At kick-off ask **all** open decisions — the ones that shape the current request *and* every `D`-number still open anywhere in this file — one question at a time, clickable options, recommendation first. Keep asking until none are left; never start implementing while a decision that affects the work is open, and record every answer under *Open decisions* in the same session.
 
 ### `[[Sinistral Roadmap update]]` dumps
 
@@ -52,6 +53,7 @@ A chat is a **session**. The assistant plans every session around the point wher
 - ✅ `v0.6.3-alpha.001` — **Audio / SFX (E1)**: `src/engine/sfx.js` (WebAudio synth, 18 one-shots), hooks in `main.js` + `worldEngine.js`, Dev Tools mute/volume persisted in `sinistral.settings.v1`, smoke test PASS.
 - ✅ `v0.6.4-alpha.001` — **E10a (leader + avatar model) + E9 (item catalog)**: `characterParts.js` + `avatar.js` (new), leader durability (`leaderId`/`leaderLocked`), top-level `meta` save block + Dev Tools Game Mode switch, authoritative archetypes/skins in `sprites.js`, `itemCatalog.js` view over GEAR + ITEMS, smoke test PASS. Committed as `48685df` and pushed (`8bf2d78..48685df`).
 - ✅ `v0.6.5-alpha.001` — **E11 (gear visible on sprites)**: new `src/render/gearLayers.js` (17 gear descriptors + neutral fallbacks; `drawBattle` / `drawWorld` layer stacks), `Avatar.resolveGearIds` + `getHeroVisual(hero, partyState)` -> `palette.gearWeapon/gearArmor/gearAccessory`, gear in `paletteHash`, archetype weapon gated on equipped weapon, callers `battleEngine.js:32` + `worldCanvas.js:987` pass the party. Smoke test PASS (new block 7j). Committed as `faa72fb` (not pushed yet).
+- ✅ `v0.7.0-alpha.001` — **E8 — Alefia's Bounty (Life Skills & Idle Gathering)**: Skills modal (`K`) live — Woodcutting · Mining · Fishing (cap 10, `xpToNext = 50 + level*25`, yield `1 + floor(level/4)`), glyph nodes `O` Oak Tree / `C` Copper Vein / `X` Sinistral Crystal Vein / `F` Fishing Spot, continuous gather cycle (3.0 / 3.5 / 3.5 / 4.0 s; XP 10 / 14 / 25 / 12; rares 10 / 10 / 12 %), 7 new `category: "resource"` bag items, offline accrual at 25 % for up to 8 h, top-bar `#gather-pill` (click = Stop), `meta.lifeSkills` + `meta.gathering`, **`SAVE_SCHEMA` 2 + `reset-on-schema-change`** (D6). New `src/data/lifeSkills.js`, `src/engine/lifeSkills.js`, `src/ui/skillsUI.js`. Smoke blocks 11a/11b/11c. **Not yet committed / not yet `F5`-tested.**
 - ✅ `v0.6.6-alpha.001` — **E15 (companion auto-battle + intent preview)**: `advanceTurn` gives the Companion its own `companion_turn` phase (never `player_input`); new MP-based chooser `_chooseCompanionAction(unit)` with 3 stances (`RPG.Data.COMPANION_STANCES`, saved on `companionMonster.stance`), `_planCompanionIntent()` at round start + `getCompanionIntent()` (stable for the round, re-plans only when unusable), one `NEXT · …` pill on the Companion's unit card, stance picker in the Monsters modal, D20 hybrid rename. Smoke test PASS (new block 7k).
 
 ## Epics (backlog)
@@ -85,16 +87,16 @@ A chat is a **session**. The assistant plans every session around the point wher
 
 - **Ideas covered:** Campaign & Endgame concept ("forced through campaign until endgame"), "everyone starts at level 1", scoring, death handling.
 - **Prerequisite facts (grounded):**
-  - **No seeded RNG exists.** `Math.random()` is called directly at `src/engine/formulas.js:12,67` (variance, crit), `src/engine/battleEngine.js:359,406,578,639,705-718` (recruit, catch, phase shift, status chance, enemy AI), `src/engine/worldEngine.js:230,593,638-663` (monster timers, wild-encounter roll, roaming). A run seed is meaningless until these consume `RPG.Rand`.
+  - **No seeded RNG exists.** `Math.random()` is called directly at `src/engine/formulas.js:12,67` (variance, crit), `src/engine/battleEngine.js:359,406,578,639,705-718` (recruit, catch, phase shift, status chance, enemy AI), `src/engine/worldEngine.js:230,593,638-663` (monster timers, wild-encounter roll, roaming), and `src/engine/lifeSkills.js` (E8 rare-yield roll). A run seed is meaningless until these consume `RPG.Rand`.
   - `src/engine/rng.js` (~40 lines): mulberry32 / LCG + `Rand.seed(tag)`, `Rand.next()`, `Rand.int(n)`, `Rand.chance(p)`; unseeded default falls back to `Math.random`.
   - `src/engine/runState.js` (~200 lines): run = `{ seed, kind, depth, floor, score, partySnapshot, startedAt }`. Enter = snapshot campaign party (`RPG.Engine.Party.serialize`) + swap in level-1, no-gear template; exit = restore snapshot, drop run gear. Never let a run mutate `partyState` without snapshot/restore.
-  - Save schema → 2 (`SAVE_SCHEMA` in `src/engine/saveManager.js:12`). `rehydrate` must tolerate missing new fields (defensive defaults) if the policy moves to `reset-on-schema-change`.
+  - Save schema: **E8 already moved `SAVE_SCHEMA` to 2 and `SAVE_POLICY` to `"reset-on-schema-change"` (`v0.7.0`)**, so E3 adds its new persisted fields (`meta.runState`, `meta.campaignComplete`) **with defensive defaults** — schema stays 2 unless a persisted shape actually breaks.
   - **Campaign gate = the north edge.** `worldMaps.js:36` row 0 is walkable at tx 10–17; the `ss` highland pair at tx 13–14 is where a "Phenomenon gate" portal belongs (walking north today leads to nothing). Gate flag persisted (e.g. `meta.campaignComplete`) + a Dev Tools "Open the Rift" toggle so the endgame is testable before the campaign is finished.
   - **`meta` is already a top-level save block** (shipped in E10a): `envelope.meta = { mode: "campaign" | "endgame", campaignParty }`, where `campaignParty` is a `Party.serialize()` drawer. `GameApp.setGameMode()` in `src/main.js` is the whole pattern: snapshot party → swap `this.partyState` → re-point `world.partyState` → `ui.renderAll()` → `_autosave("mode")`. **E3 reuses that exact drawer/snapshot path for `runState`** (a run only adds `seed/kind/depth/floor/score` + the level-1 template party) instead of inventing a second swap mechanism; `campaignComplete` joins the same `meta` object.
 - **New files:** `src/engine/rng.js`, `src/engine/runState.js`.
 - **Touches:** `formulas.js`, `battleEngine.js`, `worldEngine.js`, `party.js`, `saveManager.js`, `main.js`, `worldMaps.js` (gate portal), `index.html`, `scripts/smoke-test.js`.
 - **Depends on:** — (nothing). **Blocks E4, E5, E6, E7, E10b.**
-- **Open decisions:** D2, D6.
+- **Open decisions:** none (D2, D6 answered 2026-12-16).
 
 ### E4 — Procedural floors + north rift test zone 💡
 
@@ -113,7 +115,7 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **Proposed first slice:** 10 floors (= one block) with `depth` as a constant → later 99; score = floors cleared + chests + turns; personal best per seed in the save; shareable seed + score code reusing the `SaveManager` codec pattern (`exportCode`/`importCode`) — no backend.
 - **New files:** `src/data/caveTables.js`, `src/ui/runUI.js`.
 - **Depends on:** E3, E4.
-- **Open decisions:** D2 (death/hardcore link), D4 (leaderboard).
+- **Open decisions:** none (D2, D4 answered 2026-12-16: hardcore = a run modifier + a grave record in `meta`; leaderboard = offline personal bests per seed + share codes).
 - **Note (dump #4):** chests are proposed as a shared object built in **E18** (D26) — don't add a second chest system here.
 
 ### E6 — Hardcore mode, infinite death, recruit/roster expansion 💡
@@ -121,22 +123,28 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **Idea:** "core gameplay loop (roguelike elements, capture monsters, recruit additional team members, hardcore mode and infinite death)".
 - **Already shipped:** capturing monsters (v0.5.0 — `battleEngine.js:406`, `Party.catchMonster`, 12-slot stable, bestiary), and a recruit path exists (`battleEngine.js:359-361` → `Party.recruitHero`). So this epic closes the loop; it does **not** build capture from scratch.
 - **Touches:** `saveManager.js`, `party.js`, death path in `src/main.js`.
-- **Depends on:** E3 (runs + death handling). **Open decisions:** D2, D3.
+- **Depends on:** E3 (runs + death handling). **Open decisions:** none (D2, D3 answered 2026-12-16: hardcore = campaign toggle + Phenomena modifier with grave records; generated heroes from `Avatar.createAvatar` become recruitable beyond the 6).
 
-### E7 — Competitive records / leaderboard ⛔
+### E7 — Competitive records / leaderboard 🧭
 
 - **Idea:** players compete for the highest score.
-- **Blocked:** there is no server/backend (zero-dependency, opens from `file://`, `localStorage` only). Options: (a) offline personal bests + shareable seed/score codes — no infra, recommended first; (b) static hosting + a tiny serverless API — new infra decision, changes the standalone build story; (c) "hall of records" via imported codes only.
-- **Depends on:** E3 + D4.
+- **D4 answered (2026-12-16):** **offline personal bests per seed + shareable seed/score codes** — reuse the `SaveManager.exportCode`/`importCode` codec; no server, no backend (the repo stays zero-dependency and opens from `file://`, `localStorage` only).
+- **Depends on:** E3.
 
-### E8 — Life Skills & Idle Gathering 🧭 (already promised as `v0.7.0`)
+### E8 — Life Skills & Idle Gathering ✅ (`v0.7.0-alpha.001`)
 
-- **Already promised in-game:** the Skills modal text and `src/engine/worldEngine.js:489` mention v0.7.0; the Skills button exists in `index.html:31` with class `is-planned` (`styles.css:183`).
-- **Notes:** adds a new persisted `lifeSkills` state → save schema change.
-- **New files:** `src/data/lifeSkills.js`, `src/ui/skillsUI.js`.
-- **Touches:** `party.js`, `saveManager.js`, `index.html`, `src/main.js`, `scripts/smoke-test.js`.
-- **Depends on:** — (nothing). **Open decisions:** none (D1 ✅ answered — keeps `v0.7.0`).
-- **Note (dump #4):** the tree/ore nodes are proposed as **E18's `objects[]`** layer (D26); if E18 lands first, E8 consumes it instead of adding glyphs. The tree/ore glyph art must be reconciled first (see E18's mismatch note).
+- **Shipped as `v0.7.0-alpha.001` "Alefia's Bounty"** (working tree, uncommitted). Everything below is the implemented design — see the session log entry for the file-by-file summary and the two corrections captured (`startGathering` validates the tile glyph; block 8b flipped from version- to schema-based).
+
+- **Codename:** **"Alefia's Bounty"**. Replaces the placeholder branch in `worldEngine.js:485–493` (`node_preview` — "Life skills & idle gathering arrive in the next patch!") and removes `is-planned` from `btn-skills` (`index.html:31`).
+- **Skills:** Woodcutting · Mining · Fishing (stretch scope, accepted). **Cap 10**, `xpToNext(level) = 50 + level*25`, **yield** `1 + floor(level/4)`. **XP per harvest** Woodcutting 10 · Mining 14 · Fishing 12 · Sinistral Crystal 25. **Cycle times** 3.0 s · 3.5 s · 4.0 s. **Rare rolls** 10 % / 10 % / 12 %.
+- **Nodes:** glyph-based, **never deplete**, **continuous**: one interact starts the cycle, it repeats every N s until the hero moves away / interacts elsewhere / a battle / a portal / Stop. `O` = **Oak Tree** (new tree art), `C` = **Copper Vein** (the existing boulder art), `X` = **Sinistral Crystal Vein** (the existing crystal-spire art + its blue light; placed in `instance_tower`), `F` = **Fishing Spot** (new art; Elcid Village river + Whispering Woods pond). `V` could not be used — it is the overworld village-portal glyph (`worldMaps.js:18`).
+- **Items** in `src/data/items.js` (`category: "resource"`): `oak_log` + rare `amber_resin`; `copper_ore` + rare `rough_gem`; `sinistral_crystal`; `river_trout` + rare `pale_carp`. They land in the existing `partyState.bag` (`party.js:578–585` validates against `RPG.Data.ITEMS`; `itemCatalog.js` picks up any category for free).
+- **State:** `envelope.meta.lifeSkills` = `{ [heroId]: { woodcutting: { level, xp }, mining: {…}, fishing: {…} } }` — top-level meta (survives E3's party swap), per hero, validated against the roster (the 5th-slot Companion has none; the owner-id map stays extensible). **All `activeIds` heroes gain the same XP** per harvest. Save: `SAVE_SCHEMA` 1 → 2 + `SAVE_POLICY = "reset-on-schema-change"` (**D6**).
+- **Idle:** the timer ticks only in **world mode with no modal open** (a modal pauses, never cancels). Tab closed → **offline accrual** on the next boot: same cycle at **25 % rate, capped at 8 h** real time; the session resumes only if the hero still stands next to that node, else it is cleared. Moving / another interact / battle / portal / Stop cancels with **no partial yield**. The session is persisted as `meta.gathering`.
+- **UI:** new `src/ui/skillsUI.js` — hero tabs (the 4 active heroes) → 3 skill cards (level, XP bar, yield, where to gather), a live "Gathering: …" line + Stop, one "Coming later" card (Monster Catching + skill trees), a Dev Tools row (grant XP / set level). Opened from the existing `openSkillsModal` (`battleUI.js:1445–1456`, a 3-line delegation — `battleUI.js` does not grow). New top-bar pill `#gather-pill` next to `#location-pill` (`.location-pill` styling, click = Stop) **and** the modal's live line.
+- **New files:** `src/data/lifeSkills.js`, `src/engine/lifeSkills.js` (pure helpers: curves, `gainXp`, `resolveOffline`, normalize), `src/ui/skillsUI.js`.
+- **Touches:** `src/data/items.js` (7 items), `src/data/worldMaps.js` (node placement), `src/engine/worldEngine.js` (blocked glyphs `:122`, tap `:325`, `interact()` `:485–493`, gather tick in the frame update, cancel hooks), `src/engine/saveManager.js` (`SAVE_SCHEMA = 2`, policy), `src/main.js` (`gameMeta.lifeSkills` + `gameMeta.gathering`, offline resolution on boot, HUD pill, autosave, pause while a modal is open), `src/render/worldCanvas.js` (`_drawResourceProp` `:1556–1596`, dispatch `:862`, light `:873`), `src/ui/battleUI.js` (delegation only), `index.html` (3 script tags, `#gather-pill`, `is-planned` off), `scripts/smoke-test.js`.
+- **Depends on:** — (nothing). **Decisions:** D1, D6, D28 ✅ + every design question answered 2026-12-16. **E18 no longer blocks or touches E8** (D26/D28: nodes stay glyphs; E18 = chests + traps via `objects[]`).
 
 ### E9 — Item catalog / single source of truth 🧭 ✅ (`v0.6.4-alpha.001`)
 
@@ -179,7 +187,7 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **New file:** `src/ui/creatorUI.js`.
 - **Touches:** `avatar.js`, `party.js`, `battleUI.js` (modal host), `index.html`, `scripts/smoke-test.js`.
 - **Depends on:** **E3** (endgame mode + run state), **E10a** (avatar model), **E11** (gear layers), **E9** (starting kit).
-- **Open decisions:** D16.
+- **Open decisions:** none (D16 answered 2026-12-16: a run persists as `meta.runState` + a floor-boundary party snapshot).
 
 ### E11 — Gear visible on sprites 🧭 ✅ (`v0.6.5-alpha.001`)
 
@@ -197,14 +205,14 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **New files:** `scripts/generate-wiki.js`, `docs/WIKI.md`, `docs/USER_MANUAL.md`.
 - **Recurring chore:** re-run the generator whenever `src/data/*` changes — best first run after E9 + E8 so the first publication is complete.
 - **Depends on:** — (nothing).
-- **Open decisions:** D18.
+- **Open decisions:** none (D18 answered 2026-12-16: generated `docs/WIKI.md` + `docs/USER_MANUAL.md` only, no in-game Help modal).
 - **Note (dump #4):** **E16** (lore pass) should land before the first publication (D24).
 
-### E13 — Skill trees ⛔
+### E13 — Skill trees 🧭
 
-- **Idea:** progression trees (the dump asked for skill trees; the Skills button already exists at `index.html:31` with `is-planned`, `styles.css:183`).
-- **Blocked:** **D17** must be answered first (per-hero vs per-archetype trees, unlock currency, and whether it shares a system with E8 Life Skills).
-- **Depends on:** E9 (unlock data), E8 (if currencies are shared), D17.
+- **Idea:** progression trees (the dump asked for skill trees; the Skills button already exists at `index.html:31` — E8 turns it into the Life Skills modal and adds a "Coming later" card that names skill trees).
+- **D17 answered (2026-12-16):** **one party-wide talent tree**; currency = **life-skill levels (E8) + boss/milestone unlocks** — the tree spends levels, it does not add a second XP track. Leaves the "coming later" card in the Skills modal.
+- **Depends on:** E9 (unlock data), E8 (shipped — its levels are the currency).
 
 ### E14 — Hero portraits 🧭
 
@@ -260,7 +268,7 @@ A chat is a **session**. The assistant plans every session around the point wher
   - (c) **tie-ins only** — the same vocabulary quoted by E15's Companion text, E8's life skills and E12's wiki.
 - **Notes:** the cheapest epic in the backlog — data strings + at most one small UI file, no save key, no schema change, no engine edit. It should land **before E12** (otherwise the generated wiki publishes stale lore) and is nice-to-have before E14 if portraits get blurbs. A pure-text pass can ride the same bump as another small epic if the plan says so up front.
 - **New file (only for (b)):** `src/ui/loreUI.js`. **Touches:** `src/data/lore.js`, `src/data/heroes.js` / `gear.js` (`lore` keys, data only), `index.html`, `scripts/smoke-test.js`.
-- **Depends on:** — (nothing). **Open decisions:** D24.
+- **Depends on:** — (nothing). **Open decisions:** none (D24 answered 2026-12-16: content + tie-ins, canon written now into `src/data/lore.js`, no Codex modal).
 
 ### E17 — Style bible + phased visual pass 🧭
 
@@ -277,7 +285,7 @@ A chat is a **session**. The assistant plans every session around the point wher
   4. **World/battle canvas pass** (only if 1–3 are not enough; both canvases are >1,000 lines → one session each at most).
 - **Notes:** the vaguest of the three dump ideas — the real scope is "define the look, then apply it in layers". Phase 1 is what stops E14 (portraits), E8/E18 (props) and E16 from inventing a second look, so it should land **before E14**. Phases 2–4 are visual work → each needs a user `F5` check.
 - **New file:** `docs/STYLE_GUIDE.md`. **Touches (by phase):** `styles.css`; `sprites.js` + `src/data/*`; `worldCanvas.js` + `battleCanvas.js`.
-- **Depends on:** — (phase 1 needs nothing; phases 3–4 build on shipped E10a + E11). **Open decisions:** D25.
+- **Depends on:** — (phase 1 needs nothing; phases 3–4 build on shipped E10a + E11). **Open decisions:** none (D25 answered 2026-12-16: `docs/STYLE_GUIDE.md` first, then UI tokens → sprites → canvases, each its own session; the style guide still lands before E14).
 
 ### E18 — Overworld & village interactables: objects layer (nodes, chests, traps) 🧭
 
@@ -289,16 +297,16 @@ A chat is a **session**. The assistant plans every session around the point wher
   - Persisted per-instance state precedent: `defeatedMonstersByInstance` (`worldEngine.js:759` serialize, `:766` restore).
   - Rendering precedent: Y-sorted props — `drawables.push({ sortY, layer: 2, draw })` (`worldCanvas.js:862–876`) → `_drawResourceProp` (`:1556–1596`); a prop can also push a light (`:873–875`).
 - **What exists today is only a placeholder:** glyphs `"O"` (engine label **"Oak Tree (Woodcutting)"**) and `"C"` (**"Ore Vein (Mining)"**), `worldEngine.js:488`; blocked at `:121–124`; drawn `worldCanvas.js:862–876`. Placed in `instance_woods` (`worldMaps.js:165–171` — 3 `O` + 2 `C`), `instance_tower` (`:239` — 2 `C`) and **one `O` in Elcid Village** (`:102`, tx 17, ty 1). Interacting says "Life skills & idle gathering arrive in the next patch!" (`worldEngine.js:489`). **None on the overworld** (overworld `isTileWalkable` only blocks `~`, `T`, `^`, `:115–118`).
-- **⚠ Mismatch found while grounding (fix in whichever epic lands first):** the engine calls `O` a **tree** and `C` an **ore vein**, but the renderer draws `O` as an **iron/slate ore boulder** (`worldCanvas.js:1557–1578`) and `C` as a **glowing pale-blue crystal spire** (`:1579–1595`, blue light `:873–875`). No glyph draws a tree. Glyph ↔ label ↔ art must be reconciled before nodes produce yields.
+- **⚠ Mismatch found while grounding (fix in whichever epic lands first):** the engine calls `O` a **tree** and `C` an **ore vein**, but the renderer draws `O` as an **iron/slate ore boulder** (`worldCanvas.js:1557–1578`) and `C` as a **glowing pale-blue crystal spire** (`:1579–1595`, blue light `:873–875`). No glyph draws a tree. **Resolved by E8 (`v0.7.0`)**: `O` = a new oak-tree drawing (Oak Tree), `C` = the existing boulder art (Copper Vein), the crystal spire moved to a third glyph `X` (Sinistral Crystal Vein), plus a new `F` (Fishing Spot) — so the glyph ↔ label ↔ art mismatch is gone; E18 does not touch node glyphs (D26).
 - **Genuinely new:** a per-map `objects: [{ id, kind, tx, ty, … }]` array + a generic `interact()` branch + a renderer dispatcher; **chests** (open → loot via `ITEM_CATALOG`; nothing exists today — grep `chest` only hits a hair colour) and **traps** (floor hazards: damage / a status from `statuses.js` / ambush battle; nothing exists).
 - **Overlaps — the reason this needs a decision (D26):**
   - **E8 Life Skills** (promised `v0.7.0`, `worldEngine.js:489`) *is* the consumer of trees/ore (XP, timers, yields). If E18 builds the object layer first, E8 plugs into it; if E8 goes first it will grow nodes ad hoc.
   - **E5** already counts **chests** in its score ("score = floors cleared + chests + turns"), so generated floors (E4) want the same chest object.
   - **E3 seeded RNG:** chest loot and trap rolls add new RNG call sites → consume `RPG.Rand` once E3 lands.
   - **D6 / save policy:** persisted opened chests / harvested nodes is a new durable key (same family as `defeatedMonstersByInstance`).
-- **Recommended split:** E18 = generic object layer + **chests + traps** (small, own bump); E8 = life skills on top of it; E4/E5 reuse chests. Alternative: fold nodes into E8 and keep E18 for chests/traps only.
-- **Touches:** `worldMaps.js` (`objects: []` per map), `worldEngine.js` (`interact()` branch, collision, serialize/restore), `worldCanvas.js` (~40 lines near `:862` / `:1556`), `scripts/smoke-test.js`.
-- **Depends on:** — (nothing) for the layer; E9 (shipped) for item ids; E3 only for seeded loot. **Open decisions:** D26, D27.
+- **Split (D26 answered):** **E8 = life skills on glyph nodes** (ships `v0.7.0`); **E18 = an `objects[]` layer for chests + traps** (small, own bump, no glyph refactor); E4/E5 reuse the chest object.
+- **Touches:** `worldMaps.js` (`objects: []` per map), `worldEngine.js` (`interact()` branch, collision, serialize/restore), `src/render/worldCanvas.js` (~40 lines near `:862` / `:1556`), `scripts/smoke-test.js`.
+- **Depends on:** — (nothing) for the layer; E9 (shipped) for item ids; E3 only for seeded loot. **Decisions (D26, D27 answered 2026-12-16):** E18 = **chests + traps via `objects[]`** (nodes stay E8's glyphs — no glyph refactor here); **persist `openedChestsByInstance`**, respawn via the existing "Respawn Monsters" path; **traps re-arm on re-enter** (never persisted).
 
 ### E19 — Sound design pass (hybrid audio) 🧭
 
@@ -310,36 +318,36 @@ A chat is a **session**. The assistant plans every session around the point wher
   - **S3 — asset production (outside the repo):** generate/collect the `.ogg`s from the manifest, trim clean loop points (no fade-outs), normalise (BGM −14…−16 LUFS, foley/jingles −9…−11 LUFS), drop them into `assets/audio/bgm/` + `assets/audio/jingle/`.
 - **Constraints:** `index.html` must keep working from `file://` (`fetch()` / `decodeAudioData` blocked → `<audio>` elements only; `<audio loop>` is *near*-gapless, sample-accurate loops need a decoded buffer); `scripts/build-standalone.js` inlines only CSS + `<script src>` → see **D30**; brief budget 15–25 MB total; `<audio>` Ogg support = **iOS 18.4+** (see **D32**).
 - **Touches:** `src/engine/sfx.js` (rewrite), `src/engine/music.js` (new), `src/main.js` (hooks), `src/ui/battleUI.js` (Dev Tools audio section), `index.html` (new script tag + `?v=`), `scripts/build-standalone.js` (per D30), `scripts/smoke-test.js` (block 9 extension + a music block), `assets/audio/` (new).
-- **Depends on:** E1 (✅ shipped). **Sequenced after E8** (user decision 2026-12-16 — E8 keeps `v0.7.0`). **Open decisions:** D30, D31, D32.
+- **Depends on:** E1 (✅ shipped). **Sequenced after E8** (user decision 2026-12-16 — E8 keeps `v0.7.0`). **Open decisions:** none (D30/D31/D32 answered 2026-12-16: ship `dist/assets/audio/*.ogg` beside the HTML; AI-generated BGM + jingles; Ogg Vorbis only).
 
 ## Open decisions
 
 - **D1** — ✅ answered (2026-12-16, base-first train): **E8 (Life Skills) keeps `v0.7.0`**; the endgame spine moves to `v0.7.x`.
-- **D2** — Hardcore mode + infinite death: campaign option, Phenomena-run modifier, or both? On death: delete the save, or keep a persistent record/graveyard?
-- **D3** — What is still missing from "recruit additional team members" / the capture loop, given catch + `recruitHero` + 12-slot stable already exist?
-- **D4** — Leaderboard: offline personal bests + share codes (fits today's architecture) or a real shared backend (new infra)?
+- **D2** — ✅ answered (2026-12-16): **both** — an opt-in hardcore toggle for the campaign **and** a hardcore modifier on Phenomena runs (E5). On death the save is **not** deleted: a persistent grave record (party/hero name, seed, floor, score, date) is stored in `meta` — "infinite death" = you keep playing after a wipe.
+- **D3** — ✅ answered (2026-12-16): the roster grows **beyond the 6 authored heroes** — endgame-created heroes (`RPG.Engine.Avatar.createAvatar`, E10b) become recruitable party members in E6; `RPG.Data.HEROES` stays at 6.
+- **D4** — ✅ answered (2026-12-16): **offline personal bests per seed + shareable seed/score codes** (reuse the `SaveManager.exportCode`/`importCode` codec) — no backend, no new infra.
 - **D5** — ✅ answered (`v0.6.3`): WebAudio synth (zero assets) + a separate `sinistral.settings.v1` key for mute/volume, so a version bump never resets sound settings.
-- **D6** — Switch `SAVE_POLICY` to `"reset-on-schema-change"` when schema 2 lands (so runs/records survive tag bumps), or keep wiping until v1.0? ⏰ **Answer before `v0.7.0`** — E8 adds its own persisted state and is the first schema bump after this plan.
+- **D6** — ✅ answered (2026-12-16, shipped with E8): `SAVE_SCHEMA` 1 → 2 **and** `SAVE_POLICY = "reset-on-schema-change"` — the v0.6.6 save is wiped once at `v0.7.0`, then saves survive tag bumps; every new persisted field carries a defensive default.
 - **D7** — ✅ answered (`v0.6.2`): **Alefia stays the world**, **Tutorial Island is its subcontinent** — the pill shows "Tutorial Island" only; Alefia is context in the arrival log, Map modal and README.
 - **D9** — ✅ answered (2026-12-16): campaign Character 1 = the pregenerated lore avatar (**Kael**); endgame Character 1 = player-created (E10b).
 - **D15** — ✅ answered (2026-12-16): Character 1 = leader = `activeIds[0]`; campaign locked to Kael; endgame reassignable; stored as durable `leaderId` + `leaderLocked` (never a new hero id).
-- **D16** — Endgame run persistence: does a run (incl. the created Character 1) survive a page refresh, or is it discarded and you return to the campaign?
-- **D17** — Skill trees (E13): per-hero or per-archetype trees; what currency unlocks them; separate from or merged with E8 Life Skills?
-- **D18** — Wiki/manual surface: generated `docs/WIKI.md` + `docs/USER_MANUAL.md` only, or also a rendered in-game Help modal?
+- **D16** — ✅ answered (2026-12-16): a run **persists** — `meta.runState` (seed, kind, depth, floor, score, startedAt) plus a **floor-boundary party snapshot**; a refresh resumes the floor, never a half-resolved one.
+- **D17** — ✅ answered (2026-12-16): **one party-wide talent tree** (neither per-hero nor per-archetype); currency = **life-skill levels (E8) + boss/milestone unlocks** — the tree spends levels, no second XP track.
+- **D18** — ✅ answered (2026-12-16): **generated docs only** — `scripts/generate-wiki.js` → `docs/WIKI.md` + `docs/USER_MANUAL.md`, no in-game Help modal.
 - **D19** — ✅ answered (2026-12-16, E15): the Companion's intent is committed **once at round start** (`unit.intent`, set in `_startNextRound` where the `turnQueue` is rebuilt) and shown for the whole round, so the player can plan around a stable promise. If the target is gone at execution time, the Companion **retargets the same move** to the next valid enemy instead of re-rolling.
 - **D20** — ✅ answered (2026-12-16, E15): **hybrid rename** — the party member is a **Companion** ("5th Slot: Companion", party modal title, Monsters tooltip, Dev Tools "Companion Tuning"); a wild species stays a **monster** ("Catch Monster", "Monsters Caught", "Bestiary", the Monsters nav/modal). Element ids and `data-*` hooks untouched.
 - **D21** — ✅ answered (2026-12-16, E15): **hard auto + a pre-battle stance** — `aggressive` / `guard` / `support`, saved on the companion instance (`companionMonster.stance`, default `aggressive`), picked in the Monsters modal (*Active Companion* card), locked during combat. No per-turn override, no manual switch.
 - **D22** — ✅ answered (2026-12-16, E15): **one HTML pill on the Companion's unit card only** (`.status-tag`, "NEXT · Splash → Blighted Carrion A") — no canvas badge, no `styles.css` edit. Canvas badge deferred.
 - **D23** — ✅ answered (2026-12-16, at the E11 release): **E15 gets its own bump (`v0.6.6`)** — E11 shipped alone as `v0.6.5-alpha.001`, so each epic keeps its own commit + save wipe.
-- **D24** — Lore update (E16): content only (`src/data/lore.js` + hero/gear/map `lore` strings), content + a read-only Codex modal, or tie-ins only (E15 / E8 / E12 quote the existing glossary)? And does canon get written now (Kael's backstory, Alefia's history) or stay at the 4-entry glossary?
-- **D25** — Visual/style update (E17): docs-first (`docs/STYLE_GUIDE.md`) and then which layer — UI tokens (`styles.css`, cheap), sprites (`characterParts.js` / `gearLayers.js` / `sprites.js`, mid), or the canvas tiles + lighting (`worldCanvas.js` / `battleCanvas.js`, expensive)?
-- **D26** — Interactables (E18): build the generic `objects[]` layer + chests + traps as its own epic **before E8**, fold nodes into E8 (so E18 = chests/traps only), or build chests only for the dungeons (E4/E5)?
-- **D27** — Interactable state (E18): persist opened chests / harvested nodes (like `defeatedMonstersByInstance`, `worldEngine.js:759`) or per-session only? And do nodes respawn — on re-enter, on a timer, or never?
-- **D28** — Train placement for E16–E18: **E18 before E8** (`v0.6.7` then `v0.7.0`)? Style bible before E14? Lore before E12? Or keep all three at the back of the queue?
+- **D24** — ✅ answered (2026-12-16): **content + tie-ins, no Codex modal** — canon is written now into `src/data/lore.js` (Kael's backstory, Alefia's history, Sinistral Peak, the Cave) and E15 / E8 / E12 quote the glossary; no new UI.
+- **D25** — ✅ answered (2026-12-16): **`docs/STYLE_GUIDE.md` first**, then the layers as separate sessions — UI tokens (`styles.css`) → sprites (`characterParts.js` / `gearLayers.js` / `sprites.js`) → the canvases (`worldCanvas.js`, `battleCanvas.js`) last, and only if phases 1–2 aren't enough. The style guide still lands before E14.
+- **D26** — ✅ answered (2026-12-16): **E18 = chests + traps via an `objects[]` array** — resource nodes stay **glyph-based** (E8 owns `O` / `C` / `F` / `X` and never grows an `objects[]`); E4/E5 reuse E18's chest object.
+- **D27** — ✅ answered (2026-12-16): **persist `openedChestsByInstance`** (same shape as `defeatedMonstersByInstance`, `worldEngine.js:759`; respawn via the existing "Respawn Monsters" path); **traps re-arm on re-enter** (never persisted); resource nodes **never deplete** (E8).
+- **D28** — ✅ answered (2026-12-16): **E8 ships first** (`v0.7.0`); E18 stays in the backlog and does **not** refactor the node glyphs; style bible before E14 and lore before E12 stay as written in *Recommended order*.
 - **D29** — ✅ answered (2026-12-16, E19): **hybrid audio** — combat/UI SFX stay procedural (zero-asset WebAudio, `src/engine/sfx.js` v2) while **BGM + big jingles ship as real rendered `.ogg` files** played through `<audio>` elements (new `src/engine/music.js`; `fetch()`/`decodeAudioData` is blocked on `file://`, so `<audio>` is the only file-based route). Ripped Lufia II / Forfeit Island audio is **reference only** — not shippable (Neverland / Taito / Natsume, music by Yasunori Shiono; Taito announced *Lufia I & II: The Sinistrals Saga* in Sept 2026) and the brief bans the 16-bit lo-fi tone anyway.
-- **D30** — Sound assets in the standalone build (E19): base64-inline the `.ogg`s into the single HTML (+33 % size on a 15–25 MB budget) or ship `dist/assets/audio/` next to the HTML and drop the one-file ideal for the release build?
-- **D31** — Source of the rendered audio (E19 S3): an AI generator (Suno / Udio / Stable Audio / ElevenLabs SFX …), CC0 / royalty-free libraries (Freesound CC0, Sonniss, Pixabay, Kevin MacLeod CC-BY), or a commissioned composer?
-- **D32** — Audio format (E19): Ogg Vorbis only (caniuse 2026: Chrome/Firefox/Edge ✅, **Safari/iOS 18.4+ only**, 96.7 % global) or Ogg + an `.m4a` fallback chosen with `canPlayType`?
+- **D30** — ✅ answered (2026-12-16): **ship `dist/assets/audio/*.ogg` next to the HTML** — the release build drops the single-file ideal for audio (base64-inlining a 15–25 MB budget is not worth it).
+- **D31** — ✅ answered (2026-12-16): **AI-generated** for the rendered `.ogg`s (BGM + big jingles; S3 happens outside the repo); combat/UI SFX stay procedural in `sfx.js`.
+- **D32** — ✅ answered (2026-12-16): **Ogg Vorbis only** — no `.m4a` fallback; Safari/iOS < 18.4 gets silent BGM (documented in the README).
 
 ## Recommended order (chosen 2026-12-16: base mechanics first)
 
@@ -350,10 +358,10 @@ Base mechanics first: the two zero-decision foundations (E10a + E9) land in one 
 2. ~~**`v0.6.4` — E10a + E9**~~ ✅ (base mechanics: Character 1 / leader, avatar plumbing, `meta.mode`, item catalog — one bump, one save wipe).
 3. ~~**`v0.6.5` — E11** gear visible on sprites~~ ✅ (the first visible payoff; needs only E10a + E9).
    - ~~**`v0.6.6` — E15** companion auto-battle + intent preview~~ ✅ (small, no schema change, D20–D22 answered).
-   - *pending D28:* **`v0.6.7` — E18** objects layer (nodes / chests / traps) before E8, so E8's node promise plugs into it instead of growing glyphs.
-   - *next:* **`v0.7.0` — E8** Life Skills (**answers D6 first**). **← next**
-   - *after E8:* **`v0.7.1` — E19 S1** `sfx.js` v2 (zero assets) → **`v0.7.2` — E19 S2** `music.js` + `assets/audio/` — **D29 answered (hybrid)**; D30–D32 open; S3 (render the `.ogg`s) happens outside the repo.
-4. **`v0.7.0` — E8** Life Skills — keeps the in-game promise (D1 answered); answer D6 here. Pending D26: consumes E18's `objects[]` if E18 lands first.
+   - ~~*pending D28:* **`v0.6.7` — E18** objects layer before E8~~ → **D28 answered (2026-12-16): E8 shipped first**; E18 stays in the backlog as chests + traps only (`objects[]`, D26).
+   - ~~**`v0.7.0` — E8** Life Skills~~ ✅ **shipped `v0.7.0-alpha.001`** (D6 + D28 + every open decision answered in that chat).
+   - *next session — pick one:* **`v0.7.1` — E19 S1** `sfx.js` v2 (zero assets; the first slice — S2 `music.js` + `assets/audio/` follows; D29–D32 answered) **or** **`v0.7.x` — E3 spine**.
+4. ~~**`v0.7.0` — E8** Life Skills~~ ✅ — kept the in-game promise (D1 answered).
 5. **`v0.7.x` — E3** spine (seeded RNG, `runState`, campaign gate, schema bump) — unblocks E4–E7 + E10b.
 6. **`v0.8.0` — E4 → E5** first playable Phenomena (10 floors, seeds, score, personal bests).
 7. **E10b** creator → **E6** hardcore / infinite death / loop closure → **E7** leaderboard once D4 is answered → **E13** skill trees once D17 is answered.
@@ -363,11 +371,13 @@ Base mechanics first: the two zero-decision foundations (E10a + E9) land in one 
 
 - **Big files — keep out of scope unless visual work is requested:** `src/render/worldCanvas.js` 2158 · `src/render/battleCanvas.js` 1809 · `src/ui/battleUI.js` 1686 · `src/render/sprites.js` 1064 · `src/data/skills.js` 697.
 - **Cheap files — fine to read whole:** engine data/helper files (`saveManager.js` 200, `formulas.js` 174, `sfx.js`, `avatar.js`), `src/data/*` (except `skills.js`), `worldMaps.js` 280; **mid-size, read in ranges:** `src/main.js` 554 · `party.js` 723 · `battleEngine.js` 785 · `worldEngine.js` 797.
-- **Planned new files:** `src/engine/rng.js`, `src/engine/runState.js`, `src/engine/mapGen.js`, `src/data/caveTables.js`, `src/data/lifeSkills.js`, `src/ui/runUI.js`, `src/ui/skillsUI.js`, `src/render/gearLayers.js`, `src/render/portraits.js`, `src/ui/creatorUI.js`, `src/ui/loreUI.js` (E16, only if D24 picks a surface), `docs/STYLE_GUIDE.md` (E17 phase 1), `scripts/generate-wiki.js` (+ the generated `docs/WIKI.md`, `docs/USER_MANUAL.md`). (Shipped already: `src/engine/sfx.js`, `src/data/lore.js`, `src/data/itemCatalog.js`, `src/data/characterParts.js`, `src/engine/avatar.js`.)
-- **Per-epic chores:** new `<script>` tag in `index.html`; entry in `scripts/smoke-test.js` `coreScripts` (line 38); 1–2 asserts; `README.md` log line; `?v=` bump spots (**26** = 25 scripts + `styles.css?v=`, + the `version-tag` span = 27 edit spots) + `src/version.js`.
+- **Planned new files:** `src/engine/rng.js`, `src/engine/runState.js`, `src/engine/mapGen.js`, `src/data/caveTables.js`, `src/ui/runUI.js`, `src/render/portraits.js`, `src/ui/creatorUI.js`, `docs/STYLE_GUIDE.md` (E17 phase 1), `scripts/generate-wiki.js` (+ the generated `docs/WIKI.md`, `docs/USER_MANUAL.md`). (Shipped already: `src/engine/sfx.js`, `src/data/lore.js`, `src/data/itemCatalog.js`, `src/data/characterParts.js`, `src/engine/avatar.js`, `src/render/gearLayers.js`, `src/data/lifeSkills.js`, `src/engine/lifeSkills.js`, `src/ui/skillsUI.js`. Not needed any more: `src/ui/loreUI.js` — D24 picked no Codex modal; `src/engine/music.js` is E19 S2.)
+- **Per-epic chores:** new `<script>` tag in `index.html`; entry in `scripts/smoke-test.js` `coreScripts` (line 38); 1–2 asserts; `README.md` log line; `?v=` bump spots (**30** = 29 scripts + `styles.css?v=`, + the `version-tag` span = 31 edit spots) + `src/version.js`.
 - **Per-release chore (from E12):** `node scripts/generate-wiki.js` whenever `src/data/*` changes — Node-only, zero deps, no browser/`file://` impact.
 
 ## Session log
+
+- **2026-12-16 (E8)** — **Shipped as `v0.7.0-alpha.001` "Alefia's Bounty"** (working tree, uncommitted, not pushed; **not yet `F5`-tested**). **Docs first:** every open decision answered in one chat — **D2** hardcore = campaign toggle + Phenomena modifier with grave records in `meta` · **D3** generated heroes (`Avatar.createAvatar`) recruitable beyond the 6 · **D4** offline personal bests per seed + share codes · **D6** `SAVE_SCHEMA` 2 + `SAVE_POLICY = "reset-on-schema-change"` · **D16** `meta.runState` + floor-boundary snapshot · **D17** party-wide talent tree, currency = life-skill levels + boss/milestone unlocks · **D18** generated docs only · **D24** lore content + tie-ins into `src/data/lore.js`, no Codex modal · **D25** style guide first, then UI tokens → sprites → canvases · **D26** E18 = chests + traps via `objects[]`, nodes stay glyphs · **D27** persist `openedChestsByInstance`, traps re-arm on re-enter · **D28** E8 ships first · **D30** ship `dist/assets/audio/*.ogg` beside the HTML · **D31** AI-generated audio · **D32** Ogg Vorbis only. Added the **"ask every open design question immediately"** rule (this file's *How to use* + `.clinerules` kick-off step 4), rewrote the E8 spec to the agreed design, unblocked E7 + E13. **Code:** new `src/data/lifeSkills.js` (`MAX_LEVEL` 10, `SKILLS`, `NODES` by glyph, `OFFLINE` = 25 % / 8 h, `normalize` / `createInitial`), `src/engine/lifeSkills.js` (`xpToNext`, `yieldFor`, `getNode` / `getLevel`, `gainXp`, `setLevel` / `addXpForHero`, `rollHarvest`, `applyHarvest`, `resolveOffline`), `src/ui/skillsUI.js` (`RPG.UI.SkillsUI.render` — hero tabs, 3 skill cards, live line + Stop, "Coming later", Dev Tools row; no CSS classes invented); 7 `category: "resource"` items in `items.js`; map nodes (`F` ×2 Elcid river rows 2 & 9 col 3, `F` ×2 Woods bridge, `X` ×3 + `C` ×2 Tower row 7); `worldEngine.js` (blocked `F`/`X`, tap path via `isNodeGlyph`, `interact()` node branch → `startGathering`, `_updateGathering` tick, `cancelGathering` on move / interact / battle / portal / Stop, `canGatherAt` / `resumeGathering`, `update(dt, keys, opts)` where `opts.modalOpen` only pauses); `saveManager.js` (`SAVE_SCHEMA` 2, policy, meta defaults); `main.js` (`gameMeta.lifeSkills` / `gathering`, `_applyOfflineGathering` on boot, `#gather-pill` + click = Stop, autosave on session change / yield, pause while a modal is open, battles cancel, `setGameMode` re-normalizes); `worldCanvas._drawResourceProp` redrawn (`O` oak tree, `C` copper-flecked boulder, `X` crystal spire, `F` water ripples + bobbing float; the blue light moved to `X`); `battleUI.openSkillsModal` delegates (file shrinks); `index.html` (`is-planned` off `btn-skills`, gather pill, 3 script tags, modal title). Bump = **30 `?v=` spots (29 scripts + `styles.css`) + the `version-tag` span = 31 edits** + `src/version.js` + README (+ new "Life Skills & Idle Gathering" section). `node scripts/smoke-test.js` **PASS** at `v0.7.0-alpha.001` (new blocks 11a/11b/11c; block 8b rewritten for the schema policy). **Corrections captured:** `startGathering` must verify `getTileChar(tx, ty) === glyph` (a glyph lookup alone let "O" start on a fishing tile); smoke block 8b asserted version-based incompatibility and had to flip to schema-based under D6; a bump is now **31 edit spots** in `index.html`; `skillsUI.js` renders correctly with a stub body (4 hero tabs) and the tap-to-walk path auto-starts the session in a 2-tile walk. **Next: E3 spine (`v0.7.x`) or E19 S1 (`sfx.js` v2) — both unblocked; user decides.**
 
 - **2026-12-16 (idea dump #4 — docs only)** — Three new ideas filed as epics. **E16** lore pass — grounded: `src/data/lore.js` has 4 entries and **nothing reads it** (no UI call site at all), and the only lore text in the game is monster `lore` + NPC `dialogue`. **E17** style bible + phased visual pass — grounded: no style guide in `docs/`; 15 CSS tokens in `styles.css` vs inline hex in `worldCanvas.js` / `sprites.js`; phases 1→4 cheap→expensive. **E18** overworld/village interactables (objects layer: nodes, chests, traps) — grounded: `worldEngine.interact()` `:432` + `pendingInteract` + the per-map `npcs` / `monsters` / `portals` arrays already exist as the pattern; `O`/`C` placeholders exist in 3 maps (incl. one `O` in Elcid Village) and none on the overworld; **no** chest or trap anywhere. **Finding: glyph mismatch** — the engine labels `O` = Oak Tree / `C` = Ore Vein (`worldEngine.js:488`), the renderer draws `O` = ore boulder / `C` = crystal spire (`worldCanvas.js:1557–1595`); no glyph draws a tree. Flagged overlaps: E18 ↔ E8 (nodes), E5 (chests), E3 (seeded loot), D6 (persisted open-state). Open: **D24–D28**. No code touched, no version bump.
 

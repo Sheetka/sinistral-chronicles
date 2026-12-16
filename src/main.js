@@ -7,12 +7,17 @@
     // E10a — durable game-level meta, stored in the save envelope beside party/world
     // (never inside the party: E3's run state has to survive a party swap).
     // mode: "campaign" | "endgame"; campaignParty: drawer holding the campaign party while in endgame.
-    this.gameMeta = { mode: "campaign", campaignParty: null };
+    // E8 adds lifeSkills ({ [heroId]: { woodcutting|mining|fishing: { level, xp } } }) and
+    // gathering (the persisted idle session, { glyph, skillId, tx, ty, instanceId, startedAt, lastTickAt }).
+    this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null };
 
     this.mode = "world"; // "world" (Overworld + Instances) | "battle" (Manual Combat)
     this.renderMode = "diorama"; // "diorama" (SNES World / 2.5D Diorama Battle) | "debug" (Clean Flat Grid)
 
     this.world = new RPG.Engine.TileWorldEngine(this.partyState);
+    // E8 — the world engine reads/writes this exact object for live harvests.
+    this.gameMeta.lifeSkills = RPG.Data.LIFE_SKILLS.createInitial(this.partyState);
+    this.world.lifeSkillsState = this.gameMeta.lifeSkills;
     this.engine = null;
     this.persistenceResolved = false; // true once the boot save decision (continue/new/none) is done
     this._lastAreaKey = "";
@@ -40,6 +45,7 @@
     this._bindCanvasInput(canvas);
     this._bindWorldKeys();
     this._bindAudioUnlock();
+    this._bindGatherPill();
     this.ui.renderAll();
     this._startLoop();
     this._initPersistence();
@@ -85,9 +91,108 @@
 
     meta.mode = mode;
     this.world.partyState = this.partyState; // worldEngine holds a reference to the live party
+    // E8 — the swapped-in party needs life-skill entries (the drawer's heroes are kept).
+    meta.lifeSkills = RPG.Data.LIFE_SKILLS.normalize(meta.lifeSkills, this.partyState);
+    this.world.lifeSkillsState = meta.lifeSkills;
     this.ui.renderAll();
     this._autosave("mode");
     return true;
+  };
+
+  // --- Life skills & idle gathering (E8) --------------------------------------
+  // The world engine owns the live session; main persists it (meta.gathering), draws the
+  // top-bar pill and resolves offline accrual on boot.
+  GameApp.prototype._bindGatherPill = function () {
+    var self = this;
+    this._gatherPill = document.getElementById("gather-pill");
+    this._lastGatherKey = "";
+    this._lastGatherPillText = "";
+    if (!this._gatherPill) return;
+    this._gatherPill.addEventListener("click", function () {
+      self.stopGathering("pill");
+    });
+  };
+
+  GameApp.prototype.stopGathering = function (reason) {
+    if (!this.world || !this.world.gathering) return false;
+    this.world.cancelGathering(reason || "stop");
+    this._updateGatherPill(true);
+    this.ui.renderAll();
+    this._autosave("gather_stop");
+    return true;
+  };
+
+  GameApp.prototype._updateGatherPill = function (force) {
+    var pill = this._gatherPill;
+    if (!pill) return;
+    var g = this.mode === "world" ? this.world.gathering : null;
+    var node = g && RPG.Engine.LifeSkills ? RPG.Engine.LifeSkills.getNode(g.glyph) : null;
+    var text = "";
+    if (node) {
+      if (this.ui.isAnyModalOpen()) {
+        text = RPG.Engine.LifeSkills.skillName(node.skillId) + " · " + node.name + " · paused";
+      } else {
+        var remaining = Math.max(0, node.cycle - this.world.gatherProgress);
+        text = RPG.Engine.LifeSkills.skillName(node.skillId) + " · " + node.name + " · " + remaining.toFixed(1) + "s";
+      }
+    }
+    if (!force && text === this._lastGatherPillText) return;
+    this._lastGatherPillText = text;
+    if (!text) {
+      pill.classList.add("hidden");
+      pill.textContent = "";
+      return;
+    }
+    pill.textContent = text;
+    pill.classList.remove("hidden");
+  };
+
+  // The persisted shape of the live session (lastTickAt tracks the partial cycle).
+  GameApp.prototype._gatherSnapshot = function () {
+    var g = this.world ? this.world.gathering : null;
+    if (!g) return null;
+    var progressMs = Math.round((this.world.gatherProgress || 0) * 1000);
+    return {
+      glyph: g.glyph,
+      skillId: g.skillId,
+      tx: g.tx,
+      ty: g.ty,
+      instanceId: g.instanceId || null,
+      startedAt: g.startedAt,
+      lastTickAt: Date.now() - progressMs
+    };
+  };
+
+  // Boot: turn the time away into 25 %-rate yields (capped at 8 h) and resume the
+  // session only when the restored hero still stands next to that node.
+  GameApp.prototype._applyOfflineGathering = function () {
+    var g = this.gameMeta.gathering;
+    if (!g || typeof g !== "object") return null;
+    var LS = RPG.Engine.LifeSkills;
+    var node = LS.getNode(g.glyph);
+    if (!node) {
+      this.gameMeta.gathering = null;
+      return null;
+    }
+    var party = this.partyState;
+    var heroIds = party.activeIds || [];
+    var level = LS.getLevel(this.gameMeta.lifeSkills, heroIds, node.skillId);
+    var res = LS.resolveOffline(g, Date.now(), level);
+    if (res && res.cycles > 0) {
+      RPG.Engine.Party.addBagItem(party, res.itemId, res.qty);
+      if (res.rareItemId && res.rareQty > 0) RPG.Engine.Party.addBagItem(party, res.rareItemId, res.rareQty);
+      var gain = LS.gainXp(this.gameMeta.lifeSkills, heroIds, node.skillId, res.xp);
+      var rareText = res.rareItemId && res.rareQty > 0
+        ? " + " + res.rareQty + " " + (RPG.Data.ITEMS[res.rareItemId] ? RPG.Data.ITEMS[res.rareItemId].name : res.rareItemId)
+        : "";
+      this.world._addLog("While you were away (" + Math.round(res.seconds / 60) + " min" +
+        (res.capped ? ", capped at 8 h" : "") + "): +" + res.qty + " " +
+        (RPG.Data.ITEMS[res.itemId] ? RPG.Data.ITEMS[res.itemId].name : res.itemId) + rareText +
+        " — " + LS.skillName(node.skillId) + " +" + (gain.amount || res.xp) + " XP.", "round");
+    }
+    var resumed = this.world.resumeGathering(g);
+    this.gameMeta.gathering = resumed ? this._gatherSnapshot() : null;
+    return res;
   };
 
   GameApp.prototype._bindWorldKeys = function () {
@@ -279,6 +384,7 @@
     this.transitionTimer = 0;
     this.pendingBattleEvent = battleEvent;
     this.world.autoPath = [];
+    if (this.world.cancelGathering) this.world.cancelGathering("battle"); // E8: battles end gathering
     this.ui.renderAll();
   };
 
@@ -295,6 +401,7 @@
     this.activeBattleMeta = null;
     this.mode = "world";
     this.world.safeSteps = 4;
+    this._updateGatherPill(true);
     this.ui.renderAll();
     this._autosave("battle_end");
   };
@@ -321,6 +428,8 @@
     this.transitionTimer = 0;
     this.pendingBattleEvent = null;
     this.mode = "battle";
+    if (this.world.cancelGathering) this.world.cancelGathering("battle"); // E8: battles end gathering
+    this._updateGatherPill(true); // E8: the gather pill never shows during combat
     this.currentEncounterId = encounterId;
     this.activeBattleMeta = battleMeta || null;
 
@@ -401,6 +510,8 @@
 
   // --- Save persistence (Task A) ---------------------------------------------
   GameApp.prototype._snapshot = function () {
+    // E8: meta.gathering always mirrors the live session (or null) at save time.
+    this.gameMeta.gathering = this._gatherSnapshot();
     return {
       party: RPG.Engine.Party.serialize(this.partyState),
       world: this.world.serialize(),
@@ -428,13 +539,18 @@
     this.world.partyState = this.partyState;
     this.world.restore(envelope.world);
     // E10a — game-level meta (mode + campaign drawer); a save without it is a campaign save.
+    // E8 — lifeSkills / gathering always get a defensive default (schema 2, reset-on-schema-change).
     var meta = envelope.meta && typeof envelope.meta === "object" ? envelope.meta : null;
     this.gameMeta = {
       mode: meta && meta.mode === "endgame" ? "endgame" : "campaign",
-      campaignParty: (meta && meta.campaignParty && typeof meta.campaignParty === "object") ? meta.campaignParty : null
+      campaignParty: (meta && meta.campaignParty && typeof meta.campaignParty === "object") ? meta.campaignParty : null,
+      lifeSkills: RPG.Data.LIFE_SKILLS.normalize(meta ? meta.lifeSkills : null, this.partyState),
+      gathering: (meta && meta.gathering && typeof meta.gathering === "object") ? meta.gathering : null
     };
+    this.world.lifeSkillsState = this.gameMeta.lifeSkills;
     this.mode = "world";
     this._lastAreaKey = this._areaKey();
+    this._applyOfflineGathering(); // E8 — idle accrual for the time the tab was closed
     this.ui.renderAll();
   };
 
@@ -519,8 +635,18 @@
         } else {
           var modalOpen = self.ui.isAnyModalOpen();
           var prevTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
-          var worldEvent = self.world.update(dt, modalOpen ? null : self.keys);
+          var worldEvent = self.world.update(dt, modalOpen ? null : self.keys, modalOpen ? { modalOpen: true } : null);
           self.worldRenderer.render(self.world, 0);
+
+          // E8 — gathering: autosave when the session starts / stops, live pill countdown.
+          var gather = self.world.gathering;
+          var gatherKey = gather ? gather.glyph + "@" + gather.tx + "," + gather.ty + ":" + gather.instanceId : "";
+          if (gatherKey !== self._lastGatherKey) {
+            self._lastGatherKey = gatherKey;
+            self._autosave("gather");
+          }
+          self._updateGatherPill();
+          if (worldEvent && worldEvent.type === "gather_yield") self._autosave("gather");
 
           var areaKey = self._areaKey();
           if (areaKey !== self._lastAreaKey) {

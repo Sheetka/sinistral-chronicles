@@ -37,6 +37,11 @@
     this.monsters = [];
     this.defeatedMonstersByInstance = {};
 
+    // E8 — life-skill gathering: live session (main.js persists it as meta.gathering)
+    this.gathering = null; // { glyph, skillId, tx, ty, instanceId, startedAt, lastTickAt }
+    this.gatherProgress = 0; // seconds accumulated toward the next yield
+    this.lifeSkillsState = null; // envelope.meta.lifeSkills (re-pointed by main.js)
+
     // Dialogue & toast state
     this.activeDialog = null; // { speaker, text, timer }
     this.toasts = [];
@@ -64,6 +69,8 @@
     this.autoPath = [];
     this.autoPathTiles = [];
     this.pendingInteract = null;
+    this.gathering = null;
+    this.gatherProgress = 0;
   };
 
   TileWorldEngine.prototype._addLog = function (text, tone) {
@@ -118,8 +125,8 @@
       return true;
     }
 
-    // Blocked in instances: river (~), wall/fence (#), building (H), pillar (P), resource placeholders (O, C)
-    if (ch === "~" || ch === "#" || ch === "H" || ch === "P" || ch === "O" || ch === "C") {
+    // Blocked in instances: river (~), wall/fence (#), building (H), pillar (P), gathering nodes (O, C, X, F)
+    if (ch === "~" || ch === "#" || ch === "H" || ch === "P" || ch === "O" || ch === "C" || ch === "F" || ch === "X") {
       return false;
     }
 
@@ -319,10 +326,10 @@
       }
     }
 
-    // 2. Check if user tapped a resource placeholder (Tree 'O' or Ore 'C') in an Instance
+    // 2. Check if user tapped a gathering node (Oak Tree 'O', Copper Vein 'C', Crystal Vein 'X', Fishing Spot 'F')
     if (!interactTarget && this.areaType === "instance") {
       var tappedCh = this.getTileChar(targetTx, targetTy);
-      if (tappedCh === "O" || tappedCh === "C") {
+      if (RPG.Engine.LifeSkills && RPG.Engine.LifeSkills.isNodeGlyph(tappedCh)) {
         var resDist = Math.abs(leader.tx - targetTx) + Math.abs(leader.ty - targetTy);
         if (resDist === 1 && this.stepProgress >= 1) {
           this.autoPath = [];
@@ -470,6 +477,7 @@
     }
 
     if (targetNpc) {
+      this.cancelGathering("interact");
       this._faceToward(targetNpc, leader.tx, leader.ty);
       if (targetNpc.kind === "inn") {
         RPG.Engine.Party.restParty(this.partyState);
@@ -482,20 +490,19 @@
       return { type: "npc", npc: targetNpc };
     }
 
-    // 3. Check facing a resource placeholder (Tree/Ore) to inform player Skills unlock next patch
+    // 3. Facing a gathering node (E8) -> start a continuous life-skill session
     var frontCh = this.getTileChar(frontTx, frontTy);
-    if (frontCh === "O" || frontCh === "C") {
-      var resLabel = frontCh === "O" ? "Oak Tree (Woodcutting)" : "Ore Vein (Mining)";
-      var msg = resLabel + " — Life skills & idle gathering arrive in the next patch!";
-      this.activeDialog = { speaker: resLabel, text: msg };
-      this._addLog(msg, "status");
-      return { type: "node_preview", label: resLabel };
+    var node = RPG.Engine.LifeSkills ? RPG.Engine.LifeSkills.getNode(frontCh) : null;
+    if (node) {
+      this.startGathering(frontCh, frontTx, frontTy);
+      return { type: "gather_start", glyph: frontCh, skillId: node.skillId, label: node.name };
     }
 
     // 4. Check facing a monster directly -> engage manual battle
     for (var m = 0; m < this.monsters.length; m++) {
       var mon = this.monsters[m];
       if (!mon.defeated && mon.tx === frontTx && mon.ty === frontTy) {
+        this.cancelGathering("battle");
         return {
           type: "battle",
           encounterId: mon.encounterId,
@@ -507,6 +514,127 @@
     }
 
     return null;
+  };
+
+  // --- E8: Life skills & idle gathering ---------------------------------------
+  // Continuous: interact once -> the node yields every `node.cycle` seconds until the
+  // hero moves, interacts elsewhere, a battle/portal happens, or Stop is pressed.
+  // Nodes never deplete. No partial yield on cancel.
+  TileWorldEngine.prototype.startGathering = function (glyph, tx, ty) {
+    var LS = RPG.Engine.LifeSkills;
+    var node = LS && LS.getNode(glyph);
+    if (!node || this.areaType !== "instance") return false;
+    if (this.getTileChar(tx, ty) !== glyph) return false; // nodes only exist where their glyph is
+    var cur = this.gathering;
+    if (cur && cur.glyph === glyph && cur.tx === tx && cur.ty === ty && cur.instanceId === this.currentInstanceId) {
+      return false; // already working this node — keep the running timer
+    }
+    var now = Date.now();
+    this.gathering = {
+      glyph: glyph,
+      skillId: node.skillId,
+      tx: tx,
+      ty: ty,
+      instanceId: this.currentInstanceId,
+      startedAt: now,
+      lastTickAt: now
+    };
+    this.gatherProgress = 0;
+    this._addLog(node.action + " " + node.name + " — yields every " + node.cycle.toFixed(1) +
+      "s. Move, battle or Stop to end.", "round");
+    return true;
+  };
+
+  TileWorldEngine.prototype.cancelGathering = function (reason) {
+    if (!this.gathering) return false;
+    var node = RPG.Engine.LifeSkills ? RPG.Engine.LifeSkills.getNode(this.gathering.glyph) : null;
+    this.gathering = null;
+    this.gatherProgress = 0;
+    if (reason === "stop" || reason === "pill") {
+      this._addLog("Stopped gathering" + (node ? " " + node.name : "") + ".", "normal");
+    }
+    return true;
+  };
+
+  // True when the leader stands next to a node of the given glyph at (tx, ty) in this instance.
+  TileWorldEngine.prototype.canGatherAt = function (tx, ty) {
+    if (this.areaType !== "instance") return false;
+    if (typeof tx !== "number" || typeof ty !== "number") return false;
+    var LS = RPG.Engine.LifeSkills;
+    if (!LS || !LS.getNode(this.getTileChar(tx, ty))) return false;
+    var leader = this.getLeader();
+    return !!leader && Math.abs(leader.tx - tx) + Math.abs(leader.ty - ty) === 1;
+  };
+
+  // Boot resume: only if the restored world still has the hero next to that same node.
+  TileWorldEngine.prototype.resumeGathering = function (saved) {
+    if (!saved || typeof saved !== "object") return false;
+    var LS = RPG.Engine.LifeSkills;
+    var node = LS && LS.getNode(saved.glyph);
+    if (!node) return false;
+    if (this.currentInstanceId !== saved.instanceId) return false;
+    if (!this.canGatherAt(saved.tx, saved.ty)) return false;
+    this.gathering = {
+      glyph: saved.glyph,
+      skillId: node.skillId,
+      tx: saved.tx,
+      ty: saved.ty,
+      instanceId: this.currentInstanceId,
+      startedAt: typeof saved.startedAt === "number" ? saved.startedAt : Date.now(),
+      lastTickAt: Date.now()
+    };
+    this.gatherProgress = 0;
+    this._addLog(node.action + " " + node.name + " again — idle gathering continues.", "round");
+    return true;
+  };
+
+  TileWorldEngine.prototype._harvestNode = function (node) {
+    var LS = RPG.Engine.LifeSkills;
+    if (!LS) return null;
+    if (!this.lifeSkillsState) {
+      this.lifeSkillsState = RPG.Data.LIFE_SKILLS.createInitial(this.partyState);
+    }
+    var heroIds = (this.partyState && this.partyState.activeIds) || [];
+    var ev = LS.applyHarvest(this.partyState, this.lifeSkillsState, heroIds, node);
+    var leader = this.getLeader();
+    if (leader) {
+      this.pushToast(leader.tx, leader.ty,
+        "+" + ev.qty + " " + ev.itemName + (ev.rareItemId ? " + " + ev.rareName : ""), "#fde047");
+    }
+    this._addLog("Gathered " + ev.itemName + " x" + ev.qty + (ev.rareItemId ? " + " + ev.rareName : "") +
+      " — " + LS.skillName(node.skillId) + " +" + ev.xp + " XP.", "normal");
+    var self = this;
+    (ev.levelUps || []).forEach(function (lu) {
+      self._addLog(LS.skillName(lu.skillId) + " reached level " + lu.to + "!", "victory");
+    });
+    return ev;
+  };
+
+  // Called from update(); `dt` is 0 while a modal is open (paused, never cancelled).
+  TileWorldEngine.prototype._updateGathering = function (dt) {
+    if (!this.gathering) return null;
+    var LS = RPG.Engine.LifeSkills;
+    if (!LS) return null;
+    var node = LS.getNode(this.gathering.glyph);
+    var leader = this.getLeader();
+    var valid = !!node && this.areaType === "instance" &&
+      this.currentInstanceId === this.gathering.instanceId && !!leader &&
+      Math.abs(leader.tx - this.gathering.tx) + Math.abs(leader.ty - this.gathering.ty) === 1;
+    if (!valid) {
+      this.cancelGathering("moved_away");
+      return null;
+    }
+    if (!(dt > 0)) return null;
+    this.gatherProgress += dt;
+    var lastEvent = null;
+    var guard = 0;
+    while (this.gatherProgress >= node.cycle && guard < 8) {
+      this.gatherProgress -= node.cycle;
+      guard += 1;
+      lastEvent = this._harvestNode(node);
+    }
+    if (this.gatherProgress >= node.cycle) this.gatherProgress = 0;
+    return lastEvent;
   };
 
   TileWorldEngine.prototype._dirToDelta = function (dir) {
@@ -544,6 +672,9 @@
       this.autoPath = [];
       return null;
     }
+
+    // E8 — walking away ends the gathering session (no partial yield)
+    this.cancelGathering("move");
 
     // Shift caterpillar chain cleanly tile-by-tile
     var prevPositions = this.partyChain.map(function (slot) {
@@ -679,7 +810,7 @@
     return null;
   };
 
-  TileWorldEngine.prototype.update = function (dt, inputKeys) {
+  TileWorldEngine.prototype.update = function (dt, inputKeys, opts) {
     this.time += dt;
 
     if (this.tapIndicator) {
@@ -736,6 +867,10 @@
         if (autoEvent) return autoEvent;
       }
     }
+
+    // E8 — continuous gathering: paused while a modal is open (dt 0), never cancelled by it
+    var gatherEvent = this._updateGathering(opts && opts.modalOpen ? 0 : dt);
+    if (gatherEvent) return gatherEvent;
 
     // Update roaming Lufia-style monsters inside Instances
     var monsterEvent = this._updateInstanceMonsters(dt);

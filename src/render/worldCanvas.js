@@ -859,7 +859,7 @@
               });
               lights.push({ wx: wx, wy: wy - 4, wz: 28, radius: 115, color: "249, 128, 36", intensity: 0.44 });
             })(itx, ity);
-          } else if (ich === "O" || ich === "C") {
+          } else if (ich === "O" || ich === "C" || ich === "X" || ich === "F") {
             (function (x, y, kind) {
               var wx = (x + 0.5) * ts;
               var wy = (y + 0.78) * ts;
@@ -870,7 +870,7 @@
                   self._drawResourceProp(ctx, kind, wx, wy, ts);
                 }
               });
-              if (kind === "C") {
+              if (kind === "X") {
                 lights.push({ wx: wx, wy: wy, wz: 14, radius: 68, color: "96, 175, 235", intensity: 0.26 });
               }
             })(itx, ity, ich);
@@ -1553,16 +1553,41 @@
     ctx.fill();
   };
 
+  // E8 — gathering node props (glyph <-> art contract, see RPG.Data.LIFE_SKILLS.NODES):
+  //   O oak tree · C copper vein (old boulder) · X Sinistral crystal vein (old spire) · F fishing spot (ripple)
   TileWorldCanvasRenderer.prototype._drawResourceProp = function (ctx, kind, wx, wy, ts) {
     var base = this.camera.project(wx, wy, 0);
     var sc = base.scale;
-    ctx.fillStyle = "rgba(6, 9, 13, 0.45)";
-    ctx.beginPath();
-    ctx.ellipse(base.x + 2 * sc, base.y + 2 * sc, 13 * sc, 5 * sc, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (kind !== "F") {
+      ctx.fillStyle = "rgba(6, 9, 13, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(base.x + 2 * sc, base.y + 2 * sc, 13 * sc, 5 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     if (kind === "O") {
-      // Iron / slate ore boulder
+      // Oak tree: trunk + three-blob crown
+      ctx.fillStyle = "#5b3a1e";
+      ctx.fillRect(base.x - 3 * sc, base.y - 13 * sc, 6 * sc, 15 * sc);
+      ctx.fillStyle = "#14532d";
+      ctx.beginPath();
+      ctx.arc(base.x - 9 * sc, base.y - 16 * sc, 9 * sc, 0, Math.PI * 2);
+      ctx.arc(base.x + 9 * sc, base.y - 17 * sc, 9 * sc, 0, Math.PI * 2);
+      ctx.arc(base.x, base.y - 26 * sc, 11 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#166534";
+      ctx.beginPath();
+      ctx.arc(base.x - 5 * sc, base.y - 27 * sc, 7 * sc, 0, Math.PI * 2);
+      ctx.arc(base.x + 7 * sc, base.y - 20 * sc, 5 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath();
+      ctx.arc(base.x - 6 * sc, base.y - 30 * sc, 3 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#7c4a22";
+      ctx.fillRect(base.x - 7 * sc, base.y - 1 * sc, 14 * sc, 3 * sc);
+    } else if (kind === "C") {
+      // Copper vein: the old slate boulder, now flecked with copper
       ctx.fillStyle = "#48515f";
       ctx.beginPath();
       ctx.moveTo(base.x - 11 * sc, base.y + 2 * sc);
@@ -1576,8 +1601,10 @@
       ctx.fillStyle = "#c98b44";
       ctx.fillRect(base.x - 4 * sc, base.y - 8 * sc, 4 * sc, 3 * sc);
       ctx.fillRect(base.x + 3 * sc, base.y - 5 * sc, 3 * sc, 3 * sc);
-    } else {
-      // Glowing pale-blue Sinistral crystal spire
+      ctx.fillStyle = "#f0b46a";
+      ctx.fillRect(base.x - 7 * sc, base.y - 4 * sc, 2 * sc, 2 * sc);
+    } else if (kind === "X") {
+      // Sinistral crystal vein: the glowing pale-blue spire (blue light pushed by the caller)
       ctx.fillStyle = "#38bdf8";
       ctx.beginPath();
       ctx.moveTo(base.x - 6 * sc, base.y + 2 * sc);
@@ -1591,6 +1618,33 @@
       ctx.lineTo(base.x + 1 * sc, base.y - 2 * sc);
       ctx.lineTo(base.x - 4 * sc, base.y - 2 * sc);
       ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#0ea5e9";
+      ctx.beginPath();
+      ctx.moveTo(base.x + 5 * sc, base.y + 2 * sc);
+      ctx.lineTo(base.x + 8 * sc, base.y - 11 * sc);
+      ctx.lineTo(base.x + 9 * sc, base.y + 2 * sc);
+      ctx.closePath();
+      ctx.fill();
+    } else if (kind === "F") {
+      // Fishing spot: ripples on the water + a bobbing float
+      var bob = Math.sin(this.time * 2.4) * 1.5 * sc;
+      ctx.lineWidth = Math.max(1, 1.3 * sc);
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.85)";
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y + 1 * sc, 12 * sc, 4.5 * sc, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y + 1 * sc, 6 * sc, 2.2 * sc, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#f87171";
+      ctx.beginPath();
+      ctx.arc(base.x, base.y - 4 * sc + bob, 2.2 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fef2f2";
+      ctx.beginPath();
+      ctx.arc(base.x - 0.7 * sc, base.y - 4.8 * sc + bob, 0.8 * sc, 0, Math.PI * 2);
       ctx.fill();
     }
   };
