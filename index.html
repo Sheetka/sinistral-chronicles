@@ -3,28 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sinistral Chronicles — Battle System Prototype</title>
+  <title>Sinistral Chronicles</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Cpath d='M16 4l4 10 8 2-8 2-4 10-4-10-8-2 8-2z' fill='%23facc15'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="top-bar">
-      <div class="brand">
-        <h1>Sinistral Chronicles</h1>
-        <span>Battle System Prototype v1</span>
-      </div>
-      <div class="top-controls">
-        <select id="encounter-select" class="select-input" aria-label="Encounter"></select>
-        <button id="btn-party" class="secondary-btn">Party &amp; Gear</button>
-        <button id="btn-restart" class="secondary-btn">Restart Fight</button>
-      </div>
-    </header>
+  <div id="app-shell" class="app-shell mode-world">
+    <!-- Main Top Bar (Always visible in World/Instances; auto-collapses with protruding hover/Tab handle in Combat) -->
+    <div id="main-bar-shell" class="main-bar-shell">
+      <header id="main-bar" class="main-bar">
+        <div class="bar-left">
+          <div class="brand">
+            <h1>Sinistral Chronicles</h1>
+            <span id="location-pill" class="location-pill">Alefia Continent</span>
+          </div>
+          <nav class="game-nav" aria-label="Game Menu">
+            <button id="btn-bag" class="nav-btn" title="Open Global Bag (B)">Bag <span class="nav-kbd">B</span></button>
+            <button id="btn-party" class="nav-btn" title="Party Formation &amp; Gear (P)">Party <span class="nav-kbd">P</span></button>
+            <button id="btn-skills" class="nav-btn is-planned" title="Life Skills &amp; Skill Tree (K)">Skills <span class="nav-kbd">K</span></button>
+            <button id="btn-map" class="nav-btn is-planned" title="World Map (M)">Map <span class="nav-kbd">M</span></button>
+            <button id="btn-flee" class="nav-btn is-flee hidden" title="Flee back to World">Flee</button>
+          </nav>
+        </div>
 
-    <section class="turn-bar" aria-label="Turn Order">
+        <!-- Visibly separate Dev Tools trigger with small version tag underneath -->
+        <div class="dev-cluster">
+          <button id="btn-dev" class="dev-btn" title="Open Developer Tools (`)">Dev</button>
+          <span id="version-tag" class="dev-version">v0.3.0-alpha.001</span>
+        </div>
+      </header>
+
+      <!-- Protruding pull-tab visible during Combat (hover or press Tab to expand Main Bar) -->
+      <button id="combat-bar-handle" class="combat-bar-handle" type="button" aria-label="Expand Main Bar">
+        <span class="handle-grip">▾</span> Menu <span class="handle-kbd">Tab</span>
+      </button>
+    </div>
+
+    <!-- Combat-only Turn Order Strip -->
+    <section id="turn-bar" class="turn-bar combat-only" aria-label="Turn Order">
       <div id="round-badge" class="round-badge">ROUND 1</div>
       <div id="turn-strip" class="turn-strip"></div>
     </section>
 
+    <!-- Primary Stage Canvas (SNES Tile-Grid in World/Instances, 2.5D Diorama in Battle) -->
     <main class="stage-wrap">
       <canvas id="battle-canvas"></canvas>
       <div id="battle-overlay" class="battle-overlay hidden">
@@ -32,9 +53,22 @@
       </div>
     </main>
 
-    <section id="party-strip" class="party-strip" aria-label="Active Party"></section>
+    <!-- Clean SNES World/Instance Slim Status Strip (World-only) -->
+    <footer id="world-status-bar" class="world-status-bar world-only">
+      <div class="world-status-left">
+        <span id="terrain-badge" class="terrain-badge is-safe">Plains (Safe)</span>
+        <span id="world-last-log" class="world-last-log">Walk with WASD/Arrows or click tiles. Step on Elcid Village to enter.</span>
+      </div>
+      <div class="world-status-right">
+        Tap / Click any tile · <strong>WASD</strong>/Arrows optional · <strong>B</strong> Bag · <strong>P</strong> Party
+      </div>
+    </footer>
 
-    <section class="bottom-dock">
+    <!-- Combat-only Active Party Cards -->
+    <section id="party-strip" class="party-strip combat-only" aria-label="Active Party"></section>
+
+    <!-- Combat-only Command & Log Dock -->
+    <section id="bottom-dock" class="bottom-dock combat-only">
       <div class="panel">
         <div id="command-title" class="panel-title">Command</div>
         <div id="command-body"></div>
@@ -45,37 +79,86 @@
       </div>
     </section>
 
-    <footer class="footer-hint">
-      Controls: Click enemies/buttons directly, or use 1–4 for commands, Left/Right + Enter to target, Esc to go back.
+    <footer id="combat-footer" class="footer-hint combat-only">
+      Combat Controls: 1–5 for commands (5 = Flee), Left/Right + Enter to target, Esc to cancel, Tab or hover top bar for Menu.
     </footer>
   </div>
 
-  <!-- Party & Gear Modal -->
+  <!-- Centered Overlay Modal: Party & Gear -->
   <div id="party-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-window">
       <div class="modal-header">
-        <h2>Party Formation &amp; Gear (IP Skills)</h2>
+        <h2>Party Setup &amp; Gear (4 Heroes + 1 Monster Slot)</h2>
         <button id="btn-close-party" class="link-btn">Close</button>
       </div>
       <div id="party-modal-body" class="modal-body"></div>
       <div class="modal-footer">
-        <button id="btn-apply-party" class="primary-btn">Apply &amp; Start Battle</button>
+        <button id="btn-apply-party" class="primary-btn">Done</button>
       </div>
     </div>
   </div>
 
+  <!-- Centered Overlay Modal: Global Bag -->
+  <div id="bag-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window modal-md">
+      <div class="modal-header">
+        <h2>Global Bag</h2>
+        <button class="link-btn" data-close-modal="bag-modal">Close</button>
+      </div>
+      <div id="bag-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Centered Overlay Modal: Skills (Planned Next Patch) -->
+  <div id="skills-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window modal-md">
+      <div class="modal-header">
+        <h2>Skills &amp; Idle Gathering</h2>
+        <button class="link-btn" data-close-modal="skills-modal">Close</button>
+      </div>
+      <div id="skills-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Centered Overlay Modal: Map (Planned Later) -->
+  <div id="map-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window modal-sm">
+      <div class="modal-header">
+        <h2>World Map</h2>
+        <button class="link-btn" data-close-modal="map-modal">Close</button>
+      </div>
+      <div id="map-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Centered Overlay Modal: Developer Tools -->
+  <div id="dev-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window modal-md">
+      <div class="modal-header">
+        <h2>Developer Tools</h2>
+        <button class="link-btn" data-close-modal="dev-modal">Close</button>
+      </div>
+      <div id="dev-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
   <!-- Clean ordered scripts so index.html opens directly with zero install or server -->
+  <script src="src/version.js"></script>
   <script src="src/data/elements.js"></script>
   <script src="src/data/statuses.js"></script>
   <script src="src/data/skills.js"></script>
   <script src="src/data/gear.js"></script>
+  <script src="src/data/items.js"></script>
   <script src="src/data/heroes.js"></script>
   <script src="src/data/enemies.js"></script>
+  <script src="src/data/worldMaps.js"></script>
   <script src="src/engine/formulas.js"></script>
   <script src="src/engine/party.js"></script>
   <script src="src/engine/battleEngine.js"></script>
+  <script src="src/engine/worldEngine.js"></script>
   <script src="src/render/sprites.js"></script>
   <script src="src/render/battleCanvas.js"></script>
+  <script src="src/render/worldCanvas.js"></script>
   <script src="src/ui/battleUI.js"></script>
   <script src="src/main.js"></script>
 </body>

@@ -1,21 +1,30 @@
-# Sinistral Chronicles — Battle System Prototype
+# Sinistral Chronicles — Prototype (`v0.3.0-alpha.001`)
 
-A 2D turn-based JRPG battle prototype inspired by *Lufia II: Rise of the Sinistrals* with a Pokémon-style recruitable hero roster (up to 4 active heroes in battle).
+A classic 16-bit SNES tile-grid JRPG Overworld & Instance explorer paired with a Lufia II rear-view **2.5D Diorama** turn-based battle system.
+
+## Versioning Convention
+
+Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<minor>.<patch>-<alpha|beta>.<NNN>`):
+- `v0.1.0-alpha.001` — Battle system baseline, environment setup, and smoke tests
+- `v0.2.0-alpha.001` — 2.5D Diorama depth pass + flat Debug View
+- `v0.3.0-alpha.001` — SNES tile-grid Overworld (multi-tile portals & Pokémon-style wild areas), grid-based Instances (roaming Lufia-style monsters), 4-directional sprites, clean Main Top Bar with hover/Tab expandable combat handle, Global Bag, and separated Dev Tools
 
 ## How to Play
 
 Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No installation or local server is required.
 
-- **Click** enemies or UI buttons directly, or use keyboard shortcuts (`1`–`4` for commands, `Left`/`Right` + `Enter` to target, `Esc` to cancel).
-- **Gear-linked IP Skills:** Taking damage (and defending/hitting weaknesses) charges each hero's **IP Gauge (0–100%)**. Every equipped Weapon, Armor, and Accessory grants a specific IP Skill. Open **Party & Gear** to swap items between heroes and change their IP loadouts.
-- **Party Roster:** Swap up to 4 active heroes from the 6-hero starter roster in **Party & Gear**. Reserve heroes earn 50% EXP from battles.
-- **Elements & Statuses:** Exploit Fire, Ice, Lightning, and Holy weaknesses (`1.5x` damage + bonus IP), avoid Resistances (`0.5x`), and manage Poison, Stun, ATK Up, and DEF Up.
+- **Overworld (World Map):** Strict 4-directional tile-by-tile movement (`WASD` / `Arrow Keys` or click any tile) with single-file party followers. Walk across **Tall Grass**, **Dark Woods**, or **Highland Pass** wild areas for random manual battles, or step onto multi-tile landmarks (**Elcid Village**, **Whispering Woods**, **Sinistral Peak**) to enter Instances.
+- **Instances (Village, Overworld Instance, Dungeon):** Crisp tile-grid local areas featuring wooden bridges, rivers, buildings, NPCs (`E` to talk / rest at Elcid Inn), and visible 2D monsters walking tile-by-tile on the grid with **front, back, and side** sprites.
+- **Main Top Bar & Separate Combat UI:**
+  - Outside combat, the screen stays ultra-clean SNES style: **Main Top Bar** (`Bag [B]`, `Party [P]`, `Skills [K]`, `Map [M]`, plus visibly separated `Dev` tools with version number underneath) + Tile-Grid Canvas + slim bottom status strip.
+  - During manual combat, the Main Bar auto-collapses into a protruding top handle (**hover** or press **`Tab`** to expand it anytime for Bag, Read-Only Party inspection, Flee, or Dev Tools).
+- **Battle System (2.5D Diorama + Debug View):** Lufia II rear-view combat with Gear-linked IP skills, elemental weaknesses, statuses, soft background DOF, drifting light rays, subtle parallax sway, and blurred foreground foliage — toggle clean flat **Debug View** via `V` or **Dev Tools**.
 
 ## Project Structure (Engine-Agnostic Core)
 
-The codebase separates game data, battle rules, and visuals so you can easily redesign the art later or port the exact same rules to Godot or another engine:
-
-- `src/data/` — Pure data tables for elements, status effects, spells/IP skills, gear, heroes, and enemies.
-- `src/engine/` — Pure JavaScript combat math (`formulas.js`), party/leveling/equipment state (`party.js`), and turn-based state machine (`battleEngine.js`) with zero DOM or Canvas dependencies.
-- `src/render/` — Swappable placeholder sprites (`sprites.js`) and the Lufia II rear-view HTML5 Canvas renderer (`battleCanvas.js`). To swap any placeholder sprite for custom PNG art, add its path to `RPG.Render.SPRITE_OVERRIDES`.
-- `src/ui/` — Tactical HUD, command menus, victory/level-up screen, and Party & Gear modal (`battleUI.js`).
+- `src/version.js` — Semantic pre-release version metadata (`RPG.VERSION`).
+- `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `heroes.js`, `enemies.js`, `worldMaps.js`).
+- `src/engine/` — Pure JS combat math (`formulas.js`), party/gear/Global Bag (`party.js`), turn-based combat (`battleEngine.js`), and strict 4-directional tile-grid world/instance simulation (`worldEngine.js`).
+- `src/render/` — 4-directional pixel sprite bank (`sprites.js`), SNES tile-grid Overworld & Instance renderer (`worldCanvas.js`), and 2.5D Diorama + Debug View battle renderer (`battleCanvas.js`).
+- `src/ui/` — Unified Main Bar, hover-expand combat menu, centered overlay modals (Bag, Party, Skills, Map, Dev Tools), and Combat HUD (`battleUI.js`).
+- `scripts/smoke-test.js` — Zero-dependency Node.js smoke test suite.

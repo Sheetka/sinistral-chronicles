@@ -96,6 +96,37 @@
     return Math.round(80 + (level - 1) * 65 + Math.pow(level - 1, 2) * 20);
   }
 
+  // Mid-battle hero recruitment odds:
+  // Weakening HP and inflicting Stun/Poison strongly improve odds, and >=50 IP adds Resonance bonus.
+  function calculateRecruitChance(actor, target) {
+    if (!target || !target.isRecruitable || !target.alive) {
+      return { chance: 0, percent: 0, usesIpResonance: false, breakdown: { base: 0, hpBonus: 0, statusBonus: 0, ipBonus: 0, pityBonus: 0 } };
+    }
+    var base = target.recruitBaseChance || 0.24;
+    var hpRatio = clamp(target.hp / Math.max(1, target.maxHp), 0, 1);
+    var hpBonus = (1 - hpRatio) * 0.52;
+    var statusBonus = 0;
+    if (target.statuses && target.statuses.stun) statusBonus += 0.2;
+    if (target.statuses && target.statuses.poison) statusBonus += 0.12;
+    var usesIpResonance = !!(actor && actor.side === "hero" && actor.ip >= 50);
+    var ipBonus = usesIpResonance ? 0.15 : 0;
+    var pityBonus = Math.min(0.18, (target.recruitAttempts || 0) * 0.06);
+
+    var chance = clamp(base + hpBonus + statusBonus + ipBonus + pityBonus, 0.1, 0.95);
+    return {
+      chance: chance,
+      percent: Math.round(chance * 100),
+      usesIpResonance: usesIpResonance,
+      breakdown: {
+        base: Math.round(base * 100),
+        hpBonus: Math.round(hpBonus * 100),
+        statusBonus: Math.round(statusBonus * 100),
+        ipBonus: Math.round(ipBonus * 100),
+        pityBonus: Math.round(pityBonus * 100)
+      }
+    };
+  }
+
   RPG.Engine.Formulas = {
     clamp: clamp,
     getElementAffinity: getElementAffinity,
@@ -103,6 +134,7 @@
     calculateHeal: calculateHeal,
     calculateIpGainOnHit: calculateIpGainOnHit,
     calculatePoisonDamage: calculatePoisonDamage,
-    expForNextLevel: expForNextLevel
+    expForNextLevel: expForNextLevel,
+    calculateRecruitChance: calculateRecruitChance
   };
 })((window.RPG = window.RPG || {}));

@@ -1,0 +1,728 @@
+(function (RPG) {
+  RPG.Engine = RPG.Engine || {};
+
+  // Strict 4-directional tile-by-tile Overworld + Instance engine (zero DOM/Canvas deps).
+  // - Overworld: safe paths/bridges + Pokémon-style wild terrain tiles triggering random manual battles,
+  //   plus enterable Village / Overworld Instance / Dungeon portals.
+  // - Instances: local grid maps with NPCs, exit tiles back to Overworld, and Lufia II style
+  //   visible monsters walking tile-by-tile with 4-directional facing.
+  function TileWorldEngine(partyState) {
+    this.partyState = partyState;
+    this.time = 0;
+
+    this.areaType = "overworld"; // "overworld" | "instance"
+    this.currentInstanceId = null;
+    this.currentMap = RPG.Data.OVERWORLD_MAP;
+
+    // Last position on the Overworld so exiting an instance returns neatly outside its door
+    this.overworldReturnPos = {
+      tx: RPG.Data.OVERWORLD_MAP.spawn.tx,
+      ty: RPG.Data.OVERWORLD_MAP.spawn.ty
+    };
+
+    this.stepDuration = 0.15;
+    this.stepProgress = 1; // 1 = idle on tile, <1 = interpolating prev -> current tile
+    this.stepCount = 0;
+    this.safeSteps = 3; // Grace steps before a wild encounter can roll
+
+    // 4-slot single-file caterpillar party chain
+    this.partyChain = [];
+    this.autoPath = []; // 4-directional BFS directions for tap/click-to-walk
+    this.autoPathTiles = []; // Matching { tx, ty } coordinates for visual path feedback
+    this.tapIndicator = null; // { tx, ty, kind: "walk"|"blocked", timer }
+    this.pendingInteract = null; // { tx, ty } auto-interact upon arrival
+
+    // Active instance entities
+    this.npcs = [];
+    this.monsters = [];
+    this.defeatedMonstersByInstance = {};
+
+    // Dialogue & toast state
+    this.activeDialog = null; // { speaker, text, timer }
+    this.toasts = [];
+    this.log = [];
+
+    this._initPartyChain(this.currentMap.spawn.tx, this.currentMap.spawn.ty, "down");
+    this._addLog("Arrived on " + this.currentMap.name + ". Tap/click any tile or use WASD/Arrows to travel.", "round");
+    this._addLog("Step onto Elcid Village, Whispering Woods, or Sinistral Peak — or walk wild terrain for random battles.", "normal");
+  }
+
+  TileWorldEngine.prototype._initPartyChain = function (tx, ty, facing) {
+    this.partyChain = [];
+    var dir = facing || "down";
+    for (var i = 0; i < 4; i++) {
+      this.partyChain.push({
+        tx: tx,
+        ty: ty,
+        prevTx: tx,
+        prevTy: ty,
+        facing: dir
+      });
+    }
+    this.stepProgress = 1;
+    this.autoPath = [];
+    this.autoPathTiles = [];
+    this.pendingInteract = null;
+  };
+
+  TileWorldEngine.prototype._addLog = function (text, tone) {
+    this.log.unshift({ text: text, tone: tone || "normal" });
+    if (this.log.length > 32) this.log.pop();
+  };
+
+  TileWorldEngine.prototype.pushToast = function (tx, ty, text, color) {
+    this.toasts.push({
+      tx: tx,
+      ty: ty,
+      text: text,
+      color: color || "#fde047",
+      age: 0,
+      duration: 1.5
+    });
+  };
+
+  TileWorldEngine.prototype.getLeader = function () {
+    return this.partyChain[0];
+  };
+
+  TileWorldEngine.prototype.getTileChar = function (tx, ty, map) {
+    var m = map || this.currentMap;
+    if (ty < 0 || ty >= m.rows || tx < 0 || tx >= m.cols) return "~";
+    return m.grid[ty][tx];
+  };
+
+  TileWorldEngine.prototype.isTileWalkable = function (tx, ty, ignoreMonsterId) {
+    var m = this.currentMap;
+    if (tx < 0 || tx >= m.cols || ty < 0 || ty >= m.rows) return false;
+    var ch = m.grid[ty][tx];
+
+    if (this.areaType === "overworld") {
+      // Blocked on overworld: ocean (~), dense canopy (T), mountain peak (^)
+      if (ch === "~" || ch === "T" || ch === "^") return false;
+      return true;
+    }
+
+    // Blocked in instances: river (~), wall/fence (#), building (H), pillar (P), resource placeholders (O, C)
+    if (ch === "~" || ch === "#" || ch === "H" || ch === "P" || ch === "O" || ch === "C") {
+      return false;
+    }
+
+    // NPCs block walking directly through them
+    for (var i = 0; i < this.npcs.length; i++) {
+      if (this.npcs[i].tx === tx && this.npcs[i].ty === ty) return false;
+    }
+
+    // For monster AI pathing: avoid overlapping other monsters
+    if (ignoreMonsterId !== undefined) {
+      for (var j = 0; j < this.monsters.length; j++) {
+        var mon = this.monsters[j];
+        if (mon.defeated || mon.id === ignoreMonsterId) continue;
+        if (mon.tx === tx && mon.ty === ty) return false;
+      }
+      // Monsters don't walk onto Exit tiles
+      if (ch === "E") return false;
+    }
+
+    return true;
+  };
+
+  TileWorldEngine.prototype._findPortalAt = function (tx, ty) {
+    var portals = (this.currentMap && this.currentMap.portals) || [];
+    for (var i = 0; i < portals.length; i++) {
+      var prt = portals[i];
+      var pw = prt.w || 1;
+      var ph = prt.h || 1;
+      if (tx >= prt.tx && tx < prt.tx + pw && ty >= prt.ty && ty < prt.ty + ph) {
+        return prt;
+      }
+    }
+    return null;
+  };
+
+  TileWorldEngine.prototype.getCurrentTerrainInfo = function () {
+    var leader = this.getLeader();
+    var ch = this.getTileChar(leader.tx, leader.ty);
+    if (this.areaType === "overworld") {
+      var prt = this._findPortalAt(leader.tx, leader.ty);
+      if (prt) return { label: prt.label, isWild: false };
+      var wild = this.currentMap.wildTiles && this.currentMap.wildTiles[ch];
+      if (wild) return { label: wild.zoneName, isWild: true };
+      if (ch === "=") return { label: "Stone Bridge (Safe)", isWild: false };
+      if (ch === "d") return { label: "Dirt Road (Safe)", isWild: false };
+      return { label: "Plains (Safe)", isWild: false };
+    }
+    return { label: this.currentMap.typeLabel || "Instance", isWild: false };
+  };
+
+  TileWorldEngine.prototype.enterOverworld = function (spawnPos) {
+    this.areaType = "overworld";
+    this.currentInstanceId = null;
+    this.currentMap = RPG.Data.OVERWORLD_MAP;
+    this.npcs = [];
+    this.monsters = [];
+    this.activeDialog = null;
+    this.safeSteps = 3;
+
+    var pos = spawnPos || this.overworldReturnPos || this.currentMap.spawn;
+    this._initPartyChain(pos.tx, pos.ty, "down");
+    this._addLog("Returned to " + this.currentMap.name + " (Overworld).", "round");
+  };
+
+  TileWorldEngine.prototype.enterInstance = function (instanceId) {
+    var inst = RPG.Data.INSTANCES[instanceId];
+    if (!inst) return false;
+
+    this.areaType = "instance";
+    this.currentInstanceId = instanceId;
+    this.currentMap = inst;
+    this.overworldReturnPos = {
+      tx: inst.returnOverworldPos.tx,
+      ty: inst.returnOverworldPos.ty
+    };
+    this.activeDialog = null;
+    this.safeSteps = 2;
+
+    this.npcs = (inst.npcs || []).map(function (n) {
+      return {
+        id: n.id,
+        name: n.name,
+        tx: n.tx,
+        ty: n.ty,
+        facing: n.facing || "down",
+        palette: n.palette,
+        kind: n.kind,
+        dialogue: n.dialogue
+      };
+    });
+
+    var defeatedMap = this.defeatedMonstersByInstance[instanceId] || {};
+    this.monsters = (inst.monsters || []).map(function (m) {
+      return {
+        id: m.id,
+        encounterId: m.encounterId,
+        label: m.label,
+        spriteKey: m.spriteKey,
+        tx: m.tx,
+        ty: m.ty,
+        prevTx: m.tx,
+        prevTy: m.ty,
+        homeTx: m.tx,
+        homeTy: m.ty,
+        facing: m.facing || "down",
+        stationary: !!m.stationary,
+        stepInterval: m.stepInterval || 0.72,
+        stepTimer: 0.35 + Math.random() * 0.4,
+        moveProgress: 1,
+        stepFrame: 0,
+        defeated: !!defeatedMap[m.id]
+      };
+    });
+
+    this._initPartyChain(inst.spawn.tx, inst.spawn.ty, "up");
+    this._addLog("Entered " + inst.name + " (" + inst.typeLabel + ").", "round");
+    return true;
+  };
+
+  TileWorldEngine.prototype.markMonsterDefeated = function (monsterId) {
+    if (!this.currentInstanceId || !monsterId) return;
+    this.defeatedMonstersByInstance[this.currentInstanceId] = this.defeatedMonstersByInstance[this.currentInstanceId] || {};
+    this.defeatedMonstersByInstance[this.currentInstanceId][monsterId] = true;
+    for (var i = 0; i < this.monsters.length; i++) {
+      if (this.monsters[i].id === monsterId) {
+        this.monsters[i].defeated = true;
+        this._addLog("Defeated " + this.monsters[i].label + "!", "victory");
+        break;
+      }
+    }
+    this.autoPath = [];
+  };
+
+  TileWorldEngine.prototype.respawnInstanceMonsters = function () {
+    if (this.areaType === "instance" && this.currentInstanceId) {
+      this.defeatedMonstersByInstance[this.currentInstanceId] = {};
+      this.enterInstance(this.currentInstanceId);
+      this._addLog("Monsters respawned in " + this.currentMap.name + ".", "round");
+    } else {
+      this.defeatedMonstersByInstance = {};
+      this._addLog("All instance monsters across Alefia have respawned.", "round");
+    }
+  };
+
+  TileWorldEngine.prototype.recoverAtVillageInn = function () {
+    RPG.Engine.Party.restParty(this.partyState);
+    this.enterInstance("instance_elcid");
+    this._initPartyChain(10, 4, "down");
+    this._addLog("Awoke safely at Elcid Village Inn with full HP & MP.", "heal");
+    this.pushToast(10, 4, "HP & MP RESTORED!", "#4ade80");
+  };
+
+  TileWorldEngine.prototype.clearDialog = function () {
+    this.activeDialog = null;
+  };
+
+  // Instinctive tap/click-to-walk BFS pathfinding on the strict 4-directional tile grid
+  TileWorldEngine.prototype.setTileWalkTarget = function (targetTx, targetTy) {
+    var m = this.currentMap;
+    if (targetTx < 0 || targetTx >= m.cols || targetTy < 0 || targetTy >= m.rows) return false;
+    var leader = this.getLeader();
+    this.pendingInteract = null;
+
+    // Tapping the tile you're already standing on triggers interact (or closes dialog)
+    if (leader.tx === targetTx && leader.ty === targetTy) {
+      this.autoPath = [];
+      this.autoPathTiles = [];
+      return false;
+    }
+
+    var destTx = targetTx;
+    var destTy = targetTy;
+    var interactTarget = null;
+
+    // 1. Check if user tapped an NPC -> walk adjacent and auto-interact on arrival
+    for (var n = 0; n < this.npcs.length; n++) {
+      var npc = this.npcs[n];
+      if (npc.tx === targetTx && npc.ty === targetTy) {
+        var npcDist = Math.abs(leader.tx - npc.tx) + Math.abs(leader.ty - npc.ty);
+        if (npcDist === 1 && this.stepProgress >= 1) {
+          this.autoPath = [];
+          this.autoPathTiles = [];
+          this._faceToward(leader, npc.tx, npc.ty);
+          this.interact();
+          return true;
+        }
+        var adjNpc = this._findBestAdjacentWalkable(npc.tx, npc.ty, leader.tx, leader.ty);
+        if (adjNpc) {
+          destTx = adjNpc.tx;
+          destTy = adjNpc.ty;
+          interactTarget = { tx: npc.tx, ty: npc.ty };
+        } else {
+          this.tapIndicator = { tx: targetTx, ty: targetTy, kind: "blocked", timer: 0.38 };
+          return false;
+        }
+        break;
+      }
+    }
+
+    // 2. Check if user tapped a resource placeholder (Tree 'O' or Ore 'C') in an Instance
+    if (!interactTarget && this.areaType === "instance") {
+      var tappedCh = this.getTileChar(targetTx, targetTy);
+      if (tappedCh === "O" || tappedCh === "C") {
+        var resDist = Math.abs(leader.tx - targetTx) + Math.abs(leader.ty - targetTy);
+        if (resDist === 1 && this.stepProgress >= 1) {
+          this.autoPath = [];
+          this.autoPathTiles = [];
+          this._faceToward(leader, targetTx, targetTy);
+          this.interact();
+          return true;
+        }
+        var adjRes = this._findBestAdjacentWalkable(targetTx, targetTy, leader.tx, leader.ty);
+        if (adjRes) {
+          destTx = adjRes.tx;
+          destTy = adjRes.ty;
+          interactTarget = { tx: targetTx, ty: targetTy };
+        }
+      }
+    }
+
+    if (!this.isTileWalkable(destTx, destTy)) {
+      this.tapIndicator = { tx: targetTx, ty: targetTy, kind: "blocked", timer: 0.38 };
+      return false;
+    }
+
+    // BFS shortest 4-directional grid path (e.g. 2 tiles up + 1 tile left around obstacles)
+    var startKey = leader.tx + "," + leader.ty;
+    var goalKey = destTx + "," + destTy;
+    var queue = [{ tx: leader.tx, ty: leader.ty }];
+    var cameFrom = {};
+    cameFrom[startKey] = null;
+
+    var dirs = [
+      { dx: 0, dy: -1, dir: "up" },
+      { dx: 0, dy: 1, dir: "down" },
+      { dx: -1, dy: 0, dir: "left" },
+      { dx: 1, dy: 0, dir: "right" }
+    ];
+
+    var found = false;
+    while (queue.length > 0) {
+      var cur = queue.shift();
+      var ck = cur.tx + "," + cur.ty;
+      if (ck === goalKey) {
+        found = true;
+        break;
+      }
+      for (var d = 0; d < dirs.length; d++) {
+        var nx = cur.tx + dirs[d].dx;
+        var ny = cur.ty + dirs[d].dy;
+        var nk = nx + "," + ny;
+        if (cameFrom[nk] !== undefined) continue;
+        if (!this.isTileWalkable(nx, ny)) continue;
+        cameFrom[nk] = { prev: ck, dir: dirs[d].dir, tx: nx, ty: ny };
+        queue.push({ tx: nx, ty: ny });
+      }
+    }
+
+    if (!found) {
+      this.tapIndicator = { tx: targetTx, ty: targetTy, kind: "blocked", timer: 0.38 };
+      return false;
+    }
+
+    var path = [];
+    var tiles = [];
+    var trace = goalKey;
+    while (trace !== startKey && cameFrom[trace]) {
+      path.unshift(cameFrom[trace].dir);
+      tiles.unshift({ tx: cameFrom[trace].tx, ty: cameFrom[trace].ty });
+      trace = cameFrom[trace].prev;
+    }
+    this.autoPath = path;
+    this.autoPathTiles = tiles;
+    this.pendingInteract = interactTarget;
+    this.tapIndicator = { tx: targetTx, ty: targetTy, kind: "walk", timer: 0.75 };
+    return true;
+  };
+
+  TileWorldEngine.prototype._findBestAdjacentWalkable = function (tx, ty, fromTx, fromTy) {
+    var candidates = [
+      { tx: tx, ty: ty + 1 },
+      { tx: tx, ty: ty - 1 },
+      { tx: tx - 1, ty: ty },
+      { tx: tx + 1, ty: ty }
+    ];
+    var best = null;
+    var bestDist = 9999;
+    for (var i = 0; i < candidates.length; i++) {
+      var c = candidates[i];
+      if (!this.isTileWalkable(c.tx, c.ty)) continue;
+      var d = Math.abs(c.tx - fromTx) + Math.abs(c.ty - fromTy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = c;
+      }
+    }
+    return best;
+  };
+
+  TileWorldEngine.prototype._faceToward = function (actor, tx, ty) {
+    var dx = tx - actor.tx;
+    var dy = ty - actor.ty;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      actor.facing = dx < 0 ? "left" : "right";
+    } else {
+      actor.facing = dy < 0 ? "up" : "down";
+    }
+  };
+
+  TileWorldEngine.prototype.interact = function () {
+    if (this.activeDialog) {
+      this.activeDialog = null;
+      return { type: "dialog_closed" };
+    }
+
+    var leader = this.getLeader();
+    var delta = this._dirToDelta(leader.facing);
+    var frontTx = leader.tx + delta.dx;
+    var frontTy = leader.ty + delta.dy;
+
+    // 1. Check Overworld portal standing on or facing
+    if (this.areaType === "overworld") {
+      var prt = this._findPortalAt(leader.tx, leader.ty) || this._findPortalAt(frontTx, frontTy);
+      if (prt) {
+        this.enterInstance(prt.targetInstanceId);
+        return { type: "enter_instance", instanceId: prt.targetInstanceId };
+      }
+      return null;
+    }
+
+    // 2. Check NPC directly in front OR any adjacent NPC
+    var targetNpc = null;
+    for (var i = 0; i < this.npcs.length; i++) {
+      var n = this.npcs[i];
+      if (n.tx === frontTx && n.ty === frontTy) {
+        targetNpc = n;
+        break;
+      }
+    }
+    if (!targetNpc) {
+      for (var j = 0; j < this.npcs.length; j++) {
+        var adjN = this.npcs[j];
+        if (Math.abs(adjN.tx - leader.tx) + Math.abs(adjN.ty - leader.ty) === 1) {
+          targetNpc = adjN;
+          break;
+        }
+      }
+    }
+
+    if (targetNpc) {
+      this._faceToward(targetNpc, leader.tx, leader.ty);
+      if (targetNpc.kind === "inn") {
+        RPG.Engine.Party.restParty(this.partyState);
+        this.pushToast(leader.tx, leader.ty, "HP & MP RESTORED!", "#4ade80");
+        this._addLog(targetNpc.name + ": " + targetNpc.dialogue, "heal");
+      } else {
+        this._addLog(targetNpc.name + ": " + targetNpc.dialogue, "normal");
+      }
+      this.activeDialog = { speaker: targetNpc.name, text: targetNpc.dialogue };
+      return { type: "npc", npc: targetNpc };
+    }
+
+    // 3. Check facing a resource placeholder (Tree/Ore) to inform player Skills unlock next patch
+    var frontCh = this.getTileChar(frontTx, frontTy);
+    if (frontCh === "O" || frontCh === "C") {
+      var resLabel = frontCh === "O" ? "Oak Tree (Woodcutting)" : "Ore Vein (Mining)";
+      var msg = resLabel + " — Life skills & idle gathering arrive in the next patch!";
+      this.activeDialog = { speaker: resLabel, text: msg };
+      this._addLog(msg, "status");
+      return { type: "node_preview", label: resLabel };
+    }
+
+    // 4. Check facing a monster directly -> engage manual battle
+    for (var m = 0; m < this.monsters.length; m++) {
+      var mon = this.monsters[m];
+      if (!mon.defeated && mon.tx === frontTx && mon.ty === frontTy) {
+        return {
+          type: "battle",
+          encounterId: mon.encounterId,
+          source: "instance_monster",
+          monsterId: mon.id,
+          label: mon.label
+        };
+      }
+    }
+
+    return null;
+  };
+
+  TileWorldEngine.prototype._dirToDelta = function (dir) {
+    if (dir === "up") return { dx: 0, dy: -1 };
+    if (dir === "down") return { dx: 0, dy: 1 };
+    if (dir === "left") return { dx: -1, dy: 0 };
+    return { dx: 1, dy: 0 };
+  };
+
+  TileWorldEngine.prototype._tryStartStep = function (dir) {
+    var leader = this.getLeader();
+    leader.facing = dir;
+    var delta = this._dirToDelta(dir);
+    var ntx = leader.tx + delta.dx;
+    var nty = leader.ty + delta.dy;
+
+    // In instances, stepping directly into a roaming monster initiates a manual battle
+    if (this.areaType === "instance") {
+      for (var m = 0; m < this.monsters.length; m++) {
+        var mon = this.monsters[m];
+        if (!mon.defeated && mon.tx === ntx && mon.ty === nty) {
+          this.autoPath = [];
+          return {
+            type: "battle",
+            encounterId: mon.encounterId,
+            source: "instance_monster",
+            monsterId: mon.id,
+            label: mon.label
+          };
+        }
+      }
+    }
+
+    if (!this.isTileWalkable(ntx, nty)) {
+      this.autoPath = [];
+      return null;
+    }
+
+    // Shift caterpillar chain cleanly tile-by-tile
+    var prevPositions = this.partyChain.map(function (slot) {
+      return { tx: slot.tx, ty: slot.ty };
+    });
+
+    leader.prevTx = leader.tx;
+    leader.prevTy = leader.ty;
+    leader.tx = ntx;
+    leader.ty = nty;
+
+    for (var i = 1; i < this.partyChain.length; i++) {
+      var slot = this.partyChain[i];
+      var target = prevPositions[i - 1];
+      slot.prevTx = slot.tx;
+      slot.prevTy = slot.ty;
+      if (target.tx !== slot.tx || target.ty !== slot.ty) {
+        this._faceToward(slot, target.tx, target.ty);
+        slot.tx = target.tx;
+        slot.ty = target.ty;
+      }
+    }
+
+    this.stepProgress = 0;
+    this.stepCount += 1;
+    this.activeDialog = null;
+    return null;
+  };
+
+  TileWorldEngine.prototype._onStepComplete = function () {
+    var leader = this.getLeader();
+    var ch = this.getTileChar(leader.tx, leader.ty);
+
+    if (this.areaType === "overworld") {
+      // Check multi-tile Instance Portals (e.g., 2-tile Elcid Village)
+      var prt = this._findPortalAt(leader.tx, leader.ty);
+      if (prt) {
+        this.enterInstance(prt.targetInstanceId);
+        return { type: "enter_instance", instanceId: prt.targetInstanceId };
+      }
+
+      // Check Pokémon-style Wild Area random encounter roll
+      var wild = this.currentMap.wildTiles && this.currentMap.wildTiles[ch];
+      if (wild) {
+        if (this.safeSteps > 0) {
+          this.safeSteps -= 1;
+        } else if (Math.random() < wild.rate) {
+          this.safeSteps = 4;
+          this.autoPath = [];
+          this._addLog("Wild encounter in " + wild.zoneName + "!", "weak");
+          return {
+            type: "battle",
+            encounterId: wild.encounterId,
+            source: "wild",
+            zoneName: wild.zoneName
+          };
+        }
+      }
+    } else if (this.areaType === "instance") {
+      // Check Exit portal tiles ('E') back to Overworld
+      if (ch === "E") {
+        this.enterOverworld(this.overworldReturnPos);
+        return { type: "exit_instance" };
+      }
+    }
+
+    return null;
+  };
+
+  TileWorldEngine.prototype._updateInstanceMonsters = function (dt) {
+    if (this.areaType !== "instance") return null;
+    var leader = this.getLeader();
+    var dirs = [
+      { dir: "up", dx: 0, dy: -1 },
+      { dir: "down", dx: 0, dy: 1 },
+      { dir: "left", dx: -1, dy: 0 },
+      { dir: "right", dx: 1, dy: 0 }
+    ];
+
+    for (var i = 0; i < this.monsters.length; i++) {
+      var mon = this.monsters[i];
+      if (mon.defeated) continue;
+
+      if (mon.moveProgress < 1) {
+        mon.moveProgress = Math.min(1, mon.moveProgress + dt / 0.22);
+      }
+
+      if (mon.stationary) continue;
+
+      mon.stepTimer -= dt;
+      if (mon.stepTimer <= 0 && mon.moveProgress >= 1) {
+        mon.stepTimer = mon.stepInterval * (0.85 + Math.random() * 0.35);
+
+        // Pick a walkable adjacent tile within 3 tiles of home (classic Lufia II tile roaming)
+        var options = [];
+        for (var d = 0; d < dirs.length; d++) {
+          var nx = mon.tx + dirs[d].dx;
+          var ny = mon.ty + dirs[d].dy;
+          if (Math.abs(nx - mon.homeTx) + Math.abs(ny - mon.homeTy) > 3) continue;
+          // Allow stepping onto player tile to trigger manual battle!
+          if (nx === leader.tx && ny === leader.ty) {
+            mon.facing = dirs[d].dir;
+            return {
+              type: "battle",
+              encounterId: mon.encounterId,
+              source: "instance_monster",
+              monsterId: mon.id,
+              label: mon.label
+            };
+          }
+          if (this.isTileWalkable(nx, ny, mon.id)) {
+            options.push({ dir: dirs[d].dir, tx: nx, ty: ny });
+          }
+        }
+
+        if (options.length > 0) {
+          var chosen = options[Math.floor(Math.random() * options.length)];
+          mon.prevTx = mon.tx;
+          mon.prevTy = mon.ty;
+          mon.tx = chosen.tx;
+          mon.ty = chosen.ty;
+          mon.facing = chosen.dir;
+          mon.moveProgress = 0;
+          mon.stepFrame = mon.stepFrame ? 0 : 1;
+        }
+      }
+    }
+
+    return null;
+  };
+
+  TileWorldEngine.prototype.update = function (dt, inputKeys) {
+    this.time += dt;
+
+    if (this.tapIndicator) {
+      this.tapIndicator.timer -= dt;
+      if (this.tapIndicator.timer <= 0) this.tapIndicator = null;
+    }
+
+    this.toasts = this.toasts.filter(function (t) {
+      t.age += dt;
+      return t.age < t.duration;
+    });
+
+    // Advance active step interpolation
+    if (this.stepProgress < 1) {
+      this.stepProgress = Math.min(1, this.stepProgress + dt / this.stepDuration);
+      if (this.stepProgress >= 1) {
+        var stepEvent = this._onStepComplete();
+        if (stepEvent) return stepEvent;
+
+        // If tap-walking to an NPC/resource finished, automatically face & interact
+        if (this.autoPath.length === 0 && this.pendingInteract) {
+          var pi = this.pendingInteract;
+          this.pendingInteract = null;
+          var ldr = this.getLeader();
+          if (Math.abs(ldr.tx - pi.tx) + Math.abs(ldr.ty - pi.ty) === 1) {
+            this._faceToward(ldr, pi.tx, pi.ty);
+            var interEv = this.interact();
+            if (interEv) return interEv;
+          }
+        }
+      }
+    }
+
+    // If idle on a tile, read optional keyboard input or next BFS tap/click step
+    if (this.stepProgress >= 1) {
+      var wantedDir = null;
+      if (inputKeys) {
+        if (inputKeys.up) wantedDir = "up";
+        else if (inputKeys.down) wantedDir = "down";
+        else if (inputKeys.left) wantedDir = "left";
+        else if (inputKeys.right) wantedDir = "right";
+      }
+
+      if (wantedDir) {
+        this.autoPath = [];
+        this.autoPathTiles = [];
+        this.pendingInteract = null;
+        var moveEvent = this._tryStartStep(wantedDir);
+        if (moveEvent) return moveEvent;
+      } else if (this.autoPath.length > 0) {
+        var nextDir = this.autoPath.shift();
+        if (this.autoPathTiles.length > 0) this.autoPathTiles.shift();
+        var autoEvent = this._tryStartStep(nextDir);
+        if (autoEvent) return autoEvent;
+      }
+    }
+
+    // Update roaming Lufia-style monsters inside Instances
+    var monsterEvent = this._updateInstanceMonsters(dt);
+    if (monsterEvent) return monsterEvent;
+
+    return null;
+  };
+
+  RPG.Engine.TileWorldEngine = TileWorldEngine;
+})((window.RPG = window.RPG || {}));

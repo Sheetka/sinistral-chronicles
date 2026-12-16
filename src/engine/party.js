@@ -82,12 +82,20 @@
     gearUidCounter = 1;
     var state = {
       roster: {},
-      activeIds: ["maxim", "selan", "guy", "tia"],
-      inventory: []
+      activeIds: ["kael", "lyra", "torin", "vesper"],
+      companionMonster: null, // Reserved 5th party slot (4 Heroes + 1 Catchable Monster, unlocked via Catching skill)
+      monsterStable: [],
+      inventory: [],
+      bag: {
+        healing_herb: 3,
+        mana_tonic: 2,
+        camp_ration: 2
+      }
     };
 
     Object.keys(RPG.Data.HEROES).forEach(function (heroId) {
       var tmpl = RPG.Data.HEROES[heroId];
+      if (tmpl.starter === false) return;
       var hero = {
         id: heroId,
         name: tmpl.name,
@@ -233,6 +241,103 @@
     return results;
   }
 
+  function recruitHero(partyState, heroId, level) {
+    var tmpl = RPG.Data.HEROES[heroId];
+    if (!tmpl || partyState.roster[heroId]) return null;
+
+    var hero = {
+      id: heroId,
+      name: tmpl.name,
+      role: tmpl.role,
+      level: Math.max(1, level || 1),
+      exp: 0,
+      equipment: { weapon: null, armor: null, accessory: null },
+      hp: tmpl.baseStats.maxHp,
+      mp: tmpl.baseStats.maxMp
+    };
+
+    var newGearNames = [];
+    ["weapon", "armor", "accessory"].forEach(function (slot) {
+      var gearId = tmpl.defaultGear[slot];
+      if (gearId && RPG.Data.GEAR[gearId]) {
+        var inst = makeGearInstance(gearId, heroId);
+        partyState.inventory.push(inst);
+        hero.equipment[slot] = inst.uid;
+        newGearNames.push(RPG.Data.GEAR[gearId].name);
+      }
+    });
+
+    partyState.roster[heroId] = hero;
+    var stats = computeHeroStats(hero, partyState);
+    hero.hp = stats.maxHp;
+    hero.mp = stats.maxMp;
+
+    var addedToActive = false;
+    if (partyState.activeIds.length < 4) {
+      partyState.activeIds.push(heroId);
+      addedToActive = true;
+    }
+
+    return {
+      hero: hero,
+      addedToActive: addedToActive,
+      newGearNames: newGearNames,
+      ipSkills: getHeroIpSkills(hero, partyState)
+    };
+  }
+
+  function getRecruitProgress(partyState) {
+    var total = 0;
+    var recruited = 0;
+    Object.keys(RPG.Data.HEROES).forEach(function (hid) {
+      var tmpl = RPG.Data.HEROES[hid];
+      if (tmpl.starter === false) {
+        total += 1;
+        if (partyState.roster[hid]) recruited += 1;
+      }
+    });
+    return { recruited: recruited, total: total };
+  }
+
+  function addBagItem(partyState, itemId, qty) {
+    if (!RPG.Data.ITEMS || !RPG.Data.ITEMS[itemId]) return 0;
+    var amount = Math.max(1, qty || 1);
+    partyState.bag = partyState.bag || {};
+    partyState.bag[itemId] = (partyState.bag[itemId] || 0) + amount;
+    return partyState.bag[itemId];
+  }
+
+  function useBagItem(partyState, itemId) {
+    if (!partyState.bag || !partyState.bag[itemId] || partyState.bag[itemId] <= 0) return null;
+    var item = RPG.Data.ITEMS && RPG.Data.ITEMS[itemId];
+    if (!item || (!item.healHp && !item.healMp)) return null;
+
+    partyState.bag[itemId] -= 1;
+    if (partyState.bag[itemId] <= 0) delete partyState.bag[itemId];
+
+    partyState.activeIds.forEach(function (hid) {
+      var hero = partyState.roster[hid];
+      if (!hero) return;
+      var stats = computeHeroStats(hero, partyState);
+      if (item.healHp) hero.hp = Math.min(stats.maxHp, hero.hp + item.healHp);
+      if (item.healMp) hero.mp = Math.min(stats.maxMp, hero.mp + item.healMp);
+    });
+    return item;
+  }
+
+  function getBagEntries(partyState) {
+    var bag = partyState.bag || {};
+    var entries = [];
+    Object.keys(bag).forEach(function (itemId) {
+      var qty = bag[itemId];
+      var def = RPG.Data.ITEMS && RPG.Data.ITEMS[itemId];
+      if (qty > 0 && def) {
+        entries.push({ item: def, qty: qty });
+      }
+    });
+    return entries;
+  }
+
   RPG.Engine.Party = {
     createInitialPartyState: createInitialPartyState,
     computeHeroStats: computeHeroStats,
@@ -244,6 +349,11 @@
     unequipSlot: unequipSlot,
     toggleActiveParty: toggleActiveParty,
     addGearToInventory: addGearToInventory,
-    grantExp: grantExp
+    grantExp: grantExp,
+    recruitHero: recruitHero,
+    getRecruitProgress: getRecruitProgress,
+    addBagItem: addBagItem,
+    useBagItem: useBagItem,
+    getBagEntries: getBagEntries
   };
 })((window.RPG = window.RPG || {}));

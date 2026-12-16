@@ -328,6 +328,49 @@
       statusEffect: { id: "stun", chance: 0.35, turns: 1 },
       description: "Channels ancient energy to devastate all foes."
     },
+    ip_aether_elixir: {
+      id: "ip_aether_elixir",
+      name: "Aether Elixir",
+      kind: "ip",
+      mpCost: 0,
+      ipCost: 35,
+      element: "holy",
+      category: "heal",
+      stat: "mag",
+      power: 1.2,
+      cleanseDebuffs: true,
+      targetType: "ally_all",
+      statusEffect: { id: "atk_up", chance: 1.0, turns: 2 },
+      description: "Alchemical tonic that heals, cures debuffs, and boosts ATK."
+    },
+    ip_glacial_dive: {
+      id: "ip_glacial_dive",
+      name: "Valkyrie Dive",
+      kind: "ip",
+      mpCost: 0,
+      ipCost: 40,
+      element: "ice",
+      category: "attack",
+      stat: "hybrid",
+      power: 2.0,
+      targetType: "enemy_single",
+      statusEffect: { id: "stun", chance: 0.45, turns: 1 },
+      description: "Soaring frost-halberd strike with a 45% Stun chance."
+    },
+    ip_phantom_flurry: {
+      id: "ip_phantom_flurry",
+      name: "Phantom Flurry",
+      kind: "ip",
+      mpCost: 0,
+      ipCost: 45,
+      element: "physical",
+      category: "attack",
+      stat: "atk",
+      power: 0.78,
+      hits: 3,
+      targetType: "enemy_single",
+      description: "Three lightning-fast shadow slashes against one foe."
+    },
 
     // --- ENEMY-ONLY SKILLS ---
     enemy_acid_spit: {

@@ -14,6 +14,7 @@
     this.log = [];
     this.totalExp = 0;
     this.rewards = null;
+    this.recruitedHeroes = [];
 
     this._initUnits();
     this._startNextRound();
@@ -52,11 +53,20 @@
       });
     });
 
+    // Resolve already-recruited wandering heroes to their fallback enemy
+    var resolvedEnemies = this.encounter.enemies.map(function (enemyId) {
+      var tmpl = RPG.Data.ENEMIES[enemyId];
+      if (tmpl && tmpl.isRecruitable && tmpl.recruitHeroId && self.partyState.roster[tmpl.recruitHeroId]) {
+        return tmpl.fallbackEnemyId || "emerald_slime";
+      }
+      return enemyId;
+    });
+
     var counts = {};
-    this.encounter.enemies.forEach(function (enemyId, index) {
+    resolvedEnemies.forEach(function (enemyId, index) {
       var tmpl = RPG.Data.ENEMIES[enemyId];
       counts[enemyId] = (counts[enemyId] || 0) + 1;
-      var sameTotal = self.encounter.enemies.filter(function (id) { return id === enemyId; }).length;
+      var sameTotal = resolvedEnemies.filter(function (id) { return id === enemyId; }).length;
       var suffix = sameTotal > 1 ? " " + String.fromCharCode(64 + counts[enemyId]) : "";
       self.totalExp += tmpl.exp;
 
@@ -68,7 +78,14 @@
         name: tmpl.name + suffix,
         level: tmpl.level,
         isBoss: !!tmpl.isBoss,
+        isRecruitable: !!tmpl.isRecruitable,
+        recruitHeroId: tmpl.recruitHeroId || null,
+        recruitBaseChance: tmpl.recruitBaseChance || 0.24,
+        recruitQuote: tmpl.recruitQuote || "",
+        recruitAttempts: 0,
+        recruited: false,
         spriteKey: tmpl.spriteKey,
+        palette: tmpl.palette || null,
         hp: tmpl.stats.maxHp,
         maxHp: tmpl.stats.maxHp,
         mp: 0,
@@ -110,6 +127,13 @@
 
   BattleEngine.prototype.getAliveBySide = function (side) {
     return this.units.filter(function (u) { return u.side === side && u.alive; });
+  };
+
+  BattleEngine.prototype.getRecruitableEnemies = function () {
+    var self = this;
+    return this.units.filter(function (u) {
+      return u.side === "enemy" && u.alive && u.isRecruitable && u.recruitHeroId && !self.partyState.roster[u.recruitHeroId];
+    });
   };
 
   BattleEngine.prototype.getActiveUnit = function () {
@@ -236,6 +260,8 @@
       if (skill) {
         this._executeSkill(unit, skill, action.targetId, events);
       }
+    } else if (action.type === "recruit") {
+      this._executeRecruit(unit, action.targetId, events);
     }
 
     if (unit.alive) {
@@ -244,6 +270,48 @@
 
     this._checkBattleEnd(events);
     return events;
+  };
+
+  BattleEngine.prototype._executeRecruit = function (unit, targetId, events) {
+    var recruitables = this.getRecruitableEnemies();
+    var target = this.getUnit(targetId);
+    if (!target || !target.alive || !target.isRecruitable) {
+      target = recruitables[0] || null;
+    }
+    if (!target) {
+      this._addLog(unit.name + " found no recruitable hero on the field.", "status");
+      return;
+    }
+
+    var calc = RPG.Engine.Formulas.calculateRecruitChance(unit, target);
+    if (calc.usesIpResonance) {
+      unit.ip = Math.max(0, unit.ip - 15);
+    }
+
+    var intro = unit.name + " reaches out to recruit " + target.name + " (" + calc.percent + "%" + (calc.usesIpResonance ? ", +IP Resonance" : "") + ")!";
+    this._addLog(intro, "recruit");
+    events.push({ type: "announce", unitId: unit.id, text: intro, isRecruit: true });
+    events.push({ type: "lunge", unitId: unit.id, targetId: target.id });
+    events.push({ type: "vfx", effect: "recruit", targetIds: [target.id], isIp: calc.usesIpResonance });
+
+    if (Math.random() < calc.chance) {
+      var joined = RPG.Engine.Party.recruitHero(this.partyState, target.recruitHeroId, target.level);
+      target.alive = false;
+      target.recruited = true;
+      target.statuses = {};
+      if (joined) {
+        this.recruitedHeroes.push(joined);
+        var joinMsg = joined.hero.name + " joined your roster! " + (joined.addedToActive ? "(Added to Active Party)" : "(Ready in Reserve)");
+        this._addLog(joinMsg, "recruit");
+        events.push({ type: "vfx", effect: "recruit_success", targetIds: [target.id], isIp: true });
+        events.push({ type: "float_text", targetId: target.id, text: "RECRUITED!", subtext: joined.hero.name + " joined", color: "#fde047" });
+      }
+    } else {
+      target.recruitAttempts = (target.recruitAttempts || 0) + 1;
+      var failMsg = target.name + " resisted the appeal! Weaken HP or inflict Stun/Poison to boost odds.";
+      this._addLog(failMsg, "status");
+      events.push({ type: "float_text", targetId: target.id, text: "RESISTED", subtext: calc.percent + "% chance", color: "#fca5a5" });
+    }
   };
 
   BattleEngine.prototype._executeSkill = function (unit, skill, targetId, events) {
@@ -499,7 +567,8 @@
       this.rewards = {
         totalExp: this.totalExp,
         expResults: expResults,
-        loot: loot
+        loot: loot,
+        recruitedHeroes: this.recruitedHeroes.slice()
       };
       this._addLog("Victory! Party earned " + this.totalExp + " EXP.", "victory");
       if (events) events.push({ type: "victory" });
@@ -514,6 +583,12 @@
     }
 
     return false;
+  };
+
+  // Escape check hook: always succeeds for now.
+  // Future rules (e.g., preventing fleeing from higher-level monsters or bosses) plug in here.
+  BattleEngine.prototype.canFlee = function () {
+    return { allowed: true, reason: "" };
   };
 
   BattleEngine.prototype._syncBackToParty = function () {
