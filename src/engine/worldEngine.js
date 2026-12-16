@@ -25,6 +25,13 @@
     this.stepCount = 0;
     this.safeSteps = 3; // Grace steps before a wild encounter can roll
 
+    // Portal transition lock: armed by enterInstance/enterOverworld so a direction
+    // key still held from the step that triggered a portal cannot instantly walk
+    // back through the door (the village spawn sits one tile above the 'E' exit and
+    // the overworld return sits one tile above the portal tile -> held-key ping-pong).
+    this.transitionLock = 0; // seconds of leftover input blackout
+    this.transitionAwaitRelease = false; // held direction keys must be released first
+
     // 4-slot single-file caterpillar party chain + 1 extra slot for the companion monster
     this.partyChain = [];
     this.autoPath = []; // 4-directional BFS directions for tap/click-to-walk
@@ -162,6 +169,23 @@
     return null;
   };
 
+  // --- Portal transition lock (transient, never serialized) --------------------
+  // After every area change: a short time blackout plus "let go of every direction
+  // key first", so an echoed key press can't bounce straight back through the door.
+  TileWorldEngine.prototype._armTransitionLock = function () {
+    this.transitionLock = 0.30;
+    this.transitionAwaitRelease = true;
+  };
+
+  TileWorldEngine.prototype._isMovementInputLocked = function (inputKeys) {
+    if (this.transitionLock > 0) return true;
+    if (!this.transitionAwaitRelease) return false;
+    var held = !!(inputKeys && (inputKeys.up || inputKeys.down || inputKeys.left || inputKeys.right));
+    if (held) return true;
+    this.transitionAwaitRelease = false;
+    return false;
+  };
+
   TileWorldEngine.prototype.getCurrentTerrainInfo = function () {
     var leader = this.getLeader();
     var ch = this.getTileChar(leader.tx, leader.ty);
@@ -188,6 +212,7 @@
 
     var pos = spawnPos || this.overworldReturnPos || this.currentMap.spawn;
     this._initPartyChain(pos.tx, pos.ty, "down");
+    this._armTransitionLock();
     this._addLog("Returned to " + this.currentMap.name + " (Overworld).", "round");
   };
 
@@ -242,6 +267,7 @@
     });
 
     this._initPartyChain(inst.spawn.tx, inst.spawn.ty, "up");
+    this._armTransitionLock();
     this._addLog("Entered " + inst.name + " (" + inst.typeLabel + ").", "round");
     return true;
   };
@@ -813,6 +839,13 @@
   TileWorldEngine.prototype.update = function (dt, inputKeys, opts) {
     this.time += dt;
 
+    // Portal transition lock: decay the grace timer, then ask the hold guard whether
+    // movement input is still suppressed (clears itself once no direction key is held).
+    if (this.transitionLock > 0) {
+      this.transitionLock = Math.max(0, this.transitionLock - dt);
+    }
+    var movementLocked = this._isMovementInputLocked(inputKeys);
+
     if (this.tapIndicator) {
       this.tapIndicator.timer -= dt;
       if (this.tapIndicator.timer <= 0) this.tapIndicator = null;
@@ -845,7 +878,8 @@
     }
 
     // If idle on a tile, read optional keyboard input or next BFS tap/click step
-    if (this.stepProgress >= 1) {
+    // (suppressed while the portal transition lock is armed — see _armTransitionLock)
+    if (this.stepProgress >= 1 && !movementLocked) {
       var wantedDir = null;
       if (inputKeys) {
         if (inputKeys.up) wantedDir = "up";

@@ -218,6 +218,7 @@ assert.strictEqual(world.getLeader().ty, 6, "Leader should reach target ty=6");
 
 // Reset to spawn and walk south onto the 2-tile Elcid Village portal
 world.enterOverworld(RPG.Data.OVERWORLD_MAP.spawn);
+world.update(0.5, {}); // drain the portal transition lock (no direction key held)
 world.update(0.01, { down: true });
 var enterEv = world.update(0.2, {});
 assert.ok(enterEv && enterEv.type === "enter_instance" && enterEv.instanceId === "instance_elcid", "Stepping onto 2-tile village should enter Elcid Village");
@@ -236,10 +237,55 @@ assert.ok(world.activeDialog && world.activeDialog.speaker === selina.name, "Arr
 
 // Test exiting back to Overworld by stepping south onto 'E' tile
 world.enterInstance("instance_elcid");
+world.update(0.5, {}); // drain the portal transition lock (no direction key held)
 world.update(0.01, { down: true });
 var exitEv = world.update(0.2, {});
 assert.ok(exitEv && exitEv.type === "exit_instance", "Stepping onto exit tile should return to Overworld");
 assert.strictEqual(world.areaType, "overworld", "Should be back on Overworld");
+
+// 4c. Portal transition lock: a direction key still held from the step that triggered
+// a portal must not ping-pong between the overworld village portal (tx 13-14, ty 9)
+// and the village 'E' exit tiles (village spawn sits one tile above the exit).
+(function () {
+  var locked = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+  locked.safeSteps = 99;
+
+  // Stand on the Elcid Village portal tile and let that step complete -> enter the village.
+  locked.getLeader().tx = 13;
+  locked.getLeader().ty = 9;
+  locked.stepProgress = 1;
+  var enterEvent = locked._onStepComplete();
+  assert.ok(enterEvent && enterEvent.type === "enter_instance" && enterEvent.instanceId === "instance_elcid",
+    "stepping onto the overworld portal tile must enter Elcid Village");
+  assert.ok(locked.transitionLock > 0, "enterInstance must arm the transition lock");
+  assert.strictEqual(locked.transitionAwaitRelease, true, "enterInstance must wait for a key release");
+
+  // Keep 'down' held for half a second: without the lock the next step would land on the
+  // 'E' exit tile and bounce straight back out to the overworld portal.
+  var spawn = RPG.Data.INSTANCES.instance_elcid.spawn;
+  for (var f = 0; f < 30; f++) {
+    var heldEvent = locked.update(1 / 60, { down: true });
+    assert.ok(!heldEvent, "a held key must not produce an area transition while the lock is armed");
+  }
+  assert.strictEqual(locked.areaType, "instance", "holding the key that entered must not walk back out");
+  assert.strictEqual(locked.getLeader().tx, spawn.tx, "leader must stay on the village spawn (tx)");
+  assert.strictEqual(locked.getLeader().ty, spawn.ty, "leader must stay on the village spawn (ty)");
+  assert.strictEqual(locked.stepProgress, 1, "no step may start while the entering key is still held");
+
+  // Releasing every direction key clears the hold guard, so a fresh press walks normally.
+  locked.update(1 / 60, {});
+  assert.strictEqual(locked.transitionAwaitRelease, false, "releasing all direction keys clears the hold guard");
+  locked.update(1 / 60, { down: true });
+  var exitEvent = null;
+  for (var g = 0; g < 12 && !exitEvent; g++) {
+    exitEvent = locked.update(1 / 60, {});
+  }
+  assert.ok(exitEvent && exitEvent.type === "exit_instance", "after releasing, a fresh press steps onto the exit and returns to the overworld");
+  assert.strictEqual(locked.areaType, "overworld", "the exit tile still returns to the overworld");
+  assert.strictEqual(locked.getLeader().tx, 13, "exit returns to the saved overworld return position (tx)");
+  assert.strictEqual(locked.getLeader().ty, 8, "exit returns to the saved overworld return position (ty)");
+  assert.ok(locked.transitionLock > 0, "enterOverworld must re-arm the lock for the next transition");
+})();
 
 // Test entering Whispering Woods & Sinistral Peak Dungeon (single hero only, roaming monsters)
 world.enterInstance("instance_woods");
@@ -254,6 +300,7 @@ assert.strictEqual(world.shouldRenderPartyFollowers(), false, "Dungeon instance 
 
 // Test wild area random battle roll on Overworld tall grass
 world.enterOverworld({ tx: 16, ty: 8 });
+world.update(0.5, {}); // drain the portal transition lock (no direction key held)
 world.safeSteps = 0;
 sandbox.Math.random = function () { return 0.01; };
 world.update(0.01, { right: true });
