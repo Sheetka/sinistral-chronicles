@@ -55,6 +55,8 @@
     }
 
     this.ui = new RPG.UI.BattleUI(this);
+    // E28 (D52) — area-transition overlay (fade to black + location name card).
+    this.transitionUI = RPG.UI.TransitionUI;
 
     this._bindCanvasInput(canvas);
     this._bindWorldKeys();
@@ -689,11 +691,26 @@
             var ev = self.pendingBattleEvent;
             self.startEncounter(ev.encounterId, false, ev);
           }
+        } else if (self.transitionUI && self.transitionUI.isRunning()) {
+          // E28 (D52) — an area transition is playing: the world is frozen and the canvas
+          // keeps the last frame of the OLD area through the fade-out (no render here);
+          // from the name card on, the engine's new area is painted underneath the black.
+          var tPhase = self.transitionUI.tick(dt);
+          if (tPhase === "card" || tPhase === "fade_in") self.worldRenderer.render(self.world, 0);
         } else {
           var modalOpen = self.ui.isAnyModalOpen();
           var prevTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
           var worldEvent = self.world.update(dt, modalOpen ? null : self.keys, modalOpen ? { modalOpen: true } : null);
-          self.worldRenderer.render(self.world, 0);
+          // E28 (D52) — an area change starts the fade; hold this frame's render so the
+          // 250 ms fade-out plays over the area the player is leaving (instant when
+          // prefers-reduced-motion is set: begin() returns false and we render as usual).
+          var areaChangeEvent = !!worldEvent && (worldEvent.type === "enter_instance" || worldEvent.type === "exit_instance");
+          if (areaChangeEvent && self.transitionUI) {
+            self.transitionUI.begin({ name: self.world.currentMap.name, region: self.world.currentMap.region });
+          }
+          if (!(areaChangeEvent && self.transitionUI && self.transitionUI.isRunning())) {
+            self.worldRenderer.render(self.world, 0);
+          }
 
           // E8 — gathering: autosave when the session starts / stops, live pill countdown.
           var gather = self.world.gathering;

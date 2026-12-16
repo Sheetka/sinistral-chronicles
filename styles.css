@@ -2850,3 +2850,126 @@ button.gather-pill:hover {
   }
 }
 
+/* ==========================================================================
+   E28 — Transition layer ("The Veil Between", D52)
+   Area changes: fade to black 250 ms -> location name card -> 200 ms fade in.
+   src/ui/transitionUI.js drives the classes; main.js holds the old frame so the
+   fade-out plays over the area the player is leaving.
+   Modal opens: fade + scale 140 ms — CSS-only; the keyframes re-fire whenever
+   .hidden is removed, so battleUI.js is untouched.
+   The overlay sits above .modal-backdrop (z 40) and .battle-overlay (z 36).
+   ========================================================================== */
+@keyframes area-fade-out {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes area-fade-in {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-window-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.area-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #05070c;
+  opacity: 0;
+}
+
+.area-transition.hidden {
+  display: none;
+}
+
+.area-transition.is-fading-out {
+  opacity: 1;
+  animation: area-fade-out 250ms linear both;
+}
+
+.area-transition.is-card {
+  opacity: 1;
+}
+
+.area-transition.is-fading-in {
+  opacity: 0;
+  animation: area-fade-in 200ms linear both;
+}
+
+.area-card {
+  text-align: center;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.area-transition.is-card .area-card,
+.area-transition.is-fading-in .area-card {
+  opacity: 1;
+}
+
+.area-card-name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(22px, 4.4vw, 38px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e8dcc0;
+  text-shadow: 0 0 18px rgba(200, 168, 96, 0.35);
+}
+
+.area-card-region {
+  margin-top: 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  font-variant: small-caps;
+  color: var(--brass);
+}
+
+.area-card-region::before,
+.area-card-region::after {
+  content: "";
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  margin: 0 10px;
+  vertical-align: middle;
+  background: linear-gradient(90deg, transparent, rgba(200, 168, 96, 0.7), transparent);
+}
+
+/* Modal open: the backdrop fades in and the window fades + scales (140 ms). */
+.modal-backdrop:not(.hidden) {
+  animation: modal-backdrop-in 140ms ease-out both;
+}
+
+.modal-backdrop:not(.hidden) > .modal-window {
+  animation: modal-window-in 140ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-transition,
+  .area-transition.is-fading-out,
+  .area-transition.is-fading-in,
+  .modal-backdrop:not(.hidden),
+  .modal-backdrop:not(.hidden) > .modal-window {
+    animation: none;
+    transition: none;
+  }
+
+  .area-card {
+    transition: none;
+  }
+}
+

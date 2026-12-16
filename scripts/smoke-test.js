@@ -67,7 +67,8 @@ var coreScripts = [
   "src/ui/viewMode.js",
   "src/ui/commandIcons.js",
   "src/ui/mapUI.js",
-  "src/ui/shopUI.js"
+  "src/ui/shopUI.js",
+  "src/ui/transitionUI.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -2262,7 +2263,82 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(battleUiSrc18.indexOf("shopGold"), -1, "E26/D61: no gold indicator is added to the top bar");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), the leader/avatar model and gear-on-sprites verified.");
+    // 19. Transition layer (E28 / D52) — RPG.UI.TransitionUI
+    var T19 = RPG.UI.TransitionUI;
+    assert.ok(T19 && T19.TIMING, "E28: transitionUI.js loads in the sandbox");
+    assert.strictEqual(T19.TIMING.fadeOutMs, 250, "E28/D52: the area fade-out is 250 ms");
+    assert.strictEqual(T19.TIMING.fadeInMs, 200, "E28/D52: the area fade-in is 200 ms");
+    assert.strictEqual(T19.TIMING.modalMs, 140, "E28/D52: the modal fade + scale is 140 ms");
+    assert.strictEqual(T19.totalMs(), T19.TIMING.fadeOutMs + T19.TIMING.cardMs + T19.TIMING.fadeInMs,
+      "E28: total = fade-out + name card + fade-in");
+    assert.ok(T19.TIMING.cardMs > 0, "E28: the name card has a positive hold time");
+
+    // phaseAt() is pure and includes both boundaries.
+    assert.strictEqual(T19.phaseAt(0), "fade_out", "E28: 0 ms is the start of the fade to black");
+    assert.strictEqual(T19.phaseAt(249), "fade_out", "E28: 249 ms is still the fade-out");
+    assert.strictEqual(T19.phaseAt(250), "card", "E28: at 250 ms the name card is up");
+    assert.strictEqual(T19.phaseAt(250 + T19.TIMING.cardMs - 1), "card", "E28: the card holds for cardMs");
+    assert.strictEqual(T19.phaseAt(250 + T19.TIMING.cardMs), "fade_in", "E28: after the card the 200 ms reveal starts");
+    assert.strictEqual(T19.phaseAt(T19.totalMs()), "done", "E28: totalMs() ends the transition");
+    assert.strictEqual(T19.phaseAt("nope"), "fade_out", "E28: phaseAt() tolerates junk");
+    assert.strictEqual(T19.phaseAt(NaN), "fade_out", "E28: phaseAt() tolerates NaN");
+
+    // Headless: the state machine runs without a DOM (no-ops on the overlay).
+    assert.strictEqual(T19.isRunning(), false, "E28: idle before begin()");
+    assert.strictEqual(T19.tick(0.1), "idle", "E28: tick() is idle while nothing runs");
+    assert.strictEqual(T19.begin({ name: "Elcid Village" }), true, "E28: begin() starts the fade without a DOM");
+    assert.strictEqual(T19.isRunning(), true, "E28: begin() arms the transition");
+    assert.strictEqual(T19.getPhase(), "fade_out", "E28: a transition begins on the fade-out");
+    assert.strictEqual(T19.getLabel().name, "Elcid Village", "E28: the card carries the map name");
+    assert.strictEqual(T19.getLabel().region, "Alefia", "E28: a map without a region falls back to Alefia");
+    assert.strictEqual(T19.tick(0.1), "fade_out", "E28: 100 ms in, still fading to black");
+    assert.strictEqual(T19.tick(0.15), "card", "E28: 250 ms in, the name card shows");
+    assert.strictEqual(T19.tick(T19.TIMING.cardMs / 1000), "fade_in", "E28: the card holds, then the reveal starts");
+    assert.strictEqual(T19.isRunning(), true, "E28: still running during the fade-in");
+    assert.strictEqual(T19.tick(0.2), "idle", "E28: after the 200 ms reveal the transition is done");
+    assert.strictEqual(T19.isRunning(), false, "E28: done disarms the transition");
+    // An explicit region is kept; begin() mid-flight restarts cleanly; cancel() drops it.
+    assert.strictEqual(T19.begin({ name: "Tutorial Island", region: "Alefia" }), true, "E28: the overworld card starts");
+    T19.tick(0.05);
+    assert.strictEqual(T19.begin({ name: "Whispering Woods" }), true, "E28: a second begin() restarts the transition");
+    assert.strictEqual(T19.getPhase(), "fade_out", "E28: a restart rewinds to the fade-out");
+    assert.strictEqual(T19.getLabel().name, "Whispering Woods", "E28: a restart swaps the card text");
+    T19.cancel();
+    assert.strictEqual(T19.isRunning(), false, "E28: cancel() drops a running transition");
+    assert.doesNotThrow(function () { T19.tick(0.016); T19.cancel(); T19.begin(null); T19.cancel(); },
+      "E28: the module tolerates junk input");
+
+    // D52 — prefers-reduced-motion: reduce = instant (begin() returns false, nothing runs).
+    assert.strictEqual(T19.prefersReducedMotion(), false, "E28: headless reports no reduced-motion preference");
+    var realMatchMedia = sandbox.matchMedia;
+    sandbox.matchMedia = function (q) { return { matches: q === T19.TIMING.reducedMotionQuery }; };
+    assert.strictEqual(T19.prefersReducedMotion(), true, "E28: the reduced-motion query is honoured");
+    assert.strictEqual(T19.begin({ name: "Elcid Village" }), false, "E28/D52: reduced motion makes the transition instant");
+    assert.strictEqual(T19.isRunning(), false, "E28/D52: nothing runs under reduced motion");
+    if (realMatchMedia === undefined) delete sandbox.matchMedia; else sandbox.matchMedia = realMatchMedia;
+
+    // Wiring: overlay element + script tag in index.html, the hook in main.js, keyframes in styles.css.
+    var html19 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html19.indexOf('id="area-transition"') !== -1, "E28: index.html hosts the area transition overlay");
+    assert.ok(html19.indexOf('class="area-card-name"') !== -1 && html19.indexOf('class="area-card-region"') !== -1,
+      "E28: the overlay hosts the name card (name + region subtitle)");
+    assert.ok(html19.indexOf('src="src/ui/transitionUI.js?v=') !== -1, "E28: index.html loads src/ui/transitionUI.js");
+    var main19 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main19.indexOf("transitionUI") !== -1, "E28: main.js drives the transition layer");
+    assert.ok(main19.indexOf("areaChangeEvent") !== -1, "E28: main.js hooks the enter_instance / exit_instance events");
+    assert.ok(main19.indexOf('"enter_instance"') !== -1 && main19.indexOf('"exit_instance"') !== -1,
+      "E28: both area-change events are named in main.js");
+    var css19 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    ["area-fade-out", "area-fade-in", "modal-backdrop-in", "modal-window-in"].forEach(function (kf) {
+      assert.ok(css19.indexOf("@keyframes " + kf) !== -1, "E28: styles.css defines @keyframes " + kf);
+    });
+    assert.ok(css19.indexOf("prefers-reduced-motion: reduce") !== -1, "E28: a reduced-motion block exists in styles.css");
+    var battleUi19 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.strictEqual(battleUi19.indexOf("transitionUI"), -1,
+      "E28: the modal animation is CSS-only — battleUI.js is untouched");
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/900/200 ms area fade + name card, 140 ms CSS-only modal open, reduced-motion instant), the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));
