@@ -365,7 +365,7 @@
     events.push({ type: "lunge", unitId: unit.id, targetId: target.id, pose: "cast", element: "holy" });
     events.push({ type: "vfx", effect: "recruit", casterId: unit.id, targetIds: [target.id], isIp: calc.usesIpResonance, isMagic: true });
 
-    if (Math.random() < calc.chance) {
+    if (RPG.Rand.chance(calc.chance)) {
       var joined = RPG.Engine.Party.recruitHero(this.partyState, target.recruitHeroId, target.level);
       target.alive = false;
       target.recruited = true;
@@ -412,7 +412,7 @@
     events.push({ type: "lunge", unitId: unit.id, targetId: target.id, pose: "cast", element: "water" });
     events.push({ type: "vfx", effect: "catch", casterId: unit.id, targetIds: [target.id], isMagic: true });
 
-    if (Math.random() < calc.chance) {
+    if (RPG.Rand.chance(calc.chance)) {
       var result = RPG.Engine.Party.catchMonster(this.partyState, target.monsterId, { caughtLevel: target.level });
       if (!result.ok) {
         var blockedMsg = target.name + " stayed free — " + result.message;
@@ -584,7 +584,7 @@
 
   BattleEngine.prototype._applyAttackHit = function (attacker, target, opts, events) {
     // Wayay's Phase Shift passive: while not Phased, a direct hit can slip straight through.
-    if (target.isMonster && target.abilityId === "phase_shift" && !(target.statuses && target.statuses.phased) && Math.random() < 0.12) {
+    if (target.isMonster && target.abilityId === "phase_shift" && !(target.statuses && target.statuses.phased) && RPG.Rand.chance(0.12)) {
       this._addLog(target.name + " phases through the attack — it finds nothing to strike!", "status");
       events.push({ type: "float_text", targetId: target.id, text: "PHASED", subtext: "the hit passed through", color: "#c084fc" });
       return 0;
@@ -645,7 +645,7 @@
   BattleEngine.prototype._tryApplyStatus = function (target, statusEffect, events) {
     var def = RPG.Data.STATUSES[statusEffect.id];
     if (!def) return;
-    if (Math.random() <= statusEffect.chance) {
+    if (RPG.Rand.chance(statusEffect.chance)) {
       target.statuses[def.id] = statusEffect.turns || def.defaultTurns;
       this._addLog(target.name + " gains " + def.name + ".", def.type === "buff" ? "buff" : "status");
       events.push({
@@ -711,20 +711,20 @@
     if (aliveHeroes.length === 0) return { type: "defend" };
 
     // Use an enemy skill based on skillChance
-    if (enemy.skills && enemy.skills.length > 0 && Math.random() < enemy.skillChance) {
+    if (enemy.skills && enemy.skills.length > 0 && RPG.Rand.chance(enemy.skillChance)) {
       var usable = enemy.skills.filter(function (skId) {
         if (skId === "enemy_warcry" && enemy.statuses.atk_up) return false;
         return !!RPG.Data.SKILLS[skId];
       });
       if (usable.length > 0) {
-        var chosenId = usable[Math.floor(Math.random() * usable.length)];
-        var targetHero = aliveHeroes[Math.floor(Math.random() * aliveHeroes.length)];
+        var chosenId = usable[RPG.Rand.int(usable.length)];
+        var targetHero = aliveHeroes[RPG.Rand.int(aliveHeroes.length)];
         return { type: "skill", skillId: chosenId, targetId: targetHero.id };
       }
     }
 
     // Standard attack: slightly prefer lower-HP targets or random hero
-    var chosenHero = aliveHeroes[Math.floor(Math.random() * aliveHeroes.length)];
+    var chosenHero = aliveHeroes[RPG.Rand.int(aliveHeroes.length)];
     return { type: "attack", targetId: chosenHero.id };
   };
 

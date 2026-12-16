@@ -6,7 +6,8 @@
   //   applyHarvest   — one live gather cycle (bag items + XP for every active hero)
   //   resolveOffline — idle accrual on the next boot (25 % rate, 8 h real-time cap)
   // Durable state lives in envelope.meta.lifeSkills (tables in src/data/lifeSkills.js).
-  // The rare-yield roll is a Math.random() call site: E3's RPG.Rand consumes it later.
+  // The rare-yield roll goes through the injected rng callback (RPG.Rand.next from
+  // worldEngine/main); the Math.random fallback keeps standalone calls working.
 
   function table() { return RPG.Data && RPG.Data.LIFE_SKILLS; }
   function defs() { var t = table(); return (t && t.SKILLS) || []; }

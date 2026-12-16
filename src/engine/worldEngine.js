@@ -234,7 +234,7 @@
         facing: m.facing || "down",
         stationary: !!m.stationary,
         stepInterval: m.stepInterval || 0.72,
-        stepTimer: 0.35 + Math.random() * 0.4,
+        stepTimer: 0.35 + RPG.Rand.next() * 0.4,
         moveProgress: 1,
         stepFrame: 0,
         defeated: !!defeatedMap[m.id]
@@ -595,7 +595,7 @@
       this.lifeSkillsState = RPG.Data.LIFE_SKILLS.createInitial(this.partyState);
     }
     var heroIds = (this.partyState && this.partyState.activeIds) || [];
-    var ev = LS.applyHarvest(this.partyState, this.lifeSkillsState, heroIds, node);
+    var ev = LS.applyHarvest(this.partyState, this.lifeSkillsState, heroIds, node, RPG.Rand.next);
     var leader = this.getLeader();
     if (leader) {
       this.pushToast(leader.tx, leader.ty,
@@ -725,7 +725,7 @@
       if (wild) {
         if (this.safeSteps > 0) {
           this.safeSteps -= 1;
-        } else if (Math.random() < wild.rate) {
+        } else if (RPG.Rand.chance(wild.rate)) {
           this.safeSteps = 4;
           this.autoPath = [];
           this._addLog("Wild encounter in " + wild.zoneName + "!", "weak");
@@ -770,7 +770,7 @@
 
       mon.stepTimer -= dt;
       if (mon.stepTimer <= 0 && mon.moveProgress >= 1) {
-        mon.stepTimer = mon.stepInterval * (0.85 + Math.random() * 0.35);
+        mon.stepTimer = mon.stepInterval * (0.85 + RPG.Rand.next() * 0.35);
 
         // Pick a walkable adjacent tile within 3 tiles of home (classic Lufia II tile roaming)
         var options = [];
@@ -795,7 +795,7 @@
         }
 
         if (options.length > 0) {
-          var chosen = options[Math.floor(Math.random() * options.length)];
+          var chosen = options[RPG.Rand.int(options.length)];
           mon.prevTx = mon.tx;
           mon.prevTy = mon.ty;
           mon.tx = chosen.tx;

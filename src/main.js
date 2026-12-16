@@ -177,7 +177,7 @@
     var party = this.partyState;
     var heroIds = party.activeIds || [];
     var level = LS.getLevel(this.gameMeta.lifeSkills, heroIds, node.skillId);
-    var res = LS.resolveOffline(g, Date.now(), level);
+    var res = LS.resolveOffline(g, Date.now(), level, RPG.Rand.next);
     if (res && res.cycles > 0) {
       RPG.Engine.Party.addBagItem(party, res.itemId, res.qty);
       if (res.rareItemId && res.rareQty > 0) RPG.Engine.Party.addBagItem(party, res.rareItemId, res.rareQty);

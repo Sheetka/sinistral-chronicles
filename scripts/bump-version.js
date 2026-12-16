@@ -4,7 +4,8 @@
 // Assistant-owned version bump (see .clinerules -> Versioning & Save Policy).
 //   node scripts/bump-version.js v0.7.2-alpha.001 ["Codename"]
 // Rewrites src/version.js (all fields), every ?v= query string in index.html
-// (30 spots: 29 scripts + styles.css) and the visible #version-tag span.
+// (one per <script src> tag + styles.css, count derived from the markup) and
+// the visible #version-tag span.
 // Refuses to write unless it finds exactly those counts, so a partial bump can
 // never ship. The README.md changelog line + docs/ROADMAP.md header/checkmark
 // are written by hand afterwards.
@@ -14,7 +15,6 @@ var path = require("path");
 
 var root = path.resolve(__dirname, "..");
 var TAG_RE = /^v(\d+)\.(\d+)\.(\d+)-(alpha|beta)\.(\d{3})$/;
-var EXPECTED_V_SPOTS = 30;
 
 function fail(msg) {
   console.error("[bump-version] " + msg);
@@ -63,8 +63,11 @@ html.replace(/\?v=([^"']*)/g, function (all, value) {
   vValues.push(value);
   return all;
 });
-if (vValues.length !== EXPECTED_V_SPOTS) {
-  fail("index.html has " + vValues.length + " ?v= spots, expected " + EXPECTED_V_SPOTS + " - refusing to write");
+// Expected count is derived from the markup: one ?v= per <script src> tag + one for styles.css.
+var scriptTags = html.match(/<script\s+src="[^"]+"\s*><\/script>/g) || [];
+var expectedSpots = scriptTags.length + 1;
+if (vValues.length !== expectedSpots) {
+  fail("index.html has " + vValues.length + " ?v= spots, expected " + expectedSpots + " (" + scriptTags.length + " scripts + styles.css) - refusing to write");
 }
 var nextHtml = html.replace(/\?v=[^"']*/g, "?v=" + queryValue);
 

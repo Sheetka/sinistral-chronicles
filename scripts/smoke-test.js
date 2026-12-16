@@ -50,6 +50,7 @@ var coreScripts = [
   "src/data/worldMaps.js",
   "src/data/lore.js",
   "src/data/characterParts.js",
+  "src/engine/rng.js",
   "src/engine/formulas.js",
   "src/engine/avatar.js",
   "src/engine/party.js",
@@ -82,13 +83,68 @@ assert.match(RPG.VERSION.tag, /^v\d+\.\d+\.\d+-(alpha|beta)\.\d{3}$/, "Version t
     vValues.push(value);
     return all;
   });
-  assert.strictEqual(vValues.length, 30, "index.html should have 30 ?v= spots (29 scripts + styles.css)");
+  var scriptTags = html.match(/<script\s+src="[^"]+"\s*><\/script>/g) || [];
+  assert.strictEqual(vValues.length, scriptTags.length + 1, "every <script src> tag + the styles.css link must carry a ?v= cache-buster");
   vValues.forEach(function (v) {
     assert.strictEqual(v, queryValue, "every ?v= spot must equal RPG.VERSION.tag without the leading v (" + RPG.VERSION.tag + ")");
   });
   var span = /<span\s+id="version-tag"[^>]*>([^<]*)<\/span>/.exec(html);
   assert.ok(span, "index.html should render a visible #version-tag span");
   assert.strictEqual(span[1], RPG.VERSION.tag, "#version-tag span must equal RPG.VERSION.tag");
+})();
+
+// 1c. Seeded RNG spine (E3 layer A): deterministic per seed, divergent across seeds
+(function () {
+  var Rand = RPG.Rand;
+  assert.ok(Rand && typeof Rand.seed === "function" && typeof Rand.next === "function", "RPG.Rand should be exported by src/engine/rng.js");
+  assert.strictEqual(Rand.isSeeded(), false, "RPG.Rand should start unseeded (campaign default)");
+  var unseededValue = Rand.next();
+  assert.ok(unseededValue >= 0 && unseededValue < 1, "unseeded next() should fall back to Math.random in [0,1)");
+
+  Rand.seed("rift-alpha");
+  assert.strictEqual(Rand.isSeeded(), true, "seed(tag) should switch to seeded mode");
+  var firstRun = [Rand.next(), Rand.next(), Rand.next(), Rand.int(10), Rand.chance(0.5)];
+  Rand.seed("rift-alpha");
+  var secondRun = [Rand.next(), Rand.next(), Rand.next(), Rand.int(10), Rand.chance(0.5)];
+  assert.deepStrictEqual(secondRun, firstRun, "the same seed tag must replay the exact same sequence");
+
+  Rand.seed("rift-beta");
+  assert.notDeepStrictEqual([Rand.next(), Rand.next()], firstRun.slice(0, 2), "a different seed tag must diverge");
+  Rand.seed(12345);
+  var numericFirst = Rand.next();
+  Rand.seed(12345);
+  assert.strictEqual(Rand.next(), numericFirst, "numeric seeds must be accepted and deterministic");
+
+  Rand.seed("bounds");
+  for (var r = 0; r < 200; r++) {
+    var value = Rand.next();
+    assert.ok(value >= 0 && value < 1, "seeded next() must stay in [0, 1)");
+    var roll = Rand.int(7);
+    assert.ok(roll >= 0 && roll < 7 && Math.floor(roll) === roll, "int(7) must return an integer in [0, 7)");
+  }
+  assert.strictEqual(Rand.int(0), 0, "int(0) must be a safe no-op");
+  assert.strictEqual(Rand.chance(0), false, "chance(0) must never fire");
+  assert.strictEqual(Rand.chance(1), true, "chance(1) must always fire");
+
+  // Engine call sites must consume RPG.Rand: a seeded replay gives identical damage.
+  function fourHits() {
+    var amounts = [];
+    for (var i = 0; i < 4; i++) {
+      amounts.push(RPG.Engine.Formulas.calculateDamage(
+        { stats: { atk: 40, mag: 20 } },
+        { stats: { def: 12 } },
+        { stat: "atk", power: 1, element: "physical" }
+      ).amount);
+    }
+    return amounts;
+  }
+  Rand.seed("combat");
+  var seededHits = fourHits();
+  Rand.seed("combat");
+  assert.deepStrictEqual(fourHits(), seededHits, "damage variance/crit must follow the seeded RPG.Rand stream");
+
+  Rand.unseed();
+  assert.strictEqual(Rand.isSeeded(), false, "unseed() must return to the Math.random fallback");
 })();
 
 

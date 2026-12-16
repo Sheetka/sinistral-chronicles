@@ -9,7 +9,7 @@
   }
 
   function randomVariance(min, max) {
-    return min + Math.random() * (max - min);
+    return min + RPG.Rand.next() * (max - min);
   }
 
   function getElementAffinity(target, element) {
@@ -64,7 +64,7 @@
     raw *= affinity.multiplier;
 
     var isCrit = false;
-    if (stat !== "mag" && Math.random() < 0.08) {
+    if (stat !== "mag" && RPG.Rand.chance(0.08)) {
       isCrit = true;
       raw *= 1.38;
     }
