@@ -129,6 +129,75 @@
         armor: null,
         accessory: null
       }
+    },
+    lexis: {
+      id: "lexis",
+      name: "Lexis",
+      role: "Alchemist",
+      starter: false,
+      spriteKey: "hero_lexis",
+      palette: { hair: "#67e8f9", cloak: "#1e3a8a", armor: "#e2e8f0", accent: "#a855f7" },
+      baseStats: { maxHp: 112, maxMp: 52, atk: 16, def: 13, mag: 27, agi: 19 },
+      growth: { maxHp: 15, maxMp: 8, atk: 2, def: 2, mag: 5, agi: 3 },
+      weaknesses: [],
+      resistances: ["lightning", "ice"],
+      learnset: [
+        { level: 1, skillId: "toxic_mist" },
+        { level: 1, skillId: "volt_arc" },
+        { level: 1, skillId: "mend" },
+        { level: 2, skillId: "iron_chant" },
+        { level: 3, skillId: "sanctuary" }
+      ],
+      defaultGear: {
+        weapon: "alchemist_flask",
+        armor: "ranger_vest",
+        accessory: null
+      }
+    },
+    rhea: {
+      id: "rhea",
+      name: "Rhea",
+      role: "Valkyrie",
+      starter: false,
+      spriteKey: "hero_rhea",
+      palette: { hair: "#fde047", cloak: "#9a3412", armor: "#f8fafc", accent: "#38bdf8" },
+      baseStats: { maxHp: 142, maxMp: 36, atk: 27, def: 18, mag: 21, agi: 17 },
+      growth: { maxHp: 20, maxMp: 6, atk: 4, def: 3, mag: 4, agi: 2 },
+      weaknesses: [],
+      resistances: ["ice", "holy"],
+      learnset: [
+        { level: 1, skillId: "frost_lance" },
+        { level: 1, skillId: "valor_hymn" },
+        { level: 2, skillId: "blizzard" },
+        { level: 3, skillId: "sanctuary" }
+      ],
+      defaultGear: {
+        weapon: "valkyrie_halberd",
+        armor: "glacial_mail",
+        accessory: null
+      }
+    },
+    kael: {
+      id: "kael",
+      name: "Kael",
+      role: "Shadowblade",
+      starter: false,
+      spriteKey: "hero_kael",
+      palette: { hair: "#c084fc", cloak: "#1e1b4b", armor: "#475569", accent: "#f43f5e" },
+      baseStats: { maxHp: 124, maxMp: 34, atk: 31, def: 14, mag: 18, agi: 26 },
+      growth: { maxHp: 17, maxMp: 5, atk: 5, def: 2, mag: 3, agi: 4 },
+      weaknesses: [],
+      resistances: ["fire"],
+      learnset: [
+        { level: 1, skillId: "spark_bolt" },
+        { level: 1, skillId: "toxic_mist" },
+        { level: 2, skillId: "flame_wave" }
+      ],
+      defaultGear: {
+        weapon: "eclipse_katana",
+        armor: null,
+        accessory: "volt_ring"
+      }
     }
   };
 })((window.RPG = window.RPG || {}));

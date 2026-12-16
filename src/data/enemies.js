@@ -62,6 +62,60 @@
       exp: 180,
       skills: ["enemy_dark_flare", "enemy_thunder_claw", "enemy_warcry"],
       skillChance: 0.65
+    },
+    wandering_lexis: {
+      id: "wandering_lexis",
+      name: "Lexis (Wanderer)",
+      spriteKey: "rival_lexis",
+      palette: { hair: "#67e8f9", cloak: "#1e3a8a", armor: "#e2e8f0", accent: "#a855f7" },
+      level: 2,
+      isRecruitable: true,
+      recruitHeroId: "lexis",
+      fallbackEnemyId: "emerald_slime",
+      recruitBaseChance: 0.3,
+      recruitQuote: "Prove your tactics, and my alchemy is yours!",
+      stats: { maxHp: 125, atk: 24, def: 12, mag: 24, agi: 18 },
+      weaknesses: ["fire"],
+      resistances: ["lightning"],
+      exp: 55,
+      skills: ["enemy_acid_spit", "enemy_thunder_claw"],
+      skillChance: 0.45
+    },
+    wandering_rhea: {
+      id: "wandering_rhea",
+      name: "Rhea (Valkyrie)",
+      spriteKey: "rival_rhea",
+      palette: { hair: "#fde047", cloak: "#9a3412", armor: "#f8fafc", accent: "#38bdf8" },
+      level: 3,
+      isRecruitable: true,
+      recruitHeroId: "rhea",
+      fallbackEnemyId: "goblin_raider",
+      recruitBaseChance: 0.25,
+      recruitQuote: "Show me valor worthy of the northern shrine!",
+      stats: { maxHp: 170, atk: 32, def: 15, mag: 24, agi: 17 },
+      weaknesses: ["fire", "lightning"],
+      resistances: ["ice"],
+      exp: 85,
+      skills: ["enemy_frost_breath", "enemy_warcry"],
+      skillChance: 0.45
+    },
+    wandering_kael: {
+      id: "wandering_kael",
+      name: "Kael (Shadowblade)",
+      spriteKey: "rival_kael",
+      palette: { hair: "#c084fc", cloak: "#1e1b4b", armor: "#475569", accent: "#f43f5e" },
+      level: 4,
+      isRecruitable: true,
+      recruitHeroId: "kael",
+      fallbackEnemyId: "emerald_slime",
+      recruitBaseChance: 0.22,
+      recruitQuote: "Break the Sinistral's spell and I'll join your banner.",
+      stats: { maxHp: 210, atk: 36, def: 15, mag: 22, agi: 23 },
+      weaknesses: ["ice", "holy"],
+      resistances: ["fire"],
+      exp: 110,
+      skills: ["enemy_thunder_claw", "enemy_warcry"],
+      skillChance: 0.5
     }
   };
 
@@ -69,25 +123,25 @@
     {
       id: "meadow_patrol",
       name: "1. Meadow Patrol",
-      subtitle: "Starter skirmish — test Fire & Lightning weaknesses and Poison",
+      subtitle: "Starter skirmish — weaken Lexis to Recruit, test Fire & Lightning",
       theme: "meadow",
-      enemies: ["emerald_slime", "goblin_raider", "emerald_slime"],
+      enemies: ["emerald_slime", "goblin_raider", "wandering_lexis"],
       lootGearId: "hunters_bow"
     },
     {
       id: "frost_cavern",
       name: "2. Frost Cavern",
-      subtitle: "Mid-tier tactical fight — Ice AoE, Stun threats, and tanky resists",
+      subtitle: "Mid-tier tactical fight — Ice AoE, Stun threats, and recruitable Rhea",
       theme: "cavern",
-      enemies: ["volt_drake", "frost_golem", "goblin_raider"],
+      enemies: ["volt_drake", "frost_golem", "wandering_rhea"],
       lootGearId: "glacial_mail"
     },
     {
       id: "sinistral_throne",
       name: "3. Sinistral Vanguard (Boss)",
-      subtitle: "Boss encounter — charge IP gauges and coordinate buffs & heals",
+      subtitle: "Boss encounter — charge IP gauges, recruit Kael, and topple Gades Shade",
       theme: "shrine",
-      enemies: ["emerald_slime", "sinistral_warden", "volt_drake"],
+      enemies: ["wandering_kael", "sinistral_warden", "volt_drake"],
       lootGearId: "sinistral_sigil"
     }
   ];

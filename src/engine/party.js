@@ -88,6 +88,7 @@
 
     Object.keys(RPG.Data.HEROES).forEach(function (heroId) {
       var tmpl = RPG.Data.HEROES[heroId];
+      if (tmpl.starter === false) return;
       var hero = {
         id: heroId,
         name: tmpl.name,
@@ -233,6 +234,64 @@
     return results;
   }
 
+  function recruitHero(partyState, heroId, level) {
+    var tmpl = RPG.Data.HEROES[heroId];
+    if (!tmpl || partyState.roster[heroId]) return null;
+
+    var hero = {
+      id: heroId,
+      name: tmpl.name,
+      role: tmpl.role,
+      level: Math.max(1, level || 1),
+      exp: 0,
+      equipment: { weapon: null, armor: null, accessory: null },
+      hp: tmpl.baseStats.maxHp,
+      mp: tmpl.baseStats.maxMp
+    };
+
+    var newGearNames = [];
+    ["weapon", "armor", "accessory"].forEach(function (slot) {
+      var gearId = tmpl.defaultGear[slot];
+      if (gearId && RPG.Data.GEAR[gearId]) {
+        var inst = makeGearInstance(gearId, heroId);
+        partyState.inventory.push(inst);
+        hero.equipment[slot] = inst.uid;
+        newGearNames.push(RPG.Data.GEAR[gearId].name);
+      }
+    });
+
+    partyState.roster[heroId] = hero;
+    var stats = computeHeroStats(hero, partyState);
+    hero.hp = stats.maxHp;
+    hero.mp = stats.maxMp;
+
+    var addedToActive = false;
+    if (partyState.activeIds.length < 4) {
+      partyState.activeIds.push(heroId);
+      addedToActive = true;
+    }
+
+    return {
+      hero: hero,
+      addedToActive: addedToActive,
+      newGearNames: newGearNames,
+      ipSkills: getHeroIpSkills(hero, partyState)
+    };
+  }
+
+  function getRecruitProgress(partyState) {
+    var total = 0;
+    var recruited = 0;
+    Object.keys(RPG.Data.HEROES).forEach(function (hid) {
+      var tmpl = RPG.Data.HEROES[hid];
+      if (tmpl.starter === false) {
+        total += 1;
+        if (partyState.roster[hid]) recruited += 1;
+      }
+    });
+    return { recruited: recruited, total: total };
+  }
+
   RPG.Engine.Party = {
     createInitialPartyState: createInitialPartyState,
     computeHeroStats: computeHeroStats,
@@ -244,6 +303,8 @@
     unequipSlot: unequipSlot,
     toggleActiveParty: toggleActiveParty,
     addGearToInventory: addGearToInventory,
-    grantExp: grantExp
+    grantExp: grantExp,
+    recruitHero: recruitHero,
+    getRecruitProgress: getRecruitProgress
   };
 })((window.RPG = window.RPG || {}));

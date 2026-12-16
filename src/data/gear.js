@@ -53,6 +53,30 @@
       ipSkillId: "ip_radiant_lance",
       description: "Blessed pike that restores vigor. Grants Radiant Thrust."
     },
+    alchemist_flask: {
+      id: "alchemist_flask",
+      name: "Aether Censer",
+      slot: "weapon",
+      stats: { atk: 7, mag: 13, maxMp: 10 },
+      ipSkillId: "ip_aether_elixir",
+      description: "Distills glowing mana mist. Grants Aether Elixir."
+    },
+    valkyrie_halberd: {
+      id: "valkyrie_halberd",
+      name: "Frost Halberd",
+      slot: "weapon",
+      stats: { atk: 14, mag: 7, def: 3 },
+      ipSkillId: "ip_glacial_dive",
+      description: "Northern polearm etched in rime. Grants Valkyrie Dive."
+    },
+    eclipse_katana: {
+      id: "eclipse_katana",
+      name: "Eclipse Blade",
+      slot: "weapon",
+      stats: { atk: 15, agi: 7 },
+      ipSkillId: "ip_phantom_flurry",
+      description: "Dark-forged katana of blinding speed. Grants Phantom Flurry."
+    },
 
     // --- ARMOR ---
     knights_plate: {

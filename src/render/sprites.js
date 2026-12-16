@@ -170,6 +170,73 @@
     }
   };
 
+  // Front-facing pixel sprite for recruitable wandering heroes on the enemy side (16x18)
+  var RIVAL_FRONT_GRID = [
+    ".....hhhhhh.....",
+    "....hhhhhhhh....",
+    "...hhhhhhhhhh...",
+    "...hhsssssshh...",
+    "...hhsesseshh...",
+    "....hssssssh....",
+    "...aaaccccaaa...",
+    "..aaacxcccxcaa..",
+    "..s.cccccccc.s..",
+    "..w.ccxcccxc.s..",
+    ".ww.cccccccc....",
+    ".w..cccccccc....",
+    "....cc.cc.cc....",
+    "....bb....bb....",
+    "....bb....bb....",
+    "...ddd....ddd...",
+    "................",
+    "................"
+  ];
+
+  // Compact top-down RPG overworld hero sprite (12x14)
+  var OW_HERO_GRID = [
+    "...hhhhhh...",
+    "..hhhhhhhh..",
+    "..hhsssshh..",
+    "..hseshesh..",
+    "...hssssh...",
+    "..aaccccaa..",
+    ".aaccxxccaa.",
+    ".s.cccccc.s.",
+    "...cccccc...",
+    "...cc..cc...",
+    "...bb..bb...",
+    "..ddd..ddd..",
+    "............",
+    "............"
+  ];
+
+  function createRivalSprite(palette) {
+    return buildPixelCanvas(RIVAL_FRONT_GRID, {
+      h: palette.hair,
+      s: "#f3c6a5",
+      e: "#0f172a",
+      c: palette.cloak,
+      a: palette.armor,
+      x: palette.accent,
+      w: "#facc15",
+      b: "#334155",
+      d: "#0f172a"
+    });
+  }
+
+  function createOverworldHeroSprite(palette) {
+    return buildPixelCanvas(OW_HERO_GRID, {
+      h: palette.hair,
+      s: "#f3c6a5",
+      e: "#0f172a",
+      c: palette.cloak,
+      a: palette.armor,
+      x: palette.accent,
+      b: "#334155",
+      d: "#0f172a"
+    });
+  }
+
   function getSprite(spriteKey, palette) {
     // Allow user PNG override
     var overrideUrl = RPG.Render.SPRITE_OVERRIDES[spriteKey];
@@ -188,6 +255,16 @@
 
     if (spriteKey.indexOf("hero_") === 0 && palette) {
       spriteCache[spriteKey] = createHeroSprite(palette);
+      return spriteCache[spriteKey];
+    }
+
+    if (spriteKey.indexOf("rival_") === 0 && palette) {
+      spriteCache[spriteKey] = createRivalSprite(palette);
+      return spriteCache[spriteKey];
+    }
+
+    if (spriteKey.indexOf("ow_hero_") === 0 && palette) {
+      spriteCache[spriteKey] = createOverworldHeroSprite(palette);
       return spriteCache[spriteKey];
     }
 
