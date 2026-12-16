@@ -1,13 +1,16 @@
-# Sinistral Chronicles — Prototype (`v0.3.0-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.4.0-alpha.001`)
 
-A classic 16-bit SNES tile-grid JRPG Overworld & Instance explorer paired with a Lufia II rear-view **2.5D Diorama** turn-based battle system.
+A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, and hit impact.
 
 ## Versioning Convention
 
 Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<minor>.<patch>-<alpha|beta>.<NNN>`):
 - `v0.1.0-alpha.001` — Battle system baseline, environment setup, and smoke tests
 - `v0.2.0-alpha.001` — 2.5D Diorama depth pass + flat Debug View
-- `v0.3.0-alpha.001` — SNES tile-grid Overworld (multi-tile portals & Pokémon-style wild areas), grid-based Instances (roaming Lufia-style monsters), 4-directional sprites, clean Main Top Bar with hover/Tab expandable combat handle, Global Bag, and separated Dev Tools
+- `v0.3.0-alpha.001` — SNES tile-grid Overworld (multi-tile portals & wild areas), grid-based Instances, 4-directional sprites, clean Main Top Bar, Global Bag, and separated Dev Tools
+- `v0.3.1-alpha.001` — Kael roster, tap/click tile navigation, diagonal battle anchor, and standalone HTML build
+- `v0.3.2-alpha.001` — Prominent Combat FLEE command and `canFlee` hook
+- `v0.4.0-alpha.001` — Gothic Dark Fantasy overhaul: tilt-ready high-angle 2.5D `Camera25D` foundation, blended mountain ranges & underwater cliff drop-offs, upgraded gothic landmarks & mist/rain weather, village-only party snake, high-res non-anime sprites & scary undead monsters, Darkest Dungeon combat attack/magic animations with hit-stop & critical screen flinch, and forged-iron gothic Menubar
 
 ## How to Play
 

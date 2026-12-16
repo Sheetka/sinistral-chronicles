@@ -85,6 +85,11 @@
     return this.partyChain[0];
   };
 
+  // Party caterpillar followers only render in Village instances; Overworld & Dungeons display the single lead hero.
+  TileWorldEngine.prototype.shouldRenderPartyFollowers = function () {
+    return !!(this.areaType === "instance" && this.currentMap && this.currentMap.kind === "village");
+  };
+
   TileWorldEngine.prototype.getTileChar = function (tx, ty, map) {
     var m = map || this.currentMap;
     if (ty < 0 || ty >= m.rows || tx < 0 || tx >= m.cols) return "~";

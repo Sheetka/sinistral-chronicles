@@ -16,14 +16,32 @@
     this.time = 0;
     this.fps = 60;
 
-    // Subtle parallax camera state
+    // Subtle parallax camera state + Darkest Dungeon combat impact/zoom state
     this.pointerX = 0; // -1..1
     this.pointerY = 0; // -1..1
     this.camX = 0;
     this.camY = 0;
 
-    this.unitAnims = {}; // { [unitId]: { offsetX, offsetY, flash, shake } }
+    // Combat impact feel ("juice"): hit-stop, directional flinch/shake, flash, dramatic action zoom
+    this.hitStop = 0;
+    this.screenShake = 0;
+    this.shakeMax = 1;
+    this.shakeAmp = 0;
+    this.shakeDirX = 0;
+    this.shakeDirY = 0;
+    this.screenFlash = 0;
+    this.screenFlashColor = "255, 255, 255";
+    this.actionZoom = 1.0;
+    this.targetActionZoom = 1.0;
+    this.actionFocusX = this.width * 0.5;
+    this.actionFocusY = this.height * 0.5;
+    this.actionTimer = 0;
+    this.actionSpotlight = 0;
+    this.actionParticipants = {};
+
+    this.unitAnims = {}; // { [unitId]: { offsetX, offsetY, flash, shake, pose, poseTimer, scalePop } }
     this.vfxList = [];
+    this.impactParticles = [];
     this.floatTexts = [];
     this.bannerText = "";
     this.bannerTimer = 0;
@@ -67,6 +85,8 @@
     if (this.renderMode === "debug") {
       this.camX = 0;
       this.camY = 0;
+      this.actionZoom = 1.0;
+      this.targetActionZoom = 1.0;
     }
   };
 
@@ -78,11 +98,20 @@
   BattleCanvasRenderer.prototype.resetEffects = function () {
     this.unitAnims = {};
     this.vfxList = [];
+    this.impactParticles = [];
     this.floatTexts = [];
     this.bannerText = "";
     this.bannerTimer = 0;
     this.bannerIsIp = false;
     this.bannerIsRecruit = false;
+    this.hitStop = 0;
+    this.screenShake = 0;
+    this.screenFlash = 0;
+    this.actionZoom = 1.0;
+    this.targetActionZoom = 1.0;
+    this.actionTimer = 0;
+    this.actionSpotlight = 0;
+    this.actionParticipants = {};
   };
 
   BattleCanvasRenderer.prototype.setTargetState = function (candidateIds, selectedIds) {
@@ -101,52 +130,172 @@
     return null;
   };
 
+  BattleCanvasRenderer.prototype._spawnImpactParticles = function (x, y, element, count, power) {
+    var paletteMap = {
+      fire: ["#fef08a", "#fb923c", "#dc2626"],
+      ice: ["#e0f2fe", "#7dd3fc", "#0284c7"],
+      lightning: ["#fef9c3", "#facc15", "#38bdf8"],
+      poison: ["#d9f99d", "#84cc16", "#7e22ce"],
+      holy: ["#fef3c7", "#fde047", "#4ade80"],
+      physical: ["#f8fafc", "#cbd5e1", "#dc2626"]
+    };
+    var cols = paletteMap[element] || paletteMap.physical;
+    for (var i = 0; i < count; i++) {
+      var ang = Math.random() * Math.PI * 2;
+      var spd = (75 + Math.random() * 195) * (power || 1);
+      this.impactParticles.push({
+        x: x + (Math.random() - 0.5) * 16,
+        y: y + (Math.random() - 0.5) * 16,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        size: (2 + Math.random() * 3.5) * (power > 1.2 ? 1.25 : 1),
+        color: cols[i % cols.length],
+        age: 0,
+        duration: 0.3 + Math.random() * 0.28
+      });
+    }
+  };
+
   BattleCanvasRenderer.prototype.triggerEvent = function (ev, engine) {
     if (!ev) return;
 
     if (ev.type === "announce") {
       this.bannerText = ev.text;
-      this.bannerTimer = 1.75;
+      this.bannerTimer = 1.85;
       this.bannerIsIp = !!ev.isIp;
       this.bannerIsRecruit = !!ev.isRecruit;
     } else if (ev.type === "lunge") {
       var u = engine.getUnit(ev.unitId);
       if (u) {
         var anim = this._ensureAnim(ev.unitId);
-        // Diagonal lunge: heroes bottom-left -> top-right; enemies top-right -> bottom-left
-        anim.offsetX = u.side === "hero" ? 26 : -26;
-        anim.offsetY = u.side === "hero" ? -18 : 18;
+        var isCast = ev.pose === "cast";
+        // Darkest Dungeon style dramatic lunge & attack/cast stance!
+        var dirX = u.side === "hero" ? 1 : -1;
+        var dirY = u.side === "hero" ? -1 : 1;
+        anim.offsetX = dirX * (isCast ? 24 : 52);
+        anim.offsetY = dirY * (isCast ? 14 : 32);
+        anim.pose = isCast ? "cast" : "attack";
+        anim.poseTimer = isCast ? 0.56 : 0.48;
+        anim.scalePop = isCast ? 1.09 : 1.16;
+
+        // Dramatic action camera punch-in & Darkest Dungeon spotlight contrast
+        var uPos = this.getUnitPosition(engine, ev.unitId);
+        var tPos = ev.targetId ? this.getUnitPosition(engine, ev.targetId) : null;
+        if (uPos && this.renderMode !== "debug") {
+          this.targetActionZoom = ev.isIp ? 1.11 : 1.075;
+          this.actionFocusX = tPos ? (uPos.x * 0.45 + tPos.x * 0.55) : uPos.x;
+          this.actionFocusY = tPos ? (uPos.y * 0.45 + tPos.y * 0.55) : uPos.y;
+          this.actionTimer = 0.52;
+          this.actionParticipants = {};
+          this.actionParticipants[ev.unitId] = true;
+          if (ev.targetId) this.actionParticipants[ev.targetId] = true;
+        }
       }
     } else if (ev.type === "vfx") {
       var targets = ev.targetIds || [];
+      var casterPos = ev.casterId ? this.getUnitPosition(engine, ev.casterId) : null;
+      if (ev.isMagic && casterPos) {
+        // Dedicated arcane summoning circle beneath caster when casting magic!
+        this.vfxList.push({
+          effect: "cast_circle",
+          element: ev.effect || "holy",
+          x: casterPos.x,
+          y: casterPos.y + 34,
+          age: 0,
+          duration: 0.52,
+          isIp: !!ev.isIp
+        });
+      }
       for (var i = 0; i < targets.length; i++) {
+        this.actionParticipants[targets[i]] = true;
         var pos = this.getUnitPosition(engine, targets[i]);
         if (pos) {
           this.vfxList.push({
             effect: ev.effect || "physical",
             x: pos.x,
             y: pos.y,
+            fromX: casterPos ? casterPos.x : pos.x - 90,
+            fromY: casterPos ? casterPos.y : pos.y + 70,
             age: 0,
-            duration: ev.effect === "recruit_success" ? 0.85 : ev.isIp ? 0.58 : 0.44,
-            isIp: !!ev.isIp
+            duration: ev.effect === "recruit_success" ? 0.85 : ev.isIp ? 0.65 : ev.isMagic ? 0.56 : 0.42,
+            isIp: !!ev.isIp,
+            isMagic: !!ev.isMagic
           });
         }
       }
     } else if (ev.type === "damage") {
       var dAnim = this._ensureAnim(ev.targetId);
-      dAnim.flash = 0.28;
-      dAnim.shake = 0.3;
+      var targetUnit = engine.getUnit(ev.targetId);
+      var isCrit = !!ev.isCrit;
+      var isWeak = ev.affinity === "weak";
+
+      // Target flinch / knockback recoil pose!
+      var knockDirX = targetUnit && targetUnit.side === "enemy" ? 1 : -1;
+      var knockDirY = targetUnit && targetUnit.side === "enemy" ? -1 : 1;
+      dAnim.flash = isCrit ? 0.38 : 0.26;
+      dAnim.shake = isCrit ? 0.46 : 0.3;
+      dAnim.pose = "hit";
+      dAnim.poseTimer = isCrit ? 0.44 : 0.3;
+      dAnim.offsetX += knockDirX * (isCrit ? 26 : isWeak ? 18 : 12);
+      dAnim.offsetY += knockDirY * (isCrit ? 12 : 7);
+
+      // VISCERAL SCREEN IMPACT: Hit-Stop Freeze + Directional Screen Flinch/Shake + Edge Flash!
+      if (isCrit) {
+        this.hitStop = 0.095; // Heavy Darkest Dungeon crit freeze-frame!
+        this.screenShake = 0.44;
+        this.shakeMax = 0.44;
+        this.shakeAmp = 21;
+        this.shakeDirX = knockDirX * 12;
+        this.shakeDirY = knockDirY * 8;
+        this.screenFlash = 0.32;
+        this.screenFlashColor = "239, 68, 68";
+        this.targetActionZoom = 1.13;
+        this.actionTimer = Math.max(this.actionTimer, 0.52);
+      } else if (isWeak) {
+        this.hitStop = 0.055;
+        this.screenShake = 0.32;
+        this.shakeMax = 0.32;
+        this.shakeAmp = 13;
+        this.shakeDirX = knockDirX * 7;
+        this.shakeDirY = knockDirY * 5;
+        this.screenFlash = 0.2;
+        this.screenFlashColor = "245, 158, 11";
+      } else {
+        this.hitStop = 0.028;
+        this.screenShake = 0.2;
+        this.shakeMax = 0.2;
+        this.shakeAmp = 7;
+        this.shakeDirX = knockDirX * 4;
+        this.shakeDirY = knockDirY * 3;
+      }
+
       var dPos = this.getUnitPosition(engine, ev.targetId);
       if (dPos) {
+        this._spawnImpactParticles(dPos.x, dPos.y, ev.element || "physical", isCrit ? 26 : isWeak ? 16 : 10, isCrit ? 1.45 : 1.0);
+        if (isCrit) {
+          this.vfxList.push({
+            effect: "crit_burst",
+            x: dPos.x,
+            y: dPos.y,
+            age: 0,
+            duration: 0.42,
+            isIp: true
+          });
+        }
         var prefix = ev.label ? ev.label + " " : "-";
+        var sub = isCrit
+          ? (isWeak ? "CRITICAL WEAK!" : "CRITICAL STRIKE!")
+          : isWeak ? "WEAK!" : ev.affinity === "resist" ? "RESIST" : "";
         this.floatTexts.push({
           text: prefix + ev.amount,
-          subtext: ev.affinity === "weak" ? "WEAK!" : ev.affinity === "resist" ? "RESIST" : ev.isCrit ? "CRIT!" : "",
-          color: ev.color || "#f8fafc",
+          subtext: sub,
+          color: isCrit ? "#fde047" : (ev.color || "#f8fafc"),
+          isCrit: isCrit,
+          isWeak: isWeak,
           x: dPos.x + (Math.random() * 14 - 7),
-          y: dPos.y - 34,
+          y: dPos.y - 42,
           age: 0,
-          duration: 1.05
+          duration: isCrit ? 1.35 : 1.08
         });
       }
     } else if (ev.type === "float_text") {
@@ -157,7 +306,7 @@
           subtext: ev.subtext || "",
           color: ev.color || "#f8fafc",
           x: fPos.x,
-          y: fPos.y - 46,
+          y: fPos.y - 48,
           age: 0,
           duration: 1.15
         });
@@ -168,7 +317,7 @@
         this.floatTexts.push({
           text: "+" + ev.amount + " IP",
           subtext: "",
-          color: "#f59e0b",
+          color: "#d4af63",
           x: ipPos.x + 24,
           y: ipPos.y - 18,
           age: 0,
@@ -180,7 +329,7 @@
 
   BattleCanvasRenderer.prototype._ensureAnim = function (unitId) {
     if (!this.unitAnims[unitId]) {
-      this.unitAnims[unitId] = { offsetX: 0, offsetY: 0, flash: 0, shake: 0 };
+      this.unitAnims[unitId] = { offsetX: 0, offsetY: 0, flash: 0, shake: 0, pose: "idle", poseTimer: 0, scalePop: 1.0 };
     }
     return this.unitAnims[unitId];
   };
@@ -193,31 +342,58 @@
       // Enemy party anchored top-right in a clean diagonal tactical spread
       var enemies = engine.getEnemies();
       var count = enemies.length;
-      var spacingX = count <= 2 ? 148 : 128;
-      var rightEdge = this.width - 110;
+      var spacingX = count <= 2 ? 156 : 134;
+      var rightEdge = this.width - 115;
       var startX = rightEdge - (count - 1) * spacingX;
       var x = startX + unit.slotIndex * spacingX;
       var y = unit.isBoss
-        ? 152
+        ? 154
         : 162 + unit.slotIndex * 22;
       return { x: x, y: y };
     } else {
       // Hero party anchored bottom-left in a clean diagonal tactical spread
       var heroes = engine.getHeroes();
       var hCount = heroes.length;
-      var hSpacingX = hCount <= 2 ? 128 : 108;
+      var hSpacingX = hCount <= 2 ? 132 : 112;
       var hStartX = 104;
       var hx = hStartX + unit.slotIndex * hSpacingX;
-      var hy = 316 + unit.slotIndex * 20;
+      var hy = 314 + unit.slotIndex * 20;
       return { x: hx, y: hy };
     }
   };
 
   BattleCanvasRenderer.prototype.update = function (dt) {
-    this.time += dt;
     if (dt > 0) {
       this.fps = Math.round(this.fps * 0.9 + (1 / dt) * 0.1);
     }
+
+    // Hit-stop briefly freezes motion right on impact so critical hits punch hard!
+    if (this.hitStop > 0) {
+      this.hitStop = Math.max(0, this.hitStop - dt);
+      if (this.screenFlash > 0) this.screenFlash = Math.max(0, this.screenFlash - dt * 0.6);
+      return;
+    }
+
+    this.time += dt;
+
+    if (this.screenShake > 0) {
+      this.screenShake = Math.max(0, this.screenShake - dt);
+    }
+    if (this.screenFlash > 0) {
+      this.screenFlash = Math.max(0, this.screenFlash - dt);
+    }
+
+    if (this.actionTimer > 0) {
+      this.actionTimer = Math.max(0, this.actionTimer - dt);
+      this.actionSpotlight = Math.min(1, this.actionSpotlight + dt * 7);
+    } else {
+      this.targetActionZoom = 1.0;
+      this.actionSpotlight = Math.max(0, this.actionSpotlight - dt * 4.5);
+      if (this.actionSpotlight <= 0.01) this.actionParticipants = {};
+    }
+
+    var zoomEase = 1 - Math.exp(-dt * 11);
+    this.actionZoom += (this.targetActionZoom - this.actionZoom) * zoomEase;
 
     if (this.renderMode === "diorama") {
       var targetX = Math.sin(this.time * 0.52) * 8 + this.pointerX * 14;
@@ -237,11 +413,17 @@
     var self = this;
     Object.keys(this.unitAnims).forEach(function (id) {
       var a = self.unitAnims[id];
-      a.offsetX *= Math.pow(0.001, dt);
-      a.offsetY *= Math.pow(0.001, dt);
+      a.offsetX *= Math.pow(0.002, dt);
+      a.offsetY *= Math.pow(0.002, dt);
+      if (Math.abs(a.offsetX) < 0.4) a.offsetX = 0;
       if (Math.abs(a.offsetY) < 0.4) a.offsetY = 0;
       a.flash = Math.max(0, a.flash - dt);
       a.shake = Math.max(0, a.shake - dt);
+      a.scalePop += (1.0 - a.scalePop) * (1 - Math.exp(-dt * 9));
+      if (a.poseTimer > 0) {
+        a.poseTimer = Math.max(0, a.poseTimer - dt);
+        if (a.poseTimer <= 0) a.pose = "idle";
+      }
     });
 
     this.vfxList = this.vfxList.filter(function (v) {
@@ -249,9 +431,18 @@
       return v.age < v.duration;
     });
 
+    this.impactParticles = this.impactParticles.filter(function (pt) {
+      pt.age += dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 380 * dt; // Gravity on sparks/splinters
+      pt.vx *= Math.pow(0.18, dt);
+      return pt.age < pt.duration;
+    });
+
     this.floatTexts = this.floatTexts.filter(function (ft) {
       ft.age += dt;
-      ft.y -= dt * 34;
+      ft.y -= dt * (ft.isCrit ? 42 : 34);
       return ft.age < ft.duration;
     });
 
@@ -276,44 +467,99 @@
     ctx.clearRect(0, 0, this.width, this.height);
     this._lastUnitRects = {};
 
+    // Compute directional screen flinch + damped camera shake + Darkest Dungeon action zoom!
+    var shakeOffsetX = 0;
+    var shakeOffsetY = 0;
+    if (this.screenShake > 0) {
+      var sr = this.screenShake / Math.max(0.01, this.shakeMax);
+      var env = sr * sr;
+      shakeOffsetX = Math.sin(this.time * 95) * this.shakeAmp * env + this.shakeDirX * env;
+      shakeOffsetY = Math.cos(this.time * 112) * (this.shakeAmp * 0.72) * env + this.shakeDirY * env;
+    }
+
+    ctx.save();
+    if (!isDebug) {
+      var z = this.actionZoom;
+      ctx.translate(this.width * 0.5 + shakeOffsetX, this.height * 0.5 + shakeOffsetY);
+      ctx.scale(z, z);
+      var fx = this.width * 0.5 + (this.actionFocusX - this.width * 0.5) * 0.45;
+      var fy = this.height * 0.5 + (this.actionFocusY - this.height * 0.5) * 0.45;
+      ctx.translate(-fx, -fy);
+    } else if (this.screenShake > 0) {
+      ctx.translate(shakeOffsetX, shakeOffsetY);
+    }
+
     if (isDebug) {
       this._drawFlatDebugBackdrop(ctx, theme);
     } else {
       this._drawDioramaBackdrop(ctx, theme);
-      this._drawLightRays(ctx, theme, 0.72);
+      this._drawLightRays(ctx, theme, 0.55);
       this._drawAmbientMotes(ctx, theme, false);
     }
 
-    // Draw enemies (upper half, affected by 1.0x camera sway in diorama mode)
+    // Darkest Dungeon dramatic spotlight darkening during attacks/spells
+    if (!isDebug && this.actionSpotlight > 0.02) {
+      ctx.fillStyle = "rgba(4, 5, 10, " + (this.actionSpotlight * 0.46).toFixed(3) + ")";
+      ctx.fillRect(-40, -40, this.width + 80, this.height + 80);
+    }
+
+    // Draw arcane ground casting circles underneath units first
+    for (var vc = 0; vc < this.vfxList.length; vc++) {
+      if (this.vfxList[vc].effect === "cast_circle") {
+        this._drawVfx(ctx, this.vfxList[vc]);
+      }
+    }
+
+    // Draw enemies (upper right diagonal spread)
     var enemies = engine.getEnemies();
     for (var i = 0; i < enemies.length; i++) {
       this._drawEnemy(ctx, engine, enemies[i], isDebug);
     }
 
-    // Draw heroes (lower foreground - Lufia II rear-view formation)
+    // Draw heroes (lower left diagonal spread - rear-view formation)
     var heroes = engine.getHeroes();
     for (var j = 0; j < heroes.length; j++) {
       this._drawHero(ctx, engine, heroes[j], isDebug);
     }
 
-    // Draw VFX in arena plane
+    // Draw foreground spell & weapon slash VFX
     for (var v = 0; v < this.vfxList.length; v++) {
-      this._drawVfx(ctx, this.vfxList[v]);
+      if (this.vfxList[v].effect !== "cast_circle") {
+        this._drawVfx(ctx, this.vfxList[v]);
+      }
     }
 
-    // Foreground diorama depth pass (blurred leaves/stones + foreground motes + vignette)
+    // Draw flying impact sparks, embers & frost splinters
+    this._drawImpactParticles(ctx);
+
+    // Foreground diorama depth pass (blurred leaves/stones + foreground motes + gothic vignette)
     if (!isDebug) {
       this._drawAmbientMotes(ctx, theme, true);
       this._drawDioramaForeground(ctx, theme);
       this._drawSoftVignette(ctx);
     }
 
-    // Draw floating numbers / status tags on top of foreground blur for razor-sharp readability
+    ctx.restore();
+
+    // Screen-space impact flash overlay (red/gold/white rim flash on crits & weakness strikes)
+    if (this.screenFlash > 0) {
+      var fAlpha = Math.min(0.42, this.screenFlash * 1.15);
+      var fg = ctx.createRadialGradient(
+        this.width * 0.5, this.height * 0.5, this.height * 0.18,
+        this.width * 0.5, this.height * 0.5, this.width * 0.65
+      );
+      fg.addColorStop(0, "rgba(" + this.screenFlashColor + ", " + (fAlpha * 0.35).toFixed(3) + ")");
+      fg.addColorStop(1, "rgba(" + this.screenFlashColor + ", " + fAlpha.toFixed(3) + ")");
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    // Draw floating numbers / CRITICAL callouts razor-sharp in screen space
     for (var f = 0; f < this.floatTexts.length; f++) {
       this._drawFloatText(ctx, this.floatTexts[f]);
     }
 
-    // Draw action announcement banner
+    // Draw gothic action announcement banner
     if (this.bannerTimer > 0 && this.bannerText) {
       this._drawBanner(ctx);
     }
@@ -391,19 +637,19 @@
 
     var palettes = {
       meadow: {
-        skyTop: "#0c1e35", skyMid: "#1e4b6e", skyBot: "#4c8a8a",
-        orb: "rgba(254, 243, 199, 0.55)",
-        farMount: "#17374b", nearMount: "#12322b"
+        skyTop: "#070b14", skyMid: "#132033", skyBot: "#243746",
+        orb: "rgba(216, 228, 240, 0.42)",
+        farMount: "#121b28", nearMount: "#16211e"
       },
       cavern: {
-        skyTop: "#050914", skyMid: "#0f2144", skyBot: "#1e3a6e",
-        orb: "rgba(125, 211, 252, 0.35)",
-        farMount: "#0e1d36", nearMount: "#162a4d"
+        skyTop: "#04070e", skyMid: "#0c172b", skyBot: "#182942",
+        orb: "rgba(125, 211, 252, 0.28)",
+        farMount: "#0d1626", nearMount: "#142033"
       },
       shrine: {
-        skyTop: "#0d0618", skyMid: "#2e1065", skyBot: "#581c87",
-        orb: "rgba(250, 204, 21, 0.32)",
-        farMount: "#1e1038", nearMount: "#2a1242"
+        skyTop: "#09050b", skyMid: "#220c18", skyBot: "#3b1424",
+        orb: "rgba(220, 68, 55, 0.34)",
+        farMount: "#190c14", nearMount: "#24111b"
       }
     };
     var p = palettes[theme] || palettes.meadow;
@@ -707,9 +953,9 @@
 
     // 3. Arena ground plane (1.0x parallax)
     var floorPalettes = {
-      meadow: { top: "#1b5e36", mid: "#134227", bot: "#0b2418", pool: "rgba(134, 239, 172, 0.16)", grid: "rgba(187, 247, 208, 0.08)", haze: "rgba(110, 200, 180, 0.24)" },
-      cavern: { top: "#1e3a5f", mid: "#162947", bot: "#0b1426", pool: "rgba(125, 211, 252, 0.16)", grid: "rgba(125, 211, 252, 0.1)", haze: "rgba(56, 189, 248, 0.22)" },
-      shrine: { top: "#3b1b59", mid: "#241138", bot: "#11081c", pool: "rgba(250, 204, 21, 0.12)", grid: "rgba(250, 204, 21, 0.08)", haze: "rgba(168, 85, 247, 0.24)" }
+      meadow: { top: "#222e24", mid: "#19231c", bot: "#0e1411", pool: "rgba(148, 178, 165, 0.11)", grid: "rgba(180, 195, 175, 0.06)", haze: "rgba(120, 148, 168, 0.22)" },
+      cavern: { top: "#1c2636", mid: "#141c28", bot: "#0a0e16", pool: "rgba(125, 211, 252, 0.13)", grid: "rgba(148, 184, 214, 0.08)", haze: "rgba(86, 138, 180, 0.2)" },
+      shrine: { top: "#271822", mid: "#190f17", bot: "#0c070c", pool: "rgba(220, 96, 64, 0.14)", grid: "rgba(201, 162, 94, 0.08)", haze: "rgba(153, 46, 56, 0.24)" }
     };
     var fp = floorPalettes[theme] || floorPalettes.meadow;
 
@@ -876,59 +1122,71 @@
       x: rawPos.x - this.camX,
       y: rawPos.y - this.camY * 0.5
     };
-    var anim = this.unitAnims[unit.id] || { offsetX: 0, offsetY: 0, flash: 0, shake: 0 };
+    var anim = this.unitAnims[unit.id] || { offsetX: 0, offsetY: 0, flash: 0, shake: 0, pose: "idle", scalePop: 1.0 };
 
-    var bob = isDebug ? 0 : Math.sin(this.time * 3 + unit.slotIndex) * 2.5;
-    var shakeX = anim.shake > 0 ? Math.sin(this.time * 65) * 6 : 0;
+    var bob = isDebug ? 0 : Math.sin(this.time * 2.8 + unit.slotIndex) * 2.4;
+    var shakeX = anim.shake > 0 ? Math.sin(this.time * 85) * 9 : 0;
     var x = basePos.x + anim.offsetX + shakeX;
     var y = basePos.y + anim.offsetY + bob;
 
-    var scale = unit.isBoss ? 6.5 : unit.isRecruitable ? 4.8 : 5;
-    var sprite = RPG.Render.Sprites.getSprite(unit.spriteKey, unit.palette);
-    var drawW = sprite ? sprite.width * scale : 64;
-    var drawH = sprite ? sprite.height * scale : 64;
+    var pose = anim.pose || "idle";
+    var baseScale = unit.isBoss ? 2.3 : unit.isRecruitable ? 2.0 : 2.05;
+    var scale = baseScale * (anim.scalePop || 1.0);
+    var sprite = RPG.Render.Sprites.getSprite(unit.spriteKey, unit.palette, pose);
+    var drawW = sprite ? sprite.width * scale : 96;
+    var drawH = sprite ? sprite.height * scale : 104;
 
     var isSelected = this.selectedTargetIds.indexOf(unit.id) !== -1;
     var isCandidate = this.targetCandidateIds.indexOf(unit.id) !== -1;
     var isActive = engine.activeUnitId === unit.id;
+    var dimmed = !isDebug && this.actionSpotlight > 0.15 && !this.actionParticipants[unit.id];
 
     // Ground shadow
-    ctx.fillStyle = "rgba(0, 0, 0, 0.44)";
+    ctx.fillStyle = "rgba(4, 6, 10, 0.54)";
     ctx.beginPath();
-    ctx.ellipse(basePos.x, basePos.y + drawH * 0.46, drawW * 0.44, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(basePos.x, basePos.y + drawH * 0.44, drawW * 0.42, 11, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Recruitable hero golden aura ring
     if (unit.isRecruitable) {
       var rPulse = 0.45 + Math.sin(this.time * 4.2) * 0.2;
-      ctx.strokeStyle = "rgba(250, 204, 21, " + rPulse.toFixed(2) + ")";
+      ctx.strokeStyle = "rgba(212, 175, 99, " + rPulse.toFixed(2) + ")";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(basePos.x, basePos.y + drawH * 0.46, drawW * 0.56, 15, 0, 0, Math.PI * 2);
+      ctx.ellipse(basePos.x, basePos.y + drawH * 0.44, drawW * 0.52, 14, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     // Active / target ground ring
     if (isSelected || isActive) {
-      ctx.strokeStyle = isSelected ? "#facc15" : "#ef4444";
+      ctx.strokeStyle = isSelected ? "#d4af63" : "#dc2626";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(basePos.x, basePos.y + drawH * 0.46, drawW * 0.52, 14, 0, 0, Math.PI * 2);
+      ctx.ellipse(basePos.x, basePos.y + drawH * 0.44, drawW * 0.48, 13, 0, 0, Math.PI * 2);
       ctx.stroke();
     } else if (isCandidate) {
-      ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+      ctx.strokeStyle = "rgba(212, 175, 99, 0.35)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.ellipse(basePos.x, basePos.y + drawH * 0.46, drawW * 0.5, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(basePos.x, basePos.y + drawH * 0.44, drawW * 0.46, 12, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Sprite
+    // Sprite (+ Darkest Dungeon motion ghost during lunge!)
     if (sprite) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
+      if (dimmed) ctx.globalAlpha = 0.55;
+
+      if ((pose === "attack" || pose === "cast") && Math.abs(anim.offsetX) > 8) {
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.drawImage(sprite, Math.round(x - anim.offsetX * 0.45 - drawW / 2), Math.round(y - anim.offsetY * 0.45 - drawH / 2), drawW, drawH);
+        ctx.restore();
+      }
+
       if (anim.flash > 0) {
-        ctx.filter = "brightness(2.8)";
+        ctx.filter = "brightness(3.0) contrast(1.25)";
       }
       ctx.drawImage(sprite, Math.round(x - drawW / 2), Math.round(y - drawH / 2), drawW, drawH);
       ctx.restore();
@@ -936,10 +1194,10 @@
 
     // Store clickable hitbox in screen-space coordinates
     var rect = {
-      x: basePos.x - drawW / 2 - 14,
-      y: basePos.y - drawH / 2 - 20,
-      w: drawW + 28,
-      h: drawH + 54
+      x: basePos.x - drawW / 2 - 12,
+      y: basePos.y - drawH / 2 - 18,
+      w: drawW + 24,
+      h: drawH + 48
     };
     this._lastUnitRects[unit.id] = rect;
 
@@ -965,14 +1223,14 @@
         unit
       );
       var tagY = y - drawH / 2 - (isSelected ? 34 : 18);
-      var tagW = 94;
+      var tagW = 96;
       ctx.save();
-      ctx.fillStyle = "rgba(120, 53, 15, 0.9)";
+      ctx.fillStyle = "rgba(44, 24, 14, 0.92)";
       ctx.fillRect(basePos.x - tagW / 2, tagY - 12, tagW, 16);
-      ctx.strokeStyle = "#facc15";
+      ctx.strokeStyle = "#c9a25e";
       ctx.lineWidth = 1;
       ctx.strokeRect(basePos.x - tagW / 2, tagY - 12, tagW, 16);
-      ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "700 10px Georgia, serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#fef08a";
       ctx.fillText("★ RECRUIT " + recruitInfo.percent + "%", basePos.x, tagY);
@@ -981,8 +1239,8 @@
 
     // Target arrow indicator above selected enemy
     if (isSelected) {
-      var arrowY = y - drawH / 2 - 22 + Math.sin(this.time * 8) * 4;
-      ctx.fillStyle = "#facc15";
+      var arrowY = y - drawH / 2 - 20 + Math.sin(this.time * 8) * 4;
+      ctx.fillStyle = "#d4af63";
       ctx.beginPath();
       ctx.moveTo(basePos.x, arrowY + 10);
       ctx.lineTo(basePos.x - 8, arrowY);
@@ -991,33 +1249,36 @@
       ctx.fill();
     }
 
-    // Clean enemy nameplate + HP bar + status badges below sprite
-    var barW = unit.isBoss ? 132 : 108;
+    // Gothic engraved enemy nameplate + blood HP bar + weaknesses
+    var barW = unit.isBoss ? 140 : 114;
     var barX = basePos.x - barW / 2;
-    var barY = basePos.y + drawH * 0.54;
+    var barY = basePos.y + drawH * 0.49;
 
-    ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "700 12px Georgia, 'Times New Roman', serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#f8fafc";
+    ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
+    ctx.lineWidth = 3;
+    ctx.strokeText(unit.name, basePos.x, barY);
+    ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#e8dfd0";
     ctx.fillText(unit.name, basePos.x, barY);
 
-    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
     ctx.fillRect(barX, barY + 5, barW, 7);
     var hpRatio = Math.max(0, unit.hp / unit.maxHp);
-    ctx.fillStyle = hpRatio > 0.5 ? "#22c55e" : hpRatio > 0.25 ? "#f59e0b" : "#ef4444";
+    ctx.fillStyle = hpRatio > 0.5 ? "#991b1b" : hpRatio > 0.25 ? "#b45309" : "#ef4444";
     ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpRatio), 5);
-    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.strokeStyle = "#6e5a39";
     ctx.lineWidth = 1;
     ctx.strokeRect(barX, barY + 5, barW, 7);
 
     if (unit.weaknesses && unit.weaknesses.length > 0) {
       var wText = "WK: " + unit.weaknesses.map(function (el) { return RPG.Data.ELEMENTS[el].short; }).join(" ");
-      ctx.font = "600 10px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
       ctx.fillStyle = "#fdba74";
-      ctx.fillText(wText, basePos.x, barY + 24);
+      ctx.fillText(wText, basePos.x, barY + 23);
     }
 
-    this._drawStatusPills(ctx, unit, basePos.x, barY + 30);
+    this._drawStatusPills(ctx, unit, basePos.x, barY + 29);
   };
 
   BattleCanvasRenderer.prototype._drawHero = function (ctx, engine, unit, isDebug) {
@@ -1026,48 +1287,50 @@
       x: rawPos.x - this.camX,
       y: rawPos.y - this.camY * 0.5
     };
-    var anim = this.unitAnims[unit.id] || { offsetX: 0, offsetY: 0, flash: 0, shake: 0 };
+    var anim = this.unitAnims[unit.id] || { offsetX: 0, offsetY: 0, flash: 0, shake: 0, pose: "idle", scalePop: 1.0 };
     var isActive = engine.activeUnitId === unit.id && engine.phase === "player_input";
     var isSelected = this.selectedTargetIds.indexOf(unit.id) !== -1;
+    var dimmed = !isDebug && this.actionSpotlight > 0.15 && !this.actionParticipants[unit.id];
 
     var stepForward = isActive ? -14 : 0;
-    var shakeX = anim.shake > 0 ? Math.sin(this.time * 65) * 6 : 0;
+    var shakeX = anim.shake > 0 ? Math.sin(this.time * 82) * 8 : 0;
     var x = basePos.x + anim.offsetX + shakeX;
     var y = basePos.y + anim.offsetY + stepForward;
 
-    var scale = 5.2;
-    var sprite = RPG.Render.Sprites.getSprite(unit.spriteKey, unit.palette);
-    var drawW = sprite ? sprite.width * scale : 72;
-    var drawH = sprite ? sprite.height * scale : 84;
+    var pose = anim.pose || "idle";
+    var scale = 2.18 * (anim.scalePop || 1.0);
+    var sprite = RPG.Render.Sprites.getSprite(unit.spriteKey, unit.palette, pose);
+    var drawW = sprite ? sprite.width * scale : 88;
+    var drawH = sprite ? sprite.height * scale : 104;
 
     // Ground shadow
-    ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+    ctx.fillStyle = "rgba(4, 6, 10, 0.55)";
     ctx.beginPath();
-    ctx.ellipse(basePos.x, basePos.y + drawH * 0.42 + stepForward, 36, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(basePos.x, basePos.y + drawH * 0.42 + stepForward, 38, 11, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (isActive || isSelected) {
-      ctx.strokeStyle = isSelected ? "#4ade80" : "#38bdf8";
+      ctx.strokeStyle = isSelected ? "#4ade80" : "#d4af63";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(basePos.x, basePos.y + drawH * 0.42 + stepForward, 44, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(basePos.x, basePos.y + drawH * 0.42 + stepForward, 46, 13, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     if (unit.alive && unit.guarding) {
-      ctx.strokeStyle = "rgba(96, 165, 250, 0.75)";
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.72)";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(x, y, 42, 0, Math.PI * 2);
+      ctx.arc(x, y, 44, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     if (unit.alive && unit.ip >= 50) {
-      var pulse = 0.25 + Math.sin(this.time * 5) * 0.12;
-      ctx.strokeStyle = "rgba(245, 158, 11, " + pulse.toFixed(2) + ")";
+      var pulse = 0.28 + Math.sin(this.time * 5) * 0.14;
+      ctx.strokeStyle = "rgba(212, 175, 99, " + pulse.toFixed(2) + ")";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(basePos.x, basePos.y + drawH * 0.42 + stepForward, 48, 15, 0, 0, Math.PI * 2);
+      ctx.ellipse(basePos.x, basePos.y + drawH * 0.42 + stepForward, 50, 15, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
@@ -1076,8 +1339,20 @@
       ctx.imageSmoothingEnabled = false;
       if (!unit.alive) {
         ctx.globalAlpha = 0.28;
-      } else if (anim.flash > 0) {
-        ctx.filter = "brightness(2.8)";
+      } else if (dimmed) {
+        ctx.globalAlpha = 0.58;
+      }
+
+      // Dramatic motion afterimage during Darkest Dungeon attack lunge
+      if ((pose === "attack" || pose === "cast") && Math.abs(anim.offsetX) > 10) {
+        ctx.save();
+        ctx.globalAlpha = 0.26;
+        ctx.drawImage(sprite, Math.round(x - anim.offsetX * 0.48 - drawW / 2), Math.round(y - anim.offsetY * 0.48 - drawH / 2), drawW, drawH);
+        ctx.restore();
+      }
+
+      if (anim.flash > 0) {
+        ctx.filter = "brightness(3.0)";
       }
       ctx.drawImage(sprite, Math.round(x - drawW / 2), Math.round(y - drawH / 2), drawW, drawH);
       ctx.restore();
@@ -1145,18 +1420,94 @@
     }
   };
 
+  BattleCanvasRenderer.prototype._drawImpactParticles = function (ctx) {
+    if (this.impactParticles.length === 0) return;
+    ctx.save();
+    for (var i = 0; i < this.impactParticles.length; i++) {
+      var pt = this.impactParticles[i];
+      var alpha = Math.max(0, 1 - pt.age / pt.duration);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pt.color;
+      var sx = pt.x - this.camX;
+      var sy = pt.y - this.camY * 0.5;
+      ctx.fillRect(sx - pt.size * 0.5, sy - pt.size * 0.5, pt.size, pt.size);
+    }
+    ctx.restore();
+  };
+
   BattleCanvasRenderer.prototype._drawVfx = function (ctx, v) {
-    var t = v.age / v.duration;
+    var t = Math.min(1, v.age / v.duration);
     var alpha = 1 - t;
     var vx = v.x - this.camX;
     var vy = v.y - this.camY * 0.5;
     ctx.save();
 
+    // 1. Rotating Gothic Arcane Summoning Circle beneath Magic Casters!
+    if (v.effect === "cast_circle") {
+      var elColors = {
+        fire: "249, 115, 22",
+        ice: "56, 189, 248",
+        lightning: "250, 204, 21",
+        poison: "163, 230, 53",
+        holy: "253, 224, 71",
+        buff: "125, 211, 252"
+      };
+      var rgb = elColors[v.element] || "212, 175, 99";
+      var rx = 44 + t * 14;
+      var ry = 14 + t * 4;
+      ctx.strokeStyle = "rgba(" + rgb + ", " + (alpha * 0.92).toFixed(2) + ")";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(vx, vy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(" + rgb + ", " + (alpha * 0.55).toFixed(2) + ")";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(vx, vy, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rotating arcane sigil spokes + rising mana pillar motes
+      for (var s = 0; s < 6; s++) {
+        var ang = this.time * 4 + (Math.PI / 3) * s;
+        var px = vx + Math.cos(ang) * rx * 0.85;
+        var py = vy + Math.sin(ang) * ry * 0.85;
+        ctx.fillStyle = "rgba(" + rgb + ", " + (alpha * 0.85).toFixed(2) + ")";
+        ctx.fillRect(px - 2, py - t * 52, 4, 8);
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 2. Critical Hit Impact Shockwave Starburst
+    if (v.effect === "crit_burst") {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "rgba(254, 240, 138, " + alpha.toFixed(2) + ")";
+      ctx.lineWidth = 4 * alpha + 1;
+      ctx.beginPath();
+      ctx.arc(vx, vy, 16 + t * 76, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(239, 68, 68, " + (alpha * 0.9).toFixed(2) + ")";
+      ctx.lineWidth = 3;
+      for (var c = 0; c < 8; c++) {
+        var cAng = (Math.PI / 4) * c + 0.2;
+        var r0 = 14 + t * 24;
+        var r1 = 36 + t * 62;
+        ctx.beginPath();
+        ctx.moveTo(vx + Math.cos(cAng) * r0, vy + Math.sin(cAng) * r0);
+        ctx.lineTo(vx + Math.cos(cAng) * r1, vy + Math.sin(cAng) * r1);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
     if (v.isIp) {
-      ctx.strokeStyle = "rgba(250, 204, 21, " + (alpha * 0.9).toFixed(2) + ")";
+      ctx.strokeStyle = "rgba(212, 175, 99, " + (alpha * 0.9).toFixed(2) + ")";
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(vx, vy, 18 + t * 56, 0, Math.PI * 2);
+      ctx.arc(vx, vy, 20 + t * 64, 0, Math.PI * 2);
       ctx.stroke();
     }
 
@@ -1177,53 +1528,137 @@
         ctx.fill();
       }
     } else if (v.effect === "fire") {
-      ctx.fillStyle = "rgba(251, 146, 60, " + (alpha * 0.65).toFixed(2) + ")";
+      // Erupting gothic flame pillar + scorching shockwave ring + embers
+      ctx.globalCompositeOperation = "lighter";
+      var fRad = 18 + t * 56;
+      var fGrad = ctx.createRadialGradient(vx, vy, 4, vx, vy, fRad);
+      fGrad.addColorStop(0, "rgba(254, 249, 195, " + (alpha * 0.95).toFixed(2) + ")");
+      fGrad.addColorStop(0.45, "rgba(249, 115, 22, " + (alpha * 0.8).toFixed(2) + ")");
+      fGrad.addColorStop(1, "rgba(185, 28, 28, 0)");
+      ctx.fillStyle = fGrad;
       ctx.beginPath();
-      ctx.arc(vx, vy, 14 + t * 44, 0, Math.PI * 2);
+      ctx.arc(vx, vy - t * 14, fRad, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "rgba(254, 240, 138, " + alpha.toFixed(2) + ")";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    } else if (v.effect === "ice") {
-      ctx.strokeStyle = "rgba(56, 189, 248, " + alpha.toFixed(2) + ")";
-      ctx.lineWidth = 3;
-      var ir = 12 + t * 40;
-      for (var i = 0; i < 6; i++) {
-        var ang = (Math.PI / 3) * i + t;
+
+      // Rising jagged flame tongues
+      for (var fl = -2; fl <= 2; fl++) {
+        var fx = vx + fl * 13;
+        var fh = (42 + Math.abs(2 - Math.abs(fl)) * 18) * Math.sin(t * Math.PI);
+        ctx.fillStyle = "rgba(251, 146, 60, " + (alpha * 0.85).toFixed(2) + ")";
         ctx.beginPath();
-        ctx.moveTo(vx, vy);
-        ctx.lineTo(vx + Math.cos(ang) * ir, vy + Math.sin(ang) * ir);
+        ctx.moveTo(fx - 8, vy + 22);
+        ctx.lineTo(fx, vy + 22 - fh);
+        ctx.lineTo(fx + 8, vy + 22);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (v.effect === "ice") {
+      // Jagged crystalline frost spears piercing upward + icy burst
+      ctx.globalCompositeOperation = "lighter";
+      var iceGrad = ctx.createRadialGradient(vx, vy, 4, vx, vy, 24 + t * 44);
+      iceGrad.addColorStop(0, "rgba(224, 242, 254, " + (alpha * 0.85).toFixed(2) + ")");
+      iceGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
+      ctx.fillStyle = iceGrad;
+      ctx.beginPath();
+      ctx.arc(vx, vy, 24 + t * 44, 0, Math.PI * 2);
+      ctx.fill();
+
+      var spearOffsets = [-22, -8, 6, 20];
+      for (var sp = 0; sp < spearOffsets.length; sp++) {
+        var sx = vx + spearOffsets[sp];
+        var sh = (36 + (sp % 2) * 20) * Math.min(1, t * 2.4);
+        ctx.fillStyle = "rgba(186, 230, 253, " + (alpha * 0.92).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.moveTo(sx - 6, vy + 26);
+        ctx.lineTo(sx, vy + 26 - sh);
+        ctx.lineTo(sx + 6, vy + 26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(56, 189, 248, " + alpha.toFixed(2) + ")";
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
     } else if (v.effect === "lightning") {
-      ctx.strokeStyle = "rgba(250, 204, 21, " + alpha.toFixed(2) + ")";
-      ctx.lineWidth = 4;
+      // Multi-branch high-voltage lightning strike crashing down + ground electric ring
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "rgba(56, 189, 248, " + (alpha * 0.9).toFixed(2) + ")";
+      ctx.lineWidth = 8 * alpha + 2;
       ctx.beginPath();
-      ctx.moveTo(vx, vy - 110);
-      ctx.lineTo(vx - 14, vy - 58);
-      ctx.lineTo(vx + 12, vy - 24);
-      ctx.lineTo(vx - 6, vy + 8);
+      ctx.moveTo(vx + 6, vy - 150);
+      ctx.lineTo(vx - 18, vy - 92);
+      ctx.lineTo(vx + 16, vy - 46);
+      ctx.lineTo(vx - 10, vy - 8);
+      ctx.lineTo(vx + 4, vy + 18);
       ctx.stroke();
+
+      ctx.strokeStyle = "rgba(254, 249, 195, " + alpha.toFixed(2) + ")";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Secondary fork
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(vx - 18, vy - 92);
+      ctx.lineTo(vx - 36, vy - 50);
+      ctx.moveTo(vx + 16, vy - 46);
+      ctx.lineTo(vx + 36, vy - 12);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(250, 204, 21, " + (alpha * 0.85).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.ellipse(vx, vy + 22, 16 + t * 44, 6 + t * 14, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (v.effect === "poison") {
+      // Churning noxious green-violet blight miasma cloud
+      for (var pm = 0; pm < 5; pm++) {
+        var angP = pm * 1.25 + t * 3;
+        var px = vx + Math.cos(angP) * (10 + t * 24);
+        var py = vy + Math.sin(angP) * (8 + t * 14) - t * 16;
+        ctx.fillStyle = pm % 2 === 0
+          ? "rgba(132, 204, 22, " + (alpha * 0.55).toFixed(2) + ")"
+          : "rgba(126, 34, 206, " + (alpha * 0.45).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(px, py, 12 + t * 16, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (v.effect === "holy" || v.effect === "buff") {
-      ctx.strokeStyle = v.effect === "holy"
-        ? "rgba(74, 222, 128, " + alpha.toFixed(2) + ")"
-        : "rgba(96, 165, 250, " + alpha.toFixed(2) + ")";
+      // Descending cathedral shaft of pale gold / ward blue light + ascending motes
+      ctx.globalCompositeOperation = "lighter";
+      var isHeal = v.effect === "holy";
+      var beamCol = isHeal ? "74, 222, 128" : "125, 211, 252";
+      var beamGrad = ctx.createLinearGradient(vx, vy - 120, vx, vy + 32);
+      beamGrad.addColorStop(0, "rgba(" + beamCol + ", 0)");
+      beamGrad.addColorStop(0.5, "rgba(" + beamCol + ", " + (alpha * 0.45).toFixed(2) + ")");
+      beamGrad.addColorStop(1, "rgba(254, 240, 138, " + (alpha * 0.6).toFixed(2) + ")");
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(vx - 26, vy - 120, 52, 152);
+
+      ctx.strokeStyle = "rgba(" + beamCol + ", " + alpha.toFixed(2) + ")";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(vx, vy + 24 - t * 56, 36, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(vx, vy + 26 - t * 62, 38, 11, 0, 0, Math.PI * 2);
       ctx.stroke();
     } else if (v.effect === "guard") {
-      ctx.strokeStyle = "rgba(96, 165, 250, " + alpha.toFixed(2) + ")";
+      ctx.strokeStyle = "rgba(147, 197, 253, " + alpha.toFixed(2) + ")";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(vx, vy, 24 + t * 24, 0, Math.PI * 2);
+      ctx.arc(vx, vy, 26 + t * 24, 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      ctx.strokeStyle = "rgba(248, 250, 252, " + alpha.toFixed(2) + ")";
-      ctx.lineWidth = 4;
+      // DARKEST DUNGEON SWEEPING WEAPON CLEAVE ARC!
+      ctx.globalCompositeOperation = "lighter";
+      var sweepStart = -Math.PI * 0.85;
+      var sweepEnd = sweepStart + Math.min(1, t * 2.2) * Math.PI * 0.95;
+      ctx.strokeStyle = "rgba(220, 38, 38, " + (alpha * 0.85).toFixed(2) + ")";
+      ctx.lineWidth = 10 * alpha + 2;
       ctx.beginPath();
-      ctx.moveTo(vx - 28, vy - 28);
-      ctx.lineTo(vx - 28 + t * 56, vy - 28 + t * 56);
+      ctx.arc(vx - 6, vy + 6, 46, sweepStart, sweepEnd);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(248, 250, 252, " + alpha.toFixed(2) + ")";
+      ctx.lineWidth = 4 * alpha + 1;
+      ctx.beginPath();
+      ctx.arc(vx - 6, vy + 6, 46, sweepStart + 0.12, sweepEnd);
       ctx.stroke();
     }
 
@@ -1234,21 +1669,31 @@
     var alpha = Math.min(1, 1.4 - (ft.age / ft.duration) * 1.4);
     var fx = ft.x - this.camX;
     var fy = ft.y - this.camY * 0.5;
+    var popScale = ft.age < 0.12 ? (1 + (0.12 - ft.age) * (ft.isCrit ? 5.5 : 2.5)) : 1;
+
     ctx.save();
     ctx.globalAlpha = Math.max(0, alpha);
+    ctx.translate(fx, fy);
+    ctx.scale(popScale, popScale);
     ctx.textAlign = "center";
-    ctx.font = "800 20px 'Segoe UI', system-ui, sans-serif";
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "rgba(9, 9, 11, 0.9)";
-    ctx.strokeText(ft.text, fx, fy);
+    ctx.font = ft.isCrit
+      ? "900 28px Georgia, 'Times New Roman', serif"
+      : "800 21px Georgia, 'Times New Roman', serif";
+    ctx.lineWidth = ft.isCrit ? 6 : 4;
+    ctx.strokeStyle = ft.isCrit ? "rgba(69, 10, 10, 0.96)" : "rgba(9, 9, 11, 0.92)";
+    ctx.strokeText(ft.text, 0, 0);
     ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, fx, fy);
+    ctx.fillText(ft.text, 0, 0);
 
     if (ft.subtext) {
-      ctx.font = "800 11px 'Segoe UI', system-ui, sans-serif";
-      ctx.strokeText(ft.subtext, fx, fy - 20);
-      ctx.fillStyle = "#fde047";
-      ctx.fillText(ft.subtext, fx, fy - 20);
+      ctx.font = ft.isCrit
+        ? "900 13px Georgia, serif"
+        : "800 11px Georgia, serif";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(9, 9, 11, 0.95)";
+      ctx.strokeText(ft.subtext, 0, ft.isCrit ? -28 : -22);
+      ctx.fillStyle = ft.isCrit ? "#fca5a5" : "#fde047";
+      ctx.fillText(ft.subtext, 0, ft.isCrit ? -28 : -22);
     }
     ctx.restore();
   };
@@ -1263,22 +1708,22 @@
     var y = 14;
 
     ctx.fillStyle = this.bannerIsRecruit
-      ? "rgba(88, 28, 135, 0.92)"
+      ? "rgba(56, 22, 76, 0.94)"
       : this.bannerIsIp
-        ? "rgba(120, 53, 15, 0.92)"
-        : "rgba(15, 23, 42, 0.88)";
+        ? "rgba(68, 28, 12, 0.94)"
+        : "rgba(14, 17, 23, 0.92)";
     ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = this.bannerIsRecruit
-      ? "#fde047"
+      ? "#d4af63"
       : this.bannerIsIp
-        ? "#f59e0b"
-        : "rgba(148, 163, 184, 0.45)";
+        ? "#c9a25e"
+        : "#6e5a39";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(x, y, w, h);
 
-    ctx.font = "600 13px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "700 13px Georgia, 'Times New Roman', serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = this.bannerIsRecruit || this.bannerIsIp ? "#fef3c7" : "#f8fafc";
+    ctx.fillStyle = this.bannerIsRecruit || this.bannerIsIp ? "#fef3c7" : "#e8dfd0";
     ctx.fillText(this.bannerText, this.width / 2, y + 22);
     ctx.restore();
   };

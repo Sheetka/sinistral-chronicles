@@ -1,31 +1,166 @@
 (function (RPG) {
   RPG.Render = RPG.Render || {};
 
-  // Crisp 16-bit SNES tile-grid renderer for both:
-  // - Base Overworld (world map with ocean shorelines, mountains, wild areas, landmarks, drifting clouds)
-  // - Instances (Villages, Overworld Instances, Dungeons with wooden bridges, rivers, buildings, roaming 4-dir monsters)
+  // =========================================================================
+  // 2.5D PERSPECTIVE CAMERA FOUNDATION (Locked high-angle top-down for gameplay,
+  // tilt-ready via pitchDeg so camera angle can be tilted cleanly in the future).
+  // =========================================================================
+  function Camera25D(viewportW, viewportH) {
+    this.width = viewportW || 960;
+    this.height = viewportH || 460;
+    this.targetX = 0;
+    this.targetY = 0;
+    this.pitchDeg = 76; // High-angle top-down 3/4 (90 = flat top-down, 48 = deep tilt)
+    this.fovDeg = 28;
+    this.zoom = 1.0;
+    this._sync();
+  }
+
+  Camera25D.prototype._sync = function () {
+    var p = Math.max(36, Math.min(89.5, this.pitchDeg)) * Math.PI / 180;
+    var fov = Math.max(12, Math.min(60, this.fovDeg)) * Math.PI / 180;
+    this._sinP = Math.sin(p);
+    this._cosP = Math.cos(p);
+    this._focal = (this.height * 0.5) / Math.tan(fov * 0.5);
+    this._camDist = this._focal / Math.max(0.25, this.zoom);
+    this._cx = this.width * 0.5;
+    this._cy = this.height * 0.5;
+  };
+
+  Camera25D.prototype.configure = function (opts) {
+    if (opts.targetX !== undefined) this.targetX = opts.targetX;
+    if (opts.targetY !== undefined) this.targetY = opts.targetY;
+    if (opts.pitchDeg !== undefined) this.pitchDeg = opts.pitchDeg;
+    if (opts.fovDeg !== undefined) this.fovDeg = opts.fovDeg;
+    if (opts.zoom !== undefined) this.zoom = opts.zoom;
+    this._sync();
+  };
+
+  // Exact 3D pinhole projection: (wx, wy, wz) -> { x, y, scale, camZ }
+  // wx = east, wy = south, wz = height upward above ground plane.
+  Camera25D.prototype.project = function (wx, wy, wz) {
+    var dx = wx - this.targetX;
+    var dy = wy - this.targetY;
+    var z = wz || 0;
+    var camZ = this._camDist - dy * this._cosP - z * this._sinP;
+    if (camZ < 24) camZ = 24;
+    var scale = this._focal / camZ;
+    var camYDown = dy * this._sinP - z * this._cosP;
+    return {
+      x: this._cx + dx * scale,
+      y: this._cy + camYDown * scale,
+      scale: scale,
+      camZ: camZ
+    };
+  };
+
+  // Exact inverse raycast onto wz = 0 ground plane for pixel-accurate tap/click-to-walk at ANY tilt!
+  Camera25D.prototype.unprojectGround = function (sx, sy) {
+    var ny = (sy - this._cy) / this._focal;
+    var denom = this._sinP + ny * this._cosP;
+    if (Math.abs(denom) < 0.001) return null;
+    var dy = (ny * this._camDist) / denom;
+    var camZ = this._camDist - dy * this._cosP;
+    if (camZ < 24) return null;
+    var dx = ((sx - this._cx) / this._focal) * camZ;
+    return {
+      wx: this.targetX + dx,
+      wy: this.targetY + dy
+    };
+  };
+
+  RPG.Render.Camera25D = Camera25D;
+
+  // Deterministic pseudo-random helper for organic pixel detail
+  function hash2(x, y, salt) {
+    var n = Math.sin(x * 127.1 + y * 311.7 + (salt || 0) * 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
+
+  // =========================================================================
+  // GOTHIC 2.5D WORLD & INSTANCE RENDERER
+  // =========================================================================
   function TileWorldCanvasRenderer(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.width = 960;
     this.height = 460;
 
-    this.renderMode = "diorama"; // "diorama" (normal SNES art + clouds) | "debug" (flat grid + collision/wild overlays)
+    this.renderMode = "diorama"; // "diorama" (2.5D Gothic) | "debug" (Flat tile grid)
     this.time = 0;
     this.fps = 60;
+
+    // Locked high-angle top-down camera defaults; optional Dev Tools pitch override for testing tilt
+    this.camera = new Camera25D(this.width, this.height);
+    this.cameraPitchOverride = null; // null = locked default (78° overworld / 74° instance)
     this._camX = 0;
     this._camY = 0;
 
-    this._clouds = [
-      { x: 140, y: 58, w: 140, h: 46, speed: 11 },
-      { x: 520, y: 118, w: 170, h: 52, speed: 8.5 },
-      { x: 820, y: 290, w: 150, h: 48, speed: 9.8 },
-      { x: 260, y: 360, w: 130, h: 42, speed: 7.4 }
-    ];
+    this._groundCache = {};
+    this._rainDrops = this._initRain(56);
+    this._mistBands = this._initMist(7);
+    this._embers = this._initEmbers(28);
   }
+
+  TileWorldCanvasRenderer.prototype._initRain = function (count) {
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      list.push({
+        x: hash2(i, 1, 11) * this.width,
+        y: hash2(i, 2, 19) * this.height,
+        len: 9 + hash2(i, 3, 23) * 11,
+        speed: 230 + hash2(i, 4, 29) * 120,
+        alpha: 0.08 + hash2(i, 5, 31) * 0.14
+      });
+    }
+    return list;
+  };
+
+  TileWorldCanvasRenderer.prototype._initMist = function (count) {
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      list.push({
+        x: hash2(i, 7, 41) * this.width,
+        y: 40 + hash2(i, 8, 43) * (this.height - 80),
+        w: 170 + hash2(i, 9, 47) * 180,
+        h: 44 + hash2(i, 10, 53) * 42,
+        speed: 8 + hash2(i, 11, 59) * 10,
+        alpha: 0.055 + hash2(i, 12, 61) * 0.05
+      });
+    }
+    return list;
+  };
+
+  TileWorldCanvasRenderer.prototype._initEmbers = function (count) {
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      list.push({
+        x: hash2(i, 13, 67) * this.width,
+        y: hash2(i, 14, 71) * this.height,
+        size: 1.2 + hash2(i, 15, 73) * 1.8,
+        speedY: -(12 + hash2(i, 16, 79) * 20),
+        phase: hash2(i, 17, 83) * Math.PI * 2
+      });
+    }
+    return list;
+  };
 
   TileWorldCanvasRenderer.prototype.setRenderMode = function (mode) {
     this.renderMode = mode === "debug" ? "debug" : "diorama";
+  };
+
+  TileWorldCanvasRenderer.prototype.setCameraPitchOverride = function (pitchDeg) {
+    if (pitchDeg === null || pitchDeg === undefined || isNaN(pitchDeg)) {
+      this.cameraPitchOverride = null;
+    } else {
+      this.cameraPitchOverride = Math.max(46, Math.min(89, Number(pitchDeg)));
+    }
+  };
+
+  TileWorldCanvasRenderer.prototype.getEffectivePitch = function (world) {
+    if (this.renderMode === "debug") return 89.5;
+    if (this.cameraPitchOverride !== null) return this.cameraPitchOverride;
+    return world && world.areaType === "overworld" ? 78 : 73;
   };
 
   TileWorldCanvasRenderer.prototype.update = function (dt) {
@@ -33,14 +168,36 @@
     if (dt > 0) {
       this.fps = Math.round(this.fps * 0.9 + (1 / dt) * 0.1);
     }
-    for (var i = 0; i < this._clouds.length; i++) {
-      var c = this._clouds[i];
-      c.x += c.speed * dt;
-      if (c.x > this.width + 180) c.x = -180;
+
+    for (var i = 0; i < this._rainDrops.length; i++) {
+      var r = this._rainDrops[i];
+      r.x -= r.speed * 0.22 * dt;
+      r.y += r.speed * dt;
+      if (r.y > this.height + 20) {
+        r.y = -20;
+        r.x = Math.random() * (this.width + 120);
+      }
+      if (r.x < -40) r.x = this.width + 20;
+    }
+
+    for (var m = 0; m < this._mistBands.length; m++) {
+      var b = this._mistBands[m];
+      b.x += b.speed * dt;
+      if (b.x > this.width + b.w) b.x = -b.w;
+    }
+
+    for (var e = 0; e < this._embers.length; e++) {
+      var em = this._embers[e];
+      em.y += em.speedY * dt;
+      em.x += Math.sin(this.time * 1.6 + em.phase) * 10 * dt;
+      if (em.y < -10) {
+        em.y = this.height + 10;
+        em.x = Math.random() * this.width;
+      }
     }
   };
 
-  TileWorldCanvasRenderer.prototype._computeCamera = function (world) {
+  TileWorldCanvasRenderer.prototype._syncCameraForWorld = function (world) {
     var m = world.currentMap;
     var ts = m.tileSize;
     var mapW = m.cols * ts;
@@ -50,843 +207,1840 @@
     var lx = (leader.prevTx + (leader.tx - leader.prevTx) * world.stepProgress + 0.5) * ts;
     var ly = (leader.prevTy + (leader.ty - leader.prevTy) * world.stepProgress + 0.5) * ts;
 
-    var cx = mapW <= this.width
-      ? Math.round((mapW - this.width) / 2)
-      : Math.round(Math.max(0, Math.min(mapW - this.width, lx - this.width / 2)));
-    var cy = mapH <= this.height
-      ? Math.round((mapH - this.height) / 2)
-      : Math.round(Math.max(0, Math.min(mapH - this.height, ly - this.height / 2)));
+    var isOverworld = world.areaType === "overworld";
+    var pitch = this.getEffectivePitch(world);
 
-    this._camX = cx;
-    this._camY = cy;
-    return { x: cx, y: cy };
+    // Choose crisp comfortable zoom so the full Alefia continent (including Sinistral Peak) fits cleanly,
+    // and Instances frame tightly with high-angle 2.5D richness.
+    var zoom = isOverworld ? 0.97 : 1.08;
+    if (this.renderMode === "debug") {
+      zoom = 0.94;
+    }
+
+    // Center map when smaller than view, or smoothly follow leader with soft clamping
+    var halfVisW = (this.width * 0.5) / zoom;
+    var halfVisH = (this.height * 0.5) / (zoom * Math.sin(pitch * Math.PI / 180));
+    var tx = mapW <= halfVisW * 2
+      ? mapW * 0.5
+      : Math.max(halfVisW * 0.72, Math.min(mapW - halfVisW * 0.72, lx));
+    var ty = mapH <= halfVisH * 2
+      ? mapH * 0.5
+      : Math.max(halfVisH * 0.65, Math.min(mapH - halfVisH * 0.65, ly));
+
+    this._camX = tx;
+    this._camY = ty;
+    this.camera.configure({
+      targetX: tx,
+      targetY: ty,
+      pitchDeg: pitch,
+      fovDeg: this.renderMode === "debug" ? 20 : 28,
+      zoom: zoom
+    });
   };
 
   TileWorldCanvasRenderer.prototype.getTileAtPoint = function (canvasX, canvasY, world) {
+    this._syncCameraForWorld(world);
+    var hit = this.camera.unprojectGround(canvasX, canvasY);
+    if (!hit) return null;
     var m = world.currentMap;
     var ts = m.tileSize;
-    var worldX = canvasX + this._camX;
-    var worldY = canvasY + this._camY;
-    var tx = Math.floor(worldX / ts);
-    var ty = Math.floor(worldY / ts);
+    var tx = Math.floor(hit.wx / ts);
+    var ty = Math.floor(hit.wy / ts);
     if (tx < 0 || tx >= m.cols || ty < 0 || ty >= m.rows) return null;
     return { tx: tx, ty: ty };
   };
 
+  // =========================================================================
+  // PRE-RENDERED HIGH-RES GOTHIC GROUND ATLAS BUFFER (with striated cliff drops!)
+  // =========================================================================
+  TileWorldCanvasRenderer.prototype._getGroundBuffer = function (world) {
+    var m = world.currentMap;
+    var key = m.id + ":" + this.renderMode;
+    if (this._groundCache[key]) return this._groundCache[key];
+
+    var ts = m.tileSize;
+    var scale = 1.5; // High-res crisp internal ground texture (48px-60px per tile)
+    var bts = Math.round(ts * scale);
+    var c = document.createElement("canvas");
+    c.width = m.cols * bts;
+    c.height = m.rows * bts;
+    var g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+
+    var isOverworld = world.areaType === "overworld";
+    var isDungeon = m.theme === "dungeon";
+
+    // Pass 1: Base water / floor fill
+    if (isOverworld) {
+      g.fillStyle = "#101e33";
+      g.fillRect(0, 0, c.width, c.height);
+    } else if (isDungeon) {
+      g.fillStyle = "#0b0e14";
+      g.fillRect(0, 0, c.width, c.height);
+    } else {
+      g.fillStyle = "#122132";
+      g.fillRect(0, 0, c.width, c.height);
+    }
+
+    function tileAt(tx, ty) {
+      if (ty < 0 || ty >= m.rows || tx < 0 || tx >= m.cols) return isOverworld ? "~" : "#";
+      return m.grid[ty][tx];
+    }
+
+    function isLand(ch) {
+      return ch !== "~";
+    }
+
+    // Pass 2: Draw rich gothic tiles & organic shorelines with underwater cliff drop-offs
+    for (var ty = 0; ty < m.rows; ty++) {
+      for (var tx = 0; tx < m.cols; tx++) {
+        var ch = m.grid[ty][tx];
+        var px = tx * bts;
+        var py = ty * bts;
+
+        if (ch === "~") {
+          this._paintWaterTile(g, m, tx, ty, px, py, bts, tileAt);
+        } else if (isOverworld) {
+          this._paintOverworldGroundTile(g, m, tx, ty, ch, px, py, bts, tileAt);
+        } else {
+          this._paintInstanceGroundTile(g, m, tx, ty, ch, px, py, bts, tileAt);
+        }
+      }
+    }
+
+    // Pass 3: Coastal vertical cliff drop-offs & underwater rock ledges (inspired by high-angle 2.5D ref!)
+    for (var cy = 0; cy < m.rows; cy++) {
+      for (var cx = 0; cx < m.cols; cx++) {
+        var cur = m.grid[cy][cx];
+        if (!isLand(cur)) continue;
+        var s = tileAt(cx, cy + 1);
+        var w = tileAt(cx - 1, cy);
+        var e = tileAt(cx + 1, cy);
+        var n = tileAt(cx, cy - 1);
+        var ox = cx * bts;
+        var oy = cy * bts;
+
+        // Thick striated dark-slate cliff dropping south into water + submerged stone shadow
+        if (s === "~") {
+          var cliffH = Math.round(bts * 0.34);
+          var subH = Math.round(bts * 0.24);
+          // Submerged underwater rock shadow (2.5D water depth!)
+          g.fillStyle = "rgba(8, 17, 30, 0.56)";
+          g.fillRect(ox, oy + bts + cliffH - 2, bts, subH);
+          g.fillStyle = "rgba(116, 152, 176, 0.24)";
+          g.fillRect(ox + 2, oy + bts + cliffH - 1, bts - 4, 2);
+
+          // Vertical striated slate cliff face
+          g.fillStyle = "#2b3340";
+          g.fillRect(ox, oy + bts - 3, bts, cliffH + 3);
+          g.fillStyle = "#1c222c";
+          g.fillRect(ox, oy + bts + Math.round(cliffH * 0.5), bts, Math.round(cliffH * 0.5));
+          // Vertical rock strata fissures
+          for (var st = 0; st < 5; st++) {
+            var sx = ox + Math.round((st + 0.4) * (bts / 5));
+            g.fillStyle = st % 2 === 0 ? "#434f61" : "#151a22";
+            g.fillRect(sx, oy + bts - 2, 3, cliffH + 1);
+          }
+          // Mossy grassy overhang lip
+          g.fillStyle = cur === "s" ? "#5a636e" : "#3a4d34";
+          g.fillRect(ox, oy + bts - 5, bts, 4);
+        }
+
+        // Subtle rocky west/east/north bank edges
+        if (w === "~") {
+          g.fillStyle = "#252d3a";
+          g.fillRect(ox - 3, oy, 5, bts);
+          g.fillStyle = "rgba(130, 168, 190, 0.22)";
+          g.fillRect(ox - 5, oy + 2, 2, bts - 4);
+        }
+        if (e === "~") {
+          g.fillStyle = "#1d2430";
+          g.fillRect(ox + bts - 2, oy, 5, bts);
+          g.fillStyle = "rgba(130, 168, 190, 0.22)";
+          g.fillRect(ox + bts + 3, oy + 2, 2, bts - 4);
+        }
+        if (n === "~") {
+          g.fillStyle = "#364150";
+          g.fillRect(ox, oy - 2, bts, 4);
+        }
+      }
+    }
+
+    var entry = { canvas: c, bts: bts, scale: scale };
+    this._groundCache[key] = entry;
+    return entry;
+  };
+
+  TileWorldCanvasRenderer.prototype._paintWaterTile = function (g, m, tx, ty, px, py, bts, tileAt) {
+    // Check proximity to land for shallow slate-teal shelf vs deep moonlit abyssal blue
+    var nearLand =
+      tileAt(tx - 1, ty) !== "~" || tileAt(tx + 1, ty) !== "~" ||
+      tileAt(tx, ty - 1) !== "~" || tileAt(tx, ty + 1) !== "~";
+    var nearDiag =
+      tileAt(tx - 1, ty - 1) !== "~" || tileAt(tx + 1, ty - 1) !== "~" ||
+      tileAt(tx - 1, ty + 1) !== "~" || tileAt(tx + 1, ty + 1) !== "~";
+
+    var base = nearLand ? "#1e374b" : nearDiag ? "#162b40" : "#102035";
+    g.fillStyle = base;
+    g.fillRect(px, py, bts, bts);
+
+    // Subtle painterly underwater depths & rock reflections
+    var h1 = hash2(tx, ty, 3);
+    if (h1 > 0.45) {
+      g.fillStyle = nearLand ? "rgba(42, 74, 96, 0.42)" : "rgba(11, 22, 38, 0.45)";
+      g.fillRect(px + Math.round(h1 * 12), py + Math.round(hash2(tx, ty, 4) * 14), Math.round(bts * 0.55), Math.round(bts * 0.32));
+    }
+    // Fine horizontal moonlit wave glints
+    g.fillStyle = nearLand ? "rgba(148, 186, 206, 0.22)" : "rgba(100, 140, 175, 0.14)";
+    g.fillRect(px + 6 + Math.round(h1 * 14), py + Math.round(bts * 0.35), 10, 2);
+    g.fillRect(px + 14 + Math.round(hash2(tx, ty, 5) * 14), py + Math.round(bts * 0.72), 8, 2);
+  };
+
+  TileWorldCanvasRenderer.prototype._paintOverworldGroundTile = function (g, m, tx, ty, ch, px, py, bts, tileAt) {
+    // Base desaturated gothic moorland turf (mossy olive-slate, inspired by image_2!)
+    var n1 = hash2(tx, ty, 1);
+    var n2 = hash2(tx, ty, 2);
+    var turf = n1 > 0.65 ? "#334232" : n1 > 0.32 ? "#2d3b2d" : "#283529";
+    if (ch === "w") turf = "#1a251f";
+    else if (ch === "g") turf = "#344631";
+    else if (ch === "s") turf = n1 > 0.5 ? "#3d444d" : "#343b44";
+    else if (ch === "^") turf = n1 > 0.5 ? "#262d38" : "#212731";
+
+    g.fillStyle = turf;
+    g.fillRect(px, py, bts, bts);
+
+    // Subtle organic moss & soil speckling (eliminates flat 2D blockiness!)
+    for (var s = 0; s < 7; s++) {
+      var rx = Math.floor(hash2(tx * 7 + s, ty, 10) * (bts - 4));
+      var ry = Math.floor(hash2(tx, ty * 7 + s, 11) * (bts - 4));
+      if (ch === "s" || ch === "^") {
+        g.fillStyle = s % 2 === 0 ? "#3c4553" : "#181d25";
+        g.fillRect(px + rx, py + ry, 5, 4);
+      } else {
+        g.fillStyle = s % 2 === 0 ? "rgba(84, 108, 72, 0.36)" : "rgba(18, 26, 20, 0.38)";
+        g.fillRect(px + rx, py + ry, 4, 2);
+      }
+    }
+
+    // Soft transition shading where highland pass meets plains or woods meet plains
+    if (ch === "w") {
+      // Dark woodland floor roots & fallen needles
+      g.fillStyle = "rgba(10, 16, 13, 0.45)";
+      g.fillRect(px + 2, py + 2, bts - 4, bts - 4);
+      g.fillStyle = "#26362b";
+      g.fillRect(px + Math.round(n2 * 18), py + Math.round(n1 * 18), 10, 4);
+    } else if (ch === "d") {
+      // Weathered cobbled stone road with mossy borders
+      g.fillStyle = "#3a3836";
+      g.fillRect(px + 5, py, bts - 10, bts);
+      for (var row = 0; row < 4; row++) {
+        for (var col = 0; col < 3; col++) {
+          var sx = px + 7 + col * 11 + (row % 2) * 3;
+          var sy = py + 3 + row * 11;
+          g.fillStyle = (row + col) % 2 === 0 ? "#5a5753" : "#4b4946";
+          g.fillRect(sx, sy, 8, 8);
+          g.fillStyle = "#252423";
+          g.fillRect(sx, sy + 8, 8, 1);
+          g.fillStyle = "#6e6b65";
+          g.fillRect(sx + 1, sy + 1, 4, 2);
+        }
+      }
+    } else if (ch === "=") {
+      // Gothic carved-stone bridge deck & parapet
+      g.fillStyle = "#16293d";
+      g.fillRect(px, py, bts, bts);
+      g.fillStyle = "#4d5561";
+      g.fillRect(px + 3, py, bts - 6, bts);
+      // Stone deck masonry seams
+      for (var by = 0; by < bts; by += 8) {
+        g.fillStyle = "#2d333d";
+        g.fillRect(px + 4, py + by, bts - 8, 2);
+        g.fillStyle = "#697382";
+        g.fillRect(px + 6, py + by + 2, bts - 12, 2);
+      }
+      // Carved stone side railings
+      g.fillStyle = "#778291";
+      g.fillRect(px + 2, py, 4, bts);
+      g.fillRect(px + bts - 6, py, 4, bts);
+      g.fillStyle = "#252b34";
+      g.fillRect(px + 6, py, 2, bts);
+      g.fillRect(px + bts - 8, py, 2, bts);
+    } else if (ch === "s") {
+      // Cracked gothic highland slate flagstones & shale
+      g.strokeStyle = "rgba(18, 22, 28, 0.55)";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(px + 4, py + 12);
+      g.lineTo(px + bts * 0.55, py + 18);
+      g.lineTo(px + bts - 6, py + 10);
+      g.stroke();
+      g.fillStyle = "#5c6572";
+      g.fillRect(px + 8 + Math.round(n1 * 16), py + 22, 7, 5);
+    } else if (ch === ".") {
+      // Occasional tiny pale-blue gothic wildflowers & mossy pebbles (image_2 accent!)
+      if (n2 > 0.78) {
+        g.fillStyle = "#60a5fa";
+        g.fillRect(px + 10 + Math.round(n1 * 20), py + 12 + Math.round(n2 * 18), 2, 2);
+        g.fillStyle = "#93c5fd";
+        g.fillRect(px + 13 + Math.round(n1 * 20), py + 14 + Math.round(n2 * 18), 2, 2);
+      }
+    }
+  };
+
+  TileWorldCanvasRenderer.prototype._paintInstanceGroundTile = function (g, m, tx, ty, ch, px, py, bts, tileAt) {
+    var isDungeon = m.theme === "dungeon";
+    var n1 = hash2(tx, ty, 21);
+
+    if (isDungeon) {
+      // Cracked moonlit blue-slate flagstones (directly inspired by image_3!)
+      var baseStone = (tx + ty) % 2 === 0 ? "#2b3441" : "#252d39";
+      g.fillStyle = ch === "#" ? "#171c24" : baseStone;
+      g.fillRect(px, py, bts, bts);
+
+      // Recessed stone flagstone grid + worn highlights + mossy cracks
+      g.strokeStyle = "#12161e";
+      g.lineWidth = 2;
+      g.strokeRect(px + 1, py + 1, bts - 2, bts - 2);
+      g.fillStyle = "rgba(130, 152, 178, 0.14)";
+      g.fillRect(px + 3, py + 3, bts - 10, 3);
+      g.fillRect(px + 3, py + 3, 3, bts - 10);
+
+      if (n1 > 0.62) {
+        g.strokeStyle = "#11151c";
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(px + 8, py + 8);
+        g.lineTo(px + bts * 0.5, py + bts * 0.45);
+        g.lineTo(px + bts - 10, py + bts * 0.65);
+        g.stroke();
+      }
+      if (ch === "E") {
+        // Glowing moonlit crypt exit stairs
+        g.fillStyle = "#4b5563";
+        for (var st = 0; st < 4; st++) {
+          g.fillRect(px + 4, py + 6 + st * 11, bts - 8, 7);
+          g.fillStyle = st % 2 === 0 ? "#64748b" : "#3b4454";
+        }
+      }
+      return;
+    }
+
+    // Village / Whispering Woods Instance Ground
+    var turf = m.theme === "woods"
+      ? (n1 > 0.5 ? "#243227" : "#1e2a21")
+      : (n1 > 0.5 ? "#303f2f" : "#2a382a");
+    g.fillStyle = turf;
+    g.fillRect(px, py, bts, bts);
+
+    for (var k = 0; k < 6; k++) {
+      var rx = Math.floor(hash2(tx * 5 + k, ty, 31) * (bts - 5));
+      var ry = Math.floor(hash2(tx, ty * 5 + k, 32) * (bts - 5));
+      g.fillStyle = k % 2 === 0 ? "rgba(86, 110, 74, 0.34)" : "rgba(16, 22, 18, 0.36)";
+      g.fillRect(px + rx, py + ry, 5, 2);
+    }
+
+    if (ch === "," || ch === "E") {
+      // Cobblestone village lane / mossy slate path (image_2 palette!)
+      g.fillStyle = "#2b333d";
+      g.fillRect(px + 2, py + 2, bts - 4, bts - 4);
+      var rows = 4;
+      var cols = 4;
+      var cw = Math.floor((bts - 6) / cols);
+      var rh = Math.floor((bts - 6) / rows);
+      for (var r = 0; r < rows; r++) {
+        for (var c2 = 0; c2 < cols; c2++) {
+          var sx = px + 3 + c2 * cw + (r % 2 ? 2 : 0);
+          var sy = py + 3 + r * rh;
+          var sh = hash2(tx * 4 + c2, ty * 4 + r, 40);
+          g.fillStyle = sh > 0.6 ? "#4c5b6e" : sh > 0.25 ? "#3d4a5c" : "#333f4f";
+          g.fillRect(sx, sy, cw - 2, rh - 2);
+          g.fillStyle = "rgba(155, 182, 210, 0.18)";
+          g.fillRect(sx + 1, sy + 1, cw - 5, 2);
+        }
+      }
+      if (ch === "E") {
+        g.fillStyle = "rgba(212, 168, 86, 0.16)";
+        g.fillRect(px + 4, py + 4, bts - 8, bts - 8);
+      }
+    } else if (ch === "=") {
+      // Heavy timber & iron-bolted gothic bridge
+      g.fillStyle = "#162a3d";
+      g.fillRect(px, py, bts, bts);
+      g.fillStyle = "#4b382a";
+      g.fillRect(px, py + 3, bts, bts - 6);
+      for (var px2 = 0; px2 < bts; px2 += 9) {
+        g.fillStyle = "#33241a";
+        g.fillRect(px + px2, py + 3, 2, bts - 6);
+        g.fillStyle = "#624a38";
+        g.fillRect(px + px2 + 2, py + 5, 4, bts - 10);
+      }
+      // Stone/timber railings top & bottom
+      g.fillStyle = "#2d3542";
+      g.fillRect(px, py + 1, bts, 5);
+      g.fillRect(px, py + bts - 6, bts, 5);
+    } else if (ch === "f") {
+      // Nightshade / pale moonlit wildflowers (image_2 style!)
+      var pts = [[12, 14], [32, 18], [20, 34], [38, 36]];
+      for (var f = 0; f < pts.length; f++) {
+        g.fillStyle = "#1d3a2c";
+        g.fillRect(px + pts[f][0] - 2, py + pts[f][1], 6, 4);
+        g.fillStyle = f % 2 === 0 ? "#60a5fa" : "#93c5fd";
+        g.fillRect(px + pts[f][0], py + pts[f][1] - 2, 3, 3);
+      }
+    }
+  };
+
+  // =========================================================================
+  // MAIN RENDER PIPELINE (2.5D Perspective Ground -> Depth-Sorted 3D Props &
+  // Sprites -> Warm Lantern Lighting -> Weather -> Atmospheric Vignette)
+  // =========================================================================
   TileWorldCanvasRenderer.prototype.render = function (world, transitionProgress) {
     var ctx = this.ctx;
     var m = world.currentMap;
     var ts = m.tileSize;
     var isDebug = this.renderMode === "debug";
-    var cam = this._computeCamera(world);
 
-    ctx.fillStyle = world.areaType === "overworld" ? "#081242" : "#0b111c";
+    this._syncCameraForWorld(world);
+
+    // 1. Deep atmospheric sky/void backdrop
+    var bgGrad = ctx.createLinearGradient(0, 0, 0, this.height);
+    if (world.areaType === "overworld") {
+      bgGrad.addColorStop(0, "#091322");
+      bgGrad.addColorStop(1, "#0d1a2c");
+    } else if (m.theme === "dungeon") {
+      bgGrad.addColorStop(0, "#06080d");
+      bgGrad.addColorStop(1, "#0b0f17");
+    } else {
+      bgGrad.addColorStop(0, "#0b1420");
+      bgGrad.addColorStop(1, "#101b29");
+    }
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, this.width, this.height);
 
-    ctx.save();
-    ctx.translate(-cam.x, -cam.y);
+    // 2. Project pre-rendered high-res Gothic Ground Plane in smooth 2.5D perspective strips!
+    var ground = this._getGroundBuffer(world);
+    this._renderProjectedGround(ctx, ground, m, ts);
 
-    // 1. Draw strict tile grid
-    for (var ty = 0; ty < m.rows; ty++) {
-      for (var tx = 0; tx < m.cols; tx++) {
-        var ch = m.grid[ty][tx];
-        var px = tx * ts;
-        var py = ty * ts;
-        if (world.areaType === "overworld") {
-          this._drawOverworldTile(ctx, m, tx, ty, ch, px, py, ts);
-        } else {
-          this._drawInstanceTile(ctx, m, tx, ty, ch, px, py, ts);
-        }
-      }
+    // 3. Subtle animated moonlit water shimmer overlay on projected water tiles
+    if (!isDebug && m.theme !== "dungeon") {
+      this._drawWaterShimmer(ctx, m, ts);
     }
 
-    // 2. Draw multi-tile Overworld portals (e.g. 2-tile Elcid Village) or Instance buildings
-    if (world.areaType === "overworld" && m.portals) {
-      for (var p = 0; p < m.portals.length; p++) {
-        this._drawOverworldPortal(ctx, m.portals[p], ts);
-      }
-    } else if (world.areaType === "instance" && m.buildings) {
-      for (var b = 0; b < m.buildings.length; b++) {
-        this._drawBuilding(ctx, m.buildings[b], ts);
-      }
-    }
-
-    // 3. Draw tap/click destination highlight & subtle tile path breadcrumbs
+    // 4. Tap/click destination highlight & breadcrumb path on ground plane
     this._drawTapPathOverlay(ctx, world, ts);
 
-    // 4. Debug View tile overlay (grid lines, collision blocks, wild encounter areas)
+    // 5. Debug View tile overlay (flat grid + collision + wild overlays)
     if (isDebug) {
       this._drawDebugTileOverlay(ctx, world, m, ts);
     }
 
-    // 5. Collect Y-sorted actors (party caterpillar, NPCs, roaming instance monsters)
-    var actors = [];
-    var activeIds = world.partyState.activeIds || [];
-    var stepFrame = world.stepProgress < 1 ? (world.stepCount % 2) : 0;
+    // 6. Build Y/Depth-Sorted 2.5D Draw List (Blended Mountains, Trees, Wild Grass,
+    //    3D Buildings, Dungeon Walls/Pillars, Foreground Arches, Hero, Followers, NPCs, Monsters)
+    var drawables = [];
+    var lights = [];
+    this._collectWorldDrawables(world, drawables, lights);
 
-    for (var i = 0; i < Math.min(activeIds.length, world.partyChain.length); i++) {
-      var slot = world.partyChain[i];
-      var interpX = (slot.prevTx + (slot.tx - slot.prevTx) * world.stepProgress + 0.5) * ts;
-      var interpY = (slot.prevTy + (slot.ty - slot.prevTy) * world.stepProgress + 0.5) * ts;
-      actors.push({
-        kind: "hero",
-        heroId: activeIds[i],
-        isLeader: i === 0,
-        x: interpX,
-        y: interpY,
-        facing: slot.facing,
-        frame: stepFrame
-      });
+    drawables.sort(function (a, b) {
+      if (a.sortY !== b.sortY) return a.sortY - b.sortY;
+      return (a.layer || 0) - (b.layer || 0);
+    });
+
+    for (var i = 0; i < drawables.length; i++) {
+      drawables[i].draw(ctx);
     }
 
-    for (var n = 0; n < world.npcs.length; n++) {
-      var npc = world.npcs[n];
-      actors.push({
-        kind: "npc",
-        data: npc,
-        x: (npc.tx + 0.5) * ts,
-        y: (npc.ty + 0.5) * ts,
-        facing: npc.facing || "down",
-        frame: 0
-      });
+    // 7. Dynamic Warm Lantern / Brazier Light Pools (HD-2D contrast against cool moonlight!)
+    if (!isDebug && lights.length > 0) {
+      this._drawPointLights(ctx, lights);
     }
 
-    for (var mo = 0; mo < world.monsters.length; mo++) {
-      var mon = world.monsters[mo];
-      if (mon.defeated) continue;
-      var mx = (mon.prevTx + (mon.tx - mon.prevTx) * mon.moveProgress + 0.5) * ts;
-      var my = (mon.prevTy + (mon.ty - mon.prevTy) * mon.moveProgress + 0.5) * ts;
-      actors.push({
-        kind: "monster",
-        data: mon,
-        x: mx,
-        y: my,
-        facing: mon.facing || "down",
-        frame: mon.stepFrame
-      });
+    // 8. World floating toasts
+    this._drawToasts(ctx, world, ts);
+
+    // 9. Subtle Gothic Weather Effects (Drifting Mist + Gentle Rain / Dungeon Embers)
+    if (!isDebug) {
+      this._drawWeatherAndAtmosphere(ctx, world);
     }
 
-    actors.sort(function (a, b) { return a.y - b.y; });
-
-    for (var a = 0; a < actors.length; a++) {
-      var act = actors[a];
-      if (act.kind === "hero") {
-        this._drawHeroActor(ctx, world.partyState, act, ts);
-      } else if (act.kind === "npc") {
-        this._drawNpcActor(ctx, act, ts);
-      } else if (act.kind === "monster") {
-        this._drawMonsterActor(ctx, act, ts, isDebug);
-      }
-    }
-
-    // 6. Floating toasts
-    for (var t = 0; t < world.toasts.length; t++) {
-      var toast = world.toasts[t];
-      var alpha = Math.min(1, 1.4 - (toast.age / toast.duration) * 1.4);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, alpha);
-      ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(9, 13, 22, 0.9)";
-      var txp = (toast.tx + 0.5) * ts;
-      var typ = toast.ty * ts - 12 - toast.age * 20;
-      ctx.strokeText(toast.text, txp, typ);
-      ctx.fillStyle = toast.color;
-      ctx.fillText(toast.text, txp, typ);
-      ctx.restore();
-    }
-
-    ctx.restore();
-
-    // 7. Translucent drifting SNES clouds on the Overworld map (non-debug mode, matching Screenshot 1)
-    if (world.areaType === "overworld" && !isDebug) {
-      this._drawOverworldClouds(ctx);
-    }
-
-    // 8. Classic JRPG Dialogue box when talking to an NPC
+    // 10. NPC dialogue overlay
     if (world.activeDialog) {
       this._drawDialogBox(ctx, world.activeDialog);
     }
 
-    // 9. Debug HUD telemetry bar
+    // 11. Debug HUD
     if (isDebug) {
       this._drawDebugHud(ctx, world);
     }
 
-    // 10. Crisp JRPG battle flash + iris wipe transition
+    // 12. Battle transition flash/wipe
     if (transitionProgress > 0) {
-      var l = world.getLeader();
-      var screenLx = (l.tx + 0.5) * ts - cam.x;
-      var screenLy = (l.ty + 0.5) * ts - cam.y;
-      this._drawBattleTransition(ctx, screenLx, screenLy, transitionProgress);
+      this._drawBattleTransition(ctx, transitionProgress);
     }
   };
 
-  // --- OVERWORLD 16-BIT SNES TILE ART (Screenshot 1 inspired) ---
-  TileWorldCanvasRenderer.prototype._drawOverworldTile = function (ctx, map, tx, ty, ch, px, py, ts) {
-    if (ch === "~") {
-      // Deep royal blue ocean with animated wave ripples
-      ctx.fillStyle = "#0b1a99";
-      ctx.fillRect(px, py, ts, ts);
-      var waveShift = Math.floor(this.time * 2.5 + ty) % 2 === 0 ? 0 : 4;
-      ctx.fillStyle = "#1d3bd4";
-      ctx.fillRect(px + 2 + waveShift, py + 6, 10, 2);
-      ctx.fillRect(px + 16 - waveShift, py + 14, 10, 2);
-      ctx.fillRect(px + 4 + waveShift, py + 24, 12, 2);
+  TileWorldCanvasRenderer.prototype._renderProjectedGround = function (ctx, ground, m, ts) {
+    var mapW = m.cols * ts;
+    var mapH = m.rows * ts;
+    var bts = ground.bts;
+    var srcW = ground.canvas.width;
+    var srcH = ground.canvas.height;
 
-      // Cyan coastal foam where adjacent to land
-      ctx.fillStyle = "#38bdf8";
-      if (ty > 0 && map.grid[ty - 1][tx] !== "~") ctx.fillRect(px, py, ts, 4);
-      if (ty < map.rows - 1 && map.grid[ty + 1][tx] !== "~") ctx.fillRect(px, py + ts - 4, ts, 4);
-      if (tx > 0 && map.grid[ty][tx - 1] !== "~") ctx.fillRect(px, py, 4, ts);
-      if (tx < map.cols - 1 && map.grid[ty][tx + 1] !== "~") ctx.fillRect(px + ts - 4, py, 4, ts);
-      return;
-    }
+    // Horizontal scan-band projection: since camera yaw = 0, every horizontal row wy
+    // maps to a horizontal screen line with exact perspective foreshortening!
+    var stripCount = m.rows * 6;
+    var dWy = mapH / stripCount;
+    var dSrcY = srcH / stripCount;
 
-    // Base lush grass tile under all land tiles
-    ctx.fillStyle = "#4d8a2d";
-    ctx.fillRect(px, py, ts, ts);
-    ctx.fillStyle = "#5c9e38";
-    ctx.fillRect(px + 4, py + 5, 3, 2);
-    ctx.fillRect(px + 18, py + 15, 3, 2);
-    ctx.fillRect(px + 9, py + 24, 3, 2);
-
-    // Coastal brown earth cliff edge where land borders ocean
-    ctx.fillStyle = "#78350f";
-    if (ty > 0 && map.grid[ty - 1][tx] === "~") ctx.fillRect(px, py, ts, 3);
-    if (ty < map.rows - 1 && map.grid[ty + 1][tx] === "~") ctx.fillRect(px, py + ts - 4, ts, 4);
-    if (tx > 0 && map.grid[ty][tx - 1] === "~") ctx.fillRect(px, py, 3, ts);
-    if (tx < map.cols - 1 && map.grid[ty][tx + 1] === "~") ctx.fillRect(px + ts - 3, py, 3, ts);
-
-    if (ch === "d") {
-      // Warm tan dirt clearing / road (safe, matches reference north of village!)
-      ctx.fillStyle = "#a17d47";
-      ctx.fillRect(px + 2, py + 2, ts - 4, ts - 4);
-      ctx.fillStyle = "#8a6838";
-      ctx.fillRect(px + 5, py + 6, 4, 3);
-      ctx.fillRect(px + 18, py + 12, 5, 3);
-      ctx.fillRect(px + 9, py + 22, 4, 3);
-      ctx.fillStyle = "#c29b5e";
-      ctx.fillRect(px + 12, py + 8, 4, 2);
-      ctx.fillRect(px + 20, py + 22, 4, 2);
-    } else if (ch === "s") {
-      // Rocky highland pass (Wild Area)
-      ctx.fillStyle = "#525866";
-      ctx.fillRect(px, py, ts, ts);
-      ctx.fillStyle = "#3f4654";
-      for (var sy = 2; sy < ts; sy += 6) {
-        for (var sx = (sy % 12 === 2 ? 2 : 5); sx < ts; sx += 8) {
-          ctx.fillRect(px + sx, py + sy, 4, 3);
-        }
-      }
-      ctx.fillStyle = "#788091";
-      ctx.fillRect(px + 6, py + 8, 3, 2);
-      ctx.fillRect(px + 20, py + 20, 3, 2);
-    } else if (ch === "g") {
-      // Tall light-green wild grass patch (Pokémon-style wild area, east of village in reference!)
-      ctx.fillStyle = "#488f27";
-      ctx.fillRect(px, py, ts, ts);
-      ctx.fillStyle = "#74c236";
-      for (var gy = 3; gy < ts - 2; gy += 7) {
-        for (var gx = (gy % 14 === 3 ? 2 : 5); gx < ts - 3; gx += 7) {
-          ctx.fillRect(px + gx, py + gy, 2, 5);
-          ctx.fillRect(px + gx + 2, py + gy + 1, 2, 4);
-        }
-      }
-      ctx.fillStyle = "#2b6318";
-      ctx.fillRect(px + 4, py + 12, 3, 3);
-      ctx.fillRect(px + 20, py + 22, 3, 3);
-    } else if (ch === "w") {
-      // Dense dark-green wild woods (southwest of village in reference!)
-      ctx.fillStyle = "#123820";
-      ctx.fillRect(px, py, ts, ts);
-      ctx.fillStyle = "#1c542d";
-      ctx.beginPath();
-      ctx.arc(px + 9, py + 10, 8, 0, Math.PI * 2);
-      ctx.arc(px + 23, py + 12, 8, 0, Math.PI * 2);
-      ctx.arc(px + 15, py + 22, 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#2b753f";
-      ctx.fillRect(px + 6, py + 6, 4, 3);
-      ctx.fillRect(px + 20, py + 8, 4, 3);
-      ctx.fillRect(px + 13, py + 18, 4, 3);
-    } else if (ch === "^") {
-      // Grey-tan rocky mountain ridge (matches reference!)
-      ctx.fillStyle = "#524c44";
-      ctx.beginPath();
-      ctx.moveTo(px + 1, py + ts - 2);
-      ctx.lineTo(px + 16, py + 3);
-      ctx.lineTo(px + ts - 1, py + ts - 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#8a8275";
-      ctx.beginPath();
-      ctx.moveTo(px + 3, py + ts - 4);
-      ctx.lineTo(px + 16, py + 5);
-      ctx.lineTo(px + 20, py + ts - 4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#bfb6a6";
-      ctx.beginPath();
-      ctx.moveTo(px + 9, py + 15);
-      ctx.lineTo(px + 16, py + 5);
-      ctx.lineTo(px + 20, py + 14);
-      ctx.closePath();
-      ctx.fill();
-    } else if (ch === "=") {
-      // Stone bridge between inland bays (matches reference!)
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(px + 2, py, ts - 4, ts);
-      ctx.fillStyle = "#94a3b8";
-      for (var by = 2; by < ts; by += 6) {
-        ctx.fillRect(px + 5, py + by, ts - 10, 4);
-      }
-      ctx.fillStyle = "#cbd5e1";
-      ctx.fillRect(px + 2, py, 3, ts);
-      ctx.fillRect(px + ts - 5, py, 3, ts);
-    }
-  };
-
-  TileWorldCanvasRenderer.prototype._drawOverworldPortal = function (ctx, prt, ts) {
-    var px = prt.tx * ts;
-    var py = prt.ty * ts;
-    var w = (prt.w || 1) * ts;
-    var h = (prt.h || 1) * ts;
-
-    if (prt.tileChar === "V") {
-      // Iconic 2-tile Elcid Village cluster (blue, red, and tan pitched-roof houses spanning 2 grid tiles!)
-      // Left blue-roof house
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(px + 3, py + 8, 17, 16);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(px + 4, py + 14, 15, 9);
-      ctx.fillStyle = "#2563eb";
-      ctx.beginPath();
-      ctx.moveTo(px + 2, py + 15);
-      ctx.lineTo(px + 11, py + 4);
-      ctx.lineTo(px + 21, py + 15);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#93c5fd";
-      ctx.fillRect(px + 9, py + 7, 3, 6);
-
-      // Front-left warm red-roof cottage
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(px + 14, py + 18, 15, 11);
-      ctx.fillStyle = "#fef3c7";
-      ctx.fillRect(px + 15, py + 22, 13, 6);
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(px + 14, py + 17, 15, 5);
-
-      // Center-right red-roofed tower/hall
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(px + 30, py + 6, 16, 17);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(px + 31, py + 13, 14, 9);
-      ctx.fillStyle = "#b91c1c";
-      ctx.beginPath();
-      ctx.moveTo(px + 28, py + 14);
-      ctx.lineTo(px + 38, py + 3);
-      ctx.lineTo(px + 48, py + 14);
-      ctx.closePath();
-      ctx.fill();
-
-      // Far-right blue-roof house + green-roof longhouse
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(px + 44, py + 11, 16, 15);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(px + 45, py + 17, 14, 8);
-      ctx.fillStyle = "#1d4ed8";
-      ctx.beginPath();
-      ctx.moveTo(px + 43, py + 18);
-      ctx.lineTo(px + 52, py + 8);
-      ctx.lineTo(px + 61, py + 18);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(px + 31, py + 19, 17, 10);
-      ctx.fillStyle = "#d9f99d";
-      ctx.fillRect(px + 32, py + 23, 15, 5);
-      ctx.fillStyle = "#4d7c0f";
-      ctx.fillRect(px + 31, py + 18, 17, 5);
-    } else if (prt.tileChar === "G") {
-      // 2-tile Whispering Woods grove entrance
-      ctx.fillStyle = "#14532d";
-      ctx.fillRect(px + 4, py + 5, w - 8, h - 8);
-      ctx.fillStyle = "#16a34a";
-      ctx.beginPath();
-      ctx.arc(px + 18, py + 13, 12, 0, Math.PI * 2);
-      ctx.arc(px + w - 18, py + 13, 12, 0, Math.PI * 2);
-      ctx.arc(px + w / 2, py + 10, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(px + w / 2 - 12, py + 14, 5, 14);
-      ctx.fillRect(px + w / 2 + 7, py + 14, 5, 14);
-      ctx.fillStyle = "#fde047";
-      ctx.fillRect(px + w / 2 - 5, py + 17, 10, 10);
-    } else if (prt.tileChar === "D") {
-      // 2-tile brown mountain/volcano peak dungeon entrance (matches the large brown peaks in reference!)
-      ctx.fillStyle = "#451a03";
-      ctx.beginPath();
-      ctx.moveTo(px + 4, py + h - 2);
-      ctx.lineTo(px + w / 2, py + 2);
-      ctx.lineTo(px + w - 4, py + h - 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#92400e";
-      ctx.beginPath();
-      ctx.moveTo(px + 8, py + h - 3);
-      ctx.lineTo(px + w / 2, py + 4);
-      ctx.lineTo(px + w / 2 + 12, py + h - 3);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#d97706";
-      ctx.beginPath();
-      ctx.moveTo(px + w / 2 - 10, py + 15);
-      ctx.lineTo(px + w / 2, py + 4);
-      ctx.lineTo(px + w / 2 + 8, py + 15);
-      ctx.closePath();
-      ctx.fill();
-      // Dark cave mouth
-      ctx.fillStyle = "#090d16";
-      ctx.beginPath();
-      ctx.arc(px + w / 2, py + h - 4, 8, Math.PI, 0);
-      ctx.fill();
-    }
-
-    // Crisp label centered below the multi-tile landmark so standing north of the village never overlaps it
-    var lx = px + w / 2;
-    var ly = py + h + 11;
     ctx.save();
-    ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(8, 12, 24, 0.94)";
-    ctx.strokeText(prt.label, lx, ly);
-    ctx.fillStyle = "#fef08a";
-    ctx.fillText(prt.label, lx, ly);
+    ctx.imageSmoothingEnabled = false;
+    for (var i = 0; i < stripCount; i++) {
+      var wy0 = i * dWy;
+      var wy1 = wy0 + dWy;
+      var pL0 = this.camera.project(0, wy0, 0);
+      var pR0 = this.camera.project(mapW, wy0, 0);
+      var pL1 = this.camera.project(0, wy1, 0);
+
+      var dstY = Math.floor(pL0.y);
+      var dstH = Math.ceil(pL1.y - dstY) + 1;
+      if (dstY + dstH < -4 || dstY > this.height + 4) continue;
+
+      var dstX = pL0.x;
+      var dstW = pR0.x - pL0.x;
+      ctx.drawImage(
+        ground.canvas,
+        0, i * dSrcY, srcW, dSrcY + 0.5,
+        dstX, dstY, dstW, dstH
+      );
+    }
     ctx.restore();
   };
 
-  TileWorldCanvasRenderer.prototype._drawSmallPine = function (ctx, cx, cy) {
-    ctx.fillStyle = "#064e3b";
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 11);
-    ctx.lineTo(cx - 7, cy + 4);
-    ctx.lineTo(cx + 7, cy + 4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#16a34a";
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 10);
-    ctx.lineTo(cx - 5, cy + 1);
-    ctx.lineTo(cx + 5, cy + 1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = "#78350f";
-    ctx.fillRect(cx - 2, cy + 4, 4, 4);
+  TileWorldCanvasRenderer.prototype._drawWaterShimmer = function (ctx, m, ts) {
+    ctx.save();
+    for (var ty = 0; ty < m.rows; ty++) {
+      for (var tx = 0; tx < m.cols; tx++) {
+        if (m.grid[ty][tx] !== "~") continue;
+        var phase = this.time * 2.0 + tx * 0.9 + ty * 1.3;
+        var alpha = 0.08 + Math.sin(phase) * 0.07;
+        if (alpha <= 0.04) continue;
+        var p = this.camera.project((tx + 0.5) * ts, (ty + 0.5) * ts, 0);
+        var w = 10 * p.scale;
+        ctx.fillStyle = "rgba(165, 204, 228, " + alpha.toFixed(2) + ")";
+        ctx.fillRect(p.x - w * 0.5 + Math.sin(phase) * 3, p.y, w, Math.max(1.2, 1.5 * p.scale));
+      }
+    }
+    ctx.restore();
   };
 
-  // --- INSTANCE 16-BIT SNES TILE ART (Screenshot 2 inspired) ---
-  TileWorldCanvasRenderer.prototype._drawInstanceTile = function (ctx, map, tx, ty, ch, px, py, ts) {
-    if (map.theme === "dungeon") {
-      if (ch === "#") {
-        ctx.fillStyle = "#1e1b2e";
-        ctx.fillRect(px, py, ts, ts);
-        ctx.fillStyle = "#312e4a";
-        ctx.fillRect(px + 2, py + 2, ts - 4, ts - 10);
-        ctx.strokeStyle = "#0f0d1a";
-        ctx.strokeRect(px + 1, py + 1, ts - 2, ts - 2);
-        return;
-      }
-      // Obsidian dungeon floor
-      ctx.fillStyle = (tx + ty) % 2 === 0 ? "#252038" : "#211c33";
-      ctx.fillRect(px, py, ts, ts);
-      ctx.strokeStyle = "rgba(255,255,255,0.05)";
-      ctx.strokeRect(px + 0.5, py + 0.5, ts - 1, ts - 1);
+  // =========================================================================
+  // COLLECT ALL 2.5D DEPTH-SORTED WORLD PROPS, BLENDED MOUNTAINS & ENTITIES
+  // =========================================================================
+  TileWorldCanvasRenderer.prototype._collectWorldDrawables = function (world, drawables, lights) {
+    var self = this;
+    var m = world.currentMap;
+    var ts = m.tileSize;
+    var isOverworld = world.areaType === "overworld";
 
-      if (ch === "P") {
-        ctx.fillStyle = "#475569";
-        ctx.fillRect(px + 7, py + 4, ts - 14, ts - 8);
-        ctx.fillStyle = "#94a3b8";
-        ctx.fillRect(px + 5, py + 4, ts - 10, 6);
-        ctx.fillStyle = "#f59e0b";
-        ctx.fillRect(px + ts / 2 - 3, py + 14, 6, 8);
-      } else if (ch === "C") {
-        // Sinistral Crystal Ore placeholder
-        ctx.fillStyle = "#3b0764";
+    function tileAt(tx, ty) {
+      if (ty < 0 || ty >= m.rows || tx < 0 || tx >= m.cols) return isOverworld ? "~" : "#";
+      return m.grid[ty][tx];
+    }
+
+    if (isOverworld) {
+      // 1) Blended Contiguous Mountain Ridges ('^'), Dense Gnarled Woodland ('w'), and Swaying Tall Grass ('g')
+      for (var ty = 0; ty < m.rows; ty++) {
+        for (var tx = 0; tx < m.cols; tx++) {
+          var ch = m.grid[ty][tx];
+          if (ch === "^") {
+            (function (x, y) {
+              var hasN = tileAt(x, y - 1) === "^";
+              var hasS = tileAt(x, y + 1) === "^";
+              var hasW = tileAt(x - 1, y) === "^";
+              var hasE = tileAt(x + 1, y) === "^";
+              var neighborCount = (hasN ? 1 : 0) + (hasS ? 1 : 0) + (hasW ? 1 : 0) + (hasE ? 1 : 0);
+              var wx = (x + 0.5) * ts;
+              var wy = (y + 0.72) * ts;
+              drawables.push({
+                sortY: wy,
+                layer: 1,
+                draw: function (ctx) {
+                  self._drawBlendedMountain(ctx, x, y, wx, wy, ts, hasN, hasS, hasW, hasE, neighborCount);
+                }
+              });
+            })(tx, ty);
+          } else if (ch === "w") {
+            (function (x, y) {
+              var wx = (x + 0.5) * ts;
+              var wy = (y + 0.78) * ts;
+              drawables.push({
+                sortY: wy,
+                layer: 2,
+                draw: function (ctx) {
+                  self._drawWoodlandCluster(ctx, x, y, wx, wy, ts);
+                }
+              });
+            })(tx, ty);
+          } else if (ch === "g") {
+            (function (x, y) {
+              var wx = (x + 0.5) * ts;
+              var wy = (y + 0.75) * ts;
+              drawables.push({
+                sortY: wy,
+                layer: 0,
+                draw: function (ctx) {
+                  self._drawWildGrassTufts(ctx, x, y, wx, wy, ts);
+                }
+              });
+            })(tx, ty);
+          }
+        }
+      }
+
+      // 2) Upgraded Gothic Overworld Landmarks (Elcid Village, Whispering Woods, Sinistral Peak)
+      var portals = m.portals || [];
+      for (var pIdx = 0; pIdx < portals.length; pIdx++) {
+        (function (prt) {
+          var cx = (prt.tx + (prt.w || 1) * 0.5) * ts;
+          var cy = (prt.ty + (prt.h || 1) * 0.65) * ts;
+          drawables.push({
+            sortY: cy + 2,
+            layer: 3,
+            draw: function (ctx) {
+              self._drawOverworldLandmark(ctx, prt, cx, cy, ts);
+            }
+          });
+          // Register warm lantern/brazier light pools
+          if (prt.tileChar === "V") {
+            lights.push({ wx: cx - 10, wy: cy - 4, wz: 12, radius: 74, color: "245, 172, 72", intensity: 0.36 });
+            lights.push({ wx: cx + 12, wy: cy - 2, wz: 12, radius: 66, color: "245, 165, 65", intensity: 0.32 });
+          } else if (prt.tileChar === "D") {
+            lights.push({ wx: cx - 18, wy: cy, wz: 12, radius: 64, color: "249, 115, 22", intensity: 0.45 });
+            lights.push({ wx: cx + 18, wy: cy, wz: 12, radius: 64, color: "249, 115, 22", intensity: 0.45 });
+          } else if (prt.tileChar === "G") {
+            lights.push({ wx: cx, wy: cy - 6, wz: 14, radius: 72, color: "96, 185, 210", intensity: 0.28 });
+          }
+        })(portals[pIdx]);
+      }
+    } else {
+      // INSTANCE 3D STRUCTURES: Walls, Trees, Dungeon Pillars + Braziers, Gothic Buildings, Foreground Arches
+      for (var ity = 0; ity < m.rows; ity++) {
+        for (var itx = 0; itx < m.cols; itx++) {
+          var ich = m.grid[ity][itx];
+          if (ich === "#") {
+            (function (x, y) {
+              var wx = (x + 0.5) * ts;
+              var wy = (y + 0.85) * ts;
+              drawables.push({
+                sortY: wy,
+                layer: 1,
+                draw: function (ctx) {
+                  self._drawInstanceBorderProp(ctx, m, x, y, wx, wy, ts);
+                }
+              });
+            })(itx, ity);
+          } else if (ich === "P") {
+            (function (x, y) {
+              var wx = (x + 0.5) * ts;
+              var wy = (y + 0.82) * ts;
+              drawables.push({
+                sortY: wy,
+                layer: 2,
+                draw: function (ctx) {
+                  self._drawDungeonPillarBrazier(ctx, wx, wy, ts);
+                }
+              });
+              lights.push({ wx: wx, wy: wy - 4, wz: 28, radius: 115, color: "249, 128, 36", intensity: 0.44 });
+            })(itx, ity);
+          } else if (ich === "O" || ich === "C") {
+            (function (x, y, kind) {
+              var wx = (x + 0.5) * ts;
+              var wy = (y + 0.78) * ts;
+              drawables.push({
+                sortY: wy,
+                layer: 2,
+                draw: function (ctx) {
+                  self._drawResourceProp(ctx, kind, wx, wy, ts);
+                }
+              });
+              if (kind === "C") {
+                lights.push({ wx: wx, wy: wy, wz: 14, radius: 68, color: "96, 175, 235", intensity: 0.26 });
+              }
+            })(itx, ity, ich);
+          }
+        }
+      }
+
+      // 3D Extruded Gothic Buildings (Elcid Village Inn & Shop)
+      var blds = m.buildings || [];
+      for (var bIdx = 0; bIdx < blds.length; bIdx++) {
+        (function (bld) {
+          var bWy = (bld.ty + bld.h) * ts;
+          drawables.push({
+            sortY: bWy - 4,
+            layer: 2,
+            draw: function (ctx) {
+              self._drawGothicBuilding3D(ctx, bld, ts);
+            }
+          });
+          var doorWx = (bld.doorTx + 0.5) * ts;
+          lights.push({ wx: doorWx - 28, wy: bWy, wz: 18, radius: 110, color: "245, 175, 72", intensity: 0.42 });
+          lights.push({ wx: doorWx + 28, wy: bWy, wz: 18, radius: 110, color: "245, 175, 72", intensity: 0.42 });
+        })(blds[bIdx]);
+      }
+
+      // Foreground Gothic Stone Entrance Archway (characters walk BEHIND the arch in true 2.5D depth!)
+      if (m.kind === "village" || m.kind === "dungeon") {
+        (function () {
+          var archWx = 10.5 * ts;
+          var archWy = 11.45 * ts;
+          drawables.push({
+            sortY: archWy + 10,
+            layer: 5,
+            draw: function (ctx) {
+              self._drawForegroundGothicArch(ctx, archWx, archWy, ts, m.kind === "dungeon");
+            }
+          });
+          lights.push({ wx: archWx - ts * 1.1, wy: archWy - 6, wz: 28, radius: 85, color: "245, 165, 65", intensity: 0.36 });
+          lights.push({ wx: archWx + ts * 1.1, wy: archWy - 6, wz: 28, radius: 85, color: "245, 165, 65", intensity: 0.36 });
+        })();
+      }
+
+      // Village courtyard mossy well & lantern post for Elcid Village atmosphere
+      if (m.kind === "village") {
+        (function () {
+          var wellWx = 14.5 * ts;
+          var wellWy = 7.4 * ts;
+          drawables.push({
+            sortY: wellWy,
+            layer: 2,
+            draw: function (ctx) {
+              self._drawMossyWell(ctx, wellWx, wellWy, ts);
+            }
+          });
+          lights.push({ wx: 8.5 * ts, wy: 5.2 * ts, wz: 22, radius: 86, color: "245, 172, 72", intensity: 0.32 });
+        })();
+      }
+    }
+
+    // 3) NPCs
+    for (var n = 0; n < world.npcs.length; n++) {
+      (function (npc) {
+        var wx = (npc.tx + 0.5) * ts;
+        var wy = (npc.ty + 0.72) * ts;
+        drawables.push({
+          sortY: wy,
+          layer: 3,
+          draw: function (ctx) {
+            self._drawActorBillboard(ctx, "npc_villager", npc.facing, 0, npc.palette, wx, wy, ts, npc.name, false);
+          }
+        });
+      })(world.npcs[n]);
+    }
+
+    // 4) Roaming Instance Monsters (scary undead sprites!)
+    for (var k = 0; k < world.monsters.length; k++) {
+      var mon = world.monsters[k];
+      if (mon.defeated) continue;
+      (function (enemy) {
+        var interp = enemy.moveProgress;
+        var wx = (enemy.prevTx + (enemy.tx - enemy.prevTx) * interp + 0.5) * ts;
+        var wy = (enemy.prevTy + (enemy.ty - enemy.prevTy) * interp + 0.74) * ts;
+        var frame = enemy.moveProgress < 1 ? enemy.stepFrame : (Math.floor(self.time * 2.2) % 2);
+        var isBoss = enemy.spriteKey === "enemy_sinistral";
+        drawables.push({
+          sortY: wy,
+          layer: 3,
+          draw: function (ctx) {
+            self._drawMonsterBillboard(ctx, enemy, wx, wy, ts, frame, isBoss);
+          }
+        });
+        if (isBoss) {
+          lights.push({ wx: wx, wy: wy, wz: 20, radius: 98, color: "220, 50, 50", intensity: 0.32 });
+        }
+      })(mon);
+    }
+
+    // 5) Party Characters:
+    //    - Village Instance ONLY: full 4-hero single-file snake!
+    //    - Overworld & Dungeons / Woods: SINGLE high-res lead hero only!
+    var activeIds = (world.partyState && world.partyState.activeIds) || [];
+    var roster = (world.partyState && world.partyState.roster) || {};
+    var activeHeroes = activeIds.map(function (id) { return roster[id]; }).filter(Boolean);
+    var showFollowers = world.shouldRenderPartyFollowers();
+    var maxSlots = showFollowers ? Math.min(world.partyChain.length, activeHeroes.length) : 1;
+
+    for (var slot = maxSlots - 1; slot >= 0; slot--) {
+      (function (slotIdx) {
+        var node = world.partyChain[slotIdx];
+        var hero = activeHeroes[slotIdx];
+        if (!node || !hero) return;
+        var heroDef = (RPG.Data && RPG.Data.HEROES && RPG.Data.HEROES[hero.id]) || hero;
+        var spriteKey = hero.spriteKey || heroDef.spriteKey || "hero_kael";
+        var palette = hero.palette || heroDef.palette;
+        var wx = (node.prevTx + (node.tx - node.prevTx) * world.stepProgress + 0.5) * ts;
+        var wy = (node.prevTy + (node.ty - node.prevTy) * world.stepProgress + 0.74) * ts;
+        var frame = world.stepProgress < 1 ? (world.stepCount % 2) : 0;
+        drawables.push({
+          sortY: wy + (slotIdx === 0 ? 0.5 : 0),
+          layer: 3,
+          draw: function (ctx) {
+            self._drawActorBillboard(ctx, spriteKey, node.facing, frame, palette, wx, wy, ts, null, slotIdx === 0);
+          }
+        });
+      })(slot);
+    }
+  };
+
+  // =========================================================================
+  // BLENDED CONTIGUOUS MOUNTAINS, WOODLAND & WILD GRASS (OVERWORLD)
+  // =========================================================================
+  TileWorldCanvasRenderer.prototype._drawBlendedMountain = function (ctx, tx, ty, wx, wy, ts, hasN, hasS, hasW, hasE, nCount) {
+    var seed = hash2(tx, ty, 51);
+    var seed2 = hash2(tx, ty, 52);
+
+    // Contiguous craggy slate mountain massif: broad interlocking ridges that fuse with neighbors!
+    var heightZ = 18 + nCount * 7 + seed * 9;
+    var base = this.camera.project(wx, wy, 0);
+    var peak = this.camera.project(wx + (seed - 0.5) * 8, wy - 2, heightZ);
+    var sc = base.scale;
+
+    var leftSpan = (hasW ? 0.98 : 0.64) * ts * sc;
+    var rightSpan = (hasE ? 0.98 : 0.64) * ts * sc;
+    var baseY = base.y + (hasS ? 7 : 3) * sc;
+    var shoulderY = baseY - (heightZ * 0.42) * sc;
+
+    // Ground contact shadow on outer foothills only
+    if (!hasS) {
+      ctx.fillStyle = "rgba(6, 9, 14, 0.44)";
+      ctx.beginPath();
+      ctx.ellipse(base.x + 2 * sc, baseY + 3 * sc, (leftSpan + rightSpan) * 0.48, 6 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Continuous dark granite ridge saddle linking left/right neighboring mountains
+    if (hasW || hasE) {
+      ctx.fillStyle = "#262d38";
+      ctx.beginPath();
+      ctx.moveTo(base.x - leftSpan, baseY + 1 * sc);
+      ctx.lineTo(base.x - leftSpan, hasW ? shoulderY + 3 * sc : baseY);
+      ctx.lineTo(peak.x, peak.y + 4 * sc);
+      ctx.lineTo(base.x + rightSpan, hasE ? shoulderY + 3 * sc : baseY);
+      ctx.lineTo(base.x + rightSpan, baseY + 1 * sc);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Main broad craggy massif — moonlit slate left flank (multi-segmented rocky contour)
+    ctx.fillStyle = "#485364";
+    ctx.beginPath();
+    ctx.moveTo(base.x - leftSpan * 0.92, baseY);
+    ctx.lineTo(base.x - leftSpan * 0.62, shoulderY + 2 * sc);
+    ctx.lineTo(base.x - leftSpan * 0.28, (shoulderY + peak.y) * 0.52);
+    ctx.lineTo(peak.x, peak.y);
+    ctx.lineTo(base.x + 2 * sc, baseY + 1 * sc);
+    ctx.closePath();
+    ctx.fill();
+
+    // Deep gothic shadowed right flank
+    ctx.fillStyle = "#202732";
+    ctx.beginPath();
+    ctx.moveTo(peak.x, peak.y);
+    ctx.lineTo(base.x + rightSpan * 0.34, (shoulderY + peak.y) * 0.48);
+    ctx.lineTo(base.x + rightSpan * 0.66, shoulderY + 3 * sc);
+    ctx.lineTo(base.x + rightSpan * 0.92, baseY);
+    ctx.lineTo(base.x + 1 * sc, baseY + 1 * sc);
+    ctx.closePath();
+    ctx.fill();
+
+    // Secondary interlocking crag ridge for layered alpine depth
+    if (seed2 > 0.25) {
+      var side = seed > 0.5 ? -1 : 1;
+      var crX = base.x + side * ts * 0.36 * sc;
+      var crY = peak.y + 8 * sc;
+      ctx.fillStyle = side < 0 ? "#3c4656" : "#1a202a";
+      ctx.beginPath();
+      ctx.moveTo(crX - 13 * sc, baseY);
+      ctx.lineTo(crX, crY);
+      ctx.lineTo(crX + 13 * sc, baseY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Moonlit ridge highlight along left crest
+    ctx.strokeStyle = "rgba(148, 166, 188, 0.55)";
+    ctx.lineWidth = Math.max(1, 1.4 * sc);
+    ctx.beginPath();
+    ctx.moveTo(base.x - leftSpan * 0.62, shoulderY + 2 * sc);
+    ctx.lineTo(base.x - leftSpan * 0.28, (shoulderY + peak.y) * 0.52);
+    ctx.lineTo(peak.x, peak.y);
+    ctx.stroke();
+
+    // Soft pale frost/mist dusting on interior high peaks
+    if (nCount >= 3 || seed > 0.72) {
+      ctx.fillStyle = "rgba(182, 198, 218, 0.38)";
+      ctx.beginPath();
+      ctx.moveTo(peak.x, peak.y);
+      ctx.lineTo(peak.x - 7 * sc, peak.y + 8 * sc);
+      ctx.lineTo(peak.x - 1 * sc, peak.y + 5 * sc);
+      ctx.lineTo(peak.x + 5 * sc, peak.y + 8 * sc);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Mossy scree foothills blending cleanly into plains on southern edge
+    if (!hasS) {
+      ctx.fillStyle = "rgba(42, 57, 43, 0.78)";
+      ctx.beginPath();
+      ctx.ellipse(base.x, baseY, (leftSpan + rightSpan) * 0.44, 3.2 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  TileWorldCanvasRenderer.prototype._drawWoodlandCluster = function (ctx, tx, ty, wx, wy, ts) {
+    var count = hash2(tx, ty, 60) > 0.35 ? 3 : 2;
+    var trees = [];
+    for (var t = 0; t < count; t++) {
+      var jx = (hash2(tx, ty, 61 + t * 4) - 0.5) * ts * 0.72;
+      var jy = (hash2(tx, ty, 62 + t * 4) - 0.5) * ts * 0.58;
+      var hScale = 0.8 + hash2(tx, ty, 63 + t * 4) * 0.44;
+      var isPine = hash2(tx, ty, 64 + t * 4) > 0.28;
+      trees.push({ wx: wx + jx, wy: wy + jy, hScale: hScale, isPine: isPine, seed: t });
+    }
+    // Depth-sort sub-trees back to front
+    trees.sort(function (a, b) { return a.wy - b.wy; });
+
+    for (var i = 0; i < trees.length; i++) {
+      var tr = trees[i];
+      var base = this.camera.project(tr.wx, tr.wy, 0);
+      var sc = base.scale * tr.hScale;
+      var sway = Math.sin(this.time * 1.4 + tx * 0.7 + ty * 0.5 + tr.seed * 1.9) * 1.15 * sc;
+
+      // Grounded canopy shadow
+      ctx.fillStyle = "rgba(6, 10, 9, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(base.x + 2.5 * sc, base.y + 1 * sc, 12.5 * sc, 5 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gnarled dark trunk
+      ctx.fillStyle = "#241b17";
+      ctx.fillRect(base.x - 1.8 * sc, base.y - 8 * sc, 3.6 * sc, 9 * sc);
+
+      if (tr.isPine) {
+        // Jagged 3-tier gothic conifer silhouette
+        var tiers = [
+          { y0: -6, y1: -17, w: 12.5, col: "#111f18" },
+          { y0: -13, y1: -24, w: 10.0, col: "#182b21" },
+          { y0: -20, y1: -31, w: 7.2, col: "#233c2e" }
+        ];
+        for (var k = 0; k < tiers.length; k++) {
+          var tier = tiers[k];
+          var sw = sway * (k + 1) * 0.35;
+          ctx.fillStyle = tier.col;
+          ctx.beginPath();
+          ctx.moveTo(base.x + sw, base.y + tier.y1 * sc);
+          ctx.lineTo(base.x + tier.w * sc + sw * 0.4, base.y + tier.y0 * sc);
+          ctx.lineTo(base.x + 3.2 * sc + sw * 0.3, base.y + (tier.y0 - 2.2) * sc);
+          ctx.lineTo(base.x - 3.2 * sc + sw * 0.3, base.y + (tier.y0 - 2.2) * sc);
+          ctx.lineTo(base.x - tier.w * sc + sw * 0.4, base.y + tier.y0 * sc);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Subtle moonlit edge on left-top crown
+        ctx.fillStyle = "rgba(116, 152, 126, 0.24)";
         ctx.beginPath();
-        ctx.arc(px + ts / 2, py + ts / 2 + 4, 14, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#c084fc";
-        ctx.beginPath();
-        ctx.moveTo(px + ts / 2, py + 6);
-        ctx.lineTo(px + ts / 2 + 10, py + ts - 10);
-        ctx.lineTo(px + ts / 2 - 10, py + ts - 10);
+        ctx.moveTo(base.x + sway, base.y - 31 * sc);
+        ctx.lineTo(base.x - 5.5 * sc + sway * 0.5, base.y - 21 * sc);
+        ctx.lineTo(base.x - 0.5 * sc + sway * 0.6, base.y - 23 * sc);
         ctx.closePath();
         ctx.fill();
-      } else if (ch === "E") {
-        this._drawExitMat(ctx, px, py, ts);
+      } else {
+        // Irregular dark oak cluster
+        var lobes = [
+          { ox: -6.5, oy: -11, r: 8.2, col: "#132119" },
+          { ox: 6.2, oy: -10.5, r: 7.8, col: "#101c15" },
+          { ox: -0.8, oy: -17.5, r: 9.0, col: "#1c3024" },
+          { ox: -3.2, oy: -20.5, r: 5.2, col: "#2a4333" }
+        ];
+        for (var l = 0; l < lobes.length; l++) {
+          var L = lobes[l];
+          ctx.fillStyle = L.col;
+          ctx.beginPath();
+          ctx.arc(base.x + L.ox * sc + sway * (l * 0.28), base.y + L.oy * sc, L.r * sc, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
+    }
+  };
+
+  TileWorldCanvasRenderer.prototype._drawWildGrassTufts = function (ctx, tx, ty, wx, wy, ts) {
+    var base = this.camera.project(wx, wy, 0);
+    var sc = base.scale;
+    var sway = Math.sin(this.time * 2.6 + tx * 0.9 + ty * 0.6) * 2.2 * sc;
+
+    ctx.strokeStyle = "#485e3e";
+    ctx.lineWidth = Math.max(1.2, 1.5 * sc);
+    var offsets = [-9, -3, 3, 9];
+    for (var i = 0; i < offsets.length; i++) {
+      var gx = base.x + offsets[i] * sc;
+      var gy = base.y + ((i % 2) * 3 - 2) * sc;
+      var h = (7 + (i % 2) * 3) * sc;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx + sway - 1.5 * sc, gy - h);
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx + sway + 2.5 * sc, gy - h * 0.85);
+      ctx.stroke();
+    }
+  };
+
+  // =========================================================================
+  // UPGRADED GOTHIC OVERWORLD LANDMARKS (Elcid Village, Sinistral Peak, Woods)
+  // =========================================================================
+  TileWorldCanvasRenderer.prototype._drawOverworldLandmark = function (ctx, prt, cx, cy, ts) {
+    var base = this.camera.project(cx, cy, 0);
+    var sc = base.scale;
+    var flicker = 0.85 + Math.sin(this.time * 9.2 + cx) * 0.15;
+
+    ctx.save();
+    if (prt.tileChar === "V") {
+      // ELCID VILLAGE — Gothic slate-roofed hamlet + wrought-iron wall + warm amber windows
+      ctx.fillStyle = "rgba(7, 10, 15, 0.5)";
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y + 4 * sc, 36 * sc, 13 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Low perimeter stone & iron wall
+      ctx.fillStyle = "#363f4d";
+      ctx.fillRect(base.x - 30 * sc, base.y - 2 * sc, 60 * sc, 7 * sc);
+      ctx.strokeStyle = "#11161f";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(base.x - 30 * sc, base.y - 2 * sc, 60 * sc, 7 * sc);
+
+      // 3 Clustered Steep-Roofed Gothic Cottages (back spire, left, right)
+      var houses = [
+        { ox: 0, oy: -12, w: 22, h: 16, roofH: 15, spire: true },
+        { ox: -18, oy: -4, w: 18, h: 13, roofH: 11, spire: false },
+        { ox: 17, oy: -3, w: 18, h: 13, roofH: 11, spire: false }
+      ];
+      for (var i = 0; i < houses.length; i++) {
+        var H = houses[i];
+        var hx = base.x + H.ox * sc;
+        var hy = base.y + H.oy * sc;
+        var hw = H.w * sc;
+        var hh = H.h * sc;
+        var rh = H.roofH * sc;
+
+        // Weathered timber-and-stone walls
+        ctx.fillStyle = "#4d5561";
+        ctx.fillRect(hx - hw * 0.5, hy - hh, hw, hh);
+        ctx.fillStyle = "#363d47";
+        ctx.fillRect(hx, hy - hh, hw * 0.5, hh);
+        ctx.strokeStyle = "#12161f";
+        ctx.strokeRect(hx - hw * 0.5, hy - hh, hw, hh);
+
+        // Steep dark-slate gothic pitched roof
+        ctx.fillStyle = "#263142";
+        ctx.beginPath();
+        ctx.moveTo(hx - hw * 0.62, hy - hh + 2 * sc);
+        ctx.lineTo(hx, hy - hh - rh);
+        ctx.lineTo(hx + hw * 0.62, hy - hh + 2 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#0e131b";
+        ctx.stroke();
+
+        // Warm glowing amber leaded windows
+        ctx.fillStyle = "rgba(251, 191, 36, " + flicker.toFixed(2) + ")";
+        ctx.fillRect(hx - hw * 0.28, hy - hh * 0.64, 3.5 * sc, 4.5 * sc);
+        ctx.fillRect(hx + hw * 0.08, hy - hh * 0.64, 3.5 * sc, 4.5 * sc);
+
+        // Rising gentle chimney smoke
+        if (H.spire) {
+          var smY = (this.time * 10) % 14;
+          ctx.fillStyle = "rgba(180, 192, 208, " + (0.28 * (1 - smY / 14)).toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(hx + hw * 0.25 + Math.sin(this.time * 2) * 2, hy - hh - rh - smY * sc, 3.5 * sc, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // Front iron gate & warm gatepost lanterns
+      ctx.fillStyle = "#0f141c";
+      ctx.fillRect(base.x - 5 * sc, base.y - 3 * sc, 10 * sc, 9 * sc);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(base.x - 8 * sc, base.y - 4 * sc, 2.5 * sc, 3 * sc);
+      ctx.fillRect(base.x + 6 * sc, base.y - 4 * sc, 2.5 * sc, 3 * sc);
+    } else if (prt.tileChar === "D") {
+      // SINISTRAL PEAK — Carved gothic crypt fortress gate set into cliffside + twin fire braziers
+      ctx.fillStyle = "rgba(6, 8, 13, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y + 4 * sc, 32 * sc, 10 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Backing dark obsidian cliff massif
+      ctx.fillStyle = "#262d38";
+      ctx.beginPath();
+      ctx.moveTo(base.x - 32 * sc, base.y + 4 * sc);
+      ctx.lineTo(base.x - 12 * sc, base.y - 34 * sc);
+      ctx.lineTo(base.x + 14 * sc, base.y - 32 * sc);
+      ctx.lineTo(base.x + 32 * sc, base.y + 4 * sc);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pointed gothic carved-stone crypt facade
+      ctx.fillStyle = "#485160";
+      ctx.beginPath();
+      ctx.moveTo(base.x - 16 * sc, base.y + 4 * sc);
+      ctx.lineTo(base.x - 16 * sc, base.y - 16 * sc);
+      ctx.lineTo(base.x, base.y - 30 * sc);
+      ctx.lineTo(base.x + 16 * sc, base.y - 16 * sc);
+      ctx.lineTo(base.x + 16 * sc, base.y + 4 * sc);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#0e1218";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Deep pitch-black gothic pointed gate + iron portcullis bars
+      ctx.fillStyle = "#080a0f";
+      ctx.beginPath();
+      ctx.moveTo(base.x - 8 * sc, base.y + 4 * sc);
+      ctx.lineTo(base.x - 8 * sc, base.y - 11 * sc);
+      ctx.quadraticCurveTo(base.x, base.y - 21 * sc, base.x + 8 * sc, base.y - 11 * sc);
+      ctx.lineTo(base.x + 8 * sc, base.y + 4 * sc);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#3f4756";
+      ctx.lineWidth = 1;
+      for (var bar = -4; bar <= 4; bar += 4) {
+        ctx.beginPath();
+        ctx.moveTo(base.x + bar * sc, base.y - 14 * sc);
+        ctx.lineTo(base.x + bar * sc, base.y + 4 * sc);
+        ctx.stroke();
+      }
+
+      // Twin flickering orange fire braziers flanking the gate
+      var brOffsets = [-19, 19];
+      for (var b = 0; b < brOffsets.length; b++) {
+        var bx = base.x + brOffsets[b] * sc;
+        var by = base.y + 1 * sc;
+        ctx.fillStyle = "#2c3340";
+        ctx.fillRect(bx - 3 * sc, by - 5 * sc, 6 * sc, 7 * sc);
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.arc(bx, by - 7 * sc, (4.2 * flicker) * sc, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(bx, by - 7.5 * sc, (2.1 * flicker) * sc, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (prt.tileChar === "G") {
+      // WHISPERING WOODS — Ancient overgrown mossy gothic archway under gnarled trees + blue wisps
+      ctx.fillStyle = "rgba(7, 11, 13, 0.48)";
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y + 4 * sc, 34 * sc, 11 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Flanking massive gnarled trees
+      ctx.fillStyle = "#182820";
+      ctx.beginPath();
+      ctx.arc(base.x - 18 * sc, base.y - 16 * sc, 14 * sc, 0, Math.PI * 2);
+      ctx.arc(base.x + 18 * sc, base.y - 16 * sc, 14 * sc, 0, Math.PI * 2);
+      ctx.arc(base.x, base.y - 24 * sc, 15 * sc, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Moss-covered gothic stone arch
+      ctx.fillStyle = "#525e66";
+      ctx.beginPath();
+      ctx.moveTo(base.x - 13 * sc, base.y + 4 * sc);
+      ctx.lineTo(base.x - 13 * sc, base.y - 12 * sc);
+      ctx.quadraticCurveTo(base.x, base.y - 26 * sc, base.x + 13 * sc, base.y - 12 * sc);
+      ctx.lineTo(base.x + 13 * sc, base.y + 4 * sc);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#0e1b22";
+      ctx.beginPath();
+      ctx.moveTo(base.x - 7 * sc, base.y + 4 * sc);
+      ctx.lineTo(base.x - 7 * sc, base.y - 9 * sc);
+      ctx.quadraticCurveTo(base.x, base.y - 18 * sc, base.x + 7 * sc, base.y - 9 * sc);
+      ctx.lineTo(base.x + 7 * sc, base.y + 4 * sc);
+      ctx.closePath();
+      ctx.fill();
+
+      // Drifting eerie pale-blue forest wisps
+      var wispY = Math.sin(this.time * 2.8) * 3 * sc;
+      ctx.fillStyle = "rgba(125, 211, 252, 0.85)";
+      ctx.beginPath();
+      ctx.arc(base.x - 16 * sc, base.y - 6 * sc + wispY, 2.3 * sc, 0, Math.PI * 2);
+      ctx.arc(base.x + 15 * sc, base.y - 9 * sc - wispY, 2.0 * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Engraved gothic parchment/iron banner plate underneath landmark
+    if (prt.label) {
+      ctx.font = "700 " + Math.max(10, Math.round(11 * sc)) + "px Georgia, 'Times New Roman', serif";
+      var tw = Math.ceil(ctx.measureText(prt.label).width) + 14;
+      var bh = 16;
+      var bx2 = base.x - tw * 0.5;
+      var by2 = base.y + 7 * sc;
+      ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
+      ctx.fillRect(bx2, by2, tw, bh);
+      ctx.strokeStyle = "#8a6d3b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx2, by2, tw, bh);
+      ctx.fillStyle = "#e7dcc5";
+      ctx.textAlign = "center";
+      ctx.fillText(prt.label, base.x, by2 + 12);
+    }
+    ctx.restore();
+  };
+
+  // =========================================================================
+  // 2.5D INSTANCE PROPS (3D Gothic Buildings, Walls, Pillars, Braziers, Arches)
+  // =========================================================================
+  TileWorldCanvasRenderer.prototype._drawInstanceBorderProp = function (ctx, m, tx, ty, wx, wy, ts) {
+    if (m.theme === "dungeon") {
+      // Extruded 3D carved gothic stone dungeon wall block!
+      var topL = this.camera.project(tx * ts, ty * ts, 30);
+      var topR = this.camera.project((tx + 1) * ts, ty * ts, 30);
+      var botL = this.camera.project(tx * ts, (ty + 1) * ts, 30);
+      var botR = this.camera.project((tx + 1) * ts, (ty + 1) * ts, 30);
+      var grdL = this.camera.project(tx * ts, (ty + 1) * ts, 0);
+      var grdR = this.camera.project((tx + 1) * ts, (ty + 1) * ts, 0);
+
+      // Front vertical carved stone masonry face
+      ctx.fillStyle = "#2b3340";
+      ctx.beginPath();
+      ctx.moveTo(botL.x, botL.y);
+      ctx.lineTo(botR.x, botR.y);
+      ctx.lineTo(grdR.x, grdR.y);
+      ctx.lineTo(grdL.x, grdL.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#11151d";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Top parapet cap
+      ctx.fillStyle = "#191e27";
+      ctx.beginPath();
+      ctx.moveTo(topL.x, topL.y);
+      ctx.lineTo(topR.x, topR.y);
+      ctx.lineTo(botR.x, botR.y);
+      ctx.lineTo(botL.x, botL.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#3a4557";
+      ctx.stroke();
       return;
     }
 
-    // Village & Woods base grass
-    ctx.fillStyle = "#4f8a2e";
-    ctx.fillRect(px, py, ts, ts);
-    ctx.fillStyle = "#3f7322";
-    for (var gx = 3; gx < ts; gx += 8) {
-      ctx.fillRect(px + gx, py + ((gx * 3 + ty * 7) % (ts - 8)), 2, 6);
-    }
+    // Village wrought-iron fence / gnarled gothic trees around perimeter
+    var base = this.camera.project(wx, wy, 0);
+    var sc = base.scale;
+    if (m.kind === "village" && (ty === m.rows - 1 || ty === 8)) {
+      // Wrought-iron gothic railing & stone post (inspired by image_2!)
+      ctx.fillStyle = "#384252";
+      ctx.fillRect(base.x - ts * 0.5 * sc, base.y - 7 * sc, ts * sc, 7 * sc);
+      ctx.fillStyle = "#10141c";
+      for (var sp = -14; sp <= 14; sp += 7) {
+        ctx.fillRect(base.x + sp * sc, base.y - 20 * sc, 2 * sc, 15 * sc);
+      }
+      ctx.fillRect(base.x - ts * 0.5 * sc, base.y - 16 * sc, ts * sc, 2 * sc);
+      ctx.fillRect(base.x - ts * 0.5 * sc, base.y - 8 * sc, ts * sc, 2 * sc);
+    } else {
+      // Tall gnarled gothic pine / dark oak border tree
+      ctx.fillStyle = "rgba(6, 10, 10, 0.48)";
+      ctx.beginPath();
+      ctx.ellipse(base.x + 3 * sc, base.y + 2 * sc, 18 * sc, 7 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-    if (ch === "," || ch === "E") {
-      // Warm tan dirt / cobble path (Screenshot 2 style!)
-      ctx.fillStyle = "#b8b06c";
-      ctx.fillRect(px, py, ts, ts);
-      ctx.fillStyle = "#9e9654";
-      ctx.fillRect(px + 5, py + 6, 6, 3);
-      ctx.fillRect(px + 22, py + 18, 7, 3);
-      ctx.fillRect(px + 10, py + 30, 6, 3);
-      if (ch === "E") {
-        this._drawExitMat(ctx, px, py, ts);
-      }
-    } else if (ch === "~") {
-      // Flowing slate-blue river with sky-blue shore highlights (Screenshot 2 style!)
-      ctx.fillStyle = "#4b627d";
-      ctx.fillRect(px, py, ts, ts);
-      var rShift = Math.floor(this.time * 4 + tx) % 2 === 0 ? 0 : 4;
-      ctx.fillStyle = "#647f9e";
-      ctx.fillRect(px + 4, py + 6 + rShift, 12, 3);
-      ctx.fillRect(px + 20, py + 18 - rShift, 12, 3);
-      ctx.fillRect(px + 8, py + 30 + rShift, 10, 2);
-      ctx.fillStyle = "#7dd3fc";
-      if (tx > 0 && map.grid[ty][tx - 1] !== "~" && map.grid[ty][tx - 1] !== "=") ctx.fillRect(px, py, 4, ts);
-      if (tx < map.cols - 1 && map.grid[ty][tx + 1] !== "~" && map.grid[ty][tx + 1] !== "=") ctx.fillRect(px + ts - 4, py, 4, ts);
-    } else if (ch === "=") {
-      // Wooden plank bridge over river (Screenshot 2 iconic bridge!)
-      ctx.fillStyle = "#5c2d16";
-      ctx.fillRect(px, py, ts, ts);
-      ctx.fillStyle = "#8c4a27";
-      for (var bx = 3; bx < ts; bx += 8) {
-        ctx.fillRect(px + bx, py + 4, 6, ts - 8);
-      }
-      // Top & bottom timber bridge rails
-      ctx.fillStyle = "#451a03";
-      if (ty > 0 && map.grid[ty - 1][tx] !== "=") {
-        ctx.fillRect(px, py, ts, 6);
-        ctx.fillStyle = "#b45309";
-        ctx.fillRect(px + 2, py + 1, ts - 4, 3);
-      }
-      ctx.fillStyle = "#451a03";
-      if (ty < map.rows - 1 && map.grid[ty + 1][tx] !== "=") {
-        ctx.fillRect(px, py + ts - 6, ts, 6);
-        ctx.fillStyle = "#b45309";
-        ctx.fillRect(px + 2, py + ts - 5, ts - 4, 3);
-      }
-    } else if (ch === "#") {
-      // Wooden village post-and-rail fence (Screenshot 2 style!)
-      ctx.fillStyle = "#451a03";
-      ctx.fillRect(px + 4, py + 12, ts - 8, 16);
-      ctx.fillStyle = "#92400e";
-      ctx.fillRect(px + 2, py + 14, ts - 4, 5);
-      ctx.fillRect(px + 2, py + 23, ts - 4, 5);
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(px + 13, py + 6, 14, 28);
-      ctx.fillStyle = "#b45309";
-      ctx.fillRect(px + 15, py + 8, 10, 6);
-    } else if (ch === "f") {
-      // Pixel wildflowers
+      ctx.fillStyle = "#2d221c";
+      ctx.fillRect(base.x - 4 * sc, base.y - 18 * sc, 8 * sc, 19 * sc);
+
+      var sway = Math.sin(this.time * 1.3 + tx + ty) * 1.4 * sc;
+      ctx.fillStyle = "#13211a";
+      ctx.beginPath();
+      ctx.arc(base.x - 8 * sc + sway * 0.4, base.y - 20 * sc, 13 * sc, 0, Math.PI * 2);
+      ctx.arc(base.x + 8 * sc + sway * 0.4, base.y - 19 * sc, 12 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1e3327";
+      ctx.beginPath();
+      ctx.arc(base.x + sway, base.y - 28 * sc, 14 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#2c4637";
+      ctx.beginPath();
+      ctx.arc(base.x - 4 * sc + sway, base.y - 32 * sc, 8 * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  TileWorldCanvasRenderer.prototype._drawDungeonPillarBrazier = function (ctx, wx, wy, ts) {
+    var base = this.camera.project(wx, wy, 0);
+    var top = this.camera.project(wx, wy, 36);
+    var sc = base.scale;
+    var flicker = 0.85 + Math.sin(this.time * 10 + wx) * 0.15;
+
+    // Ground cast shadow
+    ctx.fillStyle = "rgba(5, 7, 11, 0.56)";
+    ctx.beginPath();
+    ctx.ellipse(base.x + 6 * sc, base.y + 2 * sc, 17 * sc, 7 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fluted carved stone column
+    var pw = 18 * sc;
+    ctx.fillStyle = "#414b5a";
+    ctx.fillRect(base.x - pw * 0.5, top.y, pw, base.y - top.y);
+    ctx.fillStyle = "#272e3a";
+    ctx.fillRect(base.x, top.y, pw * 0.5, base.y - top.y);
+    ctx.strokeStyle = "#11151d";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(base.x - pw * 0.5, top.y, pw, base.y - top.y);
+
+    // Carved capital & iron brazier bowl
+    ctx.fillStyle = "#566376";
+    ctx.fillRect(top.x - 12 * sc, top.y - 3 * sc, 24 * sc, 6 * sc);
+    ctx.fillStyle = "#1b2029";
+    ctx.fillRect(top.x - 8 * sc, top.y - 8 * sc, 16 * sc, 6 * sc);
+
+    // Flickering gothic brazier flame
+    ctx.fillStyle = "#ea580c";
+    ctx.beginPath();
+    ctx.moveTo(top.x - 6 * sc, top.y - 8 * sc);
+    ctx.lineTo(top.x, top.y - (21 * flicker) * sc);
+    ctx.lineTo(top.x + 6 * sc, top.y - 8 * sc);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.moveTo(top.x - 3 * sc, top.y - 8 * sc);
+    ctx.lineTo(top.x, top.y - (15 * flicker) * sc);
+    ctx.lineTo(top.x + 3 * sc, top.y - 8 * sc);
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  TileWorldCanvasRenderer.prototype._drawResourceProp = function (ctx, kind, wx, wy, ts) {
+    var base = this.camera.project(wx, wy, 0);
+    var sc = base.scale;
+    ctx.fillStyle = "rgba(6, 9, 13, 0.45)";
+    ctx.beginPath();
+    ctx.ellipse(base.x + 2 * sc, base.y + 2 * sc, 13 * sc, 5 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (kind === "O") {
+      // Iron / slate ore boulder
+      ctx.fillStyle = "#48515f";
+      ctx.beginPath();
+      ctx.moveTo(base.x - 11 * sc, base.y + 2 * sc);
+      ctx.lineTo(base.x - 8 * sc, base.y - 12 * sc);
+      ctx.lineTo(base.x + 4 * sc, base.y - 14 * sc);
+      ctx.lineTo(base.x + 12 * sc, base.y + 2 * sc);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#11161e";
+      ctx.stroke();
+      ctx.fillStyle = "#c98b44";
+      ctx.fillRect(base.x - 4 * sc, base.y - 8 * sc, 4 * sc, 3 * sc);
+      ctx.fillRect(base.x + 3 * sc, base.y - 5 * sc, 3 * sc, 3 * sc);
+    } else {
+      // Glowing pale-blue Sinistral crystal spire
       ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(px + 8, py + 10, 5, 5);
-      ctx.fillRect(px + 22, py + 22, 5, 5);
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(px + 24, py + 9, 5, 5);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(px + 10, py + 12, 2, 2);
-      ctx.fillRect(px + 26, py + 11, 2, 2);
-    } else if (ch === "O") {
-      // Oak resource tree (placeholder for Woodcutting skill)
-      ctx.fillStyle = "rgba(0,0,0,0.3)";
       ctx.beginPath();
-      ctx.ellipse(px + ts / 2, py + ts - 6, 14, 6, 0, 0, Math.PI * 2);
+      ctx.moveTo(base.x - 6 * sc, base.y + 2 * sc);
+      ctx.lineTo(base.x - 2 * sc, base.y - 20 * sc);
+      ctx.lineTo(base.x + 5 * sc, base.y + 2 * sc);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "#78350f";
-      ctx.fillRect(px + ts / 2 - 4, py + ts - 16, 8, 12);
-      ctx.fillStyle = "#14532d";
+      ctx.fillStyle = "#bae6fd";
       ctx.beginPath();
-      ctx.arc(px + ts / 2, py + 15, 14, 0, Math.PI * 2);
+      ctx.moveTo(base.x - 2 * sc, base.y - 20 * sc);
+      ctx.lineTo(base.x + 1 * sc, base.y - 2 * sc);
+      ctx.lineTo(base.x - 4 * sc, base.y - 2 * sc);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "#22c55e";
-      ctx.beginPath();
-      ctx.arc(px + ts / 2 - 3, py + 12, 9, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (ch === "C") {
-      // Copper ore rock vein (placeholder for Mining skill)
-      ctx.fillStyle = "#475569";
-      ctx.beginPath();
-      ctx.ellipse(px + ts / 2, py + ts / 2 + 4, 15, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ea580c";
-      ctx.fillRect(px + 12, py + 14, 6, 5);
-      ctx.fillRect(px + 22, py + 20, 6, 5);
-      ctx.fillStyle = "#fdba74";
-      ctx.fillRect(px + 13, py + 15, 3, 2);
     }
   };
 
-  TileWorldCanvasRenderer.prototype._drawExitMat = function (ctx, px, py, ts) {
-    ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
-    ctx.fillRect(px + 4, py + 4, ts - 8, ts - 8);
-    ctx.fillStyle = "#e0f2fe";
+  TileWorldCanvasRenderer.prototype._drawGothicBuilding3D = function (ctx, bld, ts) {
+    var x0 = bld.tx * ts;
+    var x1 = (bld.tx + bld.w) * ts;
+    var y0 = bld.ty * ts;
+    var y1 = (bld.ty + bld.h) * ts;
+    var wallH = 44;
+    var roofH = 74;
+
+    var gL = this.camera.project(x0, y1, 0);
+    var gR = this.camera.project(x1, y1, 0);
+    var eL = this.camera.project(x0, y1, wallH);
+    var eR = this.camera.project(x1, y1, wallH);
+    var rBL = this.camera.project(x0, y0, wallH);
+    var rBR = this.camera.project(x1, y0, wallH);
+    var ridgeL = this.camera.project(x0 + 10, (y0 + y1) * 0.5, roofH);
+    var ridgeR = this.camera.project(x1 - 10, (y0 + y1) * 0.5, roofH);
+    var sc = gL.scale;
+    var flicker = 0.88 + Math.sin(this.time * 7.5) * 0.12;
+
+    // Ground shadow cast beneath facade
+    ctx.fillStyle = "rgba(6, 9, 14, 0.52)";
+    ctx.fillRect(gL.x - 4 * sc, gL.y - 2 * sc, (gR.x - gL.x) + 12 * sc, 10 * sc);
+
+    // Front vertical 3D facade: carved stone lower level + weathered timber-and-plaster upper story
+    ctx.fillStyle = "#3c4554";
     ctx.beginPath();
-    ctx.moveTo(px + ts / 2, py + ts - 8);
-    ctx.lineTo(px + ts / 2 - 7, py + ts - 17);
-    ctx.lineTo(px + ts / 2 + 7, py + ts - 17);
+    ctx.moveTo(eL.x, eL.y);
+    ctx.lineTo(eR.x, eR.y);
+    ctx.lineTo(gR.x, gR.y);
+    ctx.lineTo(gL.x, gL.y);
     ctx.closePath();
     ctx.fill();
-  };
-
-  // Detailed timber-framed Shop/Inn building (matching Screenshot 2!)
-  TileWorldCanvasRenderer.prototype._drawBuilding = function (ctx, b, ts) {
-    var x = b.tx * ts;
-    var y = b.ty * ts;
-    var w = b.w * ts;
-    var h = b.h * ts;
-
-    // Base stone foundation & timber wall
-    ctx.fillStyle = "#451a03";
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = "#7c3f1c";
-    ctx.fillRect(x + 4, y + h * 0.45, w - 8, h * 0.55 - 4);
-
-    // Shingled pitched roof
-    ctx.fillStyle = "#9a5b32";
-    ctx.beginPath();
-    ctx.moveTo(x - 4, y + h * 0.52);
-    ctx.lineTo(x + w / 2, y + 4);
-    ctx.lineTo(x + w + 4, y + h * 0.52);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#3f1c0b";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#10141c";
+    ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Horizontal roof shingles
-    ctx.strokeStyle = "rgba(45, 20, 8, 0.45)";
+    // Upper half-timbered gothic plaster band
+    var midY = (eL.y + gL.y) * 0.52;
+    ctx.fillStyle = "#5b6472";
+    ctx.fillRect(eL.x + 2, eL.y + 2, eR.x - eL.x - 4, midY - eL.y);
+    // Dark oak vertical timber beams
+    ctx.fillStyle = "#261f1b";
+    for (var tb = 0; tb <= 5; tb++) {
+      var bx = eL.x + (eR.x - eL.x) * (tb / 5);
+      ctx.fillRect(bx - 2 * sc, eL.y, 4 * sc, gL.y - eL.y);
+    }
+    ctx.fillRect(eL.x, midY - 2 * sc, eR.x - eL.x, 4 * sc);
+
+    // Arched gothic Inn door
+    var doorP = this.camera.project((bld.doorTx + 0.5) * ts, y1, 0);
+    ctx.fillStyle = "#2b1d16";
+    ctx.beginPath();
+    ctx.moveTo(doorP.x - 13 * sc, doorP.y);
+    ctx.lineTo(doorP.x - 13 * sc, doorP.y - 22 * sc);
+    ctx.quadraticCurveTo(doorP.x, doorP.y - 32 * sc, doorP.x + 13 * sc, doorP.y - 22 * sc);
+    ctx.lineTo(doorP.x + 13 * sc, doorP.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#11151d";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Glowing leaded-glass gothic windows + hanging brass lanterns
+    var winXs = [0.16, 0.34, 0.66, 0.84];
+    for (var wi = 0; wi < winXs.length; wi++) {
+      var wx2 = eL.x + (eR.x - eL.x) * winXs[wi];
+      var wy2 = eL.y + (midY - eL.y) * 0.28;
+      ctx.fillStyle = "#12161e";
+      ctx.fillRect(wx2 - 8 * sc, wy2 - 2 * sc, 16 * sc, 18 * sc);
+      ctx.fillStyle = "rgba(248, 184, 72, " + flicker.toFixed(2) + ")";
+      ctx.fillRect(wx2 - 6 * sc, wy2, 12 * sc, 14 * sc);
+      ctx.fillStyle = "#261f1b";
+      ctx.fillRect(wx2 - 1 * sc, wy2, 2 * sc, 14 * sc);
+      ctx.fillRect(wx2 - 6 * sc, wy2 + 6 * sc, 12 * sc, 2 * sc);
+    }
+
+    // Steep pitched dark-slate shingle roof (true 3D extruded ridge!)
+    ctx.fillStyle = "#1d2736";
+    ctx.beginPath();
+    ctx.moveTo(rBL.x - 5 * sc, rBL.y);
+    ctx.lineTo(rBR.x + 5 * sc, rBR.y);
+    ctx.lineTo(ridgeR.x, ridgeR.y);
+    ctx.lineTo(ridgeL.x, ridgeL.y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#283549";
+    ctx.beginPath();
+    ctx.moveTo(eL.x - 6 * sc, eL.y + 3 * sc);
+    ctx.lineTo(eR.x + 6 * sc, eR.y + 3 * sc);
+    ctx.lineTo(ridgeR.x, ridgeR.y);
+    ctx.lineTo(ridgeL.x, ridgeL.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#0e131b";
     ctx.lineWidth = 2;
-    for (var ry = y + 18; ry < y + h * 0.5; ry += 10) {
+    ctx.stroke();
+
+    // Slate shingle rows
+    ctx.strokeStyle = "rgba(12, 18, 28, 0.55)";
+    ctx.lineWidth = 1;
+    for (var sr = 1; sr <= 4; sr++) {
+      var f = sr / 5;
       ctx.beginPath();
-      ctx.moveTo(x + 14, ry);
-      ctx.lineTo(x + w - 14, ry);
+      ctx.moveTo(eL.x + (ridgeL.x - eL.x) * f, eL.y + (ridgeL.y - eL.y) * f);
+      ctx.lineTo(eR.x + (ridgeR.x - eR.x) * f, eR.y + (ridgeR.y - eR.y) * f);
       ctx.stroke();
     }
 
-    // Wooden door
-    var dx = b.doorTx * ts + 6;
-    var dy = b.doorTy * ts + 6;
-    ctx.fillStyle = "#291408";
-    ctx.fillRect(dx, dy, ts - 12, ts - 6);
-    ctx.fillStyle = "#92400e";
-    ctx.fillRect(dx + 3, dy + 3, ts - 18, ts - 10);
-    ctx.fillStyle = "#facc15";
-    ctx.fillRect(dx + ts - 20, dy + 16, 4, 4);
-
-    // Hanging "Shop" sign
-    if (b.sign) {
-      var sx = dx - 44;
-      var sy = dy + 4;
-      ctx.fillStyle = "#291408";
-      ctx.fillRect(sx, sy, 38, 22);
-      ctx.fillStyle = "#d97706";
-      ctx.strokeStyle = "#fef08a";
-      ctx.lineWidth = 1;
-      ctx.fillRect(sx + 2, sy + 2, 34, 18);
-      ctx.strokeRect(sx + 2, sy + 2, 34, 18);
-      ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
+    // Engraved gothic wooden Inn sign mounted high on the slate roof gable above Innkeeper
+    if (bld.sign) {
+      var signX = (eL.x + eR.x) * 0.5;
+      var signY = (eL.y + ridgeL.y) * 0.5 - 4 * sc;
+      ctx.fillStyle = "#1a1715";
+      ctx.fillRect(signX - 32 * sc, signY - 8 * sc, 64 * sc, 15 * sc);
+      ctx.strokeStyle = "#a3834a";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(signX - 32 * sc, signY - 8 * sc, 64 * sc, 15 * sc);
+      ctx.font = "700 " + Math.max(9, Math.round(10 * sc)) + "px Georgia, serif";
+      ctx.fillStyle = "#e8dcc4";
       ctx.textAlign = "center";
-      ctx.fillStyle = "#1c1917";
-      ctx.fillText(b.sign, sx + 19, sy + 14);
+      ctx.fillText("INN & SHOP", signX, signY + 3 * sc);
     }
   };
 
-  // --- ACTORS (4-DIRECTIONAL SPRITES) ---
-  TileWorldCanvasRenderer.prototype._drawHeroActor = function (ctx, partyState, act, ts) {
-    var tmpl = RPG.Data.HEROES[act.heroId];
-    if (!tmpl) return;
-    var sprite = RPG.Render.Sprites.getDirectionalHeroSprite(tmpl.spriteKey, tmpl.palette, act.facing, act.frame);
-    var scale = ts >= 40 ? 2.6 : 2.1;
-    var w = sprite ? sprite.width * scale : ts;
-    var h = sprite ? sprite.height * scale : ts;
+  TileWorldCanvasRenderer.prototype._drawForegroundGothicArch = function (ctx, wx, wy, ts, isDungeon) {
+    var leftB = this.camera.project(wx - ts * 1.15, wy, 0);
+    var rightB = this.camera.project(wx + ts * 1.15, wy, 0);
+    var leftT = this.camera.project(wx - ts * 1.15, wy, 48);
+    var rightT = this.camera.project(wx + ts * 1.15, wy, 48);
+    var sc = leftB.scale;
+    var pillarW = 14 * sc;
+    var flicker = 0.85 + Math.sin(this.time * 8.4) * 0.15;
 
-    ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
-    ctx.beginPath();
-    ctx.ellipse(act.x, act.y + ts * 0.3, w * 0.34, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (sprite) {
-      ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sprite, Math.round(act.x - w / 2), Math.round(act.y - h / 2 - 4), w, h);
-      ctx.restore();
-    }
-  };
-
-  TileWorldCanvasRenderer.prototype._drawNpcActor = function (ctx, act, ts) {
-    var npc = act.data;
-    var sprite = RPG.Render.Sprites.getDirectionalHeroSprite("npc_" + npc.id, npc.palette, act.facing, 0);
-    var scale = 2.6;
-    var w = sprite ? sprite.width * scale : ts;
-    var h = sprite ? sprite.height * scale : ts;
-
-    ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
-    ctx.beginPath();
-    ctx.ellipse(act.x, act.y + ts * 0.3, w * 0.34, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (sprite) {
-      ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sprite, Math.round(act.x - w / 2), Math.round(act.y - h / 2 - 4), w, h);
-      ctx.restore();
-    }
-
-    ctx.font = "600 10px 'Segoe UI', system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(9, 13, 22, 0.9)";
-    ctx.strokeText(npc.name, act.x, act.y - h / 2 - 6);
-    ctx.fillStyle = npc.kind === "inn" ? "#86efac" : "#e2e8f0";
-    ctx.fillText(npc.name, act.x, act.y - h / 2 - 6);
-  };
-
-  TileWorldCanvasRenderer.prototype._drawMonsterActor = function (ctx, act, ts, isDebug) {
-    var mon = act.data;
-    var sprite = RPG.Render.Sprites.getDirectionalEnemySprite(mon.spriteKey, act.facing, act.frame);
-    var scale = mon.stationary ? 2.8 : 2.4;
-    var w = sprite ? sprite.width * scale : ts;
-    var h = sprite ? sprite.height * scale : ts;
-
-    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
-    ctx.beginPath();
-    ctx.ellipse(act.x, act.y + ts * 0.32, w * 0.38, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (sprite) {
-      ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sprite, Math.round(act.x - w / 2), Math.round(act.y - h / 2 - 2), w, h);
-      ctx.restore();
-    }
-
-    if (isDebug) {
-      ctx.font = "700 9px monospace";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fca5a5";
-      ctx.fillText(mon.facing.toUpperCase() + " (" + mon.tx + "," + mon.ty + ")", act.x, act.y - h / 2 - 4);
-    }
-  };
-
-  TileWorldCanvasRenderer.prototype._drawOverworldClouds = function (ctx) {
     ctx.save();
-    for (var i = 0; i < this._clouds.length; i++) {
-      var c = this._clouds[i];
-      var grad = ctx.createRadialGradient(c.x, c.y, 8, c.x, c.y, c.w * 0.55);
-      grad.addColorStop(0, "rgba(255, 255, 255, 0.24)");
-      grad.addColorStop(0.6, "rgba(241, 245, 249, 0.12)");
-      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    // Long directional shadow across the exit cobbles
+    ctx.fillStyle = "rgba(6, 9, 14, 0.42)";
+    ctx.fillRect(leftB.x - pillarW * 0.5, leftB.y - 4 * sc, (rightB.x - leftB.x) + pillarW, 9 * sc);
+
+    // Stone arch pillars
+    ctx.fillStyle = isDungeon ? "#333d4c" : "#444e5e";
+    ctx.fillRect(leftB.x - pillarW * 0.5, leftT.y, pillarW, leftB.y - leftT.y);
+    ctx.fillRect(rightB.x - pillarW * 0.5, rightT.y, pillarW, rightB.y - rightT.y);
+    ctx.strokeStyle = "#10141c";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(leftB.x - pillarW * 0.5, leftT.y, pillarW, leftB.y - leftT.y);
+    ctx.strokeRect(rightB.x - pillarW * 0.5, rightT.y, pillarW, rightB.y - rightT.y);
+
+    // Pointed gothic stone arch span overhead
+    var midX = (leftT.x + rightT.x) * 0.5;
+    var archPeakY = leftT.y - 16 * sc;
+    ctx.strokeStyle = isDungeon ? "#3f4a5c" : "#515e72";
+    ctx.lineWidth = 9 * sc;
+    ctx.beginPath();
+    ctx.moveTo(leftT.x, leftT.y + 4 * sc);
+    ctx.quadraticCurveTo(midX, archPeakY, rightT.x, rightT.y + 4 * sc);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#0f131b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Hanging wrought-iron amber lanterns under arch
+    var lPts = [leftT.x + 12 * sc, rightT.x - 12 * sc];
+    for (var i = 0; i < lPts.length; i++) {
+      ctx.fillStyle = "#11151d";
+      ctx.fillRect(lPts[i] - 3 * sc, leftT.y + 4 * sc, 6 * sc, 9 * sc);
+      ctx.fillStyle = "rgba(251, 191, 36, " + flicker.toFixed(2) + ")";
+      ctx.fillRect(lPts[i] - 2 * sc, leftT.y + 6 * sc, 4 * sc, 5 * sc);
+    }
+    ctx.restore();
+  };
+
+  TileWorldCanvasRenderer.prototype._drawMossyWell = function (ctx, wx, wy, ts) {
+    var base = this.camera.project(wx, wy, 0);
+    var sc = base.scale;
+    ctx.fillStyle = "rgba(7, 10, 14, 0.48)";
+    ctx.beginPath();
+    ctx.ellipse(base.x + 3 * sc, base.y + 2 * sc, 15 * sc, 6 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stone cylinder
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(base.x - 11 * sc, base.y - 11 * sc, 22 * sc, 12 * sc);
+    ctx.fillStyle = "#16293d";
+    ctx.beginPath();
+    ctx.ellipse(base.x, base.y - 11 * sc, 10 * sc, 4 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Small slate roof canopy
+    ctx.fillStyle = "#3b2c23";
+    ctx.fillRect(base.x - 10 * sc, base.y - 26 * sc, 2.5 * sc, 16 * sc);
+    ctx.fillRect(base.x + 7.5 * sc, base.y - 26 * sc, 2.5 * sc, 16 * sc);
+    ctx.fillStyle = "#263242";
+    ctx.beginPath();
+    ctx.moveTo(base.x - 15 * sc, base.y - 23 * sc);
+    ctx.lineTo(base.x, base.y - 33 * sc);
+    ctx.lineTo(base.x + 15 * sc, base.y - 23 * sc);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#0e131b";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  };
+
+  // =========================================================================
+  // UPRIGHT 2.5D BILLBOARD ACTORS (Heroes, NPCs, Scary Undead Monsters)
+  // =========================================================================
+  TileWorldCanvasRenderer.prototype._drawActorBillboard = function (ctx, spriteKey, dir, frame, palette, wx, wy, ts, nameTag, isLeader) {
+    var base = this.camera.project(wx, wy, 0);
+    var sc = base.scale;
+    var sprite = RPG.Render.Sprites.getDirectionalSprite(spriteKey, dir, frame, palette);
+    var drawW = (ts * 1.12) * sc;
+    var drawH = drawW * (sprite ? sprite.height / sprite.width : 1.25);
+
+    // Grounded directional shadow (Octopath / 2.5D style)
+    ctx.fillStyle = "rgba(5, 8, 12, 0.56)";
+    ctx.beginPath();
+    ctx.ellipse(base.x + 2 * sc, base.y + 1 * sc, drawW * 0.34, drawW * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle warm iron-gold ring under the single lead hero on overworld for readability
+    if (isLeader) {
+      ctx.strokeStyle = "rgba(201, 162, 94, 0.35)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y + 1 * sc, drawW * 0.4, drawW * 0.17, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (sprite) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sprite, Math.round(base.x - drawW * 0.5), Math.round(base.y - drawH + 4 * sc), Math.round(drawW), Math.round(drawH));
+      ctx.restore();
+    }
+
+    if (nameTag) {
+      ctx.save();
+      ctx.font = "600 " + Math.max(9, Math.round(10 * sc)) + "px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(14, 17, 24, 0.84)";
+      var w2 = Math.ceil(ctx.measureText(nameTag).width) + 10;
+      ctx.fillRect(base.x - w2 * 0.5, base.y - drawH - 13 * sc, w2, 14);
+      ctx.strokeStyle = "rgba(163, 131, 74, 0.6)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(base.x - w2 * 0.5, base.y - drawH - 13 * sc, w2, 14);
+      ctx.fillStyle = "#e8dcc4";
+      ctx.fillText(nameTag, base.x, base.y - drawH - 3 * sc);
+      ctx.restore();
+    }
+  };
+
+  TileWorldCanvasRenderer.prototype._drawMonsterBillboard = function (ctx, mon, wx, wy, ts, frame, isBoss) {
+    var base = this.camera.project(wx, wy, 0);
+    var sc = base.scale;
+    var sprite = RPG.Render.Sprites.getDirectionalSprite(mon.spriteKey, mon.facing, frame);
+    var sizeMul = isBoss ? 1.55 : 1.15;
+    var drawW = (ts * sizeMul) * sc;
+    var drawH = drawW * (sprite ? sprite.height / sprite.width : 1.06);
+
+    // Eerie crimson shadow ring for menacing undead monsters
+    ctx.fillStyle = isBoss ? "rgba(127, 29, 29, 0.55)" : "rgba(5, 8, 12, 0.58)";
+    ctx.beginPath();
+    ctx.ellipse(base.x + 2 * sc, base.y + 1 * sc, drawW * 0.36, drawW * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (sprite) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sprite, Math.round(base.x - drawW * 0.5), Math.round(base.y - drawH + 5 * sc), Math.round(drawW), Math.round(drawH));
+      ctx.restore();
+    }
+
+    if (isBoss) {
+      ctx.save();
+      ctx.font = "700 10px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(42, 10, 16, 0.9)";
+      var bw = Math.ceil(ctx.measureText(mon.label).width) + 12;
+      ctx.fillRect(base.x - bw * 0.5, base.y - drawH - 13 * sc, bw, 15);
+      ctx.strokeStyle = "#b91c1c";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(base.x - bw * 0.5, base.y - drawH - 13 * sc, bw, 15);
+      ctx.fillStyle = "#fecaca";
+      ctx.fillText(mon.label, base.x, base.y - drawH - 2 * sc);
+      ctx.restore();
+    }
+  };
+
+  // =========================================================================
+  // LIGHTING, WEATHER, TAP OVERLAYS & DIALOGUE
+  // =========================================================================
+  TileWorldCanvasRenderer.prototype._drawPointLights = function (ctx, lights) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < lights.length; i++) {
+      var L = lights[i];
+      var p = this.camera.project(L.wx, L.wy, L.wz || 0);
+      var flick = 0.92 + Math.sin(this.time * 7.5 + i * 2.1) * 0.08;
+      var r = L.radius * p.scale * flick;
+      var grad = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, r);
+      grad.addColorStop(0, "rgba(" + L.color + ", " + (L.intensity * flick).toFixed(3) + ")");
+      grad.addColorStop(0.45, "rgba(" + L.color + ", " + (L.intensity * 0.35 * flick).toFixed(3) + ")");
+      grad.addColorStop(1, "rgba(" + L.color + ", 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.ellipse(c.x, c.y, c.w * 0.58, c.h * 0.58, 0, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
       ctx.fill();
+    }
+    ctx.restore();
+  };
+
+  TileWorldCanvasRenderer.prototype._drawWeatherAndAtmosphere = function (ctx, world) {
+    var isDungeon = world.currentMap && world.currentMap.theme === "dungeon";
+    ctx.save();
+
+    // 1. Subtle drifting gothic mist bands
+    for (var m = 0; m < this._mistBands.length; m++) {
+      var b = this._mistBands[m];
+      var mg = ctx.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.w * 0.55);
+      var mistColor = isDungeon ? "115, 135, 165" : "150, 178, 198";
+      mg.addColorStop(0, "rgba(" + mistColor + ", " + b.alpha.toFixed(3) + ")");
+      mg.addColorStop(1, "rgba(" + mistColor + ", 0)");
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.ellipse(b.x, b.y, b.w * 0.55, b.h * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Gentle diagonal drizzle outdoors; glowing ash/embers inside Sinistral Peak dungeon
+    if (!isDungeon) {
+      ctx.lineWidth = 1;
+      for (var i = 0; i < this._rainDrops.length; i++) {
+        var r = this._rainDrops[i];
+        ctx.strokeStyle = "rgba(186, 212, 232, " + r.alpha.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.moveTo(r.x, r.y);
+        ctx.lineTo(r.x - r.len * 0.22, r.y + r.len);
+        ctx.stroke();
+      }
+    } else {
+      for (var e = 0; e < this._embers.length; e++) {
+        var em = this._embers[e];
+        ctx.fillStyle = "rgba(251, 146, 60, 0.34)";
+        ctx.beginPath();
+        ctx.arc(em.x, em.y, em.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3. Subtle HD-2D moonlit edge vignette + soft top horizon mist
+    var topFade = ctx.createLinearGradient(0, 0, 0, 44);
+    topFade.addColorStop(0, "rgba(7, 11, 18, 0.45)");
+    topFade.addColorStop(1, "rgba(7, 11, 18, 0)");
+    ctx.fillStyle = topFade;
+    ctx.fillRect(0, 0, this.width, 44);
+
+    var vig = ctx.createRadialGradient(
+      this.width * 0.5, this.height * 0.5, this.height * 0.42,
+      this.width * 0.5, this.height * 0.5, this.width * 0.66
+    );
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(5, 7, 12, 0.48)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    ctx.restore();
+  };
+
+  TileWorldCanvasRenderer.prototype._drawTapPathOverlay = function (ctx, world, ts) {
+    var pathTiles = world.autoPathTiles || [];
+    ctx.save();
+    for (var i = 0; i < pathTiles.length; i++) {
+      var pt = pathTiles[i];
+      var p = this.camera.project((pt.tx + 0.5) * ts, (pt.ty + 0.5) * ts, 1);
+      var isLast = i === pathTiles.length - 1;
+      if (isLast) {
+        ctx.strokeStyle = "rgba(201, 162, 94, 0.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 10 * p.scale, 6 * p.scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "rgba(201, 162, 94, 0.52)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5 * p.scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (world.tapIndicator && world.tapIndicator.timer > 0) {
+      var ind = world.tapIndicator;
+      var ip = this.camera.project((ind.tx + 0.5) * ts, (ind.ty + 0.5) * ts, 1);
+      var alpha = Math.min(1, ind.timer * 2.4);
+      ctx.strokeStyle = ind.kind === "blocked"
+        ? "rgba(239, 68, 68, " + alpha.toFixed(2) + ")"
+        : "rgba(201, 162, 94, " + alpha.toFixed(2) + ")";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(ip.x, ip.y, 12 * ip.scale, 7 * ip.scale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  TileWorldCanvasRenderer.prototype._drawToasts = function (ctx, world, ts) {
+    var list = world.toasts || [];
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = "700 13px Georgia, serif";
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      var p = this.camera.project((t.tx + 0.5) * ts, (t.ty + 0.2) * ts, 30 + t.age * 24);
+      var alpha = Math.max(0, 1 - t.age / t.duration);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = "rgba(7, 9, 13, 0.9)";
+      ctx.lineWidth = 3;
+      ctx.strokeText(t.text, p.x, p.y);
+      ctx.fillStyle = t.color || "#e8dcc4";
+      ctx.fillText(t.text, p.x, p.y);
     }
     ctx.restore();
   };
 
   TileWorldCanvasRenderer.prototype._drawDialogBox = function (ctx, dialog) {
-    var pad = 22;
-    var h = 76;
-    var w = this.width - pad * 2;
-    var y = this.height - h - 14;
+    var w = this.width - 80;
+    var h = 88;
+    var x = 40;
+    var y = this.height - h - 18;
     ctx.save();
-    ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
-    ctx.fillRect(pad, y, w, h);
-    ctx.strokeStyle = "#38bdf8";
+    ctx.fillStyle = "rgba(14, 17, 23, 0.95)";
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "#8a6d3b";
     ctx.lineWidth = 2;
-    ctx.strokeRect(pad, y, w, h);
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(201, 162, 94, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
 
-    ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#fde047";
+    ctx.font = "700 14px Georgia, serif";
+    ctx.fillStyle = "#d9b46c";
     ctx.textAlign = "left";
-    ctx.fillText(dialog.speaker, pad + 14, y + 22);
+    ctx.fillText(dialog.speaker, x + 18, y + 26);
 
-    ctx.font = "500 13px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillStyle = "#f1f5f9";
-    ctx.fillText(dialog.text, pad + 14, y + 46);
+    ctx.font = "400 13px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillStyle = "#e2ddd3";
+    ctx.fillText(dialog.text, x + 18, y + 50, w - 36);
 
-    ctx.font = "600 10px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "600 11px Georgia, serif";
     ctx.fillStyle = "#94a3b8";
     ctx.textAlign = "right";
-    ctx.fillText("[E / Space] Close", pad + w - 12, y + h - 10);
-    ctx.restore();
-  };
-
-  TileWorldCanvasRenderer.prototype._drawTapPathOverlay = function (ctx, world, ts) {
-    ctx.save();
-    var tiles = world.autoPathTiles || [];
-    if (tiles.length > 0) {
-      ctx.fillStyle = "rgba(56, 189, 248, 0.55)";
-      for (var i = 0; i < tiles.length; i++) {
-        var pt = tiles[i];
-        var cx = (pt.tx + 0.5) * ts;
-        var cy = (pt.ty + 0.5) * ts;
-        ctx.beginPath();
-        ctx.arc(cx, cy, i === tiles.length - 1 ? 4.2 : 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      var last = tiles[tiles.length - 1];
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(last.tx * ts + 2, last.ty * ts + 2, ts - 4, ts - 4);
-    }
-
-    if (world.tapIndicator) {
-      var ti = world.tapIndicator;
-      var alpha = Math.min(1, ti.timer * 2.2);
-      ctx.globalAlpha = Math.max(0, alpha);
-      ctx.strokeStyle = ti.kind === "blocked" ? "#f87171" : "#fde047";
-      ctx.fillStyle = ti.kind === "blocked" ? "rgba(239, 68, 68, 0.22)" : "rgba(250, 204, 21, 0.16)";
-      ctx.lineWidth = 2;
-      ctx.fillRect(ti.tx * ts + 2, ti.ty * ts + 2, ts - 4, ts - 4);
-      ctx.strokeRect(ti.tx * ts + 2, ti.ty * ts + 2, ts - 4, ts - 4);
-    }
+    ctx.fillText("Click or press E / Space to continue", x + w - 16, y + h - 12);
     ctx.restore();
   };
 
   TileWorldCanvasRenderer.prototype._drawDebugTileOverlay = function (ctx, world, m, ts) {
     ctx.save();
-    ctx.lineWidth = 1;
     for (var ty = 0; ty < m.rows; ty++) {
       for (var tx = 0; tx < m.cols; tx++) {
-        var px = tx * ts;
-        var py = ty * ts;
         var ch = m.grid[ty][tx];
+        var p0 = this.camera.project(tx * ts, ty * ts, 0);
+        var p1 = this.camera.project((tx + 1) * ts, (ty + 1) * ts, 0);
+        var w = p1.x - p0.x;
+        var h = p1.y - p0.y;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(p0.x, p0.y, w, h);
 
-        // Grid line
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-        ctx.strokeRect(px + 0.5, py + 0.5, ts - 1, ts - 1);
-
-        // Collision block tint
         if (!world.isTileWalkable(tx, ty)) {
-          ctx.fillStyle = "rgba(239, 68, 68, 0.16)";
-          ctx.fillRect(px + 1, py + 1, ts - 2, ts - 2);
-        }
-
-        // Wild encounter zone tint on Overworld
-        if (world.areaType === "overworld" && m.wildTiles && m.wildTiles[ch]) {
-          ctx.fillStyle = "rgba(192, 132, 252, 0.24)";
-          ctx.fillRect(px + 1, py + 1, ts - 2, ts - 2);
+          ctx.fillStyle = "rgba(239, 68, 68, 0.2)";
+          ctx.fillRect(p0.x, p0.y, w, h);
+        } else if (world.areaType === "overworld" && m.wildTiles && m.wildTiles[ch]) {
+          ctx.fillStyle = "rgba(250, 204, 21, 0.18)";
+          ctx.fillRect(p0.x, p0.y, w, h);
         }
       }
     }
@@ -894,44 +2048,36 @@
   };
 
   TileWorldCanvasRenderer.prototype._drawDebugHud = function (ctx, world) {
-    var leader = world.getLeader();
-    var terrain = world.getCurrentTerrainInfo();
+    var l = world.getLeader();
+    var pitch = this.getEffectivePitch(world);
     var text =
-      "DEBUG VIEW (FLAT) | " + world.areaType.toUpperCase() +
-      " | " + world.currentMap.name +
-      " | TILE (" + leader.tx + "," + leader.ty + ")" +
-      " | DIR: " + leader.facing.toUpperCase() +
-      " | " + terrain.label +
+      "DEBUG FLAT | AREA: " + world.currentMap.name.toUpperCase() +
+      " | TILE: (" + l.tx + "," + l.ty + ")" +
+      " | PITCH: " + Math.round(pitch) + "°" +
+      " | FOLLOWERS: " + (world.shouldRenderPartyFollowers() ? "ON (Village)" : "OFF (Single Hero)") +
       " | FPS: " + this.fps;
-
     ctx.save();
     ctx.font = "600 11px monospace";
-    var boxW = Math.ceil(ctx.measureText(text).width) + 18;
+    var bw = Math.ceil(ctx.measureText(text).width) + 18;
     ctx.fillStyle = "rgba(9, 13, 22, 0.86)";
-    ctx.fillRect(8, 8, boxW, 22);
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-    ctx.strokeRect(8, 8, boxW, 22);
-    ctx.fillStyle = "#7dd3fc";
+    ctx.fillRect(8, 8, bw, 22);
+    ctx.strokeStyle = "rgba(201, 162, 94, 0.6)";
+    ctx.strokeRect(8, 8, bw, 22);
+    ctx.fillStyle = "#e8dcc4";
     ctx.textAlign = "left";
     ctx.fillText(text, 16, 23);
     ctx.restore();
   };
 
-  TileWorldCanvasRenderer.prototype._drawBattleTransition = function (ctx, cx, cy, progress) {
+  TileWorldCanvasRenderer.prototype._drawBattleTransition = function (ctx, progress) {
     ctx.save();
+    var alpha = Math.min(1, progress * 1.45);
+    ctx.fillStyle = "rgba(8, 6, 10, " + alpha.toFixed(2) + ")";
+    ctx.fillRect(0, 0, this.width, this.height);
     if (progress < 0.35) {
-      var flash = Math.sin((progress / 0.35) * Math.PI) * 0.75;
-      ctx.fillStyle = "rgba(255, 255, 255, " + flash.toFixed(2) + ")";
+      var flash = (0.35 - progress) / 0.35;
+      ctx.fillStyle = "rgba(220, 38, 38, " + (flash * 0.35).toFixed(2) + ")";
       ctx.fillRect(0, 0, this.width, this.height);
-    } else {
-      var t = (progress - 0.35) / 0.65;
-      var maxR = Math.hypot(this.width, this.height);
-      var r = Math.max(0, maxR * (1 - t));
-      ctx.fillStyle = "#060913";
-      ctx.beginPath();
-      ctx.rect(0, 0, this.width, this.height);
-      ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
-      ctx.fill("evenodd");
     }
     ctx.restore();
   };

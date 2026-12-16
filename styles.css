@@ -1,16 +1,19 @@
 :root {
-  --bg: #0b0f19;
-  --surface: #111827;
-  --surface-2: #1a2335;
-  --border: #28354d;
-  --border-hi: #3b4f70;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --ip: #f59e0b;
-  --hp: #22c55e;
-  --mp: #38bdf8;
-  --danger: #ef4444;
+  --bg: #08090c;
+  --surface: #14171d;
+  --surface-2: #1c2028;
+  --iron-top: #262b35;
+  --iron-bot: #12151b;
+  --border: #4a3f2f;
+  --border-hi: #8c6f3e;
+  --brass: #c9a25e;
+  --text: #e7dfd0;
+  --muted: #98938a;
+  --accent: #c9a25e;
+  --ip: #d4a34a;
+  --hp: #2d7a46;
+  --mp: #3b6ea5;
+  --danger: #b91c1c;
 }
 
 * {
@@ -20,11 +23,13 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse at top, #141922 0%, #090b0f 65%, #050608 100%);
   color: var(--text);
-  font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: 14px;
   line-height: 1.4;
+  min-height: 100vh;
 }
 
 .app-shell {
@@ -37,7 +42,7 @@ html, body {
   position: relative;
 }
 
-/* Completely separate World (clean SNES) vs Combat UI */
+/* Completely separate World vs Combat UI */
 .app-shell.mode-world .combat-only {
   display: none !important;
 }
@@ -46,22 +51,47 @@ html, body {
   display: none !important;
 }
 
-/* Main Top Bar Shell */
+/* =========================================================================
+   GOTHIC FORGED-IRON & CARVED-STONE TOP MENUBAR
+   ========================================================================= */
 .main-bar-shell {
   position: relative;
   z-index: 30;
 }
 
 .main-bar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 9px 16px;
+  background:
+    linear-gradient(180deg, #252932 0%, #171a21 48%, #101218 100%);
+  border: 2px solid #5c4b32;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(212, 175, 108, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    inset 0 0 0 3px rgba(10, 12, 16, 0.72),
+    0 6px 18px rgba(0, 0, 0, 0.68);
 }
+
+/* Forged brass corner rivets on the gothic menubar */
+.main-bar::before,
+.main-bar::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 6px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 3px 3px, #c9a25e 0, #6c532c 2.2px, transparent 2.8px),
+    radial-gradient(circle at 3px calc(100% - 3px), #c9a25e 0, #6c532c 2.2px, transparent 2.8px);
+}
+.main-bar::before { left: 4px; }
+.main-bar::after { right: 4px; }
 
 .bar-left {
   display: flex;
@@ -73,25 +103,37 @@ html, body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   white-space: nowrap;
 }
 
 .brand h1 {
   margin: 0;
-  font-size: 15px;
+  font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e6d3ad;
+  text-shadow:
+    0 1px 0 #3f2f17,
+    0 2px 6px rgba(0, 0, 0, 0.92);
 }
 
+/* Angular dark-iron engraved crest plaque (replaces rounded SaaS pill) */
 .location-pill {
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #bae6fd;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #1b2029 0%, #0e1116 100%);
+  border: 1px solid #745e3c;
+  box-shadow:
+    inset 0 1px 0 rgba(201, 162, 94, 0.25),
+    inset 0 0 8px rgba(0, 0, 0, 0.7);
+  color: #d6c5a3;
 }
 
 .game-nav {
@@ -101,87 +143,101 @@ html, body {
   flex-wrap: wrap;
 }
 
+/* Carved dark-iron & tarnished brass plate buttons */
 .nav-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  border-radius: 6px;
-  padding: 5px 10px;
+  gap: 6px;
+  border-radius: 2px;
+  padding: 5px 11px;
   cursor: pointer;
-  font-weight: 600;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
   font-size: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  transition: background 0.12s, border-color 0.12s;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #272c36 0%, #181b22 100%);
+  border: 1px solid #5d4d35;
+  box-shadow:
+    inset 0 1px 0 rgba(218, 185, 122, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.75),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+  color: #e5dcc9;
+  transition: background 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
 }
 
 .nav-btn:hover {
-  border-color: var(--accent);
-  background: #22304a;
+  border-color: var(--brass);
+  background: linear-gradient(180deg, #333945 0%, #1e222b 100%);
+  color: #f6e7c6;
+  box-shadow:
+    inset 0 1px 0 rgba(235, 200, 130, 0.35),
+    0 0 8px rgba(201, 162, 94, 0.24);
 }
 
 .nav-btn.is-planned {
-  color: #cbd5e1;
-  border-style: dashed;
+  color: #ada699;
+  border-color: #463c2d;
 }
 
 .nav-btn.is-flee {
-  background: rgba(239, 68, 68, 0.14);
-  border-color: rgba(248, 113, 113, 0.45);
-  color: #fecaca;
+  background: linear-gradient(180deg, #4b161b 0%, #2a0c0f 100%);
+  border-color: #9f2d34;
+  color: #f8d4d4;
 }
 
 .nav-btn.is-flee:hover {
-  background: rgba(239, 68, 68, 0.25);
-  border-color: #f87171;
+  background: linear-gradient(180deg, #651c22 0%, #3a1014 100%);
+  border-color: #dc2626;
 }
 
 .nav-kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 10px;
   font-weight: 700;
   padding: 0 4px;
-  border-radius: 3px;
-  background: #0b1120;
-  border: 1px solid var(--border-hi);
-  color: var(--muted);
+  border-radius: 1px;
+  background: #0b0d12;
+  border: 1px solid #594a34;
+  color: #c9a25e;
 }
 
-/* Visibly separate Dev Tools cluster + small version tag below */
+/* Visibly separate forged-iron Dev Tools cluster + small version tag below */
 .dev-cluster {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding-left: 12px;
-  border-left: 1px solid var(--border-hi);
+  padding-left: 14px;
+  border-left: 2px groove #5c4b32;
   flex-shrink: 0;
 }
 
 .dev-btn {
-  border-radius: 5px;
-  padding: 3px 12px;
+  border-radius: 2px;
+  padding: 3px 13px;
   cursor: pointer;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: rgba(148, 163, 184, 0.12);
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  color: #cbd5e1;
+  background: linear-gradient(180deg, #272b34 0%, #15181e 100%);
+  border: 1px solid #6b583a;
+  box-shadow: inset 0 1px 0 rgba(201, 162, 94, 0.24);
+  color: #d7ccb6;
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
 
 .dev-btn:hover, .dev-btn.is-debug-on {
-  background: rgba(245, 158, 11, 0.18);
-  border-color: #f59e0b;
+  background: linear-gradient(180deg, #47371f 0%, #271e11 100%);
+  border-color: var(--brass);
   color: #fef3c7;
 }
 
 .dev-version {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 9px;
-  color: var(--muted);
+  color: #9e9585;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -209,10 +265,8 @@ html, body {
 
 .app-shell.mode-battle .main-bar {
   width: 100%;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
   border-top: none;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
   max-height: 0;
   padding-top: 0;
   padding-bottom: 0;
@@ -229,48 +283,51 @@ html, body {
   gap: 6px;
   pointer-events: auto;
   margin-top: 0;
-  padding: 4px 14px 5px;
-  border-radius: 0 0 8px 8px;
-  border: 1px solid var(--border-hi);
+  padding: 4px 16px 5px;
+  border-radius: 0 0 3px 3px;
+  border: 1px solid #6e5939;
   border-top: none;
-  background: rgba(17, 24, 39, 0.96);
-  color: #e2e8f0;
+  background: linear-gradient(180deg, #21252e 0%, #12151b 100%);
+  color: #e4d8c0;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.05em;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   transition: background 0.12s, border-color 0.12s;
 }
 
 .app-shell.mode-battle .combat-bar-handle:hover {
-  border-color: var(--accent);
-  background: #1e293b;
+  border-color: var(--brass);
+  background: linear-gradient(180deg, #2e3440 0%, #191d25 100%);
 }
 
 .handle-kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 9px;
   padding: 0 4px;
-  border-radius: 3px;
-  background: #0b1120;
-  border: 1px solid var(--border-hi);
-  color: var(--muted);
+  border-radius: 1px;
+  background: #0b0d12;
+  border: 1px solid #594a34;
+  color: var(--brass);
 }
 
 /* Hovering the protruding handle OR toggling pinned via Tab expands the full Main Bar */
 .app-shell.mode-battle .main-bar-shell:hover .main-bar,
 .app-shell.mode-battle .main-bar-shell.is-expanded .main-bar {
   max-height: 110px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  border-width: 1px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  border-width: 2px;
   opacity: 1;
   pointer-events: auto;
 }
 
 .app-shell.mode-battle .main-bar-shell:hover .combat-bar-handle,
 .app-shell.mode-battle .main-bar-shell.is-expanded .combat-bar-handle {
-  border-color: var(--accent);
+  border-color: var(--brass);
 }
 
 .app-shell.mode-battle .main-bar-shell:hover .handle-grip,
@@ -283,16 +340,21 @@ html, body {
   transition: transform 0.18s ease;
 }
 
-/* Clean SNES World/Instance Slim Bottom Strip */
+/* =========================================================================
+   GOTHIC CARVED-STONE WORLD/INSTANCE STATUS STRIP
+   ========================================================================= */
 .world-status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 7px 14px;
+  background: linear-gradient(180deg, #1b1e26 0%, #101218 100%);
+  border: 2px solid #4e402c;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(201, 162, 94, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.55);
   font-size: 12px;
   flex-wrap: wrap;
 }
@@ -305,27 +367,29 @@ html, body {
 }
 
 .terrain-badge {
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 4px;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: 1px;
   white-space: nowrap;
 }
 
 .terrain-badge.is-safe {
-  background: rgba(34, 197, 94, 0.16);
-  border: 1px solid rgba(74, 222, 128, 0.45);
-  color: #bbf7d0;
+  background: linear-gradient(180deg, #1e3124 0%, #121e16 100%);
+  border: 1px solid #527358;
+  color: #cfe3c8;
 }
 
 .terrain-badge.is-wild {
-  background: rgba(168, 85, 247, 0.2);
-  border: 1px solid rgba(192, 132, 252, 0.55);
-  color: #e9d5ff;
+  background: linear-gradient(180deg, #46171d 0%, #260b0f 100%);
+  border: 1px solid #9e353d;
+  color: #f3c8c8;
 }
 
 .world-last-log {
-  color: #cbd5e1;
+  color: #cfc8ba;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -343,41 +407,43 @@ select, button {
 }
 
 .select-input {
-  background: var(--surface-2);
+  background: #14171f;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 2px;
   padding: 5px 8px;
   font-size: 12px;
 }
 
 .secondary-btn, .primary-btn, .link-btn {
-  border-radius: 6px;
-  padding: 5px 10px;
+  border-radius: 2px;
+  padding: 5px 11px;
   cursor: pointer;
-  font-weight: 600;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
   font-size: 12px;
   white-space: nowrap;
   transition: background 0.12s, border-color 0.12s;
 }
 
 .secondary-btn {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #252a34 0%, #161920 100%);
+  border: 1px solid #5d4d35;
+  color: #e6ddcb;
 }
 
 .secondary-btn:hover {
-  border-color: var(--border-hi);
-  background: #22304a;
+  border-color: var(--brass);
+  background: linear-gradient(180deg, #323845 0%, #1d212a 100%);
 }
 
 .primary-btn {
-  background: #0284c7;
-  border: 1px solid #38bdf8;
-  color: #ffffff;
+  background: linear-gradient(180deg, #745526 0%, #4b3516 100%);
+  border: 1px solid var(--brass);
+  color: #fdf4df;
 }
 
 .primary-btn:hover {
-  background: #0369a1;
+  background: linear-gradient(180deg, #8c672f 0%, #5c411c 100%);
 }
 
 .link-btn {
@@ -388,29 +454,30 @@ select, button {
 
 .link-btn:hover {
   color: var(--text);
-  border-color: var(--border-hi);
+  border-color: var(--brass);
 }
 
-/* Turn Order Strip */
+/* Gothic Turn Order Strip */
 .turn-bar {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 7px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: linear-gradient(180deg, #1b1f27 0%, #111319 100%);
+  border: 2px solid #4e402c;
+  border-radius: 2px;
   overflow-x: auto;
 }
 
 .round-badge {
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--muted);
+  color: var(--brass);
   white-space: nowrap;
-  padding-right: 8px;
-  border-right: 1px solid var(--border);
+  padding-right: 10px;
+  border-right: 1px solid #594932;
 }
 
 .turn-strip {
@@ -420,38 +487,42 @@ select, button {
 }
 
 .turn-pill {
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 12px;
   font-weight: 600;
   padding: 3px 9px;
-  border-radius: 4px;
+  border-radius: 1px;
   border: 1px solid var(--border);
   white-space: nowrap;
   opacity: 0.78;
 }
 
 .turn-pill.is-hero {
-  background: rgba(14, 116, 144, 0.2);
-  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(45, 76, 98, 0.28);
+  border-color: #547591;
 }
 
 .turn-pill.is-enemy {
-  background: rgba(153, 27, 27, 0.22);
-  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(127, 29, 29, 0.28);
+  border-color: #9b353c;
 }
 
 .turn-pill.is-active {
   opacity: 1;
-  border-color: #facc15;
-  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.4);
+  border-color: var(--brass);
+  box-shadow: 0 0 0 1px rgba(201, 162, 94, 0.45);
 }
 
-/* Arena Stage */
+/* Heavy Forged-Iron Arena Stage Frame */
 .stage-wrap {
   position: relative;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 2px solid #5c4b32;
+  border-radius: 2px;
   overflow: hidden;
-  background: #090d16;
+  background: #07090d;
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 162, 94, 0.22),
+    0 8px 26px rgba(0, 0, 0, 0.75);
 }
 
 #battle-canvas {
@@ -1327,10 +1398,103 @@ select, button {
   gap: 7px;
 }
 
+.dev-pitch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dev-pitch-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--brass);
+}
+
+/* Cohesive Gothic Forged-Iron Overrides for Combat Panels, Cards & Modals */
+.panel,
+.hero-card,
+.modal-window,
+.overlay-card {
+  background: linear-gradient(180deg, #1b1e26 0%, #101218 100%) !important;
+  border: 2px solid #52432e !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 1px 0 rgba(201, 162, 94, 0.18), 0 6px 20px rgba(0, 0, 0, 0.65);
+}
+
+.hero-card.is-active {
+  border-color: var(--brass) !important;
+  box-shadow: 0 0 0 1px rgba(201, 162, 94, 0.45), 0 0 14px rgba(201, 162, 94, 0.16);
+}
+
+.panel-title,
+.modal-header h2,
+.hero-name {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0.04em;
+  color: #e6d4b0;
+}
+
+.cmd-btn,
+.skill-row,
+.target-chip {
+  border-radius: 2px !important;
+  background: linear-gradient(180deg, #242933 0%, #161920 100%) !important;
+  border-color: #544530 !important;
+}
+
+.cmd-btn:hover,
+.skill-row:hover,
+.target-chip.is-chosen {
+  border-color: var(--brass) !important;
+  background: linear-gradient(180deg, #323743 0%, #1d2129 100%) !important;
+}
+
+.cmd-btn.is-flee-btn {
+  background: linear-gradient(180deg, #4b161b 0%, #2a0c0f 100%) !important;
+  border-color: #9e3138 !important;
+}
+
+/* Prevent accidental text selection highlighting on game HUD chrome */
+.main-bar,
+.world-status-bar,
+.turn-bar,
+.party-strip,
+.cmd-grid,
+.combat-bar-handle {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Compact battle layout so canvas + party strip + all 5 commands + footer fit in 780px viewports */
+.app-shell.mode-battle {
+  gap: 5px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.app-shell.mode-battle #battle-canvas {
+  max-height: 328px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.app-shell.mode-battle .hero-card {
+  padding: 4px 8px;
+  gap: 2px;
+}
+
+.app-shell.mode-battle .panel {
+  padding: 6px 10px;
+}
+
+.app-shell.mode-battle .cmd-btn {
+  padding: 5px 9px 5px 34px;
+}
+
 .footer-hint {
   text-align: center;
   font-size: 11px;
   color: var(--muted);
+  margin: 0;
 }
 
 @media (max-width: 820px) {

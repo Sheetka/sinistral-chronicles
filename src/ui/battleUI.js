@@ -953,12 +953,23 @@
       return '<button class="secondary-btn" data-dev-enc="' + enc.id + '">' + escapeHtml(enc.name) + "</button>";
     }).join("");
 
+    var wr = this.app.worldRenderer;
+    var curPitch = wr ? Math.round(wr.getEffectivePitch(this.app.world)) : 78;
+    var isPitchLocked = !wr || wr.cameraPitchOverride === null;
+
     this.els.devModalBody.innerHTML =
       '<p class="overlay-sub">Build: <code>' + escapeHtml(ver) + "</code></p>" +
       '<div class="dev-section">' +
         '<div class="section-label">Render Mode (Shortcut: V)</div>' +
         '<div class="dev-btn-grid">' +
-          '<button class="primary-btn" id="dev-toggle-view">Current: ' + (isDebug ? "Debug Flat (Switch to Diorama/SNES)" : "Normal / 2.5D Diorama (Switch to Debug Flat)") + "</button>" +
+          '<button class="primary-btn" id="dev-toggle-view">Current: ' + (isDebug ? "Debug Flat (Switch to Gothic 2.5D)" : "Gothic 2.5D (Switch to Debug Flat)") + "</button>" +
+        "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">2.5D Camera Tilt Preview — ' + (isPitchLocked ? "Locked Default (" + curPitch + "°)" : "Custom Tilt (" + curPitch + "°)") + '</div>' +
+        '<div class="dev-pitch-row">' +
+          '<input type="range" id="dev-pitch-slider" min="48" max="88" step="1" value="' + curPitch + '" />' +
+          '<button class="secondary-btn" id="dev-pitch-reset">Reset Locked</button>' +
         "</div>" +
       "</div>" +
       '<div class="dev-section">' +
@@ -987,6 +998,22 @@
       self.app.toggleRenderMode();
       self._renderDevModal();
     });
+
+    var pitchSlider = document.getElementById("dev-pitch-slider");
+    if (pitchSlider && wr) {
+      pitchSlider.addEventListener("input", function () {
+        wr.setCameraPitchOverride(Number(pitchSlider.value));
+        var lbl = pitchSlider.parentNode.previousElementSibling;
+        if (lbl) lbl.textContent = "2.5D Camera Tilt Preview — Custom Tilt (" + Math.round(Number(pitchSlider.value)) + "°)";
+      });
+    }
+    var pitchReset = document.getElementById("dev-pitch-reset");
+    if (pitchReset && wr) {
+      pitchReset.addEventListener("click", function () {
+        wr.setCameraPitchOverride(null);
+        self._renderDevModal();
+      });
+    }
 
     this.els.devModalBody.querySelectorAll("[data-dev-jump]").forEach(function (btn) {
       btn.addEventListener("click", function () {
