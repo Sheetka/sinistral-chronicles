@@ -1503,18 +1503,14 @@
     }
   };
 
-  // --- CENTERED MODAL 4: WORLD MAP (PLANNED LATER) ---
+  // --- CENTERED MODAL 4: WORLD MAP (E23) ---
+  // The body lives in src/ui/mapUI.js so this file stays out of the growth path.
   BattleUI.prototype.openMapModal = function () {
     this.closeAllModals();
     this.els.mapModal.classList.remove("hidden");
-    this.els.mapModalBody.innerHTML =
-      '<p class="overlay-sub">Interactive World Map &amp; fast-travel markers will be implemented later.</p>' +
-      '<div class="reward-list">' +
-        '<div class="reward-row"><span><strong>Tutorial Island</strong></span><span>Alefia — Subcontinent (Wild Areas)</span></div>' +
-        '<div class="reward-row"><span><strong>Elcid Village</strong></span><span>2-Tile Coastal Village</span></div>' +
-        '<div class="reward-row"><span><strong>Whispering Woods</strong></span><span>Overworld Instance</span></div>' +
-        '<div class="reward-row"><span><strong>Sinistral Peak</strong></span><span>Dungeon Instance</span></div>' +
-      "</div>";
+    if (RPG.UI && RPG.UI.MapUI) {
+      RPG.UI.MapUI.render(this.els.mapModalBody, { app: this.app });
+    }
   };
 
   // --- CENTERED MODAL 5: DEVELOPER TOOLS (VISIBLY SEPARATE) ---

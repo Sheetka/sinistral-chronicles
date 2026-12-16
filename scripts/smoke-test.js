@@ -64,7 +64,8 @@ var coreScripts = [
   "src/render/canvasScale.js",
   "src/ui/victoryReveal.js",
   "src/ui/viewMode.js",
-  "src/ui/commandIcons.js"
+  "src/ui/commandIcons.js",
+  "src/ui/mapUI.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -1682,7 +1683,93 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(CI.get(42), fallback, "E22: get(number) is a safe fallback");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), the leader/avatar model and gear-on-sprites verified.");
+    // 15. World Map modal (E23 / D75-D77) — RPG.UI.MapUI
+    var MapUI = RPG.UI && RPG.UI.MapUI;
+    assert.ok(MapUI, "RPG.UI.MapUI should be exported by src/ui/mapUI.js");
+    assert.strictEqual(MapUI.MAP_TILE, 12, "E23: the map canvas draws at 12 px per tile");
+
+    var OW = RPG.Data.OVERWORLD_MAP;
+    var INSTANCES = RPG.Data.INSTANCES || {};
+
+    // D77: every glyph in every authored grid resolves to a real palette colour
+    // (a new tile glyph can never render as an invisible cell).
+    var glyphsSeen = {};
+    function scanGlyphs(m) {
+      (m.grid || []).forEach(function (row) {
+        for (var i = 0; i < row.length; i++) {
+          var ch = row.charAt(i);
+          glyphsSeen[ch] = true;
+          var col = MapUI.paletteFor(ch);
+          assert.ok(typeof col === "string" && /^#[0-9a-fA-F]{6}$/.test(col), "E23: glyph '" + ch + "' has a map colour");
+          assert.notStrictEqual(col, MapUI.FALLBACK, "E23: glyph '" + ch + "' is not the fallback colour");
+        }
+      });
+    }
+    scanGlyphs(OW);
+    Object.keys(INSTANCES).forEach(function (k) { scanGlyphs(INSTANCES[k]); });
+    assert.ok(Object.keys(glyphsSeen).length >= 20, "E23: the authored maps exercise the palette");
+    assert.strictEqual(MapUI.paletteFor("?"), MapUI.FALLBACK, "E23: an unknown glyph falls back to neutral slate");
+
+    // Overworld model: 1 player marker + one exit per authored portal, no NPCs/buildings.
+    var owModel = MapUI.buildModel(OW, { tx: 13, ty: 8 }, { overworldName: OW.name });
+    assert.strictEqual(owModel.cols, 28, "E23: the overworld map is 28 tiles wide");
+    assert.strictEqual(owModel.rows, 16, "E23: the overworld map is 16 tiles tall");
+    assert.strictEqual(owModel.counts.player, 1, "E23: exactly one you-are-here marker");
+    assert.strictEqual(owModel.counts.exit, OW.portals.length, "E23: one exit marker per authored portal");
+    assert.strictEqual(owModel.exits.length, 3, "E23: the overworld lists its three exits");
+    assert.strictEqual(owModel.exits.map(function (e) { return e.label; }).join(", "), "Elcid Village, Whispering Woods, Sinistral Peak", "E23: exit labels come straight from the portal data (D75)");
+    assert.strictEqual(owModel.counts.npc, 0, "E23: the overworld has no NPC markers");
+    assert.strictEqual(owModel.counts.building, 0, "E23: the overworld has no building markers");
+    assert.strictEqual(owModel.area.sub.indexOf("Alefia") === 0, true, "E23: the overworld names its region (D7)");
+    assert.strictEqual(owModel.legend[0].kind, "player", "E23: the legend leads with you-are-here");
+
+    // Village model: NPCs, the shop sign, gathering nodes and the `E` exit tiles.
+    var village = INSTANCES.instance_elcid;
+    var vModel = MapUI.buildModel(village, { tx: 10, ty: 6 }, { overworldName: OW.name });
+    assert.strictEqual(vModel.counts.player, 1, "E23: the village shows the player marker");
+    assert.strictEqual(vModel.counts.npc, village.npcs.length, "E23: one marker per village NPC");
+    assert.strictEqual(vModel.counts.building, village.buildings.length, "E23: one marker per building sign");
+    assert.ok(vModel.counts.node >= 1, "E23: the village shows its gathering node(s)");
+    assert.ok(vModel.counts.exit >= 1, "E23: the village shows its exit tile(s)");
+    assert.strictEqual(vModel.exits[0].label, "Exit to Tutorial Island", "E23: an instance exit names the overworld");
+    var vExits = MapUI.exitRows(vModel);
+    assert.strictEqual(vExits.length, 1, "E23: identical exit tiles collapse into one row");
+    assert.strictEqual(vExits[0].count, vModel.exits.length, "E23: the collapsed row keeps the tile count");
+    // An area with no exits / NPCs / buildings still builds (no throw, no crash).
+    var bare = MapUI.buildModel({ id: "bare", name: "Bare Room", kind: "dungeon", typeLabel: "Dungeon Instance", cols: 3, rows: 2, grid: ["___", "___"] }, null, {});
+    assert.strictEqual(bare.counts.player, 0, "E23: no leader and no spawn = no player marker");
+    assert.strictEqual(bare.exits.length, 0, "E23: an area without exits lists none");
+    assert.strictEqual(bare.legend.length, 0, "E23: an empty area gets an empty legend");
+    assert.strictEqual(MapUI.buildModel(null, null, {}), null, "E23: buildModel(null) is null, not a throw");
+
+    // Headless render: no DOM -> silent no-op; the HTML path builds cleanly.
+    assert.strictEqual(MapUI.render(null, { app: { world: {} } }), undefined, "E23: render(null) is a silent no-op");
+    var fakeBody = {};
+    var fakeApp = {
+      world: {
+        areaType: "overworld",
+        currentMap: OW,
+        getLeader: function () { return { tx: 13, ty: 8 }; },
+        getCurrentTerrainInfo: function () { return { label: "Plains (Safe)", isWild: false }; }
+      }
+    };
+    var rendered = MapUI.render(fakeBody, { app: fakeApp });
+    assert.ok(rendered, "E23: render returns the model it drew");
+    var bodyHtml = String(fakeBody.innerHTML || "");
+    assert.ok(bodyHtml.indexOf("map-canvas") > 0, "E23: the modal body gets a map canvas");
+    assert.ok(bodyHtml.indexOf('width="336"') > 0 && bodyHtml.indexOf('height="192"') > 0, "E23: the canvas is cols x rows x 12 px");
+    assert.ok(bodyHtml.indexOf("Tutorial Island") > 0, "E23: the modal names the area");
+    assert.ok(bodyHtml.indexOf("Elcid Village") > 0, "E23: the modal lists the exits (D75)");
+    assert.ok(bodyHtml.indexOf("fast-travel") === -1, "E23: the old placeholder text is gone (D76)");
+    assert.ok(bodyHtml.indexOf("<button") === -1 && bodyHtml.indexOf("data-") === -1, "E23: the map body is display-only (D76)");
+
+    // The Map nav button is no longer a planned placeholder.
+    var pageHtml = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    assert.ok(!/id="btn-map"[^>]*is-planned/.test(pageHtml), "E23: the Map button lost its is-planned class");
+    assert.ok(/src\/ui\/mapUI\.js/.test(pageHtml), "E23: index.html loads src/ui/mapUI.js");
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

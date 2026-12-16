@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Sinistral Chronicles" />
   <title>Sinistral Chronicles</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Cpath d='M16 4l4 10 8 2-8 2-4 10-4-10-8-2 8-2z' fill='%23facc15'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=0.7.7-alpha.001" />
+  <link rel="stylesheet" href="styles.css?v=0.7.8-alpha.001" />
 </head>
 <body>
   <div id="app-shell" class="app-shell mode-world">
@@ -30,7 +30,7 @@
             <button id="btn-party" class="nav-btn" title="Party Formation &amp; Gear (P)">Party <span class="nav-kbd">P</span></button>
             <button id="btn-monsters" class="nav-btn" title="Companions, Stable &amp; Bestiary (N)">Monsters <span class="nav-kbd">N</span></button>
             <button id="btn-skills" class="nav-btn" title="Life Skills &amp; Idle Gathering (K)">Skills <span class="nav-kbd">K</span></button>
-            <button id="btn-map" class="nav-btn is-planned" title="World Map (M)">Map <span class="nav-kbd">M</span></button>
+            <button id="btn-map" class="nav-btn" title="World Map (M)">Map <span class="nav-kbd">M</span></button>
             <button id="btn-flee" class="nav-btn is-flee hidden" title="Flee back to World">Flee</button>
           </nav>
         </div>
@@ -41,7 +41,7 @@
         <!-- Visibly separate Dev Tools trigger with small version tag underneath -->
         <div class="dev-cluster">
           <button id="btn-dev" class="dev-btn" title="Open Developer Tools (`)">Dev</button>
-          <span id="version-tag" class="dev-version">v0.7.7-alpha.001</span>
+          <span id="version-tag" class="dev-version">v0.7.8-alpha.001</span>
         </div>
       </header>
 
@@ -135,9 +135,9 @@
     </div>
   </div>
 
-  <!-- Centered Overlay Modal: Map (Planned Later) -->
+  <!-- Centered Overlay Modal: World Map (E23) -->
   <div id="map-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-window modal-sm">
+    <div class="modal-window modal-md">
       <div class="modal-header">
         <h2>World Map</h2>
         <button class="link-btn" data-close-modal="map-modal">Close</button>
@@ -170,41 +170,42 @@
   </div>
 
   <!-- Clean ordered scripts so index.html opens directly with zero install or server -->
-  <script src="src/version.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/elements.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/statuses.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/skills.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/gear.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/items.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/lifeSkills.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/itemCatalog.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/heroes.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/monsters.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/enemies.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/worldMaps.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/lore.js?v=0.7.7-alpha.001"></script>
-  <script src="src/data/characterParts.js?v=0.7.7-alpha.001"></script>
+  <script src="src/version.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/elements.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/statuses.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/skills.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/gear.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/items.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/lifeSkills.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/itemCatalog.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/heroes.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/monsters.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/enemies.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/worldMaps.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/lore.js?v=0.7.8-alpha.001"></script>
+  <script src="src/data/characterParts.js?v=0.7.8-alpha.001"></script>
 
-  <script src="src/engine/rng.js?v=0.7.7-alpha.001"></script>
-  <script src="src/engine/formulas.js?v=0.7.7-alpha.001"></script>
-  <script src="src/engine/avatar.js?v=0.7.7-alpha.001"></script>
-  <script src="src/engine/party.js?v=0.7.7-alpha.001"></script>
-  <script src="src/engine/lifeSkills.js?v=0.7.7-alpha.001"></script>
-  <script src="src/engine/battleEngine.js?v=0.7.7-alpha.001"></script>
-  <script src="src/engine/worldEngine.js?v=0.7.7-alpha.001"></script>
-  <script src="src/engine/saveManager.js?v=0.7.7-alpha.001"></script>
-  <script src="src/engine/sfx.js?v=0.7.7-alpha.001"></script>
-  <script src="src/render/gearLayers.js?v=0.7.7-alpha.001"></script>
-  <script src="src/render/sprites.js?v=0.7.7-alpha.001"></script>
-  <script src="src/render/portraits.js?v=0.7.7-alpha.001"></script>
-  <script src="src/render/canvasScale.js?v=0.7.7-alpha.001"></script>
-  <script src="src/render/battleCanvas.js?v=0.7.7-alpha.001"></script>
-  <script src="src/render/worldCanvas.js?v=0.7.7-alpha.001"></script>
-  <script src="src/ui/commandIcons.js?v=0.7.7-alpha.001"></script>
-  <script src="src/ui/victoryReveal.js?v=0.7.7-alpha.001"></script>
-  <script src="src/ui/battleUI.js?v=0.7.7-alpha.001"></script>
-  <script src="src/ui/skillsUI.js?v=0.7.7-alpha.001"></script>
-  <script src="src/ui/viewMode.js?v=0.7.7-alpha.001"></script>
-  <script src="src/main.js?v=0.7.7-alpha.001"></script>
+  <script src="src/engine/rng.js?v=0.7.8-alpha.001"></script>
+  <script src="src/engine/formulas.js?v=0.7.8-alpha.001"></script>
+  <script src="src/engine/avatar.js?v=0.7.8-alpha.001"></script>
+  <script src="src/engine/party.js?v=0.7.8-alpha.001"></script>
+  <script src="src/engine/lifeSkills.js?v=0.7.8-alpha.001"></script>
+  <script src="src/engine/battleEngine.js?v=0.7.8-alpha.001"></script>
+  <script src="src/engine/worldEngine.js?v=0.7.8-alpha.001"></script>
+  <script src="src/engine/saveManager.js?v=0.7.8-alpha.001"></script>
+  <script src="src/engine/sfx.js?v=0.7.8-alpha.001"></script>
+  <script src="src/render/gearLayers.js?v=0.7.8-alpha.001"></script>
+  <script src="src/render/sprites.js?v=0.7.8-alpha.001"></script>
+  <script src="src/render/portraits.js?v=0.7.8-alpha.001"></script>
+  <script src="src/render/canvasScale.js?v=0.7.8-alpha.001"></script>
+  <script src="src/render/battleCanvas.js?v=0.7.8-alpha.001"></script>
+  <script src="src/render/worldCanvas.js?v=0.7.8-alpha.001"></script>
+  <script src="src/ui/commandIcons.js?v=0.7.8-alpha.001"></script>
+  <script src="src/ui/victoryReveal.js?v=0.7.8-alpha.001"></script>
+  <script src="src/ui/battleUI.js?v=0.7.8-alpha.001"></script>
+  <script src="src/ui/skillsUI.js?v=0.7.8-alpha.001"></script>
+  <script src="src/ui/mapUI.js?v=0.7.8-alpha.001"></script>
+  <script src="src/ui/viewMode.js?v=0.7.8-alpha.001"></script>
+  <script src="src/main.js?v=0.7.8-alpha.001"></script>
 </body>
 </html>

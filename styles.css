@@ -2658,3 +2658,95 @@ button.gather-pill:hover {
   opacity: 1;
 }
 
+
+/* ==========================================================================
+   E23 — World Map modal ("The Cartographer's Lantern")
+   The body lives in src/ui/mapUI.js: a flat <canvas> minimap of the area you
+   are standing in, its legend, and the exits list. Swatch colours come from
+   the marker palette in mapUI.js (inline style), not from CSS.
+   ========================================================================== */
+.map-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.map-meta strong {
+  color: var(--brass);
+  letter-spacing: 0.02em;
+}
+
+.map-where {
+  margin: 0 0 10px;
+}
+
+.map-frame {
+  display: flex;
+  justify-content: center;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.map-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-swatch {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(8, 10, 13, 0.9);
+  border-radius: 2px;
+}
+
+.map-legend-count {
+  color: var(--brass);
+  font-size: 11px;
+}
+
+.map-exits {
+  margin: 12px 0 0;
+}
+
+.map-exit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.map-exit-row:last-child {
+  border-bottom: none;
+}
+
+.map-exit-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
