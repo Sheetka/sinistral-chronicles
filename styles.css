@@ -2920,11 +2920,11 @@ button.gather-pill:hover {
    pointer-events: none — it lingers over the live world and never eats a tap. */
 .area-title {
   position: absolute;
-  top: 12px;
+  top: 10px;
   left: 0;
   right: 0;
   z-index: 6;
-  padding: 10px 0 26px;
+  padding: 8px 0 18px;
   text-align: center;
   pointer-events: none;
   opacity: 0;
@@ -2944,17 +2944,17 @@ button.gather-pill:hover {
 
 .area-title-name {
   font-family: var(--font-display);
-  font-size: clamp(20px, 4vw, 34px);
+  font-size: clamp(10px, 2vw, 17px);   /* caption, not a headline: half of the old clamp(20px, 4vw, 34px) */
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #e8dcc0;
-  text-shadow: 0 0 18px rgba(200, 168, 96, 0.35), 0 2px 6px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 12px rgba(200, 168, 96, 0.35), 0 2px 5px rgba(0, 0, 0, 0.8);
 }
 
 .area-title-region {
-  margin-top: 6px;
+  margin-top: 4px;
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 10px;
   letter-spacing: 0.34em;
   text-transform: uppercase;
   font-variant: small-caps;
@@ -2966,9 +2966,9 @@ button.gather-pill:hover {
 .area-title-region::after {
   content: "";
   display: inline-block;
-  width: 36px;
+  width: 26px;
   height: 1px;
-  margin: 0 10px;
+  margin: 0 8px;
   vertical-align: middle;
   background: linear-gradient(90deg, transparent, rgba(200, 168, 96, 0.7), transparent);
 }

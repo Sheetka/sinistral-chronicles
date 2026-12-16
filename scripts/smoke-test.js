@@ -2397,6 +2397,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E28/D52 revised: the title is anchored to the top of the stage");
     assert.ok(/\.area-title\s*\{[^}]*pointer-events:\s*none/.test(css19),
       "E28/D52 revised: the title never eats a tap");
+    assert.ok(/\.area-title-name\s*\{[^}]*font-size:\s*clamp\(10px,\s*2vw,\s*17px\)/.test(css19),
+      "E28/D52: the title stays a caption, not a headline (half of 34px)");
     assert.ok(/\.area-title\.is-showing\s*\{[^}]*animation:\s*area-title 2500ms/.test(css19),
       "E28: the title keyframe runs for titleMs");
     assert.ok(css19.indexOf("prefers-reduced-motion: reduce") !== -1, "E28: a reduced-motion block exists in styles.css");
