@@ -1,0 +1,16 @@
+# Sinistral Chronicles — Cline Project Rules
+
+## Architecture & Tech Stack
+- Zero-dependency vanilla HTML/CSS/JavaScript (ES5/classic `<script>` tags attaching to `window.RPG`). No npm packages, bundlers, or ES modules — `index.html` must open directly in any browser without a server.
+- Keep modules strictly separated:
+  - `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `heroes.js`, `enemies.js`, `worldMaps.js`).
+  - `src/engine/` — Pure JS simulation & combat math (`formulas.js`, `party.js`, `battleEngine.js`, `worldEngine.js`).
+  - `src/render/` — Pixel sprites (`sprites.js`), tile-grid world/instance canvas (`worldCanvas.js`), 2.5D diorama battle canvas (`battleCanvas.js`).
+  - `src/ui/` — HUD, Top Bar, modals, and combat UI (`battleUI.js`).
+  - `src/main.js` — Bootstrap & wiring; `src/version.js` — `RPG.VERSION` metadata.
+
+## Workflow & Verification
+- Never read or manually edit files in `dist/`.
+- After every code change, run `node scripts/smoke-test.js` and ensure all tests pass.
+- Only run `node scripts/build-standalone.js` when preparing a release build.
+- Keep edits surgical and scoped to the relevant files to minimize token usage.
