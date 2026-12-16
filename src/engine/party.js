@@ -2,6 +2,7 @@
   RPG.Engine = RPG.Engine || {};
 
   var gearUidCounter = 1;
+  var monsterUidCounter = 1;
 
   function makeGearInstance(gearId, equippedBy) {
     return {
@@ -78,13 +79,162 @@
     return list;
   }
 
+  // ---------------------------------------------------------------------------
+  // COMPANION MONSTERS (5th party slot + stable)
+  // ---------------------------------------------------------------------------
+
+  function getMonsterSpecies(monster) {
+    if (!monster) return null;
+    return (RPG.Data.MONSTERS && RPG.Data.MONSTERS[monster.monsterId]) || null;
+  }
+
+  function getMonsterTuning() {
+    return RPG.Data.MONSTER_TUNING || {};
+  }
+
+  function getStableCap() {
+    return getMonsterTuning().stableCap || 12;
+  }
+
+  function computeMonsterStats(monster) {
+    var species = getMonsterSpecies(monster);
+    if (!species) return { maxHp: 1, maxMp: 0, atk: 1, def: 1, mag: 1, agi: 1 };
+    var lvlOffset = Math.max(0, monster.level - 1);
+    return {
+      maxHp: Math.round(species.baseStats.maxHp + species.growth.maxHp * lvlOffset),
+      maxMp: Math.round(species.baseStats.maxMp + species.growth.maxMp * lvlOffset),
+      atk: Math.round(species.baseStats.atk + species.growth.atk * lvlOffset),
+      def: Math.round(species.baseStats.def + species.growth.def * lvlOffset),
+      mag: Math.round(species.baseStats.mag + species.growth.mag * lvlOffset),
+      agi: Math.round(species.baseStats.agi + species.growth.agi * lvlOffset)
+    };
+  }
+
+  function getMonsterSkills(monster) {
+    var species = getMonsterSpecies(monster);
+    if (!species || !species.learnset) return [];
+    var list = [];
+    species.learnset.forEach(function (entry) {
+      if (entry.level <= monster.level) {
+        var skill = RPG.Data.SKILLS[entry.skillId];
+        if (skill) list.push(skill);
+      }
+    });
+    return list;
+  }
+
+  function createMonsterInstance(monsterId, level, origin) {
+    var species = RPG.Data.MONSTERS && RPG.Data.MONSTERS[monsterId];
+    if (!species) return null;
+    var startLevel = getMonsterTuning().catchStartLevel || 1;
+    var lvl = Math.max(1, level || startLevel);
+    var monster = {
+      uid: "m_" + monsterUidCounter++,
+      monsterId: monsterId,
+      name: species.name,
+      level: lvl,
+      exp: 0,
+      hp: 0,
+      mp: 0,
+      origin: origin || "wild",
+      caughtLevel: lvl
+    };
+    var stats = computeMonsterStats(monster);
+    monster.hp = stats.maxHp;
+    monster.mp = stats.maxMp;
+    return monster;
+  }
+
+  // Adds a freshly caught monster to the party.
+  // Returns { ok, monster, species, becameCompanion, reason, message }.
+  function catchMonster(partyState, monsterId, opts) {
+    var species = RPG.Data.MONSTERS && RPG.Data.MONSTERS[monsterId];
+    if (!species) return { ok: false, reason: "unknown_monster", message: "Unknown monster." };
+    if (species.catchable === false) {
+      return { ok: false, reason: "uncatchable", message: species.uncatchableReason || "It cannot be caught." };
+    }
+    partyState.monsterStable = partyState.monsterStable || [];
+    if (partyState.monsterStable.length >= getStableCap()) {
+      return { ok: false, reason: "stable_full", message: "The monster stable is full (" + getStableCap() + "/" + getStableCap() + ")." };
+    }
+
+    // NOTE: caught monsters currently always join at MONSTER_TUNING.catchStartLevel (Lv 1).
+    // Later this becomes the level they were caught at (opts.caughtLevel).
+    var monster = createMonsterInstance(monsterId, getMonsterTuning().catchStartLevel || 1, "caught");
+    if (!monster) return { ok: false, reason: "unknown_monster", message: "Unknown monster." };
+    if (opts && opts.caughtLevel) monster.caughtLevel = opts.caughtLevel;
+
+    var becameCompanion = false;
+    if (!partyState.companionMonster) {
+      partyState.companionMonster = monster;
+      becameCompanion = true;
+    } else {
+      partyState.monsterStable.push(monster);
+    }
+    return { ok: true, monster: monster, species: species, becameCompanion: becameCompanion };
+  }
+
+  // Swaps a stable monster into the companion slot (the old companion goes to the stable).
+  function setCompanionMonster(partyState, uid) {
+    if (!uid) return false;
+    var current = partyState.companionMonster;
+    if (current && current.uid === uid) return true;
+    partyState.monsterStable = partyState.monsterStable || [];
+    var idx = -1;
+    for (var i = 0; i < partyState.monsterStable.length; i++) {
+      if (partyState.monsterStable[i].uid === uid) { idx = i; break; }
+    }
+    if (idx === -1) return false;
+    var next = partyState.monsterStable[idx];
+    partyState.monsterStable.splice(idx, 1);
+    if (current) partyState.monsterStable.push(current);
+    partyState.companionMonster = next;
+    return true;
+  }
+
+  // Grants EXP to a single monster and resolves level-ups (reuses the shared level curve).
+  function applyMonsterExp(monster, gained) {
+    if (!monster || !gained || gained <= 0) return null;
+    var species = getMonsterSpecies(monster);
+    var oldLevel = monster.level;
+    var learnedSkills = [];
+    monster.exp += gained;
+    while (monster.exp >= RPG.Engine.Formulas.expForNextLevel(monster.level)) {
+      monster.exp -= RPG.Engine.Formulas.expForNextLevel(monster.level);
+      monster.level += 1;
+      if (species && species.learnset) {
+        species.learnset.forEach(function (entry) {
+          if (entry.level === monster.level) {
+            var sk = RPG.Data.SKILLS[entry.skillId];
+            if (sk) learnedSkills.push(sk.name);
+          }
+        });
+      }
+    }
+    if (monster.level > oldLevel) {
+      var stats = computeMonsterStats(monster);
+      monster.hp = stats.maxHp;
+      monster.mp = stats.maxMp;
+    }
+    return {
+      uid: monster.uid,
+      monsterId: monster.monsterId,
+      name: monster.name,
+      gainedExp: gained,
+      oldLevel: oldLevel,
+      newLevel: monster.level,
+      learnedSkills: learnedSkills
+    };
+  }
+
   function createInitialPartyState() {
     gearUidCounter = 1;
+    monsterUidCounter = 1;
     var state = {
       roster: {},
       activeIds: ["kael", "lyra", "torin", "vesper"],
-      companionMonster: null, // Reserved 5th party slot (4 Heroes + 1 Catchable Monster, unlocked via Catching skill)
-      monsterStable: [],
+      companionMonster: null, // 5th party slot: 4 Heroes + 1 Companion Monster (starter Wayay is assigned below)
+      monsterStable: [],      // Caught monsters waiting outside the 5th slot (see MONSTER_TUNING.stableCap)
       inventory: [],
       bag: {
         healing_herb: 3,
@@ -125,6 +275,9 @@
     state.inventory.push(makeGearInstance("silver_charm", null));
     state.inventory.push(makeGearInstance("lion_crest", null));
 
+    // Starter companion: Wayay always joins the party alongside the four heroes.
+    state.companionMonster = createMonsterInstance("wayay", 1, "starter");
+
     restParty(state);
     return state;
   }
@@ -135,6 +288,16 @@
       var stats = computeHeroStats(hero, partyState);
       hero.hp = stats.maxHp;
       hero.mp = stats.maxMp;
+    });
+
+    // Rest also restores the companion and every monster waiting in the stable.
+    var monsters = [];
+    if (partyState.companionMonster) monsters.push(partyState.companionMonster);
+    (partyState.monsterStable || []).forEach(function (m) { monsters.push(m); });
+    monsters.forEach(function (monster) {
+      var mStats = computeMonsterStats(monster);
+      monster.hp = mStats.maxHp;
+      monster.mp = mStats.maxMp;
     });
   }
 
@@ -238,6 +401,16 @@
         learnedSkills: learnedSkills
       });
     });
+
+    // Companion monsters level on their own EXP stream — hero EXP shares are untouched.
+    // NOTE: temporary balance (see MONSTER_TUNING.companionExp); will be revisited later.
+    var monsterResults = [];
+    var compTuning = getMonsterTuning().companionExp || {};
+    if (partyState.companionMonster && (compTuning.activeRate || 0) > 0) {
+      var companionResult = applyMonsterExp(partyState.companionMonster, Math.round(totalExp * compTuning.activeRate));
+      if (companionResult) monsterResults.push(companionResult);
+    }
+    results.monsterResults = monsterResults;
     return results;
   }
 
@@ -322,6 +495,14 @@
       if (item.healHp) hero.hp = Math.min(stats.maxHp, hero.hp + item.healHp);
       if (item.healMp) hero.mp = Math.min(stats.maxMp, hero.mp + item.healMp);
     });
+
+    // Bag items also tend to the companion monster.
+    if (partyState.companionMonster) {
+      var companion = partyState.companionMonster;
+      var compStats = computeMonsterStats(companion);
+      if (item.healHp) companion.hp = Math.min(compStats.maxHp, companion.hp + item.healHp);
+      if (item.healMp) companion.mp = Math.min(compStats.maxMp, companion.mp + item.healMp);
+    }
     return item;
   }
 
@@ -336,6 +517,81 @@
       }
     });
     return entries;
+  }
+
+  // --- Save/Load helpers: durable-only party snapshot -------------------------
+  // Everything the player would lose on refresh; nothing transient.
+  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "companionMonster", "monsterStable", "inventory", "bag"];
+
+  function serializeParty(partyState) {
+    var out = {};
+    PARTY_DURABLE_KEYS.forEach(function (key) {
+      if (partyState && partyState[key] !== undefined) out[key] = JSON.parse(JSON.stringify(partyState[key]));
+    });
+    return out;
+  }
+
+  function maxUidNumber(list, prefix) {
+    var max = 0;
+    (list || []).forEach(function (entry) {
+      if (!entry || typeof entry.uid !== "string") return;
+      var n = parseInt(entry.uid.replace(prefix, ""), 10);
+      if (!isNaN(n) && n > max) max = n;
+    });
+    return max;
+  }
+
+  // Rebuilds a party state from a saved snapshot, merged over fresh defaults so
+  // fields added in later releases are always present instead of undefined.
+  function rehydrateParty(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var state = createInitialPartyState();
+    PARTY_DURABLE_KEYS.forEach(function (key) {
+      if (raw[key] !== undefined && raw[key] !== null) state[key] = JSON.parse(JSON.stringify(raw[key]));
+    });
+
+    // Drop data whose templates no longer exist (renamed/removed heroes, gear or monsters).
+    if (!state.roster || typeof state.roster !== "object") state.roster = {};
+    Object.keys(state.roster).forEach(function (heroId) {
+      var hero = state.roster[heroId];
+      if (!hero || typeof hero !== "object" || !RPG.Data.HEROES[heroId]) { delete state.roster[heroId]; return; }
+      if (!hero.equipment || typeof hero.equipment !== "object") hero.equipment = { weapon: null, armor: null, accessory: null };
+      if (typeof hero.level !== "number") hero.level = 1;
+      if (typeof hero.exp !== "number") hero.exp = 0;
+    });
+    state.activeIds = (state.activeIds || []).filter(function (heroId) { return !!state.roster[heroId]; });
+    if (state.activeIds.length === 0 && Object.keys(state.roster).length > 0) {
+      state.activeIds = Object.keys(state.roster).slice(0, 4);
+    }
+    state.inventory = (Array.isArray(state.inventory) ? state.inventory : []).filter(function (g) {
+      return g && RPG.Data.GEAR[g.gearId];
+    });
+    if (!state.bag || typeof state.bag !== "object") state.bag = {};
+
+    var monsters = [];
+    if (state.companionMonster) monsters.push(state.companionMonster);
+    (state.monsterStable || []).forEach(function (m) { monsters.push(m); });
+    monsters.forEach(function (m) {
+      if (!m || typeof m !== "object" || !m.monsterId || !(RPG.Data.MONSTERS && RPG.Data.MONSTERS[m.monsterId])) {
+        if (m && typeof m === "object") m.__drop = true;
+      }
+    });
+    if (state.companionMonster && state.companionMonster.__drop) state.companionMonster = null;
+    state.monsterStable = (Array.isArray(state.monsterStable) ? state.monsterStable : []).filter(function (m) {
+      return m && !m.__drop;
+    });
+    monsters.forEach(function (m) { if (m && m.__drop) delete m.__drop; });
+    if (state.companionMonster && state.companionMonster.__drop) delete state.companionMonster.__drop;
+    // Canonical 5th slot: no companion + someone waiting -> promote from the stable.
+    if (!state.companionMonster && state.monsterStable.length > 0) state.companionMonster = state.monsterStable.shift();
+
+    // UID counters must continue above the highest saved UID so new gear/monsters never collide.
+    gearUidCounter = Math.max(gearUidCounter, maxUidNumber(state.inventory, /^g_/) + 1);
+    monsterUidCounter = Math.max(
+      monsterUidCounter,
+      Math.max(maxUidNumber([state.companionMonster], /^m_/), maxUidNumber(state.monsterStable, /^m_/)) + 1
+    );
+    return state;
   }
 
   RPG.Engine.Party = {
@@ -354,6 +610,18 @@
     getRecruitProgress: getRecruitProgress,
     addBagItem: addBagItem,
     useBagItem: useBagItem,
-    getBagEntries: getBagEntries
+    getBagEntries: getBagEntries,
+    // Companion monsters
+    getMonsterSpecies: getMonsterSpecies,
+    getStableCap: getStableCap,
+    computeMonsterStats: computeMonsterStats,
+    getMonsterSkills: getMonsterSkills,
+    createMonsterInstance: createMonsterInstance,
+    catchMonster: catchMonster,
+    setCompanionMonster: setCompanionMonster,
+    applyMonsterExp: applyMonsterExp,
+    // Save/load snapshots
+    serialize: serializeParty,
+    rehydrate: rehydrateParty
   };
 })((window.RPG = window.RPG || {}));

@@ -1,6 +1,9 @@
 (function (RPG) {
   RPG.Engine = RPG.Engine || {};
 
+  // Global dev/test flags (toggled from the Dev Tools modal).
+  RPG.DebugFlags = RPG.DebugFlags || { easyCatch: false };
+
   function clamp(val, min, max) {
     return Math.max(min, Math.min(max, val));
   }
@@ -52,6 +55,9 @@
     }
     if (target.guarding) {
       raw *= 0.55;
+    }
+    if (target.statuses && target.statuses.phased) {
+      raw *= 0.5;
     }
 
     var affinity = getElementAffinity(target, element);
@@ -127,6 +133,59 @@
     };
   }
 
+  // Companion-monster capture odds (tension-first by default):
+  // base species catchRate (low at full HP) + missing-HP bonus (up to +0.45)
+  // + Stun/Poison bonus, hard-capped at 0.95.
+  // Dev Tools "Easy Catch" (RPG.DebugFlags.easyCatch) forces a 100% catch at any HP.
+  function calculateCaptureChance(actor, target) {
+    var tuning = (RPG.Data.MONSTER_TUNING && RPG.Data.MONSTER_TUNING.capture) || {};
+    var hpBonusMax = tuning.hpBonusMax || 0.45;
+    var statusBonusMap = tuning.statusBonus || { stun: 0.15, poison: 0.1 };
+    var minChance = tuning.minChance || 0.05;
+    var maxChance = tuning.maxChance || 0.95;
+
+    if (RPG.DebugFlags && RPG.DebugFlags.easyCatch) {
+      return {
+        chance: 1,
+        percent: 100,
+        guaranteed: true,
+        catchable: true,
+        breakdown: { base: 100, hpBonus: 0, statusBonus: 0 }
+      };
+    }
+
+    var empty = {
+      chance: 0,
+      percent: 0,
+      guaranteed: false,
+      catchable: false,
+      breakdown: { base: 0, hpBonus: 0, statusBonus: 0 }
+    };
+    if (!target || !target.alive || !target.catchable) return empty;
+
+    var base = target.catchRate || 0;
+    if (base <= 0) return empty;
+
+    var hpRatio = clamp(target.hp / Math.max(1, target.maxHp), 0, 1);
+    var hpBonus = (1 - hpRatio) * hpBonusMax;
+    var statusBonus = 0;
+    if (target.statuses && target.statuses.stun) statusBonus += (statusBonusMap.stun || 0);
+    if (target.statuses && target.statuses.poison) statusBonus += (statusBonusMap.poison || 0);
+
+    var chance = clamp(base + hpBonus + statusBonus, minChance, maxChance);
+    return {
+      chance: chance,
+      percent: Math.round(chance * 100),
+      guaranteed: false,
+      catchable: true,
+      breakdown: {
+        base: Math.round(base * 100),
+        hpBonus: Math.round(hpBonus * 100),
+        statusBonus: Math.round(statusBonus * 100)
+      }
+    };
+  }
+
   RPG.Engine.Formulas = {
     clamp: clamp,
     getElementAffinity: getElementAffinity,
@@ -135,6 +194,7 @@
     calculateIpGainOnHit: calculateIpGainOnHit,
     calculatePoisonDamage: calculatePoisonDamage,
     expForNextLevel: expForNextLevel,
-    calculateRecruitChance: calculateRecruitChance
+    calculateRecruitChance: calculateRecruitChance,
+    calculateCaptureChance: calculateCaptureChance
   };
 })((window.RPG = window.RPG || {}));

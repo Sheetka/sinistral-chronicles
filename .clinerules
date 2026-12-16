@@ -26,3 +26,17 @@ The user wants you to help them remember good token-saving habits. Only mention 
 2. **If a prompt is broad without `@file` tags**: gently suggest tagging the specific file next time (e.g. `@src/data/enemies.js`) to skip repo search.
 3. **If a large file grows even bigger** (>1,200 lines): occasionally suggest splitting it into logical modules (e.g. HUD vs modals, or hero vs enemy sprites) when convenient.
 4. **If the user asks for a standalone build mid-development**: remind them they can just refresh `index.html` during dev and save `build-standalone.js` for releases.
+
+## Collaboration Protocol (confirmed with the user)
+- In **Plan mode**, always end the turn with questions that confirm we are on the same page.
+- If a design decision is important and could easily be skimmed over, **stop and ask** instead of assuming.
+- Whenever more than one valid approach exists, **present the options and let the user decide** (question tool, one question at a time, with clickable options).
+- Never silently pick defaults when the decision affects saves/persistence, balance, or architecture.
+
+## Versioning & Save Policy
+- `RPG.VERSION.tag` lives in `src/version.js`. Bump it together with every `?v=<tag>` query string in `index.html` (styles.css + all `<script>` tags) so browsers fetch the new JS.
+- Saves live in `localStorage` under the fixed key `sinistral.save.v1` (+ `.backup` slot), managed by `src/engine/saveManager.js` (`RPG.Engine.SaveManager`).
+- `SaveManager.SAVE_POLICY = "reset-on-any-version"`: **any `RPG.VERSION.tag` change wipes existing saves** (on boot: delete + show "A new version … your progress has been reset"). Switchable to `"reset-on-schema-change"` (one line) — then migrations become required instead.
+- `SaveManager.STALE_SAVE_POLICY = "delete"` controls how a stale save is treated on boot.
+- Snapshots are **durable-only** (`RPG.Engine.Party.serialize/rehydrate`, `TileWorldEngine.serialize/restore`); never persist transient state (animations, paths, toasts) and never save mid-battle.
+- `SaveManager` API stays Promise-based (`peek/save/load/clear/exportCode/importCode`). Dev Tools has Save Now / Copy Save Code / Import Code / Delete Save.

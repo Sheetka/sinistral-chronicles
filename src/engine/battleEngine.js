@@ -15,6 +15,7 @@
     this.totalExp = 0;
     this.rewards = null;
     this.recruitedHeroes = [];
+    this.caughtMonsters = [];
 
     this._initUnits();
     this._startNextRound();
@@ -53,6 +54,47 @@
       });
     });
 
+    // Companion monster: 5th hero-side unit, always drawn from its back view.
+    var companion = this.partyState.companionMonster;
+    if (companion && RPG.Data.MONSTERS) {
+      var mSpecies = RPG.Data.MONSTERS[companion.monsterId];
+      if (mSpecies) {
+        var mStats = RPG.Engine.Party.computeMonsterStats(companion);
+        var mSkillIds = RPG.Engine.Party.getMonsterSkills(companion).map(function (s) { return s.id; });
+        self.units.push({
+          id: "monster_" + companion.uid,
+          monsterUid: companion.uid,
+          monsterId: companion.monsterId,
+          isMonster: true,
+          heroId: null,
+          side: "hero",
+          view: "back",
+          slotIndex: self.partyState.activeIds.length,
+          name: companion.name,
+          role: mSpecies.role,
+          level: companion.level,
+          spriteKey: mSpecies.spriteKey,
+          palette: mSpecies.palette || null,
+          elements: RPG.Data.getMonsterElementIds ? RPG.Data.getMonsterElementIds(mSpecies) : [mSpecies.element || "physical"],
+          hp: Math.min(companion.hp, mStats.maxHp),
+          maxHp: mStats.maxHp,
+          mp: Math.min(companion.mp, mStats.maxMp),
+          maxMp: mStats.maxMp,
+          ip: 0,
+          maxIp: 100,
+          stats: mStats,
+          weaknesses: (mSpecies.weaknesses || []).slice(),
+          resistances: (mSpecies.resistances || []).slice(),
+          skills: mSkillIds,
+          skillChance: 0,
+          abilityId: (mSpecies.ability && mSpecies.ability.id) || null,
+          statuses: {},
+          guarding: false,
+          alive: true
+        });
+      }
+    }
+
     // Resolve already-recruited wandering heroes to their fallback enemy
     var resolvedEnemies = this.encounter.enemies.map(function (enemyId) {
       var tmpl = RPG.Data.ENEMIES[enemyId];
@@ -65,6 +107,11 @@
     var counts = {};
     resolvedEnemies.forEach(function (enemyId, index) {
       var tmpl = RPG.Data.ENEMIES[enemyId];
+      var species = (tmpl.monsterId && RPG.Data.MONSTERS) ? RPG.Data.MONSTERS[tmpl.monsterId] : null;
+      var catchableInfo = {
+        catchable: !!(tmpl.catchable && species && species.catchable !== false && (species.catchRate || 0) > 0),
+        catchRate: species ? (species.catchRate || 0) : 0
+      };
       counts[enemyId] = (counts[enemyId] || 0) + 1;
       var sameTotal = resolvedEnemies.filter(function (id) { return id === enemyId; }).length;
       var suffix = sameTotal > 1 ? " " + String.fromCharCode(64 + counts[enemyId]) : "";
@@ -86,6 +133,9 @@
         recruited: false,
         spriteKey: tmpl.spriteKey,
         palette: tmpl.palette || null,
+        monsterId: tmpl.monsterId || null,
+        catchable: catchableInfo.catchable,
+        catchRate: catchableInfo.catchRate,
         hp: tmpl.stats.maxHp,
         maxHp: tmpl.stats.maxHp,
         mp: 0,
@@ -133,6 +183,16 @@
     var self = this;
     return this.units.filter(function (u) {
       return u.side === "enemy" && u.alive && u.isRecruitable && u.recruitHeroId && !self.partyState.roster[u.recruitHeroId];
+    });
+  };
+
+  BattleEngine.prototype.getCompanionUnit = function () {
+    return this.units.filter(function (u) { return u.side === "hero" && u.isMonster; })[0] || null;
+  };
+
+  BattleEngine.prototype.getCatchableEnemies = function () {
+    return this.units.filter(function (u) {
+      return u.side === "enemy" && u.alive && u.catchable;
     });
   };
 
@@ -262,6 +322,8 @@
       }
     } else if (action.type === "recruit") {
       this._executeRecruit(unit, action.targetId, events);
+    } else if (action.type === "catch") {
+      this._executeCatch(unit, action.targetId, events);
     }
 
     if (unit.alive) {
@@ -311,6 +373,65 @@
       var failMsg = target.name + " resisted the appeal! Weaken HP or inflict Stun/Poison to boost odds.";
       this._addLog(failMsg, "status");
       events.push({ type: "float_text", targetId: target.id, text: "RESISTED", subtext: calc.percent + "% chance", color: "#fca5a5" });
+    }
+  };
+
+  // Attempts to catch a wild monster for the stable (free battle command, no item cost).
+  // Tension-first odds live in Formulas.calculateCaptureChance.
+  BattleEngine.prototype._executeCatch = function (unit, targetId, events) {
+    var target = this.getUnit(targetId);
+    if (!target || !target.alive || target.side !== "enemy") {
+      var catchables = this.getCatchableEnemies();
+      target = catchables[0] || this.getAliveBySide("enemy")[0] || null;
+    }
+    if (!target) return;
+
+    if (!target.catchable) {
+      var speciesInfo = (target.monsterId && RPG.Data.MONSTERS) ? RPG.Data.MONSTERS[target.monsterId] : null;
+      var reason = (speciesInfo && speciesInfo.uncatchableReason) || "no stable can bind it.";
+      var denyMsg = unit.name + " cannot catch " + target.name + " — " + reason;
+      this._addLog(denyMsg, "status");
+      events.push({ type: "announce", unitId: unit.id, text: denyMsg });
+      events.push({ type: "float_text", targetId: target.id, text: "UNCATCHABLE", color: "#94a3b8" });
+      return;
+    }
+
+    var calc = RPG.Engine.Formulas.calculateCaptureChance(unit, target);
+    var intro = unit.name + " attempts to catch " + target.name + " (" + calc.percent + "% chance)!";
+    this._addLog(intro, "recruit");
+    events.push({ type: "announce", unitId: unit.id, text: intro, isCatch: true });
+    events.push({ type: "lunge", unitId: unit.id, targetId: target.id, pose: "cast", element: "water" });
+    events.push({ type: "vfx", effect: "catch", casterId: unit.id, targetIds: [target.id], isMagic: true });
+
+    if (Math.random() < calc.chance) {
+      var result = RPG.Engine.Party.catchMonster(this.partyState, target.monsterId, { caughtLevel: target.level });
+      if (!result.ok) {
+        var blockedMsg = target.name + " stayed free — " + result.message;
+        this._addLog(blockedMsg, "status");
+        events.push({ type: "float_text", targetId: target.id, text: "STABLE FULL", subtext: result.message, color: "#fca5a5" });
+        return;
+      }
+      target.alive = false;
+      target.statuses = {};
+      target.guarding = false;
+      this.caughtMonsters.push({
+        monsterId: target.monsterId,
+        monsterUid: result.monster.uid,
+        name: result.monster.name,
+        level: result.monster.level,
+        caughtLevel: target.level,
+        spriteKey: target.spriteKey,
+        becameCompanion: result.becameCompanion
+      });
+      var caughtMsg = target.name + " was caught! " + result.monster.name + " (Lv " + result.monster.level + ") joined your stable.";
+      this._addLog(caughtMsg, "recruit");
+      events.push({ type: "vfx", effect: "catch_success", casterId: unit.id, targetIds: [target.id], isMagic: true });
+      events.push({ type: "float_text", targetId: target.id, text: "CAUGHT!", subtext: result.monster.name + " → Stable", color: "#60a5fa" });
+      events.push({ type: "ko", targetId: target.id, isCatch: true });
+    } else {
+      var failMsg = target.name + " broke free! Weaken it or inflict Stun/Poison to raise the odds.";
+      this._addLog(failMsg, "status");
+      events.push({ type: "float_text", targetId: target.id, text: "BROKE FREE", subtext: calc.percent + "% chance", color: "#fca5a5" });
     }
   };
 
@@ -453,6 +574,13 @@
   };
 
   BattleEngine.prototype._applyAttackHit = function (attacker, target, opts, events) {
+    // Wayay's Phase Shift passive: while not Phased, a direct hit can slip straight through.
+    if (target.isMonster && target.abilityId === "phase_shift" && !(target.statuses && target.statuses.phased) && Math.random() < 0.12) {
+      this._addLog(target.name + " phases through the attack — it finds nothing to strike!", "status");
+      events.push({ type: "float_text", targetId: target.id, text: "PHASED", subtext: "the hit passed through", color: "#c084fc" });
+      return 0;
+    }
+
     var result = RPG.Engine.Formulas.calculateDamage(attacker, target, opts);
     target.hp = Math.max(0, target.hp - result.amount);
 
@@ -608,7 +736,8 @@
         totalExp: this.totalExp,
         expResults: expResults,
         loot: loot,
-        recruitedHeroes: this.recruitedHeroes.slice()
+        recruitedHeroes: this.recruitedHeroes.slice(),
+        caughtMonsters: this.caughtMonsters.slice()
       };
       this._addLog("Victory! Party earned " + this.totalExp + " EXP.", "victory");
       if (events) events.push({ type: "victory" });
@@ -634,6 +763,14 @@
   BattleEngine.prototype._syncBackToParty = function () {
     var self = this;
     this.getHeroes().forEach(function (unit) {
+      if (unit.isMonster) {
+        var monster = self.partyState.companionMonster;
+        if (monster && monster.uid === unit.monsterUid) {
+          monster.hp = Math.max(1, unit.hp);
+          monster.mp = unit.mp;
+        }
+        return;
+      }
       var hero = self.partyState.roster[unit.heroId];
       if (!hero) return;
       hero.hp = Math.max(1, unit.hp);

@@ -3,12 +3,12 @@
   // v<major>.<minor>.<patch>-<alpha|beta>.<3-digit-build>
   RPG.VERSION = {
     major: 0,
-    minor: 4,
+    minor: 6,
     patch: 0,
     stage: "alpha",
     build: "001",
-    codename: "Gothic 2.5D & Combat Impact",
-    tag: "v0.4.0-alpha.001",
-    label: "v0.4.0-alpha.001 (Alpha)"
+    codename: "Wayay & the Companion Rift",
+    tag: "v0.6.0-alpha.001",
+    label: "v0.6.0-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -9,6 +9,32 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Element chips for a monster species (dual-element aware: Water / Phantom).
+  function elementChipsHtml(species) {
+    if (!species || !RPG.Data || !RPG.Data.ELEMENTS) return "";
+    var ids = RPG.Data.getMonsterElementIds ? RPG.Data.getMonsterElementIds(species) : [species.element || "physical"];
+    return ids.map(function (id) {
+      var el = RPG.Data.ELEMENTS[id] || RPG.Data.ELEMENTS.physical;
+      return '<span class="el-chip" style="color:' + el.color + ";background:" + el.bg + '">' + el.short + "</span>";
+    }).join(" ");
+  }
+
+  // Renders a live pixel-sprite portrait for a species (front or back view) as a data URL.
+  function monsterPortraitHtml(species, view) {
+    if (!species) return "";
+    var src = "";
+    try {
+      if (RPG.Render && RPG.Render.Sprites && RPG.Render.Sprites.getSprite) {
+        var canvas = RPG.Render.Sprites.getSprite(species.spriteKey, species.palette, "idle", view || "front");
+        if (canvas && canvas.toDataURL) src = canvas.toDataURL();
+      }
+    } catch (err) {
+      src = "";
+    }
+    if (!src) return "";
+    return '<img class="monster-portrait" src="' + src + '" alt="' + escapeHtml(species.name) + '" />';
+  }
+
   function BattleUI(app) {
     this.app = app;
     this.menuMode = "root"; // "root" | "magic" | "ip" | "target"
@@ -24,6 +50,7 @@
       versionTag: document.getElementById("version-tag"),
       bagBtn: document.getElementById("btn-bag"),
       partyBtn: document.getElementById("btn-party"),
+      monstersBtn: document.getElementById("btn-monsters"),
       skillsBtn: document.getElementById("btn-skills"),
       mapBtn: document.getElementById("btn-map"),
       fleeBtn: document.getElementById("btn-flee"),
@@ -52,7 +79,9 @@
       mapModal: document.getElementById("map-modal"),
       mapModalBody: document.getElementById("map-modal-body"),
       devModal: document.getElementById("dev-modal"),
-      devModalBody: document.getElementById("dev-modal-body")
+      devModalBody: document.getElementById("dev-modal-body"),
+      monstersModal: document.getElementById("monsters-modal"),
+      monstersModalBody: document.getElementById("monsters-modal-body")
     };
 
     if (this.els.versionTag && RPG.VERSION) {
@@ -68,8 +97,74 @@
       !this.els.bagModal.classList.contains("hidden") ||
       !this.els.skillsModal.classList.contains("hidden") ||
       !this.els.mapModal.classList.contains("hidden") ||
-      !this.els.devModal.classList.contains("hidden")
+      !this.els.devModal.classList.contains("hidden") ||
+      !!(this.els.monstersModal && !this.els.monstersModal.classList.contains("hidden")) ||
+      this.isBootOverlayOpen()
     );
+  };
+
+  // --- Boot save overlay (Task A): Continue / New Game prompt or reset notice ---
+  BattleUI.prototype._ensureBootOverlay = function () {
+    if (this._bootOverlay) return this._bootOverlay;
+    var el = document.createElement("div");
+    el.id = "boot-overlay";
+    el.className = "modal-backdrop";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.innerHTML =
+      '<div class="modal-window modal-sm">' +
+        '<div class="modal-header"><h2 id="boot-overlay-title"></h2></div>' +
+        '<div id="boot-overlay-body" class="modal-body"></div>' +
+        '<div id="boot-overlay-footer" class="modal-footer"></div>' +
+      "</div>";
+    document.body.appendChild(el);
+    this._bootOverlay = el;
+    return el;
+  };
+
+  BattleUI.prototype.isBootOverlayOpen = function () {
+    return !!(this._bootOverlay && !this._bootOverlay.classList.contains("hidden"));
+  };
+
+  BattleUI.prototype.hideBootOverlay = function () {
+    if (this._bootOverlay) this._bootOverlay.classList.add("hidden");
+  };
+
+  BattleUI.prototype._showBootOverlay = function (title, bodyHtml, buttons) {
+    var el = this._ensureBootOverlay();
+    el.querySelector("#boot-overlay-title").textContent = title;
+    el.querySelector("#boot-overlay-body").innerHTML = bodyHtml;
+    var footer = el.querySelector("#boot-overlay-footer");
+    footer.innerHTML = "";
+    (buttons || []).forEach(function (def) {
+      var btn = document.createElement("button");
+      btn.className = def.primary ? "primary-btn" : "secondary-btn";
+      btn.textContent = def.label;
+      btn.addEventListener("click", function () { def.onClick(); });
+      footer.appendChild(btn);
+    });
+    el.classList.remove("hidden");
+  };
+
+  BattleUI.prototype.showBootPrompt = function (envelope, onChoice) {
+    var savedAt = envelope && envelope.savedAt ? new Date(envelope.savedAt).toLocaleString() : "unknown time";
+    var rev = envelope && envelope.revision ? " · save #" + envelope.revision : "";
+    this._showBootOverlay(
+      "Continue your journey?",
+      "<p>A save from <code>" + escapeHtml(String((envelope && envelope.gameVersion) || "?")) + "</code> was found (" +
+        escapeHtml(savedAt) + escapeHtml(rev) + ").</p>" +
+        '<p class="overlay-sub">Continue restores your party, bag and world position. New Game erases the save.</p>',
+      [
+        { label: "Continue", primary: true, onClick: function () { onChoice("continue"); } },
+        { label: "New Game", onClick: function () { onChoice("new"); } }
+      ]
+    );
+  };
+
+  BattleUI.prototype.showBootNotice = function (message) {
+    this._showBootOverlay("Save Reset", "<p>" + escapeHtml(message) + "</p>", [
+      { label: "OK", primary: true, onClick: this.hideBootOverlay.bind(this) }
+    ]);
   };
 
   BattleUI.prototype.closeAllModals = function () {
@@ -78,6 +173,7 @@
     this.els.skillsModal.classList.add("hidden");
     this.els.mapModal.classList.add("hidden");
     this.els.devModal.classList.add("hidden");
+    if (this.els.monstersModal) this.els.monstersModal.classList.add("hidden");
   };
 
   BattleUI.prototype.setCombatBarPinned = function (pinned) {
@@ -92,6 +188,9 @@
 
     this.els.bagBtn.addEventListener("click", function () { self.openBagModal(); });
     this.els.partyBtn.addEventListener("click", function () { self.openPartyModal(); });
+    if (this.els.monstersBtn) {
+      this.els.monstersBtn.addEventListener("click", function () { self.openMonstersModal(); });
+    }
     this.els.skillsBtn.addEventListener("click", function () { self.openSkillsModal(); });
     this.els.mapBtn.addEventListener("click", function () { self.openMapModal(); });
     this.els.devBtn.addEventListener("click", function () { self.openDevModal(); });
@@ -121,7 +220,7 @@
     });
 
     // Click backdrop to close centered modals
-    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal].forEach(function (backdrop) {
+    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal].filter(Boolean).forEach(function (backdrop) {
       backdrop.addEventListener("click", function (ev) {
         if (ev.target === backdrop) {
           backdrop.classList.add("hidden");
@@ -165,6 +264,11 @@
       if (e.key === "m" || e.key === "M") {
         e.preventDefault();
         self.openMapModal();
+        return;
+      }
+      if (e.key === "n" || e.key === "N") {
+        e.preventDefault();
+        self.openMonstersModal();
         return;
       }
       if (e.key === "`" || e.key === "F2") {
@@ -269,6 +373,11 @@
       if (isTargetAlly && u.alive) cls += " is-targetable";
       if (isTargeted) cls += " is-targeted";
 
+      var speciesMeta = "";
+      if (u.isMonster) {
+        var mSpecies = RPG.Data.MONSTERS && RPG.Data.MONSTERS[u.monsterId];
+        speciesMeta = mSpecies && RPG.Data.getMonsterElementLabel ? RPG.Data.getMonsterElementLabel(mSpecies) : "";
+      }
       var hpPct = Math.round((u.hp / u.maxHp) * 100);
       var mpPct = u.maxMp > 0 ? Math.round((u.mp / u.maxMp) * 100) : 0;
       var ipPct = Math.round((u.ip / u.maxIp) * 100);
@@ -300,11 +409,16 @@
             '<div class="bar-track"><div class="bar-fill mp" style="width:' + mpPct + '%"></div></div>' +
             '<span class="bar-val">' + u.mp + "/" + u.maxMp + "</span>" +
           "</div>" +
-          '<div class="bar-row">' +
-            '<span class="bar-label ip-lbl">IP</span>' +
-            '<div class="bar-track"><div class="bar-fill ip ' + (ipPct >= 35 ? "ready" : "") + '" style="width:' + ipPct + '%"></div></div>' +
-            '<span class="bar-val">' + u.ip + "%</span>" +
-          "</div>" +
+          (u.isMonster
+            ? '<div class="bar-row">' +
+                '<span class="bar-label ip-lbl">ELM</span>' +
+                '<span class="bar-val" style="flex:1;text-align:left">' + escapeHtml(speciesMeta) + "</span>" +
+              "</div>"
+            : '<div class="bar-row">' +
+                '<span class="bar-label ip-lbl">IP</span>' +
+                '<div class="bar-track"><div class="bar-fill ip ' + (ipPct >= 35 ? "ready" : "") + '" style="width:' + ipPct + '%"></div></div>' +
+                '<span class="bar-val">' + u.ip + "%</span>" +
+              "</div>") +
           '<div class="hero-statuses">' + badges + "</div>" +
         "</div>";
     });
@@ -334,20 +448,25 @@
       return;
     }
 
-    var hero = this.app.partyState.roster[active.heroId];
-    var ipSkills = RPG.Engine.Party.getHeroIpSkills(hero, this.app.partyState);
-    var magicSkills = RPG.Engine.Party.getHeroMagicSkills(hero);
+    var isMonsterTurn = !!active.isMonster;
+    var hero = isMonsterTurn ? null : this.app.partyState.roster[active.heroId];
+    var ipSkills = isMonsterTurn ? [] : RPG.Engine.Party.getHeroIpSkills(hero, this.app.partyState);
+    var magicSkills = isMonsterTurn
+      ? (active.skills || []).map(function (id) { return RPG.Data.SKILLS[id]; }).filter(Boolean)
+      : RPG.Engine.Party.getHeroMagicSkills(hero);
 
     if (this.menuMode === "root") {
-      this.els.commandTitle.textContent = active.name + " — Choose Command";
+      this.els.commandTitle.textContent = active.name + " — Choose Command" + (isMonsterTurn ? " (Companion)" : "");
       var hasReadyIp = ipSkills.some(function (entry) { return active.ip >= entry.skill.ipCost; });
       var fleeCheck = engine.canFlee();
+      var catchBtnHtml = this._buildCatchCommandButton(engine);
       this.els.commandBody.innerHTML =
-        '<div class="cmd-grid">' +
-          '<button class="cmd-btn" data-cmd="attack"><span class="kbd">1</span><strong>Attack</strong><small>Physical strike (+8 IP)</small></button>' +
-          '<button class="cmd-btn" data-cmd="magic"><span class="kbd">2</span><strong>Magic</strong><small>' + magicSkills.length + " spells (MP)</small></button>" +
-          '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip"><span class="kbd">3</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>" +
-          '<button class="cmd-btn" data-cmd="defend"><span class="kbd">4</span><strong>Defend</strong><small>-45% dmg taken, +12 IP</small></button>' +
+        '<div class="cmd-grid' + (catchBtnHtml ? " has-catch" : "") + '">' +
+          '<button class="cmd-btn" data-cmd="attack"><span class="kbd">1</span><strong>Attack</strong><small>' + (isMonsterTurn ? "Physical strike" : "Physical strike (+8 IP)") + "</small></button>" +
+          '<button class="cmd-btn" data-cmd="magic"><span class="kbd">2</span><strong>' + (isMonsterTurn ? "Moves" : "Magic") + '</strong><small>' + magicSkills.length + (isMonsterTurn ? " monster moves (MP)" : " spells (MP)") + "</small></button>" +
+          (isMonsterTurn ? "" : '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip"><span class="kbd">3</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>") +
+          '<button class="cmd-btn" data-cmd="defend"><span class="kbd">4</span><strong>Defend</strong><small>' + (isMonsterTurn ? "-45% dmg taken" : "-45% dmg taken, +12 IP") + "</small></button>" +
+          catchBtnHtml +
           '<button class="cmd-btn is-flee-btn" data-cmd="flee"' + (fleeCheck.allowed ? "" : " disabled") + '><span class="kbd">5</span><strong>FLEE</strong><small>' + (fleeCheck.allowed ? "Instantly escape back to map" : escapeHtml(fleeCheck.reason || "Cannot flee")) + "</small></button>" +
         "</div>";
 
@@ -357,7 +476,7 @@
         });
       });
     } else if (this.menuMode === "magic") {
-      this.els.commandTitle.textContent = active.name + " — Magic Spells";
+      this.els.commandTitle.textContent = active.name + (isMonsterTurn ? " — Moves" : " — Magic Spells");
       var mHtml = '<div class="skill-list">';
       magicSkills.forEach(function (sk) {
         var canAfford = active.mp >= sk.mpCost;
@@ -415,6 +534,9 @@
           var aff = RPG.Engine.Formulas.getElementAffinity(u, pa.element);
           if (aff.type === "weak") weakInfo = ' <span class="aff-weak">WEAK</span>';
           else if (aff.type === "resist") weakInfo = ' <span class="aff-resist">RESIST</span>';
+        } else if (u.side === "enemy" && pa.type === "catch") {
+          var catchPreview = RPG.Engine.Formulas.calculateCaptureChance(engine.getActiveUnit(), u);
+          weakInfo = ' <span class="aff-weak">' + catchPreview.percent + "%</span>";
         }
         tHtml +=
           '<button class="target-chip' + activeCls + '" data-target-idx="' + idx + '">' +
@@ -475,6 +597,28 @@
     return "1 Foe";
   };
 
+  // Root-panel Catch button: shown whenever a catchable wild monster is on the field.
+  BattleUI.prototype._buildCatchCommandButton = function (engine) {
+    var catchables = engine.getCatchableEnemies ? engine.getCatchableEnemies() : [];
+    if (!catchables || catchables.length === 0) return "";
+    var actor = engine.getActiveUnit();
+    var best = catchables[0];
+    var bestInfo = RPG.Engine.Formulas.calculateCaptureChance(actor, best);
+    catchables.forEach(function (u) {
+      var info = RPG.Engine.Formulas.calculateCaptureChance(actor, u);
+      if (info.chance > bestInfo.chance) {
+        best = u;
+        bestInfo = info;
+      }
+    });
+    return (
+      '<button class="cmd-btn is-catch-btn" data-cmd="catch">' +
+        '<span class="kbd">C</span><strong>★ CATCH</strong>' +
+        "<small>Best: " + escapeHtml(best.name) + " (" + bestInfo.percent + "%)</small>" +
+      "</button>"
+    );
+  };
+
   BattleUI.prototype._selectRootCommand = function (cmd) {
     var engine = this.app.engine;
     if (!engine || engine.phase !== "player_input" || this.app.isAnimating) return;
@@ -508,6 +652,33 @@
         targetSide: "enemy",
         candidates: enemies,
         selectedIndex: 0
+      };
+      this._syncTargetHighlight();
+      this._renderCommandPanel(engine);
+      this._renderBattlePartyStrip(engine);
+      return;
+    }
+    if (cmd === "catch") {
+      var catchables = engine.getCatchableEnemies ? engine.getCatchableEnemies() : [];
+      if (catchables.length === 0) return;
+      var catchActor = engine.getActiveUnit();
+      var bestIdx = 0;
+      var bestChance = -1;
+      catchables.forEach(function (u, idx) {
+        var info = RPG.Engine.Formulas.calculateCaptureChance(catchActor, u);
+        if (info.chance > bestChance) {
+          bestChance = info.chance;
+          bestIdx = idx;
+        }
+      });
+      this.menuMode = "target";
+      this.pendingAction = {
+        type: "catch",
+        label: "Catch Monster",
+        element: null,
+        targetSide: "enemy",
+        candidates: catchables.map(function (u) { return u.id; }),
+        selectedIndex: bestIdx
       };
       this._syncTargetHighlight();
       this._renderCommandPanel(engine);
@@ -622,6 +793,7 @@
       else if (e.key === "3") { e.preventDefault(); this._selectRootCommand("ip"); }
       else if (e.key === "4") { e.preventDefault(); this._selectRootCommand("defend"); }
       else if (e.key === "5") { e.preventDefault(); this._selectRootCommand("flee"); }
+      else if (e.key === "c" || e.key === "C") { e.preventDefault(); this._selectRootCommand("catch"); }
     } else if (this.menuMode === "target" && this.pendingAction) {
       var len = this.pendingAction.candidates.length;
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
@@ -676,6 +848,34 @@
           "</div>";
       });
 
+      // Companion monster EXP (separate stream) + caught monster summary
+      var monsterRows = "";
+      ((r.expResults && r.expResults.monsterResults) || []).forEach(function (mr) {
+        var mLvlUp = mr.newLevel > mr.oldLevel
+          ? ' <span class="lvl-up">LEVEL UP! Lv ' + mr.oldLevel + " -> " + mr.newLevel + "</span>"
+          : " (Lv " + mr.newLevel + ")";
+        var mLearned = mr.learnedSkills.length > 0
+          ? ' <span class="learned-tag">Learned: ' + escapeHtml(mr.learnedSkills.join(", ")) + "</span>"
+          : "";
+        monsterRows +=
+          '<div class="reward-row monster-row">' +
+            "<span>" + escapeHtml(mr.name) + " <small>(Companion)</small></span>" +
+            "<span>+" + mr.gainedExp + " EXP" + mLvlUp + mLearned + "</span>" +
+          "</div>";
+      });
+
+      var caughtHtml = "";
+      if (r.caughtMonsters && r.caughtMonsters.length > 0) {
+        caughtHtml =
+          '<div class="catch-reward-box">' +
+            "<strong>Monsters Caught:</strong> " +
+            r.caughtMonsters.map(function (cm) {
+              return escapeHtml(cm.name) + " (Lv " + cm.level + ")";
+            }).join(", ") +
+            ' <span class="roster-sub">— manage them in the Monsters modal [N].</span>' +
+          "</div>";
+      }
+
       var lootHtml = "";
       if (r.loot) {
         var ipSk = RPG.Data.SKILLS[r.loot.ipSkillId];
@@ -693,7 +893,8 @@
       this.els.overlayContent.innerHTML =
         "<h2>Victory</h2>" +
         '<p class="overlay-sub">Encounter cleared. Active heroes gained ' + r.totalExp + " EXP (Reserve heroes gained 50%).</p>" +
-        '<div class="reward-list">' + expRows + "</div>" +
+        '<div class="reward-list">' + expRows + monsterRows + "</div>" +
+        caughtHtml +
         lootHtml +
         '<div class="overlay-actions">' +
           '<button class="primary-btn" id="btn-return-world">' + escapeHtml(returnLabel) + "</button>" +
@@ -795,6 +996,33 @@
       return '<span class="mini-pill">' + escapeHtml(sk.name) + " (" + sk.mpCost + " MP)</span>";
     }).join(" ");
 
+    // Companion monster summary card (5th slot)
+    var companion = ps.companionMonster;
+    var stableCount = (ps.monsterStable || []).length;
+    var monsterSlotHtml = "";
+    if (companion) {
+      var cSpecies = RPG.Engine.Party.getMonsterSpecies(companion);
+      var cStats = RPG.Engine.Party.computeMonsterStats(companion);
+      monsterSlotHtml =
+        '<div class="monster-slot-card is-filled">' +
+          "<strong>5th Slot: Companion Monster</strong>" +
+          '<div class="monster-slot-main">' +
+            '<span class="monster-slot-name">' + escapeHtml(companion.name) + "</span>" +
+            '<span class="monster-slot-meta">Lv ' + companion.level + (cSpecies ? " · " + escapeHtml(cSpecies.role) : "") + "</span>" +
+          "</div>" +
+          '<div class="monster-slot-els">' + elementChipsHtml(cSpecies) + "</div>" +
+          '<div class="monster-slot-bars">HP ' + companion.hp + "/" + cStats.maxHp + " · MP " + companion.mp + "/" + cStats.maxMp + "</div>" +
+          '<div class="monster-slot-foot">Stable ' + stableCount + "/" + RPG.Engine.Party.getStableCap() +
+            ' · <button class="link-btn" data-open-monsters="1">Manage in Monsters [N]</button></div>' +
+        "</div>";
+    } else {
+      monsterSlotHtml =
+        '<div class="monster-slot-card">' +
+          "<strong>5th Slot: Companion Monster</strong><br/>" +
+          "Empty — weaken a wild monster in battle and use ★ Catch." +
+        "</div>";
+    }
+
     var readOnlyBanner = inCombat
       ? '<div class="combat-readonly-banner"><strong>Read-Only During Combat:</strong> Inspect your party stats and IP skills here. Swap formation or gear outside battle.</div>'
       : "";
@@ -805,10 +1033,7 @@
         '<div class="modal-col">' +
           '<div class="section-label">Heroes (' + ps.activeIds.length + "/4 Active)</div>" +
           '<div class="roster-list">' + rosterHtml + "</div>" +
-          '<div class="monster-slot-card">' +
-            '<strong>5th Slot: Companion Monster</strong><br/>' +
-            "Empty — Monster Catching unlocks as a dedicated skill in the next patch." +
-          "</div>" +
+          monsterSlotHtml +
         "</div>" +
         '<div class="modal-col detail-col">' +
           '<div class="detail-header">' +
@@ -858,7 +1083,182 @@
         });
       });
     }
+
+    this.els.partyModalBody.querySelectorAll("[data-open-monsters]").forEach(function (btn) {
+      btn.addEventListener("click", function () { self.openMonstersModal(); });
+    });
   };
+
+  // --- CENTERED MODAL: MONSTERS (COMPANION, STABLE & BESTIARY) ---
+  BattleUI.prototype.openMonstersModal = function () {
+    this.closeAllModals();
+    if (!this.els.monstersModal) return;
+    this.els.monstersModal.classList.remove("hidden");
+    this._renderMonstersModal();
+  };
+
+  BattleUI.prototype._renderMonstersModal = function () {
+    var self = this;
+    var ps = this.app.partyState;
+    var inCombat = this.app.mode === "battle";
+    var companion = ps.companionMonster;
+    var stable = ps.monsterStable || [];
+    var order = RPG.Data.MONSTER_ORDER || Object.keys(RPG.Data.MONSTERS || {});
+    var discovered = this._discoveredMonsterIds(ps);
+    var knownCount = 0;
+    order.forEach(function (id) { if (discovered[id]) knownCount += 1; });
+
+    this.els.monstersModalBody.innerHTML =
+      (inCombat ? '<div class="combat-readonly-banner"><strong>Read-Only During Combat:</strong> Companion swaps unlock when you leave battle.</div>' : "") +
+      '<div class="section-label">Active Companion (5th Battle Slot)</div>' +
+      this._monstersCompanionHtml(companion) +
+      '<div class="section-label">Stable (' + stable.length + "/" + RPG.Engine.Party.getStableCap() + ")</div>" +
+      this._monstersStableHtml(stable, inCombat) +
+      '<div class="section-label">Bestiary (' + knownCount + "/" + order.length + ")</div>" +
+      this._monstersBestiaryHtml(discovered);
+
+    this.els.monstersModalBody.querySelectorAll("[data-set-companion]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (inCombat) return;
+        if (RPG.Engine.Party.setCompanionMonster(ps, btn.getAttribute("data-set-companion"))) {
+          self._renderMonstersModal();
+          self.renderAll();
+        }
+      });
+    });
+  };
+
+  BattleUI.prototype._discoveredMonsterIds = function (ps) {
+    var map = {};
+    if (ps.companionMonster) map[ps.companionMonster.monsterId] = true;
+    (ps.monsterStable || []).forEach(function (m) { map[m.monsterId] = true; });
+    return map;
+  };
+
+  BattleUI.prototype._monstersCompanionHtml = function (companion) {
+    if (!companion) {
+      return '<div class="empty-hint">No companion in the 5th battle slot. Weaken a wild monster in battle and use ★ Catch, then promote it here.</div>';
+    }
+    return this._monsterDetailCard(companion);
+  };
+
+  BattleUI.prototype._monstersStableHtml = function (stable, inCombat) {
+    if (stable.length === 0) {
+      return '<div class="empty-hint">Your stable is empty. Weaken a wild monster in battle and use ★ Catch to fill it.</div>';
+    }
+    var html = "";
+    stable.forEach(function (monster) {
+      var species = RPG.Engine.Party.getMonsterSpecies(monster);
+      var stats = RPG.Engine.Party.computeMonsterStats(monster);
+      var hpPct = Math.round((monster.hp / stats.maxHp) * 100);
+      html +=
+        '<div class="monster-row-card">' +
+          '<div class="monster-row-portrait">' + monsterPortraitHtml(species, "back") + "</div>" +
+          '<div class="monster-row-info">' +
+            '<div class="monster-row-head"><strong>' + escapeHtml(monster.name) + "</strong>" +
+              ' <span class="roster-sub">Lv ' + monster.level + "</span></div>" +
+            '<div class="monster-row-els">' + elementChipsHtml(species) + "</div>" +
+            '<div class="bar-row">' +
+              '<span class="bar-label">HP</span>' +
+              '<div class="bar-track"><div class="bar-fill hp" style="width:' + hpPct + '%"></div></div>' +
+              '<span class="bar-val">' + monster.hp + "/" + stats.maxHp + "</span>" +
+            "</div>" +
+          "</div>" +
+          '<button class="secondary-btn" data-set-companion="' + monster.uid + '"' + (inCombat ? " disabled" : "") + ">Set Companion</button>" +
+        "</div>";
+    });
+    return '<div class="monster-stable-list">' + html + "</div>";
+  };
+
+  BattleUI.prototype._monstersBestiaryHtml = function (discovered) {
+    var order = RPG.Data.MONSTER_ORDER || Object.keys(RPG.Data.MONSTERS || {});
+    var html = '<div class="bestiary-grid">';
+    order.forEach(function (speciesId) {
+      var species = RPG.Data.MONSTERS[speciesId];
+      if (!species) return;
+      if (discovered[speciesId]) {
+        html +=
+          '<div class="bestiary-card is-known">' +
+            '<div class="bestiary-portrait">' + monsterPortraitHtml(species, "front") + "</div>" +
+            '<div class="bestiary-name">' + escapeHtml(species.name) + "</div>" +
+            '<div class="bestiary-sub">' + escapeHtml(species.title || species.role || "") + "</div>" +
+            '<div class="monster-row-els">' + elementChipsHtml(species) + "</div>" +
+            '<div class="bestiary-lore">' + escapeHtml(species.lore || "") + "</div>" +
+          "</div>";
+      } else {
+        var uncatchable = species.catchable === false;
+        html +=
+          '<div class="bestiary-card is-unknown">' +
+            '<div class="bestiary-portrait is-unknown">?</div>' +
+            '<div class="bestiary-name">???</div>' +
+            '<div class="bestiary-sub">' + (uncatchable ? "Not capturable" : "Undiscovered") + "</div>" +
+            '<div class="bestiary-lore">' + (uncatchable ? escapeHtml(species.uncatchableReason || "") : "Encounter and catch it to fill this entry.") + "</div>" +
+          "</div>";
+      }
+    });
+    return html + "</div>";
+  };
+
+  // Detailed card for a single monster: portrait, bars, stats, ability and moves.
+  BattleUI.prototype._monsterDetailCard = function (monster) {
+    var species = RPG.Engine.Party.getMonsterSpecies(monster);
+    var stats = RPG.Engine.Party.computeMonsterStats(monster);
+    var skills = RPG.Engine.Party.getMonsterSkills(monster);
+    var hpPct = Math.round((monster.hp / stats.maxHp) * 100);
+    var mpPct = stats.maxMp > 0 ? Math.round((monster.mp / stats.maxMp) * 100) : 0;
+    var nextLevelExp = RPG.Engine.Formulas.expForNextLevel(monster.level);
+
+    var movesHtml = skills.map(function (sk) {
+      var el = RPG.Data.ELEMENTS[sk.element] || RPG.Data.ELEMENTS.physical;
+      return (
+        '<div class="mini-skill">' +
+          '<span class="el-chip" style="color:' + el.color + ";background:" + el.bg + '">' + el.short + "</span> " +
+          "<strong>" + escapeHtml(sk.name) + "</strong> (" + sk.mpCost + " MP) — " + escapeHtml(sk.description) +
+        "</div>"
+      );
+    }).join("");
+
+    var abilityHtml = species && species.ability
+      ? '<div class="monster-ability"><strong>' + escapeHtml(species.ability.name) + "</strong> — " + escapeHtml(species.ability.description) + "</div>"
+      : "";
+
+    return (
+      '<div class="monster-detail-card">' +
+        '<div class="monster-detail-top">' +
+          '<div class="monster-detail-portrait">' + monsterPortraitHtml(species, "back") + "</div>" +
+          '<div class="monster-detail-head">' +
+            '<div class="monster-detail-name">' + escapeHtml(monster.name) +
+              " <span>Lv " + monster.level + (species ? " " + escapeHtml(species.role) : "") + "</span></div>" +
+            '<div class="monster-detail-title">' + escapeHtml(species && species.title ? species.title : "") + "</div>" +
+            '<div class="monster-row-els">' + elementChipsHtml(species) + "</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="bar-row">' +
+          '<span class="bar-label">HP</span>' +
+          '<div class="bar-track"><div class="bar-fill hp" style="width:' + hpPct + '%"></div></div>' +
+          '<span class="bar-val">' + monster.hp + "/" + stats.maxHp + "</span>" +
+        "</div>" +
+        '<div class="bar-row">' +
+          '<span class="bar-label">MP</span>' +
+          '<div class="bar-track"><div class="bar-fill mp" style="width:' + mpPct + '%"></div></div>' +
+          '<span class="bar-val">' + monster.mp + "/" + stats.maxMp + "</span>" +
+        "</div>" +
+        '<div class="roster-sub">EXP ' + monster.exp + "/" + nextLevelExp + " to next level" +
+          (monster.caughtLevel ? " · Caught at Lv " + monster.caughtLevel : "") + "</div>" +
+        '<div class="stat-grid">' +
+          "<div><span>ATK</span><strong>" + stats.atk + "</strong></div>" +
+          "<div><span>DEF</span><strong>" + stats.def + "</strong></div>" +
+          "<div><span>MAG</span><strong>" + stats.mag + "</strong></div>" +
+          "<div><span>AGI</span><strong>" + stats.agi + "</strong></div>" +
+        "</div>" +
+        abilityHtml +
+        '<div class="section-label">Moves</div>' +
+        (movesHtml || '<div class="empty-hint">No moves learned yet.</div>') +
+      "</div>"
+    );
+  };
+
+
 
   // --- CENTERED MODAL 2: GLOBAL BAG (ACCESSIBLE EVERYWHERE) ---
   BattleUI.prototype.openBagModal = function () {
@@ -947,6 +1347,7 @@
   BattleUI.prototype._renderDevModal = function () {
     var self = this;
     var isDebug = this.app.renderMode === "debug";
+    var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
     var ver = RPG.VERSION ? RPG.VERSION.tag + " — " + RPG.VERSION.codename : "dev";
 
     var encBtns = RPG.Data.ENCOUNTERS.map(function (enc) {
@@ -984,6 +1385,23 @@
       '<div class="dev-section">' +
         '<div class="section-label">Launch Manual Test Battle</div>' +
         '<div class="dev-btn-grid">' + encBtns + "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Companion Monster Tuning (session only)</div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="secondary-btn" id="dev-toggle-easy-catch">Easy Catch: ' + (easyCatch ? "ON — every Catch succeeds" : "OFF — normal tension-first odds") + "</button>" +
+        "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Save Data <span id="dev-save-meta" class="dev-save-meta">— checking…</span></div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="secondary-btn" id="dev-save-now">Save Now</button>' +
+          '<button class="secondary-btn" id="dev-save-copy">Copy Save Code</button>' +
+          '<button class="secondary-btn" id="dev-save-import">Import Code Below</button>' +
+          '<button class="secondary-btn" id="dev-save-delete">Delete Save</button>' +
+        "</div>" +
+        '<textarea id="dev-save-code" rows="3" placeholder="Save Code (SC1:...) — copy out or paste in here" ' +
+          'style="width:100%;min-height:62px;margin-top:8px;font-family:monospace;font-size:11px;"></textarea>' +
       "</div>" +
       '<div class="dev-section">' +
         '<div class="section-label">Utilities</div>' +
@@ -1053,6 +1471,86 @@
       restartFightBtn.addEventListener("click", function () {
         self.closeAllModals();
         self.app.startEncounter(self.app.currentEncounterId, true, self.app.activeBattleMeta);
+      });
+    }
+
+    var easyCatchBtn = document.getElementById("dev-toggle-easy-catch");
+    if (easyCatchBtn) {
+      easyCatchBtn.addEventListener("click", function () {
+        RPG.DebugFlags.easyCatch = !RPG.DebugFlags.easyCatch;
+        self.app.world._addLog("[Dev] Easy Catch " + (RPG.DebugFlags.easyCatch ? "enabled — catches always succeed." : "disabled — normal catch odds."), "status");
+        self._renderDevModal();
+        self.renderAll();
+      });
+    }
+
+    // Save Data (Task A): Save Now / Copy Save Code / Import Code / Delete Save
+    var saves = RPG.Engine.SaveManager;
+    var saveMeta = document.getElementById("dev-save-meta");
+    var saveCodeBox = document.getElementById("dev-save-code");
+    var setSaveMeta = function (text) { if (saveMeta) saveMeta.textContent = text; };
+
+    if (saves) {
+      saves.peek().then(function (info) {
+        if (!info.exists) { setSaveMeta("— no save yet"); return; }
+        var env = info.envelope || {};
+        var when = env.savedAt ? new Date(env.savedAt).toLocaleTimeString() : "?";
+        setSaveMeta("— " + (env.gameVersion || "?") + " · save #" + (env.revision || 1) + " · " + when +
+          (info.compatible ? "" : " (stale — resets on boot)"));
+      });
+    }
+
+    var saveNowBtn = document.getElementById("dev-save-now");
+    if (saveNowBtn) {
+      saveNowBtn.addEventListener("click", function () {
+        if (self.app.mode !== "world") { setSaveMeta("— locked during battle"); return; }
+        setSaveMeta("— saving…");
+        saves.save(self.app._snapshot()).then(function (res) {
+          if (!res || !res.ok) { setSaveMeta("— save failed"); return; }
+          self._renderDevModal();
+        });
+      });
+    }
+
+    var saveCopyBtn = document.getElementById("dev-save-copy");
+    if (saveCopyBtn) {
+      saveCopyBtn.addEventListener("click", function () {
+        saves.exportCode().then(function (code) {
+          if (!code) { setSaveMeta("— nothing to copy"); return; }
+          if (saveCodeBox) { saveCodeBox.value = code; saveCodeBox.select(); }
+          var copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(code);
+              copied = true;
+            }
+          } catch (e) { copied = false; }
+          if (!copied) {
+            try { copied = document.execCommand("copy"); } catch (e2) { copied = false; }
+          }
+          setSaveMeta(copied ? "— code copied" : "— code in box (select & copy)");
+        });
+      });
+    }
+
+    var saveImportBtn = document.getElementById("dev-save-import");
+    if (saveImportBtn) {
+      saveImportBtn.addEventListener("click", function () {
+        var code = saveCodeBox ? saveCodeBox.value : "";
+        saves.importCode(code).then(function (res) {
+          if (!res.ok) { setSaveMeta("— import failed (" + (res.reason || "error") + ")"); return; }
+          self.closeAllModals();
+          self.app.persistenceResolved = true;
+          self.app._applySave(res.envelope);
+          self.renderAll();
+        });
+      });
+    }
+
+    var saveDeleteBtn = document.getElementById("dev-save-delete");
+    if (saveDeleteBtn) {
+      saveDeleteBtn.addEventListener("click", function () {
+        saves.clear().then(function () { self._renderDevModal(); });
       });
     }
   };

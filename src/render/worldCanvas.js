@@ -217,6 +217,13 @@
       zoom = 0.94;
     }
 
+    // Phones show the 960x460 canvas at ~360 CSS px; zoom the camera in so tiles and
+    // characters stay readable. Tap-to-walk uses this same camera, so hit-testing stays exact.
+    var viewportW = (typeof window !== "undefined" && window.innerWidth) ? window.innerWidth : 0;
+    if (viewportW > 0 && viewportW < 560) {
+      zoom *= 1.85;
+    }
+
     // Center map when smaller than view, or smoothly follow leader with soft clamping
     var halfVisW = (this.width * 0.5) / zoom;
     var halfVisH = (this.height * 0.5) / (zoom * Math.sin(pitch * Math.PI / 180));
@@ -988,6 +995,28 @@
           }
         });
       })(slot);
+    }
+
+    // 6) Companion Monster Follower (cosmetic): floats behind the party with a gentle sine bob.
+    //    Overworld + Villages only — Dungeons / Towers skip it.
+    var companionMonster = world.partyState && world.partyState.companionMonster;
+    if (companionMonster && world.shouldRenderCompanionFollower && world.shouldRenderCompanionFollower()) {
+      var compSpecies = (RPG.Data && RPG.Data.MONSTERS && RPG.Data.MONSTERS[companionMonster.monsterId]) || null;
+      var compSpriteKey = compSpecies ? compSpecies.spriteKey : "mon_wayay";
+      // Villages: trails the last drawn hero. Overworld: hovers one tile behind the solo lead.
+      var compSlotIdx = showFollowers ? Math.min(activeHeroes.length, world.partyChain.length - 1) : 1;
+      var compNode = world.partyChain[compSlotIdx];
+      if (compNode) {
+        var compWx = (compNode.prevTx + (compNode.tx - compNode.prevTx) * world.stepProgress + 0.5) * ts;
+        var compWy = (compNode.prevTy + (compNode.ty - compNode.prevTy) * world.stepProgress + 0.74) * ts;
+        drawables.push({
+          sortY: compWy,
+          layer: 3,
+          draw: function (ctx) {
+            self._drawCompanionFollower(ctx, compSpriteKey, compNode.facing, compWx, compWy, ts);
+          }
+        });
+      }
     }
   };
 
@@ -1815,6 +1844,46 @@
       ctx.strokeRect(base.x - w2 * 0.5, base.y - drawH - 13 * sc, w2, 14);
       ctx.fillStyle = "#e8dcc4";
       ctx.fillText(nameTag, base.x, base.y - drawH - 3 * sc);
+      ctx.restore();
+    }
+  };
+
+  // Cosmetic companion follower: soft phantom glow, shrunken shadow and a gentle sine bob.
+  TileWorldCanvasRenderer.prototype._drawCompanionFollower = function (ctx, spriteKey, dir, wx, wy, ts) {
+    var bob = Math.sin(this.time * 3.4) * 3.2;
+    var base = this.camera.project(wx, wy, 0);
+    var sc = base.scale;
+    var sprite = RPG.Render.Sprites.getDirectionalSprite(spriteKey, dir, 0);
+    var drawW = (ts * 0.86) * sc;
+    var drawH = drawW * (sprite ? sprite.height / sprite.width : 1.2);
+    var centerY = base.y - drawH * 0.45 + bob * sc;
+
+    // Shadow shrinks slightly while the companion rises.
+    var shadowScale = bob > 0 ? 1 - Math.min(0.3, bob / 14) : 1;
+    ctx.fillStyle = "rgba(5, 8, 12, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(base.x + 1 * sc, base.y + 1 * sc, drawW * 0.3 * shadowScale, drawW * 0.12 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Phantom halo
+    var glow = ctx.createRadialGradient(base.x, centerY, 2, base.x, centerY, drawW * 0.8);
+    glow.addColorStop(0, "rgba(167, 139, 250, 0.26)");
+    glow.addColorStop(1, "rgba(167, 139, 250, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(base.x, centerY, drawW * 0.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (sprite) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(
+        sprite,
+        Math.round(base.x - drawW * 0.5),
+        Math.round(base.y - drawH + 2 * sc + bob * sc),
+        Math.round(drawW),
+        Math.round(drawH)
+      );
       ctx.restore();
     }
   };

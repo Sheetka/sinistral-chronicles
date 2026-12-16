@@ -839,6 +839,114 @@
   }
 
   // =========================================================================
+  // WAYAY — STARTER COMPANION (water / phantom floating wisp, front + back)
+  // =========================================================================
+  function buildWayayBattleCanvas(pose, view) {
+    var w = 56;
+    var h = 60;
+    var pair = makeCanvas(w, h);
+    var ctx = pair.ctx;
+    var p = pose || "idle";
+    var back = view === "back";
+    var atk = p === "attack" ? 1 : 0;
+    var cast = p === "cast" ? 1 : 0;
+
+    ctx.save();
+    ctx.translate(atk ? 4 : 0, atk ? -3 : (cast ? -2 : 0));
+
+    // Phantom aura (violet halo bleeding out of the noumenal)
+    poly(ctx, [
+      [28, 8], [41, 13], [49, 25], [50, 40], [43, 51], [30, 57],
+      [18, 54], [8, 43], [6, 28], [14, 14]
+    ], cast ? "rgba(192, 132, 252, 0.30)" : "rgba(167, 139, 250, 0.20)", null);
+
+    // Drifting tail wisp
+    poly(ctx, [[22, 45], [24, 52], [28, 59], [32, 52], [34, 45]], "#1d4ed8", INK);
+    px(ctx, 26, 49, 4, 6, "#3b82f6");
+
+    // Water body blob
+    poly(ctx, [
+      [28, 13], [38, 17], [45, 26], [46, 36], [42, 45], [35, 50],
+      [28, 52], [21, 50], [14, 45], [10, 36], [11, 26], [18, 17]
+    ], "#38bdf8", INK);
+
+    // Shading + highlight
+    poly(ctx, [[28, 13], [38, 17], [45, 26], [46, 36], [42, 45], [36, 48], [35, 36], [33, 22], [26, 15]], "#0284c7", null);
+    poly(ctx, [[18, 21], [26, 16], [33, 18], [27, 24], [20, 27]], "#bae6fd", null);
+
+    if (!back) {
+      // Lighter belly + phantom core
+      poly(ctx, [[21, 33], [33, 31], [36, 40], [30, 47], [21, 45], [18, 38]], "#7dd3fc", null);
+      px(ctx, 25, 35, 6, 6, "#c084fc");
+      px(ctx, 26, 36, 4, 4, "#e9d5ff");
+      px(ctx, 27, 37, 2, 2, "#faf5ff");
+      // Eyes
+      px(ctx, 20, 26, 4, 6, INK);
+      px(ctx, 32, 26, 4, 6, INK);
+      px(ctx, 21, atk ? 27 : 28, 2, 3, atk ? "#f0abfc" : "#a5f3fc");
+      px(ctx, 33, atk ? 27 : 28, 2, 3, atk ? "#f0abfc" : "#a5f3fc");
+      // Droplet crest
+      poly(ctx, [[28, 3], [32, 9], [28, 14], [24, 9]], "#e0f2fe", INK);
+      px(ctx, 27, 7, 2, 4, "#7dd3fc");
+    } else {
+      // Back view: ridge, side fins and the core glowing through the body
+      px(ctx, 27, 15, 2, 27, "#1d4ed8");
+      px(ctx, 27, 18, 1, 20, "#3b82f6");
+      poly(ctx, [[13, 31], [7, 26], [12, 38]], "#1e40af", INK);
+      poly(ctx, [[43, 31], [49, 26], [44, 38]], "#1e40af", INK);
+      px(ctx, 24, 34, 8, 8, "rgba(192, 132, 252, 0.45)");
+      px(ctx, 26, 36, 4, 4, "rgba(233, 213, 255, 0.7)");
+      // Back of the crest (a curled fin)
+      poly(ctx, [[27, 5], [31, 11], [28, 14], [25, 11]], "#1e40af", INK);
+      px(ctx, 27, 8, 2, 4, "#60a5fa");
+    }
+
+    // Floating motes
+    px(ctx, 8, 18 + (atk ? -4 : 0), 2, 2, "#a5f3fc");
+    px(ctx, 47, 44, 2, 2, "#c084fc");
+    px(ctx, 12, 50, 2, 2, "#7dd3fc");
+
+    // Attack: a needle of water stabs toward the enemy
+    if (atk) {
+      px(ctx, 44, 28, 9, 3, "#bae6fd");
+      px(ctx, 51, 29, 4, 2, "#e0f2fe");
+    }
+    if (cast) {
+      px(ctx, 15, 9, 2, 2, "#c084fc");
+      px(ctx, 40, 12, 2, 2, "#c084fc");
+    }
+
+    ctx.restore();
+    return pair.c;
+  }
+
+  // Back-view monsters: derived from the front battle art for now (mirrored + back-lit shadow)
+  // so every current species has a usable back sprite in the companion slot.
+  // Drop a hand-drawn PNG into SPRITE_OVERRIDES[spriteKey + "_back"] to replace any of them.
+  function buildEnemyBackCanvas(spriteKey, pose) {
+    var front = buildEnemyBattleCanvas(spriteKey, pose || "idle");
+    var pair = makeCanvas(front.width, front.height);
+    var ctx = pair.ctx;
+
+    // Mirror the front art so the creature faces away from the camera.
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(front.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(front, 0, 0);
+    ctx.restore();
+
+    // Back-facing shadow wash (source-atop keeps the transparent background clean).
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = "rgba(8, 10, 20, 0.42)";
+    ctx.fillRect(0, 0, front.width, front.height);
+    ctx.fillStyle = "rgba(148, 163, 184, 0.10)";
+    ctx.fillRect(0, 0, front.width, Math.floor(front.height * 0.4));
+    ctx.globalCompositeOperation = "source-over";
+    return pair.c;
+  }
+
+  // =========================================================================
   // ROAMING INSTANCE MONSTER SPRITES (32x34, 4-Directional)
   // =========================================================================
   function buildEnemyDirectionalCanvas(spriteKey, dir, frame) {
@@ -849,7 +957,9 @@
     var bob = frame % 2 === 1 ? -1 : 0;
 
     // Render scaled crisp miniature from the battle sprite + directional cues
-    var base = buildEnemyBattleCanvas(spriteKey, "idle");
+    var base = spriteKey === "mon_wayay"
+      ? buildWayayBattleCanvas("idle", "front")
+      : buildEnemyBattleCanvas(spriteKey, "idle");
     ctx.save();
     if (dir === "right") {
       ctx.translate(w, 0);
@@ -886,20 +996,35 @@
     return (palette.hair || "") + "|" + (palette.cloak || "") + "|" + (palette.armor || "") + "|" + (palette.accent || "") + "|" + (palette.hood ? "1" : "0");
   }
 
-  // Main Battle Sprite Accessor (pose optional: "idle" | "attack" | "cast" | "hit")
-  function getSprite(spriteKey, palette, pose) {
+  // Main Battle Sprite Accessor
+  // pose optional: "idle" | "attack" | "cast" | "hit"
+  // view optional: "front" (default, enemy side) | "back" (hero-side companion monsters)
+  // Back views look up SPRITE_OVERRIDES[spriteKey + "_back"] first, then fall back to generated art.
+  function getSprite(spriteKey, palette, pose, view) {
     var p = pose || "idle";
-    var overrideKey = p === "idle" ? spriteKey : spriteKey + "_" + p;
-    var override = getOverrideImage(overrideKey) || (p === "idle" ? null : getOverrideImage(spriteKey));
+    var isBack = view === "back";
+    var baseKey = isBack ? spriteKey + "_back" : spriteKey;
+    var overrideKey = p === "idle" ? baseKey : baseKey + "_" + p;
+    var override = getOverrideImage(overrideKey) || (p === "idle" ? null : getOverrideImage(baseKey));
+    if (!override && isBack && p !== "idle") {
+      override = getOverrideImage(spriteKey + "_" + p);
+    }
     if (override) return override;
 
     var isHero = spriteKey && spriteKey.indexOf("hero_") === 0;
-    var cacheKey = spriteKey + ":" + p + ":" + (isHero ? paletteHash(palette) : "mon");
+    var cacheKey = baseKey + ":" + p + ":" + (isHero ? paletteHash(palette) : "mon") + (isBack ? ":back" : ":front");
     if (spriteCache[cacheKey]) return spriteCache[cacheKey];
 
-    var canvas = isHero
-      ? buildHeroBattleCanvas(spriteKey, palette, p)
-      : buildEnemyBattleCanvas(spriteKey, p);
+    var canvas;
+    if (spriteKey === "mon_wayay") {
+      canvas = buildWayayBattleCanvas(p, isBack ? "back" : "front");
+    } else if (isHero) {
+      canvas = buildHeroBattleCanvas(spriteKey, palette, p);
+    } else if (isBack) {
+      canvas = buildEnemyBackCanvas(spriteKey, p);
+    } else {
+      canvas = buildEnemyBattleCanvas(spriteKey, p);
+    }
 
     spriteCache[cacheKey] = canvas;
     return canvas;

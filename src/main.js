@@ -9,6 +9,8 @@
 
     this.world = new RPG.Engine.TileWorldEngine(this.partyState);
     this.engine = null;
+    this.persistenceResolved = false; // true once the boot save decision (continue/new/none) is done
+    this._lastAreaKey = "";
     this.isAnimating = false;
     this._lastFrame = 0;
     this._timeouts = [];
@@ -34,6 +36,7 @@
     this._bindWorldKeys();
     this.ui.renderAll();
     this._startLoop();
+    this._initPersistence();
   }
 
   GameApp.prototype.toggleRenderMode = function () {
@@ -72,10 +75,17 @@
   GameApp.prototype._bindCanvasInput = function (canvas) {
     var self = this;
 
+    // Long-press on phones would otherwise pop the browser context menu mid-tap.
+    canvas.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+
     canvas.addEventListener("pointerdown", function (e) {
       if (self.ui.isAnyModalOpen()) return;
+      if (e.isPrimary === false) return; // ignore secondary fingers
       if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-      if (e.pointerType === "touch") {
+      var isTouch = e.pointerType === "touch" || e.pointerType === "pen";
+      if (isTouch) {
         e.preventDefault();
       }
 
@@ -101,6 +111,10 @@
       }
 
       var unitId = self.battleRenderer.getUnitAtPoint(cx, cy);
+      if (!unitId && isTouch) {
+        // Fat-finger assist: a fingertip covers ~40 CSS px, so probe a ring around the tap.
+        unitId = self._probeUnitNearPoint(cx, cy);
+      }
       if (unitId) {
         self.ui.handleUnitClick(unitId);
       }
@@ -128,6 +142,27 @@
     canvas.addEventListener("mouseleave", function () {
       self.battleRenderer.setPointerNormalized(0, 0);
     });
+  };
+
+  // Nearest battle unit within a forgiving radius (canvas pixels) around a touch point.
+  GameApp.prototype._probeUnitNearPoint = function (cx, cy, radius) {
+    var rects = (this.battleRenderer && this.battleRenderer._lastUnitRects) || {};
+    var maxDist = radius || 70;
+    var bestId = null;
+    var bestDist = Infinity;
+    Object.keys(rects).forEach(function (id) {
+      var r = rects[id];
+      var nearX = Math.max(r.x, Math.min(cx, r.x + r.w));
+      var nearY = Math.max(r.y, Math.min(cy, r.y + r.h));
+      var dx = nearX - cx;
+      var dy = nearY - cy;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist <= maxDist && dist < bestDist) {
+        bestDist = dist;
+        bestId = id;
+      }
+    });
+    return bestId;
   };
 
   GameApp.prototype._clearTimeouts = function () {
@@ -167,6 +202,7 @@
     this.mode = "world";
     this.world.safeSteps = 4;
     this.ui.renderAll();
+    this._autosave("battle_end");
   };
 
   GameApp.prototype.fleeBattle = function () {
@@ -268,12 +304,105 @@
     }, Math.max(520, delay + 260));
   };
 
+  // --- Save persistence (Task A) ---------------------------------------------
+  GameApp.prototype._snapshot = function () {
+    return {
+      party: RPG.Engine.Party.serialize(this.partyState),
+      world: this.world.serialize()
+    };
+  };
+
+  GameApp.prototype._areaKey = function () {
+    return this.world.areaType + ":" + (this.world.currentInstanceId || "");
+  };
+
+  // Silent autosave. Never runs before the boot decision is made and never mid-battle.
+  GameApp.prototype._autosave = function (reason) {
+    if (!this.persistenceResolved || this.mode !== "world") return Promise.resolve(null);
+    this._lastAreaKey = this._areaKey();
+    return RPG.Engine.SaveManager.save(this._snapshot()).then(function (res) {
+      return res;
+    }, function () { return null; });
+  };
+
+  // Applies a compatible save envelope onto the live app (party + world).
+  GameApp.prototype._applySave = function (envelope) {
+    var party = RPG.Engine.Party.rehydrate(envelope.party);
+    if (party) this.partyState = party;
+    this.world.partyState = this.partyState;
+    this.world.restore(envelope.world);
+    this.mode = "world";
+    this._lastAreaKey = this._areaKey();
+    this.ui.renderAll();
+  };
+
+  GameApp.prototype._initPersistence = function () {
+    var self = this;
+    var saves = RPG.Engine.SaveManager;
+
+    // Autosave when the tab/app is hidden or closed (the reliable mobile moment before the page is killed).
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") self._autosave("visibility");
+    });
+    window.addEventListener("pagehide", function () { self._autosave("pagehide"); });
+    window.addEventListener("beforeunload", function () { self._autosave("beforeunload"); });
+
+    saves.peek().then(function (info) {
+      if (!info.exists) {
+        self.persistenceResolved = true;
+        self._lastAreaKey = self._areaKey();
+        return null;
+      }
+
+      if (!info.compatible) {
+        var finishReset = function () {
+          self.persistenceResolved = true;
+          self._lastAreaKey = self._areaKey();
+          self.ui.showBootNotice("A new version (" + RPG.VERSION.tag + ") was released — your progress has been reset.");
+        };
+        if (saves.STALE_SAVE_POLICY === "delete") return saves.clear().then(finishReset, finishReset);
+        return finishReset();
+      }
+
+      self.ui.showBootPrompt(info.envelope, function (choice) {
+        if (choice === "continue") {
+          return saves.load().then(function (res) {
+            if (res.ok) self._applySave(res.envelope);
+            self.persistenceResolved = true;
+            self._lastAreaKey = self._areaKey();
+            self.ui.hideBootOverlay();
+            self.ui.renderAll();
+            return res;
+          });
+        }
+        return saves.clear().then(function () {
+          self.persistenceResolved = true;
+          self._lastAreaKey = self._areaKey();
+          self.ui.hideBootOverlay();
+          return { ok: true };
+        });
+      });
+      return null;
+    }, function () {
+      // Never let a storage glitch freeze the boot: fall through to a fresh game.
+      self.persistenceResolved = true;
+      self._lastAreaKey = self._areaKey();
+    });
+  };
+
   GameApp.prototype._startLoop = function () {
     var self = this;
     function frame(ts) {
       if (!self._lastFrame) self._lastFrame = ts;
       var dt = Math.min(0.05, (ts - self._lastFrame) / 1000);
       self._lastFrame = ts;
+
+      if (self.mode === "world" && !self.persistenceResolved) {
+        // Boot save decision pending (Continue / New Game): keep rendering, freeze simulation.
+        self.worldRenderer.render(self.world, 0);
+        requestAnimationFrame(frame);
+        return;
+      }
 
       if (self.mode === "world") {
         self.worldRenderer.update(dt);
@@ -290,6 +419,12 @@
           var prevTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
           var worldEvent = self.world.update(dt, modalOpen ? null : self.keys);
           self.worldRenderer.render(self.world, 0);
+
+          var areaKey = self._areaKey();
+          if (areaKey !== self._lastAreaKey) {
+            self._lastAreaKey = areaKey;
+            self._autosave("area_change");
+          }
 
           var nextTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
           if (worldEvent && worldEvent.type === "battle") {

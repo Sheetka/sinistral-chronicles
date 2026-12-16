@@ -217,7 +217,7 @@
             fromX: casterPos ? casterPos.x : pos.x - 90,
             fromY: casterPos ? casterPos.y : pos.y + 70,
             age: 0,
-            duration: ev.effect === "recruit_success" ? 0.85 : ev.isIp ? 0.65 : ev.isMagic ? 0.56 : 0.42,
+            duration: ev.effect === "recruit_success" || ev.effect === "catch_success" ? 0.85 : ev.effect === "catch" ? 0.55 : ev.isIp ? 0.65 : ev.isMagic ? 0.56 : 0.42,
             isIp: !!ev.isIp,
             isMagic: !!ev.isMagic
           });
@@ -352,10 +352,11 @@
       return { x: x, y: y };
     } else {
       // Hero party anchored bottom-left in a clean diagonal tactical spread
+      // (up to 5 slots: 4 heroes + the companion monster in the last slot)
       var heroes = engine.getHeroes();
       var hCount = heroes.length;
-      var hSpacingX = hCount <= 2 ? 132 : 112;
-      var hStartX = 104;
+      var hSpacingX = hCount >= 5 ? 98 : hCount <= 2 ? 132 : 112;
+      var hStartX = hCount >= 5 ? 92 : 104;
       var hx = hStartX + unit.slotIndex * hSpacingX;
       var hy = 314 + unit.slotIndex * 20;
       return { x: hx, y: hy };
@@ -1237,6 +1238,28 @@
       ctx.restore();
     }
 
+    // Catchable companion-monster badge above sprite
+    if (unit.catchable) {
+      var catchActor = engine.getActiveUnit();
+      var catchInfo = RPG.Engine.Formulas.calculateCaptureChance(
+        catchActor && catchActor.side === "hero" ? catchActor : null,
+        unit
+      );
+      var catchTagY = y - drawH / 2 - (isSelected ? 34 : 18);
+      var catchTagW = 96;
+      ctx.save();
+      ctx.fillStyle = "rgba(12, 24, 46, 0.92)";
+      ctx.fillRect(basePos.x - catchTagW / 2, catchTagY - 12, catchTagW, 16);
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(basePos.x - catchTagW / 2, catchTagY - 12, catchTagW, 16);
+      ctx.font = "700 10px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#bae6fd";
+      ctx.fillText("★ CATCH " + catchInfo.percent + "%", basePos.x, catchTagY);
+      ctx.restore();
+    }
+
     // Target arrow indicator above selected enemy
     if (isSelected) {
       var arrowY = y - drawH / 2 - 20 + Math.sin(this.time * 8) * 4;
@@ -1298,8 +1321,12 @@
     var y = basePos.y + anim.offsetY + stepForward;
 
     var pose = anim.pose || "idle";
-    var scale = 2.18 * (anim.scalePop || 1.0);
-    var sprite = RPG.Render.Sprites.getSprite(unit.spriteKey, unit.palette, pose);
+    var scale = unit.isMonster ? 2.0 : 2.18 * (anim.scalePop || 1.0);
+    // Companion monsters are drawn from their back view, facing the enemy line.
+    var sprite = RPG.Render.Sprites.getSprite(unit.spriteKey, unit.palette, pose, unit.view || "front");
+    if (unit.isMonster && unit.alive) {
+      y += Math.sin(this.time * 3.2 + 1.4) * 2.8; // hover bob
+    }
     var drawW = sprite ? sprite.width * scale : 88;
     var drawH = sprite ? sprite.height * scale : 104;
 
@@ -1325,7 +1352,7 @@
       ctx.stroke();
     }
 
-    if (unit.alive && unit.ip >= 50) {
+    if (unit.alive && unit.ip >= 50 && !unit.isMonster) {
       var pulse = 0.28 + Math.sin(this.time * 5) * 0.14;
       ctx.strokeStyle = "rgba(212, 175, 99, " + pulse.toFixed(2) + ")";
       ctx.lineWidth = 3;
@@ -1511,7 +1538,34 @@
       ctx.stroke();
     }
 
-    if (v.effect === "recruit" || v.effect === "recruit_success") {
+    if (v.effect === "catch" || v.effect === "catch_success") {
+      // Phantom-stable swirl: violet/blue rings wrapping the target (collapsing on success)
+      var catchSuccess = v.effect === "catch_success";
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "rgba(96, 165, 250, " + alpha.toFixed(2) + ")";
+      ctx.lineWidth = catchSuccess ? 4 : 3;
+      for (var cRing = 0; cRing < 3; cRing++) {
+        var cr = (catchSuccess ? 72 - t * 56 : 18 + t * 60) + cRing * 14;
+        if (cr <= 4) continue;
+        ctx.beginPath();
+        ctx.ellipse(vx, vy + 8 - t * 26, cr, cr * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(192, 132, 252, " + (alpha * 0.9).toFixed(2) + ")";
+      for (var pRing = 0; pRing < 2; pRing++) {
+        var pr = 10 + (t * 46 + pRing * 22) % 60;
+        ctx.beginPath();
+        ctx.arc(vx, vy - t * 18, pr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (catchSuccess) {
+        ctx.fillStyle = "rgba(125, 211, 252, " + (alpha * 0.4).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(vx, vy, 30 + t * 50, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    } else if (v.effect === "recruit" || v.effect === "recruit_success") {
       var isSuccess = v.effect === "recruit_success";
       ctx.strokeStyle = "rgba(250, 204, 21, " + alpha.toFixed(2) + ")";
       ctx.lineWidth = isSuccess ? 4 : 3;

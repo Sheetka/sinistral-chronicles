@@ -41,6 +41,16 @@
       color: "#60a5fa",
       bg: "#1e3a8a",
       description: "Incoming damage reduced by 30%."
+    },
+    phased: {
+      id: "phased",
+      name: "Phased",
+      short: "PHZ",
+      type: "buff",
+      defaultTurns: 2,
+      color: "#c084fc",
+      bg: "#4c1d95",
+      description: "Half-shifted into the noumenal: direct damage taken is reduced by 50%."
     }
   };
 })((window.RPG = window.RPG || {}));

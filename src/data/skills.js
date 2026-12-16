@@ -372,6 +372,259 @@
       description: "Three lightning-fast shadow slashes against one foe."
     },
 
+    // --- COMPANION MONSTER SPELLS (kind "magic", usable by player monsters) ---
+    // Wayay — starter companion. Water / Phantom spirit that phases between phenomena and noumena.
+    wayay_splash: {
+      id: "wayay_splash",
+      name: "Splash",
+      kind: "magic",
+      mpCost: 4,
+      ipCost: 0,
+      element: "water",
+      category: "attack",
+      stat: "mag",
+      power: 1.25,
+      targetType: "enemy_single",
+      description: "A curling ribbon of water strikes one foe."
+    },
+    wayay_phase: {
+      id: "wayay_phase",
+      name: "Phase Shift",
+      kind: "magic",
+      mpCost: 8,
+      ipCost: 0,
+      element: "phantom",
+      category: "buff",
+      targetType: "self",
+      statusEffect: { id: "phased", chance: 1.0, turns: 2 },
+      description: "Wayay half-shifts into the noumenal: direct damage taken is reduced by 50% for 2 turns."
+    },
+    wayay_echo: {
+      id: "wayay_echo",
+      name: "Noumenal Echo",
+      kind: "magic",
+      mpCost: 7,
+      ipCost: 0,
+      element: "phantom",
+      category: "attack",
+      stat: "mag",
+      power: 1.5,
+      targetType: "enemy_single",
+      description: "An afterimage strikes from the reality behind reality."
+    },
+    wayay_mending_rain: {
+      id: "wayay_mending_rain",
+      name: "Mending Rain",
+      kind: "magic",
+      mpCost: 12,
+      ipCost: 0,
+      element: "water",
+      category: "heal",
+      stat: "mag",
+      power: 1.0,
+      targetType: "ally_all",
+      description: "A soft rain of living water restores HP to the whole party."
+    },
+    wayay_tide: {
+      id: "wayay_tide",
+      name: "Phenomenal Tide",
+      kind: "magic",
+      mpCost: 14,
+      ipCost: 0,
+      element: "water",
+      category: "attack",
+      stat: "mag",
+      power: 1.05,
+      targetType: "enemy_all",
+      description: "A swelling tide washes over every foe."
+    },
+
+    // --- CATCHABLE SPECIES MOVES ---
+    // Blighted Carrion
+    monster_acid_spit: {
+      id: "monster_acid_spit",
+      name: "Acid Spit",
+      kind: "magic",
+      mpCost: 4,
+      ipCost: 0,
+      element: "physical",
+      category: "attack",
+      stat: "atk",
+      power: 1.05,
+      targetType: "enemy_single",
+      statusEffect: { id: "poison", chance: 0.5, turns: 3 },
+      description: "Corrosive spit that can Poison."
+    },
+    monster_rot_bite: {
+      id: "monster_rot_bite",
+      name: "Rot Bite",
+      kind: "magic",
+      mpCost: 3,
+      ipCost: 0,
+      element: "physical",
+      category: "attack",
+      stat: "atk",
+      power: 1.2,
+      targetType: "enemy_single",
+      description: "A gnawing bite of rotten teeth."
+    },
+    monster_plague_burst: {
+      id: "monster_plague_burst",
+      name: "Plague Burst",
+      kind: "magic",
+      mpCost: 11,
+      ipCost: 0,
+      element: "physical",
+      category: "attack",
+      stat: "mag",
+      power: 0.95,
+      targetType: "enemy_all",
+      statusEffect: { id: "poison", chance: 0.35, turns: 3 },
+      description: "Bursts a cloud of blight over all foes. May Poison."
+    },
+
+    // Skeletal Revenant
+    monster_bone_slash: {
+      id: "monster_bone_slash",
+      name: "Bone Slash",
+      kind: "magic",
+      mpCost: 3,
+      ipCost: 0,
+      element: "physical",
+      category: "attack",
+      stat: "atk",
+      power: 1.25,
+      targetType: "enemy_single",
+      description: "A ragged claw swipe with splintered bone."
+    },
+    monster_war_howl: {
+      id: "monster_war_howl",
+      name: "War Howl",
+      kind: "magic",
+      mpCost: 6,
+      ipCost: 0,
+      element: "physical",
+      category: "buff",
+      targetType: "self",
+      statusEffect: { id: "atk_up", chance: 1.0, turns: 3 },
+      description: "A hollow howl that grants ATK Up to the user for 3 turns."
+    },
+    monster_grave_dash: {
+      id: "monster_grave_dash",
+      name: "Grave Dash",
+      kind: "magic",
+      mpCost: 9,
+      ipCost: 0,
+      element: "physical",
+      category: "attack",
+      stat: "atk",
+      power: 0.8,
+      hits: 2,
+      targetType: "enemy_single",
+      description: "Two blinding slashes from beyond the grave."
+    },
+
+    // Blightwing Wraith
+    monster_static_claw: {
+      id: "monster_static_claw",
+      name: "Static Claw",
+      kind: "magic",
+      mpCost: 4,
+      ipCost: 0,
+      element: "lightning",
+      category: "attack",
+      stat: "atk",
+      power: 1.2,
+      targetType: "enemy_single",
+      statusEffect: { id: "stun", chance: 0.25, turns: 1 },
+      description: "An electrified talon strike. May Stun."
+    },
+    monster_wing_gale: {
+      id: "monster_wing_gale",
+      name: "Wing Gale",
+      kind: "magic",
+      mpCost: 10,
+      ipCost: 0,
+      element: "physical",
+      category: "attack",
+      stat: "mag",
+      power: 1.0,
+      targetType: "enemy_all",
+      description: "A bone-rattling beat of spectral wings hits all foes."
+    },
+    monster_overcharge: {
+      id: "monster_overcharge",
+      name: "Overcharge",
+      kind: "magic",
+      mpCost: 12,
+      ipCost: 0,
+      element: "lightning",
+      category: "attack",
+      stat: "mag",
+      power: 1.5,
+      targetType: "enemy_single",
+      statusEffect: { id: "stun", chance: 0.35, turns: 1 },
+      description: "A concentrated arc of lightning. May Stun."
+    },
+
+    // Ossuary Behemoth
+    monster_frost_breath: {
+      id: "monster_frost_breath",
+      name: "Frost Breath",
+      kind: "magic",
+      mpCost: 9,
+      ipCost: 0,
+      element: "ice",
+      category: "attack",
+      stat: "mag",
+      power: 0.95,
+      targetType: "enemy_all",
+      description: "Sweeps all foes with freezing air."
+    },
+    monster_bone_crush: {
+      id: "monster_bone_crush",
+      name: "Bone Crush",
+      kind: "magic",
+      mpCost: 4,
+      ipCost: 0,
+      element: "physical",
+      category: "attack",
+      stat: "atk",
+      power: 1.3,
+      targetType: "enemy_single",
+      description: "A crushing blow from a massive ossified arm."
+    },
+
+    // Hollow Sovereign
+    monster_dread_flare: {
+      id: "monster_dread_flare",
+      name: "Dread Flare",
+      kind: "magic",
+      mpCost: 12,
+      ipCost: 0,
+      element: "fire",
+      category: "attack",
+      stat: "mag",
+      power: 1.15,
+      targetType: "enemy_all",
+      description: "Blasts all foes with crimson Sinistral fire."
+    },
+    monster_sinister_claw: {
+      id: "monster_sinister_claw",
+      name: "Sinistral Claw",
+      kind: "magic",
+      mpCost: 6,
+      ipCost: 0,
+      element: "lightning",
+      category: "attack",
+      stat: "atk",
+      power: 1.35,
+      targetType: "enemy_single",
+      statusEffect: { id: "stun", chance: 0.25, turns: 1 },
+      description: "A claw wreathed in hollow lightning. May Stun."
+    },
+
+
     // --- ENEMY-ONLY SKILLS ---
     enemy_acid_spit: {
       id: "enemy_acid_spit",

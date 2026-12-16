@@ -25,7 +25,7 @@
     this.stepCount = 0;
     this.safeSteps = 3; // Grace steps before a wild encounter can roll
 
-    // 4-slot single-file caterpillar party chain
+    // 4-slot single-file caterpillar party chain + 1 extra slot for the companion monster
     this.partyChain = [];
     this.autoPath = []; // 4-directional BFS directions for tap/click-to-walk
     this.autoPathTiles = []; // Matching { tx, ty } coordinates for visual path feedback
@@ -50,7 +50,8 @@
   TileWorldEngine.prototype._initPartyChain = function (tx, ty, facing) {
     this.partyChain = [];
     var dir = facing || "down";
-    for (var i = 0; i < 4; i++) {
+    // 5 nodes: 4 hero slots + 1 companion-monster slot (trails the party as a floating follower).
+    for (var i = 0; i < 5; i++) {
       this.partyChain.push({
         tx: tx,
         ty: ty,
@@ -88,6 +89,16 @@
   // Party caterpillar followers only render in Village instances; Overworld & Dungeons display the single lead hero.
   TileWorldEngine.prototype.shouldRenderPartyFollowers = function () {
     return !!(this.areaType === "instance" && this.currentMap && this.currentMap.kind === "village");
+  };
+
+  // Cosmetic companion-monster follower (floating Wayay): shown in the Overworld and Villages only.
+  // Dungeon / Tower interiors skip it so tight corridors stay readable.
+  TileWorldEngine.prototype.shouldRenderCompanionFollower = function () {
+    if (this.areaType === "overworld") return true;
+    if (this.areaType === "instance" && this.currentMap) {
+      return this.currentMap.kind === "village";
+    }
+    return false;
   };
 
   TileWorldEngine.prototype.getTileChar = function (tx, ty, map) {
@@ -727,6 +738,54 @@
     if (monsterEvent) return monsterEvent;
 
     return null;
+  };
+
+  // --- Save/Load helpers: durable-only world snapshot -------------------------
+  TileWorldEngine.prototype.serialize = function () {
+    var leader = this.getLeader();
+    return {
+      areaType: this.areaType,
+      currentInstanceId: this.currentInstanceId,
+      leader: {
+        tx: leader ? leader.tx : this.currentMap.spawn.tx,
+        ty: leader ? leader.ty : this.currentMap.spawn.ty,
+        facing: (leader && leader.facing) || "down"
+      },
+      overworldReturnPos: { tx: this.overworldReturnPos.tx, ty: this.overworldReturnPos.ty },
+      defeatedMonstersByInstance: JSON.parse(JSON.stringify(this.defeatedMonstersByInstance || {}))
+    };
+  };
+
+  // Rebuilds the world into a saved state. Safe to call on a freshly constructed engine.
+  TileWorldEngine.prototype.restore = function (data) {
+    if (!data || typeof data !== "object") return false;
+    this.defeatedMonstersByInstance = (data.defeatedMonstersByInstance && typeof data.defeatedMonstersByInstance === "object")
+      ? JSON.parse(JSON.stringify(data.defeatedMonstersByInstance))
+      : {};
+
+    var savedReturn = data.overworldReturnPos;
+    var hasReturn = savedReturn && typeof savedReturn.tx === "number" && typeof savedReturn.ty === "number";
+
+    if (data.areaType === "instance" && data.currentInstanceId && RPG.Data.INSTANCES[data.currentInstanceId]) {
+      this.enterInstance(data.currentInstanceId);
+    } else {
+      if (hasReturn) this.overworldReturnPos = { tx: savedReturn.tx, ty: savedReturn.ty };
+      this.enterOverworld(this.overworldReturnPos);
+    }
+    if (hasReturn) this.overworldReturnPos = { tx: savedReturn.tx, ty: savedReturn.ty };
+
+    var leader = data.leader || {};
+    if (typeof leader.tx === "number" && typeof leader.ty === "number" &&
+        this.isTileWalkable(leader.tx, leader.ty)) {
+      this._initPartyChain(leader.tx, leader.ty, leader.facing || "down");
+    }
+
+    this.autoPath = [];
+    this.autoPathTiles = [];
+    this.pendingInteract = null;
+    this.tapIndicator = null;
+    this.activeDialog = null;
+    return true;
   };
 
   RPG.Engine.TileWorldEngine = TileWorldEngine;

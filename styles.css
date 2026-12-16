@@ -30,6 +30,12 @@ html, body {
   font-size: 14px;
   line-height: 1.4;
   min-height: 100vh;
+  min-height: 100dvh;
+  /* Touch hygiene: no pull-to-refresh bouncing while dragging on the canvas, no tap-zoom delay */
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .app-shell {
@@ -314,8 +320,7 @@ html, body {
   color: var(--brass);
 }
 
-/* Hovering the protruding handle OR toggling pinned via Tab expands the full Main Bar */
-.app-shell.mode-battle .main-bar-shell:hover .main-bar,
+/* Pinned via the handle/Tab always expands the full Main Bar */
 .app-shell.mode-battle .main-bar-shell.is-expanded .main-bar {
   max-height: 110px;
   padding-top: 9px;
@@ -325,14 +330,32 @@ html, body {
   pointer-events: auto;
 }
 
-.app-shell.mode-battle .main-bar-shell:hover .combat-bar-handle,
 .app-shell.mode-battle .main-bar-shell.is-expanded .combat-bar-handle {
   border-color: var(--brass);
 }
 
-.app-shell.mode-battle .main-bar-shell:hover .handle-grip,
 .app-shell.mode-battle .main-bar-shell.is-expanded .handle-grip {
   transform: rotate(180deg);
+}
+
+/* Hover-expand is desktop-only: touch browsers fire sticky :hover after a tap */
+@media (hover: hover) and (pointer: fine) {
+  .app-shell.mode-battle .main-bar-shell:hover .main-bar {
+    max-height: 110px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    border-width: 2px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .app-shell.mode-battle .main-bar-shell:hover .combat-bar-handle {
+    border-color: var(--brass);
+  }
+
+  .app-shell.mode-battle .main-bar-shell:hover .handle-grip {
+    transform: rotate(180deg);
+  }
 }
 
 .handle-grip {
@@ -1472,8 +1495,12 @@ select, button {
 }
 
 .app-shell.mode-battle #battle-canvas {
+  /* width/height auto + max limits keep the exact 960:460 bitmap ratio on every screen,
+     so tap/click coordinates map 1:1 to canvas pixels (object-fit: contain letterboxed them). */
   max-height: 328px;
-  object-fit: contain;
+  width: auto;
+  max-width: 100%;
+  height: auto;
   margin: 0 auto;
 }
 
@@ -1504,3 +1531,596 @@ select, button {
   .stat-grid { grid-template-columns: repeat(3, 1fr); }
   .planned-list { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   COMPANION MONSTERS (v0.5.0 — Wayay & the Companion Rift)
+   ========================================================================== */
+.modal-window.modal-lg {
+  max-width: 880px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.cmd-grid.has-catch {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.cmd-btn.is-catch-btn {
+  grid-column: span 2;
+  background: rgba(12, 44, 84, 0.34);
+  border-color: rgba(96, 165, 250, 0.72);
+}
+
+.cmd-btn.is-catch-btn:hover:not(:disabled) {
+  background: rgba(12, 74, 110, 0.5);
+  border-color: #93c5fd;
+}
+
+.cmd-btn.is-catch-btn strong {
+  color: #bae6fd;
+}
+
+.monster-slot-card.is-filled {
+  border-style: solid;
+  background: rgba(30, 58, 138, 0.28);
+}
+
+/* ==========================================================================
+   MOBILE / TOUCH COMPATIBILITY (Phones & Tablets)
+   ========================================================================== */
+button,
+select,
+input[type="range"] {
+  touch-action: manipulation;
+}
+
+#battle-canvas {
+  -webkit-touch-callout: none;
+}
+
+/* Keyboard-only hints are noise on touch-first devices */
+@media (hover: none) and (pointer: coarse) {
+  .nav-kbd,
+  .handle-kbd,
+  .world-status-right,
+  .footer-hint {
+    display: none !important;
+  }
+}
+
+@media (max-width: 820px) {
+  html, body {
+    font-size: 15px;
+  }
+
+  .app-shell {
+    max-width: none;
+    gap: 6px;
+    padding: 6px 8px 10px;
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  /* ---- Top bar: wraps into rows with comfortable 40px+ tap targets ---- */
+  .main-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .bar-left {
+    flex: 1 1 100%;
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand h1 {
+    font-size: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .location-pill {
+    font-size: 10px;
+    padding: 3px 7px;
+  }
+
+  .game-nav {
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .nav-kbd {
+    display: none;
+  }
+
+  .dev-cluster {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .dev-btn {
+    min-height: 34px;
+    padding: 6px 12px;
+  }
+
+  /* ---- Combat: fixed top bar spans full width and may wrap to several rows ---- */
+  .app-shell.mode-battle {
+    padding-top: calc(34px + env(safe-area-inset-top));
+  }
+
+  .app-shell.mode-battle .main-bar-shell {
+    width: 100%;
+    top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .app-shell.mode-battle .main-bar-shell.is-expanded .main-bar {
+    max-height: 70dvh;
+    overflow-y: auto;
+  }
+
+  .app-shell.mode-battle .combat-bar-handle {
+    min-height: 34px;
+    padding: 6px 22px 7px;
+    font-size: 12px;
+  }
+
+  /* ---- World status strip ---- */
+  .world-status-bar {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .world-status-right {
+    display: none;
+  }
+
+  .world-status-left {
+    flex: 1 1 100%;
+  }
+
+  .world-last-log {
+    white-space: normal;
+  }
+
+  /* ---- Turn order strip ---- */
+  .turn-bar {
+    gap: 8px;
+    padding: 5px 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .turn-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .turn-pill {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+
+  /* ---- Party cards: one compact horizontally scrollable row ---- */
+  .party-strip {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(142px, 1fr);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+
+  .party-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-card {
+    min-height: 46px;
+  }
+
+  .hero-name {
+    font-size: 13px;
+  }
+
+  .hero-meta {
+    font-size: 10px;
+  }
+
+  /* ---- Command + log dock ---- */
+  .bottom-dock {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .panel {
+    min-height: 0;
+    padding: 8px 10px;
+    gap: 7px;
+  }
+
+  .cmd-btn {
+    min-height: 48px;
+    padding: 9px 10px 9px 34px;
+  }
+
+  .target-chip {
+    min-height: 44px;
+    padding: 9px 12px;
+  }
+
+  .skill-row {
+    padding: 10px 72px 10px 10px;
+  }
+
+  .log-list {
+    max-height: 108px;
+    font-size: 12px;
+  }
+
+  /* ---- Victory / defeat overlay becomes a fullscreen sheet (it used to be clipped
+         inside the short phone canvas area) ---- */
+  .battle-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    padding: 12px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .overlay-card {
+    max-width: none;
+    padding: 16px 14px;
+  }
+
+  .overlay-actions button {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+
+  /* ---- Modals: near-fullscreen sheets ---- */
+  .modal-backdrop {
+    padding: 8px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    align-items: flex-end;
+  }
+
+  .modal-window,
+  .modal-window.modal-lg,
+  .modal-window.modal-md,
+  .modal-window.modal-sm {
+    max-width: none;
+    max-height: 92dvh;
+  }
+
+  .modal-header {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .modal-header h2 {
+    font-size: 14px;
+  }
+
+  .modal-body {
+    padding: 12px;
+  }
+
+  .modal-footer {
+    padding: 10px 12px;
+  }
+
+  .link-btn,
+  .secondary-btn,
+  .primary-btn {
+    min-height: 42px;
+    padding: 8px 13px;
+  }
+
+  .bag-row {
+    flex-wrap: wrap;
+  }
+
+  .bag-row button {
+    min-height: 42px;
+  }
+
+  /* iOS auto-zooms on focused form fields under 16px */
+  .select-input {
+    font-size: 16px;
+    min-height: 40px;
+  }
+
+  .footer-hint {
+    font-size: 10px;
+  }
+}
+
+/* Short landscape phones (e.g. 844x390): keep canvas + commands on one screen */
+@media (max-height: 520px) and (orientation: landscape) {
+  .app-shell.mode-battle #battle-canvas {
+    max-height: 40dvh;
+  }
+
+  .app-shell.mode-battle .main-bar-shell.is-expanded .main-bar {
+    max-height: 82dvh;
+    overflow-y: auto;
+  }
+
+  .app-shell.mode-battle {
+    padding-top: calc(30px + env(safe-area-inset-top));
+  }
+
+  .log-list {
+    max-height: 84px;
+  }
+
+  .party-strip {
+    grid-auto-columns: minmax(126px, 1fr);
+  }
+}
+
+.monster-slot-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 5px 0 4px;
+}
+
+.monster-slot-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #bae6fd;
+}
+
+.monster-slot-meta {
+  font-size: 11px;
+  color: #c4b5fd;
+}
+
+.monster-slot-els {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+
+.monster-slot-bars {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.monster-slot-foot {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.monster-slot-foot .link-btn {
+  padding: 0;
+  font-size: 11px;
+}
+
+/* --- Monsters modal --- */
+#monsters-modal-body .section-label {
+  margin-top: 14px;
+}
+
+#monsters-modal-body .section-label:first-child {
+  margin-top: 0;
+}
+
+.monster-detail-card {
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hi);
+  border-radius: 8px;
+}
+
+.monster-detail-top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.monster-detail-portrait {
+  width: 92px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 58, 138, 0.35);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.monster-detail-portrait .monster-portrait {
+  width: 84px;
+  height: 90px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.monster-detail-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.monster-detail-name span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #c4b5fd;
+  margin-left: 6px;
+}
+
+.monster-detail-title {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 0 4px;
+}
+
+.monster-row-els {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.monster-ability {
+  margin: 8px 0;
+  padding: 7px 9px;
+  font-size: 11px;
+  color: #ddd6fe;
+  background: rgba(76, 29, 149, 0.35);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 6px;
+}
+
+.monster-stable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.monster-row-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.monster-row-portrait {
+  width: 52px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 58, 138, 0.28);
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.monster-row-portrait .monster-portrait {
+  width: 48px;
+  height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.monster-row-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.monster-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bestiary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bestiary-card {
+  padding: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.bestiary-card.is-unknown {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.bestiary-portrait {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.bestiary-portrait .monster-portrait {
+  width: 56px;
+  height: 60px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.bestiary-portrait.is-unknown {
+  font-size: 26px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.bestiary-name {
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.bestiary-sub {
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.bestiary-lore {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
+  margin-top: 4px;
+}
+
+/* --- Victory overlay: companion EXP + caught monsters --- */
+.reward-row.monster-row span:first-child {
+  color: #bae6fd;
+}
+
+.catch-reward-box {
+  margin-top: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  color: #e0f2fe;
+  background: rgba(12, 44, 84, 0.4);
+  border: 1px solid rgba(96, 165, 250, 0.55);
+  border-radius: 6px;
+}
+
+@media (max-width: 720px) {
+  .bestiary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+
+

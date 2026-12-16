@@ -2,10 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sinistral Chronicles" />
   <title>Sinistral Chronicles</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Cpath d='M16 4l4 10 8 2-8 2-4 10-4-10-8-2 8-2z' fill='%23facc15'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=0.6.0-alpha.001" />
 </head>
 <body>
   <div id="app-shell" class="app-shell mode-world">
@@ -20,6 +25,7 @@
           <nav class="game-nav" aria-label="Game Menu">
             <button id="btn-bag" class="nav-btn" title="Open Global Bag (B)">Bag <span class="nav-kbd">B</span></button>
             <button id="btn-party" class="nav-btn" title="Party Formation &amp; Gear (P)">Party <span class="nav-kbd">P</span></button>
+            <button id="btn-monsters" class="nav-btn" title="Companion Monsters, Stable &amp; Bestiary (N)">Monsters <span class="nav-kbd">N</span></button>
             <button id="btn-skills" class="nav-btn is-planned" title="Life Skills &amp; Skill Tree (K)">Skills <span class="nav-kbd">K</span></button>
             <button id="btn-map" class="nav-btn is-planned" title="World Map (M)">Map <span class="nav-kbd">M</span></button>
             <button id="btn-flee" class="nav-btn is-flee hidden" title="Flee back to World">Flee</button>
@@ -29,7 +35,7 @@
         <!-- Visibly separate Dev Tools trigger with small version tag underneath -->
         <div class="dev-cluster">
           <button id="btn-dev" class="dev-btn" title="Open Developer Tools (`)">Dev</button>
-          <span id="version-tag" class="dev-version">v0.4.0-alpha.001</span>
+          <span id="version-tag" class="dev-version">v0.6.0-alpha.001</span>
         </div>
       </header>
 
@@ -60,7 +66,7 @@
         <span id="world-last-log" class="world-last-log">Walk with WASD/Arrows or click tiles. Step on Elcid Village to enter.</span>
       </div>
       <div class="world-status-right">
-        Tap / Click any tile · <strong>WASD</strong>/Arrows optional · <strong>B</strong> Bag · <strong>P</strong> Party
+        Tap / Click any tile · <strong>WASD</strong>/Arrows optional · <strong>B</strong> Bag · <strong>P</strong> Party · <strong>N</strong> Monsters
       </div>
     </footer>
 
@@ -80,7 +86,7 @@
     </section>
 
     <footer id="combat-footer" class="footer-hint combat-only">
-      Combat Controls: 1–5 for commands (5 = Flee), Left/Right + Enter to target, Esc to cancel, Tab or hover top bar for Menu.
+      Combat Controls: 1–5 for commands (5 = Flee), C = Catch monster, Left/Right + Enter to target, Esc to cancel, Tab or hover top bar for Menu.
     </footer>
   </div>
 
@@ -130,6 +136,18 @@
       <div id="map-modal-body" class="modal-body"></div>
     </div>
   </div>
+  <!-- Centered Overlay Modal: Monsters (Companion, Stable & Bestiary) -->
+  <div id="monsters-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window modal-lg">
+      <div class="modal-header">
+        <h2>Monsters (Companion · Stable · Bestiary)</h2>
+        <button class="link-btn" data-close-modal="monsters-modal">Close</button>
+      </div>
+      <div id="monsters-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+
 
   <!-- Centered Overlay Modal: Developer Tools -->
   <div id="dev-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
@@ -143,23 +161,25 @@
   </div>
 
   <!-- Clean ordered scripts so index.html opens directly with zero install or server -->
-  <script src="src/version.js"></script>
-  <script src="src/data/elements.js"></script>
-  <script src="src/data/statuses.js"></script>
-  <script src="src/data/skills.js"></script>
-  <script src="src/data/gear.js"></script>
-  <script src="src/data/items.js"></script>
-  <script src="src/data/heroes.js"></script>
-  <script src="src/data/enemies.js"></script>
-  <script src="src/data/worldMaps.js"></script>
-  <script src="src/engine/formulas.js"></script>
-  <script src="src/engine/party.js"></script>
-  <script src="src/engine/battleEngine.js"></script>
-  <script src="src/engine/worldEngine.js"></script>
-  <script src="src/render/sprites.js"></script>
-  <script src="src/render/battleCanvas.js"></script>
-  <script src="src/render/worldCanvas.js"></script>
-  <script src="src/ui/battleUI.js"></script>
-  <script src="src/main.js"></script>
+  <script src="src/version.js?v=0.6.0-alpha.001"></script>
+  <script src="src/data/elements.js?v=0.6.0-alpha.001"></script>
+  <script src="src/data/statuses.js?v=0.6.0-alpha.001"></script>
+  <script src="src/data/skills.js?v=0.6.0-alpha.001"></script>
+  <script src="src/data/gear.js?v=0.6.0-alpha.001"></script>
+  <script src="src/data/items.js?v=0.6.0-alpha.001"></script>
+  <script src="src/data/heroes.js?v=0.6.0-alpha.001"></script>
+  <script src="src/data/monsters.js?v=0.6.0-alpha.001"></script>
+  <script src="src/data/enemies.js?v=0.6.0-alpha.001"></script>
+  <script src="src/data/worldMaps.js?v=0.6.0-alpha.001"></script>
+  <script src="src/engine/formulas.js?v=0.6.0-alpha.001"></script>
+  <script src="src/engine/party.js?v=0.6.0-alpha.001"></script>
+  <script src="src/engine/battleEngine.js?v=0.6.0-alpha.001"></script>
+  <script src="src/engine/worldEngine.js?v=0.6.0-alpha.001"></script>
+  <script src="src/engine/saveManager.js?v=0.6.0-alpha.001"></script>
+  <script src="src/render/sprites.js?v=0.6.0-alpha.001"></script>
+  <script src="src/render/battleCanvas.js?v=0.6.0-alpha.001"></script>
+  <script src="src/render/worldCanvas.js?v=0.6.0-alpha.001"></script>
+  <script src="src/ui/battleUI.js?v=0.6.0-alpha.001"></script>
+  <script src="src/main.js?v=0.6.0-alpha.001"></script>
 </body>
 </html>
