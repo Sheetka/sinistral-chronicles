@@ -8,6 +8,7 @@
     flame_brand: {
       id: "flame_brand",
       name: "Flame Brand",
+      price: 380,
       slot: "weapon",
       stats: { atk: 12, mag: 4 },
       ipSkillId: "ip_blaze_cleave",
@@ -17,6 +18,7 @@
     glacier_blade: {
       id: "glacier_blade",
       name: "Glacier Blade",
+      price: 420,
       slot: "weapon",
       stats: { atk: 13, def: 2 },
       ipSkillId: "ip_frostbite_edge",
@@ -26,6 +28,7 @@
     viper_dagger: {
       id: "viper_dagger",
       name: "Viper Dagger",
+      price: 280,
       slot: "weapon",
       stats: { atk: 9, agi: 6 },
       ipSkillId: "ip_venom_fang",
@@ -35,6 +38,7 @@
     storm_staff: {
       id: "storm_staff",
       name: "Storm Rod",
+      price: 460,
       slot: "weapon",
       stats: { atk: 5, mag: 14 },
       ipSkillId: "ip_thunder_judgment",
@@ -44,6 +48,7 @@
     hunters_bow: {
       id: "hunters_bow",
       name: "Gale Bow",
+      price: 320,
       slot: "weapon",
       stats: { atk: 11, agi: 5 },
       ipSkillId: "ip_twin_shot",
@@ -53,6 +58,7 @@
     sunlit_spear: {
       id: "sunlit_spear",
       name: "Sunlit Spear",
+      price: 520,
       slot: "weapon",
       stats: { atk: 14, maxHp: 15 },
       ipSkillId: "ip_radiant_lance",
@@ -62,6 +68,7 @@
     alchemist_flask: {
       id: "alchemist_flask",
       name: "Aether Censer",
+      price: 440,
       slot: "weapon",
       stats: { atk: 7, mag: 13, maxMp: 10 },
       ipSkillId: "ip_aether_elixir",
@@ -71,6 +78,7 @@
     valkyrie_halberd: {
       id: "valkyrie_halberd",
       name: "Frost Halberd",
+      price: 640,
       slot: "weapon",
       stats: { atk: 14, mag: 7, def: 3 },
       ipSkillId: "ip_glacial_dive",
@@ -80,6 +88,7 @@
     eclipse_katana: {
       id: "eclipse_katana",
       name: "Eclipse Blade",
+      price: 760,
       slot: "weapon",
       stats: { atk: 15, agi: 7 },
       ipSkillId: "ip_phantom_flurry",
@@ -91,6 +100,7 @@
     knights_plate: {
       id: "knights_plate",
       name: "Aegis Plate",
+      price: 560,
       slot: "armor",
       stats: { def: 11, maxHp: 18 },
       ipSkillId: "ip_aegis_wall",
@@ -100,6 +110,7 @@
     crimson_robe: {
       id: "crimson_robe",
       name: "Ember Vestment",
+      price: 340,
       slot: "armor",
       stats: { def: 6, mag: 8, maxMp: 10 },
       ipSkillId: "ip_ember_cloak",
@@ -109,6 +120,7 @@
     ranger_vest: {
       id: "ranger_vest",
       name: "Scout Brigandine",
+      price: 300,
       slot: "armor",
       stats: { def: 7, agi: 5, atk: 3 },
       ipSkillId: "ip_wind_step",
@@ -118,6 +130,7 @@
     glacial_mail: {
       id: "glacial_mail",
       name: "Glacial Mail",
+      price: 460,
       slot: "armor",
       stats: { def: 10, maxHp: 12, mag: 4 },
       ipSkillId: "ip_frost_ward",
@@ -129,6 +142,7 @@
     silver_charm: {
       id: "silver_charm",
       name: "Silver Harp",
+      price: 220,
       slot: "accessory",
       stats: { mag: 5, maxMp: 8 },
       ipSkillId: "ip_soothing_aria",
@@ -138,6 +152,7 @@
     volt_ring: {
       id: "volt_ring",
       name: "Volt Ring",
+      price: 260,
       slot: "accessory",
       stats: { mag: 6, agi: 4 },
       ipSkillId: "ip_spark_surge",
@@ -147,6 +162,7 @@
     lion_crest: {
       id: "lion_crest",
       name: "Lion Crest",
+      price: 360,
       slot: "accessory",
       stats: { atk: 5, def: 4, maxHp: 12 },
       ipSkillId: "ip_berserk_roar",
@@ -156,6 +172,7 @@
     sinistral_sigil: {
       id: "sinistral_sigil",
       name: "Sinistral Sigil",
+      price: 900,
       slot: "accessory",
       stats: { atk: 8, mag: 8, agi: 5 },
       ipSkillId: "ip_sinistral_breaker",

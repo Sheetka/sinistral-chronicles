@@ -272,6 +272,7 @@
       companionMonster: null, // 5th party slot: 4 Heroes + 1 Companion Monster (starter Wayay is assigned below)
       monsterStable: [],      // Caught monsters waiting outside the 5th slot (see MONSTER_TUNING.stableCap)
       inventory: [],
+      gold: 0,                // E26 (D41): vendor currency — a plain integer, old saves default to 0
       bag: {
         healing_herb: 3,
         mana_tonic: 2,
@@ -335,6 +336,7 @@
       companionMonster: null,
       monsterStable: [],
       inventory: [],
+      gold: 0,
       bag: {
         healing_herb: 3,
         mana_tonic: 2,
@@ -623,9 +625,42 @@
     return entries;
   }
 
+  // --- E26 Vendors: gold (D41/D43) -------------------------------------------
+  // partyState.gold is a plain integer. Old saves without the key rehydrate to 0
+  // (defensive default only — no SAVE_SCHEMA bump, per the v0.7.0 save policy).
+  function getGold(partyState) {
+    var g = partyState ? partyState.gold : 0;
+    if (typeof g !== "number" || !isFinite(g) || g < 0) return 0;
+    return Math.floor(g);
+  }
+
+  function addGold(partyState, amount) {
+    if (!partyState) return 0;
+    var add = Math.floor(Number(amount));
+    if (!isFinite(add) || add <= 0) return getGold(partyState);
+    partyState.gold = getGold(partyState) + add;
+    return partyState.gold;
+  }
+
+  function spendGold(partyState, amount) {
+    var cost = Math.floor(Number(amount));
+    if (!partyState || !isFinite(cost) || cost < 0) return false;
+    var have = getGold(partyState);
+    if (have < cost) return false;
+    partyState.gold = have - cost;
+    return true;
+  }
+
+  // D43 — sell-back is 50 % of the price, rounded down.
+  function sellValue(price) {
+    var p = Number(price);
+    if (!isFinite(p) || p <= 0) return 0;
+    return Math.floor(p / 2);
+  }
+
   // --- Save/Load helpers: durable-only party snapshot -------------------------
   // Everything the player would lose on refresh; nothing transient.
-  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag"];
+  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag", "gold"];
 
   function serializeParty(partyState) {
     var out = {};
@@ -678,6 +713,8 @@
       return g && RPG.Data.GEAR[g.gearId];
     });
     if (!state.bag || typeof state.bag !== "object") state.bag = {};
+    // E26 (D41): gold is new since v0.7.11 — an old save has no key, so it defaults to 0.
+    state.gold = getGold(state);
 
     var monsters = [];
     if (state.companionMonster) monsters.push(state.companionMonster);
@@ -727,6 +764,11 @@
     addBagItem: addBagItem,
     useBagItem: useBagItem,
     getBagEntries: getBagEntries,
+    // Vendors (E26 — D41/D43)
+    getGold: getGold,
+    addGold: addGold,
+    spendGold: spendGold,
+    sellValue: sellValue,
     // Companion monsters
     getMonsterSpecies: getMonsterSpecies,
     getStableCap: getStableCap,

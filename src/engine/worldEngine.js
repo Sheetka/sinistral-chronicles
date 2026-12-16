@@ -58,6 +58,9 @@
 
     // Dialogue & toast state
     this.activeDialog = null; // { speaker, text, timer }
+    // E26 (D62): which vendors have already greeted the party this visit — transient,
+    // reset on every instance / overworld enter and never serialized.
+    this.vendorGreeted = {};
     this.toasts = [];
     this.log = [];
 
@@ -223,6 +226,7 @@
     this.objects = [];
     this.firedTraps = {};
     this.activeDialog = null;
+    this.vendorGreeted = {};
     this.safeSteps = 3;
 
     var pos = spawnPos || this.overworldReturnPos || this.currentMap.spawn;
@@ -244,6 +248,7 @@
     };
     this.activeDialog = null;
     this.safeSteps = 2;
+    this.vendorGreeted = {}; // E26 (D62): a fresh visit greets again — never saved
 
     this.npcs = (inst.npcs || []).map(function (n) {
       return {
@@ -254,7 +259,8 @@
         facing: n.facing || "down",
         palette: n.palette,
         kind: n.kind,
-        dialogue: n.dialogue
+        dialogue: n.dialogue,
+        vendorId: n.vendorId // E26 (D45): which RPG.Data.VENDORS entry a "vendor" NPC opens
       };
     });
 
@@ -636,6 +642,27 @@
     if (targetNpc) {
       this.cancelGathering("interact");
       this._faceToward(targetNpc, leader.tx, leader.ty);
+      // E26 — vendor (D45/D60): a greeting line on the first visit only, then straight
+      // into the shop modal. The flag is transient (D62): it lives in vendorGreeted and
+      // is reset on every instance / overworld enter — nothing is persisted.
+      if (targetNpc.kind === "vendor") {
+        var vendor = (RPG.Data.VENDORS && targetNpc.vendorId) ? RPG.Data.VENDORS[targetNpc.vendorId] : null;
+        var vName = (vendor && vendor.name) || targetNpc.name;
+        var greeting = null;
+        if (!this.vendorGreeted[targetNpc.id]) {
+          this.vendorGreeted[targetNpc.id] = true;
+          greeting = (vendor && vendor.greeting) || "";
+        }
+        this._addLog(vName + ": " + (greeting || "What'll it be?"), "normal");
+        this.activeDialog = null; // the modal is the surface; no dialog swallow next press
+        return {
+          type: "vendor",
+          vendorId: targetNpc.vendorId,
+          vendorName: vName,
+          npcId: targetNpc.id,
+          greeting: greeting
+        };
+      }
       if (targetNpc.kind === "inn") {
         RPG.Engine.Party.restParty(this.partyState);
         this.pushToast(leader.tx, leader.ty, "HP & MP RESTORED!", "#4ade80");

@@ -42,6 +42,7 @@ var coreScripts = [
   "src/data/skills.js",
   "src/data/gear.js",
   "src/data/items.js",
+  "src/data/vendors.js",
   "src/data/lifeSkills.js",
   "src/data/itemCatalog.js",
   "src/data/heroes.js",
@@ -65,7 +66,8 @@ var coreScripts = [
   "src/ui/victoryReveal.js",
   "src/ui/viewMode.js",
   "src/ui/commandIcons.js",
-  "src/ui/mapUI.js"
+  "src/ui/mapUI.js",
+  "src/ui/shopUI.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -2031,7 +2033,236 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E25: Wayay's bestiary text keeps quoting the cosmology vocabulary");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), the leader/avatar model and gear-on-sprites verified.");
+    // 18. Vendors (E26 / D41-D47, D60-D62, D86) — RPG.Data.VENDORS + RPG.UI.ShopUI
+    var VENDORS18 = RPG.Data.VENDORS;
+    var ECO18 = RPG.Data.VENDOR_ECONOMY;
+    var Shop18 = RPG.UI.ShopUI;
+    var Party18 = RPG.Engine.Party;
+    var Catalog18 = RPG.Data.ITEM_CATALOG;
+    assert.ok(VENDORS18 && ECO18 && Shop18, "E26: vendors.js + shopUI.js load in the sandbox");
+    assert.strictEqual(ECO18.battleGoldPerExp, 0.5, "E26/D86: won battles pay round(totalExp x 0.5)");
+
+    // D42 — price lives on every gear + item entry in its own data file.
+    [["gear", RPG.Data.GEAR], ["item", RPG.Data.ITEMS]].forEach(function (pair) {
+      var table = pair[1];
+      var ids = Object.keys(table);
+      assert.ok(ids.length >= 10, "E26: the " + pair[0] + " table is populated");
+      ids.forEach(function (id) {
+        assert.ok(typeof table[id].price === "number" && table[id].price > 0,
+          "E26/D42: " + pair[0] + " '" + id + "' carries a positive numeric price");
+      });
+    });
+
+    // D47 — exactly one vendor, in Elcid Village, pointed at by a real NPC there.
+    var vendorIds18 = Object.keys(VENDORS18);
+    assert.strictEqual(vendorIds18.length, 1, "E26/D47: exactly one vendor exists");
+    var VID18 = vendorIds18[0];
+    var vendor18 = VENDORS18[VID18];
+    assert.strictEqual(vendor18.areaId, "instance_elcid", "E26/D47: the vendor lives in Elcid Village");
+    var vendorNpcs18 = [];
+    Object.keys(RPG.Data.INSTANCES).forEach(function (iid) {
+      (RPG.Data.INSTANCES[iid].npcs || []).forEach(function (n) {
+        if (n.kind === "vendor") vendorNpcs18.push({ instanceId: iid, npc: n });
+      });
+    });
+    assert.strictEqual(vendorNpcs18.length, 1, "E26/D47: one vendor NPC in the whole world");
+    assert.strictEqual(vendorNpcs18[0].instanceId, "instance_elcid", "E26/D47: the vendor NPC stands in Elcid Village");
+    assert.strictEqual(vendorNpcs18[0].npc.vendorId, VID18, "E26/D45: the NPC points at its vendor entry");
+    assert.strictEqual(vendor18.npcId, vendorNpcs18[0].npc.id, "E26: the vendor entry and its NPC agree on the id");
+    assert.ok(typeof vendor18.greeting === "string" && vendor18.greeting.length > 10, "E26/D60: the vendor has a greeting line");
+
+    // D44/D46 — the fixed stock list resolves in the shared catalog and mixes categories.
+    assert.ok(Array.isArray(vendor18.stock) && vendor18.stock.length >= 5, "E26/D44: the vendor carries a fixed stock list");
+    vendor18.stock.forEach(function (id) {
+      assert.ok(Catalog18.has(id), "E26/D46: stock id '" + id + "' resolves in ITEM_CATALOG");
+      assert.ok(Shop18.priceOf(id) > 0, "E26/D42: stock id '" + id + "' has a price");
+    });
+    var stocked18 = Shop18.stockFor(VID18);
+    assert.strictEqual(stocked18.length, vendor18.stock.length, "E26: every stock id resolves to a buyable entry");
+    assert.ok(stocked18.some(function (s) { return s.kind === "gear"; }), "E26/D46: the vendor sells gear");
+    assert.ok(stocked18.some(function (s) { return s.kind === "item"; }), "E26/D46: the vendor sells consumables");
+    assert.strictEqual(Shop18.stockFor("nope").length, 0, "E26: an unknown vendor id stocks nothing");
+
+    // D43 — sell-back is 50 % of the entry's own price, rounded down.
+    assert.strictEqual(Party18.sellValue(380), 190, "E26/D43: an even price halves cleanly");
+    assert.strictEqual(Party18.sellValue(45), 22, "E26/D43: an odd price rounds down (45 -> 22)");
+    assert.strictEqual(Party18.sellValue(15), 7, "E26/D43: an odd low price rounds down (15 -> 7)");
+    assert.strictEqual(Party18.sellValue(0), 0, "E26/D43: a missing price sells for nothing");
+    assert.strictEqual(Party18.sellValue(-5), 0, "E26/D43: a negative price never pays gold");
+    assert.strictEqual(Shop18.sellPriceOf("viper_dagger"), Math.floor(RPG.Data.GEAR.viper_dagger.price / 2),
+      "E26/D43: the sell price comes off the entry's own price");
+    stocked18.forEach(function (s) {
+      assert.strictEqual(s.sellPrice, Math.floor(s.price / 2), "E26/D43: every stocked entry sells at floor(price / 2)");
+    });
+    // D41 — gold starts at 0, lives in the durable party snapshot, old saves load at 0.
+    var p18 = Party18.createInitialPartyState();
+    assert.strictEqual(p18.gold, 0, "E26/D41: a fresh party starts with 0 gold");
+    assert.strictEqual(Party18.getGold(p18), 0, "E26/D41: getGold reads the starting purse");
+    assert.strictEqual(Party18.getGold({}), 0, "E26/D41: getGold tolerates a missing field");
+    assert.strictEqual(Party18.addGold(p18, 143), 143, "E26/D41: addGold returns the new total");
+    assert.strictEqual(Party18.spendGold(p18, 900), false, "E26/D41: spending more than you carry fails");
+    assert.strictEqual(p18.gold, 143, "E26/D41: a refused spend never deducts gold");
+    assert.strictEqual(Party18.spendGold(p18, 43), true, "E26/D41: spending within the purse succeeds");
+    assert.strictEqual(p18.gold, 100, "E26/D41: spending deducts exactly the price");
+    var goldSave = Party18.serialize(p18);
+    assert.strictEqual(goldSave.gold, 100, "E26/D41: the snapshot carries gold");
+    assert.strictEqual(Party18.rehydrate(goldSave).gold, 100, "E26/D41: gold survives the save round-trip");
+    var oldSave18 = Party18.serialize(p18);
+    delete oldSave18.gold;
+    assert.strictEqual(Party18.rehydrate(oldSave18).gold, 0, "E26/D41: an old save without gold rehydrates at 0");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 2, "E26: no SAVE_SCHEMA bump for the additive gold field");
+    // D45/D60/D62 — the vendor NPC answers with a shop event; greeting on the first visit only.
+    var vWorld18 = new RPG.Engine.TileWorldEngine(p18);
+    vWorld18.enterInstance("instance_elcid");
+    var liveVendor18 = vWorld18.npcs.filter(function (n) { return n.kind === "vendor"; })[0];
+    assert.ok(liveVendor18, "E26/D47: Elcid Village spawns a vendor NPC");
+    assert.strictEqual(liveVendor18.vendorId, VID18, "E26/D45: enterInstance copies the NPC's vendorId onto the live NPC");
+    function standAtVendor18() {
+      var lead = vWorld18.getLeader();
+      lead.tx = liveVendor18.tx;
+      lead.ty = liveVendor18.ty + 1;
+      lead.facing = "up";
+    }
+    standAtVendor18();
+    var firstVisit18 = vWorld18.interact();
+    assert.ok(firstVisit18 && firstVisit18.type === "vendor", "E26/D45: interacting with the vendor returns a vendor event");
+    assert.strictEqual(firstVisit18.vendorId, VID18, "E26/D45: the event names the vendor to open");
+    assert.strictEqual(firstVisit18.npcId, liveVendor18.id, "E26/D45: the event carries the NPC id");
+    assert.strictEqual(firstVisit18.greeting, vendor18.greeting, "E26/D60: the first visit carries the greeting line");
+    assert.strictEqual(vWorld18.activeDialog, null, "E26/D45: a vendor interaction leaves no dialog to swallow the next press");
+    assert.strictEqual(vWorld18.vendorGreeted[liveVendor18.id], true, "E26/D62: the greeting flag lives on the transient map");
+    standAtVendor18();
+    var secondVisit18 = vWorld18.interact();
+    assert.ok(secondVisit18 && secondVisit18.type === "vendor", "E26: the vendor answers every time");
+    assert.strictEqual(secondVisit18.greeting, null, "E26/D60: the greeting shows on the first visit only");
+    // D62 — leaving the instance clears the flag and nothing in the snapshot carries it.
+    vWorld18.enterInstance("instance_woods");
+    assert.strictEqual(Object.keys(vWorld18.vendorGreeted).length, 0, "E26/D62: entering another instance clears the greeting flags");
+    assert.strictEqual(JSON.stringify(vWorld18.serialize()).indexOf("vendorGreeted"), -1, "E26/D62: the world snapshot never carries vendor greeting state");
+    vWorld18.enterInstance("instance_elcid");
+    liveVendor18 = vWorld18.npcs.filter(function (n) { return n.kind === "vendor"; })[0];
+    standAtVendor18();
+    var reenterVisit18 = vWorld18.interact();
+    assert.strictEqual(reenterVisit18.greeting, vendor18.greeting, "E26/D62: a fresh visit greets again");
+    // D41/D44/D46 — buying: refused when broke, sells only its own stock list, gear + item paths.
+    var app18 = { partyState: Party18.createInitialPartyState() };
+    var broke18 = Shop18.buy(app18, VID18, "healing_herb");
+    assert.strictEqual(broke18.ok, false, "E26/D41: buying without gold is refused");
+    assert.strictEqual(broke18.reason, "no_gold", "E26/D41: the refusal names the missing gold");
+    assert.strictEqual(app18.partyState.bag.healing_herb, 3, "E26: a refused purchase leaves the bag untouched");
+    assert.strictEqual(app18.partyState.gold, 0, "E26: a refused purchase leaves the purse untouched");
+    assert.strictEqual(Shop18.buy(app18, "nope", "healing_herb").reason, "no_vendor", "E26: an unknown vendor cannot sell");
+    assert.strictEqual(Shop18.buy(app18, VID18, "oak_log").reason, "not_stocked", "E26/D44: the vendor only sells its own stock list");
+
+    Party18.addGold(app18.partyState, 1000);
+    var invBefore18 = app18.partyState.inventory.length;
+    var boughtGear18 = Shop18.buy(app18, VID18, "viper_dagger");
+    assert.ok(boughtGear18.ok && boughtGear18.kind === "gear", "E26/D46: stocked gear is bought as a gear instance");
+    assert.strictEqual(app18.partyState.inventory.length, invBefore18 + 1, "E26: bought gear lands in the inventory");
+    assert.strictEqual(app18.partyState.gold, 1000 - RPG.Data.GEAR.viper_dagger.price, "E26/D41: the price is deducted from gold");
+    assert.strictEqual(boughtGear18.gold, app18.partyState.gold, "E26: the transaction reports the new purse");
+    var boughtItem18 = Shop18.buy(app18, VID18, "healing_herb");
+    assert.ok(boughtItem18.ok && boughtItem18.kind === "item", "E26/D46: a consumable is bought as a bag stack");
+    assert.strictEqual(app18.partyState.bag.healing_herb, 4, "E26: a bought consumable lands in the bag");
+    assert.strictEqual(Shop18.buy(app18, VID18, "healing_herb").price, 40, "E26/D44: stock is unlimited (buying the same item again works)");
+
+    // D43/D86 — selling: bag stacks one unit per sale, unequipped gear only, equipped refused.
+    var bagQty18 = app18.partyState.bag.healing_herb;
+    var purse18 = app18.partyState.gold;
+    var soldBag18 = Shop18.sellBag(app18, "healing_herb");
+    assert.ok(soldBag18.ok, "E26/D43: a bag stack can be sold");
+    assert.strictEqual(soldBag18.gold, 20, "E26/D43: selling pays floor(price / 2) (40 -> 20)");
+    assert.strictEqual(app18.partyState.bag.healing_herb, bagQty18 - 1, "E26: one unit leaves the bag per sale");
+    assert.strictEqual(app18.partyState.gold, purse18 + 20, "E26/D86: selling is a gold source");
+    assert.strictEqual(Shop18.sellBag(app18, "river_trout").reason, "not_owned", "E26: an unowned item cannot be sold");
+
+    // An empty the stack: selling the last unit deletes the key instead of leaving a 0.
+    app18.partyState.bag.mana_tonic = 1;
+    assert.ok(Shop18.sellBag(app18, "mana_tonic").ok, "E26/D43: the last unit of a stack can be sold");
+    assert.strictEqual(app18.partyState.bag.mana_tonic, undefined, "E26: an emptied stack is deleted from the bag");
+
+    var soldEntries18 = Shop18.sellEntries(app18);
+    assert.ok(soldEntries18.gear.length >= 1, "E26: unequipped starter gear shows up as sellable");
+    var equippedUid18 = app18.partyState.roster[app18.partyState.activeIds[0]].equipment.weapon;
+    assert.ok(equippedUid18, "E26: the active leader has a weapon equipped");
+    assert.strictEqual(Shop18.isGearEquipped(app18.partyState, equippedUid18), true, "E26: equipped gear is detected");
+    assert.strictEqual(soldEntries18.gear.filter(function (g) { return g.uid === equippedUid18; }).length, 0,
+      "E26/D43: equipped gear is never offered for sale");
+    var equippedSale18 = Shop18.sellGear(app18, equippedUid18);
+    assert.strictEqual(equippedSale18.ok, false, "E26: equipped gear can never be sold");
+    assert.strictEqual(equippedSale18.reason, "equipped", "E26: the refusal names the equipped slot");
+
+    var spare18 = soldEntries18.gear[0];
+    var purseBeforeGear18 = app18.partyState.gold;
+    var soldGear18 = Shop18.sellGear(app18, spare18.uid);
+    assert.ok(soldGear18.ok && soldGear18.kind === "gear", "E26/D43: unequipped gear can be sold");
+    assert.strictEqual(soldGear18.gold, Math.floor(RPG.Data.GEAR[spare18.id].price / 2), "E26/D43: gear sells at floor(price / 2)");
+    assert.strictEqual(app18.partyState.gold, purseBeforeGear18 + soldGear18.gold, "E26/D86: gear sales pay gold");
+    assert.strictEqual(app18.partyState.inventory.filter(function (g) { return g.uid === spare18.uid; }).length, 0,
+      "E26: sold gear leaves the inventory");
+    assert.strictEqual(Shop18.sellGear(app18, spare18.uid).reason, "not_owned", "E26: a sold gear uid cannot be sold twice");
+    // D60/D61 — headless render: no DOM bindings needed, gold + stock + sell rows in the markup.
+    var shopBody18 = {};
+    var shopModel18 = Shop18.render(shopBody18, { app: app18, vendorId: VID18, greeting: vendor18.greeting });
+    assert.ok(shopModel18 && shopModel18.vendorId === VID18, "E26: render() returns the shop model without a DOM");
+    assert.strictEqual(shopModel18.gold, app18.partyState.gold, "E26/D61: the model reports the party's gold");
+    assert.strictEqual(shopModel18.stock.length, vendor18.stock.length, "E26/D44: the rendered shop lists the whole stock");
+    assert.ok(typeof shopBody18.innerHTML === "string", "E26: render() writes markup into the modal body");
+    assert.ok(shopBody18.innerHTML.indexOf(vendor18.greeting) !== -1, "E26/D60: the first visit renders the greeting line");
+    assert.ok(shopBody18.innerHTML.indexOf("shop-gold-line") !== -1 &&
+      shopBody18.innerHTML.indexOf("gold-amt\">" + app18.partyState.gold + " G") !== -1,
+      "E26/D61: the shop shows the party's gold");
+    assert.ok(shopBody18.innerHTML.indexOf('data-buy="viper_dagger"') !== -1, "E26/D44: stocked gear renders a Buy button");
+    assert.ok(shopBody18.innerHTML.indexOf('data-sell-item="healing_herb"') !== -1, "E26/D43: owned bag stacks render a Sell button");
+    assert.ok(shopBody18.innerHTML.indexOf('data-sell-gear="' + spare18.uid + '"') === -1, "E26/D43: sold gear no longer renders a Sell button");
+    var noGreet18 = Shop18.render(shopBody18, { app: app18, vendorId: VID18 });
+    assert.ok(noGreet18, "E26: a re-render without a greeting still works");
+    assert.strictEqual(shopBody18.innerHTML.indexOf(vendor18.greeting), -1, "E26/D60: the greeting is dropped on later renders");
+    assert.ok(shopBody18.innerHTML.indexOf("shop-greeting") === -1, "E26/D60: no empty greeting block is left behind");
+    assert.strictEqual(Shop18.render(shopBody18, { app: app18, vendorId: "nope" }), null, "E26: an unknown vendor renders the empty hint");
+    assert.strictEqual(Shop18.render(null, { app: app18, vendorId: VID18 }), null, "E26: render() tolerates a missing modal body");
+
+    // D86 — a won battle pays round(totalExp x 0.5) gold into the party purse and the rewards panel.
+    var gParty18 = Party18.createInitialPartyState();
+    var gEngine18 = new RPG.Engine.BattleEngine(gParty18, RPG.Data.ENCOUNTERS[0]);
+    gEngine18.getEnemies().forEach(function (u) { u.hp = 1; });
+    for (var gTurn18 = 0; gTurn18 < 60 && gEngine18.phase !== "victory" && gEngine18.phase !== "defeat"; gTurn18++) {
+      var gUnit18 = gEngine18.getActiveUnit();
+      if (!gUnit18) break;
+      if (gUnit18.side === "hero") {
+        var gTarget18 = gEngine18.getAliveBySide("enemy")[0];
+        if (!gTarget18) break;
+        gEngine18.executeTurn({ type: "attack", targetId: gTarget18.id });
+      } else {
+        gEngine18.executeTurn(null);
+      }
+      if (gEngine18.phase !== "victory" && gEngine18.phase !== "defeat") gEngine18.advanceTurn();
+    }
+    assert.strictEqual(gEngine18.phase, "victory", "E26/D86: the weakened encounter ends in victory");
+    var expectGold18 = Math.max(1, Math.round(gEngine18.totalExp * 0.5));
+    assert.ok(gEngine18.totalExp > 0, "E26/D86: the victory reports experience");
+    assert.strictEqual(gEngine18.rewards.gold, expectGold18, "E26/D86: rewards carry the gold payout");
+    assert.strictEqual(gEngine18.rewards.gold, Math.max(1, Math.round(gEngine18.totalExp * ECO18.battleGoldPerExp)),
+      "E26/D86: gold is round(totalExp x battleGoldPerExp)");
+    assert.strictEqual(gParty18.gold, expectGold18, "E26/D86: the gold lands in partyState.gold");
+    assert.ok(JSON.stringify(gEngine18.rewards).indexOf("gold") !== -1, "E26/D86: the rewards payload exposes gold to the victory panel");
+    // index.html wiring: the shop modal host + both E26 script tags (D45).
+    var html18 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html18.indexOf('id="shop-modal"') !== -1 && html18.indexOf('id="shop-modal-body"') !== -1,
+      "E26: index.html hosts the shop modal and its body");
+    assert.ok(html18.indexOf('src="src/data/vendors.js?v=') !== -1, "E26: index.html loads src/data/vendors.js");
+    assert.ok(html18.indexOf('src="src/ui/shopUI.js?v=') !== -1, "E26: index.html loads src/ui/shopUI.js");
+    assert.ok(/data-vendor|vendorId/.test(fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8")),
+      "E26: main.js routes the vendor world event into the shop modal");
+    var battleUiSrc18 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(battleUiSrc18.indexOf("openShopModal") !== -1, "E26: battleUI owns openShopModal (D45)");
+    assert.ok(battleUiSrc18.indexOf("gold-row") !== -1, "E26/D86: the victory panel renders a gold reward row");
+    assert.ok(battleUiSrc18.indexOf("getGold(this.app.partyState)") !== -1, "E26/D61: the Bag window shows the party's gold");
+    // D61: gold is never painted into the top bar (only the shop modal + the Bag window).
+    assert.strictEqual(battleUiSrc18.indexOf("shopGold"), -1, "E26/D61: no gold indicator is added to the top bar");
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

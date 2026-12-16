@@ -1,0 +1,40 @@
+(function (RPG) {
+  RPG.Data = RPG.Data || {};
+
+  // E26 — Vendors. A vendor is a fixed catalogue: id -> { id, name, title, areaId, npcId, greeting, stock[] }.
+  // - D44: the catalogue lives here (data only), stock is unlimited and nothing about it is persisted.
+  // - D46: any entry carrying a `price` can be stocked (gear, consumables, resources) — the list decides.
+  // - D47: one vendor, in Elcid Village only.
+  // - D42: prices live on the entry itself (gear.js / items.js); a stock id is an ITEM_CATALOG id.
+  RPG.Data.VENDORS = {
+    elcid_merchant: {
+      id: "elcid_merchant",
+      name: "Maren the Provisioner",
+      title: "Elcid Provisioner",
+      areaId: "instance_elcid",
+      npcId: "npc_merchant",
+      // D60 — shown on the first visit only (the transient flag lives in the world engine, D62).
+      greeting: "Coin and candle, friend! I buy what you haul out of the dark and sell honest goods for the road.",
+      stock: [
+        // consumables
+        "healing_herb",
+        "mana_tonic",
+        "camp_ration",
+        // entry-tier gear
+        "viper_dagger",
+        "hunters_bow",
+        "flame_brand",
+        "ranger_vest",
+        "crimson_robe",
+        "silver_charm",
+        "volt_ring"
+      ]
+    }
+  };
+
+  // D86 — E26 gold income: won battles pay round(totalExp x battleGoldPerExp).
+  // (The other income source is selling to a vendor at 50 %, D43.)
+  RPG.Data.VENDOR_ECONOMY = {
+    battleGoldPerExp: 0.5
+  };
+})((window.RPG = window.RPG || {}));

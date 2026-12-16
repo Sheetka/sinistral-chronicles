@@ -84,7 +84,9 @@
       devModal: document.getElementById("dev-modal"),
       devModalBody: document.getElementById("dev-modal-body"),
       monstersModal: document.getElementById("monsters-modal"),
-      monstersModalBody: document.getElementById("monsters-modal-body")
+      monstersModalBody: document.getElementById("monsters-modal-body"),
+      shopModal: document.getElementById("shop-modal"),
+      shopModalBody: document.getElementById("shop-modal-body")
     };
 
     if (this.els.versionTag && RPG.VERSION) {
@@ -102,6 +104,7 @@
       !this.els.mapModal.classList.contains("hidden") ||
       !this.els.devModal.classList.contains("hidden") ||
       !!(this.els.monstersModal && !this.els.monstersModal.classList.contains("hidden")) ||
+      !!(this.els.shopModal && !this.els.shopModal.classList.contains("hidden")) ||
       this.isBootOverlayOpen()
     );
   };
@@ -177,6 +180,7 @@
     this.els.mapModal.classList.add("hidden");
     this.els.devModal.classList.add("hidden");
     if (this.els.monstersModal) this.els.monstersModal.classList.add("hidden");
+    if (this.els.shopModal) this.els.shopModal.classList.add("hidden");
     this.setNavDrawerOpen(false);
   };
 
@@ -265,7 +269,7 @@
     });
 
     // Click backdrop to close centered modals
-    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal].filter(Boolean).forEach(function (backdrop) {
+    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal].filter(Boolean).forEach(function (backdrop) {
       backdrop.addEventListener("click", function (ev) {
         if (ev.target === backdrop) {
           backdrop.classList.add("hidden");
@@ -341,6 +345,10 @@
             e.preventDefault();
             if (res.type === "battle") {
               self.app.triggerWorldBattle(res);
+            } else if (res.type === "vendor") {
+              // E26 (D45): the vendor NPC hands the party straight to the shop modal.
+              self.renderAll();
+              self.openShopModal(res.vendorId, res.greeting);
             } else {
               self.renderAll();
             }
@@ -1005,6 +1013,16 @@
           "</div>";
       }
 
+      // E26 (D86/D51): the gold row rides the same staggered reveal + count-up as EXP.
+      var goldRow = "";
+      if (r.gold && r.gold > 0) {
+        goldRow =
+          '<div class="reward-row gold-row" data-reveal-row data-count-to="' + r.gold + '">' +
+            "<span>Gold</span>" +
+            '<span>+<span class="exp-num" data-exp-count>' + r.gold + "</span> G</span>" +
+          "</div>";
+      }
+
       var lootHtml = "";
       if (r.loot) {
         var ipSk = RPG.Data.SKILLS[r.loot.ipSkillId];
@@ -1018,7 +1036,7 @@
       this.els.overlayContent.innerHTML =
         "<h2>Victory</h2>" +
         '<p class="overlay-sub">Encounter cleared. Active heroes gained ' + r.totalExp + " EXP (Reserve heroes gained 50%).</p>" +
-        '<div class="reward-list">' + expRows + monsterRows + "</div>" +
+        '<div class="reward-list">' + expRows + monsterRows + goldRow + "</div>" +
         caughtHtml +
         lootHtml +
         // E27 (D49): sticky footer — the reward list scrolls, the button never leaves the screen.
@@ -1457,6 +1475,9 @@
     var inCombat = this.app.mode === "battle";
 
     var html = '<p class="overlay-sub">Your Global Bag is accessible everywhere. Gathered resources (logs, ore, crystal, fish) flow straight into this bag.</p>';
+    // E26 (D61): gold shows in the Bag window + the shop modal only — never in the top bar.
+    html += '<div class="shop-gold-line bag-gold-line">Gold: <strong class="gold-amt">' +
+      RPG.Engine.Party.getGold(this.app.partyState) + " G</strong></div>";
     if (entries.length === 0) {
       html += '<div class="empty-hint">Your bag is currently empty.</div>';
     } else {
@@ -1511,6 +1532,30 @@
     if (RPG.UI && RPG.UI.MapUI) {
       RPG.UI.MapUI.render(this.els.mapModalBody, { app: this.app });
     }
+  };
+
+  // --- CENTERED MODAL 4b: VENDOR SHOP (E26 / D45) ---
+  // The body lives in src/ui/shopUI.js so this file stays out of the growth path.
+  BattleUI.prototype.openShopModal = function (vendorId, greeting) {
+    this.closeAllModals();
+    this.els.shopModal.classList.remove("hidden");
+    this._renderShopModal(vendorId, greeting);
+  };
+
+  // D60: the greeting is passed in on the first visit only — a re-render after a
+  // transaction drops it, so the shop opens straight to the shelves.
+  BattleUI.prototype._renderShopModal = function (vendorId, greeting) {
+    if (!(RPG.UI && RPG.UI.ShopUI)) return;
+    var self = this;
+    RPG.UI.ShopUI.render(this.els.shopModalBody, {
+      app: this.app,
+      vendorId: vendorId,
+      greeting: greeting,
+      rerender: function () {
+        self._renderShopModal(vendorId);
+        self.renderAll();
+      }
+    });
   };
 
   // --- CENTERED MODAL 5: DEVELOPER TOOLS (VISIBLY SEPARATE) ---

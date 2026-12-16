@@ -913,14 +913,21 @@
         RPG.Engine.Party.addGearToInventory(this.partyState, this.encounter.lootGearId);
         loot = RPG.Data.GEAR[this.encounter.lootGearId];
       }
+      // E26 (D86): won battles pay gold — round(totalExp x battleGoldPerExp), at least 1 G.
+      var goldRate = (RPG.Data.VENDOR_ECONOMY && typeof RPG.Data.VENDOR_ECONOMY.battleGoldPerExp === "number")
+        ? RPG.Data.VENDOR_ECONOMY.battleGoldPerExp
+        : 0.5;
+      var gold = this.totalExp > 0 ? Math.max(1, Math.round(this.totalExp * goldRate)) : 0;
+      if (gold > 0) RPG.Engine.Party.addGold(this.partyState, gold);
       this.rewards = {
         totalExp: this.totalExp,
         expResults: expResults,
         loot: loot,
+        gold: gold,
         recruitedHeroes: this.recruitedHeroes.slice(),
         caughtMonsters: this.caughtMonsters.slice()
       };
-      this._addLog("Victory! Party earned " + this.totalExp + " EXP.", "victory");
+      this._addLog("Victory! Party earned " + this.totalExp + " EXP" + (gold > 0 ? " and " + gold + " G" : "") + ".", "victory");
       if (events) events.push({ type: "victory" });
       return true;
     }

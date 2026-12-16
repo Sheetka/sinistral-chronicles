@@ -716,6 +716,10 @@
 
           if (worldEvent && worldEvent.type === "battle") {
             self.triggerWorldBattle(worldEvent);
+          } else if (worldEvent && worldEvent.type === "vendor") {
+            // E26 (D45): a vendor NPC (walk-up auto-interact or E key) opens the shop modal.
+            self.ui.renderAll();
+            self.ui.openShopModal(worldEvent.vendorId, worldEvent.greeting);
           } else if (worldEvent || prevTileKey !== nextTileKey) {
             self.ui.renderAll();
           }

@@ -144,6 +144,17 @@
           dialogue: "Warm yourselves by the hearth at Elcid Inn. Your party's HP and MP have been fully restored."
         },
         {
+          // E26 (D45/D47) — the one and only vendor: stands beside the Elcid shop door.
+          id: "npc_merchant",
+          name: "Maren the Provisioner",
+          tx: 12,
+          ty: 4,
+          facing: "down",
+          palette: { hair: "#3f3f46", cloak: "#7c2d12", armor: "#a16207", accent: "#fbbf24" },
+          kind: "vendor",
+          vendorId: "elcid_merchant"
+        },
+        {
           id: "npc_scout",
           name: "Town Scout",
           tx: 2,
