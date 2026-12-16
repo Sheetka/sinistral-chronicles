@@ -518,6 +518,109 @@ var fallbackCtx = makeStubCtx();
 GL.drawBattle(fallbackCtx, { gearWeapon: "nope_gear", gearArmor: "nope_gear", gearAccessory: "nope_gear" }, { cx: 21, leanY: 0, pose: "idle" });
 assert.ok(fallbackCtx._ops.rects + fallbackCtx._ops.fills + fallbackCtx._ops.strokes > 0, "Unknown gear ids should fall back to the generic silhouette");
 
+// 7k. Companion auto-battle (E15, D19/D21/D22) — stances, telegraphed intent, round-stable plan
+var stanceList = RPG.Data.COMPANION_STANCES;
+assert.ok(Array.isArray(stanceList) && stanceList.length === 3, "COMPANION_STANCES should define the 3 stances");
+assert.strictEqual(stanceList[0].id, "aggressive", "Aggressive must be the default (first) stance");
+assert.ok(stanceList.every(function (st) { return st.label && st.desc; }), "Every stance needs a label + description for the UI");
+
+var stanceParty = RPG.Engine.Party.createInitialPartyState();
+var stanceCompanion = stanceParty.companionMonster;
+assert.strictEqual(stanceCompanion.stance, "aggressive", "A fresh companion should default to the Aggressive stance");
+assert.strictEqual(RPG.Engine.Party.getCompanionStance({}), "aggressive", "A companion without a stance (old save) must fall back to Aggressive");
+assert.strictEqual(RPG.Engine.Party.setCompanionStance(stanceCompanion, "nope"), true, "setCompanionStance should accept any input");
+assert.strictEqual(stanceCompanion.stance, "aggressive", "An unknown stance must normalize to the default, never persist junk");
+assert.strictEqual(RPG.Engine.Party.setCompanionStance(stanceCompanion, "support"), true, "setCompanionStance should accept a known stance");
+assert.strictEqual(stanceCompanion.stance, "support", "The stance lives on the companion instance");
+assert.strictEqual(RPG.Engine.Party.setCompanionStance(null, "guard"), false, "setCompanionStance should refuse a missing companion");
+
+// The stance rides on companionMonster, so it survives serialize/rehydrate without a schema change
+var stanceSnap = RPG.Engine.Party.serialize(stanceParty);
+assert.strictEqual(stanceSnap.companionMonster.stance, "support", "Serialized party should carry the companion stance");
+assert.strictEqual(RPG.Engine.Party.rehydrate(stanceSnap).companionMonster.stance, "support", "Rehydrated companion should keep its stance");
+
+// Aggressive (default): the strongest affordable attack, aimed at the weakest enemy
+var aggroParty = RPG.Engine.Party.createInitialPartyState();
+var aggroBattle = new RPG.Engine.BattleEngine(aggroParty, RPG.Data.ENCOUNTERS[0]);
+var aggroCompanion = aggroBattle.getCompanionUnit();
+assert.strictEqual(aggroCompanion.stance, "aggressive", "The battle unit should carry the companion stance");
+var aggroIntent = aggroBattle.getCompanionIntent();
+assert.strictEqual(aggroIntent.type, "skill", "Aggressive should spend MP on its best attack");
+assert.strictEqual(aggroIntent.skillId, "wayay_splash", "Lv 1 Wayay's strongest affordable attack is Splash");
+assert.strictEqual(aggroBattle.getUnit(aggroIntent.targetId).side, "enemy", "The intent should target an enemy");
+
+// D19: the intent is committed at round start and stays stable for the round
+var aggroIntentAgain = aggroBattle.getCompanionIntent();
+assert.strictEqual(aggroIntentAgain.type, aggroIntent.type, "The intent type must not drift mid-round");
+assert.strictEqual(aggroIntentAgain.skillId, aggroIntent.skillId, "The intent skill must not drift mid-round");
+assert.strictEqual(aggroIntentAgain.targetId, aggroIntent.targetId, "The intent target must not drift mid-round");
+
+// A dead target forces a re-plan, never an action aimed at a corpse
+var deadTarget = aggroBattle.getUnit(aggroIntent.targetId);
+deadTarget.hp = 0;
+deadTarget.alive = false;
+var replanned = aggroBattle.getCompanionIntent();
+assert.ok(replanned && replanned.targetId !== deadTarget.id, "Killing the planned target must re-plan the intent");
+assert.ok(aggroBattle.getUnit(replanned.targetId).alive, "The re-planned target must be alive");
+assert.strictEqual(replanned.skillId, "wayay_splash", "Re-planning keeps the same best attack");
+
+// Aggressive: area moves only when 2+ foes are alive; no MP falls back to a plain attack
+var soloParty = RPG.Engine.Party.createInitialPartyState();
+soloParty.companionMonster.level = 5;
+var soloBattle = new RPG.Engine.BattleEngine(soloParty, { enemies: [RPG.Data.ENCOUNTERS[0].enemies[0]] });
+var soloCompanion = soloBattle.getCompanionUnit();
+assert.ok(soloCompanion.skills.indexOf("wayay_tide") !== -1, "Lv 5 Wayay should know Phenomenal Tide");
+assert.ok(soloCompanion.mp >= RPG.Data.SKILLS.wayay_tide.mpCost, "Lv 5 Wayay should be able to afford Phenomenal Tide");
+assert.strictEqual(soloBattle.getCompanionIntent().skillId, "wayay_echo", "Vs a lone foe Aggressive should not waste MP on an area move");
+var crowdBattle = new RPG.Engine.BattleEngine(RPG.Engine.Party.rehydrate(RPG.Engine.Party.serialize(soloParty)), RPG.Data.ENCOUNTERS[0]);
+assert.strictEqual(crowdBattle.getCompanionIntent().skillId, "wayay_tide", "Vs 3 foes the area move out-values a single-target hit");
+var brokeParty = RPG.Engine.Party.createInitialPartyState();
+var brokeBattle = new RPG.Engine.BattleEngine(brokeParty, RPG.Data.ENCOUNTERS[0]);
+var brokeCompanion = brokeBattle.getCompanionUnit();
+brokeCompanion.mp = 0;
+brokeBattle._planCompanionIntent();
+assert.strictEqual(brokeBattle.getCompanionIntent().type, "attack", "With no MP the companion falls back to a plain attack");
+
+// Guard (D21): self-buff when healthy, Defend at <=40% HP, Defend again once the buff is up
+var guardParty = RPG.Engine.Party.createInitialPartyState();
+RPG.Engine.Party.setCompanionStance(guardParty.companionMonster, "guard");
+var guardBattle = new RPG.Engine.BattleEngine(guardParty, RPG.Data.ENCOUNTERS[0]);
+var guardCompanion = guardBattle.getCompanionUnit();
+var guardBuff = guardBattle.getCompanionIntent();
+assert.strictEqual(guardBuff.skillId, "wayay_phase", "A healthy Guard companion should cast its self-buff");
+assert.strictEqual(guardBuff.targetId, guardCompanion.id, "The self-buff targets the companion itself");
+guardCompanion.hp = Math.max(1, Math.floor(guardCompanion.maxHp * 0.3));
+guardBattle._planCompanionIntent();
+assert.strictEqual(guardBattle.getCompanionIntent().type, "defend", "Guard must Defend at or below 40% HP");
+guardCompanion.hp = guardCompanion.maxHp;
+guardCompanion.statuses.phased = 2;
+guardBattle._planCompanionIntent();
+assert.strictEqual(guardBattle.getCompanionIntent().type, "defend", "With its self-buff already up, Guard braces with Defend");
+
+// The companion plays its plan by itself: companion_turn is never player_input
+guardBattle.turnQueue = [guardCompanion.id];
+guardBattle.advanceTurn();
+assert.strictEqual(guardBattle.activeUnitId, guardCompanion.id, "The companion should become the active unit");
+assert.strictEqual(guardBattle.phase, "companion_turn", "The companion's turn must be its own auto phase, never player_input");
+var autoEvs = guardBattle.executeTurn(null);
+assert.ok(autoEvs.some(function (e) { return e.type === "vfx" && e.effect === "guard"; }), "The Guard companion should auto-Defend with no player command");
+assert.strictEqual(guardCompanion.guarding, true, "Auto-Defend should set the guarding flag");
+
+// Support (D21): heals the most wounded ally, then buffs, then attacks
+var supportParty = RPG.Engine.Party.createInitialPartyState();
+supportParty.companionMonster.level = 4;
+RPG.Engine.Party.setCompanionStance(supportParty.companionMonster, "support");
+var supportBattle = new RPG.Engine.BattleEngine(supportParty, RPG.Data.ENCOUNTERS[0]);
+var supportCompanion = supportBattle.getCompanionUnit();
+assert.ok(supportCompanion.skills.indexOf("wayay_mending_rain") !== -1, "Lv 4 Wayay should know Mending Rain");
+assert.strictEqual(supportBattle.getCompanionIntent().skillId, "wayay_phase", "With nobody hurt, Support falls back to its buff");
+var hurtAlly = supportBattle.getAliveBySide("hero").filter(function (u) { return !u.isMonster; })[0];
+hurtAlly.hp = Math.max(1, Math.floor(hurtAlly.maxHp * 0.25));
+supportBattle._planCompanionIntent();
+var supportIntent = supportBattle.getCompanionIntent();
+assert.strictEqual(supportIntent.skillId, "wayay_mending_rain", "Support should heal a wounded ally first");
+assert.strictEqual(RPG.Data.SKILLS[supportIntent.skillId].category, "heal", "The Support pick should be a heal move");
+
 // (final PASS log is emitted after the async save/load tests)
 
 // 8. Save/Load persistence (Task A) — async tail
@@ -711,7 +814,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       });
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, instances, save/load, WebAudio SFX, the leader/avatar model and gear-on-sprites verified.");
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), instances, save/load, WebAudio SFX, the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

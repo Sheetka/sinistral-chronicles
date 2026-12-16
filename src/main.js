@@ -356,7 +356,7 @@
       return;
     }
 
-    if (this.engine.phase === "enemy_turn" || this.engine.isActiveUnitStunned()) {
+    if (this.engine.phase === "enemy_turn" || this.engine.phase === "companion_turn" || this.engine.isActiveUnitStunned()) {
       this.isAnimating = true;
       this.ui.renderAll();
       this._later(function () {

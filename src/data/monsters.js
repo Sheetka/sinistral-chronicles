@@ -39,6 +39,15 @@
     }
   };
 
+  // E15 (D21): the Companion's pre-battle stance. Chosen in the Companions modal, saved on
+  // the companion instance, read by BattleEngine's auto-chooser. `id` values are the
+  // persisted strings; the FIRST entry is the default for saves without a stance.
+  RPG.Data.COMPANION_STANCES = [
+    { id: "aggressive", label: "Aggressive", desc: "Spends MP on the strongest attack it can afford. Never defends or heals." },
+    { id: "guard", label: "Guard", desc: "Heals itself below 60% HP, defends below 40%, otherwise casts self-buffs. Never attacks." },
+    { id: "support", label: "Support", desc: "Heals or buffs the party first; attacks only when nobody needs help." }
+  ];
+
   RPG.Data.MONSTERS = {
     wayay: {
       id: "wayay",

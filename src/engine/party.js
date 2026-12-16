@@ -136,6 +136,26 @@
     return list;
   }
 
+  // E15 (D21): companion auto-battle stance. Stored on the companion instance itself, so it
+  // rides along with party.serialize/rehydrate; unknown or missing values fall back to the default.
+  function normalizeCompanionStance(stanceId) {
+    var list = RPG.Data.COMPANION_STANCES || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === stanceId) return list[i].id;
+    }
+    return list.length > 0 ? list[0].id : "aggressive";
+  }
+
+  function getCompanionStance(monster) {
+    return normalizeCompanionStance(monster && monster.stance);
+  }
+
+  function setCompanionStance(monster, stanceId) {
+    if (!monster) return false;
+    monster.stance = normalizeCompanionStance(stanceId);
+    return true;
+  }
+
   function createMonsterInstance(monsterId, level, origin) {
     var species = RPG.Data.MONSTERS && RPG.Data.MONSTERS[monsterId];
     if (!species) return null;
@@ -150,7 +170,8 @@
       hp: 0,
       mp: 0,
       origin: origin || "wild",
-      caughtLevel: lvl
+      caughtLevel: lvl,
+      stance: normalizeCompanionStance(null)
     };
     var stats = computeMonsterStats(monster);
     monster.hp = stats.maxHp;
@@ -714,6 +735,8 @@
     createMonsterInstance: createMonsterInstance,
     catchMonster: catchMonster,
     setCompanionMonster: setCompanionMonster,
+    getCompanionStance: getCompanionStance,
+    setCompanionStance: setCompanionStance,
     applyMonsterExp: applyMonsterExp,
     // Save/load snapshots
     serialize: serializeParty,

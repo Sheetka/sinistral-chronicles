@@ -411,6 +411,31 @@
     this.els.turnStrip.innerHTML = html;
   };
 
+  // E15 (D22): one read-only pill that tells the player what the Companion will do.
+  BattleUI.prototype._companionIntentPill = function (engine, unit) {
+    if (!engine || !unit || !unit.alive || !engine.getCompanionIntent) return "";
+    var intent = engine.getCompanionIntent();
+    if (!intent) return "";
+    var label = "Defend";
+    var suffix = "";
+    if (intent.type === "attack") {
+      label = "Attack";
+      var atkTarget = intent.targetId ? engine.getUnit(intent.targetId) : null;
+      suffix = atkTarget ? " → " + atkTarget.name : "";
+    } else if (intent.type === "skill") {
+      var sk = RPG.Data.SKILLS[intent.skillId];
+      label = sk ? sk.name : "Move";
+      if (sk && sk.targetType === "enemy_all") suffix = " (all foes)";
+      else if (sk && sk.targetType === "ally_all") suffix = sk.category === "heal" ? " (party heal)" : " (party)";
+      else if (sk && sk.targetType !== "self") {
+        var skTarget = intent.targetId ? engine.getUnit(intent.targetId) : null;
+        suffix = skTarget ? " → " + skTarget.name : "";
+      }
+    }
+    return '<span class="status-tag" style="color:#fde68a;border-color:#f59e0b;background:#451a03">NEXT · ' +
+      escapeHtml(label) + escapeHtml(suffix) + "</span>";
+  };
+
   BattleUI.prototype._renderBattlePartyStrip = function (engine) {
     var self = this;
     var heroes = engine.getHeroes();
@@ -447,6 +472,8 @@
         if (!def) return;
         badges += '<span class="status-tag" style="color:' + def.color + ";border-color:" + def.color + ";background:" + def.bg + '">' + def.short + "</span>";
       });
+      // E15 (D22): the Companion's planned action, telegraphed on its own unit card.
+      if (u.isMonster) badges += self._companionIntentPill(engine, u);
 
       html +=
         '<div class="' + cls + '" data-unit-id="' + u.id + '">' +
@@ -494,6 +521,16 @@
     if (engine.phase === "victory" || engine.phase === "defeat") {
       this.els.commandTitle.textContent = engine.phase === "victory" ? "Battle Won" : "Defeated";
       this.els.commandBody.innerHTML = '<div class="empty-hint">Use the dialog above to continue.</div>';
+      return;
+    }
+
+    // E15 (D21): the Companion plays itself — say so instead of an empty "resolving" panel.
+    if (engine.phase === "companion_turn" && active && active.isMonster) {
+      var stanceLabel = "";
+      (RPG.Data.COMPANION_STANCES || []).forEach(function (st) { if (st.id === active.stance) stanceLabel = st.label; });
+      this.els.commandTitle.textContent = active.name + " — Companion (auto)";
+      this.els.commandBody.innerHTML = '<div class="empty-hint">' + escapeHtml(stanceLabel || "Aggressive") + " stance · " +
+        this._companionIntentPill(engine, active) + "</div>";
       return;
     }
 
@@ -1065,22 +1102,24 @@
     if (companion) {
       var cSpecies = RPG.Engine.Party.getMonsterSpecies(companion);
       var cStats = RPG.Engine.Party.computeMonsterStats(companion);
+      var cStanceId = RPG.Engine.Party.getCompanionStance(companion);
+      var cStanceLabel = cStanceId.charAt(0).toUpperCase() + cStanceId.slice(1);
       monsterSlotHtml =
         '<div class="monster-slot-card is-filled">' +
-          "<strong>5th Slot: Companion Monster</strong>" +
+          "<strong>5th Slot: Companion</strong>" +
           '<div class="monster-slot-main">' +
             '<span class="monster-slot-name">' + escapeHtml(companion.name) + "</span>" +
             '<span class="monster-slot-meta">Lv ' + companion.level + (cSpecies ? " · " + escapeHtml(cSpecies.role) : "") + "</span>" +
           "</div>" +
           '<div class="monster-slot-els">' + elementChipsHtml(cSpecies) + "</div>" +
           '<div class="monster-slot-bars">HP ' + companion.hp + "/" + cStats.maxHp + " · MP " + companion.mp + "/" + cStats.maxMp + "</div>" +
-          '<div class="monster-slot-foot">Stable ' + stableCount + "/" + RPG.Engine.Party.getStableCap() +
+          '<div class="monster-slot-foot">Stance ' + escapeHtml(cStanceLabel) + " · Stable " + stableCount + "/" + RPG.Engine.Party.getStableCap() +
             ' · <button class="link-btn" data-open-monsters="1">Manage in Monsters [N]</button></div>' +
         "</div>";
     } else {
       monsterSlotHtml =
         '<div class="monster-slot-card">' +
-          "<strong>5th Slot: Companion Monster</strong><br/>" +
+          "<strong>5th Slot: Companion</strong><br/>" +
           "Empty — weaken a wild monster in battle and use ★ Catch." +
         "</div>";
     }
@@ -1188,6 +1227,17 @@
         }
       });
     });
+
+    // E15 (D21): stance is a pre-battle decision — locked while a battle is running.
+    this.els.monstersModalBody.querySelectorAll("[data-set-stance]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (inCombat) return;
+        if (RPG.Engine.Party.setCompanionStance(ps.companionMonster, btn.getAttribute("data-set-stance"))) {
+          self._renderMonstersModal();
+          self.renderAll();
+        }
+      });
+    });
   };
 
   BattleUI.prototype._discoveredMonsterIds = function (ps) {
@@ -1283,6 +1333,7 @@
     var abilityHtml = species && species.ability
       ? '<div class="monster-ability"><strong>' + escapeHtml(species.ability.name) + "</strong> — " + escapeHtml(species.ability.description) + "</div>"
       : "";
+    var stanceHtml = this._companionStanceHtml(monster);
 
     return (
       '<div class="monster-detail-card">' +
@@ -1314,6 +1365,7 @@
           "<div><span>AGI</span><strong>" + stats.agi + "</strong></div>" +
         "</div>" +
         abilityHtml +
+        stanceHtml +
         '<div class="section-label">Moves</div>' +
         (movesHtml || '<div class="empty-hint">No moves learned yet.</div>') +
       "</div>"
@@ -1321,6 +1373,24 @@
   };
 
 
+
+  // E15 (D21): pre-battle stance picker for the active Companion. Read-only during combat.
+  BattleUI.prototype._companionStanceHtml = function (monster) {
+    var stances = RPG.Data.COMPANION_STANCES || [];
+    if (stances.length === 0) return "";
+    var current = RPG.Engine.Party.getCompanionStance(monster);
+    var inCombat = this.app.mode === "battle";
+    var active = null;
+    var buttons = stances.map(function (st) {
+      if (st.id === current) active = st;
+      return '<button class="toggle-party-btn' + (st.id === current ? " active" : "") + '"' +
+        ' data-set-stance="' + escapeHtml(st.id) + '"' + (inCombat ? " disabled" : "") +
+        ' title="' + escapeHtml(st.desc) + '">' + escapeHtml(st.label) + "</button>";
+    }).join("");
+    return '<div class="section-label">Battle Stance (auto-battle)</div>' +
+      '<div class="mini-pills">' + buttons + "</div>" +
+      '<div class="roster-sub">' + escapeHtml(active ? active.desc : "") + (inCombat ? " Locked during combat." : "") + "</div>";
+  };
 
   // --- CENTERED MODAL 2: GLOBAL BAG (ACCESSIBLE EVERYWHERE) ---
   BattleUI.prototype.openBagModal = function () {
@@ -1458,7 +1528,7 @@
         '<div class="dev-btn-grid">' + encBtns + "</div>" +
       "</div>" +
       '<div class="dev-section">' +
-        '<div class="section-label">Companion Monster Tuning (session only)</div>' +
+        '<div class="section-label">Companion Tuning (session only)</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-easy-catch">Easy Catch: ' + (easyCatch ? "ON — every Catch succeeds" : "OFF — normal tension-first odds") + "</button>" +
         "</div>" +

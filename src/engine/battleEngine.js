@@ -7,7 +7,8 @@
     this.partyState = partyState;
     this.encounter = encounter;
     this.round = 0;
-    this.phase = "player_input"; // "player_input" | "resolving" | "victory" | "defeat"
+    // "player_input" | "companion_turn" | "enemy_turn" | "victory" | "defeat"
+    this.phase = "player_input";
     this.units = [];
     this.turnQueue = [];
     this.activeUnitId = null;
@@ -16,6 +17,7 @@
     this.rewards = null;
     this.recruitedHeroes = [];
     this.caughtMonsters = [];
+    this.companionIntent = null; // E15 (D22): telegraphed auto-action, planned each round
 
     this._initUnits();
     this._startNextRound();
@@ -89,6 +91,7 @@
           resistances: (mSpecies.resistances || []).slice(),
           skills: mSkillIds,
           skillChance: 0,
+          stance: RPG.Engine.Party.getCompanionStance ? RPG.Engine.Party.getCompanionStance(companion) : "aggressive",
           abilityId: (mSpecies.ability && mSpecies.ability.id) || null,
           statuses: {},
           guarding: false,
@@ -242,6 +245,7 @@
     });
     this.turnQueue = alive.map(function (u) { return u.id; });
     this._addLog("Round " + this.round + " begins.", "round");
+    this._planCompanionIntent();
     this.advanceTurn();
   };
 
@@ -256,7 +260,8 @@
       if (unit && unit.alive) {
         this.activeUnitId = unit.id;
         unit.guarding = false;
-        this.phase = unit.side === "hero" ? "player_input" : "enemy_turn";
+        // E15 (D21): the Companion is never player-commanded — it gets its own auto phase.
+        this.phase = unit.side === "hero" ? (unit.isMonster ? "companion_turn" : "player_input") : "enemy_turn";
         return [];
       }
     }
@@ -289,8 +294,10 @@
       return events;
     }
 
-    if (unit.side === "enemy" && !action) {
-      action = this._chooseEnemyAction(unit);
+    if (!action) {
+      if (unit.side === "enemy") action = this._chooseEnemyAction(unit);
+      // E15 (D21): the Companion plays its telegraphed plan, never a player command.
+      else if (unit.isMonster) action = this.getCompanionIntent() || this._chooseCompanionAction(unit);
     }
 
     if (action.type === "defend") {
@@ -719,6 +726,178 @@
     // Standard attack: slightly prefer lower-HP targets or random hero
     var chosenHero = aliveHeroes[Math.floor(Math.random() * aliveHeroes.length)];
     return { type: "attack", targetId: chosenHero.id };
+  };
+
+  // --- E15 (D19/D21): Companion auto-battle chooser ----------------------------
+  // The Companion never asks for a command. Its action is planned at round start
+  // (the "intent"), telegraphed in the UI (D22) and executed as-is unless the plan
+  // became unusable (target died, MP spent). The pre-battle stance (D21) decides
+  // how the plan is picked. This is MP-based on purpose: the enemy chooser is gated
+  // by skillChance, and the Companion unit is created with skillChance 0.
+  // Balance knobs — tune here.
+  var COMPANION_GUARD_HP_PCT = 0.4;   // Guard: Defend at or below this HP fraction
+  var COMPANION_SUPPORT_HP_PCT = 0.6; // Guard/Support: heal an ally at or below this HP fraction
+
+  function companionHpPct(unit) {
+    return unit && unit.maxHp > 0 ? unit.hp / unit.maxHp : 0;
+  }
+
+  function companionLowestHp(list) {
+    var best = null;
+    var bestPct = Infinity;
+    list.forEach(function (u) {
+      var pct = companionHpPct(u);
+      if (pct < bestPct) { bestPct = pct; best = u; }
+    });
+    return best;
+  }
+
+  // MP-affordable monster moves of this unit (attack / heal / buff only).
+  BattleEngine.prototype._companionMoves = function (unit) {
+    var moves = [];
+    (unit.skills || []).forEach(function (skillId) {
+      var sk = RPG.Data.SKILLS[skillId];
+      if (!sk) return;
+      if ((sk.mpCost || 0) > unit.mp) return;
+      if (sk.category !== "attack" && sk.category !== "heal" && sk.category !== "buff") return;
+      moves.push(sk);
+    });
+    return moves;
+  };
+
+  // Highest-value damaging move; area moves only pay off against 2+ foes.
+  BattleEngine.prototype._companionAttackMove = function (moves, enemyCount) {
+    var best = null;
+    var bestScore = 0;
+    moves.forEach(function (sk) {
+      if (sk.category !== "attack") return;
+      var isGroup = sk.targetType === "enemy_all";
+      if (isGroup && enemyCount < 2) return;
+      var score = (sk.power || 1) * (sk.hits || 1) * (isGroup ? enemyCount : 1);
+      if (score > bestScore) { bestScore = score; best = sk; }
+    });
+    return best;
+  };
+
+  // Best heal move for `hurtCount` wounded allies (single-target heals win when only one is hurt).
+  BattleEngine.prototype._companionHealAction = function (unit, moves, hurtCount, preferredAlly) {
+    var singles = moves.filter(function (sk) {
+      return sk.category === "heal" && (sk.targetType === "ally_single" || sk.targetType === "self");
+    });
+    var group = moves.filter(function (sk) { return sk.category === "heal" && sk.targetType === "ally_all"; });
+    var pool = hurtCount === 1 && singles.length > 0 ? singles : group.concat(singles);
+    var best = null;
+    var bestPower = 0;
+    pool.forEach(function (sk) {
+      var power = sk.power || 1;
+      if (power > bestPower) { bestPower = power; best = sk; }
+    });
+    if (!best) return null;
+    if (best.targetType === "self" || best.targetType === "ally_all") {
+      return { type: "skill", skillId: best.id, targetId: unit.id };
+    }
+    var target = preferredAlly || unit;
+    return { type: "skill", skillId: best.id, targetId: target.id };
+  };
+
+  // First buff the target(s) do not already have, or null.
+  BattleEngine.prototype._companionBuffAction = function (unit, moves, allies) {
+    function lacks(target, sk) {
+      return !(sk.statusEffect && target.statuses && target.statuses[sk.statusEffect.id]);
+    }
+    for (var i = 0; i < moves.length; i++) {
+      var sk = moves[i];
+      if (sk.category !== "buff") continue;
+      if (sk.targetType === "self") {
+        if (lacks(unit, sk)) return { type: "skill", skillId: sk.id, targetId: unit.id };
+      } else if (sk.targetType === "ally_all") {
+        if (allies.some(function (a) { return lacks(a, sk); })) return { type: "skill", skillId: sk.id, targetId: unit.id };
+      } else if (sk.targetType === "ally_single") {
+        for (var j = 0; j < allies.length; j++) {
+          if (lacks(allies[j], sk)) return { type: "skill", skillId: sk.id, targetId: allies[j].id };
+        }
+      }
+    }
+    return null;
+  };
+
+  // Stance policy (pure): returns an action ({ type, skillId?, targetId? }).
+  BattleEngine.prototype._chooseCompanionAction = function (unit) {
+    var enemies = this.getAliveBySide("enemy");
+    if (!unit || !unit.alive || enemies.length === 0) return { type: "defend" };
+
+    var allies = this.getAliveBySide("hero").slice().sort(function (a, b) {
+      return companionHpPct(a) - companionHpPct(b);
+    });
+    var moves = this._companionMoves(unit);
+    var weakestEnemy = companionLowestHp(enemies);
+    var attackMove = this._companionAttackMove(moves, enemies.length);
+    var attackAction = attackMove
+      ? { type: "skill", skillId: attackMove.id, targetId: weakestEnemy.id }
+      : { type: "attack", targetId: weakestEnemy.id };
+    var stance = unit.stance || "aggressive";
+
+    if (stance === "guard") {
+      var ownPct = companionHpPct(unit);
+      if (ownPct <= COMPANION_SUPPORT_HP_PCT) {
+        var selfHeal = this._companionHealAction(unit, moves, 1, unit);
+        if (selfHeal) return selfHeal;
+      }
+      if (ownPct <= COMPANION_GUARD_HP_PCT) return { type: "defend" };
+      var selfBuff = this._companionBuffAction(unit, moves, [unit]);
+      if (selfBuff) return selfBuff;
+      return { type: "defend" };
+    }
+
+    if (stance === "support") {
+      var hurt = allies.filter(function (u) { return companionHpPct(u) <= COMPANION_SUPPORT_HP_PCT; });
+      if (hurt.length > 0) {
+        var heal = this._companionHealAction(unit, moves, hurt.length, hurt[0]);
+        if (heal) return heal;
+      }
+      var buff = this._companionBuffAction(unit, moves, allies);
+      if (buff) return buff;
+      return attackAction;
+    }
+
+    // "aggressive" (default): strongest affordable attack, no MP on anything else.
+    return attackAction;
+  };
+
+  // Is a planned intent still executable as-is?
+  BattleEngine.prototype._intentUsable = function (unit, intent) {
+    if (!unit || !unit.alive || !intent) return false;
+    if (intent.type === "defend") return true;
+    var target = intent.targetId ? this.getUnit(intent.targetId) : null;
+    if (intent.type === "attack") return !!(target && target.alive && target.side === "enemy");
+    if (intent.type === "skill") {
+      var sk = RPG.Data.SKILLS[intent.skillId];
+      if (!sk || (sk.mpCost || 0) > unit.mp) return false;
+      if (sk.targetType === "enemy_all") return this.getAliveBySide("enemy").length > 0;
+      if (sk.targetType === "ally_all") return this.getAliveBySide("hero").length > 0;
+      if (sk.targetType === "self") return true;
+      if (!target || !target.alive) return false;
+      return target.side === (sk.targetType === "ally_single" ? "hero" : "enemy");
+    }
+    return false;
+  };
+
+  // Plans (or re-validates) the Companion's telegraphed action for this round.
+  BattleEngine.prototype._planCompanionIntent = function () {
+    var unit = this.getCompanionUnit();
+    this.companionIntent = unit && unit.alive ? this._chooseCompanionAction(unit) : null;
+    return this.companionIntent;
+  };
+
+  // The action the Companion will take: stable for the round, re-picked only when the
+  // plan became unusable (e.g. its target died, or it ran out of MP).
+  BattleEngine.prototype.getCompanionIntent = function () {
+    var unit = this.getCompanionUnit();
+    if (!unit || !unit.alive || this.phase === "victory" || this.phase === "defeat") return null;
+    if (!this._intentUsable(unit, this.companionIntent)) {
+      this.companionIntent = this._chooseCompanionAction(unit);
+    }
+    return this.companionIntent;
   };
 
   BattleEngine.prototype._checkBattleEnd = function (events) {
