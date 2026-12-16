@@ -492,7 +492,7 @@
       else if (ev.type === "ko") stepDelay = 200;
 
       self._later(function () {
-        if (RPG.Engine.Sfx) RPG.Engine.Sfx.battleEvent(ev);
+        if (RPG.Engine.Sfx) RPG.Engine.Sfx.battleEvent(ev, self.engine);
         self.battleRenderer.triggerEvent(ev, self.engine);
         self.ui.renderAll();
       }, delay);

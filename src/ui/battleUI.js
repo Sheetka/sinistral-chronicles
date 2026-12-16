@@ -1479,6 +1479,10 @@
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
     var sfxOn = RPG.Engine.Sfx ? RPG.Engine.Sfx.isEnabled() : false;
     var sfxVolPct = RPG.Engine.Sfx ? Math.round(RPG.Engine.Sfx.getVolume() * 100) : 0;
+    // E19 S1: the Test Sound button walks Sfx.DEMO_SEQUENCE so every new foley family can be
+    // auditioned by ear — the label always shows the sound the next click will play.
+    var sfxDemo = (RPG.Engine.Sfx && RPG.Engine.Sfx.DEMO_SEQUENCE) || [];
+    var sfxDemoLabel = sfxDemo.length ? sfxDemo[(this._devSfxDemoIndex || 0) % sfxDemo.length].label : "Sound";
     var ver = RPG.VERSION ? RPG.VERSION.tag + " — " + RPG.VERSION.codename : "dev";
 
     var encBtns = RPG.Data.ENCOUNTERS.map(function (enc) {
@@ -1533,7 +1537,7 @@
         '<div class="section-label">Audio / SFX — saved in sinistral.settings.v1</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-sfx">Sound: ' + (sfxOn ? "ON" : "MUTED") + "</button>" +
-          '<button class="secondary-btn" id="dev-sfx-test">Test Sound</button>' +
+          '<button class="secondary-btn" id="dev-sfx-test">Test Sound: ' + sfxDemoLabel + "</button>" +
         "</div>" +
         '<div class="dev-pitch-row">' +
           '<input type="range" id="dev-sfx-volume" min="0" max="100" step="5" value="' + sfxVolPct + '" />' +
@@ -1672,7 +1676,13 @@
     if (sfxCtl && sfxTestBtn) {
       sfxTestBtn.addEventListener("click", function () {
         sfxCtl.unlock();
-        sfxCtl.play("level_up");
+        var demo = sfxCtl.DEMO_SEQUENCE || [];
+        if (!demo.length) { sfxCtl.play("level_up"); return; }
+        var idx = (self._devSfxDemoIndex || 0) % demo.length;
+        var entry = demo[idx];
+        sfxCtl.play(entry.name, entry.opts || {});
+        self._devSfxDemoIndex = (idx + 1) % demo.length;
+        self._renderDevModal();
       });
     }
 

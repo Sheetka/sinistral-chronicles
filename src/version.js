@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 7,
-    patch: 0,
+    patch: 1,
     stage: "alpha",
     build: "001",
-    codename: "Alefia's Bounty",
-    tag: "v0.7.0-alpha.001",
-    label: "v0.7.0-alpha.001 (Alpha)"
+    codename: "Gothic Resonance",
+    tag: "v0.7.1-alpha.001",
+    label: "v0.7.1-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

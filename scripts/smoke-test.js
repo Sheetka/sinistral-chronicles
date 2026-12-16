@@ -772,6 +772,55 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(sfx.worldEvent({ type: "battle" }), false, "worldEvent() must no-op without an AudioContext");
     assert.doesNotThrow(function () { sfx.battleEvent(null); sfx.worldEvent(undefined); sfx.play("nope"); }, "SFX must tolerate junk input");
 
+    // E19 S1 layered synth: every recipe is layered, buses exist, weapon families resolve.
+    ["swing_bladed", "hit_flesh_bladed", "hit_armor_bladed", "swing_blunt", "hit_flesh_blunt", "hit_armor_blunt",
+      "bow_release", "projectile_thud", "crit_gore", "enemy_death", "ui_cursor", "ui_confirm", "ui_cancel", "ui_error",
+      "stone_push", "mechanism_unlock", "chest_open"
+    ].forEach(function (name) {
+      var recipe = sfx.RECIPES[name];
+      assert.ok(recipe && recipe.layers && recipe.layers.length >= 2, "Missing E19 layered recipe: " + name);
+    });
+    Object.keys(sfx.RECIPES).forEach(function (name) {
+      var recipe = sfx.RECIPES[name];
+      assert.ok(recipe.bus && sfx.BUS_NAMES.indexOf(recipe.bus) >= 0, "Recipe on an unknown bus: " + name);
+      assert.ok(recipe.layers && recipe.layers.length > 0, "Recipe without layers: " + name);
+      recipe.layers.forEach(function (layer) {
+        assert.ok(["whoosh", "metal", "thump", "burst", "tone"].indexOf(layer.k) >= 0, "Unknown SFX layer kind in " + name + ": " + layer.k);
+      });
+    });
+    ["ui", "combat", "jingle", "bgm"].forEach(function (bus) {
+      assert.ok(sfx.BUS_NAMES.indexOf(bus) >= 0, "SFX bus graph is missing: " + bus);
+    });
+    // Weapon families: every weapon-slot gear id has a family + profile (load-order safe local map).
+    Object.keys(sfx.GEAR_FAMILY).forEach(function (gearId) {
+      assert.ok(sfx.FAMILY_PROFILE[sfx.GEAR_FAMILY[gearId]], "Weapon family without a profile: " + gearId);
+    });
+    Object.keys(RPG.Data.GEAR).forEach(function (gearId) {
+      if (RPG.Data.GEAR[gearId].slot !== "weapon") return;
+      assert.ok(sfx.GEAR_FAMILY[gearId], "Weapon gear '" + gearId + "' has no SFX family");
+    });
+    assert.ok(sfx.FAMILY_PROFILE["default"], "SFX needs a default weapon profile for unarmed units");
+    // Family-aware events with an engine stub: still headless no-ops, never throws.
+    var sfxEngineStub = {
+      getUnit: function (id) {
+        return id === "e1" ? { id: id, side: "enemy", guarding: true } : { id: id, side: "hero", palette: { gearWeapon: "hunters_bow" } };
+      }
+    };
+    assert.doesNotThrow(function () {
+      assert.strictEqual(sfx.battleEvent({ type: "vfx", effect: "physical", casterId: "h1" }, sfxEngineStub), false, "weapon swing must no-op headless");
+      assert.strictEqual(sfx.battleEvent({ type: "damage", attackerId: "h1", targetId: "e1", element: "physical" }, sfxEngineStub), false, "weapon hit must no-op headless");
+      assert.strictEqual(sfx.battleEvent({ type: "damage", attackerId: "h1", targetId: "e1", element: "fire" }, sfxEngineStub), false, "elemental damage must be voiced by its vfx event");
+      assert.strictEqual(sfx.battleEvent({ type: "damage", attackerId: "h1", targetId: "e1", element: "physical", isCrit: true }, sfxEngineStub), false, "crit must no-op headless");
+      assert.strictEqual(sfx.battleEvent({ type: "ko", targetId: "e1" }, sfxEngineStub), false, "enemy ko must no-op headless");
+      assert.strictEqual(sfx.battleEvent({ type: "vfx", effect: "physical", casterId: "h1" }, null), false, "missing engine must fall back to the default profile");
+      assert.strictEqual(sfx.duckBgm(0.5, 600), false, "duckBgm() must no-op without an AudioContext");
+      sfx.duckBgm("junk", "junk");
+    }, "Family-aware battle events must tolerate an engine stub / junk args");
+    assert.ok(Array.isArray(sfx.DEMO_SEQUENCE) && sfx.DEMO_SEQUENCE.length >= 9, "Dev Tools Test Sound needs a demo sequence");
+    sfx.DEMO_SEQUENCE.forEach(function (entry) {
+      assert.ok(sfx.RECIPES[entry.name], "DEMO_SEQUENCE points at a missing recipe: " + entry.name);
+    });
+
     // Settings live in their own key (survives the save wipe on any version bump).
     assert.strictEqual(sfx.setVolume(5), 1, "setVolume should clamp to 1");
     assert.strictEqual(sfx.setVolume(-3), 0, "setVolume should clamp to 0");
