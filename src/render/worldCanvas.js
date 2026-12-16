@@ -888,6 +888,40 @@
         }
       }
 
+      // E24 — objects layer: chests in closed / opened-lid states, and traps as a
+      // faint floor mark drawn only when the leader is within ~2 tiles (D81/D83).
+      var objs = m.objects || [];
+      var obLeader = world.getLeader ? world.getLeader() : null;
+      for (var oIdx = 0; oIdx < objs.length; oIdx++) {
+        (function (obj) {
+          var owx = (obj.tx + 0.5) * ts;
+          var owy = (obj.ty + 0.78) * ts;
+          if (obj.kind === "chest") {
+            var openMap = (world.openedChestsByInstance && world.openedChestsByInstance[world.currentInstanceId]) || {};
+            var isOpen = !!openMap[obj.id];
+            drawables.push({
+              sortY: owy,
+              layer: 2,
+              draw: function (ctx) {
+                self._drawObjectProp(ctx, "chest", owx, owy, ts, { opened: isOpen });
+              }
+            });
+          } else if (obj.kind === "trap") {
+            var reveal = (RPG.Data.OBJECTS && RPG.Data.OBJECTS.trapRevealTiles) || 2;
+            var dist = obLeader ? (Math.abs(obLeader.tx - obj.tx) + Math.abs(obLeader.ty - obj.ty)) : 99;
+            if (dist <= reveal) {
+              drawables.push({
+                sortY: owy,
+                layer: 1,
+                draw: function (ctx) {
+                  self._drawObjectProp(ctx, "trap", owx, owy, ts, null);
+                }
+              });
+            }
+          }
+        })(objs[oIdx]);
+      }
+
       // 3D Extruded Gothic Buildings (Elcid Village Inn & Shop)
       var blds = m.buildings || [];
       for (var bIdx = 0; bIdx < blds.length; bIdx++) {
@@ -1613,6 +1647,82 @@
     ctx.lineTo(top.x + 3 * sc, top.y - 8 * sc);
     ctx.closePath();
     ctx.fill();
+  };
+
+  // E24 — objects layer props (D81/D83):
+  //   chest — one small iron-banded chest in two states (closed lid / opened lid)
+  //   trap  — a faint, half-hidden floor snare (the caller only feeds it when the leader is near)
+  TileWorldCanvasRenderer.prototype._drawObjectProp = function (ctx, kind, wx, wy, ts, opts) {
+    var base = this.camera.project(wx, wy, 0);
+    var sc = base.scale;
+    var opened = !!(opts && opts.opened);
+
+    if (kind === "chest") {
+      ctx.fillStyle = "rgba(6, 9, 13, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(base.x + 2 * sc, base.y + 2 * sc, 12 * sc, 4.5 * sc, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // oak body + iron band
+      ctx.fillStyle = "#5b3a1e";
+      ctx.fillRect(base.x - 10 * sc, base.y - 10 * sc, 20 * sc, 12 * sc);
+      ctx.strokeStyle = "#11151d";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(base.x - 10 * sc, base.y - 10 * sc, 20 * sc, 12 * sc);
+      ctx.fillStyle = "#9ca3af";
+      ctx.fillRect(base.x - 10 * sc, base.y - 4 * sc, 20 * sc, 2 * sc);
+
+      if (!opened) {
+        // closed lid: rounded cap + gold lock
+        ctx.fillStyle = "#6b4423";
+        ctx.beginPath();
+        ctx.moveTo(base.x - 11 * sc, base.y - 10 * sc);
+        ctx.quadraticCurveTo(base.x, base.y - 21 * sc, base.x + 11 * sc, base.y - 10 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#11151d";
+        ctx.stroke();
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(base.x - 2 * sc, base.y - 9 * sc, 4 * sc, 4 * sc);
+      } else {
+        // opened lid: flipped up behind the body, dark empty interior
+        ctx.fillStyle = "#3f2a14";
+        ctx.beginPath();
+        ctx.moveTo(base.x - 10 * sc, base.y - 10 * sc);
+        ctx.lineTo(base.x - 8 * sc, base.y - 22 * sc);
+        ctx.lineTo(base.x + 8 * sc, base.y - 22 * sc);
+        ctx.lineTo(base.x + 10 * sc, base.y - 10 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#11151d";
+        ctx.stroke();
+        ctx.fillStyle = "#0b0d12";
+        ctx.fillRect(base.x - 8 * sc, base.y - 10 * sc, 16 * sc, 4 * sc);
+      }
+      return;
+    }
+
+    if (kind === "trap") {
+      // Faint iron jaw ring set into the floor, with a slow warning pulse (D83).
+      var pulse = 0.55 + Math.sin(this.time * 3.1) * 0.14;
+      ctx.save();
+      ctx.globalAlpha = 0.34;
+      ctx.strokeStyle = "rgba(214, 168, 108, " + pulse.toFixed(3) + ")";
+      ctx.lineWidth = Math.max(1, 1.4 * sc);
+      ctx.beginPath();
+      ctx.ellipse(base.x, base.y, 10 * sc, 4.5 * sc, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "#374151";
+      for (var i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(base.x + i * 5 * sc - 1.6 * sc, base.y + 1 * sc);
+        ctx.lineTo(base.x + i * 5 * sc, base.y - 4 * sc);
+        ctx.lineTo(base.x + i * 5 * sc + 1.6 * sc, base.y + 1 * sc);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   };
 
   // E8 — gathering node props (glyph <-> art contract, see RPG.Data.LIFE_SKILLS.NODES):

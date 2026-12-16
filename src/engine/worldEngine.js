@@ -44,6 +44,13 @@
     this.monsters = [];
     this.defeatedMonstersByInstance = {};
 
+    // E24 — objects layer (chests + traps): live list for the current instance,
+    // durable opened-chest map (kept across version bumps, D27) and a transient
+    // fired-trap set (traps re-arm on re-enter, never serialized).
+    this.objects = [];
+    this.openedChestsByInstance = {};
+    this.firedTraps = {};
+
     // E8 — life-skill gathering: live session (main.js persists it as meta.gathering)
     this.gathering = null; // { glyph, skillId, tx, ty, instanceId, startedAt, lastTickAt }
     this.gatherProgress = 0; // seconds accumulated toward the next yield
@@ -142,6 +149,12 @@
       if (this.npcs[i].tx === tx && this.npcs[i].ty === ty) return false;
     }
 
+    // E24 — a chest blocks its tile in both states (interact from the side, D82);
+    // traps are walk-on, so nothing is blocked for them.
+    for (var oi = 0; oi < this.objects.length; oi++) {
+      if (this.objects[oi].kind === "chest" && this.objects[oi].tx === tx && this.objects[oi].ty === ty) return false;
+    }
+
     // For monster AI pathing: avoid overlapping other monsters
     if (ignoreMonsterId !== undefined) {
       for (var j = 0; j < this.monsters.length; j++) {
@@ -207,6 +220,8 @@
     this.currentMap = RPG.Data.OVERWORLD_MAP;
     this.npcs = [];
     this.monsters = [];
+    this.objects = [];
+    this.firedTraps = {};
     this.activeDialog = null;
     this.safeSteps = 3;
 
@@ -266,6 +281,21 @@
       };
     });
 
+    // E24 — objects layer: chests persist their opened state across visits (D27),
+    // traps always re-arm because the fired set is transient.
+    var openedMap = this.openedChestsByInstance[instanceId] || {};
+    this.objects = (inst.objects || []).map(function (o) {
+      return {
+        id: o.id,
+        kind: o.kind,
+        tx: o.tx,
+        ty: o.ty,
+        loot: (o.loot && o.loot.slice) ? o.loot.slice() : null,
+        opened: o.kind === "chest" && !!openedMap[o.id]
+      };
+    });
+    this.firedTraps = {};
+
     this._initPartyChain(inst.spawn.tx, inst.spawn.ty, "up");
     this._armTransitionLock();
     this._addLog("Entered " + inst.name + " (" + inst.typeLabel + ").", "round");
@@ -289,12 +319,92 @@
   TileWorldEngine.prototype.respawnInstanceMonsters = function () {
     if (this.areaType === "instance" && this.currentInstanceId) {
       this.defeatedMonstersByInstance[this.currentInstanceId] = {};
+      this.openedChestsByInstance[this.currentInstanceId] = {}; // E24 — a respawn re-closes the instance's chests
       this.enterInstance(this.currentInstanceId);
       this._addLog("Monsters respawned in " + this.currentMap.name + ".", "round");
     } else {
       this.defeatedMonstersByInstance = {};
+      this.openedChestsByInstance = {};
       this._addLog("All instance monsters across Alefia have respawned.", "round");
     }
+  };
+
+  // --- E24: Objects layer — chests + traps ------------------------------------
+  TileWorldEngine.prototype._findObjectAt = function (tx, ty, kind) {
+    for (var i = 0; i < this.objects.length; i++) {
+      var o = this.objects[i];
+      if (o.tx === tx && o.ty === ty && (!kind || o.kind === kind)) return o;
+    }
+    return null;
+  };
+
+  // Open a chest once (D78/D79): authored `loot` wins, otherwise one roll on the
+  // shared table through RPG.Rand so a seeded run replays it. The opened state is
+  // durable per instance; the items land in the party bag.
+  TileWorldEngine.prototype.openChest = function (chest) {
+    if (!chest || chest.kind !== "chest" || chest.opened) return null;
+    var tables = RPG.Data.OBJECTS || {};
+    var table = tables.chestLootTable || [];
+    var loot = [];
+    if (chest.loot && chest.loot.length) {
+      loot = chest.loot.slice();
+    } else if (table.length) {
+      loot = [table[RPG.Rand.int(table.length)]];
+    }
+
+    chest.opened = true;
+    if (this.currentInstanceId) {
+      this.openedChestsByInstance[this.currentInstanceId] = this.openedChestsByInstance[this.currentInstanceId] || {};
+      this.openedChestsByInstance[this.currentInstanceId][chest.id] = true;
+    }
+
+    var Catalog = RPG.Data.ITEM_CATALOG;
+    var labels = [];
+    for (var i = 0; i < loot.length; i++) {
+      if (RPG.Engine.Party && RPG.Engine.Party.addBagItem) {
+        RPG.Engine.Party.addBagItem(this.partyState, loot[i], 1);
+      }
+      var name = (Catalog && Catalog.getName) ? Catalog.getName(loot[i]) : null;
+      labels.push(name || loot[i]);
+    }
+
+    if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("chest_open");
+    this._addLog("Opened a chest: " + (labels.length ? labels.join(", ") : "empty") + ".", "heal");
+    this.pushToast(chest.tx, chest.ty, "+" + (labels.length ? labels.join(", ") : "nothing"), "#facc15");
+    return { type: "chest_open", chestId: chest.id, loot: loot };
+  };
+
+  // Walk-on trap (D82/D84): each ACTIVE hero loses 10 % of its own max HP and is
+  // clamped to >= 1 HP (never lethal). Fires once per visit — the fired set is
+  // transient, so re-entering the instance re-arms every trap (D27).
+  TileWorldEngine.prototype._triggerTrapAt = function (tx, ty) {
+    var trap = this._findObjectAt(tx, ty, "trap");
+    if (!trap) return null;
+    var key = trap.id || (trap.tx + "," + trap.ty);
+    if (this.firedTraps[key]) return null;
+    this.firedTraps[key] = true;
+
+    var tables = RPG.Data.OBJECTS || {};
+    var pct = typeof tables.trapDamagePercent === "number" ? tables.trapDamagePercent : 10;
+    var minHp = typeof tables.trapMinHp === "number" ? tables.trapMinHp : 1;
+    var ps = this.partyState;
+    var Party = RPG.Engine.Party;
+    if (ps && ps.roster && ps.activeIds && Party && Party.computeHeroStats) {
+      ps.activeIds.forEach(function (hid) {
+        var hero = ps.roster[hid];
+        if (!hero) return;
+        var stats = Party.computeHeroStats(hero, ps);
+        var cur = typeof hero.hp === "number" ? hero.hp : stats.maxHp;
+        if (!(cur > 0)) return; // a downed hero is not hit by the snare
+        var dmg = Math.max(1, Math.floor((stats.maxHp || 0) * pct / 100));
+        hero.hp = Math.max(minHp, cur - dmg);
+      });
+    }
+
+    if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("stone_push");
+    this.pushToast(tx, ty, "TRAP! -" + pct + "% HP", "#ef4444");
+    this._addLog("A hidden trap snaps shut! Every hero loses " + pct + "% of their health.", "weak");
+    return { type: "trap", objectId: trap.id, damagePercent: pct };
   };
 
   TileWorldEngine.prototype.recoverAtVillageInn = function () {
@@ -368,6 +478,27 @@
         if (adjRes) {
           destTx = adjRes.tx;
           destTy = adjRes.ty;
+          interactTarget = { tx: targetTx, ty: targetTy };
+        }
+      }
+    }
+
+    // 2b. Check if user tapped a chest (E24) -> walk adjacent and auto-interact on arrival
+    if (!interactTarget && this.areaType === "instance") {
+      var tappedChest = this._findObjectAt(targetTx, targetTy, "chest");
+      if (tappedChest) {
+        var chestDist = Math.abs(leader.tx - targetTx) + Math.abs(leader.ty - targetTy);
+        if (chestDist === 1 && this.stepProgress >= 1) {
+          this.autoPath = [];
+          this.autoPathTiles = [];
+          this._faceToward(leader, targetTx, targetTy);
+          this.interact();
+          return true;
+        }
+        var adjChest = this._findBestAdjacentWalkable(targetTx, targetTy, leader.tx, leader.ty);
+        if (adjChest) {
+          destTx = adjChest.tx;
+          destTy = adjChest.ty;
           interactTarget = { tx: targetTx, ty: targetTy };
         }
       }
@@ -522,6 +653,17 @@
     if (node) {
       this.startGathering(frontCh, frontTx, frontTy);
       return { type: "gather_start", glyph: frontCh, skillId: node.skillId, label: node.name };
+    }
+
+    // 3b. Facing a chest (E24) -> open it once and take the loot (D78)
+    var chest = this._findObjectAt(frontTx, frontTy, "chest");
+    if (chest) {
+      this.cancelGathering("interact");
+      if (chest.opened) {
+        this._addLog("The chest is already empty.", "normal");
+        return { type: "chest_empty", chestId: chest.id };
+      }
+      return this.openChest(chest);
     }
 
     // 4. Check facing a monster directly -> engage manual battle
@@ -769,6 +911,14 @@
         this.enterOverworld(this.overworldReturnPos);
         return { type: "exit_instance" };
       }
+
+      // E24 — walk-on trap on the tile the leader just entered (D27/D84)
+      var trapEvent = this._triggerTrapAt(leader.tx, leader.ty);
+      if (trapEvent) {
+        this.autoPath = [];
+        this.autoPathTiles = [];
+        return trapEvent;
+      }
     }
 
     return null;
@@ -925,7 +1075,8 @@
         facing: (leader && leader.facing) || "down"
       },
       overworldReturnPos: { tx: this.overworldReturnPos.tx, ty: this.overworldReturnPos.ty },
-      defeatedMonstersByInstance: JSON.parse(JSON.stringify(this.defeatedMonstersByInstance || {}))
+      defeatedMonstersByInstance: JSON.parse(JSON.stringify(this.defeatedMonstersByInstance || {})),
+      openedChestsByInstance: JSON.parse(JSON.stringify(this.openedChestsByInstance || {}))
     };
   };
 
@@ -934,6 +1085,10 @@
     if (!data || typeof data !== "object") return false;
     this.defeatedMonstersByInstance = (data.defeatedMonstersByInstance && typeof data.defeatedMonstersByInstance === "object")
       ? JSON.parse(JSON.stringify(data.defeatedMonstersByInstance))
+      : {};
+    // E24 — defensive default: an older save has no openedChestsByInstance key (no schema bump).
+    this.openedChestsByInstance = (data.openedChestsByInstance && typeof data.openedChestsByInstance === "object")
+      ? JSON.parse(JSON.stringify(data.openedChestsByInstance))
       : {};
 
     var savedReturn = data.overworldReturnPos;

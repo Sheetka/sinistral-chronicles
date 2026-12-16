@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 7,
-    patch: 8,
+    patch: 9,
     stage: "alpha",
     build: "001",
-    codename: "The Cartographer's Lantern",
-    tag: "v0.7.8-alpha.001",
-    label: "v0.7.8-alpha.001 (Alpha)"
+    codename: "Coffers and Snares",
+    tag: "v0.7.9-alpha.001",
+    label: "v0.7.9-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

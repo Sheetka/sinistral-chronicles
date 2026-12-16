@@ -20,6 +20,9 @@
   //   'D' 2-tile Dungeon Mountain/Tower portal -> Sinistral Tower
   //   Instances also carry E8 gathering nodes (blocked tiles, interact to gather):
   //   'O' Oak Tree (Woodcutting) · 'C' Copper Vein (Mining) · 'X' Sinistral Crystal Vein (Mining) · 'F' Fishing Spot (Fishing)
+  //   And E24 objects (not glyphs — each instance lists them in `objects[]`):
+  //   { id, kind: "chest", tx, ty, loot?: [itemId...] }  authored loot wins, else one roll on RPG.Data.OBJECTS.chestLootTable
+  //   { id, kind: "trap", tx, ty }                       hidden walk-on snare, 10 % max HP, re-arms on re-enter (D27)
 
   RPG.Data.OVERWORLD_MAP = {
     id: "overworld_main",
@@ -84,7 +87,8 @@
         label: "Sinistral Peak",
         typeLabel: "Dungeon Instance"
       }
-    ]
+    ],
+    objects: []
   };
 
   RPG.Data.INSTANCES = {
@@ -148,7 +152,8 @@
           dialogue: "Cross the stone bridge north toward Whispering Woods or the crypts of Sinistral Peak. Watch the shadows inside."
         }
       ],
-      monsters: []
+      monsters: [],
+      objects: []
     },
 
     instance_woods: {
@@ -220,6 +225,13 @@
           facing: "down",
           stepInterval: 0.68
         }
+      ],
+      // E24 — two chests (one authored loot, one shared-table roll) + two traps, all just off the path.
+      objects: [
+        { id: "chest_woods_west", kind: "chest", tx: 2, ty: 2, loot: ["healing_herb", "oak_log"] },
+        { id: "chest_woods_east", kind: "chest", tx: 17, ty: 4 },
+        { id: "trap_woods_bridge", kind: "trap", tx: 9, ty: 5 },
+        { id: "trap_woods_road", kind: "trap", tx: 8, ty: 9 }
       ]
     },
 
@@ -282,7 +294,22 @@
           stationary: true,
           stepInterval: 1.0
         }
+      ],
+      // E24 — one chest off the boss approach + two traps on the way in.
+      objects: [
+        { id: "chest_tower_hall", kind: "chest", tx: 17, ty: 6, loot: ["mana_tonic"] },
+        { id: "trap_tower_gate", kind: "trap", tx: 10, ty: 8 },
+        { id: "trap_tower_hall", kind: "trap", tx: 7, ty: 5 }
       ]
     }
+  };
+
+  // E24 — Objects layer shared tables (D78 / D83 / D84). One item per un-authored
+  // chest roll, drawn through RPG.Rand (never Math.random) so a seeded run replays it.
+  RPG.Data.OBJECTS = {
+    chestLootTable: ["healing_herb", "mana_tonic", "camp_ration", "copper_ore", "oak_log", "river_trout"],
+    trapDamagePercent: 10, // each active hero loses 10 % of its own max HP
+    trapMinHp: 1, // traps are never lethal
+    trapRevealTiles: 2 // trap art is drawn only when the leader is within this many tiles (D83)
   };
 })((window.RPG = window.RPG || {}));

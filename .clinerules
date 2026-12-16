@@ -36,6 +36,8 @@ The user wants you to help them remember good token-saving habits. Only mention 
 - Never silently pick defaults when the decision affects saves/persistence, balance, or architecture.
 - **Plain-language recommendation (D71):** every proposal and every question to the user ends with a one-line **👉 Recommended:** naming the pick in plain language (no jargon, no file paths) — the user reads that line first. Put that option first in the question tool and repeat it as the closing line.
 
+- **Autopilot chaining (D85, user decision 2026-12-16):** when the user turns autopilot on, the same chat runs epics back-to-back — implement → `node scripts/smoke-test.js` PASS → `bump-version.js` → README / roadmap / session-log pass → commit → next epic — without pausing for a new plan between them. Stop only on a missing decision, a failed smoke test, or a full chat. Every new chat still asks all questions up front.
+
 ## New-Chat Kick-off Protocol (confirmed 2026-12-16)
 At the **start of every new chat**, right after the first message and **before any code or edits**:
 1. **Roadmap check:** read `docs/ROADMAP.md` (Shipped · unblocked epics · blocked epics + their decisions). Verify the header line against reality (`git log -1 --oneline`, `src/version.js`, `git status --short`) and fix stale facts instead of trusting them.

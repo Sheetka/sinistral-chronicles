@@ -1769,7 +1769,196 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(/src\/ui\/mapUI\.js/.test(pageHtml), "E23: index.html loads src/ui/mapUI.js");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), the leader/avatar model and gear-on-sprites verified.");
+    // 16. Objects layer: chests + traps (E24 / D78-D84) — RPG.Data.OBJECTS
+    var Objects = RPG.Data.OBJECTS;
+    var Catalog = RPG.Data.ITEM_CATALOG;
+    assert.ok(Objects && Array.isArray(Objects.chestLootTable), "E24: RPG.Data.OBJECTS ships the shared chest loot table");
+    assert.ok(Objects.chestLootTable.length >= 4, "E24: the shared table has a handful of entries");
+    Objects.chestLootTable.forEach(function (id) {
+      assert.ok(Catalog.has(id), "E24: shared table id '" + id + "' resolves in ITEM_CATALOG");
+    });
+    assert.strictEqual(Objects.trapDamagePercent, 10, "E24/D84: traps take 10 % of each hero's max HP");
+    assert.strictEqual(Objects.trapMinHp, 1, "E24/D84: traps are never lethal (floor 1 HP)");
+    assert.strictEqual(Objects.trapRevealTiles, 2, "E24/D83: traps are drawn only when the leader is within 2 tiles");
+
+    // Data integrity: authored placements live ONLY in the woods + tower (D80),
+    // every object sits on real terrain and has at least one walkable neighbour.
+    var INST = RPG.Data.INSTANCES;
+    var OW = RPG.Data.OVERWORLD_MAP;
+    function objectsOf(map) { return (map && map.objects) || []; }
+    assert.strictEqual(objectsOf(OW).length, 0, "E24: the overworld carries no objects");
+    assert.strictEqual(objectsOf(INST.instance_elcid).length, 0, "E24: the village carries no objects");
+    var woodsObjs = objectsOf(INST.instance_woods);
+    var towerObjs = objectsOf(INST.instance_tower);
+    assert.strictEqual(woodsObjs.filter(function (o) { return o.kind === "chest"; }).length, 2, "E24: Whispering Woods has 2 chests");
+    assert.strictEqual(woodsObjs.filter(function (o) { return o.kind === "trap"; }).length, 2, "E24: Whispering Woods has 2 traps");
+    assert.strictEqual(towerObjs.filter(function (o) { return o.kind === "chest"; }).length, 1, "E24: Sinistral Peak has 1 chest");
+    assert.strictEqual(towerObjs.filter(function (o) { return o.kind === "trap"; }).length, 2, "E24: Sinistral Peak has 2 traps");
+    assert.strictEqual(woodsObjs.filter(function (o) { return o.kind === "chest" && o.loot && o.loot.length; }).length, 1,
+      "E24: one authored-loot chest exercises D78, the other rolls the shared table");
+
+    var seenObjectIds = {};
+    var BLOCKED_GLYPHS = "~#HPOCFX";
+    [INST.instance_elcid, INST.instance_woods, INST.instance_tower].forEach(function (map) {
+      var probe = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+      probe.enterInstance(map.id);
+      objectsOf(map).forEach(function (o) {
+        assert.ok(o.id && !seenObjectIds[o.id], "E24: object id '" + o.id + "' is unique");
+        seenObjectIds[o.id] = true;
+        assert.ok(o.kind === "chest" || o.kind === "trap", "E24: '" + o.id + "' is a chest or a trap");
+        assert.ok(typeof o.tx === "number" && typeof o.ty === "number" && o.tx >= 0 && o.tx < map.cols && o.ty >= 0 && o.ty < map.rows,
+          "E24: '" + o.id + "' is inside the grid");
+        var glyph = map.grid[o.ty].charAt(o.tx);
+        assert.strictEqual(BLOCKED_GLYPHS.indexOf(glyph), -1, "E24: '" + o.id + "' sits on walkable terrain (got '" + glyph + "')");
+        if (o.kind === "chest" && o.loot) {
+          o.loot.forEach(function (id) { assert.ok(Catalog.has(id), "E24: authored loot '" + id + "' resolves in ITEM_CATALOG"); });
+        }
+        var neighbourOk = [[0, 1], [0, -1], [-1, 0], [1, 0]].some(function (d) {
+          return probe.isTileWalkable(o.tx + d[0], o.ty + d[1]);
+        });
+        assert.ok(neighbourOk, "E24: '" + o.id + "' has at least one walkable neighbour");
+      });
+    });
+  })
+  .then(function () {
+    // 16a. Objects layer behaviour in Whispering Woods: chests (E24 / D78-D82)
+    var Tables = RPG.Data.OBJECTS;
+    var p24 = RPG.Engine.Party.createInitialPartyState();
+    var w24 = new RPG.Engine.TileWorldEngine(p24);
+    w24.safeSteps = 99;
+    w24.enterInstance("instance_woods");
+
+    // D82: a closed chest blocks its tile, a trap is walk-on.
+    assert.strictEqual(w24.isTileWalkable(2, 2), false, "E24: a closed chest blocks its tile (D82)");
+    assert.strictEqual(w24.isTileWalkable(9, 5), true, "E24: a trap tile stays walkable (D82)");
+
+    // Tapping a chest walks adjacent and queues the auto-interact, like a node.
+    assert.strictEqual(w24.setTileWalkTarget(2, 2), true, "E24: tapping a chest finds a path to its neighbour");
+    assert.strictEqual(w24.pendingInteract && (w24.pendingInteract.tx + "," + w24.pendingInteract.ty), "2,2",
+      "E24: a tapped chest queues an auto-interact");
+    w24.autoPath = [];
+    w24.autoPathTiles = [];
+    w24.pendingInteract = null;
+
+    // D78: authored loot wins and lands in the party bag.
+    var herbsBefore = p24.bag.healing_herb || 0;
+    var logsBefore = p24.bag.oak_log || 0;
+    var l24 = w24.getLeader();
+    l24.tx = 3;
+    l24.ty = 2;
+    l24.facing = "left";
+    var openEv = w24.interact();
+    assert.ok(openEv && openEv.type === "chest_open", "E24: interacting with a chest opens it");
+    assert.strictEqual(openEv.chestId, "chest_woods_west", "E24: the opened chest is the one we faced");
+    assert.strictEqual((openEv.loot || []).join(","), "healing_herb,oak_log", "E24: authored loot beats the shared-table roll (D78)");
+    assert.strictEqual(p24.bag.healing_herb, herbsBefore + 1, "E24: chest loot lands in the party bag");
+    assert.strictEqual(p24.bag.oak_log, logsBefore + 1, "E24: every authored item lands in the party bag");
+    assert.strictEqual(w24._findObjectAt(2, 2, "chest").opened, true, "E24: the chest marks itself opened");
+    assert.strictEqual(w24.openedChestsByInstance.instance_woods.chest_woods_west, true, "E24: opened state is tracked per instance");
+
+    // A chest opens exactly once.
+    var herbsAfterOpen = p24.bag.healing_herb;
+    var againEv = w24.interact();
+    assert.ok(againEv && againEv.type === "chest_empty", "E24: an opened chest returns chest_empty");
+    assert.strictEqual(p24.bag.healing_herb, herbsAfterOpen, "E24: an opened chest never grants loot twice");
+    assert.strictEqual(w24.isTileWalkable(2, 2), false, "E24: an opened chest still blocks its tile (D82)");
+
+    // D78 fallback: a chest without authored loot rolls exactly one shared-table item.
+    l24.tx = 16;
+    l24.ty = 4;
+    l24.facing = "right";
+    var rollEv = w24.interact();
+    assert.ok(rollEv && rollEv.type === "chest_open" && rollEv.chestId === "chest_woods_east", "E24: the second woods chest opens");
+    assert.strictEqual(rollEv.loot.length, 1, "E24: one shared-table roll yields exactly one item");
+    assert.ok(Tables.chestLootTable.indexOf(rollEv.loot[0]) >= 0, "E24: the rolled item comes from the shared table");
+
+    // Traps (D27/D84): 10 % of each active hero's own max HP, Companion untouched.
+    RPG.Engine.Party.restParty(p24);
+    var companionBefore = JSON.stringify(p24.companionMonster);
+    var expectedHp = {};
+    p24.activeIds.forEach(function (hid) {
+      var st = RPG.Engine.Party.computeHeroStats(p24.roster[hid], p24);
+      expectedHp[hid] = st.maxHp - Math.max(1, Math.floor(st.maxHp * Tables.trapDamagePercent / 100));
+    });
+    l24.tx = 9;
+    l24.ty = 5;
+    l24.facing = "up";
+    var trapEv = w24._onStepComplete();
+    assert.ok(trapEv && trapEv.type === "trap", "E24: stepping onto a trap tile fires the trap");
+    assert.strictEqual(trapEv.objectId, "trap_woods_bridge", "E24: the fired trap is the one under the leader");
+    p24.activeIds.forEach(function (hid) {
+      assert.strictEqual(p24.roster[hid].hp, expectedHp[hid], "E24: " + hid + " lost 10 % of its own max HP");
+    });
+    assert.strictEqual(JSON.stringify(p24.companionMonster), companionBefore, "E24: the Companion slot is untouched by traps");
+
+    // Fires once per visit.
+    var hpAfterTrap = JSON.stringify(p24.activeIds.map(function (hid) { return p24.roster[hid].hp; }));
+    assert.strictEqual(w24._onStepComplete(), null, "E24: a fired trap does not fire again in the same visit");
+    assert.strictEqual(JSON.stringify(p24.activeIds.map(function (hid) { return p24.roster[hid].hp; })), hpAfterTrap,
+      "E24: re-entering the tile of a spent trap costs no HP");
+  })
+  .then(function () {
+    // 16b. Objects persistence + determinism (E24 / D27)
+    var pB = RPG.Engine.Party.createInitialPartyState();
+    var wB = new RPG.Engine.TileWorldEngine(pB);
+    wB.safeSteps = 99;
+    wB.enterInstance("instance_woods");
+    var openedB = wB.openChest(wB._findObjectAt(2, 2, "chest"));
+    assert.ok(openedB && openedB.type === "chest_open", "E24: openChest opens a chest directly");
+
+    var objPayload = wB.serialize();
+    assert.ok(objPayload.openedChestsByInstance && objPayload.openedChestsByInstance.instance_woods.chest_woods_west,
+      "E24: serialize carries openedChestsByInstance");
+    assert.strictEqual(objPayload.firedTraps, undefined, "E24: fired traps are transient and never serialized");
+
+    var wBack = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+    assert.strictEqual(wBack.restore(objPayload), true, "E24: restore accepts the payload");
+    assert.strictEqual(wBack._findObjectAt(2, 2, "chest").opened, true, "E24: an opened chest stays opened after restore");
+    assert.strictEqual(wBack.isTileWalkable(2, 2), false, "E24: the restored opened chest still blocks its tile");
+
+    // An older save without the key gets a defensive default (no schema bump).
+    var oldObjPayload = JSON.parse(JSON.stringify(objPayload));
+    delete oldObjPayload.openedChestsByInstance;
+    var wOld = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+    assert.doesNotThrow(function () { wOld.restore(oldObjPayload); }, "E24: a save without openedChestsByInstance restores cleanly");
+    assert.strictEqual(Object.keys(wOld.openedChestsByInstance).length, 0, "E24: a missing map defaults to {}");
+    assert.strictEqual(wOld._findObjectAt(2, 2, "chest").opened, false, "E24: chests from an old save load closed");
+
+    // Re-entering re-arms the traps (D27) while opened chests persist.
+    wB.enterInstance("instance_woods");
+    assert.strictEqual(wB._findObjectAt(2, 2, "chest").opened, true, "E24: re-entering keeps opened chests opened");
+    pB.activeIds.forEach(function (hid) { pB.roster[hid].hp = 1; });
+    var lB = wB.getLeader();
+    lB.tx = 9;
+    lB.ty = 5;
+    var rearmEv = wB._onStepComplete();
+    assert.ok(rearmEv && rearmEv.type === "trap" && rearmEv.objectId === "trap_woods_bridge",
+      "E24: traps re-arm when the instance is re-entered (D27)");
+    pB.activeIds.forEach(function (hid) {
+      assert.strictEqual(pB.roster[hid].hp, 1, "E24: a trap never drops a hero below 1 HP (D84)");
+    });
+
+    // A monster respawn also re-closes that instance's chests.
+    wB.respawnInstanceMonsters();
+    assert.strictEqual(wB._findObjectAt(2, 2, "chest").opened, false, "E24: respawnInstanceMonsters re-closes the instance's chests");
+    assert.strictEqual(wB.isTileWalkable(2, 2), false, "E24: a re-closed chest blocks its tile again");
+
+    // Seeded rolls are reproducible through RPG.Rand (never Math.random).
+    function rollWithSeed(tag) {
+      RPG.Rand.seed(tag);
+      var p = RPG.Engine.Party.createInitialPartyState();
+      var w = new RPG.Engine.TileWorldEngine(p);
+      w.enterInstance("instance_woods");
+      return w.openChest(w._findObjectAt(17, 4, "chest")).loot[0];
+    }
+    var seedRollA = rollWithSeed("e24-chest-roll");
+    var seedRollB = rollWithSeed("e24-chest-roll");
+    RPG.Rand.unseed();
+    assert.strictEqual(seedRollA, seedRollB, "E24: the same seed replays the same chest roll");
+    assert.ok(RPG.Data.OBJECTS.chestLootTable.indexOf(seedRollA) >= 0, "E24: the seeded roll still comes from the shared table");
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));
