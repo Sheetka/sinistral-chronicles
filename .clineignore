@@ -1,2 +1,9 @@
 # Ignore bundled standalone HTML builds (~9,000 lines each) to avoid burning context tokens
 dist/
+
+# Dependencies, git & OS artifacts
+.git/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,28 @@
+# Sinistral Chronicles — Cline Project Rules & Token-Efficiency Guide
+
+## Architecture & Tech Stack
+- Zero-dependency vanilla HTML/CSS/JavaScript (classic `<script>` tags attaching to `window.RPG`). No npm packages, bundlers, or ES modules — `index.html` must open directly in any browser without a server.
+- Keep modules strictly separated:
+  - `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `heroes.js`, `enemies.js`, `worldMaps.js`).
+  - `src/engine/` — Pure JS simulation & combat math (`formulas.js`, `party.js`, `battleEngine.js`, `worldEngine.js`).
+  - `src/render/` — Pixel sprites (`sprites.js`), tile-grid world/instance canvas (`worldCanvas.js`), 2.5D diorama battle canvas (`battleCanvas.js`).
+  - `src/ui/` — HUD, Top Bar, modals, and combat UI (`battleUI.js`).
+  - `src/main.js` — Bootstrap & wiring; `src/version.js` — `RPG.VERSION` metadata.
+
+## Workflow & Verification
+- Never read or manually edit files in `dist/`.
+- After code changes, run `node scripts/smoke-test.js` and ensure all tests pass.
+- Only run `node scripts/build-standalone.js` when the user explicitly asks for a release build.
+
+## Token-Efficiency Rules (DeepSeek API)
+- **Minimal reads & surgical diffs:** Never scan the whole repo if the target file is obvious. Large files (`styles.css`, `src/render/battleCanvas.js`, `src/render/worldCanvas.js`, `src/render/sprites.js`, `src/ui/battleUI.js`) are 750–2500+ lines — output tokens cost 4x input, so always use small targeted diff edits instead of rewriting large sections.
+- **Plan first for multi-file work:** If a request touches >2 files or changes core engine/rendering architecture, present a brief bullet-point plan and wait for confirmation before editing.
+- **No browser automation:** Do not use Cline's built-in browser tool to test the game. Let the user refresh `index.html` (`F5`) themselves.
+- **Ask for console errors:** If the user reports a runtime/visual bug without details, ask for the browser DevTools Console error (`F12`) instead of guessing across multiple files.
+
+## Proactive Tips to Give the User (Brief, 1 Line When Relevant)
+The user wants you to help them remember good token-saving habits. Only mention a short 1-line tip in Dutch when it actually applies:
+1. **After finishing a feature** (when `smoke-test.js` passes): remind them it's a good moment to start a **New Task (`+`)** before starting an unrelated feature (while bundling 2–3 small follow-up tweaks on the *same* feature is fine for cache hits).
+2. **If a prompt is broad without `@file` tags**: gently suggest tagging the specific file next time (e.g. `@src/data/enemies.js`) to skip repo search.
+3. **If a large file grows even bigger** (>1,200 lines): occasionally suggest splitting it into logical modules (e.g. HUD vs modals, or hero vs enemy sprites) when convenient.
+4. **If the user asks for a standalone build mid-development**: remind them they can just refresh `index.html` during dev and save `build-standalone.js` for releases.
