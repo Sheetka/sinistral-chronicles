@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 6,
-    patch: 4,
+    patch: 5,
     stage: "alpha",
     build: "001",
     codename: "Wayay & the Companion Rift",
-    tag: "v0.6.4-alpha.001",
-    label: "v0.6.4-alpha.001 (Alpha)"
+    tag: "v0.6.5-alpha.001",
+    label: "v0.6.5-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -146,8 +146,8 @@
       px(ctx, cx - 5, 18 + bob, 3, 11, pal.cloakHi);
       px(ctx, cx + 3, 18 + bob, 3, 12, pal.cloakDark);
 
-      // Weapon slung / held
-      if (!isNpc) {
+      // Weapon slung / held (E11: an equipped weapon replaces the archetype one)
+      if (!isNpc && !(palette && palette.gearWeapon)) {
         if (arch === "staff_mage") {
           px(ctx, cx + 8, 7 + bob, 3, 26, INK);
           px(ctx, cx + 9, 8 + bob, 1, 24, "#6b4f35");
@@ -291,8 +291,8 @@
       px(ctx, cx - 2, 15 + bob, 4, 3, pal.armor);
       px(ctx, cx - 1, 15 + bob, 2, 1, pal.armorHi);
 
-      // Held weapon forward
-      if (!isNpc) {
+      // Held weapon forward (E11: an equipped weapon replaces the archetype one)
+      if (!isNpc && !(palette && palette.gearWeapon)) {
         if (arch === "staff_mage") {
           px(ctx, cx + 6, 7 + bob, 3, 26, INK);
           px(ctx, cx + 7, 8 + bob, 1, 24, "#6b4f35");
@@ -331,6 +331,11 @@
         px(ctx, cx - 1, 10 + bob, 4, 4, pal.skin);
         px(ctx, cx + 2, 11 + bob, 1, 1, INK);
       }
+    }
+
+    // E11: equipped armor / accessory / weapon drawn on top of the base sprite
+    if (!isNpc && palette && (palette.gearWeapon || palette.gearArmor || palette.gearAccessory) && RPG.Render.GearLayers) {
+      RPG.Render.GearLayers.drawWorld(ctx, palette, { cx: cx, dir: dir, bob: bob });
     }
 
     if (flip) ctx.restore();
@@ -426,7 +431,11 @@
     }
 
     // Class weapon (animated dramatically in attack/cast poses!)
-    if (arch === "staff_mage") {
+    // E11: an equipped weapon replaces the archetype weapon — GearLayers draws
+    // the real one at the end of this routine.
+    if (palette && palette.gearWeapon) {
+      // equipped weapon layer only
+    } else if (arch === "staff_mage") {
       var stY = p === "cast" ? -6 : p === "attack" ? -3 : 0;
       px(ctx, cx + 11, 5 + leanY + stY, 4, 38, INK);
       px(ctx, cx + 12, 6 + leanY + stY, 2, 36, "#6b4f35");
@@ -547,6 +556,11 @@
     if (p === "cast") {
       px(ctx, cx - 12, 13 + leanY, 2, 2, "#fef08a");
       px(ctx, cx + 11, 11 + leanY, 2, 2, "#7dd3fc");
+    }
+
+    // E11: equipped armor / accessory / weapon drawn on top of the base sprite
+    if (palette && (palette.gearWeapon || palette.gearArmor || palette.gearAccessory) && RPG.Render.GearLayers) {
+      RPG.Render.GearLayers.drawBattle(ctx, palette, { cx: cx, leanY: leanY, pose: p });
     }
 
     return pair.c;
@@ -999,7 +1013,9 @@
   function paletteHash(palette) {
     if (!palette) return "";
     return (palette.hair || "") + "|" + (palette.cloak || "") + "|" + (palette.armor || "") + "|" + (palette.accent || "") + "|" + (palette.hood ? "1" : "0") +
-      "|" + (palette.skin || "") + "|" + (palette.archetype || "") + "|" + (palette.body || "");
+      "|" + (palette.skin || "") + "|" + (palette.archetype || "") + "|" + (palette.body || "") +
+      // E11: equipped gear must key the cache or sprites go stale on equip/unequip.
+      "|" + (palette.gearWeapon || "") + "|" + (palette.gearArmor || "") + "|" + (palette.gearAccessory || "");
   }
 
   // Main Battle Sprite Accessor

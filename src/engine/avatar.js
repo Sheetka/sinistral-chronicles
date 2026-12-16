@@ -19,9 +19,31 @@
     return hero.template || null;
   }
 
+  // E11: equipped gear ids per slot (null when empty). hero.equipment holds
+  // gear INSTANCE uids ("g_3"), so the real gear id is looked up in the
+  // party inventory (same path Party.computeHeroStats uses).
+  function resolveGearIds(hero, partyState) {
+    var out = { weapon: null, armor: null, accessory: null };
+    if (!hero || !hero.equipment || !partyState || !partyState.inventory) return out;
+    ["weapon", "armor", "accessory"].forEach(function (slot) {
+      var uid = hero.equipment[slot];
+      if (!uid) return;
+      for (var i = 0; i < partyState.inventory.length; i++) {
+        var inst = partyState.inventory[i];
+        if (inst && inst.uid === uid) {
+          out[slot] = inst.gearId || null;
+          return;
+        }
+      }
+    });
+    return out;
+  }
+
   // Single place that answers "how does this hero look?".
-  // E11 extends the merge here (gear layers, body silhouettes, ...).
-  function getHeroVisual(hero) {
+  // E10a: archetype/skin merge. E11: equipped gear ids ride on the palette
+  // (gearWeapon / gearArmor / gearAccessory) so the sprite cache keys on them
+  // and both renderers can draw the layers with no extra plumbing.
+  function getHeroVisual(hero, partyState) {
     var tmpl = getHeroTemplate(hero);
     var palette = {};
     var base = (tmpl && tmpl.palette) || {};
@@ -35,6 +57,11 @@
       var archId = (tmpl && tmpl.archetype) || (hero && hero.template && hero.template.archetype) || null;
       if (archId) palette.archetype = archId;
     }
+    // E11: equipped gear (needs the party for the instance -> gear id lookup).
+    var gear = resolveGearIds(hero, partyState);
+    if (gear.weapon) palette.gearWeapon = gear.weapon;
+    if (gear.armor) palette.gearArmor = gear.armor;
+    if (gear.accessory) palette.gearAccessory = gear.accessory;
     return {
       spriteKey: (hero && hero.spriteKey) || (tmpl && tmpl.spriteKey) || "hero_kael",
       palette: palette

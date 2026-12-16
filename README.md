@@ -1,4 +1,4 @@
-# Sinistral Chronicles — Prototype (`v0.6.4-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.6.5-alpha.001`)
 
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
@@ -17,6 +17,7 @@ Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<mino
 - `v0.6.2-alpha.001` — **Tutorial Island naming pass**: the island you play on is now **Tutorial Island**, a subcontinent of **Alefia** (the wider world); new `src/data/lore.js` glossary defines Alefia, Tutorial Island, the Noumena and the Phenomena
 - `v0.6.3-alpha.001` — **Audio / SFX (E1)**: zero-asset WebAudio synthesis (`src/engine/sfx.js`) — 18 synthesized one-shots for battle hits, crits, heals, catch/recruit, victory/defeat, footsteps, encounters and UI ticks; unlocked on the first gesture; mute + volume in Dev Tools persisted under `sinistral.settings.v1` (survives version wipes)
 - `v0.6.4-alpha.001` — **Leader & avatar model (E10a) + item catalog (E9)**: Character 1 = leader = `activeIds[0]` (`leaderId` / `leaderLocked`; campaign locked to Kael) with a "★ Leader" badge in the Party modal, `src/engine/avatar.js` (`getHeroTemplate` / `getHeroVisual` / `createAvatar`), `src/data/characterParts.js` (body · skin · hair · cloak · armor · accent · archetype tables — 6 archetypes mirroring the lore heroes), authoritative archetypes + per-avatar skin colors in the sprite layer, a top-level `meta` save block plus a Dev Tools **Game Mode** switch (the campaign party goes into a save drawer, a fresh endgame party with one randomly generated Character 1 starts, switching back restores it exactly), and `src/data/itemCatalog.js` as a read-only catalog over gear + items
+- `v0.6.5-alpha.001` — **Gear visible on sprites (E11)**: new `src/render/gearLayers.js` draws the **equipped** gear on the hero — 9 per-item weapon silhouettes (sword · greatsword · dagger · rod · bow · spear · halberd · censer · katana) that replace the archetype weapon, 4 armor torso overlays (plate · robe · vest · mail) and 4 accessory emblems (harp · ring · crest · sigil) — on both the 32×40 overworld sprite (all four facings) and the 44×52 battle sprite (idle / attack / cast); `Avatar.getHeroVisual(hero, partyState)` resolves gear instance uids through the party inventory onto the palette and `paletteHash` keys on gear so the sprite cache refreshes the moment you equip or unequip
 
 ## How to Play
 

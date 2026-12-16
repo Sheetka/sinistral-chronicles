@@ -983,7 +983,8 @@
         var hero = activeHeroes[slotIdx];
         if (!node || !hero) return;
         // E10a: one visual lookup for lore heroes and created avatars alike.
-        var visual = RPG.Engine.Avatar.getHeroVisual(hero);
+        // E11: hand over the party so equipped gear ids land on the palette.
+        var visual = RPG.Engine.Avatar.getHeroVisual(hero, world.partyState);
         var spriteKey = visual.spriteKey;
         var palette = visual.palette;
         var wx = (node.prevTx + (node.tx - node.prevTx) * world.stepProgress + 0.5) * ts;

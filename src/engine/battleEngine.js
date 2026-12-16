@@ -29,7 +29,7 @@
       var hero = self.partyState.roster[heroId];
       var tmpl = (RPG.Engine.Avatar && RPG.Engine.Avatar.getHeroTemplate(hero)) || RPG.Data.HEROES[heroId];
       if (!tmpl) return;
-      var visual = RPG.Engine.Avatar.getHeroVisual(hero);
+      var visual = RPG.Engine.Avatar.getHeroVisual(hero, self.partyState);
       var stats = RPG.Engine.Party.computeHeroStats(hero, self.partyState);
       self.units.push({
         id: "hero_" + heroId,

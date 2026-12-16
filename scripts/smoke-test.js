@@ -55,7 +55,8 @@ var coreScripts = [
   "src/engine/battleEngine.js",
   "src/engine/worldEngine.js",
   "src/engine/saveManager.js",
-  "src/engine/sfx.js"
+  "src/engine/sfx.js",
+  "src/render/gearLayers.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -414,6 +415,109 @@ assert.strictEqual(catalog.getName("flame_brand"), "Flame Brand", "getName shoul
 assert.strictEqual(catalog.get("nope"), null, "Unknown catalog ids should return null");
 assert.strictEqual(catalog.getName("nope"), "nope", "getName should fall back to the raw id");
 
+// 7j. Gear layers (E11) — equipped gear rides on the palette + draws per slot
+var GL = RPG.Render.GearLayers;
+assert.ok(GL && typeof GL.drawBattle === "function" && typeof GL.drawWorld === "function", "GearLayers module should expose drawBattle/drawWorld");
+var gearIds = Object.keys(RPG.Data.GEAR);
+assert.strictEqual(Object.keys(GL.DESCRIPTORS).length, gearIds.length, "GearLayers must hold exactly one descriptor per GEAR entry");
+gearIds.forEach(function (gid) {
+  var gearDef = RPG.Data.GEAR[gid];
+  assert.ok(GL.hasDescriptor(gid), "GEAR '" + gid + "' must have a gear-layer descriptor");
+  var desk = GL.getDescriptor(gid, gearDef.slot);
+  assert.strictEqual(desk.slot, gearDef.slot, gid + " descriptor slot must match the gear table");
+});
+assert.strictEqual(GL.getDescriptor("nope_gear", "weapon").slot, "weapon", "Unknown weapons should fall back to the neutral weapon descriptor");
+assert.strictEqual(GL.hasDescriptor("nope_gear"), false, "hasDescriptor should reject unknown ids");
+
+// Hero equipment stores instance uids ("g_N") — getHeroVisual must resolve the real gear id
+var gearParty = RPG.Engine.Party.createInitialPartyState();
+var kaelHero = gearParty.roster.kael;
+assert.match(kaelHero.equipment.weapon, /^g_\d+$/, "hero.equipment should hold a gear instance uid");
+var kaelWeaponInst = gearParty.inventory.filter(function (inst) { return inst.uid === kaelHero.equipment.weapon; })[0];
+assert.ok(kaelWeaponInst, "equipped uid must exist in the party inventory");
+var kaelVis = RPG.Engine.Avatar.getHeroVisual(kaelHero, gearParty);
+assert.strictEqual(kaelVis.palette.gearWeapon, kaelWeaponInst.gearId, "getHeroVisual(hero, party) should carry the equipped weapon id");
+assert.strictEqual(kaelVis.palette.gearArmor, RPG.Data.HEROES.kael.defaultGear.armor, "getHeroVisual should carry the equipped armor id");
+assert.strictEqual(kaelVis.palette.gearAccessory, RPG.Data.HEROES.kael.defaultGear.accessory, "getHeroVisual should carry the equipped accessory id");
+assert.ok(GL.hasDescriptor(kaelVis.palette.gearWeapon), "Resolved weapon id must have a gear-layer descriptor");
+gearParty.activeIds.forEach(function (hid) {
+  var vis = RPG.Engine.Avatar.getHeroVisual(gearParty.roster[hid], gearParty);
+  ["weapon", "armor", "accessory"].forEach(function (slot) {
+    var key = "gear" + slot.charAt(0).toUpperCase() + slot.slice(1);
+    var inst = gearParty.inventory.filter(function (i) { return i.uid === gearParty.roster[hid].equipment[slot]; })[0];
+    assert.strictEqual(vis.palette[key], inst ? inst.gearId : undefined, hid + " palette." + key + " must mirror its equipped gear");
+  });
+});
+
+// No gear -> no palette keys; the one-arg call stays valid (and carries no gear)
+var bareHero = { id: "kael", name: "Kael", role: "Vanguard", level: 1, equipment: { weapon: null, armor: null, accessory: null } };
+var bareVis = RPG.Engine.Avatar.getHeroVisual(bareHero, gearParty);
+assert.strictEqual(bareVis.palette.gearWeapon, undefined, "An empty weapon slot must not add gearWeapon");
+assert.strictEqual(bareVis.palette.gearArmor, undefined, "An empty armor slot must not add gearArmor");
+assert.strictEqual(bareVis.palette.gearAccessory, undefined, "An empty accessory slot must not add gearAccessory");
+var legacyVis = RPG.Engine.Avatar.getHeroVisual(kaelHero);
+assert.strictEqual(legacyVis.palette.gearWeapon, undefined, "getHeroVisual(hero) without a party must not invent gear");
+assert.strictEqual(legacyVis.palette.archetype, kaelVis.palette.archetype, "The one-arg call must still resolve the archetype");
+
+// Equip / unequip flips the palette keys
+var swapHero = { id: "kael", name: "Kael", role: "Vanguard", level: 1, equipment: { weapon: null, armor: null, accessory: null } };
+gearParty.inventory.push({ uid: "g_swap_test", gearId: "storm_staff", equippedBy: "kael" });
+swapHero.equipment.weapon = "g_swap_test";
+assert.strictEqual(RPG.Engine.Avatar.getHeroVisual(swapHero, gearParty).palette.gearWeapon, "storm_staff", "Equipping a new instance should change gearWeapon");
+swapHero.equipment.weapon = "g_missing";
+assert.strictEqual(RPG.Engine.Avatar.getHeroVisual(swapHero, gearParty).palette.gearWeapon, undefined, "A dangling uid must not leak a gear id");
+swapHero.equipment.weapon = null;
+assert.strictEqual(RPG.Engine.Avatar.getHeroVisual(swapHero, gearParty).palette.gearWeapon, undefined, "Unequipping should drop gearWeapon");
+
+// Draw every descriptor against a stub 2D context (both renderers, all facings, all poses)
+function makeStubCtx() {
+  var ops = { rects: 0, fills: 0, strokes: 0 };
+  return {
+    fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 1,
+    imageSmoothingEnabled: true,
+    _ops: ops,
+    fillRect: function () { ops.rects++; },
+    beginPath: function () {},
+    moveTo: function () {},
+    lineTo: function () {},
+    closePath: function () {},
+    fill: function () { ops.fills++; },
+    stroke: function () { ops.strokes++; },
+    arc: function () {},
+    save: function () {},
+    restore: function () {},
+    translate: function () {},
+    scale: function () {}
+  };
+}
+gearIds.forEach(function (gid) {
+  var slot = RPG.Data.GEAR[gid].slot;
+  var key = "gear" + slot.charAt(0).toUpperCase() + slot.slice(1);
+  var pal = {};
+  pal[key] = gid;
+  var bctx = makeStubCtx();
+  ["idle", "attack", "cast"].forEach(function (pose) {
+    GL.drawBattle(bctx, pal, { cx: 21, leanY: 0, pose: pose });
+  });
+  assert.ok(bctx._ops.rects + bctx._ops.fills + bctx._ops.strokes > 0, gid + " should paint pixels on the battle sprite");
+  ["down", "up", "left", "right"].forEach(function (dir) {
+    var wctx = makeStubCtx();
+    GL.drawWorld(wctx, pal, { cx: 16, dir: dir, bob: 0 });
+    assert.ok(wctx._ops.rects + wctx._ops.fills + wctx._ops.strokes > 0, gid + " should paint pixels on the world sprite (" + dir + ")");
+  });
+});
+var emptyCtx = makeStubCtx();
+GL.drawBattle(emptyCtx, {}, { cx: 21, leanY: 0, pose: "idle" });
+GL.drawWorld(emptyCtx, { archetype: "sword_shield" }, { cx: 16, dir: "down", bob: 0 });
+assert.strictEqual(emptyCtx._ops.rects + emptyCtx._ops.fills + emptyCtx._ops.strokes, 0, "A gearless palette must draw nothing");
+GL.drawBattle(null, { gearWeapon: "flame_brand" });
+GL.drawWorld(null, { gearWeapon: "flame_brand" });
+var fallbackCtx = makeStubCtx();
+GL.drawBattle(fallbackCtx, { gearWeapon: "nope_gear", gearArmor: "nope_gear", gearAccessory: "nope_gear" }, { cx: 21, leanY: 0, pose: "idle" });
+assert.ok(fallbackCtx._ops.rects + fallbackCtx._ops.fills + fallbackCtx._ops.strokes > 0, "Unknown gear ids should fall back to the generic silhouette");
+
 // (final PASS log is emitted after the async save/load tests)
 
 // 8. Save/Load persistence (Task A) — async tail
@@ -607,7 +711,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       });
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, instances, save/load, WebAudio SFX and the leader/avatar model verified.");
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, instances, save/load, WebAudio SFX, the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));
