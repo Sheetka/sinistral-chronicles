@@ -3,16 +3,21 @@
   //
   // battleUI._renderOverlay() writes the victory card (one [data-reveal-row] per reward
   // row, each with an optional data-count-to EXP number and data-level-up="1"); this
-  // module owns the timing: rows reveal ~140 ms apart (D51) and the EXP number counts up
-  // over ~400 ms. Sfx.play("level_up") fires once per row that shows a LEVEL UP tag, the
-  // moment that row reveals (the recipe existed since E1 but had no call site).
+  // module owns the timing: every row is visible the moment the card is written, each EXP
+  // number counts up over ~400 ms, and Sfx.play("level_up") fires once per row that shows
+  // a LEVEL UP tag (the recipe existed since E1 but had no call site).
+  //
+  // Follow-up 2026-12-16 (user): the staggered ~140 ms row reveal (D51) is retired — a row
+  // waiting in the hidden is-pending state could stay invisible for the whole reveal. The
+  // rows now render at once; only the EXP count-up is still animated (plus a watchdog).
   //
   // DOM-optional on purpose: without a container (or in the headless smoke sandbox)
   // start() is a silent no-op and planReveal() stays a pure, testable function.
   var REVEAL = {
-    rowDelay: 140,                   // D51: one reward row every ~140 ms
+    rowDelay: 0,                     // follow-up: no stagger — every row shows immediately
     countMs: 400,                    // D51: EXP count-up duration per row
     frameMs: 40,                     // count-up tick (10 steps over 400 ms)
+    watchdogMs: 800,                 // safety net: snap EXP numbers to their final value
     reducedMotionQuery: "(prefers-reduced-motion: reduce)"
   };
 
@@ -97,9 +102,11 @@
 
   function startCountUp(run, expNode, step) {
     var steps = Math.max(1, Math.round(step.countMs / REVEAL.frameMs));
-    expNode.textContent = "0";
-    var tick = 1;
+    // The row already shows its real gain: the number is only overwritten once a tick
+    // actually lands, so a missed timer can never leave "+0 EXP" on screen.
+    var tick = 0;
     var runTick = function () {
+      tick++;
       var t = Math.min(1, tick / steps);
       var eased = 1 - (1 - t) * (1 - t); // ease-out quad
       expNode.textContent = String(Math.round(step.countTo * eased));
@@ -107,7 +114,6 @@
         expNode.textContent = String(step.countTo);
         return;
       }
-      tick++;
       run.timers.push(run.set(runTick, REVEAL.frameMs));
     };
     run.timers.push(run.set(runTick, REVEAL.frameMs));
@@ -185,12 +191,28 @@
       return run;
     }
 
+    // Follow-up 2026-12-16 (user): every reward row is visible from the first frame — the
+    // old pending (opacity: 0) phase is gone, so the card is never blank. Only the EXP
+    // count-up and the level_up sound are still tied to timers.
     nodes.forEach(function (node) {
-      if (node.classList) node.classList.add(PENDING_CLASS);
+      if (node.classList) {
+        node.classList.remove(PENDING_CLASS);
+        node.classList.add(REVEALED_CLASS);
+      }
     });
     run.plan.forEach(function (step) {
       run.timers.push(run.set(function () { revealRow(run, step); }, step.atMs));
     });
+    // Safety net: whatever happens to the tick timers, the card ends on its real numbers.
+    var lastStep = run.plan[run.plan.length - 1];
+    var watchdogAt = (lastStep ? lastStep.atMs : 0) + REVEAL.countMs + REVEAL.watchdogMs;
+    run.timers.push(run.set(function () {
+      run.plan.forEach(function (step) {
+        var node = run.nodes[step.index];
+        var expNode = node ? expNodeOf(node) : null;
+        if (expNode && step.countTo > 0) expNode.textContent = String(step.countTo);
+      });
+    }, watchdogAt));
     return run;
   }
 

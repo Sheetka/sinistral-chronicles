@@ -263,11 +263,14 @@
   // =========================================================================
   TileWorldCanvasRenderer.prototype._getGroundBuffer = function (world) {
     var m = world.currentMap;
-    var key = m.id + ":" + this.renderMode;
+    // D70: the ground atlas is the one cache that follows the HiDPI scale (1.5x,
+    // doubling at 2x DPR and capped there) - the scale is part of the cache key.
+    var CS = RPG.Render.CanvasScale;
+    var scale = CS ? CS.atlasScale() : 1.5; // High-res crisp internal ground texture (48px-60px per tile at 1x)
+    var key = m.id + ":" + this.renderMode + ":" + scale;
     if (this._groundCache[key]) return this._groundCache[key];
 
     var ts = m.tileSize;
-    var scale = 1.5; // High-res crisp internal ground texture (48px-60px per tile)
     var bts = Math.round(ts * scale);
     var c = document.createElement("canvas");
     c.width = m.cols * bts;
@@ -608,6 +611,8 @@
     var ts = m.tileSize;
     var isDebug = this.renderMode === "debug";
 
+    // E20b: pre-scale the context so the whole frame draws in logical 960 x 460 units (D69).
+    if (RPG.Render.CanvasScale) RPG.Render.CanvasScale.applyTransform(ctx);
     this._syncCameraForWorld(world);
 
     // 1. Deep atmospheric sky/void backdrop
@@ -655,6 +660,11 @@
 
     for (var i = 0; i < drawables.length; i++) {
       drawables[i].draw(ctx);
+    }
+
+    // 6b. World name plates (E21 / D54) — a dedicated label post-pass over every prop
+    if (world.areaType === "overworld") {
+      this._drawNamePlate(ctx, this._collectWorldLabels(m, ts));
     }
 
     // 7. Dynamic Warm Lantern / Brazier Light Pools (HD-2D contrast against cool moonlight!)
@@ -1226,6 +1236,70 @@
   };
 
   // =========================================================================
+  // WORLD NAME PLATES (E21 / D54) — a dedicated label post-pass
+  // Landmarks only *register* their label (_collectWorldLabels); the
+  // _drawNamePlate pass paints every banner AFTER all props, anchored ABOVE the
+  // art, so a later-sorting prop (e.g. the mountain row) can never clip a name.
+  // =========================================================================
+  // Top of each landmark's art above its anchor, in `sc` units (D54).
+  var WORLD_LABEL_TOPS = { V: 43, G: 39, D: 34 };
+  var WORLD_LABEL_GAP = 5;   // air above the art top, in `sc` units (D54)
+  var WORLD_LABEL_BH = 16;   // banner height in CSS px (unchanged look)
+
+  // Pure: builds the label list from a map's portals (no canvas, no `this`).
+  TileWorldCanvasRenderer.prototype._collectWorldLabels = function (m, ts) {
+    var out = [];
+    var portals = (m && m.portals) || [];
+    for (var i = 0; i < portals.length; i++) {
+      var prt = portals[i];
+      if (!prt || !prt.label) continue;
+      var topSc = WORLD_LABEL_TOPS[prt.tileChar];
+      if (!topSc) continue;
+      out.push({
+        label: prt.label,
+        tileChar: prt.tileChar,
+        // Same anchor the landmark art projects from (world px).
+        wx: (prt.tx + (prt.w || 1) * 0.5) * ts,
+        wy: (prt.ty + (prt.h || 1) * 0.65) * ts,
+        topSc: topSc
+      });
+    }
+    return out;
+  };
+
+  // Paints every registered banner, above its landmark art.
+  TileWorldCanvasRenderer.prototype._drawNamePlate = function (ctx, labels) {
+    if (!labels || labels.length === 0) return;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    for (var i = 0; i < labels.length; i++) {
+      var l = labels[i];
+      var base = this.camera.project(l.wx, l.wy, 0);
+      var sc = base.scale;
+      ctx.font = "700 " + Math.max(10, Math.round(11 * sc)) + "px Georgia, 'Times New Roman', serif";
+      var tw = Math.ceil(ctx.measureText(l.label).width) + 14;
+      var bh = WORLD_LABEL_BH;
+      var bx = base.x - tw * 0.5;
+      // Anchored ABOVE the art: art top is topSc above the anchor, then the gap, then the banner.
+      var by = base.y - (l.topSc + WORLD_LABEL_GAP) * sc - bh;
+      ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
+      ctx.fillRect(bx, by, tw, bh);
+      ctx.strokeStyle = "#8a6d3b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx, by, tw, bh);
+      ctx.fillStyle = "#e7dcc5";
+      ctx.fillText(l.label, base.x, by + 12);
+    }
+    ctx.restore();
+  };
+
+  // D54 constants exposed for the smoke test.
+  TileWorldCanvasRenderer.LABEL_TOPS = WORLD_LABEL_TOPS;
+  TileWorldCanvasRenderer.LABEL_GAP = WORLD_LABEL_GAP;
+  TileWorldCanvasRenderer.LABEL_HEIGHT = WORLD_LABEL_BH;
+
+  // =========================================================================
   // UPGRADED GOTHIC OVERWORLD LANDMARKS (Elcid Village, Sinistral Peak, Woods)
   // =========================================================================
   TileWorldCanvasRenderer.prototype._drawOverworldLandmark = function (ctx, prt, cx, cy, ts) {
@@ -1409,22 +1483,10 @@
       ctx.fill();
     }
 
-    // Engraved gothic parchment/iron banner plate underneath landmark
-    if (prt.label) {
-      ctx.font = "700 " + Math.max(10, Math.round(11 * sc)) + "px Georgia, 'Times New Roman', serif";
-      var tw = Math.ceil(ctx.measureText(prt.label).width) + 14;
-      var bh = 16;
-      var bx2 = base.x - tw * 0.5;
-      var by2 = base.y + 7 * sc;
-      ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
-      ctx.fillRect(bx2, by2, tw, bh);
-      ctx.strokeStyle = "#8a6d3b";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(bx2, by2, tw, bh);
-      ctx.fillStyle = "#e7dcc5";
-      ctx.textAlign = "center";
-      ctx.fillText(prt.label, base.x, by2 + 12);
-    }
+    // (E21 / D54) The name plate is NOT drawn here any more: the landmark only
+    // registers its label (_collectWorldLabels) and _drawNamePlate paints it in
+    // the post-pass after every prop — so a later-sorting prop (the mountain row)
+    // can no longer clip the banner.
     ctx.restore();
   };
 

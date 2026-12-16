@@ -9,8 +9,11 @@
     this.ctx = canvas.getContext("2d");
     this.width = 960;
     this.height = 460;
-    this.canvas.width = this.width;
-    this.canvas.height = this.height;
+    // HiDPI backing store (E20b): drawing stays in logical 960 x 460 units, the
+    // backing store is multiplied by CanvasScale (D48/D69); plain size without it.
+    var CS = RPG.Render.CanvasScale;
+    if (CS) CS.apply(this.canvas, this.width, this.height);
+    else { this.canvas.width = this.width; this.canvas.height = this.height; }
 
     this.renderMode = "diorama"; // "diorama" | "debug"
     this.time = 0;
@@ -465,6 +468,8 @@
     var theme = (engine.encounter && engine.encounter.theme) || "meadow";
     var isDebug = this.renderMode === "debug";
 
+    // E20b: pre-scale the context so the whole frame draws in logical 960 x 460 units (D69).
+    if (RPG.Render.CanvasScale) RPG.Render.CanvasScale.applyTransform(ctx);
     ctx.clearRect(0, 0, this.width, this.height);
     this._lastUnitRects = {};
 
@@ -1224,17 +1229,18 @@
         unit
       );
       var tagY = y - drawH / 2 - (isSelected ? 34 : 18);
-      var tagW = 96;
+      var tagW = 116; // follow-up 2026-12-16: 12px type + edge clamp so the badge stays readable
+      var tagX = Math.max(tagW / 2 + 6, Math.min(this.width - tagW / 2 - 6, basePos.x));
       ctx.save();
       ctx.fillStyle = "rgba(44, 24, 14, 0.92)";
-      ctx.fillRect(basePos.x - tagW / 2, tagY - 12, tagW, 16);
+      ctx.fillRect(tagX - tagW / 2, tagY - 13, tagW, 19);
       ctx.strokeStyle = "#c9a25e";
       ctx.lineWidth = 1;
-      ctx.strokeRect(basePos.x - tagW / 2, tagY - 12, tagW, 16);
-      ctx.font = "700 10px Georgia, serif";
+      ctx.strokeRect(tagX - tagW / 2, tagY - 13, tagW, 19);
+      ctx.font = "700 12px Georgia, serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#fef08a";
-      ctx.fillText("★ RECRUIT " + recruitInfo.percent + "%", basePos.x, tagY);
+      ctx.fillText("★ RECRUIT " + recruitInfo.percent + "%", tagX, tagY);
       ctx.restore();
     }
 
@@ -1246,17 +1252,18 @@
         unit
       );
       var catchTagY = y - drawH / 2 - (isSelected ? 34 : 18);
-      var catchTagW = 96;
+      var catchTagW = 116; // follow-up 2026-12-16: 12px type + edge clamp (was cut off at the edge)
+      var catchTagX = Math.max(catchTagW / 2 + 6, Math.min(this.width - catchTagW / 2 - 6, basePos.x));
       ctx.save();
       ctx.fillStyle = "rgba(12, 24, 46, 0.92)";
-      ctx.fillRect(basePos.x - catchTagW / 2, catchTagY - 12, catchTagW, 16);
+      ctx.fillRect(catchTagX - catchTagW / 2, catchTagY - 13, catchTagW, 19);
       ctx.strokeStyle = "#60a5fa";
       ctx.lineWidth = 1;
-      ctx.strokeRect(basePos.x - catchTagW / 2, catchTagY - 12, catchTagW, 16);
-      ctx.font = "700 10px Georgia, serif";
+      ctx.strokeRect(catchTagX - catchTagW / 2, catchTagY - 13, catchTagW, 19);
+      ctx.font = "700 12px Georgia, serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#bae6fd";
-      ctx.fillText("★ CATCH " + catchInfo.percent + "%", basePos.x, catchTagY);
+      ctx.fillText("★ CATCH " + catchInfo.percent + "%", catchTagX, catchTagY);
       ctx.restore();
     }
 
@@ -1273,35 +1280,39 @@
     }
 
     // Gothic engraved enemy nameplate + blood HP bar + weaknesses
+    // Follow-up 2026-12-16 (user): the 12px plate was ~9 CSS px on screen and a foe at the
+    // edge had its name cut off — bigger type, clamped inside the canvas.
     var barW = unit.isBoss ? 140 : 114;
-    var barX = basePos.x - barW / 2;
     var barY = basePos.y + drawH * 0.49;
 
-    ctx.font = "700 12px Georgia, 'Times New Roman', serif";
+    ctx.font = "800 17px Georgia, 'Times New Roman', serif";
     ctx.textAlign = "center";
+    var nameW = ctx.measureText(unit.name).width;
+    var nameX = Math.max(nameW / 2 + 8, Math.min(this.width - nameW / 2 - 8, basePos.x));
+    var barX = Math.round(nameX - barW / 2);
     ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
-    ctx.lineWidth = 3;
-    ctx.strokeText(unit.name, basePos.x, barY);
+    ctx.lineWidth = 4;
+    ctx.strokeText(unit.name, nameX, barY);
     ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#e8dfd0";
-    ctx.fillText(unit.name, basePos.x, barY);
+    ctx.fillText(unit.name, nameX, barY);
 
     ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
-    ctx.fillRect(barX, barY + 5, barW, 7);
+    ctx.fillRect(barX, barY + 6, barW, 9);
     var hpRatio = Math.max(0, unit.hp / unit.maxHp);
     ctx.fillStyle = hpRatio > 0.5 ? "#991b1b" : hpRatio > 0.25 ? "#b45309" : "#ef4444";
-    ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpRatio), 5);
+    ctx.fillRect(barX + 1, barY + 7, Math.round((barW - 2) * hpRatio), 7);
     ctx.strokeStyle = "#6e5a39";
     ctx.lineWidth = 1;
-    ctx.strokeRect(barX, barY + 5, barW, 7);
+    ctx.strokeRect(barX, barY + 6, barW, 9);
 
     if (unit.weaknesses && unit.weaknesses.length > 0) {
       var wText = "WK: " + unit.weaknesses.map(function (el) { return RPG.Data.ELEMENTS[el].short; }).join(" ");
-      ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
       ctx.fillStyle = "#fdba74";
-      ctx.fillText(wText, basePos.x, barY + 23);
+      ctx.fillText(wText, nameX, barY + 32);
     }
 
-    this._drawStatusPills(ctx, unit, basePos.x, barY + 29);
+    this._drawStatusPills(ctx, unit, nameX, barY + 38);
   };
 
   BattleCanvasRenderer.prototype._drawHero = function (ctx, engine, unit, isDebug) {
@@ -1425,12 +1436,12 @@
     var keys = Object.keys(unit.statuses || {});
     if (keys.length === 0) return;
 
-    var pillW = 36;
+    var pillW = 42;  // follow-up 2026-12-16: 11px type needs a wider pill than the old 9px
     var gap = 4;
     var totalW = keys.length * pillW + (keys.length - 1) * gap;
     var startX = cx - totalW / 2;
 
-    ctx.font = "700 9px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "center";
 
     for (var i = 0; i < keys.length; i++) {
@@ -1438,12 +1449,12 @@
       if (!def) continue;
       var px = startX + i * (pillW + gap);
       ctx.fillStyle = def.bg;
-      ctx.fillRect(px, y, pillW, 14);
+      ctx.fillRect(px, y, pillW, 17);
       ctx.strokeStyle = def.color;
       ctx.lineWidth = 1;
-      ctx.strokeRect(px, y, pillW, 14);
+      ctx.strokeRect(px, y, pillW, 17);
       ctx.fillStyle = def.color;
-      ctx.fillText(def.short, px + pillW / 2, y + 10);
+      ctx.fillText(def.short, px + pillW / 2, y + 12);
     }
   };
 
@@ -1756,10 +1767,14 @@
     var alpha = Math.min(1, this.bannerTimer * 2.5);
     ctx.save();
     ctx.globalAlpha = alpha;
-    var w = 560;
-    var h = 34;
+    // Follow-up 2026-12-16 (user): the action banner is the battle's status message — 17px
+    // type and a box that grows with the text so it stays readable and never clips.
+    ctx.font = "700 17px Georgia, 'Times New Roman', serif";
+    var textW = ctx.measureText(this.bannerText).width;
+    var w = Math.max(560, Math.min(this.width - 24, Math.ceil(textW) + 48));
+    var h = 42;
     var x = (this.width - w) / 2;
-    var y = 14;
+    var y = 12;
 
     ctx.fillStyle = this.bannerIsRecruit
       ? "rgba(56, 22, 76, 0.94)"
@@ -1775,10 +1790,10 @@
     ctx.lineWidth = 1.5;
     ctx.strokeRect(x, y, w, h);
 
-    ctx.font = "700 13px Georgia, 'Times New Roman', serif";
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillStyle = this.bannerIsRecruit || this.bannerIsIp ? "#fef3c7" : "#e8dfd0";
-    ctx.fillText(this.bannerText, this.width / 2, y + 22);
+    ctx.fillText(this.bannerText, this.width / 2, y + h / 2 + 1);
     ctx.restore();
   };
 

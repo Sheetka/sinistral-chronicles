@@ -426,8 +426,21 @@
     } catch (e) { /* keep the defaults */ }
   }
 
+  // D67 (E20a): sinistral.settings.v1 is shared with RPG.UI.ViewMode (displayMode) —
+  // merge into the stored object instead of replacing it, so a volume change never
+  // wipes the display mode (and ViewMode never wipes volume/enabled).
   function saveSettings() {
-    storageSet(JSON.stringify({ volume: settings.volume, enabled: settings.enabled !== false }));
+    var store = {};
+    var raw = storageGet();
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") store = parsed;
+      } catch (e) { /* start clean */ }
+    }
+    store.volume = settings.volume;
+    store.enabled = settings.enabled !== false;
+    storageSet(JSON.stringify(store));
   }
 
   function isEnabled() {

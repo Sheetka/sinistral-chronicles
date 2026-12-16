@@ -61,7 +61,10 @@ var coreScripts = [
   "src/engine/sfx.js",
   "src/render/gearLayers.js",
   "src/render/portraits.js",
-  "src/ui/victoryReveal.js"
+  "src/render/canvasScale.js",
+  "src/ui/victoryReveal.js",
+  "src/ui/viewMode.js",
+  "src/ui/commandIcons.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -318,6 +321,23 @@ var cam = new RPG.Render.Camera25D(960, 460);
   var inv = cam.unprojectGround(pt.x, pt.y);
   assert.ok(Math.abs(inv.wx - 512) < 0.05 && Math.abs(inv.wy - 300) < 0.05, "Camera25D round-trip failed at pitch " + pitch);
 });
+
+// 5b. World label post-pass (E21 / D54): landmarks only register; the overworld registers 3 name plates
+var LabelCtor = RPG.Render.TileWorldCanvasRenderer;
+assert.strictEqual(LabelCtor.LABEL_GAP, 5, "D54: world label gap must be 5 sc units above the art");
+assert.strictEqual(LabelCtor.LABEL_TOPS.V, 43, "D54: Elcid Village (V) art top must be 43 sc units");
+assert.strictEqual(LabelCtor.LABEL_TOPS.G, 39, "D54: Whispering Woods (G) art top must be 39 sc units");
+assert.strictEqual(LabelCtor.LABEL_TOPS.D, 34, "D54: Sinistral Peak (D) art top must be 34 sc units");
+var owLabels = LabelCtor.prototype._collectWorldLabels(RPG.Data.OVERWORLD_MAP, RPG.Data.OVERWORLD_MAP.tileSize);
+assert.strictEqual(owLabels.length, 3, "Overworld must register 3 landmark labels (one per labelled portal)");
+assert.strictEqual(owLabels[0].label, "Elcid Village", "Overworld label 0 must be Elcid Village");
+assert.strictEqual(owLabels[1].label, "Whispering Woods", "Overworld label 1 must be Whispering Woods");
+assert.strictEqual(owLabels[2].label, "Sinistral Peak", "Overworld label 2 must be Sinistral Peak");
+assert.strictEqual(owLabels[0].topSc, 43, "Elcid Village label must anchor above the village art (43 sc)");
+assert.strictEqual(owLabels[0].wx, (13 + 1) * 32, "Label anchor wx must match the landmark's own projection point");
+assert.strictEqual(owLabels[0].wy, (9 + 0.65) * 32, "Label anchor wy must match the landmark's own projection point");
+assert.strictEqual(LabelCtor.prototype._collectWorldLabels(RPG.Data.INSTANCES.instance_elcid, 32).length, 0, "Maps without V/G/D landmark portals must register no labels");
+assert.strictEqual(typeof LabelCtor.prototype._drawNamePlate, "function", "The _drawNamePlate post-pass must exist");
 
 // 6. Verify enriched combat spell VFX events
 var spellBattle = new RPG.Engine.BattleEngine(party, RPG.Data.ENCOUNTERS[0]);
@@ -1298,14 +1318,16 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       });
   })
   .then(function () {
-    // 11. Victory overlay reveal engine (E27 / D49 / D51) — pure schedule, staggered
-    //     reveal with fake timers, EXP count-up, the level_up sound call site, skip/cancel.
+    // 11. Victory overlay reveal engine (E27 / D49; follow-up 2026-12-16) — pure schedule,
+    //     every reward row visible at once, EXP count-up, the level_up sound call site,
+    //     finish/cancel, and the EXP watchdog.
     var VR = RPG.UI && RPG.UI.VictoryReveal;
     assert.ok(VR && typeof VR.start === "function", "E27: RPG.UI.VictoryReveal should be registered");
-    assert.strictEqual(VR.REVEAL.rowDelay, 140, "E27 (D51): reward rows reveal ~140 ms apart");
+    assert.strictEqual(VR.REVEAL.rowDelay, 0, "follow-up 2026-12-16: reward rows no longer hide behind a stagger");
     assert.strictEqual(VR.REVEAL.countMs, 400, "E27 (D51): each EXP count-up runs ~400 ms");
 
-    // Pure schedule: one step per row, DOM order, non-EXP rows appear without a count-up.
+    // Pure schedule: one step per row, DOM order, every step on the same tick, non-EXP rows
+    // appear without a count-up.
     var plan = VR.planReveal([
       { countTo: 50, levelUp: false },
       { countTo: 120, levelUp: true },
@@ -1313,7 +1335,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       { countTo: 0, levelUp: false }
     ]);
     assert.strictEqual(plan.length, 4, "E27: planReveal keeps one step per reward row");
-    assert.strictEqual(plan.map(function (s) { return s.atMs; }).join(","), "0,140,280,420", "E27: reveal steps are rowDelay apart");
+    assert.strictEqual(plan.map(function (s) { return s.atMs; }).join(","), "0,0,0,0", "follow-up: every row is scheduled on the same tick");
     assert.strictEqual(plan.map(function (s) { return s.countMs; }).join(","), "400,400,0,0", "E27: only EXP rows get a count-up");
     assert.strictEqual(plan.map(function (s) { return s.levelUp; }).join(","), "false,true,false,false", "E27: levelUp flags survive planning");
 
@@ -1325,7 +1347,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // Fake DOM rows + fake timers -> deterministic reveal order.
     function makeRow(countTo, levelUp) {
       var classes = [];
-      var exp = { textContent: "" };
+      // The real card already shows the gain in the markup — mirror that here.
+      var exp = { textContent: countTo === null ? "" : String(countTo) };
       return {
         dataset: { countTo: countTo === null ? "" : String(countTo), levelUp: levelUp ? "1" : "" },
         classList: {
@@ -1371,7 +1394,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       };
       return clock;
     }
-    // Staggered reveal: row 1 at 0 ms, row 2 at 140 ms (fires level_up), row 3 at 280 ms.
+    // Follow-up 2026-12-16: every row is visible the moment the card is written — only the
+    // EXP count-up and the level_up sound are driven by timers.
     var rows = [makeRow(50, false), makeRow(120, true), makeRow(null, false)];
     var sounds = 0;
     var clock = makeTimers();
@@ -1380,31 +1404,40 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       clearTimeout: clock.clearTimeout,
       sound: function () { sounds++; }
     });
+    assert.ok(rows.every(function (r) { return r.classes.indexOf(VR.REVEALED_CLASS) >= 0; }), "follow-up: every reward row is visible on the first frame");
+    assert.ok(rows.every(function (r) { return r.classes.indexOf(VR.PENDING_CLASS) < 0; }), "follow-up: no reward row is ever left hidden (is-pending)");
+    assert.strictEqual(rows[1].exp.textContent, "120", "follow-up: an EXP number keeps its real gain until the first tick");
+    assert.strictEqual(sounds, 0, "E27: no level_up sound before the tick runs");
     assert.strictEqual(VR.isRunning(), true, "E27: the reveal starts in the running state");
-    assert.ok(rows.every(function (r) { return r.classes.indexOf(VR.PENDING_CLASS) >= 0; }), "E27: every row starts pending (hidden)");
-    assert.strictEqual(sounds, 0, "E27: no level_up sound before the first row appears");
 
     clock.advance(0);
-    assert.ok(rows[0].classes.indexOf(VR.REVEALED_CLASS) >= 0, "E27: row 1 reveals immediately");
-    assert.strictEqual(rows[1].classes.indexOf(VR.REVEALED_CLASS), -1, "E27: row 2 waits for its 140 ms slot");
-    assert.strictEqual(sounds, 0, "E27: a row without LEVEL UP stays silent");
-
-    clock.advance(140);
-    assert.ok(rows[1].classes.indexOf(VR.REVEALED_CLASS) >= 0, "E27: row 2 reveals ~140 ms later");
-    assert.strictEqual(sounds, 1, "E27: the LEVEL UP row fires level_up once, as it reveals");
-    assert.strictEqual(rows[1].exp.textContent, "0", "E27: the EXP count-up starts at 0");
-    assert.strictEqual(rows[2].classes.indexOf(VR.REVEALED_CLASS), -1, "E27: row 3 is still waiting");
-
-    clock.advance(140);
-    assert.ok(rows[2].classes.indexOf(VR.REVEALED_CLASS) >= 0, "E27: the non-EXP row still appears in sequence");
-    assert.strictEqual(VR.isRunning(), false, "E27: the reveal ends after the last row (Continue can leave)");
+    assert.strictEqual(sounds, 1, "E27: the LEVEL UP row fires level_up once, on its tick");
+    assert.strictEqual(VR.isRunning(), false, "follow-up: the reveal ends once every row is processed");
 
     clock.advance(400);
     assert.strictEqual(rows[0].exp.textContent, "50", "E27: row 1 counted up to its own gain");
     assert.strictEqual(rows[1].exp.textContent, "120", "E27: the EXP count-up ends on the exact gain");
     assert.strictEqual(sounds, 1, "E27: level_up fires once per LEVEL UP row, never twice");
 
-    // Skip: one press completes the whole reveal, and still voices level_up once.
+    // Watchdog: a count-up whose further ticks are lost still ends on the real gain.
+    var rowsW = [makeRow(70, false)];
+    var clockW = makeTimers();
+    var ticks = 0;
+    VR.start(makeContainer(rowsW), {
+      setTimeout: function (fn, ms) {
+        if (ms === VR.REVEAL.frameMs) { ticks++; if (ticks > 1) return -1; } // drop ticks after the first
+        return clockW.setTimeout(fn, ms);
+      },
+      clearTimeout: clockW.clearTimeout,
+      sound: function () {}
+    });
+    clockW.advance(0);                          // step timer -> count-up scheduled
+    clockW.advance(VR.REVEAL.frameMs);          // one tick lands, the rest are lost
+    assert.notStrictEqual(rowsW[0].exp.textContent, "70", "follow-up: the count-up is mid-flight after one tick");
+    clockW.advance(VR.REVEAL.countMs + VR.REVEAL.watchdogMs);
+    assert.strictEqual(rowsW[0].exp.textContent, "70", "follow-up: the watchdog lands the final EXP number");
+
+    // Finish: ends a running reveal, lands every number, still voices level_up once.
     var rows2 = [makeRow(10, false), makeRow(80, true), makeRow(null, false)];
     var sounds2 = 0;
     var clock2 = makeTimers();
@@ -1413,18 +1446,17 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       clearTimeout: clock2.clearTimeout,
       sound: function () { sounds2++; }
     });
-    clock2.advance(0);
-    assert.strictEqual(VR.finish(), true, "E27: finish() skips the rest of a running reveal");
+    assert.strictEqual(VR.finish(), true, "E27: finish() ends a running reveal");
     assert.ok(rows2.every(function (r) {
       return r.classes.indexOf(VR.REVEALED_CLASS) >= 0 && r.classes.indexOf(VR.PENDING_CLASS) < 0;
-    }), "E27: finish() reveals every row at once");
+    }), "E27: finish() leaves every row revealed");
     assert.strictEqual(rows2[1].exp.textContent, "80", "E27: finish() lands every EXP number on its final value");
-    assert.strictEqual(sounds2, 1, "E27: skipping still fires level_up once for the pending LEVEL UP row");
+    assert.strictEqual(sounds2, 1, "E27: finish() still fires level_up once for the LEVEL UP row");
     assert.strictEqual(VR.finish(), false, "E27: a second finish() is a no-op");
     clock2.advance(500);
     assert.strictEqual(sounds2, 1, "E27: cleared timers never fire after finish()");
 
-    // Cancel: leaving combat drops the reveal without revealing the rest.
+    // Cancel: leaving combat drops the reveal; the rows keep their real numbers.
     var rows3 = [makeRow(10, true), makeRow(20, false)];
     var clock3 = makeTimers();
     VR.start(makeContainer(rows3), {
@@ -1437,7 +1469,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(VR.isRunning(), false, "E27: cancel() stops the reveal");
     assert.ok(rows3.every(function (r) { return r.classes.indexOf(VR.PENDING_CLASS) < 0; }), "E27: cancel() never leaves a row stuck hidden");
     clock3.advance(500);
-    assert.strictEqual(rows3[1].exp.textContent, "", "E27: cancelled rows are never revealed or counted up");
+    assert.strictEqual(rows3[0].exp.textContent, "10", "E27: a cancelled count-up leaves the real gain on screen");
 
     // The real call site: with no timer available the card reveals at once and the default
     // sound path calls Sfx.play("level_up") exactly once.
@@ -1456,7 +1488,201 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     }
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, the leader/avatar model and gear-on-sprites verified.");
+    // 12. Display modes & compact chrome (E20a) — RPG.UI.ViewMode
+    var VM = RPG.UI && RPG.UI.ViewMode;
+    assert.ok(VM, "RPG.UI.ViewMode should be exported by src/ui/viewMode.js");
+    assert.strictEqual(VM.MODES.join(","), "standard,compact", "E20a: exactly two display modes, Standard and Compact (D63)");
+    assert.strictEqual(VM.STORAGE_KEY, "sinistral.settings.v1", "E20a: the display mode lives in the shared D67 settings key");
+    assert.strictEqual(VM.TAB_TOKEN, "--combat-tab-h", "E20a: the measured menubar tab token is --combat-tab-h (D50)");
+    assert.strictEqual(VM.COMPACT_CLASS, "is-compact", "E20a: compact is a class on #app-shell");
+
+    // Headless (no document, no localStorage): nothing throws, the mode still round-trips.
+    assert.strictEqual(VM.load(), "standard", "E20a: headless load() defaults to standard");
+    assert.strictEqual(VM.apply(), false, "E20a: apply() without a document is a safe no-op");
+    assert.strictEqual(VM.measureTab(), 0, "E20a: measureTab() without a document returns 0");
+    assert.strictEqual(VM.normalize("nonsense"), "standard", "E20a: an unknown mode falls back to standard");
+    assert.strictEqual(VM.toggle(), "compact", "E20a: toggle() flips standard -> compact");
+    assert.strictEqual(VM.isCompact(), true, "E20a: isCompact() follows the mode");
+    assert.strictEqual(VM.toggle(), "standard", "E20a: toggle() flips compact -> standard");
+    assert.strictEqual(VM.getMode(), "standard", "E20a: getMode() reports the current mode");
+
+    // Persistence (D67): one shared settings blob — neither module may erase the other's keys.
+    var vmStore = {};
+    sandbox.localStorage = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(vmStore, k) ? vmStore[k] : null; },
+      setItem: function (k, v) { vmStore[k] = String(v); },
+      removeItem: function (k) { delete vmStore[k]; }
+    };
+    var sfxApi2 = RPG.Engine.Sfx;
+    sfxApi2.setVolume(0.6);
+    sfxApi2.setEnabled(false);
+    VM.setMode("compact");
+    var blob = JSON.parse(vmStore["sinistral.settings.v1"]);
+    assert.strictEqual(blob.displayMode, "compact", "E20a: the chosen mode persists under sinistral.settings.v1");
+    assert.strictEqual(blob.volume, 0.6, "D67: choosing a display mode must not wipe the SFX volume");
+    assert.strictEqual(blob.enabled, false, "D67: choosing a display mode must not wipe the mute flag");
+
+    // ... and the other way round: the SFX save path must keep displayMode.
+    sfxApi2.setVolume(0.25);
+    blob = JSON.parse(vmStore["sinistral.settings.v1"]);
+    assert.strictEqual(blob.displayMode, "compact", "D67: a volume change must not wipe the display mode");
+    assert.strictEqual(blob.volume, 0.25, "D67: the volume change itself still lands");
+    assert.strictEqual(VM.load(), "compact", "E20a: load() reads the stored mode back");
+    sfxApi2.setEnabled(true);
+
+    // Corrupt blob -> defaults, never a throw.
+    vmStore["sinistral.settings.v1"] = "{not json";
+    assert.strictEqual(VM.load(), "standard", "E20a: a corrupt settings blob falls back to standard");
+
+    // DOM contract: the class flip on #app-shell + the measured --combat-tab-h token.
+    function makeVmEl(id, h) {
+      var cls = [];
+      return {
+        id: id,
+        offsetHeight: h,
+        attrs: {},
+        classList: {
+          add: function (c) { if (cls.indexOf(c) < 0) cls.push(c); },
+          remove: function (c) { var i = cls.indexOf(c); if (i >= 0) cls.splice(i, 1); },
+          contains: function (c) { return cls.indexOf(c) >= 0; }
+        },
+        setAttribute: function (k, v) { this.attrs[k] = v; }
+      };
+    }
+    var shellEl = makeVmEl("app-shell", 0);
+    var tabEl = makeVmEl("combat-bar-handle", 41);
+    var tokens = {};
+    VM.setMode("compact");
+    sandbox.document = {
+      getElementById: function (id) {
+        if (id === "app-shell") return shellEl;
+        if (id === "combat-bar-handle") return tabEl;
+        return null;
+      },
+      documentElement: { style: { setProperty: function (k, v) { tokens[k] = v; } } }
+    };
+    assert.strictEqual(VM.init(), "compact", "E20a: init() loads the stored mode and applies it in one call");
+    assert.strictEqual(shellEl.classList.contains(VM.COMPACT_CLASS), true, "E20a: compact adds is-compact to #app-shell");
+    assert.strictEqual(shellEl.attrs["data-view-mode"], "compact", "E20a: the shell also carries data-view-mode");
+    assert.strictEqual(tokens["--combat-tab-h"], "41px", "D50: measureTab() publishes the real tab height as --combat-tab-h");
+    assert.strictEqual(VM.toggle(), "standard", "E20a: the toggle goes back to standard");
+    assert.strictEqual(shellEl.classList.contains(VM.COMPACT_CLASS), false, "E20a: standard removes is-compact again");
+    tabEl.offsetHeight = 0;
+    assert.strictEqual(VM.measureTab(), VM.FALLBACK_TAB_H, "E20a: an unmeasurable (hidden) tab falls back to 32px");
+    assert.strictEqual(tokens["--combat-tab-h"], VM.FALLBACK_TAB_H + "px", "D50: the fallback is published too, never left unset");
+    delete sandbox.document;
+    delete sandbox.localStorage;
+    VM.setMode("standard", { save: false });
+  })
+  .then(function () {
+    // 13. HiDPI canvas backing store (E20b / D48 / D69 / D70) — RPG.Render.CanvasScale
+    var CS = RPG.Render && RPG.Render.CanvasScale;
+    assert.ok(CS, "RPG.Render.CanvasScale should be exported by src/render/canvasScale.js");
+
+    // D48: integer scale only — floor(devicePixelRatio), clamped to 1..3.
+    assert.strictEqual(CS.getScale(1.25), 1, "E20b: a 125 % display stays at 1x (D48, integer only)");
+    assert.strictEqual(CS.getScale(1.5), 1, "E20b: a 150 % display stays at 1x (D48)");
+    assert.strictEqual(CS.getScale(2), 2, "E20b: a 2x display gets a 2x backing store (D48)");
+    assert.strictEqual(CS.getScale(3), 3, "E20b: a 3x display gets a 3x backing store (D48)");
+    assert.strictEqual(CS.getScale(4), 3, "E20b: the scale is capped at 3x");
+    assert.strictEqual(CS.getScale(0), 1, "E20b: a DPR below 1 falls back to 1x");
+    assert.strictEqual(CS.getScale(undefined), 1, "E20b: headless (no devicePixelRatio) reports 1x");
+    assert.strictEqual(CS.getScale(NaN), 1, "E20b: a NaN DPR falls back to 1x");
+
+    // backing(): the logical 960 x 460 stage multiplied by the floored scale.
+    var b2 = CS.backing(960, 460, 2);
+    assert.strictEqual(b2.scale, 2, "E20b: backing() reports the scale it used");
+    assert.strictEqual(b2.width, 1920, "E20b: a 2x backing store is 1920 px wide");
+    assert.strictEqual(b2.height, 920, "E20b: a 2x backing store is 920 px tall");
+    assert.strictEqual(CS.backing(960, 460, 1.5).width, 960, "E20b: backing() follows the floored scale, not the raw DPR");
+
+    // apply(): sizes the backing store, keeps the logical stage on the element, and a
+    // repeat call on the same scale must not reassign width/height (that would wipe the frame).
+    var writes = { w: 0, h: 0 };
+    var stubCanvas = { _w: 300, _h: 150 };
+    Object.defineProperty(stubCanvas, "width", { get: function () { return this._w; }, set: function (v) { writes.w++; this._w = v; } });
+    Object.defineProperty(stubCanvas, "height", { get: function () { return this._h; }, set: function (v) { writes.h++; this._h = v; } });
+    assert.strictEqual(CS.apply(stubCanvas, 960, 460, 2), 2, "D69: apply() returns the scale it used");
+    assert.strictEqual(stubCanvas.width, 1920, "D69: apply() sizes the backing store to 2x");
+    assert.strictEqual(stubCanvas.height, 920, "D69: apply() sizes the backing store height to 2x");
+    assert.strictEqual(stubCanvas._logicalWidth, 960, "D69: apply() remembers the logical stage width");
+    assert.strictEqual(stubCanvas._logicalHeight, 460, "D69: apply() remembers the logical stage height");
+    CS.apply(stubCanvas, 960, 460, 2);
+    assert.strictEqual(writes.w, 1, "E20b: a repeat apply() on the same scale leaves canvas.width alone (no frame wipe)");
+    assert.strictEqual(writes.h, 1, "E20b: a repeat apply() on the same scale leaves canvas.height alone (no frame wipe)");
+    assert.strictEqual(CS.apply(null, 960, 460, 2), 1, "E20b: apply() without a canvas is a safe no-op");
+
+    // applyTransform(): pre-scales the 2D context so every frame draws in logical units.
+    var xf = null;
+    var stubCtx = { setTransform: function (a, b, c, d, e, f) { xf = [a, b, c, d, e, f]; } };
+    assert.strictEqual(CS.applyTransform(stubCtx, 2), 2, "E20b: applyTransform() returns the scale");
+    assert.deepStrictEqual(xf, [2, 0, 0, 2, 0, 0], "D69: applyTransform() sets a pure uniform scale transform");
+    CS.applyTransform(stubCtx, 1.5);
+    assert.deepStrictEqual(xf, [1, 0, 0, 1, 0, 0], "E20b: a 1.5x DPR still transforms by the integer 1x scale");
+    assert.strictEqual(CS.applyTransform(null, 2), 2, "E20b: applyTransform() without a ctx is a safe no-op");
+
+    // toLogicalPoint(): CSS pixels -> logical canvas units, independent of the backing-store scale.
+    var rect = { left: 100, top: 50, width: 480, height: 230 };
+    var pt = CS.toLogicalPoint(340, 165, rect, stubCanvas);
+    assert.strictEqual(pt.x, 480, "D69: toLogicalPoint() maps CSS pixels to logical units, not backing pixels");
+    assert.strictEqual(pt.y, 230, "D69: toLogicalPoint() maps the vertical axis to logical units too");
+    var back = CS.toLogicalPoint(
+      rect.left + pt.x * (rect.width / 960),
+      rect.top + pt.y * (rect.height / 460),
+      rect, stubCanvas
+    );
+    assert.ok(Math.abs(back.x - pt.x) < 1e-9 && Math.abs(back.y - pt.y) < 1e-9, "E20b: logical -> CSS -> logical round-trips exactly");
+    var origin = CS.toLogicalPoint(10, 10, { left: 0, top: 0, width: 0, height: 0 }, stubCanvas);
+    assert.ok(origin.x === 0 && origin.y === 0, "E20b: an unlaid-out canvas (0 rect) maps to the origin instead of NaN");
+
+    // watchDpr(): headless there is no window.addEventListener -> an inert unsubscribe function.
+    var unwatch = CS.watchDpr(function () {});
+    assert.strictEqual(typeof unwatch, "function", "E20b: watchDpr() returns an unsubscribe function (headless no-op)");
+    unwatch();
+    assert.strictEqual(typeof CS.watchDpr(null), "function", "E20b: watchDpr() without a callback is still safe");
+
+    // D70: only the world ground atlas follows the DPR, capped at 2x DPR (1.5 -> 3).
+    assert.strictEqual(CS.atlasScale(1), 1.5, "D70: the ground atlas is 1.5x at 1x");
+    assert.strictEqual(CS.atlasScale(1.5), 1.5, "D70: a 150 % display keeps the 1.5x atlas (D48 floor)");
+    assert.strictEqual(CS.atlasScale(2), 3, "D70: the ground atlas doubles its detail at 2x DPR");
+    assert.strictEqual(CS.atlasScale(3), 3, "D70: the ground atlas is capped at 2x DPR, never 4.5x");
+  })
+  .then(function () {
+    // 14. Battle command icons (E22 / D53 / D73) — RPG.UI.CommandIcons
+    var CI = RPG.UI && RPG.UI.CommandIcons;
+    assert.ok(CI, "RPG.UI.CommandIcons should be exported by src/ui/commandIcons.js");
+    assert.strictEqual(CI.SIZE, 20, "E22: the command icon is 20 x 20 (D53)");
+    // (join, not deepStrictEqual: the sandbox realm has its own Array prototype)
+    assert.strictEqual(CI.IDS.join(","), "attack,magic,ip,defend,catch,flee", "E22: one icon per root battle command");
+
+    var seenIcons = {};
+    CI.IDS.forEach(function (id) {
+      assert.strictEqual(CI.has(id), true, "E22: has('" + id + "') is true");
+      var svg = CI.get(id);
+      assert.strictEqual(typeof svg, "string", "E22: get('" + id + "') returns markup");
+      assert.ok(svg.indexOf("<svg ") === 0, "E22: '" + id + "' starts with an <svg> tag");
+      assert.ok(svg.slice(-6) === "</svg>", "E22: '" + id + "' closes its <svg> tag");
+      assert.ok(svg.indexOf('viewBox="0 0 20 20"') > 0, "E22: '" + id + "' draws on a 20 x 20 viewBox (D53)");
+      assert.ok(svg.indexOf('width="20"') > 0 && svg.indexOf('height="20"') > 0, "E22: '" + id + "' is a 20 x 20 px icon");
+      assert.ok(svg.indexOf('class="cmd-icon"') > 0, "E22: '" + id + "' carries the .cmd-icon hook");
+      assert.ok(svg.indexOf('aria-hidden="true"') > 0, "E22: '" + id + "' is hidden from assistive tech");
+      assert.ok(svg.indexOf('stroke="currentColor"') > 0, "E22: '" + id + "' inherits its colour from CSS (D73)");
+      assert.ok(!/#[0-9a-fA-F]{3,8}/.test(svg), "E22: '" + id + "' carries no raw hex colour (D73)");
+      seenIcons[svg] = true;
+    });
+    assert.strictEqual(Object.keys(seenIcons).length, 6, "E22: all six command icons are distinct drawings");
+    assert.strictEqual(CI.get("ATTACK"), CI.get("attack"), "E22: icon ids are case-insensitive");
+
+    // Unknown / missing ids degrade to a neutral ring — never an exception.
+    assert.strictEqual(CI.has("nope"), false, "E22: has() rejects an unknown id");
+    var fallback = CI.get("nope");
+    assert.ok(fallback.indexOf("<svg ") === 0 && fallback !== CI.get("attack"), "E22: an unknown id falls back to the neutral icon");
+    assert.strictEqual(CI.get(null), fallback, "E22: get(null) is a safe fallback");
+    assert.strictEqual(CI.get(undefined), fallback, "E22: get(undefined) is a safe fallback");
+    assert.strictEqual(CI.get(42), fallback, "E22: get(number) is a safe fallback");
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

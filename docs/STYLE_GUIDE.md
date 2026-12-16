@@ -90,11 +90,13 @@ Decided for E14 (**D55 — bust crop**, **D56 — party modal only**, **D58 — 
 
 ## 5. Layout & chrome
 
-- **Shell:** `.app-shell { max-width: 1020px; padding: 10px 14px 16px; gap: 8px }` (`styles.css:41-49`). Every new screen lives inside this shell.
+- **Shell:** `.app-shell { max-width: var(--shell-max-w, 1020px); padding: 10px 14px 16px; gap: 8px }` (`styles.css:41-49`; the token block is the E20a appendix at the end of the file). **Standard** = 1020px, **Compact** (`#app-shell.is-compact`) = **1280px** with a tighter chrome pass — every new screen lives inside this shell and must look right in both modes.
+- **Stage cap:** `.app-shell.mode-battle #battle-canvas { max-height: var(--stage-max-h, min(44dvh, 460px)) }` — Standard `min(44dvh, 460px)`, Compact `min(58dvh, 560px)`; the phone rule `max-height: 40dvh` still wins. Never write a new pixel cap for the stage.
+- **Overlays are viewport-fixed:** `.battle-overlay { position: fixed; inset: 0; z-index: 36 }` — above the fixed menubar (z 30), below `.modal-backdrop` (z 40). Anything that must cover the stage lives here, never inside `.stage-wrap` (`overflow: hidden`).
 - **Mode split:** `.app-shell.mode-world` hides `.combat-only`, `.mode-battle` hides `.world-only` (`styles.css:52-58`). A control that only makes sense in one mode gets one of those two classes — do not write a new visibility rule.
 - **Radii are 1–3px** (`border-radius: 1px` / `2px`, `0 0 3px 3px` on the collapsed menubar tab) — forged iron, not rounded cards.
 - **Borders:** 1px `var(--border)` by default, `var(--border-hi)` when lit/focused.
-- **Collapsed top bar:** fixed position with a hard-coded `padding-top: 32px` on the content (`styles.css:256-258`) while the tab height is content-driven — **known defect**; **E20a — Display modes & compact chrome** replaces both with a single `--combat-tab-h` token (D50). Don't add more hard-coded offsets before that ships.
+- **Collapsed top bar:** fixed position; the content offset is `padding-top: calc(var(--combat-tab-h, 32px) + 2px)` (`styles.css:257-260`) and the token is **measured** from `#combat-bar-handle` by `RPG.UI.ViewMode.measureTab()` (D50, shipped in E20a) — the old hard-coded `32px` + the conflicting `padding-top: 6px` are gone, so the tab no longer overlaps the first row. Derive any new offset from `--combat-tab-h`, never a new magic number.
 - **Modals:** one host (`battleUI.js`), opened via `isAnyModalOpen()`; the world engine pauses (never cancels) gathering while a modal is open (`main.js:636-638`).
 
 ---

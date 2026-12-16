@@ -40,12 +40,27 @@
     this.worldRenderer = new RPG.Render.TileWorldCanvasRenderer(canvas);
     this.renderer = this.battleRenderer;
 
+    // E20b: HiDPI backing store for the shared 960 x 460 stage (D48/D69). The battle
+    // renderer already sized it; applying again is a no-op while the scale is unchanged.
+    // When the device pixel ratio changes (other monitor / browser zoom) re-apply it and
+    // drop the scale-keyed world ground atlas (D70).
+    var canvasScale = RPG.Render.CanvasScale;
+    if (canvasScale) {
+      canvasScale.apply(canvas, 960, 460);
+      var canvasOwner = this;
+      canvasScale.watchDpr(function () {
+        canvasScale.apply(canvas, 960, 460);
+        if (canvasOwner.worldRenderer) canvasOwner.worldRenderer._groundCache = {};
+      });
+    }
+
     this.ui = new RPG.UI.BattleUI(this);
 
     this._bindCanvasInput(canvas);
     this._bindWorldKeys();
     this._bindAudioUnlock();
     this._bindGatherPill();
+    this._bindViewMode();
     this.ui.renderAll();
     this._startLoop();
     this._initPersistence();
@@ -97,6 +112,37 @@
     this.ui.renderAll();
     this._autosave("mode");
     return true;
+  };
+
+  // --- Display mode & compact chrome (E20a) -----------------------------------
+  // RPG.UI.ViewMode owns the persisted choice (sinistral.settings.v1, D67), the
+  // #app-shell.is-compact class and the measured --combat-tab-h token (D50).
+  // main only wires the top-bar toggle + keeps its label in sync.
+  GameApp.prototype._bindViewMode = function () {
+    var vm = RPG.UI && RPG.UI.ViewMode;
+    if (!vm) return;
+    this._viewModeBtn = document.getElementById("btn-view-mode");
+    vm.init();
+    this._syncViewModeBtn();
+    var self = this;
+    if (this._viewModeBtn) {
+      this._viewModeBtn.addEventListener("click", function () {
+        vm.toggle();
+        self._syncViewModeBtn();
+      });
+    }
+  };
+
+  GameApp.prototype._syncViewModeBtn = function () {
+    var btn = this._viewModeBtn;
+    var vm = RPG.UI && RPG.UI.ViewMode;
+    if (!btn || !vm) return;
+    var compact = vm.isCompact();
+    btn.textContent = "View: " + (compact ? "Compact" : "Standard");
+    btn.setAttribute("aria-pressed", compact ? "true" : "false");
+    btn.title = compact
+      ? "Display mode: Compact — click for Standard"
+      : "Display mode: Standard — click for Compact";
   };
 
   // --- Life skills & idle gathering (E8) --------------------------------------
@@ -240,6 +286,20 @@
   GameApp.prototype._bindCanvasInput = function (canvas) {
     var self = this;
 
+    // E20b (D69): CSS pixels -> logical 960 x 460 canvas units, whatever the backing-store
+    // scale is, so hit-testing keeps working in the renderers' own coordinate space.
+    var canvasScale = RPG.Render.CanvasScale;
+    function logicalPoint(e) {
+      var rect = canvas.getBoundingClientRect();
+      if (canvasScale && canvasScale.toLogicalPoint) {
+        return canvasScale.toLogicalPoint(e.clientX, e.clientY, rect, canvas);
+      }
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
     // Long-press on phones would otherwise pop the browser context menu mid-tap.
     canvas.addEventListener("contextmenu", function (e) {
       e.preventDefault();
@@ -288,11 +348,9 @@
       if (upDx * upDx + upDy * upDy > TAP_MAX_MOVE_PX * TAP_MAX_MOVE_PX) return;
 
       var isTouch = tap.isTouch;
-      var rect = canvas.getBoundingClientRect();
-      var scaleX = canvas.width / rect.width;
-      var scaleY = canvas.height / rect.height;
-      var cx = (e.clientX - rect.left) * scaleX;
-      var cy = (e.clientY - rect.top) * scaleY;
+      var tapPoint = logicalPoint(e);
+      var cx = tapPoint.x;
+      var cy = tapPoint.y;
 
       if (self.mode === "world") {
         if (self.transitioning) return;
@@ -325,10 +383,9 @@
       var ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
       self.battleRenderer.setPointerNormalized(nx, ny);
 
-      var scaleX = canvas.width / rect.width;
-      var scaleY = canvas.height / rect.height;
-      var cx = (e.clientX - rect.left) * scaleX;
-      var cy = (e.clientY - rect.top) * scaleY;
+      var movePoint = logicalPoint(e);
+      var cx = movePoint.x;
+      var cy = movePoint.y;
 
       if (self.mode === "world") {
         canvas.style.cursor = "pointer";

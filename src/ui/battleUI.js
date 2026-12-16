@@ -26,6 +26,13 @@
     return RPG.Render && RPG.Render.Portraits ? RPG.Render.Portraits.monsterPortraitHtml(species, view) : "";
   }
 
+  // E22 (D73): the 20 x 20 command icon lives in src/ui/commandIcons.js — one
+  // module, inline SVG strings, no asset files. A missing script tag simply
+  // renders the command buttons without an icon.
+  function cmdIcon(id) {
+    return RPG.UI && RPG.UI.CommandIcons ? RPG.UI.CommandIcons.get(id) : "";
+  }
+
   function BattleUI(app) {
     this.app = app;
     this.menuMode = "root"; // "root" | "magic" | "ip" | "target"
@@ -546,12 +553,12 @@
       var catchBtnHtml = this._buildCatchCommandButton(engine);
       this.els.commandBody.innerHTML =
         '<div class="cmd-grid' + (catchBtnHtml ? " has-catch" : "") + '">' +
-          '<button class="cmd-btn" data-cmd="attack"><span class="kbd">1</span><strong>Attack</strong><small>' + (isMonsterTurn ? "Physical strike" : "Physical strike (+8 IP)") + "</small></button>" +
-          '<button class="cmd-btn" data-cmd="magic"><span class="kbd">2</span><strong>' + (isMonsterTurn ? "Moves" : "Magic") + '</strong><small>' + magicSkills.length + (isMonsterTurn ? " monster moves (MP)" : " spells (MP)") + "</small></button>" +
-          (isMonsterTurn ? "" : '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip"><span class="kbd">3</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>") +
-          '<button class="cmd-btn" data-cmd="defend"><span class="kbd">4</span><strong>Defend</strong><small>' + (isMonsterTurn ? "-45% dmg taken" : "-45% dmg taken, +12 IP") + "</small></button>" +
+          '<button class="cmd-btn" data-cmd="attack">' + cmdIcon("attack") + '<span class="kbd">1</span><strong>Attack</strong><small>' + (isMonsterTurn ? "Physical strike" : "Physical strike (+8 IP)") + "</small></button>" +
+          '<button class="cmd-btn" data-cmd="magic">' + cmdIcon("magic") + '<span class="kbd">2</span><strong>' + (isMonsterTurn ? "Moves" : "Magic") + '</strong><small>' + magicSkills.length + (isMonsterTurn ? " monster moves (MP)" : " spells (MP)") + "</small></button>" +
+          (isMonsterTurn ? "" : '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip">' + cmdIcon("ip") + '<span class="kbd">3</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>") +
+          '<button class="cmd-btn" data-cmd="defend">' + cmdIcon("defend") + '<span class="kbd">4</span><strong>Defend</strong><small>' + (isMonsterTurn ? "-45% dmg taken" : "-45% dmg taken, +12 IP") + "</small></button>" +
           catchBtnHtml +
-          '<button class="cmd-btn is-flee-btn" data-cmd="flee"' + (fleeCheck.allowed ? "" : " disabled") + '><span class="kbd">5</span><strong>FLEE</strong><small>' + (fleeCheck.allowed ? "Instantly escape back to map" : escapeHtml(fleeCheck.reason || "Cannot flee")) + "</small></button>" +
+          '<button class="cmd-btn is-flee-btn" data-cmd="flee"' + (fleeCheck.allowed ? "" : " disabled") + '>' + cmdIcon("flee") + '<span class="kbd">5</span><strong>FLEE</strong><small>' + (fleeCheck.allowed ? "Instantly escape back to map" : escapeHtml(fleeCheck.reason || "Cannot flee")) + "</small></button>" +
         "</div>";
 
       this.els.commandBody.querySelectorAll(".cmd-btn").forEach(function (btn) {
@@ -696,7 +703,7 @@
       }
     });
     return (
-      '<button class="cmd-btn is-catch-btn" data-cmd="catch">' +
+      '<button class="cmd-btn is-catch-btn" data-cmd="catch">' + cmdIcon("catch") +
         '<span class="kbd">C</span><strong>★ CATCH</strong>' +
         "<small>Best: " + escapeHtml(best.name) + " (" + bestInfo.percent + "%)</small>" +
       "</button>"
@@ -867,15 +874,11 @@
     // existing document handler (never a second listener). Escape closes modals earlier
     // in that handler, so it only reaches here when the overlay is really on top.
     if (engine.phase === "victory") {
-      var Reveal = RPG.UI && RPG.UI.VictoryReveal;
-      var revealing = !!(Reveal && Reveal.isRunning());
-      if (e.key === "Enter" || e.key === " " || e.key === "z" || e.key === "Z") {
+      // Follow-up 2026-12-16 (user): the card has a single option (Continue), so every
+      // Continue key leaves at once — returnToWorld() cancels a running EXP count-up.
+      if (e.key === "Enter" || e.key === " " || e.key === "z" || e.key === "Z" ||
+          e.key === "l" || e.key === "L" || e.key === "Escape") {
         e.preventDefault();
-        if (revealing) Reveal.finish();       // 1st press finishes the reveal
-        else this.app.returnToWorld(true);    // 2nd press continues to the map
-      } else if (e.key === "l" || e.key === "L" || e.key === "Escape") {
-        e.preventDefault();
-        this._resetOverlayReveal();           // Leave Combat: straight back to the map
         this.app.returnToWorld(true);
       }
       return;
@@ -1012,41 +1015,25 @@
           "</div>";
       }
 
-      var returnLabel = this.app.world.areaType === "instance"
-        ? "Return to " + this.app.world.currentMap.name
-        : "Return to Overworld";
-
       this.els.overlayContent.innerHTML =
         "<h2>Victory</h2>" +
         '<p class="overlay-sub">Encounter cleared. Active heroes gained ' + r.totalExp + " EXP (Reserve heroes gained 50%).</p>" +
         '<div class="reward-list">' + expRows + monsterRows + "</div>" +
         caughtHtml +
         lootHtml +
-        '<div class="overlay-actions overlay-actions-mid">' +
-          '<button class="secondary-btn" id="btn-replay-enc">Fight Again</button>' +
-        "</div>" +
-        // E27 (D49): sticky footer — the reward list scrolls, these two never leave the screen.
+        // E27 (D49): sticky footer — the reward list scrolls, the button never leaves the screen.
+        // Follow-up 2026-12-16 (user): the victory card offers a single option — Continue
+        // (the mid-card Fight Again and the second Leave Combat button are both gone).
         '<div class="overlay-footer">' +
-          '<button class="primary-btn" id="btn-return-world">' + escapeHtml(returnLabel) + "</button>" +
-          '<button class="secondary-btn" id="btn-leave-combat">Leave Combat</button>' +
+          '<button class="primary-btn" id="btn-return-world">Continue</button>' +
         "</div>";
 
       document.getElementById("btn-return-world").addEventListener("click", function () {
-        // E27: while rows are still appearing, the first press only completes the reveal.
-        if (RPG.UI && RPG.UI.VictoryReveal && RPG.UI.VictoryReveal.finish()) return;
-        self.app.returnToWorld(true);
-      });
-      document.getElementById("btn-leave-combat").addEventListener("click", function () {
-        self._resetOverlayReveal(); // Leave Combat skips the rest of the reveal
-        self.app.returnToWorld(true);
-      });
-      document.getElementById("btn-replay-enc").addEventListener("click", function () {
-        self._resetOverlayReveal();
-        self.app.startEncounter(self.app.currentEncounterId, true, self.app.activeBattleMeta);
+        self.app.returnToWorld(true); // returnToWorld() cancels a running EXP count-up
       });
 
-      // D51: rows appear one by one ~140 ms apart, each EXP count-up ~400 ms, level_up sound
-      // at the moment a row with a LEVEL UP tag appears.
+      // Follow-up 2026-12-16: every reward row is visible at once; only the EXP count-up
+      // (~400 ms) and the level_up sound (one per LEVEL UP row) are still animated.
       if (RPG.UI && RPG.UI.VictoryReveal) RPG.UI.VictoryReveal.start(this.els.overlayContent);
     } else {
       this.els.overlayContent.innerHTML =
