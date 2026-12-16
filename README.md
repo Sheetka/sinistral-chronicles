@@ -37,11 +37,13 @@ Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No ins
 
 - `src/version.js` — Semantic pre-release version metadata (`RPG.VERSION`).
 - `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `lifeSkills.js`, `itemCatalog.js`, `heroes.js`, `characterParts.js`, `monsters.js`, `enemies.js`, `worldMaps.js`, `lore.js`).
-- `src/engine/` — Pure JS combat math (`formulas.js`), hero templates & avatar visuals (`avatar.js`), party/gear/Global Bag (`party.js`), life-skill curves/harvest/offline math (`lifeSkills.js`), turn-based combat (`battleEngine.js`), strict 4-directional tile-grid world/instance simulation (`worldEngine.js`), save handling (`saveManager.js`), and zero-asset WebAudio sound effects (`sfx.js`).
+- `src/engine/` — Pure JS combat math (`formulas.js`), the seeded RNG spine (`rng.js`: `RPG.Rand`), hero templates & avatar visuals (`avatar.js`), party/gear/Global Bag (`party.js`), life-skill curves/harvest/offline math (`lifeSkills.js`), turn-based combat (`battleEngine.js`), strict 4-directional tile-grid world/instance simulation (`worldEngine.js`), save handling (`saveManager.js`), and zero-asset WebAudio sound effects (`sfx.js`).
 - `src/render/` — 4-directional pixel sprite bank (`sprites.js`), SNES tile-grid Overworld & Instance renderer (`worldCanvas.js`), and 2.5D Diorama + Debug View battle renderer (`battleCanvas.js`).
 - `src/ui/` — Unified Main Bar, hover-expand combat menu, centered overlay modals (Bag, Party, Monsters, Skills, Map, Dev Tools), the Life Skills modal body (`skillsUI.js`), and Combat HUD (`battleUI.js`).
 - `scripts/smoke-test.js` — Zero-dependency Node.js smoke test suite.
 - `docs/ADDING_MONSTERS.md` — Authoring SOP / definition-of-done checklist for new companion monsters.
+- `docs/STYLE_GUIDE.md` — The look: UI palette tokens, sprite scale & layer order, the tile-glyph contract, the portrait contract (E17 phase 1).
+- `docs/ROADMAP.md` — Living roadmap: shipped epics, the backlog, open decisions and the locked session chain.
 
 ## Companion Monsters
 

@@ -1,8 +1,8 @@
 # Sinistral Chronicles — Roadmap
 
-_Living doc. Shipped tag: `v0.7.1-alpha.001` — **E19 S1 — Sound design pass, SFX v2 ("Gothic Resonance")**, committed `4f930aa` (2026-12-16); the version-bump tooling landed right after as `4d8ea50`; previous epic commit `8a8063c` = E8 (`v0.7.0`, not pushed). **`SAVE_SCHEMA` = 2 · `SAVE_POLICY = "reset-on-schema-change"`** since `v0.7.0` (D6) — tag bumps no longer wipe saves; only a schema change does. Working tree: **E3 layer A** (seeded `RPG.Rand`) — uncommitted, **not yet `F5`-tested**, no version bump._
+_Living doc. Shipped tag: `v0.7.1-alpha.001` — **E19 S1 — Sound design pass, SFX v2 ("Gothic Resonance")**, committed `4f930aa` (2026-12-16); the version-bump tooling landed right after as `4d8ea50`; previous epic commit `8a8063c` = E8 (`v0.7.0`, not pushed). **`SAVE_SCHEMA` = 2 · `SAVE_POLICY = "reset-on-schema-change"`** since `v0.7.0` (D6) — tag bumps no longer wipe saves; only a schema change does. Working tree: **clean** — **Session 0** (2026-12-16) committed **E3 layer A** (`9f1b1de`, seeded `RPG.Rand`), added the **portal transition lock** (`b2f93af`: `worldEngine.js` `transitionLock` / `transitionAwaitRelease` + `_armTransitionLock` / `_isMovementInputLocked`, smoke block 4c) and wrote `docs/STYLE_GUIDE.md`; **no version bump**; **not yet `F5`-tested**._
 
-**Next session:** **E3 layer B** (`v0.7.2-alpha.001` — `src/engine/runState.js` + `meta.runState`/`meta.campaignComplete` + the north `ss` rift portal + Dev Tools "Open the Rift"; layer A's `RPG.Rand` is already in the tree). **After that:** **E19 S2** (`music.js` + `assets/audio/`, D29–D32 answered) · **E4** dungeon-style rift blocks (cheapest path to the `v0.8.0` train) · **E18** chests + traps (`objects[]`) · **E17** style guide (phase 1 docs, before E14) · **E16** lore (before E12). **All decisions D1–D32 are answered** (+ the E4 rift question, 2026-12-16).
+**Next session:** **E14 — Hero portraits** (`v0.7.2-alpha.001`) — new `src/render/portraits.js` (20 × 20 bust crop ×4 nearest-neighbour + CSS frame, D55 / D56 / D58), `monsterPortraitHtml` moves out of `battleUI.js`; `docs/STYLE_GUIDE.md` §3 is the contract. **Then the locked chain (one epic per session):** E27 (victory overlay 2.0) → E21 (world labels) → E20a (display modes + compact chrome) → E20b (HiDPI canvas) → E22 → E23 → E24 → E25 → E26 (vendors) → E28 (transitions) — see *Session chain* under *Recommended order*. **All decisions D1–D62 are answered** — except **D33–D40 and D48**, whose wording was locked in the 2026-12-16 planning chat but not recorded on disk: re-derive them at the kick-off of the epic that needs them (same for the **E22–E25** specs).
 
 ## How to use this file in a new chat
 
@@ -82,7 +82,7 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **Notes:** text-only pass. **Must land before new UI text in E3–E5** so we don't rename twice. Proposed mechanical mapping (to confirm): **Noumena** = the authored, fixed campaign (Tutorial Island + its instances); **Phenomena** = procedurally instantiated runs (endless, recombinable, each with a "phenomenon seed"); the shared combat rules are the noumenal substrate, generation is the phenomenal appearance.
 - **Touches:** `src/data/worldMaps.js` (`name: "Alefia Continent"` line 24 + portal labels), `index.html` strings, `README.md`; optional new `src/data/lore.js` glossary.
 - **Depends on:** — (nothing).
-- **Open decisions:** D7.
+- **Open decisions:** none — **D7 answered** (`v0.6.2`): Alefia stays the world, Tutorial Island is its subcontinent.
 
 ### E3 — Spine: seeded RNG + run state + campaign→endgame gate 🧭
 
@@ -97,7 +97,7 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **Touches:** `formulas.js`, `battleEngine.js`, `worldEngine.js`, `party.js`, `saveManager.js`, `main.js`, `worldMaps.js` (gate portal), `index.html`, `scripts/smoke-test.js`.
 - **Depends on:** — (nothing). **Blocks E4, E5, E6, E7, E10b.**
 - **Open decisions:** none (D2, D6 answered 2026-12-16).
-- **Progress (2026-12-16):** **layer A shipped** — `src/engine/rng.js` + all 15 gameplay call sites, no version bump (uncommitted, not yet `F5`-tested). **Layer B is next:** `src/engine/runState.js`, `meta.runState` / `meta.campaignComplete` (defensive defaults, schema stays 2), the north `ss` portal, Dev Tools "Open the Rift" → ships E3 as `v0.7.2-alpha.001`.
+- **Progress (2026-12-16):** **layer A shipped and committed as `9f1b1de`** — `src/engine/rng.js` + all 15 gameplay call sites + smoke block 1c, no version bump (not yet `F5`-tested). **Session 0 also fixed the portal ping-pong** in the same engine: `transitionLock` (0.30 s) + `transitionAwaitRelease` armed by `enterInstance` / `enterOverworld`, movement input suppressed in `update()` while armed, cleared by releasing every direction key (smoke block **4c**). **Layer B is still open** (sequenced after the current E14 → E28 chain): `src/engine/runState.js`, `meta.runState` / `meta.campaignComplete` (defensive defaults, schema stays 2), the north `ss` portal, Dev Tools "Open the Rift".
 
 ### E4 — Procedural floors + north rift test zone 💡
 
@@ -215,15 +215,19 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **D17 answered (2026-12-16):** **one party-wide talent tree**; currency = **life-skill levels (E8) + boss/milestone unlocks** — the tree spends levels, it does not add a second XP track. Leaves the "coming later" card in the Skills modal.
 - **Depends on:** E9 (unlock data), E8 (shipped — its levels are the currency).
 
-### E14 — Hero portraits 🧭
+### E14 — Hero portraits 🧭 — **NEXT (Session 1, `v0.7.2-alpha.001`)**
 
 - **Idea:** front-view hero portraits for menus / modals / dialogue.
-- **Grounded:** copy the `monsterPortraitHtml` pattern (`battleUI.js:22–36`); battle hero art is **rear-view**, so portraits need their own front draw routine; `toDataURL()` throws on a tainted canvas → wrap in `try/catch` like `battleUI.js:26–33` and cache the data-URL **string**, not just the canvas. `RPG.Render.SPRITE_OVERRIDES` (`sprites.js:7`, resolved `:982`) is the existing PNG-swap hook (async load + taint caveat).
-- **New file:** `src/render/portraits.js`.
-- **Touches:** `styles.css` (append new portrait rules), `battleUI.js` (roster rows), `index.html`, `scripts/smoke-test.js`.
-- **Depends on:** E10a (archetype/skin, so a created hero's portrait matches its sprite).
-- **Note (dump #4):** **E17**'s `docs/STYLE_GUIDE.md` should land before portraits (D25).
-- **Open decisions:** none.
+- **Grounded:** copy the `monsterPortraitHtml` pattern (`battleUI.js:22-36`); battle hero art is **rear-view**, so portraits need their own front draw routine; `toDataURL()` throws on a tainted canvas → wrap in `try/catch` like `battleUI.js:26-33` and cache the data-URL **string**, not just the canvas. `RPG.Render.SPRITE_OVERRIDES` (`sprites.js:7`) is the existing PNG-swap hook (async load + taint caveat). The look resolver is `RPG.Engine.Avatar.getHeroVisual(hero, partyState)` (`avatar.js:46-69`) — the **only** way a portrait may resolve a hero's palette (so E10b avatars + E11 gear show up for free). The directional sprite getter is `getDirectionalSprite(spriteKey, dir, frame, palette)` (`sprites.js:1056`, **32 × 40** canvas, `buildHeroDirectionalCanvas` `:101`); the top 20 rows of the **down** facing are the bust.
+- **Locked (2026-12-16):**
+  - **D55 — bust crop:** take the **20 × 20 top-centre block** of the down-facing world sprite, scale **×4 nearest-neighbour** (80 × 80 CSS px); the frame is a **CSS** border, never baked into the bitmap. `imageSmoothingEnabled = false`.
+  - **D56 — party modal only:** hero portraits are shown in the party modal's roster rows and nowhere else in this epic.
+  - **D58 — companion card gets a monster portrait** through the **same shared module** — `monsterPortraitHtml` moves out of `battleUI.js` into `src/render/portraits.js` (no second copy).
+  - **D57:** E14 is **Session 1** of the locked chain (right after Session 0), so `docs/STYLE_GUIDE.md` (§3 = the portrait contract) is already on disk.
+- **New file:** `src/render/portraits.js` (`RPG.Render.Portraits`: `monsterPortraitHtml` + `heroPortraitHtml(hero, partyState)`; data-URL string cache, `try/catch` around `toDataURL()`).
+- **Touches:** `styles.css` (**append** new portrait rules — e.g. `.portrait-frame`), `battleUI.js` (roster rows; `monsterPortraitHtml` call sites `:1268`, `:1294`, `:1341` now point at the shared module), `index.html` (script tag + `?v=`), `scripts/smoke-test.js`.
+- **Depends on:** E10a (archetype/skin) ✅, E11 (gear in the palette) ✅, **E17 phase 1** ✅ (`docs/STYLE_GUIDE.md`, D25 / D59).
+- **Open decisions:** none — D55, D56, D57, D58 answered 2026-12-16.
 
 ### E15 — Companion auto-battle + intent preview 🧭 ✅ (`v0.6.6-alpha.001`)
 
@@ -271,7 +275,7 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **New file (only for (b)):** `src/ui/loreUI.js`. **Touches:** `src/data/lore.js`, `src/data/heroes.js` / `gear.js` (`lore` keys, data only), `index.html`, `scripts/smoke-test.js`.
 - **Depends on:** — (nothing). **Open decisions:** none (D24 answered 2026-12-16: content + tie-ins, canon written now into `src/data/lore.js`, no Codex modal).
 
-### E17 — Style bible + phased visual pass 🧭
+### E17 — Style bible + phased visual pass 🚧 — phase 1 ✅ (`docs/STYLE_GUIDE.md`) · phases 2–4 open
 
 - **Idea (idea dump #4):** "plan a visual and style update somewhere".
 - **Grounded — no style guide exists:** `docs/` holds only `ROADMAP.md` + `ADDING_MONSTERS.md`. The look is spread over 4 large files + 2 new ones: `styles.css` **2348 lines**, `src/render/worldCanvas.js` **2158** (tile grid, 2.5D diorama via `camera.project`, `lights.push` glow, `_drawGothicBuilding3D` `:1598`), `src/render/battleCanvas.js` **1808**, `src/render/sprites.js` **1079**, plus `src/render/gearLayers.js` (E11, 334) and `src/data/characterParts.js` (E10a).
@@ -285,7 +289,8 @@ A chat is a **session**. The assistant plans every session around the point wher
   3. **Sprites pass** (`characterParts.js` + `gearLayers.js` + ranged `sprites.js` edits).
   4. **World/battle canvas pass** (only if 1–3 are not enough; both canvases are >1,000 lines → one session each at most).
 - **Notes:** the vaguest of the three dump ideas — the real scope is "define the look, then apply it in layers". Phase 1 is what stops E14 (portraits), E8/E18 (props) and E16 from inventing a second look, so it should land **before E14**. Phases 2–4 are visual work → each needs a user `F5` check.
-- **New file:** `docs/STYLE_GUIDE.md`. **Touches (by phase):** `styles.css`; `sprites.js` + `src/data/*`; `worldCanvas.js` + `battleCanvas.js`.
+- **Progress (2026-12-16, Session 0):** **phase 1 ✅ shipped** — `docs/STYLE_GUIDE.md` written (D59): colour tokens (all 15 CSS tokens + the canvas ink/bone/shade ramps), sprite scale & layer order (32 × 40 world / 44 × 52 battle, armor → accessory → weapon, `paletteHash` rule), the **portrait contract for E14** (§3), typography, layout/chrome (incl. the known hard-coded `padding-top: 32px` that E20a replaces with `--combat-tab-h`), the full **tile-glyph ↔ art table**, the diorama/lighting rules (incl. "labels go in a post-pass"), UI component conventions, copy/naming, Do/Don't, and a *where the truth lives* index. **Phases 2–4 (UI tokens → sprites → canvases) remain open**, each its own session (D25). No version bump (docs-only).
+- **New file:** `docs/STYLE_GUIDE.md` ✅. **Touches (by phase):** `styles.css`; `sprites.js` + `src/data/*`; `worldCanvas.js` + `battleCanvas.js`.
 - **Depends on:** — (phase 1 needs nothing; phases 3–4 build on shipped E10a + E11). **Open decisions:** none (D25 answered 2026-12-16: `docs/STYLE_GUIDE.md` first, then UI tokens → sprites → canvases, each its own session; the style guide still lands before E14).
 
 ### E18 — Overworld & village interactables: objects layer (nodes, chests, traps) 🧭
@@ -321,6 +326,96 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **Touches:** `src/engine/sfx.js` (rewrite), `src/engine/music.js` (new), `src/main.js` (hooks), `src/ui/battleUI.js` (Dev Tools audio section), `index.html` (new script tag + `?v=`), `scripts/build-standalone.js` (per D30), `scripts/smoke-test.js` (block 9 extension + a music block), `assets/audio/` (new).
 - **Depends on:** E1 (✅ shipped). **Sequenced after E8** (user decision 2026-12-16 — E8 keeps `v0.7.0`). **Open decisions:** none (D30/D31/D32 answered 2026-12-16: ship `dist/assets/audio/*.ogg` beside the HTML; AI-generated BGM + jingles; Ogg Vorbis only).
 
+### E20a — Display modes & modal sizing + compact chrome 🧭 (Session 4, `v0.7.5-alpha.001`)
+
+- **Idea:** the chrome is too big and the stage too small — give the player **display modes** (compact chrome), size modals to the viewport, and stop the stage from clipping its own overlays.
+- **Grounded (2026-12-16):**
+  - `.app-shell { max-width: 1020px; padding: 10px 14px 16px; gap: 8px }` (`styles.css:41-49`) caps the whole game; there is **no** user-facing display/size control anywhere.
+  - One shared stage canvas `#battle-canvas` (`index.html:62`) is capped at **`max-height: 328px`** (`styles.css:1511-1519`) — on a desktop this leaves the stage tiny while the chrome below it stays large.
+  - The victory/defeat overlay lives **inside** `.stage-wrap`, which has **`overflow: hidden`** (`styles.css:540-544`); `.overlay-card` has no `max-height` and no scroll → the reward rows and buttons are **cut off** on desktop. (E27 fixes the overlay's own layout; E20a fixes the box it lives in.)
+  - **Menu tab overlap:** the collapsed top bar is `position: fixed` (`styles.css:260-270`) with a hard-coded `padding-top: 32px` on the content (`:256-258`), while the tab height is content-driven → the bar overlaps the first row.
+- **Locked (2026-12-16):**
+  - **D50 — chrome height token:** replace the hard-coded `32px` with a **`--combat-tab-h`** custom property measured from the real tab and written to `:root` — every offset derives from that one value instead of a magic number.
+- **New file:** `src/ui/viewMode.js` (`RPG.UI.ViewMode`) — owns the display-mode class on the `.app-shell` element, writes `--combat-tab-h`, persists the chosen mode (in `sinistral.settings.v1`, **not** in the save), and is a silent no-op in the smoke-test sandbox.
+- **Touches:** `styles.css` (appended rules + the token), `index.html` (the mode toggle + script tag + `?v=`), `src/main.js` (bind + re-measure on resize), `scripts/smoke-test.js` (new module in `coreScripts` + a helper assert).
+- **Depends on:** — ; **sequenced before E20b** (the canvas box is settled first).
+
+### E20b — HiDPI canvas backing store 🧭 (Session 5, `v0.7.6-alpha.001`)
+
+- **Idea:** the stage canvases are sized in CSS pixels, so on a HiDPI / retina display they are upscaled by the browser and the pixel art turns blurry.
+- **Grounded:** one shared stage canvas `#battle-canvas` (`index.html:62`) + the world canvas; sprites are drawn **nearest-neighbour** (`imageSmoothingEnabled = false`, `sprites.js:24`) and projected through `Camera25D.project` (`worldCanvas.js`), so the backing store must be `devicePixelRatio`-aware while staying **integer-scaled** (no smoothing, no fractional DPR) or the pixel art goes mushy.
+- **Touches:** `src/render/battleCanvas.js` + `src/render/worldCanvas.js` (resize / backing-store setup only — keep the diff tight, both files are >1,000 lines), `styles.css` (canvas box), `src/main.js` (DPR change listener), `scripts/smoke-test.js`.
+- **Depends on:** E20a (canvas box + display mode first). **Note:** E17 phase 4 (canvas pass) would also touch both files — do not bundle them into one session.
+
+### E21 — World labels (`_drawNamePlate` post-pass) 🧭 (Session 3, `v0.7.4-alpha.001`)
+
+- **Bug (2026-12-16):** the **Elcid Village** landmark banner is clipped by the mountain row. The banner is drawn **inside** `_drawOverworldLandmark` (`worldCanvas.js:1413-1427`, `bh = 16`, no `textBaseline` set) as part of that prop's own draw closure at `sortY` **182.8**, while the mountain row paints later at `sortY` **215.04** — so the hills land on top of the name.
+- **Locked fix (D54 — label post-pass):** a dedicated label pass — `_drawNamePlate` — that runs **after every prop**, with each banner **anchored above its art** (`G: 39`, `V: 43`, `D: 34` in `sc` units, plus a `5 * sc` gap above the sprite top) and `textBaseline` set explicitly. A landmark only **registers** its label (`{ label, wx, wy, ... }`); it never draws it.
+- **Touches:** `src/render/worldCanvas.js` (the three landmark closures + one post-pass — small), `scripts/smoke-test.js` (a light assert that the label list is populated for the overworld).
+- **Depends on:** — . **Style rule:** `docs/STYLE_GUIDE.md` §7.
+
+### E22 — Battle command icons + key badges 🧭 (Session 6) — ⚠ **spec re-derive at kick-off**
+
+- **Known (locked 2026-12-16):**
+  - **D53 — command icon + key badge:** each battle command button draws a **20 × 20 px icon in the left gutter** and shows its **keyboard shortcut as a badge chip** in the **top-right** corner of the button.
+  - Battle keyboard handling already exists: the **document** handler is `battleUI.js:278-355` (new bindings go there, after the modal guard at `:287`); `_handleBattleKeydown` (`battleUI.js:872`) currently bails unless `phase === "player_input"`.
+- **⚠ Spec gap:** the epic's full title/scope was locked in the 2026-12-16 planning chat but its wording is **not on disk** — re-derive it at kick-off (constraints: D53 + `docs/STYLE_GUIDE.md`; icons are inline SVG/HTML, no new asset files).
+
+### E23 — ⚠ spec to be re-derived at kick-off (Session 7)
+
+- **⚠ Spec gap:** epic locked 2026-12-16 in the planning chat; title, scope and decisions are **not on disk**. Position in the chain: session 7 (after E22, before E24). Re-derive at kick-off before editing anything; if it no longer makes sense by then, re-plan the chain with the user.
+
+### E24 — ⚠ spec to be re-derived at kick-off (Session 8)
+
+- **⚠ Spec gap:** epic locked 2026-12-16 in the planning chat; title, scope and decisions are **not on disk**. Position in the chain: session 8 (after E23, before E25). Re-derive at kick-off before editing anything.
+
+### E25 — ⚠ spec to be re-derived at kick-off (Session 9)
+
+- **⚠ Spec gap:** epic locked 2026-12-16 in the planning chat; title, scope and decisions are **not on disk**. Position in the chain: session 9 (after E24, before **E26 — Vendors**). Re-derive at kick-off before editing anything.
+
+### E26 — Vendors 🧭 (Session 10) — fully locked
+
+- **Idea:** a vendor the player can meet in the world and buy / sell from — the first use for gold.
+- **Locked (all 2026-12-16):**
+  - **D41 — Vendor currency:** `partyState.gold` — a plain integer, defaults to `0` in the rehydrate path, **no `SAVE_SCHEMA` bump** (defensive default only, per the `v0.7.0` save policy).
+  - **D42 — Price storage:** a `price` field on **each gear / item entry inside its own data file** (`src/data/gear.js` / `src/data/items.js`) — not a separate price table, not a catalog-side override.
+  - **D43 — Sell-back:** **50 % of `price`, rounded down**.
+  - **D44 — Vendor stock:** a **fixed catalogue per vendor, unlimited stock**, in a **new vendor data file** (`src/data/vendors.js`); nothing about stock is persisted.
+  - **D45 — Shop surface:** a **new shop modal** (`src/ui/shopUI.js`) opened by interacting with a **vendor character in the world** (an NPC `kind` branch in `interact()`).
+  - **D46 — Stock categories:** anything that carries a `price` — gear, consumables **and** resources; **each vendor's list decides** what it carries.
+  - **D47 — Vendor placement:** **one** vendor, in **Elcid Village** only.
+  - **D60 — Vendor greeting:** a greeting line on the **first visit only**, then straight into the shop.
+  - **D61 — Gold display:** in the **shop modal + the Bag window only** — **not** the top bar.
+  - **D62 — Greeting flag:** **transient** — it resets when leaving the instance and is **never saved**.
+- **Grounded:** NPCs are per-map `npcs[]` (`worldMaps.js:117-150` — Elcid has Selina `kind: "dialog"`, the Shop & Innkeeper `kind: "inn"`, Town Scout); `interact()` branches on `targetNpc.kind` (`worldEngine.js` `interact`); the bag is `partyState.bag`, validated against `RPG.Data.ITEMS` (`party.js` `getBagEntries` / bag add path); the shared catalogue is `RPG.Data.ITEM_CATALOG` (`src/data/itemCatalog.js`, a pure view over `GEAR` + `ITEMS`); durable party keys + the rehydrate fix-up live in `party.js` (`PARTY_DURABLE_KEYS` / `rehydrateParty`) — that is where `gold` gets its default.
+- **New files:** `src/data/vendors.js`, `src/ui/shopUI.js`. **Touches:** `src/data/gear.js` + `src/data/items.js` (`price`), `src/engine/party.js` (`gold` + defensive default + add/spend helpers), `src/data/worldMaps.js` (the vendor NPC in Elcid Village), `src/engine/worldEngine.js` (NPC `kind` branch → returns a `vendor` event), `src/main.js` (open the shop modal on that event), `src/ui/battleUI.js` (modal host delegation + the Bag window's gold line — keep `battleUI.js` growth minimal), `styles.css` (append shop rules), `index.html` (script tags + `?v=`), `scripts/smoke-test.js` (price coverage, 50 % sell floor, gold default from an old save, vendor stock ↔ catalog resolution).
+- **Depends on:** E9 ✅ (catalog), E10a ✅ (durable party keys). **No schema bump** (D41).
+
+### E27 — Victory overlay 2.0 + always-visible Leave Combat 🧭 (Session 2, `v0.7.3-alpha.001`)
+
+- **Bugs (2026-12-16):**
+  - The victory / defeat overlay is **clipped**: `#battle-overlay` sits inside `.stage-wrap`, which has `overflow: hidden` (`styles.css:540-544`), and `.overlay-card` has no `max-height` / scroll → the reward rows and the buttons are cut off (worst on desktop, where the battle canvas is capped at `max-height: 328px`, `styles.css:1511-1519`).
+  - There is **no always-visible Leave Combat control** while the victory state is showing — the player has to find a button that may be scrolled out of view.
+  - `Sfx.play("level_up")` is defined in `src/engine/sfx.js` but **has never been fired anywhere** — the reserved recipe has no call site yet.
+- **Locked (2026-12-16):**
+  - **D49 — victory keys:** the victory overlay is **keyboard-drivable** — its confirm/continue and leave actions get bindings in the existing **document** key handler (`battleUI.js:278-355`, after the modal guard `:287`); `_handleBattleKeydown` (`battleUI.js:872`) currently bails unless `phase === "player_input"`, so the victory phase needs its own branch. _(Exact key map: re-check against the handler at kick-off.)_
+  - **D51 — staggered auto-reveal:** reward rows reveal **one after another (~140 ms per row)** with an **EXP count-up** (and a gold flash once **E26 — Vendors** has added gold; before that, EXP only) instead of appearing all at once.
+  - The overlay must **fit or scroll** inside the viewport, and **Leave Combat** stays visible at all times in the victory state.
+  - Fire **`Sfx.play("level_up")`** when the EXP/level-up step is revealed.
+- **Touches:** `src/ui/battleUI.js` (overlay HTML, the key handler, reveal timing), `styles.css` (`.overlay-card` max-height + scroll; the `.stage-wrap` clipping is E20a's box), `src/main.js` (reward/EXP award hook where the reveal is driven), `scripts/smoke-test.js` (reveal order/timings + the level-up sound call site if testable headless).
+- **Depends on:** — ; **sequenced before E21** (Session 2).
+
+### E28 — Transition layer 🧭 (Session 11)
+
+- **Idea:** area changes and modal opens are instant cuts today — give them a short, gothic **transition layer**: a fade-to-black with a location name card on area transitions, and a fade + scale on modals.
+- **Grounded:** area changes are instant — `enterInstance` / `enterOverworld` swap `currentMap` and re-init the party chain (`worldEngine.js:180-247`); modals toggle a class in `battleUI.js`; the top bar already shows the map name in `#location-pill`.
+- **Locked (D52 — transition timings, 2026-12-16):**
+  - **Area transitions:** fade to black **250 ms out** → location **name card** → **200 ms in**.
+  - **Modals:** fade + scale **140 ms**.
+  - **`prefers-reduced-motion: reduce` → instant** (no animation at all).
+- **Touches:** `styles.css` (keyframes + a `prefers-reduced-motion` block), `index.html` (the overlay element), `src/main.js` (hook on the world loop's `enter_instance` / `exit_instance` events), `src/ui/battleUI.js` (modal open/close class — keep it to the toggle), `scripts/smoke-test.js`.
+- **Depends on:** — ; **last in the chain** (Session 11). **Note:** the transition lock (`transitionLock`, added in Session 0) already blocks input during an area change — E28 only adds the visuals.
+
 ## Open decisions
 
 - **D1** — ✅ answered (2026-12-16, base-first train): **E8 (Life Skills) keeps `v0.7.0`**; the endgame spine moves to `v0.7.x`.
@@ -349,6 +444,28 @@ A chat is a **session**. The assistant plans every session around the point wher
 - **D30** — ✅ answered (2026-12-16): **ship `dist/assets/audio/*.ogg` next to the HTML** — the release build drops the single-file ideal for audio (base64-inlining a 15–25 MB budget is not worth it).
 - **D31** — ✅ answered (2026-12-16): **AI-generated** for the rendered `.ogg`s (BGM + big jingles; S3 happens outside the repo); combat/UI SFX stay procedural in `sfx.js`.
 - **D32** — ✅ answered (2026-12-16): **Ogg Vorbis only** — no `.m4a` fallback; Safari/iOS < 18.4 gets silent BGM (documented in the README).
+- **D33–D40, D48** — ⚠ **locked 2026-12-16 in the planning chat, but the wording is not recorded on disk.** Nothing in the repo holds these nine entries; **re-derive each at the kick-off of the epic that needs it** and replace this block with the real text then. (D48 belongs to the **E20b — HiDPI canvas backing store** interview; the others to the bug-triage / interview pass that produced E20a–E28.) **Do not invent them.**
+- **D41 — Vendor currency** — ✅ answered (2026-12-16, E26): `partyState.gold`, a plain integer, defaults to `0` on rehydrate, **no `SAVE_SCHEMA` bump**.
+- **D42 — Price storage** — ✅ answered (2026-12-16, E26): a `price` field on each gear / item entry in its own data file (`gear.js` / `items.js`).
+- **D43 — Sell-back** — ✅ answered (2026-12-16, E26): **50 % of `price`, rounded down**.
+- **D44 — Vendor stock** — ✅ answered (2026-12-16, E26): a **fixed catalogue per vendor, unlimited stock**, in a **new vendor data file**; nothing about stock is persisted.
+- **D45 — Shop surface** — ✅ answered (2026-12-16, E26): a **new shop modal**, opened by interacting with a **vendor character in the world**.
+- **D46 — Stock categories** — ✅ answered (2026-12-16, E26): anything with a `price` — gear, consumables, resources; **each vendor's list decides**.
+- **D47 — Vendor placement** — ✅ answered (2026-12-16, E26): **one** vendor, **Elcid Village** only.
+- **D49 — Victory keys** — ✅ answered (2026-12-16, E27): the victory overlay is **keyboard-drivable** (confirm/continue + leave) through the existing document-level battle key handler (`battleUI.js:278-355`) — no second listener. _(Exact key letters: re-check against the handler at kick-off.)_
+- **D50 — Chrome height token** — ✅ answered (2026-12-16, E20a): replace the hard-coded `padding-top: 32px` with a **`--combat-tab-h`** custom property measured from the real tab (fixes the menu-tab overlap).
+- **D51 — Victory auto-reveal** — ✅ answered (2026-12-16, E27): reward rows **auto-reveal staggered (~140 ms per row)** with an **EXP count-up** (gold flash once E26 adds gold), not all at once.
+- **D52 — Transition timings** — ✅ answered (2026-12-16, E28): area transitions **fade to black 250 ms out → location name card → 200 ms in**; modals **fade + scale 140 ms**; **`prefers-reduced-motion: reduce` = instant**.
+- **D53 — Command icon + key badge** — ✅ answered (2026-12-16, E22): a **20 × 20 px icon in the left gutter** of each battle command button + its **keyboard shortcut as a badge chip** in the top-right corner.
+- **D54 — World label post-pass** — ✅ answered (2026-12-16, E21): labels/banners are drawn by a dedicated **`_drawNamePlate` pass after every prop**, anchored **above** the art (`G: 39`, `V: 43`, `D: 34` in `sc` units + a `5 * sc` gap) with `textBaseline` set — never inside a prop's own draw closure.
+- **D55 — Bust crop** — ✅ answered (2026-12-16, E14): hero portrait = the **20 × 20 top-centre block** of the down-facing world sprite, **×4 nearest-neighbour**, frame in **CSS** only.
+- **D56 — Portrait placement** — ✅ answered (2026-12-16, E14): the **party modal only** (roster rows) in E14.
+- **D57 — Session order** — ✅ answered (2026-12-16): **E14 — Hero portraits is Session 1** (first epic after Session 0); the rest of the chain follows as listed under *Session chain*.
+- **D58 — Companion portrait** — ✅ answered (2026-12-16, E14): the Companion card gets a **monster portrait through the same shared module** (`src/render/portraits.js`; `monsterPortraitHtml` moves out of `battleUI.js`).
+- **D59 — Style guide timing** — ✅ answered (2026-12-16): `docs/STYLE_GUIDE.md` phase 1 is written in **Session 0** (done — see E17).
+- **D60 — Vendor greeting** — ✅ answered (2026-12-16, E26): a greeting line on the **first visit only**, then straight into the shop.
+- **D61 — Gold display** — ✅ answered (2026-12-16, E26): in the **shop modal + the Bag window only**, **not** the top bar.
+- **D62 — Greeting flag** — ✅ answered (2026-12-16, E26): **transient** — resets when leaving the instance, **never saved**.
 
 ## Recommended order (chosen 2026-12-16: base mechanics first)
 
@@ -367,17 +484,39 @@ Base mechanics first: the two zero-decision foundations (E10a + E9) land in one 
 5. **`v0.7.x` — E3** spine (seeded RNG, `runState`, campaign gate, schema bump) — unblocks E4–E7 + E10b.
 6. **`v0.8.0` — E4 → E5** first playable Phenomena (10 floors, seeds, score, personal bests).
 7. **E10b** creator → **E6** hardcore / infinite death / loop closure → **E7** leaderboard once D4 is answered → **E13** skill trees once D17 is answered.
-8. **Last: E14** portraits + **E12** wiki/manual (regenerate the wiki per release) — with **E17** style bible before E14 (D25) and **E16** lore before E12 (D24).
+8. **E12** wiki/manual (regenerate the wiki per release) — with **E16** lore before E12 (D24). **E14 — Hero portraits** moved to the front of the chain (2026-12-16, D57) after **E17 phase 1** shipped in Session 0.
+
+### Session chain (locked 2026-12-16 — one epic per session)
+
+| Session | Epic | Version after | Status |
+|---|---|---|---|
+| 0 | Housekeeping — E3 layer A committed `9f1b1de`, portal **transition lock** + smoke block 4c, `docs/ROADMAP.md`, `docs/STYLE_GUIDE.md` (E17 phase 1) | `v0.7.1-alpha.001` (unchanged — no bump) | ✅ done (not yet `F5`-tested) |
+| 1 | **E14 — Hero portraits** | `v0.7.2-alpha.001` | ⬅ **next** |
+| 2 | **E27 — Victory overlay 2.0 + always-visible Leave Combat** | `v0.7.3-alpha.001` | 🧭 |
+| 3 | **E21 — World labels (`_drawNamePlate` post-pass)** | `v0.7.4-alpha.001` | 🧭 |
+| 4 | **E20a — Display modes & modal sizing + compact chrome** | `v0.7.5-alpha.001` | 🧭 |
+| 5 | **E20b — HiDPI canvas backing store** | `v0.7.6-alpha.001` | 🧭 |
+| 6 | **E22 — Battle command icons + key badges** ⚠ spec re-derive | patch +1 on ship | 🧭 |
+| 7 | **E23** ⚠ spec re-derive | patch +1 on ship | 🧭 |
+| 8 | **E24** ⚠ spec re-derive | patch +1 on ship | 🧭 |
+| 9 | **E25** ⚠ spec re-derive | patch +1 on ship | 🧭 |
+| 10 | **E26 — Vendors** (D41–D47, D60–D62 — fully locked) | patch +1 on ship | 🧭 |
+| 11 | **E28 — Transition layer** (D52) | patch +1 on ship | 🧭 |
+
+- **⚠ Re-derive before starting:** **E22–E25** titles/scopes and decisions **D33–D40 + D48** were locked in the 2026-12-16 planning chat but their wording is **not on disk** — re-derive them at the kick-off of the session that needs them (never invent them mid-session).
+- After session 11 the older backlog resumes: E3 layer B (`runState`), E19 S2/S3 (music), E4 → E5 (`v0.8.0`), E18, E10b, E6, E7, E13, E16, E12, E17 phases 2–4.
 
 ## Token map (why this order is cheap)
 
 - **Big files — keep out of scope unless visual work is requested:** `src/render/worldCanvas.js` 2158 · `src/render/battleCanvas.js` 1809 · `src/ui/battleUI.js` 1686 · `src/render/sprites.js` 1064 · `src/data/skills.js` 697.
 - **Cheap files — fine to read whole:** engine data/helper files (`saveManager.js` 200, `formulas.js` 174, `sfx.js`, `avatar.js`), `src/data/*` (except `skills.js`), `worldMaps.js` 280; **mid-size, read in ranges:** `src/main.js` 554 · `party.js` 723 · `battleEngine.js` 785 · `worldEngine.js` 797.
-- **Planned new files:** `src/engine/runState.js`, `src/engine/mapGen.js`, `src/data/caveTables.js`, `src/ui/runUI.js`, `src/render/portraits.js`, `src/ui/creatorUI.js`, `docs/STYLE_GUIDE.md` (E17 phase 1), `scripts/generate-wiki.js` (+ the generated `docs/WIKI.md`, `docs/USER_MANUAL.md`). (Shipped already: `src/engine/rng.js` (E3 layer A), `src/engine/sfx.js`, `src/data/lore.js`, `src/data/itemCatalog.js`, `src/data/characterParts.js`, `src/engine/avatar.js`, `src/render/gearLayers.js`, `src/data/lifeSkills.js`, `src/engine/lifeSkills.js`, `src/ui/skillsUI.js`. Not needed any more: `src/ui/loreUI.js` — D24 picked no Codex modal; `src/engine/music.js` is E19 S2.)
+- **Planned new files:** `src/engine/runState.js`, `src/engine/mapGen.js`, `src/data/caveTables.js`, `src/ui/runUI.js`, `src/render/portraits.js` (E14), `src/ui/viewMode.js` (E20a), `src/data/vendors.js` + `src/ui/shopUI.js` (E26), `src/ui/creatorUI.js`, `scripts/generate-wiki.js` (+ the generated `docs/WIKI.md`, `docs/USER_MANUAL.md`). (Shipped already: `docs/STYLE_GUIDE.md` (E17 phase 1, Session 0), `src/engine/rng.js` (E3 layer A), `src/engine/sfx.js`, `src/data/lore.js`, `src/data/itemCatalog.js`, `src/data/characterParts.js`, `src/engine/avatar.js`, `src/render/gearLayers.js`, `src/data/lifeSkills.js`, `src/engine/lifeSkills.js`, `src/ui/skillsUI.js`. Not needed any more: `src/ui/loreUI.js` — D24 picked no Codex modal; `src/engine/music.js` is E19 S2.)
 - **Per-epic chores:** new `<script>` tag in `index.html`; entry in `scripts/smoke-test.js` `coreScripts` (line 38); 1–2 asserts; `README.md` log line; a version bump = `node scripts/bump-version.js <tag> ["Codename"]` (rewrites `src/version.js` + every `?v=` spot — one per script tag + `styles.css`, 31 today — + the `version-tag` span in one go; the smoke test asserts them).
 - **Per-release chore (from E12):** `node scripts/generate-wiki.js` whenever `src/data/*` changes — Node-only, zero deps, no browser/`file://` impact.
 
 ## Session log
+
+- **2026-12-16 (Session 0 — housekeeping: E3 layer A commit + portal fix + roadmap + style guide)** — **No version bump** (stays `v0.7.1-alpha.001`; docs + a bug fix, no new feature). **(1)** `node scripts/smoke-test.js` PASS before any edit. **(2) E3 layer A committed as `9f1b1de`** — `src/engine/rng.js` (untracked until now) + `.clinerules`, `docs/ROADMAP.md`, `index.html`, `scripts/bump-version.js`, `scripts/smoke-test.js`, `src/engine/{battleEngine,formulas,lifeSkills,worldEngine}.js`, `src/main.js`; no bump. **(3) Portal ping-pong fixed** — committed as `b2f93af` — in `src/engine/worldEngine.js`: new **transient** `transitionLock` (0.30 s) + `transitionAwaitRelease`, `_armTransitionLock()` called at the end of `enterInstance` / `enterOverworld`, `_isMovementInputLocked(inputKeys)` asked once per `update()`; the keyboard/autoPath movement block is now `if (this.stepProgress >= 1 && !movementLocked)`. A direction key still held from the step that triggered a portal can no longer walk straight back through the door — the village spawn (10,10) sits directly above the `E` exit (10,11) and the overworld return (13,8) directly above the village portal (13,9). The lock is **never serialized** (transient state). Smoke-test **block 4c**: the lock arms on both enter paths, 30 frames of a held `down` move nothing, releasing clears the guard, and a fresh press still exits to `(13,8)`; the three existing `update(0.01, {down:true})` spots that step right after a programmatic enter now drain the lock first with `update(0.5, {})`. **(4) `docs/ROADMAP.md`:** new epics **E20a — Display modes & modal sizing + compact chrome**, **E20b — HiDPI canvas backing store**, **E21 — World labels (`_drawNamePlate` post-pass)**, **E22 — Battle command icons + key badges** (⚠ spec re-derive), **E23 / E24 / E25** (⚠ spec re-derive), **E26 — Vendors**, **E27 — Victory overlay 2.0 + always-visible Leave Combat**, **E28 — Transition layer**; decisions **D41–D47** + **D49–D62** recorded (D33–D40 and D48 flagged: *wording not on disk — re-derive at kick-off*, user decision this session); **E14 — Hero portraits** rewritten with **D55–D58**; **E17 phase 1 ✅**; the stale **E2 "Open decisions: D7"** line fixed; header **Next session: E14 — Hero portraits**; new ***Session chain*** table (sessions 1–11) under *Recommended order*; *Token map* new-file list refreshed. **(5) `docs/STYLE_GUIDE.md`** written (E17 phase 1, D59) — 195 lines, grounded with `file:line` refs. **(6)** Version unchanged — `src/version.js` stays `v0.7.1-alpha.001` (the locked chain gives Session 0 no bump). Not pushed; the portal fix is **not yet `F5`-tested** in the browser. **Next: Session 1 — E14 — Hero portraits** (`v0.7.2-alpha.001`).
 
 - **2026-12-16 (version tooling + E3 layer A)** — **Step 0:** E19 S1 committed as `4f930aa`. **Version numbers are now assistant-owned** (user decision — recorded in `.clinerules` + this file's *How to use*): the user never edits them; the assistant picks the bump + codename and does the whole pass. New **`scripts/bump-version.js <tag> ["Codename"]`** (zero deps): validates `vX.Y.Z-(alpha|beta).NNN`, rewrites all 7 fields of `src/version.js`, every `?v=` spot in `index.html` (one per `<script src>` tag + `styles.css`, count derived from the markup — **31 today**) and the `#version-tag` span; refuses to write if the counts don't match; idempotent. Smoke-test **block 1b** asserts every `?v=` + the span equal `RPG.VERSION.tag`. **Fixed `scripts/build-standalone.js`** — it read `src/version.js?v=…` as a filename (ENOENT) and its CSS regex missed the `?v=` link; now strips the query before reading and tolerates it (validated read-only; no release build run). Committed as `4d8ea50`; bump round-trip `0.7.1 → 0.7.2 → 0.7.1` verified byte-identical. **E3 layer A (uncommitted, no version bump, not yet `F5`-tested):** new `src/engine/rng.js` → `RPG.Rand = { seed, next, int, chance, isSeeded, unseed }` (mulberry32, FNV-1a tag hash, numeric seeds accepted, unseeded → `Math.random`); script tag before `formulas.js` (`index.html:185`); **15 call sites swapped** (`formulas.js:12,67` · `battleEngine.js:368,415,587,648,714,720,721,727` · `worldEngine.js:237,728,773,798`) + `RPG.Rand.next` passed at `worldEngine.js:598` and `main.js:180`; `lifeSkills.js:110,163` keeps `Math.random` only as the no-rng fallback; smoke-test **block 1c** (determinism, seed divergence, `int`/`chance` bounds, seeded damage replay). **E4 question answered:** the north rift opens onto **dungeon-style room/corridor blocks first**. `node scripts/smoke-test.js` PASS. **Next: E3 layer B** (`src/engine/runState.js`, `meta.runState` / `meta.campaignComplete` with defensive defaults, the north `ss` portal, Dev Tools "Open the Rift") → ships E3 as `v0.7.2-alpha.001` via `bump-version.js`.
 
