@@ -1958,7 +1958,80 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(RPG.Data.OBJECTS.chestLootTable.indexOf(seedRollA) >= 0, "E24: the seeded roll still comes from the shared table");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), the leader/avatar model and gear-on-sprites verified.");
+    // 17. Lore pass: glossary, canon + tie-ins (E25 / D24) — RPG.Data.LORE
+    var LORE = RPG.Data.LORE;
+    var getLore = RPG.Data.getLoreEntry;
+    var loreIds = Object.keys(LORE);
+    assert.ok(loreIds.length >= 15, "E25: the glossary carries at least 15 entries (got " + loreIds.length + ")");
+    loreIds.forEach(function (id) {
+      var e = LORE[id];
+      assert.strictEqual(e.id, id, "E25: LORE['" + id + "'] is keyed by its own id");
+      assert.ok(typeof e.name === "string" && e.name.length > 0, "E25: '" + id + "' has a name");
+      assert.ok(typeof e.kind === "string" && e.kind.length > 0, "E25: '" + id + "' has a kind");
+      assert.ok(typeof e.blurb === "string" && e.blurb.length >= 20, "E25: '" + id + "' has a blurb");
+      assert.strictEqual(getLore(id), e, "E25: getLoreEntry('" + id + "') returns the entry");
+      if (e.parent !== undefined) {
+        assert.ok(LORE[e.parent], "E25: '" + id + "' parent '" + e.parent + "' resolves to a LORE entry");
+        assert.notStrictEqual(e.parent, id, "E25: '" + id + "' is not its own parent");
+      }
+      // The parent chain must terminate (no cycles anywhere in the glossary).
+      var seenParents = {};
+      var cur = e;
+      var hops = 0;
+      while (cur && typeof cur.parent === "string" && hops < 20) {
+        assert.ok(!seenParents[cur.parent], "E25: the parent chain of '" + id + "' is acyclic");
+        seenParents[cur.parent] = true;
+        cur = LORE[cur.parent];
+        hops++;
+      }
+    });
+    ["world", "subcontinent", "cosmology", "site", "settlement", "relic", "faction", "blight", "figure", "hero"].forEach(function (kind) {
+      assert.ok(loreIds.some(function (id) { return LORE[id].kind === kind; }), "E25: the glossary covers kind '" + kind + "'");
+    });
+
+    // Heroes point at their own backstory entry.
+    var HEROES25 = RPG.Data.HEROES;
+    Object.keys(HEROES25).forEach(function (hid) {
+      var hero = HEROES25[hid];
+      assert.ok(typeof hero.lore === "string" && LORE[hero.lore], "E25: hero '" + hid + "' has a resolving lore key");
+      assert.strictEqual(LORE[hero.lore].kind, "hero", "E25: hero '" + hid + "' points at a hero lore entry");
+    });
+    var heroLoreKeys = Object.keys(HEROES25).map(function (hid) { return HEROES25[hid].lore; });
+    assert.strictEqual(new Set(heroLoreKeys).size, heroLoreKeys.length, "E25: each hero has its own lore entry");
+
+    // Gear points at the place / people it comes from.
+    var GEAR25 = RPG.Data.GEAR;
+    Object.keys(GEAR25).forEach(function (gid) {
+      assert.ok(typeof GEAR25[gid].lore === "string" && LORE[GEAR25[gid].lore], "E25: gear '" + gid + "' has a resolving lore key");
+    });
+
+    // Map sites point at their own entry.
+    assert.strictEqual(RPG.Data.OVERWORLD_MAP.lore, "tutorial_island", "E25: the overworld names its subcontinent lore entry");
+    Object.keys(RPG.Data.INSTANCES).forEach(function (iid) {
+      var site = RPG.Data.INSTANCES[iid];
+      assert.ok(typeof site.lore === "string" && LORE[site.lore], "E25: instance '" + iid + "' has a resolving lore key");
+      assert.strictEqual(LORE[site.lore].name, site.name.replace(/ \(1F\)$/, ""),
+        "E25: instance '" + iid + "' points at its own site entry");
+    });
+
+    // Skills-modal copy source (life skills) + the Sinistral Crystal node tie in too.
+    var LS25 = RPG.Data.LIFE_SKILLS;
+    LS25.SKILLS.forEach(function (sk) {
+      assert.ok(typeof sk.lore === "string" && LORE[sk.lore], "E25: life skill '" + sk.id + "' has a resolving lore key");
+    });
+    assert.strictEqual(LS25.NODES.X.lore, "sinistral_crystal", "E25: the crystal vein node names the Sinistral Crystal entry");
+
+    // Companion species keep their bestiary text and gain a glossary pointer.
+    var MON25 = RPG.Data.MONSTERS;
+    Object.keys(MON25).forEach(function (sid) {
+      assert.ok(typeof MON25[sid].loreId === "string" && LORE[MON25[sid].loreId], "E25: species '" + sid + "' has a resolving loreId");
+      assert.ok(typeof MON25[sid].lore === "string" && MON25[sid].lore.length > 0, "E25: species '" + sid + "' keeps its bestiary text");
+    });
+    assert.ok(/phenomena/i.test(MON25.wayay.lore) && /noumena/i.test(MON25.wayay.lore),
+      "E25: Wayay's bestiary text keeps quoting the cosmology vocabulary");
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

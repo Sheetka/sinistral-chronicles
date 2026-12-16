@@ -16,6 +16,7 @@
     {
       id: "woodcutting",
       name: "Woodcutting",
+      lore: "whispering_woods",
       where: "Oak Trees (O) — Whispering Woods & Elcid Village",
       itemId: "oak_log",
       rareItemId: "amber_resin"
@@ -23,6 +24,7 @@
     {
       id: "mining",
       name: "Mining",
+      lore: "sinistral_peak",
       where: "Copper Veins (C) — Whispering Woods & Sinistral Peak · Crystal Veins (X) — Sinistral Peak",
       itemId: "copper_ore",
       rareItemId: "rough_gem"
@@ -30,6 +32,7 @@
     {
       id: "fishing",
       name: "Fishing",
+      lore: "elcid_village",
       where: "Fishing Spots (F) — Elcid Village river & Whispering Woods bridge",
       itemId: "river_trout",
       rareItemId: "pale_carp"
@@ -65,6 +68,7 @@
     X: {
       glyph: "X",
       name: "Sinistral Crystal Vein",
+      lore: "sinistral_crystal",
       skillId: "mining",
       action: "Mining",
       cycle: 3.5,

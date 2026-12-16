@@ -51,6 +51,7 @@
   RPG.Data.MONSTERS = {
     wayay: {
       id: "wayay",
+      loreId: "companion_rift",
       name: "Wayay",
       role: "Phantom",
       title: "Phantom of the Threshold",
@@ -83,6 +84,7 @@
 
     blighted_carrion: {
       id: "blighted_carrion",
+      loreId: "sinistral_blight",
       name: "Blighted Carrion",
       role: "Blight",
       title: "Rotting Mire-Slime",
@@ -105,6 +107,7 @@
 
     skeletal_revenant: {
       id: "skeletal_revenant",
+      loreId: "sinistral_blight",
       name: "Skeletal Revenant",
       role: "Reaver",
       title: "Restless Bone-Bound",
@@ -127,6 +130,7 @@
 
     blightwing_wraith: {
       id: "blightwing_wraith",
+      loreId: "sinistral_blight",
       name: "Blightwing Wraith",
       role: "Wraith",
       title: "Stormsick Shade",
@@ -149,6 +153,7 @@
 
     ossuary_behemoth: {
       id: "ossuary_behemoth",
+      loreId: "ancient_cave",
       name: "Ossuary Behemoth",
       role: "Colossus",
       title: "Walking Ossuary",
@@ -171,6 +176,7 @@
 
     hollow_sovereign: {
       id: "hollow_sovereign",
+      loreId: "hollow_sovereign",
       name: "Hollow Sovereign",
       role: "Sovereign",
       title: "Dread-Lord of the Peak",
