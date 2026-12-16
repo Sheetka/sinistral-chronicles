@@ -16,13 +16,15 @@ fs.mkdirSync(distDir, { recursive: true });
 
 var html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 var css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
-html = html.replace(/<link\s+rel="stylesheet"\s+href="styles\.css"\s*\/?>/, function () {
+html = html.replace(/<link\s+rel="stylesheet"\s+href="styles\.css(?:\?[^"]*)?"\s*\/?>/, function () {
   return "<style>\n" + css + "\n</style>";
 });
 
 var inlinedCount = 0;
 html = html.replace(/<script\s+src="([^"]+)"><\/script>/g, function (_, relPath) {
-  var code = fs.readFileSync(path.join(root, relPath), "utf8").replace(/<\/script>/gi, "<\\/script>");
+  // index.html cache-busters every script with ?v=<tag>; the file on disk has no query.
+  var filePath = relPath.split("?")[0];
+  var code = fs.readFileSync(path.join(root, filePath), "utf8").replace(/<\/script>/gi, "<\\/script>");
   inlinedCount += 1;
   return '<script data-src="' + relPath + '">\n' + code + "\n</script>";
 });

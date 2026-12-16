@@ -71,6 +71,27 @@ var RPG = sandbox.RPG;
 assert.ok(RPG.VERSION && typeof RPG.VERSION.tag === "string", "RPG.VERSION.tag should exist");
 assert.match(RPG.VERSION.tag, /^v\d+\.\d+\.\d+-(alpha|beta)\.\d{3}$/, "Version tag must match vX.Y.Z-(alpha|beta).NNN");
 
+// 1b. Version consistency guard (assistant-owned bumps - see .clinerules):
+// every ?v= cache-buster in index.html + the visible #version-tag span must
+// equal RPG.VERSION.tag, so a forgotten spot fails here instead of shipping.
+(function () {
+  var html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  var queryValue = RPG.VERSION.tag.replace(/^v/, "");
+  var vValues = [];
+  html.replace(/\?v=([^"']*)/g, function (all, value) {
+    vValues.push(value);
+    return all;
+  });
+  assert.strictEqual(vValues.length, 30, "index.html should have 30 ?v= spots (29 scripts + styles.css)");
+  vValues.forEach(function (v) {
+    assert.strictEqual(v, queryValue, "every ?v= spot must equal RPG.VERSION.tag without the leading v (" + RPG.VERSION.tag + ")");
+  });
+  var span = /<span\s+id="version-tag"[^>]*>([^<]*)<\/span>/.exec(html);
+  assert.ok(span, "index.html should render a visible #version-tag span");
+  assert.strictEqual(span[1], RPG.VERSION.tag, "#version-tag span must equal RPG.VERSION.tag");
+})();
+
+
 // 2. Party state, starter companion Wayay in the 5th Monster slot, & Global Bag
 var party = RPG.Engine.Party.createInitialPartyState();
 assert.strictEqual(party.activeIds.length, 4, "Should start with 4 active heroes");
