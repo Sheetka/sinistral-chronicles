@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+"use strict";
+
+var fs = require("fs");
+var path = require("path");
+var vm = require("vm");
+
+var root = path.resolve(__dirname, "..");
+var sb = { window: {}, RPG: {} };
+sb.window = sb;
+vm.runInNewContext(fs.readFileSync(path.join(root, "src/version.js"), "utf8"), sb);
+var versionTag = (sb.RPG.VERSION && sb.RPG.VERSION.tag) || "dev";
+
+var distDir = path.join(root, "dist");
+fs.mkdirSync(distDir, { recursive: true });
+
+var html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+var css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+html = html.replace(/<link\s+rel="stylesheet"\s+href="styles\.css"\s*\/?>/, function () {
+  return "<style>\n" + css + "\n</style>";
+});
+
+var inlinedCount = 0;
+html = html.replace(/<script\s+src="([^"]+)"><\/script>/g, function (_, relPath) {
+  var code = fs.readFileSync(path.join(root, relPath), "utf8").replace(/<\/script>/gi, "<\\/script>");
+  inlinedCount += 1;
+  return '<script data-src="' + relPath + '">\n' + code + "\n</script>";
+});
+
+var outName = "sinistral-chronicles-" + versionTag + ".html";
+var outPath = path.join(distDir, outName);
+fs.writeFileSync(outPath, html, "utf8");
+console.log("[build-standalone] Built " + path.relative(root, outPath) + " (" + Buffer.byteLength(html, "utf8") + " bytes, " + inlinedCount + " scripts inlined).");

@@ -111,6 +111,9 @@
       }
     }
 
+    // 3. Draw tap/click destination highlight & subtle tile path breadcrumbs
+    this._drawTapPathOverlay(ctx, world, ts);
+
     // 4. Debug View tile overlay (grid lines, collision blocks, wild encounter areas)
     if (isDebug) {
       this._drawDebugTileOverlay(ctx, world, m, ts);
@@ -826,6 +829,38 @@
     ctx.fillStyle = "#94a3b8";
     ctx.textAlign = "right";
     ctx.fillText("[E / Space] Close", pad + w - 12, y + h - 10);
+    ctx.restore();
+  };
+
+  TileWorldCanvasRenderer.prototype._drawTapPathOverlay = function (ctx, world, ts) {
+    ctx.save();
+    var tiles = world.autoPathTiles || [];
+    if (tiles.length > 0) {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.55)";
+      for (var i = 0; i < tiles.length; i++) {
+        var pt = tiles[i];
+        var cx = (pt.tx + 0.5) * ts;
+        var cy = (pt.ty + 0.5) * ts;
+        ctx.beginPath();
+        ctx.arc(cx, cy, i === tiles.length - 1 ? 4.2 : 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      var last = tiles[tiles.length - 1];
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(last.tx * ts + 2, last.ty * ts + 2, ts - 4, ts - 4);
+    }
+
+    if (world.tapIndicator) {
+      var ti = world.tapIndicator;
+      var alpha = Math.min(1, ti.timer * 2.2);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.strokeStyle = ti.kind === "blocked" ? "#f87171" : "#fde047";
+      ctx.fillStyle = ti.kind === "blocked" ? "rgba(239, 68, 68, 0.22)" : "rgba(250, 204, 21, 0.16)";
+      ctx.lineWidth = 2;
+      ctx.fillRect(ti.tx * ts + 2, ti.ty * ts + 2, ts - 4, ts - 4);
+      ctx.strokeRect(ti.tx * ts + 2, ti.ty * ts + 2, ts - 4, ts - 4);
+    }
     ctx.restore();
   };
 

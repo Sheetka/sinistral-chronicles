@@ -72,8 +72,13 @@
   GameApp.prototype._bindCanvasInput = function (canvas) {
     var self = this;
 
-    canvas.addEventListener("click", function (e) {
+    canvas.addEventListener("pointerdown", function (e) {
       if (self.ui.isAnyModalOpen()) return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      if (e.pointerType === "touch") {
+        e.preventDefault();
+      }
+
       var rect = canvas.getBoundingClientRect();
       var scaleX = canvas.width / rect.width;
       var scaleY = canvas.height / rect.height;
@@ -90,6 +95,7 @@
         var tile = self.worldRenderer.getTileAtPoint(cx, cy, self.world);
         if (tile) {
           self.world.setTileWalkTarget(tile.tx, tile.ty);
+          self.ui.renderAll();
         }
         return;
       }

@@ -67,9 +67,9 @@ assert.strictEqual(party.activeIds.length, 4, "Should start with 4 active heroes
 assert.strictEqual(party.companionMonster, null, "5th Companion Monster slot should be initialized to null");
 assert.ok(RPG.Engine.Party.getBagEntries(party).length >= 3, "Global Bag should start with starter provisions");
 
-party.roster.maxim.hp = 40;
+party.roster.kael.hp = 40;
 var usedItem = RPG.Engine.Party.useBagItem(party, "healing_herb");
-assert.ok(usedItem && party.roster.maxim.hp > 40, "Using Healing Herb from Global Bag should heal party");
+assert.ok(usedItem && party.roster.kael.hp > 40, "Using Healing Herb from Global Bag should heal party");
 
 // 3. Battle engine pure combat test
 var engine = new RPG.Engine.BattleEngine(party, RPG.Data.ENCOUNTERS[0]);
@@ -104,14 +104,37 @@ var world = new RPG.Engine.TileWorldEngine(party);
 assert.strictEqual(world.areaType, "overworld", "Should start on the Overworld");
 assert.strictEqual(world.partyChain.length, 4, "Should track 4 single-file party followers");
 
-// Walk south onto the 2-tile Elcid Village portal (spawn is (13,8), village is (13..14, 9))
+// Test multi-step tap/click BFS pathing (e.g. 2 tiles up and 1 tile left from spawn (13,8) -> (12,6))
+world.safeSteps = 10;
+var okPath = world.setTileWalkTarget(12, 6);
+assert.strictEqual(okPath, true, "Tap-to-walk should compute multi-step 4-directional path");
+assert.strictEqual(world.autoPath.length, 3, "2 up + 1 left should be a 3-step tile path");
+for (var s = 0; s < 3; s++) {
+  world.update(0.01, {});
+  world.update(0.2, {});
+}
+assert.strictEqual(world.getLeader().tx, 12, "Leader should reach target tx=12");
+assert.strictEqual(world.getLeader().ty, 6, "Leader should reach target ty=6");
+
+// Reset to spawn and walk south onto the 2-tile Elcid Village portal
+world.enterOverworld(RPG.Data.OVERWORLD_MAP.spawn);
 world.update(0.01, { down: true });
 var enterEv = world.update(0.2, {});
 assert.ok(enterEv && enterEv.type === "enter_instance" && enterEv.instanceId === "instance_elcid", "Stepping onto 2-tile village should enter Elcid Village");
 assert.strictEqual(world.areaType, "instance", "Should now be inside Elcid Village instance");
 assert.ok(world.npcs.length >= 2, "Elcid Village should have NPCs");
 
-// Test exiting back to Overworld by stepping south onto 'E' tile (spawn (10,10) -> (10,11))
+// Test tapping Villager Claire from afar -> walks adjacent and auto-opens dialogue
+var claire = world.npcs[0];
+assert.strictEqual(world.setTileWalkTarget(claire.tx, claire.ty), true, "Tapping NPC should path adjacent");
+for (var k = 0; k < 20 && !world.activeDialog; k++) {
+  world.update(0.01, {});
+  world.update(0.2, {});
+}
+assert.ok(world.activeDialog && world.activeDialog.speaker === claire.name, "Arriving at tapped NPC should auto-interact");
+
+// Test exiting back to Overworld by stepping south onto 'E' tile
+world.enterInstance("instance_elcid");
 world.update(0.01, { down: true });
 var exitEv = world.update(0.2, {});
 assert.ok(exitEv && exitEv.type === "exit_instance", "Stepping onto exit tile should return to Overworld");
@@ -125,11 +148,11 @@ var m0 = world.monsters[0];
 assert.ok(["up", "down", "left", "right"].indexOf(m0.facing) !== -1, "Monster should have directional facing");
 
 // Test wild area random battle roll on Overworld tall grass
-world.enterOverworld({ tx: 16, ty: 8 }); // 'g' wild tall grass
+world.enterOverworld({ tx: 16, ty: 8 });
 world.safeSteps = 0;
 sandbox.Math.random = function () { return 0.01; };
 world.update(0.01, { right: true });
 var wildEv = world.update(0.2, {});
 assert.ok(wildEv && wildEv.type === "battle" && wildEv.source === "wild", "Walking in wild tall grass should trigger manual random battle");
 
-console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") — pure combat, Global Bag, 2-tile village portal, wild areas, and tile-grid instances verified.");
+console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") — Kael roster, pure combat, Global Bag, tap-to-walk BFS, 2-tile village, wild areas, and instances verified.");

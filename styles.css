@@ -213,10 +213,14 @@ html, body {
   border-top-right-radius: 0;
   border-top: none;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-  transform: translateY(-105%);
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-width: 0;
+  overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: transform 0.18s ease, opacity 0.16s ease;
+  transition: max-height 0.18s ease, opacity 0.16s ease, padding 0.18s ease;
 }
 
 .app-shell.mode-battle .combat-bar-handle {
@@ -224,18 +228,19 @@ html, body {
   align-items: center;
   gap: 6px;
   pointer-events: auto;
-  margin-top: -54px;
-  padding: 3px 14px 4px;
+  margin-top: 0;
+  padding: 4px 14px 5px;
   border-radius: 0 0 8px 8px;
   border: 1px solid var(--border-hi);
   border-top: none;
-  background: rgba(17, 24, 39, 0.94);
+  background: rgba(17, 24, 39, 0.96);
   color: #e2e8f0;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-  transition: margin-top 0.18s ease, background 0.12s, border-color 0.12s;
+  transition: background 0.12s, border-color 0.12s;
 }
 
 .app-shell.mode-battle .combat-bar-handle:hover {
@@ -255,14 +260,16 @@ html, body {
 /* Hovering the protruding handle OR toggling pinned via Tab expands the full Main Bar */
 .app-shell.mode-battle .main-bar-shell:hover .main-bar,
 .app-shell.mode-battle .main-bar-shell.is-expanded .main-bar {
-  transform: translateY(0);
+  max-height: 110px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-width: 1px;
   opacity: 1;
   pointer-events: auto;
 }
 
 .app-shell.mode-battle .main-bar-shell:hover .combat-bar-handle,
 .app-shell.mode-battle .main-bar-shell.is-expanded .combat-bar-handle {
-  margin-top: 0;
   border-color: var(--accent);
 }
 
@@ -452,6 +459,10 @@ select, button {
   width: 100%;
   height: auto;
   image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Party Status Cards */

@@ -82,7 +82,7 @@
     gearUidCounter = 1;
     var state = {
       roster: {},
-      activeIds: ["maxim", "selan", "guy", "tia"],
+      activeIds: ["kael", "lyra", "torin", "vesper"],
       companionMonster: null, // Reserved 5th party slot (4 Heroes + 1 Catchable Monster, unlocked via Catching skill)
       monsterStable: [],
       inventory: [],

@@ -27,7 +27,10 @@
 
     // 4-slot single-file caterpillar party chain
     this.partyChain = [];
-    this.autoPath = []; // Optional BFS tile path for click-to-walk
+    this.autoPath = []; // 4-directional BFS directions for tap/click-to-walk
+    this.autoPathTiles = []; // Matching { tx, ty } coordinates for visual path feedback
+    this.tapIndicator = null; // { tx, ty, kind: "walk"|"blocked", timer }
+    this.pendingInteract = null; // { tx, ty } auto-interact upon arrival
 
     // Active instance entities
     this.npcs = [];
@@ -40,8 +43,8 @@
     this.log = [];
 
     this._initPartyChain(this.currentMap.spawn.tx, this.currentMap.spawn.ty, "down");
-    this._addLog("Arrived on " + this.currentMap.name + ". Use WASD/Arrows or click tiles to travel.", "round");
-    this._addLog("Step onto Elcid Village, Whispering Woods, or Sinistral Tower — or walk wild terrain for random battles.", "normal");
+    this._addLog("Arrived on " + this.currentMap.name + ". Tap/click any tile or use WASD/Arrows to travel.", "round");
+    this._addLog("Step onto Elcid Village, Whispering Woods, or Sinistral Peak — or walk wild terrain for random battles.", "normal");
   }
 
   TileWorldEngine.prototype._initPartyChain = function (tx, ty, facing) {
@@ -58,6 +61,8 @@
     }
     this.stepProgress = 1;
     this.autoPath = [];
+    this.autoPathTiles = [];
+    this.pendingInteract = null;
   };
 
   TileWorldEngine.prototype._addLog = function (text, tone) {
@@ -255,38 +260,78 @@
     this.activeDialog = null;
   };
 
-  // Click-to-walk BFS pathfinding on the strict 4-directional tile grid
+  // Instinctive tap/click-to-walk BFS pathfinding on the strict 4-directional tile grid
   TileWorldEngine.prototype.setTileWalkTarget = function (targetTx, targetTy) {
     var m = this.currentMap;
-    if (targetTx < 0 || targetTx >= m.cols || targetTy < 0 || targetTy >= m.rows) return;
+    if (targetTx < 0 || targetTx >= m.cols || targetTy < 0 || targetTy >= m.rows) return false;
     var leader = this.getLeader();
-    if (leader.tx === targetTx && leader.ty === targetTy) return;
+    this.pendingInteract = null;
 
-    // If clicking an NPC directly, walk adjacent to them and auto-interact if already adjacent
+    // Tapping the tile you're already standing on triggers interact (or closes dialog)
+    if (leader.tx === targetTx && leader.ty === targetTy) {
+      this.autoPath = [];
+      this.autoPathTiles = [];
+      return false;
+    }
+
+    var destTx = targetTx;
+    var destTy = targetTy;
+    var interactTarget = null;
+
+    // 1. Check if user tapped an NPC -> walk adjacent and auto-interact on arrival
     for (var n = 0; n < this.npcs.length; n++) {
       var npc = this.npcs[n];
       if (npc.tx === targetTx && npc.ty === targetTy) {
-        var dist = Math.abs(leader.tx - npc.tx) + Math.abs(leader.ty - npc.ty);
-        if (dist === 1) {
+        var npcDist = Math.abs(leader.tx - npc.tx) + Math.abs(leader.ty - npc.ty);
+        if (npcDist === 1 && this.stepProgress >= 1) {
+          this.autoPath = [];
+          this.autoPathTiles = [];
           this._faceToward(leader, npc.tx, npc.ty);
           this.interact();
-          return;
+          return true;
         }
-        // Pick nearest walkable neighbor of NPC
-        var adj = this._findBestAdjacentWalkable(npc.tx, npc.ty, leader.tx, leader.ty);
-        if (adj) {
-          targetTx = adj.tx;
-          targetTy = adj.ty;
+        var adjNpc = this._findBestAdjacentWalkable(npc.tx, npc.ty, leader.tx, leader.ty);
+        if (adjNpc) {
+          destTx = adjNpc.tx;
+          destTy = adjNpc.ty;
+          interactTarget = { tx: npc.tx, ty: npc.ty };
         } else {
-          return;
+          this.tapIndicator = { tx: targetTx, ty: targetTy, kind: "blocked", timer: 0.38 };
+          return false;
+        }
+        break;
+      }
+    }
+
+    // 2. Check if user tapped a resource placeholder (Tree 'O' or Ore 'C') in an Instance
+    if (!interactTarget && this.areaType === "instance") {
+      var tappedCh = this.getTileChar(targetTx, targetTy);
+      if (tappedCh === "O" || tappedCh === "C") {
+        var resDist = Math.abs(leader.tx - targetTx) + Math.abs(leader.ty - targetTy);
+        if (resDist === 1 && this.stepProgress >= 1) {
+          this.autoPath = [];
+          this.autoPathTiles = [];
+          this._faceToward(leader, targetTx, targetTy);
+          this.interact();
+          return true;
+        }
+        var adjRes = this._findBestAdjacentWalkable(targetTx, targetTy, leader.tx, leader.ty);
+        if (adjRes) {
+          destTx = adjRes.tx;
+          destTy = adjRes.ty;
+          interactTarget = { tx: targetTx, ty: targetTy };
         }
       }
     }
 
-    if (!this.isTileWalkable(targetTx, targetTy)) return;
+    if (!this.isTileWalkable(destTx, destTy)) {
+      this.tapIndicator = { tx: targetTx, ty: targetTy, kind: "blocked", timer: 0.38 };
+      return false;
+    }
 
+    // BFS shortest 4-directional grid path (e.g. 2 tiles up + 1 tile left around obstacles)
     var startKey = leader.tx + "," + leader.ty;
-    var goalKey = targetTx + "," + targetTy;
+    var goalKey = destTx + "," + destTy;
     var queue = [{ tx: leader.tx, ty: leader.ty }];
     var cameFrom = {};
     cameFrom[startKey] = null;
@@ -312,20 +357,29 @@
         var nk = nx + "," + ny;
         if (cameFrom[nk] !== undefined) continue;
         if (!this.isTileWalkable(nx, ny)) continue;
-        cameFrom[nk] = { prev: ck, dir: dirs[d].dir };
+        cameFrom[nk] = { prev: ck, dir: dirs[d].dir, tx: nx, ty: ny };
         queue.push({ tx: nx, ty: ny });
       }
     }
 
-    if (!found) return;
+    if (!found) {
+      this.tapIndicator = { tx: targetTx, ty: targetTy, kind: "blocked", timer: 0.38 };
+      return false;
+    }
 
     var path = [];
+    var tiles = [];
     var trace = goalKey;
     while (trace !== startKey && cameFrom[trace]) {
       path.unshift(cameFrom[trace].dir);
+      tiles.unshift({ tx: cameFrom[trace].tx, ty: cameFrom[trace].ty });
       trace = cameFrom[trace].prev;
     }
     this.autoPath = path;
+    this.autoPathTiles = tiles;
+    this.pendingInteract = interactTarget;
+    this.tapIndicator = { tx: targetTx, ty: targetTy, kind: "walk", timer: 0.75 };
+    return true;
   };
 
   TileWorldEngine.prototype._findBestAdjacentWalkable = function (tx, ty, fromTx, fromTy) {
@@ -608,6 +662,11 @@
   TileWorldEngine.prototype.update = function (dt, inputKeys) {
     this.time += dt;
 
+    if (this.tapIndicator) {
+      this.tapIndicator.timer -= dt;
+      if (this.tapIndicator.timer <= 0) this.tapIndicator = null;
+    }
+
     this.toasts = this.toasts.filter(function (t) {
       t.age += dt;
       return t.age < t.duration;
@@ -619,10 +678,22 @@
       if (this.stepProgress >= 1) {
         var stepEvent = this._onStepComplete();
         if (stepEvent) return stepEvent;
+
+        // If tap-walking to an NPC/resource finished, automatically face & interact
+        if (this.autoPath.length === 0 && this.pendingInteract) {
+          var pi = this.pendingInteract;
+          this.pendingInteract = null;
+          var ldr = this.getLeader();
+          if (Math.abs(ldr.tx - pi.tx) + Math.abs(ldr.ty - pi.ty) === 1) {
+            this._faceToward(ldr, pi.tx, pi.ty);
+            var interEv = this.interact();
+            if (interEv) return interEv;
+          }
+        }
       }
     }
 
-    // If idle on a tile, read directional input or next BFS auto-walk step
+    // If idle on a tile, read optional keyboard input or next BFS tap/click step
     if (this.stepProgress >= 1) {
       var wantedDir = null;
       if (inputKeys) {
@@ -634,10 +705,13 @@
 
       if (wantedDir) {
         this.autoPath = [];
+        this.autoPathTiles = [];
+        this.pendingInteract = null;
         var moveEvent = this._tryStartStep(wantedDir);
         if (moveEvent) return moveEvent;
       } else if (this.autoPath.length > 0) {
         var nextDir = this.autoPath.shift();
+        if (this.autoPathTiles.length > 0) this.autoPathTiles.shift();
         var autoEvent = this._tryStartStep(nextDir);
         if (autoEvent) return autoEvent;
       }

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 3,
-    patch: 0,
+    patch: 1,
     stage: "alpha",
     build: "001",
-    codename: "Tile-Grid Overworld, Instances & Directional Sprites",
-    tag: "v0.3.0-alpha.001",
-    label: "v0.3.0-alpha.001 (Alpha)"
+    codename: "Instinctive Tap & Click Tile Navigation",
+    tag: "v0.3.1-alpha.001",
+    label: "v0.3.1-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

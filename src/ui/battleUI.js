@@ -13,7 +13,7 @@
     this.app = app;
     this.menuMode = "root"; // "root" | "magic" | "ip" | "target"
     this.pendingAction = null;
-    this.selectedRosterHeroId = "maxim";
+    this.selectedRosterHeroId = "kael";
     this.combatBarPinned = false;
 
     this.els = {

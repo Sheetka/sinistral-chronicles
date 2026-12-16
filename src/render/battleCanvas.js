@@ -113,7 +113,9 @@
       var u = engine.getUnit(ev.unitId);
       if (u) {
         var anim = this._ensureAnim(ev.unitId);
-        anim.offsetY = u.side === "hero" ? -28 : 24;
+        // Diagonal lunge: heroes bottom-left -> top-right; enemies top-right -> bottom-left
+        anim.offsetX = u.side === "hero" ? 26 : -26;
+        anim.offsetY = u.side === "hero" ? -18 : 18;
       }
     } else if (ev.type === "vfx") {
       var targets = ev.targetIds || [];
@@ -188,20 +190,25 @@
     if (!unit) return null;
 
     if (unit.side === "enemy") {
+      // Enemy party anchored top-right in a clean diagonal tactical spread
       var enemies = engine.getEnemies();
       var count = enemies.length;
-      var spacing = count <= 2 ? 220 : 195;
-      var startX = this.width / 2 - ((count - 1) * spacing) / 2;
-      var x = startX + unit.slotIndex * spacing;
-      var y = unit.isBoss ? 158 : 178 + (unit.slotIndex % 2 === 1 ? -14 : 6);
+      var spacingX = count <= 2 ? 148 : 128;
+      var rightEdge = this.width - 110;
+      var startX = rightEdge - (count - 1) * spacingX;
+      var x = startX + unit.slotIndex * spacingX;
+      var y = unit.isBoss
+        ? 152
+        : 162 + unit.slotIndex * 22;
       return { x: x, y: y };
     } else {
+      // Hero party anchored bottom-left in a clean diagonal tactical spread
       var heroes = engine.getHeroes();
       var hCount = heroes.length;
-      var hSpacing = 175;
-      var hStartX = this.width / 2 - ((hCount - 1) * hSpacing) / 2;
-      var hx = hStartX + unit.slotIndex * hSpacing;
-      var hy = 354;
+      var hSpacingX = hCount <= 2 ? 128 : 108;
+      var hStartX = 104;
+      var hx = hStartX + unit.slotIndex * hSpacingX;
+      var hy = 316 + unit.slotIndex * 20;
       return { x: hx, y: hy };
     }
   };
