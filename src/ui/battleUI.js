@@ -995,17 +995,24 @@
     var heroIds = Object.keys(ps.roster);
 
     var rosterHtml = "";
+    var leaderId = RPG.Engine.Party.getLeaderId(ps);
+    var leaderLocked = RPG.Engine.Party.isLeaderLocked(ps);
     heroIds.forEach(function (hid) {
       var h = ps.roster[hid];
       var isActive = ps.activeIds.indexOf(hid) !== -1;
+      var isLeader = isActive && leaderId === hid; // D15: Character 1 = leader = activeIds[0]
+      var leaderBadge = isLeader
+        ? ' <span class="leader-badge" title="' + (leaderLocked ? "Campaign leader — locked to Character 1" : "Party leader — Character 1 (reassignable)") + '">★ Leader</span>'
+        : "";
+      var toggleDisabled = inCombat || (isLeader && leaderLocked); // a locked leader cannot leave slot 1
       var isSel = self.selectedRosterHeroId === hid;
       rosterHtml +=
         '<div class="roster-item ' + (isSel ? "is-selected" : "") + '" data-select-hero="' + hid + '">' +
-          '<div>' +
-            '<strong>' + escapeHtml(h.name) + "</strong>" +
+          "<div>" +
+            "<strong>" + escapeHtml(h.name) + "</strong>" + leaderBadge +
             '<div class="roster-sub">Lv ' + h.level + " · " + escapeHtml(h.role) + " · HP " + h.hp + "</div>" +
           "</div>" +
-          '<button class="toggle-party-btn ' + (isActive ? "active" : "") + '" data-toggle-hero="' + hid + '"' + (inCombat ? " disabled" : "") + ">" +
+          '<button class="toggle-party-btn ' + (isActive ? "active" : "") + '" data-toggle-hero="' + hid + '"' + (toggleDisabled ? " disabled" : "") + ">" +
             (isActive ? "Active" : "Reserve") +
           "</button>" +
         "</div>";
@@ -1402,6 +1409,7 @@
   BattleUI.prototype._renderDevModal = function () {
     var self = this;
     var isDebug = this.app.renderMode === "debug";
+    var gameMode = this.app.getGameMode ? this.app.getGameMode() : "campaign";
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
     var sfxOn = RPG.Engine.Sfx ? RPG.Engine.Sfx.isEnabled() : false;
     var sfxVolPct = RPG.Engine.Sfx ? Math.round(RPG.Engine.Sfx.getVolume() * 100) : 0;
@@ -1421,6 +1429,12 @@
         '<div class="section-label">Render Mode (Shortcut: V)</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="primary-btn" id="dev-toggle-view">Current: ' + (isDebug ? "Debug Flat (Switch to Gothic 2.5D)" : "Gothic 2.5D (Switch to Debug Flat)") + "</button>" +
+        "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Game Mode (dev) — both parties stay saved</div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="primary-btn" id="dev-toggle-mode">Current: ' + (gameMode === "endgame" ? "Endgame (Switch to Campaign)" : "Campaign (Switch to Endgame)") + "</button>" +
         "</div>" +
       "</div>" +
       '<div class="dev-section">' +
@@ -1483,6 +1497,28 @@
       self.app.toggleRenderMode();
       self._renderDevModal();
     });
+
+    // E10a — dev-only game mode switch: campaign party goes into the save drawer,
+    // a fresh endgame party (one random avatar) starts; switching back restores it.
+    var modeBtn = document.getElementById("dev-toggle-mode");
+    if (modeBtn) {
+      modeBtn.addEventListener("click", function () {
+        var next = self.app.getGameMode() === "endgame" ? "campaign" : "endgame";
+        if (!self.app.setGameMode(next)) {
+          self.app.world._addLog("[Dev] Cannot switch game mode right now (mid-battle?).", "status");
+          return;
+        }
+        var leaderId = RPG.Engine.Party.getLeaderId(self.app.partyState);
+        var leader = leaderId ? self.app.partyState.roster[leaderId] : null;
+        self.app.world._addLog(
+          "[Dev] Game mode: " + (next === "endgame" ? "Endgame — campaign party stored in the save" : "Campaign — party restored") +
+          (leader ? " · Character 1: " + leader.name + " Lv " + leader.level : ""),
+          "status"
+        );
+        self.renderAll();
+        self._renderDevModal();
+      });
+    }
 
     var pitchSlider = document.getElementById("dev-pitch-slider");
     if (pitchSlider && wr) {

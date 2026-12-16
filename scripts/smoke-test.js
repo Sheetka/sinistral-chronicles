@@ -42,12 +42,15 @@ var coreScripts = [
   "src/data/skills.js",
   "src/data/gear.js",
   "src/data/items.js",
+  "src/data/itemCatalog.js",
   "src/data/heroes.js",
   "src/data/monsters.js",
   "src/data/enemies.js",
   "src/data/worldMaps.js",
   "src/data/lore.js",
+  "src/data/characterParts.js",
   "src/engine/formulas.js",
+  "src/engine/avatar.js",
   "src/engine/party.js",
   "src/engine/battleEngine.js",
   "src/engine/worldEngine.js",
@@ -285,6 +288,132 @@ assert.strictEqual(world.shouldRenderCompanionFollower(), true, "Companion follo
 world.enterInstance("instance_tower");
 assert.strictEqual(world.shouldRenderCompanionFollower(), false, "Companion follower should be skipped in dungeons/towers");
 
+// 7h. Leader model (D15) + avatar model (E10a)
+var leaderParty = RPG.Engine.Party.createInitialPartyState();
+assert.strictEqual(leaderParty.leaderId, "kael", "Campaign leader should default to Kael");
+assert.strictEqual(leaderParty.leaderLocked, true, "Campaign leader should start locked");
+assert.strictEqual(RPG.Engine.Party.getLeaderId(leaderParty), "kael", "getLeaderId should report Character 1");
+assert.strictEqual(RPG.Engine.Party.isLeaderLocked(leaderParty), true, "isLeaderLocked should report the campaign lock");
+assert.strictEqual(RPG.Engine.Party.setLeader(leaderParty, "lyra"), false, "Locked campaign leader must not be reassignable");
+assert.strictEqual(RPG.Engine.Party.toggleActiveParty(leaderParty, "kael"), false, "A locked leader cannot leave the active party");
+assert.strictEqual(leaderParty.activeIds[0], "kael", "Character 1 stays in slot 1");
+
+// Unlocking (endgame) allows re-pointing Character 1 — never a new hero id
+leaderParty.leaderLocked = false;
+assert.strictEqual(RPG.Engine.Party.setLeader(leaderParty, "torin"), true, "Unlocked leader should be reassignable");
+assert.strictEqual(leaderParty.activeIds[0], "torin", "setLeader should move that hero into slot 1");
+assert.strictEqual(leaderParty.leaderId, "torin", "setLeader should record leaderId");
+assert.strictEqual(Object.keys(RPG.Data.HEROES).length, 6, "HEROES roster must stay at 6 entries");
+assert.strictEqual(RPG.Engine.Party.toggleActiveParty(leaderParty, "torin"), true, "An unlocked leader can leave the active party");
+assert.strictEqual(RPG.Engine.Party.getLeaderId(leaderParty), leaderParty.activeIds[0], "leaderId should re-point to the new Character 1");
+
+// CHARACTER_PARTS integrity: every group populated, unique ids, heroes' archetypes exist
+var partGroups = RPG.Data.CHARACTER_PARTS;
+["bodies", "skins", "hairs", "cloaks", "armors", "accents", "archetypes", "names"].forEach(function (groupId) {
+  assert.ok(partGroups[groupId] && partGroups[groupId].length > 0, "CHARACTER_PARTS." + groupId + " should be populated");
+});
+["bodies", "skins", "hairs", "cloaks", "armors", "accents", "archetypes"].forEach(function (groupId) {
+  var seenIds = {};
+  partGroups[groupId].forEach(function (part) {
+    assert.ok(part.id && !seenIds[part.id], "Duplicate/missing id in CHARACTER_PARTS." + groupId + ": " + part.id);
+    seenIds[part.id] = true;
+  });
+});
+assert.strictEqual(RPG.Data.getCharacterPart("skins", "fair").skin, "#d8b499", "Fair skin must stay the pre-E10a default");
+assert.strictEqual(RPG.Data.getCharacterPart("skins", "fair").skinShade, "#a98268", "Fair skin shade must stay the pre-E10a default");
+assert.strictEqual(RPG.Data.getCharacterPart("nope", "nope"), null, "Unknown part groups should return null");
+Object.keys(RPG.Data.HEROES).forEach(function (hid) {
+  var heroTmpl = RPG.Data.HEROES[hid];
+  assert.ok(RPG.Data.getCharacterPart("archetypes", heroTmpl.archetype), hid + " archetype '" + heroTmpl.archetype + "' must exist in CHARACTER_PARTS.archetypes");
+  var vis = RPG.Engine.Avatar.getHeroVisual(heroTmpl);
+  assert.strictEqual(vis.palette.archetype, heroTmpl.archetype, "getHeroVisual should expose the authoritative archetype");
+  assert.strictEqual(vis.spriteKey, heroTmpl.spriteKey, "getHeroVisual should keep the hero sprite key");
+});
+assert.strictEqual(RPG.Engine.Avatar.getHeroTemplate({ id: "kael" }).id, "kael", "getHeroTemplate should resolve data heroes by id");
+assert.strictEqual(RPG.Engine.Avatar.getHeroTemplate(null), null, "getHeroTemplate should tolerate junk input");
+
+// Endgame party: one randomly created avatar as an unlocked Character 1
+var endgameParty = RPG.Engine.Party.createEndgameParty();
+assert.ok(endgameParty, "createEndgameParty should return a party state");
+assert.strictEqual(endgameParty.activeIds.length, 1, "Endgame party should start with exactly one character");
+assert.strictEqual(endgameParty.leaderLocked, false, "Endgame leader must be reassignable");
+assert.strictEqual(endgameParty.leaderId, endgameParty.activeIds[0], "Endgame leader should be Character 1");
+var avatarHero = endgameParty.roster[endgameParty.leaderId];
+assert.ok(avatarHero && avatarHero.template && avatarHero.template.baseStats, "Created avatar should carry its own hero template");
+assert.ok(RPG.Data.getCharacterPart("archetypes", avatarHero.template.archetype), "Created avatar should pick a valid archetype");
+assert.ok(avatarHero.template.palette.skin && avatarHero.template.palette.skinShade, "Created avatar should carry its own skin colors");
+assert.strictEqual(avatarHero.template.spriteKey, "hero_avatar", "Created avatars share the generated sprite key");
+assert.strictEqual(endgameParty.companionMonster.monsterId, "wayay", "Endgame party still starts with starter Wayay");
+assert.ok(RPG.Engine.Party.computeHeroStats(avatarHero, endgameParty).maxHp > 0, "computeHeroStats must work on a created avatar");
+assert.ok(RPG.Engine.Party.getHeroMagicSkills(avatarHero).length >= 0, "getHeroMagicSkills must not throw on a created avatar");
+assert.strictEqual(RPG.Engine.Avatar.getHeroTemplate(avatarHero), avatarHero.template, "getHeroTemplate should fall back to hero.template");
+var avatarVisual = RPG.Engine.Avatar.getHeroVisual(avatarHero);
+assert.strictEqual(avatarVisual.palette.skin, avatarHero.template.palette.skin, "getHeroVisual should pass the avatar skin through");
+var endgameBattle = new RPG.Engine.BattleEngine(endgameParty, RPG.Data.ENCOUNTERS[0]);
+assert.strictEqual(endgameBattle.getHeroes().length, 2, "Endgame battle should field 1 avatar + 1 companion monster");
+assert.strictEqual(endgameBattle.getHeroes()[0].spriteKey, "hero_avatar", "Battle unit should use the avatar visual");
+
+// Created avatars + leader fields must survive a save round-trip
+var avatarBack = RPG.Engine.Party.rehydrate(RPG.Engine.Party.serialize(endgameParty));
+assert.ok(avatarBack.roster[endgameParty.leaderId], "rehydrate must keep created (non-HEROES) avatars");
+assert.strictEqual(avatarBack.leaderId, endgameParty.leaderId, "leaderId should round-trip");
+assert.strictEqual(avatarBack.leaderLocked, false, "leaderLocked should round-trip");
+
+// Older / partial snapshots fall back to the campaign defaults (Character 1 = activeIds[0], locked)
+var legacyBack = RPG.Engine.Party.rehydrate({
+  activeIds: ["lyra", "torin"],
+  roster: {
+    lyra: { id: "lyra", name: "Lyra", role: "Arcanist", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 },
+    torin: { id: "torin", name: "Torin", role: "Bruiser", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 }
+  }
+});
+assert.strictEqual(legacyBack.leaderId, "lyra", "A snapshot without a leaderId should default to activeIds[0]");
+assert.strictEqual(legacyBack.leaderLocked, true, "A snapshot without leaderLocked should default to locked");
+assert.strictEqual(RPG.Engine.Party.getLeaderId(legacyBack), "lyra", "getLeaderId should follow activeIds[0]");
+
+// 7i. Item catalog (E9) — a pure view over GEAR + ITEMS
+var catalog = RPG.Data.ITEM_CATALOG;
+assert.ok(catalog && catalog.entries.length > 0, "ITEM_CATALOG should be populated");
+assert.strictEqual(
+  catalog.entries.length,
+  Object.keys(RPG.Data.GEAR).length + Object.keys(RPG.Data.ITEMS).length,
+  "Catalog must hold every gear + item exactly once (no id collisions between GEAR and ITEMS)"
+);
+Object.keys(RPG.Data.GEAR).forEach(function (gid) {
+  var gearDef = RPG.Data.GEAR[gid];
+  var entry = catalog.get(gid);
+  assert.ok(entry, "GEAR '" + gid + "' must be in the item catalog");
+  assert.strictEqual(entry.kind, "gear", gid + " should be catalogued as gear");
+  assert.strictEqual(entry.slot, gearDef.slot, gid + " catalog slot should match its gear slot");
+  assert.strictEqual(catalog.getCategory(gid), gearDef.slot, gid + " catalog category should be its slot");
+  if (gearDef.ipSkillId) {
+    assert.ok(RPG.Data.SKILLS[gearDef.ipSkillId], gid + " ipSkillId '" + gearDef.ipSkillId + "' must resolve in RPG.Data.SKILLS");
+    assert.strictEqual(entry.ipSkillId, gearDef.ipSkillId, gid + " catalog ipSkillId should mirror the gear table");
+  }
+});
+Object.keys(RPG.Data.ITEMS).forEach(function (iid) {
+  var itemDef = RPG.Data.ITEMS[iid];
+  var entry = catalog.get(iid);
+  assert.ok(entry, "ITEMS '" + iid + "' must be in the item catalog");
+  assert.strictEqual(entry.kind, "item", iid + " should be catalogued as an item");
+  assert.strictEqual(entry.description, itemDef.description, iid + " description should mirror the item table");
+});
+// Every hero defaultGear entry must resolve to a catalogued gear piece of the matching slot
+Object.keys(RPG.Data.HEROES).forEach(function (hid) {
+  var defaultGear = RPG.Data.HEROES[hid].defaultGear || {};
+  ["weapon", "armor", "accessory"].forEach(function (slot) {
+    if (!defaultGear[slot]) return;
+    var entry = catalog.get(defaultGear[slot]);
+    assert.ok(entry && entry.kind === "gear", hid + " defaultGear." + slot + " '" + defaultGear[slot] + "' must exist in the catalog");
+    assert.strictEqual(entry.slot, slot, hid + " defaultGear." + slot + " must be a " + slot);
+  });
+});
+assert.ok(catalog.byCategory("weapon").length > 0, "Catalog should list weapons by category");
+assert.ok(catalog.byCategory("consumable").length >= 3, "Catalog should list the starter consumables by category");
+assert.strictEqual(catalog.getName("flame_brand"), "Flame Brand", "getName should look up gear names");
+assert.strictEqual(catalog.get("nope"), null, "Unknown catalog ids should return null");
+assert.strictEqual(catalog.getName("nope"), "nope", "getName should fall back to the raw id");
+
 // (final PASS log is emitted after the async save/load tests)
 
 // 8. Save/Load persistence (Task A) — async tail
@@ -447,7 +576,38 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     delete sandbox.localStorage;
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, instances, save/load and WebAudio SFX verified.");
+    // 10. Game-level meta block (E10a) — lives in the save envelope, beside the party
+    return saves.clear()
+      .then(function () {
+        return saves.save({
+          party: RPG.Engine.Party.serialize(saveParty),
+          world: saveWorld.serialize(),
+          meta: { mode: "endgame", campaignParty: RPG.Engine.Party.serialize(saveParty) }
+        });
+      })
+      .then(function (res) {
+        assert.strictEqual(res.ok, true, "A save carrying meta should succeed");
+        return saves.load();
+      })
+      .then(function (res) {
+        assert.strictEqual(res.ok, true, "A save carrying meta should load");
+        assert.strictEqual(res.envelope.meta.mode, "endgame", "meta.mode should round-trip in the envelope");
+        assert.ok(res.envelope.meta.campaignParty && res.envelope.meta.campaignParty.activeIds, "meta.campaignParty (the campaign drawer) should round-trip");
+        assert.strictEqual(res.envelope.party.roster.kael.exp, 123, "The meta block must not touch the party payload");
+        return saves.clear();
+      })
+      .then(function () {
+        return saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.serialize() });
+      })
+      .then(function () { return saves.load(); })
+      .then(function (res) {
+        assert.strictEqual(res.ok, true, "A save without meta should still load");
+        assert.strictEqual(res.envelope.meta.mode, "campaign", "A save without meta should default to campaign mode");
+        assert.strictEqual(res.envelope.meta.campaignParty, null, "Default meta should carry no campaign drawer");
+      });
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, instances, save/load, WebAudio SFX and the leader/avatar model verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

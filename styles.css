@@ -1074,6 +1074,20 @@ select, button {
   color: var(--muted);
 }
 
+/* D15 — Character 1 (the party leader) badge in the Party modal roster. */
+.leader-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #1f1300;
+  background: linear-gradient(180deg, #f6d27a, #c9973c);
+  border: 1px solid #8a6421;
+}
+
 .toggle-party-btn {
   font-size: 11px;
   font-weight: 700;

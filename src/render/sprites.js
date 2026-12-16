@@ -72,15 +72,20 @@
       armorHi: shadeHex(armor, 1.24),
       armorShade: p.armorShade || shadeHex(armor, 0.62),
       armorDark: shadeHex(armor, 0.38),
-      skin: "#d8b499",
-      skinShade: "#a98268",
+      // E10a: skin is no longer hardcoded — created avatars carry their own skin colors.
+      skin: p.skin || "#d8b499",
+      skinShade: p.skinShade || "#a98268",
       accent: p.accent || "#c9a25e",
       leather: "#3a2920",
       leatherHi: "#5c4234",
-      hood: !!p.hood
+      hood: !!p.hood,
+      archetype: p.archetype || null, // authoritative when present (getHeroVisual)
+      body: p.body || null
     };
   }
 
+  // Fallback only (E10a): palette.archetype is authoritative now. This keeps the
+  // 6 lore sprite keys working for callers that pass no palette.
   function inferArchetype(spriteKey) {
     if (spriteKey === "hero_lyra") return "staff_mage";
     if (spriteKey === "hero_torin") return "heavy_blade";
@@ -99,7 +104,7 @@
     var pair = makeCanvas(w, h);
     var ctx = pair.ctx;
     var pal = resolveHeroPalette(palette);
-    var arch = inferArchetype(spriteKey);
+    var arch = pal.archetype || inferArchetype(spriteKey);
     var isNpc = spriteKey === "npc_villager";
 
     var step = frame % 2;
@@ -342,7 +347,7 @@
     var pair = makeCanvas(w, h);
     var ctx = pair.ctx;
     var pal = resolveHeroPalette(palette);
-    var arch = inferArchetype(spriteKey);
+    var arch = pal.archetype || inferArchetype(spriteKey);
     var p = pose || "idle";
 
     var leanX = p === "attack" ? 6 : p === "hit" ? -5 : p === "cast" ? 2 : 0;
@@ -993,7 +998,8 @@
 
   function paletteHash(palette) {
     if (!palette) return "";
-    return (palette.hair || "") + "|" + (palette.cloak || "") + "|" + (palette.armor || "") + "|" + (palette.accent || "") + "|" + (palette.hood ? "1" : "0");
+    return (palette.hair || "") + "|" + (palette.cloak || "") + "|" + (palette.armor || "") + "|" + (palette.accent || "") + "|" + (palette.hood ? "1" : "0") +
+      "|" + (palette.skin || "") + "|" + (palette.archetype || "") + "|" + (palette.body || "");
   }
 
   // Main Battle Sprite Accessor

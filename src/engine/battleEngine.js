@@ -27,7 +27,9 @@
 
     this.partyState.activeIds.forEach(function (heroId, index) {
       var hero = self.partyState.roster[heroId];
-      var tmpl = RPG.Data.HEROES[heroId];
+      var tmpl = (RPG.Engine.Avatar && RPG.Engine.Avatar.getHeroTemplate(hero)) || RPG.Data.HEROES[heroId];
+      if (!tmpl) return;
+      var visual = RPG.Engine.Avatar.getHeroVisual(hero);
       var stats = RPG.Engine.Party.computeHeroStats(hero, self.partyState);
       self.units.push({
         id: "hero_" + heroId,
@@ -37,8 +39,8 @@
         name: hero.name,
         role: hero.role,
         level: hero.level,
-        spriteKey: tmpl.spriteKey,
-        palette: tmpl.palette,
+        spriteKey: visual.spriteKey,
+        palette: visual.palette,
         hp: Math.min(hero.hp, stats.maxHp),
         maxHp: stats.maxHp,
         mp: Math.min(hero.mp, stats.maxMp),
@@ -46,8 +48,8 @@
         ip: 25, // Start with 25 IP so IP skills charge cleanly within 1-2 rounds
         maxIp: 100,
         stats: stats,
-        weaknesses: tmpl.weaknesses.slice(),
-        resistances: tmpl.resistances.slice(),
+        weaknesses: (tmpl.weaknesses || []).slice(),
+        resistances: (tmpl.resistances || []).slice(),
         statuses: {},
         guarding: false,
         alive: true

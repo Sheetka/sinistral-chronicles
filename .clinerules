@@ -23,7 +23,7 @@
 
 ## Proactive Tips to Give the User (Brief, 1 Line When Relevant)
 The user wants you to help them remember good token-saving habits. Only mention a short 1-line tip in Dutch when it actually applies:
-1. **After finishing a feature** (when `smoke-test.js` passes): remind them it's a good moment to start a **New Task (`+`)** before starting an unrelated feature (while bundling 2–3 small follow-up tweaks on the *same* feature is fine for cache hits).
+1. **After finishing a feature** (when `smoke-test.js` passes): remind them it's a good moment to start a **New Task (`+`)** before starting an unrelated feature (while bundling 2–3 small follow-up tweaks on the *same* feature is fine for cache hits) — and name the **next session** in one line (e.g. "next session: E11 gear-on-sprites").
 2. **If a prompt is broad without `@file` tags**: gently suggest tagging the specific file next time (e.g. `@src/data/enemies.js`) to skip repo search.
 3. **If a large file grows even bigger** (>1,200 lines): occasionally suggest splitting it into logical modules (e.g. HUD vs modals, or hero vs enemy sprites) when convenient.
 4. **If the user asks for a standalone build mid-development**: remind them they can just refresh `index.html` during dev and save `build-standalone.js` for releases.
@@ -33,6 +33,20 @@ The user wants you to help them remember good token-saving habits. Only mention 
 - If a design decision is important and could easily be skimmed over, **stop and ask** instead of assuming.
 - Whenever more than one valid approach exists, **present the options and let the user decide** (question tool, one question at a time, with clickable options).
 - Never silently pick defaults when the decision affects saves/persistence, balance, or architecture.
+
+## New-Chat Kick-off Protocol (confirmed 2026-12-16)
+At the **start of every new chat**, right after the first message and **before any code or edits**:
+1. **Roadmap check:** read `docs/ROADMAP.md` (Shipped · unblocked epics · blocked epics + their decisions). Verify the header line against reality (`git log -1 --oneline`, `src/version.js`, `git status --short`) and fix stale facts instead of trusting them.
+2. **Plan mode first:** if the user is **not** in Plan mode, ask them to switch (`Shift+Tab`) before anything gets edited — stay read-only until they confirm. Say so explicitly in the reply.
+3. **Topic-by-topic pass:** go through **every** topic of the request and decide for each whether you (a) have enough context, (b) need extra context (name the file/command you would read), or (c) have a tip/observation worth giving.
+4. **Questions before work:** list the questions that really block or shape the task (open decisions, scope, release/bump choice) and ask them with the question tool — one at a time, clickable options. Never start implementing on assumptions.
+5. Present the **session plan** — `This session / Done when / Next session / Files to read` (see `## Session planning (one chat = one session)` in `docs/ROADMAP.md`) — and wait for confirmation.
+
+## Session Planning (one chat = one session)
+- Plan every session around the moment the user opens a new chat: the plan line above, **one epic per session** (bundling 2 small epics only if the plan says so), ≤ 2 files over 1,000 lines, split M/L epics by layer (data → engine → UI) into separate sessions.
+- If the work grows past the plan mid-session: stop after the current verified step, write the hand-off (roadmap session log + header `Next session:` line), and tell the user to start a new chat for the rest. Never roll into the next epic without a fresh plan.
+- Hand-off before saying "start a new chat": `node scripts/smoke-test.js` PASS · version bump + `?v=` pass if an epic shipped · roadmap (epic ✅, header `Next session:` line, session-log entry ending in **Next:**) + README line · state what is uncommitted / not yet `F5`-tested.
+- The **user** decides when a session ends; the assistant only flags the moment.
 
 ## Versioning & Save Policy
 - `RPG.VERSION.tag` lives in `src/version.js`. Bump it together with every `?v=<tag>` query string in `index.html` (styles.css + all `<script>` tags) so browsers fetch the new JS.

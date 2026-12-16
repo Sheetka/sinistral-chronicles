@@ -982,9 +982,10 @@
         var node = world.partyChain[slotIdx];
         var hero = activeHeroes[slotIdx];
         if (!node || !hero) return;
-        var heroDef = (RPG.Data && RPG.Data.HEROES && RPG.Data.HEROES[hero.id]) || hero;
-        var spriteKey = hero.spriteKey || heroDef.spriteKey || "hero_kael";
-        var palette = hero.palette || heroDef.palette;
+        // E10a: one visual lookup for lore heroes and created avatars alike.
+        var visual = RPG.Engine.Avatar.getHeroVisual(hero);
+        var spriteKey = visual.spriteKey;
+        var palette = visual.palette;
         var wx = (node.prevTx + (node.tx - node.prevTx) * world.stepProgress + 0.5) * ts;
         var wy = (node.prevTy + (node.ty - node.prevTy) * world.stepProgress + 0.74) * ts;
         var frame = world.stepProgress < 1 ? (world.stepCount % 2) : 0;

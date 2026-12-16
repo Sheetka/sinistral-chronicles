@@ -132,7 +132,7 @@
     });
   }
 
-  // snapshot: { party, world } -> { ok, revision, savedAt }
+  // snapshot: { party, world, meta } -> { ok, revision, savedAt }
   function save(snapshot) {
     return Promise.resolve().then(function () {
       if (!snapshot || !snapshot.party || !snapshot.world) return { ok: false, reason: "invalid_snapshot" };
@@ -145,7 +145,12 @@
         savedAt: Date.now(),
         revision: revision,
         party: snapshot.party,
-        world: snapshot.world
+        world: snapshot.world,
+        // E10a — game-level meta (mode + campaign drawer) sits beside the party,
+        // never inside it: E3's run state must survive a party swap.
+        meta: (snapshot.meta && typeof snapshot.meta === "object")
+          ? snapshot.meta
+          : { mode: "campaign", campaignParty: null }
       };
       if (prev) writeRaw(SAVE_BACKUP_KEY, prevRaw);
       var ok = writeRaw(SAVE_KEY, JSON.stringify(envelope));

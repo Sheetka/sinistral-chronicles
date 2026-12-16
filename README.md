@@ -1,4 +1,4 @@
-# Sinistral Chronicles — Prototype (`v0.6.3-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.6.4-alpha.001`)
 
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
@@ -16,6 +16,7 @@ Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<mino
 - `v0.6.1-alpha.001` — **Phone layout & touch pass**: compact one-row world bar with a slide-out ☰ nav drawer, wider phone camera zoom (`1.35` instead of `1.85`), landscape fit-to-viewport for world & battle, vertical centering in portrait, and a tap-vs-drag guard so swipes never walk the party
 - `v0.6.2-alpha.001` — **Tutorial Island naming pass**: the island you play on is now **Tutorial Island**, a subcontinent of **Alefia** (the wider world); new `src/data/lore.js` glossary defines Alefia, Tutorial Island, the Noumena and the Phenomena
 - `v0.6.3-alpha.001` — **Audio / SFX (E1)**: zero-asset WebAudio synthesis (`src/engine/sfx.js`) — 18 synthesized one-shots for battle hits, crits, heals, catch/recruit, victory/defeat, footsteps, encounters and UI ticks; unlocked on the first gesture; mute + volume in Dev Tools persisted under `sinistral.settings.v1` (survives version wipes)
+- `v0.6.4-alpha.001` — **Leader & avatar model (E10a) + item catalog (E9)**: Character 1 = leader = `activeIds[0]` (`leaderId` / `leaderLocked`; campaign locked to Kael) with a "★ Leader" badge in the Party modal, `src/engine/avatar.js` (`getHeroTemplate` / `getHeroVisual` / `createAvatar`), `src/data/characterParts.js` (body · skin · hair · cloak · armor · accent · archetype tables — 6 archetypes mirroring the lore heroes), authoritative archetypes + per-avatar skin colors in the sprite layer, a top-level `meta` save block plus a Dev Tools **Game Mode** switch (the campaign party goes into a save drawer, a fresh endgame party with one randomly generated Character 1 starts, switching back restores it exactly), and `src/data/itemCatalog.js` as a read-only catalog over gear + items
 
 ## How to Play
 
@@ -31,8 +32,8 @@ Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No ins
 ## Project Structure (Engine-Agnostic Core)
 
 - `src/version.js` — Semantic pre-release version metadata (`RPG.VERSION`).
-- `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `heroes.js`, `monsters.js`, `enemies.js`, `worldMaps.js`, `lore.js`).
-- `src/engine/` — Pure JS combat math (`formulas.js`), party/gear/Global Bag (`party.js`), turn-based combat (`battleEngine.js`), strict 4-directional tile-grid world/instance simulation (`worldEngine.js`), save handling (`saveManager.js`), and zero-asset WebAudio sound effects (`sfx.js`).
+- `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `itemCatalog.js`, `heroes.js`, `characterParts.js`, `monsters.js`, `enemies.js`, `worldMaps.js`, `lore.js`).
+- `src/engine/` — Pure JS combat math (`formulas.js`), hero templates & avatar visuals (`avatar.js`), party/gear/Global Bag (`party.js`), turn-based combat (`battleEngine.js`), strict 4-directional tile-grid world/instance simulation (`worldEngine.js`), save handling (`saveManager.js`), and zero-asset WebAudio sound effects (`sfx.js`).
 - `src/render/` — 4-directional pixel sprite bank (`sprites.js`), SNES tile-grid Overworld & Instance renderer (`worldCanvas.js`), and 2.5D Diorama + Debug View battle renderer (`battleCanvas.js`).
 - `src/ui/` — Unified Main Bar, hover-expand combat menu, centered overlay modals (Bag, Party, Monsters, Skills, Map, Dev Tools), and Combat HUD (`battleUI.js`).
 - `scripts/smoke-test.js` — Zero-dependency Node.js smoke test suite.

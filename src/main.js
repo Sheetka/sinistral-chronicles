@@ -4,6 +4,11 @@
     this.currentEncounterId = RPG.Data.ENCOUNTERS[0].id;
     this.activeBattleMeta = null;
 
+    // E10a — durable game-level meta, stored in the save envelope beside party/world
+    // (never inside the party: E3's run state has to survive a party swap).
+    // mode: "campaign" | "endgame"; campaignParty: drawer holding the campaign party while in endgame.
+    this.gameMeta = { mode: "campaign", campaignParty: null };
+
     this.mode = "world"; // "world" (Overworld + Instances) | "battle" (Manual Combat)
     this.renderMode = "diorama"; // "diorama" (SNES World / 2.5D Diorama Battle) | "debug" (Clean Flat Grid)
 
@@ -45,6 +50,44 @@
     this.battleRenderer.setRenderMode(this.renderMode);
     this.worldRenderer.setRenderMode(this.renderMode);
     this.ui.renderAll();
+  };
+
+  // --- Game mode (E10a, dev-only switch) --------------------------------------
+  // Dev convenience: it feels like playing two games in parallel because BOTH
+  // parties live in the same save (campaign party in gameMeta.campaignParty,
+  // endgame party in party). The shipping design is one active mode; then the
+  // drawer is simply never written again. E3's run state reuses this exact
+  // snapshot -> swap -> restore pattern for the north-edge gate.
+  GameApp.prototype.getGameMode = function () {
+    return (this.gameMeta && this.gameMeta.mode) || "campaign";
+  };
+
+  // campaign -> endgame: drawer the campaign party, start a fresh party with one
+  // randomly created avatar as an unlocked Character 1.
+  // endgame -> campaign: put the campaign party back exactly as it was (Kael in front, locked).
+  GameApp.prototype.setGameMode = function (mode) {
+    if (mode !== "endgame" && mode !== "campaign") return false;
+    if (this.mode === "battle") return false; // never swap the party mid-battle
+    if (this.getGameMode() === mode) return false;
+
+    var meta = this.gameMeta || (this.gameMeta = { mode: "campaign", campaignParty: null });
+    if (mode === "endgame") {
+      var drawer = RPG.Engine.Party.serialize(this.partyState);
+      var fresh = RPG.Engine.Party.createEndgameParty();
+      if (!fresh) return false;
+      meta.campaignParty = drawer;
+      this.partyState = fresh;
+    } else {
+      var restored = meta.campaignParty ? RPG.Engine.Party.rehydrate(meta.campaignParty) : null;
+      this.partyState = restored || RPG.Engine.Party.createInitialPartyState();
+      meta.campaignParty = null;
+    }
+
+    meta.mode = mode;
+    this.world.partyState = this.partyState; // worldEngine holds a reference to the live party
+    this.ui.renderAll();
+    this._autosave("mode");
+    return true;
   };
 
   GameApp.prototype._bindWorldKeys = function () {
@@ -360,7 +403,8 @@
   GameApp.prototype._snapshot = function () {
     return {
       party: RPG.Engine.Party.serialize(this.partyState),
-      world: this.world.serialize()
+      world: this.world.serialize(),
+      meta: this.gameMeta
     };
   };
 
@@ -383,6 +427,12 @@
     if (party) this.partyState = party;
     this.world.partyState = this.partyState;
     this.world.restore(envelope.world);
+    // E10a — game-level meta (mode + campaign drawer); a save without it is a campaign save.
+    var meta = envelope.meta && typeof envelope.meta === "object" ? envelope.meta : null;
+    this.gameMeta = {
+      mode: meta && meta.mode === "endgame" ? "endgame" : "campaign",
+      campaignParty: (meta && meta.campaignParty && typeof meta.campaignParty === "object") ? meta.campaignParty : null
+    };
     this.mode = "world";
     this._lastAreaKey = this._areaKey();
     this.ui.renderAll();

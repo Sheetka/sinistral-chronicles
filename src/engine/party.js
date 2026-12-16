@@ -12,8 +12,20 @@
     };
   }
 
+  // Single hero-template lookup: lore heroes resolve via RPG.Data.HEROES,
+  // created avatars via their own hero.template (see RPG.Engine.Avatar).
+  function heroTemplate(hero) {
+    if (!hero) return null;
+    if (RPG.Engine.Avatar && RPG.Engine.Avatar.getHeroTemplate) {
+      var templ = RPG.Engine.Avatar.getHeroTemplate(hero);
+      if (templ) return templ;
+    }
+    return (RPG.Data.HEROES && RPG.Data.HEROES[hero.id]) || hero.template || null;
+  }
+
   function computeHeroStats(hero, partyState) {
-    var tmpl = RPG.Data.HEROES[hero.id];
+    var tmpl = heroTemplate(hero);
+    if (!tmpl) return { maxHp: 1, maxMp: 0, atk: 1, def: 1, mag: 1, agi: 1 };
     var lvlOffset = hero.level - 1;
     var stats = {
       maxHp: tmpl.baseStats.maxHp + tmpl.growth.maxHp * lvlOffset,
@@ -68,8 +80,9 @@
   }
 
   function getHeroMagicSkills(hero) {
-    var tmpl = RPG.Data.HEROES[hero.id];
+    var tmpl = heroTemplate(hero);
     var list = [];
+    if (!tmpl || !tmpl.learnset) return list;
     tmpl.learnset.forEach(function (entry) {
       if (entry.level <= hero.level) {
         var skill = RPG.Data.SKILLS[entry.skillId];
@@ -233,6 +246,8 @@
     var state = {
       roster: {},
       activeIds: ["kael", "lyra", "torin", "vesper"],
+      leaderId: "kael",     // D15: Character 1 = leader = activeIds[0]. The campaign is locked to Kael.
+      leaderLocked: true,   // endgame parties are created unlocked (see createEndgameParty)
       companionMonster: null, // 5th party slot: 4 Heroes + 1 Companion Monster (starter Wayay is assigned below)
       monsterStable: [],      // Caught monsters waiting outside the 5th slot (see MONSTER_TUNING.stableCap)
       inventory: [],
@@ -278,6 +293,35 @@
     // Starter companion: Wayay always joins the party alongside the four heroes.
     state.companionMonster = createMonsterInstance("wayay", 1, "starter");
 
+    restParty(state);
+    return state;
+  }
+
+  // E10a — a fresh endgame party: one randomly created avatar as Character 1
+  // (unlocked, so slot 1 is reassignable) plus the starter companion & provisions.
+  // NOTE: UID counters are deliberately NOT reset (the campaign party may still be
+  // sitting in the drawer, and its gear/monster UIDs must never collide).
+  function createEndgameParty(opts) {
+    if (!RPG.Engine.Avatar || !RPG.Engine.Avatar.createAvatar) return null;
+    var avatar = RPG.Engine.Avatar.createAvatar(opts && opts.avatar);
+    if (!avatar) return null;
+
+    var state = {
+      roster: {},
+      activeIds: [avatar.id],
+      leaderId: avatar.id,
+      leaderLocked: false,
+      companionMonster: null,
+      monsterStable: [],
+      inventory: [],
+      bag: {
+        healing_herb: 3,
+        mana_tonic: 2,
+        camp_ration: 2
+      }
+    };
+    state.roster[avatar.id] = avatar;
+    state.companionMonster = createMonsterInstance("wayay", 1, "starter");
     restParty(state);
     return state;
   }
@@ -344,15 +388,52 @@
     return true;
   }
 
+  // --- Leader model (D15): Character 1 = leader = activeIds[0] -----------------
+  // leaderLocked:true keeps the campaign leader fixed to Kael. Endgame parties are
+  // created unlocked so Character 1 stays reassignable (E10b adds the UI button).
+  function isLeaderLocked(partyState) {
+    return !partyState || partyState.leaderLocked !== false;
+  }
+
+  function getLeaderId(partyState) {
+    if (!partyState) return null;
+    if (partyState.activeIds && partyState.activeIds.length > 0) return partyState.activeIds[0];
+    return partyState.leaderId || null;
+  }
+
+  // Keeps the durable leaderId in sync with whoever sits in slot 1.
+  function syncLeader(partyState) {
+    if (!partyState) return;
+    var leader = getLeaderId(partyState);
+    if (leader) partyState.leaderId = leader;
+  }
+
+  // Reassigns Character 1 (moves that hero into slot 1). Refused while locked.
+  function setLeader(partyState, heroId) {
+    if (!partyState || isLeaderLocked(partyState)) return false;
+    if (!partyState.roster || !partyState.roster[heroId]) return false;
+    var idx = partyState.activeIds.indexOf(heroId);
+    if (idx === -1) return false;
+    if (idx > 0) {
+      partyState.activeIds.splice(idx, 1);
+      partyState.activeIds.unshift(heroId);
+    }
+    partyState.leaderId = heroId;
+    return true;
+  }
+
   function toggleActiveParty(partyState, heroId) {
     var idx = partyState.activeIds.indexOf(heroId);
     if (idx !== -1) {
       if (partyState.activeIds.length <= 1) return false;
+      if (isLeaderLocked(partyState) && idx === 0) return false; // locked leader stays in slot 1
       partyState.activeIds.splice(idx, 1);
+      syncLeader(partyState);
       return true;
     }
     if (partyState.activeIds.length >= 4) return false;
     partyState.activeIds.push(heroId);
+    syncLeader(partyState);
     return true;
   }
 
@@ -376,13 +457,15 @@
       while (hero.exp >= RPG.Engine.Formulas.expForNextLevel(hero.level)) {
         hero.exp -= RPG.Engine.Formulas.expForNextLevel(hero.level);
         hero.level += 1;
-        var tmpl = RPG.Data.HEROES[hero.id];
-        tmpl.learnset.forEach(function (entry) {
-          if (entry.level === hero.level) {
-            var sk = RPG.Data.SKILLS[entry.skillId];
-            if (sk) learnedSkills.push(sk.name);
-          }
-        });
+        var tmpl = heroTemplate(hero);
+        if (tmpl && tmpl.learnset) {
+          tmpl.learnset.forEach(function (entry) {
+            if (entry.level === hero.level) {
+              var sk = RPG.Data.SKILLS[entry.skillId];
+              if (sk) learnedSkills.push(sk.name);
+            }
+          });
+        }
       }
 
       if (hero.level > oldLevel) {
@@ -521,7 +604,7 @@
 
   // --- Save/Load helpers: durable-only party snapshot -------------------------
   // Everything the player would lose on refresh; nothing transient.
-  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "companionMonster", "monsterStable", "inventory", "bag"];
+  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag"];
 
   function serializeParty(partyState) {
     var out = {};
@@ -554,7 +637,10 @@
     if (!state.roster || typeof state.roster !== "object") state.roster = {};
     Object.keys(state.roster).forEach(function (heroId) {
       var hero = state.roster[heroId];
-      if (!hero || typeof hero !== "object" || !RPG.Data.HEROES[heroId]) { delete state.roster[heroId]; return; }
+      if (!hero || typeof hero !== "object") { delete state.roster[heroId]; return; }
+      // Created avatars are not in RPG.Data.HEROES — they survive only with a usable template.
+      var customTemplate = hero.template && typeof hero.template === "object" && hero.template.baseStats && hero.template.growth;
+      if (!RPG.Data.HEROES[heroId] && !customTemplate) { delete state.roster[heroId]; return; }
       if (!hero.equipment || typeof hero.equipment !== "object") hero.equipment = { weapon: null, armor: null, accessory: null };
       if (typeof hero.level !== "number") hero.level = 1;
       if (typeof hero.exp !== "number") hero.exp = 0;
@@ -563,6 +649,10 @@
     if (state.activeIds.length === 0 && Object.keys(state.roster).length > 0) {
       state.activeIds = Object.keys(state.roster).slice(0, 4);
     }
+    // Leader fix-up (D15): locked by default, and activeIds order stays authoritative —
+    // the leader is always whoever sits in slot 1.
+    if (typeof state.leaderLocked !== "boolean") state.leaderLocked = true;
+    state.leaderId = state.activeIds[0] || state.leaderId || null;
     state.inventory = (Array.isArray(state.inventory) ? state.inventory : []).filter(function (g) {
       return g && RPG.Data.GEAR[g.gearId];
     });
@@ -596,6 +686,7 @@
 
   RPG.Engine.Party = {
     createInitialPartyState: createInitialPartyState,
+    createEndgameParty: createEndgameParty,
     computeHeroStats: computeHeroStats,
     findGearInstance: findGearInstance,
     getHeroIpSkills: getHeroIpSkills,
@@ -604,6 +695,10 @@
     equipGear: equipGear,
     unequipSlot: unequipSlot,
     toggleActiveParty: toggleActiveParty,
+    // Leader model (D15)
+    getLeaderId: getLeaderId,
+    setLeader: setLeader,
+    isLeaderLocked: isLeaderLocked,
     addGearToInventory: addGearToInventory,
     grantExp: grantExp,
     recruitHero: recruitHero,
