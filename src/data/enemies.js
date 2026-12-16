@@ -4,7 +4,7 @@
   RPG.Data.ENEMIES = {
     emerald_slime: {
       id: "emerald_slime",
-      name: "Venom Slime",
+      name: "Blighted Carrion",
       spriteKey: "enemy_slime",
       level: 1,
       stats: { maxHp: 95, atk: 24, def: 10, mag: 18, agi: 13 },
@@ -16,7 +16,7 @@
     },
     goblin_raider: {
       id: "goblin_raider",
-      name: "Goblin Raider",
+      name: "Skeletal Revenant",
       spriteKey: "enemy_goblin",
       level: 2,
       stats: { maxHp: 115, atk: 29, def: 13, mag: 12, agi: 17 },
@@ -28,7 +28,7 @@
     },
     frost_golem: {
       id: "frost_golem",
-      name: "Frost Golem",
+      name: "Ossuary Behemoth",
       spriteKey: "enemy_golem",
       level: 3,
       stats: { maxHp: 190, atk: 34, def: 18, mag: 28, agi: 10 },
@@ -40,7 +40,7 @@
     },
     volt_drake: {
       id: "volt_drake",
-      name: "Storm Drake",
+      name: "Blightwing Wraith",
       spriteKey: "enemy_drake",
       level: 3,
       stats: { maxHp: 155, atk: 33, def: 14, mag: 26, agi: 21 },
@@ -52,7 +52,7 @@
     },
     sinistral_warden: {
       id: "sinistral_warden",
-      name: "Gades Shade",
+      name: "Hollow Sovereign",
       spriteKey: "enemy_sinistral",
       isBoss: true,
       level: 5,
@@ -68,24 +68,24 @@
   RPG.Data.ENCOUNTERS = [
     {
       id: "meadow_patrol",
-      name: "1. Meadow Patrol",
-      subtitle: "Starter skirmish — test Fire & Lightning weaknesses and Poison",
+      name: "1. Moorland Dead",
+      subtitle: "Undead vanguard — test Fire & Lightning weaknesses and Blight",
       theme: "meadow",
       enemies: ["emerald_slime", "goblin_raider", "emerald_slime"],
       lootGearId: "hunters_bow"
     },
     {
       id: "frost_cavern",
-      name: "2. Frost Cavern",
-      subtitle: "Mid-tier tactical fight — Ice AoE, Stun threats, and tanky resists",
+      name: "2. Frozen Ossuary",
+      subtitle: "Crypt horrors — Frost AoE, Stun threats, and armored bone",
       theme: "cavern",
       enemies: ["volt_drake", "frost_golem", "goblin_raider"],
       lootGearId: "glacial_mail"
     },
     {
       id: "sinistral_throne",
-      name: "3. Sinistral Vanguard (Boss)",
-      subtitle: "Boss encounter — charge IP gauges and coordinate buffs & heals",
+      name: "3. Hollow Sovereign (Boss)",
+      subtitle: "Sinistral dread-lord — coordinate IP strikes, wards & healing",
       theme: "shrine",
       enemies: ["emerald_slime", "sinistral_warden", "volt_drake"],
       lootGearId: "sinistral_sigil"

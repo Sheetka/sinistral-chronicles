@@ -1,0 +1,2 @@
+# Ignore bundled standalone HTML builds (~9,000 lines each) to avoid burning context tokens
+dist/

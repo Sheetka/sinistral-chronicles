@@ -10,3 +10,7 @@ desktop.ini
 # Dependencies & logs
 node_modules/
 *.log
+
+# Bundled standalone HTML builds (reproducible via node scripts/build-standalone.js)
+dist/
+

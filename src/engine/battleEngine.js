@@ -248,8 +248,8 @@
         var atkMsg = unit.name + " attacks " + target.name + ".";
         this._addLog(atkMsg, "normal");
         events.push({ type: "announce", unitId: unit.id, text: atkMsg });
-        events.push({ type: "lunge", unitId: unit.id, targetId: target.id });
-        events.push({ type: "vfx", effect: "physical", targetIds: [target.id] });
+        events.push({ type: "lunge", unitId: unit.id, targetId: target.id, pose: "attack", element: "physical" });
+        events.push({ type: "vfx", effect: "physical", casterId: unit.id, targetIds: [target.id], isMagic: false });
         this._applyAttackHit(unit, target, { stat: "atk", power: 1.0, element: "physical" }, events);
         if (unit.side === "hero") {
           unit.ip = RPG.Engine.Formulas.clamp(unit.ip + 8, 0, unit.maxIp);
@@ -291,8 +291,8 @@
     var intro = unit.name + " reaches out to recruit " + target.name + " (" + calc.percent + "%" + (calc.usesIpResonance ? ", +IP Resonance" : "") + ")!";
     this._addLog(intro, "recruit");
     events.push({ type: "announce", unitId: unit.id, text: intro, isRecruit: true });
-    events.push({ type: "lunge", unitId: unit.id, targetId: target.id });
-    events.push({ type: "vfx", effect: "recruit", targetIds: [target.id], isIp: calc.usesIpResonance });
+    events.push({ type: "lunge", unitId: unit.id, targetId: target.id, pose: "cast", element: "holy" });
+    events.push({ type: "vfx", effect: "recruit", casterId: unit.id, targetIds: [target.id], isIp: calc.usesIpResonance, isMagic: true });
 
     if (Math.random() < calc.chance) {
       var joined = RPG.Engine.Party.recruitHero(this.partyState, target.recruitHeroId, target.level);
@@ -303,7 +303,7 @@
         this.recruitedHeroes.push(joined);
         var joinMsg = joined.hero.name + " joined your roster! " + (joined.addedToActive ? "(Added to Active Party)" : "(Ready in Reserve)");
         this._addLog(joinMsg, "recruit");
-        events.push({ type: "vfx", effect: "recruit_success", targetIds: [target.id], isIp: true });
+        events.push({ type: "vfx", effect: "recruit_success", casterId: unit.id, targetIds: [target.id], isIp: true, isMagic: true });
         events.push({ type: "float_text", targetId: target.id, text: "RECRUITED!", subtext: joined.hero.name + " joined", color: "#fde047" });
       }
     } else {
@@ -330,13 +330,29 @@
 
     if (targets.length === 0) return;
 
+    var isMagicCast = skill.kind === "magic" || skill.stat === "mag" || skill.category === "heal" || skill.category === "buff";
+    var skillEl = skill.element || (skill.category === "heal" ? "holy" : skill.category === "buff" ? "buff" : "physical");
+    if (skill.statusEffect && skill.statusEffect.id === "poison" && skillEl === "physical") {
+      skillEl = "poison";
+    }
+
     if (skill.category === "attack") {
-      events.push({ type: "lunge", unitId: unit.id, targetId: targets[0].id });
+      events.push({
+        type: "lunge",
+        unitId: unit.id,
+        targetId: targets[0].id,
+        pose: isMagicCast ? "cast" : "attack",
+        element: skillEl,
+        isIp: skill.kind === "ip"
+      });
       events.push({
         type: "vfx",
-        effect: skill.element || "physical",
+        effect: skillEl,
+        casterId: unit.id,
         targetIds: targets.map(function (t) { return t.id; }),
-        isIp: skill.kind === "ip"
+        isIp: skill.kind === "ip",
+        isMagic: isMagicCast,
+        skillName: skill.name
       });
 
       var hits = skill.hits || 1;
@@ -370,10 +386,21 @@
       }
     } else if (skill.category === "heal") {
       events.push({
+        type: "lunge",
+        unitId: unit.id,
+        targetId: targets[0].id,
+        pose: "cast",
+        element: "holy",
+        isIp: skill.kind === "ip"
+      });
+      events.push({
         type: "vfx",
         effect: "holy",
+        casterId: unit.id,
         targetIds: targets.map(function (t) { return t.id; }),
-        isIp: skill.kind === "ip"
+        isIp: skill.kind === "ip",
+        isMagic: true,
+        skillName: skill.name
       });
       for (var j = 0; j < targets.length; j++) {
         var ally = targets[j];
@@ -399,10 +426,21 @@
       }
     } else if (skill.category === "buff") {
       events.push({
+        type: "lunge",
+        unitId: unit.id,
+        targetId: targets[0].id,
+        pose: "cast",
+        element: "buff",
+        isIp: skill.kind === "ip"
+      });
+      events.push({
         type: "vfx",
         effect: "buff",
+        casterId: unit.id,
         targetIds: targets.map(function (t) { return t.id; }),
-        isIp: skill.kind === "ip"
+        isIp: skill.kind === "ip",
+        isMagic: true,
+        skillName: skill.name
       });
       for (var k = 0; k < targets.length; k++) {
         var bTarget = targets[k];
@@ -435,10 +473,12 @@
     this._addLog(target.name + " takes " + result.amount + " damage" + tag + ".", result.affinity === "weak" ? "weak" : "normal");
     events.push({
       type: "damage",
+      attackerId: attacker.id,
       targetId: target.id,
       amount: result.amount,
       affinity: result.affinity,
       isCrit: result.isCrit,
+      element: opts.element || "physical",
       color: color
     });
 

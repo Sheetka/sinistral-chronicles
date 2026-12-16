@@ -105,6 +105,9 @@ var world = new RPG.Engine.TileWorldEngine(party);
 assert.strictEqual(world.areaType, "overworld", "Should start on the Overworld");
 assert.strictEqual(world.partyChain.length, 4, "Should track 4 single-file party followers");
 
+// Test village-only party follower rendering rule
+assert.strictEqual(world.shouldRenderPartyFollowers(), false, "Overworld should render single lead hero only (no party snake)");
+
 // Test multi-step tap/click BFS pathing (e.g. 2 tiles up and 1 tile left from spawn (13,8) -> (12,6))
 world.safeSteps = 10;
 var okPath = world.setTileWalkTarget(12, 6);
@@ -123,6 +126,7 @@ world.update(0.01, { down: true });
 var enterEv = world.update(0.2, {});
 assert.ok(enterEv && enterEv.type === "enter_instance" && enterEv.instanceId === "instance_elcid", "Stepping onto 2-tile village should enter Elcid Village");
 assert.strictEqual(world.areaType, "instance", "Should now be inside Elcid Village instance");
+assert.strictEqual(world.shouldRenderPartyFollowers(), true, "Village instance should render full party follower snake");
 assert.ok(world.npcs.length >= 2, "Elcid Village should have NPCs");
 
 // Test tapping Villager Claire from afar -> walks adjacent and auto-opens dialogue
@@ -141,12 +145,16 @@ var exitEv = world.update(0.2, {});
 assert.ok(exitEv && exitEv.type === "exit_instance", "Stepping onto exit tile should return to Overworld");
 assert.strictEqual(world.areaType, "overworld", "Should be back on Overworld");
 
-// Test entering Whispering Woods instance & verifying Lufia-style roaming 4-directional monsters
+// Test entering Whispering Woods & Sinistral Peak Dungeon (single hero only, roaming monsters)
 world.enterInstance("instance_woods");
 assert.strictEqual(world.areaType, "instance");
+assert.strictEqual(world.shouldRenderPartyFollowers(), false, "Overworld instance should render single hero");
 assert.ok(world.monsters.length >= 2, "Whispering Woods should have visible tile-walking monsters");
 var m0 = world.monsters[0];
 assert.ok(["up", "down", "left", "right"].indexOf(m0.facing) !== -1, "Monster should have directional facing");
+
+world.enterInstance("instance_tower");
+assert.strictEqual(world.shouldRenderPartyFollowers(), false, "Dungeon instance should render single hero only");
 
 // Test wild area random battle roll on Overworld tall grass
 world.enterOverworld({ tx: 16, ty: 8 });
@@ -156,4 +164,24 @@ world.update(0.01, { right: true });
 var wildEv = world.update(0.2, {});
 assert.ok(wildEv && wildEv.type === "battle" && wildEv.source === "wild", "Walking in wild tall grass should trigger manual random battle");
 
-console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") — Kael roster, pure combat, Global Bag, tap-to-walk BFS, 2-tile village, wild areas, and instances verified.");
+// 5. Verify 2.5D Camera projection <-> inverse ground raycast round-trip accuracy across tilt pitches
+loadScript(sandbox, "src/render/worldCanvas.js");
+var cam = new RPG.Render.Camera25D(960, 460);
+[78, 65, 50].forEach(function (pitch) {
+  cam.configure({ targetX: 448, targetY: 256, pitchDeg: pitch, fovDeg: 28, zoom: 1.05 });
+  var pt = cam.project(512, 300, 0);
+  var inv = cam.unprojectGround(pt.x, pt.y);
+  assert.ok(Math.abs(inv.wx - 512) < 0.05 && Math.abs(inv.wy - 300) < 0.05, "Camera25D round-trip failed at pitch " + pitch);
+});
+
+// 6. Verify enriched combat spell VFX events
+var spellBattle = new RPG.Engine.BattleEngine(party, RPG.Data.ENCOUNTERS[0]);
+var firstHero = spellBattle.getHeroes()[0];
+spellBattle.turnOrder = [firstHero.id];
+spellBattle.turnIndex = 0;
+spellBattle.activeUnitId = firstHero.id;
+var spellEvs = spellBattle.executeTurn({ type: "skill", skillId: "spark_bolt", targetId: spellBattle.getEnemies()[0].id });
+assert.ok(spellEvs.some(function (e) { return e.type === "lunge" && e.pose === "cast"; }), "Magic spell should emit cast pose lunge");
+assert.ok(spellEvs.some(function (e) { return e.type === "vfx" && e.isMagic === true && e.effect === "fire"; }), "Spark should emit magic fire VFX");
+
+console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") — Gothic 2.5D Camera25D, village-only followers, undead roster, magic/combat VFX, and instances verified.");

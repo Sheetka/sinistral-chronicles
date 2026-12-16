@@ -120,9 +120,9 @@
           tx: 14,
           ty: 5,
           facing: "down",
-          palette: { hair: "#facc15", cloak: "#16a34a", armor: "#f8fafc", accent: "#fde047" },
+          palette: { hair: "#8b6d4b", cloak: "#3f4d3b", armor: "#78716c", accent: "#c9a25e" },
           kind: "dialog",
-          dialogue: "Welcome to Elcid Village! Step south through the gate to return to the Overworld — watch out for tall wild grass and the dark woods!"
+          dialogue: "Keep your lanterns lit beyond Elcid's walls. The dead stir in the Dark Woods and along Highland Pass."
         },
         {
           id: "npc_innkeeper",
@@ -130,9 +130,9 @@
           tx: 10,
           ty: 3,
           facing: "down",
-          palette: { hair: "#fb923c", cloak: "#2563eb", armor: "#e2e8f0", accent: "#facc15" },
+          palette: { hair: "#6b4c3b", cloak: "#2c3e55", armor: "#94a3b8", accent: "#c9a25e" },
           kind: "inn",
-          dialogue: "Rest up at Elcid Inn! Your party's HP and MP have been fully restored."
+          dialogue: "Warm yourselves by the hearth at Elcid Inn. Your party's HP and MP have been fully restored."
         },
         {
           id: "npc_scout",
@@ -140,9 +140,9 @@
           tx: 2,
           ty: 8,
           facing: "down",
-          palette: { hair: "#34d399", cloak: "#7e22ce", armor: "#e2e8f0", accent: "#f472b6" },
+          palette: { hair: "#475569", cloak: "#3b2c4a", armor: "#78828e", accent: "#b89052" },
           kind: "dialog",
-          dialogue: "Cross the stone bridge north to reach Whispering Woods or Sinistral Peak. Inside instances, monsters walk right on the tile grid!"
+          dialogue: "Cross the stone bridge north toward Whispering Woods or the crypts of Sinistral Peak. Watch the shadows inside."
         }
       ],
       monsters: []
@@ -181,16 +181,16 @@
           tx: 6,
           ty: 8,
           facing: "right",
-          palette: { hair: "#4ade80", cloak: "#15803d", armor: "#cbd5e1", accent: "#facc15" },
+          palette: { hair: "#4b5563", cloak: "#2a3c32", armor: "#7c8591", accent: "#c9a25e" },
           kind: "dialog",
-          dialogue: "Monsters patrol these woods step by step. Touch one to fight manually — life skills & idle gathering arrive in the next patch!"
+          dialogue: "Risen dead prowl beneath these boughs. Engage them carefully — fire and lightning scatter their cursed bones."
         }
       ],
       monsters: [
         {
           id: "woods_slime_1",
           encounterId: "meadow_patrol",
-          label: "Venom Slime Pack",
+          label: "Blighted Carrion",
           spriteKey: "enemy_slime",
           tx: 14,
           ty: 7,
@@ -200,7 +200,7 @@
         {
           id: "woods_goblin_1",
           encounterId: "meadow_patrol",
-          label: "Goblin Raiders",
+          label: "Skeletal Revenants",
           spriteKey: "enemy_goblin",
           tx: 4,
           ty: 5,
@@ -210,7 +210,7 @@
         {
           id: "woods_drake_1",
           encounterId: "frost_cavern",
-          label: "Storm Drake Pack",
+          label: "Blightwing Wraith",
           spriteKey: "enemy_drake",
           tx: 15,
           ty: 2,
@@ -251,7 +251,7 @@
         {
           id: "tower_golem_1",
           encounterId: "frost_cavern",
-          label: "Frost Golem Sentinel",
+          label: "Ossuary Behemoth",
           spriteKey: "enemy_golem",
           tx: 7,
           ty: 6,
@@ -261,7 +261,7 @@
         {
           id: "tower_drake_1",
           encounterId: "frost_cavern",
-          label: "Tower Storm Drake",
+          label: "Blightwing Wraith",
           spriteKey: "enemy_drake",
           tx: 13,
           ty: 6,
@@ -271,7 +271,7 @@
         {
           id: "tower_boss_1",
           encounterId: "sinistral_throne",
-          label: "Gades Shade (Boss)",
+          label: "Hollow Sovereign (Boss)",
           spriteKey: "enemy_sinistral",
           tx: 10,
           ty: 2,
