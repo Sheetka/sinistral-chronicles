@@ -56,6 +56,11 @@
       fleeBtn: document.getElementById("btn-flee"),
       devBtn: document.getElementById("btn-dev"),
 
+      // Touch slide-out nav drawer (phone layout only; absent/no-op on desktop)
+      mobileMenuBtn: document.getElementById("btn-mobile-menu"),
+      gameNav: document.getElementById("game-nav"),
+      navBackdrop: document.getElementById("nav-drawer-backdrop"),
+
       terrainBadge: document.getElementById("terrain-badge"),
       worldLastLog: document.getElementById("world-last-log"),
 
@@ -174,6 +179,7 @@
     this.els.mapModal.classList.add("hidden");
     this.els.devModal.classList.add("hidden");
     if (this.els.monstersModal) this.els.monstersModal.classList.add("hidden");
+    this.setNavDrawerOpen(false);
   };
 
   BattleUI.prototype.setCombatBarPinned = function (pinned) {
@@ -181,6 +187,28 @@
     if (this.els.mainBarShell) {
       this.els.mainBarShell.classList.toggle("is-expanded", this.combatBarPinned);
     }
+    if (this.combatBarPinned) this.setNavDrawerOpen(false);
+  };
+
+  // -------------------------------------------------------------------------
+  // Touch nav drawer (phone layout only; the hamburger button is display:none on desktop)
+  // -------------------------------------------------------------------------
+  BattleUI.prototype.isNavDrawerOpen = function () {
+    return !!(this.els.gameNav && this.els.gameNav.classList.contains("is-open"));
+  };
+
+  BattleUI.prototype.setNavDrawerOpen = function (open) {
+    var isOpen = !!open;
+    if (this.els.gameNav) this.els.gameNav.classList.toggle("is-open", isOpen);
+    if (this.els.navBackdrop) this.els.navBackdrop.classList.toggle("hidden", !isOpen);
+    if (this.els.mobileMenuBtn) {
+      this.els.mobileMenuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      this.els.mobileMenuBtn.classList.toggle("is-open", isOpen);
+    }
+  };
+
+  BattleUI.prototype.toggleNavDrawer = function () {
+    this.setNavDrawerOpen(!this.isNavDrawerOpen());
   };
 
   BattleUI.prototype._bindStaticEvents = function () {
@@ -194,6 +222,25 @@
     this.els.skillsBtn.addEventListener("click", function () { self.openSkillsModal(); });
     this.els.mapBtn.addEventListener("click", function () { self.openMapModal(); });
     this.els.devBtn.addEventListener("click", function () { self.openDevModal(); });
+
+    // ---- Touch nav drawer ----
+    if (this.els.mobileMenuBtn) {
+      this.els.mobileMenuBtn.addEventListener("click", function () {
+        self.toggleNavDrawer();
+      });
+    }
+    if (this.els.navBackdrop) {
+      this.els.navBackdrop.addEventListener("click", function () {
+        self.setNavDrawerOpen(false);
+      });
+    }
+    if (this.els.gameNav) {
+      // Any nav button closes the drawer; its own click handler still opens the modal.
+      this.els.gameNav.addEventListener("click", function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest(".nav-btn") : null;
+        if (btn) self.setNavDrawerOpen(false);
+      });
+    }
 
     this.els.fleeBtn.addEventListener("click", function () {
       if (self.app.mode === "battle") {
@@ -229,6 +276,13 @@
     });
 
     document.addEventListener("keydown", function (e) {
+      // Escape closes the touch nav drawer before anything else
+      if (e.key === "Escape" && self.isNavDrawerOpen()) {
+        e.preventDefault();
+        self.setNavDrawerOpen(false);
+        return;
+      }
+
       // Escape closes any open modal first
       if (self.isAnyModalOpen()) {
         if (e.key === "Escape") {
@@ -320,6 +374,7 @@
       this.els.overlay.classList.add("hidden");
       this._renderWorldStatus();
     } else {
+      this.setNavDrawerOpen(false); // never leave the drawer over a battle
       var engine = this.app.engine;
       if (!engine) return;
       this.els.locationPill.textContent = engine.encounter ? engine.encounter.name : "Battle";
@@ -1330,7 +1385,7 @@
     this.els.mapModalBody.innerHTML =
       '<p class="overlay-sub">Interactive World Map &amp; fast-travel markers will be implemented later.</p>' +
       '<div class="reward-list">' +
-        '<div class="reward-row"><span><strong>Alefia Continent</strong></span><span>Overworld (Wild Areas)</span></div>' +
+        '<div class="reward-row"><span><strong>Tutorial Island</strong></span><span>Alefia — Subcontinent (Wild Areas)</span></div>' +
         '<div class="reward-row"><span><strong>Elcid Village</strong></span><span>2-Tile Coastal Village</span></div>' +
         '<div class="reward-row"><span><strong>Whispering Woods</strong></span><span>Overworld Instance</span></div>' +
         '<div class="reward-row"><span><strong>Sinistral Peak</strong></span><span>Dungeon Instance</span></div>' +
@@ -1376,7 +1431,7 @@
       '<div class="dev-section">' +
         '<div class="section-label">Teleport to Area</div>' +
         '<div class="dev-btn-grid">' +
-          '<button class="secondary-btn" data-dev-jump="overworld">Alefia Overworld</button>' +
+          '<button class="secondary-btn" data-dev-jump="overworld">Tutorial Island Overworld</button>' +
           '<button class="secondary-btn" data-dev-jump="instance_elcid">Elcid Village</button>' +
           '<button class="secondary-btn" data-dev-jump="instance_woods">Whispering Woods</button>' +
           '<button class="secondary-btn" data-dev-jump="instance_tower">Sinistral Peak (1F)</button>' +

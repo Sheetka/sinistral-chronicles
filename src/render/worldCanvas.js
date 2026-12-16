@@ -217,11 +217,12 @@
       zoom = 0.94;
     }
 
-    // Phones show the 960x460 canvas at ~360 CSS px; zoom the camera in so tiles and
-    // characters stay readable. Tap-to-walk uses this same camera, so hit-testing stays exact.
+    // Phones show the 960x460 canvas at ~360 CSS px; zoom the camera in a little so tiles and
+    // characters stay readable while still showing plenty of the map (1.35 = wider view than
+    // the old 1.85). Tap-to-walk uses this same camera, so hit-testing stays exact.
     var viewportW = (typeof window !== "undefined" && window.innerWidth) ? window.innerWidth : 0;
     if (viewportW > 0 && viewportW < 560) {
-      zoom *= 1.85;
+      zoom *= 1.35;
     }
 
     // Center map when smaller than view, or smoothly follow leader with soft clamping

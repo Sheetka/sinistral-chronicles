@@ -80,15 +80,49 @@
       e.preventDefault();
     });
 
+    // Tap-vs-drag guard: a touch becomes a walk / unit-select command only when it is
+    // RELEASED as a tap (small movement, short duration). Swipes and drags are ignored so a
+    // finger sliding across the canvas never moves the party.
+    var TAP_MAX_MOVE_PX = 12;
+    var TAP_MAX_MS = 400;
+    var pendingTap = null;
+
     canvas.addEventListener("pointerdown", function (e) {
       if (self.ui.isAnyModalOpen()) return;
       if (e.isPrimary === false) return; // ignore secondary fingers
       if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-      var isTouch = e.pointerType === "touch" || e.pointerType === "pen";
-      if (isTouch) {
-        e.preventDefault();
-      }
+      pendingTap = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        t: Date.now(),
+        isTouch: e.pointerType === "touch" || e.pointerType === "pen"
+      };
+    });
 
+    canvas.addEventListener("pointermove", function (e) {
+      if (!pendingTap || e.pointerId !== pendingTap.id) return;
+      var dx = e.clientX - pendingTap.x;
+      var dy = e.clientY - pendingTap.y;
+      if (dx * dx + dy * dy > TAP_MAX_MOVE_PX * TAP_MAX_MOVE_PX) {
+        pendingTap = null; // became a drag / scroll gesture -> never a command
+      }
+    });
+
+    canvas.addEventListener("pointercancel", function (e) {
+      if (pendingTap && e.pointerId === pendingTap.id) pendingTap = null;
+    });
+
+    canvas.addEventListener("pointerup", function (e) {
+      if (!pendingTap || e.pointerId !== pendingTap.id) return;
+      var tap = pendingTap;
+      pendingTap = null;
+      if (Date.now() - tap.t > TAP_MAX_MS) return;
+      var upDx = e.clientX - tap.x;
+      var upDy = e.clientY - tap.y;
+      if (upDx * upDx + upDy * upDy > TAP_MAX_MOVE_PX * TAP_MAX_MOVE_PX) return;
+
+      var isTouch = tap.isTouch;
       var rect = canvas.getBoundingClientRect();
       var scaleX = canvas.width / rect.width;
       var scaleY = canvas.height / rect.height;

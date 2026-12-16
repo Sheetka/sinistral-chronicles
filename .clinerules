@@ -13,6 +13,7 @@
 - Never read or manually edit files in `dist/`.
 - After code changes, run `node scripts/smoke-test.js` and ensure all tests pass.
 - Only run `node scripts/build-standalone.js` when the user explicitly asks for a release build.
+- Roadmap & backlog live in `docs/ROADMAP.md`. When the user asks "what's next" / "what can I work on", read that file and propose epics whose **Depends on** is shipped (plus the open decisions that block them) instead of re-deriving the plan from the repo.
 
 ## Token-Efficiency Rules (DeepSeek API)
 - **Minimal reads & surgical diffs:** Never scan the whole repo if the target file is obvious. Large files (`styles.css`, `src/render/battleCanvas.js`, `src/render/worldCanvas.js`, `src/render/sprites.js`, `src/ui/battleUI.js`) are 750–2500+ lines — output tokens cost 4x input, so always use small targeted diff edits instead of rewriting large sections.

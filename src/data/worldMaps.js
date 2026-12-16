@@ -2,7 +2,7 @@
   RPG.Data = RPG.Data || {};
 
   // Strict SNES tile-grid maps inspired by Lufia II:
-  // 1) Base Overworld (World Map) — multi-tile landmarks (2-tile Elcid Village!),
+  // 1) Tutorial Island (Base Overworld, a subcontinent of Alefia) — multi-tile landmarks (2-tile Elcid Village!),
   //    Pokémon-style wild areas (tall grass, dark woods, rocky highlands) for random manual battles.
   // 2) Instances (Village, Overworld Instance, Dungeon) — visible 2D monsters walking tile-by-tile on the grid.
   //
@@ -21,7 +21,8 @@
 
   RPG.Data.OVERWORLD_MAP = {
     id: "overworld_main",
-    name: "Alefia Continent",
+    name: "Tutorial Island",
+    region: "Alefia",
     kind: "overworld",
     tileSize: 32,
     cols: 28,
@@ -115,8 +116,8 @@
       ],
       npcs: [
         {
-          id: "npc_claire",
-          name: "Villager Claire",
+          id: "npc_selina",
+          name: "Selina",
           tx: 14,
           ty: 5,
           facing: "down",

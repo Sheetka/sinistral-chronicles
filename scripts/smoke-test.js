@@ -46,6 +46,7 @@ var coreScripts = [
   "src/data/monsters.js",
   "src/data/enemies.js",
   "src/data/worldMaps.js",
+  "src/data/lore.js",
   "src/engine/formulas.js",
   "src/engine/party.js",
   "src/engine/battleEngine.js",
@@ -105,6 +106,13 @@ Object.keys(RPG.Data.INSTANCES).forEach(function (id) {
   });
 });
 
+// 4b. World vocabulary: Tutorial Island is the subcontinent we play on, Alefia is the world
+assert.strictEqual(RPG.Data.OVERWORLD_MAP.name, "Tutorial Island", "Overworld should be named Tutorial Island");
+assert.strictEqual(RPG.Data.OVERWORLD_MAP.region, "Alefia", "Tutorial Island's parent world should be Alefia");
+assert.ok(RPG.Data.LORE && RPG.Data.getLoreEntry("tutorial_island"), "Lore glossary should define tutorial_island");
+assert.strictEqual(RPG.Data.getLoreEntry("tutorial_island").parent, "alefia", "Tutorial Island lore should point at Alefia");
+assert.strictEqual(RPG.Data.getLoreEntry("nope"), null, "Unknown lore ids should return null");
+
 var world = new RPG.Engine.TileWorldEngine(party);
 assert.strictEqual(world.areaType, "overworld", "Should start on the Overworld");
 assert.strictEqual(world.partyChain.length, 5, "Should track 4 hero followers + 1 companion follower slot");
@@ -133,14 +141,14 @@ assert.strictEqual(world.areaType, "instance", "Should now be inside Elcid Villa
 assert.strictEqual(world.shouldRenderPartyFollowers(), true, "Village instance should render full party follower snake");
 assert.ok(world.npcs.length >= 2, "Elcid Village should have NPCs");
 
-// Test tapping Villager Claire from afar -> walks adjacent and auto-opens dialogue
-var claire = world.npcs[0];
-assert.strictEqual(world.setTileWalkTarget(claire.tx, claire.ty), true, "Tapping NPC should path adjacent");
+// Test tapping Selina from afar -> walks adjacent and auto-opens dialogue
+var selina = world.npcs[0];
+assert.strictEqual(world.setTileWalkTarget(selina.tx, selina.ty), true, "Tapping NPC should path adjacent");
 for (var k = 0; k < 20 && !world.activeDialog; k++) {
   world.update(0.01, {});
   world.update(0.2, {});
 }
-assert.ok(world.activeDialog && world.activeDialog.speaker === claire.name, "Arriving at tapped NPC should auto-interact");
+assert.ok(world.activeDialog && world.activeDialog.speaker === selina.name, "Arriving at tapped NPC should auto-interact");
 
 // Test exiting back to Overworld by stepping south onto 'E' tile
 world.enterInstance("instance_elcid");

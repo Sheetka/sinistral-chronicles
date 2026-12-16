@@ -1,4 +1,4 @@
-# Sinistral Chronicles — Prototype (`v0.5.0-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.6.2-alpha.001`)
 
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
@@ -12,12 +12,15 @@ Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<mino
 - `v0.3.2-alpha.001` — Prominent Combat FLEE command and `canFlee` hook
 - `v0.4.0-alpha.001` — Gothic Dark Fantasy overhaul: tilt-ready high-angle 2.5D `Camera25D` foundation, blended mountain ranges & underwater cliff drop-offs, upgraded gothic landmarks & mist/rain weather, village-only party snake, high-res non-anime sprites & scary undead monsters, Darkest Dungeon combat attack/magic animations with hit-stop & critical screen flinch, and forged-iron gothic Menubar
 - `v0.5.0-alpha.001` — **Wayay & the Companion Rift**: starter companion Wayay (dual-element Water/Phantom) as the 5th hero-side battle unit, ★ Catch battle command with tension-first odds, 12-slot monster stable, back-view sprites for every monster, cosmetic floating Wayay follower (Overworld + Villages), dedicated Monsters modal (`N`) with companion/stable/bestiary, Easy Catch dev toggle, and `docs/ADDING_MONSTERS.md`
+- `v0.6.0-alpha.001` — Companion monsters, instances, combat VFX and cross-release save/load
+- `v0.6.1-alpha.001` — **Phone layout & touch pass**: compact one-row world bar with a slide-out ☰ nav drawer, wider phone camera zoom (`1.35` instead of `1.85`), landscape fit-to-viewport for world & battle, vertical centering in portrait, and a tap-vs-drag guard so swipes never walk the party
+- `v0.6.2-alpha.001` — **Tutorial Island naming pass**: the island you play on is now **Tutorial Island**, a subcontinent of **Alefia** (the wider world); new `src/data/lore.js` glossary defines Alefia, Tutorial Island, the Noumena and the Phenomena
 
 ## How to Play
 
 Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No installation or local server is required.
 
-- **Overworld (World Map):** Strict 4-directional tile-by-tile movement (`WASD` / `Arrow Keys` or click any tile) with single-file party followers. Walk across **Tall Grass**, **Dark Woods**, or **Highland Pass** wild areas for random manual battles, or step onto multi-tile landmarks (**Elcid Village**, **Whispering Woods**, **Sinistral Peak**) to enter Instances.
+- **Tutorial Island (Overworld):** Strict 4-directional tile-by-tile movement (`WASD` / `Arrow Keys` or click any tile) with single-file party followers. Walk across **Tall Grass**, **Dark Woods**, or **Highland Pass** wild areas for random manual battles, or step onto multi-tile landmarks (**Elcid Village**, **Whispering Woods**, **Sinistral Peak**) to enter Instances.
 - **Instances (Village, Overworld Instance, Dungeon):** Crisp tile-grid local areas featuring wooden bridges, rivers, buildings, NPCs (`E` to talk / rest at Elcid Inn), and visible 2D monsters walking tile-by-tile on the grid with **front, back, and side** sprites.
 - **Main Top Bar & Separate Combat UI:**
   - Outside combat, the screen stays ultra-clean SNES style: **Main Top Bar** (`Bag [B]`, `Party [P]`, `Monsters [N]`, `Skills [K]`, `Map [M]`, plus visibly separated `Dev` tools with version number underneath) + Tile-Grid Canvas + slim bottom status strip.
@@ -27,7 +30,7 @@ Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No ins
 ## Project Structure (Engine-Agnostic Core)
 
 - `src/version.js` — Semantic pre-release version metadata (`RPG.VERSION`).
-- `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `heroes.js`, `monsters.js`, `enemies.js`, `worldMaps.js`).
+- `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `heroes.js`, `monsters.js`, `enemies.js`, `worldMaps.js`, `lore.js`).
 - `src/engine/` — Pure JS combat math (`formulas.js`), party/gear/Global Bag (`party.js`), turn-based combat (`battleEngine.js`), and strict 4-directional tile-grid world/instance simulation (`worldEngine.js`).
 - `src/render/` — 4-directional pixel sprite bank (`sprites.js`), SNES tile-grid Overworld & Instance renderer (`worldCanvas.js`), and 2.5D Diorama + Debug View battle renderer (`battleCanvas.js`).
 - `src/ui/` — Unified Main Bar, hover-expand combat menu, centered overlay modals (Bag, Party, Monsters, Skills, Map, Dev Tools), and Combat HUD (`battleUI.js`).
