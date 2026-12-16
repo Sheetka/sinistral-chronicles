@@ -34,6 +34,7 @@
 
     this._bindCanvasInput(canvas);
     this._bindWorldKeys();
+    this._bindAudioUnlock();
     this.ui.renderAll();
     this._startLoop();
     this._initPersistence();
@@ -70,6 +71,22 @@
       self.keys.left = false;
       self.keys.right = false;
     });
+  };
+
+  // E1: browsers only start audio after a real user gesture. Capture-phase listeners on
+  // document catch the first tap / key press anywhere (canvas or HUD) without touching the
+  // existing per-button handlers. Button presses also get the generic UI tick sound.
+  GameApp.prototype._bindAudioUnlock = function () {
+    var sfx = RPG.Engine.Sfx;
+    if (!sfx) return;
+    var onGesture = function (e) {
+      sfx.unlock();
+      if (e && e.type === "pointerdown" && e.target && e.target.closest) {
+        if (e.target.closest("button")) sfx.play("ui_click");
+      }
+    };
+    document.addEventListener("pointerdown", onGesture, true);
+    document.addEventListener("keydown", onGesture, true);
   };
 
   GameApp.prototype._bindCanvasInput = function (canvas) {
@@ -323,6 +340,7 @@
       else if (ev.type === "ko") stepDelay = 200;
 
       self._later(function () {
+        if (RPG.Engine.Sfx) RPG.Engine.Sfx.battleEvent(ev);
         self.battleRenderer.triggerEvent(ev, self.engine);
         self.ui.renderAll();
       }, delay);
@@ -461,6 +479,8 @@
           }
 
           var nextTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
+          if (worldEvent && RPG.Engine.Sfx) RPG.Engine.Sfx.worldEvent(worldEvent);
+
           if (worldEvent && worldEvent.type === "battle") {
             self.triggerWorldBattle(worldEvent);
           } else if (worldEvent || prevTileKey !== nextTileKey) {

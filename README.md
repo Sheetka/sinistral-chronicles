@@ -1,4 +1,4 @@
-# Sinistral Chronicles — Prototype (`v0.6.2-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.6.3-alpha.001`)
 
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
@@ -15,6 +15,7 @@ Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<mino
 - `v0.6.0-alpha.001` — Companion monsters, instances, combat VFX and cross-release save/load
 - `v0.6.1-alpha.001` — **Phone layout & touch pass**: compact one-row world bar with a slide-out ☰ nav drawer, wider phone camera zoom (`1.35` instead of `1.85`), landscape fit-to-viewport for world & battle, vertical centering in portrait, and a tap-vs-drag guard so swipes never walk the party
 - `v0.6.2-alpha.001` — **Tutorial Island naming pass**: the island you play on is now **Tutorial Island**, a subcontinent of **Alefia** (the wider world); new `src/data/lore.js` glossary defines Alefia, Tutorial Island, the Noumena and the Phenomena
+- `v0.6.3-alpha.001` — **Audio / SFX (E1)**: zero-asset WebAudio synthesis (`src/engine/sfx.js`) — 18 synthesized one-shots for battle hits, crits, heals, catch/recruit, victory/defeat, footsteps, encounters and UI ticks; unlocked on the first gesture; mute + volume in Dev Tools persisted under `sinistral.settings.v1` (survives version wipes)
 
 ## How to Play
 
@@ -31,7 +32,7 @@ Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No ins
 
 - `src/version.js` — Semantic pre-release version metadata (`RPG.VERSION`).
 - `src/data/` — Pure data tables (`elements.js`, `statuses.js`, `skills.js`, `gear.js`, `items.js`, `heroes.js`, `monsters.js`, `enemies.js`, `worldMaps.js`, `lore.js`).
-- `src/engine/` — Pure JS combat math (`formulas.js`), party/gear/Global Bag (`party.js`), turn-based combat (`battleEngine.js`), and strict 4-directional tile-grid world/instance simulation (`worldEngine.js`).
+- `src/engine/` — Pure JS combat math (`formulas.js`), party/gear/Global Bag (`party.js`), turn-based combat (`battleEngine.js`), strict 4-directional tile-grid world/instance simulation (`worldEngine.js`), save handling (`saveManager.js`), and zero-asset WebAudio sound effects (`sfx.js`).
 - `src/render/` — 4-directional pixel sprite bank (`sprites.js`), SNES tile-grid Overworld & Instance renderer (`worldCanvas.js`), and 2.5D Diorama + Debug View battle renderer (`battleCanvas.js`).
 - `src/ui/` — Unified Main Bar, hover-expand combat menu, centered overlay modals (Bag, Party, Monsters, Skills, Map, Dev Tools), and Combat HUD (`battleUI.js`).
 - `scripts/smoke-test.js` — Zero-dependency Node.js smoke test suite.
@@ -43,3 +44,8 @@ Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No ins
 - During battle, any hero-side unit can use the **★ Catch** command (`C`) on a weakened wild monster. Odds are tension-first: low at full HP, higher when the target is damaged, Stunned or Poisoned (hard cap 95%). Bosses cannot be caught.
 - Caught monsters join the stable at Lv 1 and level on their own EXP stream. Open **Monsters (`N`)** to inspect, swap the companion, or view the bestiary (`???` until discovered).
 - **Dev Tools** has an Easy Catch toggle (session only) that makes every catch succeed.
+
+## Audio
+
+- All sound effects are **synthesized at runtime with WebAudio** (`src/engine/sfx.js`) — no audio files, so the game still opens straight from `file://`.
+- Sound starts on your first tap / key press (browser autoplay policy). **Dev Tools** has a Sound ON/MUTED toggle, a volume slider and a Test Sound button; both settings persist in `localStorage` under `sinistral.settings.v1`, so they survive version bumps that reset the save.

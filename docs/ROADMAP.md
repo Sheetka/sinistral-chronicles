@@ -1,6 +1,6 @@
 # Sinistral Chronicles — Roadmap
 
-_Living doc. Shipped tag: `v0.6.2-alpha.001` (working tree, uncommitted). Git `HEAD`: `a0d8d65` (`v0.6.0-alpha.001`)._
+_Living doc. Shipped tag: `v0.6.3-alpha.001` (working tree). Git `HEAD`: `ab90234` — `v0.6.1` + `v0.6.2` pushed to `origin/main` (`a0d8d65..ab90234`); E1 is on top as the next commit._
 
 ## How to use this file in a new chat
 
@@ -23,20 +23,21 @@ Rules for the assistant:
 ## Shipped
 
 - ✅ `v0.6.0-alpha.001` — companion monsters, instances, VFX, cross-release save/load (git `a0d8d65`, `origin/main`).
-- 🚧 `v0.6.1-alpha.001` — **phone layout & touch pass** — in working tree (7 files, +354/−49), `node scripts/smoke-test.js` PASS, **not committed, not yet tested on device**. Covers: slide-out nav drawer (world mode only), phone camera zoom 1.85 → 1.35, landscape fit-to-viewport, portrait vertical centering, tap-vs-drag guard.
-- 🚧 `v0.6.2-alpha.001` — **Tutorial Island naming pass (E2)** — same uncommitted working tree: pill/Map modal/Dev Tools/README renamed, `OVERWORLD_MAP.region = "Alefia"`, new `src/data/lore.js` glossary, smoke test PASS.
+- ✅ `v0.6.1-alpha.001` — **phone layout & touch pass**: slide-out nav drawer (world mode only), phone camera zoom 1.85 → 1.35, landscape fit-to-viewport, portrait vertical centering, tap-vs-drag guard. Committed in `ab90234`; **still not tested on a real device**.
+- ✅ `v0.6.2-alpha.001` — **Tutorial Island naming pass (E2)**: pill/Map modal/Dev Tools/README renamed, `OVERWORLD_MAP.region = "Alefia"`, new `src/data/lore.js` glossary. Committed in `ab90234`.
+- ✅ `v0.6.3-alpha.001` — **Audio / SFX (E1)**: `src/engine/sfx.js` (WebAudio synth, 18 one-shots), hooks in `main.js` + `worldEngine.js`, Dev Tools mute/volume persisted in `sinistral.settings.v1`, smoke test PASS.
 
 ## Epics (backlog)
 
-### E1 — Audio / SFX 💡
+### E1 — Audio / SFX ✅
 
-- **Idea:** sound effects.
-- **Facts:** no audio code exists in the repo today (zero `AudioContext` / `new Audio` usage). Zero-dependency + opens-from-`file://` rule → prefer **WebAudio synthesis** (`src/engine/sfx.js`, ~150–250 lines) over audio asset files.
-- **Hook points:** `battleEngine.js` already emits an `events` array per action (`vfx`, `float_text`, `hit`, `heal`, `catch`, `recruit`) consumed by `src/ui/battleUI.js`; world has `worldEngine.js` step / encounter-roll events. Autoplay policy requires an `AudioContext` unlock on first user gesture → wire into existing pointer handlers in `src/main.js`. Mute/volume toggle belongs in Dev Tools.
-- **New files:** `src/engine/sfx.js`.
-- **Touches:** `src/main.js`, `index.html`, `scripts/smoke-test.js` (`coreScripts`).
-- **Depends on:** — (nothing).
-- **Open decisions:** D5.
+- **Shipped in `v0.6.3-alpha.001`.** D5 answered as: **WebAudio synth in `src/engine/sfx.js`** (zero assets) + **`localStorage` key `sinistral.settings.v1`** for mute/volume (survives the save wipe on any version bump).
+  - `src/engine/sfx.js` (233 lines): `RPG.Engine.Sfx` = `RECIPES` (18 one-shots: `ui_click`, `ui_open`, `step`, `hit_physical`, `hit_magic`, `crit`, `heal`, `guard`, `status_apply`, `ko`, `catch_throw`, `catch_success`, `catch_fail`, `recruit`, `level_up`, `encounter`, `victory`, `defeat`), `unlock()`, `play(name)`, `battleEvent(ev)`, `worldEvent(ev)`, `isEnabled/setEnabled`, `getVolume/setVolume`. Lazy `AudioContext`, per-name throttling, everything guarded — a silent no-op with no `window`/`AudioContext`/`localStorage`. `level_up` is reserved (no EXP/level-up event exists yet).
+  - **Correction to the old note:** the battle `events` array is consumed in **`src/main.js` `_runTurn` (`events.forEach`, ~line 342)**, not in `battleUI.js`. The dispatcher got one `Sfx.battleEvent(ev)` call per event (so sound follows the existing visual pacing); the world loop got one `Sfx.worldEvent(worldEvent)` (battle → `encounter`, enter/exit instance → `ui_open`); `worldEngine._onStepComplete` plays `step`.
+  - Unlock: `GameApp._bindAudioUnlock()` adds capture-phase `pointerdown`/`keydown` listeners on `document` (no edits to existing handlers); button presses also play `ui_click`.
+  - Dev Tools: new "Audio / SFX" section (Sound ON/MUTED, volume slider, Test Sound) in `battleUI._renderDevModal`, reusing the `dev-pitch-row` class — no CSS changes.
+  - `scripts/smoke-test.js`: `src/engine/sfx.js` in `coreScripts` + block **9** (recipe table, headless no-throws, clamping, settings round-trip into `sinistral.settings.v1`).
+- **Original idea:** sound effects. Hook points and the zero-dependency/`file://` reasoning are unchanged.
 
 ### E2 — "Tutorial Island" + Noumena / Phenomena vocabulary ✅
 
@@ -113,14 +114,14 @@ Rules for the assistant:
 - **D2** — Hardcore mode + infinite death: campaign option, Phenomena-run modifier, or both? On death: delete the save, or keep a persistent record/graveyard?
 - **D3** — What is still missing from "recruit additional team members" / the capture loop, given catch + `recruitHero` + 12-slot stable already exist?
 - **D4** — Leaderboard: offline personal bests + share codes (fits today's architecture) or a real shared backend (new infra)?
-- **D5** — SFX: WebAudio synth (zero assets) or recorded files? Where do mute/volume persist — inside the save (wiped each bump) or a new `sinistral.settings.v1` key (survives)?
+- **D5** — ✅ answered (`v0.6.3`): WebAudio synth (zero assets) + a separate `sinistral.settings.v1` key for mute/volume, so a version bump never resets sound settings.
 - **D6** — Switch `SAVE_POLICY` to `"reset-on-schema-change"` when schema 2 lands (so runs/records survive tag bumps), or keep wiping until v1.0?
 - **D7** — "Alefia Continent" → "Tutorial Island" outright, or in-world name with "Tutorial Island" as a system label?
 
 ## Recommended order (strawman)
 
 0. Commit + push `v0.6.1` and verify on the phone (drawer, 1.35 zoom, portrait centering, landscape fit, drag-vs-tap guard, landscape battle canvas).
-1. ~~**E2** naming pass~~ ✅ (`v0.6.2`) + **E1** audio — E1 is S, no schema change; E2's vocabulary is now in place so E1's Dev Tools mute label can use it.
+1. ~~**E2** naming pass~~ ✅ (`v0.6.2`) + ~~**E1** audio~~ ✅ (`v0.6.3`).
 2. **E3** spine — the trunk; schema 2 → decide D6.
 3. **E4 + E5** first playable Phenomena (10 floors, seeds, score, personal bests).
 4. **E6** hardcore / infinite death / loop closure.
@@ -130,11 +131,12 @@ Rules for the assistant:
 
 - **Big files — keep out of scope unless visual work is requested:** `src/render/worldCanvas.js` 1966 · `src/render/battleCanvas.js` 1644 · `src/ui/battleUI.js` 1471 · `src/render/sprites.js` 966 · `src/data/skills.js` 686.
 - **Cheap files — fine to read whole:** every engine file ≤ 708 lines (`battleEngine.js` 708, `worldEngine.js` 701, `party.js` 564, `saveManager.js` 200, `formulas.js` 174), `src/data/*` (except `skills.js`), `worldMaps.js` 280, `src/main.js` 425.
-- **Planned new files:** `src/engine/rng.js`, `src/engine/runState.js`, `src/engine/mapGen.js`, `src/engine/sfx.js`, `src/data/caveTables.js`, `src/data/lore.js`, `src/data/lifeSkills.js`, `src/ui/runUI.js`, `src/ui/skillsUI.js`.
-- **Per-epic chores:** new `<script>` tag in `index.html`; entry in `scripts/smoke-test.js` `coreScripts` (line 38); 1–2 asserts; `README.md` log line; 22 `?v=` bump spots + `src/version.js`.
+- **Planned new files:** `src/engine/rng.js`, `src/engine/runState.js`, `src/engine/mapGen.js`, `src/data/caveTables.js`, `src/data/lifeSkills.js`, `src/ui/runUI.js`, `src/ui/skillsUI.js`. (Shipped already: `src/engine/sfx.js`, `src/data/lore.js`.)
+- **Per-epic chores:** new `<script>` tag in `index.html`; entry in `scripts/smoke-test.js` `coreScripts` (line 38); 1–2 asserts; `README.md` log line; `?v=` bump spots (**23** since E1 added `sfx.js`, + the `version-tag` span = 24 edits) + `src/version.js`.
 
 ## Session log
 
+- **2026-12-16 (E1)** — **Step 0 done**: `v0.6.1` + `v0.6.2` committed as `ab90234` and pushed (`a0d8d65..ab90234`). **E1 shipped** as `v0.6.3-alpha.001` (working tree): new `src/engine/sfx.js`, hooks in `main.js` (`_bindAudioUnlock`, `_runTurn`, world loop) + `worldEngine._onStepComplete`, Dev Tools Audio section in `battleUI.js`, `index.html` script tag, smoke-test block 9. D5 answered (synth + `sinistral.settings.v1`). `node scripts/smoke-test.js` PASS. Captured corrections: the battle event dispatcher lives in `main.js`, not `battleUI.js`; a `?v=` bump is now **23 spots + the `version-tag` span**. Still open: `v0.6.1` has not been verified on a real phone. **Next: E3 (needs D2 + D6).**
 - **2026-12-16 (later)** — **E2 shipped** as `v0.6.2-alpha.001` (uncommitted). D7 answered: Alefia = the world, Tutorial Island = its subcontinent; pill shows "Tutorial Island" only. Added `src/data/lore.js` + 5 smoke asserts, generic `region` line in the arrival log, relabelled Map modal + Dev Tools teleport. `node scripts/smoke-test.js` PASS. Correction captured: a bump is 22 `?v=` spots **+** the `version-tag` span (23 edit spots). Next: E1 (needs D5) or E3 (needs D2 + D6).
 
 - **2026-12-16** — Roadmap dump captured. Ideas: sound effects · skill trees · core gameplay loop (roguelike elements, capture monsters, recruit team members, hardcore mode, infinite death) · randomization (Tutorial Island static, test via north edge) · rename to "Tutorial Island" · Campaign & Endgame concept · Lufia-style Ancient Cave competitive mode · noumena/phenomena lore base. `v0.6.1` phone pass finished in working tree, uncommitted, untested on device. Roadmap file created; no code touched.

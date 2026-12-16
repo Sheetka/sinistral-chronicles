@@ -51,7 +51,8 @@ var coreScripts = [
   "src/engine/party.js",
   "src/engine/battleEngine.js",
   "src/engine/worldEngine.js",
-  "src/engine/saveManager.js"
+  "src/engine/saveManager.js",
+  "src/engine/sfx.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -408,7 +409,45 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     });
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, instances and save/load verified.");
+    // 9. Audio / SFX (E1) — recipe table, headless no-throws, settings round-trip
+    var sfx = RPG.Engine.Sfx;
+    assert.ok(sfx && typeof sfx.play === "function" && typeof sfx.battleEvent === "function", "RPG.Engine.Sfx should be registered");
+    assert.ok(Object.keys(sfx.RECIPES).length >= 18, "SFX recipe table should define 18 sounds");
+    ["ui_click", "ui_open", "step", "hit_physical", "hit_magic", "crit", "heal", "guard", "status_apply", "ko",
+      "catch_throw", "catch_success", "catch_fail", "recruit", "level_up", "encounter", "victory", "defeat"
+    ].forEach(function (name) {
+      assert.ok(sfx.RECIPES[name], "Missing SFX recipe: " + name);
+    });
+
+    // Headless sandbox has no AudioContext -> every entry point must be a silent no-op.
+    assert.strictEqual(sfx.unlock(), false, "unlock() must report false without an AudioContext");
+    assert.strictEqual(sfx.play("hit_physical"), false, "play() must no-op without an AudioContext");
+    assert.strictEqual(sfx.battleEvent({ type: "vfx", effect: "catch_success", isMagic: true }), false, "battleEvent() must no-op without an AudioContext");
+    assert.strictEqual(sfx.worldEvent({ type: "battle" }), false, "worldEvent() must no-op without an AudioContext");
+    assert.doesNotThrow(function () { sfx.battleEvent(null); sfx.worldEvent(undefined); sfx.play("nope"); }, "SFX must tolerate junk input");
+
+    // Settings live in their own key (survives the save wipe on any version bump).
+    assert.strictEqual(sfx.setVolume(5), 1, "setVolume should clamp to 1");
+    assert.strictEqual(sfx.setVolume(-3), 0, "setVolume should clamp to 0");
+    var fakeStore = {};
+    sandbox.localStorage = {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(fakeStore, k) ? fakeStore[k] : null; },
+      setItem: function (k, v) { fakeStore[k] = String(v); },
+      removeItem: function (k) { delete fakeStore[k]; }
+    };
+    sfx.setVolume(0.35);
+    sfx.setEnabled(false);
+    assert.ok(fakeStore["sinistral.settings.v1"], "SFX settings must persist under sinistral.settings.v1");
+    var storedSettings = JSON.parse(fakeStore["sinistral.settings.v1"]);
+    assert.strictEqual(storedSettings.volume, 0.35, "Volume should persist");
+    assert.strictEqual(storedSettings.enabled, false, "Mute should persist");
+    assert.strictEqual(sfx.isEnabled(), false, "isEnabled should be false after muting");
+    sfx.setEnabled(true);
+    assert.strictEqual(sfx.isEnabled(), true, "isEnabled should be true after unmuting");
+    delete sandbox.localStorage;
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, instances, save/load and WebAudio SFX verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

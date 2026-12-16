@@ -577,6 +577,10 @@
     var leader = this.getLeader();
     var ch = this.getTileChar(leader.tx, leader.ty);
 
+    // E1: one fire-and-forget footstep per completed tile step (self-throttled in sfx.js;
+    // a no-op in headless tests where no AudioContext exists).
+    if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("step");
+
     if (this.areaType === "overworld") {
       // Check multi-tile Instance Portals (e.g., 2-tile Elcid Village)
       var prt = this._findPortalAt(leader.tx, leader.ty);

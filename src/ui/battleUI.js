@@ -1403,6 +1403,8 @@
     var self = this;
     var isDebug = this.app.renderMode === "debug";
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
+    var sfxOn = RPG.Engine.Sfx ? RPG.Engine.Sfx.isEnabled() : false;
+    var sfxVolPct = RPG.Engine.Sfx ? Math.round(RPG.Engine.Sfx.getVolume() * 100) : 0;
     var ver = RPG.VERSION ? RPG.VERSION.tag + " — " + RPG.VERSION.codename : "dev";
 
     var encBtns = RPG.Data.ENCOUNTERS.map(function (enc) {
@@ -1445,6 +1447,16 @@
         '<div class="section-label">Companion Monster Tuning (session only)</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-easy-catch">Easy Catch: ' + (easyCatch ? "ON — every Catch succeeds" : "OFF — normal tension-first odds") + "</button>" +
+        "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Audio / SFX — saved in sinistral.settings.v1</div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="secondary-btn" id="dev-toggle-sfx">Sound: ' + (sfxOn ? "ON" : "MUTED") + "</button>" +
+          '<button class="secondary-btn" id="dev-sfx-test">Test Sound</button>' +
+        "</div>" +
+        '<div class="dev-pitch-row">' +
+          '<input type="range" id="dev-sfx-volume" min="0" max="100" step="5" value="' + sfxVolPct + '" />' +
         "</div>" +
       "</div>" +
       '<div class="dev-section">' +
@@ -1536,6 +1548,29 @@
         self.app.world._addLog("[Dev] Easy Catch " + (RPG.DebugFlags.easyCatch ? "enabled — catches always succeed." : "disabled — normal catch odds."), "status");
         self._renderDevModal();
         self.renderAll();
+      });
+    }
+
+    // Audio / SFX (E1): mute toggle + volume slider, persisted in sinistral.settings.v1
+    var sfxCtl = RPG.Engine.Sfx;
+    var sfxToggleBtn = document.getElementById("dev-toggle-sfx");
+    if (sfxCtl && sfxToggleBtn) {
+      sfxToggleBtn.addEventListener("click", function () {
+        sfxCtl.setEnabled(!sfxCtl.isEnabled());
+        self._renderDevModal();
+      });
+    }
+    var sfxVolSlider = document.getElementById("dev-sfx-volume");
+    if (sfxCtl && sfxVolSlider) {
+      sfxVolSlider.addEventListener("input", function () {
+        sfxCtl.setVolume(parseInt(sfxVolSlider.value, 10) / 100);
+      });
+    }
+    var sfxTestBtn = document.getElementById("dev-sfx-test");
+    if (sfxCtl && sfxTestBtn) {
+      sfxTestBtn.addEventListener("click", function () {
+        sfxCtl.unlock();
+        sfxCtl.play("level_up");
       });
     }
 
