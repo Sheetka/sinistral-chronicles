@@ -343,15 +343,9 @@
           var res = self.app.world.interact();
           if (res) {
             e.preventDefault();
-            if (res.type === "battle") {
-              self.app.triggerWorldBattle(res);
-            } else if (res.type === "vendor") {
-              // E26 (D45): the vendor NPC hands the party straight to the shop modal.
-              self.renderAll();
-              self.openShopModal(res.vendorId, res.greeting);
-            } else {
-              self.renderAll();
-            }
+            // E26 (D45) + E28/D88 — the same sink the frame loop and the canvas tap use: a
+            // vendor opens the shop modal, a portal plays the area veil, a monster starts a battle.
+            self.app.handleWorldEvent(res);
           }
         }
         return;

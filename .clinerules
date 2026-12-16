@@ -8,6 +8,8 @@
   - `src/render/` — Pixel sprites (`sprites.js`), tile-grid world/instance canvas (`worldCanvas.js`), 2.5D diorama battle canvas (`battleCanvas.js`).
   - `src/ui/` — HUD, Top Bar, modals, and combat UI (`battleUI.js`).
   - `src/main.js` — Bootstrap & wiring; `src/version.js` — `RPG.VERSION` metadata.
+- **Display font (D87):** every heading uses `var(--font-display)` (Georgia serif, defined once in `styles.css` `:root`) — never a literal serif stack; body text, numbers and `.kbd` keep the body face.
+- **Every new UI interaction gets a headless trace (D88):** a new tap / key interaction ships with smoke-test asserts that prove the **effect** (e.g. the vendor event really comes back from `setTileWalkTarget`), not just that a function exists — and world events go through `GameApp.handleWorldEvent()` in `main.js`, never a second handler.
 
 ## Workflow & Verification
 - Never read or manually edit files in `dist/`.

@@ -6,9 +6,9 @@
     minor: 7,
     patch: 12,
     stage: "alpha",
-    build: "001",
+    build: "002",
     codename: "The Veil Between",
-    tag: "v0.7.12-alpha.001",
-    label: "v0.7.12-alpha.001 (Alpha)"
+    tag: "v0.7.12-alpha.002",
+    label: "v0.7.12-alpha.002 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -2145,6 +2145,34 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     standAtVendor18();
     var reenterVisit18 = vWorld18.interact();
     assert.strictEqual(reenterVisit18.greeting, vendor18.greeting, "E26/D62: a fresh visit greets again");
+    // D88 — the tap path (E28 follow-up): tapping the vendor while already standing next to her
+    // is an interaction, not a walk. setTileWalkTarget() returns the vendor event so the caller
+    // (main.js handleWorldEvent) opens the shop; from afar it still queues a walk + auto-interact.
+    standAtVendor18();
+    vWorld18.stepProgress = 1;
+    var tapNext18 = vWorld18.setTileWalkTarget(liveVendor18.tx, liveVendor18.ty);
+    assert.ok(tapNext18 && tapNext18.type === "vendor" && tapNext18.vendorId === VID18,
+      "D88: tapping the vendor from the adjacent tile returns the vendor event");
+    assert.strictEqual(tapNext18.npcId, liveVendor18.id, "D88: the returned event names the tapped NPC");
+    assert.strictEqual(vWorld18.autoPath.length, 0, "D88: an adjacent tap queues no walk path");
+    // From afar the tap still just queues a path; world.update() returns the event on arrival.
+    vWorld18.enterInstance("instance_elcid");
+    liveVendor18 = vWorld18.npcs.filter(function (n) { return n.kind === "vendor"; })[0];
+    var farLead18 = vWorld18.getLeader();
+    assert.ok(Math.abs(farLead18.tx - liveVendor18.tx) + Math.abs(farLead18.ty - liveVendor18.ty) > 1,
+      "D88: the village spawn is not adjacent to the vendor");
+    assert.strictEqual(vWorld18.stepProgress, 1, "D88: a fresh instance starts between steps");
+    var farTap18 = vWorld18.setTileWalkTarget(liveVendor18.tx, liveVendor18.ty);
+    assert.strictEqual(farTap18, true, "D88: a tap from afar still queues a walk (returns true)");
+    assert.ok(vWorld18.autoPath.length > 0, "D88: the far tap built a path");
+    var arrivedEv18 = null;
+    for (var vk18 = 0; vk18 < 30 && !arrivedEv18; vk18++) {
+      arrivedEv18 = vWorld18.update(0.01, {}) || vWorld18.update(0.2, {});
+    }
+    assert.ok(arrivedEv18 && arrivedEv18.type === "vendor" && arrivedEv18.vendorId === VID18,
+      "D88: arriving at the tapped vendor returns the vendor event from world.update()");
+    // D88/E24 — the chest + node "already adjacent" taps keep the same contract (event, not true).
+    assert.ok(tapNext18.type === "vendor", "D88: the immediate-tap return is an interact event object");
     // D41/D44/D46 — buying: refused when broke, sells only its own stock list, gear + item paths.
     var app18 = { partyState: Party18.createInitialPartyState() };
     var broke18 = Shop18.buy(app18, VID18, "healing_herb");
@@ -2263,48 +2291,67 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(battleUiSrc18.indexOf("shopGold"), -1, "E26/D61: no gold indicator is added to the top bar");
   })
   .then(function () {
-    // 19. Transition layer (E28 / D52) — RPG.UI.TransitionUI
+    // 19. Transition layer (E28 / D52, revised 2026-12-17) — RPG.UI.TransitionUI
     var T19 = RPG.UI.TransitionUI;
     assert.ok(T19 && T19.TIMING, "E28: transitionUI.js loads in the sandbox");
     assert.strictEqual(T19.TIMING.fadeOutMs, 250, "E28/D52: the area fade-out is 250 ms");
     assert.strictEqual(T19.TIMING.fadeInMs, 200, "E28/D52: the area fade-in is 200 ms");
+    assert.strictEqual(T19.TIMING.titleMs, 2500, "E28/D52 revised: the area title lingers 2500 ms");
     assert.strictEqual(T19.TIMING.modalMs, 140, "E28/D52: the modal fade + scale is 140 ms");
-    assert.strictEqual(T19.totalMs(), T19.TIMING.fadeOutMs + T19.TIMING.cardMs + T19.TIMING.fadeInMs,
-      "E28: total = fade-out + name card + fade-in");
-    assert.ok(T19.TIMING.cardMs > 0, "E28: the name card has a positive hold time");
+    assert.strictEqual(T19.TIMING.cardMs, undefined, "E28/D52 revised: the black name-card hold is gone");
+    assert.strictEqual(T19.totalMs(), T19.TIMING.fadeOutMs + T19.TIMING.fadeInMs + T19.TIMING.titleMs,
+      "E28: total = fade-out + fade-in + title");
+    assert.strictEqual(T19.totalMs(), 2950, "E28/D52 revised: 250 + 200 + 2500 = 2950 ms end to end");
+    assert.strictEqual(T19.TITLE_ID, "area-title", "E28/D52 revised: the title element id");
+    assert.strictEqual(T19.OVERLAY_ID, "area-transition", "E28: the curtain element id");
 
-    // phaseAt() is pure and includes both boundaries.
+    // phaseAt() is pure and includes every boundary.
     assert.strictEqual(T19.phaseAt(0), "fade_out", "E28: 0 ms is the start of the fade to black");
     assert.strictEqual(T19.phaseAt(249), "fade_out", "E28: 249 ms is still the fade-out");
-    assert.strictEqual(T19.phaseAt(250), "card", "E28: at 250 ms the name card is up");
-    assert.strictEqual(T19.phaseAt(250 + T19.TIMING.cardMs - 1), "card", "E28: the card holds for cardMs");
-    assert.strictEqual(T19.phaseAt(250 + T19.TIMING.cardMs), "fade_in", "E28: after the card the 200 ms reveal starts");
+    assert.strictEqual(T19.phaseAt(250), "fade_in", "E28/D52 revised: at 250 ms the new area is revealed");
+    assert.strictEqual(T19.phaseAt(449), "fade_in", "E28: 449 ms is still the fade-in");
+    assert.strictEqual(T19.phaseAt(450), "title", "E28/D52 revised: at 450 ms the title comes up");
+    assert.strictEqual(T19.phaseAt(T19.totalMs() - 1), "title", "E28: the title holds until totalMs()");
     assert.strictEqual(T19.phaseAt(T19.totalMs()), "done", "E28: totalMs() ends the transition");
     assert.strictEqual(T19.phaseAt("nope"), "fade_out", "E28: phaseAt() tolerates junk");
     assert.strictEqual(T19.phaseAt(NaN), "fade_out", "E28: phaseAt() tolerates NaN");
+    // Only the curtain freezes the world — the title never blocks walking (D52 revised).
+    assert.strictEqual(T19.blocksAt("fade_out"), true, "E28: the fade-out holds the frame");
+    assert.strictEqual(T19.blocksAt("fade_in"), true, "E28: the fade-in holds the frame");
+    assert.strictEqual(T19.blocksAt("title"), false, "E28/D52 revised: the title does not block the world");
+    assert.strictEqual(T19.blocksAt("done"), false, "E28: done blocks nothing");
 
-    // Headless: the state machine runs without a DOM (no-ops on the overlay).
+    // Headless: the state machine runs without a DOM (no-ops on the overlay / title).
     assert.strictEqual(T19.isRunning(), false, "E28: idle before begin()");
+    assert.strictEqual(T19.isBlocking(), false, "E28: idle blocks nothing");
     assert.strictEqual(T19.tick(0.1), "idle", "E28: tick() is idle while nothing runs");
     assert.strictEqual(T19.begin({ name: "Elcid Village" }), true, "E28: begin() starts the fade without a DOM");
     assert.strictEqual(T19.isRunning(), true, "E28: begin() arms the transition");
+    assert.strictEqual(T19.isBlocking(), true, "E28: the curtain is up during the fade-out");
     assert.strictEqual(T19.getPhase(), "fade_out", "E28: a transition begins on the fade-out");
-    assert.strictEqual(T19.getLabel().name, "Elcid Village", "E28: the card carries the map name");
+    assert.strictEqual(T19.getLabel().name, "Elcid Village", "E28: the title carries the map name");
     assert.strictEqual(T19.getLabel().region, "Alefia", "E28: a map without a region falls back to Alefia");
     assert.strictEqual(T19.tick(0.1), "fade_out", "E28: 100 ms in, still fading to black");
-    assert.strictEqual(T19.tick(0.15), "card", "E28: 250 ms in, the name card shows");
-    assert.strictEqual(T19.tick(T19.TIMING.cardMs / 1000), "fade_in", "E28: the card holds, then the reveal starts");
-    assert.strictEqual(T19.isRunning(), true, "E28: still running during the fade-in");
-    assert.strictEqual(T19.tick(0.2), "idle", "E28: after the 200 ms reveal the transition is done");
+    assert.strictEqual(T19.tick(0.15), "fade_in", "E28/D52 revised: at 250 ms the picture comes back");
+    assert.strictEqual(T19.isBlocking(), true, "E28: still blocking through the fade-in");
+    assert.strictEqual(T19.tick(0.2), "title", "E28/D52 revised: at 450 ms the title is up");
+    assert.strictEqual(T19.isRunning(), true, "E28: the machine keeps running through the title (it owns the fade-out)");
+    assert.strictEqual(T19.isBlocking(), false, "E28/D52 revised: the world is walkable during the title");
+    assert.strictEqual(T19.tick(2.49), "title", "E28: the title lingers for titleMs");
+    assert.strictEqual(T19.isRunning(), true, "E28: still showing just before totalMs()");
+    assert.strictEqual(T19.tick(0.01), "idle", "E28: after titleMs the transition is done");
     assert.strictEqual(T19.isRunning(), false, "E28: done disarms the transition");
+    assert.strictEqual(T19.isBlocking(), false, "E28: a finished transition never blocks");
     // An explicit region is kept; begin() mid-flight restarts cleanly; cancel() drops it.
-    assert.strictEqual(T19.begin({ name: "Tutorial Island", region: "Alefia" }), true, "E28: the overworld card starts");
+    assert.strictEqual(T19.begin({ name: "Tutorial Island", region: "Alefia" }), true, "E28: the overworld title starts");
     T19.tick(0.05);
     assert.strictEqual(T19.begin({ name: "Whispering Woods" }), true, "E28: a second begin() restarts the transition");
     assert.strictEqual(T19.getPhase(), "fade_out", "E28: a restart rewinds to the fade-out");
-    assert.strictEqual(T19.getLabel().name, "Whispering Woods", "E28: a restart swaps the card text");
+    assert.strictEqual(T19.isBlocking(), true, "E28: a restart blocks again");
+    assert.strictEqual(T19.getLabel().name, "Whispering Woods", "E28: a restart swaps the title text");
     T19.cancel();
     assert.strictEqual(T19.isRunning(), false, "E28: cancel() drops a running transition");
+    assert.strictEqual(T19.isBlocking(), false, "E28: cancel() lifts the curtain");
     assert.doesNotThrow(function () { T19.tick(0.016); T19.cancel(); T19.begin(null); T19.cancel(); },
       "E28: the module tolerates junk input");
 
@@ -2317,28 +2364,61 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(T19.isRunning(), false, "E28/D52: nothing runs under reduced motion");
     if (realMatchMedia === undefined) delete sandbox.matchMedia; else sandbox.matchMedia = realMatchMedia;
 
-    // Wiring: overlay element + script tag in index.html, the hook in main.js, keyframes in styles.css.
-    var html19 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    assert.ok(html19.indexOf('id="area-transition"') !== -1, "E28: index.html hosts the area transition overlay");
-    assert.ok(html19.indexOf('class="area-card-name"') !== -1 && html19.indexOf('class="area-card-region"') !== -1,
-      "E28: the overlay hosts the name card (name + region subtitle)");
-    assert.ok(html19.indexOf('src="src/ui/transitionUI.js?v=') !== -1, "E28: index.html loads src/ui/transitionUI.js");
-    var main19 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
-    assert.ok(main19.indexOf("transitionUI") !== -1, "E28: main.js drives the transition layer");
-    assert.ok(main19.indexOf("areaChangeEvent") !== -1, "E28: main.js hooks the enter_instance / exit_instance events");
-    assert.ok(main19.indexOf('"enter_instance"') !== -1 && main19.indexOf('"exit_instance"') !== -1,
-      "E28: both area-change events are named in main.js");
+    // D87 — one display-font token for headings.
     var css19 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
-    ["area-fade-out", "area-fade-in", "modal-backdrop-in", "modal-window-in"].forEach(function (kf) {
+    assert.ok(/:root\s*\{[^}]*--font-display:\s*Georgia,\s*"Times New Roman",\s*serif;/.test(css19),
+      "D87: styles.css defines --font-display: Georgia serif in :root");
+    assert.strictEqual((css19.match(/font-family:\s*Georgia/g) || []).length, 0,
+      "D87: no literal serif stack is left outside the token (the brand stack has Cinzel first)");
+    assert.ok(css19.indexOf("var(--font-display)") !== -1, "D87: the display font token is in use");
+    assert.ok(/\.overlay-card h2\s*\{[^}]*var\(--font-display\)/.test(css19),
+      "D87: the victory / defeat card heading uses the display font");
+    assert.ok(/\.area-title-name\s*\{[^}]*var\(--font-display\)/.test(css19),
+      "D87: the area title uses the display font");
+
+    // Wiring: curtain + title in index.html, the hook in main.js, keyframes in styles.css.
+    var html19 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html19.indexOf('id="area-transition"') !== -1, "E28: index.html hosts the black curtain");
+    assert.ok(html19.indexOf('id="area-title"') !== -1, "E28/D52 revised: index.html hosts the area title");
+    assert.ok(html19.indexOf('class="area-title-name"') !== -1 && html19.indexOf('class="area-title-region"') !== -1,
+      "E28: the title hosts the name + region subtitle");
+    assert.strictEqual(html19.indexOf("area-card"), -1, "E28/D52 revised: the old black name card is gone");
+    // The title is anchored inside the game view (the stage), not the viewport.
+    var stageIdx19 = html19.indexOf('class="stage-wrap"');
+    var titleIdx19 = html19.indexOf('id="area-title"');
+    var overlayIdx19 = html19.indexOf('id="area-transition"');
+    assert.ok(stageIdx19 !== -1 && titleIdx19 > stageIdx19 && titleIdx19 < overlayIdx19,
+      "E28/D52 revised: #area-title lives inside .stage-wrap (the game view)");
+    assert.ok(html19.indexOf('src="src/ui/transitionUI.js?v=') !== -1, "E28: index.html loads src/ui/transitionUI.js");
+    ["area-fade-out", "area-fade-in", "area-title", "modal-backdrop-in", "modal-window-in"].forEach(function (kf) {
       assert.ok(css19.indexOf("@keyframes " + kf) !== -1, "E28: styles.css defines @keyframes " + kf);
     });
+    assert.ok(/\.area-title\s*\{[^}]*position:\s*absolute[^}]*top:/.test(css19),
+      "E28/D52 revised: the title is anchored to the top of the stage");
+    assert.ok(/\.area-title\s*\{[^}]*pointer-events:\s*none/.test(css19),
+      "E28/D52 revised: the title never eats a tap");
+    assert.ok(/\.area-title\.is-showing\s*\{[^}]*animation:\s*area-title 2500ms/.test(css19),
+      "E28: the title keyframe runs for titleMs");
     assert.ok(css19.indexOf("prefers-reduced-motion: reduce") !== -1, "E28: a reduced-motion block exists in styles.css");
+    var main19 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main19.indexOf("transitionUI") !== -1, "E28: main.js drives the transition layer");
+    assert.ok(main19.indexOf("isBlocking()") !== -1,
+      "E28/D52 revised: the loop holds its frame only while the curtain blocks");
+    assert.ok(main19.indexOf('"enter_instance"') !== -1 && main19.indexOf('"exit_instance"') !== -1,
+      "E28: both area-change events are named in main.js");
+    assert.ok(main19.indexOf("handleWorldEvent") !== -1, "D88: main.js routes world events through one sink");
+    assert.ok(/var tapEvent = self\.world\.setTileWalkTarget\(/.test(main19),
+      "D88: the canvas tap keeps the event setTileWalkTarget() returns");
+    assert.ok(main19.indexOf("self.handleWorldEvent(tapEvent)") !== -1,
+      "D88: the tap event goes through the same sink as the loop");
     var battleUi19 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
     assert.strictEqual(battleUi19.indexOf("transitionUI"), -1,
-      "E28: the modal animation is CSS-only — battleUI.js is untouched");
+      "E28: the modal animation is CSS-only — battleUI.js never names transitionUI");
+    assert.ok(battleUi19.indexOf("handleWorldEvent") !== -1,
+      "D88: the E / Space / Enter key uses the same world-event sink");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/900/200 ms area fade + name card, 140 ms CSS-only modal open, reduced-motion instant), the leader/avatar model and gear-on-sprites verified.");
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

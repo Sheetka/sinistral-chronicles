@@ -426,6 +426,10 @@
   };
 
   // Instinctive tap/click-to-walk BFS pathfinding on the strict 4-directional tile grid
+  // Return contract (D88): the interact event object when the tap resolves IMMEDIATELY
+  // (already standing next to an NPC / node / chest — the caller must handle it, e.g. open
+  // the shop modal), true when a walk path was queued (the loop auto-interacts on arrival),
+  // false when the tap was blocked.
   TileWorldEngine.prototype.setTileWalkTarget = function (targetTx, targetTy) {
     var m = this.currentMap;
     if (targetTx < 0 || targetTx >= m.cols || targetTy < 0 || targetTy >= m.rows) return false;
@@ -452,8 +456,7 @@
           this.autoPath = [];
           this.autoPathTiles = [];
           this._faceToward(leader, npc.tx, npc.ty);
-          this.interact();
-          return true;
+          return this.interact() || true;
         }
         var adjNpc = this._findBestAdjacentWalkable(npc.tx, npc.ty, leader.tx, leader.ty);
         if (adjNpc) {
@@ -477,8 +480,7 @@
           this.autoPath = [];
           this.autoPathTiles = [];
           this._faceToward(leader, targetTx, targetTy);
-          this.interact();
-          return true;
+          return this.interact() || true;
         }
         var adjRes = this._findBestAdjacentWalkable(targetTx, targetTy, leader.tx, leader.ty);
         if (adjRes) {
@@ -498,8 +500,7 @@
           this.autoPath = [];
           this.autoPathTiles = [];
           this._faceToward(leader, targetTx, targetTy);
-          this.interact();
-          return true;
+          return this.interact() || true;
         }
         var adjChest = this._findBestAdjacentWalkable(targetTx, targetTy, leader.tx, leader.ty);
         if (adjChest) {

@@ -363,7 +363,11 @@
         }
         var tile = self.worldRenderer.getTileAtPoint(cx, cy, self.world);
         if (tile) {
-          self.world.setTileWalkTarget(tile.tx, tile.ty);
+          // E28/D88 — a tap while standing next to the target is an interaction, not a walk:
+          // setTileWalkTarget() hands the interact event straight back, and it must go through
+          // the same handler the loop and the E key use (a dropped vendor event = no shop).
+          var tapEvent = self.world.setTileWalkTarget(tile.tx, tile.ty);
+          self.handleWorldEvent(tapEvent);
           self.ui.renderAll();
         }
         return;
@@ -437,8 +441,33 @@
     this._timeouts.push(id);
   };
 
+  // E28 (revised) / D88 — the one sink every world event goes through: the frame loop, the
+  // canvas tap handler and the E / Space / Enter key all end up here, so no path can log a
+  // greeting without opening its window. Non-events (true / false / null) are ignored.
+  GameApp.prototype.handleWorldEvent = function (worldEvent) {
+    if (!worldEvent || typeof worldEvent !== "object" || !worldEvent.type) return;
+    if (RPG.Engine.Sfx) RPG.Engine.Sfx.worldEvent(worldEvent);
+    if (worldEvent.type === "battle") {
+      this.triggerWorldBattle(worldEvent);
+      return;
+    }
+    if (worldEvent.type === "vendor") {
+      // E26 (D45): a vendor NPC opens the shop modal.
+      this.ui.renderAll();
+      this.ui.openShopModal(worldEvent.vendorId, worldEvent.greeting);
+      return;
+    }
+    if ((worldEvent.type === "enter_instance" || worldEvent.type === "exit_instance") && this.transitionUI) {
+      // E28 (D52): an area change starts the veil (no-op when reduced motion is set).
+      this.transitionUI.begin({ name: this.world.currentMap.name, region: this.world.currentMap.region });
+    }
+    this.ui.renderAll();
+  };
+
   GameApp.prototype.triggerWorldBattle = function (battleEvent) {
     if (this.transitioning) return;
+    // E28 (revised): a lingering area title never floats over the battle.
+    if (this.transitionUI && this.transitionUI.isRunning()) this.transitionUI.cancel();
     this.transitioning = true;
     this.transitionTimer = 0;
     this.pendingBattleEvent = battleEvent;
@@ -487,6 +516,7 @@
     this.transitionTimer = 0;
     this.pendingBattleEvent = null;
     this.mode = "battle";
+    if (this.transitionUI && this.transitionUI.isRunning()) this.transitionUI.cancel(); // E28: no title over combat
     if (this.world.cancelGathering) this.world.cancelGathering("battle"); // E8: battles end gathering
     this._updateGatherPill(true); // E8: the gather pill never shows during combat
     this.currentEncounterId = encounterId;
@@ -691,24 +721,25 @@
             var ev = self.pendingBattleEvent;
             self.startEncounter(ev.encounterId, false, ev);
           }
-        } else if (self.transitionUI && self.transitionUI.isRunning()) {
-          // E28 (D52) — an area transition is playing: the world is frozen and the canvas
-          // keeps the last frame of the OLD area through the fade-out (no render here);
-          // from the name card on, the engine's new area is painted underneath the black.
+        } else if (self.transitionUI && self.transitionUI.isBlocking()) {
+          // E28 (D52, revised) — the black curtain is up: the world is frozen and the canvas
+          // keeps the last frame of the OLD area through the fade-out (no render here); from
+          // the 200 ms fade-in on, the engine's new area is painted under the lifting black.
           var tPhase = self.transitionUI.tick(dt);
-          if (tPhase === "card" || tPhase === "fade_in") self.worldRenderer.render(self.world, 0);
+          if (tPhase === "fade_in") self.worldRenderer.render(self.world, 0);
         } else {
+          // E28 (revised): the title phase is NOT blocking — you can walk while it lingers,
+          // the machine just keeps its clock running until the CSS fade-out is done.
+          if (self.transitionUI && self.transitionUI.isRunning()) self.transitionUI.tick(dt);
           var modalOpen = self.ui.isAnyModalOpen();
           var prevTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
           var worldEvent = self.world.update(dt, modalOpen ? null : self.keys, modalOpen ? { modalOpen: true } : null);
+          // One sink for every event — battle, vendor, area veil (D88).
+          self.handleWorldEvent(worldEvent);
           // E28 (D52) — an area change starts the fade; hold this frame's render so the
           // 250 ms fade-out plays over the area the player is leaving (instant when
           // prefers-reduced-motion is set: begin() returns false and we render as usual).
-          var areaChangeEvent = !!worldEvent && (worldEvent.type === "enter_instance" || worldEvent.type === "exit_instance");
-          if (areaChangeEvent && self.transitionUI) {
-            self.transitionUI.begin({ name: self.world.currentMap.name, region: self.world.currentMap.region });
-          }
-          if (!(areaChangeEvent && self.transitionUI && self.transitionUI.isRunning())) {
+          if (!(self.transitionUI && self.transitionUI.isBlocking())) {
             self.worldRenderer.render(self.world, 0);
           }
 
@@ -729,17 +760,8 @@
           }
 
           var nextTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
-          if (worldEvent && RPG.Engine.Sfx) RPG.Engine.Sfx.worldEvent(worldEvent);
-
-          if (worldEvent && worldEvent.type === "battle") {
-            self.triggerWorldBattle(worldEvent);
-          } else if (worldEvent && worldEvent.type === "vendor") {
-            // E26 (D45): a vendor NPC (walk-up auto-interact or E key) opens the shop modal.
-            self.ui.renderAll();
-            self.ui.openShopModal(worldEvent.vendorId, worldEvent.greeting);
-          } else if (worldEvent || prevTileKey !== nextTileKey) {
-            self.ui.renderAll();
-          }
+          // handleWorldEvent() already re-rendered for events; a bare step still refreshes the HUD.
+          if (!worldEvent && prevTileKey !== nextTileKey) self.ui.renderAll();
         }
       } else if (self.engine) {
         self.battleRenderer.update(dt);

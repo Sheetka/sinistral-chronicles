@@ -14,6 +14,8 @@
   --hp: #2d7a46;
   --mp: #3b6ea5;
   --danger: #b91c1c;
+  /* D87 — the one display / heading face: area title, victory + defeat card headings, modals. */
+  --font-display: Georgia, "Times New Roman", serif;
 }
 
 * {
@@ -129,7 +131,7 @@ html, body {
 
 /* Angular dark-iron engraved crest plaque (replaces rounded SaaS pill) */
 .location-pill {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -158,7 +160,7 @@ html, body {
   border-radius: 2px;
   padding: 5px 11px;
   cursor: pointer;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 12px;
   letter-spacing: 0.04em;
@@ -223,7 +225,7 @@ html, body {
   border-radius: 2px;
   padding: 3px 13px;
   cursor: pointer;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -297,7 +299,7 @@ html, body {
   border-top: none;
   background: linear-gradient(180deg, #21252e 0%, #12151b 100%);
   color: #e4d8c0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -392,7 +394,7 @@ html, body {
 }
 
 .terrain-badge {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -443,7 +445,7 @@ select, button {
   border-radius: 2px;
   padding: 5px 11px;
   cursor: pointer;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 12px;
   white-space: nowrap;
@@ -495,7 +497,7 @@ select, button {
 }
 
 .round-badge {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -512,7 +514,7 @@ select, button {
 }
 
 .turn-pill {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
   padding: 3px 9px;
@@ -934,7 +936,9 @@ select, button {
 
 .overlay-card h2 {
   margin: 0 0 6px;
+  font-family: var(--font-display);
   font-size: 20px;
+  letter-spacing: 0.06em;
 }
 
 .overlay-sub {
@@ -1474,7 +1478,7 @@ select, button {
 .panel-title,
 .modal-header h2,
 .hero-name {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   letter-spacing: 0.04em;
   color: #e6d4b0;
 }
@@ -2367,7 +2371,7 @@ input[type="range"] {
 /* --- E8: top-bar gathering pill (reuses .location-pill; click = Stop) --- */
 button.gather-pill {
   cursor: pointer;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   color: #f3e2b8;
   border-color: var(--brass);
 }
@@ -2851,13 +2855,16 @@ button.gather-pill:hover {
 }
 
 /* ==========================================================================
-   E28 — Transition layer ("The Veil Between", D52)
-   Area changes: fade to black 250 ms -> location name card -> 200 ms fade in.
-   src/ui/transitionUI.js drives the classes; main.js holds the old frame so the
-   fade-out plays over the area the player is leaving.
+   E28 — Transition layer ("The Veil Between", D52, revised 2026-12-17)
+   Area changes: fade to black 250 ms over the old area -> 200 ms fade in over
+   the new area -> the location title fades in at the top of the game view,
+   holds ~2.5 s and fades away. src/ui/transitionUI.js drives the classes; the
+   world loop holds its frame while the curtain is up (isBlocking) and is
+   walkable again the moment the picture is back — the title never blocks.
    Modal opens: fade + scale 140 ms — CSS-only; the keyframes re-fire whenever
-   .hidden is removed, so battleUI.js is untouched.
-   The overlay sits above .modal-backdrop (z 40) and .battle-overlay (z 36).
+   .hidden is removed, so battleUI.js never touches them.
+   The curtain sits above .modal-backdrop (z 40) and .battle-overlay (z 36).
+   The title lives INSIDE .stage-wrap (the game view), anchored to its top.
    ========================================================================== */
 @keyframes area-fade-out {
   from { opacity: 0; }
@@ -2867,6 +2874,14 @@ button.gather-pill:hover {
 @keyframes area-fade-in {
   from { opacity: 1; }
   to { opacity: 0; }
+}
+
+/* Title: fade in, hold, fade out — 2500 ms, matches TransitionUI.TIMING.titleMs. */
+@keyframes area-title {
+  0% { opacity: 0; transform: translateY(-6px); }
+  12% { opacity: 1; transform: translateY(0); }
+  82% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
 }
 
 @keyframes modal-backdrop-in {
@@ -2883,9 +2898,6 @@ button.gather-pill:hover {
   position: fixed;
   inset: 0;
   z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: #05070c;
   opacity: 0;
 }
@@ -2899,47 +2911,59 @@ button.gather-pill:hover {
   animation: area-fade-out 250ms linear both;
 }
 
-.area-transition.is-card {
-  opacity: 1;
-}
-
 .area-transition.is-fading-in {
   opacity: 0;
   animation: area-fade-in 200ms linear both;
 }
 
-.area-card {
+/* The location title: centred at the top of the game view, just inside its frame.
+   pointer-events: none — it lingers over the live world and never eats a tap. */
+.area-title {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  padding: 10px 0 26px;
   text-align: center;
+  pointer-events: none;
   opacity: 0;
-  transition: opacity 160ms ease-out;
+  /* soft dark band behind the text: fades downward + left/right, no visible edge */
+  background: linear-gradient(180deg, rgba(5, 7, 12, 0.78) 0%, rgba(5, 7, 12, 0.48) 55%, rgba(5, 7, 12, 0) 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
 }
 
-.area-transition.is-card .area-card,
-.area-transition.is-fading-in .area-card {
-  opacity: 1;
+.area-title.hidden {
+  display: none;
 }
 
-.area-card-name {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(22px, 4.4vw, 38px);
+.area-title.is-showing {
+  animation: area-title 2500ms ease-out both;
+}
+
+.area-title-name {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4vw, 34px);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #e8dcc0;
-  text-shadow: 0 0 18px rgba(200, 168, 96, 0.35);
+  text-shadow: 0 0 18px rgba(200, 168, 96, 0.35), 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 
-.area-card-region {
-  margin-top: 8px;
-  font-family: Georgia, "Times New Roman", serif;
+.area-title-region {
+  margin-top: 6px;
+  font-family: var(--font-display);
   font-size: 12px;
   letter-spacing: 0.34em;
   text-transform: uppercase;
   font-variant: small-caps;
   color: var(--brass);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
-.area-card-region::before,
-.area-card-region::after {
+.area-title-region::before,
+.area-title-region::after {
   content: "";
   display: inline-block;
   width: 36px;
@@ -2962,13 +2986,11 @@ button.gather-pill:hover {
   .area-transition,
   .area-transition.is-fading-out,
   .area-transition.is-fading-in,
+  .area-title,
+  .area-title.is-showing,
   .modal-backdrop:not(.hidden),
   .modal-backdrop:not(.hidden) > .modal-window {
     animation: none;
-    transition: none;
-  }
-
-  .area-card {
     transition: none;
   }
 }
