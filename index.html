@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sinistral Chronicles — Battle System Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <h1>Sinistral Chronicles</h1>
+        <span>Battle System Prototype v1</span>
+      </div>
+      <div class="top-controls">
+        <select id="encounter-select" class="select-input" aria-label="Encounter"></select>
+        <button id="btn-party" class="secondary-btn">Party &amp; Gear</button>
+        <button id="btn-restart" class="secondary-btn">Restart Fight</button>
+      </div>
+    </header>
+
+    <section class="turn-bar" aria-label="Turn Order">
+      <div id="round-badge" class="round-badge">ROUND 1</div>
+      <div id="turn-strip" class="turn-strip"></div>
+    </section>
+
+    <main class="stage-wrap">
+      <canvas id="battle-canvas"></canvas>
+      <div id="battle-overlay" class="battle-overlay hidden">
+        <div id="overlay-content" class="overlay-card"></div>
+      </div>
+    </main>
+
+    <section id="party-strip" class="party-strip" aria-label="Active Party"></section>
+
+    <section class="bottom-dock">
+      <div class="panel">
+        <div id="command-title" class="panel-title">Command</div>
+        <div id="command-body"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Combat Log</div>
+        <div id="log-list" class="log-list"></div>
+      </div>
+    </section>
+
+    <footer class="footer-hint">
+      Controls: Click enemies/buttons directly, or use 1–4 for commands, Left/Right + Enter to target, Esc to go back.
+    </footer>
+  </div>
+
+  <!-- Party & Gear Modal -->
+  <div id="party-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2>Party Formation &amp; Gear (IP Skills)</h2>
+        <button id="btn-close-party" class="link-btn">Close</button>
+      </div>
+      <div id="party-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="btn-apply-party" class="primary-btn">Apply &amp; Start Battle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean ordered scripts so index.html opens directly with zero install or server -->
+  <script src="src/data/elements.js"></script>
+  <script src="src/data/statuses.js"></script>
+  <script src="src/data/skills.js"></script>
+  <script src="src/data/gear.js"></script>
+  <script src="src/data/heroes.js"></script>
+  <script src="src/data/enemies.js"></script>
+  <script src="src/engine/formulas.js"></script>
+  <script src="src/engine/party.js"></script>
+  <script src="src/engine/battleEngine.js"></script>
+  <script src="src/render/sprites.js"></script>
+  <script src="src/render/battleCanvas.js"></script>
+  <script src="src/ui/battleUI.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
