@@ -74,6 +74,7 @@ assert.ok(usedItem && party.roster.kael.hp > 40, "Using Healing Herb from Global
 // 3. Battle engine pure combat test
 var engine = new RPG.Engine.BattleEngine(party, RPG.Data.ENCOUNTERS[0]);
 assert.strictEqual(engine.round, 1, "Battle should start on round 1");
+assert.strictEqual(engine.canFlee().allowed, true, "Flee should currently always be allowed");
 assert.strictEqual(engine.getHeroes().length, 4, "Battle should have 4 hero units");
 assert.strictEqual(engine.getEnemies().length, 3, "Meadow Patrol should have 3 monsters");
 for (var step = 0; step < 5; step++) {

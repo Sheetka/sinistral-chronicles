@@ -1120,6 +1120,22 @@ select, button {
   border-color: #fde047;
 }
 
+.cmd-btn.is-flee-btn {
+  grid-column: span 2;
+  background: rgba(153, 27, 27, 0.28);
+  border-color: rgba(248, 113, 113, 0.72);
+}
+
+.cmd-btn.is-flee-btn strong {
+  color: #fecaca;
+  letter-spacing: 0.04em;
+}
+
+.cmd-btn.is-flee-btn:hover:not(:disabled) {
+  background: rgba(185, 28, 28, 0.44);
+  border-color: #f87171;
+}
+
 .cmd-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

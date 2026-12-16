@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 3,
-    patch: 1,
+    patch: 2,
     stage: "alpha",
     build: "001",
-    codename: "Instinctive Tap & Click Tile Navigation",
-    tag: "v0.3.1-alpha.001",
-    label: "v0.3.1-alpha.001 (Alpha)"
+    codename: "Combat Flee Command",
+    tag: "v0.3.2-alpha.001",
+    label: "v0.3.2-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -585,6 +585,12 @@
     return false;
   };
 
+  // Escape check hook: always succeeds for now.
+  // Future rules (e.g., preventing fleeing from higher-level monsters or bosses) plug in here.
+  BattleEngine.prototype.canFlee = function () {
+    return { allowed: true, reason: "" };
+  };
+
   BattleEngine.prototype._syncBackToParty = function () {
     var self = this;
     this.getHeroes().forEach(function (unit) {

@@ -169,6 +169,21 @@
     this.ui.renderAll();
   };
 
+  GameApp.prototype.fleeBattle = function () {
+    if (this.mode !== "battle" || !this.engine) return false;
+    var check = this.engine.canFlee();
+    if (!check.allowed) {
+      this.engine._addLog(check.reason || "Cannot flee from this battle!", "ko");
+      this.ui.renderAll();
+      return false;
+    }
+    this.engine._syncBackToParty();
+    this.world._addLog("Fled safely from battle.", "status");
+    this.ui.setCombatBarPinned(false);
+    this.returnToWorld(false);
+    return true;
+  };
+
   GameApp.prototype.startEncounter = function (encounterId, healBeforeStart, battleMeta) {
     this._clearTimeouts();
     this.isAnimating = false;

@@ -98,8 +98,7 @@
 
     this.els.fleeBtn.addEventListener("click", function () {
       if (self.app.mode === "battle") {
-        self.setCombatBarPinned(false);
-        self.app.returnToWorld(false);
+        self.app.fleeBattle();
       }
     });
 
@@ -342,12 +341,14 @@
     if (this.menuMode === "root") {
       this.els.commandTitle.textContent = active.name + " — Choose Command";
       var hasReadyIp = ipSkills.some(function (entry) { return active.ip >= entry.skill.ipCost; });
+      var fleeCheck = engine.canFlee();
       this.els.commandBody.innerHTML =
         '<div class="cmd-grid">' +
           '<button class="cmd-btn" data-cmd="attack"><span class="kbd">1</span><strong>Attack</strong><small>Physical strike (+8 IP)</small></button>' +
           '<button class="cmd-btn" data-cmd="magic"><span class="kbd">2</span><strong>Magic</strong><small>' + magicSkills.length + " spells (MP)</small></button>" +
           '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip"><span class="kbd">3</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>" +
           '<button class="cmd-btn" data-cmd="defend"><span class="kbd">4</span><strong>Defend</strong><small>-45% dmg taken, +12 IP</small></button>' +
+          '<button class="cmd-btn is-flee-btn" data-cmd="flee"' + (fleeCheck.allowed ? "" : " disabled") + '><span class="kbd">5</span><strong>FLEE</strong><small>' + (fleeCheck.allowed ? "Instantly escape back to map" : escapeHtml(fleeCheck.reason || "Cannot flee")) + "</small></button>" +
         "</div>";
 
       this.els.commandBody.querySelectorAll(".cmd-btn").forEach(function (btn) {
@@ -478,6 +479,10 @@
     var engine = this.app.engine;
     if (!engine || engine.phase !== "player_input" || this.app.isAnimating) return;
 
+    if (cmd === "flee") {
+      this.app.fleeBattle();
+      return;
+    }
     if (cmd === "defend") {
       this.app.submitPlayerAction({ type: "defend" });
       return;
@@ -616,6 +621,7 @@
       else if (e.key === "2") { e.preventDefault(); this._selectRootCommand("magic"); }
       else if (e.key === "3") { e.preventDefault(); this._selectRootCommand("ip"); }
       else if (e.key === "4") { e.preventDefault(); this._selectRootCommand("defend"); }
+      else if (e.key === "5") { e.preventDefault(); this._selectRootCommand("flee"); }
     } else if (this.menuMode === "target" && this.pendingAction) {
       var len = this.pendingAction.candidates.length;
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
