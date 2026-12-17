@@ -3115,7 +3115,91 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     RPG.Render.Sprites = realSprites21;
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe) and the leader/avatar model and gear-on-sprites verified.");
+    // 22. Base-body tooling (D113 / D114 S2) — hero.baseBody + paletteHash, the converter's
+    // body targets + layer mode, and the two mannequin folders on disk. Nothing visual ships
+    // yet (S3/S4 wires the PNGs), so no save field changes.
+    // --- hero.baseBody (D113) ---
+    var H22 = RPG.Data.HEROES;
+    ["kael", "torin", "soren", "bram"].forEach(function (id) {
+      assert.strictEqual(H22[id].baseBody, "a", id + " rides base body A (male)");
+    });
+    ["lyra", "vesper"].forEach(function (id) {
+      assert.strictEqual(H22[id].baseBody, "b", id + " rides base body B (female)");
+    });
+    // Avatar.getHeroVisual hands it to the palette (the same object the renderers read).
+    assert.strictEqual(RPG.Engine.Avatar.getHeroVisual({ id: "kael" }).palette.baseBody, "a",
+      "getHeroVisual carries baseBody on the palette (kael)");
+    assert.strictEqual(RPG.Engine.Avatar.getHeroVisual({ id: "lyra" }).palette.baseBody, "b",
+      "getHeroVisual carries baseBody on the palette (lyra)");
+    var av22 = RPG.Engine.Avatar.createAvatar({ archetype: "sword_shield" });
+    assert.ok(av22, "createAvatar still builds an avatar");
+    assert.strictEqual(RPG.Engine.Avatar.getHeroVisual(av22).palette.baseBody, "a",
+      "a created avatar defaults to base body A");
+
+    // --- paletteHash (sprites.js) + the mirrored portrait signature (portraits.js) ---
+    var srcSprites22 = fs.readFileSync(path.join(rootDir, "src", "render", "sprites.js"), "utf8");
+    var hashFn22 = /function paletteHash\(palette\) \{[\s\S]*?\n  \}/.exec(srcSprites22);
+    assert.ok(hashFn22 && hashFn22[0].indexOf("palette.baseBody") !== -1,
+      "sprites.js paletteHash keys on baseBody (a / b is part of the look)");
+    var srcPortraits22 = fs.readFileSync(path.join(rootDir, "src", "render", "portraits.js"), "utf8");
+    var sigFn22 = /function lookSignature\(palette\) \{[\s\S]*?\n  \}/.exec(srcPortraits22);
+    assert.ok(sigFn22 && sigFn22[0].indexOf("palette.baseBody") !== -1,
+      "portraits.js lookSignature mirrors the baseBody key");
+    assert.ok(/baseBody: p\.baseBody \|\| "a"/.test(srcSprites22), "resolveHeroPalette defaults baseBody to a");
+
+    // --- the converter (scripts/convert-comfy-sprite.ps1): body targets + layer mode ---
+    var conv22 = fs.readFileSync(path.join(rootDir, "scripts", "convert-comfy-sprite.ps1"), "utf8");
+    var targetSet22 = /\[ValidateSet\(([^)]*)\)\]\s*\r?\n\s*\[string\]\$Target/.exec(conv22);
+    assert.ok(targetSet22, "the converter declares a -Target ValidateSet (gap 8)");
+    assert.ok(/"body_a"/.test(targetSet22[1]) && /"body_b"/.test(targetSet22[1]),
+      "the -Target ValidateSet lists body_a + body_b");
+    ["outfit_a", "outfit_b", "hood_a", "hood_b", "hair_short_a", "hair_short_b", "hair_long_b"].forEach(function (id) {
+      assert.ok(targetSet22[1].indexOf('"' + id + '"') !== -1, "the -Target ValidateSet lists the wardrobe layer " + id);
+    });
+    ["kael", "lyra", "torin", "vesper", "soren", "bram"].forEach(function (id) {
+      assert.strictEqual(targetSet22[1].indexOf('"' + id + '"'), -1,
+        "the retired per-hero target " + id + " is gone from the ValidateSet (D113)");
+    });
+    assert.ok(/\[ValidateSet\([^)]*"layer"[^)]*\)\]\s*\r?\n\s*\[string\]\$Pose/.test(conv22),
+      "-Pose accepts layer (gap 9)");
+    assert.ok(/\[string\]\$Base = ""/.test(conv22), "the converter takes -Base body_<b>_<pose>");
+    assert.ok(/\[ValidateSet\("neutral","kael"/.test(conv22), "the converter takes -Tint (a hero id or neutral)");
+    ["#f2dcc4", "#d8b499", "#a98268", "#7d5f4a"].forEach(function (hex) {
+      assert.ok(conv22.indexOf(hex) !== -1, "the shared skin ramp " + hex + " is in the converter palette (§3.1)");
+    });
+    assert.ok(conv22.indexOf('case "body_a":') !== -1 && conv22.indexOf('case "body_b":') !== -1,
+      "one palette block serves both bodies");
+    assert.ok(conv22.indexOf('"bases", target') !== -1, "body targets write into assets/sprites/bases/<body>/");
+    assert.ok(conv22.indexOf('"overlays"') !== -1 && conv22.indexOf('layer + "_" + tail + ".png"') !== -1,
+      "layer mode writes assets/sprites/overlays/<layer>_<view>_<stance>_<n>.png");
+    assert.ok(conv22.indexOf('"dir_body_" + b + "_"') !== -1 && conv22.indexOf('"body_" + b + "_bust.png"') !== -1,
+      "the body file names follow bible §11.1 (dir_body_<b>_* / body_<b>_* / body_<b>_bust.png)");
+    assert.strictEqual(conv22.indexOf("dir_hero_"), -1, "no legacy dir_hero_ names left in the converter");
+
+    // --- the two mannequin folders on disk (13 files each, bible §11.1) ---
+    var BODY_NAMES22 = [
+      "dir_body_<b>_down_0.png", "dir_body_<b>_down_1.png",
+      "dir_body_<b>_up_0.png", "dir_body_<b>_up_1.png",
+      "dir_body_<b>_right_0.png", "dir_body_<b>_right_1.png",
+      "dir_body_<b>_left_0.png", "dir_body_<b>_left_1.png",
+      "body_<b>.png", "body_<b>_attack.png", "body_<b>_cast.png", "body_<b>_hit.png", "body_<b>_bust.png"
+    ];
+    ["a", "b"].forEach(function (b) {
+      BODY_NAMES22.forEach(function (n) {
+        var rel = "assets/sprites/bases/body_" + b + "/" + n.replace("<b>", b);
+        var full = path.join(rootDir, rel);
+        assert.ok(fs.existsSync(full), "base body PNG missing: " + rel);
+        var buf = fs.readFileSync(full);
+        var w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
+        var want = /bust/.test(n) ? [90, 90] : /^body_<b>/.test(n) ? [66, 78] : [48, 60];
+        assert.ok(w === want[0] && h === want[1],
+          rel + " is " + w + "x" + h + " (expected " + want[0] + "x" + want[1] + ")");
+      });
+    });
+    assert.strictEqual(saves.SCHEMA, 2, "S2 tooling: no persisted field changes (SAVE_SCHEMA stays 2)");
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders) and the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

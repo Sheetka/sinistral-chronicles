@@ -4,11 +4,16 @@
   into exact spec-compliant Sinistral Chronicles Pixel Edition PNG-32 asset(s).
 
 .EXAMPLE
-  # Convert Lyra's front sprite -> writes down_0, down_1 (hem sway), and 90x90 bust:
-  .\scripts\convert-comfy-sprite.ps1 -InputFile "C:\Users\patri\Documents\ComfyUI\output\lyra_down.png" -Target lyra -Pose down
+  # Round 1 (D113) — a base body: -Target body_a|body_b, outputs in assets/sprites/bases/body_<b>/
+  # front -> dir_body_a_down_0.png + _1.png (walk) + body_a_bust.png (90x90); right also writes left_0/_1:
+  .\scripts\convert-comfy-sprite.ps1 -InputFile "C:\Users\patri\Documents\ComfyUI\output\body_a_down.png"  -Target body_a -Pose down
+  .\scripts\convert-comfy-sprite.ps1 -InputFile "C:\Users\patri\Documents\ComfyUI\output\body_a_right.png" -Target body_a -Pose right
+  # battle -> body_a.png (idle) or body_a_attack / _cast / _hit.png (66x78):
+  .\scripts\convert-comfy-sprite.ps1 -InputFile "C:\Users\patri\Documents\ComfyUI\output\body_a_idle.png"   -Target body_a -Pose idle
 
-  # Convert Lyra's right sprite -> writes right_0, right_1, left_0, left_1:
-  .\scripts\convert-comfy-sprite.ps1 -InputFile "C:\Users\patri\Documents\ComfyUI\output\lyra_right.png" -Target lyra -Pose right
+  # Round 8 (D114) — a wardrobe layer: -Pose layer -Base body_<b>_<pose> -> assets/sprites/overlays/
+  # (the dressed frame minus the body frame; canvas + origin of the base frame are kept):
+  .\scripts\convert-comfy-sprite.ps1 -InputFile "<dressed raw or body-canvas PNG>" -Target outfit_a -Pose layer -Base body_a_down
 
   # Convert a monster idle sprite -> writes idle (84x90 or 102x108) + roam (48x51):
   .\scripts\convert-comfy-sprite.ps1 -InputFile "C:\Users\patri\Documents\ComfyUI\output\slime.png" -Target enemy_slime -Pose idle
@@ -16,11 +21,18 @@
 param(
   [Parameter(Mandatory=$true)][string]$InputFile,
   [Parameter(Mandatory=$true)]
-  [ValidateSet("kael","lyra","torin","vesper","soren","bram","enemy_slime","enemy_goblin","enemy_drake","enemy_golem","enemy_sinistral","mon_wayay")]
+  [ValidateSet("body_a","body_b","enemy_slime","enemy_goblin","enemy_drake","enemy_golem","enemy_sinistral","mon_wayay","outfit_a","outfit_b","hood_a","hood_b","hair_short_a","hair_short_b","hair_long_b")]
   [string]$Target,
   [Parameter(Mandatory=$true)]
-  [ValidateSet("down","up","right","idle","attack","cast","hit","back")]
+  [ValidateSet("down","up","right","idle","attack","cast","hit","back","layer")]
   [string]$Pose,
+  # D114 layer mode only: the body frame the dressed frame was generated on — body_<a|b>_<pose>
+  # (pose = down | up | right | left | idle | attack | cast | hit). Ignored by every other pose.
+  [string]$Base = "",
+  # D114 layer mode only: which palette the isolated layer is quantised to — a hero id
+  # (cloth: cloak + accent, hair: hair + hairHi) or "neutral" (the default cloth / hair ramp).
+  [ValidateSet("neutral","kael","lyra","torin","vesper","soren","bram")]
+  [string]$Tint = "neutral",
   [string]$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 )
 
@@ -70,40 +82,11 @@ public class SinistralSpriteConverter {
         };
 
         switch (target) {
-            case "kael":
-                ramp("#7f1d1d"); add("#4a2c24",0); add("#7c4a3a",0); add("#d8b499",2); add("#a98268",2);
-                ramp("#c9a25e"); add("#e2e8f0",0); add("#94a3b8",0); add("#475569",0); add("#293240",0);
-                add("#fdba74",3); add("#fb923c",3); add("#f59e0b",3); add("#7c2d12",0); add("#fde68a",3);
-                add("#5c4234",0); add("#3a2920",0); add("#241812",0); add("#f1f5f9",0); add("#c8d2e0",0); add("#8996a8",0);
-                break;
-            case "lyra":
-                add("#d8b499",2); add("#a98268",2); add("#cbd5e1",0); add("#e2e8f0",0); add("#8a95a3",0);
-                ramp("#4c1d3d"); add("#6b7280",0); add("#374151",0); ramp("#d4af63");
-                add("#991b1b",0); add("#dc2626",0); add("#450a0a",0); add("#2b0606",0); add("#f59e0b",3);
-                ramp("#6b4f35"); add("#a78bfa",3); add("#e9d5ff",3); add("#e5e7eb",0); add("#f1f5f9",0);
-                break;
-            case "torin":
-                add("#d8b499",2); add("#a98268",2); add("#785a3a",0); add("#a37d52",0); add("#473522",0);
-                ramp("#2d4034"); add("#8b949e",0); add("#464f5a",0); ramp("#b88940");
-                add("#7d93a8",0); add("#bae6fd",3); add("#334155",0); add("#1f2836",0); add("#e0f2fe",3);
-                add("#1e3a5f",0); add("#94a3b8",0); add("#241812",0);
-                break;
-            case "vesper":
-                add("#d8b499",2); add("#a98268",2); add("#1f2430",0); add("#3f495c",0);
-                ramp("#1e3a42"); add("#5c6670",0); add("#2f3640",0); add("#94a3b8",0);
-                add("#7c5a3a",0); add("#a8845c",0); add("#3f2d1e",0); add("#241a12",0); add("#c9a25e",3);
-                add("#4ade80",3); add("#bbf7d0",3); add("#14532d",0); add("#166534",0);
-                add("#fde047",3); add("#fef9c3",3);
-                break;
-            case "soren":
-                add("#d8b499",2); add("#a98268",2); add("#3d2f28",0); add("#614c41",0);
-                ramp("#273549"); add("#7a8694",0); add("#9ca8b8",0); add("#434c59",0); add("#262b33",0);
-                ramp("#c9a25e"); ramp("#8c6239"); add("#cbd5e1",0); add("#bef264",3);
-                break;
-            case "bram":
-                add("#d8b499",2); add("#a98268",2); add("#5b6470",0); add("#8b95a3",0); add("#353b42",0);
-                ramp("#5c1d24"); add("#9aa3ad",0); add("#c8d2de",0); add("#454d59",0); add("#272c33",0);
-                ramp("#c2934c"); ramp("#78573a"); add("#fcd34d",3); add("#fef3c7",3);
+            // D113 — the TWO shared base bodies: ONE skin ramp for both mannequins (bible §3.1).
+            // No second hue, no per-hero palette: everything a hero wears is a layer asset.
+            case "body_a":
+            case "body_b":
+                add("#f2dcc4",2); add("#d8b499",2); add("#a98268",2); add("#7d5f4a",2);
                 break;
             case "enemy_slime":
                 foreach (var h in new[]{"#253022","#3b4a2f","#55683d","#6f8a50","#8aa862","#1a2218","#1d261a","#bfb397","#e6dec8","#7b715c","#5c5443","#4d7c0f"}) add(h,0);
@@ -205,17 +188,14 @@ public class SinistralSpriteConverter {
         return m;
     }
 
-    public static void Convert(string inputPath, string target, string pose, string projectRoot) {
-        var pal = BuildPalette(target);
-        bool isHero = !target.StartsWith("enemy_") && target != "mon_wayay";
-        bool isBoss = target == "enemy_sinistral";
-        bool isWorld = isHero && (pose=="down"||pose=="up"||pose=="right");
-        int CW = isHero ? (isWorld ? 48 : 66) : (isBoss ? 102 : 84);
-        int CH = isHero ? (isWorld ? 60 : 78) : (isBoss ? 108 : 90);
-        int feetY = isHero ? (isWorld ? 55 : 71) : (isBoss ? 99 : 83);
-        int targetH = isHero ? (isWorld ? 46 : 58) : (isBoss ? 86 : 68);
+    // Shared geometry pipeline (flood-fill bg -> bbox -> scale to the feet line -> per-cell
+    // majority vote) -> the 48x60 / 66x78 / 84x90 / 102x108 canvas with the ink outline applied.
+    //   quantise = true  -> every cell snaps to `pal` (bodies, monsters)
+    //   quantise = false -> the cell keeps its raw majority colour (D114 layer mode: the
+    //                       dressed frame's real colours, so the garment can be isolated)
+    static Grid BuildGrid(string inputPath, int CW, int CH, int feetY, int targetH, RGB[] pal,
+                          bool protectSkin, bool quantise, out int tw, out int th, out int ox, out int oy) {
         int centerX = CW / 2;
-
         using (var src = new Bitmap(inputPath)) {
             int W = src.Width, H = src.Height;
             var bd = src.LockBits(new Rectangle(0,0,W,H), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
@@ -240,11 +220,11 @@ public class SinistralSpriteConverter {
 
             int cw = maxX-minX+1, ch = maxY-minY+1;
             double sp = (double)ch / targetH;
-            int tw = (int)Math.Round(cw/sp), th = (int)Math.Round(ch/sp);
+            tw = (int)Math.Round(cw/sp); th = (int)Math.Round(ch/sp);
             if (tw > CW-2) { sp = (double)cw/(CW-2); tw = CW-2; th = (int)Math.Round(ch/sp); }
             if (th > feetY-1) { sp = (double)ch/(feetY-1); th = feetY-1; tw = (int)Math.Round(cw/sp); }
-            int ox = Math.Max(1, Math.Min(CW-1-tw, centerX - tw/2));
-            int oy = Math.Max(1, (feetY+1) - th);
+            ox = Math.Max(1, Math.Min(CW-1-tw, centerX - tw/2));
+            oy = Math.Max(1, (feetY+1) - th);
 
             var grid = new Grid(CW, CH);
             for (int ty=0;ty<th;ty++) for (int tx=0;tx<tw;tx++) {
@@ -256,7 +236,7 @@ public class SinistralSpriteConverter {
                     if (sx<0||sx>=W||sy<0||sy>=H) continue;
                     tot++; int idx=sy*W+sx; if (isBg[idx]) continue;
                     fg++; int p=idx*4;
-                    var qc = Quantize(pal, buf[p+2], buf[p+1], buf[p]);
+                    var qc = quantise ? Quantize(pal, buf[p+2], buf[p+1], buf[p]) : new RGB(buf[p+2], buf[p+1], buf[p], 0);
                     int key = (qc.R<<16)|(qc.G<<8)|qc.B;
                     hist[key] = hist.ContainsKey(key) ? hist[key]+1 : 1;
                     if (qc.Tag==2) { skinC++; skinK=key; }
@@ -264,7 +244,7 @@ public class SinistralSpriteConverter {
                 }
                 if (tot>0 && fg*100 >= tot*40) {
                     int ck = 0;
-                    if (isHero && ty < th*0.42 && skinC*100 >= fg*18) ck = skinK;
+                    if (protectSkin && ty < th*0.42 && skinC*100 >= fg*18) ck = skinK;
                     else if (accC*100 >= fg*28) {
                         int bw=-1;
                         foreach (var kv in hist) {
@@ -280,37 +260,140 @@ public class SinistralSpriteConverter {
             }
 
             ApplyOutline(grid);
+            return grid;
+        }
+    }
 
-            string outDir = isHero
-                ? Path.Combine(projectRoot, "assets", "sprites", target)
-                : Path.Combine(projectRoot, "assets", "sprites", "monsters");
-            Directory.CreateDirectory(outDir);
+    static Grid LoadGrid(string path) {
+        using (var bmp = new Bitmap(path)) {
+            var g = new Grid(bmp.Width, bmp.Height);
+            for (int y=0;y<g.H;y++) for (int x=0;x<g.W;x++) { var c = bmp.GetPixel(x,y); g.Set(x,y,c.R,c.G,c.B,c.A); }
+            return g;
+        }
+    }
+
+    // D114 — the palette an isolated wardrobe layer is quantised to: ink + a cloth ramp
+    // (cloak + accent) or a hair ramp (hair + hairHi) of the -Tint hero, or the neutral ramp.
+    static RGB[] BuildTintPalette(string layer, string tint) {
+        var p = new List<RGB> { RGB.Hex("#090b10", 1) };
+        Action<string> ramp = (hex) => {
+            var b = RGB.Hex(hex);
+            p.Add(b.Mul(1.55)); p.Add(b.Mul(1.3)); p.Add(b); p.Add(b.Mul(0.56)); p.Add(b.Mul(0.35));
+        };
+        bool hair = layer.StartsWith("hair_");
+        string c1 = hair ? "#cbd5e1" : "#94a3b8";
+        string c2 = hair ? "#e2e8f0" : "#475569";
+        switch (tint) {
+            case "kael":   c1 = hair ? "#4a2c24" : "#7f1d1d"; c2 = hair ? "#7c4a3a" : "#c9a25e"; break;
+            case "lyra":   c1 = hair ? "#cbd5e1" : "#4c1d3d"; c2 = hair ? "#e2e8f0" : "#d4af63"; break;
+            case "torin":  c1 = hair ? "#785a3a" : "#2d4034"; c2 = hair ? "#a37d52" : "#b88940"; break;
+            case "vesper": c1 = hair ? "#1f2430" : "#1e3a42"; c2 = hair ? "#3f495c" : "#94a3b8"; break;
+            case "soren":  c1 = hair ? "#3d2f28" : "#273549"; c2 = hair ? "#614c41" : "#c9a25e"; break;
+            case "bram":   c1 = hair ? "#5b6470" : "#5c1d24"; c2 = hair ? "#8b95a3" : "#c2934c"; break;
+        }
+        ramp(c1); ramp(c2);
+        return p.ToArray();
+    }
+
+    // D114 layer mode — -Pose layer -Base body_<b>_<pose>: the dressed frame MINUS the body
+    // frame. No flood fill / crop / re-centre of the layer, no shadow, no MakeWalk1, no bust:
+    // the base frame's own canvas and origin are kept and the file lands in
+    // assets/sprites/overlays/<layer>_<view>_<stance>_<n>.png (§10.1 legacy-map tail).
+    static void ConvertLayer(string inputPath, string layer, string baseName, string tint, string projectRoot) {
+        string[] parts = (baseName ?? "").Split('_');
+        string[] poses = { "down", "up", "right", "left", "idle", "attack", "cast", "hit" };
+        if (parts.Length != 3 || parts[0] != "body" || (parts[1] != "a" && parts[1] != "b") || Array.IndexOf(poses, parts[2]) < 0)
+            throw new Exception("-Pose layer needs -Base body_<a|b>_<pose> (pose = down | up | right | left | idle | attack | cast | hit)");
+        string b = parts[1], bpose = parts[2];
+        string bodyDir = Path.Combine(projectRoot, "assets", "sprites", "bases", "body_" + b);
+        string basePath = bpose == "idle" ? Path.Combine(bodyDir, "body_" + b + ".png")
+            : (bpose == "attack" || bpose == "cast" || bpose == "hit") ? Path.Combine(bodyDir, "body_" + b + "_" + bpose + ".png")
+            : Path.Combine(bodyDir, "dir_body_" + b + "_" + bpose + "_0.png");
+        if (!File.Exists(basePath)) throw new Exception("Base frame not found: " + basePath);
+        bool isWorld = bpose == "down" || bpose == "up" || bpose == "right" || bpose == "left";
+        string tail = isWorld ? ("world_" + bpose + "_idle_0") : ("battle_rear_" + bpose + "_0");
+
+        var baseG = LoadGrid(basePath);
+        Grid dressed;
+        using (var probe = new Bitmap(inputPath)) {
+            if (probe.Width == baseG.W && probe.Height == baseG.H) {
+                dressed = LoadGrid(inputPath); // already on the body frame's own canvas
+            } else {
+                int tw, th, ox, oy; // a raw Comfy generation: the same geometry as the body frame
+                dressed = BuildGrid(inputPath, baseG.W, baseG.H, isWorld ? 55 : 71, isWorld ? 46 : 58,
+                    BuildPalette("body_" + b), true, false, out tw, out th, out ox, out oy);
+            }
+        }
+
+        var pal = BuildTintPalette(layer, tint);
+        var isolated = new Grid(baseG.W, baseG.H);
+        for (int y=0;y<baseG.H;y++) for (int x=0;x<baseG.W;x++) {
+            if (dressed.A[x,y] != 255) continue;
+            byte r = dressed.R[x,y], g = dressed.G[x,y], bb = dressed.B[x,y];
+            // every pixel the body already owns stays transparent
+            if (baseG.A[x,y] == 255) {
+                int d = Math.Abs(r - baseG.R[x,y]) + Math.Abs(g - baseG.G[x,y]) + Math.Abs(bb - baseG.B[x,y]);
+                if (d <= 48) continue;
+            }
+            var qc = Quantize(pal, r, g, bb);
+            isolated.Set(x, y, qc.R, qc.G, qc.B, 255);
+        }
+        ApplyOutline(isolated);
+        string outDir = Path.Combine(projectRoot, "assets", "sprites", "overlays");
+        Directory.CreateDirectory(outDir);
+        isolated.Save(Path.Combine(outDir, layer + "_" + tail + ".png"));
+    }
+
+    public static void Convert(string inputPath, string target, string pose, string baseName, string tint, string projectRoot) {
+        if (pose == "layer") { ConvertLayer(inputPath, target, baseName, tint, projectRoot); return; }
+
+        var pal = BuildPalette(target);
+        bool isBody = target == "body_a" || target == "body_b";
+        string b = isBody ? target.Substring(5) : "";
+        bool isBoss = target == "enemy_sinistral";
+        bool isWorld = isBody && (pose=="down"||pose=="up"||pose=="right");
+        int CW = isBody ? (isWorld ? 48 : 66) : (isBoss ? 102 : 84);
+        int CH = isBody ? (isWorld ? 60 : 78) : (isBoss ? 108 : 90);
+        int feetY = isBody ? (isWorld ? 55 : 71) : (isBoss ? 99 : 83);
+        int targetH = isBody ? (isWorld ? 46 : 58) : (isBoss ? 86 : 68);
+        int centerX = CW / 2;
+
+        int tw, th, ox, oy;
+        var grid = BuildGrid(inputPath, CW, CH, feetY, targetH, pal, isBody, true, out tw, out th, out ox, out oy);
+
+        string outDir = isBody
+            ? Path.Combine(projectRoot, "assets", "sprites", "bases", target)
+            : Path.Combine(projectRoot, "assets", "sprites", "monsters");
+        Directory.CreateDirectory(outDir);
+
 
             if (isWorld) {
-                var f1 = MakeWalk1(grid, pose, target == "lyra");
+                // D113: a naked mannequin has no robe hem — the walk frame is the leg stride for both bodies
+                var f1 = MakeWalk1(grid, pose, false);
                 BakeShadow(grid, 25.5, 55.5, 10.5, 2.5);
                 BakeShadow(f1,   25.5, 55.5, 10.5, 2.5);
-                grid.Save(Path.Combine(outDir, "dir_hero_" + target + "_" + pose + "_0.png"));
-                f1.Save(Path.Combine(outDir, "dir_hero_" + target + "_" + pose + "_1.png"));
+                string pfx = "dir_body_" + b + "_";
+                grid.Save(Path.Combine(outDir, pfx + pose + "_0.png"));
+                f1.Save(Path.Combine(outDir, pfx + pose + "_1.png"));
                 if (pose == "right") {
-                    MirrorX(grid).Save(Path.Combine(outDir, "dir_hero_" + target + "_left_0.png"));
-                    MirrorX(f1).Save(Path.Combine(outDir, "dir_hero_" + target + "_left_1.png"));
+                    MirrorX(grid).Save(Path.Combine(outDir, pfx + "left_0.png"));
+                    MirrorX(f1).Save(Path.Combine(outDir, pfx + "left_1.png"));
                 }
                 if (pose == "down") {
-                    using (var d0 = new Bitmap(Path.Combine(outDir, "dir_hero_" + target + "_down_0.png")))
+                    using (var d0 = new Bitmap(Path.Combine(outDir, pfx + "down_0.png")))
                     using (var bust = new Bitmap(90, 90, PixelFormat.Format32bppArgb)) {
                         for (int y=0;y<30;y++) for (int x=0;x<30;x++) {
                             var c = d0.GetPixel(9+x, y);
                             for (int dy=0;dy<3;dy++) for (int dx=0;dx<3;dx++) bust.SetPixel(x*3+dx, y*3+dy, c);
                         }
-                        string bp = Path.Combine(outDir, "hero_" + target + "_bust.png");
+                        string bp = Path.Combine(outDir, "body_" + b + "_bust.png");
                         bust.Save(bp, ImageFormat.Png);
                         Console.WriteLine("Saved: " + bp + " (90x90)");
                     }
                 }
-            } else if (isHero) {
+            } else if (isBody) {
                 BakeShadow(grid, 35.0, 71.5, 16.5, 3.0);
-                string fn = (pose=="idle") ? ("hero_" + target + ".png") : ("hero_" + target + "_" + pose + ".png");
+                string fn = (pose=="idle") ? ("body_" + b + ".png") : ("body_" + b + "_" + pose + ".png");
                 grid.Save(Path.Combine(outDir, fn));
             } else {
                 BakeShadow(grid, centerX + 3, feetY + 1, isBoss ? 32 : 24, 4.0);
@@ -332,10 +415,9 @@ public class SinistralSpriteConverter {
                     roam.Save(Path.Combine(outDir, "dir_" + target + "_down_0.png"));
                 }
             }
-        }
     }
 }
 "@
 
 Add-Type -TypeDefinition $csCode -ReferencedAssemblies System.Drawing
-[SinistralSpriteConverter]::Convert($InputFile, $Target, $Pose, $ProjectRoot)
+[SinistralSpriteConverter]::Convert($InputFile, $Target, $Pose, $Base, $Tint, $ProjectRoot)

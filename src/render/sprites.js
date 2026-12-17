@@ -80,7 +80,8 @@
       leatherHi: "#5c4234",
       hood: !!p.hood,
       archetype: p.archetype || null, // authoritative when present (getHeroVisual)
-      body: p.body || null
+      body: p.body || null,
+      baseBody: p.baseBody || "a" // D113: the shared mannequin (a male / b female)
     };
   }
 
@@ -1015,6 +1016,7 @@
     if (!palette) return "";
     return (palette.hair || "") + "|" + (palette.cloak || "") + "|" + (palette.armor || "") + "|" + (palette.accent || "") + "|" + (palette.hood ? "1" : "0") +
       "|" + (palette.skin || "") + "|" + (palette.archetype || "") + "|" + (palette.body || "") +
+      "|" + (palette.baseBody || "") + // D113: the base body (a / b) is part of the look
       // E11: equipped gear must key the cache or sprites go stale on equip/unequip.
       "|" + (palette.gearWeapon || "") + "|" + (palette.gearArmor || "") + "|" + (palette.gearAccessory || "");
   }

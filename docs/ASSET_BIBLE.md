@@ -39,29 +39,32 @@ both merged into this book on 2026-12-17 and deleted (§13.2).
 
 | Round | Subject | Files | Authored generations | Chapter |
 |---|---|---|---|---|
-| 1 | **Kael** — the base-body style proof | 13 | 7 | §3 |
-| 2 | the other five base bodies | 5 × 13 = 65 | 5 × 7 = 35 | §4 |
+| 1 | **Body A** — the male base mannequin (style proof, D113) | 13 | 7 | §3 |
+| 2 | **Body B** — the female base mannequin | 13 | 7 | §4 |
 | 3 | monsters — 6 species | 18 required (+16 optional) | 2 per species | §5 |
 | 4 | instance entrances — 3 gates + 3 exits | 9 | 9 | §6 |
 | 5 | item icons — 10 bag items + 17 gear pieces | 27 | 27 | §7 |
 | 6 | battle backdrops — 3 theme plates | 3 | 3 | §8 |
 | 7 | world props — 4 nodes + 2 chest states | 6 | 6 | §9 |
-| 8 | **hero animation set** — 73 frames per hero + 18 gear overlay layers | 438 bodies (+60 mirrors) + 1,314 overlays | 73 per hero + ~108 item angles | §10 |
+| 8 | **body animation set** — 103 frames per body + the layer sets (outfit · hood · hair · 18 gear overlays, D114) | 206 bodies (+28 mirrors) + 1,854 overlays (+ the outfit / hood / hair sets, spec only) | 103 per body + ~108 item angles | §10 |
 | — | the converter: real commands, coverage, gaps | — | — | §11 |
 | — | delivery order, scale fallback, master checklist | — | — | §12 |
 | — | decisions, lineage, history | — | — | §13 |
 
-Rounds 1–7 total **141 files** (§12). Round 8 is the animation upgrade of Rounds 1–2: every
-shipped hero file becomes frame 0 of its stance (§10.1 — legacy map), so nothing already
-delivered is thrown away.
+**Rounds 1–2 are two shared naked mannequins, not six painted heroes** (D113, 2026-12-17): every
+hero is `body_a` (kael · torin · soren · bram) or `body_b` (lyra · vesper) plus **layer assets**
+that fit the skeleton — hair, hood, outfit, gear (§10.3, D114). Rounds 1–7 total **89 files**
+(§12). Round 8 is the animation upgrade of Rounds 1–2: the accepted body files become frame 0 of
+their stance (§10.1 — legacy map).
 
 ### 0.4 The order of work
 
-Kael first, and **stop** — his `down_0` PNG is the style proof and locks the real anchor table
-(§1.2, D102). Only after approval: Round 2 (five bodies), Round 3 (monsters), Round 4
-(entrances), Round 5 (icons), Round 6 (backdrops), Round 7 (props), then Round 8 (hero
-animation, starting with Kael's world set). The full order, the stop points and the master
-checklist are in §12.
+**Body A `down_0` first, and stop** — that PNG is the style proof and locks the real anchor
+table for both mannequins (§1.2, D102, D113). Only after approval: the rest of Body A, then
+Round 2 (Body B), Round 3 (monsters), Round 4 (entrances), Round 5 (icons), Round 6
+(backdrops), Round 7 (props), then Round 8 (body animation, starting with Body A's world set)
+and the layer sets (outfit · hood · hair · gear, §10.3). The full order, the stop points and the
+master checklist are in §12.
 
 ### 0.5 Practical tips when you send a round to an image AI
 
@@ -85,12 +88,12 @@ a zero-dependency retro JRPG in the spirit of SNES-era classics (Lufia II, Final
 The game draws its world as a night-lit gothic pixel diorama: cold blue-black ground and stone,
 ink-outlined pixel sprites, and ONE warm brass accent.
 
-This delivery starts with a STYLE PROOF for ONE character: Kael, the Vanguard (hooded
-sword-and-shield knight) — delivered as an EMPTY-HANDED BASE BODY: hood, cloak, tunic, belt,
-boots; no weapon, no shield, no armour pieces. The game puts the equipped sword, plate,
-shield and emblem on top of your body at fixed anchor pixels (§1.2), so the body must
-leave those two hand spots clear and empty.
-If the look is approved the same rules roll out to the other five heroes (§4), then the
+This delivery starts with a STYLE PROOF of ONE base mannequin: Body A, the male body — bald,
+featureless, UNCLOTHED and empty-handed: no hair, no hood, no cloak, no tunic, no belt, no
+boots, no weapon, no shield, no armour piece. Every hero is built on this body, and the game
+layers the outfit, the hair or hood and every equipped gear piece on top of it at fixed anchor
+pixels (§1.2, §10.3), so the body must stay bare and leave the two hand spots clear.
+If the look is approved the same rules roll out to Body B, the female mannequin (§4), then the
 six monsters (§5), the instance entrances (§6), the item icons (§7), the
 three battle backdrops (§8) and the six world props (§9).
 Draw ONLY the round you are asked for.
@@ -142,18 +145,21 @@ one-off merge machinery of 2026-12-17 is gone. When the game needs new art:
   exit tiles), item icons, world props and battle backdrops. A landmark is a building /
   terrain sprite: no living figure inside it, no sky, no backdrop. A monster is a creature
   sprite: no ground plane, no arena. An item icon is a flat inventory object in its own
-  32 x 32 canvas — no ground shadow, no floor, no frame (§7). A world prop is one
+  32 x 32 canvas — no ground shadow, no floor, no frame — ONE object dead centre in the square slot (§7.0, §7). A world prop is one
   small terrain object on a transparent 64 x 72 canvas (§9). A battle backdrop is
   the ONE exception to the transparency rule: a full-bleed opaque scene plate (§8).
 - Background fully transparent (alpha 0) — battle backdrops excepted (opaque plate). No
   ground plane, no scenery, no frame, no border, no fake checkerboard, no text, no labels,
   no signature, no watermark. ONE subject per file — a backdrop is one whole scene.
-- HERO ROUNDS (1 and 2) ARE BASE BODIES — see §1.2: hands empty, nothing held, no
-  weapon, no shield, no armour piece, no emblem, no glow, no spell specks, no swing arc.
-  The game layers the equipped gear on top of your body, so never bake it in.
-- ROUND 1 (Kael) only: no invented extras — no wings, no extra capes, no glowing eyes.
-  The face under the hood is a shadowed opening with two eye pixels only. The figure fills
-  the height described below — do not shrink or upscale it to fill the canvas.
+- HERO ROUNDS (1 and 2) ARE BASE MANNEQUINS — see §1.2 and §3.1: a bald, featureless,
+  UNCLOTHED body with empty hands. No hair, no hood, no cloak, no tunic, no belt, no boots,
+  no glove, no jewellery, no weapon, no shield, no armour piece, no emblem, no glow, no spell
+  specks, no swing arc. Everything a hero wears is a **layer asset** the game draws on top
+  (D113 / D114, §10.3), so never bake any of it in.
+- ROUND 1 (Body A) only: no invented extras — no wings, no glowing eyes, no tattoos, no
+  scars, no body hair, no muscle-definition lines. The face is a minimal neutral face with two
+  dark eye pixels only. The figure fills the height described in §3.2 — do not shrink or
+  upscale it to fill the canvas.
 - POST-PROCESSING ONLY [PP] — enforced by scripts/convert-comfy-sprite.ps1, NEVER by the
   image model: the 1 px ink outline #090b10, the exact hex palette and the 4 stepped tones
   (quantise), the baked ground shadow, world frame 1 (bob + stride + hem sway), the
@@ -192,7 +198,14 @@ ANCHOR PIXELS — the CENTRE of the fist, (x, y) inside the canvas:
     cast   (arms raised)              (48, 36)          (19, 47)
     hit    (recoil, leaning back)     (42, 50)          (13, 51)
 
-These numbers are the same for ALL SIX heroes — the party shares one body skeleton.
+These numbers are the same for **both mannequins** — Body A and Body B share ONE skeleton
+(D113): same head centre, shoulder line, arm length, foot line and both fist centres, so the
+outfit, the hair / hood and every gear layer fit either body (§10.3). The table locks the
+moment the first **`body_a world_down_0`** PNG is accepted (D102).
+
+**A layer asset carries no anchors of its own:** it is a transparent PNG on the body frame's
+own canvas and origin (48×60 / 66×78, §10.3), so it lands where its pixels are. Only a *held*
+piece (weapon, shield) is still authored against the anchor pixels above.
 
 ---
 
@@ -219,21 +232,22 @@ These numbers are the same for ALL SIX heroes — the party shares one body skel
    "no anti-aliasing / 1 px ink / baked shadow / anchor (35, 40)" rule in this book is
    a **post-processing rule**: it lives in the converter, not in the prompt.
 4. **Generations per asset** (not the file count):
-   - hero: **7** generations → 13 files (down, up, right, idle, attack, cast, hit)
+   - body (Body A / Body B): **7** generations → 13 files (down, up, right, idle, attack, cast, hit)
    - monster: **2** generations → 3 files (idle, which also yields the roam, + attack),
      optional `cast`, `hit`, and a `back` view
    - **Rounds 4–7 convert too** — gates, exit tiles, icons, backdrops and props each have a `-Pose` path (§11.1).
 5. **Anchor rule:** the §1.2 anchor pixels are **layout guidance only** — "arms hang relaxed
    at the sides, fists clear of the torso, at hip height". The converter re-centres the
-   body, so the **first accepted Kael `down_0` PNG locks the real anchor table** and
-   `gearLayers.js` re-fits to it in D102 Session 2.
-6. **Output naming:** save each Comfy image as `<target>_<pose>.png` (e.g. `kael_down.png`,
+   body, so the **first accepted `body_a down_0` PNG locks the real anchor table for both
+   mannequins** (D102, D113) and `gearLayers.js` re-fits to it.
+6. **Output naming:** save each Comfy image as `<target>_<pose>.png` (e.g. `body_a_down.png`,
    `enemy_slime_attack.png`) so the commands in §3.4–§5.1 are a straight copy-paste.
 7. **Wiring:** nothing to register by hand. `src/render/spriteAssets.js` maps the delivered
-   files under `assets/sprites/<id>/…` (heroes), `assets/sprites/monsters/…` and
+   files under `assets/sprites/bases/body_a|body_b/…` (the two mannequins),
+   `assets/sprites/overlays/…` (the layer sets, §10.3) and `assets/sprites/monsters/…`,
    `assets/sprites/entrances/…` by **path** to sprite keys → `SPRITE_OVERRIDES`. A file that
-   is missing or not yet loaded simply falls back to the procedural sprite, so you can
-   convert heroes one by one and refresh the page to see each one land.
+   is missing or not yet loaded simply falls back to the procedural sprite (or the code-drawn
+   wardrobe / gear), so bodies and layers can land one at a time.
 
 #### 2.1.1 What Comfy must not draw (owned by the pipeline or the game)
 
@@ -244,6 +258,7 @@ These numbers are the same for ALL SIX heroes — the party shares one body skel
 | the ground-shadow ellipse | converter `BakeShadow` |
 | world frame 1 (1 px bob, leg stride, lyra hem sway) | converter `MakeWalk1` |
 | every mirrored `left` file | converter `MirrorX` |
+| hair, hood, outfit (tunic · belt · trousers · boots · cloak), any clothing | a **layer asset** (§10.3, D114); the code wardrobe is the fallback |
 | the 90×90 bust (30×30 crop ×3) | converter, from `down_0` |
 | the 48×51 monster roam | converter, from monster `idle` |
 | anchor pixels, "art starts at row 4", shadow centre + radii | converter geometry (centre line + feet line) |
@@ -298,7 +313,6 @@ side and back profiles come back as front views unless the view is forced three 
   shoulders) or it turns back into a front view.
 
 ### 2.3 Negative prompts — the negative `CLIPTextEncode` node
-### 2.3 Negative prompts — the negative `CLIPTextEncode` node
 
 **Core negative (every asset):**
 
@@ -318,11 +332,15 @@ front view, facing viewer, facing camera, looking at viewer, face, eyes, nose, m
 front view, facing viewer, both eyes visible, symmetrical shoulders, three-quarter view, facing left
 ```
 
-**Add for Rounds 1–2 (base bodies — empty hands):**
+**Add for Rounds 1–2 (the two base mannequins — bald, featureless, unclothed, empty hands):**
 
 ```
-sword, shield, armour, breastplate, pauldrons, weapon, staff, rod, bow, quiver, emblem, crest, magic sparkles, glow, swing arc, held object, pointing finger, crossed arms
+clothing, shirt, tunic, robe, gambeson, cloak, cape, hood, armour, breastplate, pauldrons, gorget, belt, boots, shoes, gloves, jewellery, emblem, crest, crown, helmet, hat, hair, long hair, ponytail, beard, weapon, sword, shield, staff, rod, bow, quiver, magic sparkles, glow, swing arc, held object, pointing finger, crossed arms, underwear, bra, panties, lingerie, lace, see-through, explicit, nsfw, sexual content, nipples, genitalia, suggestive pose
 ```
+
+The pair **`smooth featureless mannequin anatomy, unclothed`** in the positive body line
+(§3.4 / §4.2) is what keeps SDXL on a smooth artist's-dummy body; if a seed adds clothes or
+draws explicit anatomy, reroll with the negative strengthened.
 
 **Add for Round 3 (monsters):** `arena, ground plane, spell effect, aura, halo, pedestal`
 
@@ -343,8 +361,8 @@ sword, shield, armour, breastplate, pauldrons, weapon, staff, rod, bow, quiver, 
 | `CLIPTextEncode` (negative) | core negative + the round add (§2.3) + the **view negative** for the pose class in §2.3 / §2.2.1 (BACK on `up` + rear battle poses + `<monster>_back`, PROFILE on `right`) |
 | `EmptyLatentImage` | the **generate at** size in §2.5 (SDXL-native, always a multiple of 64) |
 | `KSampler` | steps **25** · CFG **6.5** · sampler **euler** · scheduler **normal** · denoise **1.0** |
-| Seed | **fixed per character** — the same seed for all 7 poses of one hero / both poses of one monster; note it next to the files |
-| Pose + Identity Lock (heroes) | **OpenPose ControlNet** (`controlnet-openpose-sdxl-1.0.safetensors`, `strength 0.95`, `0.0 → 0.85`) using `pose_up` / `pose_right` / `pose_ne_*` (no face dots on rear views) + **IP-Adapter** from approved `down_0` (`weight_type: "style transfer"`, `weight 0.55`, **`start_at 0.35`**, `end_at 0.85` — delaying to `0.35` prevents the front face from overriding back/side angles) |
+| Seed | **fixed per character** — the same seed for all 7 poses of one body / both poses of one monster; note it next to the files |
+| Pose + Identity Lock (bodies) | **OpenPose ControlNet** (`controlnet-openpose-sdxl-1.0.safetensors`, `strength 0.95`, `0.0 → 0.85`) using `pose_up` / `pose_right` / `pose_ne_*` (no face dots on rear views) + **IP-Adapter** from approved `down_0` (`weight_type: "style transfer"`, `weight 0.55`, **`start_at 0.35`**, `end_at 0.85` — delaying to `0.35` prevents the front face from overriding back/side angles) |
 | Pose + Identity Lock (**BACK / PROFILE**, §2.2.1) | the front-body skeletons at `0.95` are what turn rear poses back into front views — OpenPose has no yaw. For `up` / battle-rear / `_back`: (a) add a **Depth ControlNet** (`depth_anything_v2` preprocessor, strength **0.5–0.7**, `0.0 → 0.9`) built from the code-drawn back frame (`src/render/heroSprites.js` → `sprites.js` `up` path) and lower OpenPose to **0.45–0.55**; (b) take the IP-Adapter reference from an accepted **rear / profile** frame for the other rear / profile poses instead of `down_0` (`weight 0.45–0.5`, `start_at 0.4`, `end_at 0.75`); (c) for `right`: a **true side-on skeleton** (one arm, one leg, overlapping shoulders) or Depth from the code-drawn `right` frame, never a front-ish skeleton; (d) CFG **7.5** and the §2.2.1 view lead + view negative |
 | Save | PNG · name it `<target>_<pose>.png` |
 | Optional tidy | `ImageScale` (nearest-exact) to the ×4 target before saving — the converter resamples anyway, so this is a nicety, not a rule |
@@ -360,8 +378,9 @@ are, so Comfy always generates **big** and the converter shrinks to the exact ca
 
 | Asset | Converter canvas | **Generate at** | Notes |
 |---|---|---|---|
-| hero world (down / up / right) | 48×60 | **896×1152** | SDXL portrait |
-| hero battle (idle / attack / cast / hit) | 66×78 | **896×1152** | SDXL portrait (3/4 rear facing north-east) |
+| **body** world (down / up / right) | 48×60 | **896×1152** | SDXL portrait — Body A / Body B (§3 / §4) |
+| **body** battle (idle / attack / cast / hit) | 66×78 | **896×1152** | SDXL portrait (3/4 rear facing north-east) |
+| layer asset (outfit · hood · hair · gear, §10.3) | the body frame's own canvas | **896×1152** | generated **from the accepted body frame**, never from a blank canvas (§10.4.2) |
 | monster battle | 84×90 | **1024×1024** | 3/4 front-left facing south-west (down-left) |
 | boss `enemy_sinistral` | 102×108 | **1024×1024** | 3/4 front-left facing south-west (down-left) |
 | gate V `gate_village` | 100×96 | **1024×1024** | |
@@ -373,13 +392,15 @@ are, so Comfy always generates **big** and the converter shrinks to the exact ca
 | battle backdrop | 576×294 | **1152×640** | then centre-crop to **1152×588** (26 px off top and bottom) and downscale ×0.5 → 576×294 |
 
 **Do NOT generate these — the converter derives them:**
-world frame `_1` (from frame 0) · every `left` file (mirror of `right`) · `hero_<id>_bust.png`
-(crop of `down_0`) · monster roam `dir_<key>_down_0.png` (from monster `idle`).
+world frame `_1` (from frame 0) · every `left` file (mirror of `right`) · `body_a_bust.png` /
+`body_b_bust.png` (crop of `down_0`) · monster roam `dir_<key>_down_0.png` (from monster
+`idle`) · the hero portraits (bust + hair / hood layer, §10.3) · any layer's `world_left`
+mirror.
 
 ### 2.6 Master check before converting (every round)
 
 - [ ] one subject, centred, full length, white (or matching) margin on all four sides — nothing cropped
-- [ ] Rounds 1–2: hands empty, nothing held · Round 3: monsters keep their weapons
+- [ ] Rounds 1–2: bare mannequin — bald, featureless, unclothed, hands empty · Round 3: monsters keep their weapons
 - [ ] no ground shadow, no frame, no text, no signature, no second figure
 - [ ] **view gate (§2.2.1):** `up` and the 4 battle poses show the BACK of the head / body — no face, no eyes; `right` is a true profile — one eye, one arm, one leg, nothing symmetrical. Any face on a rear frame, or a front-facing `right` = reroll that seed before converting
 - [ ] hard flat colour blocks — no soft gradient, no dither, no halo
@@ -390,76 +411,77 @@ world frame `_1` (from frame 0) · every `left` file (mirror of `right`) · `her
 
 ---
 
-## 3. ROUND 1 — KAEL, the base-body style proof (7 generations → 13 files)
+## 3. ROUND 1 — BODY A, the male base mannequin (7 generations → 13 files)
 
-### 3.1 The character — Kael, the Vassal ("Vanguard") — the prompt block
+> **D113 (2026-12-17):** the six painted per-hero base bodies are **retired**. The party is built
+> on **two shared naked mannequins** — **Body A (male)**: kael · torin · soren · bram,
+> **Body B (female)**: lyra · vesper — and everything a hero wears is a **separate layer asset**
+> that fits the skeleton: hair, hood, outfit and every gear piece (§10.3, D114). So this round
+> draws **a body, not a hero**: bald, featureless, unclothed — no hair, no cloak, no tunic, no
+> belt, no boots.
+> **Generate `body_a_down.png` first and STOP** — that one accepted PNG locks the §1.2 anchor
+> table for both bodies (D102).
 
-Archetype: hooded sword-and-shield knight. Human adult, lean build, hood up,
-crimson cloak over a plain quilted gambeson, leather belt, boots.
+### 3.1 The subject — the male mannequin — the prompt block
 
-Use EXACTLY these colours. Derive every highlight/shade by multiplying the base hex
-(e.g. x1.3 highlight, x0.55 shade) — never introduce a new hue:
-  hood + cloak (crimson) .......... #7f1d1d   (highlight ~x1.3, shade ~x0.56)
-  hair (under the hood edge) ....... #4a2c24   highlight #7c4a3a
-  skin ............................. #d8b499   shade #a98268
-  brass accent (trim, buckles) ..... #c9a25e
-  BASE OUTFIT — quilted gambeson, the chest:
-    base #94a3b8   light #e2e8f0   dark #475569
-  leather belt + straps ............ #3a2920   highlight #5c4234
-  boots ............................ #241812
-  steel (buckles, boot caps) ....... #c8d2e0   highlight #f1f5f9  shade #8996a8
-  INK OUTLINE ...................... #090b10
+Adult man, athletic lean build, **smooth bald head**, **minimal neutral face** (two small dark
+eye pixels, no brows), **smooth featureless mannequin anatomy**, unclothed, bare arms, bare
+legs, bare feet, standing relaxed. It must read like an artist's drawing mannequin made of
+skin: no muscle-definition lines, no nipples, no genitalia, no navel shadow, no body hair, no
+tattoos, no scars, no jewellery.
 
-GEAR REFERENCE — DO NOT DRAW ANY OF THIS (the game layers it on top of your body):
-  weapon "Flame Brand" ..... ember blade #fb923c · edge #fdba74 · grip #7c2d12 · guard #f59e0b
-  armor  "Aegis Plate" ..... base #94a3b8 · light #e2e8f0 · dark #475569 · trim #c9a25e
-  accessory "Lion Crest" ... brass lion emblem #f59e0b · glow #fde68a
-  shield ................... Kael's off-hand kite shield: rim #c8d2e0, shade #8996a8,
-                             cloak-red field #7f1d1d, brass boss #c9a25e
+Use EXACTLY these colours — **one shared skin ramp for BOTH bodies** (D113), so there is no
+second hue anywhere in the 13 files:
 
-Because the weapon, the plate and the crest are added later, the base body carries NO
-warm-bright element: the brightest things on the figure are the brass trim (#c9a25e) and
-the gambeson highlight (#e2e8f0). Everything else stays cold steel / crimson / leather.
+```
+  skin .......... base #d8b499   light #f2dcc4   shade #a98268   deep #7d5f4a
+  INK OUTLINE ... #090b10
+```
 
-### 3.2 Files to deliver — Kael (13 files, PNG-32 with alpha, exact pixel sizes)
+GEAR + WARDROBE REFERENCE — DO NOT DRAW ANY OF THIS (the game layers it on top, §10.3):
+  hair (torin · bram short brown at the head line; lyra long silver) · hood UP (kael · soren ·
+  vesper) · the shared base outfit set `outfit_a` (tunic · belt · trousers · boots · cloak),
+  tinted per hero from that hero's palette (`hair` `hairHi` `cloak` `accent`) · the 18 gear
+  overlays (17 gear pieces + `shield_kite`) — all authored later against this body.
 
-A) WORLD SPRITE — canvas 48 x 60 per frame. Character centre x = 24, boots rest on
-   y = 56 (4 px of empty floor below the feet), figure ~44-48 px tall from hood top
-   to sole. 8 files: four facings x two walk frames.
-     dir_hero_kael_down_0.png    dir_hero_kael_down_1.png     (facing the viewer)
-     dir_hero_kael_up_0.png      dir_hero_kael_up_1.png       (back view, cloak covers the torso)
-     dir_hero_kael_right_0.png   dir_hero_kael_right_1.png    (profile, facing RIGHT)
-     dir_hero_kael_left_0.png    dir_hero_kael_left_1.png     (= the two right files mirrored
-                                                                horizontally, pixel-exact)
+### 3.2 Files to deliver — Body A (13 files, PNG-32 with alpha, exact pixel sizes)
+
+A) WORLD SPRITE — canvas 48 x 60 per frame. Centre x = 24, soles rest on y = 56 (4 px of empty
+   floor below the feet), figure ~44-48 px tall from crown to sole. 8 files: four facings × two
+   walk frames.
+     dir_body_a_down_0.png    dir_body_a_down_1.png      (facing the viewer)
+     dir_body_a_up_0.png      dir_body_a_up_1.png        (back view)
+     dir_body_a_right_0.png   dir_body_a_right_1.png     (profile, facing RIGHT)
+     dir_body_a_left_0.png    dir_body_a_left_1.png      (= the two right files mirrored
+                                                          horizontally, pixel-exact)
    Rules:
-   - Frame 0 and frame 1 are the SAME drawing: frame 1 differs only by a 1 px vertical bob
-     and a 2-3 px leg stride. Never redesign between frames.
-   - Hooded head, front view: a 16 px wide hood with a shadowed face opening.
-   - BASE BODY, hands empty on the §1.2 anchors — nothing held, no shield, no plate:
+   - Frame 0 and frame 1 are the SAME drawing: frame 1 differs only by a 1 px vertical bob and
+     a 2-3 px leg stride. Never redesign between frames.
+   - BASE BODY, hands empty on the §1.2 anchors — nothing held, nothing worn:
    - down : both arms hang relaxed at the sides, empty fists on (35, 40) and (13, 39).
    - right: the leading arm swings forward, empty fist on (34, 34); the off arm trails back.
-   - up   : the cloak covers the torso; both empty fists hang at the sides on (35, 40)/(13, 39).
+   - up   : the bare back is fully visible; both empty fists hang at the sides on (35, 40) and
+            (13, 39).
+   - the torso is a plain, smooth surface front and back — the outfit, the armour and the
+     emblem are laid over it.
 
-B) BATTLE SPRITE (REAR view — the hero seen from behind, facing the enemies) —
-   canvas 66 x 78 per pose. Centre x = 33, boots rest on y = 72. 4 files:
-     hero_kael.png          idle  : standing, cloak hanging, arms relaxed, empty fists on
-                                    (50, 44) and (18, 49)
-     hero_kael_attack.png   attack: a forward lunge with the torso twisted to the left, the
-                                    weapon arm reaching out and up, empty fist on (45, 39),
-                                    cloak billowing — the BODY action only: no weapon, no
-                                    swing arc, no trail
-     hero_kael_cast.png     cast  : both arms raised, the weapon hand high on (48, 36), the
-                                    free hand open on (19, 47) — no specks, no glow
-                                    (the game adds the light)
-     hero_kael_hit.png      hit   : recoil, torso leaning back, cloak flared, arms flung wide,
-                                    empty fists on (42, 50) and (13, 51)
-   All four poses are the same person, same proportions, same colours as the world sprite.
+B) BATTLE SPRITE (REAR view — the body seen from behind, facing the enemies) —
+   canvas 66 x 78 per pose. Centre x = 33, soles rest on y = 72. 4 files:
+     body_a.png          idle  : standing, arms relaxed, empty fists on (50, 44) and (18, 49)
+     body_a_attack.png   attack: a forward lunge with the torso twisted to the left, the
+                                 weapon arm reaching out and up, empty fist on (45, 39) — the
+                                 BODY action only: no weapon, no swing arc, no trail
+     body_a_cast.png     cast  : both arms raised, the weapon hand high on (48, 36), the free
+                                 hand open on (19, 47) — no specks, no glow (the game adds it)
+     body_a_hit.png      hit   : recoil, torso leaning back, arms flung wide, empty fists on
+                                 (42, 50) and (13, 51)
+   All four poses are the same body, same proportions, same colours as the world sprite.
 
 C) BUST / PORTRAIT — canvas 90 x 90:
-     hero_kael_bust.png
-   Do NOT draw new art: this is the 30 x 30 top-centre block of dir_hero_kael_down_0.png
-   (source columns 9-38, rows 0-29) scaled x3 with nearest-neighbour. It is the base body —
-   hood, shoulders and cloak; nothing held appears in this crop.
+     body_a_bust.png
+   Do NOT draw new art: this is the 30 x 30 top-centre block of dir_body_a_down_0.png (source
+   columns 9-38, rows 0-29) scaled x3 with nearest-neighbour. It is the bare head and shoulders
+   — the portrait a hero shows is this bust with the hair / hood layer drawn on top (§10.3).
    If your tool cannot crop, deliver down_0 and say so — we will crop it.
 
 ### 3.3 Scale fallback (applies to every round)
@@ -468,283 +490,189 @@ SCALE FALLBACK: if your image tool cannot output the exact small canvases, outpu
 INTEGER multiple (x4: world 192 x 240, battle 264 x 312, bust 360 x 360) with hard pixels and
 NO smoothing, and state the scale factor. Never deliver a non-integer scale.
 
-### 3.4 ComfyUI prompts — Kael's 7 generations
+### 3.4 ComfyUI prompts — Body A's 7 generations
 
-**Character line (constant for all 7 poses):**
+#### 3.4.1 Paste-ready — `body_a_down.png` (row 1 · the style proof · generate this ONE first)
+
+One assembled pair — copy-paste as-is, nothing to concatenate (§2.2 prefix + §3.4 body line +
+row 1 tail; §2.3 core negative + the mannequin add — row 1 is FRONT, so **no** view negative).
+
+**Positive (`CLIPTextEncode`):**
+
+```text
+pixel, pixel art sprite, 16-bit SNES JRPG, dark gothic night palette, flat shading, hard edges, 1px dark outline, limited palette, 4 tones per material, top-left lighting, single subject, full body, plain pure white background, male base body, adult man, athletic lean build, smooth bald head, minimal neutral face, two small dark eyes, pale skin, smooth featureless mannequin anatomy, unclothed, bare arms, bare legs, bare feet, relaxed standing pose, facing the viewer, standing straight, arms hanging relaxed with a small gap from the torso, level shoulders, empty open hands, smooth featureless torso, minimal neutral face with two small dark eyes
+```
+
+**Negative (`CLIPTextEncode`):**
+
+```text
+anti-aliasing, blurry, soft shading, smooth gradient, glow, bloom, dithering, noise, jpeg artifacts, 3d render, realistic, photo, anime, text, letters, watermark, signature, frame, border, ground shadow, drop shadow, checkerboard background, multiple characters, cropped, extra limbs, lowres, clothing, shirt, tunic, robe, gambeson, cloak, cape, hood, armour, breastplate, pauldrons, gorget, belt, boots, shoes, gloves, jewellery, emblem, crest, crown, helmet, hat, hair, long hair, ponytail, beard, weapon, sword, shield, staff, rod, bow, quiver, magic sparkles, glow, swing arc, held object, pointing finger, crossed arms, underwear, bra, panties, lingerie, lace, see-through, explicit, nsfw, sexual content, nipples, genitalia, suggestive pose
+```
+
+**Settings (§2.4 / §2.5):** `sd_xl_base_1.0.safetensors` + `sdxl_vae_fp16_fix.safetensors` +
+`pixel-art-xl.safetensors` LoRA **1.2** model / **1.0** clip · `KSampler` steps **25** · CFG **6.5** ·
+euler / normal · denoise **1.0** · `EmptyLatentImage` **896×1152** · one fixed seed you keep for
+every pose of this body. **No IP-Adapter on this frame** — this PNG *becomes* the `down_0` reference
+the other six poses lock onto. Render 2–4 seeds, keep the cleanest silhouette.
+
+**Save as:** `body_a_down.png` · PNG · plain pure white background (the converter keys it out).
+
+**Look at the raw PNG before converting (§3.4 / §2.6):** one figure · centred · full length with white
+margin on all four sides · nothing cropped · **bald, no hair, no hood, no cloak, no tunic, no belt, no
+boots, no gloves — completely unclothed** · hands empty, nothing held ·
+**arms clear of the torso with a small visible gap, level shoulders, head level, both feet flat on
+one ground line, two readable fists** (they become the anchor pixels, §10.2) ·
+**smooth featureless
+anatomy** (no nipples, no genitalia, no body hair) · minimal neutral face, two dark eye pixels · no
+ground shadow · no frame, no text · hard flat colour blocks.
+
+**Animation (Round 8) — this PNG is the rest pose.** The converted `dir_body_a_down_0.png` becomes
+`body_a_world_down_idle_0.png` (§10.1) and is attached as the **reference for all 103 animation
+frames** (§10.4, one seed per body); the locked world anchors (35, 40) / (13, 39) are measured on
+it, and every other frame is `frame-0 anchor + motion offset` (§10.2). So the silhouette must stay
+animatable: **arms clear of the torso with a visible gap** (the walk / attack guides need separable
+arms), **level shoulders and head**, **both feet flat on one ground line**, **two readable fists**
+— and nothing lopsided, because a left-facing frame is a mirror of the right (§10.2).
+
+**Then STOP** — `body_a_down.png` locks the §1.2 anchor table for **both** mannequins. Do not generate
+rows 2–7 until it is accepted.
+
+**Convert (after the tooling session — §11.4 gap 8):**
+`.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\body_a_down.png" -Target body_a -Pose down`
+→ `assets/sprites/bases/body_a/dir_body_a_down_0.png` + `dir_body_a_down_1.png` + `body_a_bust.png`.
+
+**Body line (constant for all 7 poses):**
 
 ```
-hooded knight, lean adult, deep crimson hood and cloak, quilted slate-grey gambeson, brown leather belt, dark leather boots, brass buckles, pale skin
+male base body, adult man, athletic lean build, smooth bald head, minimal neutral face, two small dark eyes, pale skin, smooth featureless mannequin anatomy, unclothed, bare arms, bare legs, bare feet, relaxed standing pose
 ```
 
-**Pose tails** — the full positive prompt is `§2.2 prefix` + `, ` + the character line + `, ` + the tail. **View rule (§2.2.1):** rows 2 and 4–7 are BACK poses — prefix the tail with the BACK view lead and add the BACK view negative; row 3 (`right`) is a PROFILE — prefix with the PROFILE lead and add the PROFILE negative; row 1 (`down`) stays FRONT:
+**Pose tails** — the full positive prompt is `§2.2 prefix` + `, ` + the body line + `, ` + the
+tail. **View rule (§2.2.1):** rows 2 and 4–7 are BACK poses — prefix the tail with the BACK
+view lead and add the BACK view negative; row 3 (`right`) is a PROFILE — prefix with the
+PROFILE lead and add the PROFILE negative; row 1 (`down`) stays FRONT. Every row uses the §2.3
+mannequin negative add.
 
 | # | Save as | Pose tail |
 |---|---|---|
-| 1 | `kael_down.png` | `facing the viewer, standing straight, hood up, face opening in shadow with two small eye highlights, both arms hanging relaxed at the sides, empty open hands` |
-| 2 | `kael_up.png` | `seen from behind, back view, crimson cloak covering the whole back, back of the hood, arms hanging relaxed at the sides, empty hands` |
-| 3 | `kael_right.png` | `side profile facing right, mid-walk, hood up, shadowed face opening, leading arm swinging forward with an empty hand, trailing arm back` |
-| 4 | `kael_idle.png` | `seen from behind, rear view, standing idle, crimson cloak hanging down the back, arms relaxed at the sides, empty hands` |
-| 5 | `kael_attack.png` | `seen from behind, rear view, forward lunge, torso twisted to the left, weapon arm reaching out and up to the upper left, empty fist, crimson cloak billowing, boots planted` |
-| 6 | `kael_cast.png` | `seen from behind, rear view, both arms raised high, hands empty, crimson cloak falling down the back` |
-| 7 | `kael_hit.png` | `seen from behind, rear view, recoil, torso leaning back, cloak flared, arms flung wide, empty hands` |
+| 1 | `body_a_down.png` | `facing the viewer, standing straight, arms hanging relaxed with a small gap from the torso, level shoulders, empty open hands, smooth featureless torso, minimal neutral face with two small dark eyes` |
+| 2 | `body_a_up.png` | `seen from behind, back view, smooth bare back, arms hanging relaxed at the sides, empty hands` |
+| 3 | `body_a_right.png` | `side profile facing right, mid-walk, smooth bald head, leading arm swinging forward with an empty hand, trailing arm back` |
+| 4 | `body_a_idle.png` | `seen from behind, rear view, standing idle, arms relaxed at the sides, empty hands` |
+| 5 | `body_a_attack.png` | `seen from behind, rear view, forward lunge, torso twisted to the left, weapon arm reaching out and up to the upper left, empty fist, feet planted` |
+| 6 | `body_a_cast.png` | `seen from behind, rear view, both arms raised high, hands empty` |
+| 7 | `body_a_hit.png` | `seen from behind, rear view, recoil, torso leaning back, arms flung wide, empty hands` |
 
 **Commands** — `-Pose down` also writes `down_1` + the 90×90 bust; `-Pose right` also writes
-`left_0` / `left_1`:
+`left_0` / `left_1`. ⚠ `-Target body_a` + the body output folder are added to the converter in
+the tooling session (**§11.4 gap 8**):
 
 ```
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\kael_down.png"   -Target kael -Pose down
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\kael_up.png"     -Target kael -Pose up
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\kael_right.png"  -Target kael -Pose right
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\kael_idle.png"   -Target kael -Pose idle
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\kael_attack.png" -Target kael -Pose attack
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\kael_cast.png"   -Target kael -Pose cast
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\kael_hit.png"    -Target kael -Pose hit
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\body_a_down.png"   -Target body_a -Pose down
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\body_a_up.png"     -Target body_a -Pose up
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\body_a_right.png"  -Target body_a -Pose right
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\body_a_idle.png"   -Target body_a -Pose idle
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\body_a_attack.png" -Target body_a -Pose attack
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\body_a_cast.png"   -Target body_a -Pose cast
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\body_a_hit.png"    -Target body_a -Pose hit
 ```
 
 **Look at the raw PNG before converting:** one figure · centred · full length with white
-margin on all four sides · nothing cropped · hands empty, nothing held · no shield, no
-breastplate, no pauldrons · no ground shadow · no frame, no text · hard flat colour blocks
-(not a soft gradient). If a hand grips something, re-roll that seed — the converter cannot
-separate a baked weapon from the body.
+margin on all four sides · nothing cropped · **bald, no hair, no hood, no cloak, no tunic, no
+belt, no boots, no gloves — completely unclothed** · hands empty, nothing held ·
+**arms clear of the torso with a small visible gap, level shoulders, head level, both feet flat on
+one ground line, two readable fists** (they become the anchor pixels, §10.2) · **smooth
+featureless anatomy** (no nipples, no genitalia, no body hair — reroll with the negative
+strengthened if a seed adds them) · minimal neutral face, two dark eye pixels · no ground
+shadow · no frame, no text · hard flat colour blocks (not a soft gradient).
 
-### 3.5 Round 1 delivery checklist (self-check before handing over Kael)
+### 3.5 Round 1 delivery checklist (self-check before handing over Body A)
 
 - [ ] 13 files, names exactly as listed, PNG with transparent background
 - [ ] every canvas exactly the size above (or a clearly stated integer multiple)
+- [ ] **bald, unclothed, featureless**: no hair, no hood, no cloak, no tunic, no belt, no boots,
+      no glove, no jewellery, no tattoo, no body hair
+- [ ] **one material only** — the skin ramp of §3.1; no second hue anywhere in the 13 files
 - [ ] 1 px ink outline #090b10 around the whole silhouette on every frame
 - [ ] no anti-aliasing, no gradients, no blur, no baked checkerboard, no text
-- [ ] only the hexes from §3.1 (plus their multiplied shades/highlights)
 - [ ] top-left light: rim on upper-left edges, shade lower-right, ground shadow baked
       lower-right under the feet
 - [ ] world frame 0 and frame 1 identical except the 1 px bob / leg stride
-- [ ] at 100% zoom the sprite reads immediately as: hooded knight, crimson cloak,
-      steel gambeson, brass trim, EMPTY HANDS — and nothing held
+- [ ] at 100% zoom the sprite reads immediately as a bare mannequin — nothing worn, nothing held
 - [ ] BASE BODY: no weapon, no shield, no breastplate, no pauldrons, no gorget, no emblem,
       no glow, no specks, no swing arc anywhere in the 13 files
 - [ ] the weapon-hand fist centre sits on its §1.2 anchor pixel (+-1 px) in every
       frame; the off-hand fist sits on the off-hand anchor; frame 1 anchors are 1 px higher
+- [ ] the torso is plain and smooth front and back (the outfit and the armour go on top)
 - [ ] bust is the exact x3 crop of the down frame, not a redraw
 
----
+## 4. ROUND 2 — BODY B, the female base mannequin (7 generations → 13 files)
 
-## 4. ROUND 2 — THE OTHER FIVE BASE BODIES (35 generations → 65 files)
-
-### 4.1 The five heroes — shared rules, prompt blocks and checklist
-
-Send this section only AFTER Kael is approved. Same canvases, same file pattern and same
-rules as Kael — replace <id> with the hero's id (lyra · torin · vesper · soren · bram):
-  dir_hero_<id>_down_0.png  dir_hero_<id>_down_1.png     (48 x 60, facing the viewer)
-  dir_hero_<id>_up_0.png    dir_hero_<id>_up_1.png       (48 x 60, back view)
-  dir_hero_<id>_right_0.png dir_hero_<id>_right_1.png    (48 x 60, profile facing RIGHT)
-  dir_hero_<id>_left_0.png  dir_hero_<id>_left_1.png     (= the two right files mirrored)
-  hero_<id>.png  hero_<id>_attack.png  hero_<id>_cast.png  hero_<id>_hit.png  (66 x 78, REAR view)
-  hero_<id>_bust.png                                      (90 x 90 = the x3 crop of the down frame)
-Shared rules (all five, and Kael):
-- BASE BODY ONLY — the same contract as Kael: empty hands, nothing held, no weapon, no
-  shield, no armour pieces, no emblem, no glow, no specks. Each hero block lists their gear
-  under "gear reference — DO NOT DRAW (the game layers it)".
-- Same skin as Kael: #d8b499, shade #a98268. Same proportions, same foot line (boots on
-  y 56 of the world canvas, y 72 of the battle canvas, centre x 24 / x 33) and the SAME
-  §1.2 anchor pixels for the two empty fists — all six heroes share one skeleton.
-- hood UP   (Kael, Vesper, Soren): a 16 px wide hood, face opening in shadow, two eye pixels
-  only; the hair hex is a 1-2 px sliver under the hood edge.
-- hood DOWN (Lyra, Torin, Bram): bare head, hair drawn in the hair hex + highlight.
-- Base outfit = the class silhouette in the hero's own tunic + cloak hexes: a long robe for
-  Lyra, the ragged shoulder mantle for Torin, the half-cloak for Vesper, the long back cloak
-  for Bram. No invented extras (no wings, no pets, no glow).
-- A long robe hides the legs: frame 1 of the world sprite then differs by the 1 px bob plus a
-  2-3 px HEM SWAY instead of a leg stride.
-- The chest stays a plain flat surface — the game lays the equipped armour over it.
-
------ LYRA — Arcanist (staff mage) — hood DOWN -----
-Build: slender, long robe to the ankles (no visible legs), long silver hair.
-  hair ................ #cbd5e1   highlight #e2e8f0
-  cloak / mantle ...... #4c1d3d   (same multiply rule: hi ~x1.3, shade ~x0.56)
-  robe (base outfit) .. #6b7280   shade #374151   — the long robe IS her base outfit
-  accent .............. #d4af63   (clasp, belt buckle)
-  gear reference — DO NOT DRAW: weapon "Storm Rod" (shaft #6b4f35, orb #a78bfa, glow
-    #e9d5ff, slate cage #374151) · armor "Ember Vestment" (base #991b1b light #dc2626
-    dark #450a0a trim #f59e0b) · accessory "Silver Harp charm" (#e5e7eb, glow #f8fafc)
-  down : both arms relaxed at the sides, empty hands on (35, 40) and (13, 39); hem pooled.
-  right: leading empty fist forward on (34, 34); hem trailing behind.
-  up   : silver hair over the mantle, both empty fists at the sides on (35, 40)/(13, 39).
-  battle: rear view, arms relaxed; attack = a forward lunge with the torso twisted left, the
-          weapon arm reaching out and up, empty fist on (45, 39); cast = both arms raised,
-          weapon hand high on (48, 36), free hand open on (19, 47) — no specks, no glow;
-          hit = torso leaning back, hair and robe flaring, fists on (42, 50) / (13, 51).
-
------ TORIN — Bruiser (heavy blade) — hood DOWN -----
-Build: broad and heavy — the widest shoulders of the six.
-  hair ................ #785a3a   highlight #a37d52   (short cropped)
-  cloak ............... #2d4034   (short ragged shoulder mantle)
-  tunic (base outfit) . #8b949e   shade #464f5a
-  accent .............. #b88940
-  gear reference — DO NOT DRAW: weapon "Glacier Blade" greatsword (blade #bae6fd, edge
-    #e0f2fe, grip #1e3a5f, guard #94a3b8) · armor "Glacial Mail" (base #7d93a8 light
-    #bae6fd dark #334155 trim #e0f2fe) · no accessory in his kit (any hero can wear one —
-    the game draws it)
-  down : both arms relaxed at the sides, empty fists on (35, 40) and (13, 39).
-  right: leading empty fist forward on (34, 34), off arm back at the hip.
-  up   : the back of the mantle, both empty fists at the sides.
-  battle: rear view, arms relaxed; attack = a wide body lunge with a torso twist, weapon fist
-          on (45, 39) — the swing trail is drawn by the game, do NOT bake an arc;
-          cast = the weapon fist raised high on (48, 36); hit = staggered back, fists on
-          (42, 50) / (13, 51).
-
------ VESPER — Tactician (dual dagger) — hood UP -----
-Build: lean and compact, short half-cloak.
-  hair ................ #1f2430   highlight #3f495c   (a sliver under the hood edge)
-  cloak ............... #1e3a42
-  tunic (base outfit) . #5c6670   shade #2f3640
-  accent .............. #94a3b8
-  gear reference — DO NOT DRAW: weapon "Viper Dagger x2" (blade #4ade80, edge #bbf7d0,
-    grip #14532d, guard #166534) · armor "Scout Brigandine" (base #7c5a3a light #a8845c
-    dark #3f2d1e trim #c9a25e) · accessory "Volt Ring" (#fde047, spark #fef9c3)
-  down : both arms low and relaxed, empty hands on (35, 40) and (13, 39); hood shadow, two
-         eye pixels.
-  right: leading empty fist forward on (34, 34), off hand at the hip.
-  up   : the back of the hood, both empty fists at the sides.
-  battle: rear view, arms relaxed; attack = a low body lunge, both fists forward, weapon fist
-          on (45, 39); cast = both forearms lifted, fists on (48, 36) / (19, 47) — no spark;
-          hit = side recoil, hood flared, fists on (42, 50) / (13, 51).
-
------ SOREN — Sage Archer (bow) — hood UP -----
-Build: lean and tall.
-  hair ................ #3d2f28   highlight #614c41   (a sliver under the hood edge)
-  cloak ............... #273549
-  tunic (base outfit) . #7a8694   shade #434c59
-  accent .............. #c9a25e
-  gear reference — DO NOT DRAW: weapon "Gale Bow" + nocked arrow (limb #8c6239, string
-    #cbd5e1, arrow #cbd5e1, head / fletching #bef264) · no armor and no accessory in his kit
-    (any hero can wear one — the game draws it)
-  down : arms relaxed, empty hands on (35, 40) and (13, 39) — nothing held, no quiver.
-  right: leading empty fist forward on (34, 34), off arm back.
-  up   : the back of the hood and cloak, both empty fists at the sides — no quiver, no limb.
-  battle: rear view, arms relaxed; attack = a body lunge with the torso twist, the leading
-          arm reaching out, empty fist on (45, 39); cast = the weapon arm raised high on
-          (48, 36), free hand open on (19, 47) — no specks; hit = arms flung down and wide,
-          fists on (42, 50) / (13, 51).
-
------ BRAM — Sentinel (spear knight) — hood DOWN -----
-Build: tall and broad — the biggest of the six.
-  hair ................ #5b6470   highlight #8b95a3   (short cropped)
-  cloak ............... #5c1d24   (long back cloak)
-  tunic (base outfit) . #9aa3ad   shade #454d59
-  accent .............. #c2934c
-  gear reference — DO NOT DRAW: weapon "Sunlit Spear" (blade #fcd34d, edge #fef3c7, shaft
-    #78573a) · no armor and no accessory in his kit (any hero can wear one — the game draws it)
-  down : both arms relaxed at the sides, empty fists on (35, 40) and (13, 39).
-  right: leading empty fist forward on (34, 34), both arms swinging with the stride.
-  up   : the long back cloak, both empty fists at the sides.
-  battle: rear view, arms relaxed; attack = a straight body thrust with the torso twist,
-          weapon fist on (45, 39) — the motion is drawn by the game; cast = the free fist
-          raised on (48, 36); hit = recoil, cloak flared, fists on (42, 50) / (13, 51).
-
-ROUND 2 CHECKLIST (per hero — 13 files each, 65 files total)
-- [ ] the 8 world + 4 battle + 1 bust file names exactly as above for <id>
-- [ ] same proportions / foot line / skin / anchor pixels as Kael — the six read as ONE party
-- [ ] every hex comes from that hero's own block (no other hero's colours, no new hue)
-- [ ] BASE BODY: hands empty on the §1.2 anchors — no weapon, no shield, no armour
-      piece, no emblem, no glow, no specks
-- [ ] bust is the exact x3 crop of the down frame, not a redraw
-- [ ] frame 0 and frame 1 identical except the 1 px bob + stride / hem sway
-
-### 4.2 ComfyUI prompts — the five base bodies (35 generations)
-
-Same 7 pose tails as §3.4 (swap the garment words for the hero's own line). Full positive
-prompt = `§2.2 prefix` + `, ` + that hero's character line + `, ` + the pose tail — with the
-§2.2.1 view lead + view negative on every `up` / `right` / battle-rear row.
-
-**Commands** — identical to §3.4, with the hero's own tag and the same pose list:
+Send this section only AFTER `body_a_down.png` is approved and the §1.2 anchor table is locked.
+Same canvases, same file pattern and same rules as Round 1 — replace `body_a` with `body_b`:
 
 ```
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\<target>_<pose>.png" -Target <target> -Pose <pose>
+  dir_body_b_down_0.png  dir_body_b_down_1.png     (48 x 60, facing the viewer)
+  dir_body_b_up_0.png    dir_body_b_up_1.png       (48 x 60, back view)
+  dir_body_b_right_0.png dir_body_b_right_1.png    (48 x 60, profile facing RIGHT)
+  dir_body_b_left_0.png  dir_body_b_left_1.png     (= the two right files mirrored)
+  body_b.png  body_b_attack.png  body_b_cast.png  body_b_hit.png  (66 x 78, REAR view)
+  body_b_bust.png                                  (90 x 90 = the x3 crop of the down frame)
 ```
 
-Hero tags: `lyra` · `torin` · `vesper` · `soren` · `bram`
+### 4.1 The subject — the female mannequin — the prompt block
+
+Adult woman, slim athletic build, **smooth bald head**, **minimal neutral face** (two small
+dark eye pixels, no brows), **smooth featureless mannequin anatomy**, unclothed, bare arms,
+bare legs, bare feet, standing relaxed. Same rules as Body A: a smooth featureless chest (no
+breast detail), no genitalia, no body hair, no muscle-definition lines, no jewellery, no
+tattoos, and **nothing worn** — no hair, no hood, no cloak, no tunic, no belt, no boots.
+
+**Same skin ramp as Body A** (§3.1: base `#d8b499` · light `#f2dcc4` · shade `#a98268` · deep
+`#7d5f4a`, ink `#090b10`) — both mannequins use **one shared skin tone** (D113). The 13 files
+carry no second material, exactly as Round 1.
+
+**ONE SKELETON RULE (D113, locked by the accepted `body_a_down`):** Body B is authored
+*against* the accepted Body A frames — same head centre and head size, same shoulder line,
+same arm length, same hip height, same foot line (soles on y 56 world / y 72 battle, centre
+x 24 / x 33), **both fist centres on the same §1.2 anchor pixels (±1 px)** and the same clear
+chest rect. The silhouette may differ only inside the **wardrobe envelope** (shoulder width /
+chest / hip ±2 px), because one shared outfit set must fit both bodies (§10.3).
+
+**Method:** attach the accepted `dir_body_a_down_0.png` (then the accepted `dir_body_a_up_0.png`
+for the rear poses) as the IP-Adapter / pose reference — `weight 0.45–0.55`, `start_at 0.35`,
+`end_at 0.85` (§2.4) — and swap only the positive body line below. Reroll until the hips,
+shoulders and both fists sit on the Body A skeleton.
+
+### 4.2 ComfyUI prompts — Body B's 7 generations
+
+**Body line (constant for all 7 poses):**
+
+```
+female base body, adult woman, slim athletic build, smooth bald head, minimal neutral face, two small dark eyes, pale skin, smooth featureless mannequin anatomy, unclothed, bare arms, bare legs, bare feet, relaxed standing pose
+```
+
+**Pose tails** — identical to §3.4 (rows 1–7), saved as `body_b_down.png` · `body_b_up.png` ·
+`body_b_right.png` · `body_b_idle.png` · `body_b_attack.png` · `body_b_cast.png` ·
+`body_b_hit.png`. Same view rule (§2.2.1) and the same §2.3 mannequin negative add.
+
+**Commands** — the §3.4 block with `body_b` as both the file name and the `-Target`
+(⚠ `-Target body_b` lands with the same tooling session, §11.4 gap 8):
+
+```
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<ComfyUI output>\body_b_<pose>.png" -Target body_b -Pose <pose>
+```
+
 Poses: `down` · `up` · `right` · `idle` · `attack` · `cast` · `hit`
 
-#### 4.2.1 LYRA — `lyra`
+### 4.3 Round 2 checklist (Body B)
 
-```
-hooded mage, slender adult woman, long silver hair, hood down, long grey robe to the ankles, deep plum mantle and cloak over the robe, small brass clasp, pale skin
-```
+The §3.5 checklist applies word for word with `body_b` names, **plus**:
 
-| Save as | Pose tail |
-|---|---|
-| `lyra_down.png` | `facing the viewer, standing straight, hood down, long silver hair, arms hanging relaxed at the sides, empty open hands, robe hem at the feet` |
-| `lyra_up.png` | `seen from behind, back view, long silver hair over the plum mantle, arms hanging relaxed at the sides, empty hands` |
-| `lyra_right.png` | `side profile facing right, mid-walk, long silver hair, robe hem trailing at the feet, leading arm swinging forward with an empty hand` |
-| `lyra_idle.png` | `seen from behind, rear view, standing idle, long silver hair over the plum mantle, arms relaxed at the sides, empty hands` |
-| `lyra_attack.png` | `seen from behind, rear view, forward lunge, torso twisted to the left, weapon arm reaching out and up to the upper left, empty fist, robe hem trailing` |
-| `lyra_cast.png` | `seen from behind, rear view, both arms raised high, hands empty, sleeves falling back, robe hem at the feet` |
-| `lyra_hit.png` | `seen from behind, rear view, recoil, torso leaning back, silver hair and robe hem flaring, arms flung wide, empty hands` |
-
-#### 4.2.2 TORIN — `torin`
-
-```
-hooded ranger, broad heavy man, short brown hair, hood down, dark green ragged shoulder mantle, slate-grey tunic, leather belt, dark boots, brass buckle, weathered tan skin
-```
-
-| Save as | Pose tail |
-|---|---|
-| `torin_down.png` | `facing the viewer, standing straight, hood down, short brown hair, broad shoulders, arms hanging relaxed at the sides, empty open hands` |
-| `torin_up.png` | `seen from behind, back view, dark green ragged shoulder mantle, short brown hair, arms hanging relaxed at the sides, empty hands` |
-| `torin_right.png` | `side profile facing right, mid-walk, heavy build, hood down, leading arm swinging forward with an empty hand, trailing arm back` |
-| `torin_idle.png` | `seen from behind, rear view, standing idle, dark green ragged shoulder mantle, arms relaxed at the sides, empty hands` |
-| `torin_attack.png` | `seen from behind, rear view, forward lunge, torso twisted to the left, weapon arm reaching out and up to the upper left, empty fist, mantle flapping` |
-| `torin_cast.png` | `seen from behind, rear view, both arms raised high, hands empty, mantle lifted` |
-| `torin_hit.png` | `seen from behind, rear view, recoil, torso leaning back, mantle flaring, arms flung wide, empty hands` |
-
-#### 4.2.3 VESPER — `vesper`
-
-```
-hooded rogue, lean compact woman, hood up, short dark teal half-cloak to the waist, charcoal grey tunic and leggings, dark boots, steel-grey buckles, pale skin
-```
-
-| Save as | Pose tail |
-|---|---|
-| `vesper_down.png` | `facing the viewer, standing straight, hood up, shadowed face opening with two small eye highlights, arms hanging relaxed at the sides, empty open hands` |
-| `vesper_up.png` | `seen from behind, back view, short dark teal half-cloak, back of the hood, arms hanging relaxed at the sides, empty hands` |
-| `vesper_right.png` | `side profile facing right, mid-walk, hood up, short half-cloak swinging, leading arm swinging forward with an empty hand, trailing arm back` |
-| `vesper_idle.png` | `seen from behind, rear view, standing idle, short dark teal half-cloak, arms relaxed at the sides, empty hands` |
-| `vesper_attack.png` | `seen from behind, rear view, forward lunge, torso twisted to the left, weapon arm reaching out and up to the upper left, empty fist, short half-cloak flaring` |
-| `vesper_cast.png` | `seen from behind, rear view, both arms raised high, hands empty, short half-cloak lifted` |
-| `vesper_hit.png` | `seen from behind, rear view, recoil, torso leaning back, short half-cloak flaring, arms flung wide, empty hands` |
-
-#### 4.2.4 SOREN — `soren`
-
-```
-hooded scholar, tall lean man, hood up, navy blue cloak, grey-blue tunic, leather belt, dark boots, brass clasp, pale skin
-```
-
-| Save as | Pose tail |
-|---|---|
-| `soren_down.png` | `facing the viewer, standing straight, hood up, shadowed face opening with two small eye highlights, arms hanging relaxed at the sides, empty open hands` |
-| `soren_up.png` | `seen from behind, back view, navy blue cloak covering the whole back, back of the hood, arms hanging relaxed at the sides, empty hands` |
-| `soren_right.png` | `side profile facing right, mid-walk, hood up, navy cloak trailing, leading arm swinging forward with an empty hand, trailing arm back` |
-| `soren_idle.png` | `seen from behind, rear view, standing idle, navy blue cloak hanging down the back, arms relaxed at the sides, empty hands` |
-| `soren_attack.png` | `seen from behind, rear view, forward lunge, torso twisted to the left, weapon arm reaching out and up to the upper left, empty fist, navy cloak billowing` |
-| `soren_cast.png` | `seen from behind, rear view, both arms raised high, hands empty, navy cloak falling down the back` |
-| `soren_hit.png` | `seen from behind, rear view, recoil, torso leaning back, navy cloak flared, arms flung wide, empty hands` |
-
-#### 4.2.5 BRAM — `bram`
-
-```
-hooded guardian, tall broad man, short grey hair, hood down, deep wine-red long cloak down the back, light steel-grey tunic, wide leather belt, dark boots, copper-brass buckle, weathered skin
-```
-
-| Save as | Pose tail |
-|---|---|
-| `bram_down.png` | `facing the viewer, standing straight, hood down, short grey hair, broad shoulders, arms hanging relaxed at the sides, empty open hands` |
-| `bram_up.png` | `seen from behind, back view, deep wine-red long cloak covering the whole back, short grey hair, arms hanging relaxed at the sides, empty hands` |
-| `bram_right.png` | `side profile facing right, mid-walk, hood down, wine-red cloak trailing behind, leading arm swinging forward with an empty hand, trailing arm back` |
-| `bram_idle.png` | `seen from behind, rear view, standing idle, deep wine-red long cloak hanging down the back, arms relaxed at the sides, empty hands` |
-| `bram_attack.png` | `seen from behind, rear view, forward lunge, torso twisted to the left, weapon arm reaching out and up to the upper left, empty fist, wine-red cloak billowing` |
-| `bram_cast.png` | `seen from behind, rear view, both arms raised high, hands empty, wine-red cloak falling down the back` |
-| `bram_hit.png` | `seen from behind, rear view, recoil, torso leaning back, wine-red cloak flared, arms flung wide, empty hands` |
-
----
+- [ ] the skeleton matches the accepted Body A frame: head centre, shoulder line, arm length,
+      foot line and both fist centres on the §1.2 anchors (±1 px)
+- [ ] the silhouette differs only inside the wardrobe envelope (±2 px) — one outfit fits both
+- [ ] the same skin ramp as Body A — the two bodies read as one mannequin pair
 
 ## 5. ROUND 3 — MONSTERS (6 species)
 
@@ -1135,6 +1063,54 @@ wall, an arch and two lanterns is already a lot. If one seed turns to mush, drop
 
 ## 7. ROUND 5 — ITEM AND GEAR ICONS (10 bag items + 17 gear pieces = 27 icons)
 
+### 7.0 The slot rule — one item, dead centre, in a square slot (Melvor reference)
+
+The reference is a Melvor Idle bank grid: a wall of identical dark square slots, each holding
+exactly ONE object dead centre. Two things are strictly separated — **the slot** (a box the game
+draws) and **the icon** (one object, transparent, centred, sized to sit inside that box).
+
+**THE SLOT — drawn by the UI, never part of the icon file**
+
+- one square rounded-corner slot per item — the dark iron panel (#14171d) of the bag / shop /
+  gear picker; the same square everywhere an item is listed
+- the icon is centred in the slot and scaled to fill it; an EMPTY slot is the plain dark square
+  (there is no "empty icon" asset)
+- the stack count ("9", "1.2K") is UI text in the slot's BOTTOM-RIGHT corner — outlined, bright,
+  overlapping the slot. Never part of the icon (§7.1: no numbers)
+
+**THE ICON — one object, centred, ~80 % of the box**
+
+- **ONE object per file** — one herb, one vial, one log, one blade. A stack of 9 logs is still
+  ONE log: no pile, no second copy peeking, no quantity pips, no digits
+- **DEAD CENTRE** — the object's visual mass (not merely its bounding box) sits on the canvas
+  centre (16, 16). Measured on the 27 delivered icons: centre x 15-16, y 15-15.5
+- **FILL** — the longest axis, ink outline included, is 24-26 px of the 32 px canvas (~75-80 %),
+  2-3 px of clear transparent margin on all four sides, nothing touching the edge. Too small
+  reads as a dot, too big is clipped by the slot. The 27 delivered icons sit at 26 px
+  (x 3-28 / y 3-28); the two rings reach 28-29 px
+- **diagonal for long thin objects** (feather · rod · blade · bow · fish · log) — the trick that keeps
+  every slot at the same visual weight
+- **EQUAL VISUAL MASS across the family** — every icon carries about the same amount of colour
+  in its slot. A gem or a bead is drawn at slot scale, not real-world scale: no icon may be
+  mostly empty, none may be a solid blob
+- **READ ON DARK** — saturated mid-tones + a bright top-left rim and lit top-left face so the
+  object separates from #14171d; the dark items (coal, ash, obsidian, a dark ore chunk) get a
+  lighter rim or lit facet — a near-black shape is a hole, not an icon
+- **ONE angle per family** (§7.1 PER-CATEGORY POSE): consumables upright · resources upright or lying
+  flat · weapons on the diagonal, grip lower-left → tip upper-right · armour front view · accessories a
+  centred medallion. A row of 27 reads as one family
+- **KEEP THE BOTTOM-RIGHT CORNER QUIET** — the UI prints the stack count there. Nothing whose
+  legibility depends on that corner (a fish eye, a gem sparkle, a grip) may sit in the
+  bottom-right 8 x 8 px
+- **NO ground shadow, no plinth, no halo, no frame, no slot border, no backing plate** — the slot
+  supplies the depth (item icons are the one exception to the §1.1 cast-shadow rule)
+- **SILHOUETTE FIRST** — shapes must be tellable apart by outline alone; hue is the second cue,
+  never the only one
+
+**Slot-size test (before converting):** shrink the PNG to 32 x 32 and drop it on #14171d beside the
+other 26 — does it read instantly as its name, at the same weight as its neighbours, dead centre
+with a clear margin all round?
+
 ### 7.1 The 27 icons — hex blocks, prompt block and checklist
 
 The Global Bag lists every item as one row: the icon sits on the dark iron modal
@@ -1144,11 +1120,11 @@ outline melts into it, so every object needs a lit top-left rim and a brightest-
 body that separates it from #14171d.
 
 CANVAS — every icon is ONE file, 32 x 32, PNG-32, transparent background:
-  - the object INCLUDING its 1 px ink outline sits inside a 24 x 24 safe box —
-    columns 4-27, rows 4-27 — centred on (16, 16); at least 4 px of empty
-    transparent margin on every side, nothing touches the canvas edge
+  - the object INCLUDING its 1 px ink outline sits inside a 26 x 26 safe box —
+    columns 3-28, rows 3-28 — centred on (16, 16); at least 3 px of empty
+    transparent margin on every side, nothing touches the canvas edge (the 27 delivered icons sit at 26 px, x 3-28 / y 3-28)
   - NO ground shadow, NO floor, NO frame, NO backing plate, NO slot border —
-    the bag row draws its own slot (item icons are the one exception to the
+    the bag row draws its own square slot (§7.0); item icons are the one exception to the
     §1.1 cast-shadow rule)
   - 1 px ink outline #090b10 around the whole outer silhouette; interior lines
     use the material's deep tone
@@ -1391,8 +1367,8 @@ in the pupil — hard pixels, no glow.
 - [ ] 27 files, names exactly as listed (item_<id>.png / gear_<id>.png), PNG-32
       with a transparent background
 - [ ] every canvas exactly 32 x 32 (or a stated integer multiple, x4 = 128 x 128)
-- [ ] the object + its 1 px ink outline sits inside x 4-27 / y 4-27, centred on
-      (16, 16), 4 px clear margin all round
+- [ ] the object + its 1 px ink outline sits inside x 3-28 / y 3-28, centred on
+      (16, 16), 3 px clear margin all round
 - [ ] NO ground shadow, NO floor, NO frame, NO backing plate, NO slot border
 - [ ] 1 px ink outline #090b10; 4 tones per material; top-left light; 1 px rim
       on the top-left edges
@@ -1404,13 +1380,15 @@ in the pupil — hard pixels, no glow.
 - [ ] weapons on the diagonal (grip lower-left, tip upper-right); armor front
       view; accessories a centred medallion; fish facing left
 - [ ] gear icons match the hexes the hero wears (same gearLayers colours)
+- [ ] **slot rule (§7.0):** ONE object dead centre on (16, 16), 26 px longest axis (24-28 px ok), 3 px clear margin, the same visual mass as the other 26, the bottom-right 8 x 8 px corner kept quiet (the UI prints the stack count there)
+- [ ] dark items carry a lit top-left rim / facet so they read on #14171d
 
 ### 7.2 ComfyUI prompts — the 27 icons
 
 > **Convert:** `-Pose icon` — the icon path bakes **no** shadow and uses the shared gothic palette (§11.1).
 
 Prefix tail: `single inventory icon, centered, plain pure white background`.
-One object per icon, centred, a wide white margin on every side, nothing touching the frame
+One object per icon, dead centre in the square slot (§7.0), a wide white margin on every side, nothing touching the frame
 edge. **No ground shadow, no frame, no slot border, no pile, no numbers.** Labels here are
 the in-game names — the file name to save is the backticked one.
 
@@ -1817,7 +1795,7 @@ the pipeline later — **do not draw one**.
 
 ---
 
-## 10. ROUND 8 — THE HERO ANIMATION SET (73 frames per hero + 18 gear overlay layers)
+## 10. ROUND 8 — THE BODY ANIMATION SET (103 frames per body + the layer sets)
 
 > **Status: spec — nothing generated yet** (D108–D111, `docs/ROADMAP.md`).
 > **Locked** numbers come from code that already ships (`GEOM`, `GRID_*_EMBLEM`, the `DESCRIPTORS`
@@ -1826,66 +1804,79 @@ the pipeline later — **do not draw one**.
 > counterpart yet: they lock the moment the first accepted frame of that stance is converted,
 > exactly the way §1.2 did for D102.
 
-Why this round exists: a shipped hero is **13 static files** (2 world frames per facing, 4 battle
-poses). Round 8 turns the hero into a real pixel actor — 73 authored frames per hero, each with
-its own anchor row — and moves the gear off the canvas: **one PNG overlay layer per gear piece**,
-so the game composites `body frame → gear overlay` and `gearLayers.js` (the code-drawn gear of
-D102) becomes the fallback.
+Why this round exists: a shipped base body is **13 static files** (2 world frames per facing, 4
+battle poses). Round 8 turns the body into a real pixel actor — 103 authored frames per body,
+each with its own anchor row — and moves **everything a hero wears** off the canvas into **layer
+assets**: the outfit, the hair / hood and one PNG overlay per gear piece, so the game composites
+`body → hair → outfit → hood → armor → accessory → shield → weapon` (§10.3) and both the code
+wardrobe (`heroSprites.js`) and the code-drawn gear (`gearLayers.js`, D102) become the fallback.
 
-### 10.0 What one hero costs
+### 10.0 What one body costs
 
 | View | Canvas | Stances (frames) | Authored |
 |---|---|---|---|
-| `world_down` | 48×60 | idle 4 · walk 6 | 10 |
-| `world_up` | 48×60 | idle 4 · walk 6 | 10 |
-| `world_right` | 48×60 | idle 4 · walk 6 | 10 |
-| `world_left` | 48×60 | **mirror of `world_right`** — derived, never authored | 0 (10 derived) |
-| `battle_rear` | 66×78 | idle 4 · attack 6 · cast 5 · hit 3 · guard 2 · downed 1 · victory 4 | 25 |
-| `battle_side` (facing right) | 66×78 | idle 4 · attack 6 · cast 5 · hit 3 | 18 |
-| **per hero** | | | **73** (+10 derived mirrors) |
+| `world_down` | 48×60 | idle 6 · walk 8 | 14 |
+| `world_up` | 48×60 | idle 6 · walk 8 | 14 |
+| `world_right` | 48×60 | idle 6 · walk 8 | 14 |
+| `world_left` | 48×60 | **mirror of `world_right`** — derived, never authored | 0 (14 derived) |
+| `battle_rear` | 66×78 | idle 6 · attack 8 · cast 7 · hit 4 · guard 3 · downed 2 · victory 6 | 36 |
+| `battle_side` (facing right) | 66×78 | idle 6 · attack 8 · cast 7 · hit 4 | 25 |
+| **per body** | | | **103** (+14 derived mirrors) |
 
-Six heroes → **438 authored body PNGs** + 60 derived `world_left` files.
-Gear overlays: 18 layers × 73 frames = **1,314 PNGs**, derived from ~108 raw item generations
-(§10.4).
+Two bodies → **206 authored body PNGs** + 28 derived `world_left` files (was 438 + 60 with six
+painted heroes — D113).
+Gear overlays: 18 layers × 103 frames = **1,854 PNGs**, derived from ~108 raw item generations
+(§10.4.1).
+Wardrobe layer sets (§10.4.2, D114, **spec only**): `outfit_a` · `outfit_b` · `hood_a` ·
+`hood_b` · `hair_short_a` · `hair_short_b` · `hair_long_b` — 7 sets × 103 frames = 721 layer
+PNGs, one generation per wrapped frame.
 
-The hero `world_up` frame keeps the D102 rule: the mantle covers the back, so **armour, shield
+The body `world_up` frame keeps the D102 rule: the mantle covers the back, so **armour, shield
 and weapon overlays for `world_up` are fully transparent frames** (they exist so the loader path
-is uniform) — only the accessory emblem has pixels there.
+is uniform) — only the accessory emblem has pixels there. The hair / hood layer still shows on
+`world_up` (back of the head).
 
 ### 10.1 File names, frame indices and the legacy map
 
-Frames are 0-based (`0 … n−1`) and always loop. The folder is the hero's own folder
-(`assets/sprites/<id>/`), the name is the contract:
+Frames are 0-based (`0 … n−1`) and always loop. A body lives in its own folder
+(`assets/sprites/bases/body_<b>/`), the name is the contract:
 
 ```
-body_<id>_world_down_idle_0.png     … _idle_3.png
-body_<id>_world_down_walk_0.png     … _walk_5.png
-body_<id>_world_up_*   ·  body_<id>_world_right_*   ·  body_<id>_world_left_*  (derived mirror)
-body_<id>_battle_rear_idle_0.png    … _idle_3.png
-body_<id>_battle_rear_attack_0.png  … _attack_5.png
-body_<id>_battle_rear_cast_0.png    … _cast_4.png
-body_<id>_battle_rear_hit_0.png     … _hit_2.png
-body_<id>_battle_rear_guard_0.png   _guard_1.png · _downed_0.png · _victory_0..3.png
-body_<id>_battle_side_idle_0..3.png · _attack_0..5.png · _cast_0..4.png · _hit_0..2.png
+body_<b>_world_down_idle_0.png      … _idle_5.png
+body_<b>_world_down_walk_0.png      … _walk_7.png
+body_<b>_world_up_*  ·  body_<b>_world_right_*  ·  body_<b>_world_left_*  (derived mirror)
+body_<b>_battle_rear_idle_0.png     … _idle_5.png
+body_<b>_battle_rear_attack_0.png   … _attack_7.png
+body_<b>_battle_rear_cast_0.png     … _cast_6.png
+body_<b>_battle_rear_hit_0.png      … _hit_3.png
+body_<b>_battle_rear_guard_0..2.png · _downed_0..1.png · _victory_0..5.png
+body_<b>_battle_side_idle_0..5.png · _attack_0..7.png · _cast_0..6.png · _hit_0..3.png
 ```
 
-`<id>` = the hero tag: `kael` · `lyra` · `torin` · `vesper` · `soren` · `bram`.
+`<b>` = the body tag: **`a`** (male — kael · torin · soren · bram) or **`b`** (female — lyra ·
+vesper), D113. A **layer** uses the same `<view>_<stance>_<n>` tail under
+`assets/sprites/overlays/<layer>_…` (§10.3), so one frame is `body_a_world_down_idle_0.png` +
+`outfit_a_world_down_idle_0.png` + `hair_short_a_…` + … .
+
+**The six per-hero sets are retired (D113):** `body_kael_*` / `body_lyra_*` / … are no longer
+authored — a hero is a **body + a layer stack** (§10.3).
 
 **Legacy map — the 13 shipped files become frame 0 of their stance** (no file is orphaned):
 
-| Shipped today | Becomes |
+| Shipped today (Rounds 1–2, per body) | Becomes |
 |---|---|
-| `dir_hero_<id>_down_0.png` | `body_<id>_world_down_idle_0.png` |
-| `dir_hero_<id>_down_1.png` | `body_<id>_world_down_walk_0.png` |
-| `dir_hero_<id>_up_0.png` / `_up_1.png` | `world_up_idle_0` / `world_up_walk_0` |
-| `dir_hero_<id>_right_0.png` / `_right_1.png` | `world_right_idle_0` / `world_right_walk_0` |
-| `dir_hero_<id>_left_0.png` / `_left_1.png` | `world_left_idle_0` / `world_left_walk_0` (mirror) |
-| `hero_<id>.png` | `battle_rear_idle_0.png` |
-| `hero_<id>_attack.png` · `_cast.png` · `_hit.png` | `battle_rear_attack_0` · `_cast_0` · `_hit_0` |
-| `hero_<id>_bust.png` | unchanged — 90×90, ×3 crop of `down_0` (cols 9–38, rows 0–29) |
+| `dir_body_<b>_down_0.png` | `body_<b>_world_down_idle_0.png` |
+| `dir_body_<b>_down_1.png` | `body_<b>_world_down_walk_0.png` |
+| `dir_body_<b>_up_0.png` / `_up_1.png` | `world_up_idle_0` / `world_up_walk_0` |
+| `dir_body_<b>_right_0.png` / `_right_1.png` | `world_right_idle_0` / `world_right_walk_0` |
+| `dir_body_<b>_left_0.png` / `_left_1.png` | `world_left_idle_0` / `world_left_walk_0` (mirror) |
+| `body_<b>.png` | `battle_rear_idle_0.png` |
+| `body_<b>_attack.png` · `_cast.png` · `_hit.png` | `battle_rear_attack_0` · `_cast_0` · `_hit_0` |
+| `body_<b>_bust.png` | unchanged — 90×90, ×3 crop of `down_0` (cols 9–38, rows 0–29) |
 
-The shipped `_1` frames (the converter's `MakeWalk1` — 1 px bob + leg stride / Lyra hem sway)
-are the **first walk frame** of the new set; frames 1–5 of each walk and 1–3 of each idle are new.
+The accepted `_1` frames (the converter's `MakeWalk1` — 1 px bob + leg stride) are the **first
+walk frame** of the new set; frames 1–5 of each walk and 1–3 of each idle are new. The six
+retired `dir_hero_<id>_*` / `hero_<id>_*` files are not remapped.
 
 ### 10.2 The anchor contract, per frame
 
@@ -1951,13 +1942,17 @@ Chest for the battle armour layer: `cx − 12, 30 + ly`, size 24 × 22, with `cx
 | 0 | idle | 0 | (35, 40) | (13, 39) |
 | 1 | idle | −1 | (35, 39) | (13, 38) |
 | 2 | idle | −1 | (35, 39) | (13, 38) |
-| 3 | idle | 0 | (35, 40) | (13, 39) |
+| 3 | idle | −1 | (35, 39) | (13, 37) |
+| 4 | idle | 0 | (35, 40) | (13, 38) |
+| 5 | idle | 0 | (35, 40) | (13, 39) |
 | 0 | walk | 0 | (35, 40) | (13, 39) |
 | 1 | walk | −1 | (35, 39) | (13, 38) |
 | 2 | walk | −1 + weapon swing | (35, 38) | (13, 38) |
 | 3 | walk | 0 | (35, 40) | (13, 39) |
-| 4 | walk | −1 | (35, 39) | (13, 38) |
-| 5 | walk | −1 + off swing | (35, 39) | (13, 37) |
+| 4 | walk | 0 | (35, 40) | (13, 39) |
+| 5 | walk | −1 | (35, 39) | (13, 38) |
+| 6 | walk | −1 + off swing | (35, 39) | (13, 37) |
+| 7 | walk | 0 | (35, 40) | (13, 39) |
 
 `world_right` (base (34,34) / (16,38); `world_left` = `47 − x`):
 
@@ -1966,13 +1961,17 @@ Chest for the battle armour layer: `cx − 12, 30 + ly`, size 24 × 22, with `cx
 | 0 | idle | (34, 34) | (16, 38) |
 | 1 | idle | (34, 33) | (16, 37) |
 | 2 | idle | (34, 33) | (16, 37) |
-| 3 | idle | (34, 34) | (16, 38) |
+| 3 | idle | (33, 33) | (16, 37) |
+| 4 | idle | (34, 34) | (16, 37) |
+| 5 | idle | (34, 34) | (16, 38) |
 | 0 | walk | (36, 34) | (15, 38) |
 | 1 | walk | (35, 33) | (16, 37) |
 | 2 | walk | (34, 33) | (17, 37) |
 | 3 | walk | (32, 34) | (18, 38) |
-| 4 | walk | (33, 33) | (17, 37) |
-| 5 | walk | (34, 33) | (16, 37) |
+| 4 | walk | (34, 34) | (17, 38) |
+| 5 | walk | (35, 34) | (16, 38) |
+| 6 | walk | (35, 33) | (16, 37) |
+| 7 | walk | (36, 33) | (15, 37) |
 
 The `bob` column is what the armour layer uses (`26 + bob`); an emblem rides the same bob
 (`bob + ap[1]`, §10.2.1).
@@ -1981,24 +1980,24 @@ The `bob` column is what the armour layer uses (`26 + bob`); an emblem rides the
 
 `battle_rear` — weapon hand / off-hand:
 
-| Stance | f0 | f1 | f2 | f3 | f4 | f5 |
-|---|---|---|---|---|---|---|
-| idle (4) | 50,44 / 18,49 | 50,43 / 18,48 | 50,43 / 18,48 | 50,44 / 18,49 | — | — |
-| attack (6) | 48,42 / 23,48 | 46,40 / 22,47 | 45,39 / 21,46 | 44,38 / 21,46 | 45,39 / 21,46 | 47,42 / 22,48 |
-| cast (5) | 50,42 / 21,51 | 49,39 / 20,49 | 48,36 / 19,47 | 48,36 / 19,47 | 49,38 / 20,49 | — |
-| hit (3) | 42,50 / 13,51 | 40,51 / 12,52 | 43,50 / 13,51 | — | — | — |
-| guard (2) | 49,42 / 20,45 | 49,43 / 20,46 | — | — | — | — |
-| downed (1) | 44,63 / 20,63 | — | — | — | — | — |
-| victory (4) | 50,36 / 20,47 | 50,36 / 20,46 | 50,36 / 20,45 | 50,36 / 20,46 | — | — |
+| Stance | f0 | f1 | f2 | f3 | f4 | f5 | f6 | f7 |
+|---|---|---|---|---|---|---|---|---|
+| idle (6) | 50,44 / 18,49 | 50,43 / 18,48 | 50,43 / 18,48 | 50,43 / 18,47 | 50,44 / 18,48 | 50,44 / 18,49 | — | — |
+| attack (8) | 48,42 / 23,48 | 47,41 / 22,47 | 46,40 / 22,47 | 45,39 / 21,46 | 44,38 / 21,46 | 45,39 / 21,46 | 47,42 / 22,48 | 49,43 / 22,48 |
+| cast (7) | 50,42 / 21,51 | 50,40 / 20,50 | 49,39 / 20,49 | 48,36 / 19,47 | 48,36 / 19,47 | 48,37 / 19,47 | 49,38 / 20,49 | — |
+| hit (4) | 42,50 / 13,51 | 40,51 / 12,52 | 41,51 / 12,52 | 43,50 / 13,51 | — | — | — | — |
+| guard (3) | 49,42 / 20,45 | 49,43 / 20,46 | 49,43 / 20,46 | — | — | — | — | — |
+| downed (2) | 45,55 / 21,55 | 44,63 / 20,63 | — | — | — | — | — | — |
+| victory (6) | 50,36 / 20,47 | 50,36 / 20,46 | 50,36 / 20,45 | 50,36 / 20,45 | 50,36 / 20,46 | 50,36 / 20,47 | — | — |
 
 `battle_side` — weapon hand / off-hand:
 
-| Stance | f0 | f1 | f2 | f3 | f4 | f5 |
-|---|---|---|---|---|---|---|
-| idle (4) | 48,44 / 24,49 | 48,43 / 24,48 | 48,43 / 24,48 | 48,44 / 24,49 | — | — |
-| attack (6) | 52,43 / 26,48 | 54,41 / 27,47 | 55,40 / 27,47 | 56,39 / 27,47 | 55,40 / 27,47 | 53,43 / 26,49 |
-| cast (5) | 51,43 / 27,49 | 50,40 / 26,47 | 50,37 / 26,45 | 50,37 / 26,45 | 50,39 / 26,47 | — |
-| hit (3) | 40,50 / 20,51 | 38,51 / 19,52 | 41,50 / 20,51 | — | — | — |
+| Stance | f0 | f1 | f2 | f3 | f4 | f5 | f6 | f7 |
+|---|---|---|---|---|---|---|---|---|
+| idle (6) | 48,44 / 24,49 | 48,43 / 24,48 | 48,43 / 24,48 | 48,43 / 24,47 | 48,44 / 24,48 | 48,44 / 24,49 | — | — |
+| attack (8) | 52,43 / 26,48 | 53,42 / 26,48 | 54,41 / 27,47 | 55,40 / 27,47 | 56,39 / 27,47 | 55,40 / 27,47 | 53,43 / 26,49 | 49,44 / 25,49 |
+| cast (7) | 51,43 / 27,49 | 51,41 / 26,48 | 50,40 / 26,47 | 50,37 / 26,45 | 50,37 / 26,45 | 50,38 / 26,46 | 50,39 / 26,47 | — |
+| hit (4) | 40,50 / 20,51 | 38,51 / 19,52 | 39,51 / 19,52 | 41,50 / 20,51 | — | — | — | — |
 
 The stance `lean` (§10.2.2) drives the armour rect of every frame of that stance
 (`cx − 12, 30 + ly`, 24 × 22) and the emblem row (`ly + ap[1]`).
@@ -2016,15 +2015,49 @@ above a world anchor** (`drawBattleWeaponGrid`, `drawWorldWeaponGrid`). So:
 
 A frame that breaks the ceiling clips its own overlay — the converter should reject it (§11).
 
-### 10.3 The 18 gear overlay layers
+### 10.3 The layer stack — outfit, hood, hair and the 18 gear overlays
 
-**What an overlay is:** a transparent PNG on the **same canvas and in the same coordinate space as
-the body frame** (48×60 world, 66×78 battle), so the game composites `body → overlay` at one
-origin and the frame's `world_left` mirror needs nothing extra. One overlay set per gear piece,
-**shared by all six heroes** — the skeleton and the anchor rows are the same, the body art is not.
+**What a layer is:** a transparent PNG on the **same canvas and in the same coordinate space as
+the body frame** (48×60 world, 66×78 battle), at the body frame's own origin — **never cropped,
+re-centred or feet-lined on its own**. The game composites the stack at one origin, so a layer
+lands where its pixels are and a frame's `world_left` mirror needs nothing extra (D114, §1.2).
 
-Files: `assets/sprites/overlays/<layer>_<view>_<stance>_<n>.png` — 18 layers × 73 frames =
-**1,314 PNGs**.
+**Stack, bottom → top** (every frame):
+
+| # | Layer | Source | Sets |
+|---|---|---|---|
+| 1 | **body** | the two mannequins (§3 / §4) | `body_a` · `body_b` |
+| 2 | **hair** | layer asset (D114) | `hair_short_a` · `hair_short_b` · `hair_long_b` |
+| 3 | **outfit** | layer asset (D114) | `outfit_a` · `outfit_b` |
+| 4 | **hood** | layer asset (D114) | `hood_a` · `hood_b` (kael · soren · vesper — replaces the hair) |
+| 5 | **armor** | gear overlay | the 4 `armor` layers (§10.3.1) |
+| 6 | **accessory** | gear overlay | the 4 `accessory` layers |
+| 7 | **shield** | gear overlay | `shield_kite` |
+| 8 | **weapon** | gear overlay | the 9 `weapon` layers |
+
+- **One shared outfit set per body, tinted per hero** — not six per-hero sets: `outfit_a` serves
+  kael · torin · soren · bram, `outfit_b` serves lyra · vesper. The converter tints a layer from
+  the hero's palette (`cloak` `accent` `hair` `hairHi`), so the same pixels read crimson on Kael,
+  plum-silver on Lyra, green-brown on Torin (§10.4.2).
+- **Layers land one at a time:** when `<layer>_<view>_<stance>_<n>.png` is loaded the renderer
+  blits it; when it is not, the code-drawn equivalent (the `heroSprites.js` wardrobe for outfit ·
+  hair · hood, `gearLayers.js` for gear) draws instead. Nothing has to ship in one drop.
+- `world_up`: the outfit cloak covers the back, so **armour, shield and weapon overlays are empty
+  frames** there; hair / hood still show (back of the head) and the accessory emblem rides the
+  mantle.
+- The **portrait** is the shared body bust (`body_<b>_bust.png`) with the hair or hood layer on
+  top — one portrait recipe for all six heroes.
+- The **code wardrobe is mandatory** while the base body is naked: the mannequin is `unclothed`
+  (D113), so an outfit-less frame would show bare skin in game. `heroSprites.js` drops its own
+  anatomy and draws the outfit / hair / hood from the palette at the D102 grid until a layer PNG
+  replaces it.
+- The wardrobe layer sets are **spec only** (D114, §10.4.2): the 18 gear overlays (§10.3.1) come
+  first, the outfit · hood · hair sets follow in the order of §10.6.
+
+#### 10.3.1 The 18 gear overlay layers
+
+Files: `assets/sprites/overlays/<layer>_<view>_<stance>_<n>.png` — 18 layers × 103 frames =
+**1,854 PNGs**.
 
 | # | Layer | Slot · family | Key colours (locked, `DESCRIPTORS`) |
 |---|---|---|---|
@@ -2070,52 +2103,52 @@ Other pin rules:
   pins to the **off-hand** anchor; `hunters_bow` puts the limb in the leading hand and the string
   hand on the **off-hand** anchor.
 
-### 10.4 ComfyUI prompts — the 73 body frames
+### 10.4 ComfyUI prompts — the 103 body frames
 
-Full positive prompt = **§2.2 prefix** + `, ` + the hero's own character line (the Round 1–2 line,
-unchanged) + `, ` + the **stance tail** + `, ` + the **frame modifier**. Negative = §2.3 core
-negative + the Rounds 1–2 base-body add. Size **512×640** (§2.5), one generation per frame.
+Full positive prompt = **§2.2 prefix** + `, ` + the **body line** of §3.4 (Body A) or §4.2
+(Body B) + `, ` + the **stance tail** + `, ` + the **frame modifier**. Negative = §2.3 core
+negative + the §2.3 mannequin add. Size **896×1152** (§2.5 — the same as Rounds 1–2, so the
+accepted frame 0 stays the reference), one generation per frame.
 
-**Lock the set:** one **seed per hero** for all 73 frames, plus the approved
-`body_<id>_world_down_idle_0.png` attached as the reference (IP-Adapter / pose ControlNet) so the
-hood, cloak, palette and proportions do not drift. Re-roll only the individual frame that fails —
-never the whole set.
+**Lock the set:** one **seed per body** for all 103 frames, plus the accepted
+`body_<b>_world_down_idle_0.png` attached as the reference (IP-Adapter / pose ControlNet) so the
+skeleton, the proportions and the skin ramp do not drift. Re-roll only the individual frame that
+fails — never the whole set. **The frames are naked mannequins** (D113): no garment words at
+all — clothes, hair and the hood are layer assets (§10.4.2).
 
-**Comfy must NOT draw here:** gear of any kind (still a base body), the ground shadow, the ink
-outline, glow or spell specks, **motion blur, afterimages, speed lines or a swing arc** — the
+**Comfy must NOT draw here:** clothing, hair, a hood, gear of any kind, the ground shadow, the
+ink outline, glow or spell specks, **motion blur, afterimages, speed lines or a swing arc** — the
 motion reads through limb positions alone.
-
-Garment words in the table (*crimson cloak*, *hood*, *tunic*) are Kael's: swap them for the hero's
-own character line (§4.1) exactly as Rounds 1–2 do.
 
 | View · stance | Stance tail |
 |---|---|
-| `world_down_idle` | facing the viewer, standing idle, hood up, face opening in shadow with two small eye highlights, both arms hanging relaxed at the sides, empty open hands, plain flat tunic chest |
-| `world_down_walk` | facing the viewer, walking straight toward the viewer, hood up, shadowed face opening, arms swinging naturally at the sides, empty open hands |
-| `world_up_idle` | seen from behind, standing idle, crimson cloak covering the whole back, back of the hood, arms relaxed at the sides, empty hands |
-| `world_up_walk` | seen from behind, walking away from the viewer, cloak swaying with the stride, arms swinging naturally, empty hands |
-| `world_right_idle` | side profile facing right, standing idle, hood up, shadowed face opening, arms relaxed at the sides, empty hands |
-| `world_right_walk` | side profile facing right, mid-walk, hood up, leading arm swinging forward with an empty hand, trailing arm back, cloak trailing |
-| `battle_rear_idle` | seen from behind, rear view, standing idle, crimson cloak hanging down the back, arms relaxed at the sides, empty hands |
-| `battle_rear_attack` | seen from behind, rear view, forward lunge, torso twisted to the left, weapon arm reaching out and up to the upper left, empty fist, crimson cloak billowing, boots planted |
-| `battle_rear_cast` | seen from behind, rear view, both arms raised high, hands empty, crimson cloak falling down the back |
-| `battle_rear_hit` | seen from behind, rear view, recoil, torso leaning back, cloak flared, arms flung wide, empty hands |
-| `battle_rear_guard` | seen from behind, rear view, braced crouch, off arm across the chest, weapon arm forward and low, empty hands, cloak drawn in |
-| `battle_rear_downed` | seen from behind, rear view, collapsed onto one knee, head bowed, cloak pooled on the ground, both empty hands on the ground |
-| `battle_rear_victory` | seen from behind, rear view, standing tall, off arm rising, empty fist raised, hood tilted up, cloak settling |
+| `world_down_idle` | facing the viewer, standing idle, arms hanging relaxed with a small gap from the torso, level shoulders, empty open hands, smooth featureless torso, minimal neutral face with two small dark eyes |
+| `world_down_walk` | facing the viewer, walking straight toward the viewer, arms swinging naturally at the sides, empty open hands |
+| `world_up_idle` | seen from behind, back view, standing idle, smooth bare back, arms relaxed at the sides, empty hands |
+| `world_up_walk` | seen from behind, back view, walking away from the viewer, arms swinging naturally, empty hands |
+| `world_right_idle` | side profile facing right, standing idle, smooth bald head, arms relaxed at the sides, empty hands |
+| `world_right_walk` | side profile facing right, mid-walk, leading arm swinging forward with an empty hand, trailing arm back |
+| `battle_rear_idle` | seen from behind, rear view, standing idle, arms relaxed at the sides, empty hands |
+| `battle_rear_attack` | seen from behind, rear view, forward lunge, torso twisted to the left, weapon arm reaching out and up to the upper left, empty fist, feet planted |
+| `battle_rear_cast` | seen from behind, rear view, both arms raised high, hands empty |
+| `battle_rear_hit` | seen from behind, rear view, recoil, torso leaning back, arms flung wide, empty hands |
+| `battle_rear_guard` | seen from behind, rear view, braced crouch, off arm across the chest, weapon arm forward and low, empty hands |
+| `battle_rear_downed` | seen from behind, rear view, collapsed onto one knee, head bowed, both empty hands on the ground |
+| `battle_rear_victory` | seen from behind, rear view, standing tall, off arm rising, empty fist raised |
 | `battle_side_*` | side profile facing right, rear-quarter battle stance — the `battle_rear_*` tail of that stance, re-aimed to the right (attack: lunge to the right, weapon arm swinging from behind to the upper right) |
 
 **Frame modifiers** — appended as the last clause:
 
-| Stance | f0 | f1 | f2 | f3 | f4 | f5 |
-|---|---|---|---|---|---|---|
-| idle (4) | rest pose | inhale, chest 1 px higher, cloak hem sways left | chest high, cloak hem sways right | settle back to rest | — | — |
-| walk (6) | contact — left foot forward | passing — right knee rising | push — right foot planted, left heel lifting | contact — right foot forward | passing — left knee rising | push — left foot planted, right heel lifting |
-| attack (6) | wind-up, torso twisted left, weapon arm back and low | rising swing | apex — arm reaching out and up, cloak billowing | full extension, cloak flared | recoil | recover toward the stance |
-| cast (5) | gathering, both arms low | arms rising | apex — both arms raised high | hold at the apex | settle | — |
-| hit (3) | impact — torso leaning back, cloak flared | pushed further back | recover | — | — | — |
-| guard (2) | brace | settle 1 px down | — | — | — | — |
-| victory (4) | off-fist rising | off-fist at shoulder height | off-fist raised high | off-fist lowering | — | — |
+| Stance | f0 | f1 | f2 | f3 | f4 | f5 | f6 | f7 |
+|---|---|---|---|---|---|---|---|---|
+| idle (6) | rest pose | inhale, chest 1 px higher, shoulders shift 1 px left | chest high, weight onto the other leg | weight held, shoulders easing back | exhale, chest 1 px lower | settle back to rest | — | — |
+| walk (8) | contact — left foot forward | down — weight onto the left foot, body 1 px lower | passing — right knee rising | push — right foot planted, left heel lifting | contact — right foot forward | down — weight onto the right foot, body 1 px lower | passing — left knee rising | push — left foot planted, right heel lifting |
+| attack (8) | wind-up, torso twisted left, weapon arm back and low | coil deeper, shoulder dropped, weight on the back foot | rising swing | apex — arm reaching out and up | full extension | follow-through — arm past the apex, torso carried forward | recoil | recover toward the stance |
+| cast (7) | gathering, both arms low | hands rising to the waist, elbows out | arms rising | apex — both arms raised high | hold at the apex | hold easing — arms 1 px lower | settle | — |
+| hit (4) | impact — torso leaning back | pushed further back, arms flung | peak — head snapped back, weight on the back foot | recover | — | — | — | — |
+| guard (3) | brace | settle 1 px down | hold, braced | — | — | — | — | — |
+| downed (2) | knee dropping, torso falling | collapsed onto one knee, head bowed | — | — | — | — | — | — |
+| victory (6) | off-fist rising | off-fist at shoulder height | off-fist raised high | hold — fist raised, chest out | off-fist lowering | settle back to rest | — | — |
 
 World-idle/world-walk modifiers are the same leg and arm beats seen from the front, back or
 profile of that view; the weapon hand always stays the viewer's-right hand in `down` / `up` /
@@ -2123,7 +2156,7 @@ profile of that view; the weapon hand always stays the viewer's-right hand in `d
 
 #### 10.4.1 ComfyUI prompts — the 18 overlay layers (~108 raw item generations)
 
-An overlay is generated as **the item alone**, once per **angle family** — the 73 frame files of
+An overlay is generated as **the item alone**, once per **angle family** — the 103 frame files of
 a layer are then *derived* by the converter, which pins the same angle image at each frame's
 anchor row (§10.3). That is what keeps Round 8 tractable.
 
@@ -2135,7 +2168,7 @@ anchor row (§10.3). That is what keeps Round 8 tractable.
 - **Angle families** — weapons 8: `world_front` · `world_side` · `battle_rear_idle` ·
   `battle_rear_windup` · `battle_rear_strike` · `battle_side_idle` · `battle_side_windup` ·
   `battle_side_strike`; armour, accessories and the shield 4: `world_front` · `world_side` ·
-  `battle_rear` · `battle_side`. **9 × 8 + 4 × 4 + 4 × 4 + 4 = 108 generations → 1,314 files.**
+  `battle_rear` · `battle_side`. **9 × 8 + 4 × 4 + 4 × 4 + 4 = 108 generations → 1,854 files.**
 
 | Angle clause | Meaning |
 |---|---|
@@ -2145,20 +2178,75 @@ anchor row (§10.3). That is what keeps Round 8 tractable.
 | `…_strike` | the same piece tilted about 30° forward to the right, grip at the bottom |
 | armour / accessory / shield | one front view and one side view for the world, one rear and one side view for battle — no angles, the pin rule places them |
 
-The converter writes the 73 files of a layer from its 4–8 angle PNGs; a frame whose stance uses an
+The converter writes the 103 files of a layer from its 4–8 angle PNGs; a frame whose stance uses an
 angle family the layer does not have falls back to the stance's `idle` angle.
 
-### 10.5 Round 8 checklist (per hero, then per layer)
+#### 10.4.2 ComfyUI prompts — the outfit, hood and hair layer sets (D114, spec only)
 
-- [ ] **73 body files** present, names exact (§10.1), 48×60 world / 66×78 battle, PNG-32, transparent
+The wardrobe layers **wrap the body**, so they are not generated as a free-standing object: each
+layer is generated **on the body frame it must fit**, then isolated.
+
+**Recipe (one layer, one frame):**
+
+1. Load the accepted **body frame** (`body_<b>_<view>_<stance>_<n>.png`, or the 896×1152 raw PNG
+   it was converted from) as the img2img / ControlNet source — the same OpenPose / Depth guide as
+   that frame, so the pose cannot move.
+2. Positive = §2.2 prefix + `, ` + the **layer line** below + `, ` + the pose tail of that stance
+   (§10.4) + `, ` + the frame modifier. **Denoise 0.45–0.6** (never 1.0): the body stays where it
+   is, only clothes / hair appear on it.
+3. Negative = §2.3 core negative + the §2.3 BACK / PROFILE view negative of that pose class.
+4. **Isolate the layer** = the dressed frame **minus** the body frame (every pixel the body
+   already owned stays transparent), then quantise to that layer's palette. The converter does
+   this in its **layer mode** (`-Pose layer -Base body_a_down` — ✅ landed 2026-12-17, §11.4 gap 9;
+   `-Tint <hero>` pre-tints to one hero's ramp, `-Tint neutral` — the default — writes the neutral
+   cloth / hair ramp so the per-hero tint can happen at draw time, an open question for S3/S4):
+   - no background flood fill, **no crop, no re-centre, no feet line, no ground shadow**,
+   - no `MakeWalk1`, no bust, no mirror of its own (`world_left` is mirrored afterwards),
+   - the body frame's exact canvas and origin are kept,
+   - tint from the hero palette (`cloak` · `accent` · `hair` · `hairHi`, §10.3),
+   - write `assets/sprites/overlays/<layer>_<view>_<stance>_<n>.png`.
+5. Pieces that do **not** wrap the body (a shield, a bow limb, a staff) keep the
+   item-alone-on-white path of §10.4.1 — the wrapper recipe is for clothes and hair.
+
+**Layer lines (constant per layer — swap the pose tail per frame):**
+
+| Layer | Positive line | Tint from |
+|---|---|---|
+| `outfit_a` | `plain medieval tunic, leather belt, trousers, leather boots, short shoulder cloak, simple flat shapes, no armour, no emblem` | `cloak` (cloak + tunic body) · `accent` (buckle, trim) |
+| `outfit_b` | `long plain tunic with a skirted hem, leather belt, leggings, leather boots, short shoulder cloak, simple flat shapes, no armour, no emblem` | `cloak` · `accent` |
+| `hair_short_a` | `short cropped hair, flat colour blocks, hair only` | `hair` · `hairHi` |
+| `hair_short_b` | `short hair pulled back, flat colour blocks, hair only` | `hair` · `hairHi` |
+| `hair_long_b` | `long straight hair falling to the mid back, flat colour blocks, hair only` | `hair` · `hairHi` |
+| `hood_a` | `raised cloth hood covering the head and casting the face into shadow, two small dark eye pixels only, flat shapes` | `cloak` · `accent` (edge trim) |
+| `hood_b` | `raised cloth hood covering the head and casting the face into shadow, two small dark eye pixels only, flat shapes` | `cloak` · `accent` (edge trim) |
+
+**Which hero wears what** (spec — the `heroSprites.js` code wardrobe is the fallback until the
+layer PNG lands):
+
+| Hero | Body | Outfit | Hair / hood |
+|---|---|---|---|
+| Kael | `a` | `outfit_a` | `hood_a` |
+| Torin | `a` | `outfit_a` | `hair_short_a` |
+| Soren | `a` | `outfit_a` | `hood_a` |
+| Bram | `a` | `outfit_a` | `hair_short_a` |
+| Lyra | `b` | `outfit_b` | `hair_long_b` |
+| Vesper | `b` | `outfit_b` | `hood_b` |
+
+**Cost:** 7 layer sets × 103 frames = **721 layer PNGs**, one generation per wrapped frame — the
+reason the wardrobe lands in stages: `world_down_idle` + `battle_rear_idle` per set first, signed
+off (D89 style sheet) before the remaining frames.
+
+### 10.5 Round 8 checklist (per body, then per layer)
+
+- [ ] **103 body files** present per body (`body_a`, `body_b`), names exact (§10.1), 48×60 world / 66×78 battle, PNG-32, transparent
 - [ ] every frame's weapon-hand and off-hand fist centre on its §10.2 anchor pixel (±1 px)
 - [ ] `world_left` frames are exact mirrors of `world_right` — derived, never authored
-- [ ] still a BASE BODY: no weapon, no shield, no plate, no emblem, no glow, no spell specks
+- [ ] still a BARE MANNEQUIN: no hair, no hood, no cloak, no tunic, no belt, no boots, no weapon, no shield, no plate, no emblem, no glow, no spell specks
 - [ ] no motion blur, no afterimage, no speed line, no swing arc
-- [ ] the same hood / cloak / proportions in all 73 frames (one seed + the approved reference)
+- [ ] the same skeleton and skin ramp in all 103 frames (one seed + the accepted reference frame)
 - [ ] the ceiling rule holds (§10.2.5) — nothing above y 36 (battle) / y 32 (world)
-- [ ] the loop closes: `idle_3 → idle_0` and `walk_5 → walk_0` read as one motion
-- [ ] no pure white, no pure black, palette from that hero's own hex block (§3.1 / §4.1)
+- [ ] the loop closes: `idle_5 → idle_0` and `walk_7 → walk_0` read as one motion
+- [ ] no pure white, no pure black, palette = the one shared skin ramp (§3.1)
 - [ ] **overlay**: transparent everywhere except the piece; 1 px ink outline `#090b10`; no shadow,
       no glow halo, no hand, no body part, no text
 - [ ] overlay pinned per §10.3 (grip / boss / chest rect / emblem anchor), colours from the
@@ -2167,19 +2255,25 @@ angle family the layer does not have falls back to the stance's `idle` angle.
 - [ ] `shield_kite` only on `sword_shield` heroes; `viper_dagger` second blade + `hunters_bow`
       string hand on the off-hand anchor
 - [ ] `world_left` overlays are mirrors of `world_right`
+- [ ] **wardrobe layer (D114)**: isolated from the body frame (the body's own pixels are
+      transparent), same canvas and origin, tinted from the hero palette, no shadow, no glow, no
+      text, 1 px ink outline `#090b10`
 
 ### 10.6 Delivery order for Round 8
 
-1. **Kael world set** — 30 frames + 10 derived mirrors.
+1. **Body A `world_down` set** — 14 frames + the derived `world_left` mirrors.
 2. **Style sheet first (D89):** a sample page renders the real frames at 1× and 4× beside the
    shipped art, with the anchor crosshairs drawn on — wait for the OK before anything is wired
    into the game.
-3. Kael `battle_rear` 25 → `battle_side` 18.
-4. Kael's overlay layers for the gear he ships with (`flame_brand`, `knights_plate`, one
-   accessory, `shield_kite`) → sign-off the pin rules → then the remaining layers.
-5. The other five heroes in the §4 order: **Lyra → Torin → Vesper → Soren → Bram**.
-6. **Keep the 13 legacy files** until `spriteAssets.js` maps the new frame paths (§11 gap 5) —
-   then the legacy names can be retired in one commit.
+3. Body A `world_up` 14 → `world_right` 14 → `battle_rear` 36 → `battle_side` 25.
+4. **Body B** — the same order (§4), authored against the accepted Body A frames (one skeleton).
+5. **The 18 gear overlay layers:** the four Kael ships with first (`flame_brand`,
+   `knights_plate`, `lion_crest`, `shield_kite`) → sign-off the pin rules → then the rest.
+6. **The wardrobe layers** (§10.4.2): `outfit_a` → `hood_a` → `hair_short_a` → `outfit_b` →
+   `hair_long_b` → `hood_b` → `hair_short_b` — `world_down_idle` + `battle_rear_idle` first per
+   set, signed off before the remaining frames.
+7. **Keep the 13 Round 1–2 body files** until `spriteAssets.js` maps the new frame paths (§11 gap
+   5) — then the legacy names can be retired in one commit.
 
 ---
 
@@ -2194,16 +2288,19 @@ angle family the layer does not have falls back to the stance's `idle` angle.
 | Parameter | Meaning |
 |---|---|
 | `-InputFile` | the raw PNG (mandatory) |
-| `-Target` | the asset id — **free string, no ValidateSet** (see §11.3) |
-| `-Pose` | ValidateSet: `down` `up` `right` `idle` `attack` `cast` `hit` `back` `gate` `exit` `icon` `backdrop` `prop` |
+| `-Target` | **ValidateSet** (landed 2026-12-17, §11.4 gap 8): `body_a` `body_b` · the 6 monsters · the 7 wardrobe layers (`outfit_a` `outfit_b` `hood_a` `hood_b` `hair_short_a` `hair_short_b` `hair_long_b`) — the six per-hero ids are gone (D113) |
+| `-Pose` | ValidateSet: `down` `up` `right` `idle` `attack` `cast` `hit` `back` **`layer`** (§11.4 gap 9, landed) |
+| `-Base` | layer mode only — the body frame the dressed frame was generated on: `body_<a\|b>_<pose>` (`down` `up` `right` `left` `idle` `attack` `cast` `hit`) |
+| `-Tint` | layer mode only — ValidateSet `neutral` (default) or a hero id (`kael` `lyra` `torin` `vesper` `soren` `bram`): the ramp the isolated layer is quantised to (cloth `cloak` + `accent`, `hair_*` → `hair` + `hairHi`) |
 | `-ProjectRoot` | defaults to the repo root; every output lands under `assets/sprites/…` |
 
 ### 11.1 What each pose does today (all seven rounds)
 
 | Pose | Target | Canvas · crop | Files written |
 |---|---|---|---|
-| `down` / `up` / `right` | a hero id (`kael` `lyra` `torin` `vesper` `soren` `bram`) | 48×60, art 46 px tall, feet row 55, cx 24 | `assets/sprites/<id>/dir_hero_<id>_<pose>_0.png` + `_1.png` (`MakeWalk1`: 1 px bob + leg stride, Lyra = long-robe hem sway) · `right` also `dir_hero_<id>_left_0/_1.png` (mirror) · `down` also `hero_<id>_bust.png` (90×90 = cols 9–38, rows 0–29 ×3) · shadow (25.5, 55.5) r 10.5 × 2.5 |
-| `idle` / `attack` / `cast` / `hit` | a hero id | 66×78, art 58 px, feet row 71, cx 33 | `hero_<id>.png` (idle) or `hero_<id>_<pose>.png` · shadow (35, 71.5) r 16.5 × 3 |
+| `down` / `up` / `right` | a **body** id (`body_a` `body_b`) — the six hero ids are retired (D113) | 48×60, art 46 px tall, feet row 55, cx 24 | `assets/sprites/bases/<body>/dir_body_<b>_<pose>_0.png` + `_1.png` (`MakeWalk1`: 1 px bob + leg stride) · `right` also `dir_body_<b>_left_0/_1.png` (mirror) · `down` also `body_<b>_bust.png` (90×90 = cols 9–38, rows 0–29 ×3) · shadow (25.5, 55.5) r 10.5 × 2.5 |
+| `idle` / `attack` / `cast` / `hit` | a body id | 66×78, art 58 px, feet row 71, cx 33 | `assets/sprites/bases/<body>/body_<b>.png` (idle) or `body_<b>_<pose>.png` · shadow (35, 71.5) r 16.5 × 3 |
+| `layer` *(gap 9 ✅ 2026-12-17)* | a layer id (`outfit_a` `outfit_b` `hood_a` `hood_b` `hair_short_a` `hair_short_b` `hair_long_b`) with `-Base body_<b>_<pose>` | the base frame's own canvas — **no flood fill, no crop, no re-centre, no shadow** (an input already on the base canvas is read as-is; a raw Comfy generation is first run through the body geometry, no shadow, no quantise) | `assets/sprites/overlays/<layer>_<tail>.png` — the dressed frame **minus** the base frame, quantised to the `-Tint` ramp (§10.4.2). A cell the base frame already owns (ink outline included — Σ\|Δrgb\| ≤ 48) stays **transparent**; a changed cell is the layer (1 px ink outline added). `<tail>` = the §10.1 legacy-map tail: `down` → `world_down_idle_0` · `up` → `world_up_idle_0` · `right` → `world_right_idle_0` · `left` → `world_left_idle_0` · `idle` → `battle_rear_idle_0` · `attack` / `cast` / `hit` → `battle_rear_<pose>_0` |
 | `idle` / `attack` / `cast` / `hit` / `back` | a monster (`enemy_slime` `enemy_goblin` `enemy_drake` `enemy_golem` `enemy_sinistral` `mon_wayay`) | 84×90 (boss `enemy_sinistral` 102×108) | `monsters/<target>[_<pose>].png` · shadow (cx+3, feet+1) r 24 (boss 32) × 4 · `idle` also writes the 48×51 roam `dir_<target>_down_0.png` |
 | `gate` | `gate_village` `gate_woods` `gate_peak` | 100×96 / 104×88 / 104×80, anchor-aware crop (cx 50/52/52, feet 75/68/62) | `entrances/<target>_0.png` + `_1.png` — frame 1 = every warm pixel (R>190, G>140, B<180) +16/+18/+24, nothing moves · gate shadow (50,86,44,9) / (52,69,50,15) / (52,63,48,13) |
 | `exit` | `exit_village` `exit_woods` `exit_dungeon` | 60×60 **opaque** | `entrances/<target>_0.png` — centre aspect crop, nearest-neighbour, no flood fill |
@@ -2217,22 +2314,24 @@ per-cell majority **quantise** to the target palette (skin / bright-accent pixel
 for heroes and monsters), `ApplyOutline` (1 px `#090b10`, 4-neighbour, only on transparent
 pixels), `BakeShadow` (only paints on transparent pixels — under the outline).
 
-Palettes are chosen by **`-Target`**: one block per hero (6), monster (6), gate (3), exit tile (3),
-and a **shared gothic `default` block** that serves every Round 5 icon, Round 6 backdrop and
-Round 7 prop.
+Palettes are chosen by **`-Target`**: one block per body (2 — the shared skin ramp of §3.1),
+monster (6), gate (3), exit tile (3), and a **shared gothic `default` block** that serves every
+Round 5 icon, Round 6 backdrop and Round 7 prop. A **layer** is quantised to the hero palette it
+is tinted from (§10.4.2).
 
 ### 11.2 Command per round
 
 ```powershell
-# Round 1 — Kael (7 generations -> 13 files)
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\kael_down.png"   -Target kael -Pose down
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\kael_up.png"     -Target kael -Pose up
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\kael_right.png"  -Target kael -Pose right
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\kael_idle.png"   -Target kael -Pose idle
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\kael_attack.png" -Target kael -Pose attack
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\kael_cast.png"   -Target kael -Pose cast
-.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\kael_hit.png"    -Target kael -Pose hit
-# Round 2 — the other five: the same 7 poses, hero tag in -Target and -Pose
+# Round 1 — Body A (7 generations -> 13 files)
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>`body_a_down.png`"   -Target body_a -Pose down
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\body_a_up.png"     -Target body_a -Pose up
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\body_a_right.png"  -Target body_a -Pose right
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\body_a_idle.png"   -Target body_a -Pose idle
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\body_a_attack.png" -Target body_a -Pose attack
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\body_a_cast.png"   -Target body_a -Pose cast
+.\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\body_a_hit.png"    -Target body_a -Pose hit
+# Round 2 — Body B: the same 7 poses, -Target body_b
+# Round 8 layers — -Pose layer -Base <body frame>  (gap 9)
 # Round 3 — monsters: -Target enemy_slime -Pose idle | attack ( | cast | hit | back )
 # Round 4 — entrances
 .\scripts\convert-comfy-sprite.ps1 -InputFile "<raw>\gate_village.png" -Target gate_village -Pose gate
@@ -2247,9 +2346,11 @@ Round 7 prop.
 
 ### 11.3 Pitfalls worth knowing
 
-- **`-Target` has no ValidateSet.** A typo never errors: a mistyped hero id falls through every
-  output branch and writes *nothing*; a mistyped icon / prop / backdrop id silently uses the
-  shared `default` palette and saves under the wrong name. Read the `Saved: …` lines.
+- **`-Target` is a ValidateSet since 2026-12-17** (it used to be a free string — a typo silently
+  wrote nothing or used the wrong palette). A target the script does not know is now rejected by
+  PowerShell before anything runs; the icon / prop / backdrop / gate / exit poses are not in this
+  script today (their ids are not in the ValidateSet). A `-Pose layer` call without a valid
+  `-Base body_<b>_<pose>` throws with the expected shape. Read the `Saved: …` lines.
 - Interior white ≥ 244 is keyed out — keep pure white out of the art (use `#f1f5f9`).
 - The subject must not touch the canvas edge: the flood fill starts at the border.
 - Everything is nearest-neighbour + per-cell majority: hard blocks survive, gradients become a
@@ -2263,9 +2364,11 @@ Round 7 prop.
 | 2 | frame naming + mirrors | `body_<id>_<view>_<stance>_<n>.png`, plus one pass that writes the 10 `world_left` mirrors per hero |
 | 3 | per-frame anchors | the §10.2 offsets are not in code: `gearLayers.js` still uses stance-level `GEOM` + a `frame ? −1 : 0` bob |
 | 4 | overlay compositor | `-Overlay <layer>`: place an isolated item by its pin rule (§10.3) and write `assets/sprites/overlays/<layer>_<view>_<stance>_<n>.png`, including the empty `world_up` frames and the `world_left` mirrors |
-| 5 | `spriteAssets.js` | still maps the 13 legacy paths per hero (`dir_hero_<id>_<dir>_0/_1` × 4, `hero_<id>` + `_attack`/`_cast`/`_hit`, `hero_<id>_bust`) → add the frame map; only then retire the legacy files |
+| 5 | `spriteAssets.js` | still maps the 13 legacy paths per hero (`dir_hero_<id>_<dir>_0/_1` × 4, `hero_<id>` + `_attack`/`_cast`/`_hit`, `hero_<id>_bust`) → add the two base bodies (`assets/sprites/bases/body_a|body_b/`), the `hero.baseBody` field (`a` / `b`, in `paletteHash`) and the per-layer map (`assets/sprites/overlays/<layer>_…` with a per-layer fallback to the code wardrobe / gear); only then retire the legacy files |
 | 6 | ceiling check | reject a frame whose anchor breaks §10.2.5 |
 | 7 | parity test | a smoke-test block that composites body + overlay at frame 0 and matches `gearLayers.drawWorld` / `drawBattle` pixel-for-pixel — the guard that the pin rules never drift |
+| 8 | **body targets (D113)** — ✅ landed 2026-12-17 | `-Target` ValidateSet (`body_a` `body_b` + monsters + wardrobe layers), the shared skin-ramp palette, `assets/sprites/bases/<body>/dir_body_<b>_*` / `body_<b>_*` / `body_<b>_bust.png`; the six per-hero palette branches dropped |
+| 9 | **layer mode (D114)** — ✅ landed 2026-12-17 | `-Pose layer -Base body_<b>_<pose> [-Tint neutral\|<hero>]`: dressed frame **minus** the base frame → `assets/sprites/overlays/<layer>_<tail>.png`; no flood fill, no crop, no re-centre, no shadow, no `MakeWalk1`, no bust; the base canvas and origin kept; quantised to the `-Tint` ramp (§10.4.2). Traced end-to-end on a synthetic frame: 320 garment px + 72 ink px, the unchanged mannequin transparent |
 
 ---
 
@@ -2273,8 +2376,8 @@ Round 7 prop.
 
 Send ONE round per message; paste the ROLE + §1.1 in front of it and attach the
 reference screenshots. Wait for approval after each round:
-  Round 1  Kael (base body) ..... 13 files   (the style proof — STOP here until approved)
-  Round 2  five base bodies ..... 65 files   (13 per hero)
+  Round 1  Body A (male) ........ 13 files   (the style proof — STOP here until approved)
+  Round 2  Body B (female) ...... 13 files   (one skeleton, 7 generations)
   Round 3  monsters ............. per species: battle idle + attack + roam down = 3
                                   (x 6 = 18), + cast/hit optional (+12), + back views
                                   optional (+4: the 3 catchable species + Wayay)
@@ -2282,7 +2385,7 @@ reference screenshots. Wait for approval after each round:
   Round 5  item icons ............ 10 bag items + 17 gear pieces = 27 files
   Round 6  battle backdrops ...... 3 theme plates = 3 files   (opaque, 576 x 294)
   Round 7  world props ........... 4 gathering nodes + 2 chest states = 6 files
-Everything when approved: 13 + 65 + 18 + 9 + 27 + 3 + 6 = 141 files.
+Everything when approved: 13 + 13 + 18 + 9 + 27 + 3 + 6 = 89 files.
 
 SCALE FALLBACK: if your image tool cannot output the exact small canvases, output at an
 exact INTEGER multiple (x4 shown here) with hard pixels and NO smoothing, and state the
@@ -2304,18 +2407,21 @@ MASTER CHECKLIST (every round, on top of that round's own checklist)
 - [ ] no pure #ffffff (use #f1f5f9 where a palette asks for white), no pure black
 - [ ] palette only from the hex block of that hero / creature / landmark / item
 - [ ] world / animation frames are the SAME drawing (only the listed difference)
-- [ ] heroes (rounds 1 and 2) are BASE BODIES: hands empty on the §1.2 anchor pixels,
-      nothing held, no shield, no armour piece, no emblem, no glow, no specks, no swing arc
+- [ ] rounds 1 and 2 are BARE MANNEQUINS (D113): bald, featureless, unclothed, hands empty on
+      the §1.2 anchor pixels — no hair, no hood, no cloak, no tunic, no belt, no boots, no
+      shield, no armour piece, no emblem, no glow, no specks, no swing arc
 - [ ] item icons (round 5): 32 x 32, 24 x 24 safe box, NO ground shadow, NO frame — a flat
       inventory object in that item's own palette
 - [ ] battle backdrops (round 6): the ONLY full-bleed scene plates — 576 x 294, opaque, the
       visible frame inside the bleed, no figures, no text, no UI, no vignette/rays/motes
 - [ ] world props (round 7): 64 x 72, anchor (32, 58), baked shadow — except node_fishing.png
 
-**Round 8 (added 2026-12-17, §10 — spec only):** on top of the 141 files above, the animation
-round adds 6 × 73 = **438 authored body frames** (+ 60 derived `world_left` mirrors) and
-18 × 73 = **1,314 overlay PNGs** (~108 raw item generations). It supersedes the 13 files per
-hero over time (§10.1) — the totals above stay true until the first hero set is accepted.
+**Round 8 (added 2026-12-17, §10 — spec only; re-cut the same day for D113):** on top of the 89
+files above, the animation round adds **2 × 103 = 206 authored body frames** (+ 28 derived
+`world_left` mirrors), 18 × 103 = **1,854 gear overlay PNGs** (~108 raw item generations) and the
+**7 wardrobe layer sets** = 7 × 103 = **721 PNGs** (§10.4.2, spec only). It supersedes the 13 body
+files per mannequin over time (§10.1) — the totals above stay true until the first body set is
+accepted.
 
 ---
 
@@ -2326,15 +2432,28 @@ hero over time (§10.1) — the totals above stay true until the first hero set 
 | Decision | What it fixed |
 |---|---|
 | **D89** — style sheet first | no visual change is wired into the game before a sample page shows the real module at 1× and 4× beside the current art and gets the OK |
-| **D102** — base body + anchors | a hero PNG is the **body only**; the game layers gear at fixed anchor pixels; the first accepted Kael `down_0` PNG locks the real anchor table (`§1.2`, `docs/STYLE_GUIDE.md §2.1`); `gearLayers.js` re-fits to it |
-| **D108** — Round 8 world set | 3 facings × (idle 4 + walk 6) = 30 authored frames per hero + 10 derived `world_left` mirrors; the shipped `_1` frames become `walk_0` |
-| **D109** — Round 8 battle set | `battle_rear` 25 (idle 4 · attack 6 · cast 5 · hit 3 · guard 2 · downed 1 · victory 4) + `battle_side` 18 (idle 4 · attack 6 · cast 5 · hit 3) per hero — 73 authored frames per hero |
+| **D102** — base body + anchors *(amended by D113)* | a hero PNG is the **body only**; the game layers gear at fixed anchor pixels; the first accepted `body_a` `world_down_0` PNG locks the real anchor table (`§1.2`, `docs/STYLE_GUIDE.md §2.1`); `gearLayers.js` re-fits to it |
+| **D108** — Round 8 world set *(amended by D116)* | 3 facings × (idle 6 + walk 8) = 42 authored frames per body + 14 derived `world_left` mirrors; the shipped `_1` frames become `walk_0` |
+| **D109** — Round 8 battle set *(amended by D116)* | `battle_rear` 36 (idle 6 · attack 8 · cast 7 · hit 4 · guard 3 · downed 2 · victory 6) + `battle_side` 25 (idle 6 · attack 8 · cast 7 · hit 4) per body — 103 authored frames per body |
 | **D110** — per-frame anchors | an anchor belongs to the frame, not the stance: `frame anchor = locked frame-0 anchor + motion offset` (§10.2); plus the ceiling rule (§10.2.5) |
-| **D111** — gear overlays | 18 overlay layers (17 gear + `shield_kite`) × 73 frames = 1,314 PNGs, shared by the six heroes, pinned by the live `gearLayers.js` rules; the code-drawn gear becomes the fallback |
+| **D111** — gear overlays | 18 overlay layers (17 gear + `shield_kite`) × 103 frames = 1,854 PNGs, shared by the six heroes, pinned by the live `gearLayers.js` rules; the code-drawn gear becomes the fallback |
 | **D112** — new asset instructions | every future asset requirement is specced **in this book** (§0.7) — a new round chapter or a sub-section of its round — never a new asset doc, prompt file or scratch spec |
+| **D113** — two shared base bodies | the six painted per-hero bodies are replaced by **two featureless naked mannequins** — **Body A** (male: kael · torin · soren · bram) and **Body B** (female: lyra · vesper) — one shared skin ramp (`#d8b499` · light `#f2dcc4` · shade `#a98268` · deep `#7d5f4a`), **one skeleton** locked by the first accepted `body_a world_down_0`, the wardrobe never baked into the body; Rounds 1–2 shrink 6 × 7 → **2 × 7** generations (78 → 26 files), Round 8 438 → **146** body frames (206 after D116) (`§3`, `§4`, `§10.0`) |
+| **D114** — layer assets | everything a hero wears is a **separate per-frame layer PNG on the body frame's own canvas and origin** (48×60 / 66×78), authored **against** the body frame (img2img + the same guide, denoise ≤ 0.5–0.6; layer = dressed frame **minus** body frame); stack `body → hair → outfit → hood → armor → accessory → shield → weapon`; **two shared outfit sets** (`outfit_a` / `outfit_b`) + 5 hair / hood sets, tinted per hero from `cloak` · `accent` · `hair` · `hairHi`; converter **layer mode** `-Pose layer -Base`; **per-layer fallback** to the code wardrobe / `gearLayers`; the portrait = body bust + hair / hood layer (`§1.2`, `§10.3`, `§10.4.2`, `§11.4` gaps 8–9) |
+| **D115** — inventory icon slot rule | a bag / gear / shop icon is **ONE object, dead centre, ~80 % of a square slot** — the slot is drawn by the UI, never in the art, and the stack count sits in the slot's bottom-right corner so the art keeps that 8 x 8 px corner quiet; the Melvor Idle bank grid is the reference (§7.0). Delivered 27 icons measured: 26 px longest axis (two rings 28-29), 3 px margin, centre x 15-16 / y 15-15.5; §7.1 safe box corrected 24 px / 4 px to 26 px / 3 px |
+| **D116** — Round 8 goes fluid (103 frames per body) | the animation set is re-cut for fluidity (user decision 2026-12-17): **world idle 6 · walk 8** (4 frames per 0.15 s tile step → ~27 fps) · **battle idle 6 · attack 8 · cast 7 · hit 4 · guard 3 · downed 2 · victory 6** — **103 authored frames per body** (was 73); two bodies = 206 body PNGs + 28 derived mirrors, 18 × 103 = 1,854 overlay PNGs (still 108 item generations), 7 × 103 = 721 wardrobe PNGs (~1,035 Comfy generations, +35 %); anchors re-proposed per frame (§10.2.3·4), the modifier table is now f0…f7 (+ a `downed` row) |
 
 ### 13.2 Lineage
 
+- **2026-12-17 (last of the day)** — **D116: Round 8 goes fluid, 73 → 103 frames per body.** The frame counts were re-cut against the live timings (tile step 0.15 s → walk 8 = 4 frames per step; the 0.48 s attack pose window → attack 8; cast 7 in 0.56 s) and the cost model (per added frame: 2 body generations + 7 wardrobe generations + 18 derived overlay PNGs + 1 anchor row): world idle 6 · walk 8 per facing, battle idle 6 · attack 8 · cast 7 · hit 4 · guard 3 · downed 2 · victory 6. §0.3 round map, §3.4.1, §10.0, §10.1, §10.2.3·4, §10.3.1, §10.4, §10.5, §10.6, §12 and the D108 / D109 rows updated.
+
+- **2026-12-17 (later still)** — **the Melvor slot rule (§7.0) + the paste-ready `body_a_down` block (§3.4.1).** The Melvor Idle bank grid (identical dark square slots, one object dead centre, the count in the slot's bottom-right corner) was analysed into the inventory-icon rule set; `body_a_down.png` is now one assembled positive + negative pair, so the bible is the only hand-off to ComfyUI.
+
+- **2026-12-17 (later the same day)** — **D113 / D114: shared base bodies + layer assets.** The six
+  painted per-hero base bodies were replaced by **two featureless mannequins** (Rounds 1–2 re-cut
+  to Body A / Body B) and the whole wardrobe became **layer assets**; the per-hero Round 1–2
+  chapters (Kael + the other five prompt blocks) were removed with their bodies, and the Round 8
+  counts re-cut (438 → 146 frames, + 7 wardrobe layer sets).
 - **2026-12-17** — `Asset Generation Prompt - Pixel Edition.txt` (spec sheet, plain text) and
   `Comfy Workflow Prompt - Pixel Edition.md` (ComfyUI companion) merged into this one document;
   **both files deleted**. Nothing was dropped: each round's sheet and its prompt block are now

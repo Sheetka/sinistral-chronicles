@@ -253,6 +253,102 @@ ok(LS.SIZES.V.w === 100 && LS.EXIT === 60, "landmark constants changed");
 ok(SS.PILLAR_FLAME && SS.PILLAR_FLAME.x === 20 && SS.PILLAR_FLAME.y === 10, "pillar flame anchor changed");
 ok(MS.battle("hollow_sovereign", "idle") === null, "unknown species must return null");
 
+// ---- base bodies (D113 / D114 S2) ----------------------------------------
+// The two shared mannequins on disk: assets/sprites/bases/body_<a|b>/ — 13 files
+// each (the converter's body targets, bible §11.1). Decoded zero-dep (IHDR +
+// IDAT inflate + unfilter) and asserted:
+//   - the exact canvas of every file (48x60 world, 66x78 battle, 90x90 bust),
+//   - 8-bit RGBA (PNG colour type 6),
+//   - a visible silhouette with a 1 px ink outline,
+//   - ONE MATERIAL ONLY: every opaque pixel is on the shared skin ramp (§3.1) or ink.
+// Partially transparent pixels are the baked ground shadow (alpha 89) — skipped.
+var zlib = require("zlib");
+function readPng(file) {
+  var buf = fs.readFileSync(file);
+  if (buf.readUInt32BE(0) !== 0x89504e47) return null;
+  var off = 8, w = 0, h = 0, depth = 0, ctype = 0, idat = [];
+  while (off < buf.length) {
+    var len = buf.readUInt32BE(off);
+    var type = buf.toString("ascii", off + 4, off + 8);
+    if (type === "IHDR") {
+      w = buf.readUInt32BE(off + 8); h = buf.readUInt32BE(off + 12);
+      depth = buf[off + 16]; ctype = buf[off + 17];
+    } else if (type === "IDAT") {
+      idat.push(buf.slice(off + 8, off + 8 + len));
+    }
+    off += 12 + len;
+  }
+  if (depth !== 8 || ctype !== 6) return { w: w, h: h, depth: depth, ctype: ctype, px: null };
+  var raw = zlib.inflateSync(Buffer.concat(idat));
+  var bpp = 4, stride = w * 4, out = Buffer.alloc(h * stride), pos = 0;
+  for (var y = 0; y < h; y++) {
+    var f = raw[pos++];
+    for (var x = 0; x < stride; x++) {
+      var a = x >= bpp ? out[y * stride + x - bpp] : 0;
+      var up = y > 0 ? out[(y - 1) * stride + x] : 0;
+      var c = (x >= bpp && y > 0) ? out[(y - 1) * stride + x - bpp] : 0;
+      var v = raw[pos++];
+      if (f === 1) v = (v + a) & 255;
+      else if (f === 2) v = (v + up) & 255;
+      else if (f === 3) v = (v + ((a + up) >> 1)) & 255;
+      else if (f === 4) {
+        var pp = a + up - c, pa = Math.abs(pp - a), pb = Math.abs(pp - up), pc = Math.abs(pp - c);
+        v = (v + (pa <= pb && pa <= pc ? a : pb <= pc ? up : c)) & 255;
+      } else if (f !== 0) return null; // unknown filter type
+      out[y * stride + x] = v;
+    }
+  }
+  return { w: w, h: h, depth: depth, ctype: ctype, px: out };
+}
+
+var BODY_RAMP = { d8b499: 1, f2dcc4: 1, a98268: 1, "7d5f4a": 1, "090b10": 1 }; // §3.1 + ink
+var BODY_FILES = [
+  { name: "dir_body_<b>_down_0.png", w: 48, h: 60 },
+  { name: "dir_body_<b>_down_1.png", w: 48, h: 60 },
+  { name: "dir_body_<b>_up_0.png", w: 48, h: 60 },
+  { name: "dir_body_<b>_up_1.png", w: 48, h: 60 },
+  { name: "dir_body_<b>_right_0.png", w: 48, h: 60 },
+  { name: "dir_body_<b>_right_1.png", w: 48, h: 60 },
+  { name: "dir_body_<b>_left_0.png", w: 48, h: 60 },
+  { name: "dir_body_<b>_left_1.png", w: 48, h: 60 },
+  { name: "body_<b>.png", w: 66, h: 78 },
+  { name: "body_<b>_attack.png", w: 66, h: 78 },
+  { name: "body_<b>_cast.png", w: 66, h: 78 },
+  { name: "body_<b>_hit.png", w: 66, h: 78 },
+  { name: "body_<b>_bust.png", w: 90, h: 90 }
+];
+["a", "b"].forEach(function (b) {
+  BODY_FILES.forEach(function (f) {
+    var rel = "assets/sprites/bases/body_" + b + "/" + f.name.replace("<b>", b);
+    var full = path.join(ROOT, rel);
+    if (!fs.existsSync(full)) {
+      failures.push("base body PNG missing: " + rel);
+      return;
+    }
+    var png = readPng(full);
+    if (!png) { failures.push(rel + ": unreadable PNG"); return; }
+    ok(png.depth === 8 && png.ctype === 6, rel + ": must be 8-bit RGBA (depth " + png.depth + ", type " + png.ctype + ")");
+    ok(png.w === f.w && png.h === f.h, rel + ": size " + png.w + "x" + png.h + " != " + f.w + "x" + f.h);
+    if (!png.px) return;
+    var opaque = 0, inkPx = 0, offRamp = {};
+    for (var i = 0; i < png.px.length; i += 4) {
+      if (png.px[i + 3] !== 255) continue; // alpha 89 = the baked shadow
+      opaque++;
+      var hex = [png.px[i], png.px[i + 1], png.px[i + 2]]
+        .map(function (v) { return (v < 16 ? "0" : "") + v.toString(16); }).join("");
+      if (hex === "090b10") inkPx++;
+      if (!BODY_RAMP[hex]) offRamp[hex] = true;
+    }
+    ok(opaque >= 60, rel + ": silhouette looks empty (" + opaque + " opaque px)");
+    ok(inkPx >= 20, rel + ": no 1 px ink outline (" + inkPx + " ink px)");
+    var offKeys = Object.keys(offRamp);
+    ok(offKeys.length === 0, rel + ": off the shared skin ramp (§3.1) — " + offKeys.slice(0, 4).join(", "));
+    rows.push("  base " + b + " " + (f.name.replace("<b>", b) + "                                  ").slice(0, 26) +
+      (png.w + "x" + png.h + "        ").slice(0, 10) + " opaque " + String(opaque).padEnd(5) + " ink " + String(inkPx).padEnd(4) +
+      " ramp " + (offKeys.length === 0 ? "ok" : "OFF"));
+  });
+});
+
 // ---- style-sheet page dry run: docs/samples/e29-style-sample.html --------
 // Executes the page's inline script against a tolerant canvas proxy + a tiny
 // DOM, so a typo in the sample page fails here instead of in the browser.

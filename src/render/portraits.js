@@ -64,6 +64,7 @@
       palette.skin || "",
       palette.archetype || "",
       palette.body || "",
+      palette.baseBody || "", // D113: the base body (a / b) changes the bust
       palette.gearWeapon || "",
       palette.gearArmor || "",
       palette.gearAccessory || ""

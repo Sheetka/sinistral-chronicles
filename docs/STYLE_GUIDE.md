@@ -58,25 +58,39 @@ _Status: **phase 1 of E17 — Style bible + phased visual pass** (D25, D59). Doc
 **Rules**
 - **Nearest-neighbour everywhere:** `ctx.imageSmoothingEnabled = false` (`sprites.js:24`); pixels go through `px()` / `poly()` with `Math.round()` (+0.5 for 1px strokes) — `sprites.js:28-49`.
 - **Left/right are pre-flipped by the caller**; a sprite routine only draws the canonical facing (`gearLayers.js:297-299`).
-- **Layer order (bottom → top):** base body → clothing / hair → archetype weapon (**skipped when `palette.gearWeapon` is set**) → `GearLayers` stack **armor → accessory → weapon** (`gearLayers.js:267-299`, called at `sprites.js:338` world / `:563` battle).
-- **Cache keys must include the whole look:** `paletteHash` (`sprites.js:996`) hashes hair/cloak/armor/accent/hood/skin/archetype/body **and** the gear fields — a new look-affecting palette field belongs in that hash or the sprite cache goes stale.
+- **Layer order (bottom → top):** base body → clothing / hair → archetype weapon (**skipped when `palette.gearWeapon` is set**) → `GearLayers` stack **armor → accessory → weapon** (`gearLayers.js:267-299`, called at `sprites.js:338` world / `:563` battle). The shipped PNG path follows **D114** (§2.1): `body → hair → outfit → hood → armor → accessory → shield → weapon`, every layer with a fallback to these code layers.
+- **Cache keys must include the whole look:** `paletteHash` (`sprites.js:996`) hashes hair/cloak/armor/accent/hood/skin/archetype/body **and** the gear fields — a new look-affecting palette field belongs in that hash or the sprite cache goes stale (the planned `baseBody` `a` / `b` of D113 included).
 - **PNG override hook:** `RPG.Render.SPRITE_OVERRIDES` (`sprites.js:7`, resolved `:1001`) — async load, and a cross-origin image taints the canvas (see §3).
 - **The one asset map (asset pass, `v0.7.13-alpha.003`):** `src/render/spriteAssets.js` (`RPG.Render.SpriteAssets`) registers every delivered PNG under `assets/sprites/` — 6 heroes × (8 dir + 4 battle) keys, 6 monsters (idle + attack, the single roam frame aliased to all 4 dirs × 2 frames, 4 `_back` views), the 3 gates × 2 frames and the 3 exit tiles — plus `heroBustUrl` / `monsterUrl` for the `<img>` portraits. Key = filename without `.png`. **Delivered PNGs are 1.5× the legacy canvas grid** (48×60 · 66×78 · 84×90 · 102×108 · 48×51, gates 100×96 / 104×88 / 104×80, exit 60×60), so a renderer that derives its dest rect from `sprite.width` divides by `Sprites.pixelDensity(sprite)` (1.5 for an `<img>`, 1 for a canvas); the world renderer sizes by the tile rect and needs nothing. Placeholders are overwritten in place (same name, same size) — no code change.
 - New art goes in `src/render/gearLayers.js` (gear) or `src/render/sprites.js` (bodies/archetypes) — never inline in a UI file.
 
-### 2.1 Base-body contract — the gear anchor table (D102, 2026-12-17)
+### 2.1 Base-body contract — the gear anchor table (D102, amended D113 · D114, 2026-12-17)
 
-**Split of responsibility:** the AI-generated hero PNG is the **body only** (identity: hood, cloak,
-tunic, belt, boots); the game draws **every equipped piece** on top (weapon · shield · armour ·
-accessory) so a gear swap stays visible on a PNG-override sprite (keeps **E11** intact).
-Consequences:
+**Split of responsibility:** the AI-generated hero PNG is the **body only**; the game draws
+everything a hero wears on top (hair · outfit · hood · weapon · shield · armour · accessory) so a
+gear swap stays visible on a PNG-override sprite (keeps **E11** intact). Two decisions
+(`docs/ASSET_BIBLE.md` §3 · §4 · §10.3):
 
-- Hero PNGs are delivered **empty-handed** — nothing held, no shield, no chest plate, no emblem,
-  no glow, no specks, no swing arc. A hero with an empty weapon slot draws **nothing** in the hand.
-- The **shield moves to code** (Kael is no longer shield-baked; the world `up` view hides it).
-- The chest stays a plain flat surface so the armour layer can be laid over it.
+- **D113 — two shared base bodies:** the six painted per-hero bodies are replaced by **two
+  featureless naked mannequins** — **Body A** (male: kael · torin · soren · bram) and **Body B**
+  (female: lyra · vesper) — one shared skin ramp (`#d8b499` · light `#f2dcc4` · shade `#a98268` ·
+  deep `#7d5f4a`) and **one skeleton**. A hero PNG is delivered bald, featureless and unclothed —
+  nothing held, nothing worn, the chest a plain flat surface.
+- **D114 — layer assets:** hair, hood, the two shared outfit sets (`outfit_a` / `outfit_b`) and
+  the 18 gear overlays are **separate per-frame PNGs on the body frame's own canvas and origin**
+  (48×60 world / 66×78 battle, `assets/sprites/overlays/`), authored against the body frame (the
+  layer = dressed frame minus body frame, denoise ≤ 0.5–0.6) and tinted per hero from the
+  palette (`cloak` · `accent` · `hair` · `hairHi`).
+- **Stack, bottom → top:** `body → hair → outfit → hood → armor → accessory → shield → weapon`.
+  `world_up`: armour / shield / weapon overlays are empty frames (the cloak covers the back).
+- **Per-layer fallback:** a loaded layer PNG is blitted; a missing one falls back to the code-drawn
+  equivalent (`heroSprites.js` wardrobe for outfit · hair · hood, `gearLayers.js` for gear). The
+  code wardrobe is **mandatory** while the base body is naked.
+- The **portrait** is the shared body bust (`body_<b>_bust.png`) + the hair / hood layer.
+- The **shield moves to code** (Kael is no longer shield-baked; the world `up` view hides it); a
+  hero with an empty weapon slot draws **nothing** in the hand.
 
-**Anchor pixels — centre of each empty fist, inside the canvas (identical for all six heroes).**
+**Anchor pixels — centre of each empty fist, inside the canvas (identical for both bodies).**
 These numbers are the reference geometry of `src/render/heroSprites.js` (world 48×60 `cx 24 / feet
 y 56`; battle 66×78 `cx 33 / feet y 72`), which the code-drawn gear layers must match:
 
@@ -92,12 +106,22 @@ y 56`; battle 66×78 `cx 33 / feet y 72`), which the code-drawn gear layers must
 | battle 66×78 | hit (leanX −5, leanY +2) | (42, 50) | (13, 51) |
 
 - **World frame 1** is the 1 px bob: every anchor on frame 1 sits **1 px higher**.
-- **Tolerance ±1 px**; the measured pixel of the first accepted base body locks the table (mirror
-  it into `docs/Asset Generation Prompt - Pixel Edition.txt` §2B and the code-side `GEOM` table).
+- **Tolerance ±1 px**; the measured pixel of the first accepted **`body_a` `world_down_0`** locks
+  the table (mirror it into `docs/ASSET_BIBLE.md` §1.2 and the code-side `GEOM` table).
 - `world/left` = `world/right` mirrored about the canvas (`x → 47 − x`); battle poses shift with
   the pose's `leanX / leanY` from `HeroSprites.POSE`.
-- The prompt's copy of this table is **§2B — Hand anchor contract** in
-  `docs/Asset Generation Prompt - Pixel Edition.txt`.
+- A **layer carries no anchors of its own**: a same-size, same-origin transparent PNG (48×60 /
+  66×78) lands where its pixels are — never cropped, re-centred or feet-lined on its own. Only a
+  held piece (weapon, shield) is pinned to an anchor above.
+- The prompt copy of this contract is **`docs/ASSET_BIBLE.md` §1.2 + §3 / §4** (the asset book; the
+  old `Asset Generation Prompt - Pixel Edition.txt` was merged into it and deleted).
+
+**Status:** D113 / D114 are **spec** — the per-hero painted PNGs are still what the game shows.
+Wiring order: converter body targets + layer mode (bible §11.4 gaps 8–9) **✅ done 2026-12-17**
+→ `hero.baseBody` + `paletteHash` **✅ done 2026-12-17** (`heroes.js` `baseBody` a / b →
+`Avatar.getHeroVisual` → `sprites.js` `paletteHash` + `portraits.js` `lookSignature`;
+`validate-art.js` base-body block) → body PNGs (`body_a_down` first — the user, ComfyUI) →
+wardrobe / gear layers.
 
 ---
 

@@ -59,6 +59,11 @@
     }
     // E11: equipped gear (needs the party for the instance -> gear id lookup).
     var gear = resolveGearIds(hero, partyState);
+    // D113 (base bodies): the mannequin a hero is built on — "a" male / "b" female.
+    // Rides on the palette like archetype / gear so the sprite cache keys on it.
+    if (!palette.baseBody) {
+      palette.baseBody = (tmpl && tmpl.baseBody) || (hero && hero.template && hero.template.baseBody) || "a";
+    }
     if (gear.weapon) palette.gearWeapon = gear.weapon;
     if (gear.armor) palette.gearArmor = gear.armor;
     if (gear.accessory) palette.gearAccessory = gear.accessory;
