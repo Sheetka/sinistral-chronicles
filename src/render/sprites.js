@@ -1001,6 +1001,7 @@
   function getOverrideImage(key) {
     var src = RPG.Render.SPRITE_OVERRIDES[key];
     if (!src) return null;
+    if (typeof Image === "undefined") return null; // headless (node / smoke test)
     if (!customImages[key]) {
       var img = new Image();
       img.src = src;
@@ -1072,8 +1073,19 @@
     return canvas;
   }
 
+  // (asset pass) Delivered PNG overrides are drawn at 1.5x the legacy canvas
+  // grid (D90: 32x40 -> 48x60, 44x52 -> 66x78, 56x60 -> 84x90, 32x34 -> 48x51).
+  // A renderer that sizes its dest rect from sprite.width / sprite.height must
+  // divide by this; canvas art (no naturalWidth) keeps 1.
+  var OVERRIDE_DENSITY = 1.5;
+  function pixelDensity(sprite) {
+    return sprite && sprite.naturalWidth ? OVERRIDE_DENSITY : 1;
+  }
+
   RPG.Render.Sprites = {
     getSprite: getSprite,
-    getDirectionalSprite: getDirectionalSprite
+    getDirectionalSprite: getDirectionalSprite,
+    pixelDensity: pixelDensity,
+    OVERRIDE_DENSITY: OVERRIDE_DENSITY
   };
 })((window.RPG = window.RPG || {}));

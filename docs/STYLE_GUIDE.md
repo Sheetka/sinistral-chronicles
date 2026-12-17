@@ -61,6 +61,7 @@ _Status: **phase 1 of E17 — Style bible + phased visual pass** (D25, D59). Doc
 - **Layer order (bottom → top):** base body → clothing / hair → archetype weapon (**skipped when `palette.gearWeapon` is set**) → `GearLayers` stack **armor → accessory → weapon** (`gearLayers.js:267-299`, called at `sprites.js:338` world / `:563` battle).
 - **Cache keys must include the whole look:** `paletteHash` (`sprites.js:996`) hashes hair/cloak/armor/accent/hood/skin/archetype/body **and** the gear fields — a new look-affecting palette field belongs in that hash or the sprite cache goes stale.
 - **PNG override hook:** `RPG.Render.SPRITE_OVERRIDES` (`sprites.js:7`, resolved `:1001`) — async load, and a cross-origin image taints the canvas (see §3).
+- **The one asset map (asset pass, `v0.7.13-alpha.003`):** `src/render/spriteAssets.js` (`RPG.Render.SpriteAssets`) registers every delivered PNG under `assets/sprites/` — 6 heroes × (8 dir + 4 battle) keys, 6 monsters (idle + attack, the single roam frame aliased to all 4 dirs × 2 frames, 4 `_back` views), the 3 gates × 2 frames and the 3 exit tiles — plus `heroBustUrl` / `monsterUrl` for the `<img>` portraits. Key = filename without `.png`. **Delivered PNGs are 1.5× the legacy canvas grid** (48×60 · 66×78 · 84×90 · 102×108 · 48×51, gates 100×96 / 104×88 / 104×80, exit 60×60), so a renderer that derives its dest rect from `sprite.width` divides by `Sprites.pixelDensity(sprite)` (1.5 for an `<img>`, 1 for a canvas); the world renderer sizes by the tile rect and needs nothing. Placeholders are overwritten in place (same name, same size) — no code change.
 - New art goes in `src/render/gearLayers.js` (gear) or `src/render/sprites.js` (bodies/archetypes) — never inline in a UI file.
 
 ### 2.1 Base-body contract — the gear anchor table (D102, 2026-12-17)
@@ -104,10 +105,12 @@ y 56`; battle 66×78 `cx 33 / feet y 72`), which the code-drawn gear layers must
 
 Decided for E14 (**D55 — bust crop**, **D56 — party modal only**, **D58 — companion card gets monster portrait**):
 
-- **Crop, don't redraw:** take the **20 × 20 top-centre block** of the hero's **down-facing** directional sprite, scale it **×4 with nearest-neighbour** → **80 × 80 CSS px**. No new pixel art, no smoothing.
+- **Delivered bust PNG first (asset pass, D91):** for the six lore heroes the portrait *is* the delivered **90 × 90** `assets/sprites/<id>/hero_<id>_bust.png`, referenced as a plain relative `<img src>` (30 × 30 crop of the down frame, ×3). No canvas, so no `file://` taint. Six monsters likewise: `assets/sprites/monsters/<key>.png` (front) and `<key>_back.png` for the four that shipped a back view.
+- **Crop, don't redraw (fallback):** take the **18 × 18 top-centre block** of the hero's **down-facing** directional sprite, scale it **×5 with nearest-neighbour** → **90 × 90 CSS px** — used for created avatars (`hero_avatar`, no PNG) and for monster views without art (golem / sinistral back). No new pixel art, no smoothing.
+- **Box size (D91):** `.portrait-frame` / `.hero-portrait` are **90 × 90** CSS px (since `v0.7.13-alpha.003`).
 - **Frame in CSS, never in pixels:** the brass border / background is a CSS rule on the portrait wrapper — the bitmap stays frame-less so the same bitmap can be re-framed anywhere.
 - **One shared module:** `src/render/portraits.js`. `monsterPortraitHtml` moves out of `battleUI.js:23-36` into it (a second copy is not allowed), and hero portraits go through the same data-URL helper.
-- **Look resolver:** `Avatar.getHeroVisual(hero, partyState)` only — so a created avatar (E10b) and its gear (E11) show up in the portrait for free.
+- **Look resolver:** `Avatar.getHeroVisual(hero, partyState)` only — so a created avatar (E10b) and its gear (E11) show up in the portrait for free. (A PNG bust cannot follow gear / palette changes until the D102 gear layer lands.)
 - **Taint-safe + cached:** `toDataURL()` throws on a tainted canvas — wrap in `try/catch` and return `""` on failure (as `battleUI.js:26-33` does today); cache the returned **data-URL string**, not the canvas.
 - **Placement (D56/D58):** the party modal's roster rows (hero portraits) + the Companion card (monster portrait). Nothing else in E14.
 

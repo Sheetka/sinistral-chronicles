@@ -1,6 +1,14 @@
 (function (RPG) {
   RPG.Render = RPG.Render || {};
 
+  // (asset pass) PNG sprite overrides are drawn at 1.5x the legacy canvas grid
+  // (D90) — battleCanvas sizes its dest rect from sprite.width / sprite.height,
+  // so it divides by the density the Sprites module reports (1 for canvas art).
+  function spriteDensity(sprite) {
+    var S = RPG.Render.Sprites;
+    return S && S.pixelDensity ? S.pixelDensity(sprite) : 1;
+  }
+
   // Lufia II rear-view Canvas battle renderer with 2.5D Diorama depth pass
   // (soft background DOF, drifting light rays, parallax camera sway, blurred foreground leaves/stones)
   // and a clean, flat Debug View toggle.
@@ -1139,8 +1147,11 @@
     var baseScale = unit.isBoss ? 2.3 : unit.isRecruitable ? 2.0 : 2.05;
     var scale = baseScale * (anim.scalePop || 1.0);
     var sprite = RPG.Render.Sprites.getSprite(unit.spriteKey, unit.palette, pose);
-    var drawW = sprite ? sprite.width * scale : 96;
-    var drawH = sprite ? sprite.height * scale : 104;
+    // (asset pass) PNG overrides are 1.5x the legacy canvas grid (D90) — the
+    // dest rect, and every shadow/ring that derives from it, stays the same.
+    var dens = spriteDensity(sprite);
+    var drawW = sprite ? (sprite.width / dens) * scale : 96;
+    var drawH = sprite ? (sprite.height / dens) * scale : 104;
 
     var isSelected = this.selectedTargetIds.indexOf(unit.id) !== -1;
     var isCandidate = this.targetCandidateIds.indexOf(unit.id) !== -1;
@@ -1338,8 +1349,10 @@
     if (unit.isMonster && unit.alive) {
       y += Math.sin(this.time * 3.2 + 1.4) * 2.8; // hover bob
     }
-    var drawW = sprite ? sprite.width * scale : 88;
-    var drawH = sprite ? sprite.height * scale : 104;
+    // (asset pass) PNG overrides are 1.5x the legacy canvas grid (D90).
+    var dens = spriteDensity(sprite);
+    var drawW = sprite ? (sprite.width / dens) * scale : 88;
+    var drawH = sprite ? (sprite.height / dens) * scale : 104;
 
     // Ground shadow
     ctx.fillStyle = "rgba(4, 6, 10, 0.55)";

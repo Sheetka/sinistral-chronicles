@@ -319,6 +319,14 @@
     var K = kit();
     if (!K) return null;
     var f = frame ? 1 : 0;
+    // (asset pass) The delivered 60x60 exit tile PNG (assets/sprites/entrances)
+    // wins as soon as it has loaded — same EXIT size, same atlas tile rect. The
+    // procedural tile below stays the fallback while the PNG is still loading.
+    var SA = RPG.Render.SpriteAssets;
+    if (SA) {
+      var png = SA.exitImage(surface);
+      if (png) return png;
+    }
     var key = "exit:" + surface + ":" + f;
     if (cache[key]) return cache[key];
     var N = EXIT;
@@ -399,6 +407,15 @@
     var K = kit();
     if (!K || !SIZES[glyph]) return null;
     var f = frame ? 1 : 0;
+    // (asset pass) The delivered gate PNG carries the same SIZES / anchor and
+    // its own baked ground shadow + 1 px ink outline, so it replaces the whole
+    // procedural pass (shadow ellipse + outlined art) once loaded. EMITTERS,
+    // LABEL_TOPS and the live overlays are untouched.
+    var SA = RPG.Render.SpriteAssets;
+    if (SA) {
+      var png = SA.gateImage(glyph, f);
+      if (png) return png;
+    }
     var key = glyph + ":" + f;
     if (cache[key]) return cache[key];
     var art = glyph === "V" ? drawV(f) : glyph === "G" ? drawG(f) : drawD(f);

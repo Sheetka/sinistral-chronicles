@@ -66,6 +66,9 @@ var FILES = [
   // the current modules too: the style-sheet dry run below draws old vs new
   "src/render/gearLayers.js",
   "src/render/sprites.js",
+  // asset pass: the PNG map loads after sprites.js; headless (no Image) the
+  // gate/exit helpers report no loaded PNG, so the procedural art is validated
+  "src/render/spriteAssets.js",
   // E29-L1: landmarkSprites loads BEFORE worldCanvas, like index.html does —
   // worldCanvas derives WORLD_LABEL_TOPS from it at load time
   "src/render/landmarkSprites.js",

@@ -2383,12 +2383,14 @@ button.gather-pill:hover {
 
 /* --- E14: Hero portraits (docs/STYLE_GUIDE.md §3) -------------------------
    D55: 20x20 bust crop of the down-facing sprite, x4 -> 80x80 CSS px.
+   D91 (E29, asset pass): the portrait box is 90x90 — the delivered hero bust
+   PNGs are 90x90 (30x30 crop, x3) and the fallback crop is 18x18, x5 -> 90.
    The brass frame lives HERE, never in the bitmap (a portrait can be
    re-framed anywhere). Tokens only (--surface-2 / --border-hi / --surface). */
 .portrait-frame {
   flex: 0 0 auto;
-  width: 80px;
-  height: 80px;
+  width: 90px;
+  height: 90px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2401,8 +2403,8 @@ button.gather-pill:hover {
 
 .portrait-frame .hero-portrait {
   display: block;
-  width: 80px;
-  height: 80px;
+  width: 90px;
+  height: 90px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }

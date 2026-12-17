@@ -63,6 +63,7 @@ var coreScripts = [
   "src/render/pixelKit.js",
   "src/render/landmarkSprites.js",
   "src/render/gearLayers.js",
+  "src/render/spriteAssets.js",
   "src/render/portraits.js",
   "src/render/canvasScale.js",
   "src/ui/victoryReveal.js",
@@ -436,6 +437,104 @@ assert.strictEqual(typeof LabelCtor.prototype._drawNamePlate, "function", "The _
   assert.strictEqual(gateCalls, 3, "gate() must be asked once per landmark draw");
   LS.exitTile = realExit;
   LS.gate = realGate;
+})();
+
+// 5d. Pixel Edition PNG assets (asset pass): the 109 delivered PNGs under
+// assets/sprites/ are registered once and every registered path EXISTS on disk
+// (a typo would otherwise silently fall back to the procedural art forever).
+(function () {
+  var SA = RPG.Render.SpriteAssets;
+  assert.ok(SA, "spriteAssets.js must be loaded (asset pass)");
+  var O = RPG.Render.SPRITE_OVERRIDES;
+  assert.ok(O && typeof O === "object", "spriteAssets.js registers into RPG.Render.SPRITE_OVERRIDES");
+
+  function disk(rel) { return fs.existsSync(path.join(rootDir, rel)); }
+  var keys = Object.keys(O);
+  assert.strictEqual(keys.length, 136, "72 hero + 12 monster battle + 48 roam aliases + 4 back views must be registered");
+  keys.forEach(function (key) {
+    assert.ok(disk(O[key]), "SPRITE_OVERRIDES[" + key + "] -> " + O[key] + " must exist on disk");
+    assert.strictEqual(O[key].indexOf("assets/sprites/"), 0, "override paths stay relative (file:// safe)");
+  });
+
+  // Hero keys: the filename without .png is the key getOverrideImage() looks up
+  assert.strictEqual(O["dir_hero_kael_down_0"], "assets/sprites/kael/dir_hero_kael_down_0.png", "hero world frame key");
+  assert.strictEqual(O["dir_hero_kael_left_1"], "assets/sprites/kael/dir_hero_kael_left_1.png", "mirrored frame key");
+  assert.strictEqual(O["hero_kael"], "assets/sprites/kael/hero_kael.png", "hero battle idle key");
+  assert.strictEqual(O["hero_bram_hit"], "assets/sprites/bram/hero_bram_hit.png", "hero battle pose key");
+  // Monster keys (+ the four delivered back views; golem / sinistral keep procedural back art)
+  assert.strictEqual(O["mon_wayay"], "assets/sprites/monsters/mon_wayay.png", "monster battle idle key");
+  assert.strictEqual(O["enemy_sinistral_attack"], "assets/sprites/monsters/enemy_sinistral_attack.png", "boss attack key");
+  assert.strictEqual(O["dir_enemy_slime_down_0"], "assets/sprites/monsters/dir_enemy_slime_down_0.png", "roam key");
+  assert.strictEqual(O["dir_enemy_slime_left_1"], "assets/sprites/monsters/dir_enemy_slime_down_0.png", "the single roam frame is aliased to every dir/frame");
+  assert.strictEqual(O["dir_mon_wayay_up_0"], "assets/sprites/monsters/dir_mon_wayay_down_0.png", "companion follower roam aliases too");
+  assert.strictEqual(O["enemy_drake_back"], "assets/sprites/monsters/enemy_drake_back.png", "back view key");
+  assert.strictEqual(O["enemy_golem_back"], undefined, "golem has no back-view PNG (procedural back art stays)");
+
+  // Busts + monster portrait URLs (no SPRITE_OVERRIDES key: used as <img src>)
+  assert.strictEqual(SA.heroBustUrl("hero_kael"), "assets/sprites/kael/hero_kael_bust.png", "lore hero bust URL");
+  assert.strictEqual(SA.heroBustUrl("hero_avatar"), null, "created avatars have no bust PNG");
+  assert.strictEqual(SA.heroBustUrl("npc_villager"), null, "non-hero sprite keys have no bust PNG");
+  assert.strictEqual(SA.monsterUrl("enemy_slime", "back"), "assets/sprites/monsters/enemy_slime_back.png", "monster back portrait URL");
+  assert.strictEqual(SA.monsterUrl("enemy_golem", "back"), null, "golem back view falls back to the canvas crop");
+  assert.strictEqual(SA.monsterUrl("enemy_golem", "front"), "assets/sprites/monsters/enemy_golem.png", "monster front portrait URL");
+  ["kael", "lyra", "torin", "vesper", "soren", "bram"].forEach(function (id) {
+    assert.ok(disk(SA.heroBustUrl("hero_" + id)), id + " bust PNG must exist on disk");
+  });
+
+  // Gates + exit tiles: every PNG exists and the paths follow the handoff map
+  ["V", "G", "D"].forEach(function (glyph) {
+    ["0", "1"].forEach(function (frame) {
+      assert.ok(disk(SA.gateUrl(glyph, frame)), "gate PNG missing: " + SA.gateUrl(glyph, frame));
+    });
+  });
+  assert.strictEqual(SA.gateUrl("V", 1), "assets/sprites/entrances/gate_village_1.png", "V flicker frame path");
+  assert.strictEqual(SA.gateUrl("G", 0), "assets/sprites/entrances/gate_woods_0.png", "G frame 0 path");
+  assert.strictEqual(SA.gateUrl("D", 0), "assets/sprites/entrances/gate_peak_0.png", "D frame 0 path");
+  assert.strictEqual(SA.gateUrl("Z", 0), null, "unknown gate glyph has no PNG");
+  ["village", "woods", "dungeon"].forEach(function (surface) {
+    assert.ok(disk(SA.exitUrl(surface)), "exit tile PNG missing: " + SA.exitUrl(surface));
+  });
+  assert.strictEqual(SA.exitUrl("dungeon"), "assets/sprites/entrances/exit_dungeon_0.png", "dungeon exit tile path");
+  assert.strictEqual(SA.exitUrl("nope"), null, "unknown surface has no exit tile PNG");
+})();
+
+// 5e. PNG-first gate/exit hand-off (effect trace) + 1.5x density contract
+(function () {
+  var SA = RPG.Render.SpriteAssets;
+  var LS = RPG.Render.LandmarkSprites;
+  var fakePng = { complete: true, naturalWidth: 100, naturalHeight: 96, png: "gate" };
+  var realGateImage = SA.gateImage;
+  var realExitImage = SA.exitImage;
+  SA.gateImage = function (glyph, frame) { return glyph === "V" && frame === 1 ? fakePng : null; };
+  SA.exitImage = function (surface) { return surface === "woods" ? fakePng : null; };
+  // the loaded PNG is returned as-is: no second shadow ellipse / ink-outline pass
+  assert.strictEqual(LS.gate("V", 1), fakePng, "a loaded gate PNG is blitted as-is");
+  assert.strictEqual(LS.exitTile("woods", 0), fakePng, "a loaded exit PNG is blitted as-is");
+  // ...and without a ready PNG the call falls through to the procedural art:
+  // a document that refuses to make canvases proves the branch was reached.
+  sandbox.document = { createElement: function () { throw new Error("procedural art built"); } };
+  assert.throws(function () { LS.gate("V", 0); }, /procedural art built/, "without a gate PNG the procedural gate art is built");
+  assert.throws(function () { LS.exitTile("village", 0); }, /procedural art built/, "without an exit PNG the procedural exit tile is built");
+  delete sandbox.document;
+  SA.gateImage = realGateImage;
+  SA.exitImage = realExitImage;
+  assert.strictEqual(SA.gateImage("V", 0), null, "headless: no Image -> no loaded PNG (procedural fallback)");
+  assert.strictEqual(SA.image("assets/sprites/kael/hero_kael.png"), null, "headless image() degrades to null");
+
+  // script order + the 1.5x density helper sprites.js exposes for renderers
+  var html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  var iSp = html.indexOf("src/render/sprites.js");
+  var iSa = html.indexOf("src/render/spriteAssets.js");
+  var iPo = html.indexOf("src/render/portraits.js");
+  var iBc = html.indexOf("src/render/battleCanvas.js");
+  assert.ok(iSp > 0 && iSa > iSp && iPo > iSa && iBc > iSa,
+    "index.html must load sprites.js, then spriteAssets.js, before portraits.js / battleCanvas.js");
+  var spritesSrc = fs.readFileSync(path.join(rootDir, "src/render/sprites.js"), "utf8");
+  assert.ok(spritesSrc.indexOf("OVERRIDE_DENSITY = 1.5") !== -1 && spritesSrc.indexOf("function pixelDensity") !== -1,
+    "sprites.js must report the 1.5x PNG density (pixelDensity)");
+  var battleSrc = fs.readFileSync(path.join(rootDir, "src/render/battleCanvas.js"), "utf8");
+  var densUses = battleSrc.split("/ dens) * scale").length - 1;
+  assert.strictEqual(densUses, 4, "battleCanvas must divide both battle sprite dest rects (w + h, heroes + monsters) by the PNG density");
 })();
 
 // 6. Verify enriched combat spell VFX events
@@ -875,24 +974,43 @@ var Portraits = RPG.Render && RPG.Render.Portraits;
 assert.ok(Portraits && typeof Portraits.heroPortraitHtml === "function" && typeof Portraits.monsterPortraitHtml === "function", "RPG.Render.Portraits must expose heroPortraitHtml + monsterPortraitHtml");
 assert.strictEqual(typeof Portraits.heroPortraitUrl, "function", "heroPortraitUrl should be exported for non-HTML callers");
 assert.strictEqual(typeof Portraits.monsterPortraitUrl, "function", "monsterPortraitUrl should be exported for non-HTML callers");
-// D55 contract (field-by-field: the object comes from the vm realm)
+// D55 contract (field-by-field: the object comes from the vm realm).
+// D91 (asset pass): the box is 90x90 — the fallback crop is 18x18, x5 -> 90.
 assert.strictEqual(Portraits.BUST.srcW, 32, "D55: the world hero sprite is 32 wide");
 assert.strictEqual(Portraits.BUST.srcH, 40, "D55: the world hero sprite is 40 tall");
-assert.strictEqual(Portraits.BUST.crop, 20, "D55: the bust is a 20x20 block");
-assert.strictEqual(Portraits.BUST.offsetX, 6, "D55: top-CENTRE -> (32 - 20) / 2 = 6");
+assert.strictEqual(Portraits.BUST.crop, 18, "D91: the fallback bust is an 18x18 block");
+assert.strictEqual(Portraits.BUST.offsetX, 7, "D91: top-CENTRE -> (32 - 18) / 2 = 7");
 assert.strictEqual(Portraits.BUST.offsetY, 0, "D55: the bust starts on row 0");
-assert.strictEqual(Portraits.BUST.scale, 4, "D55: nearest-neighbour x4");
-assert.strictEqual(Portraits.BUST.out, 80, "D55: 80x80 CSS px");
+assert.strictEqual(Portraits.BUST.scale, 5, "D91: nearest-neighbour x5");
+assert.strictEqual(Portraits.BUST.out, 90, "D91: 90x90 CSS px");
 assert.strictEqual(Portraits.BUST.crop * Portraits.BUST.scale, Portraits.BUST.out, "crop x scale must equal the output size");
 
-// Headless (no canvas/DOM in this sandbox): every helper degrades to ""
+// Headless (no canvas/DOM in this sandbox). Asset pass: lore heroes and the six
+// monster species resolve to a delivered PNG URL — <img src> needs no canvas, so
+// the portrait works over file:// (where a PNG-backed sprite canvas is tainted).
 var portraitParty = RPG.Engine.Party.createInitialPartyState();
-assert.strictEqual(Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty), "", "without a document/canvas the hero portrait degrades to an empty string");
-assert.strictEqual(Portraits.monsterPortraitHtml({ spriteKey: "mon_wayay", name: "Wayay" }, "front"), "", "without a document/canvas the monster portrait degrades to an empty string");
+var kaelBustHtml = Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty);
+assert.strictEqual(kaelBustHtml,
+  '<img class="hero-portrait" src="assets/sprites/kael/hero_kael_bust.png" alt="Kael" />',
+  "Kael's portrait is the delivered 90x90 bust PNG (no canvas, file:// safe)");
+assert.strictEqual(Portraits.monsterPortraitHtml({ spriteKey: "mon_wayay", name: "Wayay" }, "front"),
+  '<img class="monster-portrait" src="assets/sprites/monsters/mon_wayay.png" alt="Wayay" />',
+  "a delivered monster PNG is the portrait URL (no canvas)");
+assert.strictEqual(Portraits.monsterPortraitHtml({ spriteKey: "mon_wayay", name: "Wayay" }, "back"),
+  '<img class="monster-portrait" src="assets/sprites/monsters/mon_wayay_back.png" alt="Wayay" />',
+  "the back view uses the delivered _back PNG");
+// Headless canvas fallback (no document): created avatars + golem back view -> ""
+var customAvatar = {
+  id: "custom_1", name: "Wren", role: "Vanguard", level: 1, spriteKey: "hero_avatar",
+  equipment: { weapon: null, armor: null, accessory: null },
+  palette: { hair: "#6b4a2f", cloak: "#3b2a4a", armor: "#4b5563", accent: "#c9a25e", archetype: "vanguard", body: "body_a", skin: "#d9b08c" }
+};
+assert.strictEqual(Portraits.heroPortraitHtml(customAvatar, portraitParty), "", "without a document/canvas a created avatar's crop degrades to an empty string");
+assert.strictEqual(Portraits.monsterPortraitHtml({ spriteKey: "enemy_golem", name: "Ossuary Behemoth" }, "back"), "", "a species without a back PNG degrades to an empty string headless");
 assert.strictEqual(Portraits.heroPortraitHtml(null, portraitParty), "", "a missing hero must not throw");
 assert.strictEqual(Portraits.monsterPortraitHtml(null, "front"), "", "a missing species must not throw");
 
-// Stub canvas + sprite layer: geometry, x4 nearest-neighbour, data-URL string cache
+// Stub canvas + sprite layer: fallback crop geometry, nearest-neighbour, cache
 (function () {
   var draws = [];
   var spriteCalls = [];
@@ -937,49 +1055,58 @@ assert.strictEqual(Portraits.monsterPortraitHtml(null, "front"), "", "a missing 
     }
   };
   Portraits.clearCache();
-  var html = Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty);
+  // Created avatars (no bust PNG): the D55/D91 crop of the down-facing sprite
+  var html = Portraits.heroPortraitHtml(customAvatar, portraitParty);
   assert.ok(html.indexOf('<img class="hero-portrait"') === 0, "heroPortraitHtml renders an <img class=\"hero-portrait\"> (the frame is CSS)");
   assert.ok(html.indexOf("data:image/png;base64,PORTRAIT") !== -1, "the <img> src is the cropped data URL");
   assert.ok(html.indexOf("alt=\"") !== -1, "the portrait <img> carries an alt");
   assert.strictEqual(spriteCalls.length, 1, "the down-facing world sprite is the only sprite lookup");
+  assert.strictEqual(spriteCalls[0].spriteKey, "hero_avatar", "a created avatar keeps its own procedural sprite key");
   assert.strictEqual(spriteCalls[0].dir, "down", "D55: the bust is cropped from the DOWN-facing sprite");
   assert.strictEqual(spriteCalls[0].frame, 0, "the idle frame is the bust source");
-  var kaelGearUid = portraitParty.roster.kael.equipment.weapon;
-  var kaelGearId = null;
-  (portraitParty.inventory || []).forEach(function (it) {
-    if (it && it.uid === kaelGearUid) kaelGearId = it.gearId;
-  });
-  assert.ok(!!kaelGearId && !!spriteCalls[0].palette, "Kael's default weapon resolves to an inventory gear id");
-  assert.strictEqual(spriteCalls[0].palette.gearWeapon, kaelGearId, "the palette comes from Avatar.getHeroVisual (equipped gear id included)");
   assert.strictEqual(draws.length, 1, "one drawImage per portrait");
   assert.strictEqual(draws[0].smoothing, false, "nearest-neighbour: imageSmoothingEnabled must be false");
-  assert.deepStrictEqual(draws[0].args.slice(0, 4), [6, 0, 20, 20], "D55 source rect = top-centre 20x20 block (x=6, y=0, w=20, h=20)");
-  assert.deepStrictEqual(draws[0].args.slice(4, 8), [0, 0, 80, 80], "D55 destination = 80x80 at the origin");
-  assert.strictEqual(made, 1, "exactly one 80x80 portrait canvas is created");
+  assert.deepStrictEqual(draws[0].args.slice(0, 4), [7, 0, 18, 18], "D91 fallback source rect = top-centre 18x18 block (x=7, y=0, w=18, h=18)");
+  assert.deepStrictEqual(draws[0].args.slice(4, 8), [0, 0, 90, 90], "D91 destination = 90x90 at the origin");
+  assert.strictEqual(made, 1, "exactly one 90x90 portrait canvas is created");
 
   // Cached as a data-URL STRING: a repeat render makes no canvas / sprite / draw call
   draws = [];
-  var htmlAgain = Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty);
+  var htmlAgain = Portraits.heroPortraitHtml(customAvatar, portraitParty);
   assert.strictEqual(htmlAgain, html, "a repeated hero portrait reuses the cached data URL");
   assert.strictEqual(draws.length, 0, "a cache hit must not redraw");
   assert.strictEqual(made, 1, "a cache hit must not create another canvas");
 
-  // A different look (no gear) is a different cache key -> its own bust
-  var bareHero = { id: "kael", name: "Kael", role: "Vanguard", level: 1, equipment: { weapon: null, armor: null, accessory: null } };
-  var bareHtml = Portraits.heroPortraitHtml(bareHero, portraitParty);
-  assert.ok(bareHtml && bareHtml !== html, "a gear-less look must produce its own portrait, not the cached geared one");
-  assert.strictEqual(spriteCalls.length, 2, "the gear-less look triggers one more sprite build");
+  // A different look is a different cache key -> its own bust
+  var bareAvatar = JSON.parse(JSON.stringify(customAvatar));
+  bareAvatar.palette.hair = "#c9a25e";
+  var bareHtml = Portraits.heroPortraitHtml(bareAvatar, portraitParty);
+  assert.ok(bareHtml && bareHtml !== html, "a different look must produce its own portrait, not the cached one");
+  assert.strictEqual(spriteCalls.length, 2, "the different look triggers one more sprite build");
 
-  // Monster portraits (D58): view picks the sprite, cached per sprite + view
+  // Lore heroes never touch the canvas: their portrait is the bust PNG URL,
+  // with or without cache (a PNG bust cannot follow gear / palette changes).
+  var madeBefore = made;
+  var realKaelHtml = Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty);
+  assert.strictEqual(realKaelHtml, kaelBustHtml, "Kael's portrait stays the bust PNG with a canvas available");
+  assert.strictEqual(spriteCalls.length, 2, "a bust PNG portrait makes no sprite lookup");
+  assert.strictEqual(made, madeBefore, "a bust PNG portrait creates no canvas");
+
+  // Monster portraits (D58): delivered PNGs by URL, canvas crop for the rest
   var species = { spriteKey: "mon_wayay", name: "Wayay" };
   var monHtml = Portraits.monsterPortraitHtml(species, "front");
-  assert.ok(monHtml.indexOf('<img class="monster-portrait"') === 0 && monHtml.indexOf("MONfront") !== -1, "monsterPortraitHtml renders the front-view monster portrait");
-  assert.strictEqual(spriteCalls[spriteCalls.length - 1].view, "front", "the requested view reaches Sprites.getSprite");
-  assert.strictEqual(Portraits.monsterPortraitHtml(species, "front"), monHtml, "monster portraits are cached per sprite + view");
-  assert.strictEqual(spriteCalls.length, 3, "a cached monster portrait makes no new sprite lookup");
+  assert.strictEqual(monHtml, '<img class="monster-portrait" src="assets/sprites/monsters/mon_wayay.png" alt="Wayay" />', "the front monster portrait is the delivered PNG URL");
+  assert.strictEqual(spriteCalls.length, 2, "a PNG monster portrait makes no sprite lookup");
   var monBack = Portraits.monsterPortraitHtml(species, "back");
-  assert.ok(monBack.indexOf("MONback") !== -1 && monBack !== monHtml, "front and back views are separate cache entries");
-  assert.strictEqual(spriteCalls.length, 4, "the back view triggers its own sprite lookup");
+  assert.ok(monBack.indexOf("mon_wayay_back.png") !== -1 && monBack !== monHtml, "front and back views use their own PNG");
+  // A species with no back PNG (golem) still goes through the canvas crop
+  var golem = { spriteKey: "enemy_golem", name: "Ossuary Behemoth" };
+  var golemBack = Portraits.monsterPortraitHtml(golem, "back");
+  assert.ok(golemBack.indexOf('<img class="monster-portrait"') === 0 && golemBack.indexOf("MONback") !== -1, "a species without a back PNG uses the canvas crop");
+  assert.strictEqual(spriteCalls[spriteCalls.length - 1].view, "back", "the requested view reaches Sprites.getSprite");
+  assert.strictEqual(spriteCalls.length, 3, "the golem back view triggers one sprite lookup");
+  assert.strictEqual(Portraits.monsterPortraitHtml(golem, "back"), golemBack, "canvas monster portraits stay cached per sprite + view");
+  assert.strictEqual(spriteCalls.length, 3, "a cached monster portrait makes no new sprite lookup");
 
   // Tainted canvas: toDataURL throws -> "" (never a crash, nothing cached)
   var realCreate = sandbox.document.createElement;
@@ -989,11 +1116,14 @@ assert.strictEqual(Portraits.monsterPortraitHtml(null, "front"), "", "a missing 
     return c;
   };
   Portraits.clearCache();
-  assert.strictEqual(Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty), "", "a tainted canvas degrades to an empty hero portrait");
+  assert.strictEqual(Portraits.heroPortraitHtml(customAvatar, portraitParty), "", "a tainted canvas degrades to an empty hero portrait");
   RPG.Render.Sprites.getSprite = function () {
     return { width: 56, height: 60, toDataURL: function () { throw new Error("tainted sprite canvas"); } };
   };
-  assert.strictEqual(Portraits.monsterPortraitHtml(species, "front"), "", "a tainted canvas degrades to an empty monster portrait");
+  assert.strictEqual(Portraits.monsterPortraitHtml(golem, "back"), "", "a tainted canvas degrades to an empty monster portrait");
+  // ...while the PNG portraits keep working: they never touch a canvas
+  assert.strictEqual(Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty), kaelBustHtml, "the bust PNG is immune to canvas taint (file:// safe)");
+  assert.strictEqual(Portraits.monsterPortraitHtml(species, "front"), monHtml, "the monster PNG portrait is immune to canvas taint");
 
   // Restore the sandbox for the remaining blocks
   Portraits.clearCache();
