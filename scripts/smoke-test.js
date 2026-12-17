@@ -50,6 +50,7 @@ var coreScripts = [
   "src/data/monsters.js",
   "src/data/enemies.js",
   "src/data/worldMaps.js",
+  "src/data/caveTables.js",
   "src/data/lore.js",
   "src/data/characterParts.js",
   "src/engine/rng.js",
@@ -57,6 +58,7 @@ var coreScripts = [
   "src/engine/avatar.js",
   "src/engine/party.js",
   "src/engine/runState.js",
+  "src/engine/mapGen.js",
   "src/engine/lifeSkills.js",
   "src/engine/achievements.js",
   "src/engine/battleEngine.js",
@@ -3243,9 +3245,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 56,
-      "E35-L3 + E36 + E3-B: index.html carries 56 <script src> tags (54 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts and runState.js + the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 57, "E35-L3 + E36 + E3-B: 56 script tags + styles.css = 57 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 58,
+      "E35-L3 + E36 + E3-B + E4: index.html carries 58 <script src> tags (56 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts, runState.js + mapGen.js + caveTables.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 59, "E35-L3 + E36 + E3-B + E4: 58 script tags + styles.css = 59 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4526,6 +4528,240 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var worldSrc23 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
     assert.ok(worldSrc23.indexOf('prt.kind === "rift"') !== -1, "E3-B: worldEngine recognises kind: \"rift\" portals");
     assert.ok(worldSrc23.indexOf('type: open ? "rift_gate" : "rift_sealed"') !== -1, "E3-B: the rift event type flips on campaignComplete");
+  })
+
+  .then(function () {
+    // 24. E4 — the Phenomenon floor generator (src/data/caveTables.js + src/engine/mapGen.js)
+    // + the runtime map lookup in worldEngine (E4 ships no visible change: no version bump).
+    var CAVE24 = RPG.Data.CAVE_TABLES;
+    var MG24 = RPG.Engine.MapGen;
+    assert.ok(CAVE24 && typeof CAVE24 === "object", "E4: RPG.Data.CAVE_TABLES ships in src/data/caveTables.js");
+    assert.ok(MG24 && typeof MG24.buildMap === "function" && typeof MG24.validate === "function",
+      "E4: RPG.Engine.MapGen is exported by src/engine/mapGen.js");
+    assert.strictEqual(CAVE24.blockFloors, 10, "E4/E5: one block is 10 floors (the first slice)");
+    assert.strictEqual(CAVE24.floorNames.length, 10, "E4: every floor of the block has a name");
+    assert.ok(CAVE24.cols === 24 && CAVE24.rows === 14, "E4: the floor size comes from the table (24 x 14)");
+
+    // Tables that must stay consistent: every loot id exists, red and blue never overlap
+    // (main.js tells a Blue treasure from run loot by its id list alone).
+    var red24 = CAVE24.redLootPool, blue24 = CAVE24.blueLoot;
+    red24.forEach(function (id) {
+      assert.ok((RPG.Data.GEAR && RPG.Data.GEAR[id]) || (RPG.Data.ITEMS && RPG.Data.ITEMS[id]),
+        "E4/E5: redLootPool id '" + id + "' exists in GEAR or ITEMS");
+    });
+    blue24.forEach(function (id) {
+      assert.ok(RPG.Data.GEAR && RPG.Data.GEAR[id], "E4/E5: blueLoot id '" + id + "' is a real GEAR piece");
+      assert.strictEqual(red24.indexOf(id), -1, "E4/E5: '" + id + "' is never in the run-only red pool");
+    });
+    assert.strictEqual(blue24.length, 10, "E5: one blue treasure per floor");
+    ["floor", "chest", "battle"].forEach(function (k) {
+      assert.ok(typeof CAVE24.score[k] === "number" && CAVE24.score[k] > 0, "E5: score." + k + " is a positive number");
+    });
+
+    // Every floor of every sampled seed: the existing map shape, the dungeon glyph legend,
+    // the spawn walkable, the exit reachable, chests usable, monsters on floor tiles.
+    var dungeonLegend24 = RPG.Data.INSTANCES.instance_tower.grid.join("");
+    ["#", "_", "E"].forEach(function (g) {
+      assert.ok(dungeonLegend24.indexOf(g) !== -1, "E4: glyph '" + g + "' is already drawn by the dungeon theme (instance_tower)");
+    });
+    var seeds24 = ["phenomenon-abc12345", "phenomenon-00000001", "phenomenon-deadbeef"];
+    var floorsChecked24 = 0;
+    seeds24.forEach(function (seed) {
+      for (var f = 1; f <= 10; f++) {
+        var map24 = MG24.buildMap({ seed: seed, depth: 1, floor: f });
+        floorsChecked24 += 1;
+        assert.ok(map24, "E4: buildMap returns a map (" + seed + " floor " + f + ")");
+        assert.strictEqual(map24.id, "phenomenon_d1_f" + f, "E4: the map id names depth + floor");
+        assert.strictEqual(map24.kind, "dungeon", "E4: generated floors are kind dungeon");
+        assert.strictEqual(map24.theme, "dungeon", "E4: generated floors use the dungeon theme");
+        assert.strictEqual(map24.generated, true, "E4: generated maps are flagged generated");
+        assert.strictEqual(map24.tileSize, 40, "E4: generated floors carry tileSize 40");
+        assert.strictEqual(map24.grid.length, map24.rows, "E4: grid rows === rows (" + seed + " " + f + ")");
+        map24.grid.forEach(function (row, idx) {
+          assert.strictEqual(row.length, map24.cols, "E4: grid row " + idx + " length === cols (" + seed + " " + f + ")");
+        });
+        assert.strictEqual(map24.grid[map24.spawn.ty].charAt(map24.spawn.tx), "_", "E4: the spawn is a floor tile");
+        assert.strictEqual(map24.grid[map24.exit.ty].charAt(map24.exit.tx), "E", "E4: the exit coordinate holds the 'E' stairs");
+        var v24 = MG24.validate(map24);
+        assert.strictEqual(v24.ok, true, "E4: validate() passes (" + seed + " floor " + f + "): " + v24.errors.join("; "));
+        assert.ok(MG24.reachableTiles(map24).seen[map24.exit.tx + "," + map24.exit.ty], "E4: the exit is reachable from the spawn");
+        assert.ok(map24.monsters.length === CAVE24.encounters[f].monsters, "E4: the floor's monster count comes from the table");
+        assert.ok(map24.objects.length >= CAVE24.redChests, "E4: every floor carries its red chests");
+        assert.strictEqual(map24.returnOverworldPos.tx, 13, "E4: exiting the run returns beside the north gate (tx)");
+        assert.strictEqual(map24.returnOverworldPos.ty, 1, "E4: exiting the run returns beside the north gate (ty)");
+      }
+    });
+    assert.strictEqual(floorsChecked24, 30, "E4: 3 seeds x 10 floors generated");
+    // Blue chests only on the blueChestFloors, exactly one treasure each, and a claimed
+    // treasure (meta.phenomenon.blueFound) is never offered again on the same seed.
+    for (var bf24 = 1; bf24 <= 10; bf24++) {
+      var bMap24 = MG24.buildMap({ seed: "phenomenon-abc12345", depth: 1, floor: bf24 });
+      var blues24 = bMap24.objects.filter(function (o) { return o.tier === "blue"; });
+      var wantBlue24 = CAVE24.blueChestFloors.indexOf(bf24) !== -1 ? 1 : 0;
+      assert.strictEqual(blues24.length, wantBlue24, "E5: blue chest count on floor " + bf24);
+      if (blues24.length) {
+        assert.strictEqual(blues24[0].loot[0], blue24[bf24 - 1], "E5: floor " + bf24 + " holds its own blue treasure");
+        assert.ok(blues24[0].blueKey && blues24[0].id.indexOf("_blue") !== -1, "E5: the blue chest carries its claim key");
+        var claimedArg24 = {};
+        claimedArg24[blues24[0].blueKey] = true;
+        var bMap24b = MG24.buildMap({ seed: "phenomenon-abc12345", depth: 1, floor: bf24, claimedBlue: claimedArg24 });
+        assert.strictEqual(bMap24b.objects.filter(function (o) { return o.tier === "blue"; }).length, 0,
+          "E5: an already-claimed blue treasure is not offered again");
+      }
+    }
+    // Floor 10 ends on ONE stationary Hollow Sovereign beside the stairs.
+    var bossMap24 = MG24.buildMap({ seed: "phenomenon-abc12345", depth: 1, floor: 10 });
+    var bosses24 = bossMap24.monsters.filter(function (m) { return m.stationary; });
+    assert.strictEqual(bosses24.length, 1, "E5: floor 10 carries exactly one stationary boss");
+    assert.strictEqual(bosses24[0].label, "Hollow Sovereign", "E5: the floor-10 boss is the Hollow Sovereign");
+    assert.strictEqual(bosses24[0].encounterId, "sinistral_throne", "E5: the boss fights in the sinistral_throne encounter");
+
+    // Seed determinism: same seed -> identical map; a different seed -> a different map.
+    var sameA24 = MG24.buildMap({ seed: "phenomenon-abc12345", depth: 1, floor: 4 });
+    var sameB24 = MG24.buildMap({ seed: "phenomenon-abc12345", depth: 1, floor: 4 });
+    assert.strictEqual(JSON.stringify(sameA24), JSON.stringify(sameB24), "E4: the same seed rebuilds an identical floor");
+    var diffCount24 = 0;
+    for (var ds24 = 0; ds24 < 12; ds24++) {
+      var gA24 = MG24.buildMap({ seed: "phenomenon-seed" + ds24, depth: 1, floor: 1 });
+      var gB24 = MG24.buildMap({ seed: "phenomenon-other" + ds24, depth: 1, floor: 1 });
+      if (JSON.stringify(gA24.grid) !== JSON.stringify(gB24.grid)) diffCount24 += 1;
+    }
+    assert.ok(diffCount24 >= 10, "E4: different seeds give different floors (" + diffCount24 + "/12 differed)");
+
+    // The generator never touches the global RPG.Rand stream (its own private mulberry32),
+    // so a campaign roll sequence is the same with or without a floor generated in between.
+    var Rand24 = RPG.Rand;
+    Rand24.seed("e4-stream-check");
+    var stream1 = Rand24.next(), stream2 = Rand24.next(), stream3 = Rand24.next();
+    Rand24.seed("e4-stream-check");
+    var s1 = Rand24.next();
+    MG24.buildMap({ seed: "phenomenon-abc12345", depth: 1, floor: 5 });
+    MG24.rngFor("phenomenon-abc12345", 1, 5, 0)();
+    var s2 = Rand24.next(), s3 = Rand24.next();
+    assert.strictEqual(s1, stream1, "E4: generating a floor does not shift the global RNG (first roll)");
+    assert.strictEqual(s2, stream2, "E4: generating a floor does not shift the global RNG (second roll)");
+    assert.strictEqual(s3, stream3, "E4: generating a floor does not shift the global RNG (third roll)");
+    Rand24.unseed();
+
+    // validate() actually catches a broken map (our own guard is a real guard).
+    var bad24 = JSON.parse(JSON.stringify(sameA24));
+    bad24.grid[0] = bad24.grid[0].slice(1);
+    assert.strictEqual(MG24.validate(bad24).ok, false, "E4: validate() rejects a row whose length !== cols");
+    var noExit24 = JSON.parse(JSON.stringify(sameA24));
+    noExit24.grid = noExit24.grid.map(function (row) { return row.split("E").join("_"); });
+    noExit24.exit = null;
+    assert.strictEqual(MG24.validate(noExit24).ok, false, "E4: validate() rejects a floor without an exit");
+
+    // index.html wiring: caveTables.js after worldMaps.js, mapGen.js after runState.js.
+    var html24 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html24.indexOf('src="src/data/caveTables.js?v=') !== -1, "E4: index.html loads src/data/caveTables.js");
+    assert.ok(html24.indexOf('src="src/engine/mapGen.js?v=') !== -1, "E4: index.html loads src/engine/mapGen.js");
+    assert.ok(html24.indexOf('src="src/data/caveTables.js?v=') > html24.indexOf('src="src/data/worldMaps.js?v='),
+      "E4: caveTables.js loads after worldMaps.js");
+    assert.ok(html24.indexOf('src="src/engine/mapGen.js?v=') > html24.indexOf('src="src/engine/runState.js?v='),
+      "E4: mapGen.js loads after runState.js (and before worldEngine.js)");
+    assert.ok(html24.indexOf('src="src/engine/mapGen.js?v=') < html24.indexOf('src="src/engine/worldEngine.js?v='),
+      "E4: mapGen.js loads before worldEngine.js");
+    // worldEngine runtime map lookup: a registered generated floor plays through the same
+    // enterInstance() path as an authored instance (monsters, objects, spawn, stairs).
+    var Party24 = RPG.Engine.Party;
+    var wE4 = new RPG.Engine.TileWorldEngine(Party24.createRunParty());
+    var gen24 = MG24.buildMap({ seed: "phenomenon-abc12345", depth: 1, floor: 2 });
+    assert.strictEqual(wE4.registerMap(gen24), true, "E4: registerMap() stores a generated floor");
+    assert.strictEqual(wE4.registerMap(null), false, "E4: registerMap() ignores junk");
+    assert.strictEqual(wE4._resolveMap("instance_tower"), RPG.Data.INSTANCES.instance_tower, "E4: authored instances still resolve first");
+    assert.strictEqual(wE4._resolveMap("nope"), null, "E4: an unknown map id resolves to null");
+    assert.strictEqual(wE4.enterInstance(gen24.id), true, "E4: enterInstance() resolves a registered generated floor");
+    assert.strictEqual(wE4.areaType, "instance", "E4: a generated floor is an instance area");
+    assert.strictEqual(wE4.currentInstanceId, gen24.id, "E4: the generated floor becomes the current instance");
+    assert.strictEqual(wE4.currentMap, gen24, "E4: the generated map object is the current map");
+    assert.strictEqual(wE4.getLeader().tx, gen24.spawn.tx, "E4: the party spawns on the floor's spawn tile (tx)");
+    assert.strictEqual(wE4.getLeader().ty, gen24.spawn.ty, "E4: the party spawns on the floor's spawn tile (ty)");
+    assert.strictEqual(wE4.monsters.length, gen24.monsters.length, "E4: the floor's roaming monsters are live");
+    assert.ok(wE4.monsters.every(function (m) { return m.defeated === false; }), "E4: every monster starts undefeated");
+    assert.strictEqual(wE4.objects.length, gen24.objects.length, "E4: the floor's chests are live objects");
+    assert.strictEqual(wE4.objects.filter(function (o) { return o.tier === "blue"; }).length, 1, "E5: the blue chest keeps its tier through enterInstance");
+    assert.strictEqual(wE4.isTileWalkable(gen24.exit.tx, gen24.exit.ty), true, "E4: the stairs tile ('E') is walkable");
+    assert.strictEqual((wE4.partyState.stats.areasVisited || []).indexOf("instance:" + gen24.id), -1,
+      "E4/E36: a generated floor never counts as an authored area (Alefia Explorer stays 4 areas)");
+
+    // Chest through the shared E24 interact: gear -> inventory, consumable -> bag, tier on the event.
+    var chest24 = wE4.objects.filter(function (o) { return o.kind === "chest" && o.tier === "red"; })[0];
+    assert.ok(chest24, "E4: the floor carries a red chest to open");
+    var reach24 = MG24.reachableTiles(gen24);
+    var stand24 = null;
+    [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (d) {
+      if (stand24) return;
+      if (!reach24.seen[(chest24.tx + d[0]) + "," + (chest24.ty + d[1])]) return;
+      var facing = d[0] > 0 ? "left" : d[0] < 0 ? "right" : d[1] > 0 ? "up" : "down";
+      stand24 = { tx: chest24.tx + d[0], ty: chest24.ty + d[1], facing: facing };
+    });
+    assert.ok(stand24, "E4: the chest has a reachable side tile (D82)");
+    wE4._initPartyChain(stand24.tx, stand24.ty, stand24.facing);
+    var invBefore24 = wE4.partyState.inventory.length;
+    var lootId24 = chest24.loot[0];
+    var evChest24 = wE4.interact();
+    assert.ok(evChest24 && evChest24.type === "chest_open", "E4/E5: the generated chest opens through the shared E24 interact");
+    assert.strictEqual(evChest24.tier, "red", "E5: chest_open carries the red tier");
+    assert.strictEqual(evChest24.blueKey, null, "E5: a red chest has no blue claim key");
+    if (RPG.Data.GEAR[lootId24]) {
+      assert.strictEqual(wE4.partyState.inventory.length, invBefore24 + 1, "E5: gear loot lands in the party inventory");
+    } else {
+      assert.strictEqual(wE4.partyState.bag[lootId24], 1, "E5: consumable loot lands in the party bag");
+    }
+    var againChest24 = wE4.interact();
+    assert.ok(againChest24 && againChest24.type === "chest_empty", "E4: an opened generated chest is empty the second time");
+
+    // The 'E' stairs on a generated floor: run_stairs, never the overworld bounce.
+    var ldr24 = wE4.getLeader();
+    ldr24.tx = gen24.exit.tx;
+    ldr24.ty = gen24.exit.ty;
+    ldr24.prevTx = ldr24.tx;
+    ldr24.prevTy = ldr24.ty;
+    var stairEv24 = wE4._onStepComplete();
+    assert.ok(stairEv24 && stairEv24.type === "run_stairs", "E4: stepping onto a generated 'E' answers run_stairs");
+    assert.strictEqual(stairEv24.floor, 2, "E4: run_stairs names the floor the party is leaving");
+    assert.strictEqual(wE4.areaType, "instance", "E4: run_stairs never bounces to the overworld");
+    assert.strictEqual(wE4.currentInstanceId, gen24.id, "E4: run_stairs keeps the floor current (main.js decides the next move)");
+    // The authored dungeon is untouched: its 'E' still leaves to the overworld.
+    assert.strictEqual(wE4.enterInstance("instance_tower"), true, "E4: authored instances still enter normally");
+    var tldr24 = wE4.getLeader();
+    tldr24.tx = 10;
+    tldr24.ty = 11;
+    assert.strictEqual(wE4.getTileChar(10, 11), "E", "E4: the authored tower exit tile is the same glyph");
+    var towerExit24 = wE4._onStepComplete();
+    assert.ok(towerExit24 && towerExit24.type === "exit_instance" && wE4.areaType === "overworld",
+      "E4: an authored instance's 'E' still exits to the overworld (no run_stairs there)");
+
+    // restore(): a saved generated floor resolves once its map is registered, and falls
+    // back to the overworld (never a throw) when it is not.
+    var gen24r = MG24.buildMap({ seed: "phenomenon-abc12345", depth: 1, floor: 3 });
+    var snap24 = {
+      areaType: "instance",
+      currentInstanceId: gen24r.id,
+      leader: { tx: gen24r.spawn.tx, ty: gen24r.spawn.ty, facing: "down" },
+      overworldReturnPos: { tx: 13, ty: 1 },
+      defeatedMonstersByInstance: {},
+      openedChestsByInstance: {}
+    };
+    var wE4b = new RPG.Engine.TileWorldEngine(Party24.createRunParty());
+    wE4b.registerMap(gen24r);
+    assert.strictEqual(wE4b.restore(snap24), true, "E4: restore() accepts a generated-floor snapshot");
+    assert.strictEqual(wE4b.currentInstanceId, gen24r.id, "E4: restore() re-enters a registered generated floor");
+    assert.strictEqual(wE4b.currentMap.generated, true, "E4: the restored map is the generated floor");
+    var wE4c = new RPG.Engine.TileWorldEngine(Party24.createRunParty());
+    assert.strictEqual(wE4c.restore(snap24), true, "E4: restore() never throws on an unregistered generated floor");
+    assert.strictEqual(wE4c.areaType, "overworld", "E4: an unregistered generated floor falls back to the overworld safely");
+
+    // The renderer draws the Red / Blue chest tier ring (worldCanvas objects pass-through).
+    var wcSrc24 = fs.readFileSync(path.join(rootDir, "src", "render", "worldCanvas.js"), "utf8");
+    assert.ok(wcSrc24.indexOf("tier: obj.tier") !== -1, "E5: worldCanvas passes each chest's tier to _drawObjectProp");
+    assert.ok(wcSrc24.indexOf('tier === "blue"') !== -1, "E5: worldCanvas draws the blue-chest ring");
+    var weSrc24 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
+    assert.ok(weSrc24.indexOf("this.generatedMaps = {}") !== -1, "E4: worldEngine carries the runtime generated-map registry");
+    assert.ok(weSrc24.indexOf("TileWorldEngine.prototype.registerMap") !== -1 && weSrc24.indexOf("TileWorldEngine.prototype._resolveMap") !== -1,
+      "E4: worldEngine exposes registerMap / _resolveMap");
+    assert.ok(weSrc24.indexOf('type: "run_stairs"') !== -1, "E4: worldEngine answers the generated 'E' with run_stairs");
   })
 
   .then(function () {

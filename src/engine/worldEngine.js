@@ -13,6 +13,10 @@
     this.areaType = "overworld"; // "overworld" | "instance"
     this.currentInstanceId = null;
     this.currentMap = RPG.Data.OVERWORLD_MAP;
+    // E4 — runtime map registry: generated Phenomenon floors (RPG.Engine.MapGen) live here
+    // beside the authored RPG.Data.INSTANCES. Transient: the same seed/depth/floor rebuilds
+    // the same floor (main.js re-registers it on every run enter / resume).
+    this.generatedMaps = {};
     // E36 (D151): a brand-new world starts on the overworld — mark it visited right away
     // (enterOverworld() below marks it on every later return).
     if (RPG.Engine.Achievements) RPG.Engine.Achievements.markArea(this.partyState, "overworld:");
@@ -276,15 +280,29 @@
     this._addLog("Returned to " + this.currentMap.name + " (Overworld).", "round");
   };
 
+  // E4 — map lookup: authored instances first, then the runtime registry of generated floors.
+  TileWorldEngine.prototype._resolveMap = function (instanceId) {
+    if (!instanceId) return null;
+    return RPG.Data.INSTANCES[instanceId] || this.generatedMaps[instanceId] || null;
+  };
+
+  // E4 — register a generated floor (main.js does this before enterInstance(map.id)).
+  TileWorldEngine.prototype.registerMap = function (map) {
+    if (!map || !map.id) return false;
+    this.generatedMaps[map.id] = map;
+    return true;
+  };
+
   TileWorldEngine.prototype.enterInstance = function (instanceId) {
-    var inst = RPG.Data.INSTANCES[instanceId];
+    var inst = this._resolveMap(instanceId);
     if (!inst) return false;
 
     this.areaType = "instance";
     this.currentInstanceId = instanceId;
     this.currentMap = inst;
-    // E36 (D151): the visited-areas counter for the Alefia Explorer trophy.
-    if (RPG.Engine.Achievements) RPG.Engine.Achievements.markArea(this.partyState, "instance:" + instanceId);
+    // E36 (D151): the visited-areas counter for the Alefia Explorer trophy. A generated floor
+    // (E4) is not an authored area — it never counts toward "visit every area of Alefia".
+    if (RPG.Engine.Achievements && !inst.generated) RPG.Engine.Achievements.markArea(this.partyState, "instance:" + instanceId);
     this.overworldReturnPos = {
       tx: inst.returnOverworldPos.tx,
       ty: inst.returnOverworldPos.ty
@@ -340,6 +358,9 @@
         tx: o.tx,
         ty: o.ty,
         loot: (o.loot && o.loot.slice) ? o.loot.slice() : null,
+        // E5 — Red / Blue chest tier (generated floors only; authored chests stay untiered).
+        tier: o.tier || null,
+        blueKey: o.blueKey || null,
         opened: o.kind === "chest" && !!openedMap[o.id]
       };
     });
@@ -410,10 +431,17 @@
     if (RPG.Engine.Achievements) RPG.Engine.Achievements.bump(this.partyState, "chestsOpened", 1);
 
     var Catalog = RPG.Data.ITEM_CATALOG;
+    var Party = RPG.Engine.Party;
+    var GearTable = RPG.Data.GEAR || {};
+    var ItemTable = RPG.Data.ITEMS || {};
     var labels = [];
     for (var i = 0; i < loot.length; i++) {
-      if (RPG.Engine.Party && RPG.Engine.Party.addBagItem) {
-        RPG.Engine.Party.addBagItem(this.partyState, loot[i], 1);
+      // E5 — gear loot (a Blue treasure or a run-only Red piece) goes to the inventory,
+      // consumables to the bag: the one E24 chest system serves both.
+      if (Party && GearTable[loot[i]] && Party.addGearToInventory) {
+        Party.addGearToInventory(this.partyState, loot[i]);
+      } else if (Party && ItemTable[loot[i]] && Party.addBagItem) {
+        Party.addBagItem(this.partyState, loot[i], 1);
       }
       var name = (Catalog && Catalog.getName) ? Catalog.getName(loot[i]) : null;
       labels.push(name || loot[i]);
@@ -421,8 +449,9 @@
 
     if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("chest_open");
     this._addLog("Opened a chest: " + (labels.length ? labels.join(", ") : "empty") + ".", "heal");
-    this.pushToast(chest.tx, chest.ty, "+" + (labels.length ? labels.join(", ") : "nothing"), "#facc15");
-    return { type: "chest_open", chestId: chest.id, loot: loot };
+    this.pushToast(chest.tx, chest.ty, "+" + (labels.length ? labels.join(", ") : "nothing"), chest.tier === "blue" ? "#38bdf8" : "#facc15");
+    // E5 — tier + blueKey let main.js score the chest and record a Blue treasure (meta.phenomenon).
+    return { type: "chest_open", chestId: chest.id, tier: chest.tier || null, blueKey: chest.blueKey || null, loot: loot };
   };
 
   // Walk-on trap (D82/D84): each ACTIVE hero loses 10 % of its own max HP and is
@@ -993,6 +1022,12 @@
     } else if (this.areaType === "instance") {
       // Check Exit portal tiles ('E') back to Overworld
       if (ch === "E") {
+        // E4 — on a generated floor the 'E' glyph is that floor's stairs: the run engine
+        // (main.js) decides whether it descends or ends the run; the leader stays put.
+        if (this.currentMap && this.currentMap.generated) {
+          this.autoPath = [];
+          return { type: "run_stairs", floor: this.currentMap.floor || 1 };
+        }
         this.enterOverworld(this.overworldReturnPos);
         return { type: "exit_instance" };
       }
@@ -1179,7 +1214,7 @@
     var savedReturn = data.overworldReturnPos;
     var hasReturn = savedReturn && typeof savedReturn.tx === "number" && typeof savedReturn.ty === "number";
 
-    if (data.areaType === "instance" && data.currentInstanceId && RPG.Data.INSTANCES[data.currentInstanceId]) {
+    if (data.areaType === "instance" && data.currentInstanceId && this._resolveMap(data.currentInstanceId)) {
       this.enterInstance(data.currentInstanceId);
     } else {
       if (hasReturn) this.overworldReturnPos = { tx: savedReturn.tx, ty: savedReturn.ty };

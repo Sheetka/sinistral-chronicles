@@ -920,7 +920,8 @@
               sortY: owy,
               layer: 2,
               draw: function (ctx) {
-                self._drawObjectProp(ctx, "chest", owx, owy, ts, { opened: isOpen });
+                // E5 — tier "red" / "blue" adds the floor ring that tells the two apart.
+                self._drawObjectProp(ctx, "chest", owx, owy, ts, { opened: isOpen, tier: obj.tier || null });
               }
             });
           } else if (obj.kind === "trap") {
@@ -1567,6 +1568,21 @@
     var opened = !!(opts && opts.opened);
 
     if (kind === "chest") {
+      // E5 — Red / Blue chest tier ring: a pulsing floor halo under the chest (works with
+      // both the PNG art and the vector fallback). Authored chests (no tier) draw none.
+      var tier = (opts && opts.tier) || "";
+      if (tier === "blue" || tier === "red") {
+        var ring = tier === "blue" ? "56, 189, 248" : "239, 68, 68";
+        var ringPulse = 0.42 + Math.sin(this.time * 2.6 + wx * 0.07) * 0.16;
+        ctx.save();
+        ctx.globalAlpha = ringPulse;
+        ctx.strokeStyle = "rgb(" + ring + ")";
+        ctx.lineWidth = Math.max(1, 1.6 * sc);
+        ctx.beginPath();
+        ctx.ellipse(base.x, base.y + 1.5 * sc, 13 * sc, 5.5 * sc, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       // (asset pass 2 / §10) PNG-first: props/chest_closed.png / chest_open.png
       // (64x72, anchor art px (32, 58), baked shadow) — the vector chest below
       // stays as the fallback while the PNG is not loaded.
