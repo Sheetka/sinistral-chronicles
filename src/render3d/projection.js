@@ -46,10 +46,16 @@
   // sign-off): the same locked cameras — never orbits — but a 3/4 yaw and a
   // PERSPECTIVE lens, so the ground recedes and the scene reads as a diorama.
   // A preset with `fovDeg` is perspective; without it, orthographic.
+  // D145 ("A Wider Field"): the BATTLE diorama yaw is -30 so the lens sits
+  // BEHIND the hero line and looks the way the party fights (heroes big in the
+  // foreground, foes smaller across the table); the world diorama stays +30.
+  // The battle target drops to [0, 0.3, 0.25] (was [0, 0.85, 0]) so the cast
+  // sits mid-frame and the hero nameplates + HP bars under their feet clear the
+  // bottom edge of the 960 x 460 stage.
   var CAMERAS = Object.freeze({
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
-    battleDiorama: Object.freeze({ yawDeg: 30, pitchDeg: 29, fovDeg: 30, distance: 18, target: Object.freeze([0, 0.85, 0]) }),
+    battleDiorama: Object.freeze({ yawDeg: -30, pitchDeg: 29, fovDeg: 30, distance: 18, target: Object.freeze([0, 0.3, 0.25]) }),
     worldDiorama: Object.freeze({ yawDeg: 30, pitchDeg: 52, fovDeg: 30, distance: 20, target: Object.freeze([0, 0.4, 0]) })
   });
 

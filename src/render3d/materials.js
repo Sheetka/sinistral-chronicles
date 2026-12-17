@@ -16,9 +16,11 @@
   //      palette ladder (deep · lo · low-mid · base · hi-mid · hi), so every
   //      lit face still lands on a palette band — but 6 tones instead of 4,
   //      and it RECEIVES real cast shadows (shadow map) for free.
-  //  - makeLightRig({ target, extent })  the 3-light rig (D143): a shadow-
-  //      casting key from LIGHT_DIR (world-fixed top-left ~45 deg, the 2D
-  //      art's rule), a cool ambient fill and a dim back-right rim.
+  //  - makeLightRig({ target, extent, yawDeg })  the 3-light rig (D143): a
+  //      shadow-casting key from LIGHT_DIR (world-fixed top-left ~45 deg, the
+  //      2D art's rule), a cool ambient fill and a dim back-right rim; yawDeg
+  //      turns the whole rig about Y so the light stays screen-top-left when
+  //      the camera yaws (D145, the battle lens at -30).
   //  - makeSteppedMaterial({ color })  the ORIGINAL 4-tone ShaderMaterial
   //      (D122) — kept for the A/B comparison on the style sheet.
   //  - makeBlobShadow({ radius, x, z, ... })  the ground shadow (D138): a flat
@@ -29,10 +31,13 @@
   //      a real shadow through the key light (D143).
   //  - createRenderer(canvas, { width, height })  the crisp 960 x 460 stage
   //      renderer (D142): no antialias, pixel ratio 1, shadow map on.
-  //  - createOutlinePass({ width, height, perspective })  renders the scene
-  //      into a render target, then draws a full-screen quad over it: pixels
-  //      on the FAR side of a depth step become Palette.INK — a 1 px ink ring
-  //      hugged around the outside of every shape. The metric is the second
+  //  - createOutlinePass({ width, height, perspective, sampleScale })  renders
+  //      the scene into a render target, then draws a full-screen quad over
+  //      it: pixels on the FAR side of a depth step become Palette.INK — a
+  //      1 px ink ring hugged around the outside of every shape. sampleScale
+  //      (D145, default 1) is the render target's multiple of the logical
+  //      stage: the step stays one LOGICAL px (sampleScale device texels).
+  //      The metric is the second
   //      difference of depth, so a flat plane at ANY slope (the tilted floor)
   //      stays clean and only real silhouette / occlusion steps ink. The
   //      depth buffer is linearised to WORLD distance first, so the same
@@ -175,16 +180,27 @@
     return [d[0] / len, d[1] / len, d[2] / len];
   }
 
+  // `yawDeg` (D145): turn the whole rig about the world Y axis. The rig is
+  // authored for a camera at yaw 0 (+30 on the battle diorama); when the lens
+  // yaws the other way the rig turns with it, so the light stays TOP-LEFT ON
+  // SCREEN (the 2D art's rule) whatever the camera does. Omitted = 0 = unchanged.
+  function yawDir(d, yawDeg) {
+    if (!yawDeg) return d;
+    var a = (yawDeg || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    return [d[0] * c + d[2] * s, d[1], -d[0] * s + d[2] * c];
+  }
+
   function makeLightRig(opts) {
     var T = three();
     var o = opts || {};
     var t = o.target || [0, 0, 0];
     var extent = o.extent || 7;
+    var yawDeg = o.yawDeg || 0;
     var g = new T.Group();
     g.name = "LightRig";
 
     var key = new T.DirectionalLight(0xffffff, o.keyIntensity === undefined ? 0.95 : o.keyIntensity);
-    var kd = normalizeDir(LIGHT_DIR);
+    var kd = normalizeDir(yawDir(LIGHT_DIR, yawDeg));
     key.position.set(t[0] + kd[0] * 14, t[1] + kd[1] * 14, t[2] + kd[2] * 14);
     key.target.position.set(t[0], t[1], t[2]);
     key.castShadow = o.castShadow !== false;
@@ -206,7 +222,7 @@
     g.add(ambient);
 
     var rim = new T.DirectionalLight(0x9fb6d8, o.rimIntensity === undefined ? 0.28 : o.rimIntensity);
-    var rd = normalizeDir(RIM_DIR);
+    var rd = normalizeDir(yawDir(RIM_DIR, yawDeg));
     rim.position.set(t[0] + rd[0] * 12, t[1] + rd[1] * 12, t[2] + rd[2] * 12);
     rim.target.position.set(t[0], t[1], t[2]);
     g.add(rim);
@@ -304,11 +320,16 @@
     "}"
   ].join("\n");
 
+  // `sampleScale` (D145): when the scene is rendered at N x the logical stage
+  // (the battle renderer's GL_SCALE), the second difference must still step ONE
+  // LOGICAL pixel — N device texels — or the ink ring reads thinner and picks
+  // up sub-pixel noise. Default 1 = the shipped 1:1 pass, untouched.
   function createOutlinePass(opts) {
     var T = three();
     var Pj = RPG.Render3D.Projection;
     var o = opts || {};
     var w = o.width || 960, h = o.height || 460;
+    var sample = (typeof o.sampleScale === "number" && o.sampleScale > 0) ? o.sampleScale : 1;
     var near = o.near !== undefined ? o.near : (Pj ? Pj.NEAR : 0.5);
     var far = o.far !== undefined ? o.far : (Pj ? Pj.FAR : 40);
 
@@ -332,7 +353,7 @@
       uniforms: {
         tColor: { value: rt.texture },
         tDepth: { value: depthTex },
-        uTexel: { value: new T.Vector2(1 / w, 1 / h) },
+        uTexel: { value: new T.Vector2(sample / w, sample / h) },
         uInk: { value: new T.Color(Pal.INK) },
         uStep: { value: o.depthWorld !== undefined ? o.depthWorld : EDGE_DEPTH_WORLD },
         uPersp: { value: o.perspective ? 1 : 0 },

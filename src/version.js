@@ -6,9 +6,9 @@
     minor: 7,
     patch: 15,
     stage: "alpha",
-    build: "001",
-    codename: "The Third Dimension",
-    tag: "v0.7.15-alpha.001",
-    label: "v0.7.15-alpha.001 (Alpha)"
+    build: "002",
+    codename: "A Wider Field",
+    tag: "v0.7.15-alpha.002",
+    label: "v0.7.15-alpha.002 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -490,7 +490,8 @@ if (RDProj) {
   ok(typeof RDProj.isPerspective === "function" && typeof RDProj.focalPx === "function",
     "projection: isPerspective / focalPx missing (D141)");
   ok(!RDProj.isPerspective(cb) && !RDProj.isPerspective(cw), "projection: the shipped battle / world presets must stay orthographic (D137)");
-  [["battleDiorama", 30, 29], ["worldDiorama", 30, 52]].forEach(function (row) {
+  // D145: the battle diorama sits BEHIND the hero line (yaw -30); the world diorama stays +30
+  [["battleDiorama", -30, 29], ["worldDiorama", 30, 52]].forEach(function (row) {
     var name = row[0], cam = RDProj.CAMERAS[name];
     ok(!!cam, "projection: the diorama preset " + name + " is missing (D141)");
     if (!cam) return;

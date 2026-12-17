@@ -1990,6 +1990,31 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(CS.atlasScale(1.5), 1.5, "D70: a 150 % display keeps the 1.5x atlas (D48 floor)");
     assert.strictEqual(CS.atlasScale(2), 3, "D70: the ground atlas doubles its detail at 2x DPR");
     assert.strictEqual(CS.atlasScale(3), 3, "D70: the ground atlas is capped at 2x DPR, never 4.5x");
+
+    // D145 ("A Wider Field"): stageScale() — the backing store also follows the
+    // on-screen width, so a battle frame wider than 960 CSS px is never upscaled.
+    assert.strictEqual(CS.stageScale(0, 960, 2), 2, "D145: no on-screen width -> the shipped DPR scale");
+    assert.strictEqual(CS.stageScale(undefined, 960, 1), 1, "D145: an unmeasured canvas stays at the DPR scale");
+    assert.strictEqual(CS.stageScale(960, 960, 1), 1, "D145: a 960 px stage at 1x needs no boost");
+    assert.strictEqual(CS.stageScale(961, 960, 1), 2, "D145: one CSS px over 960 rounds the stage scale up");
+    assert.strictEqual(CS.stageScale(1400, 960, 1), 2, "D145: a 1400 px battle frame at 1x renders 2x (1920 px)");
+    assert.strictEqual(CS.stageScale(900, 960, 2), 2, "D145: a 900 px stage at 2x needs no boost (1800 device px < 1920)");
+    assert.strictEqual(CS.stageScale(1200, 960, 2), 3, "D145: a 1200 px frame at 2x is 2400 device px -> 3x (2880 px), never an upscaled 2x");
+    assert.strictEqual(CS.stageScale(1200, 960, 1), 2, "D145: the same 1200 px frame at 1x only needs 2x");
+    assert.strictEqual(CS.stageScale(5000, 960, 1), 3, "D145: the stage scale is capped at MAX_SCALE (3)");
+    var bigCanvas = { width: 0, height: 0 };
+    assert.strictEqual(CS.stageScale(1200, 960, undefined), 2, "D145: headless (DPR 1) follows the css width only");
+    assert.strictEqual(CS.apply(bigCanvas, 960, 460, 1, 1400), 2, "D145: apply() honours the canvas's on-screen width");
+    assert.strictEqual(bigCanvas.width, 1920, "D145: apply() sizes the backing store to the measured width");
+    assert.strictEqual(bigCanvas.height, 920, "D145: the backing store keeps the 960 : 460 ratio");
+    assert.strictEqual(bigCanvas._stageScale, 2, "D145: apply() remembers the stage scale on the canvas");
+    var xfWide = null;
+    var stubCtxWide = { canvas: bigCanvas, setTransform: function (a, b, c, d, e, f) { xfWide = [a, b, c, d, e, f]; } };
+    assert.strictEqual(CS.applyTransform(stubCtxWide, 1), 2, "D145: applyTransform() follows the stage scale, not just the DPR");
+    assert.deepStrictEqual(xfWide, [2, 0, 0, 2, 0, 0], "D145: the 2D pass is pre-scaled onto the wider backing store");
+    CS.apply(bigCanvas, 960, 460, 1);
+    assert.strictEqual(bigCanvas._stageScale, 1, "D145: a plain apply() (world screen) drops back to the DPR scale");
+    assert.strictEqual(CS.applyTransform(stubCtxWide, 1), 1, "D145: and the 2D pass follows it back down");
   })
   .then(function () {
     // 14. Battle command icons (E22 / D53 / D73) — RPG.UI.CommandIcons
@@ -3379,8 +3404,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       assert.ok(Object.prototype.hasOwnProperty.call(P3, fn), "battle3d.js must override " + fn);
     });
     var L = B3.layout;
-    assert.strictEqual(L.SLAB.cols, 16, "the battle slab is 16 tiles wide (1 tile = 1 unit, bible 14.1)");
-    assert.strictEqual(L.SLAB.rows, 10, "the battle slab is 10 tiles deep");
+    assert.strictEqual(L.SLAB.cols, 24, "D145: the battle slab is 24 tiles wide (1 tile = 1 unit, bible 14.1)");
+    assert.strictEqual(L.SLAB.rows, 16, "D145: the battle slab is 16 tiles deep (the wider field)");
     assert.strictEqual(L.HERO_SLOTS.length, 5, "5 hero slots (4 party members + the companion monster)");
     assert.strictEqual(L.ENEMY_SLOTS.length, 5, "5 enemy slots");
     assert.strictEqual(L.BOSS_SLOT.length, 2, "the boss takes its own slot");
@@ -3405,11 +3430,47 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(L.bodyHeight({ side: "enemy", isRecruitable: true }), 1.66, "recruitable champion 1.66 u");
     assert.strictEqual(L.bodyHeight({ side: "enemy", isBoss: true }), 1.9, "boss 1.9 u");
 
-    // facingFor — the signed-off hero fan (D89 style sheet); foes and cutouts face the lens
-    assert.ok(Math.abs(L.facingFor({ side: "hero", slotIndex: 0 }) - 0.28) < 1e-9, "hero slot 0 fans 0.28 rad");
-    assert.ok(Math.abs(L.facingFor({ side: "hero", slotIndex: 4 }) - 0.0) < 1e-9, "each hero slot turns -0.07 rad");
-    assert.strictEqual(L.facingFor({ side: "hero", slotIndex: 2, isMonster: true }), 0, "a companion faces the lens squarely");
+    // facingFor — D145: the lens stands behind the hero line (yaw -30), so each
+    // hero mesh turns to face the foe line; foes and cutouts face the lens
+    var Pj3 = RPG.Render3D.Projection, cam3 = Pj3.CAMERAS.battleDiorama;
+    var bs3 = Pj3.basis(cam3);
+    var facing0 = L.facingFor({ side: "hero", slotIndex: 0 });
+    assert.ok(Math.abs(facing0 - Math.atan2(L.FOE_FOCUS[0] - L.HERO_SLOTS[0][0], L.FOE_FOCUS[1] - L.HERO_SLOTS[0][1])) < 1e-9,
+      "D145: hero slot 0 turns toward the foe focus, got " + facing0.toFixed(3));
+    var facing4 = L.facingFor({ side: "hero", slotIndex: 4 });
+    assert.ok(facing4 > facing0, "D145: the hero line fans toward the foes (slot 4 turns further than slot 0)");
+    [0, 1, 2, 3, 4].forEach(function (si3) {
+      var f3 = L.facingFor({ side: "hero", slotIndex: si3 });
+      var faceDot = Math.sin(f3) * bs3.forward[0] + Math.cos(f3) * bs3.forward[2];
+      assert.ok(faceDot > 0.25, "D145: hero slot " + si3 + " must face AWAY from the camera (view-forward dot " + faceDot.toFixed(2) + ")");
+    });
+    assert.strictEqual(L.facingFor({ side: "hero", slotIndex: 2, isMonster: true }), 0, "a companion cutout faces the lens squarely");
     assert.strictEqual(L.facingFor({ side: "enemy", slotIndex: 1 }), 0, "foes face the lens");
+
+    // D145 — the wider field: the lens is yawed -30 and everything around it follows
+    assert.strictEqual(cam3.yawDeg, -30, "D145: the battle diorama lens sits behind the hero line (yaw -30)");
+    assert.strictEqual(Pj3.CAMERAS.worldDiorama.yawDeg, 30, "D145: the world diorama lens stays at +30");
+    var farDepth3 = -Infinity;
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (cn3) {
+      var p3 = [
+        cn3[0] * L.SLAB.cols * 0.5 - cam3.target[0],
+        -cam3.target[1],
+        cn3[1] * L.SLAB.rows * 0.5 - cam3.target[2]
+      ];
+      var fd3 = p3[0] * bs3.forward[0] + p3[1] * bs3.forward[1] + p3[2] * bs3.forward[2];
+      if (fd3 > farDepth3) farDepth3 = fd3;
+    });
+    assert.ok(L.PLATE_BACK > 9 && farDepth3 < L.PLATE_BACK,
+      "D145: the backdrop plate (back " + L.PLATE_BACK + ") must sit behind the far slab corner (" + farDepth3.toFixed(2) + ")");
+    assert.strictEqual(L.GL_SCALE, 2, "D145: the WebGL pass renders at 2x the 960 x 460 stage (1920 x 920)");
+    assert.strictEqual(L.LIGHT_BASE_YAW, 30, "D145: the light rig is turned from its +30 authoring yaw");
+    var bo3 = L.blobOffsetFor();
+    var rightDot = bo3.offsetX * bs3.right[0] + bo3.offsetZ * bs3.right[2];
+    var guX = bs3.up[0], guZ = bs3.up[2], guLen = Math.sqrt(guX * guX + guZ * guZ) || 1;
+    guX /= guLen; guZ /= guLen;
+    var downDot = -(bo3.offsetX * guX + bo3.offsetZ * guZ);
+    assert.ok(rightDot > 0.14 && rightDot < 0.18, "D145: the blob shadow stays 0.16 u to screen-RIGHT under yaw -30, got " + rightDot.toFixed(3));
+    assert.ok(downDot > 0.09 && downDot < 0.13, "D145: and 0.11 u screen-DOWN, got " + downDot.toFixed(3));
 
     // cutoutKeys (D129) — the shipped PNG via SPRITE_OVERRIDES; view "back" tries _back first
     assert.ok(sameAx(L.cutoutKeys({ spriteKey: "goblin" }), ["goblin"]), "a foe cutout keys on its spriteKey");
@@ -3440,6 +3501,21 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     }
     assert.ok(L.stageGeo({ side: "enemy", slotIndex: 0, isBoss: true }).h > L.stageGeo({ side: "enemy", slotIndex: 0 }).h,
       "the 1.9 u boss reads taller on the stage than a 1.55 u foe");
+
+    // D145 ("A Wider Field") — the battle frame: left party column, right command
+    // dock, desktop-only media query (phones + the short landscape rule untouched)
+    // and main.js sizing the stage backing store to the measured frame width.
+    var cssSrc3 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(cssSrc3.indexOf("D145 — \"A WIDER FIELD\"") !== -1 &&
+      cssSrc3.indexOf("@media (min-width: 821px) and (min-height: 620px)") !== -1 &&
+      cssSrc3.indexOf("#app-shell.mode-battle .party-strip") !== -1 &&
+      cssSrc3.indexOf("#app-shell.mode-battle .bottom-dock") !== -1 &&
+      cssSrc3.indexOf("#app-shell.mode-battle .turn-bar") !== -1,
+      "D145: styles.css must carry the desktop-only battle-frame block (left cards, right dock, top-left turn bar)");
+    assert.ok(mainSrc3.indexOf("GameApp.prototype._syncStageScale") !== -1 &&
+      mainSrc3.indexOf("_syncStageScale()") !== -1 &&
+      mainSrc3.indexOf("getBoundingClientRect") !== -1,
+      "D145: main.js must measure the battle frame and sync the stage backing-store scale to it");
   })
   .then(function () {
     // G3b. E35-L3 fallback trace (D88/D129): a headless boot (no window.THREE, no WebGL) must

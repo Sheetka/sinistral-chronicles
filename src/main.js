@@ -52,12 +52,17 @@
     // drop the scale-keyed world ground atlas (D70).
     var canvasScale = RPG.Render.CanvasScale;
     if (canvasScale) {
-      canvasScale.apply(canvas, 960, 460);
+      this._syncStageScale();
       var canvasOwner = this;
       canvasScale.watchDpr(function () {
-        canvasScale.apply(canvas, 960, 460);
+        canvasOwner._syncStageScale();
         if (canvasOwner.worldRenderer) canvasOwner.worldRenderer._groundCache = {};
       });
+      // D145: the battle frame fills the viewport — a window resize can change the
+      // canvas's on-screen width, and with it the backing-store scale.
+      if (typeof window !== "undefined" && window.addEventListener) {
+        window.addEventListener("resize", function () { canvasOwner._syncStageScale(); });
+      }
     }
 
     this.ui = new RPG.UI.BattleUI(this);
@@ -73,6 +78,23 @@
     this._startLoop();
     this._initPersistence();
   }
+
+  // D145 ("A Wider Field"): the battle frame fills the viewport, so on a big screen
+  // the shared 960 x 460 stage is SHOWN wider than 960 CSS px. Size the canvas
+  // backing store to follow that on-screen width (CanvasScale.stageScale) while in
+  // battle; on the world screen — or when the canvas cannot be measured — it stays
+  // the shipped DPR-only scale. Called at boot, on resize / DPR change and on every
+  // mode flip (startEncounter · returnToWorld · _applySave · the view-mode toggle).
+  GameApp.prototype._syncStageScale = function () {
+    var cs = RPG.Render.CanvasScale;
+    if (!cs || !this.canvas) return 1;
+    var cssW = 0;
+    if (this.mode === "battle" && typeof this.canvas.getBoundingClientRect === "function") {
+      var rect = this.canvas.getBoundingClientRect();
+      if (rect && rect.width > 0) cssW = rect.width;
+    }
+    return cs.apply(this.canvas, 960, 460, undefined, cssW || undefined);
+  };
 
   GameApp.prototype.toggleRenderMode = function () {
     this.renderMode = this.renderMode === "diorama" ? "debug" : "diorama";
@@ -137,6 +159,7 @@
       this._viewModeBtn.addEventListener("click", function () {
         vm.toggle();
         self._syncViewModeBtn();
+        self._syncStageScale();   // D145: the measured --combat-tab-h sizes the battle frame
       });
     }
   };
@@ -512,6 +535,7 @@
     this.world.safeSteps = 4;
     this._updateGatherPill(true);
     this.ui.renderAll();
+    this._syncStageScale();   // D145: back to the DPR-only backing store on the world screen
     this._autosave("battle_end");
   };
 
@@ -559,6 +583,7 @@
     this.engine = new RPG.Engine.BattleEngine(this.partyState, encounter);
     this.ui.setCombatBarPinned(false);
     this.ui.resetForTurn();
+    this._syncStageScale();   // D145: renderAll just switched the shell to the battle frame — measure it
     this._checkAutoTurn();
   };
 
@@ -662,6 +687,7 @@
     this._lastAreaKey = this._areaKey();
     this._applyOfflineGathering(); // E8 — idle accrual for the time the tab was closed
     this.ui.renderAll();
+    this._syncStageScale();   // D145: a loaded save always starts on the world screen
   };
 
   GameApp.prototype._initPersistence = function () {

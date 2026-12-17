@@ -36,24 +36,50 @@
     return { scale: s, width: Math.round(w * s), height: Math.round(h * s) };
   };
 
+  // D145 ("A Wider Field"): the stage is drawn 960 x 460 LOGICAL units but on a
+  // big screen it is SHOWN wider than 960 CSS px (the battle frame fills the
+  // viewport), so a DPR-only backing store would leave the whole frame upscaled
+  // by the browser. The stage scale therefore also follows the on-screen width:
+  // max(DPR scale, ceil(cssWidth x DPR scale / logicalWidth)), capped at
+  // MAX_SCALE (cssWidth x scale = the device pixels the frame really occupies).
+  // No width (or 0 / NaN — headless, the world screen) = getScale(dpr).
+  CanvasScale.stageScale = function (cssWidth, logicalWidth, dpr) {
+    var base = CanvasScale.getScale(dpr);
+    var lw = (typeof logicalWidth === "number" && logicalWidth > 0) ? logicalWidth : CanvasScale.LOGICAL_WIDTH;
+    if (typeof cssWidth !== "number" || !isFinite(cssWidth) || cssWidth <= 0) return base;
+    var fit = Math.ceil((cssWidth * base) / lw);
+    if (fit < 1) fit = 1;
+    if (fit > CanvasScale.MAX_SCALE) fit = CanvasScale.MAX_SCALE;
+    return Math.max(base, fit);
+  };
+
   // Size the canvas backing store. canvas.width/height are only assigned when
   // they really change: a re-apply at the same scale must not wipe the frame.
   // The logical stage size is remembered on the element for toLogicalPoint().
-  CanvasScale.apply = function (canvas, w, h, dpr) {
+  // cssWidth (D145, optional) is the canvas's on-screen CSS width: when given,
+  // the backing store is at least stageScale(cssWidth, w, dpr) (the sharper
+  // battle frame); omitted -> the shipped DPR-only path, byte-identical.
+  CanvasScale.apply = function (canvas, w, h, dpr, cssWidth) {
     if (!canvas) return 1;
     var lw = (typeof w === "number" && w > 0) ? w : CanvasScale.LOGICAL_WIDTH;
     var lh = (typeof h === "number" && h > 0) ? h : CanvasScale.LOGICAL_HEIGHT;
-    var b = CanvasScale.backing(lw, lh, dpr);
-    if (canvas.width !== b.width) canvas.width = b.width;
-    if (canvas.height !== b.height) canvas.height = b.height;
+    var s = CanvasScale.stageScale(cssWidth, lw, dpr);
+    var bw = Math.round(lw * s), bh = Math.round(lh * s);
+    if (canvas.width !== bw) canvas.width = bw;
+    if (canvas.height !== bh) canvas.height = bh;
     canvas._logicalWidth = lw;
     canvas._logicalHeight = lh;
-    return b.scale;
+    canvas._stageScale = s;
+    return s;
   };
 
   // Pre-scale the 2D context back into logical units - call at the top of every frame.
+  // D145: the element's _stageScale (set by apply()) wins over the DPR scale, so
+  // the 2D pass (and the 3D blit) land on the wider backing store 1 : 1.
   CanvasScale.applyTransform = function (ctx, dpr) {
     var s = CanvasScale.getScale(dpr);
+    var cv = ctx && ctx.canvas;
+    if (cv && typeof cv._stageScale === "number" && cv._stageScale > s) s = cv._stageScale;
     if (ctx && typeof ctx.setTransform === "function") ctx.setTransform(s, 0, 0, s, 0, 0);
     return s;
   };
