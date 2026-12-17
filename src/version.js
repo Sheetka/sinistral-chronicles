@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 7,
-    patch: 15,
+    patch: 17,
     stage: "alpha",
-    build: "005",
-    codename: "Iron Ledger",
-    tag: "v0.7.15-alpha.005",
-    label: "v0.7.15-alpha.005 (Alpha)"
+    build: "001",
+    codename: "The Trophy Hall",
+    tag: "v0.7.17-alpha.001",
+    label: "v0.7.17-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

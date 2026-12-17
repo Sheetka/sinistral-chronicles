@@ -1,0 +1,259 @@
+(function (RPG) {
+  RPG.Engine = RPG.Engine || {};
+
+  // E36 (D151–D154) — achievements engine (pure: no DOM, no canvas, no timers).
+  // Owns the durable running totals (partyState.stats / partyState.achievements) and the
+  // unlock check:
+  //   bump / markSpecies / markArea  — the counter writers the battle, world and vendor hooks call
+  //   collect(partyState, meta)      — returns the rows that just unlocked (and appends their ids)
+  //   snapshot(partyState, meta)     — the view model the Trophies window renders
+  //   points(partyState)             — unlocked count = the skill-tree currency (E13, D150)
+  // The 16 rows live in src/data/achievements.js; the saves live in party.js (SAVE_SCHEMA 3).
+  // meta.lifeSkills is read for the gatherer goal (it lives in the save envelope, not the party).
+
+  var COUNTERS = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened"];
+
+  function rows() {
+    var t = RPG.Data && RPG.Data.ACHIEVEMENTS;
+    return (t && t.length) ? t : [];
+  }
+
+  function rowById(id) {
+    var list = rows();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function nonNeg(value) {
+    var n = Number(value);
+    if (!isFinite(n) || n < 0) return 0;
+    return n;
+  }
+
+  // Fresh running totals — a brand-new game starts empty (D154).
+  function defaultStats() {
+    return {
+      kills: 0,
+      catches: 0,
+      steps: 0,
+      playtime: 0,
+      goldEarned: 0,
+      chestsOpened: 0,
+      speciesKilled: {},
+      areasVisited: []
+    };
+  }
+
+  // Defensive defaults: a save without the keys (or with junk in them) rehydrates to zeros.
+  function normalizeStats(raw) {
+    var out = defaultStats();
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    COUNTERS.forEach(function (key) { out[key] = nonNeg(raw[key]); });
+    if (raw.speciesKilled && typeof raw.speciesKilled === "object") {
+      Object.keys(raw.speciesKilled).forEach(function (id) {
+        if (raw.speciesKilled[id]) out.speciesKilled[id] = true;
+      });
+    }
+    if (Array.isArray(raw.areasVisited)) {
+      raw.areasVisited.forEach(function (key) {
+        if (typeof key === "string" && key && out.areasVisited.indexOf(key) === -1) out.areasVisited.push(key);
+      });
+    }
+    return out;
+  }
+
+  // Only ids that still exist in the table survive; duplicates are dropped.
+  function normalizeUnlocked(raw) {
+    var out = [];
+    (Array.isArray(raw) ? raw : []).forEach(function (id) {
+      if (rowById(id) && out.indexOf(id) === -1) out.push(id);
+    });
+    return out;
+  }
+
+  // Makes sure a party state carries a usable stats object + achievements array.
+  function ensure(partyState) {
+    if (!partyState) return null;
+    partyState.stats = normalizeStats(partyState.stats);
+    if (!Array.isArray(partyState.achievements)) partyState.achievements = [];
+    partyState.achievements = normalizeUnlocked(partyState.achievements);
+    return partyState;
+  }
+
+  // Adds to one running total ("kills" / "catches" / "steps" / "playtime" / "goldEarned" /
+  // "chestsOpened"). A no-op on an unknown key or a non-numeric amount.
+  function bump(partyState, key, amount) {
+    if (!partyState) return null;
+    ensure(partyState);
+    if (COUNTERS.indexOf(key) === -1) return partyState.stats;
+    partyState.stats[key] = nonNeg(partyState.stats[key]) + nonNeg(amount);
+    return partyState.stats;
+  }
+
+  // Records a monster species faced in a won battle.
+  function markSpecies(partyState, monsterId) {
+    if (!partyState || !monsterId) return null;
+    ensure(partyState);
+    partyState.stats.speciesKilled[String(monsterId)] = true;
+    return partyState.stats;
+  }
+
+  // Records a visited area ("overworld:" / "instance:instance_elcid" — the main.js _areaKey()).
+  function markArea(partyState, areaKey) {
+    if (!partyState || !areaKey) return null;
+    ensure(partyState);
+    var key = String(areaKey);
+    if (partyState.stats.areasVisited.indexOf(key) === -1) partyState.stats.areasVisited.push(key);
+    return partyState.stats;
+  }
+
+  function maxHeroLevel(partyState) {
+    var roster = (partyState && partyState.roster) || {};
+    var max = 0;
+    Object.keys(roster).forEach(function (id) {
+      var lvl = Number(roster[id] && roster[id].level);
+      if (isFinite(lvl) && lvl > max) max = lvl;
+    });
+    return max;
+  }
+
+  // Highest level across every hero for one gather skill — or for all of them when skillId is null
+  // (meta.lifeSkills: heroId -> skillId -> { level, xp }).
+  function maxSkillLevel(lifeSkills, skillId) {
+    if (!lifeSkills || typeof lifeSkills !== "object") return 0;
+    var max = 0;
+    Object.keys(lifeSkills).forEach(function (heroId) {
+      var hero = lifeSkills[heroId];
+      if (!hero || typeof hero !== "object") return;
+      var ids = skillId ? [skillId] : Object.keys(hero);
+      ids.forEach(function (id) {
+        var entry = hero[id];
+        var lvl = Number(entry && entry.level);
+        if (isFinite(lvl) && lvl > max) max = lvl;
+      });
+    });
+    return max;
+  }
+
+  // What the row's statKey reads right now: a running total or a value derived from live state.
+  function valueFor(statKey, partyState, meta) {
+    var stats = normalizeStats(partyState && partyState.stats);
+    switch (statKey) {
+      case "kills": return stats.kills;
+      case "catches": return stats.catches;
+      case "steps": return stats.steps;
+      case "playtime": return stats.playtime;
+      case "goldEarned": return stats.goldEarned;
+      case "chestsOpened": return stats.chestsOpened;
+      case "species": return Object.keys(stats.speciesKilled).length;
+      case "areas": return stats.areasVisited.length;
+      case "gearOwned": return (partyState && Array.isArray(partyState.inventory)) ? partyState.inventory.length : 0;
+      case "heroLevel": return maxHeroLevel(partyState);
+      case "skillMax": return maxSkillLevel(meta && meta.lifeSkills, null);
+      default: return 0;
+    }
+  }
+
+  // The target that unlocks a row — areas is data-driven (overworld + every instance).
+  function targetFor(row) {
+    if (!row) return 0;
+    if (row.targetKey === "areasTotal") {
+      var instances = (RPG.Data && RPG.Data.INSTANCES) || {};
+      return 1 + Object.keys(instances).length;
+    }
+    return nonNeg(row.target);
+  }
+
+  function unlockedIds(partyState) {
+    return normalizeUnlocked(partyState && partyState.achievements);
+  }
+
+  // Progress for one row: raw value / target drive the unlock, shown value / target the bar.
+  function progressFor(row, partyState, meta, unlocked) {
+    var ids = unlocked || unlockedIds(partyState);
+    var done = ids.indexOf(row.id) !== -1;
+    var value = valueFor(row.statKey, partyState, meta);
+    var target = targetFor(row);
+    var scale = nonNeg(row.scale) || 1;
+    var pct = target > 0 ? Math.max(0, Math.min(100, Math.round((value / target) * 100))) : 0;
+    return {
+      value: value,
+      target: target,
+      shownValue: Math.floor(Math.min(value, target) / scale),
+      shownTarget: Math.floor(target / scale),
+      pct: done ? 100 : pct,
+      unlocked: done,
+      hidden: !!row.secret && !done
+    };
+  }
+
+  // Unlocks every row whose goal is met and returns the rows that just unlocked (newest last).
+  // Idempotent: an already-unlocked row is never returned twice.
+  function collect(partyState, meta) {
+    if (!partyState) return [];
+    ensure(partyState);
+    var fresh = [];
+    rows().forEach(function (row) {
+      if (partyState.achievements.indexOf(row.id) !== -1) return;
+      var target = targetFor(row);
+      if (target <= 0) return;
+      if (valueFor(row.statKey, partyState, meta) >= target) {
+        partyState.achievements.push(row.id);
+        fresh.push(row);
+      }
+    });
+    return fresh;
+  }
+
+  // Every trophy is worth 1 point (D151) — the skill tree's only currency (E13, D150).
+  function points(partyState) {
+    return unlockedIds(partyState).length;
+  }
+
+  function total() {
+    return rows().length;
+  }
+
+  // The Trophies window's view model (no DOM — achievementsUI.js turns it into markup).
+  function snapshot(partyState, meta) {
+    var ids = unlockedIds(partyState);
+    var list = rows().map(function (row) {
+      var p = progressFor(row, partyState, meta, ids);
+      return {
+        id: row.id,
+        name: row.name,
+        description: row.description,
+        glyph: row.glyph,
+        secret: !!row.secret,
+        label: row.label || "",
+        value: p.value,
+        target: p.target,
+        shownValue: p.shownValue,
+        shownTarget: p.shownTarget,
+        pct: p.pct,
+        unlocked: p.unlocked,
+        hidden: p.hidden
+      };
+    });
+    return { points: ids.length, total: list.length, unlocked: ids.slice(), rows: list };
+  }
+
+  RPG.Engine.Achievements = {
+    COUNTERS: COUNTERS,
+    defaultStats: defaultStats,
+    normalizeStats: normalizeStats,
+    normalizeUnlocked: normalizeUnlocked,
+    bump: bump,
+    markSpecies: markSpecies,
+    markArea: markArea,
+    valueFor: valueFor,
+    targetFor: targetFor,
+    progressFor: progressFor,
+    collect: collect,
+    points: points,
+    total: total,
+    snapshot: snapshot
+  };
+})((window.RPG = window.RPG || {}));

@@ -13,6 +13,9 @@
     this.areaType = "overworld"; // "overworld" | "instance"
     this.currentInstanceId = null;
     this.currentMap = RPG.Data.OVERWORLD_MAP;
+    // E36 (D151): a brand-new world starts on the overworld — mark it visited right away
+    // (enterOverworld() below marks it on every later return).
+    if (RPG.Engine.Achievements) RPG.Engine.Achievements.markArea(this.partyState, "overworld:");
 
     // Last position on the Overworld so exiting an instance returns neatly outside its door
     this.overworldReturnPos = {
@@ -221,6 +224,8 @@
     this.areaType = "overworld";
     this.currentInstanceId = null;
     this.currentMap = RPG.Data.OVERWORLD_MAP;
+    // E36 (D151): the visited-areas counter for the Alefia Explorer trophy.
+    if (RPG.Engine.Achievements) RPG.Engine.Achievements.markArea(this.partyState, "overworld:");
     this.npcs = [];
     this.monsters = [];
     this.objects = [];
@@ -242,6 +247,8 @@
     this.areaType = "instance";
     this.currentInstanceId = instanceId;
     this.currentMap = inst;
+    // E36 (D151): the visited-areas counter for the Alefia Explorer trophy.
+    if (RPG.Engine.Achievements) RPG.Engine.Achievements.markArea(this.partyState, "instance:" + instanceId);
     this.overworldReturnPos = {
       tx: inst.returnOverworldPos.tx,
       ty: inst.returnOverworldPos.ty
@@ -363,6 +370,8 @@
       this.openedChestsByInstance[this.currentInstanceId] = this.openedChestsByInstance[this.currentInstanceId] || {};
       this.openedChestsByInstance[this.currentInstanceId][chest.id] = true;
     }
+    // E36 (D151): the chests-opened counter (a chest never re-fires — chest.opened is checked above).
+    if (RPG.Engine.Achievements) RPG.Engine.Achievements.bump(this.partyState, "chestsOpened", 1);
 
     var Catalog = RPG.Data.ITEM_CATALOG;
     var labels = [];
@@ -803,6 +812,9 @@
     (ev.levelUps || []).forEach(function (lu) {
       self._addLog(LS.skillName(lu.skillId) + " reached level " + lu.to + "!", "victory");
     });
+    // E36 — a life-skill level-up can complete a goal (skillMax); the engine raises a plain
+    // flag and main.js runs its trophy check right away (no UI knowledge in here).
+    if ((ev.levelUps || []).length) this.achievementDirty = true;
     return ev;
   };
 
@@ -896,6 +908,8 @@
 
     this.stepProgress = 0;
     this.stepCount += 1;
+    // E36 (D151): the steps-taken counter for the Wanderer / Pathfinder trophies.
+    if (RPG.Engine.Achievements) RPG.Engine.Achievements.bump(this.partyState, "steps", 1);
     this.activeDialog = null;
     return null;
   };

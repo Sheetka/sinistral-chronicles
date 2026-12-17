@@ -32,6 +32,11 @@
     this.transitionDuration = 0.44;
     this.pendingBattleEvent = null;
 
+    // E36 (D151/D153): the achievements tick — a playtime accumulator (seconds) and the
+    // throttle for the trophy check (world screen only, see the frame loop).
+    this._playAcc = 0;
+    this._achvClock = 0;
+
     // Strict 4-directional held input keys
     this.keys = { up: false, down: false, left: false, right: false };
 
@@ -532,6 +537,10 @@
       // E28 (D52): an area change starts the veil (no-op when reduced motion is set).
       this.transitionUI.begin({ name: this.world.currentMap.name, region: this.world.currentMap.region });
     }
+    // E36 (D151/D153) — a world event (chest opened, area entered, vendor met) can complete a
+    // goal on the spot instead of waiting for the 0.75 s world poll, which stays the safety net
+    // for counts that tick on their own (life-skill XP, playtime).
+    this._checkAchievements();
     this.ui.renderAll();
   };
 
@@ -617,6 +626,31 @@
   GameApp.prototype.submitPlayerAction = function (action) {
     if (this.mode !== "battle" || this.isAnimating || !this.engine || this.engine.phase !== "player_input") return;
     this._runTurn(action);
+  };
+
+  // E36 (D152/D153) — the trophy check: unlocks every goal that is met, then announces each
+  // new row (world-log line + banner + the level_up jingle as the `achievement` fallback).
+  // Returns the rows that just unlocked (empty = nothing new).
+  GameApp.prototype._checkAchievements = function () {
+    if (!RPG.Engine.Achievements || !this.partyState) return [];
+    var fresh = RPG.Engine.Achievements.collect(this.partyState, this.gameMeta);
+    if (!fresh.length) return fresh;
+    var self = this;
+    var total = RPG.Engine.Achievements.total();
+    fresh.forEach(function (row) {
+      if (self.world && self.world._addLog) {
+        self.world._addLog(
+          "Trophy unlocked — " + row.name + " (" + RPG.Engine.Achievements.points(self.partyState) + "/" + total + ").",
+          "victory"
+        );
+      }
+    });
+    if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("level_up");
+    if (RPG.UI && RPG.UI.AchievementsUI && RPG.UI.AchievementsUI.showBanner) {
+      RPG.UI.AchievementsUI.showBanner(fresh);
+    }
+    this.ui.renderAll();
+    return fresh;
   };
 
   GameApp.prototype._checkAutoTurn = function () {
@@ -789,6 +823,25 @@
         self.worldRenderer.render(self.world, 0);
         requestAnimationFrame(frame);
         return;
+      }
+
+      // E36 (D151/D153) — playtime ticks in every mode; the trophy check runs on the world
+      // screen (throttled to 0.75 s) so an unlock announces itself after the battle card.
+      if (self.persistenceResolved && self.partyState && RPG.Engine.Achievements) {
+        self._playAcc += dt;
+        if (self._playAcc >= 1) {
+          var wholeSec = Math.floor(self._playAcc);
+          self._playAcc -= wholeSec;
+          RPG.Engine.Achievements.bump(self.partyState, "playtime", wholeSec);
+        }
+        if (self.mode === "world") {
+          self._achvClock += dt;
+          if (self._achvClock >= 0.75 || (self.world && self.world.achievementDirty)) {
+            self._achvClock = 0;
+            if (self.world) self.world.achievementDirty = false;
+            self._checkAchievements();
+          }
+        }
       }
 
       if (self.mode === "world") {

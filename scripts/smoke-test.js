@@ -44,6 +44,7 @@ var coreScripts = [
   "src/data/items.js",
   "src/data/vendors.js",
   "src/data/lifeSkills.js",
+  "src/data/achievements.js",
   "src/data/itemCatalog.js",
   "src/data/heroes.js",
   "src/data/monsters.js",
@@ -56,6 +57,7 @@ var coreScripts = [
   "src/engine/avatar.js",
   "src/engine/party.js",
   "src/engine/lifeSkills.js",
+  "src/engine/achievements.js",
   "src/engine/battleEngine.js",
   "src/engine/worldEngine.js",
   "src/engine/saveManager.js",
@@ -70,6 +72,7 @@ var coreScripts = [
   "src/ui/viewMode.js",
   "src/ui/commandIcons.js",
   "src/ui/mapUI.js",
+  "src/ui/achievementsUI.js",
   "src/ui/shopUI.js",
   "src/ui/transitionUI.js"
 ];
@@ -1631,7 +1634,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     });
 
     // Save policy (D6) + meta.lifeSkills / meta.gathering round-trip.
-    assert.strictEqual(saves.SCHEMA, 2, "E8 (D6): SAVE_SCHEMA is 2");
+    assert.strictEqual(saves.SCHEMA, 3, "E8 (D6) + E36 (D151): SAVE_SCHEMA is 3 (stats + achievements joined at E36)");
     assert.strictEqual(saves.SAVE_POLICY, "reset-on-schema-change", "E8 (D6): the save policy is schema-based");
     return saves.clear()
       .then(function () {
@@ -2476,7 +2479,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var oldSave18 = Party18.serialize(p18);
     delete oldSave18.gold;
     assert.strictEqual(Party18.rehydrate(oldSave18).gold, 0, "E26/D41: an old save without gold rehydrates at 0");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 2, "E26: no SAVE_SCHEMA bump for the additive gold field");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E26: gold was additive (no bump then); E36 (D151) set the schema to 3");
     // D45/D60/D62 — the vendor NPC answers with a shop event; greeting on the first visit only.
     var vWorld18 = new RPG.Engine.TileWorldEngine(p18);
     vWorld18.enterInstance("instance_elcid");
@@ -2954,7 +2957,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(main20.indexOf("this._welcomeBack") !== -1, "E32: the summary is session-only on GameApp");
     assert.ok(!/_welcomeBack\s*:/.test(main20),
       "E32/D101: the summary is never written into gameMeta / the save snapshot");
-    assert.strictEqual(saves.SCHEMA, 2, "E32: no new persisted field (SAVE_SCHEMA stays 2)");
+    assert.strictEqual(saves.SCHEMA, 3, "E32: no new persisted field (E36/D151 later set the live schema to 3)");
   })
   .then(function () {
     // 21. Battle hit-test under the action camera (v0.7.13-alpha.004 hotfix, D88 trace)
@@ -3135,7 +3138,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "hotfix: the touch tap-assist probe uses the same camera inverse");
     assert.ok(/var rect = \{\s*x: x - drawW \/ 2 - 12,/.test(bcSrc21),
       "hotfix: unit hit rects are built from the animated x (both draw paths)");
-    assert.strictEqual(saves.SCHEMA, 2, "hotfix: no persisted field changes (SAVE_SCHEMA stays 2)");
+    assert.strictEqual(saves.SCHEMA, 3, "hotfix: no persisted field changes then (E36/D151 later set the live schema to 3)");
 
     RPG.Render.Sprites = realSprites21;
   })
@@ -3221,7 +3224,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
           rel + " is " + w + "x" + h + " (expected " + want[0] + "x" + want[1] + ")");
       });
     });
-    assert.strictEqual(saves.SCHEMA, 2, "S2 tooling: no persisted field changes (SAVE_SCHEMA stays 2)");
+    assert.strictEqual(saves.SCHEMA, 3, "S2 tooling: no persisted field changes then (E36/D151 later set the live schema to 3)");
   })
   .then(function () {
     // G1. E35-L2 renderer core on disk (D123 / D125 / D131 / D140) — the two
@@ -3238,9 +3241,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 51,
-      "E35-L3: index.html carries 51 <script src> tags (49 game scripts incl. the 7 render3d modules + the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 52, "E35-L3: 51 script tags + styles.css = 52 ?v= spots (D131)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 55,
+      "E35-L3 + E36: index.html carries 55 <script src> tags (53 game scripts incl. the 8 render3d modules + the 3 E36 achievements scripts + the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 56, "E35-L3 + E36: 55 script tags + styles.css = 56 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -3883,9 +3886,385 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "item 8: the Catch button is a neutral command now");
     assert.ok(hud4.indexOf(".unit-info-x") !== -1, "item 11: the info window's X is styled");
   })
+  .then(function () {
+    // G5. E35-L3 bug 2 + bug 3 (D156) — the packed battle textures + the ★ CATCH fix.
+    // Over file:// a plain <img> taints the WebGL texture, so the monster / Wayay
+    // cutouts and the 3 arena backdrops ship as embedded base64 data files
+    // (assets/textures/<name>.js, one classic <script> per picture, the D125 route).
+    // Trace (D88): the generated files carry the exact PNG bytes, TextureStore
+    // injects the classic script on first need, non-packed urls resolve null (the
+    // plain-Image fallback), and the CSS fix widens the Catch / Flee side column.
+    var emb5 = require(path.join(rootDir, "scripts", "embed-textures.js"));
+    var chk5 = emb5.check();
+    assert.ok(chk5.upToDate, "assets/textures/*.js STALE (" + chk5.stale.join(", ") + ") — run node scripts/embed-textures.js");
+    assert.ok(chk5.count >= 13, "the pack set covers every monster cutout + its back view + the 3 arena backdrops, got " + chk5.count);
+    var packed5 = emb5.manifest().map(function (e) { return e.name + ".js"; }).sort();
+    var onDisk5 = fs.readdirSync(path.join(rootDir, "assets", "textures")).sort();
+    assert.strictEqual(onDisk5.join(","), packed5.join(","),
+      "assets/textures must hold exactly the packed pictures: " + packed5.join(", "));
+    ["enemy_slime", "mon_wayay", "battle_meadow", "battle_cavern", "battle_shrine"].forEach(function (n) {
+      assert.ok(packed5.indexOf(n + ".js") >= 0, "the pack set must include " + n + " (D156)");
+    });
+
+    var sb5 = createSandbox();
+    loadScript(sb5, "src/version.js");
+    loadScript(sb5, "src/render/spriteAssets.js");
+    // a picture loaded BEFORE the store queues itself (the modelRegistry shape, D125)
+    loadScript(sb5, "assets/textures/enemy_slime.js");
+    assert.ok(sb5.RPG.Render3D && Array.isArray(sb5.RPG.Render3D.TextureStore.__pending) &&
+      sb5.RPG.Render3D.TextureStore.__pending.length === 1,
+      "assets/textures/enemy_slime.js must queue its registration when TextureStore is not loaded yet");
+    loadScript(sb5, "src/render3d/textures.js");
+    var TS = sb5.RPG.Render3D.TextureStore;
+    ["register", "has", "names", "info", "keyOf", "packedNames", "isPacked", "dataUrl", "url", "load", "reset"].forEach(function (fn) {
+      assert.strictEqual(typeof TS[fn], "function", "TextureStore." + fn + " must exist (D156)");
+    });
+    assert.strictEqual(TS.has("enemy_slime"), true, "the store must drain the queued registration at load");
+    var png5 = fs.readFileSync(path.join(rootDir, "assets", "sprites", "monsters", "enemy_slime.png"));
+    var inf5 = TS.info("enemy_slime");
+    assert.strictEqual(inf5.bytes, png5.length, "the embedded byte count must equal the PNG on disk");
+    assert.strictEqual(Buffer.from(inf5.data, "base64").equals(png5), true,
+      "the embedded base64 must decode to the exact PNG bytes (no re-encode)");
+    assert.strictEqual(inf5.width, png5.readUInt32BE(16), "the embedded width must equal the PNG IHDR width");
+    assert.strictEqual(TS.dataUrl("enemy_slime").indexOf("data:image/png;base64,iVBORw0KGgo"), 0,
+      "dataUrl must be a PNG data: URL (the file://-safe texture source)");
+    assert.strictEqual(TS.keyOf("assets/sprites/monsters/enemy_slime.png"), "enemy_slime",
+      "keyOf maps a SPRITE_OVERRIDES url to its packed name");
+    assert.strictEqual(TS.keyOf("assets/sprites/backdrops/battle_meadow.png"), "battle_meadow",
+      "keyOf maps a backdrop url to its packed name");
+    assert.strictEqual(TS.isPacked("battle_shrine"), true, "the arena plates are packed");
+    assert.strictEqual(TS.isPacked("enemy_slime_back"), true, "the companion back-view cutouts are packed");
+    assert.strictEqual(TS.isPacked("hero_kael"), false, "a hero picture is never packed — the plain Image path loads it");
+    assert.strictEqual(Object.keys(TS.packedNames()).length, chk5.count,
+      "the runtime pack set (SpriteAssets) must equal the embedded files on disk");
+    assert.strictEqual(TS.url("battle_meadow"), "assets/textures/battle_meadow.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
+      "the injected script carries the same ?v= cache-buster as index.html");
+
+    // the lazy classic-script trace (D88): a fake document that really runs the
+    // injected file, so the effect is proven — one <script> per picture, cached.
+    var injected5 = [];
+    sb5.document = {
+      createElement: function (tag) { return { tagName: tag, src: "", async: false }; },
+      head: {
+        appendChild: function (el) {
+          injected5.push(el.src);
+          try {
+            loadScript(sb5, el.src.split("?")[0]);
+            if (el.onload) el.onload();
+          } catch (e) {
+            if (el.onerror) el.onerror(e); else throw e;
+          }
+        }
+      }
+    };
+    return Promise.resolve()
+      .then(function () { return TS.load("assets/sprites/monsters/hero_kael.png"); })
+      .then(function (u) {
+        assert.strictEqual(u, null, "a url that is not a packed picture resolves null — the plain Image loads the PNG");
+        assert.strictEqual(injected5.length, 0, "nothing is injected for a non-packed picture");
+        return TS.load("assets/sprites/backdrops/battle_meadow.png");
+      })
+      .then(function (u) {
+        assert.strictEqual(injected5.length, 1, "the first load of a packed picture injects exactly one classic <script> (D125 / D156)");
+        assert.strictEqual(injected5[0], "assets/textures/battle_meadow.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
+          "the injected script must be the embedded texture file with the ?v= cache-buster");
+        assert.ok(u && u.indexOf("data:image/png;base64,iVBORw0KGgo") === 0, "load() must resolve the packed data: URL");
+        assert.strictEqual(u, TS.dataUrl("battle_meadow"), "the resolved URL is the registered data URL");
+        assert.strictEqual(TS.has("battle_meadow"), true, "the injected file must have registered the backdrop plate");
+        return TS.load("assets/sprites/backdrops/battle_meadow.png");
+      })
+      .then(function (u2) {
+        assert.strictEqual(injected5.length, 1, "a second load of the same picture is cached — no second <script>");
+        assert.strictEqual(u2, TS.dataUrl("battle_meadow"), "the cached load resolves the same data URL");
+        return TS.load("assets/sprites/monsters/enemy_slime.png");
+      })
+      .then(function (u3) {
+        assert.strictEqual(u3, TS.dataUrl("enemy_slime"), "a picture registered at boot resolves without any injection");
+        assert.strictEqual(injected5.length, 1, "an already-registered picture injects nothing");
+        delete sb5.document;      // no DOM: the store must never reject, it resolves null
+        TS.reset();
+        assert.strictEqual(TS.has("enemy_slime"), false, "reset() forgets the registry");
+        return TS.load("assets/sprites/monsters/enemy_slime.png");
+      })
+      .then(function (u4) {
+        assert.strictEqual(u4, null, "without a DOM load() resolves null (never rejects) — the caller keeps the plain PNG");
+        assert.strictEqual(TS.load(null) instanceof Promise || typeof TS.load(null).then === "function", true, "load() always returns a promise");
+
+        // source tie-in: the 3D pass asks the store first, the PNG is the fallback (D156)
+        var bbSrc5 = fs.readFileSync(path.join(rootDir, "src", "render3d", "billboards.js"), "utf8");
+        assert.ok(bbSrc5.indexOf("RPG.Render3D.TextureStore") !== -1 && bbSrc5.indexOf("TS.load(url)") !== -1,
+          "billboards.loadTexture must consult RPG.Render3D.TextureStore before the plain Image (D156)");
+        assert.ok(bbSrc5.indexOf("dataUrl || url") !== -1, "a packed data URL wins; the PNG url is the fallback");
+        assert.strictEqual(bbSrc5.indexOf("TextureLoader"), -1, "billboards must keep using no THREE.TextureLoader (file:// safe)");
+        var b3Src5 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
+        assert.strictEqual((b3Src5.match(/BB\.loadTexture\(url\)/g) || []).length, 2,
+          "battle3d must load the backdrop plate AND the unit cutouts through BB.loadTexture (the D156 path)");
+        var html5 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+        var qv5 = RPG.VERSION.tag.replace(/^v/, "");
+        assert.ok(html5.indexOf('<script src="src/render3d/textures.js?v=' + qv5 + '"></script>') !== -1,
+          "index.html must load src/render3d/textures.js with ?v= (D156)");
+        assert.ok(html5.indexOf("src/render3d/textures.js") < html5.indexOf("src/render3d/billboards.js"),
+          "textures.js must load before billboards.js");
+        assert.strictEqual(html5.indexOf('<script src="assets/textures/'), -1,
+          "the packed pictures are lazily injected, never <script> tags in index.html (D125 route)");
+        var bld5 = fs.readFileSync(path.join(rootDir, "scripts", "build-standalone.js"), "utf8");
+        assert.ok(bld5.indexOf('path.join(root, "assets", "textures")') !== -1 &&
+          bld5.indexOf("data-texture=") !== -1 && bld5.indexOf("textures inlined") !== -1,
+          "build-standalone.js must inline every assets/textures/*.js (data-texture) — a single dist/ file cannot inject them");
+
+        // bug 3 — the ★ CATCH label no longer clips under the [C] badge (CSS only)
+        var css5 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+        var fix5 = css5.slice(css5.indexOf("BATTLE SCREEN FIXES (D156, E35-L3)"));
+        assert.ok(fix5.length > 300, "styles.css must carry the D156 battle-screen fixes block");
+        assert.ok(fix5.indexOf("grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 118px;") !== -1,
+          "bug 3: the Catch / Flee side column is wide enough for the label + the 18 px badge");
+        assert.ok(fix5.indexOf('cmd-btn[data-cmd="catch"]') !== -1 && fix5.indexOf("padding: 5px 26px 5px 24px;") !== -1,
+          "bug 3: the Catch / Flee buttons keep a 26 px right inset so the label stops before the badge");
+        assert.ok(fix5.indexOf("@media (min-width: 821px) and (min-height: 620px)") !== -1,
+          "bug 3: the fix rides the same desktop-frame gate as D145 / D146");
+      });
+  })
+
+  // 22. E36 — "Trophies of Alefia" (D151–D154): the 16-goal table, the durable running totals
+  //     (SAVE_SCHEMA 3), the unlock trace, the skill-tree point total and the Trophies window.
+  .then(function () {
+    var Achv22 = RPG.Engine.Achievements;
+    var Data22 = RPG.Data.ACHIEVEMENTS;
+    var Party22 = RPG.Engine.Party;
+    assert.ok(Array.isArray(Data22) && Data22.length === 16, "E36/D151: the starting list is 16 goals, got " + (Data22 && Data22.length));
+    var ids22 = Data22.map(function (r) { return r.id; });
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 16, "E36: every achievement id is unique");
+    var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax"];
+    Data22.forEach(function (r) {
+      assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
+      assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
+      assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
+    });
+    assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 2, "E36/D152: exactly 2 secret goals (shown as ??? until unlocked)");
+    assert.strictEqual(Achv22.total(), 16, "E36: total() reports 16 rows");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E36/D151: SAVE_SCHEMA is 3 (stats + achievements joined the envelope)");
+    var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
+    assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
+      "E36: Alefia Explorer is data-driven — overworld + every shipped instance");
+
+    // defaults + defensive normalize: a new game starts empty (D154); junk rehydrates to zeros.
+    var fresh22 = Party22.createInitialPartyState();
+    assert.ok(fresh22.stats && fresh22.achievements && fresh22.achievements.length === 0, "E36/D154: a new party starts with empty stats + an empty list");
+    assert.strictEqual(fresh22.stats.kills, 0, "E36: kills start at 0");
+    assert.strictEqual(Achv22.points(fresh22), 0, "E36: a new game holds 0 skill-tree points");
+    assert.strictEqual(Achv22.collect(fresh22, null).length, 0,
+      "E36: a brand-new party unlocks no trophy for free (the starting 17-piece loadout stays below the gear goal)");
+    // well_equipped is reachable: the vendor stock is unlimited and a repeat buy appends a new
+    // instance, so the inventory grows past the 21 gear types up to the 25-piece target.
+    var gearLen22 = fresh22.inventory.length;
+    Party22.addGearToInventory(fresh22, "viper_dagger");
+    Party22.addGearToInventory(fresh22, "viper_dagger");
+    assert.strictEqual(fresh22.inventory.length, gearLen22 + 2,
+      "E36: a repeat gear buy appends a second instance (the 25-piece goal is reachable)");
+    assert.strictEqual(Achv22.valueFor("gearOwned", fresh22), gearLen22 + 2,
+      "E36: gearOwned follows the grown inventory");
+    var junk22 = Achv22.normalizeStats({ kills: -5, catches: "x", steps: 12, speciesKilled: { a: true, b: false }, areasVisited: ["overworld:", "overworld:", 7] });
+    assert.strictEqual(junk22.kills, 0, "E36: a negative counter clamps to 0");
+    assert.strictEqual(junk22.catches, 0, "E36: a non-numeric counter defaults to 0");
+    assert.strictEqual(junk22.steps, 12, "E36: a good counter survives normalize");
+    assert.strictEqual(JSON.stringify(Object.keys(junk22.speciesKilled)), JSON.stringify(["a"]), "E36: only truthy species map to true");
+    assert.strictEqual(JSON.stringify(junk22.areasVisited), JSON.stringify(["overworld:"]), "E36: areas are de-duplicated and strings only");
+    assert.strictEqual(Achv22.normalizeStats(null).playtime, 0, "E36: a missing stats object defaults to zeros");
+    assert.strictEqual(JSON.stringify(Achv22.normalizeUnlocked(["first_blood", "nope", "first_blood"])), JSON.stringify(["first_blood"]), "E36: unknown / duplicate trophy ids are dropped");
+    assert.strictEqual(Achv22.valueFor("goldEarned", null), 0, "E36: valueFor tolerates a null party");
+
+    // bump: adds to one counter, ignores junk amounts and unknown keys.
+    Achv22.bump(fresh22, "playtime", 30);
+    Achv22.bump(fresh22, "playtime", -10);
+    Achv22.bump(fresh22, "playtime", "abc");
+    Achv22.bump(fresh22, "bogus", 5);
+    assert.strictEqual(fresh22.stats.playtime, 30, "E36: bump adds non-negative amounts only and ignores unknown keys");
+
+    // gold: addGold feeds the lifetime counter, spending never lowers it, 1 trophy = 1 point (D150).
+    var goldParty22 = Party22.createInitialPartyState();
+    Party22.addGold(goldParty22, 1000);
+    assert.strictEqual(goldParty22.stats.goldEarned, 1000, "E36/D151: addGold feeds the lifetime gold-earned counter");
+    Party22.spendGold(goldParty22, 500);
+    assert.strictEqual(goldParty22.stats.goldEarned, 1000, "E36: spending gold never lowers the earned counter");
+    var freshUnlocks22 = Achv22.collect(goldParty22, null).map(function (r) { return r.id; });
+    assert.strictEqual(freshUnlocks22.join(","), "coin_purse", "E36: 1,000 gold earned unlocks Coin Purse (and not the 10,000 goal)");
+    assert.strictEqual(Achv22.collect(goldParty22, null).length, 0, "E36: collect() is idempotent — an unlocked trophy is never returned twice");
+    assert.strictEqual(Achv22.points(goldParty22), 1, "E36/D150/D151: 1 unlocked trophy = 1 skill-tree point");
+    assert.strictEqual(Achv22.points(null), 0, "E36: points(null) is 0, never a throw");
+
+    // derived values: hero level, gear count, highest life-skill level (meta.lifeSkills).
+    goldParty22.roster.kael.level = 10;
+    assert.strictEqual(Achv22.valueFor("heroLevel", goldParty22), 10, "E36: heroLevel reads the highest roster level");
+    assert.strictEqual(Achv22.valueFor("gearOwned", goldParty22), goldParty22.inventory.length, "E36: gearOwned counts the inventory");
+    var meta22 = { lifeSkills: RPG.Data.LIFE_SKILLS.createInitial(goldParty22) };
+    var heroKey22 = Object.keys(meta22.lifeSkills)[0];
+    var skillKey22 = Object.keys(meta22.lifeSkills[heroKey22])[0];
+    RPG.Engine.LifeSkills.setLevel(meta22.lifeSkills, heroKey22, skillKey22, 5);
+    assert.strictEqual(Achv22.valueFor("skillMax", goldParty22, meta22), 5, "E36: skillMax reads the highest life-skill level from meta.lifeSkills");
+    var fresh2_22 = Achv22.collect(goldParty22, meta22).map(function (r) { return r.id; });
+    assert.ok(fresh2_22.indexOf("seasoned") !== -1 && fresh2_22.indexOf("master_gatherer") !== -1,
+      "E36: a level-10 hero + a level-5 life skill unlock Seasoned and Master Gatherer");
+
+    // snapshot + secret masking: the Trophies window's view model (D152).
+    goldParty22.stats.playtime = 125;
+    var snap22 = Achv22.snapshot(goldParty22, meta22);
+    assert.strictEqual(snap22.rows.length, 16, "E36: snapshot lists every row");
+    assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
+    var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
+    assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
+    assert.strictEqual(coinRow22.pct, 100, "E36: an unlocked row shows a full bar");
+    assert.strictEqual(coinRow22.hidden, false, "E36: an unlocked row is never hidden");
+    var playRow22 = snap22.rows.filter(function (r) { return r.id === "dedicated"; })[0];
+    assert.strictEqual(playRow22.hidden, true, "E36/D152: a locked secret row stays hidden");
+    assert.strictEqual(playRow22.shownValue, 2, "E36: playtime is shown in whole minutes (125 s -> 2)");
+    assert.strictEqual(playRow22.shownTarget, 60, "E36: the playtime bar target is 60 minutes (3,600 s)");
+    assert.strictEqual(playRow22.pct, 3, "E36: the playtime bar takes the raw 125 / 3,600 percentage");
+
+    // battle victory trace: the engine itself bumps kills + species on a won fight.
+    var pB22 = Party22.createInitialPartyState();
+    var eB22 = new RPG.Engine.BattleEngine(pB22, RPG.Data.ENCOUNTERS[0]);
+    eB22.getEnemies().forEach(function (u) { u.hp = 1; });
+    for (var t22 = 0; t22 < 80 && eB22.phase !== "victory" && eB22.phase !== "defeat"; t22++) {
+      var u22 = eB22.getActiveUnit();
+      if (!u22) break;
+      if (u22.side === "hero") {
+        var tg22 = eB22.getAliveBySide("enemy")[0];
+        if (!tg22) break;
+        eB22.executeTurn({ type: "attack", targetId: tg22.id });
+      } else {
+        eB22.executeTurn(null);
+      }
+      if (eB22.phase !== "victory" && eB22.phase !== "defeat") eB22.advanceTurn();
+    }
+    assert.strictEqual(eB22.phase, "victory", "E36: the weakened Meadow Patrol ends in victory");
+    assert.strictEqual(pB22.stats.kills, 3, "E36/D151: a won battle counts every fallen enemy as a kill");
+    assert.strictEqual(Object.keys(pB22.stats.speciesKilled).join(","), "blighted_carrion,skeletal_revenant",
+      "E36/D151: the distinct species of the beaten enemies are recorded");
+    var bFresh22 = Achv22.collect(pB22, null).map(function (r) { return r.id; });
+    assert.ok(bFresh22.indexOf("first_blood") !== -1, "E36: the first won battle unlocks First Blood");
+    assert.ok(bFresh22.indexOf("bestiary_keeper") === -1, "E36/D152: 2 species is not yet the 5-species secret goal");
+
+    // catch trace: a caught enemy is flagged caught and never counted as a kill (D151).
+    var pC22 = Party22.createInitialPartyState();
+    var eC22 = new RPG.Engine.BattleEngine(pC22, RPG.Data.ENCOUNTERS[0]);
+    RPG.DebugFlags.easyCatch = true;
+    var cComp22 = eC22.getCompanionUnit();
+    var cTarget22 = eC22.getCatchableEnemies()[0];
+    eC22.activeUnitId = cComp22.id;
+    eC22.phase = "player_input";
+    eC22.executeTurn({ type: "catch", targetId: cTarget22.id });
+    RPG.DebugFlags.easyCatch = false;
+    assert.strictEqual(cTarget22.caught, true, "E36/D151: a caught enemy is flagged caught on the unit");
+    assert.strictEqual(pC22.stats.catches, 1, "E36/D151: catching a monster bumps the catches counter");
+    assert.strictEqual(pC22.stats.kills, 0, "E36: a catch is never counted as a kill");
+    assert.strictEqual(Object.keys(pC22.stats.speciesKilled).length, 0, "E36: a caught species is not recorded as beaten");
+    eC22.getEnemies().forEach(function (u) { u.hp = 1; });
+    for (var t22c = 0; t22c < 80 && eC22.phase !== "victory" && eC22.phase !== "defeat"; t22c++) {
+      var u22c = eC22.getActiveUnit();
+      if (!u22c) break;
+      if (u22c.side === "hero") {
+        var tg22c = eC22.getAliveBySide("enemy")[0];
+        if (!tg22c) break;
+        eC22.executeTurn({ type: "attack", targetId: tg22c.id });
+      } else {
+        eC22.executeTurn(null);
+      }
+      if (eC22.phase !== "victory" && eC22.phase !== "defeat") eC22.advanceTurn();
+    }
+    assert.strictEqual(eC22.phase, "victory", "E36: the fight after the catch still ends in victory");
+    assert.strictEqual(pC22.stats.kills, 2, "E36/D151: 3 foes, 1 caught -> exactly 2 kills");
+    assert.strictEqual(pC22.stats.catches, 1, "E36: the catch counter is unchanged by the victory");
+
+    // world trace: areas visited, chests opened, steps taken.
+    var pW22 = Party22.createInitialPartyState();
+    var w22 = new RPG.Engine.TileWorldEngine(pW22);
+    assert.ok(pW22.stats.areasVisited.indexOf("overworld:") !== -1, "E36/D151: the overworld is marked visited on boot");
+    var moved22 = false;
+    ["down", "up", "left", "right"].forEach(function (d) {
+      if (moved22) return;
+      var before22 = pW22.stats.steps;
+      w22._tryStartStep(d);
+      if (pW22.stats.steps > before22) moved22 = true;
+    });
+    assert.strictEqual(pW22.stats.steps, 1, "E36/D151: one completed step bumps the steps counter");
+    w22.safeSteps = 99;
+    w22.enterInstance("instance_woods");
+    assert.ok(pW22.stats.areasVisited.indexOf("instance:instance_woods") !== -1, "E36/D151: entering an instance marks the area visited");
+    var l22 = w22.getLeader();
+    l22.tx = 3;
+    l22.ty = 2;
+    l22.facing = "left";
+    var chestEv22 = w22.interact();
+    assert.ok(chestEv22 && chestEv22.type === "chest_open", "E36: the woods chest still opens");
+    assert.strictEqual(pW22.stats.chestsOpened, 1, "E36/D151: opening a chest bumps chestsOpened");
+    w22.interact();
+    assert.strictEqual(pW22.stats.chestsOpened, 1, "E36: an opened chest never counts twice");
+    w22.enterInstance("instance_elcid");
+    w22.enterInstance("instance_tower");
+    assert.strictEqual(pW22.stats.areasVisited.length, 4, "E36: overworld + 3 instances = 4 visited areas");
+    var wFresh22 = Achv22.collect(pW22, null).map(function (r) { return r.id; });
+    assert.ok(wFresh22.indexOf("alefia_explorer") !== -1, "E36/D151: visiting every area unlocks Alefia Explorer");
+    assert.ok(wFresh22.indexOf("curious_fingers") !== -1, "E36: opening a chest unlocks Curious Fingers");
+    assert.ok(wFresh22.indexOf("wanderer") === -1, "E36: 1 step is not yet the 1,000-step goal");
+
+    // save round-trip (SAVE_SCHEMA 3) + a pre-E36 save rehydrates empty (D154).
+    var save22 = Party22.serialize(pB22);
+    assert.strictEqual(save22.achievements.join(","), bFresh22.join(","), "E36/D151: unlocked trophies ride the party snapshot");
+    assert.ok(save22.stats && save22.stats.kills === 3, "E36/D151: the running totals ride the party snapshot");
+    var back22 = Party22.rehydrate(JSON.parse(JSON.stringify(save22)));
+    assert.strictEqual(JSON.stringify(back22.achievements), JSON.stringify(save22.achievements), "E36: unlocked trophies survive a save round-trip");
+    assert.strictEqual(back22.stats.kills, 3, "E36: the kill count survives a save round-trip");
+    assert.strictEqual(Achv22.points(back22), Achv22.points(pB22), "E36: the skill-tree point total survives a save round-trip");
+    var oldSave22 = JSON.parse(JSON.stringify(save22));
+    delete oldSave22.stats;
+    delete oldSave22.achievements;
+    var oldBack22 = Party22.rehydrate(oldSave22);
+    assert.strictEqual(oldBack22.stats.kills, 0, "E36/D154: a pre-E36 save rehydrates with zeroed stats");
+    assert.strictEqual(JSON.stringify(oldBack22.achievements), "[]", "E36/D154: a pre-E36 save starts with an empty trophy list");
+    var junkSave22 = JSON.parse(JSON.stringify(save22));
+    junkSave22.stats = "junk";
+    junkSave22.achievements = { a: 1 };
+    var junkBack22 = Party22.rehydrate(junkSave22);
+    assert.strictEqual(junkBack22.stats.kills, 0, "E36: junk stats rehydrate to zeros, never a throw");
+    assert.strictEqual(JSON.stringify(junkBack22.achievements), "[]", "E36: a junk achievements value rehydrates to an empty list");
+
+    // UI wiring (D153): top-bar button + window + shortcut, the rendered view model, source ties.
+    var html22 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html22.indexOf('id="btn-achievements"') !== -1, "E36/D153: the top bar carries the Trophies button");
+    assert.ok(html22.indexOf('id="achievements-modal"') !== -1 && html22.indexOf('id="achievements-modal-body"') !== -1,
+      "E36: index.html hosts the Trophies window and its body");
+    ["src/data/achievements.js", "src/engine/achievements.js", "src/ui/achievementsUI.js"].forEach(function (f) {
+      assert.ok(html22.indexOf('src="' + f + '?v=') !== -1, "E36: index.html loads " + f);
+    });
+    var uiSrc22 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(uiSrc22.indexOf("openAchievementsModal") !== -1 && uiSrc22.indexOf("AchievementsUI.render") !== -1,
+      "E36/D153: the Trophies window opens through battleUI -> AchievementsUI.render");
+    var mainSrc22 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(mainSrc22.indexOf("_checkAchievements") !== -1 && mainSrc22.indexOf('bump(self.partyState, "playtime"') !== -1,
+      "E36/D151: main.js accumulates playtime and polls the unlock check");
+    assert.ok(mainSrc22.indexOf("achievementDirty") !== -1 &&
+      /this\._checkAchievements\(\);\s*\n\s*this\.ui\.renderAll\(\);/.test(mainSrc22),
+      "E36/D151: a world event (chest, area change, vendor) runs the trophy check on the spot");
+    var worldSrc22 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
+    assert.ok(worldSrc22.indexOf('this.achievementDirty = true') !== -1,
+      "E36/D151: a life-skill level-up raises the plain engine flag main.js checks");
+    var css22 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(css22.indexOf(".achv-banner") !== -1 && css22.indexOf(".achv-row") !== -1,
+      "E36: styles.css carries the Trophies + banner styles");
+
+    var body22 = { innerHTML: "" };
+    var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
+    assert.strictEqual(model22.total, 16, "E36: the Trophies window renders a 16 row view model");
+    assert.ok(body22.innerHTML.indexOf("Trophies of Alefia") !== -1, "E36: the body carries the window title");
+    assert.ok(body22.innerHTML.indexOf(" of 16 unlocked") !== -1, "E36: the header shows the unlocked count");
+    assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
+    assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
+    assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
+    assert.strictEqual(RPG.UI.AchievementsUI.showBanner([]), null, "E36: the banner ignores an empty unlock list");
+  })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window) and docs/SFX_BIBLE.md (33 live sfx keys -> 69 files) verified.");
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 16-goal achievements (D151-D154) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

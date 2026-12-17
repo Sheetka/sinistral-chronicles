@@ -51,6 +51,7 @@
       monstersBtn: document.getElementById("btn-monsters"),
       skillsBtn: document.getElementById("btn-skills"),
       mapBtn: document.getElementById("btn-map"),
+      achievementsBtn: document.getElementById("btn-achievements"),
       fleeBtn: document.getElementById("btn-flee"),
       devBtn: document.getElementById("btn-dev"),
 
@@ -81,6 +82,8 @@
       skillsModalBody: document.getElementById("skills-modal-body"),
       mapModal: document.getElementById("map-modal"),
       mapModalBody: document.getElementById("map-modal-body"),
+      achievementsModal: document.getElementById("achievements-modal"),
+      achievementsModalBody: document.getElementById("achievements-modal-body"),
       devModal: document.getElementById("dev-modal"),
       devModalBody: document.getElementById("dev-modal-body"),
       monstersModal: document.getElementById("monsters-modal"),
@@ -102,6 +105,7 @@
       !this.els.bagModal.classList.contains("hidden") ||
       !this.els.skillsModal.classList.contains("hidden") ||
       !this.els.mapModal.classList.contains("hidden") ||
+      !!(this.els.achievementsModal && !this.els.achievementsModal.classList.contains("hidden")) ||
       !this.els.devModal.classList.contains("hidden") ||
       !!(this.els.monstersModal && !this.els.monstersModal.classList.contains("hidden")) ||
       !!(this.els.shopModal && !this.els.shopModal.classList.contains("hidden")) ||
@@ -246,6 +250,7 @@
     this.els.bagModal.classList.add("hidden");
     this.els.skillsModal.classList.add("hidden");
     this.els.mapModal.classList.add("hidden");
+    if (this.els.achievementsModal) this.els.achievementsModal.classList.add("hidden");
     this.els.devModal.classList.add("hidden");
     if (this.els.monstersModal) this.els.monstersModal.classList.add("hidden");
     if (this.els.shopModal) this.els.shopModal.classList.add("hidden");
@@ -399,6 +404,9 @@
     }
     this.els.skillsBtn.addEventListener("click", function () { self.openSkillsModal(); });
     this.els.mapBtn.addEventListener("click", function () { self.openMapModal(); });
+    if (this.els.achievementsBtn) {
+      this.els.achievementsBtn.addEventListener("click", function () { self.openAchievementsModal(); });
+    }
     this.els.devBtn.addEventListener("click", function () { self.openDevModal(); });
 
     // ---- Touch nav drawer ----
@@ -445,7 +453,7 @@
     });
 
     // Click backdrop to close centered modals
-    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal].filter(Boolean).forEach(function (backdrop) {
+    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal, this.els.achievementsModal].filter(Boolean).forEach(function (backdrop) {
       backdrop.addEventListener("click", function (ev) {
         if (ev.target === backdrop) {
           backdrop.classList.add("hidden");
@@ -501,6 +509,12 @@
       if (e.key === "n" || e.key === "N") {
         e.preventDefault();
         self.openMonstersModal();
+        return;
+      }
+      // E36 (D152): T opens the Trophies of Alefia window.
+      if (e.key === "t" || e.key === "T") {
+        e.preventDefault();
+        self.openAchievementsModal();
         return;
       }
       if (e.key === "`" || e.key === "F2") {
@@ -1701,6 +1715,17 @@
     this.els.mapModal.classList.remove("hidden");
     if (RPG.UI && RPG.UI.MapUI) {
       RPG.UI.MapUI.render(this.els.mapModalBody, { app: this.app });
+    }
+  };
+
+  // --- CENTERED MODAL 4b: TROPHIES OF ALEFIA (E36, D152) ---
+  // The body lives in src/ui/achievementsUI.js so this file stays out of the growth path.
+  BattleUI.prototype.openAchievementsModal = function () {
+    this.closeAllModals();
+    if (!this.els.achievementsModal) return;
+    this.els.achievementsModal.classList.remove("hidden");
+    if (RPG.UI && RPG.UI.AchievementsUI) {
+      RPG.UI.AchievementsUI.render(this.els.achievementsModalBody, { app: this.app });
     }
   };
 

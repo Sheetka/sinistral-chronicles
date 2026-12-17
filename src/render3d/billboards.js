@@ -16,7 +16,13 @@
   //  - textureFromUrl(url, callback)  load a PNG through a plain Image (never
   //      THREE's Loader: it sets crossOrigin="anonymous", which makes file://
   //      pages fail) and return a nearest-filtered THREE.Texture.
-  //  - loadTexture(url)  Promise wrapper around textureFromUrl for awaiters.
+  //  - loadTexture(url)  Promise wrapper for awaiters. D156: a battle picture
+  //      (a monster / Wayay cutout, an arena backdrop) is first asked of
+  //      RPG.Render3D.TextureStore, which hands back the embedded base64 data
+  //      URL (assets/textures/<name>.js, injected as a classic <script>) —
+  //      over file:// a plain <img> taints the WebGL texture upload. Anything
+  //      the store does not pack keeps the plain-Image path, and a picture
+  //      that is packed but cannot be loaded falls back to its PNG url too.
   //  - makeCutout(url, { width, height })  a quad whose ORIGIN IS AT ITS FEET
   //      (the quad's centre sits height / 2 above its position — bible §14.1):
   //      nearest-filtered, alpha-tested so only the sprite draws, no depth
@@ -53,10 +59,16 @@
   }
 
   function loadTexture(url) {
-    return new Promise(function (resolve, reject) {
-      textureFromUrl(url, function (tex, err) {
-        if (err || !tex) reject(err || new Error("could not load " + url));
-        else resolve(tex);
+    // D156: the embedded base64 data URL (file://-safe) wins; null = not packed
+    var TS = RPG.Render3D && RPG.Render3D.TextureStore;
+    var packed = TS && typeof TS.load === "function" ? TS.load(url) : null;
+    return Promise.resolve(packed).then(function (dataUrl) {
+      var src = dataUrl || url; // the packed data first, the plain PNG as fallback
+      return new Promise(function (resolve, reject) {
+        textureFromUrl(src, function (tex, err) {
+          if (err || !tex) reject(err || new Error("could not load " + url));
+          else resolve(tex);
+        });
       });
     });
   }

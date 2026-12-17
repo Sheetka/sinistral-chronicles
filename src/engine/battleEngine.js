@@ -421,8 +421,10 @@
         return;
       }
       target.alive = false;
+      target.caught = true; // E36 (D151): a caught monster is a catch, never a kill
       target.statuses = {};
       target.guarding = false;
+      if (RPG.Engine.Achievements) RPG.Engine.Achievements.bump(this.partyState, "catches", 1);
       this.caughtMonsters.push({
         monsterId: target.monsterId,
         monsterUid: result.monster.uid,
@@ -919,6 +921,19 @@
         : 0.5;
       var gold = this.totalExp > 0 ? Math.max(1, Math.round(this.totalExp * goldRate)) : 0;
       if (gold > 0) RPG.Engine.Party.addGold(this.partyState, gold);
+      // E36 (D151) — durable trophies counters: every enemy that was not caught counts as a
+      // kill, and each monster species met in a won battle is remembered for the bestiary goal.
+      var Achv = RPG.Engine.Achievements;
+      if (Achv) {
+        var slain = 0;
+        for (var ei = 0; ei < this.units.length; ei++) {
+          var eu = this.units[ei];
+          if (eu.side !== "enemy" || eu.caught) continue;
+          slain += 1;
+          if (eu.monsterId) Achv.markSpecies(this.partyState, eu.monsterId);
+        }
+        if (slain > 0) Achv.bump(this.partyState, "kills", slain);
+      }
       this.rewards = {
         totalExp: this.totalExp,
         expResults: expResults,

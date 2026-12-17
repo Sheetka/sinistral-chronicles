@@ -1,0 +1,185 @@
+(function (RPG) {
+  RPG.Data = RPG.Data || {};
+
+  // E36 (D151–D154) — "Trophies of Alefia": the 16-goal starting list.
+  // Pure data: no DOM, no canvas, no timers.
+  //
+  // Durable state (party snapshot, SAVE_SCHEMA 3):
+  //   partyState.stats        { kills, catches, steps, playtime, goldEarned, chestsOpened,
+  //                             speciesKilled: { [monsterId]: true }, areasVisited: [areaKey] }
+  //   partyState.achievements [achievementId]  — one entry per unlocked trophy
+  //
+  // Row shape:
+  //   id           stable key stored in partyState.achievements
+  //   name         title in the Trophies window (a secret row shows "???" until unlocked)
+  //   description  one-line goal text
+  //   glyph        text glyph only — no PNG art is generated for trophies (D153)
+  //   statKey      which value the engine reads (see src/engine/achievements.js valueFor)
+  //   target       the value that unlocks it (targetKey overrides when data-driven)
+  //   label        short progress wording beside the bar
+  //   scale        optional display divisor (playtime is stored in seconds, shown in minutes)
+  //   secret       true -> shown as ??? until unlocked (D152)
+  // Every trophy is worth exactly 1 skill-tree point (E13, D150).
+  var ACHIEVEMENTS = [
+    {
+      id: "first_blood",
+      name: "First Blood",
+      description: "Defeat your first monster.",
+      glyph: "⚔",
+      statKey: "kills",
+      target: 1,
+      label: "Monsters defeated"
+    },
+    {
+      id: "slayers_oath",
+      name: "Slayer's Oath",
+      description: "Defeat 50 monsters.",
+      glyph: "☠",
+      statKey: "kills",
+      target: 50,
+      label: "Monsters defeated"
+    },
+    {
+      id: "wanderer",
+      name: "Wanderer",
+      description: "Take 1,000 steps across Alefia.",
+      glyph: "➤",
+      statKey: "steps",
+      target: 1000,
+      label: "Steps taken"
+    },
+    {
+      id: "pathfinder",
+      name: "Pathfinder",
+      description: "Take 5,000 steps across Alefia.",
+      glyph: "✦",
+      statKey: "steps",
+      target: 5000,
+      label: "Steps taken"
+    },
+    {
+      id: "new_friend",
+      name: "New Friend",
+      description: "Catch your first monster.",
+      glyph: "♥",
+      statKey: "catches",
+      target: 1,
+      label: "Monsters caught"
+    },
+    {
+      id: "stable_keeper",
+      name: "Stable Keeper",
+      description: "Catch 5 monsters.",
+      glyph: "✿",
+      statKey: "catches",
+      target: 5,
+      label: "Monsters caught"
+    },
+    {
+      id: "coin_purse",
+      name: "Coin Purse",
+      description: "Earn 1,000 gold.",
+      glyph: "◈",
+      statKey: "goldEarned",
+      target: 1000,
+      label: "Gold earned"
+    },
+    {
+      id: "merchants_favourite",
+      name: "Merchant's Favourite",
+      description: "Earn 10,000 gold.",
+      glyph: "♦",
+      statKey: "goldEarned",
+      target: 10000,
+      label: "Gold earned"
+    },
+    {
+      id: "curious_fingers",
+      name: "Curious Fingers",
+      description: "Open your first chest.",
+      glyph: "▣",
+      statKey: "chestsOpened",
+      target: 1,
+      label: "Chests opened"
+    },
+    {
+      id: "treasure_hunter",
+      name: "Treasure Hunter",
+      description: "Open 10 chests.",
+      glyph: "✹",
+      statKey: "chestsOpened",
+      target: 10,
+      label: "Chests opened"
+    },
+    {
+      id: "seasoned",
+      name: "Seasoned",
+      description: "Raise a hero to level 10.",
+      glyph: "★",
+      statKey: "heroLevel",
+      target: 10,
+      label: "Highest hero level"
+    },
+    {
+      id: "well_equipped",
+      name: "Well Equipped",
+      // The party starts with a full 17-piece loadout (party.js), so the collector goal sits
+      // above the starting kit — Maren the Provisioner in Elcid restocks gear for repeat buys.
+      description: "Own 25 pieces of gear.",
+      glyph: "◆",
+      statKey: "gearOwned",
+      target: 25,
+      label: "Gear pieces owned"
+    },
+    {
+      id: "alefia_explorer",
+      name: "Alefia Explorer",
+      description: "Visit every area of Alefia.",
+      glyph: "❖",
+      statKey: "areas",
+      target: 4,
+      targetKey: "areasTotal",
+      label: "Areas visited"
+    },
+    {
+      id: "master_gatherer",
+      name: "Master Gatherer",
+      description: "Reach level 5 in any life skill.",
+      glyph: "⚒",
+      statKey: "skillMax",
+      target: 5,
+      label: "Highest life-skill level"
+    },
+    {
+      id: "bestiary_keeper",
+      name: "Bestiary Keeper",
+      description: "Win battles against 5 different monster species.",
+      glyph: "☼",
+      statKey: "species",
+      target: 5,
+      label: "Monster species faced",
+      secret: true
+    },
+    {
+      id: "dedicated",
+      name: "Dedicated",
+      description: "Play for one hour in total.",
+      glyph: "☾",
+      statKey: "playtime",
+      target: 3600,
+      scale: 60,
+      label: "Minutes played",
+      secret: true
+    }
+  ];
+
+  function getAchievement(id) {
+    for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+      if (ACHIEVEMENTS[i].id === id) return ACHIEVEMENTS[i];
+    }
+    return null;
+  }
+
+  RPG.Data.ACHIEVEMENTS = ACHIEVEMENTS;
+  RPG.Data.getAchievement = getAchievement;
+})((window.RPG = window.RPG || {}));

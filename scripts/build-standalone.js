@@ -48,7 +48,26 @@ if (modelBlocks) {
   html = html.replace(/<\/body>/i, function (m) { return modelBlocks + "\n" + m; });
 }
 
+// D156: the packed battle pictures (assets/textures/<name>.js) are lazily
+// injected the same way — inline every one so TextureStore finds it already
+// registered and never injects a <script> tag (the inlined scripts run after
+// src/render3d/textures.js, so register() exists and the __pending queue is
+// unused here).
+var texturesDir = path.join(root, "assets", "textures");
+var textureFiles = fs.existsSync(texturesDir)
+  ? fs.readdirSync(texturesDir).filter(function (f) {
+      return /\.js$/.test(f) && f.charAt(0) !== "_";
+    }).sort()
+  : [];
+var textureBlocks = textureFiles.map(function (f) {
+  var code = fs.readFileSync(path.join(texturesDir, f), "utf8").replace(/<\/script>/gi, "<\\/script>");
+  return '<script data-texture="assets/textures/' + f + '">\n' + code + "\n</script>";
+}).join("\n");
+if (textureBlocks) {
+  html = html.replace(/<\/body>/i, function (m) { return textureBlocks + "\n" + m; });
+}
+
 var outName = "sinistral-chronicles-" + versionTag + ".html";
 var outPath = path.join(distDir, outName);
 fs.writeFileSync(outPath, html, "utf8");
-console.log("[build-standalone] Built " + path.relative(root, outPath) + " (" + Buffer.byteLength(html, "utf8") + " bytes, " + inlinedCount + " scripts inlined, " + modelFiles.length + " models inlined).");
+console.log("[build-standalone] Built " + path.relative(root, outPath) + " (" + Buffer.byteLength(html, "utf8") + " bytes, " + inlinedCount + " scripts inlined, " + modelFiles.length + " models inlined, " + textureFiles.length + " textures inlined).");

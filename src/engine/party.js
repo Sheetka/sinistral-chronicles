@@ -273,6 +273,13 @@
       monsterStable: [],      // Caught monsters waiting outside the 5th slot (see MONSTER_TUNING.stableCap)
       inventory: [],
       gold: 0,                // E26 (D41): vendor currency — a plain integer, old saves default to 0
+      // E36 (D151, SAVE_SCHEMA 3): durable running totals for the Trophies of Alefia goals.
+      // A new game starts empty (D154); achievements.js owns the shape + defaults.
+      stats: {
+        kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0,
+        speciesKilled: {}, areasVisited: []
+      },
+      achievements: [],       // E36 (D152): unlocked trophy ids — 1 skill-tree point each
       bag: {
         healing_herb: 3,
         mana_tonic: 2,
@@ -639,6 +646,8 @@
     var add = Math.floor(Number(amount));
     if (!isFinite(add) || add <= 0) return getGold(partyState);
     partyState.gold = getGold(partyState) + add;
+    // E36 (D151): lifetime "gold earned" (battle gold + vendor sales) — spending never lowers it.
+    if (RPG.Engine.Achievements) RPG.Engine.Achievements.bump(partyState, "goldEarned", add);
     return partyState.gold;
   }
 
@@ -660,7 +669,7 @@
 
   // --- Save/Load helpers: durable-only party snapshot -------------------------
   // Everything the player would lose on refresh; nothing transient.
-  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag", "gold"];
+  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag", "gold", "stats", "achievements"];
 
   function serializeParty(partyState) {
     var out = {};
@@ -715,6 +724,15 @@
     if (!state.bag || typeof state.bag !== "object") state.bag = {};
     // E26 (D41): gold is new since v0.7.11 — an old save has no key, so it defaults to 0.
     state.gold = getGold(state);
+    // E36 (D151): stats / achievements are new in schema 3 — a partial snapshot keeps the
+    // fresh defaults above and is normalized (non-negative counters, known trophy ids only).
+    if (RPG.Engine.Achievements) {
+      state.stats = RPG.Engine.Achievements.normalizeStats(state.stats);
+      state.achievements = RPG.Engine.Achievements.normalizeUnlocked(state.achievements);
+    } else {
+      if (!state.stats || typeof state.stats !== "object" || Array.isArray(state.stats)) state.stats = { kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0, speciesKilled: {}, areasVisited: [] };
+      if (!Array.isArray(state.achievements)) state.achievements = [];
+    }
 
     var monsters = [];
     if (state.companionMonster) monsters.push(state.companionMonster);
