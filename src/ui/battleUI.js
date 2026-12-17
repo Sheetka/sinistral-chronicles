@@ -1764,6 +1764,7 @@
     var self = this;
     var isDebug = this.app.renderMode === "debug";
     var gameMode = this.app.getGameMode ? this.app.getGameMode() : "campaign";
+    var riftOpen = this.app.getRiftOpen ? this.app.getRiftOpen() : false; // E3 layer B (D16)
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
     var sfxOn = RPG.Engine.Sfx ? RPG.Engine.Sfx.isEnabled() : false;
     var sfxVolPct = RPG.Engine.Sfx ? Math.round(RPG.Engine.Sfx.getVolume() * 100) : 0;
@@ -1794,6 +1795,7 @@
         '<div class="section-label">Game Mode (dev) — both parties stay saved</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="primary-btn" id="dev-toggle-mode">Current: ' + (gameMode === "endgame" ? "Endgame (Switch to Campaign)" : "Campaign (Switch to Endgame)") + "</button>" +
+          '<button class="secondary-btn" id="dev-toggle-rift">Rift: ' + (riftOpen ? "Open (Seal the Rift)" : "Sealed (Open the Rift)") + "</button>" +
         "</div>" +
       "</div>" +
       '<div class="dev-section">' +
@@ -1879,6 +1881,23 @@
         self.app.world._addLog(
           "[Dev] Game mode: " + (next === "endgame" ? "Endgame — campaign party stored in the save" : "Campaign — party restored") +
           (leader ? " · Character 1: " + leader.name + " Lv " + leader.level : ""),
+          "status"
+        );
+        self.renderAll();
+        self._renderDevModal();
+      });
+    }
+
+    // E3 layer B (D16) — dev-only rift gate flag: meta.campaignComplete decides whether
+    // the north Phenomenon Gate answers sealed or open on foot. Nothing in the campaign
+    // writes it yet (E39 questline, D171), so this is the test switch.
+    var riftBtn = document.getElementById("dev-toggle-rift");
+    if (riftBtn) {
+      riftBtn.addEventListener("click", function () {
+        var next = !(self.app.getRiftOpen ? self.app.getRiftOpen() : false);
+        self.app.setRiftOpen(next);
+        self.app.world._addLog(
+          "[Dev] Phenomenon Gate: " + (next ? "open — the north rift answers." : "sealed — the north rift sleeps."),
           "status"
         );
         self.renderAll();

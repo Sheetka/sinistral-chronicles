@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 7,
-    patch: 17,
+    patch: 18,
     stage: "alpha",
     build: "001",
-    codename: "The Trophy Hall",
-    tag: "v0.7.17-alpha.001",
-    label: "v0.7.17-alpha.001 (Alpha)"
+    codename: "The Sealed Gate",
+    tag: "v0.7.18-alpha.001",
+    label: "v0.7.18-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

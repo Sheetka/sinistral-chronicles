@@ -356,6 +356,50 @@
     return state;
   }
 
+  // E3 layer B (D16) — the run template: the four starter heroes at level 1 with every
+  // equipment slot empty, an empty inventory / bag / purse and the starter Wayay
+  // ("everyone starts at level 1"; the Phenomenon floors are E4/E5, which hand out the
+  // few starter items). The campaign party stays in the drawer (RunState.partySnapshot).
+  // NOTE: UID counters are deliberately NOT reset — the campaign party's gear and
+  // monster UIDs must never collide with a run instance's.
+  function createRunParty() {
+    var state = {
+      roster: {},
+      activeIds: ["kael", "lyra", "torin", "vesper"],
+      leaderId: "kael",
+      leaderLocked: true,
+      companionMonster: null,
+      monsterStable: [],
+      inventory: [],
+      gold: 0,
+      stats: {
+        kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0,
+        speciesKilled: {}, areasVisited: []
+      },
+      achievements: [],
+      bag: {}
+    };
+
+    Object.keys(RPG.Data.HEROES).forEach(function (heroId) {
+      var tmpl = RPG.Data.HEROES[heroId];
+      if (tmpl.starter === false) return;
+      state.roster[heroId] = {
+        id: heroId,
+        name: tmpl.name,
+        role: tmpl.role,
+        level: 1,
+        exp: 0,
+        equipment: { weapon: null, armor: null, accessory: null },
+        hp: tmpl.baseStats.maxHp,
+        mp: tmpl.baseStats.maxMp
+      };
+    });
+
+    state.companionMonster = createMonsterInstance("wayay", 1, "starter");
+    restParty(state);
+    return state;
+  }
+
   function restParty(partyState) {
     Object.keys(partyState.roster).forEach(function (heroId) {
       var hero = partyState.roster[heroId];
@@ -763,6 +807,7 @@
   RPG.Engine.Party = {
     createInitialPartyState: createInitialPartyState,
     createEndgameParty: createEndgameParty,
+    createRunParty: createRunParty,
     computeHeroStats: computeHeroStats,
     findGearInstance: findGearInstance,
     getHeroIpSkills: getHeroIpSkills,

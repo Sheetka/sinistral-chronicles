@@ -9,7 +9,9 @@
     // mode: "campaign" | "endgame"; campaignParty: drawer holding the campaign party while in endgame.
     // E8 adds lifeSkills ({ [heroId]: { woodcutting|mining|fishing: { level, xp } } }) and
     // gathering (the persisted idle session, { glyph, skillId, tx, ty, instanceId, startedAt, lastTickAt }).
-    this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null };
+    // E3 layer B (D16) adds runState (the active Phenomenon run, RunState shape, or null)
+    // and campaignComplete (the durable "the north rift opens" flag — Dev Tools flips it today).
+    this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false };
 
     this.mode = "world"; // "world" (Overworld + Instances) | "battle" (Manual Combat)
     this.renderMode = "diorama"; // "diorama" (SNES World / 2.5D Diorama Battle) | "debug" (Clean Flat Grid)
@@ -18,6 +20,8 @@
     // E8 — the world engine reads/writes this exact object for live harvests.
     this.gameMeta.lifeSkills = RPG.Data.LIFE_SKILLS.createInitial(this.partyState);
     this.world.lifeSkillsState = this.gameMeta.lifeSkills;
+    // E3 layer B (D16) — the world engine reads meta.campaignComplete through this reference.
+    this.world.campaignState = this.gameMeta;
     this.engine = null;
     this.persistenceResolved = false; // true once the boot save decision (continue/new/none) is done
     this._welcomeBack = null; // E32 — session-only "Welcome Back" summary (D101: never persisted)
@@ -144,8 +148,29 @@
     // E8 — the swapped-in party needs life-skill entries (the drawer's heroes are kept).
     meta.lifeSkills = RPG.Data.LIFE_SKILLS.normalize(meta.lifeSkills, this.partyState);
     this.world.lifeSkillsState = meta.lifeSkills;
+    this.world.campaignState = this.gameMeta; // E3 layer B: the rift flag rides the meta object
     this.ui.renderAll();
     this._autosave("mode");
+    return true;
+  };
+
+  // --- The Phenomenon Gate (E3 layer B, D16) -----------------------------------
+  // meta.campaignComplete is the durable "the campaign is finished -> the north rift
+  // opens" flag. The world engine only READS it (world.campaignState); nothing in the
+  // campaign writes it yet (E39 questline, D171), so Dev Tools flips it for testing.
+  GameApp.prototype.getRiftOpen = function () {
+    return !!(this.gameMeta && this.gameMeta.campaignComplete);
+  };
+
+  GameApp.prototype.setRiftOpen = function (open) {
+    var next = !!open;
+    if (this.getRiftOpen() === next) return false;
+    if (!this.gameMeta) {
+      this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false };
+    }
+    this.gameMeta.campaignComplete = next;
+    this.world.campaignState = this.gameMeta;
+    this._autosave("rift");
     return true;
   };
 
@@ -537,6 +562,21 @@
       // E28 (D52): an area change starts the veil (no-op when reduced motion is set).
       this.transitionUI.begin({ name: this.world.currentMap.name, region: this.world.currentMap.region });
     }
+    if (worldEvent.type === "rift_sealed" || worldEvent.type === "rift_gate") {
+      // E3 layer B (D16): the north Phenomenon Gate answers on foot with one log line —
+      // no teleport, no party swap. The sealed gate just stirs; the open gate waits for
+      // the generated floors (E4/E5), so it says so and stays put.
+      var gateName = worldEvent.label || "Phenomenon Gate";
+      this.world._addLog(
+        worldEvent.type === "rift_gate"
+          ? gateName + ": the Phenomenon stirs — its floors arrive in the next build."
+          : gateName + ": the rift is sealed — the Phenomenon sleeps beyond it.",
+        worldEvent.type === "rift_gate" ? "round" : "normal"
+      );
+      this._autosave("rift");
+      this.ui.renderAll();
+      return;
+    }
     // E36 (D151/D153) — a world event (chest opened, area entered, vendor met) can complete a
     // goal on the spot instead of waiting for the 0.75 s world poll, which stays the safety net
     // for counts that tick on their own (life-skill XP, playtime).
@@ -741,9 +781,13 @@
       mode: meta && meta.mode === "endgame" ? "endgame" : "campaign",
       campaignParty: (meta && meta.campaignParty && typeof meta.campaignParty === "object") ? meta.campaignParty : null,
       lifeSkills: RPG.Data.LIFE_SKILLS.normalize(meta ? meta.lifeSkills : null, this.partyState),
-      gathering: (meta && meta.gathering && typeof meta.gathering === "object") ? meta.gathering : null
+      gathering: (meta && meta.gathering && typeof meta.gathering === "object") ? meta.gathering : null,
+      // E3 layer B (D16): an old save has neither key -> no run, sealed gate (SAVE_SCHEMA stays 3).
+      runState: (RPG.Engine.RunState && RPG.Engine.RunState.normalizeRun) ? RPG.Engine.RunState.normalizeRun(meta ? meta.runState : null) : null,
+      campaignComplete: !!(meta && meta.campaignComplete === true)
     };
     this.world.lifeSkillsState = this.gameMeta.lifeSkills;
+    this.world.campaignState = this.gameMeta;
     this.mode = "world";
     this._lastAreaKey = this._areaKey();
     this._applyOfflineGathering(); // E8 — idle accrual for the time the tab was closed

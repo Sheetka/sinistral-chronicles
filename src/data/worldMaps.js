@@ -18,6 +18,8 @@
   //   'V' 2-tile Village portal -> Elcid Village (stepping on either tile enters!)
   //   'G' 2-tile Overworld Instance portal -> Whispering Woods
   //   'D' 2-tile Dungeon Mountain/Tower portal -> Sinistral Tower
+  //   E3 layer B (D16): the overworld `portals` array also carries the Phenomenon Gate —
+  //   { tx: 13, ty: 0, w: 2, h: 1, kind: "rift" }, NO targetInstanceId, grid glyphs stay 's'.
   //   Instances also carry E8 gathering nodes (blocked tiles, interact to gather):
   //   'O' Oak Tree (Woodcutting) · 'C' Copper Vein (Mining) · 'X' Sinistral Crystal Vein (Mining) · 'F' Fishing Spot (Fishing)
   //   And E24 objects (not glyphs — each instance lists them in `objects[]`):
@@ -87,6 +89,19 @@
         targetInstanceId: "instance_tower",
         label: "Sinistral Peak",
         typeLabel: "Dungeon Instance"
+      },
+      {
+        // E3 layer B (D16) — the north Phenomenon Gate: a `kind: "rift"` portal on the
+        // `ss` highland pair at the top edge. It has NO targetInstanceId (the generated
+        // floors are E4/E5) and no tileChar (no landmark art yet, so worldCanvas draws
+        // nothing on it and registers no name plate); the grid glyphs stay `s`.
+        tx: 13,
+        ty: 0,
+        w: 2,
+        h: 1,
+        kind: "rift",
+        label: "Phenomenon Gate",
+        typeLabel: "Rift Gate"
       }
     ],
     objects: []

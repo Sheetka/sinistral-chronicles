@@ -59,6 +59,14 @@
     this.gatherProgress = 0; // seconds accumulated toward the next yield
     this.lifeSkillsState = null; // envelope.meta.lifeSkills (re-pointed by main.js)
 
+    // E3 layer B (D16) — the Phenomenon Gate: the engine only READS meta.campaignComplete
+    // through this live reference (re-pointed by main.js, same pattern as lifeSkillsState)
+    // and never writes it (the campaign questline, E39/D171, owns the flip). `_riftTileKey`
+    // is transient: it remembers which gate we already answered so walking across the
+    // 2-tile gate logs one line per visit, not one per tile step.
+    this.campaignState = null; // envelope.meta (main.js re-points it)
+    this._riftTileKey = "";
+
     // Dialogue & toast state
     this.activeDialog = null; // { speaker, text, timer }
     // E26 (D62): which vendors have already greeted the party this visit — transient,
@@ -91,6 +99,7 @@
     this.pendingInteract = null;
     this.gathering = null;
     this.gatherProgress = 0;
+    this._riftTileKey = "";
   };
 
   TileWorldEngine.prototype._addLog = function (text, tone) {
@@ -186,6 +195,33 @@
       }
     }
     return null;
+  };
+
+  // --- E3 layer B (D16): the Phenomenon Gate ----------------------------------
+  // A `kind: "rift"` portal is never an instance door: enterInstance() is never called on
+  // it and there is no targetInstanceId. The engine answers with a plain event — sealed
+  // until meta.campaignComplete is set, "open" after — and the player stays on the tile
+  // (main.js turns the event into one log line; the generated floors arrive with E4).
+  TileWorldEngine.prototype._isRiftOpen = function () {
+    return !!(this.campaignState && this.campaignState.campaignComplete);
+  };
+
+  TileWorldEngine.prototype._riftGateEvent = function (prt) {
+    var open = this._isRiftOpen();
+    return {
+      type: open ? "rift_gate" : "rift_sealed",
+      label: (prt && prt.label) || "Phenomenon Gate",
+      open: open
+    };
+  };
+
+  // Walk-over answer: one event per stay on the gate (cleared in _onStepComplete the
+  // moment the leader steps off; a deliberate interact() always answers).
+  TileWorldEngine.prototype._onRiftTile = function (prt) {
+    var key = prt.tx + "," + prt.ty;
+    if (this._riftTileKey === key) return null;
+    this._riftTileKey = key;
+    return this._riftGateEvent(prt);
   };
 
   // --- Portal transition lock (transient, never serialized) --------------------
@@ -624,9 +660,12 @@
     if (this.areaType === "overworld") {
       var prt = this._findPortalAt(leader.tx, leader.ty) || this._findPortalAt(frontTx, frontTy);
       if (prt) {
+        // E3 layer B (D16): the rift gate is not an instance door — it answers with an event.
+        if (prt.kind === "rift") return this._riftGateEvent(prt);
         this.enterInstance(prt.targetInstanceId);
         return { type: "enter_instance", instanceId: prt.targetInstanceId };
       }
+      this._riftTileKey = "";
       return null;
     }
 
@@ -926,9 +965,13 @@
       // Check multi-tile Instance Portals (e.g., 2-tile Elcid Village)
       var prt = this._findPortalAt(leader.tx, leader.ty);
       if (prt) {
+        // E3 layer B (D16): the north rift gate never teleports — sealed / open event only.
+        if (prt.kind === "rift") return this._onRiftTile(prt);
         this.enterInstance(prt.targetInstanceId);
         return { type: "enter_instance", instanceId: prt.targetInstanceId };
       }
+      this._riftTileKey = ""; // stepped off the gate -> the next visit answers again
+
 
       // Check Pokémon-style Wild Area random encounter roll
       var wild = this.currentMap.wildTiles && this.currentMap.wildTiles[ch];

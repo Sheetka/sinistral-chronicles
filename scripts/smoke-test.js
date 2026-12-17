@@ -56,6 +56,7 @@ var coreScripts = [
   "src/engine/formulas.js",
   "src/engine/avatar.js",
   "src/engine/party.js",
+  "src/engine/runState.js",
   "src/engine/lifeSkills.js",
   "src/engine/achievements.js",
   "src/engine/battleEngine.js",
@@ -2087,8 +2088,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(owModel.rows, 16, "E23: the overworld map is 16 tiles tall");
     assert.strictEqual(owModel.counts.player, 1, "E23: exactly one you-are-here marker");
     assert.strictEqual(owModel.counts.exit, OW.portals.length, "E23: one exit marker per authored portal");
-    assert.strictEqual(owModel.exits.length, 3, "E23: the overworld lists its three exits");
-    assert.strictEqual(owModel.exits.map(function (e) { return e.label; }).join(", "), "Elcid Village, Whispering Woods, Sinistral Peak", "E23: exit labels come straight from the portal data (D75)");
+    // E3 layer B (D16): the north Phenomenon Gate joins the portal list as a 4th exit.
+    assert.strictEqual(owModel.exits.length, 4, "E23: the overworld lists its four exits (three instances + the Phenomenon Gate)");
+    assert.strictEqual(owModel.exits.map(function (e) { return e.label; }).join(", "), "Elcid Village, Whispering Woods, Sinistral Peak, Phenomenon Gate", "E23: exit labels come straight from the portal data (D75)");
     assert.strictEqual(owModel.counts.npc, 0, "E23: the overworld has no NPC markers");
     assert.strictEqual(owModel.counts.building, 0, "E23: the overworld has no building markers");
     assert.strictEqual(owModel.area.sub.indexOf("Alefia") === 0, true, "E23: the overworld names its region (D7)");
@@ -3241,9 +3243,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 55,
-      "E35-L3 + E36: index.html carries 55 <script src> tags (53 game scripts incl. the 8 render3d modules + the 3 E36 achievements scripts + the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 56, "E35-L3 + E36: 55 script tags + styles.css = 56 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 56,
+      "E35-L3 + E36 + E3-B: index.html carries 56 <script src> tags (54 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts and runState.js + the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 57, "E35-L3 + E36 + E3-B: 56 script tags + styles.css = 57 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4264,7 +4266,270 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 16-goal achievements (D151-D154) verified.");
+    // 23. E3 layer B — the run state spine + the sealed north Phenomenon Gate (D16).
+    var RunState = RPG.Engine.RunState;
+    var Party23 = RPG.Engine.Party;
+    var Rand23 = RPG.Rand;
+
+    assert.ok(RunState && typeof RunState.enter === "function", "E3-B: RPG.Engine.RunState should be exported by src/engine/runState.js");
+    assert.strictEqual(RunState.RUN_KIND, "phenomenon", "E3-B: the run kind is the Phenomenon (D16)");
+    assert.strictEqual(typeof Party23.createRunParty, "function", "E3-B: Party.createRunParty ships beside createEndgameParty");
+
+    // normalizeRun: junk / missing is simply "no run" (null), every field defaulted.
+    assert.strictEqual(RunState.normalizeRun(null), null, "E3-B: a missing run is null");
+    assert.strictEqual(RunState.normalizeRun("junk"), null, "E3-B: a junk run is null, never a throw");
+    assert.strictEqual(RunState.normalizeRun({ seed: 42 }), null, "E3-B: a run without a string seed is null");
+    var norm23 = RunState.normalizeRun({ seed: "phenomenon-x", depth: "junk", floor: -4, score: -9 });
+    assert.strictEqual(norm23.seed, "phenomenon-x", "E3-B: a valid seed survives normalizeRun");
+    assert.strictEqual(norm23.kind, "phenomenon", "E3-B: a missing kind defaults to phenomenon");
+    assert.strictEqual(norm23.depth, 1, "E3-B: a junk depth defaults to 1");
+    assert.strictEqual(norm23.floor, 1, "E3-B: a negative floor defaults to 1");
+    assert.strictEqual(norm23.score, 0, "E3-B: a negative score defaults to 0");
+    assert.strictEqual(norm23.partySnapshot, null, "E3-B: a missing party snapshot is null");
+    assert.strictEqual(norm23.floorSnapshot, null, "E3-B: a missing floor snapshot is null");
+    assert.strictEqual(norm23.startedAt, 0, "E3-B: a missing startedAt defaults to 0");
+    assert.strictEqual(RunState.isRunActive({ runState: null }), false, "E3-B: no meta.runState = no run active");
+    assert.ok(/^phenomenon-[0-9a-f]{8}$/.test(RunState.makeSeed()), "E3-B: makeSeed() returns a phenomenon-<hex> tag");
+
+    // The run template: four starter heroes at level 1, every equipment slot empty,
+    // an empty bag / purse, starter Wayay.
+    var runTemplate23 = Party23.createRunParty();
+    assert.strictEqual(runTemplate23.activeIds.join(","), "kael,lyra,torin,vesper", "E3-B: the run party is the four starter heroes");
+    Object.keys(runTemplate23.roster).forEach(function (heroId) {
+      var h = runTemplate23.roster[heroId];
+      assert.strictEqual(h.level, 1, "E3-B: " + heroId + " starts a run at level 1");
+      assert.strictEqual(h.exp, 0, "E3-B: " + heroId + " starts a run with 0 exp");
+      assert.strictEqual(h.equipment.weapon, null, "E3-B: " + heroId + " carries no weapon into a run");
+      assert.strictEqual(h.equipment.armor, null, "E3-B: " + heroId + " carries no armor into a run");
+      assert.strictEqual(h.equipment.accessory, null, "E3-B: " + heroId + " carries no accessory into a run");
+    });
+    assert.strictEqual(runTemplate23.inventory.length, 0, "E3-B: a run starts with an empty gear inventory");
+    assert.strictEqual(JSON.stringify(runTemplate23.bag), "{}", "E3-B: a run starts with an empty bag");
+    assert.strictEqual(runTemplate23.gold, 0, "E3-B: a run starts with 0 gold");
+    assert.ok(runTemplate23.companionMonster && runTemplate23.companionMonster.monsterId === "wayay", "E3-B: the starter Wayay joins a run");
+    assert.strictEqual(runTemplate23.leaderId, "kael", "E3-B: the run party is locked to Kael as Character 1");
+
+    // enter(): seeds RPG.Rand deterministically, drawers the campaign party, returns the
+    // level-1 / no-gear run party; the campaign party is left untouched in the snapshot.
+    var campaign23 = Party23.createInitialPartyState();
+    campaign23.roster.kael.level = 9;
+    campaign23.gold = 123;
+    campaign23.bag.healing_herb = 8;
+    var campaignGear23 = campaign23.inventory.length;
+    var meta23 = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false };
+    var runParty23 = RunState.enter(campaign23, meta23, "e3b-test-seed");
+    assert.ok(runParty23 && runParty23 !== campaign23, "E3-B: enter() returns a fresh run party");
+    assert.strictEqual(RunState.isRunActive(meta23), true, "E3-B: enter() marks meta.runState active");
+    assert.strictEqual(meta23.runState.seed, "e3b-test-seed", "E3-B: the run keeps the seed it was entered with");
+    assert.strictEqual(meta23.runState.kind, "phenomenon", "E3-B: the stored run kind is phenomenon");
+    assert.strictEqual(meta23.runState.depth, 1, "E3-B: a run starts at depth 1");
+    assert.strictEqual(meta23.runState.floor, 1, "E3-B: a run starts at floor 1");
+    assert.strictEqual(meta23.runState.score, 0, "E3-B: a run starts at score 0");
+    assert.ok(meta23.runState.startedAt > 0, "E3-B: the run records its startedAt");
+    assert.strictEqual(Rand23.isSeeded(), true, "E3-B: enter() seeds RPG.Rand");
+    assert.strictEqual(runParty23.roster.kael.level, 1, "E3-B: the run party is the level-1 template, not the campaign party");
+    assert.strictEqual(campaign23.roster.kael.level, 9, "E3-B: the campaign party is not mutated by entering a run");
+    assert.strictEqual(meta23.runState.partySnapshot.roster.kael.level, 9, "E3-B: the campaign drawer keeps its levels");
+    assert.strictEqual(meta23.runState.partySnapshot.gold, 123, "E3-B: the campaign drawer keeps its gold");
+    assert.strictEqual(meta23.runState.partySnapshot.inventory.length, campaignGear23, "E3-B: the campaign drawer keeps its gear");
+
+    // The seeded RNG replays: the same seed = the same first roll; a second enter() while a
+    // run is active is refused (resume instead) and never overwrites the active run.
+    var rollA23 = Rand23.next();
+    Rand23.seed("e3b-test-seed");
+    assert.strictEqual(Rand23.next(), rollA23, "E3-B: a run seed replays the same first roll");
+    assert.strictEqual(RunState.enter(campaign23, meta23, "second-seed"), null, "E3-B: enter() refuses a second run while one is active");
+    assert.strictEqual(RunState.getRun(meta23).seed, "e3b-test-seed", "E3-B: the refused enter() did not overwrite the active run");
+    assert.strictEqual(RunState.enter(null, { runState: null }), null, "E3-B: enter() without a party is a null no-op");
+
+    // saveFloor(): the floor-boundary snapshot holds the RUN party (not the campaign
+    // drawer) and may advance depth / floor / score in the same write.
+    runParty23.roster.kael.level = 3;
+    runParty23.gold = 45;
+    var floorRun23 = RunState.saveFloor(runParty23, meta23, { depth: 1, floor: 2, score: 250 });
+    assert.ok(floorRun23, "E3-B: saveFloor() returns the saved run");
+    assert.strictEqual(floorRun23.floor, 2, "E3-B: saveFloor() advances the floor");
+    assert.strictEqual(floorRun23.depth, 1, "E3-B: saveFloor() records the depth");
+    assert.strictEqual(floorRun23.score, 250, "E3-B: saveFloor() records the score");
+    assert.strictEqual(floorRun23.floorSnapshot.roster.kael.level, 3, "E3-B: the floor snapshot holds the run party");
+    assert.strictEqual(floorRun23.floorSnapshot.gold, 45, "E3-B: the floor snapshot keeps the run gold");
+    assert.strictEqual(floorRun23.partySnapshot.roster.kael.level, 9, "E3-B: the campaign drawer is untouched by the floor snapshot");
+    assert.strictEqual(meta23.runState.floor, 2, "E3-B: the saveFloor() result is written back to meta.runState");
+    assert.strictEqual(RunState.saveFloor(runParty23, { runState: null }, { floor: 3 }), null, "E3-B: saveFloor() without an active run is a null no-op");
+    assert.strictEqual(RunState.getRun(meta23).floor, 2, "E3-B: a refused saveFloor() changes nothing");
+
+    // resume() (a refresh mid-run): rebuild the run party from the floor snapshot and
+    // re-seed RPG.Rand with the run seed.
+    Rand23.unseed();
+    var resumed23 = RunState.resume(meta23);
+    assert.ok(resumed23 && resumed23.party, "E3-B: resume() returns the run + the run party");
+    assert.strictEqual(resumed23.party.roster.kael.level, 3, "E3-B: resume() rebuilds the run party from the floor snapshot");
+    assert.strictEqual(resumed23.party.gold, 45, "E3-B: resume() keeps the run gold");
+    assert.strictEqual(resumed23.run.floor, 2, "E3-B: resume() keeps the run floor handle");
+    assert.strictEqual(resumed23.run.score, 250, "E3-B: resume() keeps the run score");
+    assert.strictEqual(Rand23.isSeeded(), true, "E3-B: resume() re-seeds RPG.Rand with the run seed");
+    // resume() before any floor boundary = the fresh level-1 run template.
+    var meta23b = { runState: null };
+    RunState.enter(Party23.createInitialPartyState(), meta23b, "fresh-seed");
+    var freshResume23 = RunState.resume(meta23b);
+    assert.ok(freshResume23 && freshResume23.party.roster.kael.level === 1, "E3-B: resuming before floor 1 gives the level-1 template");
+    assert.strictEqual(RunState.resume({ runState: null }), null, "E3-B: resume() without an active run is a null no-op");
+    RunState.exit(freshResume23.party, meta23b); // clean up: unseed + clear meta23b
+
+    // exit(): restore the campaign party exactly, drop everything the run picked up,
+    // unseed RPG.Rand (campaign randomness is Math.random again) and clear meta.runState.
+    resumed23.party.roster.kael.level = 7;
+    resumed23.party.gold = 999;
+    resumed23.party.inventory.push({ uid: "g_999", gearId: "knights_plate", equippedBy: null });
+    var backCampaign23 = RunState.exit(resumed23.party, meta23);
+    assert.ok(backCampaign23, "E3-B: exit() returns the restored campaign party");
+    assert.strictEqual(backCampaign23.roster.kael.level, 9, "E3-B: exit() restores the campaign hero levels");
+    assert.strictEqual(backCampaign23.roster.kael.id, "kael", "E3-B: exit() restores the real campaign hero");
+    assert.strictEqual(backCampaign23.gold, 123, "E3-B: exit() restores the campaign gold");
+    assert.strictEqual(backCampaign23.bag.healing_herb, 8, "E3-B: exit() restores the campaign bag");
+    assert.strictEqual(backCampaign23.inventory.length, campaignGear23, "E3-B: exit() restores the campaign gear");
+    assert.strictEqual(resumed23.party.inventory.length, 0, "E3-B: exit() drops the gear the run picked up");
+    assert.strictEqual(resumed23.party.gold, 0, "E3-B: exit() drops the run gold");
+    assert.strictEqual(JSON.stringify(resumed23.party.bag), "{}", "E3-B: exit() drops the run bag");
+    assert.strictEqual(Rand23.isSeeded(), false, "E3-B: exit() unseeds RPG.Rand");
+    assert.strictEqual(meta23.runState, null, "E3-B: exit() clears meta.runState");
+    assert.strictEqual(RunState.exit(resumed23.party, meta23), null, "E3-B: exit() with no active run is a null no-op");
+    assert.strictEqual(RunState.getRun(meta23), null, "E3-B: no run is active after exit()");
+
+    // The north Phenomenon Gate portal (D16): on the `ss` highland pair at the top edge,
+    // kind "rift", no targetInstanceId, grid glyphs unchanged; the 3 instance portals
+    // still carry their targetInstanceId.
+    var OW23 = RPG.Data.OVERWORLD_MAP;
+    var gate23 = null;
+    OW23.portals.forEach(function (p) { if (p.kind === "rift") gate23 = p; });
+    assert.ok(gate23, "E3-B: the overworld carries a kind: \"rift\" portal");
+    assert.strictEqual(gate23.tx, 13, "E3-B: the gate starts at tile 13");
+    assert.strictEqual(gate23.ty, 0, "E3-B: the gate sits on the north edge (ty 0)");
+    assert.strictEqual(gate23.w, 2, "E3-B: the gate is two tiles wide");
+    assert.strictEqual(gate23.h, 1, "E3-B: the gate is one tile tall");
+    assert.strictEqual(gate23.targetInstanceId, undefined, "E3-B: the gate is not an instance door (no targetInstanceId)");
+    assert.strictEqual(gate23.label, "Phenomenon Gate", "E3-B: the gate carries its label");
+    assert.strictEqual(gate23.tileChar, undefined, "E3-B: the gate has no tileChar (no landmark art yet)");
+    assert.strictEqual(OW23.grid[0].charAt(13), "s", "E3-B: the gate tile stays `s` terrain (tx 13)");
+    assert.strictEqual(OW23.grid[0].charAt(14), "s", "E3-B: the gate tile stays `s` terrain (tx 14)");
+    OW23.portals.forEach(function (p) {
+      if (p.kind === "rift") return;
+      assert.ok(typeof p.targetInstanceId === "string" && RPG.Data.INSTANCES[p.targetInstanceId],
+        "E3-B: every non-rift portal still opens its instance (" + p.label + ")");
+    });
+    assert.strictEqual(LabelCtor.prototype._collectWorldLabels(OW23, OW23.tileSize).length, 3,
+      "E3-B: the gate adds no name plate (the 3 landmark labels stay 3)");
+
+    // Sealed gate on foot: rift_sealed, no teleport, no wild roll, the party stays on the
+    // tile. One answer per stay on the 2-tile gate; stepping off re-arms it.
+    var wGate23 = new RPG.Engine.TileWorldEngine(Party23.createInitialPartyState());
+    var metaGate23 = { campaignComplete: false };
+    wGate23.campaignState = metaGate23;
+    wGate23.safeSteps = 0; // would roll a wild encounter on `s` if the gate let it
+    wGate23._initPartyChain(13, 1, "up");
+    assert.strictEqual(wGate23._tryStartStep("up"), null, "E3-B: stepping onto the gate starts a normal step");
+    assert.strictEqual(wGate23.getLeader().ty, 0, "E3-B: the leader is on the north gate row");
+    var sealedEv23 = wGate23._onStepComplete();
+    assert.ok(sealedEv23 && sealedEv23.type === "rift_sealed", "E3-B: a sealed gate answers rift_sealed on foot");
+    assert.strictEqual(sealedEv23.open, false, "E3-B: the sealed event carries open: false");
+    assert.strictEqual(sealedEv23.label, "Phenomenon Gate", "E3-B: the sealed event names the gate");
+    assert.strictEqual(wGate23.areaType, "overworld", "E3-B: a sealed gate never teleports into an instance");
+    assert.strictEqual(wGate23.currentInstanceId, null, "E3-B: the world stays on the overworld");
+    assert.strictEqual(wGate23.getLeader().tx, 13, "E3-B: the party stays on the gate tile (tx)");
+    wGate23._tryStartStep("right"); // 14,0 — the second tile of the same gate
+    assert.strictEqual(wGate23._onStepComplete(), null, "E3-B: moving across the gate does not repeat the answer");
+    wGate23._tryStartStep("right"); // 15,0 — off the gate onto plains
+    assert.strictEqual(wGate23._onStepComplete(), null, "E3-B: a plain tile beside the gate answers nothing");
+    wGate23._tryStartStep("left"); // back onto 14,0
+    var sealedAgain23 = wGate23._onStepComplete();
+    assert.ok(sealedAgain23 && sealedAgain23.type === "rift_sealed", "E3-B: stepping off and back on answers the gate again");
+
+    // The gate is only the portal: a plain `s` highland tile elsewhere still rolls wild.
+    wGate23._initPartyChain(11, 1, "right");
+    wGate23.safeSteps = 0;
+    wGate23._tryStartStep("right"); // 12,1 — `s`, not a gate tile
+    assert.strictEqual(wGate23.getLeader().tx, 12, "E3-B: the leader stands on a plain highland tile");
+    var wildEv23 = null;
+    for (var wi23 = 0; wi23 < 60 && !wildEv23; wi23++) wildEv23 = wGate23._onStepComplete();
+    assert.ok(wildEv23 && wildEv23.type === "battle" && wildEv23.source === "wild",
+      "E3-B: a plain `s` highland tile elsewhere still rolls its wild encounter");
+    assert.strictEqual(wGate23.areaType, "overworld", "E3-B: a wild highland battle leaves the terrain alone");
+
+    // A deliberate interact (E) answers the gate too — facing it, and standing on it.
+    wGate23._initPartyChain(12, 0, "right"); // facing (13,0) = the gate
+    var sealedInteract23 = wGate23.interact();
+    assert.ok(sealedInteract23 && sealedInteract23.type === "rift_sealed", "E3-B: interacting with the sealed gate facing it answers rift_sealed");
+    wGate23._initPartyChain(13, 0, "up"); // standing on the gate
+    var sealedInteractB23 = wGate23.interact();
+    assert.ok(sealedInteractB23 && sealedInteractB23.type === "rift_sealed", "E3-B: interacting while standing on the gate answers rift_sealed");
+
+    // Open gate (meta.campaignComplete === true): rift_gate, still no teleport — the
+    // generated floors arrive with E4, so the party stays on the tile here too.
+    metaGate23.campaignComplete = true;
+    wGate23._initPartyChain(13, 1, "up");
+    wGate23.safeSteps = 0;
+    wGate23._tryStartStep("up");
+    var openEv23 = wGate23._onStepComplete();
+    assert.ok(openEv23 && openEv23.type === "rift_gate", "E3-B: an open gate answers rift_gate on foot");
+    assert.strictEqual(openEv23.open, true, "E3-B: the open event carries open: true");
+    assert.strictEqual(wGate23.areaType, "overworld", "E3-B: even an open gate never teleports (the floors are E4)");
+    assert.strictEqual(wGate23.currentInstanceId, null, "E3-B: the open gate leaves the party on the overworld");
+    assert.strictEqual(wGate23.getLeader().ty, 0, "E3-B: the leader stays on the gate tile when it is open");
+    wGate23._initPartyChain(12, 0, "right");
+    var openInteract23 = wGate23.interact();
+    assert.ok(openInteract23 && openInteract23.type === "rift_gate", "E3-B: interacting with the open gate facing it answers rift_gate");
+    // No campaignState reference at all = sealed (a fresh engine never crashes on the gate).
+    var wNoMeta23 = new RPG.Engine.TileWorldEngine(Party23.createInitialPartyState());
+    wNoMeta23._initPartyChain(13, 0, "up");
+    var noMetaEv23 = wNoMeta23._onStepComplete();
+    assert.ok(noMetaEv23 && noMetaEv23.type === "rift_sealed", "E3-B: without a campaignState the gate defaults to sealed");
+
+    // The three normal portals still teleport exactly as before (V at 13,9).
+    var wPort23 = new RPG.Engine.TileWorldEngine(Party23.createInitialPartyState());
+    wPort23._initPartyChain(13, 8, "down");
+    wPort23.safeSteps = 99;
+    assert.strictEqual(wPort23._tryStartStep("down"), null, "E3-B: stepping onto the village portal starts a normal step");
+    var portEv23 = wPort23._onStepComplete();
+    assert.ok(portEv23 && portEv23.type === "enter_instance" && portEv23.instanceId === "instance_elcid",
+      "E3-B: the village portal still enters its instance");
+    assert.strictEqual(wPort23.areaType, "instance", "E3-B: a normal portal still changes the area");
+
+    // Wiring (D88): main.js routes both rift events through the one handleWorldEvent
+    // sink, carries runState + campaignComplete with defensive defaults, and re-points
+    // world.campaignState at the live meta. SAVE_SCHEMA stays 3 (D16: additive fields).
+    var mainSrc23 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(mainSrc23.indexOf('worldEvent.type === "rift_sealed"') !== -1 && mainSrc23.indexOf('worldEvent.type === "rift_gate"') !== -1,
+      "E3-B: main.js handles both rift events in the one handleWorldEvent sink");
+    assert.ok(mainSrc23.indexOf("getRiftOpen") !== -1 && mainSrc23.indexOf("setRiftOpen") !== -1,
+      "E3-B: main.js exposes getRiftOpen / setRiftOpen for the north gate flag");
+    assert.ok(mainSrc23.indexOf("this.world.campaignState = this.gameMeta") !== -1,
+      "E3-B: main.js re-points world.campaignState at the live meta");
+    assert.ok(mainSrc23.indexOf("runState: null, campaignComplete: false") !== -1,
+      "E3-B: gameMeta starts with runState null + campaignComplete false");
+    assert.match(mainSrc23, /runState: \(RPG\.Engine\.RunState && RPG\.Engine\.RunState\.normalizeRun\)/,
+      "E3-B: _applySave normalizes meta.runState (defensive default)");
+    assert.match(mainSrc23, /campaignComplete: !!\(meta && meta\.campaignComplete === true\)/,
+      "E3-B: _applySave defaults campaignComplete to false");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E3-B: SAVE_SCHEMA stays 3 — runState / campaignComplete are additive (D16)");
+
+    var uiSrc23 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(uiSrc23.indexOf('id="dev-toggle-rift"') !== -1, "E3-B: the Dev Tools modal carries the rift toggle row");
+    assert.ok(uiSrc23.indexOf("setRiftOpen") !== -1, "E3-B: the Dev Tools row flips the flag through app.setRiftOpen");
+    assert.ok(uiSrc23.indexOf("Rift: ") !== -1 && uiSrc23.indexOf("Sealed (Open the Rift)") !== -1,
+      "E3-B: the Dev Tools row reads Rift: Sealed / Rift: Open");
+
+    var html23 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html23.indexOf('src="src/engine/runState.js?v=') !== -1, "E3-B: index.html loads src/engine/runState.js");
+    assert.ok(html23.indexOf('src="src/engine/runState.js?v=') > html23.indexOf('src="src/engine/party.js?v='),
+      "E3-B: runState.js loads after party.js (it calls Party.createRunParty)");
+
+    var worldSrc23 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
+    assert.ok(worldSrc23.indexOf('prt.kind === "rift"') !== -1, "E3-B: worldEngine recognises kind: \"rift\" portals");
+    assert.ok(worldSrc23.indexOf('type: open ? "rift_gate" : "rift_sealed"') !== -1, "E3-B: the rift event type flips on campaignComplete");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 16-goal achievements (D151-D154) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));
