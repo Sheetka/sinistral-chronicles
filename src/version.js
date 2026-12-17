@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 7,
-    patch: 12,
+    patch: 13,
     stage: "alpha",
-    build: "003",
-    codename: "The Veil Between",
-    tag: "v0.7.12-alpha.003",
-    label: "v0.7.12-alpha.003 (Alpha)"
+    build: "001",
+    codename: "The Long Watch",
+    tag: "v0.7.13-alpha.001",
+    label: "v0.7.13-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -173,6 +173,73 @@
     ]);
   };
 
+  // --- E32 "Welcome Back" (D99–D101): the offline idle payout as a real screen ---------
+  // Reuses the boot dialog (same overlay element + one Continue button) and existing modal
+  // classes only — no CSS change, no new script tag. The world stays paused while it is up
+  // because isAnyModalOpen() already counts the boot overlay.
+  function welcomeBackDuration(minutes) {
+    var mins = Math.max(1, Math.round(Number(minutes) || 0));
+    if (mins < 60) return mins + " min";
+    var hours = Math.floor(mins / 60);
+    var rest = mins % 60;
+    return hours + " h" + (rest ? " " + rest + " min" : "");
+  }
+
+  BattleUI.prototype.showWelcomeBack = function (summary) {
+    if (!summary || typeof summary !== "object") return false;
+    var ratePct = Math.round((typeof summary.rate === "number" ? summary.rate : 0.25) * 100);
+    var capHours = summary.capHours || 8;
+    var html = '<p class="overlay-sub">The party kept gathering while the tab was closed — ' +
+      ratePct + " % rate for up to " + capHours + " h.</p>";
+    html += '<div class="planned-list">';
+
+    // Away time · node + skill · cap note · resumed or ended
+    html += '<div class="planned-card">' +
+      "<strong>" + escapeHtml(summary.skillName || "") + " · " + escapeHtml(summary.nodeName || "") + "</strong>" +
+      '<div class="roster-sub">Away for ' + escapeHtml(welcomeBackDuration(summary.minutes)) +
+        " · " + (summary.cycles || 0) + " offline cycles</div>" +
+      (summary.capped
+        ? '<div class="roster-sub">Capped at ' + capHours + " h — only the first " + capHours + " hours earned.</div>"
+        : "") +
+      '<div class="roster-sub">' + (summary.resumed
+        ? "Gathering resumed at the " + escapeHtml(summary.nodeName || "node") + "."
+        : "Gathering ended — the party is no longer next to that node.") + "</div>" +
+      "</div>";
+
+    // Items + XP + level-ups
+    html += '<div class="planned-card"><strong>Gained</strong>';
+    (summary.items || []).forEach(function (it) {
+      html += '<div class="roster-sub">+' + (it.qty || 0) + " " + escapeHtml(it.name || it.itemId) +
+        (it.rare ? " (rare)" : "") + "</div>";
+    });
+    html += '<div class="roster-sub">+' + (summary.xp || 0) + " " + escapeHtml(summary.skillName || "") + " XP</div>";
+    (summary.levelUps || []).forEach(function (lu) {
+      html += '<div class="roster-sub">LEVEL UP — ' + escapeHtml(lu.name || lu.heroId) + " · " +
+        escapeHtml(lu.skillName || summary.skillName || "") + " Lv " + lu.to + "</div>";
+    });
+    html += "</div>";
+
+    // Per-hero progress toward the next level in that skill
+    html += '<div class="planned-card"><strong>Heroes</strong>';
+    (summary.heroes || []).forEach(function (h) {
+      html += '<div class="roster-sub">' + escapeHtml(h.name || h.id) + " — Lv " + h.level +
+          (h.leveled ? " (up from " + h.from + ")" : "") + "</div>" +
+        '<div class="bar-row">' +
+          '<span class="bar-label">XP</span>' +
+          '<div class="bar-track"><div class="bar-fill ip' + (h.maxed ? " ready" : "") +
+            '" style="width:' + h.pct + '%"></div></div>' +
+          '<span class="bar-val">' + (h.maxed ? "MAX" : h.xp + "/" + h.need) + "</span>" +
+        "</div>";
+    });
+    html += "</div>";
+    html += "</div>";
+
+    this._showBootOverlay("While you were gone…", html, [
+      { label: "Continue", primary: true, onClick: this.hideBootOverlay.bind(this) }
+    ]);
+    return true;
+  };
+
   BattleUI.prototype.closeAllModals = function () {
     this.els.partyModal.classList.add("hidden");
     this.els.bagModal.classList.add("hidden");

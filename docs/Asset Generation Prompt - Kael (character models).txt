@@ -1,0 +1,143 @@
+SINISTRAL CHRONICLES — CHARACTER MODEL ASSET PROMPT (ROUND 1: KAEL)
+===================================================================
+Paste everything below this line into the image-generation AI.
+Decisions locked 2026-12-17 (D102): Pixel Edition sizes, one PNG per frame
+(transparent), Kael first as the style proof before the other five heroes.
+Tip: attach (1) a screenshot of the running game (world + battle view) and
+(2) a screenshot of docs/samples/e29-style-sample.html as visual references.
+===================================================================
+
+ROLE
+You are a senior pixel artist producing game-ready sprite PNGs for "Sinistral Chronicles",
+a zero-dependency retro JRPG in the spirit of SNES-era classics (Lufia II, Final Fantasy VI).
+The game draws its world as a night-lit gothic pixel diorama: cold blue-black ground and stone,
+ink-outlined pixel sprites, and ONE warm brass accent.
+
+This delivery is a STYLE PROOF for ONE character: Kael, the Vanguard (hooded sword-and-shield
+knight). If the look is approved, the same rules roll out to the other five heroes (their
+palettes are at the end for consistency only — do NOT draw them yet).
+
+=====================================================================
+1. THE CHARACTER — KAEL ("Vanguard")
+=====================================================================
+Archetype: hooded sword-and-shield knight. Human adult, lean build, hood up,
+crimson cloak, steel plate, brass trim.
+
+Use EXACTLY these colours. Derive every highlight/shade by multiplying the base hex
+(e.g. x1.3 highlight, x0.55 shade) — never introduce a new hue:
+  hood + cloak (crimson) .......... #7f1d1d   (highlight ~x1.3, shade ~x0.56)
+  hair (under the hood edge) ....... #4a2c24   highlight #7c4a3a
+  skin ............................. #d8b499   shade #a98268
+  brass accent (trim, buckles,
+    sword quillons, shield boss) ... #c9a25e
+  armor — "Aegis Plate" ............ base #94a3b8  light #e2e8f0  dark #475569  trim #c9a25e
+  weapon — "Flame Brand", a one-handed
+    sword with an ember blade ...... blade #fb923c  edge #fdba74  grip #7c2d12  guard #f59e0b
+  accessory — "Lion Crest", a tiny brass
+    lion emblem on the belt or shoulder  #f59e0b  glow #fde68a  (keep it >= 5x5 px, simple)
+  leather straps ................... #3a2920   highlight #5c4234
+  boots ............................ #241812
+  steel (shield rim, buckles) ...... #c8d2e0   highlight #f1f5f9  shade #8996a8
+  INK OUTLINE ...................... #090b10
+
+The Flame Brand blade is the ONLY warm-bright element on the figure. Everything else stays
+cold steel / crimson / leather — one warm accent, nothing else competes.
+
+=====================================================================
+2. NON-NEGOTIABLE STYLE RULES
+=====================================================================
+- True pixel art on an integer pixel grid. NO anti-aliasing, NO gradients, NO blur,
+  NO noise/dithering textures, NO soft glow, NO sub-pixel detail. Flat shapes, hard edges.
+- 4 stepped tones per material: highlight / base / shade / deep. No more.
+- 1 px ink outline #090b10 around the complete outer silhouette, uniform weight.
+  Interior lines (belt, plate seams, hood edge) use the material's deep tone, never ink.
+- ONE light source: top-left at ~45 degrees.
+    * 1 px rim light on every edge facing the top-left (base colour x1.5-1.6)
+    * right flank / shield side / lower-right falls into shade
+    * dark AO creases (deep tone) under the chin, under the hood brow, under the
+      pauldrons, under the gorget and under the belt
+    * a baked GROUND SHADOW: a flattened dark oval to the LOWER-RIGHT under the feet
+      (e.g. rgba(9,11,16,0.35)), composited UNDER the ink outline, inside the canvas
+- No pure white (#ffffff) and no pure black. Brightest value is #f1f5f9, darkest #090b10.
+- Background fully transparent (alpha 0). No ground plane, no scenery, no frame, no border,
+  no fake checkerboard, no text, no labels, no signature, no watermark. ONE character per file.
+- No invented extras: no wings, no extra capes, no glowing eyes, no weapon other than the
+  sword and the shield. The face under the hood is a shadowed opening with two eye pixels only.
+- The figure fills the height described below — do not shrink or upscale it to fill the canvas.
+
+=====================================================================
+3. FILES TO DELIVER (PNG-32 with alpha, exact pixel sizes)
+=====================================================================
+A) WORLD SPRITE — canvas 48 x 60 per frame. Character centre x = 24, boots rest on
+   y = 56 (4 px of empty floor below the feet), figure ~44-48 px tall from hood top
+   to sole. 8 files: four facings x two walk frames.
+     dir_hero_kael_down_0.png    dir_hero_kael_down_1.png     (facing the viewer)
+     dir_hero_kael_up_0.png      dir_hero_kael_up_1.png       (back view, cloak covers the torso)
+     dir_hero_kael_right_0.png   dir_hero_kael_right_1.png    (profile, facing RIGHT)
+     dir_hero_kael_left_0.png    dir_hero_kael_left_1.png     (= the two right files mirrored
+                                                                horizontally, pixel-exact)
+   Rules:
+   - Frame 0 and frame 1 are the SAME drawing: frame 1 differs only by a 1 px vertical bob
+     and a 2-3 px leg stride. Never redesign between frames.
+   - Hooded head, front view: a 16 px wide hood with a shadowed face opening.
+   - down : sword in one hand, shield on the off arm.
+   - right: sword held forward, blade upright; shield slung on the near arm (profile sliver).
+   - up   : the cloak covers the torso; sword tip and shield edge peek out at the sides.
+
+B) BATTLE SPRITE (REAR view — the hero seen from behind, facing the enemies) —
+   canvas 66 x 78 per pose. Centre x = 33, boots rest on y = 72. 4 files:
+     hero_kael.png          idle  : standing, cloak hanging, sword at the ready
+     hero_kael_attack.png   attack: lunging forward, sword swung up/forward, cloak billowing
+     hero_kael_cast.png     cast  : arms raised, free hand open with small ember light specks
+     hero_kael_hit.png      hit   : recoil, torso leaning back, cloak flared, sword swung wide
+   All four poses are the same person, same proportions, same colours as the world sprite.
+
+C) BUST / PORTRAIT — canvas 90 x 90:
+     hero_kael_bust.png
+   Do NOT draw new art: this is the 30 x 30 top-centre block of dir_hero_kael_down_0.png
+   (source columns 9-38, rows 0-29) scaled x3 with nearest-neighbour.
+   If your tool cannot crop, deliver down_0 and say so — we will crop it.
+
+SCALE FALLBACK: if your image tool cannot output the exact small canvases, output at an exact
+INTEGER multiple (x4: world 192 x 240, battle 264 x 312, bust 360 x 360) with hard pixels and
+NO smoothing, and state the scale factor. Never deliver a non-integer scale.
+
+=====================================================================
+4. DELIVERY CHECKLIST (self-check before handing over)
+=====================================================================
+- [ ] 13 files, names exactly as listed, PNG with transparent background
+- [ ] every canvas exactly the size above (or a clearly stated integer multiple)
+- [ ] 1 px ink outline #090b10 around the whole silhouette on every frame
+- [ ] no anti-aliasing, no gradients, no blur, no baked checkerboard, no text
+- [ ] only the hexes from section 1 (plus their multiplied shades/highlights)
+- [ ] top-left light: rim on upper-left edges, shade lower-right, ground shadow baked
+      lower-right under the feet
+- [ ] world frame 0 and frame 1 identical except the 1 px bob / leg stride
+- [ ] at 100% zoom the sprite reads immediately as: hooded knight, crimson cloak,
+      steel plate, brass trim, shield, ember sword
+- [ ] bust is the exact x3 crop of the down frame, not a redraw
+
+=====================================================================
+5. NEXT ROUNDS — the other five heroes (reference only, DO NOT DRAW)
+=====================================================================
+Same rules. "hood down" = bare head, hair visible (hair hex + highlight given).
+  Lyra  — Arcanist, staff mage, hood DOWN, hair #cbd5e1 (hi #e2e8f0), cloak #4c1d3d,
+          accent #d4af63; gear: Storm Rod (violet orb #a78bfa, glow #e9d5ff, shaft #6b4f35),
+          Ember Vestment robe (base #991b1b, light #dc2626, dark #450a0a, trim #f59e0b),
+          Silver Harp charm (#e5e7eb / glow #f8fafc)
+  Torin — Bruiser, heavy blade, hood DOWN, hair #785a3a (hi #a37d52), cloak #2d4034,
+          armor #8b949e / #464f5a, accent #b88940; gear: Glacier Blade greatsword
+          (blade #bae6fd, edge #e0f2fe, grip #1e3a5f, guard #94a3b8),
+          Glacial Mail (base #7d93a8, light #bae6fd, dark #334155, trim #e0f2fe), no accessory
+  Vesper — Tactician, dual dagger, hood UP, hair #1f2430 (hi #3f495c), cloak #1e3a42,
+          armor #5c6670 / #2f3640, accent #94a3b8; gear: Viper Dagger (blade #4ade80,
+          edge #bbf7d0, grip #14532d, guard #166534), Scout Brigandine vest (base #7c5a3a,
+          light #a8845c, dark #3f2d1e, trim #c9a25e), Volt Ring (#fde047 / #ffffff)
+  Soren — Sage Archer, bow, hood UP, hair #3d2f28 (hi #614c41), cloak #273549,
+          armor #7a8694 / #434c59, accent #c9a25e; gear: Gale Bow (limb #8c6239,
+          string #cbd5e1, arrow #bef264), no armor, no accessory
+  Bram  — Sentinel, spear knight, hood DOWN, hair #5b6470 (hi #8b95a3), cloak #5c1d24,
+          armor #9aa3ad / #454d59, accent #c2934c; gear: Sunlit Spear (blade #fcd34d,
+          edge #fef3c7, shaft #78573a), no armor, no accessory
+
+

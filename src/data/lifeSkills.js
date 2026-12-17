@@ -7,6 +7,7 @@
   //   SKILLS  — the three gather skills (display order) and where to train them.
   //   NODES   — map glyph -> node definition (which skill, cycle time, XP, yield, rare roll).
   //   OFFLINE — idle accrual rules: the same cycle at 25 % rate, capped at 8 h real time.
+  //   WELCOME_BACK — E32 (D99): the offline payout screen only shows past 5 min away.
   //
   // Durable state shape (envelope.meta.lifeSkills):
   //   { [heroId]: { woodcutting: { level, xp }, mining: { level, xp }, fishing: { level, xp } } }
@@ -95,6 +96,12 @@
     capSeconds: 8 * 3600  // ...and never accrues for more than 8 h real time
   };
 
+  // E32 "Welcome Back" (D99): the offline payout screen only appears when the tab was
+  // closed for at least 5 minutes — shorter gaps (an F5 refresh) still pay out silently.
+  var WELCOME_BACK = {
+    minAwayMs: 5 * 60 * 1000
+  };
+
   function clampLevel(value) {
     var n = Math.floor(Number(value));
     if (!(n >= 1)) n = 1;
@@ -149,6 +156,7 @@
     SKILLS: SKILLS,
     NODES: NODES,
     OFFLINE: OFFLINE,
+    WELCOME_BACK: WELCOME_BACK,
     normalize: normalize,
     createInitial: createInitial
   };

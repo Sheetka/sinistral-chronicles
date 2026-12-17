@@ -2420,7 +2420,179 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "D88: the E / Space / Enter key uses the same world-event sink");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the leader/avatar model and gear-on-sprites verified.");
+    // 20. "Welcome Back" (E32 / D99–D101) — the E8 offline payout becomes a boot screen
+    var LS20 = RPG.Engine.LifeSkills;
+    var LSData20 = RPG.Data.LIFE_SKILLS;
+    assert.ok(LS20 && typeof LS20.applyOfflineAtBoot === "function",
+      "E32: the engine exposes the boot payout path");
+    assert.strictEqual(LSData20.WELCOME_BACK.minAwayMs, 5 * 60 * 1000,
+      "E32/D99: WELCOME_BACK.minAwayMs is 5 minutes");
+    assert.strictEqual(LS20.welcomeBackMinMs(), 300000, "E32/D99: the gate reads the data table");
+
+    // D99 boundary: 1 ms under the gate stays silent, exactly at the gate the screen opens.
+    assert.strictEqual(LS20.welcomeBackEligible(299999), false, "E32/D99: 299 999 ms away -> no screen");
+    assert.strictEqual(LS20.welcomeBackEligible(300000), true, "E32/D99: 300 000 ms away -> screen");
+    assert.strictEqual(LS20.welcomeBackEligible(0), false, "E32/D99: a fresh start has no screen");
+    assert.strictEqual(LS20.welcomeBackEligible("nope"), false, "E32: the gate tolerates junk");
+    assert.strictEqual(LS20.welcomeBackEligible(NaN), false, "E32: the gate tolerates NaN");
+
+    // D100 summary mapping — buildWelcomeBack() over a 1 h oak resolve at level 1.
+    var now20 = Date.now();
+    var half20 = function () { return 0.5; };
+    var res20 = LS20.resolveOffline({ glyph: "O", lastTickAt: now20 - 3600 * 1000 }, now20, 1, half20);
+    var sum20 = LS20.buildWelcomeBack({
+      result: res20,
+      awayMs: 3600 * 1000,
+      xp: res20.xp,
+      levelUps: [{ heroId: "kael", skillId: "woodcutting", from: 1, to: 2 }],
+      heroesBefore: [{ id: "kael", name: "Kael", level: 1, xp: 0 }],
+      heroesAfter: [{ id: "kael", name: "Kael", level: 2, xp: 5 }],
+      resumed: true
+    });
+    assert.strictEqual(sum20.minutes, 60, "E32/D100: away time is reported in minutes");
+    assert.strictEqual(sum20.capped, false, "E32: 1 h away is not capped");
+    assert.strictEqual(sum20.capHours, 8, "E32/D100: the cap note reads 8 h");
+    assert.strictEqual(sum20.rate, 0.25, "E32: the summary carries the offline rate (25 %)");
+    assert.strictEqual(sum20.nodeName, "Oak Tree", "E32: the node name comes from the resolve result");
+    assert.strictEqual(sum20.skillName, "Woodcutting", "E32: the skill name comes from the data table");
+    assert.strictEqual(sum20.cycles, 300, "E32: the cycle count is the resolve result");
+    assert.strictEqual(sum20.items.length, 1, "E32: no rare drop = one item row");
+    assert.strictEqual(sum20.items[0].name, "Oak Log", "E32: item names resolve through ITEMS");
+    assert.strictEqual(sum20.items[0].qty, 300, "E32: the item row carries the offline quantity");
+    assert.strictEqual(sum20.xp, 3000, "E32: the xp line matches the payout");
+    assert.strictEqual(sum20.levelUps.length, 1, "E32: level-ups are mapped");
+    assert.strictEqual(sum20.levelUps[0].name, "Kael", "E32: a level-up carries the hero name");
+    assert.strictEqual(sum20.levelUps[0].skillName, "Woodcutting", "E32: a level-up carries the skill name");
+    assert.strictEqual(sum20.levelUps[0].to, 2, "E32: a level-up carries the new level");
+    assert.strictEqual(sum20.resumed, true, "E32/D100: the summary says the session resumed");
+    assert.strictEqual(sum20.heroes.length, 1, "E32/D100: one hero row per active hero");
+    assert.strictEqual(sum20.heroes[0].level, 2, "E32/D100: the hero row shows the level after the payout");
+    assert.strictEqual(sum20.heroes[0].need, 100, "E32/D100: need = xpToNext(level)");
+    assert.strictEqual(sum20.heroes[0].pct, 5, "E32/D100: the bar is xp / need as a percentage");
+    assert.strictEqual(sum20.heroes[0].leveled, true, "E32/D100: the row flags a level-up");
+    assert.strictEqual(sum20.heroes[0].from, 1, "E32: the row knows the level it came from");
+
+    // Capped + rare + gate in the builder itself.
+    var long20 = LS20.resolveOffline({ glyph: "O", lastTickAt: now20 - 100 * 3600 * 1000 }, now20, 1, half20);
+    var sumCap = LS20.buildWelcomeBack({
+      result: long20, awayMs: 100 * 3600 * 1000, heroesBefore: [], heroesAfter: [], levelUps: [], resumed: false
+    });
+    assert.strictEqual(sumCap.minutes, 6000, "E32/D100: the away time stays the real time away (100 h)");
+    assert.strictEqual(sumCap.capped, true, "E32/D100: a 100 h gap is flagged as capped at 8 h");
+    assert.strictEqual(sumCap.cycles, 2400, "E32: the capped payout is the 8 h resolve");
+    assert.strictEqual(sumCap.resumed, false, "E32/D100: the summary can say gathering ended");
+    var rareRes20 = LS20.resolveOffline({ glyph: "O", lastTickAt: now20 - 3600 * 1000 }, now20, 1, function () { return 0.01; });
+    var sumRare20 = LS20.buildWelcomeBack({ result: rareRes20, awayMs: 3600 * 1000 });
+    assert.strictEqual(sumRare20.items.length, 2, "E32/D100: a rare drop adds a second row");
+    assert.strictEqual(sumRare20.items[1].rare, true, "E32/D100: the rare row is flagged");
+    assert.strictEqual(sumRare20.items[1].qty, 300, "E32/D100: every cycle rolled the rare (rng always 0.01)");
+    assert.strictEqual(LS20.buildWelcomeBack({ result: res20, awayMs: 299999 }), null,
+      "E32/D99: the builder refuses a 299 999 ms gap");
+    assert.strictEqual(LS20.buildWelcomeBack({
+      result: LS20.resolveOffline({ glyph: "O", lastTickAt: now20 - 500 }, now20, 1, half20),
+      awayMs: 10 * 60 * 1000
+    }), null, "E32: a payout with 0 cycles shows nothing");
+    assert.strictEqual(LS20.buildWelcomeBack(null), null, "E32: the builder tolerates junk");
+
+    // Boot trace (D88): the real payout path, 10 min away at the Elcid fishing spot (3,2).
+    function bootFixture32() {
+      var party = RPG.Engine.Party.createInitialPartyState();
+      var world = new RPG.Engine.TileWorldEngine(party);
+      var state = LSData20.createInitial(party);
+      world.lifeSkillsState = state;
+      world.enterInstance("instance_elcid");
+      world._initPartyChain(2, 2, "right"); // right next to the river Fishing Spot at (3,2)
+      return { party: party, world: world, state: state };
+    }
+    function savedGather32(msAgo) {
+      return {
+        glyph: "F", skillId: "fishing", tx: 3, ty: 2, instanceId: "instance_elcid",
+        startedAt: now20 - msAgo, lastTickAt: now20 - msAgo
+      };
+    }
+    var f10 = bootFixture32();
+    var hero32 = f10.party.activeIds[0];
+    var out10 = LS20.applyOfflineAtBoot({
+      partyState: f10.party, state: f10.state, heroIds: f10.party.activeIds,
+      gathering: savedGather32(10 * 60 * 1000), now: now20, rng: half20,
+      resume: function (saved) { return f10.world.resumeGathering(saved); }
+    });
+    // 10 min at 25 % on a 4.0 s fishing cycle = floor(150 / 4) = 37 cycles.
+    assert.strictEqual(out10.result.cycles, 37, "E32: 10 min fishing at 25 % = 37 four-second cycles");
+    assert.strictEqual(f10.party.bag.river_trout, 37, "E32: the offline trout land in the party bag");
+    assert.strictEqual(f10.state[hero32].fishing.xp, 144, "E32: hero XP after 37 * 12 = 444 -> L4 with 144 left");
+    assert.strictEqual(f10.state[hero32].fishing.level, 4, "E32: 444 fishing XP reaches level 4");
+    assert.ok(out10.summary, "E32/D99: 10 min away sets the welcome-back summary");
+    assert.strictEqual(out10.summary.minutes, 10, "E32: the summary reports 10 minutes away");
+    assert.strictEqual(out10.summary.nodeName, "Fishing Spot", "E32: the summary names the node");
+    assert.strictEqual(out10.summary.skillName, "Fishing", "E32: the summary names the skill");
+    assert.strictEqual(out10.summary.items[0].name, "River Trout", "E32: the summary lists the trout");
+    assert.strictEqual(out10.summary.items[0].qty, 37, "E32: the summary quantity matches the bag");
+    assert.strictEqual(out10.summary.xp, 444, "E32: the summary xp matches the payout");
+    assert.strictEqual(out10.summary.levelUps.length, 12, "E32/D100: 3 level-ups x 4 active heroes");
+    assert.strictEqual(out10.summary.heroes.length, f10.party.activeIds.length, "E32/D100: one bar per active hero");
+    assert.strictEqual(out10.summary.heroes[0].name, f10.party.roster[hero32].name, "E32: hero rows carry the roster name");
+    assert.strictEqual(out10.summary.heroes[0].level, 4, "E32/D100: the hero bar shows the new level");
+    assert.strictEqual(out10.summary.heroes[0].leveled, true, "E32/D100: the hero bar flags the level-up");
+    assert.strictEqual(out10.resumed, true, "E32: the session resumes when the party still stands at the node");
+    assert.strictEqual(out10.summary.resumed, true, "E32/D100: the summary says gathering resumed");
+    assert.ok(f10.world.gathering && f10.world.gathering.glyph === "F", "E32: the world gathering session is live again");
+
+    // 3 min away: the payout still lands silently, but no screen (D99).
+    var f3 = bootFixture32();
+    var out3 = LS20.applyOfflineAtBoot({
+      partyState: f3.party, state: f3.state, heroIds: f3.party.activeIds,
+      gathering: savedGather32(3 * 60 * 1000), now: now20, rng: half20,
+      resume: function (saved) { return f3.world.resumeGathering(saved); }
+    });
+    assert.strictEqual(out3.result.cycles, 11, "E32: 3 min fishing = 11 offline cycles");
+    assert.strictEqual(f3.party.bag.river_trout, 11, "E32/D99: a 3 min gap still pays out");
+    assert.strictEqual(out3.summary, null, "E32/D99: a 3 min gap shows no welcome-back screen");
+
+    // No persisted session -> nothing at all.
+    var f0 = bootFixture32();
+    var out0 = LS20.applyOfflineAtBoot({
+      partyState: f0.party, state: f0.state, heroIds: f0.party.activeIds,
+      gathering: null, now: now20, rng: half20
+    });
+    assert.strictEqual(out0.result, null, "E32: no persisted session = no payout");
+    assert.strictEqual(out0.summary, null, "E32: no persisted session = no screen");
+    assert.strictEqual(out0.resumed, false, "E32: nothing to resume");
+
+    // Walked away: the payout lands, the session does not resume, the screen says so.
+    var fAway = bootFixture32();
+    fAway.world.enterInstance("instance_woods");
+    var outAway = LS20.applyOfflineAtBoot({
+      partyState: fAway.party, state: fAway.state, heroIds: fAway.party.activeIds,
+      gathering: savedGather32(10 * 60 * 1000), now: now20, rng: half20,
+      resume: function (saved) { return fAway.world.resumeGathering(saved); }
+    });
+    assert.strictEqual(outAway.resumed, false, "E32: a session saved in another instance does not resume");
+    assert.strictEqual(outAway.summary.resumed, false, "E32/D100: the screen reports that gathering ended");
+    assert.strictEqual(outAway.summary.minutes, 10, "E32: the payout card still shows (10 min away)");
+
+    // Wiring (D101): the boot dialog hosts it, main.js opens it only after a Continue boot.
+    var main20 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    var battleUi20 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(battleUi20.indexOf("BattleUI.prototype.showWelcomeBack") !== -1,
+      "E32/D101: BattleUI owns showWelcomeBack");
+    assert.ok(battleUi20.indexOf("this._showBootOverlay(\"While you were gone…\"") !== -1,
+      "E32/D101: the card reuses the boot dialog with the 'While you were gone…' title");
+    assert.ok(battleUi20.indexOf("Gathering resumed at the") !== -1 &&
+      battleUi20.indexOf("Gathering ended —") !== -1, "E32/D100: both resumed and ended states are rendered");
+    assert.ok(battleUi20.indexOf("bar-fill ip") !== -1,
+      "E32/D100: the hero breakdown draws XP bars with existing classes");
+    assert.ok(main20.indexOf("LS.applyOfflineAtBoot(") !== -1,
+      "E32/D88: main.js runs the engine boot payout path (no second implementation)");
+    assert.ok(main20.indexOf("self.ui.showWelcomeBack(welcome)") !== -1,
+      "E32/D101: main.js opens the card right after the boot prompt closes");
+    assert.ok(main20.indexOf("this._welcomeBack") !== -1, "E32: the summary is session-only on GameApp");
+    assert.ok(!/_welcomeBack\s*:/.test(main20),
+      "E32/D101: the summary is never written into gameMeta / the save snapshot");
+    assert.strictEqual(saves.SCHEMA, 2, "E32: no new persisted field (SAVE_SCHEMA stays 2)");
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue) and the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

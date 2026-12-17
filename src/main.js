@@ -20,6 +20,7 @@
     this.world.lifeSkillsState = this.gameMeta.lifeSkills;
     this.engine = null;
     this.persistenceResolved = false; // true once the boot save decision (continue/new/none) is done
+    this._welcomeBack = null; // E32 — session-only "Welcome Back" summary (D101: never persisted)
     this._lastAreaKey = "";
     this.isAnimating = false;
     this._lastFrame = 0;
@@ -213,7 +214,11 @@
 
   // Boot: turn the time away into 25 %-rate yields (capped at 8 h) and resume the
   // session only when the restored hero still stands next to that node.
+  // E32: the payout itself runs in RPG.Engine.LifeSkills.applyOfflineAtBoot() (pure, so the
+  // smoke test traces the real boot path); this wrapper only wires the world resume, the
+  // world-log line and the session-only summary the boot dialog shows (D101).
   GameApp.prototype._applyOfflineGathering = function () {
+    this._welcomeBack = null;
     var g = this.gameMeta.gathering;
     if (!g || typeof g !== "object") return null;
     var LS = RPG.Engine.LifeSkills;
@@ -222,24 +227,28 @@
       this.gameMeta.gathering = null;
       return null;
     }
-    var party = this.partyState;
-    var heroIds = party.activeIds || [];
-    var level = LS.getLevel(this.gameMeta.lifeSkills, heroIds, node.skillId);
-    var res = LS.resolveOffline(g, Date.now(), level, RPG.Rand.next);
+    var self = this;
+    var out = LS.applyOfflineAtBoot({
+      partyState: this.partyState,
+      state: this.gameMeta.lifeSkills,
+      heroIds: this.partyState.activeIds || [],
+      gathering: g,
+      now: Date.now(),
+      rng: RPG.Rand.next,
+      resume: function (saved) { return self.world.resumeGathering(saved); }
+    });
+    var res = out.result;
     if (res && res.cycles > 0) {
-      RPG.Engine.Party.addBagItem(party, res.itemId, res.qty);
-      if (res.rareItemId && res.rareQty > 0) RPG.Engine.Party.addBagItem(party, res.rareItemId, res.rareQty);
-      var gain = LS.gainXp(this.gameMeta.lifeSkills, heroIds, node.skillId, res.xp);
       var rareText = res.rareItemId && res.rareQty > 0
         ? " + " + res.rareQty + " " + (RPG.Data.ITEMS[res.rareItemId] ? RPG.Data.ITEMS[res.rareItemId].name : res.rareItemId)
         : "";
       this.world._addLog("While you were away (" + Math.round(res.seconds / 60) + " min" +
         (res.capped ? ", capped at 8 h" : "") + "): +" + res.qty + " " +
         (RPG.Data.ITEMS[res.itemId] ? RPG.Data.ITEMS[res.itemId].name : res.itemId) + rareText +
-        " — " + LS.skillName(node.skillId) + " +" + (gain.amount || res.xp) + " XP.", "round");
+        " — " + LS.skillName(node.skillId) + " +" + (out.xp || res.xp) + " XP.", "round");
     }
-    var resumed = this.world.resumeGathering(g);
-    this.gameMeta.gathering = resumed ? this._gatherSnapshot() : null;
+    this.gameMeta.gathering = out.resumed ? this._gatherSnapshot() : null;
+    this._welcomeBack = out.summary || null;
     return res;
   };
 
@@ -679,12 +688,18 @@
             self._lastAreaKey = self._areaKey();
             self.ui.hideBootOverlay();
             self.ui.renderAll();
+            // E32 (D101): the idle payout card opens right after the Continue prompt closes.
+            // Session-only — never on New Game / a reset notice / a fresh start.
+            var welcome = self._welcomeBack;
+            self._welcomeBack = null;
+            if (res.ok && welcome && self.ui.showWelcomeBack) self.ui.showWelcomeBack(welcome);
             return res;
           });
         }
         return saves.clear().then(function () {
           self.persistenceResolved = true;
           self._lastAreaKey = self._areaKey();
+          self._welcomeBack = null;
           self.ui.hideBootOverlay();
           return { ok: true };
         });
