@@ -22,9 +22,9 @@ Rules for the assistant:
 - **Kick-off (do this before any edit):** verify the header line against `git log -1 --oneline`, `src/version.js` and `git status --short`; make sure the user is in **Plan mode** (ask them to press `Shift+Tab` if not); then go **topic by topic** through the request and state for each whether context is missing or a tip applies; ask the blocking questions (question tool, one at a time) and wait.
 - **Ask every open design question immediately (user instruction, 2026-12-16).** At kick-off ask **all** open decisions — the ones that shape the current request *and* every `D`-number still open anywhere in this file — one question at a time, clickable options, recommendation first. Keep asking until none are left; never start implementing while a decision that affects the work is open, and record every answer under *Open decisions* in the same session.
 - **Creative, Tone & Difficulty Charter (locked 2026-12-17, user):**
-  - **Monsters = uncanny remnants of *The Phenomena*:** aside from normal animals, most monsters (like **Wayay**, the starting companion) are unnatural remnants of *The Phenomena*—designed to evoke an **uncanny, uncomfortable** feeling (wrong proportions, unsettling behaviour/audio).
-  - **Uncanny, uncomfortable & controversial tone:** both the visual/audio style and the **lore** should be raw, uncomfortable, and **controversial**—testing philosophical, religious, anti-capitalist/technocratic ideas, and **modern conspiracy theories** without sanitizing them. **Cursing is allowed** in dialogue/lore where it fits.
-  - **No hand-holding / hard difficulty:** the game is difficult and respects the player—no modern hand-holding, no forced quest arrows, no free safety nets; players must read, prepare, and make real tactical decisions.
+  - **Monsters = uncanny remnants of *The Phenomena*:** aside from normal animals, most monsters (like **Wayay**, the starting companion) are unnatural remnants of *The Phenomena*—designed to evoke an **uncanny, uncomfortable** feeling through **restraint and contrast** rather than constant shock value (keep Elcid/Wardens bleak, dry, and stoic so cursing lands when someone snaps; make Phenomena monsters quietly wrong—too many joints, hollow villager-voice mimics, or mimicking a Defend pose while charging a spell).
+  - **Uncanny, uncomfortable & controversial tone:** both the visual/audio style and the **lore** should be raw, uncomfortable, and **controversial**—testing philosophical, religious, anti-capitalist/technocratic ideas, and **modern conspiracy theories** without sanitizing them. Express conspiracies as **in-world institutional rot** (never internet slang/memes)—e.g. *The Ashbound Foundry* faking Blight alerts to spike brass-oil prices, or *The Covenant Choir* suppressing Blue Chest records from lost expeditions—so the player pieces the lie together without breaking immersion. **Cursing is allowed** in dialogue/lore where it fits.
+  - **No hand-holding / intuitive feel:** the game is difficult and respects the player—no forced tutorials, no quest GPS arrows, and no walls of explanatory text for familiar RPG/idle mechanics. Rely on **intuitive visual/audio feedback and crisp 1-line tooltips** (for combat rules/statuses) so players discover and feel the systems naturally rather than being lectured.
 
 ### `[[Sinistral Roadmap update]]` dumps
 
@@ -737,7 +737,7 @@ Small defects found while playing that are not epics. One entry per bug; when it
 
 ### E49 — "Ballistics & Arcana" · modern military weapons alongside magic 💡
 
-- **Idea (2026-12-17, user):** introduce **modern military weapons** (firearms such as pistols, rifles/carbines, shotguns, and tactical explosives/grenades) alongside traditional magic and melee—reinforcing the **Material vs. Spiritual** theme (technocratic weaponcraft & ballistics vs. arcane spells & Warden steel).
+- **Idea (2026-12-17, user):** introduce **modern military weapons** as **industrial Rift-tech** (brass-and-blued-steel bolt carbines, trench shotguns, pistols, and unstable crystal-powder charges/grenades — not modern tacticool *Call of Duty* aesthetics) alongside traditional magic and melee—reinforcing the **Material vs. Spiritual** theme (technocratic weaponcraft & ballistics vs. arcane spells & Warden steel).
 - **Grounded:** `src/data/gear.js` (weapon families), `src/data/items.js` (consumable grenades / special ammo), `src/render/gearLayers.js` (`DESCRIPTORS` weapon families), `src/engine/formulas.js` · `battleEngine.js`, `docs/SFX_BIBLE.md` (**D153** — new ballistic sound keys go in the bible first).
 - **Overlaps:** **E45** (the technocratic weaponcraft faction as the supplier/innovator of modern hardware), **E38 / E46** (Smithing + Alchemy crafting ammunition, elemental rounds, and grenades), **E40** (back-row ranged rules + Stagger/Break on concussion/heavy calibre), **E35** (new Blender weapon-family meshes on `hand_r`, D127).
 - **Plan shape:** new ballistic weapon families + optional ammo/reload or armor-piercing mechanics in `formulas.js` / `battleEngine.js`, tactical grenade consumables in `items.js`, and weapon-family descriptors/meshes.
@@ -749,8 +749,19 @@ Small defects found while playing that are not epics. One entry per bug; when it
   - **One active Activity Mode at a time:** walk to a node or crafting station inside an instance (village, dungeon, or POI) to enter Activity Mode (world loop animation + HUD progress bar / XP-per-hr / items-per-hr). Browsing Bag/Party/Skills/Codex/Task Board does not interrupt it; walking away or starting a manual battle ends it.
   - **Gathering vs. Batched Production:** Gathering (`Woodcutting`, `Mining`, `Fishing`, `Foraging`) loops infinitely; Production (`Smithing`, `Alchemy`, `Cooking`, `Runecrafting`) runs a batch (*Craft N* / *Craft All*) consuming Global Bag ingredients until depleted.
   - **Parallel Farming:** **Farming** plots grow on real/offline timers in the background *alongside* any active Activity Mode.
-  - **Offline speed = 100% (locked 2026-12-17, user — amends E8/E32's 25%):** offline progression runs at the **same speed as online** (`100%` efficiency, still capped at 8h unless raised by Skill Tree/Factions) and extends `applyOfflineAtBoot()` (**E32**) to resolve batched crafting + Farming plots on boot.
-  - **Tutorial Island Expansion (for testing, locked 2026-12-17, user):** expand `OVERWORLD_MAP` in `src/data/worldMaps.js` (beyond the current 28×16 grid) so there is room on Tutorial Island to place and test multiple new Points of Interest.
+  - **Offline speed = 100% with slow idle baseline (locked 2026-12-17, user — amends E8/E32's 25%):** offline progression runs at the **same speed as online** (`100%` efficiency, capped at 8h), **balanced by making the idle baseline deliberately slow** so AFK sessions supply steady basic mats without flooding gold/potions or breaking difficulty; `applyOfflineAtBoot()` (**E32**) resolves batched crafting + Farming plots on boot.
+  - **Active Gathering Mode (RuneScape-style, locked 2026-12-17, user):** when actively playing at a node, players can pay attention to interactive cues (shifting fishing spots / bobber splashes, glowing mining ore seams, woodcutting heartwood procs) for **2×–4× faster yields** and bonus rare drops/XP.
+  - **Overworld Context Menu & `Examine` (locked 2026-12-17, user):** mirror the battle monster-info **right-click / long-press** pattern on world nodes, stations, chests, NPCs, and landmarks:
+    - *Left-click / tap:* default action (walk / start Idle Gathering / interact).
+    - *Right-click (or long-press on touch):* RuneScape-style context menu with **Active [Skill]**, **Idle [Skill]**, and **Examine** (prints a short lore fact / uncanny observation to the log from `lore.js` — fits the no-hand-holding rule).
+  - **Tutorial Island & Elcid Redesign (locked 2026-12-17, user):** expand `OVERWORLD_MAP` and redesign `instance_elcid` in `src/data/worldMaps.js` (beyond the current 28×16 grid) so there is room to place and test multiple Points of Interest and give each named NPC their own proper place in the world.
+  - **Named NPCs & World Placement (links E39 / E44 / E45 / E46):**
+    - *Verrin, the Unlit Warden* → **The Watchtower / Lantern Outpost** (north pass; Lantern Wardens + Task Board **E44**; Virgil-like Cave guide who refuses to cross the Rift).
+    - *Sister Mirelle* → **The Covenant Chapel** (Elcid / Chapel; Holy Faction + Runecrafting; hides lost expedition ledgers while teaching crystal binding).
+    - *Foreman Krenn* → **The Ashbound Foundry** (Elcid / Foundry; Technocratic Weaponcraft **E49** + Smithing; brass brace, carbines, rumoured fake Blight alerts).
+    - *Tamsin of the Grove* → **The Wildgrove Sanctuary** (Whispering Woods edge; Nature/Gaia Faction + Beast Mastery + Companion bonding).
+    - *Vael the Apothecary* → **The Apothecary / Alchemist's Cellar** (Elcid cellar; exiled physician, milky eye, teaches Alchemy & Blight distillations).
+    - *Old Bramwell* → **The Misty Pier / Boathouse** (coastal dock; half-deaf fisherman, teaches Fishing & Cooking, pulls uncanny things from the water).
   - **Points of Interest (POIs):**
     - *The Quarry & Smelter* (Mining + Smithing — stepped stone pit, copper/iron veins, ore carts, roaring furnace).
     - *The Watchtower / Lantern Outpost* (Lantern Wardens + Task Board — northern road stone lookout, brass signal braziers, Warden bounty board).
@@ -964,13 +975,28 @@ Unattended order for AFK / night-shift runs (protocol in `.clinerules` `## AFK /
 
 1. ✅ **E36 — "Trophies of Alefia" · achievements** (D151–D154) → **shipped `v0.7.17-alpha.001` "The Trophy Hall"** (committed `0d51dc3`, 2026-12-17, not yet `F5`-tested).
 2. ✅ **E3 layer B — "The Sealed Gate"** (D16: `src/engine/runState.js`, `Party.createRunParty()`, the north `kind: "rift"` Phenomenon Gate, `meta.runState` / `meta.campaignComplete`, the Dev Tools Rift row, smoke block 23) → **shipped `v0.7.18-alpha.001` "The Sealed Gate"** (committed 2026-12-17, not yet `F5`-tested).
-3. **E4 → E5** — first playable Phenomena (`v0.8.0`; 10 floors, seeds, score, personal bests). ⬅ **next**
+
+### Phase 1 — Core Functional Game Loop (finish first)
+3. **E4 → E5** — first playable Phenomena (`v0.8.0`; 10 floors, seeds, score, personal bests, Red vs. Blue chests). ⬅ **next**
 4. **E13 — Skill trees** (now unblocked — the achievement currency ships with E36; D17 amended by D150, D149 locked).
 5. **E10b** — character creator.
-6. **E12** — generated wiki / manual (`scripts/generate-wiki.js`, D18).
-7. **E6 → E7** — hardcore / infinite death / loop closure → leaderboard.
+6. **E6 → E7** — hardcore / infinite death / loop closure → leaderboard.
+7. **E12** — generated wiki / manual (`scripts/generate-wiki.js`, D18).
 
-**Not on the Autopilot list (at the keyboard — both on the Patrick Review list):** E35-L4 (3D world screen — style sheet first, D89) and E19 S2 (`src/engine/music.js`, SFX_BIBLE §12 BGM keys).
+### Phase 2 — Economy, Crafting & Campaign Structure (after Phase 1)
+8. **E38** — "Forge & Hearth" (consumables + Bronze / Iron / Steel, Oak / Yew / Ashwood, Linen / Boiled Leather / Velvet tiers).
+9. **E39** — "Lantern Warden Ledger" (5–8 Tutorial Island campaign quests unlocking `meta.campaignComplete`).
+10. **E44** — "The Warden's Task Board" (repeatable kill/gather bounties for gold).
+11. **E50 (Core)** — Tutorial Island expansion + 3–4 starter POIs + Slow Idle vs. Active Gathering + Right-click/`Examine` menu.
+
+### Phase 3 — Tactical Depth, Roguelike Variety & Flavour (after Phase 2)
+12. **E40** — "Steel & Signal" (Front/Back row, Boss Telegraphs, Stagger/Break, Resonance, 1×/2× speed; combat stays manual).
+13. **E46** — "Trades of Alefia" (remaining Life Skills: Farming, Thieving, Beast Mastery, etc. + remaining POIs).
+14. **E47 → E48** — "Relics & Shrines" (run-only Relics, Cursed Charms, Altars) → "Blighted Ranks" (elite enemy affixes).
+15. **E41 → E42 → E43** — Codex/Bestiary, Party Banter/Essence socketing, Gamepad + 3 Save Slots.
+16. **E45 → E49** — "Factions of Alefia" (Spiritual vs. Material: Wardens, Covenant Choir, Wildgrove, Ashbound Foundry) → "Ballistics & Arcana" (modern military weapons).
+
+**Not on the Autopilot list (at the keyboard — Patrick Review list):** E35-L4 / L5 (3D world screen + Blender `.glb`s — style sheet first, D89), E37 (3D visual polish), E31 / E34 (weather, light & sky), E19 S2 / S3 (`src/engine/music.js` + `.ogg`s), and E33 (smartphone port, deferred).
 
 ## Recommended order (chosen 2026-12-16: base mechanics first)
 

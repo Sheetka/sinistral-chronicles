@@ -48,6 +48,13 @@
       kind: "cosmology",
       blurb: "Reality as it appears: runs instantiated from a seed. Endlessly recombined, never twice the same, and measured only by what you carry out."
     },
+    gaia: {
+      id: "gaia",
+      name: "Gaia",
+      kind: "cosmology",
+      parent: "alefia",
+      blurb: "The living world-soul beneath Alefia: the soil, waters, and beasts as one breathing organism. Both the Sinistral Blight and reckless crystal extraction wound her; the Nature circle tends her recovery."
+    },
 
     // --- Sites of Tutorial Island (E25) ---
     elcid_village: {
