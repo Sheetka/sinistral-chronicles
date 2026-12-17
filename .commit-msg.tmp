@@ -1,9 +1,0 @@
-Asset pass: D113/D114 S2 base-body tooling + redelivered icons and monster PNGs (no bump)
-
-- scripts/convert-comfy-sprite.ps1: -Target ValidateSet body_a|body_b -> assets/sprites/bases/<body>/, layer mode -Pose layer -Base -> assets/sprites/overlays/
-- scripts/validate-art.js: base-body block; new assets/sprites/bases/ folders
-- src/data/heroes.js: hero.baseBody (+ paletteHash entry); src/engine/avatar.js, src/render/portraits.js, src/render/sprites.js follow the base body
-- scripts/smoke-test.js: base-body tooling asserts
-- assets: 37 redelivered PNGs (16 gear/item icons + 21 monsters) + docs/samples/sinistral_chronicles_master_style_sheet.png
-- docs: ASSET_BIBLE 3.4.1 (Body A row 1 paste pair) + 7.0 icon slot rule + 13.1/13.2 trails, STYLE_GUIDE 2.1 layer stack, ROADMAP session log + .clinerules Art Ownership
-- smoke test PASS; tag stays v0.7.14-alpha.001, ?v= 43, SAVE_SCHEMA 2
