@@ -526,11 +526,19 @@
         g.stroke();
       }
       if (ch === "E") {
-        // Glowing moonlit crypt exit stairs
-        g.fillStyle = "#4b5563";
-        for (var st = 0; st < 4; st++) {
-          g.fillRect(px + 4, py + 6 + st * 11, bts - 8, 7);
-          g.fillStyle = st % 2 === 0 ? "#64748b" : "#3b4454";
+        // E29-L1 / D90: the moonlit crypt exit stairs are the dungeon exit sprite.
+        var LDx = RPG.Render.LandmarkSprites;
+        var dExit = LDx && LDx.exitTile ? LDx.exitTile("dungeon", 0) : null;
+        if (dExit) {
+          g.imageSmoothingEnabled = false;
+          g.drawImage(dExit, px, py, bts, bts);
+        } else {
+          // Glowing moonlit crypt exit stairs
+          g.fillStyle = "#4b5563";
+          for (var st = 0; st < 4; st++) {
+            g.fillRect(px + 4, py + 6 + st * 11, bts - 8, 7);
+            g.fillStyle = st % 2 === 0 ? "#64748b" : "#3b4454";
+          }
         }
       }
       return;
@@ -570,8 +578,17 @@
         }
       }
       if (ch === "E") {
-        g.fillStyle = "rgba(212, 168, 86, 0.16)";
-        g.fillRect(px + 4, py + 4, bts - 8, bts - 8);
+        // E29-L1 / D90: the exit tile art (village / woods / dungeon) replaces the
+        // flat glow rectangle — 60 px sprite drawn at the atlas tile size.
+        var LSx = RPG.Render.LandmarkSprites;
+        var exitArt = LSx && LSx.exitTile ? LSx.exitTile(m.theme, 0) : null;
+        if (exitArt) {
+          g.imageSmoothingEnabled = false;
+          g.drawImage(exitArt, px, py, bts, bts);
+        } else {
+          g.fillStyle = "rgba(212, 168, 86, 0.16)";
+          g.fillRect(px + 4, py + 4, bts - 8, bts - 8);
+        }
       }
     } else if (ch === "=") {
       // Heavy timber & iron-bolted gothic bridge
@@ -1276,7 +1293,20 @@
   // art, so a later-sorting prop (e.g. the mountain row) can never clip a name.
   // =========================================================================
   // Top of each landmark's art above its anchor, in `sc` units (D54).
-  var WORLD_LABEL_TOPS = { V: 43, G: 39, D: 34 };
+  // (E29-L1 / D90) Derived from the landmark art module (anchor - art top, sprite
+  // px / K) and rounded to whole sc units, so the plates keep their D54 places
+  // (43 / 39 / 34). The literal map covers a load order where the art module
+  // is not attached yet; index.html loads landmarkSprites.js before this file.
+  var WORLD_LABEL_TOPS = (function () {
+    var LS = RPG.Render.LandmarkSprites;
+    var tops = { V: 43, G: 39, D: 34 };
+    if (!LS || !LS.LABEL_TOPS) return tops;
+    ["V", "G", "D"].forEach(function (g) {
+      var t = Math.round(LS.LABEL_TOPS[g]);
+      if (isFinite(t) && t > 0) tops[g] = t;
+    });
+    return tops;
+  })();
   var WORLD_LABEL_GAP = 5;   // air above the art top, in `sc` units (D54)
   var WORLD_LABEL_BH = 16;   // banner height in CSS px (unchanged look)
 
@@ -1334,187 +1364,66 @@
   TileWorldCanvasRenderer.LABEL_HEIGHT = WORLD_LABEL_BH;
 
   // =========================================================================
-  // UPGRADED GOTHIC OVERWORLD LANDMARKS (Elcid Village, Sinistral Peak, Woods)
+  // OVERWORLD LANDMARK GATES (E29-L1 / D90): pixel sprites + live overlays
+  // (Elcid Village, Whispering Woods, Sinistral Peak)
   // =========================================================================
   TileWorldCanvasRenderer.prototype._drawOverworldLandmark = function (ctx, prt, cx, cy, ts) {
+    var LS = RPG.Render.LandmarkSprites;
+    var glyph = prt && prt.tileChar;
+    if (!LS || !LS.SIZES || !LS.SIZES[glyph]) return;
+
     var base = this.camera.project(cx, cy, 0);
     var sc = base.scale;
     var flicker = 0.85 + Math.sin(this.time * 9.2 + cx) * 0.15;
 
+    // (E29-L1 / D90) the gate art is the cached pixel sprite: sprite px = old sc
+    // units x K, so we blit at sc / K with the sprite anchor (ax, ay) pinned to
+    // the portal anchor — the footprint on screen stays exactly the old one.
+    var size = LS.SIZES[glyph];
+    var k = sc / LS.K;
+    var ox = base.x - size.ax * k;
+    var oy = base.y - size.ay * k;
+    // V: the lamp / window flicker is the sprite's brighter frame (D90: the
+    // motion stays live, only the static art is baked).
+    var frame = glyph === "V" && Math.sin(this.time * 9.2 + cx) > 0.35 ? 1 : 0;
+    var art = LS.gate(glyph, frame);
+
     ctx.save();
-    if (prt.tileChar === "V") {
-      // ELCID VILLAGE — Gothic slate-roofed hamlet + wrought-iron wall + warm amber windows
-      ctx.fillStyle = "rgba(7, 10, 15, 0.5)";
-      ctx.beginPath();
-      ctx.ellipse(base.x, base.y + 4 * sc, 36 * sc, 13 * sc, 0, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.imageSmoothingEnabled = false;
+    if (art) ctx.drawImage(art, ox, oy, size.w * k, size.h * k);
 
-      // Low perimeter stone & iron wall
-      ctx.fillStyle = "#363f4d";
-      ctx.fillRect(base.x - 30 * sc, base.y - 2 * sc, 60 * sc, 7 * sc);
-      ctx.strokeStyle = "#11161f";
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(base.x - 30 * sc, base.y - 2 * sc, 60 * sc, 7 * sc);
-
-      // 3 Clustered Steep-Roofed Gothic Cottages (back spire, left, right)
-      var houses = [
-        { ox: 0, oy: -12, w: 22, h: 16, roofH: 15, spire: true },
-        { ox: -18, oy: -4, w: 18, h: 13, roofH: 11, spire: false },
-        { ox: 17, oy: -3, w: 18, h: 13, roofH: 11, spire: false }
-      ];
-      for (var i = 0; i < houses.length; i++) {
-        var H = houses[i];
-        var hx = base.x + H.ox * sc;
-        var hy = base.y + H.oy * sc;
-        var hw = H.w * sc;
-        var hh = H.h * sc;
-        var rh = H.roofH * sc;
-
-        // Weathered timber-and-stone walls
-        ctx.fillStyle = "#4d5561";
-        ctx.fillRect(hx - hw * 0.5, hy - hh, hw, hh);
-        ctx.fillStyle = "#363d47";
-        ctx.fillRect(hx, hy - hh, hw * 0.5, hh);
-        ctx.strokeStyle = "#12161f";
-        ctx.strokeRect(hx - hw * 0.5, hy - hh, hw, hh);
-
-        // Steep dark-slate gothic pitched roof
-        ctx.fillStyle = "#263142";
+    // Kept live overlays, anchored in sprite px by the art module (EMITTERS).
+    var emitters = LS.EMITTERS[glyph] || [];
+    for (var ei = 0; ei < emitters.length; ei++) {
+      var em = emitters[ei];
+      var ex = ox + em.x * k;
+      var ey = oy + em.y * k;
+      if (em.k === "smoke") {
+        // Rising gentle chimney smoke (V) — starts at the chimney mouth.
+        var smY = (this.time * 10) % 14;
+        ctx.fillStyle = "rgba(180, 192, 208, " + (0.28 * (1 - smY / 14)).toFixed(2) + ")";
         ctx.beginPath();
-        ctx.moveTo(hx - hw * 0.62, hy - hh + 2 * sc);
-        ctx.lineTo(hx, hy - hh - rh);
-        ctx.lineTo(hx + hw * 0.62, hy - hh + 2 * sc);
-        ctx.closePath();
+        ctx.arc(ex + Math.sin(this.time * 2) * 2 * sc, ey - smY * sc, 3.5 * sc, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#0e131b";
-        ctx.stroke();
-
-        // Warm glowing amber leaded windows
-        ctx.fillStyle = "rgba(251, 191, 36, " + flicker.toFixed(2) + ")";
-        ctx.fillRect(hx - hw * 0.28, hy - hh * 0.64, 3.5 * sc, 4.5 * sc);
-        ctx.fillRect(hx + hw * 0.08, hy - hh * 0.64, 3.5 * sc, 4.5 * sc);
-
-        // Rising gentle chimney smoke
-        if (H.spire) {
-          var smY = (this.time * 10) % 14;
-          ctx.fillStyle = "rgba(180, 192, 208, " + (0.28 * (1 - smY / 14)).toFixed(2) + ")";
-          ctx.beginPath();
-          ctx.arc(hx + hw * 0.25 + Math.sin(this.time * 2) * 2, hy - hh - rh - smY * sc, 3.5 * sc, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      // Front iron gate & warm gatepost lanterns
-      ctx.fillStyle = "#0f141c";
-      ctx.fillRect(base.x - 5 * sc, base.y - 3 * sc, 10 * sc, 9 * sc);
-      ctx.fillStyle = "#fbbf24";
-      ctx.fillRect(base.x - 8 * sc, base.y - 4 * sc, 2.5 * sc, 3 * sc);
-      ctx.fillRect(base.x + 6 * sc, base.y - 4 * sc, 2.5 * sc, 3 * sc);
-    } else if (prt.tileChar === "D") {
-      // SINISTRAL PEAK — Carved gothic crypt fortress gate set into cliffside + twin fire braziers
-      ctx.fillStyle = "rgba(6, 8, 13, 0.55)";
-      ctx.beginPath();
-      ctx.ellipse(base.x, base.y + 4 * sc, 32 * sc, 10 * sc, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Backing dark obsidian cliff massif
-      ctx.fillStyle = "#262d38";
-      ctx.beginPath();
-      ctx.moveTo(base.x - 32 * sc, base.y + 4 * sc);
-      ctx.lineTo(base.x - 12 * sc, base.y - 34 * sc);
-      ctx.lineTo(base.x + 14 * sc, base.y - 32 * sc);
-      ctx.lineTo(base.x + 32 * sc, base.y + 4 * sc);
-      ctx.closePath();
-      ctx.fill();
-
-      // Pointed gothic carved-stone crypt facade
-      ctx.fillStyle = "#485160";
-      ctx.beginPath();
-      ctx.moveTo(base.x - 16 * sc, base.y + 4 * sc);
-      ctx.lineTo(base.x - 16 * sc, base.y - 16 * sc);
-      ctx.lineTo(base.x, base.y - 30 * sc);
-      ctx.lineTo(base.x + 16 * sc, base.y - 16 * sc);
-      ctx.lineTo(base.x + 16 * sc, base.y + 4 * sc);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#0e1218";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Deep pitch-black gothic pointed gate + iron portcullis bars
-      ctx.fillStyle = "#080a0f";
-      ctx.beginPath();
-      ctx.moveTo(base.x - 8 * sc, base.y + 4 * sc);
-      ctx.lineTo(base.x - 8 * sc, base.y - 11 * sc);
-      ctx.quadraticCurveTo(base.x, base.y - 21 * sc, base.x + 8 * sc, base.y - 11 * sc);
-      ctx.lineTo(base.x + 8 * sc, base.y + 4 * sc);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = "#3f4756";
-      ctx.lineWidth = 1;
-      for (var bar = -4; bar <= 4; bar += 4) {
+      } else if (em.k === "wisp") {
+        // Drifting eerie pale-blue forest wisps (G) — one rises, one sinks.
+        var wispY = Math.sin(this.time * 2.8) * 3 * sc * (ei === 0 ? 1 : -1);
+        ctx.fillStyle = "rgba(125, 211, 252, 0.85)";
         ctx.beginPath();
-        ctx.moveTo(base.x + bar * sc, base.y - 14 * sc);
-        ctx.lineTo(base.x + bar * sc, base.y + 4 * sc);
-        ctx.stroke();
-      }
-
-      // Twin flickering orange fire braziers flanking the gate
-      var brOffsets = [-19, 19];
-      for (var b = 0; b < brOffsets.length; b++) {
-        var bx = base.x + brOffsets[b] * sc;
-        var by = base.y + 1 * sc;
-        ctx.fillStyle = "#2c3340";
-        ctx.fillRect(bx - 3 * sc, by - 5 * sc, 6 * sc, 7 * sc);
+        ctx.arc(ex, ey + wispY, (ei === 0 ? 2.3 : 2.0) * sc, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (em.k === "flame") {
+        // Twin flickering orange fire braziers (D) — the flame licks up off the coals.
+        var fr = 4.2 * flicker * sc;
         ctx.fillStyle = "#f97316";
         ctx.beginPath();
-        ctx.arc(bx, by - 7 * sc, (4.2 * flicker) * sc, 0, Math.PI * 2);
+        ctx.arc(ex, ey - fr * 0.8, fr, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#fef08a";
         ctx.beginPath();
-        ctx.arc(bx, by - 7.5 * sc, (2.1 * flicker) * sc, 0, Math.PI * 2);
+        ctx.arc(ex, ey - fr * 0.8 - 0.5 * sc, 2.1 * flicker * sc, 0, Math.PI * 2);
         ctx.fill();
       }
-    } else if (prt.tileChar === "G") {
-      // WHISPERING WOODS — Ancient overgrown mossy gothic archway under gnarled trees + blue wisps
-      ctx.fillStyle = "rgba(7, 11, 13, 0.48)";
-      ctx.beginPath();
-      ctx.ellipse(base.x, base.y + 4 * sc, 34 * sc, 11 * sc, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Flanking massive gnarled trees
-      ctx.fillStyle = "#182820";
-      ctx.beginPath();
-      ctx.arc(base.x - 18 * sc, base.y - 16 * sc, 14 * sc, 0, Math.PI * 2);
-      ctx.arc(base.x + 18 * sc, base.y - 16 * sc, 14 * sc, 0, Math.PI * 2);
-      ctx.arc(base.x, base.y - 24 * sc, 15 * sc, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Moss-covered gothic stone arch
-      ctx.fillStyle = "#525e66";
-      ctx.beginPath();
-      ctx.moveTo(base.x - 13 * sc, base.y + 4 * sc);
-      ctx.lineTo(base.x - 13 * sc, base.y - 12 * sc);
-      ctx.quadraticCurveTo(base.x, base.y - 26 * sc, base.x + 13 * sc, base.y - 12 * sc);
-      ctx.lineTo(base.x + 13 * sc, base.y + 4 * sc);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#0e1b22";
-      ctx.beginPath();
-      ctx.moveTo(base.x - 7 * sc, base.y + 4 * sc);
-      ctx.lineTo(base.x - 7 * sc, base.y - 9 * sc);
-      ctx.quadraticCurveTo(base.x, base.y - 18 * sc, base.x + 7 * sc, base.y - 9 * sc);
-      ctx.lineTo(base.x + 7 * sc, base.y + 4 * sc);
-      ctx.closePath();
-      ctx.fill();
-
-      // Drifting eerie pale-blue forest wisps
-      var wispY = Math.sin(this.time * 2.8) * 3 * sc;
-      ctx.fillStyle = "rgba(125, 211, 252, 0.85)";
-      ctx.beginPath();
-      ctx.arc(base.x - 16 * sc, base.y - 6 * sc + wispY, 2.3 * sc, 0, Math.PI * 2);
-      ctx.arc(base.x + 15 * sc, base.y - 9 * sc - wispY, 2.0 * sc, 0, Math.PI * 2);
-      ctx.fill();
     }
 
     // (E21 / D54) The name plate is NOT drawn here any more: the landmark only

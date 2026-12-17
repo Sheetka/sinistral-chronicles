@@ -60,6 +60,8 @@ var coreScripts = [
   "src/engine/worldEngine.js",
   "src/engine/saveManager.js",
   "src/engine/sfx.js",
+  "src/render/pixelKit.js",
+  "src/render/landmarkSprites.js",
   "src/render/gearLayers.js",
   "src/render/portraits.js",
   "src/render/canvasScale.js",
@@ -342,6 +344,99 @@ assert.strictEqual(owLabels[0].wx, (13 + 1) * 32, "Label anchor wx must match th
 assert.strictEqual(owLabels[0].wy, (9 + 0.65) * 32, "Label anchor wy must match the landmark's own projection point");
 assert.strictEqual(LabelCtor.prototype._collectWorldLabels(RPG.Data.INSTANCES.instance_elcid, 32).length, 0, "Maps without V/G/D landmark portals must register no labels");
 assert.strictEqual(typeof LabelCtor.prototype._drawNamePlate, "function", "The _drawNamePlate post-pass must exist");
+
+// 5c. E29-L1 landmark wiring (D90): the gates blit as cached pixel sprites, the
+// E tile asks exitTile(surface), and WORLD_LABEL_TOPS is derived from the art module.
+(function () {
+  var LS = RPG.Render.LandmarkSprites;
+  assert.ok(RPG.Render.PixelKit && LS, "pixelKit.js + landmarkSprites.js must be loaded (E29-L1)");
+  assert.strictEqual(LS.K, 1.5, "D90: sprite px = old sc units x 1.5");
+  assert.strictEqual(LS.EXIT, 60, "D90: the exit tile is a 60 px sprite (40-unit tile at the 1.5x atlas)");
+  ["V", "G", "D"].forEach(function (g) {
+    assert.strictEqual(LabelCtor.LABEL_TOPS[g], Math.round(LS.LABEL_TOPS[g]),
+      "WORLD_LABEL_TOPS." + g + " must be derived from LandmarkSprites.LABEL_TOPS (rounded)");
+  });
+
+  // index.html script order: the kit + the art module load BEFORE worldCanvas.js.
+  var html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+  var iKit = html.indexOf("src/render/pixelKit.js");
+  var iLm = html.indexOf("src/render/landmarkSprites.js");
+  var iWc = html.indexOf("src/render/worldCanvas.js");
+  assert.ok(iKit > 0 && iLm > iKit && iWc > iLm,
+    "index.html must load pixelKit.js, then landmarkSprites.js, before worldCanvas.js");
+
+  // Effect trace 1 — an E tile asks exitTile(theme) for its instance surface; a
+  // plain "," path tile does not; the sprite lands on the atlas tile rect.
+  var exitCalls = [];
+  var realExit = LS.exitTile;
+  LS.exitTile = function (surface, frame) {
+    exitCalls.push(surface + ":" + (frame ? 1 : 0));
+    return { exit: surface };
+  };
+  var blits = [];
+  var g2d = {
+    fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 1,
+    imageSmoothingEnabled: true,
+    fillRect: function () {},
+    strokeRect: function () {},
+    beginPath: function () {},
+    moveTo: function () {},
+    lineTo: function () {},
+    stroke: function () {},
+    drawImage: function (img, x, y, w, h) { blits.push({ exit: img && img.exit, x: x, y: y, w: w, h: h }); }
+  };
+  var paintTile = LabelCtor.prototype._paintInstanceGroundTile;
+  var flatGrid = function () { return "."; };
+  ["village", "woods", "dungeon"].forEach(function (theme) {
+    paintTile.call({}, g2d, { theme: theme }, 0, 0, "E", 120, 80, 60, flatGrid);
+  });
+  paintTile.call({}, g2d, { theme: "village" }, 0, 0, ",", 0, 0, 60, flatGrid);
+  assert.deepStrictEqual(exitCalls, ["village:0", "woods:0", "dungeon:0"],
+    "the E tile must call exitTile(theme) once per instance surface (never for a plain ',')");
+  assert.deepStrictEqual(blits, [
+    { exit: "village", x: 120, y: 80, w: 60, h: 60 },
+    { exit: "woods", x: 120, y: 80, w: 60, h: 60 },
+    { exit: "dungeon", x: 120, y: 80, w: 60, h: 60 }
+  ], "the exit sprite must be blitted on the atlas tile rect at the atlas tile size");
+
+  // Effect trace 2 — the gate blit: gate(glyph, frame) is asked, the sprite
+  // anchor (ax, ay) is pinned to the portal anchor and the footprint is the old
+  // sc box (sprite px / K); the live overlays (EMITTERS) are still drawn.
+  var gateCalls = 0;
+  var realGate = LS.gate;
+  LS.gate = function (glyph, frame) {
+    gateCalls++;
+    return { gate: glyph };
+  };
+  var drawLandmark = LabelCtor.prototype._drawOverworldLandmark;
+  var arcs = 0;
+  var sctx = {
+    imageSmoothingEnabled: true,
+    fillStyle: "",
+    save: function () {}, restore: function () {},
+    beginPath: function () {}, fill: function () {},
+    arc: function () { arcs++; },
+    drawImage: function (img, x, y, w, h) { blits.push({ gate: img && img.gate, x: x, y: y, w: w, h: h }); }
+  };
+  var shot = { time: 0, camera: { project: function () { return { x: 400, y: 300, scale: 1.5 }; } } };
+  ["V", "G", "D"].forEach(function (glyph) {
+    blits.length = 0;
+    arcs = 0;
+    drawLandmark.call(shot, sctx, { tileChar: glyph }, 0, 0, 40);
+    var S = LS.SIZES[glyph];
+    // sc = 1.5 -> k = sc / K = 1: the blit is the sprite at 1:1, anchor pinned.
+    assert.deepStrictEqual(blits[blits.length - 1],
+      { gate: glyph, x: 400 - S.ax, y: 300 - S.ay, w: S.w, h: S.h },
+      glyph + " gate must blit its sprite anchored on the portal anchor (footprint = sprite / K)");
+    var wantArcs = glyph === "V" ? 1 : glyph === "G" ? 2 : 4;
+    assert.strictEqual(arcs, wantArcs, glyph + " gate must keep its live overlay (" + wantArcs + " arcs)");
+  });
+  assert.strictEqual(gateCalls, 3, "gate() must be asked once per landmark draw");
+  LS.exitTile = realExit;
+  LS.gate = realGate;
+})();
 
 // 6. Verify enriched combat spell VFX events
 var spellBattle = new RPG.Engine.BattleEngine(party, RPG.Data.ENCOUNTERS[0]);
@@ -2592,7 +2687,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(saves.SCHEMA, 2, "E32: no new persisted field (SAVE_SCHEMA stays 2)");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue) and the leader/avatar model and gear-on-sprites verified.");
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface) and the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

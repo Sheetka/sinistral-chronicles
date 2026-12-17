@@ -66,8 +66,10 @@ var FILES = [
   // the current modules too: the style-sheet dry run below draws old vs new
   "src/render/gearLayers.js",
   "src/render/sprites.js",
-  "src/render/worldCanvas.js",
+  // E29-L1: landmarkSprites loads BEFORE worldCanvas, like index.html does —
+  // worldCanvas derives WORLD_LABEL_TOPS from it at load time
   "src/render/landmarkSprites.js",
+  "src/render/worldCanvas.js",
   "src/render/heroSprites.js",
   "src/render/monsterSprites.js",
   "src/render/structureSprites.js"

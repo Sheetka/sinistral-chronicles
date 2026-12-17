@@ -6,9 +6,9 @@
     minor: 7,
     patch: 13,
     stage: "alpha",
-    build: "001",
-    codename: "The Long Watch",
-    tag: "v0.7.13-alpha.001",
-    label: "v0.7.13-alpha.001 (Alpha)"
+    build: "002",
+    codename: "Larger than Life",
+    tag: "v0.7.13-alpha.002",
+    label: "v0.7.13-alpha.002 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
