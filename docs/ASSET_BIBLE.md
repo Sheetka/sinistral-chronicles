@@ -2618,7 +2618,7 @@ accepted.
   `scripts/blender/` (headless run → `.glb` → `scripts/convert-3d-model.js` → embedded `.js`);
   the first one is the universal hero rig, `scripts/blender/hero_rig.py` (E35-L2).
 
-### 14.9 The battle renderer as built (D141–D147 · E35-L3, `v0.7.15-alpha.001` → `alpha.003`)
+### 14.9 The battle renderer as built (D141–D148 · E35-L3, `v0.7.15-alpha.001` → `alpha.004`)
 
 - **The locked 3/4 `diorama` lens (D141 · D145 · D146):** the battle scene is seen through one fixed
   **perspective** preset — `Projection.CAMERAS.battleDiorama` = the D146 **low shoulder lens**: yaw
@@ -2652,8 +2652,10 @@ accepted.
 - **Spotlight pre-tint (D143):** the 2D pass lays a **46 %** veil over the whole frame, so the 3D
   pass pre-tints its materials (`battle3d.js` `_spotTint`): the acting pair **× (1 + 0.75 · spot)**,
   everyone else **× (1 − 0.22 · spot)** — after the veil the actors stay bright while the table dims.
-- **The battle layout (pure, headless-asserted):** `SLAB` **24 × 16** tiles (D145; was 16 × 10 —
-  `thickness` 0.2, `top` 0.004) · `HERO_SLOTS` `[-4.0, 4.6] · [-2.8, 5.0] · [-1.6, 5.4] · [-0.4, 5.8] ·
+- **The battle layout (pure, headless-asserted):** `SLAB` **24 × 20** tiles with **`centerZ: 2`** (D148 —
+  grown 4 tiles forward so the meadow runs past the bottom of the frame: world x −12 … 12, **z −8 … 12**;
+  D145 was 24 × 16, D141 16 × 10 — `thickness` 0.2, `top` 0.004, the checker indexed from world
+  coordinates) · `HERO_SLOTS` `[-4.0, 4.6] · [-2.8, 5.0] · [-1.6, 5.4] · [-0.4, 5.8] ·
   [0.8, 6.2]` (5, front-left, D146) · `ENEMY_SLOTS` `[1.8, -4.4] · [3.0, -4.8] · [4.2, -5.2] ·
   [5.4, -5.6] · [6.6, -6.0]` (5, back-right, 1.2 / 0.4 steps, D146) · `BOSS_SLOT` `[4.0, -4.0]` ·
   `FOE_FOCUS` `[4.2, -5.2]` (the point the hero meshes face — `facingFor` returns `atan2(dx, dz)` to
@@ -2674,6 +2676,14 @@ accepted.
 - **The action banner (D147):** painted by `battleCanvas.js` `_drawBanner` (the 3D pass and the 2D
   fallback share it) — **12 px** Georgia 700 in a **≥ 320 px wide, 30 px tall** box (was 17 px /
   560 / 42), `y` 10, text padding +36.
+- **The ground is attached to the bottom of the frame (D148):** at the D146 lens the old z +8 near
+  edge crossed the stage bottom-right (x 242 → y 330 at screen x 959) over a dark void, so the table
+  read as a floating island. The slab now runs to **z +12** — `_buildSlab()` translates the plane and
+  its skirt by `centerZ`, the checker row index is `floor(z + 8)` (world-anchored, every old tile
+  keeps its colour); the bottom stage row unprojects to **z 10.56** (10.91 at the widest sway) and the
+  near edge projects to **y 591** at screen x 959 (556 swayed) — off the 460 px stage. The far edge
+  stays z −8 (`PLATE_BACK` 15), the slab's **right edge (x 12)** is still visible above the log until
+  the backdrop pass.
 - **The renderer contract:** `RPG.Render3D.Battle3D.create(canvas)` / `.Renderer` **extends**
   `RPG.Render.BattleCanvasRenderer`; the 3D pass draws first (slab · backdrop plate · units · ink
   pass), blits 1 : 1, then `Base` draws every 2D HUD layer on top (the 2D that stays: busts D132,
