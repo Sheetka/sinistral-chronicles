@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Sinistral Chronicles" />
   <title>Sinistral Chronicles</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Cpath d='M16 4l4 10 8 2-8 2-4 10-4-10-8-2 8-2z' fill='%23facc15'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=0.8.0-alpha.001" />
+  <link rel="stylesheet" href="styles.css?v=0.8.1-alpha.001" />
 </head>
 <body>
   <div id="app-shell" class="app-shell mode-world">
@@ -29,7 +29,7 @@
             <button id="btn-bag" class="nav-btn" title="Open Global Bag (B)">Bag <span class="nav-kbd">B</span></button>
             <button id="btn-party" class="nav-btn" title="Party Formation &amp; Gear (P)">Party <span class="nav-kbd">P</span></button>
             <button id="btn-monsters" class="nav-btn" title="Companions, Stable &amp; Bestiary (N)">Monsters <span class="nav-kbd">N</span></button>
-            <button id="btn-skills" class="nav-btn" title="Life Skills &amp; Idle Gathering (K)">Skills <span class="nav-kbd">K</span></button>
+            <button id="btn-skills" class="nav-btn" title="Life Skills, Gathering &amp; Talents (K)">Skills <span class="nav-kbd">K</span></button>
             <button id="btn-map" class="nav-btn" title="World Map (M)">Map <span class="nav-kbd">M</span></button>
             <button id="btn-achievements" class="nav-btn" title="Trophies of Alefia — achievements (T)">Trophies <span class="nav-kbd">T</span></button>
             <button id="btn-flee" class="nav-btn is-flee hidden" title="Flee back to World">Flee</button>
@@ -42,7 +42,7 @@
         <!-- Visibly separate Dev Tools trigger with small version tag underneath -->
         <div class="dev-cluster">
           <button id="btn-dev" class="dev-btn" title="Open Developer Tools (`)">Dev</button>
-          <span id="version-tag" class="dev-version">v0.8.0-alpha.001</span>
+          <span id="version-tag" class="dev-version">v0.8.1-alpha.001</span>
         </div>
       </header>
 
@@ -145,11 +145,11 @@
     </div>
   </div>
 
-  <!-- Centered Overlay Modal: Skills (Planned Next Patch) -->
+  <!-- Centered Overlay Modal: Skills — life skills & idle gathering (E8) + the talent tree (E13) -->
   <div id="skills-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-window modal-md">
       <div class="modal-header">
-        <h2>Life Skills &amp; Idle Gathering</h2>
+        <h2>Life Skills, Gathering &amp; Talents</h2>
         <button class="link-btn" data-close-modal="skills-modal">Close</button>
       </div>
       <div id="skills-modal-body" class="modal-body"></div>
@@ -226,77 +226,79 @@
   <div id="area-transition" class="area-transition hidden" aria-hidden="true"></div>
 
   <!-- Clean ordered scripts so index.html opens directly with zero install or server -->
-  <script src="src/version.js?v=0.8.0-alpha.001"></script>
+  <script src="src/version.js?v=0.8.1-alpha.001"></script>
 
   <!-- E35 (D123 / D131): the one vendored library — three.js r147 + its GLTFLoader, classic scripts
        (never ES modules: they cannot load over file://). Only the 3D renderers touch window.THREE;
        models are NOT script tags here — src/render3d/modelRegistry.js injects assets/models/<name>.js
        on first need (D125). -->
-  <script src="vendor/three.min.js?v=0.8.0-alpha.001"></script>
-  <script src="vendor/GLTFLoader.js?v=0.8.0-alpha.001"></script>
+  <script src="vendor/three.min.js?v=0.8.1-alpha.001"></script>
+  <script src="vendor/GLTFLoader.js?v=0.8.1-alpha.001"></script>
 
-  <script src="src/data/elements.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/statuses.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/skills.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/gear.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/items.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/vendors.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/lifeSkills.js?v=0.8.0-alpha.001"></script>
-<script src="src/data/achievements.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/itemCatalog.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/heroes.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/monsters.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/enemies.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/worldMaps.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/caveTables.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/lore.js?v=0.8.0-alpha.001"></script>
-  <script src="src/data/characterParts.js?v=0.8.0-alpha.001"></script>
+  <script src="src/data/elements.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/statuses.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/skills.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/gear.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/items.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/vendors.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/lifeSkills.js?v=0.8.1-alpha.001"></script>
+<script src="src/data/achievements.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/talentTree.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/itemCatalog.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/heroes.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/monsters.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/enemies.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/worldMaps.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/caveTables.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/lore.js?v=0.8.1-alpha.001"></script>
+  <script src="src/data/characterParts.js?v=0.8.1-alpha.001"></script>
 
-  <script src="src/engine/rng.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/formulas.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/avatar.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/party.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/runState.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/mapGen.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/lifeSkills.js?v=0.8.0-alpha.001"></script>
-<script src="src/engine/achievements.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/battleEngine.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/worldEngine.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/saveManager.js?v=0.8.0-alpha.001"></script>
-  <script src="src/engine/sfx.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render/pixelKit.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render/landmarkSprites.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render/gearLayers.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render/sprites.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render/spriteAssets.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render/portraits.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render/canvasScale.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render/battleCanvas.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render/worldCanvas.js?v=0.8.0-alpha.001"></script>
+  <script src="src/engine/rng.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/formulas.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/avatar.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/party.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/runState.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/mapGen.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/lifeSkills.js?v=0.8.1-alpha.001"></script>
+<script src="src/engine/achievements.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/talentTree.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/battleEngine.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/worldEngine.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/saveManager.js?v=0.8.1-alpha.001"></script>
+  <script src="src/engine/sfx.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render/pixelKit.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render/landmarkSprites.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render/gearLayers.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render/sprites.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render/spriteAssets.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render/portraits.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render/canvasScale.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render/battleCanvas.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render/worldCanvas.js?v=0.8.1-alpha.001"></script>
   <!-- E35 (D121/D140): the 3D render modules — pure maths first (palette · projection),
        then the headless-safe layers (materials · textures · billboards · modelRegistry ·
        units) and battle3d.js last (L3: it inherits RPG.Render.BattleCanvasRenderer, loaded
        above). The battle pictures are NOT script tags here either — textures.js injects
        assets/textures/<name>.js on first need (D156, the D125 route: file://-safe). -->
-  <script src="src/render3d/palette.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render3d/projection.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render3d/materials.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render3d/textures.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render3d/billboards.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render3d/modelRegistry.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render3d/units.js?v=0.8.0-alpha.001"></script>
-  <script src="src/render3d/battle3d.js?v=0.8.0-alpha.001"></script>
+  <script src="src/render3d/palette.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render3d/projection.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render3d/materials.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render3d/textures.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render3d/billboards.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render3d/modelRegistry.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render3d/units.js?v=0.8.1-alpha.001"></script>
+  <script src="src/render3d/battle3d.js?v=0.8.1-alpha.001"></script>
 
-  <script src="src/ui/commandIcons.js?v=0.8.0-alpha.001"></script>
-  <script src="src/ui/victoryReveal.js?v=0.8.0-alpha.001"></script>
-  <script src="src/ui/battleUI.js?v=0.8.0-alpha.001"></script>
-  <script src="src/ui/skillsUI.js?v=0.8.0-alpha.001"></script>
-  <script src="src/ui/mapUI.js?v=0.8.0-alpha.001"></script>
-<script src="src/ui/achievementsUI.js?v=0.8.0-alpha.001"></script>
-  <script src="src/ui/shopUI.js?v=0.8.0-alpha.001"></script>
-  <script src="src/ui/viewMode.js?v=0.8.0-alpha.001"></script>
-  <script src="src/ui/transitionUI.js?v=0.8.0-alpha.001"></script>
-  <script src="src/ui/runUI.js?v=0.8.0-alpha.001"></script>
-  <script src="src/main.js?v=0.8.0-alpha.001"></script>
+  <script src="src/ui/commandIcons.js?v=0.8.1-alpha.001"></script>
+  <script src="src/ui/victoryReveal.js?v=0.8.1-alpha.001"></script>
+  <script src="src/ui/battleUI.js?v=0.8.1-alpha.001"></script>
+  <script src="src/ui/skillsUI.js?v=0.8.1-alpha.001"></script>
+  <script src="src/ui/mapUI.js?v=0.8.1-alpha.001"></script>
+<script src="src/ui/achievementsUI.js?v=0.8.1-alpha.001"></script>
+  <script src="src/ui/shopUI.js?v=0.8.1-alpha.001"></script>
+  <script src="src/ui/viewMode.js?v=0.8.1-alpha.001"></script>
+  <script src="src/ui/transitionUI.js?v=0.8.1-alpha.001"></script>
+  <script src="src/ui/runUI.js?v=0.8.1-alpha.001"></script>
+  <script src="src/main.js?v=0.8.1-alpha.001"></script>
 </body>
 </html>

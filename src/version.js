@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 0,
+    patch: 1,
     stage: "alpha",
     build: "001",
-    codename: "The First Descent",
-    tag: "v0.8.0-alpha.001",
-    label: "v0.8.0-alpha.001 (Alpha)"
+    codename: "Talents of Alefia",
+    tag: "v0.8.1-alpha.001",
+    label: "v0.8.1-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

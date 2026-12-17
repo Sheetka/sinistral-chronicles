@@ -198,8 +198,12 @@
     var RunState = RPG.Engine.RunState;
     if (!RunState || !RPG.Engine.MapGen || !this._runTables()) return false;
     if (RunState.isRunActive(this.gameMeta)) return false;
+    // E13 (D150): the talent tree is party-wide — the fresh run party steps in with it.
+    var inheritedTalents = (RPG.Engine.TalentTree && RPG.Engine.TalentTree.normalize)
+      ? RPG.Engine.TalentTree.normalize(this.partyState.talents) : [];
     var runParty = RunState.enter(this.partyState, this.gameMeta, seed);
     if (!runParty) return false;
+    if (RPG.Engine.TalentTree) runParty.talents = inheritedTalents.slice();
     this.partyState = runParty;
     this.world.partyState = runParty;
     // E8 — life skills are keyed by hero id; the run party has the same four heroes.
@@ -389,7 +393,11 @@
       if (this.ui.isAnyModalOpen()) {
         text = RPG.Engine.LifeSkills.skillName(node.skillId) + " · " + node.name + " · paused";
       } else {
-        var remaining = Math.max(0, node.cycle - this.world.gatherProgress);
+        // E13 (D149): the countdown follows the effective cycle (Swift Rhythm).
+        var pillCycle = (RPG.Engine.TalentTree && RPG.Engine.TalentTree.effectiveCycle)
+          ? RPG.Engine.TalentTree.effectiveCycle(node, this.partyState)
+          : node.cycle;
+        var remaining = Math.max(0, pillCycle - this.world.gatherProgress);
         text = RPG.Engine.LifeSkills.skillName(node.skillId) + " · " + node.name + " · " + remaining.toFixed(1) + "s";
       }
     }

@@ -45,6 +45,7 @@ var coreScripts = [
   "src/data/vendors.js",
   "src/data/lifeSkills.js",
   "src/data/achievements.js",
+  "src/data/talentTree.js",
   "src/data/itemCatalog.js",
   "src/data/heroes.js",
   "src/data/monsters.js",
@@ -61,6 +62,7 @@ var coreScripts = [
   "src/engine/mapGen.js",
   "src/engine/lifeSkills.js",
   "src/engine/achievements.js",
+  "src/engine/talentTree.js",
   "src/engine/battleEngine.js",
   "src/engine/worldEngine.js",
   "src/engine/saveManager.js",
@@ -3246,9 +3248,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 59,
-      "E35-L3 + E36 + E3-B + E4 + E5: index.html carries 59 <script src> tags (57 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts, runState.js + mapGen.js + caveTables.js + runUI.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 60, "E35-L3 + E36 + E3-B + E4 + E5: 59 script tags + styles.css = 60 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 61,
+      "E35-L3 + E36 + E3-B + E4 + E5 + E13: index.html carries 61 <script src> tags (59 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + runUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 62, "E35-L3 + E36 + E3-B + E4 + E5 + E13: 61 script tags + styles.css = 62 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4999,7 +5001,217 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    // 26. E13 (D149 / D150) — the party-wide talent tree: the 3 x 4 table, purchase rules
+    // ("achievement points only"), respec for gold, the stat / gathering boosts and the two
+    // IP ability skills, the save round-trip (SAVE_SCHEMA stays 3) and the UI wiring.
+    var TT26 = RPG.Engine.TalentTree;
+    var TTD26 = RPG.Data.TALENT_TREE;
+    var P26 = RPG.Engine.Party;
+    assert.ok(TT26 && TTD26, "E13: the talent tree data table + engine must exist");
+    assert.strictEqual(TTD26.NODE_COST, 1, "E13/D150: every node costs 1 achievement point");
+    assert.strictEqual(TTD26.RESPEC_COST, 250, "E13/D149: respec costs 250 gold");
+    assert.strictEqual(TTD26.BRANCHES.length, 3, "E13/D149: three branches");
+    assert.strictEqual(TTD26.BRANCHES.map(function (b) { return b.id; }).join(","), "fighter,mystic,gatherer",
+      "E13/D149: Fighter · Mystic · Gatherer");
+    var nodeIds26 = [];
+    var abilityCount26 = 0;
+    TTD26.BRANCHES.forEach(function (br) {
+      assert.strictEqual(br.nodes.length, 4, "E13/D149: " + br.id + " has 4 nodes");
+      assert.ok(br.name && br.blurb, "E13: branch " + br.id + " carries a name + blurb for the UI");
+      br.nodes.forEach(function (nd, idx) {
+        nodeIds26.push(nd.id);
+        assert.ok(nd.name && nd.description, "E13: node " + nd.id + " carries a name + description");
+        assert.strictEqual(nd.tier, idx + 1, "E13: node tiers run 1..4 down the branch");
+        if (nd.kind === "ability") {
+          abilityCount26 += 1;
+          if (nd.skillId) {
+            var sk26 = RPG.Data.SKILLS[nd.skillId];
+            assert.ok(sk26 && sk26.kind === "ip" && sk26.ipCost > 0, "E13: ability node " + nd.id + " grants a real IP skill");
+          } else {
+            assert.strictEqual(nd.id, "g_harvest_feast", "E13: a skill-less ability node is the Gatherer's Harvest Feast");
+            assert.strictEqual(nd.yieldAdd, 1, "E13: Harvest Feast adds +1 yield per harvest");
+          }
+        }
+      });
+    });
+    assert.strictEqual(nodeIds26.length, 12, "E13/D149: 12 nodes in total");
+    assert.strictEqual(abilityCount26, 3, "E13/D149: 3 ability nodes (one per branch)");
+    assert.strictEqual(TT26.allNodes().length, 12, "E13: allNodes() flattens the table");
+    assert.strictEqual(TT26.prereqOf("f_iron_skin"), null, "E13: tier 1 has no prerequisite");
+    assert.strictEqual(TT26.prereqOf("f_sunder"), "f_bulwark", "E13: each node follows the one above it in its branch");
+
+    // Purchase rules: achievement points only (D150), linear prerequisites, 1 point each.
+    var p26 = P26.createInitialPartyState();
+    assert.ok(Array.isArray(p26.talents) && p26.talents.length === 0, "E13: a fresh party starts with an empty tree");
+    assert.strictEqual(JSON.stringify(TT26.normalize("junk")), "[]", "E13: normalize junk -> empty tree");
+    assert.strictEqual(JSON.stringify(TT26.normalize(["nope", "f_iron_skin", "f_iron_skin"])), "[\"f_iron_skin\"]",
+      "E13: normalize drops unknown + duplicate ids");
+    assert.strictEqual(TT26.available(p26), 0, "E13/D150: no trophies = no talent points");
+    assert.strictEqual(TT26.canBuy(p26, "f_iron_skin").reason, "no_points", "E13: a node cannot be bought without a point");
+    assert.strictEqual(TT26.canBuy(p26, "nope").reason, "unknown", "E13: unknown nodes are refused");
+    var achv26 = RPG.Data.ACHIEVEMENTS.map(function (r) { return r.id; });
+    p26.achievements = [achv26[0], achv26[1], achv26[2]];
+    assert.strictEqual(TT26.totalPoints(p26), 3, "E13/D150: 1 point per unlocked trophy");
+    assert.strictEqual(TT26.available(p26), 3, "E13: all 3 points are free");
+    assert.strictEqual(TT26.buy(p26, "f_iron_skin").ok, true, "E13: tier 1 can be bought with a point");
+    assert.strictEqual(TT26.spent(p26), 1, "E13: spent points = owned nodes");
+    assert.strictEqual(TT26.available(p26), 2, "E13: a purchase spends exactly 1 point");
+    assert.strictEqual(TT26.buy(p26, "f_iron_skin").reason, "taken", "E13: a node is bought once");
+    assert.strictEqual(TT26.buy(p26, "f_bulwark").reason, "locked", "E13: tier 3 is locked until tier 2 is owned");
+    assert.strictEqual(TT26.buy(p26, "f_keen_edge").ok, true, "E13: tier 2 opens once tier 1 is owned");
+    assert.strictEqual(TT26.buy(p26, "f_bulwark").ok, true, "E13: tier 3 opens once tier 2 is owned");
+    assert.strictEqual(TT26.available(p26), 0, "E13: 3 nodes = 3 points spent");
+    assert.strictEqual(TT26.buy(p26, "f_sunder").reason, "no_points", "E13: the ability node still needs a point");
+    // Fighter / Mystic boosts: computed hero stats scale by the summed node %.
+    var plain26 = P26.createInitialPartyState();
+    var plainStats26 = P26.computeHeroStats(plain26.roster.kael, plain26);
+    var boostedStats26 = P26.computeHeroStats(p26.roster.kael, p26);
+    assert.strictEqual(boostedStats26.maxHp, Math.round(plainStats26.maxHp * 1.10), "E13: Iron Skin = +10 % max HP");
+    assert.strictEqual(boostedStats26.atk, Math.round(plainStats26.atk * 1.08), "E13: Keen Edge = +8 % ATK");
+    assert.strictEqual(boostedStats26.def, Math.round(plainStats26.def * 1.12), "E13: Bulwark = +12 % DEF");
+    assert.strictEqual(boostedStats26.mag, plainStats26.mag, "E13: an unbought stat stays exactly as computed");
+    assert.strictEqual(boostedStats26.maxMp, plainStats26.maxMp, "E13: Mystic nodes do not touch a Fighter build");
+    var pMy26 = P26.createInitialPartyState();
+    pMy26.talents = ["m_deep_well", "m_arcane_focus", "m_swift_mind"];
+    var baseLyra26 = P26.computeHeroStats(plain26.roster.lyra, plain26);
+    var myStats26 = P26.computeHeroStats(pMy26.roster.lyra, pMy26);
+    assert.strictEqual(myStats26.maxMp, Math.round(baseLyra26.maxMp * 1.15), "E13: Deep Well = +15 % max MP");
+    assert.strictEqual(myStats26.mag, Math.round(baseLyra26.mag * 1.08), "E13: Arcane Focus = +8 % MAG");
+    assert.strictEqual(myStats26.agi, Math.round(baseLyra26.agi * 1.08), "E13: Swift Mind = +8 % AGI");
+
+    // The two battle abilities: granted as IP skills to every hero and executed for real.
+    var pAb26 = P26.createInitialPartyState();
+    pAb26.talents = ["f_iron_skin", "f_keen_edge", "f_bulwark", "f_sunder",
+      "m_deep_well", "m_arcane_focus", "m_swift_mind", "m_aether_font"];
+    assert.strictEqual(TT26.abilitySkillIds(pAb26).join(","), "tree_sunder,tree_aether_font",
+      "E13: the two battle abilities are granted by the Fighter / Mystic capstones");
+    var ipPlain26 = P26.getHeroIpSkills(plain26.roster.kael, plain26);
+    assert.strictEqual(ipPlain26.filter(function (e) { return e.skill.id === "tree_sunder"; }).length, 0,
+      "E13: no talent ability without the node");
+    var ipTal26 = P26.getHeroIpSkills(pAb26.roster.kael, pAb26);
+    var sunderEntry26 = ipTal26.filter(function (e) { return e.skill.id === "tree_sunder"; })[0];
+    assert.ok(sunderEntry26 && sunderEntry26.gearName === "Talent", "E13: Sunder joins the hero's IP skill list");
+    var battle26 = new RPG.Engine.BattleEngine(pAb26, RPG.Data.ENCOUNTERS[0]);
+    var foes26 = battle26.getEnemies();
+    foes26.forEach(function (u) { u.hp = 500; u.maxHp = 500; });
+    var caster26 = battle26.getHeroes()[0];
+    var ehp26 = foes26.map(function (u) { return u.hp; });
+    caster26.ip = 100;
+    battle26.activeUnitId = caster26.id;
+    battle26.phase = "player_input";
+    var sunEvs26 = battle26.executeTurn({ type: "skill", skillId: "tree_sunder" });
+    assert.strictEqual(caster26.ip, 65, "E13: Sunder spends 35 IP");
+    var damaged26 = foes26.filter(function (u, i) { return u.hp < ehp26[i] || !u.alive; }).length;
+    assert.strictEqual(damaged26, foes26.length, "E13: Sunder hits every enemy");
+    assert.ok(sunEvs26.filter(function (ev) { return ev.type === "damage"; }).length >= foes26.length,
+      "E13: Sunder emits damage events through the real turn path");
+    var healer26 = battle26.getHeroes()[1];
+    healer26.hp = 5;
+    healer26.statuses.poison = { turns: 2 };
+    healer26.ip = 100;
+    battle26.activeUnitId = healer26.id;
+    battle26.executeTurn({ type: "skill", skillId: "tree_aether_font" });
+    assert.ok(healer26.hp > 5, "E13: Aether Font heals the party (including the caster)");
+    assert.ok(!healer26.statuses.poison, "E13: Aether Font cleanses Poison");
+    assert.strictEqual(healer26.ip, 65, "E13: Aether Font spends 35 IP");
+    // Gatherer boosts: live harvest, the effective cycle and the offline payout.
+    var LS26 = RPG.Engine.LifeSkills;
+    var LSData26 = RPG.Data.LIFE_SKILLS;
+    var oak26 = LS26.getNode("O");
+    assert.strictEqual(LS26.rollHarvest(oak26, 1, function () { return 0.14; }, null).rareItemId, null,
+      "E13: baseline — rng 0.14 misses the 10 % rare roll");
+    var pG26 = P26.createInitialPartyState();
+    pG26.talents = ["g_steady_hands", "g_swift_rhythm", "g_lucky_find", "g_harvest_feast"];
+    var bG26 = TT26.boosts(pG26);
+    assert.strictEqual(bG26.xpPct, 0.20, "E13: Steady Hands = +20 % gather XP");
+    assert.strictEqual(bG26.cyclePct, 0.15, "E13: Swift Rhythm = 15 % faster cycles");
+    assert.strictEqual(bG26.rareAdd, 0.05, "E13: Lucky Find = +5 % rare chance");
+    assert.strictEqual(bG26.yieldAdd, 1, "E13: Harvest Feast = +1 yield");
+    var rollG26 = LS26.rollHarvest(oak26, 1, function () { return 0.14; }, bG26);
+    assert.strictEqual(rollG26.qty, 2, "E13: Harvest Feast lifts a level-1 harvest from 1 to 2");
+    assert.strictEqual(rollG26.rareItemId, "amber_resin", "E13: Lucky Find turns the 0.14 roll into a rare drop");
+    assert.ok(Math.abs(TT26.effectiveCycle(oak26, pG26) - 2.55) < 1e-9, "E13: Swift Rhythm shortens the 3.0 s oak cycle to 2.55 s");
+    var stG26 = LSData26.createInitial(pG26);
+    var evG26 = LS26.applyHarvest(pG26, stG26, pG26.activeIds, oak26, function () { return 0.5; });
+    assert.strictEqual(evG26.qty, 2, "E13: applyHarvest pays out the boosted yield");
+    assert.strictEqual(evG26.xp, 12, "E13: applyHarvest pays out the boosted XP (10 -> 12)");
+    assert.strictEqual(pG26.bag.oak_log, 2, "E13: the boosted yield lands in the bag");
+
+    var now26 = Date.now();
+    var offPlain26 = LS26.resolveOffline({ glyph: "O", lastTickAt: now26 - 3600 * 1000 }, now26, 1, function () { return 0.5; });
+    var offBoost26 = LS26.resolveOffline({ glyph: "O", lastTickAt: now26 - 3600 * 1000 }, now26, 1, function () { return 0.5; }, bG26);
+    assert.strictEqual(offPlain26.cycles, 300, "E13: the offline baseline is unchanged (300 cycles/h)");
+    assert.strictEqual(offBoost26.cycles, 352, "E13: Swift Rhythm = 352 offline cycles/h at 2.55 s");
+    assert.strictEqual(offBoost26.qty, 704, "E13: offline yield = cycles x (1 + Harvest Feast)");
+    assert.strictEqual(offBoost26.xp, 4224, "E13: offline XP = cycles x 12");
+
+    var pW26 = P26.createInitialPartyState();
+    pW26.talents = ["g_steady_hands", "g_swift_rhythm"];
+    var w26 = new RPG.Engine.TileWorldEngine(pW26);
+    w26.lifeSkillsState = LSData26.createInitial(pW26);
+    w26.enterInstance("instance_elcid");
+    w26._initPartyChain(2, 2, "right"); // next to the F node at (3,2)
+    var startEv26 = w26.interact();
+    assert.ok(startEv26 && startEv26.type === "gather_start" && w26.gathering, "E13: the fishing spot starts gathering");
+    assert.strictEqual(w26.update(3.0), null, "E13: 3.0 s is still short of the 3.4 s Swift Rhythm cycle");
+    var fast26 = w26.update(0.5);
+    assert.ok(fast26 && fast26.type === "gather_yield", "E13: Swift Rhythm yields at 3.4 s instead of 4.0 s");
+    // Respec for gold (D149) + the save round-trip (defensive default, SAVE_SCHEMA stays 3).
+    var pR26 = P26.createInitialPartyState();
+    pR26.achievements = [achv26[0], achv26[1], achv26[2]];
+    pR26.talents = ["f_iron_skin", "f_keen_edge"];
+    assert.strictEqual(TT26.respec(pR26).reason, "no_gold", "E13/D149: respec needs the gold");
+    assert.strictEqual(pR26.talents.length, 2, "E13: a failed respec keeps the tree");
+    P26.addGold(pR26, 250);
+    var rRes26 = TT26.respec(pR26);
+    assert.strictEqual(rRes26.ok, true, "E13: 250 gold buys a respec");
+    assert.strictEqual(rRes26.refunded, 2, "E13: the respec refunds every spent point");
+    assert.strictEqual(pR26.talents.length, 0, "E13: the tree is cleared");
+    assert.strictEqual(P26.getGold(pR26), 0, "E13: the gold is spent");
+    assert.strictEqual(TT26.available(pR26), 3, "E13: the refunded points are free again");
+    assert.strictEqual(TT26.respec(pR26).reason, "nothing", "E13: an empty tree has nothing to respec");
+    assert.strictEqual(TT26.buy(pR26, "f_iron_skin").ok, true, "E13: the refunded point can be spent again");
+    var snap26 = P26.serialize(pR26);
+    assert.strictEqual(JSON.stringify(snap26.talents), "[\"f_iron_skin\"]", "E13: serialize keeps the tree");
+    assert.strictEqual(JSON.stringify(P26.rehydrate(snap26).talents), "[\"f_iron_skin\"]", "E13: rehydrate restores the tree");
+    var junkSnap26 = JSON.parse(JSON.stringify(snap26));
+    junkSnap26.talents = ["nope", "f_iron_skin", "f_iron_skin", 42];
+    assert.strictEqual(JSON.stringify(P26.rehydrate(junkSnap26).talents), "[\"f_iron_skin\"]", "E13: rehydrate drops junk talent ids");
+    var oldSnap26 = JSON.parse(JSON.stringify(snap26));
+    delete oldSnap26.talents;
+    assert.strictEqual(JSON.stringify(P26.rehydrate(oldSnap26).talents), "[]", "E13: an old save without the key comes back with an empty tree");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E13: SAVE_SCHEMA stays 3 (defensive default only)");
+
+    // Wiring (D88): the Skills modal renders + drives the tree; the runtime hooks are real.
+    var ui26 = fs.readFileSync(path.join(rootDir, "src", "ui", "skillsUI.js"), "utf8");
+    assert.ok(ui26.indexOf("data-talent-buy") !== -1 && ui26.indexOf("data-talent-respec") !== -1,
+      "E13: the Skills modal renders buy + respec buttons");
+    assert.ok(ui26.indexOf("TT.snapshot(app.partyState)") !== -1, "E13: the modal body comes from TalentTree.snapshot");
+    assert.ok(ui26.indexOf("Talent tree that spends life-skill levels") === -1, "E13: the E8 \"Coming later\" card is gone (it became the tree)");
+    assert.ok(ui26.indexOf("data-dev-trophy") !== -1, "E13: a Dev Tools row can grant a test trophy");
+    var main26 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main26.indexOf("runParty.talents = inheritedTalents.slice()") !== -1, "E13/D150: the run party inherits the party-wide tree");
+    assert.ok(main26.indexOf("RPG.Engine.TalentTree.effectiveCycle") !== -1, "E13: the gather pill countdown follows the effective cycle");
+    var we26 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
+    assert.ok(we26.indexOf("RPG.Engine.TalentTree.effectiveCycle") !== -1, "E13: the live gather tick follows the effective cycle");
+    var ls26 = fs.readFileSync(path.join(rootDir, "src", "engine", "lifeSkills.js"), "utf8");
+    assert.ok(ls26.indexOf("treeBoosts(partyState)") !== -1, "E13: the gathering engine reads the tree boosts");
+    var html26 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html26.indexOf('src="src/data/talentTree.js?v=') !== -1 && html26.indexOf('src="src/engine/talentTree.js?v=') !== -1,
+      "E13: index.html loads the talent tree data + engine scripts");
+    assert.ok(html26.indexOf('src="src/data/talentTree.js?v=') > html26.indexOf('src="src/data/achievements.js?v=') &&
+      html26.indexOf('src="src/data/talentTree.js?v=') < html26.indexOf('src="src/data/heroes.js?v='),
+      "E13: data/talentTree.js loads right after data/achievements.js");
+    assert.ok(html26.indexOf('src="src/engine/talentTree.js?v=') > html26.indexOf('src="src/engine/party.js?v=') &&
+      html26.indexOf('src="src/engine/talentTree.js?v=') < html26.indexOf('src="src/engine/battleEngine.js?v='),
+      "E13: engine/talentTree.js loads after party.js and before battleEngine.js");
+    var css26 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(css26.indexOf(".talent-branches {") !== -1 && css26.indexOf(".talent-node {") !== -1,
+      "E13: the append-only .talent-* CSS block ships");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

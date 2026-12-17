@@ -48,6 +48,12 @@
       });
     });
 
+    // E13 (D149): the talent tree's Fighter / Mystic nodes scale the hero's stats (a
+    // party-wide boost). No talents -> every number stays exactly as computed above.
+    if (RPG.Engine.TalentTree && partyState) {
+      stats = RPG.Engine.TalentTree.applyStatBoosts(stats, partyState);
+    }
+
     return stats;
   }
 
@@ -76,6 +82,15 @@
         slot: slot
       });
     });
+    // E13 (D149): the talent tree's ability nodes (Fighter · Mystic capstones) lend their IP
+    // skill to every hero — they sit beside the gear-linked ones in the IP list.
+    if (partyState && RPG.Engine.TalentTree && RPG.Engine.TalentTree.abilitySkillIds) {
+      RPG.Engine.TalentTree.abilitySkillIds(partyState).forEach(function (skillId) {
+        var treeSkill = RPG.Data.SKILLS[skillId];
+        if (!treeSkill) return;
+        list.push({ skill: treeSkill, gearId: null, gearName: "Talent", slot: "talent" });
+      });
+    }
     return list;
   }
 
@@ -280,6 +295,7 @@
         speciesKilled: {}, areasVisited: []
       },
       achievements: [],       // E36 (D152): unlocked trophy ids — 1 skill-tree point each
+      talents: [],            // E13 (D149): owned talent-tree node ids — party-wide
       bag: {
         healing_herb: 3,
         mana_tonic: 2,
@@ -344,6 +360,7 @@
       monsterStable: [],
       inventory: [],
       gold: 0,
+      talents: [],
       bag: {
         healing_herb: 3,
         mana_tonic: 2,
@@ -377,6 +394,7 @@
         speciesKilled: {}, areasVisited: []
       },
       achievements: [],
+      talents: [],
       bag: {}
     };
 
@@ -713,7 +731,7 @@
 
   // --- Save/Load helpers: durable-only party snapshot -------------------------
   // Everything the player would lose on refresh; nothing transient.
-  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag", "gold", "stats", "achievements"];
+  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag", "gold", "stats", "achievements", "talents"];
 
   function serializeParty(partyState) {
     var out = {};
@@ -777,6 +795,10 @@
       if (!state.stats || typeof state.stats !== "object" || Array.isArray(state.stats)) state.stats = { kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0, speciesKilled: {}, areasVisited: [] };
       if (!Array.isArray(state.achievements)) state.achievements = [];
     }
+    // E13 (D149): the talent tree is new since v0.8.1 — a snapshot without the key comes
+    // back empty and junk ids are dropped (defensive default only, SAVE_SCHEMA stays 3).
+    if (RPG.Engine.TalentTree) state.talents = RPG.Engine.TalentTree.normalize(state.talents);
+    else if (!Array.isArray(state.talents)) state.talents = [];
 
     var monsters = [];
     if (state.companionMonster) monsters.push(state.companionMonster);

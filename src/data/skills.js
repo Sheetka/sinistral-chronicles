@@ -691,6 +691,35 @@
       targetType: "self",
       statusEffect: { id: "atk_up", chance: 1.0, turns: 3 },
       description: "Raises attack power."
+    },
+
+    // --- E13 (D149): TALENT ABILITIES — granted to every hero by the Fighter / Mystic capstones ---
+    tree_sunder: {
+      id: "tree_sunder",
+      name: "Sunder",
+      kind: "ip",
+      mpCost: 0,
+      ipCost: 35,
+      element: "physical",
+      category: "attack",
+      stat: "atk",
+      power: 1.45,
+      targetType: "enemy_all",
+      description: "Talent ability: a sweeping blow that strikes every enemy."
+    },
+    tree_aether_font: {
+      id: "tree_aether_font",
+      name: "Aether Font",
+      kind: "ip",
+      mpCost: 0,
+      ipCost: 35,
+      element: "holy",
+      category: "heal",
+      stat: "mag",
+      power: 0.85,
+      targetType: "ally_all",
+      cleanseDebuffs: true,
+      description: "Talent ability: mends the whole party and washes away Poison and Stun."
     }
   };
 })((window.RPG = window.RPG || {}));

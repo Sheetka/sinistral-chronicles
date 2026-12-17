@@ -813,7 +813,11 @@
       lastTickAt: now
     };
     this.gatherProgress = 0;
-    this._addLog(node.action + " " + node.name + " — yields every " + node.cycle.toFixed(1) +
+    // E13 (D149): the Gatherer branch's Swift Rhythm shortens the live cycle too.
+    var startCycle = (RPG.Engine.TalentTree && RPG.Engine.TalentTree.effectiveCycle)
+      ? RPG.Engine.TalentTree.effectiveCycle(node, this.partyState)
+      : node.cycle;
+    this._addLog(node.action + " " + node.name + " — yields every " + startCycle.toFixed(1) +
       "s. Move, battle or Stop to end.", "round");
     return true;
   };
@@ -902,14 +906,18 @@
     }
     if (!(dt > 0)) return null;
     this.gatherProgress += dt;
+    // E13 (D149): Swift Rhythm — the effective cycle time from the talent tree.
+    var cycle = (RPG.Engine.TalentTree && RPG.Engine.TalentTree.effectiveCycle)
+      ? RPG.Engine.TalentTree.effectiveCycle(node, this.partyState)
+      : node.cycle;
     var lastEvent = null;
     var guard = 0;
-    while (this.gatherProgress >= node.cycle && guard < 8) {
-      this.gatherProgress -= node.cycle;
+    while (this.gatherProgress >= cycle && guard < 8) {
+      this.gatherProgress -= cycle;
       guard += 1;
       lastEvent = this._harvestNode(node);
     }
-    if (this.gatherProgress >= node.cycle) this.gatherProgress = 0;
+    if (this.gatherProgress >= cycle) this.gatherProgress = 0;
     return lastEvent;
   };
 

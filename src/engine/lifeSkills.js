@@ -108,11 +108,28 @@
   }
 
   // One harvest roll: base yield (grows with level) + an optional rare drop.
-  function rollHarvest(node, level, rng) {
+  // E13 (D149): `boosts` (TalentTree.boosts(partyState)) adds the Gatherer branch — a flat
+  // yield bonus (Harvest Feast) and a rare-chance bonus (Lucky Find). No boosts = unchanged.
+  function rollHarvest(node, level, rng, boosts) {
     var r = typeof rng === "function" ? rng : Math.random;
-    var qty = yieldFor(level);
-    var rare = !!(node.rareItemId && node.rareChance > 0 && r() < node.rareChance);
+    var b = boosts && typeof boosts === "object" ? boosts : null;
+    var qty = yieldFor(level) + (b && b.yieldAdd ? b.yieldAdd : 0);
+    var rareChance = node.rareChance + (b && b.rareAdd ? b.rareAdd : 0);
+    if (rareChance > 1) rareChance = 1;
+    var rare = !!(node.rareItemId && rareChance > 0 && r() < rareChance);
     return { qty: qty, itemId: node.itemId, rareItemId: rare ? node.rareItemId : null };
+  }
+
+  // E13: the talent boosts for a party state (null when there is no tree / no boosts).
+  function treeBoosts(partyState) {
+    var TT = RPG.Engine && RPG.Engine.TalentTree;
+    return (TT && TT.boosts) ? TT.boosts(partyState) : null;
+  }
+
+  // E13: gathering XP after the Gatherer branch's +XP% node.
+  function xpFor(node, boosts) {
+    var mult = 1 + ((boosts && boosts.xpPct) || 0);
+    return Math.round(node.xp * mult);
   }
 
   function itemName(itemId) {
@@ -124,12 +141,14 @@
   // -> gather_yield world event (bag + state are already mutated).
   function applyHarvest(partyState, state, heroIds, node, rng) {
     var lvl = getLevel(state, heroIds, node.skillId);
-    var roll = rollHarvest(node, lvl, rng);
+    var boosts = treeBoosts(partyState);
+    var roll = rollHarvest(node, lvl, rng, boosts);
     if (partyState && RPG.Engine.Party && RPG.Engine.Party.addBagItem) {
       RPG.Engine.Party.addBagItem(partyState, roll.itemId, roll.qty);
       if (roll.rareItemId) RPG.Engine.Party.addBagItem(partyState, roll.rareItemId, 1);
     }
-    var gain = gainXp(state, heroIds, node.skillId, node.xp);
+    var xpAmount = xpFor(node, boosts);
+    var gain = gainXp(state, heroIds, node.skillId, xpAmount);
     return {
       type: "gather_yield",
       glyph: node.glyph,
@@ -140,7 +159,7 @@
       qty: roll.qty,
       rareItemId: roll.rareItemId,
       rareName: roll.rareItemId ? itemName(roll.rareItemId) : null,
-      xp: gain.amount || node.xp,
+      xp: gain.amount || xpAmount,
       levelUps: gain.levelUps
     };
   }
@@ -158,9 +177,13 @@
   //   elapsed = now - lastTickAt (capped at OFFLINE.capSeconds)
   //   cycles  = floor(elapsed * OFFLINE.rate / node.cycle)
   // -> { glyph, skillId, nodeName, cycles, seconds, capped, itemId, qty, rareItemId, rareQty, xp } | null
-  function resolveOffline(gathering, now, level, rng) {
+  // E13 (D149): `boosts` (TalentTree.boosts(partyState), optional) applies the Gatherer
+  // branch to the offline payout too: faster cycle (Swift Rhythm), +yield (Harvest Feast),
+  // +rare chance (Lucky Find) and +XP % (Steady Hands). No boosts = the E8 numbers exactly.
+  function resolveOffline(gathering, now, level, rng, boosts) {
     var node = gathering && typeof gathering === "object" ? getNode(gathering.glyph) : null;
     if (!node) return null;
+    var b = boosts && typeof boosts === "object" ? boosts : null;
     var rules = offlineRules();
     var rate = rules.rate;
     var capMs = rules.capSeconds * 1000;
@@ -169,12 +192,16 @@
     var elapsedMs = Math.max(0, nowMs - last);
     var capped = elapsedMs > capMs;
     var usedMs = Math.min(elapsedMs, capMs);
-    var cycles = Math.floor((usedMs * rate) / (node.cycle * 1000));
+    var cycleMult = Math.max(0.25, 1 - ((b && b.cyclePct) || 0));
+    var cycle = node.cycle * cycleMult;
+    var cycles = Math.floor((usedMs * rate) / (cycle * 1000));
     var r = typeof rng === "function" ? rng : Math.random;
+    var rareChance = node.rareChance + ((b && b.rareAdd) || 0);
+    if (rareChance > 1) rareChance = 1;
     var rareQty = 0;
-    if (node.rareItemId && node.rareChance > 0) {
+    if (node.rareItemId && rareChance > 0) {
       for (var i = 0; i < cycles; i++) {
-        if (r() < node.rareChance) rareQty += 1;
+        if (r() < rareChance) rareQty += 1;
       }
     }
     return {
@@ -185,10 +212,10 @@
       seconds: Math.round(usedMs / 1000),
       capped: capped,
       itemId: node.itemId,
-      qty: cycles * yieldFor(level),
+      qty: cycles * (yieldFor(level) + ((b && b.yieldAdd) || 0)),
       rareItemId: node.rareItemId || null,
       rareQty: rareQty,
-      xp: cycles * node.xp
+      xp: cycles * xpFor(node, b)
     };
   }
 
@@ -336,7 +363,7 @@
     var last = typeof gathering.lastTickAt === "number" ? gathering.lastTickAt : now;
     var awayMs = Math.max(0, now - last);
     var level = getLevel(state, heroIds, node.skillId);
-    var res = resolveOffline(gathering, now, level, src.rng);
+    var res = resolveOffline(gathering, now, level, src.rng, treeBoosts(partyState));
     out.result = res;
     if (!res) return out;
 
