@@ -6,9 +6,9 @@
     minor: 7,
     patch: 15,
     stage: "alpha",
-    build: "002",
-    codename: "A Wider Field",
-    tag: "v0.7.15-alpha.002",
-    label: "v0.7.15-alpha.002 (Alpha)"
+    build: "003",
+    codename: "Over the Shoulder",
+    tag: "v0.7.15-alpha.003",
+    label: "v0.7.15-alpha.003 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

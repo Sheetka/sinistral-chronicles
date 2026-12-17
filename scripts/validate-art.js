@@ -490,12 +490,13 @@ if (RDProj) {
   ok(typeof RDProj.isPerspective === "function" && typeof RDProj.focalPx === "function",
     "projection: isPerspective / focalPx missing (D141)");
   ok(!RDProj.isPerspective(cb) && !RDProj.isPerspective(cw), "projection: the shipped battle / world presets must stay orthographic (D137)");
-  // D145: the battle diorama sits BEHIND the hero line (yaw -30); the world diorama stays +30
-  [["battleDiorama", -30, 29], ["worldDiorama", 30, 52]].forEach(function (row) {
+  // D145 / D146: the battle diorama sits BEHIND the hero line on the low shoulder
+  // lens (yaw -18 · pitch 17 · fov 38); the world diorama stays +30
+  [["battleDiorama", -18, 17, 38], ["worldDiorama", 30, 52, 30]].forEach(function (row) {
     var name = row[0], cam = RDProj.CAMERAS[name];
     ok(!!cam, "projection: the diorama preset " + name + " is missing (D141)");
     if (!cam) return;
-    ok(RDProj.isPerspective(cam) && cam.fovDeg === 30, "projection: " + name + " must be a perspective lens at fov 30 (D141)");
+    ok(RDProj.isPerspective(cam) && cam.fovDeg === row[3], "projection: " + name + " must be a perspective lens at fov " + row[3] + " (D141 / D146), got " + cam.fovDeg);
     ok(cam.yawDeg === row[1], "projection: " + name + " must be yawed " + row[1] + " deg (D141), got " + cam.yawDeg);
     ok(cam.pitchDeg === row[2], "projection: " + name + " must sit at " + row[2] + " deg down-tilt, got " + cam.pitchDeg);
     var f = RDProj.focalPx(cam, RDProj.STAGE);

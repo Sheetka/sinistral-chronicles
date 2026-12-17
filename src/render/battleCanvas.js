@@ -1829,14 +1829,17 @@
     var alpha = Math.min(1, this.bannerTimer * 2.5);
     ctx.save();
     ctx.globalAlpha = alpha;
-    // Follow-up 2026-12-16 (user): the action banner is the battle's status message — 17px
-    // type and a box that grows with the text so it stays readable and never clips.
-    ctx.font = "700 17px Georgia, 'Times New Roman', serif";
+    // D147 (banner shrunk): the action banner is the battle's status message.
+    // It was 17 px type in a >= 560 px box — since the frame fills the window
+    // (D145) that magnifies to ~26 px on a 1440 px screen and reached under the
+    // turn-order pills, so it now reads 12 px in a >= 320 px box, still growing
+    // with the text so it stays readable and never clips.
+    ctx.font = "700 12px Georgia, 'Times New Roman', serif";
     var textW = ctx.measureText(this.bannerText).width;
-    var w = Math.max(560, Math.min(this.width - 24, Math.ceil(textW) + 48));
-    var h = 42;
+    var w = Math.max(320, Math.min(this.width - 24, Math.ceil(textW) + 36));
+    var h = 30;
     var x = (this.width - w) / 2;
-    var y = 12;
+    var y = 10;
 
     ctx.fillStyle = this.bannerIsRecruit
       ? "rgba(56, 22, 76, 0.94)"

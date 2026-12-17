@@ -3430,8 +3430,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(L.bodyHeight({ side: "enemy", isRecruitable: true }), 1.66, "recruitable champion 1.66 u");
     assert.strictEqual(L.bodyHeight({ side: "enemy", isBoss: true }), 1.9, "boss 1.9 u");
 
-    // facingFor — D145: the lens stands behind the hero line (yaw -30), so each
-    // hero mesh turns to face the foe line; foes and cutouts face the lens
+    // facingFor — D145 / D146: the lens stands behind the hero line (yaw -18),
+    // so each hero mesh turns to face the foe line; foes and cutouts face the lens
     var Pj3 = RPG.Render3D.Projection, cam3 = Pj3.CAMERAS.battleDiorama;
     var bs3 = Pj3.basis(cam3);
     var facing0 = L.facingFor({ side: "hero", slotIndex: 0 });
@@ -3447,8 +3447,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(L.facingFor({ side: "hero", slotIndex: 2, isMonster: true }), 0, "a companion cutout faces the lens squarely");
     assert.strictEqual(L.facingFor({ side: "enemy", slotIndex: 1 }), 0, "foes face the lens");
 
-    // D145 — the wider field: the lens is yawed -30 and everything around it follows
-    assert.strictEqual(cam3.yawDeg, -30, "D145: the battle diorama lens sits behind the hero line (yaw -30)");
+    // D145 / D146 — the wider field on the low shoulder lens: the lens is yawed
+    // -18 (still behind the hero line) and everything around it follows
+    assert.strictEqual(cam3.yawDeg, -18, "D146: the battle diorama lens sits behind the hero line (yaw -18)");
+    assert.strictEqual(cam3.pitchDeg, 17, "D146: a low 17 deg down-tilt (the shoulder view)");
+    assert.strictEqual(cam3.fovDeg, 38, "D146: fov 38 — the tighter shoulder perspective");
+    assert.strictEqual(cam3.distance, 16, "D146: the lens stands 16 u off the target");
+    assert.ok(sameAx(cam3.target, [1.8, 0.19, 0.68]),
+      "D146: target [1.8, 0.19, 0.68] keeps the hero centroid mid-frame, got " + JSON.stringify(cam3.target));
     assert.strictEqual(Pj3.CAMERAS.worldDiorama.yawDeg, 30, "D145: the world diorama lens stays at +30");
     var farDepth3 = -Infinity;
     [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (cn3) {
@@ -3469,8 +3475,24 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var guX = bs3.up[0], guZ = bs3.up[2], guLen = Math.sqrt(guX * guX + guZ * guZ) || 1;
     guX /= guLen; guZ /= guLen;
     var downDot = -(bo3.offsetX * guX + bo3.offsetZ * guZ);
-    assert.ok(rightDot > 0.14 && rightDot < 0.18, "D145: the blob shadow stays 0.16 u to screen-RIGHT under yaw -30, got " + rightDot.toFixed(3));
-    assert.ok(downDot > 0.09 && downDot < 0.13, "D145: and 0.11 u screen-DOWN, got " + downDot.toFixed(3));
+    assert.ok(rightDot > 0.14 && rightDot < 0.18, "D146: the blob shadow stays 0.16 u to screen-RIGHT under the shoulder lens, got " + rightDot.toFixed(3));
+    assert.ok(downDot > 0.09 && downDot < 0.13, "D146: and 0.11 u screen-DOWN, got " + downDot.toFixed(3));
+
+    // D146 — "Over the Shoulder": the two lines read as ONE diagonal, bottom-left
+    // (heroes, big) -> top-right (foes, far), and both keep clear of the HUD
+    assert.ok(sameAx(L.FOE_FOCUS, [4.2, -5.2]), "D146: the foe focus is the mean of the new enemy line, got " + JSON.stringify(L.FOE_FOCUS));
+    assert.ok(sameAx(L.BOSS_SLOT, [4.0, -4.0]), "D146: the boss slot follows the deeper foe line, got " + JSON.stringify(L.BOSS_SLOT));
+    var gh0 = L.stageGeo({ side: "hero", slotIndex: 0 });
+    var gh4 = L.stageGeo({ side: "hero", slotIndex: 4 });
+    var ge0 = L.stageGeo({ side: "enemy", slotIndex: 0 });
+    var ge4 = L.stageGeo({ side: "enemy", slotIndex: 4 });
+    assert.ok(gh0.x > 148, "D146: hero slot 0 clears the left hero-card column (ends ~x 148), got x " + gh0.x.toFixed(0));
+    assert.ok(gh4.x > gh0.x && gh4.x < 640, "D146: the hero line runs left -> right, got " + gh0.x.toFixed(0) + ".." + gh4.x.toFixed(0));
+    assert.ok(gh0.y > 320 && gh4.y < 460, "D146: hero feet sit low in the frame (y ~342), got " + gh0.y.toFixed(0));
+    assert.ok(ge4.x > gh4.x, "D146: the foe line sits to the right of the hero line on screen, got " + ge4.x.toFixed(0) + " vs " + gh4.x.toFixed(0));
+    assert.ok(ge4.x < 760, "D146: the last foe clears the right-hand log column, got x " + ge4.x.toFixed(0));
+    assert.ok(ge4.y < 200 && ge0.y < 200, "D146: the foes sit in the far top-right (y < 200), got " + ge0.y.toFixed(0) + ".." + ge4.y.toFixed(0));
+    assert.ok(gh0.h > 1.6 * ge0.h, "D146: heroes read much bigger than foes (the shoulder view), got " + gh0.h.toFixed(0) + " vs " + ge0.h.toFixed(0));
 
     // cutoutKeys (D129) — the shipped PNG via SPRITE_OVERRIDES; view "back" tries _back first
     assert.ok(sameAx(L.cutoutKeys({ spriteKey: "goblin" }), ["goblin"]), "a foe cutout keys on its spriteKey");
@@ -3516,6 +3538,36 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       mainSrc3.indexOf("_syncStageScale()") !== -1 &&
       mainSrc3.indexOf("getBoundingClientRect") !== -1,
       "D145: main.js must measure the battle frame and sync the stage backing-store scale to it");
+
+    // D146 — the bottom-centre command bar (CSS only, no DOM change): the dock
+    // becomes a pass-through layer, the 1st panel (Command) centres bottom in a
+    // 3 x 2 grid, the 2nd panel (Combat Log) keeps the right edge.
+    assert.ok(cssSrc3.indexOf("D146 — \"OVER THE SHOULDER\"") !== -1 &&
+      cssSrc3.indexOf("#app-shell.mode-battle .bottom-dock > .panel:first-child") !== -1 &&
+      cssSrc3.indexOf("#app-shell.mode-battle .bottom-dock .cmd-grid") !== -1 &&
+      cssSrc3.indexOf("grid-template-columns: repeat(3, minmax(0, 1fr))") !== -1 &&
+      cssSrc3.indexOf("#app-shell.mode-battle .bottom-dock > .panel:last-child") !== -1,
+      "D146: styles.css must carry the bottom-centre command bar (3 x 2 grid) with the log on the right");
+    var dockCss = cssSrc3.slice(cssSrc3.indexOf("D146 — \"OVER THE SHOULDER\""));
+    assert.ok(/bottom-dock\s*\{[^}]*inset:\s*0;[^}]*pointer-events:\s*none;/.test(dockCss),
+      "D146: #bottom-dock must be a pass-through layer over the frame (inset 0 + pointer-events: none)");
+    assert.ok(dockCss.indexOf("transform: translateX(-50%)") !== -1,
+      "D146: the command panel is centred with translateX(-50%)");
+    assert.ok(dockCss.indexOf("grid-column: auto") !== -1,
+      "D146: CATCH / RECRUIT drop their span 2 so every command is one cell of the 3 x 2 grid");
+    // CSS only: the dock still holds exactly two panels in index.html (Command, then Log)
+    var dockHtml = html3.slice(html3.indexOf("id=\"bottom-dock\""), html3.indexOf("id=\"combat-footer\""));
+    assert.strictEqual((dockHtml.match(/class="panel"/g) || []).length, 2,
+      "D146: #bottom-dock must still hold exactly two .panel children (no DOM change)");
+
+    // D147 — the action banner shrunk: 12 px type in a >= 320 px, 30 px tall box
+    // (was 17 px / 560 / 42 — ~26 px text on a 1440 px frame since D145)
+    var bcSrc3 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    var ban3 = bcSrc3.slice(bcSrc3.indexOf("prototype._drawBanner = function"));
+    assert.ok(ban3.indexOf("700 12px Georgia") !== -1, "D147: the action banner type is 12 px (was 17 px)");
+    assert.ok(/var h = 30;/.test(ban3), "D147: the action banner box is 30 px tall (was 42)");
+    assert.ok(ban3.indexOf("Math.max(320,") !== -1, "D147: the action banner min width is 320 (was 560)");
+    assert.ok(ban3.indexOf("Math.ceil(textW) + 36") !== -1, "D147: and its text padding is 36 (was 48)");
   })
   .then(function () {
     // G3b. E35-L3 fallback trace (D88/D129): a headless boot (no window.THREE, no WebGL) must

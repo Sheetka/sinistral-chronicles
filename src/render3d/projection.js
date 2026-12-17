@@ -46,16 +46,17 @@
   // sign-off): the same locked cameras — never orbits — but a 3/4 yaw and a
   // PERSPECTIVE lens, so the ground recedes and the scene reads as a diorama.
   // A preset with `fovDeg` is perspective; without it, orthographic.
-  // D145 ("A Wider Field"): the BATTLE diorama yaw is -30 so the lens sits
-  // BEHIND the hero line and looks the way the party fights (heroes big in the
-  // foreground, foes smaller across the table); the world diorama stays +30.
-  // The battle target drops to [0, 0.3, 0.25] (was [0, 0.85, 0]) so the cast
-  // sits mid-frame and the hero nameplates + HP bars under their feet clear the
-  // bottom edge of the 960 x 460 stage.
+  // D146 ("Over the Shoulder"): the BATTLE lens drops to a low, tight shoulder
+  // view — yaw -18 (still behind the hero line, D145), pitch 17, fov 38,
+  // distance 16, target [1.80, 0.19, 0.68] — so the party reads big in the near
+  // foreground (bottom-left) and the foe line recedes to the far top-right; the
+  // world diorama stays +30. Measured on the real slots (battle3d.js, STAGE
+  // 960 x 460): heroes ~91 px tall with feet at y 342, centroid x ~370; foes
+  // 44-50 px tall at y 170-190; every hero view-forward dot 0.89-0.96.
   var CAMERAS = Object.freeze({
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
-    battleDiorama: Object.freeze({ yawDeg: -30, pitchDeg: 29, fovDeg: 30, distance: 18, target: Object.freeze([0, 0.3, 0.25]) }),
+    battleDiorama: Object.freeze({ yawDeg: -18, pitchDeg: 17, fovDeg: 38, distance: 16, target: Object.freeze([1.8, 0.19, 0.68]) }),
     worldDiorama: Object.freeze({ yawDeg: 30, pitchDeg: 52, fovDeg: 30, distance: 20, target: Object.freeze([0, 0.4, 0]) })
   });
 

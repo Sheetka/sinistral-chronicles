@@ -3160,3 +3160,98 @@ button.gather-pill:hover {
   }
 }
 
+/* ==========================================================================
+   D146 — "OVER THE SHOULDER" (E35 · 2026-12-17): the command bar moves to the
+   BOTTOM-CENTRE and the combat log keeps the RIGHT edge (D145 had both stacked
+   in the right column). CSS only — no DOM change: #bottom-dock still holds two
+   .panel children (1st = Command, 2nd = Combat Log), so the dock turns into a
+   pass-through layer over the frame and each panel floats on its own:
+     - #bottom-dock    -> position:absolute; inset:0; pointer-events:none, so the
+                       battlefield keeps taking its taps (toLogicalPoint is
+                       unchanged — the panels above it take their own clicks);
+     - Command panel   -> bottom-centre, `min(560px, 52%)` wide, the .cmd-grid
+                       re-cut from 2 to **3 columns** (= the 3 x 2 grid the
+                       user picked: Attack / Skill / Guard over Item / Catch /
+                       Recruit, each still carrying its short description line,
+                       CATCH + RECRUIT lose their `span 2` and take one cell);
+     - Log panel       -> the right edge, bottom-anchored as in D145, grown to
+                       190 px so it still holds a full round.
+   Same desktop gate as D145 (@media 821 x 620); world mode, phones and the
+   short landscape-phone rule stay untouched.
+   ========================================================================== */
+@media (min-width: 821px) and (min-height: 620px) {
+  /* --- the dock becomes a pass-through layer ----------------------------- */
+  #app-shell.mode-battle .bottom-dock {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    display: block;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  /* --- the two panels float again inside it ------------------------------ */
+  #app-shell.mode-battle .bottom-dock > .panel {
+    position: absolute;
+    bottom: 18px;   /* 8 px shell padding + 10 px inside the frame border */
+    pointer-events: auto;
+  }
+
+  /* --- Command panel: bottom-centre, 3 x 2 grid -------------------------- */
+  #app-shell.mode-battle .bottom-dock > .panel:first-child {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, 52%);
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  /* a 3 x 2 grid has no room for a double-wide cell: every command takes one */
+  #app-shell.mode-battle .bottom-dock .cmd-btn.is-catch-btn,
+  #app-shell.mode-battle .bottom-dock .cmd-btn.is-recruit-btn {
+    grid-column: auto;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn {
+    padding: 5px 14px 5px 26px;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn small {
+    font-size: 9px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* --- Combat log: the right edge, as in D145 ---------------------------- */
+  #app-shell.mode-battle .bottom-dock > .panel:last-child {
+    right: 12px;
+    left: auto;
+    transform: none;
+    width: clamp(228px, 25%, 300px);
+  }
+
+  #app-shell.mode-battle .bottom-dock > .panel:last-child .log-list {
+    max-height: 190px;
+  }
+}
+
+/* narrow desktop frames: drop the description lines so the bottom-centre bar
+   stays a short strip and never climbs into the heroes' feet */
+@media (min-width: 821px) and (max-width: 1150px) and (min-height: 620px) {
+  #app-shell.mode-battle .bottom-dock > .panel:first-child {
+    width: min(460px, 46%);
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn small {
+    display: none;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn {
+    padding: 4px 10px 4px 24px;
+  }
+}
+

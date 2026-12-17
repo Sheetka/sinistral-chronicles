@@ -2618,17 +2618,18 @@ accepted.
   `scripts/blender/` (headless run → `.glb` → `scripts/convert-3d-model.js` → embedded `.js`);
   the first one is the universal hero rig, `scripts/blender/hero_rig.py` (E35-L2).
 
-### 14.9 The battle renderer as built (D141–D145 · E35-L3, `v0.7.15-alpha.001` → `alpha.002`)
+### 14.9 The battle renderer as built (D141–D147 · E35-L3, `v0.7.15-alpha.001` → `alpha.003`)
 
-- **The locked 3/4 `diorama` lens (D141 · D145):** the battle scene is seen through one fixed
-  **perspective** preset — `Projection.CAMERAS.battleDiorama` = yaw **-30°** (D145 — the lens sits
-  behind the hero line) · pitch **29°** · **fov 30°** · distance 18 · target `[0, 0.3, 0.25]`
-  (D145; shipped at yaw 30° · target `[0, 0.85, 0]`); `worldDiorama` = yaw 30° · pitch 52° ·
+- **The locked 3/4 `diorama` lens (D141 · D145 · D146):** the battle scene is seen through one fixed
+  **perspective** preset — `Projection.CAMERAS.battleDiorama` = the D146 **low shoulder lens**: yaw
+  **-18°** (the lens sits behind the hero line) · pitch **17°** · **fov 38°** · distance 16 ·
+  target `[1.80, 0.19, 0.68]` (D145 ran yaw -30° · pitch 29° · fov 30° · distance 18 · `[0, 0.3, 0.25]`;
+  shipped at yaw 30° · target `[0, 0.85, 0]`); `worldDiorama` = yaw 30° · pitch 52° ·
   fov 30° · distance 20 · target `[0, 0.4, 0]` (for L4). A preset **with** `fovDeg` is
   perspective, without it orthographic; the ortho `battle` (yaw 0 · 22° · `viewHeight` 8.8) and
   `world` (yaw 0 · 55° · `viewHeight` 10.65) presets stay in the table as the fallback. Never an orbit.
-- **D144 is open:** the user signs off (or rejects) `battleDiorama` — now on the D145 re-aimed
-  camera — on the first `F5` of the 3D battle screen; `worldDiorama` is asked again at L4.
+- **D144 is open:** the user signs off (or rejects) `battleDiorama` — now the D146 low shoulder
+  lens — on the first `F5` of the 3D battle screen; `worldDiorama` is asked again at L4.
   Rejected → flip the battle `_preset` to the ortho lock. Accepting amends D121 / D136 / D137's
   "strictly orthographic" wording for that screen.
 - **Crisp 960 × 460 stage, rendered at 2× (D142 + D145):** `Projection.STAGE` 960 × 460 — the
@@ -2645,23 +2646,34 @@ accepted.
   (6-tone ladder over the D122 palette), `makeLightRig` (key with a real shadow map at
   `BasicShadowMap` — hard-edged, no PCF blur · fill · rim; `yawDeg` turns the whole rig about Y so
   the key light stays **screen-top-left** when the lens yaws — the battle rig runs at
-  `yaw - LIGHT_BASE_YAW` = -60°), `createRenderer` (no AA, pixel ratio 1, shadow map on); the blob
+  `yaw - LIGHT_BASE_YAW` = -48°), `createRenderer` (no AA, pixel ratio 1, shadow map on); the blob
   disc (D138) stays under every unit — its lower-right offset is expressed in the camera's own
-  right / ground-up axes (`battle3d.js` `blobOffsetFor`) so it still reads lower-right at yaw -30.
+  right / ground-up axes (`battle3d.js` `blobOffsetFor`) so it still reads lower-right at any yaw.
 - **Spotlight pre-tint (D143):** the 2D pass lays a **46 %** veil over the whole frame, so the 3D
   pass pre-tints its materials (`battle3d.js` `_spotTint`): the acting pair **× (1 + 0.75 · spot)**,
   everyone else **× (1 − 0.22 · spot)** — after the veil the actors stay bright while the table dims.
 - **The battle layout (pure, headless-asserted):** `SLAB` **24 × 16** tiles (D145; was 16 × 10 —
-  `thickness` 0.2, `top` 0.004) · `HERO_SLOTS` (5, front-left) · `ENEMY_SLOTS` (5, back-right, in
-  1.2 / 0.4 steps since D145) · `BOSS_SLOT` `[3.4, -1.6]` · `FOE_FOCUS` `[3.8, -2.0]` (the point
-  the hero meshes face — `facingFor` returns `atan2(dx, dz)` to it, so every hero turns AWAY from
-  the lens; companions + foes keep 0) · `GL_SCALE` 2 · `LIGHT_BASE_YAW` 30 · `PLATE_BACK` 15 (the
-  backdrop plate sits behind the far slab corner, which lies 11.6 u along the ray) · `blobOffsetFor` ·
-  `BODY` heights (hero 1.55 · companion 1.5 · enemy 1.55 · recruitable 1.66 · boss 1.9) ·
-  `POSE_CLIP` (idle · walk · attack · cast · hit) · `slotFor` · `bodyHeight` · `facingFor` ·
-  `cutoutKeys` · `heroIdentity` (the D128 piece per hero) · `heroGear` (weapon / shield per
-  archetype) · `stageGeo`. The cast projects into logical x **343–674** of 960, feet y 322–377 —
-  the clear middle of the D145 battle frame (turn bar top-left, hero cards left, command dock right).
+  `thickness` 0.2, `top` 0.004) · `HERO_SLOTS` `[-4.0, 4.6] · [-2.8, 5.0] · [-1.6, 5.4] · [-0.4, 5.8] ·
+  [0.8, 6.2]` (5, front-left, D146) · `ENEMY_SLOTS` `[1.8, -4.4] · [3.0, -4.8] · [4.2, -5.2] ·
+  [5.4, -5.6] · [6.6, -6.0]` (5, back-right, 1.2 / 0.4 steps, D146) · `BOSS_SLOT` `[4.0, -4.0]` ·
+  `FOE_FOCUS` `[4.2, -5.2]` (the point the hero meshes face — `facingFor` returns `atan2(dx, dz)` to
+  it, so every hero turns AWAY from the lens; companions + foes keep 0) · `GL_SCALE` 2 ·
+  `LIGHT_BASE_YAW` 30 · `PLATE_BACK` 15 (the backdrop plate sits behind the far slab corner, which
+  lies 10.96 u along the D146 ray) · `blobOffsetFor` · `BODY` heights (hero 1.55 · companion 1.5 ·
+  enemy 1.55 · recruitable 1.66 · boss 1.9) · `POSE_CLIP` (idle · walk · attack · cast · hit) ·
+  `slotFor` · `bodyHeight` · `facingFor` · `cutoutKeys` · `heroIdentity` (the D128 piece per hero) ·
+  `heroGear` (weapon / shield per archetype) · `stageGeo`. The D146 cast: **heroes** ~91 px tall,
+  feet y 341–342, x **213–527** (clear of the left hero-card column, which ends ~x 148); **foes**
+  44–50 px, feet y 170–190, x **429–551** (clear of the right log column); boss 61 px.
+- **Battle HUD — bottom-centre commands, log on the right (D146, CSS only):** `#bottom-dock` is a
+  pass-through layer (`inset: 0`, `pointer-events: none`) so the field keeps its taps; its **1st**
+  `.panel` (Command) sits bottom-centre in `min(560px, 52%)` as a **3 × 2** `.cmd-grid`
+  (`repeat(3, minmax(0, 1fr))`, CATCH / RECRUIT `grid-column: auto`), its **2nd** `.panel` (Combat
+  Log) stays on the right edge at `clamp(228px, 25%, 300px)` with `.log-list` 190 px; ≤ 1150 px hides
+  `.cmd-btn small`. `#party-strip` (hero cards, left) and `#turn-bar` (top-left) are untouched.
+- **The action banner (D147):** painted by `battleCanvas.js` `_drawBanner` (the 3D pass and the 2D
+  fallback share it) — **12 px** Georgia 700 in a **≥ 320 px wide, 30 px tall** box (was 17 px /
+  560 / 42), `y` 10, text padding +36.
 - **The renderer contract:** `RPG.Render3D.Battle3D.create(canvas)` / `.Renderer` **extends**
   `RPG.Render.BattleCanvasRenderer`; the 3D pass draws first (slab · backdrop plate · units · ink
   pass), blits 1 : 1, then `Base` draws every 2D HUD layer on top (the 2D that stays: busts D132,

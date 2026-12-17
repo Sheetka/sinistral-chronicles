@@ -17,7 +17,7 @@
   //      stage — pixel ratio 1, no antialias) — the slab, the backdrop plate
   //      (D134), the units, the ink outline pass (D122, sampled at 2 device
   //      px = the shipped 1 logical px ring) — through the locked 3/4 diorama
-  //      lens (D141), now from BEHIND the hero line (yaw -30, D145);
+  //      lens (D141), now from BEHIND the hero line (yaw -18, D146);
   //   2. blitted into the game's own 2D canvas (`#battle-canvas`) over the
   //      logical 960 x 460 rect, then the 2D HUD is drawn ON TOP in logical
   //      960 x 460 units: nameplates, HP bars, weaknesses, status pills,
@@ -53,29 +53,34 @@
 
   // ---- the stage layout (pure — asserted headless) -------------------------
   // 1 tile = 1 unit (bible §14.1). The slab is a 24 x 16 tile table centred on
-  // the origin (D145 — the wider field: at yaw -30 the visible ground reaches
-  // past the old 16 x 10 edge); the hero line sits front-left (5 slots, one per
-  // party member incl. the companion monster, NEAR the lens), the enemy line
-  // back-right (5 slots), and a boss takes its own spot in front of that line.
+  // the origin (D145 — the wider field); the hero line sits front-left (5
+  // slots, one per party member incl. the companion monster, NEAR the lens),
+  // the enemy line back-right (5 slots), and a boss takes its own spot in
+  // front of that line. D146 pulls both lines deeper along that diagonal so the
+  // low shoulder lens reads the party big and the foes far.
   var SLAB = { cols: 24, rows: 16, thickness: 0.2, top: 0.004 };
-  var HERO_SLOTS = [[-4.2, 3.0], [-2.9, 3.3], [-1.6, 3.6], [-0.3, 3.9], [1.0, 4.2]];
-  // D145: the foe line is drawn in a little (1.2 / 0.4 steps, was 1.3 / 0.5) so
-  // the last slot + its nameplate stay clear of the right-hand command dock on
-  // the narrowest desktop frame (821 px wide)
-  var ENEMY_SLOTS = [[1.4, -2.8], [2.6, -2.4], [3.8, -2.0], [5.0, -1.6], [6.2, -1.2]];
-  var BOSS_SLOT = [3.4, -1.6];
-  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS, D145)
-  var FOE_FOCUS = [3.8, -2.0];
+  // D146: the hero line steps back (z 3.0-4.2 -> 4.6-6.2) and right so the low
+  // shoulder lens sees a deep front line: feet at y 342, first hero at x 213
+  // (the left hero-card column ends at x ~148), last at x 527.
+  var HERO_SLOTS = [[-4.0, 4.6], [-2.8, 5.0], [-1.6, 5.4], [-0.4, 5.8], [0.8, 6.2]];
+  // D146: the foe line is pushed back and right with it (1.2 / 0.4 steps kept)
+  // so the two lines read as one diagonal, bottom-left -> top-right; the last
+  // slot projects to x 551, clear of the right-hand log column.
+  var ENEMY_SLOTS = [[1.8, -4.4], [3.0, -4.8], [4.2, -5.2], [5.4, -5.6], [6.6, -6.0]];
+  var BOSS_SLOT = [4.0, -4.0];
+  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS, D146)
+  var FOE_FOCUS = [4.2, -5.2];
   // D145: the WebGL canvas + its ink target render at this multiple of the
   // 960 x 460 logical stage (1920 x 920) — a TRUE double-resolution render,
   // not an upscaled blit; the blit maps it onto the logical stage rect.
   var GL_SCALE = 2;
-  // D145: the light rig was authored against the old +30 battle yaw; the lens
-  // now yaws to -30, so the rig turns by the difference to keep the key light
-  // top-left ON SCREEN (materials.makeLightRig yawDeg).
+  // D145 / D146: the light rig was authored against the old +30 battle yaw; the
+  // lens now yaws to -18, so the rig turns by the difference (-48) to keep the
+  // key light top-left ON SCREEN (materials.makeLightRig yawDeg).
   var LIGHT_BASE_YAW = 30;
   // D145: the backdrop plate sits this far behind the target along the view ray
-  // (was 9) — at yaw -30 the far slab corner lies 11.6 u ahead of the target.
+  // (was 9) — at yaw -18 / pitch 17 the far slab corner lies 10.96 u along the
+  // ray (was 11.6 at yaw -30), so 15 still clears it with room to spare.
   var PLATE_BACK = 15;
   // world height of a unit (the rig is 1.55 u, D136/D128) — the boss and the
   // recruitable champions read taller, as they do in the 2D scale table
@@ -94,7 +99,7 @@
     return unit.side === "enemy" ? BODY.enemy : BODY.hero;
   }
 
-  // D145: the lens stands behind the hero line, so each hero mesh turns to
+  // D145 / D146: the lens stands behind the hero line, so each hero mesh turns to
   // face the foe line (the rig's forward is +Z; rotation.y = atan2(dx, dz)).
   // Cutouts always face the camera through the billboard quad (D139) and foes
   // have no mesh of their own, so both keep facing 0.
@@ -398,7 +403,8 @@
     if (this._plateUrl === url) return;
     this._plateUrl = url;
     // D145: the plate sits further back than the shipped 9 (PLATE_BACK) — at
-    // yaw -30 the far slab corner (12, 0, -8) lies 11.6 u along the view ray
+    // the D146 lens (yaw -18, pitch 17) the far slab corner (12, 0, -8) lies
+    // 10.96 u along the view ray
     var preset = Pj.CAMERAS.battleDiorama, bs = Pj.basis(preset), back = PLATE_BACK;
     if (!this._plate) {
       var hgt = 2 * (preset.distance + back) * Math.tan(preset.fovDeg * DEG * 0.5) * 1.16;
