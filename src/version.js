@@ -6,9 +6,9 @@
     minor: 7,
     patch: 15,
     stage: "alpha",
-    build: "003",
-    codename: "Over the Shoulder",
-    tag: "v0.7.15-alpha.003",
-    label: "v0.7.15-alpha.003 (Alpha)"
+    build: "004",
+    codename: "Attached Ground",
+    tag: "v0.7.15-alpha.004",
+    label: "v0.7.15-alpha.004 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

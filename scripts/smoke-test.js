@@ -3405,7 +3405,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     });
     var L = B3.layout;
     assert.strictEqual(L.SLAB.cols, 24, "D145: the battle slab is 24 tiles wide (1 tile = 1 unit, bible 14.1)");
-    assert.strictEqual(L.SLAB.rows, 16, "D145: the battle slab is 16 tiles deep (the wider field)");
+    assert.strictEqual(L.SLAB.rows, 20, "D148: the battle slab is 20 tiles deep (the D145 16 + 4 forward, so the ground runs past the bottom of the frame)");
+    assert.strictEqual(L.SLAB.centerZ, 2, "D148: the slab centre sits at z +2 (world z -8..12 — the far edge stays put)");
     assert.strictEqual(L.HERO_SLOTS.length, 5, "5 hero slots (4 party members + the companion monster)");
     assert.strictEqual(L.ENEMY_SLOTS.length, 5, "5 enemy slots");
     assert.strictEqual(L.BOSS_SLOT.length, 2, "the boss takes its own slot");
@@ -3461,7 +3462,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       var p3 = [
         cn3[0] * L.SLAB.cols * 0.5 - cam3.target[0],
         -cam3.target[1],
-        cn3[1] * L.SLAB.rows * 0.5 - cam3.target[2]
+        (L.SLAB.centerZ || 0) + cn3[1] * L.SLAB.rows * 0.5 - cam3.target[2]
       ];
       var fd3 = p3[0] * bs3.forward[0] + p3[1] * bs3.forward[1] + p3[2] * bs3.forward[2];
       if (fd3 > farDepth3) farDepth3 = fd3;
@@ -3493,6 +3494,57 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(ge4.x < 760, "D146: the last foe clears the right-hand log column, got x " + ge4.x.toFixed(0));
     assert.ok(ge4.y < 200 && ge0.y < 200, "D146: the foes sit in the far top-right (y < 200), got " + ge0.y.toFixed(0) + ".." + ge4.y.toFixed(0));
     assert.ok(gh0.h > 1.6 * ge0.h, "D146: heroes read much bigger than foes (the shoulder view), got " + gh0.h.toFixed(0) + " vs " + ge0.h.toFixed(0));
+
+    // D148 — the ground is ATTACHED to the bottom of the frame: at the shoulder
+    // lens the old z +8 front edge crossed the stage bottom-right (x 242 ->
+    // y 330 at screen x 959) and left a dark void under the table. The slab now
+    // runs to z +12 — assert the bottom row unprojects ONTO the slab, the widest
+    // camera sway included, and the near edge itself projects below the stage.
+    var slabFront3 = (L.SLAB.centerZ || 0) + L.SLAB.rows * 0.5;
+    var slabBack3 = (L.SLAB.centerZ || 0) - L.SLAB.rows * 0.5;
+    var slabHalfW3 = L.SLAB.cols * 0.5;
+    assert.ok(slabBack3 === -8, "D148: the far edge stays at z -8 (the backdrop plate clearance is unchanged), got " + slabBack3);
+    function bottomRowCovered(camB3, label3) {
+      var worstZ3 = -Infinity, worstX3 = 0;
+      for (var px3 = 0; px3 <= 951; px3 += 10) {
+        var g3 = Pj3.unprojectGround(px3, 460, camB3, Pj3.STAGE, 0);
+        assert.ok(g3, "D148 " + label3 + ": bottom-row pixel x " + px3 + " must land on the ground plane");
+        worstZ3 = Math.max(worstZ3, g3[2]);
+        worstX3 = Math.max(worstX3, Math.abs(g3[0]));
+      }
+      assert.ok(worstZ3 < slabFront3,
+        "D148 " + label3 + ": the bottom row is on the slab (max z " + worstZ3.toFixed(2) + " < front edge z " + slabFront3 + ")");
+      assert.ok(worstX3 < slabHalfW3,
+        "D148 " + label3 + ": the bottom row stays inside the slab width (max |x| " + worstX3.toFixed(2) + " < " + slabHalfW3 + ")");
+    }
+    function frontEdgeYAtScreenX(camB3, sx3) {
+      var a3 = Pj3.project([-slabHalfW3, 0, slabFront3], camB3);
+      var b3 = Pj3.project([slabHalfW3, 0, slabFront3], camB3);
+      return a3.y + (b3.y - a3.y) * (sx3 - a3.x) / (b3.x - a3.x);
+    }
+    bottomRowCovered(cam3, "unswayed");
+    assert.ok(frontEdgeYAtScreenX(cam3, 959) > 500,
+      "D148: the slab's front edge projects below the stage at the right-hand screen edge (y " +
+      frontEdgeYAtScreenX(cam3, 959).toFixed(0) + " > 500) — no near edge is visible at the bottom");
+    // the widest camera sway (D145 _syncCamera: +-0.47 u right, +-0.17 u up on the target)
+    [[0.47, 0.17], [0.47, -0.17], [-0.47, 0.17], [-0.47, -0.17]].forEach(function (sw3) {
+      var swayCam3 = {
+        yawDeg: cam3.yawDeg, pitchDeg: cam3.pitchDeg, fovDeg: cam3.fovDeg, distance: cam3.distance,
+        target: [
+          cam3.target[0] + bs3.right[0] * sw3[0] + bs3.up[0] * sw3[1],
+          cam3.target[1] + bs3.right[1] * sw3[0] + bs3.up[1] * sw3[1],
+          cam3.target[2] + bs3.right[2] * sw3[0] + bs3.up[2] * sw3[1]
+        ]
+      };
+      bottomRowCovered(swayCam3, "sway " + sw3[0] + "," + sw3[1]);
+      assert.ok(frontEdgeYAtScreenX(swayCam3, 959) > 500,
+        "D148: even at sway " + sw3[0] + "," + sw3[1] + " the front edge stays off the bottom of the stage (y " +
+        frontEdgeYAtScreenX(swayCam3, 959).toFixed(0) + " > 500)");
+    });
+    // the checker is world-anchored: the old 16-row tiles keep their colour, i.e.
+    // the row index at the old z -8..8 span is unchanged by the centreZ shift
+    assert.ok(Math.abs(Math.floor(-8 - L.SLAB.centerZ + L.SLAB.rows * 0.5) - 0) < 1e-9,
+      "D148: the tile row index at z -8 is still 0 (world-anchored checker, existing tiles keep their colour)");
 
     // cutoutKeys (D129) — the shipped PNG via SPRITE_OVERRIDES; view "back" tries _back first
     assert.ok(sameAx(L.cutoutKeys({ spriteKey: "goblin" }), ["goblin"]), "a foe cutout keys on its spriteKey");

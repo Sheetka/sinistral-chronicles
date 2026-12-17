@@ -52,13 +52,19 @@
   var DEG = Math.PI / 180;
 
   // ---- the stage layout (pure — asserted headless) -------------------------
-  // 1 tile = 1 unit (bible §14.1). The slab is a 24 x 16 tile table centred on
-  // the origin (D145 — the wider field); the hero line sits front-left (5
-  // slots, one per party member incl. the companion monster, NEAR the lens),
-  // the enemy line back-right (5 slots), and a boss takes its own spot in
-  // front of that line. D146 pulls both lines deeper along that diagonal so the
-  // low shoulder lens reads the party big and the foes far.
-  var SLAB = { cols: 24, rows: 16, thickness: 0.2, top: 0.004 };
+  // 1 tile = 1 unit (bible §14.1). The slab is a 24 x 20 tile table (D145: 24
+  // wide; D148: grown 4 tiles forward so the ground runs past the bottom of the
+  // frame — world x -12..12, z -8..12, centre z +2). At the shoulder lens the
+  // old z +8 front edge crossed the bottom-right of the stage (x 242 -> y 330 at
+  // the right edge) and left a dark void; the bottom row unprojects to z 10.56
+  // (10.91 at the widest camera sway), so z +12 puts the near edge off-screen.
+  // The far edge stays z -8 — the backdrop plate clearance is unchanged. The
+  // hero line sits front-left (5 slots, one per party member incl. the
+  // companion monster, NEAR the lens), the enemy line back-right (5 slots), and
+  // a boss takes its own spot in front of that line. D146 pulls both lines
+  // deeper along that diagonal so the low shoulder lens reads the party big and
+  // the foes far.
+  var SLAB = { cols: 24, rows: 20, thickness: 0.2, top: 0.004, centerZ: 2 };
   // D146: the hero line steps back (z 3.0-4.2 -> 4.6-6.2) and right so the low
   // shoulder lens sees a deep front line: feet at y 342, first hero at x 213
   // (the left hero-card column ends at x ~148), last at x 527.
@@ -265,15 +271,19 @@
     return cam;
   };
 
-  // The slab: one 24 x 16 tile checker of the meadow palette (D138/D143, D145)
-  // as a per-tile vertex tint over the moss toon material, on a short box
-  // skirt so the table has a visible edge against the slate backdrop.
+  // The slab: one 24 x 20 tile checker of the meadow palette (D138/D143, D145,
+  // D148) as a per-tile vertex tint over the moss toon material, on a short box
+  // skirt so the table has a visible edge against the slate backdrop. D148: the
+  // plane is shifted forward by SLAB.centerZ (world z -8..12) and the checker is
+  // indexed from WORLD coordinates, so every pre-existing tile keeps its colour
+  // (tile index = floor(z + 8), exactly the old z + 8 parity at the old depth).
   Battle3DRenderer.prototype._buildSlab = function () {
     var T = three(), Mat = RPG.Render3D.Materials, Pal = RPG.Render3D.Palette;
     var g = new T.Group();
     g.name = "Slab";
     var plane = new T.PlaneGeometry(SLAB.cols, SLAB.rows, SLAB.cols, SLAB.rows);
     plane.rotateX(-Math.PI / 2);
+    plane.translate(0, 0, SLAB.centerZ);
     var geo = plane.toNonIndexed();
     plane.dispose();
     var pos = geo.attributes.position, n = pos.count;
@@ -289,8 +299,10 @@
     for (var q = 0; q * 6 < n; q++) {
       var cx = 0, cz = 0;
       for (var k = 0; k < 6; k++) { cx += pos.getX(q * 6 + k); cz += pos.getZ(q * 6 + k); }
+      // world-anchored tile indices (D148): the plane's centre offset is undone
+      // here so the checker stays glued to world space, never to the mesh
       var ci = Math.floor(cx / 6 + SLAB.cols * 0.5);
-      var ri = Math.floor(cz / 6 + SLAB.rows * 0.5);
+      var ri = Math.floor(cz / 6 - SLAB.centerZ + SLAB.rows * 0.5);
       var c = ((ci + ri) % 2 + 2) % 2 === 0 ? d : [1, 1, 1];
       for (var k2 = 0; k2 < 6; k2++) {
         col[(q * 6 + k2) * 3] = c[0];
@@ -307,7 +319,7 @@
       new T.BoxGeometry(SLAB.cols, SLAB.thickness, SLAB.rows),
       Mat.makeToonMaterial({ color: Pal.COLORS.stoneDark })
     );
-    skirt.position.y = -SLAB.thickness * 0.5;
+    skirt.position.set(0, -SLAB.thickness * 0.5, SLAB.centerZ);
     g.add(skirt);
     return g;
   };
