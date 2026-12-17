@@ -418,6 +418,13 @@
   // Nearest battle unit within a forgiving radius (canvas pixels) around a touch point.
   GameApp.prototype._probeUnitNearPoint = function (cx, cy, radius) {
     var rects = (this.battleRenderer && this.battleRenderer._lastUnitRects) || {};
+    // Battle hit-test hotfix (v0.7.13-alpha.004): probe in the same logical space as
+    // getUnitAtPoint() — undo the frame's camera transform (zoom + focus pan + shake).
+    var pt = (this.battleRenderer && this.battleRenderer.toLogicalPoint)
+      ? this.battleRenderer.toLogicalPoint(cx, cy)
+      : { x: cx, y: cy };
+    cx = pt.x;
+    cy = pt.y;
     var maxDist = radius || 70;
     var bestId = null;
     var bestDist = Infinity;

@@ -2817,7 +2817,190 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(saves.SCHEMA, 2, "E32: no new persisted field (SAVE_SCHEMA stays 2)");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface) and the leader/avatar model and gear-on-sprites verified.");
+    // 21. Battle hit-test under the action camera (v0.7.13-alpha.004 hotfix, D88 trace)
+    // The frame is drawn through a camera (action zoom + focus pan + shake) while the hit
+    // rects live in un-transformed logical space -> clicking the visible monster missed
+    // (you had to aim right of it). Fix: remember the frame transform, invert it on the
+    // click, ease the focus home, and let the rect ride the lunge / knockback.
+    function stubCtx21() {
+      var noop = function () {};
+      var grad = { addColorStop: noop };
+      var base = {
+        measureText: function () { return { width: 10 }; },
+        createRadialGradient: function () { return grad; },
+        createLinearGradient: function () { return grad; }
+      };
+      return new Proxy(base, {
+        get: function (t, k) { if (k in t) return t[k]; t[k] = noop; return noop; },
+        set: function (t, k, v) { t[k] = v; return true; }
+      });
+    }
+    var ctx21 = stubCtx21();
+    var canvas21 = { width: 0, height: 0, getContext: function () { return ctx21; } };
+    var realSprites21 = RPG.Render.Sprites;
+    RPG.Render.Sprites = {
+      getSprite: function () { return { width: 84, height: 78 }; },
+      pixelDensity: function () { return 1.5; }
+    };
+    loadScript(sandbox, "src/render/battleCanvas.js");
+    var BC21 = RPG.Render.BattleCanvasRenderer;
+    assert.ok(BC21 && typeof BC21.prototype.toLogicalPoint === "function",
+      "v0.7.13-alpha.004: battleCanvas.js exposes toLogicalPoint (camera inverse)");
+
+    var renderer21 = new BC21(canvas21);
+    // Pre-seed the diorama layer caches so render() never needs document.createElement.
+    renderer21._bgCache.meadow = { width: 1056, height: 176 };
+    renderer21._midCache.meadow = { width: 1088, height: 170 };
+    renderer21._fgCache.meadow = { width: 1120, height: 520 };
+
+    var enemies21 = [
+      { id: "e1", name: "Skeleton", side: "enemy", slotIndex: 0, alive: true, hp: 30, maxHp: 30, spriteKey: "enemy_skeleton", palette: {}, statuses: {}, isBoss: false, isRecruitable: false, catchable: false },
+      { id: "e2", name: "Revenant", side: "enemy", slotIndex: 1, alive: true, hp: 22, maxHp: 22, spriteKey: "enemy_revenant", palette: {}, statuses: {}, isBoss: false, isRecruitable: false, catchable: false }
+    ];
+    var heroes21 = [
+      { id: "kael", name: "Kael", side: "hero", slotIndex: 0, alive: true, hp: 60, maxHp: 60, ip: 0, maxIp: 100, guarding: false, isMonster: false, spriteKey: "hero_kael", palette: {}, statuses: {} }
+    ];
+    var unitIndex21 = { e1: enemies21[0], e2: enemies21[1], kael: heroes21[0] };
+    var engine21 = {
+      encounter: { theme: "meadow" },
+      activeUnitId: "kael",
+      phase: "player_input",
+      round: 1,
+      getEnemies: function () { return enemies21; },
+      getHeroes: function () { return heroes21; },
+      getUnit: function (id) { return unitIndex21[id]; },
+      getActiveUnit: function () { return unitIndex21[this.activeUnitId]; },
+      getAliveBySide: function (side) {
+        return (side === "hero" ? heroes21 : enemies21).filter(function (u) { return u.alive; });
+      }
+    };
+    function forward21(r, lx, ly) {
+      var t = r._viewT;
+      return { x: lx * t.z + t.dx, y: ly * t.z + t.dy };
+    }
+
+    // 21a. At rest the frame camera is identity and the rect centre resolves to its unit.
+    renderer21.render(engine21);
+    assert.strictEqual(renderer21._viewT.z, 1, "hotfix: at rest the frame camera is identity (z)");
+    assert.ok(Math.abs(renderer21._viewT.dx) < 1e-9 && Math.abs(renderer21._viewT.dy) < 1e-9,
+      "hotfix: at rest the frame camera is identity (dx / dy)");
+    assert.ok(renderer21._lastUnitRects.e1 && renderer21._lastUnitRects.e2 && renderer21._lastUnitRects.kael,
+      "hotfix: every drawn unit registers a hit rect");
+    var c2 = renderer21._lastUnitRects.e2;
+    assert.strictEqual(
+      renderer21.getUnitAtPoint(c2.x + c2.w / 2, c2.y + c2.h / 2), "e2",
+      "hotfix: at rest the click centre of a rect resolves to that unit");
+
+    // 21b. The reported bug: a focus pan parks the drawn art 164.25 px left of its rect.
+    renderer21.actionFocusX = 845;
+    renderer21.actionFocusY = 230;
+    renderer21.render(engine21);
+    var tp = renderer21._viewT;
+    assert.ok(Math.abs(tp.dx + 164.25) < 1e-6 && Math.abs(tp.dy) < 1e-6,
+      "hotfix: a focus pan on the enemy column becomes _viewT.dx = -164.25 (0.45 * (845 - 480))");
+    var drawn2 = forward21(renderer21, c2.x + c2.w / 2, c2.y + c2.h / 2);
+    assert.strictEqual(renderer21.getUnitAtPoint(drawn2.x, drawn2.y), "e2",
+      "hotfix: clicking where the monster is DRAWN resolves to that monster");
+    var inv2 = renderer21.toLogicalPoint(drawn2.x, drawn2.y);
+    assert.ok(Math.abs(inv2.x - (c2.x + c2.w / 2)) < 1e-6 && Math.abs(inv2.y - (c2.y + c2.h / 2)) < 1e-6,
+      "hotfix: toLogicalPoint inverts the camera exactly");
+    // Proof this was the bug: without the inverse the same click landed inside e1's rect.
+    renderer21._viewT = { z: 1, dx: 0, dy: 0 };
+    assert.strictEqual(renderer21.getUnitAtPoint(drawn2.x, drawn2.y), "e1",
+      "hotfix proof: with the camera ignored the drawn e2 point fell inside e1's rect");
+
+    // 21c. During a lunge (zoom + pan) the drawn monster still receives its own click.
+    renderer21.actionFocusX = 480;
+    renderer21.actionFocusY = 230;
+    renderer21.triggerEvent({ type: "lunge", unitId: "kael", targetId: "e2" }, engine21);
+    renderer21.update(0.05);
+    renderer21.render(engine21);
+    var tz = renderer21._viewT;
+    assert.ok(tz.z > 1.01, "hotfix: a lunge zooms the camera (z > 1)");
+    assert.ok(Math.abs(tz.dx) > 1, "hotfix: a lunge also pans the camera (dx != 0)");
+    var c2z = renderer21._lastUnitRects.e2;
+    var drawn2z = forward21(renderer21, c2z.x + c2z.w / 2, c2z.y + c2z.h / 2);
+    assert.strictEqual(renderer21.getUnitAtPoint(drawn2z.x, drawn2z.y), "e2",
+      "hotfix: during the zoomed lunge the drawn monster still receives its own click");
+
+    // 21d. The action ends: the focus eases home (was: stayed parked forever).
+    for (var k21 = 0; k21 < 200; k21++) renderer21.update(0.05);
+    assert.strictEqual(renderer21.actionFocusX, 480, "hotfix: after the action the focus snaps back to centre X");
+    assert.strictEqual(renderer21.actionFocusY, 230, "hotfix: after the action the focus snaps back to centre Y");
+    assert.ok(Math.abs(renderer21.actionZoom - 1) < 0.001, "hotfix: the zoom eases back to 1.0");
+    renderer21.render(engine21);
+    var tr = renderer21._viewT;
+    assert.ok(Math.abs(tr.z - 1) < 0.001 && Math.abs(tr.dx) < 0.5 && Math.abs(tr.dy) < 0.5,
+      "hotfix: once the action is over the frame camera is identity again (no leftover pan)");
+
+    // 21e. The hit rect rides the animated x / y (knockback / lunge / hover bob).
+    renderer21.render(engine21);
+    var restX21 = renderer21._lastUnitRects.e2.x;
+    var rideAnim = renderer21._ensureAnim("e2");
+    rideAnim.offsetX = 52;
+    renderer21.render(engine21);
+    assert.ok(Math.abs((renderer21._lastUnitRects.e2.x - restX21) - 52) < 1e-6,
+      "hotfix: the enemy hit rect rides the animated offset (+52 -> rect +52)");
+    var c2r = renderer21._lastUnitRects.e2;
+    var drawn2r = forward21(renderer21, c2r.x + c2r.w / 2, c2r.y + c2r.h / 2);
+    assert.strictEqual(renderer21.getUnitAtPoint(drawn2r.x, drawn2r.y), "e2",
+      "hotfix: the displaced monster still receives its own click");
+    rideAnim.offsetX = 0;
+    renderer21.render(engine21);
+    var kaelRestY = renderer21._lastUnitRects.kael.y;
+    renderer21._ensureAnim("kael").offsetY = -18;
+    renderer21.render(engine21);
+    assert.ok(Math.abs((renderer21._lastUnitRects.kael.y - kaelRestY) + 18) < 1e-6,
+      "hotfix: the hero hit rect rides the animated offset too (-18 -> rect -18)");
+    renderer21._ensureAnim("kael").offsetY = 0;
+
+    // 21f. Overlapping rects: the unit whose centre is nearest the pointer wins.
+    var savedRects21 = renderer21._lastUnitRects;
+    var savedT21 = renderer21._viewT;
+    renderer21._viewT = { z: 1, dx: 0, dy: 0 };
+    renderer21._lastUnitRects = {
+      a: { x: 0, y: 0, w: 100, h: 100 },
+      b: { x: 60, y: 0, w: 100, h: 100 }
+    };
+    assert.strictEqual(renderer21.getUnitAtPoint(70, 50), "a",
+      "hotfix: overlapping rects -> the nearer centre wins (a, centre 50 vs 110)");
+    assert.strictEqual(renderer21.getUnitAtPoint(120, 50), "b",
+      "hotfix: overlapping rects -> the nearer centre wins (b)");
+    assert.strictEqual(renderer21.getUnitAtPoint(-5, 50), null,
+      "hotfix: a point outside every rect resolves to null");
+    renderer21._lastUnitRects = savedRects21;
+    renderer21._viewT = savedT21;
+
+    // 21g. Debug View + resetEffects clear the focus pan; Debug View reports an identity camera.
+    renderer21.actionFocusX = 900;
+    renderer21.setRenderMode("debug");
+    assert.strictEqual(renderer21.actionFocusX, 480, "hotfix: switching to Debug View clears the focus pan");
+    renderer21.render(engine21);
+    assert.ok(renderer21._viewT.z === 1 && renderer21._viewT.dx === 0 && renderer21._viewT.dy === 0,
+      "hotfix: Debug View draws with an identity camera and reports it");
+    renderer21.setRenderMode("diorama");
+    renderer21.actionFocusX = 900;
+    renderer21.actionFocusY = 400;
+    renderer21.resetEffects();
+    assert.ok(renderer21.actionFocusX === 480 && renderer21.actionFocusY === 230,
+      "hotfix: resetEffects clears the focus pan between battles");
+
+    // 21h. Wiring: the touch tap-assist probe uses the same camera inverse; no save change.
+    var bcSrc21 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    var mainSrc21 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(bcSrc21.indexOf("BattleCanvasRenderer.prototype.toLogicalPoint") !== -1 &&
+      bcSrc21.indexOf("var pt = this.toLogicalPoint(canvasX, canvasY);") !== -1,
+      "hotfix: getUnitAtPoint hit-tests through toLogicalPoint");
+    assert.ok(mainSrc21.indexOf("this.battleRenderer.toLogicalPoint(cx, cy)") !== -1,
+      "hotfix: the touch tap-assist probe uses the same camera inverse");
+    assert.ok(/var rect = \{\s*x: x - drawW \/ 2 - 12,/.test(bcSrc21),
+      "hotfix: unit hit rects are built from the animated x (both draw paths)");
+    assert.strictEqual(saves.SCHEMA, 2, "hotfix: no persisted field changes (SAVE_SCHEMA stays 2)");
+
+    RPG.Render.Sprites = realSprites21;
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe) and the leader/avatar model and gear-on-sprites verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

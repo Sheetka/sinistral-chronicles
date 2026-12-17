@@ -64,6 +64,9 @@
     this.selectedTargetIds = [];
 
     this._lastUnitRects = {}; // Screen-space hit-testing rects
+    // Battle hit-test hotfix (v0.7.13-alpha.004): this frame's camera transform as
+    // screen = logical * z + d, written by render() and inverted by toLogicalPoint().
+    this._viewT = { z: 1, dx: 0, dy: 0 };
     this._bgCache = {};
     this._midCache = {};
     this._fgCache = {};
@@ -98,6 +101,9 @@
       this.camY = 0;
       this.actionZoom = 1.0;
       this.targetActionZoom = 1.0;
+      // Battle hit-test hotfix (v0.7.13-alpha.004): no stale focus pan across modes.
+      this.actionFocusX = this.width * 0.5;
+      this.actionFocusY = this.height * 0.5;
     }
   };
 
@@ -120,6 +126,9 @@
     this.screenFlash = 0;
     this.actionZoom = 1.0;
     this.targetActionZoom = 1.0;
+    // Battle hit-test hotfix (v0.7.13-alpha.004): never carry a focus pan between battles.
+    this.actionFocusX = this.width * 0.5;
+    this.actionFocusY = this.height * 0.5;
     this.actionTimer = 0;
     this.actionSpotlight = 0;
     this.actionParticipants = {};
@@ -130,15 +139,34 @@
     this.selectedTargetIds = selectedIds || [];
   };
 
+  // Battle hit-test hotfix (v0.7.13-alpha.004): undo the frame's camera transform
+  // (action zoom + focus pan + shake) so a click lands in the same logical space
+  // the hit rects live in.
+  BattleCanvasRenderer.prototype.toLogicalPoint = function (canvasX, canvasY) {
+    var t = this._viewT || { z: 1, dx: 0, dy: 0 };
+    var z = t.z || 1;
+    return { x: (canvasX - t.dx) / z, y: (canvasY - t.dy) / z };
+  };
+
   BattleCanvasRenderer.prototype.getUnitAtPoint = function (canvasX, canvasY) {
+    var pt = this.toLogicalPoint(canvasX, canvasY);
     var ids = Object.keys(this._lastUnitRects);
+    var bestId = null;
+    var bestDist = Infinity;
     for (var i = 0; i < ids.length; i++) {
       var r = this._lastUnitRects[ids[i]];
-      if (canvasX >= r.x && canvasX <= r.x + r.w && canvasY >= r.y && canvasY <= r.y + r.h) {
-        return ids[i];
+      if (pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h) {
+        // Overlapping rects: the unit whose centre is nearest the pointer wins.
+        var ddx = pt.x - (r.x + r.w / 2);
+        var ddy = pt.y - (r.y + r.h / 2);
+        var dist = ddx * ddx + ddy * ddy;
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestId = ids[i];
+        }
       }
     }
-    return null;
+    return bestId;
   };
 
   BattleCanvasRenderer.prototype._spawnImpactParticles = function (x, y, element, count, power) {
@@ -402,6 +430,13 @@
       this.targetActionZoom = 1.0;
       this.actionSpotlight = Math.max(0, this.actionSpotlight - dt * 4.5);
       if (this.actionSpotlight <= 0.01) this.actionParticipants = {};
+      // Battle hit-test hotfix (v0.7.13-alpha.004): the action zoom eased home but the
+      // focus never did, leaving the whole frame parked at the last attacker's pan.
+      var focusEase = 1 - Math.exp(-dt * 11);
+      this.actionFocusX += (this.width * 0.5 - this.actionFocusX) * focusEase;
+      this.actionFocusY += (this.height * 0.5 - this.actionFocusY) * focusEase;
+      if (Math.abs(this.actionFocusX - this.width * 0.5) < 0.05) this.actionFocusX = this.width * 0.5;
+      if (Math.abs(this.actionFocusY - this.height * 0.5) < 0.05) this.actionFocusY = this.height * 0.5;
     }
 
     var zoomEase = 1 - Math.exp(-dt * 11);
@@ -494,13 +529,23 @@
     ctx.save();
     if (!isDebug) {
       var z = this.actionZoom;
-      ctx.translate(this.width * 0.5 + shakeOffsetX, this.height * 0.5 + shakeOffsetY);
-      ctx.scale(z, z);
       var fx = this.width * 0.5 + (this.actionFocusX - this.width * 0.5) * 0.45;
       var fy = this.height * 0.5 + (this.actionFocusY - this.height * 0.5) * 0.45;
+      ctx.translate(this.width * 0.5 + shakeOffsetX, this.height * 0.5 + shakeOffsetY);
+      ctx.scale(z, z);
       ctx.translate(-fx, -fy);
+      // Battle hit-test hotfix (v0.7.13-alpha.004): remember this frame's camera so
+      // getUnitAtPoint() can undo it on the click (screen = logical * z + d).
+      this._viewT = {
+        z: z,
+        dx: this.width * 0.5 + shakeOffsetX - fx * z,
+        dy: this.height * 0.5 + shakeOffsetY - fy * z
+      };
     } else if (this.screenShake > 0) {
       ctx.translate(shakeOffsetX, shakeOffsetY);
+      this._viewT = { z: 1, dx: shakeOffsetX, dy: shakeOffsetY };
+    } else {
+      this._viewT = { z: 1, dx: 0, dy: 0 };
     }
 
     if (isDebug) {
@@ -1210,9 +1255,11 @@
     }
 
     // Store clickable hitbox in screen-space coordinates
+    // Battle hit-test hotfix (v0.7.13-alpha.004): the rect follows the animated x / y
+    // (lunge, knockback, shake, hover bob) instead of the resting basePos.
     var rect = {
-      x: basePos.x - drawW / 2 - 12,
-      y: basePos.y - drawH / 2 - 18,
+      x: x - drawW / 2 - 12,
+      y: y - drawH / 2 - 18,
       w: drawW + 24,
       h: drawH + 48
     };
@@ -1409,9 +1456,11 @@
       ctx.restore();
     }
 
+    // Battle hit-test hotfix (v0.7.13-alpha.004): the rect follows the animated x / y
+    // (lunge, knockback, shake, active step-forward) instead of the resting basePos.
     var rect = {
-      x: basePos.x - drawW / 2 - 12,
-      y: basePos.y - drawH / 2 - 18,
+      x: x - drawW / 2 - 12,
+      y: y - drawH / 2 - 18,
       w: drawW + 24,
       h: drawH + 36
     };

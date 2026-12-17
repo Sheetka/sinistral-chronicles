@@ -6,9 +6,9 @@
     minor: 7,
     patch: 13,
     stage: "alpha",
-    build: "003",
+    build: "004",
     codename: "Painted Heroes",
-    tag: "v0.7.13-alpha.003",
-    label: "v0.7.13-alpha.003 (Alpha)"
+    tag: "v0.7.13-alpha.004",
+    label: "v0.7.13-alpha.004 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
