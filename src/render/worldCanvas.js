@@ -1567,6 +1567,21 @@
     var opened = !!(opts && opts.opened);
 
     if (kind === "chest") {
+      // (asset pass 2 / §10) PNG-first: props/chest_closed.png / chest_open.png
+      // (64x72, anchor art px (32, 58), baked shadow) — the vector chest below
+      // stays as the fallback while the PNG is not loaded.
+      var SA = RPG.Render.SpriteAssets;
+      var chestArt = SA && SA.chestPropImage ? SA.chestPropImage(opened) : null;
+      if (chestArt) {
+        var ck = sc / (SA.PROP_K || 1.5);
+        var ca = SA.PROP_ANCHOR || { x: 32, y: 58 };
+        var cs = SA.PROP_SIZE || { w: 64, h: 72 };
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(chestArt, base.x - ca.x * ck, base.y - ca.y * ck, cs.w * ck, cs.h * ck);
+        ctx.restore();
+        return;
+      }
       ctx.fillStyle = "rgba(6, 9, 13, 0.45)";
       ctx.beginPath();
       ctx.ellipse(base.x + 2 * sc, base.y + 2 * sc, 12 * sc, 4.5 * sc, 0, 0, Math.PI * 2);
@@ -1639,14 +1654,31 @@
   TileWorldCanvasRenderer.prototype._drawResourceProp = function (ctx, kind, wx, wy, ts) {
     var base = this.camera.project(wx, wy, 0);
     var sc = base.scale;
-    if (kind !== "F") {
+
+    // (asset pass 2 / §10) PNG-first: props/node_*.png is 64x72 with the ground
+    // anchor at art px (32, 58) and the round-4 density (D90): blit at sc / K,
+    // nearest-neighbour. The shadow is baked into the PNG (node_fishing has none)
+    // so the vector ellipse is skipped; the vector art below is the fallback
+    // while the PNG is still loading. kind "F" keeps its live ripple + bob on top.
+    var SA = RPG.Render.SpriteAssets;
+    var prop = SA && SA.nodePropImage ? SA.nodePropImage(kind) : null;
+    if (prop) {
+      var pk = sc / (SA.PROP_K || 1.5);
+      var pa = SA.PROP_ANCHOR || { x: 32, y: 58 };
+      var ps = SA.PROP_SIZE || { w: 64, h: 72 };
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(prop, base.x - pa.x * pk, base.y - pa.y * pk, ps.w * pk, ps.h * pk);
+      ctx.restore();
+      if (kind !== "F") return;
+    } else if (kind !== "F") {
       ctx.fillStyle = "rgba(6, 9, 13, 0.45)";
       ctx.beginPath();
       ctx.ellipse(base.x + 2 * sc, base.y + 2 * sc, 13 * sc, 5 * sc, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    if (kind === "O") {
+    if (kind === "O" && !prop) {
       // Oak tree: trunk + three-blob crown
       ctx.fillStyle = "#5b3a1e";
       ctx.fillRect(base.x - 3 * sc, base.y - 13 * sc, 6 * sc, 15 * sc);

@@ -2,8 +2,8 @@
   RPG.Render = RPG.Render || {};
 
   // =========================================================================
-  // PIXEL EDITION SPRITE ASSETS (asset pass, docs/Asset Generation Prompt -
-  // Pixel Edition.txt + assets/sprites/HANDOFF_FOR_CODING_AI.md) — the ONE
+  // PIXEL EDITION SPRITE ASSETS (asset pass, docs/ASSET_BIBLE.md +
+  // assets/sprites/HANDOFF_FOR_CODING_AI.md) — the ONE
   // place that maps the delivered PNGs under assets/sprites/ to sprite keys.
   //
   //  - Heroes   assets/sprites/<id>/...       13 files x 6 ids -> SPRITE_OVERRIDES
@@ -31,6 +31,26 @@
   var MONSTER_BACKS = ["enemy_slime", "enemy_goblin", "enemy_drake", "mon_wayay"];
   var GATES = { V: "gate_village", G: "gate_woods", D: "gate_peak" };
   var EXITS = { village: "exit_village", woods: "exit_woods", dungeon: "exit_dungeon" };
+
+  // --- asset pass 2 (Rounds 5-7): icons, battle backdrops, world props ------
+  // Round 7 props: 64x72 PNGs, transparent, ground anchor at art px (32, 58),
+  // drawn at the round-4 density (D90: art px = sc units x 1.5, so a renderer
+  // blits at sc / PROP_K). The shadow is BAKED into every prop except
+  // node_fishing (no shadow, water keyed transparent) — no extra ellipse.
+  var NODE_PROPS = { O: "node_oak", C: "node_copper", X: "node_crystal", F: "node_fishing" };
+  var CHEST_PROPS = { closed: "chest_closed", opened: "chest_open" };
+  var PROP_FILES = ["node_oak", "node_copper", "node_crystal", "node_fishing", "chest_closed", "chest_open"];
+  var PROP_K = 1.5;
+  var PROP_ANCHOR = { x: 32, y: 58 };
+  var PROP_SIZE = { w: 64, h: 72 };
+
+  // Round 5 icons: 32x32 PNGs, `icons/gear_<id>.png` + `icons/item_<id>.png`.
+  // ids are the GEAR / ITEMS keys in src/data (17 gear + 10 items).
+  var GEAR_ICONS = ["alchemist_flask", "crimson_robe", "eclipse_katana", "flame_brand", "glacial_mail", "glacier_blade", "hunters_bow", "knights_plate", "lion_crest", "ranger_vest", "silver_charm", "sinistral_sigil", "storm_staff", "sunlit_spear", "valkyrie_halberd", "viper_dagger", "volt_ring"];
+  var ITEM_ICONS = ["amber_resin", "camp_ration", "copper_ore", "healing_herb", "mana_tonic", "oak_log", "pale_carp", "river_trout", "rough_gem", "sinistral_crystal"];
+
+  // Round 6 battle backdrops: 576x294 opaque plates, one per diorama theme.
+  var BACKDROPS = { meadow: "battle_meadow", cavern: "battle_cavern", shrine: "battle_shrine" };
 
   function has(list, value) { return list.indexOf(value) !== -1; }
 
@@ -63,6 +83,27 @@
     return file ? BASE + "entrances/" + file + "_0.png" : null;
   }
 
+  // --- asset pass 2 URL helpers ---------------------------------------------
+  function propUrl(name) {
+    return has(PROP_FILES, name) ? BASE + "props/" + name + ".png" : null;
+  }
+  // E8 gathering-node glyph (O / C / X / F) -> its prop file.
+  function nodePropUrl(glyph) {
+    var name = NODE_PROPS[glyph];
+    return name ? propUrl(name) : null;
+  }
+  function chestPropUrl(opened) {
+    return propUrl(CHEST_PROPS[opened ? "opened" : "closed"]);
+  }
+  function iconUrl(kind, id) {
+    var list = kind === "gear" ? GEAR_ICONS : kind === "item" ? ITEM_ICONS : null;
+    return list && has(list, id) ? BASE + "icons/" + kind + "_" + id + ".png" : null;
+  }
+  function backdropUrl(theme) {
+    var file = BACKDROPS[theme];
+    return file ? BASE + "backdrops/" + file + ".png" : null;
+  }
+
   // --- async image cache (same contract as sprites.js getOverrideImage) -----
   var images = {};
 
@@ -82,6 +123,14 @@
   // then falls back to its procedural sprite (so the first frames never blank).
   function gateImage(glyph, frame) { return image(gateUrl(glyph, frame)); }
   function exitImage(surface) { return image(exitUrl(surface)); }
+
+  // Loaded prop / icon / backdrop PNGs, or null while not ready (every renderer
+  // keeps its vector art / flat bg as the fallback until the PNG is loaded).
+  function propImage(name) { return image(propUrl(name)); }
+  function nodePropImage(glyph) { return image(nodePropUrl(glyph)); }
+  function chestPropImage(opened) { return image(chestPropUrl(opened)); }
+  function iconImage(kind, id) { return image(iconUrl(kind, id)); }
+  function backdropImage(theme) { return image(backdropUrl(theme)); }
 
   // --- SPRITE_OVERRIDES registration ---------------------------------------
   // sprites.js owns the registry (sprites.js:7); create it when this module is
@@ -126,12 +175,31 @@
     MONSTER_BACKS: MONSTER_BACKS.slice(),
     GATES: GATES,
     EXITS: EXITS,
+    NODE_PROPS: NODE_PROPS,
+    CHEST_PROPS: CHEST_PROPS,
+    PROP_FILES: PROP_FILES.slice(),
+    PROP_K: PROP_K,
+    PROP_ANCHOR: PROP_ANCHOR,
+    PROP_SIZE: PROP_SIZE,
+    GEAR_ICONS: GEAR_ICONS.slice(),
+    ITEM_ICONS: ITEM_ICONS.slice(),
+    BACKDROPS: BACKDROPS,
     heroBustUrl: heroBustUrl,
     monsterUrl: monsterUrl,
     gateUrl: gateUrl,
     exitUrl: exitUrl,
+    propUrl: propUrl,
+    nodePropUrl: nodePropUrl,
+    chestPropUrl: chestPropUrl,
+    iconUrl: iconUrl,
+    backdropUrl: backdropUrl,
     image: image,
     gateImage: gateImage,
-    exitImage: exitImage
+    exitImage: exitImage,
+    propImage: propImage,
+    nodePropImage: nodePropImage,
+    chestPropImage: chestPropImage,
+    iconImage: iconImage,
+    backdropImage: backdropImage
   };
 })((window.RPG = window.RPG || {}));

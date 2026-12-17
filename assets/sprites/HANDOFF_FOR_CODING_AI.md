@@ -1,6 +1,6 @@
 # Pixel Edition Sprite Assets: Integration Handoff
 
-All **105 core PNGs** plus **4 optional companion back views** (**109 PNG-32 files total**) matching `docs/Asset Generation Prompt - Pixel Edition.txt` are stored under `assets/sprites/`. No `.js`, `.html`, or `.css` files were modified by the asset pass.
+All **105 core PNGs** plus **4 optional companion back views** (**109 PNG-32 files total**) matching `docs/ASSET_BIBLE.md` are stored under `assets/sprites/`. No `.js`, `.html`, or `.css` files were modified by the asset pass.
 
 ## 1. Folder Structure and Art Status
 
@@ -118,3 +118,20 @@ Note on scaling in `worldCanvas.js` / `battleCanvas.js`: these are Pixel Edition
 
 ### D. Replacing Placeholders Later
 When final AI art is ready for Round 2 heroes or Round 3 monsters, simply overwrite the matching `.png` files in place. No code, filename, or size changes will be required.
+
+
+---
+
+## 4. Rounds 5, 6, and 7 (Added via Local ComfyUI + `convert-comfy-sprite.ps1`)
+
+All 36 additional assets are now exported and verified (`0` pure `#ffffff` / `0` pure `#000000` pixels):
+
+- **Round 5 — Item & Gear Icons (`assets/sprites/icons/`, 27 PNGs at `32x32`, transparent, NO ground shadow):**
+  - Bag items (`10`): `item_healing_herb.png`, `item_mana_tonic.png`, `item_camp_ration.png`, `item_oak_log.png`, `item_amber_resin.png`, `item_copper_ore.png`, `item_rough_gem.png`, `item_sinistral_crystal.png`, `item_river_trout.png`, `item_pale_carp.png`
+  - Gear (`17`): `gear_flame_brand.png`, `gear_glacier_blade.png`, `gear_viper_dagger.png`, `gear_storm_staff.png`, `gear_hunters_bow.png`, `gear_sunlit_spear.png`, `gear_alchemist_flask.png`, `gear_valkyrie_halberd.png`, `gear_eclipse_katana.png`, `gear_knights_plate.png`, `gear_crimson_robe.png`, `gear_ranger_vest.png`, `gear_glacial_mail.png`, `gear_silver_charm.png`, `gear_volt_ring.png`, `gear_lion_crest.png`, `gear_sinistral_sigil.png`
+- **Round 6 — Battle Backdrops (`assets/sprites/backdrops/`, 3 PNGs at `576x294`, full-bleed opaque):**
+  - `battle_meadow.png`, `battle_cavern.png`, `battle_shrine.png`
+- **Round 7 — World Props (`assets/sprites/props/`, 6 PNGs at `64x72`, transparent, anchor `(32, 58)`):**
+  - `node_oak.png`, `node_copper.png`, `node_crystal.png`, `node_fishing.png` (no shadow, water keyed transparent), `chest_closed.png`, `chest_open.png`
+
+Note for `src/render/spriteAssets.js`: Rounds 1–4 are already wired; add lookup/override helpers for `assets/sprites/icons/`, `assets/sprites/backdrops/`, and `assets/sprites/props/` to complete Round 5–7 integration.

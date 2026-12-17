@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 7,
-    patch: 13,
+    patch: 14,
     stage: "alpha",
-    build: "004",
-    codename: "Painted Heroes",
-    tag: "v0.7.13-alpha.004",
-    label: "v0.7.13-alpha.004 (Alpha)"
+    build: "001",
+    codename: "Painted Props",
+    tag: "v0.7.14-alpha.001",
+    label: "v0.7.14-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

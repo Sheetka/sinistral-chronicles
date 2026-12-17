@@ -536,6 +536,121 @@ assert.strictEqual(typeof LabelCtor.prototype._drawNamePlate, "function", "The _
   var densUses = battleSrc.split("/ dens) * scale").length - 1;
   assert.strictEqual(densUses, 4, "battleCanvas must divide both battle sprite dest rects (w + h, heroes + monsters) by the PNG density");
 })();
+// 5f. Asset pass 2 (Rounds 5-7): icons, battle backdrops, world props — the
+// asset map (URLs) + every new PNG exists on disk + the props are PNG-first
+// with the vector art kept as the fallback (effect trace on a stub ctx).
+(function () {
+  var SA = RPG.Render.SpriteAssets;
+  function disk(rel) { return fs.existsSync(path.join(rootDir, rel)); }
+
+  // --- the map: 6 props, 27 icons, 3 backdrops -------------------------------
+  assert.strictEqual(SA.PROP_FILES.length, 6, "6 prop PNGs in the map");
+  assert.strictEqual(SA.PROP_K, 1.5, "props share the round-4 (D90) 1.5x density");
+  assert.ok(SA.PROP_ANCHOR.x === 32 && SA.PROP_ANCHOR.y === 58, "prop ground anchor art px (32, 58)");
+  assert.ok(SA.PROP_SIZE.w === 64 && SA.PROP_SIZE.h === 72, "prop canvas 64x72");
+  SA.PROP_FILES.forEach(function (name) {
+    assert.ok(disk(SA.propUrl(name)), "prop PNG missing: " + SA.propUrl(name));
+  });
+  assert.strictEqual(SA.nodePropUrl("O"), "assets/sprites/props/node_oak.png", "glyph O -> oak");
+  assert.strictEqual(SA.nodePropUrl("C"), "assets/sprites/props/node_copper.png", "glyph C -> copper");
+  assert.strictEqual(SA.nodePropUrl("X"), "assets/sprites/props/node_crystal.png", "glyph X -> crystal");
+  assert.strictEqual(SA.nodePropUrl("F"), "assets/sprites/props/node_fishing.png", "glyph F -> fishing spot");
+  assert.strictEqual(SA.nodePropUrl("Z"), null, "unknown glyph has no prop PNG");
+  assert.strictEqual(SA.chestPropUrl(false), "assets/sprites/props/chest_closed.png", "closed chest path");
+  assert.strictEqual(SA.chestPropUrl(true), "assets/sprites/props/chest_open.png", "opened chest path");
+  assert.strictEqual(SA.propUrl("nope"), null, "unknown prop name has no PNG");
+
+  assert.strictEqual(SA.GEAR_ICONS.length, 17, "17 gear icons (every src/data/gear.js id)");
+  assert.strictEqual(SA.ITEM_ICONS.length, 10, "10 item icons (every src/data/items.js id)");
+  SA.GEAR_ICONS.forEach(function (id) {
+    assert.ok(disk(SA.iconUrl("gear", id)), "gear icon PNG missing: " + SA.iconUrl("gear", id));
+    if (RPG.Data && RPG.Data.GEAR) assert.ok(RPG.Data.GEAR[id], "gear icon " + id + " must exist in RPG.Data.GEAR");
+  });
+  SA.ITEM_ICONS.forEach(function (id) {
+    assert.ok(disk(SA.iconUrl("item", id)), "item icon PNG missing: " + SA.iconUrl("item", id));
+    if (RPG.Data && RPG.Data.ITEMS) assert.ok(RPG.Data.ITEMS[id], "item icon " + id + " must exist in RPG.Data.ITEMS");
+  });
+  assert.strictEqual(SA.iconUrl("gear", "healing_herb"), null, "an item id is not a gear icon");
+  assert.strictEqual(SA.iconUrl("item", "flame_brand"), null, "a gear id is not an item icon");
+  assert.strictEqual(SA.iconUrl("skill", "flame_brand"), null, "unknown icon kind has no PNG");
+
+  ["meadow", "cavern", "shrine"].forEach(function (theme) {
+    assert.ok(disk(SA.backdropUrl(theme)), "backdrop PNG missing: " + SA.backdropUrl(theme));
+  });
+  assert.strictEqual(SA.backdropUrl("meadow"), "assets/sprites/backdrops/battle_meadow.png", "meadow backdrop path");
+  assert.strictEqual(SA.backdropUrl("nope"), null, "unknown theme has no backdrop PNG");
+
+  // headless: no Image -> the image helpers degrade to null (vector fallback)
+  assert.strictEqual(SA.nodePropImage("O"), null, "headless nodePropImage -> null");
+  assert.strictEqual(SA.chestPropImage(true), null, "headless chestPropImage -> null");
+  assert.strictEqual(SA.iconImage("gear", "flame_brand"), null, "headless iconImage -> null");
+  assert.strictEqual(SA.backdropImage("cavern"), null, "headless backdropImage -> null");
+
+  // --- effect trace: PNG-first blit, vector fallback -------------------------
+  var W = RPG.Render.TileWorldCanvasRenderer.prototype;
+  var noop = function () {};
+  function traceCtx() {
+    var ops = { images: [], fills: 0, strokes: 0, ellipse: 0, arcs: 0 };
+    var ctx = {
+      save: noop, restore: noop, beginPath: noop, closePath: noop,
+      moveTo: noop, lineTo: noop, quadraticCurveTo: noop, strokeRect: noop,
+      drawImage: function (img, x, y, w, h) { ops.images.push({ img: img, x: x, y: y, w: w, h: h }); },
+      fill: function () { ops.fills++; },
+      stroke: function () { ops.strokes++; },
+      fillRect: function () { ops.fills++; },
+      arc: function () { ops.arcs++; },
+      ellipse: function () { ops.ellipse++; }
+    };
+    ctx._ops = ops;
+    return ctx;
+  }
+  var fakeThis = { time: 0, camera: { project: function () { return { x: 100, y: 120, scale: 1.5 }; } } };
+  var fakeProp = { complete: true, naturalWidth: 64, naturalHeight: 72 };
+  var fakeOpen = { complete: true, naturalWidth: 64, naturalHeight: 72, open: true };
+  var realNode = SA.nodePropImage, realChest = SA.chestPropImage;
+
+  SA.nodePropImage = function (glyph) { return glyph === "O" || glyph === "F" ? fakeProp : null; };
+  var pc = traceCtx();
+  W._drawResourceProp.call(fakeThis, pc, "O", 10, 10, 32);
+  assert.strictEqual(pc._ops.images.length, 1, "a loaded oak PNG is blitted");
+  assert.strictEqual(pc._ops.images[0].img, fakeProp, "the PNG from SpriteAssets is the art drawn");
+  assert.strictEqual(pc._ops.images[0].w, 64, "dest width = 64 art px at sc / 1.5 (scale 1.5 -> k 1)");
+  assert.strictEqual(pc._ops.images[0].h, 72, "dest height = 72 art px");
+  assert.strictEqual(pc._ops.images[0].x, 100 - 32, "art px 32 lands on the tile ground point (x)");
+  assert.strictEqual(pc._ops.images[0].y, 120 - 58, "art px 58 lands on the tile ground point (y)");
+  assert.strictEqual(pc._ops.fills, 0, "PNG oak: no vector shadow / vector art drawn under it");
+
+  var fc = traceCtx();
+  W._drawResourceProp.call(fakeThis, fc, "F", 10, 10, 32);
+  assert.strictEqual(fc._ops.images.length, 1, "fishing PNG is blitted");
+  assert.ok(fc._ops.strokes >= 2 && fc._ops.arcs >= 2, "fishing keeps its live ripple rings + bobbing float over the PNG");
+
+  var vc = traceCtx();
+  W._drawResourceProp.call(fakeThis, vc, "C", 10, 10, 32);
+  assert.strictEqual(vc._ops.images.length, 0, "no PNG -> no blit");
+  assert.ok(vc._ops.ellipse >= 1 && vc._ops.fills >= 2, "no PNG -> the vector copper boulder + its shadow still draw");
+
+  SA.chestPropImage = function (opened) { return opened ? fakeOpen : fakeProp; };
+  var cc = traceCtx();
+  W._drawObjectProp.call(fakeThis, cc, "chest", 10, 10, 32, { opened: false });
+  assert.strictEqual(cc._ops.images.length, 1, "a loaded chest PNG is blitted");
+  assert.strictEqual(cc._ops.images[0].img, fakeProp, "closed chest draws chest_closed art");
+  assert.strictEqual(cc._ops.fills, 0, "PNG chest: no vector chest drawn under it");
+  var oc = traceCtx();
+  W._drawObjectProp.call(fakeThis, oc, "chest", 10, 10, 32, { opened: true });
+  assert.strictEqual(oc._ops.images[0].img, fakeOpen, "opened chest draws chest_open art");
+
+  SA.chestPropImage = function () { return null; };
+  var cv = traceCtx();
+  W._drawObjectProp.call(fakeThis, cv, "chest", 10, 10, 32, { opened: false });
+  assert.strictEqual(cv._ops.images.length, 0, "no chest PNG -> no blit");
+  assert.ok(cv._ops.fills >= 3, "no chest PNG -> the vector chest still draws");
+
+  SA.nodePropImage = realNode;
+  SA.chestPropImage = realChest;
+})();
+
+// 6. Verify enriched combat spell VFX events
 
 // 6. Verify enriched combat spell VFX events
 var spellBattle = new RPG.Engine.BattleEngine(party, RPG.Data.ENCOUNTERS[0]);
