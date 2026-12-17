@@ -6,9 +6,19 @@ checklists) and the **ComfyUI prompts** for that round. It replaces
 `Asset Generation Prompt - Pixel Edition.txt` and `Comfy Workflow Prompt - Pixel Edition.md` —
 both merged into this book on 2026-12-17 and deleted (§13.2).
 
+> ⏸ **PAUSED under D121 (2026-12-17) — the full 3D pivot.** Rounds 1–8 below describe the **2D
+> sprite rounds** (ComfyUI PNGs → `convert-comfy-sprite.ps1`). They are **on hold** while the game
+> moves to live 3D meshes rendered through a locked orthographic camera (Blender `.glb` →
+> `scripts/convert-3d-model.js` → embedded `.js` data; `docs/ROADMAP.md` **D121–D125**, epic
+> **E35**). Shipped 2D PNGs stay wired as the fallback until each piece is replaced by a mesh. The
+> **3D model pipeline is now §14** (Blender conventions: the one universal rig, the socket bones,
+> the clip names, weapon-family gear meshes, export + convert — D126–D135); the 3D asset rounds
+> are written there as the E35 layers land (§0.7, D112).
+
 - **Art ownership:** *you* generate every PNG in local ComfyUI · `scripts/convert-comfy-sprite.ps1`
   converts it · the game draws anchors, glow and UI on top. The coding assistant writes code,
-  never art (`.clinerules` → Art Ownership).
+  never art (`.clinerules` → Art Ownership). *(3D, D124: the user authors every mesh in Blender and
+  exports `.glb`; the assistant writes the converter + renderer + scene code, never meshes.)*
 - **Live code numbers:** `docs/STYLE_GUIDE.md` (what the game actually draws today) ·
   `docs/ROADMAP.md` (decisions D102, D108–D111).
 
@@ -37,6 +47,10 @@ both merged into this book on 2026-12-17 and deleted (§13.2).
 
 ### 0.3 The round map
 
+⏸ *Paused under **D121** (the 3D pivot) — the round map below is the **2D sprite plan**; the 3D
+rounds (Blender meshes, `docs/ROADMAP.md` E35) replace it and their conventions live in **§14**.
+See the banner at the top of this book.*
+
 | Round | Subject | Files | Authored generations | Chapter |
 |---|---|---|---|---|
 | 1 | **Body A** — the male base mannequin (style proof, D113) | 13 | 7 | §3 |
@@ -50,6 +64,7 @@ both merged into this book on 2026-12-17 and deleted (§13.2).
 | — | the converter: real commands, coverage, gaps | — | — | §11 |
 | — | delivery order, scale fallback, master checklist | — | — | §12 |
 | — | decisions, lineage, history | — | — | §13 |
+| 3D | **the Blender model rounds** — universal hero rig · weapon families · gear · 7 monster species · structures (E35, D126–D135; replaces Rounds 1–8) | per model (`.glb` → embedded `.js`) | **Blender**, not ComfyUI (D124) | §14 |
 
 **Rounds 1–2 are two shared naked mannequins, not six painted heroes** (D113, 2026-12-17): every
 hero is `body_a` (kael · torin · soren · bram) or `body_b` (lyra · vesper) plus **layer assets**
@@ -1797,6 +1812,9 @@ the pipeline later — **do not draw one**.
 
 ## 10. ROUND 8 — THE BODY ANIMATION SET (103 frames per body + the layer sets)
 
+> ⛔ **Retired under D121 / D126 (2026-12-17)** — the 3D pivot replaces this round (one universal
+> rig + animation clips, §14). Kept for history only; nothing in it is generated any more.
+>
 > **Status: spec — nothing generated yet** (D108–D111, `docs/ROADMAP.md`).
 > **Locked** numbers come from code that already ships (`GEOM`, `GRID_*_EMBLEM`, the `DESCRIPTORS`
 > colours and the `draw*` pin rules in `src/render/gearLayers.js`) — they must not drift.
@@ -2442,8 +2460,20 @@ accepted.
 | **D114** — layer assets | everything a hero wears is a **separate per-frame layer PNG on the body frame's own canvas and origin** (48×60 / 66×78), authored **against** the body frame (img2img + the same guide, denoise ≤ 0.5–0.6; layer = dressed frame **minus** body frame); stack `body → hair → outfit → hood → armor → accessory → shield → weapon`; **two shared outfit sets** (`outfit_a` / `outfit_b`) + 5 hair / hood sets, tinted per hero from `cloak` · `accent` · `hair` · `hairHi`; converter **layer mode** `-Pose layer -Base`; **per-layer fallback** to the code wardrobe / `gearLayers`; the portrait = body bust + hair / hood layer (`§1.2`, `§10.3`, `§10.4.2`, `§11.4` gaps 8–9) |
 | **D115** — inventory icon slot rule | a bag / gear / shop icon is **ONE object, dead centre, ~80 % of a square slot** — the slot is drawn by the UI, never in the art, and the stack count sits in the slot's bottom-right corner so the art keeps that 8 x 8 px corner quiet; the Melvor Idle bank grid is the reference (§7.0). Delivered 27 icons measured: 26 px longest axis (two rings 28-29), 3 px margin, centre x 15-16 / y 15-15.5; §7.1 safe box corrected 24 px / 4 px to 26 px / 3 px |
 | **D116** — Round 8 goes fluid (103 frames per body) | the animation set is re-cut for fluidity (user decision 2026-12-17): **world idle 6 · walk 8** (4 frames per 0.15 s tile step → ~27 fps) · **battle idle 6 · attack 8 · cast 7 · hit 4 · guard 3 · downed 2 · victory 6** — **103 authored frames per body** (was 73); two bodies = 206 body PNGs + 28 derived mirrors, 18 × 103 = 1,854 overlay PNGs (still 108 item generations), 7 × 103 = 721 wardrobe PNGs (~1,035 Comfy generations, +35 %); anchors re-proposed per frame (§10.2.3·4), the modifier table is now f0…f7 (+ a `downed` row) |
+| **D121** — full 3D pivot, locked camera | the game renders from live 3D meshes through a locked orthographic camera; **supersedes D113 / D114**, pauses Round 8 (§10) and the 2D rounds — the shipped PNGs stay as the fallback |
+| **D124** — tooling = Blender | the user models, rigs, animates and exports every `.glb`; the assistant writes the converter, renderer and scene code — never a mesh |
+| **D125** — model delivery = embedded `.js` | `scripts/convert-3d-model.js` turns each `.glb` into `assets/models/<name>.js` (base64 → classic `<script>` → `atob()` → `GLTFLoader.parse()`); no server, no fetch |
+| **D126–D128** — the 3D rig (retires D113 / D114) | **one universal hero rig** for all six heroes, identity by palette tint (D126) · **weapon-family gear meshes** parented to bones, colour per item from data (D127) · socket bones exactly `hand_r · hand_l · spine · head · hip` (D128) — §14.2 / §14.3 |
+| **D129** — per-asset cutout fallback | the 3D scene draws the shipped PNG as a standing cutout wherever no mesh exists yet; each `.glb` upgrades its own asset |
+| **D130–D131** — no switch, r147 | no `?renderer=2d` flag — battle flips once (L3), the world once (L4) · three.js pinned at **r147** (the last classic `three.min.js` + `examples/js/GLTFLoader.js`), 2 vendor files + MIT licence |
+| **D132–D135** — what stays 2D, what becomes 3D | the 90×90 busts stay PNG (D132) · the 27 icons + UI glyphs stay PNG (D133) · the 3 battle backdrops become a parallax layer (D134) · all 7 monster species become rigged meshes (D135) — §14.4 / §14.5 |
 
 ### 13.2 Lineage
+
+- **2026-12-17 (the last edit of the day)** — **§14 added: the 3D pipeline (E35 · D126–D135).**
+  One universal hero rig, the socket bones, the clip names, weapon-family gear meshes, the 7
+  monster meshes, the export + convert + checklist; Rounds 1–8 marked paused / retired under
+  D121 · D126. Decisions D121 · D124 · D125 · D126–D128 · D129 · D131 · D132–D135 added to §13.1.
 
 - **2026-12-17 (last of the day)** — **D116: Round 8 goes fluid, 73 → 103 frames per body.** The frame counts were re-cut against the live timings (tile step 0.15 s → walk 8 = 4 frames per step; the 0.48 s attack pose window → attack 8; cast 7 in 0.56 s) and the cost model (per added frame: 2 body generations + 7 wardrobe generations + 18 derived overlay PNGs + 1 anchor row): world idle 6 · walk 8 per facing, battle idle 6 · attack 8 · cast 7 · hit 4 · guard 3 · downed 2 · victory 6. §0.3 round map, §3.4.1, §10.0, §10.1, §10.2.3·4, §10.3.1, §10.4, §10.5, §10.6, §12 and the D108 / D109 rows updated.
 
@@ -2469,3 +2499,119 @@ accepted.
 - Docs that pointed at the two old files now point here: `README.md`, `docs/ROADMAP.md`,
   `docs/STYLE_GUIDE.md`, `assets/sprites/HANDOFF_FOR_CODING_AI.md`,
   `scripts/convert-comfy-sprite.ps1` header, `.clinerules`.
+
+---
+
+## 14. THE 3D PIPELINE — the Blender model rounds (E35 · D121–D140)
+
+> **Status: conventions locked 2026-12-17 (D126–D140); the per-model sheets are written here as
+> each E35 layer lands.** This chapter replaces Rounds 1–8 (§3–§10, paused / retired under D121).
+> Who does what (**D140 — supersedes D124**): the **assistant** authors every mesh with **Blender
+> Python (bpy) scripts** — `scripts/blender/<name>.py`, run headless with the installed Blender
+> 5.3 (`"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python
+> scripts/blender/<name>.py`) → `assets/models/<name>.glb` → `scripts/convert-3d-model.js` (D125)
+> → `assets/models/<name>.js`. Scripted modelling only, never hand-sculpted; the assistant also
+> writes `src/render3d/**`, the palette + ink-outline shader and the fallback cutout layer, and
+> still **never edits a PNG** under `assets/sprites/**` (the 2D Comfy ownership rule stands).
+> **You (the artist)** set the direction and sign off the look on the style sheet (D89) before a
+> mesh is wired. ComfyUI image-to-3D may later supply **unrigged** props / landmarks only.
+
+### 14.1 Scene units and axes (locked)
+
+- **1 tile = 1.0 unit** — the world grid from `worldMaps.js` is laid out in these units. A hero is
+  ~**1.5 units** tall; a monster ~1–2 units depending on species.
+- **+Y up, origin at the feet, front = +Z** (toward the locked camera); a prop's origin is its
+  ground-contact point, a weapon mesh's origin is its **grip**.
+- 1 Blender unit = 1 three.js unit — **apply all transforms** (scale 1, rotation 0) before export.
+- **No lights, no cameras, no Draco / mesh compression** in the `.glb` (the loader is plain
+  `GLTFLoader.parse()`).
+- One `.glb` per asset; its embedded twin is `assets/models/<name>.js` (D125) — never hand-edited.
+
+### 14.2 The universal hero rig (D126)
+
+- **One rig for all six heroes** — kael · torin · soren · bram · lyra · vesper — replacing the
+  D113 two-body split (retired).
+- **Hero identity = palette tint** on the material slots: `hair` · `skin` · `cloak` · `accent`
+  (the hexes `heroes.js` / `Avatar.getHeroVisual` already resolve today). Optional small hair
+  pieces parented to `head` later; the body mesh stays neutral.
+- **Socket bones — exact names (D128):** `hand_r` (weapon hand — the model's right hand) ·
+  `hand_l` (off-hand: shield / focus) · `spine` (torso: armour / cloak) · `head` (hood / hair /
+  helm) · `hip` (belt / accessory). No other names, no `.001` suffixes in the exported bone list.
+- **Animation clips — exact names:** `idle` · `walk` · `attack` · `cast` · `hit` (`idle` / `walk`
+  loop; `attack` / `cast` / `hit` one-shot). Optional later: `guard` · `downed` · `victory`.
+- Step the keys (hold poses 2–3 frames, 12 fps feel) — the look is pixel art, not smooth modern
+  animation.
+- **Tri budget:** body ≤ 1.5 k tris · gear mesh ≤ 2 k tris · a full battle scene ≤ 60 k tris
+  (phone budget, E33).
+
+### 14.3 Gear meshes (D127)
+
+- **Weapon families**, one mesh each, parented to `hand_r`, origin at the grip: `wp_wand` ·
+  `wp_sword` · `wp_axe` · `wp_bow` · `wp_staff` · `wp_dagger` · `wp_mace` · `wp_spear` (≈ 6–8;
+  the exact family list is locked in the L5 table beside the 17 gear items).
+- **Armour / accessories:** material tint on the body's armour slot, or one small mesh on
+  `spine` / `hip` / `head` / `hand_l`.
+- **Author in neutral light values** — the per-item colour comes from **data** (the
+  `gearLayers.js` `DESCRIPTORS` hexes, kept as data when the 2D compositor retires).
+- Tri budget ≤ 2 k per gear mesh; one material per tint slot where possible.
+
+### 14.4 Monsters (D135)
+
+- **One rigged mesh per species** — the 6 Round-3 enemies + Wayay (7 in `monsters.js`); clips
+  `idle` · `attack` · `cast` · `hit`; ≤ 2 k tris. Until a mesh lands its shipped PNG stands in
+  the scene as a cutout (D129).
+
+### 14.5 World meshes
+
+- **Ground comes from the tile grid** (code-built from `worldMaps.js` glyphs) — no ground model.
+- **Structures / buildings / landmarks:** `.glb` meshes when they land (E30 re-targeted); until
+  then the shipped PNG is a cutout.
+- **Props / nodes / chests / gates:** the shipped PNG stays a cutout until a mesh exists; a prop
+  mesh's origin is its ground-contact point.
+
+### 14.6 Export + convert (D124 / D125)
+
+1. Blender ▸ File ▸ Export ▸ glTF 2.0, format **glb**, +Y up, apply modifiers, no Draco — in the
+   scripted route (D140) the same export call sits at the end of each `scripts/blender/<name>.py`.
+2. Keep the `.glb` source at `assets/models/<name>.glb` (committed).
+3. `node scripts/convert-3d-model.js assets/models/<name>.glb` → `assets/models/<name>.js`
+   (base64 bytes + an `RPG.Models.register("<name>", …)` call — classic `<script>`, no fetch).
+4. The model loads lazily on first need; a missing model falls back to its cutout (D129).
+
+### 14.7 Checklist for every model
+
+- [ ] origin at the feet (props: ground contact; weapons: the grip), +Y up, transforms applied
+- [ ] socket bones exactly `hand_r` · `hand_l` · `spine` · `head` · `hip`
+- [ ] clip names exactly `idle` · `walk` · `attack` · `cast` · `hit` (whatever the asset uses)
+- [ ] no lights, no cameras, no Draco; neutral light material values (tinted in code)
+- [ ] tri budget respected (body 1.5 k · gear 2 k · monster 2 k · scene 60 k)
+- [ ] the `.glb` at `assets/models/<name>.glb` + its generated `assets/models/<name>.js`
+- [ ] 1 tile = 1 unit — the hero stands ~1.5 units tall beside a 1-unit tile patch
+- [ ] the mesh was authored by a committed `scripts/blender/<name>.py` (D140) — no hand-sculpted mesh
+
+### 14.8 The locked cameras, the shadow and the cutout (D136–D139)
+
+- **Both cameras are strictly orthographic and never orbit** (D121 · D137): battle = side diorama,
+  yaw 0, **22°** down-tilt, `viewHeight` 8.8 u; **world = 55° down-tilt** (D136 — was the 2D map's
+  73°), yaw 0, `viewHeight` **10.65 u**. The 3D world reads flatter than today's perspective 2D
+  camera (fov 28°, zoom 1.08) — signed off on the style sheet.
+- **World zoom derivation:** 2D instance map = `tileSize` 40 × zoom 1.08 = **43.2 logical px per
+  tile** = 21.6 buffer px → `viewHeight` = 230 / 21.6 ≈ **10.65 u** → **22 × 13 tiles visible**
+  (the 2D view shows ~22 × 11).
+- **Hero scale in the world (D136):** the rig stays ~1.55 u (§14.1); the **world scene scales it
+  ×1.3** (`Projection.WORLD_HERO_SCALE`) → 2.015 u → ~25 buffer px = **~50 logical px** tall
+  beside the shipped 48×60 world PNG. Battle size unchanged (hero ~40 buffer px = ~80 logical px
+  vs the 66×78 PNG).
+- **Ground shadow = blob disc (D138):** a flat dark ellipse on the ground plane under every unit
+  and prop, offset **lower-right** (the 2D art's cast direction, D97 / D98), **colour pass only**
+  — no depth write, so the depth-based ink pass adds no ring around it; unlit palette hex
+  (`Materials.makeBlobShadow()`).
+- **Cutout fallback = in-scene billboard quad (D129 · D139):** where the registry has no mesh, the
+  shipped PNG is drawn as a **camera-facing quad inside the 3D scene** — depth-sorted with the
+  meshes, **skipped by the ink pass** (no depth write → the PNG keeps its own baked outline).
+  Module: `src/render3d/billboards.js` (`makeCutout` · `faceCamera`).
+- **Backdrop plates (D134):** the 3 shipped `backdrops/battle_*.png` plates fill the background
+  behind the ground slab and the units (a camera-facing plane behind the scene, nearest filter).
+- **Authoring route (D140):** every mesh comes from a committed **Blender Python script** in
+  `scripts/blender/` (headless run → `.glb` → `scripts/convert-3d-model.js` → embedded `.js`);
+  the first one is the universal hero rig, `scripts/blender/hero_rig.py` (E35-L2).

@@ -10,7 +10,10 @@
 //     the canvas (nothing silently clipped),
 //   - no "undefined" / "NaN" colour strings,
 //   - the ink-outline pass really ran,
-//   - LABEL_TOPS still matches the old D54 art tops (the labels must not move).
+//   - LABEL_TOPS still matches the old D54 art tops (the labels must not move),
+//   - E35: the render3d palette ramps + the locked camera maths (project /
+//     unproject round trip, D88), the vendored three.js r147 files (D131) and
+//     the E35 spike page (docs/samples/e35-style-sample.html) dry run.
 // Run: node scripts/validate-art.js
 // ===========================================================================
 
@@ -75,7 +78,14 @@ var FILES = [
   "src/render/worldCanvas.js",
   "src/render/heroSprites.js",
   "src/render/monsterSprites.js",
-  "src/render/structureSprites.js"
+  "src/render/structureSprites.js",
+  // E35 (D121–D140): the 3D replacement's pure modules + the thin THREE
+  // layers — materials.js / billboards.js load headless because THREE is only
+  // touched inside their functions (validate-art never creates a WebGL context)
+  "src/render3d/palette.js",
+  "src/render3d/projection.js",
+  "src/render3d/materials.js",
+  "src/render3d/billboards.js"
 ];
 FILES.forEach(function (f) {
   var code = fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -404,6 +414,157 @@ if (inline) {
     failures.push("style sheet page threw: " + e.message);
   }
   ok(pageCanvases > 60, "style sheet page only built " + pageCanvases + " canvases");
+}
+
+// ---- E35-L1: the render3d pure modules + vendored three.js (D121–D132) -----
+// No browser here: palette + projection are pure maths, materials touches
+// THREE only inside its functions, and the E35 spike page is dry-run with NO
+// THREE to prove its friendly fallback branch instead of a crash.
+var RD = (RPG && RPG.Render3D) || {};
+var RDPal = RD.Palette, RDProj = RD.Projection, RDMat = RD.Materials;
+ok(!!RDPal && !!RDProj && !!RDMat, "render3d: one of palette / projection / materials did not load");
+
+if (RDPal) {
+  var hexRe = /^#[0-9a-f]{6}$/;
+  ok(RDPal.INK === "#090b10", "palette: INK must be the 2D art's ink #090b10, got " + RDPal.INK);
+  ok(RDPal.names().length >= 12, "palette: expected the full fixed palette, got " + RDPal.names().length + " entries");
+  RDPal.names().forEach(function (n) {
+    ok(hexRe.test(RDPal.COLORS[n]), "palette: " + n + " is not a 6-digit hex (" + RDPal.COLORS[n] + ")");
+  });
+  function lum(h) { var c = RDPal.parse(h); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; }
+  ["brass", "crimson", "steel", "moss", "stone", "clay"].forEach(function (n) {
+    var r = RDPal.ramp(RDPal.COLORS[n]);
+    ok(hexRe.test(r.hi) && hexRe.test(r.base) && hexRe.test(r.lo) && hexRe.test(r.deep), "palette: ramp(" + n + ") has a bad hex");
+    ok(lum(r.hi) > lum(r.base) && lum(r.base) > lum(r.lo) && lum(r.lo) > lum(r.deep),
+      "palette: ramp(" + n + ") must read hi > base > lo > deep (" + [r.hi, r.base, r.lo, r.deep].join(" ") + ")");
+    var v = RDPal.rampVec3(RDPal.COLORS[n]);
+    ok(v.base.length === 3 && v.deep[0] >= 0 && v.deep[0] <= 1 &&
+      Math.abs(v.base[1] - RDPal.parse(RDPal.COLORS[n]).g / 255) < 1e-9, "palette: rampVec3(" + n + ") is off");
+  });
+  ok(RDPal.nearest(RDPal.COLORS.stone).name === "stone", "palette: nearest() must return the exact entry for a palette hex");
+  ok(RDPal.mix("#000000", "#ffffff", 0.5) === "#808080", "palette: mix(black, white, 0.5) = " + RDPal.mix("#000000", "#ffffff", 0.5));
+}
+
+if (RDProj) {
+  ok(RDProj.BUFFER.width === 480 && RDProj.BUFFER.height === 230, "projection: buffer must be 480x230 (half the 960x460 stage, D122)");
+  var cb = RDProj.CAMERAS.battle, cw = RDProj.CAMERAS.world;
+  ok(!!cb && !!cw && cb.yawDeg === 0 && cw.yawDeg === 0, "projection: both locked cameras must have yaw 0 (D121)");
+  ok(cw.pitchDeg === 55, "projection: the world camera must sit at the 55 deg down-tilt (D136), got " + (cw && cw.pitchDeg));
+  ok(Math.abs(cw.viewHeight - 10.65) < 1e-9, "projection: the world viewHeight must be 10.65 u (the real game zoom, D136), got " + (cw && cw.viewHeight));
+  ok(RDProj.WORLD_HERO_SCALE === 1.3, "projection: WORLD_HERO_SCALE must be 1.3 (D136), got " + RDProj.WORLD_HERO_SCALE);
+  // D136: the numbers the style-sheet band prints — 1 tile ~21.6 buffer px wide,
+  // the world hero (1.55 u x 1.3) ~25 buffer px tall, ~13 tile rows in view
+  var wTile = Math.abs(RDProj.project([0.5, 0, 0], cw).x - RDProj.project([0, 0, 0], cw).x) * 2;
+  ok(Math.abs(wTile - 21.6) < 0.1, "projection: a 1-unit world tile must be ~21.6 buffer px wide, got " + wTile.toFixed(2));
+  var wHero = RDProj.project([0, 0, 0], cw).y - RDProj.project([0, 1.55 * RDProj.WORLD_HERO_SCALE, 0], cw).y;
+  ok(wHero > 24 && wHero < 26, "projection: the world hero must read ~25 buffer px tall (D136), got " + wHero.toFixed(2));
+  var wVisRows = cw.viewHeight / Math.sin(cw.pitchDeg * Math.PI / 180);
+  ok(wVisRows > 12 && wVisRows < 14, "projection: the world view must show ~13 tile rows, got " + wVisRows.toFixed(1));
+  ["battle", "world"].forEach(function (name) {
+    var cam = RDProj.CAMERAS[name], b = RDProj.orthoBounds(cam, RDProj.BUFFER);
+    ok(Math.abs((b.right - b.left) / (b.top - b.bottom) - 480 / 230) < 1e-9, "projection: " + name + " ortho aspect must match the buffer");
+    ok(Math.abs(b.top + b.bottom) < 1e-9 && Math.abs(b.left + b.right) < 1e-9, "projection: " + name + " ortho frustum must be centred");
+    var c = RDProj.project(cam.target, cam);
+    ok(Math.abs(c.x - 240) < 1e-6 && Math.abs(c.y - 115) < 1e-6,
+      "projection: " + name + " target must project to the buffer centre, got " + c.x.toFixed(2) + "," + c.y.toFixed(2));
+    // D88: the hit-test inverse — project a floor point, unproject it, get it back
+    [[0, 0, 0], [1.5, 0, -1.0], [-2.25, 0, 2.5]].forEach(function (p) {
+      var s = RDProj.project(p, cam);
+      var back = RDProj.unprojectGround(s.x, s.y, cam);
+      ok(!!back && Math.abs(back[0] - p[0]) < 1e-6 && Math.abs(back[2] - p[2]) < 1e-6,
+        "projection: " + name + " project/unproject round trip broke for " + p.join(","));
+    });
+    ok(RDProj.project([0, 0, -1], cam).y < RDProj.project([0, 0, 0], cam).y, "projection: " + name + " must draw -Z higher on screen");
+    ok(RDProj.project([0, 1.55, 0], cam).y < RDProj.project([0, 0, 0], cam).y, "projection: " + name + " must draw +Y higher on screen");
+  });
+  // tile (0, 0) is the BACK-left tile of a 3x3 patch (row 0 → -Z); (1, 1) is the centre
+  ok(RDProj.tileCenter(0, 0, 3, 3, 1).join(",") === "-1,0,-1" && RDProj.tileCenter(1, 1, 3, 3, 1).join(",") === "0,0,0",
+    "projection: tileCenter(3x3) is off, got " + RDProj.tileCenter(0, 0, 3, 3, 1).join(","));
+}
+if (RDMat) {
+  ["makeSteppedMaterial", "createRenderer", "createOutlinePass"].forEach(function (fn) {
+    ok(typeof RDMat[fn] === "function", "materials: " + fn + " missing");
+  });
+  ok(RDMat.EDGE_DEPTH_WORLD > 0 && RDMat.EDGE_DEPTH_WORLD < 0.2, "materials: outline depth step out of range");
+  ok(RDMat.LIGHT_DIR[1] > 0 && RDMat.LIGHT_DIR[0] < 0, "materials: the light must come from above and the left (the 2D art's rule)");
+  var noThreeThrew = false;
+  try { RDMat.makeSteppedMaterial({ color: "#ffffff" }); } catch (e) { noThreeThrew = true; }
+  ok(noThreeThrew, "materials: without window.THREE it must throw a clear error (headless path)");
+  // D138: the blob shadow — lower-right offset (+X, +Z on the world camera)
+  ok(typeof RDMat.makeBlobShadow === "function", "materials: makeBlobShadow missing (D138)");
+  ok(RDMat.BLOB_OFFSET && RDMat.BLOB_OFFSET.x > 0 && RDMat.BLOB_OFFSET.z > 0,
+    "materials: the blob shadow must sit lower-right (+X, +Z), got " + JSON.stringify(RDMat.BLOB_OFFSET));
+  var blobThrew = false;
+  try { RDMat.makeBlobShadow({}); } catch (e) { blobThrew = true; }
+  ok(blobThrew, "materials: makeBlobShadow without window.THREE must throw a clear error (headless path)");
+}
+
+// D129 / D139: the cutout fallback — a camera-facing billboard quad, no depth
+// write so the ink pass skips it (headless-safe file, like materials.js)
+var RDBB = RD.Billboards;
+ok(!!RDBB && typeof RDBB.makeCutout === "function" && typeof RDBB.faceCamera === "function",
+  "billboards: Billboards.makeCutout / faceCamera did not load (D139)");
+if (RDBB) {
+  var cutThrew = false;
+  try { RDBB.makeCutout("x.png", {}); } catch (e) { cutThrew = true; }
+  ok(cutThrew, "billboards: makeCutout without window.THREE must throw a clear error (headless path)");
+  var bbSrc = fs.readFileSync(path.join(ROOT, "src/render3d/billboards.js"), "utf8");
+  ok(bbSrc.indexOf("depthWrite: false") >= 0 && bbSrc.indexOf("noInk") >= 0,
+    "billboards: the cutout must write no depth and be flagged noInk (D139 — the ink pass skips it)");
+  ok(bbSrc.indexOf("NearestFilter") >= 0, "billboards: the cutout texture must be nearest-filtered");
+}
+
+// D131: the vendored three.js is the pinned r147 build and all three files are in place
+["vendor/three.min.js", "vendor/GLTFLoader.js", "vendor/THREE-LICENSE.txt"].forEach(function (f) {
+  ok(fs.existsSync(path.join(ROOT, f)), "vendor: " + f + " is missing (D131)");
+});
+if (fs.existsSync(path.join(ROOT, "vendor/three.min.js"))) {
+  var threeSrc = fs.readFileSync(path.join(ROOT, "vendor/three.min.js"), "utf8");
+  ok(threeSrc.indexOf('"147"') >= 0, "vendor: three.min.js is not the pinned r147 build");
+  ok(threeSrc.length > 400000, "vendor: three.min.js looks truncated (" + threeSrc.length + " bytes)");
+  var gltfSrc = fs.readFileSync(path.join(ROOT, "vendor/GLTFLoader.js"), "utf8");
+  ok(gltfSrc.indexOf("GLTFLoader") >= 0 && gltfSrc.length > 60000, "vendor: GLTFLoader.js looks truncated (" + gltfSrc.length + " bytes)");
+}
+
+// ---- E35-L1 spike page: docs/samples/e35-style-sample.html -----------------
+var e35 = fs.readFileSync(path.join(ROOT, "docs", "samples", "e35-style-sample.html"), "utf8");
+["../../vendor/three.min.js", "../../vendor/GLTFLoader.js", "../../src/render3d/palette.js",
+  "../../src/render3d/projection.js", "../../src/render3d/materials.js", "../../src/render3d/billboards.js"].forEach(function (s) {
+  ok(e35.indexOf('src="' + s + '"') >= 0, "e35 page: missing script tag " + s);
+});
+ok(e35.indexOf("spike only") >= 0 && e35.indexOf("Nothing here is wired into the game yet") >= 0,
+  "e35 page: missing the spike-only / not-wired notes (D89)");
+// second pass (D136–D139): the three new bands call the real modules
+["2 · World angle at the real game zoom", "4 · Cutout fallback", "5 · Blob shadow + backdrop plate"].forEach(function (t) {
+  ok(e35.indexOf(t) >= 0, "e35 page: missing the band \"" + t + "\" (second pass)");
+});
+ok(e35.indexOf("makeBlobShadow") >= 0 && e35.indexOf("makeCutout") >= 0 && e35.indexOf("WORLD_HERO_SCALE") >= 0,
+  "e35 page: the second-pass bands must call the real modules (makeBlobShadow / makeCutout / WORLD_HERO_SCALE)");
+ok(e35.indexOf("battle_meadow.png") >= 0 && e35.indexOf("enemy_goblin.png") >= 0,
+  "e35 page: the backdrop / cutout bands must reference the shipped PNGs");
+["assets/sprites/backdrops/battle_meadow.png", "assets/sprites/monsters/enemy_goblin.png",
+  "assets/sprites/kael/dir_hero_kael_down_0.png", "assets/sprites/kael/hero_kael.png"].forEach(function (f) {
+  ok(fs.existsSync(path.join(ROOT, f)), "e35 page: referenced PNG missing on disk — " + f);
+});
+var e35inline = e35.match(/<script>([\s\S]*?)<\/script>/);
+ok(!!e35inline, "e35 page: inline script not found");
+if (e35inline) {
+  var e35host = { innerHTML: "", children: [], appendChild: function (c) { this.children.push(c); return c; } };
+  var e35doc = {
+    createElement: function (tag) {
+      var e = { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+        appendChild: function (c) { e.children.push(c); return c; } };
+      return e;
+    },
+    getElementById: function () { return e35host; }
+  };
+  var e35threw = null;
+  try {
+    vm.runInNewContext(e35inline[1], { window: global.window, document: e35doc, console: console },
+      { filename: "e35-style-sample.html" });
+  } catch (e) { e35threw = e; }
+  ok(!e35threw, "e35 page threw without THREE: " + (e35threw && e35threw.message));
+  ok(e35host.innerHTML.indexOf("failed to load") >= 0, "e35 page: the no-THREE fallback message did not render");
 }
 
 console.log("Art samples (" + samples.length + "):");

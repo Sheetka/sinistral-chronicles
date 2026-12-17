@@ -1,0 +1,65 @@
+(function (RPG) {
+  RPG.Render3D = RPG.Render3D || {};
+
+  // =========================================================================
+  // RENDER3D · BILLBOARDS (E35, D129 / D139) — the per-asset cutout fallback.
+  //
+  // Where the model registry has no mesh yet, the scene draws the shipped Comfy
+  // PNG as a CAMERA-FACING QUAD inside the 3D scene (D139): depth-sorted with
+  // the meshes, never tilted into the ground plane, and SKIPPED BY THE INK
+  // PASS — it writes no depth, so the depth-based outline pass never sees it
+  // and the PNG keeps its own baked outline with no ring added around it.
+  //
+  // Thin THREE layer like materials.js: THREE is only touched INSIDE the
+  // functions, so Node can require the file (validate-art) without a browser.
+  //
+  //  - makeCutout(url, { width, height })  a quad whose ORIGIN IS AT ITS FEET
+  //      (the quad's centre sits height / 2 above its position — bible §14.1):
+  //      nearest-filtered, alpha-tested so only the sprite draws, no depth
+  //      write (D139). `width` defaults to height * 0.9.
+  //  - faceCamera(object, camera)  copy the camera's orientation onto the quad.
+  //      The locked ortho camera never moves (D121), so L3 / L4 call this once
+  //      when the scene is built; a per-frame call is harmless too.
+  // =========================================================================
+
+  function three() {
+    if (typeof window === "undefined" || !window.THREE) {
+      throw new Error("Render3D.Billboards needs window.THREE (vendor/three.min.js r147)");
+    }
+    return window.THREE;
+  }
+
+  function makeCutout(url, opts) {
+    var T = three();
+    var o = opts || {};
+    var h = o.height || 1.5;
+    var w = o.width || h * 0.9;
+    var tex = new T.TextureLoader().load(url);
+    tex.magFilter = T.NearestFilter;
+    tex.minFilter = T.NearestFilter;
+    tex.generateMipmaps = false;
+    var mat = new T.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      alphaTest: 0.5,
+      depthWrite: false, // D139: the ink pass reads depth — a cutout must not ink
+      side: T.DoubleSide
+    });
+    var mesh = new T.Mesh(new T.PlaneGeometry(w, h), mat);
+    mesh.position.set(o.x || 0, h * 0.5, o.z || 0);
+    mesh.userData.noInk = true;
+    mesh.userData.cutout = true;
+    mesh.userData.cutoutSize = { width: w, height: h };
+    return mesh;
+  }
+
+  function faceCamera(object, camera) {
+    if (object && camera) object.quaternion.copy(camera.quaternion);
+    return object;
+  }
+
+  RPG.Render3D.Billboards = {
+    makeCutout: makeCutout,
+    faceCamera: faceCamera
+  };
+})((window.RPG = window.RPG || {}));

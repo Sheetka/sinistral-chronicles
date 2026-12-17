@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E35 · The Third Dimension — 3D style sheet (locked-camera spike)</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 1020px; }
+  .locks {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 26px; padding: 0; list-style: none;
+    color: var(--dim); font-size: 12px;
+  }
+  .locks li { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+  .locks b { color: var(--brass); font-weight: 600; }
+  section.band {
+    margin: 0 0 30px; padding: 14px 16px 18px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  section.band h2 { margin: 0 0 2px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; }
+  section.band .note { margin: 0 0 12px; color: var(--dim); font-size: 12px; max-width: 1020px; }
+  section.band .note b { color: var(--brass); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  figure.item { margin: 0; }
+  figure.item .art {
+    display: inline-block; padding: 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: repeating-conic-gradient(#161c26 0% 25%, #10151d 0% 50%) 50% / 16px 16px; line-height: 0;
+  }
+  figure.item canvas { display: block; image-rendering: pixelated; }
+  figure.item figcaption { margin-top: 5px; color: var(--dim); font-size: 11px; letter-spacing: 0.02em; max-width: 480px; }
+  figure.item.old figcaption { color: #9a7b5c; }
+  figure.item.new figcaption { color: var(--brass); }
+  footer { color: var(--dim); font-size: 12px; margin-top: 24px; max-width: 1020px; }
+  code { background: #10151d; padding: 1px 5px; border-radius: 3px; color: var(--text); }
+</style>
+</head>
+<body>
+<h1>E35 · "The Third Dimension" — locked-camera 3D style sheet</h1>
+<p class="sub">
+  E35-L1 style sheet (D89 gate · D121–D140), <b>second pass</b>. Every 3D frame on this page is rendered <b>live</b> by the real modules
+  (<code>src/render3d/palette.js</code> · <code>projection.js</code> · <code>materials.js</code> · <code>billboards.js</code>) with the vendored three.js
+  r147 (<code>vendor/three.min.js</code> + <code>vendor/GLTFLoader.js</code>, D131) — nothing on the 3D side is throwaway art.
+  The <b>hero mesh, sword and tile patch are a code-built placeholder</b> for the universal rig (D126): the first scripted
+  Blender mesh lands in L2 (D140) — this dummy lives in this page only and is never shipped. <span style="color:#9a7b5c">Old</span> = the shipped Comfy PNG;
+  <span style="color:#c9a25e">New</span> = the live 3D buffer. Refreshing this page is the whole test — no server needed.
+</p>
+<ul class="locks">
+  <li><b>D121</b> locked ortho camera · never orbits</li>
+  <li><b>D136 · D137</b> world 55° down-tilt, strictly ortho · hero ×1.3 in the world</li>
+  <li><b>D138</b> blob shadow · lower-right · colour pass only</li>
+  <li><b>D139</b> PNG cutout = camera-facing billboard, depth-sorted, no ink</li>
+  <li><b>D122</b> 480×230 buffer → nearest ×2 · 1 px ink #090b10 · 4-tone ramps</li>
+  <li><b>D126</b> one universal body, identity by palette tint</li>
+  <li><b>D128</b> sockets hand_r · hand_l · spine · head · hip</li>
+  <li><b>§14.1</b> 1 tile = 1 unit · +Y up · origin at the feet · hero ≈ 1.55 u</li>
+  <li><b>light</b> world-fixed top-left ~45° · hard steps, no smooth shading</li>
+  <li><b>D131</b> three.js pinned r147 · 2 script tags at L2</li>
+  <li><b>placeholder</b> code-built mannequin + sword + tiles (spike only, D140)</li>
+</ul>
+<main id="bands"></main>
+<footer>
+  Nothing here is wired into the game yet (D89): no <code>index.html</code> script tag, no <code>?v=</code> bump, no
+  <code>SAVE_SCHEMA</code> change. Headless twin: <code>node scripts/validate-art.js</code>. After sign-off:
+  <b>E35-L2</b> — the renderer core + the first scripted hero mesh (<code>scripts/blender/hero_rig.py</code> →
+  <code>assets/models/hero_rig.glb</code>) — replaces nothing yet; <code>battleCanvas.js</code> is only replaced at
+  <b>L3</b>.
+</footer>
+<script src="../../vendor/three.min.js"></script>
+<script src="../../vendor/GLTFLoader.js"></script>
+<script src="../../src/render3d/palette.js"></script>
+<script src="../../src/render3d/projection.js"></script>
+<script src="../../src/render3d/materials.js"></script>
+<script src="../../src/render3d/billboards.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R3 = window.RPG && window.RPG.Render3D;
+  var host = document.getElementById("bands");
+  if (!window.THREE || !R3 || !R3.Palette || !R3.Projection || !R3.Materials || !R3.Billboards) {
+    host.innerHTML = "<p style='color:#f87171'>three.js r147 or the render3d modules failed to load — check the vendor/ and src/render3d/ script paths.</p>";
+    return;
+  }
+  var T = window.THREE, Pal = R3.Palette, Pj = R3.Projection, Mat = R3.Materials, BB = R3.Billboards;
+  var BUF = Pj.BUFFER;
+  // ---- page helpers ---------------------------------------------------------
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function figure(kind, caption, canvas) {
+    var fig = el("figure", "item " + kind);
+    var art = el("span", "art");
+    art.appendChild(canvas);
+    fig.appendChild(art);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  }
+
+  function band(title, note) {
+    var s = el("section", "band");
+    s.appendChild(el("h2", "", title));
+    var p = el("p", "note");
+    p.innerHTML = note;
+    s.appendChild(p);
+    var row = el("div", "row");
+    s.appendChild(row);
+    host.appendChild(s);
+    return row;
+  }
+
+  // a 2D canvas holding source pixels at k x (nearest) — the whole frame or a crop
+  function copy(src, sx, sy, sw, sh, k) {
+    var c = document.createElement("canvas");
+    c.width = Math.round(sw * k);
+    c.height = Math.round(sh * k);
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // a 4x crop of the buffer centred on a world point's projected position
+  // (default: the hero's torso)
+  function heroCrop(src, preset, k, centre) {
+    var p = Pj.project(centre || [0, 0.8, 0], preset, BUF);
+    var cw = 128, ch = 115;
+    var sx = Math.max(0, Math.min(BUF.width - cw, Math.round(p.x - cw / 2)));
+    var sy = Math.max(0, Math.min(BUF.height - ch, Math.round(p.y - ch / 2)));
+    return copy(src, sx, sy, cw, ch, k);
+  }
+
+  // the shipped Comfy PNG at k x (nearest) — the old reference
+  function png(caption, url, k) {
+    var c = document.createElement("canvas");
+    var fig = figure("old", caption, c);
+    var img = new Image();
+    img.onload = function () {
+      c.width = img.width * k;
+      c.height = img.height * k;
+      var ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+    };
+    img.src = url;
+    return fig;
+  }
+  // ---- the placeholder art: mannequin, sword, tile patch ---------------------
+  // SPIKE-ONLY placeholder mannequin — the stand-in for the user's Blender
+  // universal rig (D124/D126/D128). It is never shipped. Its structure matches
+  // what the real .glb must have (bible §14.1–14.2): origin at the feet,
+  // +Y up, front = +Z, ~1.55 units tall, and the five socket groups
+  // hip · spine · head · hand_r · hand_l — the sword hangs off hand_r exactly
+  // the way a real weapon mesh will.
+  function buildMannequin(tint) {
+    var C = Pal.COLORS;
+    var skin = C.clay;
+    var root = new T.Group();
+
+    function part(geo, color, parent, x, y, z, rot) {
+      var m = new T.Mesh(geo, Mat.makeSteppedMaterial({ color: color }));
+      m.position.set(x || 0, y || 0, z || 0);
+      if (rot) m.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0);
+      parent.add(m);
+      return m;
+    }
+
+    var hip = new T.Group(); hip.name = "hip"; hip.position.set(0, 0.80, 0); root.add(hip);
+    var spine = new T.Group(); spine.name = "spine"; spine.position.set(0, 0.28, 0); hip.add(spine);
+    var head = new T.Group(); head.name = "head"; head.position.set(0, 0.22, 0); spine.add(head);
+    var handR = new T.Group(); handR.name = "hand_r"; handR.position.set(-0.29, -0.60, 0.02); spine.add(handR);
+    var handL = new T.Group(); handL.name = "hand_l"; handL.position.set(0.29, -0.60, 0.02); spine.add(handL);
+
+    // legs + feet (root space, soles on y = 0)
+    part(new T.CapsuleGeometry(0.075, 0.58, 3, 6), skin, root, -0.095, 0.42, 0);
+    part(new T.CapsuleGeometry(0.075, 0.58, 3, 6), skin, root, 0.095, 0.42, 0);
+    part(new T.BoxGeometry(0.13, 0.07, 0.24), skin, root, -0.095, 0.035, 0.04);
+    part(new T.BoxGeometry(0.13, 0.07, 0.24), skin, root, 0.095, 0.035, 0.04);
+    // torso + belt (hip socket)
+    part(new T.CapsuleGeometry(0.155, 0.26, 3, 8), tint.torso, spine, 0, -0.15, 0);
+    part(new T.CylinderGeometry(0.168, 0.168, 0.055, 8), C.brass, hip, 0, 0.06, 0);
+    // cloak behind the torso (spine)
+    if (tint.cloak) part(new T.BoxGeometry(0.44, 0.68, 0.05), tint.cloak, spine, 0, -0.20, -0.17);
+    // head
+    part(new T.SphereGeometry(0.14, 10, 8), tint.head || skin, head, 0, 0.12, 0);
+    // arms: shoulder (spine-local 0) down to the hand sockets
+    part(new T.CapsuleGeometry(0.055, 0.42, 3, 6), tint.arms || skin, spine, -0.255, -0.30, 0.01, [0, 0, -0.12]);
+    part(new T.CapsuleGeometry(0.055, 0.42, 3, 6), tint.arms || skin, spine, 0.255, -0.30, 0.01, [0, 0, 0.12]);
+    part(new T.SphereGeometry(0.06, 8, 6), skin, handR, 0, 0, 0);
+    part(new T.SphereGeometry(0.06, 8, 6), skin, handL, 0, 0, 0);
+
+    return { root: root, sockets: { hip: hip, spine: spine, head: head, hand_r: handR, hand_l: handL } };
+  }
+
+  // The placeholder sword: a mesh whose ORIGIN IS THE GRIP (bible §14.1), blade
+  // along local +Y — so it parents straight onto hand_r (D127).
+  function buildSword() {
+    var C = Pal.COLORS;
+    var g = new T.Group();
+    function part(geo, color, x, y, z) {
+      var m = new T.Mesh(geo, Mat.makeSteppedMaterial({ color: color }));
+      m.position.set(x || 0, y || 0, z || 0);
+      g.add(m);
+      return m;
+    }
+    part(new T.CylinderGeometry(0.026, 0.026, 0.16, 6), C.grip, 0, 0, 0);
+    part(new T.SphereGeometry(0.042, 6, 5), C.brass, 0, -0.105, 0);
+    part(new T.BoxGeometry(0.22, 0.035, 0.045), C.brass, 0, 0.09, 0);
+    part(new T.BoxGeometry(0.058, 0.62, 0.018), C.blade, 0, 0.41, 0);
+    return g;
+  }
+
+  // The spike scene. Always: a tile patch (1 tile = 1 unit, top face on y = 0),
+  // one stone block on the back-left tile as a depth cue, the tinted placeholder
+  // hero in the centre, the sword on hand_r.
+  //   opts.tiles      [cols, rows] of the ground patch (default 3 x 3)
+  //   opts.heroScale  world hero scale override (default Pj.WORLD_HERO_SCALE, D136)
+  //   opts.shadow     true -> blob shadows under the hero + the stone (D138)
+  //   opts.cutout     { url, width, height, x, z } -> a shipped PNG billboard (D139)
+  //   opts.backdrop   url -> a shipped backdrop plate behind the slab (D134)
+  function buildScene(presetName, opts) {
+    var preset = Pj.CAMERAS[presetName];
+    var o = opts || {};
+    var scene = new T.Scene();
+    scene.background = new T.Color(Pal.COLORS.slate);
+
+    var b = Pj.orthoBounds(preset, BUF);
+    var camera = new T.OrthographicCamera(b.left, b.right, b.top, b.bottom, b.near, b.far);
+    var pos = Pj.cameraPosition(preset);
+    camera.position.set(pos[0], pos[1], pos[2]);
+    camera.lookAt(preset.target[0], preset.target[1], preset.target[2]);
+
+    function box(w, h, d, color, x, y, z) {
+      var m = new T.Mesh(new T.BoxGeometry(w, h, d), Mat.makeSteppedMaterial({ color: color }));
+      m.position.set(x, y, z);
+      scene.add(m);
+      return m;
+    }
+
+    var cols = (o.tiles && o.tiles[0]) || 3, rows = (o.tiles && o.tiles[1]) || 3;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var p = Pj.tileCenter(c, r, cols, rows, 1);
+        box(1, 0.14, 1, (r + c) % 2 ? Pal.COLORS.moss : Pal.COLORS.mossDark, p[0], -0.07, p[2]);
+      }
+    }
+    var back = Pj.tileCenter(0, 0, cols, rows, 1);
+    box(0.84, 0.56, 0.84, Pal.COLORS.stone, back[0], 0.28, back[2]);
+
+    // the real backdrop plate (D134): a camera-facing plane behind the slab
+    if (o.backdrop) {
+      var bd = new T.TextureLoader().load(o.backdrop);
+      bd.magFilter = T.NearestFilter; bd.minFilter = T.NearestFilter; bd.generateMipmaps = false;
+      var bs = Pj.basis(preset);
+      var plane = new T.Mesh(
+        new T.PlaneGeometry((b.right - b.left) * 1.02, (b.top - b.bottom) * 1.02),
+        new T.MeshBasicMaterial({ map: bd, depthWrite: false })
+      );
+      plane.userData.noInk = true;
+      BB.faceCamera(plane, camera);
+      plane.position.set(
+        preset.target[0] - bs.forward[0] * 8,
+        preset.target[1] - bs.forward[1] * 8,
+        preset.target[2] - bs.forward[2] * 8);
+      scene.add(plane);
+    }
+
+    // tinted as Kael (D126): steel torso + sleeves, crimson cloak, brass belt
+    var hs = presetName === "world" ? (o.heroScale || Pj.WORLD_HERO_SCALE) : 1;
+    var man = buildMannequin({ torso: Pal.COLORS.steel, cloak: Pal.COLORS.crimson, arms: Pal.COLORS.steel });
+    man.root.scale.setScalar(hs);
+    scene.add(man.root);
+    var sword = buildSword();
+    sword.rotation.set(0.35, 0, 0.22);
+    man.sockets.hand_r.add(sword);
+
+    // the blob shadow (D138): lower-right, colour pass only
+    if (o.shadow) {
+      scene.add(Mat.makeBlobShadow({ radius: 0.34 * hs }));
+      scene.add(Mat.makeBlobShadow({ radius: 0.52, x: back[0], z: back[2], offsetX: 0.2, offsetZ: 0.16 }));
+    }
+
+    // the D129 / D139 cutout: a shipped PNG as a camera-facing billboard quad
+    if (o.cutout) {
+      var cut = BB.makeCutout(o.cutout.url, { width: o.cutout.width, height: o.cutout.height });
+      BB.faceCamera(cut, camera);
+      cut.position.x += o.cutout.x || 0;
+      cut.position.z += o.cutout.z || 0;
+      scene.add(cut);
+    }
+
+    return { scene: scene, camera: camera, preset: preset };
+  }
+
+  // one live frame into a fresh 480x230 canvas: with or without the ink pass
+  function renderFrame(presetName, withInk, opts) {
+    var canvas = document.createElement("canvas");
+    canvas.width = BUF.width;
+    canvas.height = BUF.height;
+    var renderer = Mat.createRenderer(canvas, { width: BUF.width, height: BUF.height, preserveDrawingBuffer: true });
+    var built = buildScene(presetName, opts);
+    if (withInk) {
+      var pass = Mat.createOutlinePass({ width: BUF.width, height: BUF.height });
+      pass.render(renderer, built.scene, built.camera);
+    } else {
+      renderer.render(built.scene, built.camera);
+    }
+    return { canvas: canvas, built: built };
+  }
+  // the fixed palette as a strip (1 px ink border on every swatch); the first
+  // cell is Palette.INK itself — the hex the ink pass draws with (D122) — and
+  // the duplicate COLORS.ink entry is skipped
+  function swatches() {
+    var ns = ["INK"].concat(Pal.names().filter(function (n) { return Pal.COLORS[n] !== Pal.INK; }));
+    var cell = 22, gap = 4, per = 10;
+    var cols = Math.min(per, ns.length), rows = Math.ceil(ns.length / per);
+    var c = document.createElement("canvas");
+    c.width = cols * (cell + gap) - gap;
+    c.height = rows * (cell + gap) - gap;
+    var ctx = c.getContext("2d");
+    for (var i = 0; i < ns.length; i++) {
+      var x = (i % per) * (cell + gap), y = Math.floor(i / per) * (cell + gap);
+      ctx.fillStyle = ns[i] === "INK" ? Pal.INK : Pal.COLORS[ns[i]];
+      ctx.fillRect(x, y, cell, cell);
+      ctx.fillStyle = Pal.INK;
+      ctx.fillRect(x, y, cell, 1);
+      ctx.fillRect(x, y + cell - 1, cell, 1);
+      ctx.fillRect(x, y, 1, cell);
+      ctx.fillRect(x + cell - 1, y, 1, cell);
+    }
+    return c;
+  }
+
+  var CAMNOTE = "<b>locked cameras (D121 · D137)</b> · never orbit, strictly orthographic: battle = 22° down-tilt side ortho " +
+    "(no yaw, viewHeight 8.8 u); world = <b>55° down-tilt</b> (D136 — the 2D map used 73°), viewHeight 10.65 u set from " +
+    "the real game zoom.";
+  var BUFNOTE = "<b>buffer 480×230</b> = exactly half the game's 960×460 logical stage " +
+    "(<code>battleCanvas.js:18</code> · <code>worldCanvas.js:86</code>) → the game shows it <b>×2 nearest</b>, " +
+    "so 1 buffer px = 2 screen px (D122).";
+
+  // ---- band 1 · the battle angle --------------------------------------------
+  (function () {
+    var row = band("1 · Battle angle — the locked side ortho camera (D121)",
+      CAMNOTE + " " + BUFNOTE + " The 1.55-unit placeholder hero spans ~40 buffer px = ~80 logical px; the shipped battle PNG is " +
+      "78 px, so the two are like for like. The 3D frames: live three.js r147, 4-tone hard ramps + the 1 px ink pass. " +
+      "The reference: <code>assets/sprites/kael/hero_kael.png</code>.");
+    var f = renderFrame("battle", true);
+    row.appendChild(figure("new", "3D · the 480×230 buffer at 1× — the real pixels", f.canvas));
+    row.appendChild(figure("new", "×2 nearest — the 960×460 stage as the game would show it", copy(f.canvas, 0, 0, BUF.width, BUF.height, 2)));
+    row.appendChild(figure("new", "4× crop around the hero — the ink + ramp pixels", heroCrop(f.canvas, f.built.preset, 4)));
+    row.appendChild(png("2D · hero_kael.png 66×78 at 1×", "../../assets/sprites/kael/hero_kael.png", 1));
+    row.appendChild(png("2D · hero_kael.png at 4×", "../../assets/sprites/kael/hero_kael.png", 4));
+  })();
+
+  // ---- band 2 · the world angle at the real game zoom (D136 · D137) ---------
+  (function () {
+    var cw = Pj.CAMERAS.world;
+    var base = Pj.project([0, 0, 0], cw, BUF);
+    var top = Pj.project([0, 1.55 * Pj.WORLD_HERO_SCALE, 0], cw, BUF);
+    var heroBuf = Math.round(base.y - top.y);
+    var tileW = Math.abs(Pj.project([0.5, 0, 0], cw, BUF).x - base.x) * 2;
+    var tileD = Math.abs(Pj.project([0, 0, 0.5], cw, BUF).y - base.y) * 2;
+    var visW = (cw.viewHeight * (BUF.width / BUF.height)).toFixed(1);
+    var visRows = (cw.viewHeight / Math.sin(cw.pitchDeg * Math.PI / 180)).toFixed(0);
+    var row = band("2 · World angle at the real game zoom — 55° + hero ×1.3 (D136 · D137)",
+      CAMNOTE + " " + BUFNOTE + " <b>Real game zoom:</b> the 2D instance camera draws a 40-unit tile at zoom 1.08 = 43.2 " +
+      "logical px = 21.6 buffer px, so <code>viewHeight</code> = 230 / 21.6 = <b>" + cw.viewHeight.toFixed(2) + " u</b> → a " +
+      "1-unit tile is " + tileW.toFixed(1) + " buffer px wide / " + tileD.toFixed(1) + " px deep, the view spans " + visW +
+      " × " + visRows + " tiles (the 2D view shows ~22 × 11). The hero is the 1.55 u rig <b>×" + Pj.WORLD_HERO_SCALE +
+      "</b> = 2.015 u → <b>~" + heroBuf + " buffer px = ~" + (heroBuf * 2) + " logical px</b> tall beside the 48×60 PNG. " +
+      "Ground = a 22 × 13 tile patch, 1 tile = 1 unit, stone block on the back-left tile as a depth cue. The reference: " +
+      "<code>assets/sprites/kael/dir_hero_kael_down_0.png</code>.");
+    var f = renderFrame("world", true, { tiles: [22, 13] });
+    row.appendChild(figure("new", "3D · the 480×230 buffer at 1× — the real pixels", f.canvas));
+    row.appendChild(figure("new", "×2 nearest — the 960×460 stage as the game would show it", copy(f.canvas, 0, 0, BUF.width, BUF.height, 2)));
+    row.appendChild(figure("new", "4× crop around the hero — the ink + ramp pixels", heroCrop(f.canvas, f.built.preset, 4, [0, 1.0, 0])));
+    row.appendChild(png("2D · dir_hero_kael_down_0.png 48×60 at 1×", "../../assets/sprites/kael/dir_hero_kael_down_0.png", 1));
+    row.appendChild(png("2D · the same PNG at 4×", "../../assets/sprites/kael/dir_hero_kael_down_0.png", 4));
+  })();
+
+  // ---- band 3 · the look: stepped ramps + the 1 px ink outline --------------
+  (function () {
+    var row = band("3 · The look — stepped palette + 1 px ink outline (D122)",
+      "Same battle frame, two passes. <b>Left</b>: the 4-tone hard ramp material only — deep · lo · base · hi off one palette " +
+      "hex, light fixed in world space top-left ~45° (the 2D art's rule), so every face lands on a palette hex. " +
+      "<b>Right</b>: the same frame + the 1 px ink <code>#090b10</code> depth-edge pass at buffer resolution — the ring hugs " +
+      "the outside of every shape, and the tilted floor never inks because the metric is the depth's <i>second</i> difference " +
+      "(a flat plane at any slope cancels out). Fastest check: the stone block's back edges and the hero's silhouette.");
+    var plain = renderFrame("battle", false);
+    var inked = renderFrame("battle", true);
+    row.appendChild(figure("old", "stepped ramp material only — no outline pass", plain.canvas));
+    row.appendChild(figure("new", "stepped ramps + the 1 px ink outline", inked.canvas));
+    row.appendChild(figure("new", "4× crop of the inked frame", heroCrop(inked.canvas, inked.built.preset, 4)));
+    row.appendChild(figure("new", "Palette — INK " + Pal.INK + " (the outline pass) first, then COLORS: " + Pal.names().join(" · "), swatches()));
+  })();
+
+  // ---- band 4 · the cutout fallback: a shipped PNG as a billboard (D129 · D139)
+  (function () {
+    var row = band("4 · Cutout fallback — a shipped PNG stands in the 3D scene (D129 · D139)",
+      "Where the model registry has no mesh yet, the scene draws the shipped PNG as a <b>camera-facing quad inside the 3D " +
+      "scene</b> (<code>src/render3d/billboards.js</code>): depth-sorted with the meshes, oriented by the camera (the camera " +
+      "never moves, so it is set once), nearest-filtered, and <b>skipped by the ink pass</b> — it writes no depth, so the pass " +
+      "adds no ring: the goblin keeps its own baked outline, the mannequin gets the 1 px pass. Left = the 3D hero, right = the " +
+      "real <code>enemy_goblin.png</code> (84×90) at 1.5 u tall, both on the same tile patch. " + CAMNOTE);
+    var f = renderFrame("battle", true, {
+      cutout: { url: "../../assets/sprites/monsters/enemy_goblin.png", width: 1.4, height: 1.5, x: 1.0, z: 0.1 }
+    });
+    row.appendChild(figure("new", "3D hero + PNG cutout — the 480×230 buffer at 1×", f.canvas));
+    row.appendChild(figure("new", "×2 nearest — the 960×460 stage", copy(f.canvas, 0, 0, BUF.width, BUF.height, 2)));
+    row.appendChild(figure("new", "4× crop — the cutout beside the hero", heroCrop(f.canvas, f.built.preset, 4, [0.5, 0.8, 0])));
+    row.appendChild(png("2D · enemy_goblin.png 84×90 at 1×", "../../assets/sprites/monsters/enemy_goblin.png", 1));
+  })();
+
+  // ---- band 5 · blob shadow + the real backdrop plate (D138 · D134) ---------
+  (function () {
+    var row = band("5 · Blob shadow + backdrop plate — the battle frame as L3 will draw it (D138 · D134)",
+      "<b>Blob shadow (D138):</b> a flat dark ellipse on the ground under every unit and prop, offset to the " +
+      "<b>lower-right</b> (the 2D art's cast direction), drawn with the unlit palette hex #0d1016 and <b>no depth write</b> — " +
+      "so the depth-based ink pass never sees it and adds no ring around it; the mesh still covers it. <b>Backdrop (D134):</b> " +
+      "the shipped <code>backdrops/battle_meadow.png</code> plate fills the frame as a camera-facing plane behind the ground " +
+      "slab (nearest filter). The same frame also carries the band-4 cutout, so this is the whole stack at once.");
+    var f = renderFrame("battle", true, {
+      shadow: true,
+      backdrop: "../../assets/sprites/backdrops/battle_meadow.png",
+      cutout: { url: "../../assets/sprites/monsters/enemy_goblin.png", width: 1.4, height: 1.5, x: 1.0, z: 0.1 }
+    });
+    row.appendChild(figure("new", "the composite battle frame — the 480×230 buffer at 1×", f.canvas));
+    row.appendChild(figure("new", "×2 nearest — the 960×460 stage", copy(f.canvas, 0, 0, BUF.width, BUF.height, 2)));
+    row.appendChild(figure("new", "4× crop at the hero's feet — the blob disc, lower-right, no ink", heroCrop(f.canvas, f.built.preset, 4, [0, 0.35, 0])));
+    row.appendChild(png("2D · battle_meadow.png backdrop plate at 1×", "../../assets/sprites/backdrops/battle_meadow.png", 1));
+  })();
+})();
+</script>
+</body>
+</html>
