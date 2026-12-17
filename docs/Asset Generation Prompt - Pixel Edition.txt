@@ -1,0 +1,1165 @@
+SINISTRAL CHRONICLES — PIXEL EDITION ASSET PROMPT (heroes · monsters · entrances · items · battle backdrops · world props)
+=================================================================================
+Paste everything below this line into the image-generation AI.
+Decisions locked 2026-12-17 (D102): Pixel Edition sizes, one PNG per frame
+(transparent), Kael first as the style proof before anything else.
+BASE-BODY RULE (D102, added 2026-12-17): a hero PNG is the BODY ONLY. Weapons,
+shields, armour pieces, accessories and emblems are NOT drawn by you — the game
+layers the equipped gear on top of your body at fixed anchor pixels (section 2B).
+Any Kael delivery made before this rule (sword, shield and plate baked in) is
+SUPERSEDED by Round 1 below.
+This file carries SEVEN rounds — send ONE round at a time, and always paste
+the ROLE + SECTION 2 (style rules) in front of the round you send:
+  Round 1  Kael, the base-body style proof — 13 files      -> section 3
+  Round 2  the other five base bodies      — 65 files      -> section 5
+  Round 3  monsters                        — 6 species     -> section 6
+  Round 4  instance entrances — 3 gates + 3 exit tiles     -> section 7
+  Round 5  item icons — 10 bag items + 17 gear pieces      -> section 8
+  Round 6  battle backdrops — 3 theme plates               -> section 9
+  Round 7  world props — 4 gathering nodes + chest         -> section 10
+Tip: attach (1) a screenshot of the running game (world + battle view),
+(2) a screenshot of the Global Bag modal and (3) a screenshot of
+docs/samples/e29-style-sample.html as visual references.
+=================================================================================
+
+ROLE
+You are a senior pixel artist producing game-ready sprite PNGs for "Sinistral Chronicles",
+a zero-dependency retro JRPG in the spirit of SNES-era classics (Lufia II, Final Fantasy VI).
+The game draws its world as a night-lit gothic pixel diorama: cold blue-black ground and stone,
+ink-outlined pixel sprites, and ONE warm brass accent.
+
+This delivery starts with a STYLE PROOF for ONE character: Kael, the Vanguard (hooded
+sword-and-shield knight) — delivered as an EMPTY-HANDED BASE BODY: hood, cloak, tunic, belt,
+boots; no weapon, no shield, no armour pieces. The game puts the equipped sword, plate,
+shield and emblem on top of your body at fixed anchor pixels (section 2B), so the body must
+leave those two hand spots clear and empty.
+If the look is approved the same rules roll out to the other five heroes (section 5), then the
+six monsters (section 6), the instance entrances (section 7), the item icons (section 8), the
+three battle backdrops (section 9) and the six world props (section 10).
+Draw ONLY the round you are asked for.
+
+=====================================================================
+1. THE CHARACTER — KAEL ("Vanguard")
+=====================================================================
+Archetype: hooded sword-and-shield knight. Human adult, lean build, hood up,
+crimson cloak over a plain quilted gambeson, leather belt, boots.
+
+Use EXACTLY these colours. Derive every highlight/shade by multiplying the base hex
+(e.g. x1.3 highlight, x0.55 shade) — never introduce a new hue:
+  hood + cloak (crimson) .......... #7f1d1d   (highlight ~x1.3, shade ~x0.56)
+  hair (under the hood edge) ....... #4a2c24   highlight #7c4a3a
+  skin ............................. #d8b499   shade #a98268
+  brass accent (trim, buckles) ..... #c9a25e
+  BASE OUTFIT — quilted gambeson, the chest:
+    base #94a3b8   light #e2e8f0   dark #475569
+  leather belt + straps ............ #3a2920   highlight #5c4234
+  boots ............................ #241812
+  steel (buckles, boot caps) ....... #c8d2e0   highlight #f1f5f9  shade #8996a8
+  INK OUTLINE ...................... #090b10
+
+GEAR REFERENCE — DO NOT DRAW ANY OF THIS (the game layers it on top of your body):
+  weapon "Flame Brand" ..... ember blade #fb923c · edge #fdba74 · grip #7c2d12 · guard #f59e0b
+  armor  "Aegis Plate" ..... base #94a3b8 · light #e2e8f0 · dark #475569 · trim #c9a25e
+  accessory "Lion Crest" ... brass lion emblem #f59e0b · glow #fde68a
+  shield ................... Kael's off-hand kite shield: rim #c8d2e0, shade #8996a8,
+                             cloak-red field #7f1d1d, brass boss #c9a25e
+
+Because the weapon, the plate and the crest are added later, the base body carries NO
+warm-bright element: the brightest things on the figure are the brass trim (#c9a25e) and
+the gambeson highlight (#e2e8f0). Everything else stays cold steel / crimson / leather.
+
+=====================================================================
+2. NON-NEGOTIABLE STYLE RULES
+=====================================================================
+- True pixel art on an integer pixel grid. NO anti-aliasing, NO gradients, NO blur,
+  NO noise/dithering textures, NO soft glow, NO sub-pixel detail. Flat shapes, hard edges.
+- 4 stepped tones per material: highlight / base / shade / deep. No more.
+- 1 px ink outline #090b10 around the complete outer silhouette, uniform weight.
+  Interior lines (belt, tunic seams, hood edge) use the material's deep tone, never ink.
+- ONE light source: top-left at ~45 degrees.
+    * 1 px rim light on every edge facing the top-left (base colour x1.5-1.6)
+    * right flank / off-hand side / lower-right falls into shade
+    * dark AO creases (deep tone) under the chin, under the hood brow, under the
+      cloak collar and under the belt
+    * a baked GROUND SHADOW: a flattened dark oval to the LOWER-RIGHT under the feet
+      (e.g. rgba(9,11,16,0.35)), composited UNDER the ink outline, inside the canvas —
+      heroes, monsters and landmarks only: item icons have NO ground shadow (section 8)
+- No pure white (#ffffff) and no pure black. Brightest value is #f1f5f9, darkest #090b10.
+  Where a palette below lists #ffffff, use #f1f5f9 instead.
+- These rules hold for EVERY subject in every round: heroes, monsters, landmarks (gates,
+  exit tiles), item icons, world props and battle backdrops. A landmark is a building /
+  terrain sprite: no living figure inside it, no sky, no backdrop. A monster is a creature
+  sprite: no ground plane, no arena. An item icon is a flat inventory object in its own
+  32 x 32 canvas — no ground shadow, no floor, no frame (section 8). A world prop is one
+  small terrain object on a transparent 64 x 72 canvas (section 10). A battle backdrop is
+  the ONE exception to the transparency rule: a full-bleed opaque scene plate (section 9).
+- Background fully transparent (alpha 0) — battle backdrops excepted (opaque plate). No
+  ground plane, no scenery, no frame, no border, no fake checkerboard, no text, no labels,
+  no signature, no watermark. ONE subject per file — a backdrop is one whole scene.
+- HERO ROUNDS (1 and 2) ARE BASE BODIES — see section 2B: hands empty, nothing held, no
+  weapon, no shield, no armour piece, no emblem, no glow, no spell specks, no swing arc.
+  The game layers the equipped gear on top of your body, so never bake it in.
+- ROUND 1 (Kael) only: no invented extras — no wings, no extra capes, no glowing eyes.
+  The face under the hood is a shadowed opening with two eye pixels only. The figure fills
+  the height described below — do not shrink or upscale it to fill the canvas.
+
+=====================================================================
+2B. HAND ANCHOR CONTRACT — EMPTY HANDS AT FIXED PIXELS (every hero)
+=====================================================================
+The game draws the equipped weapon, the armour plate, the emblem and the shield ON TOP of
+your body and pins them to two anchor pixels, so the body MUST put an EMPTY hand on both
+anchors in every frame:
+  - WEAPON HAND = the hand on the VIEWER'S RIGHT in the world down / up frames and in all
+    four battle poses; the LEADING hand in the right-facing profile (mirrored for left).
+  - OFF-HAND = the other hand — the shield sits on it, and the world down / up views hide
+    it completely, so draw it normally but expect it to be covered.
+  - Hands are empty: a small relaxed fist or open hand, 3-4 px, skin or leather glove.
+    NEVER a grip on a hilt, shaft, bow or string, never a pointing finger, never a held
+    object of any kind.
+  - The arm hangs or reaches along the pose so the FIST CENTRE lands on the anchor pixel
+    (+-1 px). Both arms stay OUTSIDE the torso: never crossed in front of the chest, never
+    tucked behind the back, never raised across the face.
+  - Frame 1 of the world sprite is the 1 px bob: every anchor on frame 1 sits 1 px HIGHER.
+  - The chest stays a plain, flat-shaded surface (the equipped armour is laid over it):
+    no emblem, no sash across the chest, no hair falling over it.
+ANCHOR PIXELS — the CENTRE of the fist, (x, y) inside the canvas:
+
+  WORLD  48 x 60                    weapon hand      off-hand (shield)
+    down  (facing the viewer)         (35, 40)          (13, 39)
+    up    (back view)                 (35, 40)          (13, 39)
+    right (profile, facing RIGHT)     (34, 34)          (16, 38)
+    left  (= right mirrored)          (13, 34)          (31, 38)
+  BATTLE 66 x 78  (rear view)       weapon hand      off-hand (shield)
+    idle   (standing)                 (50, 44)          (18, 49)
+    attack (lunge forward-left)       (45, 39)          (21, 46)
+    cast   (arms raised)              (48, 36)          (19, 47)
+    hit    (recoil, leaning back)     (42, 50)          (13, 51)
+
+These numbers are the same for ALL SIX heroes — the party shares one body skeleton.
+
+=====================================================================
+3. ROUND 1 — FILES TO DELIVER: KAEL (PNG-32 with alpha, exact pixel sizes)
+=====================================================================
+A) WORLD SPRITE — canvas 48 x 60 per frame. Character centre x = 24, boots rest on
+   y = 56 (4 px of empty floor below the feet), figure ~44-48 px tall from hood top
+   to sole. 8 files: four facings x two walk frames.
+     dir_hero_kael_down_0.png    dir_hero_kael_down_1.png     (facing the viewer)
+     dir_hero_kael_up_0.png      dir_hero_kael_up_1.png       (back view, cloak covers the torso)
+     dir_hero_kael_right_0.png   dir_hero_kael_right_1.png    (profile, facing RIGHT)
+     dir_hero_kael_left_0.png    dir_hero_kael_left_1.png     (= the two right files mirrored
+                                                                horizontally, pixel-exact)
+   Rules:
+   - Frame 0 and frame 1 are the SAME drawing: frame 1 differs only by a 1 px vertical bob
+     and a 2-3 px leg stride. Never redesign between frames.
+   - Hooded head, front view: a 16 px wide hood with a shadowed face opening.
+   - BASE BODY, hands empty on the section 2B anchors — nothing held, no shield, no plate:
+   - down : both arms hang relaxed at the sides, empty fists on (35, 40) and (13, 39).
+   - right: the leading arm swings forward, empty fist on (34, 34); the off arm trails back.
+   - up   : the cloak covers the torso; both empty fists hang at the sides on (35, 40)/(13, 39).
+
+B) BATTLE SPRITE (REAR view — the hero seen from behind, facing the enemies) —
+   canvas 66 x 78 per pose. Centre x = 33, boots rest on y = 72. 4 files:
+     hero_kael.png          idle  : standing, cloak hanging, arms relaxed, empty fists on
+                                    (50, 44) and (18, 49)
+     hero_kael_attack.png   attack: a forward lunge with the torso twisted to the left, the
+                                    weapon arm reaching out and up, empty fist on (45, 39),
+                                    cloak billowing — the BODY action only: no weapon, no
+                                    swing arc, no trail
+     hero_kael_cast.png     cast  : both arms raised, the weapon hand high on (48, 36), the
+                                    free hand open on (19, 47) — no specks, no glow
+                                    (the game adds the light)
+     hero_kael_hit.png      hit   : recoil, torso leaning back, cloak flared, arms flung wide,
+                                    empty fists on (42, 50) and (13, 51)
+   All four poses are the same person, same proportions, same colours as the world sprite.
+
+C) BUST / PORTRAIT — canvas 90 x 90:
+     hero_kael_bust.png
+   Do NOT draw new art: this is the 30 x 30 top-centre block of dir_hero_kael_down_0.png
+   (source columns 9-38, rows 0-29) scaled x3 with nearest-neighbour. It is the base body —
+   hood, shoulders and cloak; nothing held appears in this crop.
+   If your tool cannot crop, deliver down_0 and say so — we will crop it.
+
+SCALE FALLBACK: if your image tool cannot output the exact small canvases, output at an exact
+INTEGER multiple (x4: world 192 x 240, battle 264 x 312, bust 360 x 360) with hard pixels and
+NO smoothing, and state the scale factor. Never deliver a non-integer scale.
+
+=====================================================================
+4. ROUND 1 DELIVERY CHECKLIST (self-check before handing over Kael)
+=====================================================================
+- [ ] 13 files, names exactly as listed, PNG with transparent background
+- [ ] every canvas exactly the size above (or a clearly stated integer multiple)
+- [ ] 1 px ink outline #090b10 around the whole silhouette on every frame
+- [ ] no anti-aliasing, no gradients, no blur, no baked checkerboard, no text
+- [ ] only the hexes from section 1 (plus their multiplied shades/highlights)
+- [ ] top-left light: rim on upper-left edges, shade lower-right, ground shadow baked
+      lower-right under the feet
+- [ ] world frame 0 and frame 1 identical except the 1 px bob / leg stride
+- [ ] at 100% zoom the sprite reads immediately as: hooded knight, crimson cloak,
+      steel gambeson, brass trim, EMPTY HANDS — and nothing held
+- [ ] BASE BODY: no weapon, no shield, no breastplate, no pauldrons, no gorget, no emblem,
+      no glow, no specks, no swing arc anywhere in the 13 files
+- [ ] the weapon-hand fist centre sits on its section 2B anchor pixel (+-1 px) in every
+      frame; the off-hand fist sits on the off-hand anchor; frame 1 anchors are 1 px higher
+- [ ] bust is the exact x3 crop of the down frame, not a redraw
+
+=====================================================================
+5. ROUND 2 — THE OTHER FIVE HEROES (13 files per hero)
+=====================================================================
+Send this section only AFTER Kael is approved. Same canvases, same file pattern and same
+rules as Kael — replace <id> with the hero's id (lyra · torin · vesper · soren · bram):
+  dir_hero_<id>_down_0.png  dir_hero_<id>_down_1.png     (48 x 60, facing the viewer)
+  dir_hero_<id>_up_0.png    dir_hero_<id>_up_1.png       (48 x 60, back view)
+  dir_hero_<id>_right_0.png dir_hero_<id>_right_1.png    (48 x 60, profile facing RIGHT)
+  dir_hero_<id>_left_0.png  dir_hero_<id>_left_1.png     (= the two right files mirrored)
+  hero_<id>.png  hero_<id>_attack.png  hero_<id>_cast.png  hero_<id>_hit.png  (66 x 78, REAR view)
+  hero_<id>_bust.png                                      (90 x 90 = the x3 crop of the down frame)
+Shared rules (all five, and Kael):
+- BASE BODY ONLY — the same contract as Kael: empty hands, nothing held, no weapon, no
+  shield, no armour pieces, no emblem, no glow, no specks. Each hero block lists their gear
+  under "gear reference — DO NOT DRAW (the game layers it)".
+- Same skin as Kael: #d8b499, shade #a98268. Same proportions, same foot line (boots on
+  y 56 of the world canvas, y 72 of the battle canvas, centre x 24 / x 33) and the SAME
+  section 2B anchor pixels for the two empty fists — all six heroes share one skeleton.
+- hood UP   (Kael, Vesper, Soren): a 16 px wide hood, face opening in shadow, two eye pixels
+  only; the hair hex is a 1-2 px sliver under the hood edge.
+- hood DOWN (Lyra, Torin, Bram): bare head, hair drawn in the hair hex + highlight.
+- Base outfit = the class silhouette in the hero's own tunic + cloak hexes: a long robe for
+  Lyra, the ragged shoulder mantle for Torin, the half-cloak for Vesper, the long back cloak
+  for Bram. No invented extras (no wings, no pets, no glow).
+- A long robe hides the legs: frame 1 of the world sprite then differs by the 1 px bob plus a
+  2-3 px HEM SWAY instead of a leg stride.
+- The chest stays a plain flat surface — the game lays the equipped armour over it.
+
+----- LYRA — Arcanist (staff mage) — hood DOWN -----
+Build: slender, long robe to the ankles (no visible legs), long silver hair.
+  hair ................ #cbd5e1   highlight #e2e8f0
+  cloak / mantle ...... #4c1d3d   (same multiply rule: hi ~x1.3, shade ~x0.56)
+  robe (base outfit) .. #6b7280   shade #374151   — the long robe IS her base outfit
+  accent .............. #d4af63   (clasp, belt buckle)
+  gear reference — DO NOT DRAW: weapon "Storm Rod" (shaft #6b4f35, orb #a78bfa, glow
+    #e9d5ff, slate cage #374151) · armor "Ember Vestment" (base #991b1b light #dc2626
+    dark #450a0a trim #f59e0b) · accessory "Silver Harp charm" (#e5e7eb, glow #f8fafc)
+  down : both arms relaxed at the sides, empty hands on (35, 40) and (13, 39); hem pooled.
+  right: leading empty fist forward on (34, 34); hem trailing behind.
+  up   : silver hair over the mantle, both empty fists at the sides on (35, 40)/(13, 39).
+  battle: rear view, arms relaxed; attack = a forward lunge with the torso twisted left, the
+          weapon arm reaching out and up, empty fist on (45, 39); cast = both arms raised,
+          weapon hand high on (48, 36), free hand open on (19, 47) — no specks, no glow;
+          hit = torso leaning back, hair and robe flaring, fists on (42, 50) / (13, 51).
+
+----- TORIN — Bruiser (heavy blade) — hood DOWN -----
+Build: broad and heavy — the widest shoulders of the six.
+  hair ................ #785a3a   highlight #a37d52   (short cropped)
+  cloak ............... #2d4034   (short ragged shoulder mantle)
+  tunic (base outfit) . #8b949e   shade #464f5a
+  accent .............. #b88940
+  gear reference — DO NOT DRAW: weapon "Glacier Blade" greatsword (blade #bae6fd, edge
+    #e0f2fe, grip #1e3a5f, guard #94a3b8) · armor "Glacial Mail" (base #7d93a8 light
+    #bae6fd dark #334155 trim #e0f2fe) · no accessory in his kit (any hero can wear one —
+    the game draws it)
+  down : both arms relaxed at the sides, empty fists on (35, 40) and (13, 39).
+  right: leading empty fist forward on (34, 34), off arm back at the hip.
+  up   : the back of the mantle, both empty fists at the sides.
+  battle: rear view, arms relaxed; attack = a wide body lunge with a torso twist, weapon fist
+          on (45, 39) — the swing trail is drawn by the game, do NOT bake an arc;
+          cast = the weapon fist raised high on (48, 36); hit = staggered back, fists on
+          (42, 50) / (13, 51).
+
+----- VESPER — Tactician (dual dagger) — hood UP -----
+Build: lean and compact, short half-cloak.
+  hair ................ #1f2430   highlight #3f495c   (a sliver under the hood edge)
+  cloak ............... #1e3a42
+  tunic (base outfit) . #5c6670   shade #2f3640
+  accent .............. #94a3b8
+  gear reference — DO NOT DRAW: weapon "Viper Dagger x2" (blade #4ade80, edge #bbf7d0,
+    grip #14532d, guard #166534) · armor "Scout Brigandine" (base #7c5a3a light #a8845c
+    dark #3f2d1e trim #c9a25e) · accessory "Volt Ring" (#fde047, spark #fef9c3)
+  down : both arms low and relaxed, empty hands on (35, 40) and (13, 39); hood shadow, two
+         eye pixels.
+  right: leading empty fist forward on (34, 34), off hand at the hip.
+  up   : the back of the hood, both empty fists at the sides.
+  battle: rear view, arms relaxed; attack = a low body lunge, both fists forward, weapon fist
+          on (45, 39); cast = both forearms lifted, fists on (48, 36) / (19, 47) — no spark;
+          hit = side recoil, hood flared, fists on (42, 50) / (13, 51).
+
+----- SOREN — Sage Archer (bow) — hood UP -----
+Build: lean and tall.
+  hair ................ #3d2f28   highlight #614c41   (a sliver under the hood edge)
+  cloak ............... #273549
+  tunic (base outfit) . #7a8694   shade #434c59
+  accent .............. #c9a25e
+  gear reference — DO NOT DRAW: weapon "Gale Bow" + nocked arrow (limb #8c6239, string
+    #cbd5e1, arrow #cbd5e1, head / fletching #bef264) · no armor and no accessory in his kit
+    (any hero can wear one — the game draws it)
+  down : arms relaxed, empty hands on (35, 40) and (13, 39) — nothing held, no quiver.
+  right: leading empty fist forward on (34, 34), off arm back.
+  up   : the back of the hood and cloak, both empty fists at the sides — no quiver, no limb.
+  battle: rear view, arms relaxed; attack = a body lunge with the torso twist, the leading
+          arm reaching out, empty fist on (45, 39); cast = the weapon arm raised high on
+          (48, 36), free hand open on (19, 47) — no specks; hit = arms flung down and wide,
+          fists on (42, 50) / (13, 51).
+
+----- BRAM — Sentinel (spear knight) — hood DOWN -----
+Build: tall and broad — the biggest of the six.
+  hair ................ #5b6470   highlight #8b95a3   (short cropped)
+  cloak ............... #5c1d24   (long back cloak)
+  tunic (base outfit) . #9aa3ad   shade #454d59
+  accent .............. #c2934c
+  gear reference — DO NOT DRAW: weapon "Sunlit Spear" (blade #fcd34d, edge #fef3c7, shaft
+    #78573a) · no armor and no accessory in his kit (any hero can wear one — the game draws it)
+  down : both arms relaxed at the sides, empty fists on (35, 40) and (13, 39).
+  right: leading empty fist forward on (34, 34), both arms swinging with the stride.
+  up   : the long back cloak, both empty fists at the sides.
+  battle: rear view, arms relaxed; attack = a straight body thrust with the torso twist,
+          weapon fist on (45, 39) — the motion is drawn by the game; cast = the free fist
+          raised on (48, 36); hit = recoil, cloak flared, fists on (42, 50) / (13, 51).
+
+ROUND 2 CHECKLIST (per hero — 13 files each, 65 files total)
+- [ ] the 8 world + 4 battle + 1 bust file names exactly as above for <id>
+- [ ] same proportions / foot line / skin / anchor pixels as Kael — the six read as ONE party
+- [ ] every hex comes from that hero's own block (no other hero's colours, no new hue)
+- [ ] BASE BODY: hands empty on the section 2B anchors — no weapon, no shield, no armour
+      piece, no emblem, no glow, no specks
+- [ ] bust is the exact x3 crop of the down frame, not a redraw
+- [ ] frame 0 and frame 1 identical except the 1 px bob + stride / hem sway
+
+=====================================================================
+6. ROUND 3 — MONSTERS (6 species)
+=====================================================================
+The monsters are the ENEMY side of the battle screen, so they FACE THE CAMERA (front view).
+The catchable ones can also join the party as the 5th unit — the hero side sees them from
+behind (an optional back view, listed below). Same rules as the heroes: 1 px ink outline
+#090b10 around the silhouette (never around the cast shadow), 4 stepped tones per material,
+ONE light source top-left ~45°, baked ground shadow to the lower-right under the art,
+transparent background. No arena, no ground plane, no spell effect baked in.
+
+CANVAS SIZES
+  battle : 84 x 90    every species except the boss
+  boss   : 102 x 108  the Hollow Sovereign only
+  roam   : 48 x 51    the small overworld / instance sprite (42 x 45 art in a 3 px pad)
+Placement inside the canvas: the creature is centred on x = 42 (84-wide) or x = 51 (102-wide),
+its base / feet rest on y = 84 (84x90) or y = 100 (102x108); the baked ground shadow lies
+just under and to the right of the base, so leave 4-6 px of room on the right and bottom.
+
+FILES PER SPECIES (spriteKey = enemy_slime, enemy_goblin, enemy_drake, enemy_golem,
+enemy_sinistral, mon_wayay) — keep these EXACT names, they are the game's override keys:
+  enemy_slime.png             idle   (battle canvas)
+  enemy_slime_attack.png      attack (the lunge goes forward-LEFT, toward the heroes)
+  enemy_slime_cast.png        optional: casting pose
+  enemy_slime_hit.png         optional: recoil pose
+  dir_enemy_slime_down_0.png  the roam sprite — ONE frame, facing the camera. The game
+                              mirrors it for left/right, darkens it for "up" and bobs it
+                              for frame 1, so those four files are NOT needed.
+BACK VIEWS (optional, only for the heroes' companion unit — the 3 catchable species
+  and the starter):
+  enemy_slime_back.png        rear view, idle   (+ enemy_slime_back_attack.png if you like)
+  mon_wayay_back.png          rear view, idle
+  The boss and the Ossuary Behemoth never join the party — no back views.
+
+----- BLIGHTED CARRION — spriteKey enemy_slime — 84 x 90 — CATCHABLE -----
+A writhing corpse-ooze: a low gooey mound with a protruding ribcage wrapping both flanks,
+an embedded cracked human skull weeping rot tears, one big reaching skeletal claw (near,
+left) and one smaller far claw (right), glowing plague pustules. This is the reference
+creature of the style sheet — check docs/samples/e29-style-sample.html band 10.
+  goo       deep #253022  mid #3b4a2f  wet highlight #55683d  glint #6f8a50 / #8aa862
+            crevices #1a2218  #1d261a
+  bone      mid #bfb397  highlight #e6dec8  shade #7b715c  far side #5c5443
+  eyes      hollow ink sockets, necrotic glow #a3e635, core #d9f99d
+  pustules  #65a30d with a #4d7c0f shade ring and a #d9f99d core
+  attack: the skull and the near claw lunge toward the heroes (skull forward, claw raised).
+
+----- SKELETAL REVENANT — spriteKey enemy_goblin — 84 x 90 — CATCHABLE -----
+A hunched bone soldier in rusted iron and tattered burial rags, wielding a huge notched,
+blood-stained iron cleaver. Bony legs with rusted greaves, a ragged shroud hanging behind
+the torso, an exposed spine and a 4-bar ribcage, a spiked iron pauldron on the right
+shoulder, a grinning skull with a snarling jaw, a bony sword arm on the left.
+  bone      same ramp as the Carrion (#bfb397 / #e6dec8 / #7b715c / #5c5443)
+  rags      #2a2326   lit fold #3d3035
+  rusted iron  pauldron #4a3f3a  spike #8a7568  greaves #2c2a29
+  cleaver   idle blade #7b8490  attack blade #8a94a0  blood notch #7f1d1d
+  eyes      two pale ember pinpricks #f59e0b inside hollow ink sockets
+  attack: the cleaver lifted high and swung across, the hunch dropping ~3 px.
+
+----- BLIGHTWING WRAITH — spriteKey enemy_drake — 84 x 90 — CATCHABLE -----
+A gaunt skeletal wyvern that died mid-flight: two tattered bat-bone wings, a serpentine
+spine and 4-bar ribcage, a whipping skeletal tail, an elongated horned drake skull, a
+2 px storm crackle on the wing membranes.
+  wing membrane #232638   wing struts bone mid   spine #1b1e2b   tail bone shade #7b715c
+  skull bone highlight #e6dec8   eyes #38bdf8   mouth spark #7dd3fc
+  lightning veins #a5f3fc — 2x2 px specks / 2-3 px zigzag lines only, never a glow
+  attack: the wings sweep back and up (~6 px higher), the skull snaps forward, a small
+  #7dd3fc arc between the horns (1-2 px wide).
+
+----- OSSUARY BEHEMOTH — spriteKey enemy_golem — 84 x 90 — NOT catchable -----
+A towering stitched-bone-and-frost-iron colossus — a crypt's worth of bones in one frame.
+Wide, heavy, slow: massive iron-and-bone legs, a hunched ribcage torso with a caged stolen
+frost-soul core behind bone rib bars, jagged ice-bone shoulders, a horned skull-helm sunken
+between them, colossal chained fists. "It does not pursue; it simply arrives."
+  iron legs / torso  #3b4757  /  #25303f    knee bones #7b715c
+  cage cavity #0c1929   frost-soul core #0284c7 -> #7dd3fc -> core spark #f1f5f9
+  rib bars bone mid #bfb397   skull-helm bone highlight #e6dec8   eyes #38bdf8
+  fists #4b5a6e with bone knuckles #bfb397
+  attack: the left fist slams forward-left, the core flares one step brighter.
+
+----- HOLLOW SOVEREIGN — spriteKey enemy_sinistral — BOSS 102 x 108 — NOT catchable -----
+The final boss: a crowned dread-lich in blackened gothic plate under a ragged crimson
+mantle, cathedral-spire pauldrons, a hollow crowned helm with a pitch face void and two
+burning eyes, a rib-cuirass over a glowing cursed core heart, and a colossal notched
+cursed greatsword. "It wears the Peak's silence like a mantle."
+  mantle            deep #290c14   inner #4c111e
+  gothic plate      #1e2430   cuirass cavity #0f131a   rib bars #64748b (top rib brass #c9a25e)
+  cursed core heart #991b1b -> #f97316 -> #fef08a   (3 stepped rings, 6x6 px at most)
+  pauldrons         #333c4d with brass #c9a25e ridges
+  dread-helm        #272f3d   face void #050608   burning eyes #ef4444 with #fef08a pinpricks
+  greatsword        idle blade #64748b   attack blade #94a3b8   blood #b91c1c / #ef4444
+                    guard brass #c9a25e
+  halo: three pale miniature skulls (bone highlight) orbit behind the shoulders on a
+  ring of single brass pixels (#c9a25e at ~70 % alpha) — a DOTTED pixel ring, never a
+  stroked arc, never a soft glow.
+  attack: the greatsword sweeps across, the helm lifts ~4 px, the halo skulls rise with it.
+
+----- WAYAY — spriteKey mon_wayay — 84 x 90 — the starter companion (never an enemy) -----
+A floating blue spirit caught between the world as it appears and the world as it is: a
+water-blob body with a drifting tail wisp, a droplet crest, a violet phantom core glowing
+through the belly, two big ink eyes. "Blows that should land sometimes find nothing at all."
+  body #38bdf8   shade #0284c7   belly #7dd3fc   highlight #bae6fd
+  tail wisp #1d4ed8 / #3b82f6   crest droplet #e0f2fe
+  phantom core #c084fc -> #e9d5ff -> #f1f5f9 (no pure white)
+  eyes: ink sockets, pupils #a5f3fc (idle) / #f0abfc (attack)
+  aura: a 1-2 px violet rim (#a78bfa at ~30 % alpha) hugging the top-left of the blob —
+  no radial glow, no blur, no halo disc.
+  attack: a needle of water (#bae6fd, #e0f2fe) stabs toward the heroes;
+  cast: violet specks (#c084fc, 1-2 px) above the crest.
+  BACK view (hero-side companion view): a ridge down the back, side fins (#1e40af), the
+  core glowing through, a curled back-of-crest fin (#60a5fa).
+
+ROUND 3 CHECKLIST (per species)
+- [ ] battle canvas 84 x 90 (boss 102 x 108), roam canvas 48 x 51, exact file names
+- [ ] creature FRONT-FACING and centred on x = 42 / 51, base on y = 84 / 100
+- [ ] idle and attack are the SAME creature, same palette, same footprint
+- [ ] top-left light: lit crown / left flank, right flank + belly in shade, AO crevices
+- [ ] ground shadow baked to the lower-right, flat alpha, under the ink outline
+- [ ] palette only from that species' block; no glow, no spell effect, no arena
+
+=====================================================================
+7. ROUND 4 — INSTANCE ENTRANCES (3 overworld gates + 3 exit tiles)
+=====================================================================
+The overworld shows three landmark GATES — the portals into the instance maps — and every
+instance map has one 60 x 60 EXIT tile set into the ground. A gate is blitted at a FIXED
+anchor, so canvas size and anchor pixel are part of the contract: the game pins (ax, ay) to
+the portal's ground point on the map and scales the sprite so today's footprint stays.
+
+CANVAS + ANCHOR (ax, ay = the pixel inside the sprite that lands on the portal ground point)
+  gate V  Elcid Village     100 x 96    anchor (50, 68)   art starts at row 4
+  gate G  Whispering Woods  104 x 88    anchor (52, 62)   art starts at row 4
+  gate D  Sinistral Peak    104 x 80    anchor (52, 56)   art starts at row 5
+  exit tile                  60 x 60    full-bleed opaque ground tile (no transparency)
+Frames: TWO per gate (0 and 1) — the SAME drawing; only the warm lights step one tone
+brighter in frame 1 (the game alternates them for the flicker). One frame per exit tile is
+enough (frame 1 = the same tile with its glow one tone brighter, optional).
+Ground shadow: a flat dark ellipse rgba(6, 9, 13, ~0.5) under the art, drawn under the ink
+outline, at  V: centre (50, 86) rx 44 ry 9 · G: centre (52, 69) rx 50 ry 15 · D: centre (52, 63) rx 48 ry 13.
+LIVE MOTION IS NOT BAKED: the game animates it at these anchors, so keep those spots of the
+art clean (a chimney top, an open pocket of air, an empty bowl):
+  V: chimney smoke rises from (57, 10)  — chimney top at about x 50-56, rows 12-25
+  G: two wisps drift at (28, 53) and (75, 48) — open air inside the arch / under the canopy
+  D: flames sit in the twin brazier bowls at (24, 50) and (80, 50) — bowls at rows 50-59
+
+FILES
+  gate_village_0.png   gate_village_1.png     (V — Elcid Village)
+  gate_woods_0.png     gate_woods_1.png       (G — Whispering Woods)
+  gate_peak_0.png      gate_peak_1.png        (D — Sinistral Peak)
+  exit_village_0.png   exit_woods_0.png   exit_dungeon_0.png   (60 x 60 ground tiles)
+
+----- V — ELCID VILLAGE — 100 x 96, anchor (50, 68) -----
+A steep-roofed gothic hamlet behind a crenellated wall. Three cottages: one tall spired
+house at the back (ridge around row 19, walls ~24 px, steep slate roof ~22 px) and two
+smaller cottages in front at the left and right. Roof slate rows #2f3e54 / #232e40, a
+shingle row every 3rd row, the right flap in shade (rgba(8,11,16,0.30)); eave shadow
+#1b222d. Wall #4d5561 lit on the left, right third #363d47, 2 px lit edge #5b6470; oak
+beams #2a211c / #221b17; stone plinth #2c333e with a lit stub #3b4450.
+Warm leaded windows (two per house, ~4x5 px): frame #1a1f28, glass #fbbf24 in frame 0
+-> #fcd34d in frame 1, 2 px top highlight #fde68a -> #fef3c7, a 1 px dark mullion #3a2b12.
+Chimney at x 50-56, rows 12-25: #3a424e with a lit edge #48525f and a cap #4e5967 (the
+smoke is the live overlay). A brass peak cap #c9a25e with a #e7c87f glint sits over the
+tall ridge (~rows 4-7). Arched door #120e0b / #2b1d16 on the left cottage.
+A crenellated perimeter wall across the front (~rows 65-76): #363f4d, top lit #4a5462,
+base #222a35, merlons every 12 px, a few hard stone flecks. Set into it, centred on the
+anchor: an iron gate arch — opening #0f141c, 4 vertical bars #3f4756, a small lintel
+crest #5b6675. Two gatepost lanterns at x 37 and x 63 (~rows 59-66): housing #1b2230,
+lamp #fbbf24 (frame 0) -> #fcd34d (frame 1), core #fde68a -> #fef3c7; their halo is a
+HARD-EDGED flat disc of alpha (~15 %), max 7 px radius — no radial gradient.
+
+----- G — WHISPERING WOODS — 104 x 88, anchor (52, 62) -----
+An overgrown mossy gothic arch under gnarled oaks. Two trunks behind the canopy at about
+x 22 and x 75 (rows 38-68): #2b2119 with a #3a2c20 lit edge, roots flaring at the base
+(~rows 65-68). Canopy: three overlapping clumps centred around (25, 38), (79, 38) and the
+crown at (52, 26) — deep #152219, mid #1e3327 nudged 4 px down, lit #2c4637 on the upper-
+left of each clump, then hard 1-2 px leaf flecks #3d5c48 (light) and #16241a (deep).
+The arch: outer radius 20 px, a semicircular head springing at row 43, legs down to row 68
+— stone #525e66 with a lit left edge #66737c and shaded right #39434b, course ticks every
+8 rows (#3c464e left leg, #39434b right leg), moss flecks #3f5a45. Dark passage inside: an
+11 px radius opening #0e1b22, a floor shadow #0a1218 at the bottom, right jamb inner edge
+#1b2830. Hanging vines from the arch head at x -18, -8, +8, +17 from the anchor: #2e4a36
+with #3f5f45 tops, 11-19 px long. The two wisps (live) drift in the open air of the arch.
+
+----- D — SINISTRAL PEAK — 104 x 80, anchor (52, 56) -----
+A crypt gate carved into the obsidian cliffside. Obsidian massif filling the canvas from
+row 5 to row 62: a stepped, slightly sinuous silhouette that is ~36 px wide at the very
+top and opens to the full width at the base — body rows alternate #262d38 / #2c3542 every
+9 rows, lit left facet #3a4453 (3 px), shaded right #1a2029 (3 px), a horizontal crack
+line #1f2630 every 17 rows, sparse flecks #333d4b.
+Carved gothic facade rising to a gable apex at (52, 11), shoulders 24 px half-width from
+row 32 down: wall #4a5361 / #444d5a alternating every 7 rows with strata lines #39424e,
+lit left edge #5c6776, shade right #333c48, flecks #5c6776. Gable finial — the very top
+of the art, rows 5-11: a 3 px column #5c6776 with a 5 px cap #6b7887.
+Pointed-arch gate centred on the anchor: rim #2b333d (1 px), opening pitch #080a0f,
+keystone #6b7887 / #8a98a6 just above the arch, an iron portcullis of 4 bars #3f4756
+with a crossbar #39424e (top edge #4b5563).
+Twin ritual braziers at x 24 and x 80: tapered bowls rows 50-59 (#465162 rim, #2c3340
+body, #3d4959 lit left edge) on two legs #20262f at rows 60-63. The FLAMES are live
+overlays — leave the bowls empty.
+
+----- EXIT TILES — 60 x 60 each, full-bleed opaque ground tiles -----
+  exit_village_0.png  —  a cobblestone lane with a brass portal arch
+  exit_woods_0.png    —  a mossy forest floor with a cyan portal arch
+  exit_dungeon_0.png  —  moonlit flagstones with an open flight of exit stairs
+The cobble / moss / flagstone pattern fills the whole 60 x 60 tile edge to edge (the tile
+sits in the ground atlas and must line up with the map's own floor tile), and the entrance
+marker sits in the middle with its base on the tile's lower third.
+  exit_village_0.png: base #2b333d; offset cobble courses (12 px stones, odd rows shifted
+  6 px) in #4c5b6e / #3d4a5c / #333f4f with a 2 px top-left highlight
+  rgba(155,182,210,0.18). Centred at (30, 28): a brass-and-stone arch — lintel 27x6
+  (#20262f with a 2 px brass #d4a856 top edge), two 4 px posts (#242b35, brass caps
+  #d4a856, a 1 px brass sheen on the left post), a glowing doorway 14x21 (core #fde68a ->
+  #ffffff in frame 1; use #f1f5f9), a pitch threshold #12161d under the posts and a
+  33x3 step slab #2c333e with a 1 px brass line (~60 % alpha).
+  exit_woods_0.png: base #22301f, ~26 hard 4x2 moss patches #2b3d29 / #19241a, a mossy
+  slate path of 11x10 tiles every 14 px (#3a4a3f / #33413a with rgba(126,168,130,0.18)
+  top-left glints), then the same arch marker re-coloured cold: lintel/posts #20262f /
+  #242b35, metal #6fb3c9, glow #7dd3fc, core #bae6fd.
+  exit_dungeon_0.png: base #252d39, 12 px flagstones #2b3441 / #262f3b with
+  rgba(130,152,178,0.14) top-left glints; four moonlit steps going up the tile (48 px
+  wide slabs every 13 px from row 9: #4b5563 / #3b4454 alternating, 2 px top edge #64748b,
+  8 px shaded right end #2c3542, a 4x6 glint on the left end #64748b -> #93c5fd in
+  frame 1), a baseline shadow bar #151a22 at row 58 and a flat moonlit blue haze
+  (#93c5fd at 10-16 % alpha) over the stairs; top edge #7d9cc4 -> #bfdbfe in frame 1.
+  No brass here — the dungeon exit is cold blue.
+
+ROUND 4 CHECKLIST
+- [ ] canvases 100x96 / 104x88 / 104x80 and 60x60, exact file names
+- [ ] the portal opening's ground point sits exactly on the anchor (ax, ay) of that gate
+- [ ] gate frame 1 = frame 0 with the warm lights one tone brighter, nothing else moved
+- [ ] the live-overlay spots (chimney top, wisp air, brazier bowls) are left clear
+- [ ] a gate has a transparent background around the art; an exit tile is fully opaque
+- [ ] 1 px ink outline around the outer silhouette (buildings, arches, trunks, canopy)
+- [ ] top-left light on every roof / wall / stone; ground shadow baked under the art
+
+=====================================================================
+8. ROUND 5 — ITEMS (10 bag items + 17 gear pieces = 27 icons)
+=====================================================================
+The Global Bag lists every item as one row: the icon sits on the dark iron modal
+panel (#14171d) beside the item's name, and the shop / party gear pickers reuse the
+same icons. That dark panel is the background an icon must read against — the ink
+outline melts into it, so every object needs a lit top-left rim and a brightest-tone
+body that separates it from #14171d.
+
+CANVAS — every icon is ONE file, 32 x 32, PNG-32, transparent background:
+  - the object INCLUDING its 1 px ink outline sits inside a 24 x 24 safe box —
+    columns 4-27, rows 4-27 — centred on (16, 16); at least 4 px of empty
+    transparent margin on every side, nothing touches the canvas edge
+  - NO ground shadow, NO floor, NO frame, NO backing plate, NO slot border —
+    the bag row draws its own slot (item icons are the one exception to the
+    section 2 cast-shadow rule)
+  - 1 px ink outline #090b10 around the whole outer silhouette; interior lines
+    use the material's deep tone
+  - 4 stepped tones per material; ONE light source top-left ~45 degrees; a 1 px
+    rim highlight on the top-left edge of every shape
+  - thick shapes: no stroke thinner than 3 px, except a 1-2 px detail that
+    carries the identity (a gem facet, a fish eye, a spark)
+  - ONE object per icon (one herb sprig, one vial, one log, one blade) — not a
+    pile, not a stack, no quantity pips
+  - no text, letters, numbers, runes that read as writing, no watermark; no soft
+    glow, no radial halo, no gradient, no anti-aliasing, no noise
+  - no pure white (#ffffff -> #f1f5f9 where a palette says white), no pure black
+  - palette from that item's own block below; the block's first hex is the `color`
+    the bag tints the item NAME with, so the icon must live in that hex family
+
+PER-CATEGORY POSE (so a list of icons reads as one family):
+  consumable  herb: upright sprig, stem down, leaves up; vial / ration: upright,
+              stopper or seal at the top
+  resource    upright chunk / bead / log / fish — the whole object inside the box
+  weapon      on the DIAGONAL: grip at the LOWER-LEFT, tip / head at the
+              UPPER-RIGHT (bow: wooden limb curving on the LEFT, string on the
+              RIGHT, arrow nocked pointing upper-right)
+  armor       FRONT view of the garment alone: collar at the top, waist at the
+              bottom, sleeves folded in — no figure inside
+  accessory   centred medallion: the emblem fills the safe box, no chain and no
+              ribbon hanging out of the box
+
+FILES — item_<id>.png for every key of RPG.Data.ITEMS, gear_<id>.png for every key
+of RPG.Data.GEAR; <id> is the game's own item id — keep it EXACT:
+  item_healing_herb.png   item_mana_tonic.png   item_camp_ration.png
+  item_oak_log.png        item_amber_resin.png  item_copper_ore.png
+  item_rough_gem.png      item_sinistral_crystal.png
+  item_river_trout.png    item_pale_carp.png
+  gear_flame_brand.png    gear_glacier_blade.png      gear_viper_dagger.png
+  gear_storm_staff.png    gear_hunters_bow.png        gear_sunlit_spear.png
+  gear_alchemist_flask.png  gear_valkyrie_halberd.png  gear_eclipse_katana.png
+  gear_knights_plate.png  gear_crimson_robe.png
+  gear_ranger_vest.png    gear_glacial_mail.png
+  gear_silver_charm.png   gear_volt_ring.png
+  gear_lion_crest.png     gear_sinistral_sigil.png
+
+----- BAG ITEMS — the 10 entries of RPG.Data.ITEMS (10 icons) -----
+----- item_healing_herb.png — "Healing Herb" — color #4ade80 -----
+A fresh herb sprig: five broad serrated leaves fanning up from one green stem,
+a single pale bud at the top, a thin leather band tied round the stem base.
+  leaf base #4ade80 · highlight #86efac · shade #22c55e · deep #166534
+  leaf vein #15803d · stem #3f6212 · band #3a2920 · band light #5c4234
+
+----- item_mana_tonic.png — "Mana Tonic" — color #38bdf8 -----
+A round-shouldered glass vial of bright cyan liquor: a cork stopper, a narrow
+neck, a round body ~20 px tall, a 2 px glass shine on the left shoulder, a flat
+1 px meniscus line across the liquid.
+  glass #1e293b · glass rim #94a3b8 · glass shine #bae6fd
+  liquid #38bdf8 · highlight #7dd3fc · shade #0284c7 · deep #075985
+  cork #5c4234 · cork dark #3a2920
+
+----- item_camp_ration.png — "Traveler's Ration" — color #fbbf24 -----
+A cloth-wrapped travel bundle: a cut round loaf standing in a waxed wrap, a
+twine cross-tie, one corner of the cloth turned back over the loaf.
+  bread #fbbf24 · highlight #fde68a · shade #b45309 · deep #78350f
+  cloth #6b6350 · lit fold #8f866c · dark fold #463f33
+  twine #3a2920 · twine light #5c4234
+
+----- item_oak_log.png — "Oak Log" — color #a16207 -----
+A cut oak log at a slight diagonal, one cut end facing the viewer (concentric
+rings), bark along the body, one short branch stub.
+  bark #5c3a1a · lit edge #8a5a2b · deep #2f1d0c
+  cut face #a16207 · rings #7c4a12 · highlight #d19a3f · pith #4a2c10
+
+----- item_amber_resin.png — "Amber Resin" — color #f59e0b -----
+A single teardrop bead of golden resin, broad at the bottom and tapering to a
+point at the top, one dark trapped speck inside, a 2 px hard glint on the
+upper-left.
+  base #f59e0b · highlight #fde68a · glint #fef3c7 · shade #b45309
+  deep #78350f · trapped speck #7c2d12
+
+----- item_copper_ore.png — "Copper Ore" — color #c2703d -----
+A jagged chunk of grey rock split by three thick copper veins, one cut facet on
+the upper-left catching the light, a 2 px copper fleck inside the rock.
+  rock #4b5563 · lit facet #6b7280 · shade #374151 · deep #1f2937
+  copper #c2703d · highlight #ea9a66 · shade #85421f · deep #5c2c12
+
+----- item_rough_gem.png — "Rough Gem" — color #a78bfa -----
+An uncut crystal chunk: a blocky violet stone with three hard facet planes (a
+bright top-left face, a mid face, a dark right face), a 1-2 px pale glint line
+on the top-left facet edge, seated on a small dark granite stub.
+  gem #a78bfa · highlight #ddd6fe · mid #8b5cf6 · shade #7c3aed · deep #4c1d95
+  granite #4b5563 · granite shade #374151
+
+----- item_sinistral_crystal.png — "Sinistral Crystal" — color #38bdf8 -----
+A tall humming pale-blue shard: one long prism leaning slightly, a shorter side
+shard growing out of its base, a 1-2 px #f1f5f9 core glint near the upper facet
+(2 px specks / a 2-3 px zigzag only — never a glow, no rays leaving the stone).
+  base #38bdf8 · mid #7dd3fc · highlight #bae6fd · shade #0284c7
+  deep #1e3a8a · core glint #f1f5f9
+
+----- item_river_trout.png — "River Trout" — color #60a5fa -----
+A plump trout in profile facing LEFT, back arched, tail to the right, a small
+dorsal fin, three hard spot flecks along the flank, an ink eye with a 1 px light
+pinprick, a 1 px gill line.
+  back #2563eb · flank #60a5fa · highlight #93c5fd · belly #bae6fd
+  shade #1d4ed8 · deep #1e3a8a · spots #3b82f6 · fin edge #93c5fd
+  eye ink #090b10 · eye pinprick #f1f5f9
+
+----- item_pale_carp.png — "Pale Carp" — color #e2e8f0 -----
+A ghost-pale carp in profile facing LEFT — rounder and heavier than the trout,
+two long barbels, a tall fan tail, a big dorsal fin, faint scale arcs on the
+flank, a pale blue eye.
+  base #e2e8f0 · highlight #f1f5f9 · shade #94a3b8 · deep #475569
+  fins #cbd5e1 · fin shade #94a3b8 · eye #60a5fa · barbels #cbd5e1
+
+----- GEAR — the 17 entries of RPG.Data.GEAR (17 icons) -----
+Gear icons use the same 32 x 32 canvas and the same rules as the bag items. The
+hexes are EXACTLY the ones the game draws on the hero sprite today (the gear
+layers), so an icon and its worn version match; a "glow" hex becomes the icon's
+hard highlight, never a halo. No hero, no hand, no figure — the object alone.
+
+WEAPONS (the 9 blades / staffs — same diagonal, same weight, one family)
+----- gear_flame_brand.png — "Flame Brand" — ember sword -----
+A straight arming sword on the diagonal: an ember blade with the lighter cutting
+edge along its upper-left side, a brass cross-guard, a wrapped leather grip and a
+flat brass pommel; two 1 px ember flecks inside the blade (no flame leaving it).
+  blade #fb923c · edge #fdba74 · blade shade #ea580c · grip #7c2d12
+  grip light #a84a1c · guard #f59e0b · guard shade #b45309
+
+----- gear_glacier_blade.png — "Glacier Blade" — greatsword -----
+A broad greatsword on the diagonal — the widest blade of the nine: a frost-blue
+blade with a pale edge, a heavy slate cross-guard, an ice-blue wrapped grip, a
+thick pommel, two 1 px rime notches in the cutting edge.
+  blade #bae6fd · edge #e0f2fe · blade shade #7dd3fc · grip #1e3a5f
+  guard #94a3b8 · guard shade #64748b · pommel #e0f2fe
+
+----- gear_viper_dagger.png — "Viper Dagger" — curved dagger -----
+A short curved dagger on the diagonal, the blade hooking toward the upper-left
+tip: a venom-green blade with a pale edge, a dark green guard and grip, one 1 px
+toxin bead inside the curve (still inside the safe box).
+  blade #4ade80 · edge #bbf7d0 · blade shade #16a34a · grip #14532d
+  guard #166534 · guard light #22c55e
+
+----- gear_storm_staff.png — "Storm Rod" — orb staff -----
+A long staff on the diagonal: the wooden shaft rises from the LOWER-LEFT to a
+violet orb cradled in a slate three-prong cage at the UPPER-RIGHT; a 1 px grain
+line down the shaft, the orb lit on its upper-left, two 1-2 px #e9d5ff zigzags
+inside the orb only — never a glow or rays outside the cage.
+  orb #a78bfa · orb glow #e9d5ff · orb shade #7c3aed · shaft #6b4f35
+  shaft light #8c6a48 · shaft deep #3f2d1e · cage #334155 · cage light #475569
+
+----- gear_hunters_bow.png — "Gale Bow" — recurve bow -----
+A recurve bow on the diagonal: the wooden limb curves on the LEFT, the pale
+string stands on the RIGHT, one nocked arrow points to the upper-right — lime
+head and fletching, a dark wood limb with two grip bands, a 1 px wind fleck
+beside the string.
+  limb #8c6239 · limb light #b08050 · limb deep #5c3a1a · string #cbd5e1
+  arrow #cbd5e1 · head + fletching #bef264 · fletching shade #84cc16
+
+----- gear_sunlit_spear.png — "Sunlit Spear" — spear -----
+A long spear on the diagonal, its golden leaf blade at the UPPER-RIGHT with a
+bright edge, a wooden shaft, a brass collar under the blade and a 1 px sun glint
+on the blade's top-left edge.
+  blade #fcd34d · edge #fef3c7 · blade shade #d97706 · shaft #78573a
+  shaft light #9a7250 · shaft deep #3f2d1e · collar #c9a25e
+
+----- gear_alchemist_flask.png — "Aether Censer" — caged censer -----
+A caged censer on the staff diagonal: a short wooden shaft rises from the
+LOWER-LEFT to a teal orb held in a slate three-prong cage at the UPPER-RIGHT;
+2-3 px mist flecks inside the orb only, never outside the cage.
+  orb #5eead4 · glow #ccfbf1 · orb shade #14b8a6 · deep #0f766e
+  shaft #6b4f35 · shaft light #8c6a48 · cage #334155 · cage light #475569
+
+----- gear_valkyrie_halberd.png — "Frost Halberd" — halberd -----
+A northern polearm on the diagonal: a long shaft, a crescent axe blade on the
+upper-left side, a frost spike at the UPPER-RIGHT tip, an ice-blue edge, a small
+back spike at the blade base.
+  blade #e0f2fe · edge #93c5fd · blade shade #60a5fa · shaft #78573a
+  shaft light #9a7250 · shaft deep #3f2d1e
+
+----- gear_eclipse_katana.png — "Eclipse Blade" — katana -----
+A slender curved katana on the diagonal, the blade bowing gently toward the
+upper-left: a deep violet blade with a bright lavender edge, a dark indigo
+wrapped grip, a violet guard, a 1 px glint on the curve.
+  blade #4c1d95 · edge #c4b5fd · blade shade #2e1065 · grip #1e1b4b
+  guard #7c3aed · guard light #a78bfa
+
+ARMOR (4 pieces — front view of the garment alone, no figure inside)
+----- gear_knights_plate.png — "Aegis Plate" — steel cuirass -----
+A steel cuirass seen from the front: broad shoulders, a v-shaped gorget notch at
+the top, a plated chest lit on the left half and shaded on the right, one brass
+band at the waist, a 2 px brass rivet at the centre — no lion, no emblem.
+  base #94a3b8 · light #e2e8f0 · dark #475569 · deep #1e293b
+  trim #c9a25e · trim shade #8c6f3e
+
+----- gear_crimson_robe.png — "Ember Vestment" — robe -----
+A hoodless vestment front: wide sleeves folded to the body, a deep crimson robe
+lit on the left shoulder, a vertical amber trim down the centre, an amber hem
+band, a dark inner collar.
+  base #991b1b · light #dc2626 · highlight #ef4444 · dark #450a0a
+  deep #1f0606 · trim #f59e0b · trim shade #b45309
+
+----- gear_ranger_vest.png — "Scout Brigandine" — leather coat -----
+A sleeveless quilted leather coat seen from the front: a lit left panel, a dark
+centre opening line, a brass buckle at the collar and one at the waist, two
+shoulder straps folded in.
+  base #7c5a3a · light #a8845c · dark #3f2d1e · deep #241810 · trim #c9a25e
+
+----- gear_glacial_mail.png — "Glacial Mail" — chainmail shirt -----
+A chainmail shirt seen from the front: rows of 2 px frost-blue rings on a slate
+body, a lit left half, two horizontal frost engraving lines across the chest, a
+pale trim collar.
+  base #7d93a8 · light #bae6fd · dark #334155 · deep #1e293b · trim #e0f2fe
+
+ACCESSORIES (4 emblems — centred medallion, hard highlight instead of glow)
+----- gear_silver_charm.png — "Silver Harp" — harp charm -----
+A small silver harp from the front: a curved neck on the left, a straight pillar
+on the right, four pale strings between them, a 1 px shine on the top-left of
+the neck.
+  base #e5e7eb · highlight #f8fafc · shade #94a3b8 · deep #475569
+  strings #f1f5f9
+
+----- gear_volt_ring.png — "Volt Ring" — ring -----
+A thick gold ring seen slightly from above (an oval band around a dark hole),
+one flat-top stone set in the upper-left, two 1-2 px pale zigzag sparks on the
+ring only — no glow outside the ring.
+  base #fde047 · highlight #fef9c3 · shade #ca8a04 · deep #854d0e
+  spark #fef9c3 / #f1f5f9 · hole ink #090b10
+
+----- gear_lion_crest.png — "Lion Crest" — heraldic shield -----
+A brass heater shield with a simplified lion face inside: a muzzle, two eye
+pixels, a jaw line, a mane ring of 2 px points, lit from the top-left, the right
+half in brass shade.
+  base #f59e0b · highlight #fde68a · shade #b45309 · deep #78350f
+
+----- gear_sinistral_sigil.png — "Sinistral Sigil" — sigil medallion -----
+A violet sigil medallion: a dark violet ring around a four-point star / slit
+pupil, a bright lavender highlight on the top-left of the ring, a 2 px pale core
+in the pupil — hard pixels, no glow.
+  base #a855f7 · mid #c084fc · highlight #e9d5ff · shade #7c3aed
+  deep #4c1d95 · core #f1f5f9
+
+ROUND 5 CHECKLIST
+- [ ] 27 files, names exactly as listed (item_<id>.png / gear_<id>.png), PNG-32
+      with a transparent background
+- [ ] every canvas exactly 32 x 32 (or a stated integer multiple, x4 = 128 x 128)
+- [ ] the object + its 1 px ink outline sits inside x 4-27 / y 4-27, centred on
+      (16, 16), 4 px clear margin all round
+- [ ] NO ground shadow, NO floor, NO frame, NO backing plate, NO slot border
+- [ ] 1 px ink outline #090b10; 4 tones per material; top-left light; 1 px rim
+      on the top-left edges
+- [ ] no anti-aliasing, no gradient, no soft glow, no noise, no text, no watermark
+- [ ] palette only from that item's block; the icon's main hex sits in the same
+      hex family as the item's `color`
+- [ ] at 100% zoom on a dark panel the icon reads immediately as its name — and
+      the 9 weapons read as one family, the 4 armors as one family
+- [ ] weapons on the diagonal (grip lower-left, tip upper-right); armor front
+      view; accessories a centred medallion; fish facing left
+- [ ] gear icons match the hexes the hero wears (same gearLayers colours)
+
+=====================================================================
+9. ROUND 6 — BATTLE BACKDROPS (3 theme plates)
+=====================================================================
+Every fight in Sinistral Chronicles is staged on ONE of three plates, picked by the
+encounter theme: a moonlit MEADOW clearing, an ice CAVERN, or a ruined blood-red SHRINE.
+The plate is the SCENERY ONLY. The game draws the party, the monsters, the spell VFX, the
+light rays, the drifting motes and the corner vignette ON TOP of it at runtime — none of
+that is painted here. There is no blurred foreground layer any more: the near foliage
+lives in the plate's own top corners.
+
+CANVAS — one OPAQUE PNG per theme, PNG-32, NO transparency anywhere, full bleed:
+  canvas 576 x 294, opaque edge to edge, no border, no frame line, no rounded corners
+  VISIBLE FRAME = the inner rectangle x 48-527, y 32-261 (480 x 230 art px): that is the
+  whole battle stage, shown at exactly 2x on a 960 x 460 stage, so 1 art px = 2 screen px
+  BLEED = the 48 px left and right, the 32 px top and bottom around the frame: the camera
+  zooms in up to 13 % and shakes ~30 px during an attack, so the same scenery must simply
+  continue into the bleed (more sky, more floor — no new objects there, nothing important)
+  and there must be NO seam where the frame edge would be: paint ONE scene across the
+  whole canvas. ALL coordinates below are FRAME coordinates (x 0-479, y 0-229) unless a
+  line says canvas (canvas = frame + 48 in x, + 32 in y).
+
+WHERE THE FIGHTERS STAND — do NOT move this layout, the game places the sprites:
+  horizon line (far scenery ends, arena floor begins) ..... frame row 67
+  ground light pool ....................................... centre (240, 139), r ~170
+  enemy band (three monsters, side by side) .............. x 240-470, feet rows 81-103,
+                                                            heads up to row 35
+  boss head room (one large boss, same spot) ............. x 330-470, rows 15-60
+  hero band (the party, rear view, lower-left) ........... x 20-250, feet rows 157-197,
+                                                            heads up to row 114
+  ⇒ ABOVE frame row 67: paint the scenery (sky, moon / orb, far ridge, the midground
+    trees / stalagmites / pillars, the two top corners).
+    BELOW frame row 67: keep the floor CALM — a flat dark ramp, the light pool, a few
+    sparse ground marks. NO trees, NO pillars, NO foliage and NO bright highlight inside
+    the two fighter bands: those sprites are dark with a 1 px ink outline and must read
+    against the floor.
+
+PIXEL RULES FOR A SCENE PLATE (section 2 holds, with these decisions):
+- flat colour bands with hard edges: the sky is 3-4 horizontal bands of one hue ramp (hard
+  steps), NO dither, NO soft gradient, NO blur, NO glow, NO noise, NO anti-aliasing
+- 4 stepped tones per material; ONE light source (the moon / sun of that theme, upper-
+  centre or upper-right): the left / top-left flank of every tree, rock, pillar and
+  boulder is lit, the right flank and the base fall into shade
+- 1 px ink #090b10 only on the silhouette of the NEAREST layer (midground trees, rocks,
+  pillars, crystal clusters, the top corner foliage). The far ridge is a bare shape with
+  NO outline; the sky has none.
+- no pure #ffffff and no pure #000000 (brightest #f1f5f9, darkest #090b10)
+- no figures, no monsters, no characters, no weapons, no spell effects, no UI, no tactical
+  grid, no text, no labels, no watermark, no signature — scenery only
+- the vignette, the light rays and the drifting motes are added by the game: leave them out
+
+FILES
+  battle_meadow.png    theme "meadow"
+  battle_cavern.png    theme "cavern"
+  battle_shrine.png    theme "shrine"
+
+----- battle_meadow.png — MOONLIT MEADOW CLEARING — 576 x 294 (frame 480 x 230) -----
+A night clearing sunk between pine ridges under a cold moon.
+  sky ramp (frame rows 0-66, 4 hard bands): #070b14 -> #132033 -> #1d2c3e (blend step)
+    -> #243746
+  moon: pale disc #d8e4f0, radius 13 px, centred frame (356, 19) (canvas (404, 51)) —
+    a 3 px terminator shade #94a3b8 on its lower-right, a 1 px rim #f1f5f9 on its
+    upper-left, and two concentric hard rings behind it (#2a3b4c r 26, #1d2c3e r 40) =
+    the moon bloom baked flat — NO fade, NO rays (the game adds its own light rays)
+  far ridge (bare silhouette, NO outline): #121b28, peaks between rows 22 and 46, the
+    tallest at frame x 240, falling away to both edges
+  pine line along the horizon: #16211e, a saw-tooth of ~24 pine tips across the full
+    canvas, tips between rows 43 and 60; the left slope of the nearest pines carries a
+    1 px lit edge #1e3a30
+  midground (the nearest layer, outlined): mossy tree clumps #14452f with crown tops
+    #185437, tops rows 44-56 (two clumps left of centre, two right), plus ONE broken mossy
+    stone arch at frame x 106-184: two pillars #334155 with a lit left edge #475569, a
+    lintel across rows 33-39, moss caps #14532d, 1 px ink outline on the whole arch
+  horizon mist: one flat band of #3b4f5e, full width, frame rows 63-75 (the code's haze
+    overlay rgba(120, 148, 168, 0.22) baked flat between sky and floor; no fade, no dither)
+  floor ramp (frame rows 67-229, 4 hard bands): #222e24 at the horizon -> #1d2820
+    (blend step) -> #19231c -> #0e1411 at the bottom edge; the light pool #94b2a5 at 11 %
+    centred (240, 139) drawn as 3 concentric flat ellipses (r 170 / 115 / 60), NOT a
+    gradient
+  ground marks: 9 flat mossy stepping stones (ellipses about 11 x 3 px, #2b3a2e with a
+    1 px lit top #3b4c3c) scattered on frame rows 105-190 between x 60 and x 420, plus a
+    few 1-2 px grass ticks #1d2a20 — nothing brighter, nothing bigger
+  top corners (the plate's only near foliage, both outlined in ink): dark canopy masses
+    #052e1e coming in from the top edge — left frame x 0-95 rows 0-30, right frame
+    x 385-479 rows 0-28 — hard 3-4 px leaf lobes, a 1 px lit upper edge #0c4a30 on the
+    outer leaves, the ink line only on the lower silhouette of each lobe
+  bottom corners: a dark rock rim #1e293b hugging frame rows 210-229 at x 0-46 and
+    x 434-479 with a moss top #064e3b — do NOT rise above row 210
+
+----- battle_cavern.png — ICE CRYSTAL CAVERN — 576 x 294 (frame 480 x 230) -----
+The inside of a vast frozen cavern: a vault of hanging stalactites, glowing blue crystal
+clusters rising along the far floor, boulders carrying veins of the same crystal.
+  vault ramp (frame rows 0-66, 4 hard bands): #04070e -> #0c172b -> #12203a (blend step)
+    -> #182942
+  cold light: #7dd3fc at 28 %, centred frame (229, 25) (canvas (277, 57)), drawn as 3
+    concentric flat rings (#102a44 r 95, #17395a r 60, #1f4a70 r 32) — hard edges, no halo
+  hanging stalactites from the top edge: #081224, 18 of them across the full canvas,
+    tips between rows 13 and 35; the nearest 6 carry a lit left edge #16263f and a 1 px
+    ink outline, the far ones are flat silhouettes
+  far cavern wall (bare silhouette, NO outline): #0d1626, peaks rows 22-45
+  crystal clusters on the floor line: rock bases #142033 with 5-9 shard spires #38bdf8,
+    each shard's LEFT face lit #bae6fd and its right face in shade #0ea5e9, deep #0b6ea8,
+    tips rows 40-62; ONE larger cluster at frame x 96-150, smaller ones at x 260-300,
+    x 330-362 and x 420-460; 1 px ink outline around each cluster
+  boulders (outlined): #172554 with a lit top-left face #21396b, shade #0f1a38, tops rows
+    43-52, at frame x 60-120, x 300-360 and x 430-478; each carrying a 2-3 px crystal
+    vein #7dd3fc
+  horizon mist: one flat band of #1b3550, full width, frame rows 63-75 (the code's haze
+    overlay rgba(86, 138, 180, 0.20) baked flat)
+  floor ramp (frame rows 67-229, 4 hard bands): #1c2636 -> #182231 (blend step) ->
+    #141c28 -> #0a0e16; light pool #7dd3fc at 13 % centred (240, 139) as 3 concentric
+    flat ellipses (r 170 / 115 / 60)
+  ground marks: sparse flat ice sheen — 1 x 6 px bars #2b3f58 and a few 2 x 2 px glints
+    #1f4a70 on frame rows 105-190, nothing brighter
+  top corners: near stalactite clusters #0b1529 hanging from the top edge, left frame
+    x 0-80 rows 0-34, right frame x 400-479 rows 0-32, 1 px ink outline on the inner edge
+  bottom corners: dark rock rims #0b1529 hugging frame rows 205-229 at x 0-70 and
+    x 410-479, each with one 2 px ice glint #38bdf8 — do NOT rise above row 205
+
+----- battle_shrine.png — RUINED CRIMSON SHRINE — 576 x 294 (frame 480 x 230) -----
+A broken temple court at dusk under a blood-red sky: shattered pillars, a violet-lit arch
+and a brass rune circle cut into the floor.
+  sky ramp (frame rows 0-66, 4 hard bands): #09050b -> #1a0a12 (blend step) -> #220c18
+    -> #3b1424
+  dying sun: flat disc #dc4437, radius 15 px, centred frame (240, 25) (canvas (288, 57)),
+    1 px rim #f0917e on the upper-left, a 4 px shade #8f2c25 on the lower-right, and two
+    concentric hard rings behind it (#4a1418 r 40, #2d0d14 r 62) — the sun bloom baked
+    flat, NO soft glow
+  far broken colonnade (bare silhouette, NO outline): #190c14, a stepped skyline of
+    snapped columns between rows 25 and 52, one tall broken pier at frame x 120-140
+    reaching row 22
+  broken shrine pillars (the nearest layer, outlined): #24111b, 7 across the frame with
+    uneven broken tops between rows 30 and 52, lit left edge #3a2030, shade #150a12,
+    1 px ink outline; one fallen drum lying at frame x 380-420, rows 58-66
+  violet arch glow: two piers #2b124c at frame x 28-60 and x 420-452 carrying a 6 px rune
+    slit #a855f7 with a 2 px core #e9d5ff, frame rows 40-70, 1 px ink outline on the piers
+  horizon mist: one flat band of #5c2530, full width, frame rows 63-75 (the code's haze
+    overlay rgba(153, 46, 56, 0.24) baked flat)
+  floor ramp (frame rows 67-229, 4 hard bands): #271822 -> #211620 (blend step) ->
+    #190f17 -> #0c070c; light pool #dc6040 at 14 % centred (240, 139) as 3 concentric
+    flat ellipses (r 170 / 115 / 60)
+  rune circle on the floor (the shrine's ground mark, deliberately faint — the sprites
+    are drawn over it): 1 px arcs of #facc15 at 14 %, two concentric ellipses centred
+    frame (240, 134) — outer rx 125 ry 37, inner rx 85 ry 25 — stepped by hand (no
+    anti-aliasing), with 8 short 2 px rune ticks between the two rings
+  top corners: dark drapery / cracked vault stone #12091c hanging into the top edge, left
+    frame x 0-88 rows 0-32, right frame x 392-479 rows 0-30, 1 px ink outline
+  bottom corners: obsidian rubble #160a24 hugging frame rows 205-229 at x 0-80 and
+    x 400-479, one violet shard glint #7e22ce — do NOT rise above row 205
+
+ROUND 6 CHECKLIST
+- [ ] 3 files, names exactly battle_meadow.png / battle_cavern.png / battle_shrine.png
+- [ ] every canvas 576 x 294, 100 % opaque edge to edge; no border, no frame line
+- [ ] the whole composition sits inside the visible frame (canvas x 48-527, y 32-261);
+      the bleed only continues sky and floor, with no seam at the frame edge
+- [ ] horizon on frame row 67 (canvas row 99); light pool centred frame (240, 139)
+- [ ] the two fighter bands (enemy x 240-470 rows 15-140, hero x 20-250 rows 114-200)
+      stay calm and dark: no scenery and no bright highlight behind the sprites
+- [ ] flat colour bands, hard edges: no dither, no blur, no glow, no anti-aliasing
+- [ ] 1 px ink outline on the nearest layer only; the far ridge and the sky have none
+- [ ] palette of that theme only; no pure #ffffff, no pure #000000
+- [ ] no figures, monsters, spell effects, UI, tactical grid, text or watermark
+
+=====================================================================
+10. ROUND 7 — WORLD PROPS (4 gathering nodes + 2 chest states = 6 files)
+=====================================================================
+The overworld and the instance maps draw the gathering nodes and the treasure chests on the
+tiled 2.5D world; today those are simple vector shapes, and these six PNGs replace them.
+Each prop is blitted at ONE fixed anchor pixel, so canvas size and anchor are part of the
+contract: the game will pin (32, 58) to the ground point of the map tile and scale the sprite
+at the SAME 1.5x pixel density as the gates and exit tiles of round 4 (1 art px = 2/3
+world units) — so an oak 55 px tall stands about 37 world units tall (today's vector oak
+is 37 units), a hair taller than a hero sprite.
+
+CANVAS + ANCHOR — every prop is ONE file, 64 x 72, PNG-32, transparent background:
+  - anchor (32, 58) = the pixel the game pins to the tile's ground point: the object stands
+    ON that row (its lowest outline row is 58) and is centred on x = 32
+  - rows 0-1 and cols 0-3 stay empty (transparent) on every prop
+  - baked GROUND SHADOW: a flat dark ellipse rgba(6, 9, 13, 0.45) to the lower-right, under
+    the ink outline, inside the canvas — centre about (35, 61), rx 15-19, ry 5.5-7 (each
+    prop's block gives its own); it must never reach past row 68 (the canvas ends at
+    row 71).
+    EXCEPTION: node_fishing.png is WATER, not an object — no ground shadow there
+  - 1 px ink outline #090b10 around the object silhouette; 4 stepped tones per material;
+    ONE light source top-left ~45 degrees; 1 px rim on the lit edges; AO in the creases
+  - no anti-aliasing, no gradient, no soft glow, no halo, no noise, no text, no watermark
+  - no pure #ffffff, no pure #000000 (brightest #f1f5f9, darkest #090b10)
+  - the game animates its own extras at runtime (see each prop) — never bake them in:
+    no drifting sparkles, no ripples beyond the two painted rings, no glow aura around
+    anything, no floating "+" sign, no tool or weapon leaning on the prop
+
+FILES
+  node_oak.png       gathering node "oak"     — the woodcutting node (glyph O)
+  node_copper.png    gathering node "copper"  — the copper vein (glyph C)
+  node_crystal.png   gathering node "crystal" — the Sinistral crystal vein (glyph X)
+  node_fishing.png   fishing spot (glyph F)
+  chest_closed.png   treasure chest, closed
+  chest_open.png     the SAME chest, looted (lid up, mouth dark, no lock)
+
+----- node_oak.png — OAK TREE (glyph O) — 64 x 72, anchor (32, 58) -----
+A broad night-oak, the biggest prop of the set: it uses rows 3-58 and cols 7-57.
+Trunk: 9 px wide, cols 28-36, rows 38-58, flaring to 12 px at the base, one root stub to
+the left and one to the right; trunk tones highlight #7c4a22 on the left face, base
+#5b3a1e, shade #3a2513 on the right face, deep #24170f under the crown; a 3 px soil
+skirt #7c4a22 across cols 22-42 on rows 56-58.
+Crown: three overlapping leaf lobes — left lobe a 14 px circle centred (18, 34), right
+lobe a 14 px circle centred (46, 32), top lobe a 17 px circle centred (32, 20) — hard
+lobed silhouettes (3-4 px leaf lobes, not smooth circles), 1 px ink outline all round.
+Crown tones: base #14532d, light #166534 on the upper-left of each lobe, catch light
+#22c55e in two or three 3 px clusters on the top-left of the left and top lobes, deep
+#0b3520 in the under-crevices between lobes and along the bottom of the crown.
+Ground shadow as in the contract (ellipse centred (35, 61), rx 19, ry 7).
+No acorns, no animals, no glow.
+
+----- node_copper.png — COPPER VEIN (glyph C) — 64 x 72, anchor (32, 58) -----
+A low slate boulder split by copper nuggets: cols 15-49, rows 34-58.
+Boulder: a jagged mound — the left shoulder rises from (15, 58) to a broken ridge at
+(26, 34), a notch, then the higher right peak at (40, 37), falling to (49, 58).
+Tones: lit top-left face #5d6776, base #48515f, shade #313946 on the right third,
+deep #20262f along the base and inside the crack; 1 px ink outline.
+Copper: a 2-3 px vein running up the lit face with four 3-4 px nuggets — #c98b44 with a
+1-2 px #f0b46a glint on the upper-left of two nuggets and #7c4f22 deep at the bottom of
+each; nothing bright on the shaded right side.
+Ground shadow as in the contract (ellipse centred (35, 61), rx 17, ry 6).
+No pick-axe, no cart, no glow.
+
+----- node_crystal.png — SINISTRAL CRYSTAL VEIN (glyph X) — 64 x 72, anchor (32, 58) -----
+A cluster of three angular blue shards growing out of a small slate rock — the crystal the
+whole game is named after: cols 20-44, rows 24-58.
+Rock base: #48515f, lit left face #5d6776, shade #313946, rows 50-58, cols 20-44,
+1 px ink outline (the shard outlines merge into it).
+Shards — a tall main spire leaning very slightly left, tip at (31, 24), 9 px wide at its
+foot (row 52); a second shorter shard behind it to the right, tip at (39, 33); a small
+third one to the left, tip at (24, 40). Each a clean faceted prism with three faces:
+left facet #bae6fd (the lit edge of the cluster), front facet #38bdf8, right facet
+#0ea5e9, deep #0b6ea8 at the foot where it meets the rock; 1 px ink outline on every
+shard edge that faces the sky.
+Ground shadow as in the contract (ellipse centred (35, 61), rx 16, ry 5.5).
+The blue light the game casts on the ground is a runtime overlay: NO painted halo,
+NO glow, NO drifting sparkles.
+
+----- node_fishing.png — FISHING SPOT (glyph F) — 64 x 72, anchor (32, 58) -----
+A ripple on the river with a float sitting in it. WATER, NOT AN OBJECT:
+NO ground shadow, NO ink outline on the rings — the water inside and between the rings
+stays fully TRANSPARENT so the river tile shows through.
+Outer ripple ring: an ellipse centred (32, 59.5), rx 18, ry 6.75, 2 px thick — the
+upper-left arc #bae6fd (lit), the lower-right arc #7dd3fc (shade), hard stepped pixels,
+no anti-aliasing.
+Inner ripple ring: an ellipse centred (32, 59.5), rx 9, ry 3.4, 1 px thick, #7dd3fc.
+Float: a round red float, centre (32, 52), radius 3.5 — body #f87171, shade #dc2626 on
+its lower-right, a 1-2 px glint #fef2f2 on its upper-left, 1 px ink outline #090b10
+around the float ONLY. The game bobs it +-2 px at runtime — do not draw a second float,
+no fishing line, no hook, no rod, no fish.
+
+----- chest_closed.png — TREASURE CHEST, CLOSED — 64 x 72, anchor (32, 58) -----
+A stout stave-bound chest, front three-quarter view, facing the viewer: cols 15-48,
+rows 24-58.
+Body: cols 15-48, rows 41-58 — oak #5b3a1e, lit left and top edge #7c4a22, right third in
+shade #3f2a14, deep #2a1c0e along the base; one iron band across rows 48-50 (#9ca3af,
+lit top row #cbd5e1, under row #64748b) with a 2 px rivet at each end; a vertical corner
+strap on each side edge.
+Lid (closed): a rounded cap across rows 24-41, the full width of the body, 2 px inset at
+the top corners; #6b4423, a 2 px lit strip #8a5a2e along its top-left, shade #4a2e17
+along the bottom curve; 1 px ink outline around the whole chest.
+Lock: a 5 x 6 px brass plate centred on cols 29-33, rows 42-47 — #facc15 with a
+2 px #fde68a highlight upper-left, #b45309 shade lower-right and a 2 px dark keyhole
+#3a2b12.
+Ground shadow as in the contract (ellipse centred (35, 61), rx 15.5, ry 5.5).
+
+----- chest_open.png — TREASURE CHEST, LOOTED — 64 x 72, anchor (32, 58) -----
+The SAME chest as chest_closed.png — same body, same colours, same footprint, same
+shadow — with only these three changes:
+  - the lid is flipped up BEHIND the body: a trapezoid from cols 18-45 at row 26 widening
+    to cols 16-47 at row 42, #3f2a14 with its inner face #2a1c0e, the top rim lit
+    #5b3a1e, 1 px ink outline
+  - the body's mouth: a 6 px dark opening #0b0d12 across cols 17-46, rows 41-46, with a
+    2 px inner lip #1a1a22 above it
+  - the lock and its keyhole are GONE; the iron band and the rivets stay
+No gold, no gems, no sparkle — the chest is empty.
+
+ROUND 7 CHECKLIST
+- [ ] 6 files, names exactly as listed; PNG-32 with a transparent background
+- [ ] every canvas 64 x 72, anchor (32, 58): the prop stands ON row 58, centred on x 32
+- [ ] the oak is the only prop filling the canvas (rows 3-58, cols 7-57); the veins and the
+      chest stay small, in the middle of the canvas
+- [ ] chest_closed.png and chest_open.png are the same chest: only the lid, the mouth and
+      the lock differ
+- [ ] baked ground shadow rgba(6, 9, 13, 0.45) to the lower-right, under the outline,
+      never past row 68 — node_fishing.png has NO shadow (it is water)
+- [ ] 1 px ink outline #090b10; 4 tones per material; top-left light with a 1 px rim
+- [ ] no anti-aliasing, no gradient, no glow, no halo, no noise, no text, no watermark
+- [ ] palettes only from that prop's block; no pure #ffffff, no pure #000000
+
+=====================================================================
+11. DELIVERY ORDER, SCALE FALLBACK & MASTER CHECKLIST
+=====================================================================
+Send ONE round per message; paste the ROLE + SECTION 2 in front of it and attach the
+reference screenshots. Wait for approval after each round:
+  Round 1  Kael (base body) ..... 13 files   (the style proof — STOP here until approved)
+  Round 2  five base bodies ..... 65 files   (13 per hero)
+  Round 3  monsters ............. per species: battle idle + attack + roam down = 3
+                                  (x 6 = 18), + cast/hit optional (+12), + back views
+                                  optional (+4: the 3 catchable species + Wayay)
+  Round 4  instance entrances ... 6 gate frames + 3 exit tiles = 9 files
+  Round 5  item icons ............ 10 bag items + 17 gear pieces = 27 files
+  Round 6  battle backdrops ...... 3 theme plates = 3 files   (opaque, 576 x 294)
+  Round 7  world props ........... 4 gathering nodes + 2 chest states = 6 files
+Everything when approved: 13 + 65 + 18 + 9 + 27 + 3 + 6 = 141 files.
+
+SCALE FALLBACK: if your image tool cannot output the exact small canvases, output at an
+exact INTEGER multiple (x4 shown here) with hard pixels and NO smoothing, and state the
+scale factor. Never deliver a non-integer scale.
+  world hero 48x60 -> 192x240      battle hero 66x78 -> 264x312    bust 90x90 -> 360x360
+  monster battle 84x90 -> 336x360  boss 102x108 -> 408x432         roam 48x51 -> 192x204
+  gate V 100x96 -> 400x384         gate G 104x88 -> 416x352        gate D 104x80 -> 416x320
+  exit tile 60x60 -> 240x240       item icon 32x32 -> 128x128
+  world prop 64x72 -> 256x288      battle backdrop 576x294 -> 2304x1176 (opaque)
+
+MASTER CHECKLIST (every round, on top of that round's own checklist)
+- [ ] file names and canvases exactly as listed for the round
+- [ ] PNG-32 with transparency (the only opaque, edge-to-edge exceptions: round 4 exit tiles
+      and round 6 battle backdrops)
+- [ ] 1 px ink outline #090b10 around the outer silhouette, never around a cast shadow
+- [ ] 4 stepped tones per material; top-left ~45° light; rim on lit edges; AO creases
+- [ ] baked ground shadow to the lower-right, flat alpha, under the outline (not item icons)
+- [ ] no anti-aliasing, no gradients, no blur, no noise texture, no text, no signature
+- [ ] no pure #ffffff (use #f1f5f9 where a palette asks for white), no pure black
+- [ ] palette only from the hex block of that hero / creature / landmark / item
+- [ ] world / animation frames are the SAME drawing (only the listed difference)
+- [ ] heroes (rounds 1 and 2) are BASE BODIES: hands empty on the section 2B anchor pixels,
+      nothing held, no shield, no armour piece, no emblem, no glow, no specks, no swing arc
+- [ ] item icons (round 5): 32 x 32, 24 x 24 safe box, NO ground shadow, NO frame — a flat
+      inventory object in that item's own palette
+- [ ] battle backdrops (round 6): the ONLY full-bleed scene plates — 576 x 294, opaque, the
+      visible frame inside the bleed, no figures, no text, no UI, no vignette/rays/motes
+- [ ] world props (round 7): 64 x 72, anchor (32, 58), baked shadow — except node_fishing.png
+
+

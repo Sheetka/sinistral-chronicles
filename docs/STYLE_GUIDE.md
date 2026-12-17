@@ -63,6 +63,41 @@ _Status: **phase 1 of E17 — Style bible + phased visual pass** (D25, D59). Doc
 - **PNG override hook:** `RPG.Render.SPRITE_OVERRIDES` (`sprites.js:7`, resolved `:1001`) — async load, and a cross-origin image taints the canvas (see §3).
 - New art goes in `src/render/gearLayers.js` (gear) or `src/render/sprites.js` (bodies/archetypes) — never inline in a UI file.
 
+### 2.1 Base-body contract — the gear anchor table (D102, 2026-12-17)
+
+**Split of responsibility:** the AI-generated hero PNG is the **body only** (identity: hood, cloak,
+tunic, belt, boots); the game draws **every equipped piece** on top (weapon · shield · armour ·
+accessory) so a gear swap stays visible on a PNG-override sprite (keeps **E11** intact).
+Consequences:
+
+- Hero PNGs are delivered **empty-handed** — nothing held, no shield, no chest plate, no emblem,
+  no glow, no specks, no swing arc. A hero with an empty weapon slot draws **nothing** in the hand.
+- The **shield moves to code** (Kael is no longer shield-baked; the world `up` view hides it).
+- The chest stays a plain flat surface so the armour layer can be laid over it.
+
+**Anchor pixels — centre of each empty fist, inside the canvas (identical for all six heroes).**
+These numbers are the reference geometry of `src/render/heroSprites.js` (world 48×60 `cx 24 / feet
+y 56`; battle 66×78 `cx 33 / feet y 72`), which the code-drawn gear layers must match:
+
+| Surface | Frame / pose | weapon hand | off-hand (shield) |
+|---|---|---|---|
+| world 48×60 | down | (35, 40) | (13, 39) |
+| world 48×60 | up | (35, 40) | (13, 39) |
+| world 48×60 | right (leading hand) | (34, 34) | (16, 38) |
+| world 48×60 | left (= right mirrored) | (13, 34) | (31, 38) |
+| battle 66×78 | idle | (50, 44) | (18, 49) |
+| battle 66×78 | attack (leanX +3, leanY −3) | (45, 39) | (21, 46) |
+| battle 66×78 | cast (leanX +1, leanY −2) | (48, 36) | (19, 47) |
+| battle 66×78 | hit (leanX −5, leanY +2) | (42, 50) | (13, 51) |
+
+- **World frame 1** is the 1 px bob: every anchor on frame 1 sits **1 px higher**.
+- **Tolerance ±1 px**; the measured pixel of the first accepted base body locks the table (mirror
+  it into `docs/Asset Generation Prompt - Pixel Edition.txt` §2B and the code-side `GEOM` table).
+- `world/left` = `world/right` mirrored about the canvas (`x → 47 − x`); battle poses shift with
+  the pose's `leanX / leanY` from `HeroSprites.POSE`.
+- The prompt's copy of this table is **§2B — Hand anchor contract** in
+  `docs/Asset Generation Prompt - Pixel Edition.txt`.
+
 ---
 
 ## 3. Portraits (the contract **E14 — Hero portraits** builds on)
