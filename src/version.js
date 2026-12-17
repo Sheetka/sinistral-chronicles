@@ -6,9 +6,9 @@
     minor: 7,
     patch: 15,
     stage: "alpha",
-    build: "004",
-    codename: "Attached Ground",
-    tag: "v0.7.15-alpha.004",
-    label: "v0.7.15-alpha.004 (Alpha)"
+    build: "005",
+    codename: "Iron Ledger",
+    tag: "v0.7.15-alpha.005",
+    label: "v0.7.15-alpha.005 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

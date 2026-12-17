@@ -3255,3 +3255,220 @@ button.gather-pill:hover {
   }
 }
 
+/* ==========================================================================
+   HUD PASS (v0.7.15-alpha.005) — "IRON LEDGER" (items 1–4, 8, 9, 11)
+   Append-only overrides on top of D145 / D146. Desktop frame = the same gate as
+   D145 (@media 821 x 620); phones and the short landscape rule stay untouched.
+   ========================================================================== */
+@media (min-width: 821px) and (min-height: 620px) {
+  /* item 1 — the combat menu is ALWAYS expanded on the frame: no collapsed
+     "▾ Menu" tab, the real #main-bar height (--combat-bar-h, measured by
+     RPG.UI.ViewMode.measureBar) sizes the frame and pushes it down. */
+  #app-shell.mode-battle {
+    --b-bar: var(--combat-bar-h, 46px);
+    --b-frame-w: min(calc((100vw - 16px) * var(--b-frame-scale, 1)),
+                     calc((100dvh - var(--b-bar) - 14px) * 2.087 * var(--b-frame-scale, 1)));
+    width: var(--b-frame-w);
+    padding-top: calc(var(--b-bar) + 6px);
+  }
+
+  #app-shell.mode-battle .main-bar-shell {
+    width: min(var(--b-frame-w), calc(100vw - 28px));
+    pointer-events: auto;
+  }
+
+  #app-shell.mode-battle .main-bar,
+  #app-shell.mode-battle .main-bar-shell.is-expanded .main-bar,
+  #app-shell.mode-battle .main-bar-shell:hover .main-bar {
+    max-height: none;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    border-width: 2px;
+    border-top: none;
+    opacity: 1;
+    pointer-events: auto;
+    overflow: visible;
+    transition: none;
+  }
+
+  #app-shell.mode-battle .combat-bar-handle {
+    display: none;
+  }
+
+  /* item 2 — the overworld shares the battle frame width as the new default */
+  #app-shell.mode-world {
+    --b-frame-w: min(calc((100vw - 16px) * var(--b-frame-scale, 1)),
+                     calc((100dvh - var(--combat-bar-h, 46px) - 70px) * 2.087 * var(--b-frame-scale, 1)));
+    width: var(--b-frame-w);
+    max-width: none;
+  }
+
+  #app-shell.mode-world #battle-canvas {
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+
+  /* item 9 — command grid: 2 x 2 (Attack · Magic / Defend · IP Skill) + a 1 x 2
+     side column (Catch / Flee) by CSS grid areas only — the DOM is unchanged.
+     A companion turn renders no IP button, so that cell simply stays empty. */
+  #app-shell.mode-battle .bottom-dock .cmd-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 88px;
+    grid-template-areas:
+      "attack magic catch"
+      "defend ip    flee";
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="attack"] { grid-area: attack; }
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="magic"]  { grid-area: magic; }
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="defend"] { grid-area: defend; }
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="ip"]     { grid-area: ip; }
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="catch"]  { grid-area: catch; }
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="flee"]   { grid-area: flee; }
+
+  /* the side column keeps the button + the odds line (CATCH) wrapped, never clipped */
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="catch"],
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="flee"] {
+    padding: 5px 6px 5px 24px;
+    min-height: 0;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="catch"] small,
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="flee"] small {
+    display: block;
+    white-space: normal;
+    font-size: 9px;
+    line-height: 1.15;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+/* item 3 — game size: the whole frame at 85% (ViewMode "small", saved in
+   sinistral.settings.v1; toggled from Dev Tools -> Graphics). Declared after the
+   frame rules so the token wins the cascade on the same element. */
+#app-shell.is-small {
+  --b-frame-scale: 0.85;
+}
+
+/* item 4 — turn-order pills: sans bold letters, steel-blue heroes, muted crimson
+   enemies, a solid brass active pill; the ROUND badge keeps the same family. */
+.turn-bar .round-badge,
+.turn-strip .turn-pill {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.turn-bar .round-badge {
+  font-size: 10px;
+  color: #c9a25e;
+}
+
+.turn-strip .turn-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.92;
+  border-radius: 2px;
+}
+
+.turn-strip .turn-pill.is-hero {
+  background: #17293c;
+  border-color: #3f638a;
+  color: #bcd7ee;
+}
+
+.turn-strip .turn-pill.is-enemy {
+  background: #2a1618;
+  border-color: #7a3138;
+  color: #e3b4b6;
+}
+
+.turn-strip .turn-pill.is-active {
+  opacity: 1;
+  background: var(--brass, #c9a25e);
+  border-color: #ecd39a;
+  color: #1a1408;
+  box-shadow: 0 0 0 1px rgba(236, 211, 154, 0.6);
+}
+
+/* item 8 — Catch button: neutral command styling (the blue override is gone);
+   its odds line lives inside the button now that the field badges are gone. */
+.cmd-btn.is-catch-btn {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.cmd-btn.is-catch-btn:hover:not(:disabled) {
+  background: #1f2d45;
+  border-color: var(--accent);
+}
+
+.cmd-btn.is-catch-btn strong {
+  color: inherit;
+}
+
+/* item 11 — monster info window (reuses the bestiary card content, X top-right) */
+.unit-info-window {
+  position: relative;
+}
+
+.unit-info-x {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  line-height: 1;
+  font-size: 18px;
+  font-weight: 700;
+  color: #e8dfd0;
+  background: #1b1f27;
+  border: 1px solid var(--border, #3a3a3a);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.unit-info-x:hover {
+  border-color: var(--brass, #c9a25e);
+  color: #fde68a;
+}
+
+.unit-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.unit-info-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.unit-info-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.unit-info-line {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.unit-info-k {
+  color: var(--muted, #94a3b8);
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 4px;
+}
+
+.unit-info-hint {
+  opacity: 0.75;
+}
+
+

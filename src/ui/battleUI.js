@@ -105,6 +105,7 @@
       !this.els.devModal.classList.contains("hidden") ||
       !!(this.els.monstersModal && !this.els.monstersModal.classList.contains("hidden")) ||
       !!(this.els.shopModal && !this.els.shopModal.classList.contains("hidden")) ||
+      this.isUnitInfoOpen() ||
       this.isBootOverlayOpen()
     );
   };
@@ -248,7 +249,115 @@
     this.els.devModal.classList.add("hidden");
     if (this.els.monstersModal) this.els.monstersModal.classList.add("hidden");
     if (this.els.shopModal) this.els.shopModal.classList.add("hidden");
+    if (this._unitInfoEl) this._unitInfoEl.classList.add("hidden");
     this.setNavDrawerOpen(false);
+  };
+
+  // --- HUD pass (v0.7.15-alpha.005) — monster info window (item 11) -------------
+  // Reuses the bestiary data (element chips + species title + ability) beside the
+  // detail card's shape: name / level / HP, weaknesses, strengths, abilities.
+  // Opened by right-click or long-press on a battle unit (a plain click stays the
+  // quick attack). Registered in isAnyModalOpen() so the world pauses and the canvas
+  // ignores taps while it is up; X (top-right), Close (bottom) and Esc all close it.
+  BattleUI.prototype._ensureUnitInfo = function () {
+    if (this._unitInfoEl) return this._unitInfoEl;
+    var el = document.createElement("div");
+    el.id = "unit-info-overlay";
+    el.className = "modal-backdrop hidden";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.innerHTML =
+      '<div class="modal-window modal-sm unit-info-window">' +
+        '<button type="button" class="unit-info-x" id="btn-unit-info-x" aria-label="Close monster info">×</button>' +
+        '<div class="modal-header"><h2 id="unit-info-title">Monster</h2></div>' +
+        '<div id="unit-info-body" class="modal-body"></div>' +
+        '<div class="modal-footer"><button type="button" class="primary-btn" id="btn-unit-info-close">Close</button></div>' +
+      "</div>";
+    el.addEventListener("click", function (ev) { if (ev.target === el) el.classList.add("hidden"); });
+    document.body.appendChild(el);
+    var self = this;
+    var x = el.querySelector("#btn-unit-info-x");
+    if (x) x.addEventListener("click", function () { self.closeUnitInfo(); });
+    var c = el.querySelector("#btn-unit-info-close");
+    if (c) c.addEventListener("click", function () { self.closeUnitInfo(); });
+    this._unitInfoEl = el;
+    return el;
+  };
+
+  BattleUI.prototype.isUnitInfoOpen = function () {
+    return !!(this._unitInfoEl && !this._unitInfoEl.classList.contains("hidden"));
+  };
+
+  BattleUI.prototype.closeUnitInfo = function () {
+    if (this._unitInfoEl) this._unitInfoEl.classList.add("hidden");
+    return true;
+  };
+
+  // Element short labels joined ("FIR · ICE"), an em dash when the list is empty.
+  function elementListLabel(ids) {
+    if (!ids || !ids.length) return "—";
+    return ids.map(function (id) {
+      var el = (RPG.Data.ELEMENTS || {})[id];
+      return el ? el.short : String(id);
+    }).join(" · ");
+  }
+
+  // Card for one battle unit: name / level / HP, element(s), weaknesses, strengths
+  // and abilities (its moves + the species passive ability, when it has one).
+  BattleUI.prototype._unitInfoHtml = function (unit) {
+    if (!unit) return "";
+    var species = (unit.monsterId && RPG.Data.MONSTERS) ? RPG.Data.MONSTERS[unit.monsterId] : null;
+    var hpPct = Math.max(0, Math.min(100, Math.round((unit.hp / Math.max(1, unit.maxHp)) * 100)));
+    var moves = (unit.skills || []).map(function (id) { return (RPG.Data.SKILLS || {})[id]; }).filter(Boolean);
+    var movesHtml = moves.map(function (sk) {
+      var el = (RPG.Data.ELEMENTS || {})[sk.element] || (RPG.Data.ELEMENTS || {}).physical;
+      return (
+        '<div class="mini-skill">' +
+          (el ? '<span class="el-chip" style="color:' + el.color + ";background:" + el.bg + '">' + el.short + "</span> " : "") +
+          "<strong>" + escapeHtml(sk.name) + "</strong> — " + escapeHtml(sk.description) +
+        "</div>"
+      );
+    }).join("");
+    var abilityHtml = species && species.ability
+      ? '<div class="monster-ability"><strong>' + escapeHtml(species.ability.name) + "</strong> — " + escapeHtml(species.ability.description) + "</div>"
+      : "";
+    return (
+      '<div class="unit-info-card">' +
+        '<div class="unit-info-head">' +
+          '<div class="unit-info-name">' + escapeHtml(unit.name) +
+            ' <span class="roster-sub">Lv ' + (unit.level != null ? unit.level : 1) + "</span></div>" +
+          (species ? '<div class="monster-detail-title">' + escapeHtml(species.title || species.role || "") + "</div>" : "") +
+          (species ? '<div class="monster-row-els">' + elementChipsHtml(species) + "</div>" : "") +
+        "</div>" +
+        '<div class="bar-row">' +
+          '<span class="bar-label">HP</span>' +
+          '<div class="bar-track"><div class="bar-fill hp" style="width:' + hpPct + '%"></div></div>' +
+          '<span class="bar-val">' + unit.hp + "/" + unit.maxHp + "</span>" +
+        "</div>" +
+        '<div class="unit-info-line"><span class="unit-info-k">Elements</span> ' +
+          (species ? elementListLabel(species.elements || [species.element]) : "—") + "</div>" +
+        '<div class="unit-info-line"><span class="unit-info-k">Weak to</span> ' + elementListLabel(unit.weaknesses) + "</div>" +
+        '<div class="unit-info-line"><span class="unit-info-k">Strong vs</span> ' + elementListLabel(unit.resistances) + "</div>" +
+        abilityHtml +
+        '<div class="section-label">Abilities</div>' +
+        (movesHtml || '<div class="empty-hint">No abilities.</div>') +
+        '<div class="roster-sub unit-info-hint">Tap / click the monster to attack it. Right-click or long-press for this window.</div>' +
+      "</div>"
+    );
+  };
+
+  BattleUI.prototype.openUnitInfo = function (unitId) {
+    var engine = this.app.engine;
+    if (!engine || this.app.mode !== "battle" || typeof engine.getUnit !== "function") return false;
+    var unit = engine.getUnit(unitId);
+    if (!unit) return false;
+    var el = this._ensureUnitInfo();
+    var title = el.querySelector("#unit-info-title");
+    var body = el.querySelector("#unit-info-body");
+    if (title) title.textContent = unit.name || "Monster";
+    if (body) body.innerHTML = this._unitInfoHtml(unit);
+    el.classList.remove("hidden");
+    return true;
   };
 
   BattleUI.prototype.setCombatBarPinned = function (pinned) {
@@ -1637,6 +1746,7 @@
     // auditioned by ear — the label always shows the sound the next click will play.
     var sfxDemo = (RPG.Engine.Sfx && RPG.Engine.Sfx.DEMO_SEQUENCE) || [];
     var sfxDemoLabel = sfxDemo.length ? sfxDemo[(this._devSfxDemoIndex || 0) % sfxDemo.length].label : "Sound";
+    var vmSmall = !!(RPG.UI && RPG.UI.ViewMode && RPG.UI.ViewMode.isSmall && RPG.UI.ViewMode.isSmall());
     var ver = RPG.VERSION ? RPG.VERSION.tag + " — " + RPG.VERSION.codename : "dev";
 
     var encBtns = RPG.Data.ENCOUNTERS.map(function (enc) {
@@ -1696,6 +1806,13 @@
         '<div class="dev-pitch-row">' +
           '<input type="range" id="dev-sfx-volume" min="0" max="100" step="5" value="' + sfxVolPct + '" />' +
         "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Graphics — saved in sinistral.settings.v1</div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="secondary-btn" id="dev-toggle-game-size">Game size: ' + (vmSmall ? "Small (frame 85%)" : "Normal") + "</button>" +
+        "</div>" +
+        '<div class="roster-sub">Small shrinks the whole frame to 85% (handy on small laptops). Fullscreen: F11 for now — a real toggle is on the roadmap.</div>' +
       "</div>" +
       '<div class="dev-section">' +
         '<div class="section-label">Save Data <span id="dev-save-meta" class="dev-save-meta">— checking…</span></div>' +
@@ -1836,6 +1953,18 @@
         var entry = demo[idx];
         sfxCtl.play(entry.name, entry.opts || {});
         self._devSfxDemoIndex = (idx + 1) % demo.length;
+        self._renderDevModal();
+      });
+    }
+
+    // Graphics (HUD pass item 3): game size — frame x 0.85 — persisted in sinistral.settings.v1
+    var vmCtl = RPG.UI && RPG.UI.ViewMode;
+    var sizeBtn = document.getElementById("dev-toggle-game-size");
+    if (vmCtl && sizeBtn) {
+      sizeBtn.addEventListener("click", function () {
+        vmCtl.toggleGameSize();
+        if (typeof self.app._syncViewModeBtn === "function") self.app._syncViewModeBtn();
+        if (typeof self.app._syncStageScale === "function") self.app._syncStageScale();
         self._renderDevModal();
       });
     }

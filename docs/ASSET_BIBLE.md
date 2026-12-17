@@ -21,6 +21,9 @@ both merged into this book on 2026-12-17 and deleted (§13.2).
   exports `.glb`; the assistant writes the converter + renderer + scene code, never meshes.)*
 - **Live code numbers:** `docs/STYLE_GUIDE.md` (what the game actually draws today) ·
   `docs/ROADMAP.md` (decisions D102, D108–D111).
+- **The sound sibling:** every short sound round lives in **`docs/SFX_BIBLE.md`** — the SFX bible
+  (R1–R8, one chapter per round, keys read from the live `src/engine/sfx.js`, 69 files under
+  `assets/sfx/`); BGM + the long music cues stay in `docs/AUDIO_SPEC.md`.
 
 ## 0. HOW TO USE THIS BOOK
 

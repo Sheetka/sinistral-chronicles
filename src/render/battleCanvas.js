@@ -1279,51 +1279,8 @@
       ctx.restore();
     }
 
-    // Recruitable badge above sprite
-    if (unit.isRecruitable) {
-      var activeActor = engine.getActiveUnit();
-      var recruitInfo = RPG.Engine.Formulas.calculateRecruitChance(
-        activeActor && activeActor.side === "hero" ? activeActor : null,
-        unit
-      );
-      var tagY = y - drawH / 2 - (isSelected ? 34 : 18);
-      var tagW = 116; // follow-up 2026-12-16: 12px type + edge clamp so the badge stays readable
-      var tagX = Math.max(tagW / 2 + 6, Math.min(this.width - tagW / 2 - 6, basePos.x));
-      ctx.save();
-      ctx.fillStyle = "rgba(44, 24, 14, 0.92)";
-      ctx.fillRect(tagX - tagW / 2, tagY - 13, tagW, 19);
-      ctx.strokeStyle = "#c9a25e";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(tagX - tagW / 2, tagY - 13, tagW, 19);
-      ctx.font = "700 12px Georgia, serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fef08a";
-      ctx.fillText("★ RECRUIT " + recruitInfo.percent + "%", tagX, tagY);
-      ctx.restore();
-    }
-
-    // Catchable companion-monster badge above sprite
-    if (unit.catchable) {
-      var catchActor = engine.getActiveUnit();
-      var catchInfo = RPG.Engine.Formulas.calculateCaptureChance(
-        catchActor && catchActor.side === "hero" ? catchActor : null,
-        unit
-      );
-      var catchTagY = y - drawH / 2 - (isSelected ? 34 : 18);
-      var catchTagW = 116; // follow-up 2026-12-16: 12px type + edge clamp (was cut off at the edge)
-      var catchTagX = Math.max(catchTagW / 2 + 6, Math.min(this.width - catchTagW / 2 - 6, basePos.x));
-      ctx.save();
-      ctx.fillStyle = "rgba(12, 24, 46, 0.92)";
-      ctx.fillRect(catchTagX - catchTagW / 2, catchTagY - 13, catchTagW, 19);
-      ctx.strokeStyle = "#60a5fa";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(catchTagX - catchTagW / 2, catchTagY - 13, catchTagW, 19);
-      ctx.font = "700 12px Georgia, serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#bae6fd";
-      ctx.fillText("★ CATCH " + catchInfo.percent + "%", catchTagX, catchTagY);
-      ctx.restore();
-    }
+    // HUD pass (v0.7.15-alpha.005): the on-canvas catch / recruit odds badges are gone —
+    // the odds stay in the CATCH command button only (item 5).
 
     // Target arrow indicator above selected enemy
     if (isSelected) {
@@ -1337,40 +1294,39 @@
       ctx.fill();
     }
 
-    // Gothic engraved enemy nameplate + blood HP bar + weaknesses
-    // Follow-up 2026-12-16 (user): the 12px plate was ~9 CSS px on screen and a foe at the
-    // edge had its name cut off — bigger type, clamped inside the canvas.
-    var barW = unit.isBoss ? 140 : 114;
+    // HUD pass (v0.7.15-alpha.005) — compact enemy nameplate:
+    //  · 11 px bold sans name (was 17 px serif) with a narrower HP bar (item 7);
+    //  · the x comes from the shared enemyPlateLayout() so two foes never stack their
+    //    plates on top of each other (item 6);
+    //  · the "WK: …" line is gone — weaknesses live in the monster info window (item 10).
+    var plate = (this._enemyPlateMap(ctx, engine) || {})[unit.id] || null;
+    var barW = plate ? plate.barW : enemyPlateWidth(unit);
     var barY = basePos.y + drawH * 0.49;
 
-    ctx.font = "800 17px Georgia, 'Times New Roman', serif";
+    ctx.font = ENEMY_NAME_FONT;
     ctx.textAlign = "center";
-    var nameW = ctx.measureText(unit.name).width;
-    var nameX = Math.max(nameW / 2 + 8, Math.min(this.width - nameW / 2 - 8, basePos.x));
-    var barX = Math.round(nameX - barW / 2);
+    var nameX = plate ? plate.nameX : basePos.x;
+    if (!plate) {
+      var nameW = ctx.measureText(unit.name).width;
+      nameX = Math.max(nameW / 2 + 8, Math.min(this.width - nameW / 2 - 8, basePos.x));
+    }
+    var barX = plate ? plate.barX : Math.round(nameX - barW / 2);
     ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     ctx.strokeText(unit.name, nameX, barY);
     ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#e8dfd0";
     ctx.fillText(unit.name, nameX, barY);
 
     ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
-    ctx.fillRect(barX, barY + 6, barW, 9);
+    ctx.fillRect(barX, barY + 5, barW, 8);
     var hpRatio = Math.max(0, unit.hp / unit.maxHp);
     ctx.fillStyle = hpRatio > 0.5 ? "#991b1b" : hpRatio > 0.25 ? "#b45309" : "#ef4444";
-    ctx.fillRect(barX + 1, barY + 7, Math.round((barW - 2) * hpRatio), 7);
+    ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpRatio), 6);
     ctx.strokeStyle = "#6e5a39";
     ctx.lineWidth = 1;
-    ctx.strokeRect(barX, barY + 6, barW, 9);
+    ctx.strokeRect(barX, barY + 5, barW, 8);
 
-    if (unit.weaknesses && unit.weaknesses.length > 0) {
-      var wText = "WK: " + unit.weaknesses.map(function (el) { return RPG.Data.ELEMENTS[el].short; }).join(" ");
-      ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillStyle = "#fdba74";
-      ctx.fillText(wText, nameX, barY + 32);
-    }
-
-    this._drawStatusPills(ctx, unit, nameX, barY + 38);
+    this._drawStatusPills(ctx, unit, nameX, barY + 24);
   };
 
   BattleCanvasRenderer.prototype._drawHero = function (ctx, engine, unit, isDebug) {
@@ -1883,6 +1839,148 @@
     ctx.fillText(text, 16, 23);
     ctx.restore();
   };
+
+  // ==========================================================================
+  // HUD pass (v0.7.15-alpha.005) — enemy nameplates that never overlap (item 6/7)
+  //
+  // Pure layout function (headless-testable, no canvas, no DOM): given the foes'
+  // anchors and measured name / bar widths it returns one centre-x per foe so that
+  // plates sharing a horizontal band never touch. Foes whose anchor y is closer
+  // than `bandH` (26 px) are treated as one row and spread left-to-right; the row is
+  // then clamped inside the stage from the right (pushing the row leftwards), so a
+  // foe at the stage edge keeps its nameplate fully on-screen.
+  // ==========================================================================
+  var ENEMY_NAME_FONT = "700 11px 'Segoe UI', system-ui, sans-serif";
+  var ENEMY_PLATE_PAD = 2;   // 1 px breathing room each side of the widest part of the plate
+  var ENEMY_PLATE_GAP = 6;   // minimum clear gap between two plates in one row
+
+  // narrower HP bar than the pre-HUD-pass 140 / 114 (item 7)
+  function enemyPlateWidth(unit) {
+    return unit && unit.isBoss ? 112 : 96;
+  }
+
+  // entries: [{ id, x, y, nameW, barW, index? }]  opts: { width, minGap, edge, bandH }
+  // returns (input index order): [{ id, index, x, nameX, barX, barW, nameW, w }]
+  function enemyPlateLayout(entries, opts) {
+    var width = (opts && opts.width) || 960;
+    var gap = opts && opts.minGap != null ? opts.minGap : ENEMY_PLATE_GAP;
+    var edge = opts && opts.edge != null ? opts.edge : 8;
+    var bandH = opts && opts.bandH != null ? opts.bandH : 26;
+    var list = [];
+    (entries || []).forEach(function (e, i) {
+      var nameW = Math.max(0, Number(e.nameW) || 0);
+      var barW = Math.max(0, Number(e.barW) || 0);
+      var w = Math.max(nameW, barW) + ENEMY_PLATE_PAD;
+      var cx = Math.max(w / 2 + edge, Math.min(width - w / 2 - edge, Number(e.x) || 0));
+      list.push({
+        id: e.id,
+        index: e.index != null ? e.index : i,
+        y: Number(e.y) || 0,
+        nameW: nameW,
+        barW: barW,
+        w: w,
+        cx: cx
+      });
+    });
+
+    // group foes into horizontal bands (a band = anchors within bandH of its first entry)
+    list.sort(function (a, b) { return a.y - b.y || a.cx - b.cx || a.index - b.index; });
+    var bands = [];
+    var band = null;
+    list.forEach(function (item) {
+      if (!band || Math.abs(item.y - band.y) >= bandH) {
+        band = { y: item.y, items: [] };
+        bands.push(band);
+      }
+      band.items.push(item);
+    });
+
+    bands.forEach(function (b) {
+      var items = b.items;
+      items.sort(function (p, q) { return p.cx - q.cx || p.index - q.index; });
+      var i, cur, prev;
+      // left -> right: push each plate clear of the one before it
+      for (i = 1; i < items.length; i++) {
+        prev = items[i - 1];
+        cur = items[i];
+        var minCx = prev.cx + (prev.w + cur.w) / 2 + gap;
+        if (cur.cx < minCx) cur.cx = minCx;
+      }
+      // right -> left: clamp inside the stage, pushing the row leftwards as needed
+      for (i = items.length - 1; i >= 0; i--) {
+        cur = items[i];
+        var maxCx = width - cur.w / 2 - edge;
+        if (cur.cx > maxCx) cur.cx = maxCx;
+        if (i > 0) {
+          prev = items[i - 1];
+          var maxPrev = cur.cx - (cur.w + prev.w) / 2 - gap;
+          if (prev.cx > maxPrev) prev.cx = maxPrev;
+        }
+      }
+      // final left-edge safety (only reachable when a row cannot fit the stage at all)
+      for (i = 0; i < items.length; i++) {
+        var minEdge = items[i].w / 2 + edge;
+        if (items[i].cx < minEdge) items[i].cx = minEdge;
+      }
+    });
+
+    var out = list.map(function (item) {
+      return {
+        id: item.id,
+        index: item.index,
+        x: item.cx,
+        nameX: item.cx,
+        barX: Math.round(item.cx - item.barW / 2),
+        barW: item.barW,
+        nameW: item.nameW,
+        w: item.w
+      };
+    });
+    out.sort(function (a, b) { return a.index - b.index; });
+    return out;
+  }
+
+  // Cached per-frame lookup for the active enemies: { unitId: layoutEntry }.
+  // Keyed by the enemy set + stage width + (2D) camera pan so the cache survives
+  // frames while nothing moved. Missing getEnemies() (unit tests) -> empty map.
+  BattleCanvasRenderer.prototype._enemyPlateMap = function (ctx, engine) {
+    var enemies = (engine && typeof engine.getEnemies === "function") ? engine.getEnemies() : [];
+    var self = this;
+    var width = this.width || 960;
+    var key = width + "|" + Math.round(this.camX || 0) + "|" + Math.round(this.camY || 0) + "|" +
+      enemies.map(function (u) {
+        return u.id + (u.alive ? "+" : "-") + (u.isBoss ? "B" : "") + ":" + u.name;
+      }).join(",");
+    if (this._plateCache && this._plateCache.key === key) return this._plateCache.map;
+
+    var entries = [];
+    if (ctx && typeof ctx.measureText === "function") {
+      ctx.save();
+      ctx.font = ENEMY_NAME_FONT;
+      enemies.forEach(function (u, idx) {
+        if (!u.alive) return;
+        var pos = self.getUnitPosition(engine, u.id) || { x: 0, y: 0 };
+        entries.push({
+          id: u.id,
+          index: idx,
+          x: pos.x,
+          y: pos.y,
+          nameW: ctx.measureText(u.name).width,
+          barW: enemyPlateWidth(u)
+        });
+      });
+      ctx.restore();
+    }
+    var layout = enemyPlateLayout(entries, { width: width });
+    var map = {};
+    layout.forEach(function (e) { map[e.id] = e; });
+    this._plateCache = { key: key, map: map };
+    return map;
+  };
+
+  BattleCanvasRenderer.enemyPlateLayout = enemyPlateLayout;
+  BattleCanvasRenderer.enemyPlateWidth = enemyPlateWidth;
+  BattleCanvasRenderer.ENEMY_NAME_FONT = ENEMY_NAME_FONT;
 
   RPG.Render.BattleCanvasRenderer = BattleCanvasRenderer;
 })((window.RPG = window.RPG || {}));

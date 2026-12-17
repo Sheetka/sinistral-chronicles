@@ -340,8 +340,14 @@
     }
 
     // Long-press on phones would otherwise pop the browser context menu mid-tap.
+    // HUD pass (item 11): in battle a right-click on a unit opens the monster info window
+    // (a plain left click stays the quick attack, see handleUnitClick).
     canvas.addEventListener("contextmenu", function (e) {
       e.preventDefault();
+      if (self.mode !== "battle" || self.ui.isAnyModalOpen()) return;
+      var pt = logicalPoint(e);
+      var uid = self.battleRenderer.getUnitAtPoint(pt.x, pt.y);
+      if (uid) self.ui.openUnitInfo(uid);
     });
 
     // Tap-vs-drag guard: a touch becomes a walk / unit-select command only when it is
@@ -349,7 +355,12 @@
     // finger sliding across the canvas never moves the party.
     var TAP_MAX_MOVE_PX = 12;
     var TAP_MAX_MS = 400;
+    var LONG_PRESS_MS = 550;   // touch long-press on a battle unit -> monster info window
     var pendingTap = null;
+    var longPressTimer = null;
+    function cancelLongPress() {
+      if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+    }
 
     canvas.addEventListener("pointerdown", function (e) {
       if (self.ui.isAnyModalOpen()) return;
@@ -362,6 +373,19 @@
         t: Date.now(),
         isTouch: e.pointerType === "touch" || e.pointerType === "pen"
       };
+      cancelLongPress();
+      if (pendingTap.isTouch && self.mode === "battle") {
+        var lpId = e.pointerId;
+        longPressTimer = setTimeout(function () {
+          longPressTimer = null;
+          if (!pendingTap || pendingTap.id !== lpId) return;
+          pendingTap = null;   // the release must not fire a quick attack
+          if (self.ui.isAnyModalOpen()) return;
+          var lp = logicalPoint(e);
+          var luid = self.battleRenderer.getUnitAtPoint(lp.x, lp.y) || self._probeUnitNearPoint(lp.x, lp.y);
+          if (luid) self.ui.openUnitInfo(luid);
+        }, LONG_PRESS_MS);
+      }
     });
 
     canvas.addEventListener("pointermove", function (e) {
@@ -370,14 +394,17 @@
       var dy = e.clientY - pendingTap.y;
       if (dx * dx + dy * dy > TAP_MAX_MOVE_PX * TAP_MAX_MOVE_PX) {
         pendingTap = null; // became a drag / scroll gesture -> never a command
+        cancelLongPress();
       }
     });
 
     canvas.addEventListener("pointercancel", function (e) {
+      cancelLongPress();
       if (pendingTap && e.pointerId === pendingTap.id) pendingTap = null;
     });
 
     canvas.addEventListener("pointerup", function (e) {
+      cancelLongPress();
       if (!pendingTap || e.pointerId !== pendingTap.id) return;
       var tap = pendingTap;
       pendingTap = null;

@@ -1,0 +1,695 @@
+# THE SFX BIBLE — Sinistral Chronicles
+
+**One book for every sound asset of the game.** It mirrors `docs/ASSET_BIBLE.md`: one chapter per
+production round, each holding the **sheet** (game key · file name · duration · layers · sonic
+profile) and a **paste-ready generation prompt** (positive + negative) for that round.
+
+- **The manifest is the live code.** Every key below already exists in `src/engine/sfx.js`
+  (`RPG.Engine.Sfx.RECIPES`, 33 recipes + 2 legacy aliases — read straight from the source, not
+  invented). The game **synthesizes** every key today with WebAudio; the files this book describes
+  are the recorded library for the sampled pass, so **nothing loads `assets/sfx/` yet**.
+- **The design brief stays in `docs/AUDIO_SPEC.md`** — the high-level gothic direction, the mix
+  buses, the ducking rules and the long music jingles (§5). **This book covers the short sounds
+  (< 2 s) and short jingles (§2–§9) plus the 10 BGM loops (§12)** — one track sheet per game
+  state (overworld · town/village · tavern · dungeon · cathedral · battle tiers 1–4 · victory bed).
+- **Sound ownership:** *you* generate every sample with your audio generator of choice and drop
+  the finished files into `assets/sfx/`; the coding assistant never generates audio files — it
+  writes the code side (engine, mixing, mapping a delivered file to its key).
+- **Live code numbers:** `src/engine/sfx.js` (`RECIPES`, `BUS_NAMES`, `GEAR_FAMILY`,
+  `FAMILY_PROFILE`), smoke test block 9 (`scripts/smoke-test.js`).
+
+## 0. HOW TO USE THIS BOOK
+
+### 0.1 The pipeline in five lines
+
+1. Pick a round (§2–§9). Read its **sheet** first: keys, files, durations, layers, sonic profile.
+2. Build the prompt: the round's **positive prompt** for one sound + the **negative prompt**
+   (§0.6 tone line + the round's negatives). One generation = one take of one sound.
+3. **Listen before you keep it** — trim the dead air, keep the transient at 0 ms, remove any
+   baked reverb tail past the listed duration (the engine adds its own crypt-hall reverb).
+4. Normalise: **−9 … −11 LUFS** for combat foley and jingles (AUDIO_SPEC §7), true peak ≤ −1 dBFS,
+   then export in the format from §0.8 under the exact file name from the sheet.
+5. Drop the files into `assets/sfx/`. Nothing plays them yet — the synthesized recipes in
+   `src/engine/sfx.js` stay the source of truth until the sampled-engine pass lands; a delivered
+   file must match its key name exactly so wiring it later is a one-line lookup.
+
+### 0.2 Who makes what
+
+| The step | Owns | Never ask the generator for it |
+|---|---|---|
+| **You (audio generator)** | one sound per file, dry and centred, the physical layers of the sheet | reverb tails, music beds, fade-outs, stereo width on foley, loudness limits |
+| **Trim + normalise pass** (you, any editor) | dead-air trim, −9 … −11 LUFS, true peak ≤ −1 dBFS, format + file name | layered bus mixes, ducking |
+| **The game** (`src/engine/sfx.js`) | the 4-bus mix (`ui` · `combat` · `jingle` · `bgm`), crypt-hall reverb send, 3–4 micro-variations + ±4 % pitch jitter, throttle, per-weapon-family pitch / duration scaling, BGM ducking, volume + mute in `sinistral.settings.v1` | the reverb, the variation jitter, the pitch scaling per weapon family |
+
+### 0.3 The round map
+
+| Round | Subject | Keys | Files | Chapter |
+|---|---|---|---|---|
+| R1 | **bladed** — swings + slash / parry impacts | 3 | 9 | §2 |
+| R2 | **blunt** — heavy swings + crush / iron impacts | 3 | 9 | §3 |
+| R3 | **ranged** — bow release + shaft thud | 2 | 6 | §4 |
+| R4 | **magic + elements** — cast impact, heal, guard, status | 4 | 10 | §5 |
+| R5 | **combat flow** — crit, enemy death, KO, catch / recruit | 7 | 17 | §6 |
+| R6 | **UI** — gothic materials: bone, iron latch, stone | 6 | 6 | §7 |
+| R7 | **world & life skills** — steps, stone push, mechanism, chest | 4 | 8 | §8 |
+| R8 | **short jingles** — level up, encounter, victory, defeat | 4 | 4 | §9 |
+| M1–M3 | **BGM loops** — 10 music tracks (separate folder — **not** in the 69) | 10 | 10 | §12 |
+| — | totals + delivery checklist | 33 (+2 aliases) | **69** | §10 |
+| — | pointers, lineage | — | — | §11 |
+
+**Counts:** 33 live keys (the 2 legacy aliases `hit_physical` / `crit` reuse another key's files
+— §1.2). Combat keys carry **3 variants each** (`_v1` … `_v3`, the sampled twin of the engine's
+3–4 random variations); UI, world single-shots and jingles carry **1** file. 69 files total.
+
+**Slashing rule (binding):** every **slashing sound made by a weapon** ships as a **3-variation
+set** — never a single file. That is `swing_bladed`, `hit_flesh_bladed` and `hit_armor_bladed`
+(R1) plus the bladed finisher `crit_gore` (R5): each delivers `_v1` · `_v2` · `_v3` — three
+separate, re-seeded takes of the same prompt (never one take stretched or re-pitched), all
+recorded at the 1.00 pitch reference (§1.1). **Any slashing sound added to this book later gets
+the same 3-variation set** — the bladed weapon families (sword · greatsword · dagger · katana ·
+spear · halberd) lean on those three takes for every swing.
+
+### 0.4 The order of work
+
+**R1 first, and stop** — the bladed swing + flesh hit + parry are the style proof: the
+"swing → bite → hit" three-layer feel locks the material palette (how much steel ring, how wet
+the gore) for every later round. Only after that: R2 (blunt), R3 (ranged), R4 (magic), R5 (flow),
+R6 (UI), R7 (world), R8 (jingles).
+
+### 0.5 Practical tips when you send a round to a generator
+
+- Layer language wins: describe the **stack**, not one adjective ("sharp air-slice whoosh, then a
+  cold steel ring, then a wet tearing flesh hit").
+- Ask for **"dry, mono, close-miked, no reverb"** on every combat foley file — the engine's reverb
+  send (`combat` bus 20 %) adds the hall afterwards.
+- Variations: re-roll the seed 3× for the same prompt (or cut 3 takes); never stretch one take in
+  time — the engine already jitters pitch ±4 % and duration ±7 %.
+- Durations are ±10 %; the transient must sit at **0 ms** (no leading silence), because the
+  engine plays every key exactly on the beat.
+- No 16-bit lo-fi character, no bright cartoon beeps, no orchestral music beds — this is a
+  modern, dark, gothic, **visceral** mix (AUDIO_SPEC §1).
+
+### 0.6 ROLE — the framing paragraph
+
+Paste this in front of any round's prompt:
+
+```text
+You are a senior game sound designer producing short, dry, game-ready SFX for "Sinistral
+Chronicles", a zero-dependency gothic dark-fantasy JRPG (SNES-era structure, modern dark
+production). The sonic world is dark, gothic, visceral and gritty: heavy, sharp, consequential
+combat foley; iron, bone and stone for UI; brooding low-end and cold metallic transients.
+Deliver ONE sound per request, mono, close-miked, dry (no reverb, no music bed, no fade-out),
+transient at 0 ms, true peak at or below -1 dBFS.
+```
+
+### 0.7 How this book grows — a new sound requirement, the bible only (D112)
+
+Every future sound instruction lands **in this document** — never in a new sound doc, prompt file
+or scratch spec. This book is edited directly; each new sound = a new block inside its round's
+chapter (key · file · duration · layers · profile · prompts) plus its count in §10. A sound that
+has no key in `src/engine/sfx.js` yet is written here as **planned** and only becomes a live key
+when the engine gains its recipe.
+
+### 0.8 Delivery rules — folders, naming, formats, loudness
+
+| What | Rule |
+|---|---|
+| Folder | `assets/sfx/` (one flat folder, no sub-folders) |
+| File name | `<key>.ogg` for single files · `<key>_v1.ogg`, `<key>_v2.ogg`, `<key>_v3.ogg` for variant sets — the key is the exact `RECIPES` name in `src/engine/sfx.js` |
+| Short foley (R1–R5, R7) | mono Ogg Vorbis 96–112 kbps, **or** 16-bit / 44.1 kHz mono WAV when the steel / gore transient is the point; 15–75 KB per file |
+| UI (R6) and jingles (R8) | mono Ogg Vorbis 128 kbps; UI 10–50 KB, jingles 50–350 KB |
+| Loudness | **−9 … −11 LUFS**, true peak ≤ −1 dBFS (AUDIO_SPEC §7) |
+| Reverb | **none baked** — the engine's crypt-hall send adds it per bus (ui 10 % · combat 20 % · jingle 28 %) |
+| Duration | the sheet's duration, **±10 %**; transient at 0 ms, no tail past the end |
+| BGM loops (M1–M3, §12) | `assets/audio/bgm/<key>.ogg` — stereo Ogg Vorbis 128–160 kbps, 60–105 s (the victory bed 24 s), **seamless loop** (no fade-out), −14 … −16 LUFS (§12.5) |
+
+## 1. LIVE CODE — the sound manifest
+
+Every row is a recipe in `src/engine/sfx.js` `RECIPES`. **Duration** = the longest layer's
+`at + dur` in the synth reference (the sampled file matches it ±10 %). **Vars** = how many
+random variations the engine plays today (`variants` in the recipe, default 4 — the sampled
+sets carry **3 files**, `_v1 … _v3`). **Throttle** is the minimum gap in ms between two plays of
+the same key.
+
+| Key | Round | Bus | Throttle | Vars | Duration | Where it plays today |
+|---|---|---|---|---|---|---|
+| `swing_bladed` | R1 | combat | 45 ms | 4 | 0.26 s | `vfx` physical → bladed weapon family swing (sword · greatsword · dagger · katana · spear · halberd — family pitch / duration scaling) |
+| `hit_flesh_bladed` | R1 | combat | 40 ms | 4 | 0.23 s | `damage` physical, bladed attacker, target not guarding |
+| `hit_armor_bladed` | R1 | combat | 40 ms | 4 | 0.34 s | `damage` physical, bladed attacker, `victim.guarding` |
+| `swing_blunt` | R2 | combat | 50 ms | 4 | 0.32 s | `vfx` physical → rod · censer · default profile (unarmed hero, monster, enemy) |
+| `hit_flesh_blunt` | R2 | combat | 45 ms | 4 | 0.38 s | `damage` physical, blunt attacker, not guarding — **also the `hit_physical` alias** |
+| `hit_armor_blunt` | R2 | combat | 45 ms | 4 | 0.32 s | `damage` physical, blunt attacker, guarding target |
+| `bow_release` | R3 | combat | 60 ms | 4 | 0.23 s | `vfx` physical → bow family swing |
+| `projectile_thud` | R3 | combat | 50 ms | 4 | 0.22 s | `damage` physical, bow attacker |
+| `hit_magic` | R4 | combat | 50 ms | 4 | 0.34 s | `vfx` element cast (`isMagic !== false`, not physical / guard / buff / catch) |
+| `heal` | R4 | combat | 70 ms | 4 | 0.54 s | `float_text` starting with `+` or `CURED` |
+| `guard` | R4 | combat | 70 ms | 4 | 0.26 s | `vfx` guard / buff; `float_text` "GUARD +12 IP" |
+| `status_apply` | R4 | combat | 70 ms | 4 | 0.26 s | `damage` label "PSN"; `float_text` "STUNNED" / "PHASED" |
+| `crit_gore` | R5 | combat | 90 ms | 3 | 0.60 s | `damage` isCrit — **also the `crit` alias** |
+| `enemy_death` | R5 | combat | 120 ms | 3 | 0.54 s | `ko` event on an enemy-side unit (not a catch) |
+| `ko` | R5 | combat | 120 ms | 4 | 0.46 s | `ko` event on a hero-side unit (hero or companion) |
+| `catch_throw` | R5 | combat | 70 ms | 4 | 0.22 s | `vfx` catch / recruit throw |
+| `catch_fail` | R5 | combat | 90 ms | 4 | 0.26 s | `float_text` BROKE FREE / RESISTED / UNCATCHABLE / STABLE FULL |
+| `catch_success` | R5 | jingle | 100 ms | 4 | 0.66 s | `vfx` catch_success |
+| `recruit` | R5 | jingle | 100 ms | 4 | 1.02 s | `vfx` recruit_success |
+| `ui_cursor` | R6 | ui | 45 ms | 4 | 0.06 s | reserved — recipe + smoke-tested, no live caller yet |
+| `ui_click` | R6 | ui | 45 ms | 4 | 0.10 s | global button tick (`main.js`) + E1 legacy click |
+| `ui_confirm` | R6 | ui | 60 ms | 4 | 0.24 s | reserved — recipe + smoke-tested, no live caller yet |
+| `ui_cancel` | R6 | ui | 60 ms | 4 | 0.14 s | reserved — recipe + smoke-tested, no live caller yet |
+| `ui_open` | R6 | ui | 80 ms | 4 | 0.25 s | `worldEvent` enter / exit instance; E1 panel open |
+| `ui_error` | R6 | ui | 90 ms | 4 | 0.43 s | reserved — recipe + smoke-tested, no live caller yet |
+| `step` | R7 | ui | 150 ms | 4 | 0.06 s | `worldEngine._onStepComplete` (grid footsteps) |
+| `stone_push` | R7 | ui | 140 ms | 4 | 0.52 s | world pushable stone (`Sfx.play("stone_push")`, `main.js`) |
+| `mechanism_unlock` | R7 | ui | 140 ms | 4 | 0.44 s | reserved — recipe + smoke-tested, no live caller yet |
+| `chest_open` | R7 | ui | 140 ms | 4 | 0.60 s | chest opened (`Sfx.play("chest_open")`, `main.js`) |
+| `level_up` | R8 | jingle | 120 ms | 4 | 0.83 s | `float_text` starting with `LEVEL` |
+| `encounter` | R8 | jingle | 220 ms | 4 | 0.58 s | `worldEvent` battle |
+| `victory` | R8 | jingle | 240 ms | 4 | 0.98 s | `victory` event |
+| `defeat` | R8 | jingle | 260 ms | 4 | 0.85 s | `defeat` event |
+
+### 1.1 Weapon-family scaling (the sampled files are the base take)
+
+`FAMILY_PROFILE` in `sfx.js` plays the bladed / blunt / ranged base with a pitch + duration
+scale: dagger ×1.30 pitch / ×0.80 dur · katana ×1.12 / ×0.94 · spear ×1.06 / ×1.04 · greatsword
+×0.78 / ×1.28 · halberd ×0.86 / ×1.18 · rod ×1.12 / ×0.92 · censer ×0.95 / ×1.06. **Record every
+file at the 1.00 reference** — never pre-pitched for one weapon.
+
+### 1.2 Aliases — no own files
+
+`hit_physical` → the `hit_flesh_blunt` files; `crit` → the `crit_gore` files. Both names stay
+valid callers (`main.js`, smoke block 9). A delivery for these rows is a delivery of the target key.
+
+## 2. ROUND R1 — BLADED (the style proof)
+
+> **3-variation rule (§0.3):** every slashing weapon sound — all three keys below — is delivered
+> as a **3-variation set** (`_v1` · `_v2` · `_v3`): three separate, re-seeded takes of the same
+> prompt. Never ship a slashing sound as one file.
+
+**Round negatives (all R1 prompts):** `reverb, long room tail, music, melodic tones, bright cartoon
+sounds, lo-fi 16-bit crunch, slow motion whoosh, stereo width, fade-out, leading silence`
+
+| Key | Files | Duration | Layers (synth reference) |
+|---|---|---|---|
+| `swing_bladed` | `swing_bladed_v1.ogg` … `_v3.ogg` | 0.26 s | air whoosh 2200 → 520 Hz (bandpass Q 1.4) 0–0.26 · faint steel ring 2.4 kHz + 5.8 kHz partials at 0.06–0.26 |
+| `hit_flesh_bladed` | `hit_flesh_bladed_v1.ogg` … `_v3.ogg` | 0.23 s | blade ring 1.9 kHz partials [1, 2.6, 5.1] · wet flesh burst (hp 420 · lp 5200) 0.01–0.23 · body thump 150 → 70 Hz 0.02–0.22 |
+| `hit_armor_bladed` | `hit_armor_bladed_v1.ogg` … `_v3.ogg` | 0.34 s | steel clang 1.25 kHz partials [1, 2.03, 3.9, 6.2] 0–0.34 · spark burst (hp 3600) 0–0.10 · low steel thump 170 → 90 Hz 0.01–0.17 |
+
+**`swing_bladed`** — sonic profile: sharp cutting air-slice paired with a subtle cold metallic
+ring of drawn steel. Record at the 1.00 reference (the engine pitches daggers up and greatswords down).
+
+- **Positive:** `A short sharp blade swing: a fast cutting air-slice whoosh sweeping from bright to dark, with a faint cold steel ring of drawn steel on the wind-up. Close-miked, dry, mono, 0.26 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `heavy impact, thud, flesh, gore, metallic clang, bells, melody`
+
+**`hit_flesh_bladed`** — sonic profile: crisp metallic blade slice layered with a visceral wet
+flesh-tearing transient and a subtle blood-splatter foley over a short heavy body thump.
+
+- **Positive:** `A crisp sword slash biting into flesh: bright blade slice, then an immediate wet visceral flesh-tearing rip with a light blood splatter, over a short low body thump. Close-miked, dry, mono, 0.23 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `steel-on-steel clang, armour, bone snap, exaggerated comedy squelch, melody`
+
+**`hit_armor_bladed`** — sonic profile: harsh resonant steel-on-steel clang with a high metallic
+ring and a spark-like transient.
+
+- **Positive:** `A brutal steel-on-steel parry: harsh resonant blade clang with a high inharmonic metallic ring and a bright spark transient over a short low steel thump. Close-miked, dry, mono, 0.34 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `flesh, gore, wet sound, glass shatter, church bell, melody`
+
+## 3. ROUND R2 — BLUNT
+
+**Round negatives (all R2 prompts):** `reverb, long room tail, music, melodic tones, bright
+cartoon sounds, lo-fi 16-bit crunch, slow motion whoosh, stereo width, fade-out, leading silence`
+
+| Key | Files | Duration | Layers (synth reference) |
+|---|---|---|---|
+| `swing_blunt` | `swing_blunt_v1.ogg` … `_v3.ogg` | 0.32 s | low air-displacement whoosh 420 → 130 Hz (Q 0.9) 0–0.32 · faint iron rattle 620 Hz partials at 0.02–0.14 |
+| `hit_flesh_blunt` | `hit_flesh_blunt_v1.ogg` … `_v3.ogg` | 0.38 s | massive low thump 145 → 58 Hz 0–0.38 · dull wet crunch burst (hp 200 · lp 2600) 0.01–0.27 · small iron knock 460 Hz at 0.02 |
+| `hit_armor_blunt` | `hit_armor_blunt_v1.ogg` … `_v3.ogg` | 0.32 s | deep thump 110 → 52 Hz 0–0.32 · dull metallic groan 320 Hz partials [1, 1.6, 2.7] 0–0.30 · short dust burst (lp 1800) at 0.02 |
+
+**`swing_blunt`** — sonic profile: heavy low-end air displacement ("woomph") with a subtle
+chain / iron rattle on the wind-up. No bright steel — it is weight, not edge.
+
+- **Positive:** `A heavy blunt weapon swing: a low woomph of displaced air with a subtle iron chain rattle on the wind-up, weighty and slow-feeling but only 0.32 seconds long. Close-miked, dry, mono, 0.32 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `bright steel whoosh, blade ring, sharp slice, melody, bells`
+
+**`hit_flesh_blunt`** — sonic profile: massive sub-bass thud (60–150 Hz punch), heavy leather /
+iron impact, and a sickening wet bone-crunch / dull squelch. This is the `hit_physical` alias
+sound — also the unarmed / monster default.
+
+- **Positive:** `A devastating mace blow into a body: huge sub-bass thud with strong 60 to 150 Hz punch, dull heavy impact, and a sickening wet bone-crunch squelch. Close-miked, dry, mono, 0.38 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `sharp blade slice, steel ring, bright clang, gore spray, comedy boing, melody`
+
+**`hit_armor_blunt`** — sonic profile: dull, heavy iron-on-plate denting thud with a low metallic
+groan rather than a bright ring.
+
+- **Positive:** `A warhammer denting plate armour: dull heavy iron-on-steel denting thud with a low metallic groan, no bright ring, a short puff of dust. Close-miked, dry, mono, 0.32 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `bright sword clang, high shimmering ring, flesh, glass, melody, bell`
+
+## 4. ROUND R3 — RANGED
+
+**Round negatives (all R3 prompts):** `reverb, long room tail, music, melodic tones, bright
+cartoon sounds, lo-fi 16-bit crunch, stereo width, fade-out, leading silence`
+
+| Key | Files | Duration | Layers (synth reference) |
+|---|---|---|---|
+| `bow_release` | `bow_release_v1.ogg` … `_v3.ogg` | 0.23 s | gut-string twang (triangle 420 → 150 Hz) 0–0.16 · wooden latch snap burst (hp 2800) at 0.01 · arrow whistle whoosh 3000 → 1500 Hz (Q 2.4) 0.05–0.23 |
+| `projectile_thud` | `projectile_thud_v1.ogg` … `_v3.ogg` | 0.22 s | meat thump 160 → 78 Hz 0–0.22 · wet hit burst (hp 500 · lp 3200) 0–0.16 · faint shaft rattle 900 Hz at 0.04 |
+
+**`bow_release`** — sonic profile: tight gut-string twang + mechanical wooden latch snap + sharp
+arrow whistle.
+
+- **Positive:** `A bow release: tight gut-string twang, a sharp wooden latch snap, and a thin arrow whistle flying away, all inside a quarter second. Close-miked, dry, mono, 0.23 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `gunshot, crossbow boom, long whistle, melody, reverb, bells`
+
+**`projectile_thud`** — sonic profile: wet, punching meat-thud with a subtle shaft rattle.
+
+- **Positive:** `An arrow striking flesh: a wet punching meat thud with a subtle wooden shaft rattle, dull and heavy, no crack. Close-miked, dry, mono, 0.22 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `steel clang, armour, ricochet, gore spray, melody, boing`
+
+## 5. ROUND R4 — MAGIC + ELEMENTS
+
+**Round negatives (all R4 prompts):** `reverb, long room tail, cheerful sparkle, 8-bit chiptune,
+bright cartoon sounds, stereo width, fade-out, leading silence`
+
+| Key | Files | Duration | Layers (synth reference) |
+|---|---|---|---|
+| `hit_magic` | `hit_magic_v1.ogg` … `_v3.ogg` | 0.34 s | dark sweep (triangle 700 → 210 Hz) 0–0.26 · airy whoosh 2600 → 600 Hz 0–0.22 · cold shimmer (inharmonic 880 Hz partials [1, 1.5, 2.4]) 0.04–0.34 |
+| `heal` | `heal.ogg` | 0.54 s | three rising sines C5 → E5 → G5 → C6 (0 · 0.07 · 0.14 · 0.14 s) · bright bell shimmer 1568 Hz at 0.16 |
+| `guard` | `guard_v1.ogg` … `_v3.ogg` | 0.26 s | low iron brace clank 240 Hz partials [1, 1.7, 2.9] 0–0.26 · short thump 120 → 70 Hz 0–0.20 · dust burst (lp 1400) 0–0.10 |
+| `status_apply` | `status_apply_v1.ogg` … `_v3.ogg` | 0.26 s | blight growl (sawtooth 440 → 190 Hz) 0–0.30 · reverse-suck whoosh 500 → 1500 Hz at 0.02 · gritty burst (hp 900 · lp 3000) at 0.06 |
+
+**`hit_magic`** — sonic profile: a dark arcane burst — cold, hollow, slightly dissonant, with a
+descending tonal sweep. (Every element VFX that is not physical / guard / catch plays this key
+today; per-element casts are **planned** — they become new keys when the engine gets them.)
+
+- **Positive:** `A dark magic impact: a cold hollow arcane burst with a falling tonal sweep, an airy rush and a dissonant metallic shimmer, ominous not sparkly. Close-miked, dry, mono, 0.34 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `cheerful sparkle, chimes melody, sci-fi laser, bright pop, reverb, choir`
+
+**`heal`** — sonic profile: warm ascending three-note bloom (C5 → E5 → G5 → C6) with a soft bell
+shimmer — the one bright sound in the set.
+
+- **Positive:** `A healing spell blooming: three soft rising sine tones C5 to E5 to G5 up to C6 with a delicate high bell shimmer, warm and gothic-holy, 0.54 seconds. Dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `sparkly cartoon fairy, harp glissando, choir melody, reverb tail, arpeggio loop`
+
+**`guard`** — sonic profile: a shield braced against a blow — low iron clank, short thump, puff
+of dust. (Plays for guard and buff VFX, and the "GUARD +12 IP" float.)
+
+- **Positive:** `A shield brace: a low dull iron clank as a shield slams into position, a short body thump and a small puff of dust. Close-miked, dry, mono, 0.26 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `bright sword ring, long clang, flesh hit, melody, bell`
+
+**`status_apply`** — sonic profile: a blight / curse landing — descending saw growl with a
+reverse-suck whoosh and a gritty tail.
+
+- **Positive:** `A curse taking hold: a low descending sawtooth growl with a reverse-suck whoosh and a short gritty blight breath, sickening and dark. Dry, mono, 0.26 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `bubble pop, cartoon splat, bright ding, melody, long reverb`
+
+## 6. ROUND R5 — COMBAT FLOW
+
+**Round negatives (all R5 prompts):** `reverb, long room tail, cheerful, bright cartoon sounds,
+8-bit chiptune, stereo width, fade-out, leading silence`
+
+| Key | Files | Duration | Layers (synth reference) |
+|---|---|---|---|
+| `crit_gore` | `crit_gore_v1.ogg` … `_v3.ogg` | 0.60 s | huge thump 120 → 38 Hz 0–0.60 · harsh blade ring 1.5 kHz partials [1, 2.3, 4.1, 6.8] 0.01–0.41 · tearing flesh burst (hp 260 · lp 4200) 0.03–0.55 · falling whoosh 900 → 180 Hz 0.12–0.54 |
+| `enemy_death` | `enemy_death_v1.ogg` … `_v3.ogg` | 0.54 s | body thud 150 → 44 Hz 0–0.55 · low dissolve burst (hp 180 · lp 1800) 0.04–0.54 · guttural rasp (sawtooth 190 → 62 Hz) 0.05–0.50 · armour clatter 520 Hz at 0.10 |
+| `ko` | `ko_v1.ogg` … `_v3.ogg` | 0.46 s | falling groan (sawtooth 300 → 52 Hz) 0–0.44 · body thump 110 → 40 Hz 0.06–0.46 · dust burst (lp 1600) 0.10–0.38 |
+| `catch_throw` | `catch_throw_v1.ogg` … `_v3.ogg` | 0.22 s | rising throw whoosh 600 → 2600 Hz (Q 2.0) 0–0.22 · light iron latch 980 Hz at 0.04 |
+| `catch_fail` | `catch_fail_v1.ogg` … `_v3.ogg` | 0.26 s | dull failing tone (square 300 → 150 Hz) 0–0.24 · short thump 120 → 60 Hz 0.04–0.26 |
+| `catch_success` | `catch_success.ogg` | 0.66 s | rising chime E5 → A5 → E6 (0 · 0.10 · 0.20 s) · bright metallic shimmer 1319 Hz at 0.22 — **jingle bus** |
+| `recruit` | `recruit.ogg` | 1.02 s | warm triangle chord A3 + E4 (0–0.60) → A4 at 0.18 → D5 at 0.36 (sine) · soft low thump 90 → 55 Hz — **jingle bus** |
+
+**`crit_gore`** — sonic profile: the critical-hit finisher — heavy impact, tearing flesh, blood
+burst and a dramatic low sub-drop (~0.6 s). Also the `crit` alias.
+
+- **Positive:** `A devastating critical blow: a massive heavy impact with a tearing flesh rip, a visceral blood burst and a dramatic low sub-bass drop, brutal and cinematic, 0.6 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `movie trailer braam, orchestral hit, melody, bright sparkle, comedy splat, reverb`
+
+**`enemy_death`** — sonic profile: collapsing body thud + a dissolving guttural groan + armour
+clatter (~0.5 s).
+
+- **Positive:** `A monster collapsing dead: a heavy body thud, a low guttural dissolving groan falling in pitch, and a rattle of armour pieces settling. Close-miked, dry, mono, 0.54 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `cartoon wilhelm scream, voice line, music, reverb, splatter fountain`
+
+**`ko`** — sonic profile: a hero falling — descending groan, body thump, small puff of dust.
+
+- **Positive:** `A fighter dropping to the ground: a short falling growl of pain, a heavy body thump and a puff of dust. Close-miked, dry, mono, 0.46 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `victory chord, cartoon slide whistle, melody, long reverb`
+
+**`catch_throw`** — sonic profile: the capture attempt's throw — fast rising whoosh with a light
+iron latch tick (the catch / recruit trap).
+
+- **Positive:** `A swift upward throw: a fast rising air whoosh with a light iron latch tick at the start, like casting a heavy iron catch-trap. Dry, mono, 0.22 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `ball bounce, magic sparkle, music, reverb, boomerang`
+
+**`catch_fail`** — sonic profile: the trap is broken — a dull failing two-tone fall + thump.
+
+- **Positive:** `A capture attempt failing: a dull low square-wave drop, like a heavy latch snapping back, with a short bump. Dry, mono, 0.26 seconds, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `buzzer game show, long descending tone, melody, reverb`
+
+**`catch_success`** — sonic profile: a rising three-note chime with a bright metallic shimmer —
+a gothic reward, not a cartoon ding. **Jingle bus** (28 % reverb send, ducks BGM).
+
+- **Positive:** `A successful capture reward: three bright rising chimes E5 to A5 to E6 with a shimmering metallic ring, gothic and triumphant, 0.66 seconds. Dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `coin pickup, cartoon ding, arpeggio loop, reverb, choir`
+
+**`recruit`** — sonic profile: a companion joins — a warm rising triangle chord (A3 + E4 → A4 →
+D5) over a soft low thump, sober and noble. **Jingle bus**.
+
+- **Positive:** `A new companion joins: a warm rising triangle-wave chord A3 and E4 opening to A4 then D5 over a soft low drum thump, noble and sombre, 1 second. Dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `cheerful fanfare, brass orchestra, melody hook, reverb, applause`
+
+## 7. ROUND R6 — UI (gothic materials: bone · iron latch · stone)
+
+One file per key (no variants — the engine's ±4 % jitter covers repetition). All on the **ui
+bus** (10 % reverb send). `ui_cursor`, `ui_confirm`, `ui_cancel`, `ui_error` are built and
+smoke-tested but have **no live caller yet** — they ship ready for the UI pass.
+
+**Round negatives (all R6 prompts):** `digital beep, sci-fi blip, bright click, music, long
+reverb, hi-fi sparkle, lo-fi 16-bit crunch, stereo width`
+
+| Key | File | Duration | Layers (synth reference) |
+|---|---|---|---|
+| `ui_cursor` | `ui_cursor.ogg` | 0.06 s | dry bone tap burst (hp 1800 · lp 6000) 0–0.045 · faint wood / iron tick 1650 Hz |
+| `ui_click` | `ui_click.ogg` | 0.10 s | dry bone-on-wood click (hp 1500 · lp 5000) 0–0.05 · short iron tick 880 Hz partials [1, 2.3, 3.6] · tiny low thump 220 → 140 Hz |
+| `ui_confirm` | `ui_confirm.ogg` | 0.24 s | deep iron latch 520 Hz partials [1, 2.1, 3.4] 0–0.16 · resonant low sine G4 (392 Hz) at 0.02 · soft burst |
+| `ui_cancel` | `ui_cancel.ogg` | 0.14 s | heavy stone scrape burst (hp 300 · lp 1800) 0–0.14 · dull low thud 160 → 100 Hz at 0.01 |
+| `ui_open` | `ui_open.ogg` | 0.25 s | airy rising whoosh 420 → 900 Hz 0–0.16 · soft iron hinge 660 Hz at 0.03 · triangle rise A4 → E5 at 0.05 |
+| `ui_error` | `ui_error.ogg` | 0.43 s | deep hollow double thud 120 → 70 Hz (0 s) and 100 → 58 Hz (0.13 s) · low dust burst — a locked crypt door |
+
+**`ui_cursor`** — sonic profile: soft, dry bone tap (muted harpsichord / wood click).
+
+- **Positive:** `A soft dry bone tap, like a knuckle touching an old wooden key, 0.06 seconds, very quiet and discreet. Close-miked, dry, mono, transient at 0 ms, true peak -3 dBFS.`
+- **Negative:** `digital tick, bright click, metallic ping, melody`
+
+**`ui_click`** — sonic profile: dry bone-on-wood click with a small iron tick and a tiny thump —
+the global button press.
+
+- **Positive:** `A crisp but dry button press: a short bone-on-wood click with a tiny iron tick underneath, 0.1 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `mouse click, digital beep, long reverb, music`
+
+**`ui_confirm`** — sonic profile: deep iron latch click layered with a dark resonant bell / low
+cello harmonic.
+
+- **Positive:** `An iron latch clicking open with a dark resonant low bell ringing once behind it, a confirming heavy-metal sound, 0.24 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `bright chime, cheerful ding, melody, reverb tail`
+
+**`ui_cancel`** — sonic profile: heavy stone scrape or a dull muted iron thud.
+
+- **Positive:** `A heavy stone scrape ending in a dull muted thud, a refusing sound, 0.14 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `digital back blip, bright pop, melody, reverb`
+
+**`ui_open`** — sonic profile: a panel / gate opening — soft iron hinge + short rising airy
+whoosh with a muted triangle rise.
+
+- **Positive:** `A dark panel opening: a soft iron hinge creak with a short rising air whoosh and a muted low tone lift, 0.25 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `wooden door slam, magic sparkle, menu swoosh, melody, reverb`
+
+**`ui_error`** — sonic profile: two deep hollow thuds like knocking on a locked crypt door.
+
+- **Positive:** `Two deep hollow thuds in a row, like a fist knocking on a locked crypt door, low and dead, 0.43 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `game buzzer, descending tone, alarm, melody, reverb`
+
+## 8. ROUND R7 — WORLD & LIFE SKILLS
+
+All on the **ui bus**. `mechanism_unlock` is built and smoke-tested with **no live caller yet**
+(it lands with the puzzle / gate pass). Life-skill sounds (mining / foraging / fishing) are
+**planned** — they get keys here when the engine gains them.
+
+**Round negatives (all R7 prompts):** `music, melodic tones, bright cartoon sounds, reverb,
+stereo width, fade-out, leading silence, lo-fi 16-bit crunch`
+
+| Key | Files | Duration | Layers (synth reference) |
+|---|---|---|---|
+| `step` | `step_v1.ogg` … `_v3.ogg` | 0.06 s | soft boot burst (lp 1200) 0–0.06 · tiny thump 140 → 90 Hz |
+| `stone_push` | `stone_push_v1.ogg` … `_v3.ogg` | 0.52 s | grinding whoosh 260 → 420 Hz (Q 0.7) 0–0.40 · gritty stone scrape (hp 180 · lp 1500) 0–0.38 · heavy stone-on-stone thud 120 → 60 Hz at 0.30 |
+| `mechanism_unlock` | `mechanism_unlock.ogg` | 0.44 s | iron gear / chain clank 700 Hz partials [1, 1.7, 2.6, 4.2] 0–0.30 · gritty burst 0.04–0.26 · deadbolt thump 150 → 70 Hz at 0.20 · small iron settle 420 Hz at 0.22 |
+| `chest_open` | `chest_open.ogg` | 0.60 s | rusty iron latch 1100 Hz partials [1, 2.4, 4.0] 0–0.14 · creaking lid whoosh 300 → 620 Hz 0.06–0.46 · aged wood burst 0.10–0.46 · faint eerie sine draft 330 → 262 Hz at 0.30 |
+
+**`step`** — sonic profile: a single soft boot on stone / dirt with a tiny bit of grit.
+
+- **Positive:** `One soft boot step on a stone crypt floor, short and dry with a hint of grit, 0.06 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -3 dBFS.`
+- **Negative:** `loud stomp, gravel crunch loop, music, reverb, echo`
+
+**`stone_push`** — sonic profile: grinding gritty crypt-stone scrape ending in a heavy
+stone-on-stone thud.
+
+- **Positive:** `Heavy stone grinding across a floor: a gritty low scraping rumble that ends in a heavy stone-on-stone thud, 0.52 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `metal drag, squeaking, music, long reverb, cartoon rumble`
+
+**`mechanism_unlock`** — sonic profile: heavy iron gears turning, chain clank and a solid
+deadbolt release.
+
+- **Positive:** `An ancient iron mechanism unlocking: gears grinding, a chain clank and a solid deadbolt slamming open, 0.44 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `laser, electronic lock beep, bright chime, music, reverb`
+
+**`chest_open`** — sonic profile: rusty iron latch snap, creaking aged wood / stone lid and a
+faint eerie draft.
+
+- **Positive:** `An old iron-bound chest opening: a rusty latch snap, a creaking aged wooden lid lifting, and a faint hollow draft from inside, 0.6 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `coins spilling, magic sparkle, cartoon spring, music, long reverb`
+
+## 9. ROUND R8 — SHORT JINGLES
+
+The four **≤ 1 s** stingers the engine bus-duck and plays as stingers. The **longer** jingles
+(3–25 s) live in `docs/AUDIO_SPEC.md` §5; the **BGM loops** have their own track sheet in **§12**.
+One file per key, **jingle bus** (28 % reverb send, ducks BGM 40 ms attack / 300 ms release).
+
+**Round negatives (all R8 prompts):** `cheerful major fanfare, pop drums, 8-bit chiptune, long
+reverb, vocal, music bed, stereo width`
+
+| Key | File | Duration | Layers (synth reference) |
+|---|---|---|---|
+| `level_up` | `level_up.ogg` | 0.83 s | rising sines C5 · E5 · G5 (0 · 0.09 · 0.18 s) → C6 hold at 0.27 (0.56 s) · bell shimmer 1046 Hz partials [1, 2, 3] at 0.27 |
+| `encounter` | `encounter.ogg` | 0.58 s | rising dread whoosh 180 → 1900 Hz 0–0.42 · saw rise 110 → 330 Hz 0–0.44 · low impact thump 130 → 50 Hz at 0.28 |
+| `victory` | `victory.ogg` | 0.98 s | war-drum thump 110 → 60 Hz at 0 · triangle motif C4 + E4 (0.04) → G4 (0.18) → C5 (0.32, 0.66 s) · metallic shimmer 523 Hz at 0.32 |
+| `defeat` | `defeat.ogg` | 0.85 s | falling saw 262 → 92 Hz 0–0.80 · sine 196 → 62 Hz at 0.05 · sub thump 110 → 36 Hz at 0.30 · low dust burst at 0.40 |
+
+**`level_up`** — sonic profile: a bright ascending four-note chime (C5 → E5 → G5 → C6) with a
+bell shimmer — gothic blessing, not fanfare brass.
+
+- **Positive:** `A level-up reward: a gothic ascending chime C5 to E5 to G5 to a high C6 with a shimmering bell, bright and triumphant but dark-fantasy, 0.83 seconds. Dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `cheerful fanfare, brass section, coin sound, arpeggio loop, reverb, choir`
+
+**`encounter`** — sonic profile: a sudden dread sting — rising whoosh, rising saw, hard low
+impact on the last third. The ambush.
+
+- **Positive:** `A sudden battle-encounter sting: a fast rising air whoosh with a rising saw growl that slams into a hard low impact thump, menacing dread, 0.58 seconds. Dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `sword clash, melody hook, monster roar, long reverb, cheerful alarm`
+
+**`victory`** — sonic profile: war-drum hit into a grave triangle motif (C4 · E4 · G4 · C5) with
+a metallic shimmer — hard-won, not happy.
+
+- **Positive:** `A grim victory stinger: one war-drum hit leading into a sombre four-note triangle motif C4 E4 G4 C5 with a metallic shimmer, hard-won and brooding, 1 second. Dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `major-key fanfare, orchestra, cheer, melody hook, long reverb, pop drums`
+
+**`defeat`** — sonic profile: the fall — two sliding dark tones collapsing (saw 262 → 92 Hz,
+sine 196 → 62 Hz), a deep sub thump and a low dust burst.
+
+- **Positive:** `A defeat stinger: two dark tones sliding downward together into a deep sub-bass thump and a low dusty collapse, hopeless and heavy, 0.85 seconds. Dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `sad piano chord, orchestral string fade, melody, long reverb, comedic slide`
+
+## 10. TOTALS + DELIVERY CHECKLIST
+
+| Round | Keys | Files (`assets/sfx/`) |
+|---|---|---|
+| R1 bladed | 3 | 9 |
+| R2 blunt | 3 | 9 |
+| R3 ranged | 2 | 6 |
+| R4 magic + elements | 4 | 10 |
+| R5 combat flow | 7 | 17 |
+| R6 UI | 6 | 6 |
+| R7 world & life skills | 4 | 8 |
+| R8 short jingles | 4 | 4 |
+| **Total** | **33 keys** (+ 2 aliases, no files) | **69 files** |
+
+**Per-file checklist (tick before a file counts as delivered):**
+
+- [ ] file in `assets/sfx/` under the **exact key name** (`<key>.ogg` or `<key>_v1.ogg` … `_v3.ogg`)
+- [ ] duration within **±10 %** of the sheet; transient at **0 ms**; no tail past the end
+- [ ] **dry** (no baked reverb), mono, centred
+- [ ] **−9 … −11 LUFS**, true peak ≤ −1 dBFS (the two quiet UI keys `ui_cursor` / `step`: −3 dBFS target peak, same loudness band)
+- [ ] recorded at the **1.00 pitch reference** (the engine scales per weapon family — §1.1)
+- [ ] variant takes are **re-seeded / separate takes**, never a time-stretched copy
+- [ ] **slashing weapon sounds = 3 variations** — `swing_bladed`, `hit_flesh_bladed`,
+      `hit_armor_bladed` (R1) and `crit_gore` (R5) each delivered as `_v1` · `_v2` · `_v3`
+- [ ] no music bed, melody or vocal on any foley file
+
+**Not in this book:** the 3–25 s music jingles (AUDIO_SPEC §5) and the mix / ducking architecture
+— those stay in `docs/AUDIO_SPEC.md`. The **BGM loops** have their own sheet in **§12** (10 tracks,
+`assets/audio/bgm/` — counted separately, not part of the 69). A sampled playback path
+(`assets/sfx/` → engine) is **not wired yet**: `src/engine/sfx.js` still synthesizes every key,
+and wiring a delivered file to its key is the sampled-engine pass (a new engine layer, same key
+names).
+
+## 11. POINTERS + LINEAGE
+
+- `docs/AUDIO_SPEC.md` — the design brief (tone, formats, mixing, ducking, BGM §6, checklist §7).
+- `docs/ASSET_BIBLE.md` — the sibling book for art (2D rounds §3–§10, the Blender 3D pipeline §14).
+- `src/engine/sfx.js` — the live manifest: `RECIPES` (33) + aliases, buses, reverb, variations,
+  weapon-family scaling, `battleEvent` / `worldEvent` mapping; smoke test block 9 asserts it.
+- `docs/ROADMAP.md` — E19 (audio: S1 SFX v2 shipped `v0.7.1-alpha.001`, S2 music pending).
+- **§12** — the **BGM track sheet**: 10 music loops under `assets/audio/bgm/`, planned keys for
+  the E19 S2 `src/engine/music.js` track map (AUDIO_SPEC §6 pacing guide).
+- **Lineage:** created 2026-12-17 as the bible-style SFX sheet (D112 — one source per asset
+  family); mirrors the `ASSET_BIBLE` layout (§0 how-to · rounds · totals · pointers). Read from
+  the live `sfx.js` recipes, so every key, duration and layer list matches the build. §12 (BGM
+  track sheet) added the same day; §0.3 slashing rule (3 variations per slashing weapon sound).
+
+## 12. BGM — MUSIC LOOPS (long-form, `assets/audio/bgm/`)
+
+The 10 looping music tracks, one per game state. Every tempo band, instrumentation list and
+Lufia II reference is taken from the BGM pacing guide in `docs/AUDIO_SPEC.md` §6. The keys below
+are **planned** — no `src/engine/music.js` exists yet (E19 S2): they become the exact `TRACKS`
+keys of that module when it ships, and nothing loads `assets/audio/bgm/` yet.
+
+> **Loop rule (all tracks):** a **seamless loop** — the render ends exactly where bar 1 starts
+> again (no fade-out, no silence tail). Build a 4-bar intro that can also serve as the last 4
+> bars. **60–105 s** per track (the victory bed 24 s), stereo, −14 … −16 LUFS, true peak ≤ −1 dBFS.
+
+### 12.1 Music map
+
+| Music round | Subject | Tracks | Chapter |
+|---|---|---|---|
+| M1 | **exploration & safe zones** — overworld · town / village · tavern | 3 | §12.2 |
+| M2 | **dungeons & tension** — catacombs / crypts · cathedral / tower | 2 | §12.3 |
+| M3 | **combat & aftermath** — battle tiers 1–4 · spoils bed | 5 | §12.4 |
+| — | BGM delivery rules, totals, checklist | 10 | §12.5 |
+
+### 12.2 ROUND M1 — EXPLORATION & SAFE ZONES
+
+**Round negatives (all M1 prompts):** `cheerful major key, 16-bit chiptune, lo-fi, pop drums,
+drum machine, electric guitar solo, lyrics, vocals, fade-out, silence at the end, copyright
+theme, sudden loud hits`
+
+| Key | File | Loop | Tempo | Key / mode | Where it plays |
+|---|---|---|---|---|---|
+| `bgm_overworld` | `bgm_overworld.ogg` | 96 s | 116 BPM | D minor | overworld / field maps, the world map |
+| `bgm_town` | `bgm_town.ogg` | 90 s | 92 BPM | A minor | towns, keeps, sanctuaries, Elcid village |
+| `bgm_tavern` | `bgm_tavern.ogg` | 72 s | 126 BPM (6/8) | D dorian | taverns, underground dens, camp interiors |
+
+**`bgm_overworld`** — sonic profile: relentless, brooding dark march. Layers: driving cello
+ostinato in eighth notes · heroic yet tragic French horn melody (4-bar call, 4-bar answer) ·
+heavy war snare accenting 2 and 3 · atmospheric wind and low choir pad · low-mids held back so
+combat foley cuts through.
+
+- **Positive:** `Dark gothic fantasy overworld theme, 116 BPM, D minor, relentless brooding dark march. Driving cello ostinato in eighth notes, a heroic yet tragic French horn melody, heavy war snare accenting beats two and three, atmospheric wind and a low choir pad. Instrumental, seamless loop, modern dark production, 96 seconds.`
+- **Negative:** `cheerful, happy adventure, major key fanfare, chiptune, pop drums, guitar solo, lyrics, fade-out`
+
+**`bgm_town`** — sonic profile: somber, weary gothic baroque. Layers: fingerpicked classical
+guitar / lute arpeggio · melancholic solo violin (or oboe) melody · soft harpsichord
+accompaniment · sparse soft hand percussion and a distant bell.
+
+- **Positive:** `Somber gothic baroque town theme, 92 BPM, A minor, weary and sad. Fingerpicked classical guitar arpeggio, a melancholic solo violin melody, soft harpsichord accompaniment, sparse soft hand percussion and a distant bell. Instrumental, seamless loop, modern dark production, 90 seconds.`
+- **Negative:** `bright happy village music, accordion polka, celtic jig, pop beat, chiptune, vocals, fade-out`
+
+**`bgm_tavern`** — sonic profile: rowdy dark gypsy-folk in 6/8 — a grim waltz-jig with a stomping
+2-bar turnaround. Layers: scratchy fiddle lead · detuned upright piano · stomping boots
+percussion · booming upright bass.
+
+- **Positive:** `Rowdy dark gypsy-folk tavern tune, 126 BPM, 6/8, D dorian, a grim waltz-jig. Scratchy fiddle lead, detuned upright piano, stomping boots as percussion and a booming upright bass, with a two-bar stomping turnaround. Instrumental, seamless loop, modern dark production, 72 seconds.`
+- **Negative:** `pirate shanty karaoke, cheerful jig, accordion comedy, crowd shouting, vocals, chiptune, fade-out`
+
+### 12.3 ROUND M2 — DUNGEONS & TENSION
+
+**Round negatives (all M2 prompts):** `cheerful, heroic fanfare, pop drums, chiptune, lo-fi,
+electric guitar solo, lyrics, vocals, fade-out, silence at the end, sudden loud hits`
+
+| Key | File | Loop | Tempo | Key / mode | Where it plays |
+|---|---|---|---|---|---|
+| `bgm_dungeon` | `bgm_dungeon.ogg` | 100 s | 88 BPM | E minor | catacombs, sewers, crypts, instance interiors |
+| `bgm_cathedral` | `bgm_cathedral.ogg` | 84 s | 132 BPM | C minor | cathedrals, towers, fortresses |
+
+**`bgm_dungeon`** — sonic profile: claustrophobic, dripping, tense groove. Layers: deep sub-bass
+drone · echoing metallic hits (sparse) · eerie bowed contrabass · sparse haunting bell motif ·
+dripping cave ambience.
+
+- **Positive:** `Claustrophobic dark dungeon ambient groove, 88 BPM, E minor, tense and dripping. Deep sub-bass drone, sparse echoing metallic hits, an eerie bowed contrabass line, a sparse haunting bell motif and distant water drips. Instrumental, seamless loop, modern dark production, 100 seconds.`
+- **Negative:** `heroic adventure, bright strings, pop beat, chiptune, monster roars, vocals, fade-out`
+
+**`bgm_cathedral`** — sonic profile: urgent, grandiose gothic horror. Layers: dramatic pipe organ
+arpeggios · pounding timpani · dark Latin-style choir · razor-sharp violin runs.
+
+- **Positive:** `Urgent grandiose gothic horror cathedral theme, 132 BPM, C minor. Dramatic pipe organ arpeggios, pounding timpani, a dark Latin-style choir and razor-sharp violin runs. Instrumental, seamless loop, modern dark production, 84 seconds.`
+- **Negative:** `cheerful church hymn, bright bells, pop drums, guitar solo, lyrics, chiptune, fade-out`
+
+### 12.4 ROUND M3 — COMBAT & AFTERMATH (the 4-tier escalation)
+
+**Round negatives (all M3 prompts):** `cheerful, upbeat pop, chiptune, lo-fi, lyrics, vocals,
+fade-out, silence at the end, cartoon sound effects`
+
+| Key | File | Loop | Tempo | Key / mode | Where it plays |
+|---|---|---|---|---|---|
+| `bgm_battle_1` | `bgm_battle_1.ogg` | 80 s | 150 BPM | D minor | **tier 1** — standard encounter |
+| `bgm_battle_2` | `bgm_battle_2.ogg` | 84 s | 155 BPM | E phrygian | **tier 2** — abomination / mini-boss |
+| `bgm_battle_3` | `bgm_battle_3.ogg` | 88 s | 163 BPM | G minor | **tier 3** — major villain / arc boss (the Sinistral theme) |
+| `bgm_battle_4` | `bgm_battle_4.ogg` | 96 s | 170 BPM | C minor | **tier 4** — final eldritch / lord boss, two phases |
+| `bgm_victory_bed` | `bgm_victory_bed.ogg` | 24 s | 100 BPM | D minor | battle won — the spoils-tallying bed (under the victory card) |
+
+**`bgm_battle_1`** — sonic profile: aggressive, fast-paced, gritty. Layers: punchy heavy drums ·
+distorted bass · aggressive staccato strings · sharp harpsichord / lead-synth riff hook.
+
+- **Positive:** `Aggressive fast gothic combat theme, 150 BPM, D minor, gritty and driven. Punchy heavy drums, distorted bass, aggressive staccato strings and a sharp harpsichord lead-synth riff hook. Instrumental, seamless loop, modern dark production, 80 seconds.`
+- **Negative:** `cheerful, upbeat pop punk, chiptune, orchestra only, lyrics, vocals, fade-out`
+
+**`bgm_battle_2`** — sonic profile: brutal, heavy, oppressive low-end. Layers: chugging
+low-tuned guitars / synths · thunderous war drums · growling low brass · tense chromatic string
+trills.
+
+- **Positive:** `Brutal oppressive gothic boss battle theme, 155 BPM, E phrygian, heavy low-end. Chugging low-tuned guitars and synths, thunderous war drums, growling low brass and tense chromatic string trills. Instrumental, seamless loop, modern dark production, 84 seconds.`
+- **Negative:** `clean pop chorus, bright synths, chiptune, lyrics, vocals, fade-out`
+
+**`bgm_battle_3`** — sonic profile: high-intensity gothic symphonic metal / rock hybrid — the
+Sinistral theme (a recurring 8-bar motif that later tracks quote). Layers: virtuosic baroque pipe
+organ and harpsichord runs battling heavy percussion · soaring tragic violin / guitar lead ·
+choir.
+
+- **Positive:** `High-intensity gothic symphonic metal boss theme, 163 BPM, G minor. Virtuosic baroque pipe organ and harpsichord runs battling heavy drums, a soaring tragic violin lead with overdriven guitar, and an ominous choir. Instrumental, seamless loop, modern dark production, 88 seconds.`
+- **Negative:** `cheerful anime opening, pop rock, chiptune, clean ballad, lyrics, fade-out`
+
+**`bgm_battle_4`** — sonic profile: apocalyptic, multi-phase gothic climax — full dark orchestra,
+massive cathedral organ, roaring choir, industrial percussion, weaving the earlier motifs
+(including the Sinistral theme) into an overwhelming finale. Two phases (bars 1–16 driving,
+17–32 overwhelming) that still loop cleanly.
+
+- **Positive:** `Apocalyptic final boss theme, 170 BPM, C minor, multi-phase gothic climax. Full dark orchestra, massive cathedral organ, roaring choir and industrial percussion, weaving earlier heroic and villain motifs into an overwhelming finale. Instrumental, seamless loop, modern dark production, 96 seconds.`
+- **Negative:** `cheerful, pop, chiptune, clean piano only, lyrics, vocals, fade-out`
+
+**`bgm_victory_bed`** — sonic profile: the brooding, loopable 12-second bed from `Jingle_Battle_Victory`
+(AUDIO_SPEC §5), stretched to a 24 s loop for the reward tally. Layers: dark string bed · soft
+war-drum pulse · low horn swell · **no lead melody** so `level_up` and the reward sfx cut through.
+
+- **Positive:** `Brooding dark victory aftermath bed, 100 BPM, D minor, calm but grim. A low dark string bed, a soft war-drum pulse and a low horn swell, no lead melody, sitting low so reward sounds cut through. Instrumental, seamless loop, modern dark production, 24 seconds.`
+- **Negative:** `triumphant fanfare, brass melody hook, cheerful, pop drums, chiptune, vocals, fade-out`
+
+### 12.5 BGM delivery rules, totals, checklist
+
+| What | Rule |
+|---|---|
+| Folder | `assets/audio/bgm/` (one flat folder, `assets/audio/jingle/` is reserved for the long AUDIO_SPEC §5 jingles) |
+| File name | `<key>.ogg` — exactly the track key above (`bgm_overworld.ogg` … `bgm_victory_bed.ogg`) |
+| Format | stereo Ogg Vorbis 128–160 kbps, 44.1 kHz |
+| Length | 60–105 s per loop (`bgm_victory_bed` 24 s); 1.0–1.8 MB per track |
+| Loop | **seamless** — the last sample joins the first, no fade-out, no silence tail; play it twice in a row and listen at the join |
+| Loudness | **−14 … −16 LUFS**, true peak ≤ −1 dBFS (AUDIO_SPEC §7) |
+| Mix room | keep 200–800 Hz controlled so combat foley (combat bus) and jingles cut through the BGM bus |
+| Reverb | the track's own mix reverb is fine (unlike the dry SFX) — just keep the tail inside the loop |
+| Playback (planned) | `src/engine/music.js` (E19 S2): `<audio>`-element player (file://-safe), crossfade, `musicVolume` / `musicEnabled` in `sinistral.settings.v1`, `Sfx.duckBgm()` on every jingle-bus sound — the key names above are its `TRACKS` map |
+
+| Music round | Tracks | Files (`assets/audio/bgm/`) |
+|---|---|---|
+| M1 exploration & safe zones | 3 | 3 |
+| M2 dungeons & tension | 2 | 2 |
+| M3 combat & aftermath | 5 | 5 |
+| **Total** | **10 tracks** | **10 files** |
+
+**BGM per-file checklist (tick before a track counts as delivered):**
+
+- [ ] in `assets/audio/bgm/` as `<key>.ogg` — the exact track key from the sheet
+- [ ] a **seamless loop** — no fade-out, no gap at the join (listen to two plays back to back)
+- [ ] loop length inside the sheet's row (60–105 s; `bgm_victory_bed` 24 s)
+- [ ] stereo, Ogg Vorbis 128–160 kbps 44.1 kHz, **−14 … −16 LUFS**, true peak ≤ −1 dBFS
+- [ ] low-mids (200–800 Hz) controlled — the combat foley and jingles must still cut through
+- [ ] tempo / key / mood match the sheet row and stay inside the AUDIO_SPEC §6 band
+
+**Not in this sheet yet:** the 3–25 s long music jingles (AUDIO_SPEC §5 — `Jingle_Puzzle_Solved`,
+`Jingle_Item_Standard`, `Jingle_Item_Key_Relic`, `Jingle_Item_Skill_Ritual`,
+`Jingle_Companion_Evolution`, `Jingle_Party_Recruit`, `Jingle_Sanctuary_Rest`, `Jingle_Dread_Shock`,
+`Jingle_Battle_Victory`) — they get keys in §12 here once `music.js` defines them (M4 planned).
+

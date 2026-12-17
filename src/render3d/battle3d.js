@@ -776,49 +776,8 @@
       ctx.restore();
     }
 
-    if (unit.isRecruitable) {
-      var activeActor = engine.getActiveUnit();
-      var recruitInfo = RPG.Engine.Formulas.calculateRecruitChance(
-        activeActor && activeActor.side === "hero" ? activeActor : null,
-        unit
-      );
-      var tagY = y - drawH / 2 - (isSelected ? 34 : 18);
-      var tagW = 116;
-      var tagX = Math.max(tagW / 2 + 6, Math.min(this.width - tagW / 2 - 6, basePos.x));
-      ctx.save();
-      ctx.fillStyle = "rgba(44, 24, 14, 0.92)";
-      ctx.fillRect(tagX - tagW / 2, tagY - 13, tagW, 19);
-      ctx.strokeStyle = "#c9a25e";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(tagX - tagW / 2, tagY - 13, tagW, 19);
-      ctx.font = "700 12px Georgia, serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fef08a";
-      ctx.fillText("★ RECRUIT " + recruitInfo.percent + "%", tagX, tagY);
-      ctx.restore();
-    }
-
-    if (unit.catchable) {
-      var catchActor = engine.getActiveUnit();
-      var catchInfo = RPG.Engine.Formulas.calculateCaptureChance(
-        catchActor && catchActor.side === "hero" ? catchActor : null,
-        unit
-      );
-      var catchTagY = y - drawH / 2 - (isSelected ? 34 : 18);
-      var catchTagW = 116;
-      var catchTagX = Math.max(catchTagW / 2 + 6, Math.min(this.width - catchTagW / 2 - 6, basePos.x));
-      ctx.save();
-      ctx.fillStyle = "rgba(12, 24, 46, 0.92)";
-      ctx.fillRect(catchTagX - catchTagW / 2, catchTagY - 13, catchTagW, 19);
-      ctx.strokeStyle = "#60a5fa";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(catchTagX - catchTagW / 2, catchTagY - 13, catchTagW, 19);
-      ctx.font = "700 12px Georgia, serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#bae6fd";
-      ctx.fillText("★ CATCH " + catchInfo.percent + "%", catchTagX, catchTagY);
-      ctx.restore();
-    }
+    // HUD pass (v0.7.15-alpha.005): no catch / recruit odds badges on the field
+    // (the odds stay in the CATCH command button) — item 5.
 
     if (isSelected) {
       var arrowY = y - drawH / 2 - 20 + Math.sin(this.time * 8) * 4;
@@ -831,37 +790,40 @@
       ctx.fill();
     }
 
-    var barW = unit.isBoss ? 140 : 114;
+    // HUD pass (v0.7.15-alpha.005) — same compact enemy nameplate as the 2D Base
+    // (item 7: 11 px bold sans name + narrower HP bar; item 6: non-overlapping plates
+    // from the shared enemyPlateLayout(); item 10: no "WK: …" line — weaknesses live
+    // in the monster info window now).
+    var Base3 = RPG.Render.BattleCanvasRenderer;
+    var plate = (this._enemyPlateMap(ctx, engine) || {})[unit.id] || null;
+    var barW = plate ? plate.barW : (Base3 && Base3.enemyPlateWidth ? Base3.enemyPlateWidth(unit) : (unit.isBoss ? 112 : 96));
     var barY = basePos.y + drawH * 0.49;
+    var nameFont = (Base3 && Base3.ENEMY_NAME_FONT) || "700 11px 'Segoe UI', system-ui, sans-serif";
 
-    ctx.font = "800 17px Georgia, 'Times New Roman', serif";
+    ctx.font = nameFont;
     ctx.textAlign = "center";
-    var nameW = ctx.measureText(unit.name).width;
-    var nameX = Math.max(nameW / 2 + 8, Math.min(this.width - nameW / 2 - 8, basePos.x));
-    var barX = Math.round(nameX - barW / 2);
+    var nameX = plate ? plate.nameX : basePos.x;
+    if (!plate) {
+      var nameW = ctx.measureText(unit.name).width;
+      nameX = Math.max(nameW / 2 + 8, Math.min(this.width - nameW / 2 - 8, basePos.x));
+    }
+    var barX = plate ? plate.barX : Math.round(nameX - barW / 2);
     ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     ctx.strokeText(unit.name, nameX, barY);
     ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#e8dfd0";
     ctx.fillText(unit.name, nameX, barY);
 
     ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
-    ctx.fillRect(barX, barY + 6, barW, 9);
+    ctx.fillRect(barX, barY + 5, barW, 8);
     var hpRatio = Math.max(0, unit.hp / unit.maxHp);
     ctx.fillStyle = hpRatio > 0.5 ? "#991b1b" : hpRatio > 0.25 ? "#b45309" : "#ef4444";
-    ctx.fillRect(barX + 1, barY + 7, Math.round((barW - 2) * hpRatio), 7);
+    ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpRatio), 6);
     ctx.strokeStyle = "#6e5a39";
     ctx.lineWidth = 1;
-    ctx.strokeRect(barX, barY + 6, barW, 9);
+    ctx.strokeRect(barX, barY + 5, barW, 8);
 
-    if (unit.weaknesses && unit.weaknesses.length > 0) {
-      var wText = "WK: " + unit.weaknesses.map(function (el) { return RPG.Data.ELEMENTS[el].short; }).join(" ");
-      ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillStyle = "#fdba74";
-      ctx.fillText(wText, nameX, barY + 32);
-    }
-
-    this._drawStatusPills(ctx, unit, nameX, barY + 38);
+    this._drawStatusPills(ctx, unit, nameX, barY + 24);
   };
 
   // the hero pass keeps ONLY what is not a sprite layer: the guard bubble,

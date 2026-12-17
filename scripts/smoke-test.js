@@ -3727,7 +3727,165 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader) verified.");
+    // G4a/b. HUD pass (v0.7.15-alpha.005) + the SFX bible (docs-only) — D112 / D88.
+    // docs/SFX_BIBLE.md — manifest rows == the live RECIPES keys (§1)
+    var sfxBible = fs.readFileSync(path.join(rootDir, "docs", "SFX_BIBLE.md"), "utf8");
+    var listedKeys = [];
+    var rowRe = /^\|\s*`([a-z_]+)`\s*\|\s*R[1-8]\s*\|/gm;
+    var m4;
+    while ((m4 = rowRe.exec(sfxBible)) !== null) listedKeys.push(m4[1]);
+    var sfxRecipes = RPG.Engine.Sfx.RECIPES;
+    var aliases4 = ["hit_physical", "crit"];
+    var liveKeys = Object.keys(sfxRecipes).filter(function (k) { return aliases4.indexOf(k) === -1; });
+    assert.strictEqual(listedKeys.length, 33, "SFX_BIBLE §1 must list 33 live keys, got " + listedKeys.length);
+    listedKeys.forEach(function (k) {
+      assert.ok(sfxRecipes[k], "SFX_BIBLE lists '" + k + "' but src/engine/sfx.js has no such recipe");
+    });
+    liveKeys.forEach(function (k) {
+      assert.ok(listedKeys.indexOf(k) !== -1, "live sfx.js key '" + k + "' is missing from SFX_BIBLE §1");
+    });
+    assert.ok(sfxBible.indexOf("69 files") !== -1, "SFX_BIBLE §10 must carry the 69-file total");
+    // the slashing rule — every slashing weapon sound is a 3-variation set (§0.3 · R1 · §10)
+    assert.ok(sfxBible.indexOf("Slashing rule") !== -1 && sfxBible.indexOf("3-variation") !== -1,
+      "SFX_BIBLE §0.3 must state the slashing-weapon 3-variation rule");
+    ["swing_bladed_v1.ogg", "hit_flesh_bladed_v1.ogg", "hit_armor_bladed_v1.ogg"].forEach(function (f) {
+      assert.ok(sfxBible.indexOf(f) !== -1, "SFX_BIBLE R1 sheet must list the 3-variation set for " + f);
+    });
+    ["swing_bladed", "hit_flesh_bladed", "hit_armor_bladed", "crit_gore"].forEach(function (k) {
+      assert.ok(new RegExp("`" + k + "`[^\\n]*_v3\\.ogg").test(sfxBible),
+        "SFX_BIBLE must show a _v3.ogg variation for the slashing key " + k);
+    });
+    // §12 BGM track sheet — the 10 planned music loops (planned keys, E19 S2 music.js)
+    ["bgm_overworld", "bgm_town", "bgm_tavern", "bgm_dungeon", "bgm_cathedral",
+      "bgm_battle_1", "bgm_battle_2", "bgm_battle_3", "bgm_battle_4", "bgm_victory_bed"].forEach(function (k) {
+      assert.ok(new RegExp("\\|\\s*`" + k + "`\\s*\\|\\s*`" + k + "\\.ogg`").test(sfxBible),
+        "SFX_BIBLE §12 must list the BGM track " + k + " with its " + k + ".ogg file");
+    });
+    ["### 12.2 ROUND M1", "### 12.3 ROUND M2", "### 12.4 ROUND M3", "### 12.5 BGM"].forEach(function (h) {
+      assert.ok(sfxBible.indexOf(h) !== -1, "SFX_BIBLE must have the music chapter heading: " + h);
+    });
+    assert.ok(sfxBible.indexOf("assets/audio/bgm/") !== -1, "SFX_BIBLE §12 must name the BGM folder");
+    assert.ok(sfxBible.indexOf("**10 tracks**") !== -1, "SFX_BIBLE §12.5 must carry the 10-track BGM total");
+    assert.ok(/seamless loop/i.test(sfxBible), "SFX_BIBLE §12 must state the BGM seamless-loop rule");
+    ["ROUND R1", "ROUND R2", "ROUND R3", "ROUND R4", "ROUND R5", "ROUND R6", "ROUND R7", "ROUND R8"].forEach(function (r) {
+      assert.ok(sfxBible.indexOf(r) !== -1, "SFX_BIBLE must have a chapter for " + r);
+    });
+    assert.ok(fs.readFileSync(path.join(rootDir, "docs", "ASSET_BIBLE.md"), "utf8").indexOf("docs/SFX_BIBLE.md") !== -1,
+      "ASSET_BIBLE §0 must point at docs/SFX_BIBLE.md");
+    assert.ok(fs.readFileSync(path.join(rootDir, "README.md"), "utf8").indexOf("docs/SFX_BIBLE.md") !== -1,
+      "README docs list must name docs/SFX_BIBLE.md");
+
+    // item 6 — pure enemyPlateLayout(): non-overlapping plates, inside the stage
+    var BCR4 = RPG.Render.BattleCanvasRenderer;
+    assert.strictEqual(typeof BCR4.enemyPlateLayout, "function", "enemyPlateLayout must be exported (static)");
+    var band4 = BCR4.enemyPlateLayout([
+      { id: "a", x: 600, y: 100, nameW: 90, barW: 96 },
+      { id: "b", x: 606, y: 102, nameW: 90, barW: 96 },
+      { id: "c", x: 950, y: 101, nameW: 90, barW: 96 }
+    ], { width: 960 });
+    assert.strictEqual(band4.length, 3, "one layout entry per foe");
+    assert.strictEqual(band4.map(function (e) { return e.id; }).join(","), "a,b,c", "layout keeps the input order");
+    var sorted4 = band4.slice().sort(function (p, q) { return p.nameX - q.nameX; });
+    for (var bi4 = 1; bi4 < sorted4.length; bi4++) {
+      var left4 = sorted4[bi4 - 1], right4 = sorted4[bi4];
+      var gap4 = (right4.nameX - right4.w / 2) - (left4.nameX + left4.w / 2);
+      assert.ok(gap4 >= 6 - 1e-9, "same-band plates must keep a >= 6 px gap, got " + gap4.toFixed(2));
+    }
+    band4.forEach(function (e) {
+      assert.ok(e.nameX - e.w / 2 >= 8 - 1e-9 && e.nameX + e.w / 2 <= 960 - 8 + 1e-9,
+        "plate '" + e.id + "' must stay inside the stage, got x " + e.nameX.toFixed(1));
+      assert.strictEqual(e.barX, Math.round(e.nameX - e.barW / 2), "the HP bar is centred under the name");
+    });
+    // different rows (y far apart) may share an x — no forced spread
+    var rows4 = BCR4.enemyPlateLayout([
+      { id: "top", x: 400, y: 60, nameW: 80, barW: 96 },
+      { id: "bottom", x: 400, y: 300, nameW: 80, barW: 96 }
+    ], { width: 960 });
+    assert.ok(Math.abs(rows4[0].nameX - rows4[1].nameX) < 1e-9, "plates on different rows are not pushed apart");
+    assert.strictEqual(BCR4.enemyPlateWidth({ isBoss: false }), 96, "item 7: normal foe bar is 96 px (was 114)");
+    assert.strictEqual(BCR4.enemyPlateWidth({ isBoss: true }), 112, "item 7: boss bar is 112 px (was 140)");
+
+    // items 5 / 7 / 10 — both _drawEnemy copies: no odds badges, no WK line, 11 px sans name
+    var bcSrc4 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    var b3Src4 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
+    [bcSrc4, b3Src4].forEach(function (src, idx) {
+      var tag = idx === 0 ? "battleCanvas.js" : "battle3d.js";
+      assert.ok(src.indexOf("★ CATCH ") === -1 && src.indexOf("★ RECRUIT ") === -1,
+        tag + ": item 5 — the on-field ★ CATCH % / ★ RECRUIT % badges must be gone");
+      assert.ok(src.indexOf('"WK: "') === -1, tag + ": item 10 — the WK: line must be gone");
+      assert.ok(src.indexOf("17px Georgia, 'Times New Roman'") === -1,
+        tag + ": item 7 — the 17 px serif enemy name is gone");
+    });
+    assert.ok(bcSrc4.indexOf("700 11px 'Segoe UI', system-ui, sans-serif") !== -1,
+      "item 7 — the enemy name is 11 px bold sans");
+    assert.ok(bcSrc4.indexOf("_enemyPlateMap") !== -1 && b3Src4.indexOf("_enemyPlateMap") !== -1,
+      "item 6 — both _drawEnemy copies read the shared enemyPlateLayout map");
+  })
+
+  .then(function () {
+    // G4c/d/e. HUD pass — game size, monster info window, CSS block.
+    // G4c. item 3 — ViewMode gameSize round-trip + the --combat-bar-h token (headless ok)
+    var VM4 = RPG.UI.ViewMode;
+    assert.strictEqual(VM4.BAR_TOKEN, "--combat-bar-h", "ViewMode publishes the measured bar as --combat-bar-h");
+    assert.strictEqual(typeof VM4.measureBar, "function", "ViewMode.measureBar exists (real #main-bar height)");
+    assert.strictEqual(VM4.normalizeSize("junk"), "normal", "a junk gameSize falls back to normal");
+    assert.strictEqual(VM4.setGameSize("small"), "small", "setGameSize('small') sticks");
+    assert.strictEqual(VM4.getGameSize(), "small", "getGameSize reads the choice back");
+    assert.strictEqual(VM4.isSmall(), true, "isSmall() follows gameSize");
+    assert.strictEqual(VM4.toggleGameSize(), "normal", "toggleGameSize flips small -> normal");
+    assert.strictEqual(VM4.isSmall(), false, "isSmall() false after flipping back");
+
+    // G4d. item 11 — monster info window: card content + registration + triggers
+    // battleUI.js is not in coreScripts (its constructor needs the DOM); the module itself
+    // is DOM-free at load time, so it loads here for the prototype-only card test.
+    if (!RPG.UI.BattleUI) loadScript(sandbox, "src/ui/battleUI.js");
+    var ui4 = Object.create(RPG.UI.BattleUI.prototype);
+    var card4 = ui4._unitInfoHtml({
+      name: "Blighted Carrion", level: 3, hp: 40, maxHp: 95,
+      weaknesses: ["fire"], resistances: ["ice"], skills: ["enemy_acid_spit"], monsterId: "blighted_carrion"
+    });
+    assert.ok(card4.indexOf("Blighted Carrion") !== -1 && card4.indexOf("Lv 3") !== -1,
+      "the info card shows the unit name + level");
+    assert.ok(card4.indexOf("Weak to") !== -1 && card4.indexOf("Strong vs") !== -1,
+      "the info card lists weaknesses and strengths");
+    assert.ok(card4.indexOf("40/95") !== -1, "the info card shows the HP bar value");
+    var skillName4 = RPG.Data.SKILLS.enemy_acid_spit ? RPG.Data.SKILLS.enemy_acid_spit.name : "acid";
+    assert.ok(card4.indexOf(skillName4) !== -1, "the info card lists the unit's abilities (" + skillName4 + ")");
+    var buiSrc4 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(buiSrc4.indexOf("this.isUnitInfoOpen() ||") !== -1,
+      "the monster info window is registered in isAnyModalOpen() (the fight pauses)");
+    assert.ok(buiSrc4.indexOf("BattleUI.prototype.openUnitInfo") !== -1, "BattleUI.openUnitInfo exists");
+    assert.ok(buiSrc4.indexOf('id="btn-unit-info-x"') !== -1 && buiSrc4.indexOf('id="btn-unit-info-close"') !== -1,
+      "the info window has an X (top-right) and a Close button");
+    assert.ok(buiSrc4.indexOf('id="dev-toggle-game-size"') !== -1,
+      "item 3: Dev Tools carries the Graphics section (game size)");
+    var mainSrc4 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(mainSrc4.indexOf("openUnitInfo(uid)") !== -1 && mainSrc4.indexOf("LONG_PRESS_MS") !== -1,
+      "right-click + touch long-press open the monster info window (main.js)");
+
+    // G4e. CSS — the append-only HUD pass block (items 1, 2, 3, 4, 8, 9, 11)
+    var css4 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    var hud4 = css4.slice(css4.indexOf("HUD PASS (v0.7.15-alpha.005)"));
+    assert.ok(hud4.length > 500, "styles.css must carry the HUD pass block");
+    assert.ok(hud4.indexOf("max-height: none;") !== -1 && hud4.indexOf("#app-shell.mode-battle .combat-bar-handle") !== -1,
+      "item 1: the combat menu is always expanded, the ▾ Menu tab is hidden");
+    assert.ok(hud4.indexOf("--combat-bar-h") !== -1, "item 1: the frame sizes from the measured --combat-bar-h");
+    assert.ok(hud4.indexOf("#app-shell.mode-world {") !== -1 && hud4.indexOf("#app-shell.mode-world #battle-canvas") !== -1,
+      "item 2: the overworld shares the battle frame width");
+    assert.ok(/#app-shell\.is-small \{\s*--b-frame-scale: 0\.85;/.test(css4),
+      "item 3: .is-small scales the frame to 85%");
+    assert.ok(hud4.indexOf(".turn-strip .turn-pill.is-hero") !== -1 && hud4.indexOf(".turn-strip .turn-pill.is-active") !== -1,
+      "item 4: the turn-order pills are restyled (steel-blue / crimson / brass active)");
+    assert.ok(hud4.indexOf("grid-template-areas:") !== -1 && hud4.indexOf('"attack magic catch"') !== -1 &&
+      hud4.indexOf('"defend ip    flee"') !== -1 && hud4.indexOf('{ grid-area: flee; }') !== -1,
+      "item 9: the command grid is 2 x 2 + a Catch / Flee side column by grid areas (DOM unchanged)");
+    assert.ok(/\.cmd-btn\.is-catch-btn \{\s*background: var\(--surface-2\);/.test(hud4),
+      "item 8: the Catch button is a neutral command now");
+    assert.ok(hud4.indexOf(".unit-info-x") !== -1, "item 11: the info window's X is styled");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window) and docs/SFX_BIBLE.md (33 live sfx keys -> 69 files) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));
