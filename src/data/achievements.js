@@ -170,6 +170,46 @@
       scale: 60,
       label: "Minutes played",
       secret: true
+    },
+    // E4/E5 (D151 scan): the Phenomenon — the rift's repeatable descent. Their progress lives
+    // in meta.phenomenon (totalFloorsCleared / bestFloor / blueFound / bestScore).
+    {
+      id: "rift_walker",
+      name: "Rift Walker",
+      description: "Clear your first Phenomenon floor.",
+      glyph: "⛩",
+      statKey: "phenomenonFloors",
+      target: 1,
+      label: "Phenomenon floors cleared"
+    },
+    {
+      id: "deep_descent",
+      name: "Deep Descent",
+      description: "Reach floor 10 of the Phenomenon.",
+      glyph: "⇓",
+      statKey: "phenomenonFloor",
+      target: 10,
+      label: "Deepest Phenomenon floor"
+    },
+    {
+      id: "azure_hoard",
+      name: "Azure Hoard",
+      description: "Carry a Blue-chest treasure out of the Phenomenon.",
+      glyph: "✵",
+      statKey: "phenomenonBlue",
+      target: 1,
+      label: "Blue treasures found",
+      secret: true
+    },
+    {
+      id: "phenomenon_champion",
+      name: "Phenomenon Champion",
+      description: "Bank a Phenomenon run score of 1,000.",
+      glyph: "♛",
+      statKey: "phenomenonBest",
+      target: 1000,
+      label: "Best run score",
+      secret: true
     }
   ];
 

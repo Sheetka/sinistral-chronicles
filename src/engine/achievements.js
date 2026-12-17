@@ -137,6 +137,13 @@
     return max;
   }
 
+  // E4/E5 — the Phenomenon totals (meta.phenomenon, normalized defensively for an old save).
+  function phenomenonOf(meta) {
+    var RunState = RPG.Engine && RPG.Engine.RunState;
+    if (RunState && RunState.normalizePhenomenon) return RunState.normalizePhenomenon(meta && meta.phenomenon);
+    return { bestScore: 0, bestFloor: 0, totalFloorsCleared: 0, blueFound: {} };
+  }
+
   // What the row's statKey reads right now: a running total or a value derived from live state.
   function valueFor(statKey, partyState, meta) {
     var stats = normalizeStats(partyState && partyState.stats);
@@ -152,6 +159,11 @@
       case "gearOwned": return (partyState && Array.isArray(partyState.inventory)) ? partyState.inventory.length : 0;
       case "heroLevel": return maxHeroLevel(partyState);
       case "skillMax": return maxSkillLevel(meta && meta.lifeSkills, null);
+      // E4/E5 — the Phenomenon (meta.phenomenon)
+      case "phenomenonFloors": return phenomenonOf(meta).totalFloorsCleared;
+      case "phenomenonFloor": return phenomenonOf(meta).bestFloor;
+      case "phenomenonBlue": return Object.keys(phenomenonOf(meta).blueFound).length;
+      case "phenomenonBest": return phenomenonOf(meta).bestScore;
       default: return 0;
     }
   }

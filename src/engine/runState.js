@@ -25,6 +25,7 @@
 
   var RUN_KIND = "phenomenon";
   var RUN_VERSION = 1;
+  var PHENOMENON_VERSION = 1; // E5 — meta.phenomenon shape version
   var SEED_PREFIX = "phenomenon-";
 
   function intAtLeast(value, min) {
@@ -136,6 +137,14 @@
       : RPG.Engine.Party.createInitialPartyState();
 
     if (runParty && typeof runParty === "object" && runParty !== restored) {
+      // E5: trophies unlocked during the run ride the run party — merge them into the
+      // campaign party here (the trophy list is durable, so it survives the party swap).
+      if (Array.isArray(runParty.achievements) && runParty.achievements.length) {
+        if (!Array.isArray(restored.achievements)) restored.achievements = [];
+        runParty.achievements.forEach(function (id) {
+          if (restored.achievements.indexOf(id) === -1) restored.achievements.push(id);
+        });
+      }
       if (Array.isArray(runParty.inventory)) runParty.inventory.length = 0;
       runParty.bag = {};
       runParty.gold = 0;
@@ -145,6 +154,151 @@
     if (RPG.Rand && RPG.Rand.unseed) RPG.Rand.unseed();
     meta.runState = null;
     return restored;
+  }
+
+  // --- E5: the Phenomenon records + scoring -------------------------------------------
+  // meta.phenomenon lives beside meta.runState (top level of the save envelope's meta) so
+  // it survives the party swap. Every field has a defensive default (SAVE_SCHEMA stays 3).
+  //
+  //   runs                runs started
+  //   bestScore / bestSeed  the all-time banked best + the seed that scored it
+  //   bestFloor           deepest floor reached
+  //   totalFloorsCleared  cleared floors across every run
+  //   blueFound           { "d1f2_blue": true } — Blue chests already carried home
+  //   personalBests       { [seed]: banked score } — one personal best per seed (D4)
+
+  function defaultPhenomenon() {
+    return {
+      version: PHENOMENON_VERSION,
+      runs: 0,
+      bestScore: 0,
+      bestSeed: "",
+      bestFloor: 0,
+      totalFloorsCleared: 0,
+      blueFound: {},
+      personalBests: {}
+    };
+  }
+
+  function normalizePhenomenon(raw) {
+    var out = defaultPhenomenon();
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    out.runs = intAtLeast(raw.runs, 0);
+    out.bestScore = intAtLeast(raw.bestScore, 0);
+    out.bestSeed = typeof raw.bestSeed === "string" ? raw.bestSeed : "";
+    out.bestFloor = intAtLeast(raw.bestFloor, 0);
+    out.totalFloorsCleared = intAtLeast(raw.totalFloorsCleared, 0);
+    if (raw.blueFound && typeof raw.blueFound === "object" && !Array.isArray(raw.blueFound)) {
+      Object.keys(raw.blueFound).forEach(function (key) {
+        if (raw.blueFound[key]) out.blueFound[String(key)] = true;
+      });
+    }
+    if (raw.personalBests && typeof raw.personalBests === "object" && !Array.isArray(raw.personalBests)) {
+      Object.keys(raw.personalBests).forEach(function (seed) {
+        var n = Math.floor(Number(raw.personalBests[seed]));
+        if (isFinite(n) && n > 0) out.personalBests[String(seed)] = n;
+      });
+    }
+    return out;
+  }
+
+  // Adds to the active run's score (the roadmap formula: floors cleared + chests + turns,
+  // the numbers live in RPG.Data.CAVE_TABLES.score). Returns the new score, or -1 without a run.
+  function addScore(meta, amount) {
+    var run = getRun(meta);
+    if (!run) return -1;
+    var add = Math.floor(Number(amount));
+    if (!isFinite(add) || add <= 0) return run.score;
+    run.score = intAtLeast(run.score + add, 0);
+    meta.runState = run;
+    return run.score;
+  }
+
+  // Banks a finished run. result = { outcome: "escaped"|"fell"|"conquered", floorsCleared, floor }.
+  // Writes meta.phenomenon (all-time best, per-seed personal best, deepest floor, floors
+  // cleared) and returns the end-of-run summary the UI card renders.
+  function recordResult(meta, result) {
+    if (!meta || typeof meta !== "object") return null;
+    var run = getRun(meta);
+    if (!run) return null;
+    var res = (result && typeof result === "object") ? result : {};
+    var score = intAtLeast(run.score, 0);
+    var floorsCleared = intAtLeast(res.floorsCleared, 0);
+    var floorReached = Math.max(intAtLeast(res.floor, 1), run.floor);
+    var ph = normalizePhenomenon(meta.phenomenon);
+    ph.totalFloorsCleared += floorsCleared;
+    if (floorReached > ph.bestFloor) ph.bestFloor = floorReached;
+    var newBest = score > ph.bestScore;
+    if (newBest) {
+      ph.bestScore = score;
+      ph.bestSeed = run.seed;
+    }
+    var prevSeedBest = ph.personalBests[run.seed] || 0;
+    var newSeedBest = score > prevSeedBest;
+    if (newSeedBest) ph.personalBests[run.seed] = score;
+    meta.phenomenon = ph;
+    return {
+      outcome: (typeof res.outcome === "string" && res.outcome) ? res.outcome : "escaped",
+      seed: run.seed,
+      score: score,
+      floorsCleared: floorsCleared,
+      floorReached: floorReached,
+      best: ph.bestScore,
+      bestSeed: ph.bestSeed,
+      newBest: newBest,
+      seedBest: ph.personalBests[run.seed] || 0,
+      newSeedBest: newSeedBest
+    };
+  }
+
+  // E5 — Blue treasures: scan the run party's gear + bag for the blue loot ids (the Blue and
+  // Red pools never overlap, so this is exact). Returns { gear: [gearId], items: [itemId] }.
+  function extractTreasures(runParty, ids) {
+    var out = { gear: [], items: [] };
+    if (!runParty || !Array.isArray(ids) || !ids.length) return out;
+    var wanted = {};
+    ids.forEach(function (id) { wanted[id] = true; });
+    (runParty.inventory || []).forEach(function (inst) {
+      if (inst && inst.gearId && wanted[inst.gearId] && out.gear.indexOf(inst.gearId) === -1) out.gear.push(inst.gearId);
+    });
+    var bag = runParty.bag || {};
+    Object.keys(bag).forEach(function (id) {
+      if (wanted[id] && bag[id] > 0 && out.items.indexOf(id) === -1) out.items.push(id);
+    });
+    return out;
+  }
+
+  // Puts the carried-out treasures into the campaign party (after exit() restored it).
+  // Returns { gear, items } = how many pieces went in.
+  function grantTreasures(partyState, haul) {
+    var out = { gear: 0, items: 0 };
+    if (!partyState || !haul || !RPG.Engine.Party) return out;
+    var Party = RPG.Engine.Party;
+    (haul.gear || []).forEach(function (id) {
+      if (Party.addGearToInventory(partyState, id)) out.gear += 1;
+    });
+    (haul.items || []).forEach(function (id) {
+      if (Party.addBagItem(partyState, id, 1)) out.items += 1;
+    });
+    return out;
+  }
+
+  // E5/D4 — a shareable seed + score code, no backend: "SCORE-<short seed>-<score>".
+  // A run seed is "phenomenon-<hex>", the short tag is everything after the prefix.
+  function makeShareCode(seed, score) {
+    var s = (typeof seed === "string" && seed) ? seed : "";
+    var shortTag = s.indexOf(SEED_PREFIX) === 0 ? s.slice(SEED_PREFIX.length) : s;
+    var n = intAtLeast(score, 0);
+    return "SCORE-" + shortTag + "-" + n;
+  }
+
+  // Parses a share code back to { seed, score } — anything malformed is null, never a throw.
+  function parseShareCode(code) {
+    if (typeof code !== "string") return null;
+    var m = /^SCORE-([A-Za-z0-9][A-Za-z0-9_-]*)-(\d{1,9})$/.exec(code.trim());
+    if (!m) return null;
+    var seed = m[1].indexOf(SEED_PREFIX) === 0 ? m[1] : (SEED_PREFIX + m[1]);
+    return { seed: seed, score: intAtLeast(m[2], 0) };
   }
 
   RPG.Engine.RunState = {
@@ -158,6 +312,16 @@
     enter: enter,
     saveFloor: saveFloor,
     resume: resume,
-    exit: exit
+    exit: exit,
+    // E5 — Phenomenon records, scoring, Blue treasures and the share code
+    PHENOMENON_VERSION: PHENOMENON_VERSION,
+    defaultPhenomenon: defaultPhenomenon,
+    normalizePhenomenon: normalizePhenomenon,
+    addScore: addScore,
+    recordResult: recordResult,
+    extractTreasures: extractTreasures,
+    grantTreasures: grantTreasures,
+    makeShareCode: makeShareCode,
+    parseShareCode: parseShareCode
   };
 })((window.RPG = window.RPG || {}));

@@ -77,7 +77,8 @@ var coreScripts = [
   "src/ui/mapUI.js",
   "src/ui/achievementsUI.js",
   "src/ui/shopUI.js",
-  "src/ui/transitionUI.js"
+  "src/ui/transitionUI.js",
+  "src/ui/runUI.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -3245,9 +3246,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 58,
-      "E35-L3 + E36 + E3-B + E4: index.html carries 58 <script src> tags (56 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts, runState.js + mapGen.js + caveTables.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 59, "E35-L3 + E36 + E3-B + E4: 58 script tags + styles.css = 59 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 59,
+      "E35-L3 + E36 + E3-B + E4 + E5: index.html carries 59 <script src> tags (57 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts, runState.js + mapGen.js + caveTables.js + runUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 60, "E35-L3 + E36 + E3-B + E4 + E5: 59 script tags + styles.css = 60 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4035,17 +4036,20 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var Achv22 = RPG.Engine.Achievements;
     var Data22 = RPG.Data.ACHIEVEMENTS;
     var Party22 = RPG.Engine.Party;
-    assert.ok(Array.isArray(Data22) && Data22.length === 16, "E36/D151: the starting list is 16 goals, got " + (Data22 && Data22.length));
+    // E4/E5 (D151 scan): the table grew from 16 to 20 with the four Phenomenon goals
+    // (rift_walker, deep_descent, azure_hoard, phenomenon_champion).
+    assert.ok(Array.isArray(Data22) && Data22.length === 20, "E36/D151 + E4/E5: the list is 20 goals (16 + 4 Phenomenon), got " + (Data22 && Data22.length));
     var ids22 = Data22.map(function (r) { return r.id; });
-    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 16, "E36: every achievement id is unique");
-    var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax"];
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 20, "E36: every achievement id is unique");
+    var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax",
+      "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest"];
     Data22.forEach(function (r) {
       assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
       assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
       assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
     });
-    assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 2, "E36/D152: exactly 2 secret goals (shown as ??? until unlocked)");
-    assert.strictEqual(Achv22.total(), 16, "E36: total() reports 16 rows");
+    assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 4, "E36/D152 + E4/E5: 4 secret goals (2 original + azure_hoard + phenomenon_champion)");
+    assert.strictEqual(Achv22.total(), 20, "E36 + E4/E5: total() reports 20 rows");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E36/D151: SAVE_SCHEMA is 3 (stats + achievements joined the envelope)");
     var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
     assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
@@ -4112,7 +4116,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // snapshot + secret masking: the Trophies window's view model (D152).
     goldParty22.stats.playtime = 125;
     var snap22 = Achv22.snapshot(goldParty22, meta22);
-    assert.strictEqual(snap22.rows.length, 16, "E36: snapshot lists every row");
+    assert.strictEqual(snap22.rows.length, 20, "E36 + E4/E5: snapshot lists every row (20)");
     assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
     var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
     assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
@@ -4258,9 +4262,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
-    assert.strictEqual(model22.total, 16, "E36: the Trophies window renders a 16 row view model");
+    assert.strictEqual(model22.total, 20, "E36 + E4/E5: the Trophies window renders a 20 row view model");
     assert.ok(body22.innerHTML.indexOf("Trophies of Alefia") !== -1, "E36: the body carries the window title");
-    assert.ok(body22.innerHTML.indexOf(" of 16 unlocked") !== -1, "E36: the header shows the unlocked count");
+    assert.ok(body22.innerHTML.indexOf(" of 20 unlocked") !== -1, "E36 + E4/E5: the header shows the unlocked count (of 20)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -4765,7 +4769,237 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 16-goal achievements (D151-D154) verified.");
+    // 25. E4/E5 — the first playable Phenomenon: run-loop rules, Red vs Blue chests, the
+    // score + per-seed personal bests, the share code, the run UI, the 4 new trophies and
+    // the defensive save defaults (SAVE_SCHEMA stays 3).
+    var RS25 = RPG.Engine.RunState;
+    var MG25 = RPG.Engine.MapGen;
+    var CAVE25 = RPG.Data.CAVE_TABLES;
+    var P25 = RPG.Engine.Party;
+    assert.ok(typeof RS25.defaultPhenomenon === "function" && typeof RS25.recordResult === "function",
+      "E5: RunState exports the Phenomenon record helpers");
+
+    // defaultPhenomenon / normalizePhenomenon — every field defaulted, junk comes back empty.
+    var phDef25 = RS25.defaultPhenomenon();
+    assert.strictEqual(phDef25.runs, 0, "E5: a fresh phenomenon record starts with 0 runs");
+    assert.strictEqual(phDef25.bestScore, 0, "E5: a fresh phenomenon record starts with best score 0");
+    assert.strictEqual(phDef25.bestFloor, 0, "E5: a fresh phenomenon record starts with best floor 0");
+    assert.strictEqual(JSON.stringify(phDef25.blueFound), "{}", "E5: no Blue chests claimed yet");
+    assert.strictEqual(JSON.stringify(phDef25.personalBests), "{}", "E5: no personal bests yet");
+    assert.strictEqual(RS25.normalizePhenomenon("junk").bestScore, 0, "E5: junk meta.phenomenon normalizes to the empty defaults");
+    assert.strictEqual(RS25.normalizePhenomenon(null).bestFloor, 0, "E5: a missing meta.phenomenon normalizes to the empty defaults");
+    var phMix25 = RS25.normalizePhenomenon({
+      runs: -3, bestScore: "x", bestSeed: 7, bestFloor: 12, totalFloorsCleared: 4,
+      blueFound: { d1f2_blue: true, junk: false },
+      personalBests: { "phenomenon-aa": 300, "phenomenon-bb": -5, "phenomenon-cc": "junk" }
+    });
+    assert.strictEqual(phMix25.runs, 0, "E5: a negative run count defaults to 0");
+    assert.strictEqual(phMix25.bestScore, 0, "E5: a junk best score defaults to 0");
+    assert.strictEqual(phMix25.bestSeed, "", "E5: a junk best seed defaults to an empty string");
+    assert.strictEqual(phMix25.bestFloor, 12, "E5: a real best floor survives normalizePhenomenon");
+    assert.strictEqual(phMix25.totalFloorsCleared, 4, "E5: totalFloorsCleared survives normalizePhenomenon");
+    assert.strictEqual(Object.keys(phMix25.blueFound).join(","), "d1f2_blue", "E5: only truthy blue claims survive");
+    assert.strictEqual(phMix25.personalBests["phenomenon-aa"], 300, "E5: a real personal best survives");
+    assert.strictEqual(phMix25.personalBests["phenomenon-bb"], undefined, "E5: a negative personal best is dropped");
+    assert.strictEqual(phMix25.personalBests["phenomenon-cc"], undefined, "E5: a junk personal best is dropped");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E5: SAVE_SCHEMA stays 3 — meta.phenomenon is additive with defensive defaults");
+
+    // A full simulated run driven the way main.js drives it: enter -> floor 1 -> chest ->
+    // stairs -> floor 2 -> Blue chest -> escape. Score, personal bests, Blue kept, Red wiped,
+    // campaign party restored with the trophy list merged.
+    var camp25 = P25.createInitialPartyState();
+    var campGear25 = camp25.inventory.length;
+    var campBag25 = camp25.bag.healing_herb || 0;
+    var meta25 = { runState: null, phenomenon: RS25.defaultPhenomenon(), campaignComplete: true };
+    var runP25 = RS25.enter(camp25, meta25, "phenomenon-e5test01");
+    assert.ok(runP25, "E5: RunState.enter starts a run with an explicit seed");
+    assert.strictEqual(RS25.addScore(meta25, CAVE25.score.chest), CAVE25.score.chest, "E5: opening a chest adds score.chest");
+    assert.strictEqual(RS25.addScore(meta25, 0), CAVE25.score.chest, "E5: a zero score add changes nothing");
+    assert.strictEqual(RS25.addScore(meta25, -40), CAVE25.score.chest, "E5: a negative score add changes nothing");
+    assert.strictEqual(RS25.addScore({ runState: null }, 10), -1, "E5: addScore without a run is -1");
+    var w25 = new RPG.Engine.TileWorldEngine(runP25);
+    var f1map25 = MG25.buildMap({ seed: "phenomenon-e5test01", depth: 1, floor: 1, claimedBlue: meta25.phenomenon.blueFound });
+    w25.registerMap(f1map25);
+    assert.strictEqual(w25.enterInstance(f1map25.id), true, "E5: floor 1 enters through the generated-map lookup");
+    assert.strictEqual(w25.currentMap.floor, 1, "E5: floor 1 is live on the world engine");
+    // The floor's stairs (main._onRunStairs): score the floor, saveFloor, go to floor 2.
+    RS25.addScore(meta25, CAVE25.score.floor);
+    RS25.saveFloor(runP25, meta25, { depth: 1, floor: 2, score: RS25.getRun(meta25).score });
+    assert.strictEqual(RS25.getRun(meta25).floor, 2, "E5: saveFloor advances the run to floor 2");
+    assert.strictEqual(RS25.getRun(meta25).score, CAVE25.score.chest + CAVE25.score.floor, "E5: the score carries across the stairs");
+    assert.strictEqual(RS25.getRun(meta25).floorSnapshot.roster.kael.level, 1, "E5: the floor-2 snapshot holds the level-1 run party");
+    // Floor 2 carries the first Blue chest; loot it the way the engine does (gear -> run
+    // inventory), mix in some Red loot, claim the Blue key the way main.js does.
+    var f2map25 = MG25.buildMap({ seed: "phenomenon-e5test01", depth: 1, floor: 2, claimedBlue: meta25.phenomenon.blueFound });
+    var blue25 = f2map25.objects.filter(function (o) { return o.tier === "blue"; })[0];
+    assert.ok(blue25, "E5: floor 2 carries the first Blue chest");
+    assert.strictEqual(blue25.loot[0], CAVE25.blueLoot[1], "E5: floor 2's Blue chest holds blueLoot[1]");
+    w25.registerMap(f2map25);
+    assert.strictEqual(w25.enterInstance(f2map25.id), true, "E5: floor 2 enters after the stairs");
+    var blueObj25 = w25.objects.filter(function (o) { return o.tier === "blue"; })[0];
+    assert.ok(blueObj25, "E5: the Blue chest is a live object on floor 2");
+    P25.addGearToInventory(runP25, blue25.loot[0]); // as openChest does for gear loot
+    P25.addBagItem(runP25, "healing_herb", 2);     // Red consumable -> run bag
+    var redGear25 = CAVE25.redLootPool[3];
+    P25.addGearToInventory(runP25, redGear25);     // Red gear -> run inventory
+    meta25.phenomenon.blueFound[blue25.blueKey] = true;
+    RS25.addScore(meta25, CAVE25.score.chest);
+    var f2again25 = MG25.buildMap({ seed: "phenomenon-e5test01", depth: 1, floor: 2, claimedBlue: meta25.phenomenon.blueFound });
+    assert.strictEqual(f2again25.objects.filter(function (o) { return o.tier === "blue"; }).length, 0,
+      "E5: a claimed Blue treasure is never offered again on that seed");
+
+    // Escape at floor 2: the Blue haul, the banked score, exit() wiping Red loot, and the
+    // campaign party getting only the Blue treasure back.
+    var haul25 = RS25.extractTreasures(runP25, CAVE25.blueLoot);
+    assert.strictEqual(haul25.gear.join(","), blue25.loot[0], "E5: the haul holds exactly the Blue treasure (never Red gear, never consumables)");
+    assert.strictEqual(haul25.items.length, 0, "E5: run consumables are never in the Blue haul");
+    var res25 = RS25.recordResult(meta25, { outcome: "escaped", floorsCleared: 1, floor: 2 });
+    assert.ok(res25, "E5: recordResult banks the run");
+    var score25 = CAVE25.score.chest * 2 + CAVE25.score.floor;
+    assert.strictEqual(res25.outcome, "escaped", "E5: the result keeps the outcome");
+    assert.strictEqual(res25.score, score25, "E5: the banked score is the run's score");
+    assert.strictEqual(res25.floorsCleared, 1, "E5: floors cleared is reported");
+    assert.strictEqual(res25.floorReached, 2, "E5: the deepest floor reached is reported");
+    assert.strictEqual(res25.newBest, true, "E5: the first banked score is a new best");
+    assert.strictEqual(res25.best, score25, "E5: the all-time best equals the score");
+    assert.strictEqual(res25.seedBest, score25, "E5: the per-seed personal best equals the score");
+    assert.strictEqual(meta25.phenomenon.bestSeed, "phenomenon-e5test01", "E5: the best seed is recorded");
+    assert.strictEqual(meta25.phenomenon.personalBests["phenomenon-e5test01"], score25, "E5: the personal best is keyed by seed (D4)");
+    assert.strictEqual(meta25.phenomenon.totalFloorsCleared, 1, "E5: the cleared-floor total is banked");
+    assert.strictEqual(meta25.phenomenon.bestFloor, 2, "E5: the deepest-floor record is banked");
+    runP25.achievements.push("rift_walker"); // a trophy unlocked mid-run rides the run party
+    var backCamp25 = RS25.exit(runP25, meta25);
+    assert.ok(backCamp25, "E5: exit() restores the campaign party");
+    assert.strictEqual(backCamp25.inventory.length, campGear25, "E5: the campaign gear comes back exactly (no Red loot in it)");
+    assert.strictEqual((backCamp25.bag.healing_herb || 0), campBag25, "E5: the campaign bag comes back exactly (no run consumables in it)");
+    assert.ok(backCamp25.achievements.indexOf("rift_walker") !== -1, "E5: a trophy unlocked during the run survives exit()");
+    assert.strictEqual(runP25.inventory.length, 0, "E5: Red gear is wiped with the run party");
+    assert.strictEqual(JSON.stringify(runP25.bag), "{}", "E5: run consumables are wiped with the run party");
+    var granted25 = RS25.grantTreasures(backCamp25, haul25);
+    assert.strictEqual(granted25.gear, 1, "E5: the Blue treasure lands in the campaign inventory");
+    assert.ok(backCamp25.inventory.some(function (g) { return g.gearId === blue25.loot[0]; }), "E5: the campaign now owns the Blue treasure");
+    assert.strictEqual(backCamp25.inventory.length, campGear25 + 1, "E5: exactly one gear piece joined the campaign inventory");
+    assert.strictEqual(RS25.grantTreasures(backCamp25, { gear: ["not_a_gear"], items: ["not_an_item"] }).gear, 0, "E5: grantTreasures ignores junk ids");
+    // recordResult, second run: a lower score never beats the all-time best; every seed
+    // keeps its own personal best; the counters accumulate across runs.
+    var meta25b = { runState: null, phenomenon: RS25.normalizePhenomenon(meta25.phenomenon) };
+    RS25.enter(P25.createInitialPartyState(), meta25b, "phenomenon-e5test02");
+    RS25.addScore(meta25b, 50);
+    var res25b = RS25.recordResult(meta25b, { outcome: "fell", floorsCleared: 0, floor: 1 });
+    assert.strictEqual(res25b.newBest, false, "E5: a lower score is not a new all-time best");
+    assert.strictEqual(res25b.best, score25, "E5: the all-time best stays the higher score");
+    assert.strictEqual(res25b.score, 50, "E5: the run's own score is still reported");
+    assert.strictEqual(res25b.seedBest, 50, "E5: a brand-new seed gets its own personal best");
+    assert.strictEqual(meta25b.phenomenon.personalBests["phenomenon-e5test01"], score25, "E5: the other seed's personal best is untouched");
+    assert.ok(RS25.exit(null, meta25b), "E5: exit() clears the run even without the run-party handle");
+    var runP25b = RS25.enter(P25.createInitialPartyState(), meta25b, "phenomenon-e5test01");
+    RS25.addScore(meta25b, 10);
+    var res25c = RS25.recordResult(meta25b, { outcome: "conquered", floorsCleared: 10, floor: 10 });
+    assert.strictEqual(res25c.newBest, false, "E5: replaying a seed below its record is not a new all-time best");
+    assert.strictEqual(res25c.newSeedBest, false, "E5: a lower replay on the same seed does not beat its personal best");
+    assert.strictEqual(res25c.seedBest, score25, "E5: the per-seed personal best stays the higher score");
+    assert.strictEqual(res25c.outcome, "conquered", "E5: the result reports the floor-10 outcome");
+    assert.strictEqual(meta25b.phenomenon.totalFloorsCleared, 11, "E5: cleared floors accumulate across runs (10 here + the earlier 1)");
+    assert.strictEqual(meta25b.phenomenon.bestFloor, 10, "E5: the deepest-floor record rises to 10");
+    RS25.exit(runP25b, meta25b);
+    assert.strictEqual(RS25.recordResult({ runState: null }, { outcome: "escaped" }), null, "E5: recordResult without an active run is null");
+
+    // Share code (E5 / D4): seed + score, round-trips, junk is null, no backend.
+    var code25 = RS25.makeShareCode("phenomenon-e5test01", 350);
+    assert.strictEqual(code25, "SCORE-e5test01-350", "E5: the share code carries the short seed + the score");
+    var parsed25 = RS25.parseShareCode(code25);
+    assert.strictEqual(parsed25.seed, "phenomenon-e5test01", "E5: the share code round-trips the seed");
+    assert.strictEqual(parsed25.score, 350, "E5: the share code round-trips the score");
+    assert.strictEqual(RS25.parseShareCode("junk"), null, "E5: a junk share code is null");
+    assert.strictEqual(RS25.parseShareCode(null), null, "E5: a missing share code is null");
+    assert.strictEqual(RS25.makeShareCode("phenomenon-e5test01", -5), "SCORE-e5test01-0", "E5: a negative score never leaks into the share code");
+
+    // Save round-trip: the Phenomenon records survive the JSON envelope as they are.
+    var round25 = JSON.parse(JSON.stringify({ meta: meta25 }));
+    var phRound25 = RS25.normalizePhenomenon(round25.meta.phenomenon);
+    assert.strictEqual(phRound25.bestScore, score25, "E5: the Phenomenon records survive the save JSON round-trip");
+    assert.strictEqual(phRound25.personalBests["phenomenon-e5test01"], score25, "E5: the per-seed personal bests survive the save JSON round-trip");
+    assert.strictEqual(phRound25.blueFound[blue25.blueKey], true, "E5: the Blue chest claims survive the save JSON round-trip");
+
+    // The 4 new trophies (E4/E5 D151 scan): they read meta.phenomenon, unlock on the
+    // banked records, and stay locked on a fresh party + empty records.
+    var Achv25 = RPG.Engine.Achievements;
+    ["rift_walker", "deep_descent", "azure_hoard", "phenomenon_champion"].forEach(function (id) {
+      assert.ok(RPG.Data.getAchievement(id), "E4/E5: the trophy " + id + " ships in the achievement table");
+    });
+    assert.strictEqual(Achv25.valueFor("phenomenonFloors", backCamp25, meta25), 1, "E5: phenomenonFloors reads meta.phenomenon.totalFloorsCleared");
+    assert.strictEqual(Achv25.valueFor("phenomenonFloor", backCamp25, meta25), 2, "E5: phenomenonFloor reads meta.phenomenon.bestFloor");
+    assert.strictEqual(Achv25.valueFor("phenomenonBlue", backCamp25, meta25), 1, "E5: phenomenonBlue counts the claimed Blue chests");
+    assert.strictEqual(Achv25.valueFor("phenomenonBest", backCamp25, meta25), score25, "E5: phenomenonBest reads meta.phenomenon.bestScore");
+    assert.strictEqual(Achv25.valueFor("phenomenonFloors", backCamp25, null), 0, "E5: without meta the Phenomenon trophies read 0 (no throw)");
+    assert.strictEqual(Achv25.collect(P25.createInitialPartyState(), RS25.defaultPhenomenon() ? { phenomenon: null } : null).length, 0,
+      "E5: empty records unlock no Phenomenon trophy");
+    var unlocked25 = Achv25.collect(backCamp25, meta25).map(function (r) { return r.id; });
+    assert.ok(unlocked25.indexOf("rift_walker") === -1, "E5: rift_walker was already merged in by exit() (never returned twice)");
+    assert.ok(unlocked25.indexOf("azure_hoard") !== -1, "E5: azure_hoard unlocks once a Blue treasure was carried home");
+    assert.ok(unlocked25.indexOf("deep_descent") === -1, "E5: deep_descent stays locked at floor 2 (needs floor 10)");
+    assert.ok(unlocked25.indexOf("phenomenon_champion") === -1, "E5: phenomenon_champion stays locked below a 1,000 score");
+    assert.strictEqual(Achv25.collect(backCamp25, meta25).length, 0, "E5: collect() is idempotent for the new goals");
+    // The run UI (src/ui/runUI.js): headless-safe, the summary card renders without a DOM.
+    var RunUI25 = RPG.UI.RunUI;
+    assert.ok(RunUI25 && typeof RunUI25.sync === "function" && typeof RunUI25.showSummary === "function",
+      "E5: RPG.UI.RunUI is exported by src/ui/runUI.js");
+    assert.strictEqual(RunUI25.sync(null), null, "E5: RunUI.sync tolerates a missing app");
+    var sumHtml25 = RunUI25.summaryHtml({
+      outcome: "escaped", seed: "phenomenon-e5test01", score: 350, floorsCleared: 1, floorReached: 2,
+      seedBest: 350, best: 350, bestSeed: "phenomenon-e5test01", newBest: true
+    }, { gear: ["knights_plate"], items: [] });
+    assert.ok(sumHtml25.indexOf("Escaped the Phenomenon") !== -1, "E5: the summary card names the outcome");
+    assert.ok(sumHtml25.indexOf("NEW BEST") !== -1, "E5: the summary card flags a new best");
+    assert.ok(sumHtml25.indexOf("SCORE-e5test01-350") !== -1, "E5: the summary card shows the share code");
+    assert.ok(sumHtml25.indexOf("Aegis Plate") !== -1, "E5: the summary card names the Blue treasure carried home");
+    var sumHtml25b = RunUI25.summaryHtml({ outcome: "fell", seed: "<b>", score: 0 }, null);
+    assert.ok(sumHtml25b.indexOf("Fallen in the Phenomenon") !== -1, "E5: the summary card names a party wipe");
+    assert.ok(sumHtml25b.indexOf("<b>") === -1 && sumHtml25b.indexOf("&lt;b&gt;") !== -1, "E5: the summary card escapes a hostile seed");
+    assert.ok(sumHtml25b.indexOf("none") !== -1, "E5: a run with no Blue treasure says none");
+
+    // Wiring (D88): main.js drives the whole loop through the one handleWorldEvent sink.
+    var mainSrc25 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    ["GameApp.prototype.startRun", "GameApp.prototype._enterRunFloor", "GameApp.prototype._onRunStairs",
+      "GameApp.prototype._endRun", "GameApp.prototype._resumeRun", "GameApp.prototype.escapeRun", "GameApp.prototype._syncRunHud"
+    ].forEach(function (sig) {
+      assert.ok(mainSrc25.indexOf(sig) !== -1, "E5: main.js defines " + sig);
+    });
+    assert.ok(mainSrc25.indexOf('worldEvent.type === "run_stairs"') !== -1, "E5: handleWorldEvent answers run_stairs");
+    assert.ok(mainSrc25.indexOf('worldEvent.type === "chest_open" && RPG.Engine.RunState') !== -1, "E5: a chest opened in a run scores in handleWorldEvent");
+    assert.ok(mainSrc25.indexOf("this.gameMeta.phenomenon.blueFound[worldEvent.blueKey] = true") !== -1, "E5: a Blue chest is claimed in meta.phenomenon.blueFound");
+    assert.ok(mainSrc25.indexOf('this._endRun("fell", null)') !== -1, "E5: a party wipe ends the run through the one _endRun path");
+    assert.ok(mainSrc25.indexOf('this._endRun("conquered", run.floor)') !== -1, "E5: clearing floor 10 ends the run as conquered");
+    assert.ok(mainSrc25.indexOf("this.startRun()") !== -1, "E5: the open north gate starts the run");
+    assert.ok(/phenomenon: \(RPG\.Engine\.RunState && RPG\.Engine\.RunState\.normalizePhenomenon\)/.test(mainSrc25), "E5: _applySave normalizes meta.phenomenon (defensive default)");
+    assert.ok(mainSrc25.indexOf("isRunActive(this.gameMeta)) this._resumeRun()") !== -1, "E5: _applySave resumes an active run on boot");
+    assert.ok(mainSrc25.indexOf("RPG.UI.RunUI.sync(this)") !== -1, "E5: the run HUD syncs through RunUI.sync");
+    assert.ok(mainSrc25.indexOf("RPG.UI.RunUI.showSummary(result, haul)") !== -1, "E5: the end-of-run card opens through RunUI.showSummary");
+    assert.ok(mainSrc25.indexOf("RunState.grantTreasures(restored, haul)") !== -1, "E5: _endRun grants the Blue treasures to the campaign party");
+
+    var html25 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html25.indexOf('id="run-hud"') !== -1 && html25.indexOf('class="run-hud world-only hidden"') !== -1, "E5: index.html carries the run HUD (world-only)");
+    assert.ok(html25.indexOf('id="run-escape-btn"') !== -1, "E5: the HUD carries the Escape button");
+    assert.ok(html25.indexOf('id="run-hud-floor"') !== -1 && html25.indexOf('id="run-hud-score"') !== -1 &&
+      html25.indexOf('id="run-hud-seed"') !== -1 && html25.indexOf('id="run-hud-best"') !== -1,
+      "E5: the HUD carries the floor / seed / score / best slots");
+    assert.ok(html25.indexOf('id="run-summary-modal"') !== -1 && html25.indexOf('id="run-summary-body"') !== -1,
+      "E5: index.html carries the end-of-run summary modal");
+    assert.ok(html25.indexOf('src="src/ui/runUI.js?v=') !== -1, "E5: index.html loads src/ui/runUI.js");
+    assert.ok(html25.indexOf('src="src/ui/runUI.js?v=') > html25.indexOf('src="src/ui/transitionUI.js?v=') &&
+      html25.indexOf('src="src/ui/runUI.js?v=') < html25.indexOf('src="src/main.js?v='),
+      "E5: runUI.js loads after transitionUI.js and before main.js");
+    var uiSrc25 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(uiSrc25.indexOf("runSummaryModal") !== -1 && uiSrc25.indexOf('getElementById("run-summary-modal")') !== -1,
+      "E5: battleUI tracks the run summary modal (isAnyModalOpen / closeAllModals)");
+    var css25 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(css25.indexOf(".run-hud {") !== -1 && css25.indexOf(".run-sum-code {") !== -1, "E5: the append-only .run-hud / .run-sum-* CSS block ships");
+    assert.ok(css25.indexOf(".run-hud {\r\n  position: absolute;") !== -1 || css25.indexOf(".run-hud {\n  position: absolute;") !== -1,
+      "E5: the run HUD floats over the game view");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

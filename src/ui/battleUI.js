@@ -89,7 +89,10 @@
       monstersModal: document.getElementById("monsters-modal"),
       monstersModalBody: document.getElementById("monsters-modal-body"),
       shopModal: document.getElementById("shop-modal"),
-      shopModalBody: document.getElementById("shop-modal-body")
+      shopModalBody: document.getElementById("shop-modal-body"),
+      // E5 — the Phenomenon end-of-run summary card
+      runSummaryModal: document.getElementById("run-summary-modal"),
+      runSummaryBody: document.getElementById("run-summary-body")
     };
 
     if (this.els.versionTag && RPG.VERSION) {
@@ -109,6 +112,7 @@
       !this.els.devModal.classList.contains("hidden") ||
       !!(this.els.monstersModal && !this.els.monstersModal.classList.contains("hidden")) ||
       !!(this.els.shopModal && !this.els.shopModal.classList.contains("hidden")) ||
+      !!(this.els.runSummaryModal && !this.els.runSummaryModal.classList.contains("hidden")) ||
       this.isUnitInfoOpen() ||
       this.isBootOverlayOpen()
     );
@@ -254,6 +258,7 @@
     this.els.devModal.classList.add("hidden");
     if (this.els.monstersModal) this.els.monstersModal.classList.add("hidden");
     if (this.els.shopModal) this.els.shopModal.classList.add("hidden");
+    if (this.els.runSummaryModal) this.els.runSummaryModal.classList.add("hidden");
     if (this._unitInfoEl) this._unitInfoEl.classList.add("hidden");
     this.setNavDrawerOpen(false);
   };
@@ -453,7 +458,7 @@
     });
 
     // Click backdrop to close centered modals
-    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal, this.els.achievementsModal].filter(Boolean).forEach(function (backdrop) {
+    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal, this.els.achievementsModal, this.els.runSummaryModal].filter(Boolean).forEach(function (backdrop) {
       backdrop.addEventListener("click", function (ev) {
         if (ev.target === backdrop) {
           backdrop.classList.add("hidden");

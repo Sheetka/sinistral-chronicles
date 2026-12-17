@@ -3598,3 +3598,123 @@ button.gather-pill:hover {
   letter-spacing: 0.03em;
 }
 
+
+/* =========================================================================
+   E5 - the Phenomenon run HUD + end-of-run summary card (append-only)
+   ========================================================================= */
+.run-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 178px;
+  max-width: 240px;
+  padding: 7px 10px 8px;
+  border: 1px solid rgba(120, 190, 235, 0.45);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(10, 16, 26, 0.88), rgba(6, 9, 15, 0.9));
+  color: #e7eef7;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.run-hud.hidden {
+  display: none !important;
+}
+.run-hud-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.run-hud-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #8fd0f5;
+  text-transform: uppercase;
+}
+.run-hud-floor {
+  margin-left: auto;
+  font-weight: 700;
+  color: #f3e6c4;
+}
+.run-hud-seed {
+  font-family: monospace;
+  font-size: 10px;
+  opacity: 0.72;
+  word-break: break-all;
+}
+.run-hud-label {
+  opacity: 0.75;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 10px;
+}
+.run-hud-score {
+  font-weight: 700;
+  color: #fde047;
+}
+.run-hud-best {
+  margin-left: auto;
+  font-size: 10px;
+  opacity: 0.7;
+}
+.run-hud-escape {
+  margin-top: 4px;
+  padding: 4px 8px;
+  border: 1px solid rgba(214, 178, 94, 0.65);
+  border-radius: 3px;
+  background: rgba(40, 32, 20, 0.9);
+  color: #f3e6c4;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.run-hud-escape:hover {
+  background: rgba(66, 52, 30, 0.95);
+}
+.run-sum-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.run-sum-head strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: #f3e6c4;
+}
+.run-sum-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.run-sum-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px;
+  border: 1px solid rgba(120, 120, 110, 0.28);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12px;
+}
+.run-sum-label {
+  opacity: 0.78;
+}
+.run-sum-val {
+  font-weight: 700;
+  text-align: right;
+  word-break: break-word;
+}
+.run-sum-code {
+  margin-top: 10px;
+}
+.run-sum-code strong {
+  font-family: monospace;
+  color: #8fd0f5;
+}

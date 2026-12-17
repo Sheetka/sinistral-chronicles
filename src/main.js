@@ -11,7 +11,9 @@
     // gathering (the persisted idle session, { glyph, skillId, tx, ty, instanceId, startedAt, lastTickAt }).
     // E3 layer B (D16) adds runState (the active Phenomenon run, RunState shape, or null)
     // and campaignComplete (the durable "the north rift opens" flag — Dev Tools flips it today).
-    this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false };
+    // E5 adds phenomenon (the durable run records: best score, personal bests per seed and
+    // the blue treasure claims — RunState.defaultPhenomenon()).
+    this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false, phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.defaultPhenomenon) ? RPG.Engine.RunState.defaultPhenomenon() : null };
 
     this.mode = "world"; // "world" (Overworld + Instances) | "battle" (Manual Combat)
     this.renderMode = "diorama"; // "diorama" (SNES World / 2.5D Diorama Battle) | "debug" (Clean Flat Grid)
@@ -128,6 +130,8 @@
   GameApp.prototype.setGameMode = function (mode) {
     if (mode !== "endgame" && mode !== "campaign") return false;
     if (this.mode === "battle") return false; // never swap the party mid-battle
+    // E5 — never swap the party under an active Phenomenon run (its campaign drawer is live).
+    if (RPG.Engine.RunState && RPG.Engine.RunState.isRunActive(this.gameMeta)) return false;
     if (this.getGameMode() === mode) return false;
 
     var meta = this.gameMeta || (this.gameMeta = { mode: "campaign", campaignParty: null });
@@ -173,6 +177,152 @@
     this._autosave("rift");
     return true;
   };
+
+  // --- E4 / E5: the Phenomenon run loop -----------------------------------------
+  // The open north gate (rift_gate) starts a run: RunState.enter() drawers the campaign
+  // party and swaps in the level-1 template, floor 1 is generated (RPG.Engine.MapGen) and
+  // registered on the world engine. The floor's 'E' stairs descend one floor (run_stairs)
+  // up to floor 10; the HUD's Escape button, a party wipe in battle or clearing floor 10
+  // ends the run through the ONE _endRun() path. Score = floors cleared + chests + battles
+  // won (RPG.Data.CAVE_TABLES.score); every banked score feeds the personal bests in
+  // meta.phenomenon (E5 / D4). Blue treasures ride home, Red loot is wiped by exit().
+
+  GameApp.prototype._runTables = function () {
+    return (RPG.Data && RPG.Data.CAVE_TABLES) || null;
+  };
+
+  // Start a run at the gate (or with an explicit seed: Dev tooling / tests). Returns true
+  // when the run started and floor 1 is live.
+  GameApp.prototype.startRun = function (seed) {
+    if (this.mode === "battle") return false;
+    var RunState = RPG.Engine.RunState;
+    if (!RunState || !RPG.Engine.MapGen || !this._runTables()) return false;
+    if (RunState.isRunActive(this.gameMeta)) return false;
+    var runParty = RunState.enter(this.partyState, this.gameMeta, seed);
+    if (!runParty) return false;
+    this.partyState = runParty;
+    this.world.partyState = runParty;
+    // E8 — life skills are keyed by hero id; the run party has the same four heroes.
+    this.gameMeta.lifeSkills = RPG.Data.LIFE_SKILLS.normalize(this.gameMeta.lifeSkills, this.partyState);
+    this.world.lifeSkillsState = this.gameMeta.lifeSkills;
+    var ph = RunState.normalizePhenomenon(this.gameMeta.phenomenon);
+    ph.runs += 1;
+    this.gameMeta.phenomenon = ph;
+    var run = RunState.getRun(this.gameMeta);
+    // The floor-boundary snapshot: a refresh on floor 1 resumes this exact party.
+    RunState.saveFloor(runParty, this.gameMeta, { depth: run.depth, floor: run.floor, score: run.score });
+    if (RPG.UI && RPG.UI.RunUI && RPG.UI.RunUI.hideSummary) RPG.UI.RunUI.hideSummary();
+    return !!this._enterRunFloor(run.depth, run.floor);
+  };
+
+  // Generate + register + enter one floor of the active run (E4: the generated map plays
+  // through the same enterInstance() path as an authored instance).
+  GameApp.prototype._enterRunFloor = function (depth, floor) {
+    var RunState = RPG.Engine.RunState;
+    var run = RunState.getRun(this.gameMeta);
+    if (!run) return null;
+    var map = RPG.Engine.MapGen.buildMap({
+      seed: run.seed,
+      depth: depth,
+      floor: floor,
+      claimedBlue: (this.gameMeta.phenomenon && this.gameMeta.phenomenon.blueFound) || null
+    });
+    if (!map) return null;
+    this.world.registerMap(map);
+    this.world.enterInstance(map.id);
+    // The deepest floor reached is a record the moment the party steps off the stairs.
+    var ph = RunState.normalizePhenomenon(this.gameMeta.phenomenon);
+    if (floor > ph.bestFloor) ph.bestFloor = floor;
+    this.gameMeta.phenomenon = ph;
+    if (this.transitionUI) this.transitionUI.begin({ name: map.name, region: map.region });
+    this._syncRunHud();
+    this._autosave("run_floor");
+    this.ui.renderAll();
+    return map;
+  };
+
+  // The floor's stairs ('E' → run_stairs): bank the floor, descend, or finish on floor 10.
+  GameApp.prototype._onRunStairs = function () {
+    var RunState = RPG.Engine.RunState;
+    var run = RunState.getRun(this.gameMeta);
+    if (!run) return false;
+    var tables = this._runTables();
+    var block = (tables && tables.blockFloors) || 10;
+    var floorPts = (tables && tables.score && tables.score.floor) || 0;
+    RunState.addScore(this.gameMeta, floorPts);
+    run = RunState.getRun(this.gameMeta);
+    if (run.floor >= block) {
+      this._endRun("conquered", run.floor);
+      return true;
+    }
+    var nextFloor = run.floor + 1;
+    RunState.saveFloor(this.partyState, this.gameMeta, { depth: run.depth, floor: nextFloor, score: run.score });
+    return !!this._enterRunFloor(run.depth, nextFloor);
+  };
+
+  // Escape (the HUD button): bank the score and climb back out through the gate.
+  GameApp.prototype.escapeRun = function () {
+    if (this.mode !== "world") return false;
+    if (!RPG.Engine.RunState || !RPG.Engine.RunState.isRunActive(this.gameMeta)) return false;
+    return !!this._endRun("escaped", null);
+  };
+
+  // The ONE way a run ends: escape · party wipe ("fell") · floor 10 cleared ("conquered").
+  // Banks the score + personal bests, carries every Blue treasure into the campaign
+  // inventory (Red loot stays on the run party until RunState.exit wipes it), restores the
+  // campaign party, returns through the north gate and shows the summary card.
+  GameApp.prototype._endRun = function (outcome, floorsCleared) {
+    var RunState = RPG.Engine.RunState;
+    var run = RunState.getRun(this.gameMeta);
+    if (!run) return null;
+    var tables = this._runTables();
+    var blueIds = (tables && tables.blueLoot) || [];
+    var cleared = (typeof floorsCleared === "number") ? floorsCleared : Math.max(0, run.floor - 1);
+    var haul = RunState.extractTreasures(this.partyState, blueIds);
+    var result = RunState.recordResult(this.gameMeta, { outcome: outcome, floorsCleared: cleared, floor: run.floor });
+    var restored = RunState.exit(this.partyState, this.gameMeta);
+    if (restored) {
+      RunState.grantTreasures(restored, haul);
+      this.partyState = restored;
+    }
+    this.world.partyState = this.partyState;
+    this.gameMeta.lifeSkills = RPG.Data.LIFE_SKILLS.normalize(this.gameMeta.lifeSkills, this.partyState);
+    this.world.lifeSkillsState = this.gameMeta.lifeSkills;
+    var back = (tables && tables.returnOverworldPos) || { tx: 13, ty: 1 };
+    this.world.enterOverworld({ tx: back.tx, ty: back.ty });
+    var head = outcome === "conquered" ? "The Phenomenon's first block is conquered"
+      : outcome === "fell" ? "The Phenomenon claims the party" : "Escaped the Phenomenon";
+    this.world._addLog(
+      head + " — score " + result.score + " (best " + result.best + ")" + (result.newBest ? " — a new best!" : "") + ".",
+      outcome === "fell" ? "weak" : "victory"
+    );
+    this._syncRunHud();
+    if (RPG.UI && RPG.UI.RunUI && RPG.UI.RunUI.showSummary) RPG.UI.RunUI.showSummary(result, haul);
+    if (RPG.Engine.Sfx) RPG.Engine.Sfx.play(outcome === "fell" ? "ui_cancel" : "level_up");
+    this._autosave("run_end");
+    this._checkAchievements();
+    this.ui.renderAll();
+    return result;
+  };
+
+  // A refresh / Continue mid-run: rebuild the run party from the floor snapshot, regenerate
+  // the floor from the seed and step back onto it (the floor restarts at its boundary).
+  GameApp.prototype._resumeRun = function () {
+    var RunState = RPG.Engine.RunState;
+    var resumed = RunState.resume(this.gameMeta);
+    if (!resumed) return false;
+    this.partyState = resumed.party;
+    this.world.partyState = this.partyState;
+    this.gameMeta.lifeSkills = RPG.Data.LIFE_SKILLS.normalize(this.gameMeta.lifeSkills, this.partyState);
+    this.world.lifeSkillsState = this.gameMeta.lifeSkills;
+    return !!this._enterRunFloor(resumed.run.depth, resumed.run.floor);
+  };
+
+  // The run HUD (E5, src/ui/runUI.js) mirrors the live run: seed, floor, score, best.
+  GameApp.prototype._syncRunHud = function () {
+    if (RPG.UI && RPG.UI.RunUI) RPG.UI.RunUI.sync(this);
+  };
+
 
   // --- Display mode & compact chrome (E20a) -----------------------------------
   // RPG.UI.ViewMode owns the persisted choice (sinistral.settings.v1, D67), the
@@ -552,6 +702,19 @@
       this.triggerWorldBattle(worldEvent);
       return;
     }
+    if (worldEvent.type === "run_stairs") {
+      // E4/E5 — the floor's 'E' stairs: bank the floor, descend, or finish on floor 10.
+      this._onRunStairs();
+      return;
+    }
+    if (worldEvent.type === "chest_open" && RPG.Engine.RunState && RPG.Engine.RunState.isRunActive(this.gameMeta)) {
+      // E5 — a chest opened in a run scores; a Blue chest is claimed forever (its key
+      // stops the same seed from ever offering that treasure again).
+      var runTablesEv = this._runTables();
+      RPG.Engine.RunState.addScore(this.gameMeta, (runTablesEv && runTablesEv.score && runTablesEv.score.chest) || 0);
+      if (worldEvent.blueKey && this.gameMeta.phenomenon) this.gameMeta.phenomenon.blueFound[worldEvent.blueKey] = true;
+      this._syncRunHud();
+    }
     if (worldEvent.type === "vendor") {
       // E26 (D45): a vendor NPC opens the shop modal.
       this.ui.renderAll();
@@ -563,13 +726,17 @@
       this.transitionUI.begin({ name: this.world.currentMap.name, region: this.world.currentMap.region });
     }
     if (worldEvent.type === "rift_sealed" || worldEvent.type === "rift_gate") {
-      // E3 layer B (D16): the north Phenomenon Gate answers on foot with one log line —
-      // no teleport, no party swap. The sealed gate just stirs; the open gate waits for
-      // the generated floors (E4/E5), so it says so and stays put.
+      // E3 layer B (D16) + E4/E5: the north Phenomenon Gate answers on foot. Sealed, it
+      // just stirs; open, it starts a run (level-1 template party, generated floor 1).
       var gateName = worldEvent.label || "Phenomenon Gate";
+      if (worldEvent.type === "rift_gate" && worldEvent.open &&
+          RPG.Engine.RunState && !RPG.Engine.RunState.isRunActive(this.gameMeta)) {
+        this.world._addLog(gateName + ": the Phenomenon answers — the descent begins.", "round");
+        if (this.startRun()) return;
+      }
       this.world._addLog(
         worldEvent.type === "rift_gate"
-          ? gateName + ": the Phenomenon stirs — its floors arrive in the next build."
+          ? gateName + ": the Phenomenon already holds you."
           : gateName + ": the rift is sealed — the Phenomenon sleeps beyond it.",
         worldEvent.type === "rift_gate" ? "round" : "normal"
       );
@@ -606,12 +773,25 @@
     if (wasVictory && this.activeBattleMeta && this.activeBattleMeta.monsterId) {
       this.world.markMonsterDefeated(this.activeBattleMeta.monsterId);
     }
+    // E5 — a party wipe inside a Phenomenon run ends the run; every won battle is one
+    // "turn" of the descent and scores (caveTables.score.battle).
+    var wipedOut = !!(this.engine && this.engine.phase === "defeat");
+    var runActive = !!(RPG.Engine.RunState && RPG.Engine.RunState.isRunActive(this.gameMeta));
+    if (wasVictory && runActive) {
+      var runTablesRw = this._runTables();
+      RPG.Engine.RunState.addScore(this.gameMeta, (runTablesRw && runTablesRw.score && runTablesRw.score.battle) || 0);
+    }
     this.activeBattleMeta = null;
     this.mode = "world";
     this.world.safeSteps = 4;
     this._updateGatherPill(true);
+    this._syncRunHud();
     this.ui.renderAll();
     this._syncStageScale();   // D145: back to the DPR-only backing store on the world screen
+    if (wipedOut && runActive) {
+      this._endRun("fell", null);
+      return;
+    }
     this._autosave("battle_end");
   };
 
@@ -784,10 +964,17 @@
       gathering: (meta && meta.gathering && typeof meta.gathering === "object") ? meta.gathering : null,
       // E3 layer B (D16): an old save has neither key -> no run, sealed gate (SAVE_SCHEMA stays 3).
       runState: (RPG.Engine.RunState && RPG.Engine.RunState.normalizeRun) ? RPG.Engine.RunState.normalizeRun(meta ? meta.runState : null) : null,
-      campaignComplete: !!(meta && meta.campaignComplete === true)
+      campaignComplete: !!(meta && meta.campaignComplete === true),
+      // E5 — the Phenomenon records (best score, personal bests per seed, blue claims):
+      // an old or junk save comes back with the empty defaults (SAVE_SCHEMA stays 3).
+      phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.normalizePhenomenon) ? RPG.Engine.RunState.normalizePhenomenon(meta ? meta.phenomenon : null) : null
     };
     this.world.lifeSkillsState = this.gameMeta.lifeSkills;
     this.world.campaignState = this.gameMeta;
+    // E5 — a refresh mid-run resumes the Phenomenon: rebuild the run party from the floor
+    // snapshot and regenerate + enter the floor (world.restore() above fell back to the
+    // overworld because the generated map was not registered yet — _resumeRun() does it).
+    if (RPG.Engine.RunState && RPG.Engine.RunState.isRunActive(this.gameMeta)) this._resumeRun();
     this.mode = "world";
     this._lastAreaKey = this._areaKey();
     this._applyOfflineGathering(); // E8 — idle accrual for the time the tab was closed
