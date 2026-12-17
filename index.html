@@ -190,6 +190,14 @@
 
   <!-- Clean ordered scripts so index.html opens directly with zero install or server -->
   <script src="src/version.js?v=0.7.14-alpha.001"></script>
+
+  <!-- E35 (D123 / D131): the one vendored library — three.js r147 + its GLTFLoader, classic scripts
+       (never ES modules: they cannot load over file://). Only the 3D renderers touch window.THREE;
+       models are NOT script tags here — src/render3d/modelRegistry.js injects assets/models/<name>.js
+       on first need (D125). -->
+  <script src="vendor/three.min.js?v=0.7.14-alpha.001"></script>
+  <script src="vendor/GLTFLoader.js?v=0.7.14-alpha.001"></script>
+
   <script src="src/data/elements.js?v=0.7.14-alpha.001"></script>
   <script src="src/data/statuses.js?v=0.7.14-alpha.001"></script>
   <script src="src/data/skills.js?v=0.7.14-alpha.001"></script>

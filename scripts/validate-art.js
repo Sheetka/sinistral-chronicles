@@ -85,7 +85,10 @@ var FILES = [
   "src/render3d/palette.js",
   "src/render3d/projection.js",
   "src/render3d/materials.js",
-  "src/render3d/billboards.js"
+  "src/render3d/billboards.js",
+  // E35-L2 (D125): the embedded-model registry — pure base64 decode + the
+  // lazy <script> loader; the generated assets/models/<name>.js registers here
+  "src/render3d/modelRegistry.js"
 ];
 FILES.forEach(function (f) {
   var code = fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -512,6 +515,66 @@ if (RDBB) {
   ok(bbSrc.indexOf("depthWrite: false") >= 0 && bbSrc.indexOf("noInk") >= 0,
     "billboards: the cutout must write no depth and be flagged noInk (D139 — the ink pass skips it)");
   ok(bbSrc.indexOf("NearestFilter") >= 0, "billboards: the cutout texture must be nearest-filtered");
+}
+
+// E35-L2 (D125 / D140): the embedded-model registry + the first scripted mesh
+var RDM = RD.ModelRegistry;
+ok(!!RDM && typeof RDM.register === "function" && typeof RDM.load === "function" && typeof RDM.decode === "function",
+  "modelRegistry: Render3D.ModelRegistry did not load (D125)");
+if (RDM) {
+  var dec = RDM.decode("Z2xURg==");
+  ok(dec.length === 4 && dec[0] === 0x67 && dec[1] === 0x6c && dec[2] === 0x54 && dec[3] === 0x46,
+    "modelRegistry: decode('Z2xURg==') must yield the 4 glTF magic bytes, got " + Array.prototype.join.call(dec, ","));
+  var srcMR = fs.readFileSync(path.join(ROOT, "src/render3d/modelRegistry.js"), "utf8");
+  ok(srcMR.indexOf('createElement("script")') >= 0 && srcMR.indexOf('"assets/models/"') >= 0,
+    "modelRegistry: the loader must inject a classic <script src=\"assets/models/<name>.js\"> (D125)");
+  ok(srcMR.replace(/\/\/[^\n]*/g, "").indexOf("fetch(") === -1,
+    "modelRegistry: the loader must never fetch() — file:// blocks it (D125)");
+
+  var srcBS = fs.readFileSync(path.join(ROOT, "scripts", "build-standalone.js"), "utf8");
+  ok(srcBS.indexOf('"models"') >= 0 && srcBS.indexOf("data-model") >= 0,
+    "build-standalone.js must inline the embedded models into dist/ (D125 — a single file cannot lazily inject them)");
+  var srcHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  ok(/<\/body>/i.test(srcHtml), "index.html needs its </body> closing tag for the standalone model-inline pass");
+
+  var modelPath = path.join(ROOT, "assets", "models", "hero_rig.js");
+  var glbPath = path.join(ROOT, "assets", "models", "hero_rig.glb");
+  ok(fs.existsSync(modelPath), "hero_rig.js missing — run node scripts/convert-3d-model.js assets/models/hero_rig.glb");
+  ok(fs.existsSync(glbPath), "hero_rig.glb missing — run scripts/blender/hero_rig.py headless (D140)");
+  if (fs.existsSync(modelPath)) {
+    vm.runInThisContext(fs.readFileSync(modelPath, "utf8"), { filename: "assets/models/hero_rig.js" });
+    ok(RDM.has("hero_rig"), "modelRegistry: assets/models/hero_rig.js did not register \"hero_rig\"");
+    var hInfo = RDM.info("hero_rig");
+    var glbBuf = fs.existsSync(glbPath) ? fs.readFileSync(glbPath) : null;
+    if (hInfo && glbBuf) {
+      ok(hInfo.bytes === glbBuf.length, "hero_rig: the registration says " + hInfo.bytes + " bytes, the .glb is " + glbBuf.length);
+      var rawBytes = RDM.decode(hInfo.data);
+      ok(rawBytes.length === glbBuf.length && rawBytes[0] === 0x67 && rawBytes[1] === 0x6c && rawBytes[2] === 0x54 && rawBytes[3] === 0x46,
+        "hero_rig: the embedded base64 must decode back to the .glb bytes (got " + rawBytes.length + " bytes)");
+      ok(hInfo.joints === 17, "hero_rig: the rig must carry the 17-bone HeroRig armature (D128), got " + hInfo.joints);
+      ok(hInfo.meshes.indexOf("HeroBody") >= 0 && hInfo.meshes.indexOf("weapon_sword") >= 0 && hInfo.meshes.indexOf("shield_round") >= 0,
+        "hero_rig: missing a mesh the rig owns — " + hInfo.meshes.join(","));
+      ok(hInfo.materials.indexOf("blade") >= 0 && hInfo.materials.indexOf("cloak") >= 0,
+        "hero_rig: materials must survive as the palette names — " + hInfo.materials.join(","));
+      var clipNames = hInfo.clips.map(function (c) { return c.name; }).join(",");
+      ok(clipNames === "attack,cast,hit,idle,walk",
+        "hero_rig: clips must be the 5 rig clips idle · walk · attack · cast · hit, got " + clipNames);
+      ok(hInfo.clips.every(function (c) { return c.interpolation === "STEP"; }),
+        "hero_rig: every clip must be STEP-interpolated (bible 14.5)");
+      var durOf = {};
+      hInfo.clips.forEach(function (c) { durOf[c.name] = c.duration; });
+      ok(Math.abs(durOf.idle - 1.0) < 0.011 && Math.abs(durOf.walk - 0.6) < 0.011 && Math.abs(durOf.attack - 0.48) < 0.011 &&
+        Math.abs(durOf.cast - 0.56) < 0.011 && Math.abs(durOf.hit - 0.3) < 0.011,
+        "hero_rig: clip durations are off (idle 1.00 · walk 0.60 · attack 0.48 · cast 0.56 · hit 0.30 s), got " + JSON.stringify(durOf));
+      // D125: the embedded .js is CURRENT — the converter reproduces it byte-for-byte
+      var conv3d = require(path.join(ROOT, "scripts", "convert-3d-model.js"));
+      var chk3d = conv3d.convert("assets/models/hero_rig.glb", { check: true });
+      ok(chk3d.upToDate, "hero_rig.js is STALE — rerun node scripts/convert-3d-model.js assets/models/hero_rig.glb");
+    }
+  }
+  ok(RDM.url("hero_rig") === "assets/models/hero_rig.js", "modelRegistry: url() must point at the embedded script, got " + RDM.url("hero_rig"));
+  ok(RDM.has("goblin") === false && RDM.loaded("hero_rig") === null,
+    "modelRegistry: has() must be false for an unregistered name and loaded() null before any parse");
 }
 
 // D131: the vendored three.js is the pinned r147 build and all three files are in place

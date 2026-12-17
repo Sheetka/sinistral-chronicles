@@ -29,7 +29,26 @@ html = html.replace(/<script\s+src="([^"]+)"><\/script>/g, function (_, relPath)
   return '<script data-src="' + relPath + '">\n' + code + "\n</script>";
 });
 
+// D125: model embeds are lazily injected at runtime (assets/models/<name>.js),
+// which cannot resolve from a single dist/ file — inline every embedded model
+// so each one registers itself into the model registry (or its __pending
+// queue) at load. The registry then finds it already registered and never
+// injects a <script> tag. Scratch models (_*.js) never ship.
+var modelsDir = path.join(root, "assets", "models");
+var modelFiles = fs.existsSync(modelsDir)
+  ? fs.readdirSync(modelsDir).filter(function (f) {
+      return /\.js$/.test(f) && f.charAt(0) !== "_";
+    }).sort()
+  : [];
+var modelBlocks = modelFiles.map(function (f) {
+  var code = fs.readFileSync(path.join(modelsDir, f), "utf8").replace(/<\/script>/gi, "<\\/script>");
+  return '<script data-model="assets/models/' + f + '">\n' + code + "\n</script>";
+}).join("\n");
+if (modelBlocks) {
+  html = html.replace(/<\/body>/i, function (m) { return modelBlocks + "\n" + m; });
+}
+
 var outName = "sinistral-chronicles-" + versionTag + ".html";
 var outPath = path.join(distDir, outName);
 fs.writeFileSync(outPath, html, "utf8");
-console.log("[build-standalone] Built " + path.relative(root, outPath) + " (" + Buffer.byteLength(html, "utf8") + " bytes, " + inlinedCount + " scripts inlined).");
+console.log("[build-standalone] Built " + path.relative(root, outPath) + " (" + Buffer.byteLength(html, "utf8") + " bytes, " + inlinedCount + " scripts inlined, " + modelFiles.length + " models inlined).");

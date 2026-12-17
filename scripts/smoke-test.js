@@ -3199,7 +3199,144 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(saves.SCHEMA, 2, "S2 tooling: no persisted field changes (SAVE_SCHEMA stays 2)");
   })
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders) and the leader/avatar model and gear-on-sprites verified.");
+    // G1. E35-L2 renderer core on disk (D123 / D125 / D131 / D140) — the two
+    // vendored r147 classic scripts wired into index.html, the Blender mesh
+    // script, its exported hero_rig.glb and the embedded assets/models/*.js.
+    var htmlG = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    var qvG = RPG.VERSION.tag.replace(/^v/, "");
+    assert.ok(htmlG.indexOf('<script src="vendor/three.min.js?v=' + qvG + '"></script>') >= 0,
+      "index.html must load vendor/three.min.js as a classic script with ?v= (D123 / D131)");
+    assert.ok(htmlG.indexOf('<script src="vendor/GLTFLoader.js?v=' + qvG + '"></script>') >= 0,
+      "index.html must load vendor/GLTFLoader.js as a classic script with ?v= (D131)");
+    assert.ok(htmlG.indexOf("vendor/three.min.js") > htmlG.indexOf("src/version.js") &&
+      htmlG.indexOf("vendor/three.min.js") < htmlG.indexOf("vendor/GLTFLoader.js") &&
+      htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
+      "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
+    assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 44,
+      "E35-L2: index.html carries 44 <script src> tags (42 game scripts + the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 45, "E35-L2: 44 script tags + styles.css = 45 ?v= spots (D131)");
+    assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
+      "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
+    var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
+    assert.ok(fs.existsSync(pyG), "scripts/blender/hero_rig.py must exist (D140 — the mesh is scripted, never hand-sculpted)");
+    var pySrc = fs.readFileSync(pyG, "utf8");
+    ["HeroRig", "HeroBody", "hand_r", "hand_l", "spine", "head", "hip", "weapon_sword", "shield_round"].forEach(function (tok) {
+      assert.ok(pySrc.indexOf(tok) >= 0, "hero_rig.py must declare " + tok + " (D126–D128)");
+    });
+    var glbG = path.join(rootDir, "assets", "models", "hero_rig.glb");
+    assert.ok(fs.existsSync(glbG), "assets/models/hero_rig.glb must exist (run scripts/blender/hero_rig.py headless)");
+    var glbBufG = fs.readFileSync(glbG);
+    assert.strictEqual(glbBufG.toString("latin1", 0, 4), "glTF", "hero_rig.glb must be a binary glTF (magic glTF)");
+    assert.strictEqual(glbBufG.readUInt32LE(4), 2, "hero_rig.glb must be glTF container version 2");
+    // D125: the converter reproduces the embedded script byte-for-byte
+    var convG = require(path.join(rootDir, "scripts", "convert-3d-model.js"));
+    var chkG = convG.convert("assets/models/hero_rig.glb", { check: true });
+    assert.ok(chkG.upToDate, "assets/models/hero_rig.js is STALE — rerun node scripts/convert-3d-model.js assets/models/hero_rig.glb");
+    assert.strictEqual(chkG.stats.joints, 17, "hero_rig.glb must carry the 17-bone HeroRig armature (D128), got " + chkG.stats.joints);
+    assert.strictEqual(chkG.stats.clips.map(function (c) { return c.name; }).join(","), "attack,cast,hit,idle,walk",
+      "hero_rig.glb must carry the 5 clips idle · walk · attack · cast · hit (bible 14.5)");
+    assert.ok(chkG.stats.clips.every(function (c) { return c.interpolation === "STEP"; }),
+      "hero_rig.glb clips must be STEP-interpolated (key poses only, bible 14.5)");
+    var durG = {};
+    chkG.stats.clips.forEach(function (c) { durG[c.name] = c.duration; });
+    assert.ok(Math.abs(durG.idle - 1.0) < 0.011 && Math.abs(durG.walk - 0.6) < 0.011 && Math.abs(durG.attack - 0.48) < 0.011 &&
+      Math.abs(durG.cast - 0.56) < 0.011 && Math.abs(durG.hit - 0.3) < 0.011,
+      "hero_rig.glb clip durations must be idle 1.00 · walk 0.60 · attack 0.48 · cast 0.56 · hit 0.30 s, got " + JSON.stringify(durG));
+    assert.ok(chkG.stats.tris > 0 && chkG.stats.tris <= 3500,
+      "hero_rig.glb tri budget: body 1.5k + the bone-parented gear (bible 14.7), got " + chkG.stats.tris);
+    ["HeroBody", "weapon_sword", "shield_round"].forEach(function (m) {
+      assert.ok(chkG.stats.meshes.indexOf(m) >= 0, "hero_rig.glb must ship the " + m + " mesh");
+    });
+    assert.ok(chkG.stats.meshes.filter(function (m) { return /^id_/.test(m); }).length >= 4,
+      "hero_rig.glb must ship the bone-parented identity pieces (id_*), got " + chkG.stats.meshes.join(","));
+    // scratch models never ship: no _*.glb next to the real ones
+    var strayG = fs.readdirSync(path.join(rootDir, "assets", "models")).filter(function (f) { return f.charAt(0) === "_"; });
+    assert.strictEqual(strayG.length, 0, "scratch models left in assets/models: " + strayG.join(", "));
+  })
+  .then(function () {
+    // G2. E35-L2 model registry (D125) — headless: the generated embed queues
+    // its registration, the registry drains it, decode() hands back the exact
+    // .glb bytes, and load() without window.THREE rejects with a clear message.
+    loadScript(sandbox, "assets/models/hero_rig.js");
+    assert.ok(sandbox.RPG.Render3D && sandbox.RPG.Render3D.ModelRegistry &&
+      Array.isArray(sandbox.RPG.Render3D.ModelRegistry.__pending) &&
+      sandbox.RPG.Render3D.ModelRegistry.__pending.length === 1,
+      "assets/models/hero_rig.js must queue its registration when the registry is not loaded yet");
+    loadScript(sandbox, "src/render3d/modelRegistry.js");
+    var MR = RPG.Render3D.ModelRegistry;
+    assert.ok(MR && typeof MR.load === "function" && typeof MR.register === "function" &&
+      typeof MR.decode === "function" && typeof MR.info === "function" && typeof MR.url === "function",
+      "src/render3d/modelRegistry.js must export RPG.Render3D.ModelRegistry (D125)");
+    assert.strictEqual(MR.has("hero_rig"), true, "the registry must drain the queued hero_rig registration at load");
+    var glbPathG = path.join(rootDir, "assets", "models", "hero_rig.glb");
+    var glbSizeG = fs.statSync(glbPathG).size;
+    var mi = MR.info("hero_rig");
+    assert.ok(mi, "info('hero_rig') must return the registration stats");
+    assert.strictEqual(mi.bytes, glbSizeG, "the registration must carry the exact .glb byte length");
+    assert.strictEqual(mi.joints, 17, "the registration must carry the 17-bone rig (D128)");
+    assert.strictEqual(mi.clips.map(function (c) { return c.name; }).join(","), "attack,cast,hit,idle,walk",
+      "the registration must carry the 5 clips (bible 14.5)");
+    assert.ok(mi.clips.every(function (c) { return c.interpolation === "STEP"; }), "the registration clips must be STEP");
+    var decG = MR.decode(mi.data);
+    var glbBufG2 = fs.readFileSync(glbPathG);
+    assert.strictEqual(decG.length, glbSizeG, "decode() must return one byte per .glb byte, got " + decG.length);
+    assert.strictEqual(String.fromCharCode(decG[0], decG[1], decG[2], decG[3]), "glTF", "decode() must hand back the glTF magic");
+    assert.strictEqual(decG[glbSizeG - 1], glbBufG2[glbSizeG - 1], "decode() must reproduce the last .glb byte too");
+    assert.strictEqual(MR.url("hero_rig"), "assets/models/hero_rig.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
+      "url() must cache-bust with RPG.VERSION.tag");
+    assert.strictEqual(MR.has("goblin"), false, "has() must be false for a model with no mesh yet (D129 → PNG cutout at L3)");
+    assert.strictEqual(MR.loaded("hero_rig"), null, "nothing is parsed before load()");
+    // no window.THREE in this sandbox → a clear rejection (the materials.js / billboards.js pattern)
+    return assert.rejects(MR.load("hero_rig"), /needs window\.THREE \+ THREE\.GLTFLoader/,
+      "load() must reject with a clear message when the vendored three.js is not loaded");
+  })
+  .then(function () {
+    // G2b. the full lazy classic-script path, traced (D88): index.html has no
+    // model <script> tag, so the first load() must inject one, run it, and hand
+    // GLTFLoader.parse() the decoded .glb ArrayBuffer (magic "glTF", exact size).
+    var MR2 = RPG.Render3D.ModelRegistry;
+    MR2.reset();
+    assert.strictEqual(MR2.has("hero_rig"), false, "reset() must forget every registration");
+    var seenG = { injected: [], parsed: null };
+    sandbox.document = {
+      createElement: function (tag) { return { tagName: tag, src: "", async: false }; },
+      head: {
+        appendChild: function (el) {
+          seenG.injected.push(el.src);
+          loadScript(sandbox, el.src.split("?")[0]); // what the browser does: load + run the classic script
+          el.onload();
+        }
+      }
+    };
+    sandbox.THREE = {
+      GLTFLoader: function () {
+        this.parse = function (data, basePath, onLoad) {
+          var view = new Uint8Array(data);
+          seenG.parsed = { size: data.byteLength, magic: String.fromCharCode(view[0], view[1], view[2], view[3]), path: basePath };
+          onLoad({ scene: { isScene: true }, animations: [{ name: "idle" }] });
+        };
+      }
+    };
+    return MR2.load("hero_rig").then(function (mesh) {
+      assert.strictEqual(seenG.injected.length, 1, "the first load() must inject exactly one classic <script> (D125)");
+      assert.strictEqual(seenG.injected[0], "assets/models/hero_rig.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
+        "the injected tag must point at the embedded model with the same ?v= cache-buster");
+      assert.ok(seenG.parsed && seenG.parsed.magic === "glTF" &&
+        seenG.parsed.size === fs.statSync(path.join(rootDir, "assets", "models", "hero_rig.glb")).size,
+        "GLTFLoader.parse() must receive the decoded .glb ArrayBuffer, got " + JSON.stringify(seenG.parsed));
+      assert.ok(mesh && mesh.name === "hero_rig" && mesh.animations.length === 1 && MR2.loaded("hero_rig") === mesh,
+        "load() must resolve with the parsed { name, root, animations } and cache it");
+      return MR2.load("hero_rig").then(function (again) {
+        assert.strictEqual(again, mesh, "a second load() must be served from the cache");
+        assert.strictEqual(seenG.injected.length, 1, "the model script must be injected once, then cached");
+        delete sandbox.THREE;
+        delete sandbox.document;
+      });
+    });
+  })
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));
