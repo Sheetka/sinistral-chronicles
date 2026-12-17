@@ -59,6 +59,7 @@ Open `index.html` directly in any modern browser (Chrome, Edge, Firefox). No ins
 - `src/ui/` — Unified Main Bar, hover-expand combat menu, centered overlay modals (Bag, Party, Monsters, Skills, Map, Dev Tools), the Life Skills modal body (`skillsUI.js`), the victory reward reveal (`victoryReveal.js`), and Combat HUD (`battleUI.js`).
 - `scripts/smoke-test.js` — Zero-dependency Node.js smoke test suite.
 - `docs/ADDING_MONSTERS.md` — Authoring SOP / definition-of-done checklist for new companion monsters.
+- `docs/Asset Generation Prompt - Pixel Edition.txt` — The Pixel Edition asset spec (7 rounds: heroes, monsters, entrances, icons, backdrops, props). `docs/Comfy Workflow Prompt - Pixel Edition.md` is its ComfyUI companion: paste-ready positive/negative prompts, workflow settings, generation sizes and the `scripts/convert-comfy-sprite.ps1` commands.
 - `docs/STYLE_GUIDE.md` — The look: UI palette tokens, sprite scale & layer order, the tile-glyph contract, the portrait contract (E17 phase 1).
 - `docs/ROADMAP.md` — Living roadmap: shipped epics, the backlog, open decisions and the locked session chain.
 

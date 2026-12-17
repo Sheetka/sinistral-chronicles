@@ -22,6 +22,25 @@ Tip: attach (1) a screenshot of the running game (world + battle view),
 docs/samples/e29-style-sample.html as visual references.
 =================================================================================
 
+---------------------------------------------------------------------------------
+COMFY ROUNDTRIP (added 2026-12-17) — if you generate in a local ComfyUI install,
+read docs/Comfy Workflow Prompt - Pixel Edition.md FIRST.
+  - It holds paste-ready POSITIVE and NEGATIVE prompts for all 7 rounds (this file
+    is a spec sheet: it uses hex codes, pixel coordinates and "no ..." lines that a
+    diffusion model cannot read — the Comfy sheet translates them into tags).
+  - Comfy draws ONE pure-white background pose per file. The outline, the palette
+    quantise, the ground shadow, frame 1, the mirrored left files, the bust crop and
+    the monster roam are added by scripts/convert-comfy-sprite.ps1 — never ask the
+    model for them (the rules marked [PP] in section 2 below).
+  - Generations needed: hero = 7 poses (down / up / right / idle / attack / cast /
+    hit), monster = 2 (idle / attack). The rest of the 13 / 3 files is derived.
+  - Rounds 1-3 have a copy-paste convert command in the Comfy sheet. Rounds 4-7 have
+    NO converter yet: generate those PNGs only (converter gaps: section 12 there).
+  - Section 2B anchor pixels are LAYOUT GUIDANCE for the model ("arms relaxed at the
+    sides, fists clear of the torso"): the first accepted Kael down_0 PNG locks the
+    real anchor table (docs/STYLE_GUIDE.md 2.1).
+---------------------------------------------------------------------------------
+
 ROLE
 You are a senior pixel artist producing game-ready sprite PNGs for "Sinistral Chronicles",
 a zero-dependency retro JRPG in the spirit of SNES-era classics (Lufia II, Final Fantasy VI).
@@ -102,6 +121,12 @@ the gambeson highlight (#e2e8f0). Everything else stays cold steel / crimson / l
 - ROUND 1 (Kael) only: no invented extras — no wings, no extra capes, no glowing eyes.
   The face under the hood is a shadowed opening with two eye pixels only. The figure fills
   the height described below — do not shrink or upscale it to fill the canvas.
+- POST-PROCESSING ONLY [PP] — enforced by scripts/convert-comfy-sprite.ps1, NEVER by the
+  image model: the 1 px ink outline #090b10, the exact hex palette and the 4 stepped tones
+  (quantise), the baked ground shadow, world frame 1 (bob + stride + hem sway), the
+  mirrored left files, the 90x90 bust crop and the 48x51 monster roam. If you generate in
+  Comfy, those become NEGATIVE terms (docs/Comfy Workflow Prompt - Pixel Edition.md) — ask
+  for a flat-shaded figure on pure white, no shadow, no frame, no text.
 
 =====================================================================
 2B. HAND ANCHOR CONTRACT — EMPTY HANDS AT FIXED PIXELS (every hero)
