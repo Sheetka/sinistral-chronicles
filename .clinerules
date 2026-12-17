@@ -40,6 +40,8 @@ The user wants you to help them remember good token-saving habits. Only mention 
 
 - **Autopilot chaining (D85, user decision 2026-12-16):** when the user turns autopilot on, the same chat runs epics back-to-back — implement → `node scripts/smoke-test.js` PASS → `bump-version.js` → README / roadmap / session-log pass → commit → next epic — without pausing for a new plan between them. Stop only on a missing decision, a failed smoke test, or a full chat. Every new chat still asks all questions up front.
 
+- **Style sheet first (D89, user instruction 2026-12-17):** never commit to a visual change — sprites, landmarks, structures, lighting, weather — before the user has signed off a **style sheet**: a scratch preview page (`docs/samples/<epic>-style-sample.html`) that renders the *real* new art module(s) at 1× and 4× beside the current art. Build the real modules, show the page, wait for the OK; only then wire the art into the game (and only then bump the version). Sample art is never throwaway — it is the module the game will use.
+
 ## New-Chat Kick-off Protocol (confirmed 2026-12-16)
 At the **start of every new chat**, right after the first message and **before any code or edits**:
 1. **Roadmap check:** read `docs/ROADMAP.md` (Shipped · unblocked epics · blocked epics + their decisions). Verify the header line against reality (`git log -1 --oneline`, `src/version.js`, `git status --short`) and fix stale facts instead of trusting them.

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E29 · Pixel Edition — style sheet (depth pass, bands 7–10)</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 980px; }
+  .locks {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 26px; padding: 0; list-style: none;
+    color: var(--dim); font-size: 12px;
+  }
+  .locks li { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+  .locks b { color: var(--brass); font-weight: 600; }
+  section.band {
+    margin: 0 0 30px; padding: 14px 16px 18px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  section.band h2 { margin: 0 0 2px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; }
+  section.band .note { margin: 0 0 12px; color: var(--dim); font-size: 12px; max-width: 980px; }
+  section.band .note b { color: var(--brass); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  figure.item { margin: 0; }
+  figure.item .art {
+    display: inline-block; padding: 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: repeating-conic-gradient(#161c26 0% 25%, #10151d 0% 50%) 50% / 16px 16px; line-height: 0;
+  }
+  figure.item canvas { display: block; image-rendering: pixelated; }
+  figure.item figcaption { margin-top: 5px; color: var(--dim); font-size: 11px; letter-spacing: 0.02em; }
+  figure.item.old figcaption { color: #9a7b5c; }
+  figure.item.new figcaption { color: var(--brass); }
+  footer { color: var(--dim); font-size: 12px; margin-top: 24px; }
+  code { background: #10151d; padding: 1px 5px; border-radius: 3px; color: var(--text); }
+</style>
+</head>
+<body>
+<h1>E29 · "Larger than Life" — Pixel Edition style sheet</h1>
+<p class="sub">
+  Session A preview (D89) + the <b>E29-L0 depth pass</b> (D97 · D98). Everything below is drawn by the <b>real</b> art
+  modules that will be wired into the game — nothing here is throwaway art. <span style="color:#9a7b5c">Old</span> =
+  today's code (vector gates from <code>worldCanvas.js</code>, 1× sprites from <code>sprites.js</code>);
+  <span style="color:#c9a25e">New</span> = the Pixel Edition modules. <b>Bands 1–6</b> are the session-A sheet,
+  <b>bands 7–10</b> are the depth-pass re-dress (compare 3–4 vs 7, 6 vs 9, 5 vs 10). Refreshing this page is the whole
+  test — no server needed.
+</p>
+<ul class="locks">
+  <li><b>D90</b> sprite px = old sc-units × 1.5 · blit at sc ÷ 1.5</li>
+  <li><b>ink outline</b> #090b10, 1 px, automatic</li>
+  <li><b>ramps</b> 3-step <code>shade()</code> off one hex</li>
+  <li><b>D97</b> hero reference rendering · <b>D98</b> 2.5D depth illusion</li>
+  <li><b>light</b> top-left ~45° · 4 tones hi/base/lo/deep · shadows cast lower-right</li>
+  <li><b>gates</b> V 100×96 · G 104×88 · D 104×80</li>
+  <li><b>exit tile</b> 60×60</li>
+  <li><b>world hero</b> 48×60</li>
+  <li><b>battle hero</b> 66×78 · bust 90×90</li>
+  <li><b>monster</b> 84×90 (boss 102×108) · roam 48×51</li>
+  <li><b>Kael</b> sword_shield · hood · crimson cloak · steel plate · brass</li>
+</ul>
+<main id="bands"></main>
+<footer>
+  Nothing here is wired into the game yet (D89): no <code>index.html</code> script tag, no <code>?v=</code> bump, no
+  <code>SAVE_SCHEMA</code> change. Headless twin: <code>node scripts/validate-art.js</code>.
+</footer>
+
+<script src="../../src/render/pixelKit.js"></script>
+<script src="../../src/render/gearLayers.js"></script>
+<script src="../../src/render/sprites.js"></script>
+<script src="../../src/render/worldCanvas.js"></script>
+<script src="../../src/render/landmarkSprites.js"></script>
+<script src="../../src/render/heroSprites.js"></script>
+<script src="../../src/render/monsterSprites.js"></script>
+<script src="../../src/render/structureSprites.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R = window.RPG && window.RPG.Render;
+  var host = document.getElementById("bands");
+  if (!R || !R.PixelKit || !R.LandmarkSprites) {
+    host.innerHTML = "<p style='color:#f87171'>Art modules did not load.</p>";
+    return;
+  }
+  var PK = R.PixelKit;
+  var LS = R.LandmarkSprites, HS = R.HeroSprites, MS = R.MonsterSprites, SS = R.StructureSprites;
+
+  // The locked Kael look (E29): crimson cloak, steel plate, brass trim, hood up.
+  var KAEL = {
+    cloak: "#7f1d1d", armor: "#9aa4b2", accent: "#c9a25e", hair: "#3b2a22",
+    skin: "#d8b499", skinShade: "#a98268", hood: true, archetype: "sword_shield"
+  };
+
+  function band(title, note) {
+    var sec = document.createElement("section");
+    sec.className = "band";
+    var h = document.createElement("h2");
+    h.textContent = title;
+    sec.appendChild(h);
+    if (note) {
+      var p = document.createElement("p");
+      p.className = "note";
+      p.innerHTML = note;
+      sec.appendChild(p);
+    }
+    var row = document.createElement("div");
+    row.className = "row";
+    sec.appendChild(row);
+    host.appendChild(sec);
+    return row;
+  }
+
+  // Copy a canvas at an integer zoom (modules cache their canvases — never move one).
+  function view(src, zoom) {
+    var k = zoom || 1;
+    var c = document.createElement("canvas");
+    c.width = src.width * k;
+    c.height = src.height * k;
+    var g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  // Resample to an arbitrary size, nearest neighbour (old art at the new size).
+  function resize(src, w, h) {
+    var c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    var g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.drawImage(src, 0, 0, w, h);
+    return c;
+  }
+
+  // Tile a sprite cols x rows (tiling-seam check for fence / wall / exit tiles).
+  function tile(src, cols, rows) {
+    var c = document.createElement("canvas");
+    c.width = src.width * cols;
+    c.height = src.height * rows;
+    var g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    for (var y = 0; y < rows; y++) {
+      for (var x = 0; x < cols; x++) g.drawImage(src, x * src.width, y * src.height);
+    }
+    return c;
+  }
+
+  // Crop + zoom a region (structure close-ups).
+  function crop(src, x, y, w, h, zoom) {
+    var k = zoom || 1;
+    var c = document.createElement("canvas");
+    c.width = w * k;
+    c.height = h * k;
+    var g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.drawImage(src, x, y, w, h, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  function item(row, label, canvas, kind) {
+    if (!canvas) return;
+    var fig = document.createElement("figure");
+    fig.className = "item " + (kind || "");
+    var art = document.createElement("div");
+    art.className = "art";
+    art.appendChild(canvas);
+    fig.appendChild(art);
+    var cap = document.createElement("figcaption");
+    cap.textContent = label;
+    fig.appendChild(cap);
+    row.appendChild(fig);
+  }
+
+  // ---- the OLD art, straight from today's renderer ------------------------
+  function oldGate(glyph) {
+    if (!R.TileWorldCanvasRenderer) return null;
+    var c = document.createElement("canvas");
+    c.width = 960;
+    c.height = 460;
+    var r = new R.TileWorldCanvasRenderer(c);
+    r.time = 0.35;
+    r.camera.configure({ targetX: 0, targetY: 0 });
+    var g = c.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    r._drawOverworldLandmark(g, { tileChar: glyph }, 0, 0, 32);
+    // anchored at (480, 230) with scale 1 — the old art spans x ±30, y -43..+17 sc
+    return crop(c, 424, 168, 112, 92, 1);
+  }
+
+  function oldSprite(kind, key, dir, pose) {
+    var S = R.Sprites;
+    if (!S) return null;
+    if (kind === "dir") return S.getDirectionalSprite(key, dir, 0, KAEL);
+    return S.getSprite(key, KAEL, pose || "idle");
+  }
+
+  function oldPortrait() {
+    var src = oldSprite("dir", "hero_kael", "down");
+    return crop(src, 6, 0, 20, 20, 4);
+  }
+
+  // 1 — overworld gates
+  (function () {
+    var row = band("1 · Overworld gates — landmarkSprites.js",
+      "Old = today's vector art at sc = 1; New = the pixel sprite at native size — the same footprint, <b>1.5× the pixels</b>. " +
+      "Frame 1 is the lamp-flicker frame; the flicker timing, smoke and flames stay live in worldCanvas.js (D90).");
+    var names = { V: "Elcid Village", G: "Whispering Woods", D: "Sinistral Peak" };
+    ["V", "G", "D"].forEach(function (g) {
+      item(row, names[g] + " — old vector", oldGate(g), "old");
+      item(row, names[g] + " — new f0", view(LS.gate(g, 0), 1), "new");
+      item(row, names[g] + " — new f1", view(LS.gate(g, 1), 1), "new");
+      item(row, names[g] + " — new ×4", view(LS.gate(g, 0), 4), "new");
+    });
+  })();
+
+  // 2 — instance exit tiles
+  (function () {
+    var row = band("2 · Instance exit tiles — the E glyph, 60×60",
+      "One sprite per theme, painted onto the ground atlas at the 1.5× atlas scale. The 2×2 block is the tiling check, " +
+      "f1 is the pulse frame.");
+    var themes = [["village", "Elcid Village lane"], ["woods", "Whispering Woods path"], ["dungeon", "Sinistral Peak crypt stairs"]];
+    themes.forEach(function (t) {
+      var cv = LS.exitTile(t[0], 0);
+      item(row, t[1] + " f0", view(cv, 1), "new");
+      item(row, t[1] + " f1", view(LS.exitTile(t[0], 1), 1), "new");
+      item(row, t[1] + " tiled 2×2", tile(cv, 2, 2), "new");
+      item(row, t[1] + " ×3", view(cv, 3), "new");
+    });
+  })();
+
+  // 3 — world hero
+  (function () {
+    var row = band("3 · Kael — world sprite 48×60 (1.5× of 32×40)",
+      "Old 32×40 resampled to 48×60 so the size matches, plus the old art at ×3 for the pixel-density comparison. " +
+      "Then the new down / up / left / right × walk frames (left = the mirrored right view, same as today).");
+    var oldDown = oldSprite("dir", "hero_kael", "down");
+    item(row, "old 32×40 → 48×60", resize(oldDown, 48, 60), "old");
+    item(row, "old ×3 (native 32×40)", view(oldDown, 3), "old");
+    ["down", "up", "left", "right"].forEach(function (d) {
+      [0, 1].forEach(function (f) {
+        item(row, d + " f" + f, view(HS.world(KAEL, d, f), 1), "new");
+      });
+    });
+    item(row, "down f0 ×4", view(HS.world(KAEL, "down", 0), 4), "new");
+    item(row, "right f0 ×4", view(HS.world(KAEL, "right", 0), 4), "new");
+  })();
+
+  // 4 — battle hero + portrait
+  (function () {
+    var row = band("4 · Kael — battle sprite 66×78 + portrait 90×90",
+      "Old 44×52 resampled to the new 66×78 for comparison, then the four poses. The portrait becomes the 30×30 crop of the " +
+      "world down frame ×3 = <b>90×90</b> (was a 20×20 crop ×4 = 80×80).");
+    item(row, "old 44×52 → 66×78", resize(oldSprite("b", "hero_kael", null, "idle"), 66, 78), "old");
+    ["idle", "attack", "cast", "hit"].forEach(function (p) {
+      item(row, "battle " + p, view(HS.battle(KAEL, p), 1), "new");
+    });
+    item(row, "attack ×3", view(HS.battle(KAEL, "attack"), 3), "new");
+    item(row, "old portrait 80×80", oldPortrait(), "old");
+    item(row, "new bust 90×90", view(HS.bust(KAEL), 1), "new");
+  })();
+
+  // 5 — monster
+  (function () {
+    var row = band("5 · Blighted Carrion — battle 84×90 + roam 48×51",
+      "Old 56×60 resampled to 84×90, then the new idle / attack poses and the roaming derivation (battle art ×0.5 inside a " +
+      "3 px pad = 42×45, integer). The old roaming sprite was 32×34.");
+    item(row, "old 56×60 → 84×90", resize(oldSprite("b", "enemy_slime", null, "idle"), 84, 90), "old");
+    item(row, "new battle idle", view(MS.battle("blighted_carrion", "idle"), 1), "new");
+    item(row, "new battle attack", view(MS.battle("blighted_carrion", "attack"), 1), "new");
+    item(row, "idle ×3", view(MS.battle("blighted_carrion", "idle"), 3), "new");
+    item(row, "old roam 32×34 → 48×51", resize(oldSprite("dir", "enemy_slime", "down"), 48, 51), "old");
+    ["down", "up", "left", "right"].forEach(function (d) {
+      item(row, "roam " + d, view(MS.roam("blighted_carrion", d, 0), 1), "new");
+    });
+  })();
+
+  // 6 — structures
+  (function () {
+    var row = band("6 · Structures — structureSprites.js",
+      "The 6×3 Elcid inn at 342×149 (the old projected footprint is ≈ 223 × 73 sc-units in the pitched camera — this " +
+      "elevation is the billboard the game will blit), plus fence / post / wall / pillar / brazier / border tree. " +
+      "Fence and wall are tiled to show the seams.");
+    var inn = SS.villageBuilding(6, 3, 0);
+    item(row, "inn 6×3 (342×149)", view(inn, 1), "new");
+    item(row, "inn door ×2", crop(inn, 120, 70, 120, 78, 2), "new");
+    item(row, "fence ×3", tile(SS.fence(), 3, 1), "new");
+    item(row, "post ×2", view(SS.post(), 2), "new");
+    item(row, "dungeon wall ×4", tile(SS.dungeonWall(), 4, 1), "new");
+    item(row, "pillar f0 ×2", view(SS.pillar(0), 2), "new");
+    item(row, "brazier f1 ×3", view(SS.brazier(1), 3), "new");
+    item(row, "border tree f0 ×2", view(SS.borderTree(0), 2), "new");
+    item(row, "border tree f1 ×2", view(SS.borderTree(1), 2), "new");
+  })();
+
+  // 7 — hero reference rendering (D97 · D98)
+  (function () {
+    var row = band("7 · Kael — reference rendering, depth pass (D97 · D98)",
+      "Compare with bands 3–4: same canvases, same anchors, same pixels of silhouette. The depth pass (pixelKit " +
+      "<code>depthPass</code>) adds a 1 px <b>rim light</b> on the sun-facing edges, <b>AO creases</b> under the hood brow, chin, " +
+      "pauldrons, gorget and belt, a shaded right flank + shield side, and a baked <b>ground shadow to the lower-right</b> " +
+      "composited <i>under</i> the ink outline so the shadow never gets its own line.");
+    item(row, "old world down → 48×60", resize(oldSprite("dir", "hero_kael", "down"), 48, 60), "old");
+    item(row, "down f0", view(HS.world(KAEL, "down", 0), 1), "new");
+    item(row, "down f0 ×4", view(HS.world(KAEL, "down", 0), 4), "new");
+    item(row, "up f0 ×4", view(HS.world(KAEL, "up", 0), 4), "new");
+    item(row, "right f0 ×4", view(HS.world(KAEL, "right", 0), 4), "new");
+    item(row, "old battle → 66×78", resize(oldSprite("b", "hero_kael", null, "idle"), 66, 78), "old");
+    item(row, "battle idle ×3", view(HS.battle(KAEL, "idle"), 3), "new");
+    item(row, "battle attack ×3", view(HS.battle(KAEL, "attack"), 3), "new");
+    item(row, "bust 90×90", view(HS.bust(KAEL), 1), "new");
+  })();
+
+  // 8 — depth & light legend (the pixelKit depth group)
+  (function () {
+    var row = band("8 · Depth & light legend — pixelKit.js depth group (D97 · D98)",
+      "The rules every sprite now follows, drawn by the kit itself: light from the <b>top-left ~45°</b>, four stepped tones " +
+      "(hi / base / lo / deep), <b>no gradients, no blur</b>. <code>ramp</code> → <code>cyl</code> (flank wrap) → " +
+      "<code>sphere</code> (stepped ball) → <code>bevel</code> (raised slab) → <code>perspRows</code> (rows foreshortened " +
+      "i/n<sup>1.5</sup>) → <code>ao</code> (crease) → <code>castShadow</code> + <code>depthPass</code> (ground shadow to the " +
+      "lower-right, composited under the ink outline).");
+    function plate(w, h, draw) {
+      var cv = PK.makeCanvas(w, h);
+      PK.px(cv.ctx, 0, 0, w, h, "#2b3340");
+      PK.px(cv.ctx, 0, Math.round(h * 0.62), w, h - Math.round(h * 0.62), "#3a4454");
+      draw(cv.ctx, w, h);
+      return cv.c;
+    }
+    item(row, "ramp hi / base / lo / deep", view(plate(56, 28, function (g) {
+      var r = PK.ramp("#414b5a");
+      PK.px(g, 4, 4, 12, 20, r.hi);
+      PK.px(g, 16, 4, 12, 20, r.base);
+      PK.px(g, 28, 4, 12, 20, r.lo);
+      PK.px(g, 40, 4, 12, 20, r.deep);
+    }), 2), "new");
+    item(row, "cyl — flank wrap", view(plate(34, 32, function (g) {
+      PK.cyl(g, 6, 4, 22, 26, "#4b5a6e");
+    }), 2), "new");
+    item(row, "sphere — stepped ball", view(plate(36, 32, function (g) {
+      PK.sphere(g, 18, 15, 12, 12, "#3f6b4a");
+    }), 2), "new");
+    item(row, "bevel — raised slab", view(plate(42, 30, function (g) {
+      PK.bevel(g, 5, 4, 32, 20, "#4b5a6e", 3);
+    }), 2), "new");
+    item(row, "perspRows — foreshortened floor", view(plate(46, 30, function (g) {
+      PK.perspRows(g, 4, 4, 38, 22, 5, "#333e4c", "#28313d");
+    }), 2), "new");
+    item(row, "ao — under-lip crease", view(plate(46, 30, function (g) {
+      PK.px(g, 4, 4, 38, 8, "#4b5a6e");
+      PK.ao(g, 4, 12, 38, 6, 0.34);
+    }), 2), "new");
+    item(row, "castShadow + depthPass (under the ink)", view((function () {
+      var art = PK.makeCanvas(46, 32);
+      PK.bevel(art.ctx, 10, 5, 20, 15, "#4b5a6e", 2);
+      var sh = PK.makeCanvas(46, 32);
+      PK.castShadow(sh.ctx, 28, 26, 13, 4, 0.30);
+      return PK.depthPass(art.c, sh.c, PK.INK);
+    })(), 2), "new");
+  })();
+
+  // 9 — structures after the depth pass (band 6 above is the "before")
+  (function () {
+    var row = band("9 · Structures after the depth pass — structureSprites.js",
+      "Band 6 (above) is the same seven sprites <i>before</i> the depth pass, so that is the old-vs-new comparison. Now: a " +
+      "high-angle, top-face-dominant read, lit from the top-left, 1 px rim on lit edges, AO creases under eaves / posts / " +
+      "corners, and a baked ground shadow thrown to the lower-right (anchors moved up 1–2 px for the room; " +
+      "<code>PILLAR_FLAME</code> is unchanged). The dungeon wall <b>tiles</b>, so it gets AO but no ground shadow. " +
+      "Last item: a composed street strip so the shadows can be judged on a floor.");
+    var inn = SS.villageBuilding(6, 3, 0);
+    item(row, "inn 6×3 (342×149)", view(inn, 1), "new");
+    item(row, "inn roof + chimney ×2", crop(inn, 150, 0, 120, 72, 2), "new");
+    item(row, "inn door + base ×2", crop(inn, 100, 72, 150, 77, 2), "new");
+    item(row, "fence ×3 (tiled)", tile(SS.fence(), 3, 1), "new");
+    item(row, "fence ×4", view(SS.fence(), 4), "new");
+    item(row, "post ×3", view(SS.post(), 3), "new");
+    item(row, "dungeon wall ×4 (tiled)", tile(SS.dungeonWall(), 4, 1), "new");
+    item(row, "pillar f0 ×3", view(SS.pillar(0), 3), "new");
+    item(row, "brazier f0 ×4", view(SS.brazier(0), 4), "new");
+    item(row, "border tree f0 ×3", view(SS.borderTree(0), 3), "new");
+    item(row, "border tree f1 ×3", view(SS.borderTree(1), 3), "new");
+    item(row, "street strip — ground + inn + fence + post + brazier + pillar + tree", (function () {
+      var cv = PK.makeCanvas(560, 190);
+      var g = cv.ctx;
+      PK.px(g, 0, 0, 560, 190, "#2a3240");           // dusk street
+      PK.px(g, 0, 120, 560, 70, "#354051");          // carriageway
+      PK.px(g, 0, 120, 560, 2, "#4a5668");           // kerb line
+      g.drawImage(SS.borderTree(0), 4, 96);          // back row, left to right
+      g.drawImage(inn, 100, 18);
+      g.drawImage(SS.fence(), 96, 128);
+      g.drawImage(SS.fence(), 156, 128);
+      g.drawImage(SS.fence(), 216, 128);
+      g.drawImage(SS.post(), 452, 114);
+      g.drawImage(SS.brazier(0), 492, 142);
+      g.drawImage(SS.pillar(0), 520, 94);
+      return cv.c;
+    })(), "new");
+  })();
+
+  // 10 — Blighted Carrion after the depth pass (band 5 above is the "before")
+  (function () {
+    var row = band("10 · Blighted Carrion after the depth pass — monsterSprites.js",
+      "Compare with band 5 (above). The creature stays <b>front-facing</b> and keeps the 84×90 canvas: sunlit goo crown + a " +
+      "wet rim glint on the top-left silhouette, belly and right flank rolled into shade, ribs that <b>wrap the flanks</b> " +
+      "(lit top edge, deep under-edge, the right pair cooler + darker), the skull dome shaded lower-right with the brow " +
+      "overhanging the sockets, the near claw big + lit with its shadow cast on the body, the far claw smaller + cooler, " +
+      "and a baked ground shadow under the ink outline. Roam derivation is unchanged (48×51, art 42 + pad 3).");
+    item(row, "old 56×60 → 84×90", resize(oldSprite("b", "enemy_slime", null, "idle"), 84, 90), "old");
+    item(row, "new idle", view(MS.battle("blighted_carrion", "idle"), 1), "new");
+    item(row, "new attack", view(MS.battle("blighted_carrion", "attack"), 1), "new");
+    item(row, "idle ×3", view(MS.battle("blighted_carrion", "idle"), 3), "new");
+    item(row, "attack ×3", view(MS.battle("blighted_carrion", "attack"), 3), "new");
+    item(row, "roam down", view(MS.roam("blighted_carrion", "down", 0), 1), "new");
+    item(row, "roam up", view(MS.roam("blighted_carrion", "up", 0), 1), "new");
+  })();
+})();
+</script>
+</body>
+</html>
