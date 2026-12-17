@@ -13,6 +13,10 @@
   // Thin THREE layer like materials.js: THREE is only touched INSIDE the
   // functions, so Node can require the file (validate-art) without a browser.
   //
+  //  - textureFromUrl(url, callback)  load a PNG through a plain Image (never
+  //      THREE's Loader: it sets crossOrigin="anonymous", which makes file://
+  //      pages fail) and return a nearest-filtered THREE.Texture.
+  //  - loadTexture(url)  Promise wrapper around textureFromUrl for awaiters.
   //  - makeCutout(url, { width, height })  a quad whose ORIGIN IS AT ITS FEET
   //      (the quad's centre sits height / 2 above its position — bible §14.1):
   //      nearest-filtered, alpha-tested so only the sprite draws, no depth
@@ -29,15 +33,42 @@
     return window.THREE;
   }
 
+  function textureFromUrl(url, callback) {
+    var T = three();
+    var tex = new T.Texture();
+    tex.magFilter = T.NearestFilter;
+    tex.minFilter = T.NearestFilter;
+    tex.generateMipmaps = false;
+    var img = new Image();
+    img.onload = function () {
+      tex.image = img;
+      tex.needsUpdate = true;
+      if (typeof callback === "function") callback(tex);
+    };
+    img.onerror = function () {
+      if (typeof callback === "function") callback(null, new Error("could not load " + url));
+    };
+    img.src = url;
+    return tex;
+  }
+
+  function loadTexture(url) {
+    return new Promise(function (resolve, reject) {
+      textureFromUrl(url, function (tex, err) {
+        if (err || !tex) reject(err || new Error("could not load " + url));
+        else resolve(tex);
+      });
+    });
+  }
+
   function makeCutout(url, opts) {
     var T = three();
     var o = opts || {};
     var h = o.height || 1.5;
     var w = o.width || h * 0.9;
-    var tex = new T.TextureLoader().load(url);
-    tex.magFilter = T.NearestFilter;
-    tex.minFilter = T.NearestFilter;
-    tex.generateMipmaps = false;
+    // url OR an already-loaded THREE.Texture (the style sheet awaits every PNG
+    // before its first render, so no frame is ever drawn with a blank texture)
+    var tex = url && url.isTexture ? url : textureFromUrl(url);
     var mat = new T.MeshBasicMaterial({
       map: tex,
       transparent: true,
@@ -59,6 +90,8 @@
   }
 
   RPG.Render3D.Billboards = {
+    textureFromUrl: textureFromUrl,
+    loadTexture: loadTexture,
     makeCutout: makeCutout,
     faceCamera: faceCamera
   };

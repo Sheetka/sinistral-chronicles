@@ -483,6 +483,42 @@ if (RDProj) {
   // tile (0, 0) is the BACK-left tile of a 3x3 patch (row 0 → -Z); (1, 1) is the centre
   ok(RDProj.tileCenter(0, 0, 3, 3, 1).join(",") === "-1,0,-1" && RDProj.tileCenter(1, 1, 3, 3, 1).join(",") === "0,0,0",
     "projection: tileCenter(3x3) is off, got " + RDProj.tileCenter(0, 0, 3, 3, 1).join(","));
+
+  // E35-L1 pass 3 (D141 / D142): the crisp 960x460 stage + the two diorama
+  // presets — a locked 3/4 yaw with a PERSPECTIVE lens beside the shipped ortho
+  ok(RDProj.STAGE.width === 960 && RDProj.STAGE.height === 460, "projection: STAGE must be the 960x460 crisp stage (D142)");
+  ok(typeof RDProj.isPerspective === "function" && typeof RDProj.focalPx === "function",
+    "projection: isPerspective / focalPx missing (D141)");
+  ok(!RDProj.isPerspective(cb) && !RDProj.isPerspective(cw), "projection: the shipped battle / world presets must stay orthographic (D137)");
+  [["battleDiorama", 30, 29], ["worldDiorama", 30, 52]].forEach(function (row) {
+    var name = row[0], cam = RDProj.CAMERAS[name];
+    ok(!!cam, "projection: the diorama preset " + name + " is missing (D141)");
+    if (!cam) return;
+    ok(RDProj.isPerspective(cam) && cam.fovDeg === 30, "projection: " + name + " must be a perspective lens at fov 30 (D141)");
+    ok(cam.yawDeg === row[1], "projection: " + name + " must be yawed " + row[1] + " deg (D141), got " + cam.yawDeg);
+    ok(cam.pitchDeg === row[2], "projection: " + name + " must sit at " + row[2] + " deg down-tilt, got " + cam.pitchDeg);
+    var f = RDProj.focalPx(cam, RDProj.STAGE);
+    ok(Math.abs(f - (RDProj.STAGE.height * 0.5) / Math.tan(cam.fovDeg * Math.PI / 360)) < 1e-9,
+      "projection: " + name + " focalPx disagrees with the fov maths");
+    var ctr = RDProj.project(cam.target, cam, RDProj.STAGE);
+    ok(Math.abs(ctr.x - RDProj.STAGE.width / 2) < 1e-6 && Math.abs(ctr.y - RDProj.STAGE.height / 2) < 1e-6,
+      "projection: " + name + " target must project to the stage centre, got " + ctr.x.toFixed(2) + "," + ctr.y.toFixed(2));
+    // D88 under the perspective lens: project a floor point, unproject it, get it back
+    [[0, 0, 0], [1.5, 0, -1.0], [-2.25, 0, 2.5]].forEach(function (p) {
+      var s = RDProj.project(p, cam, RDProj.STAGE);
+      var back = RDProj.unprojectGround(s.x, s.y, cam, RDProj.STAGE);
+      ok(!!back && Math.abs(back[0] - p[0]) < 1e-6 && Math.abs(back[2] - p[2]) < 1e-6,
+        "projection: " + name + " project/unproject round trip broke for " + p.join(","));
+    });
+    ok(RDProj.project([0, 0, -1], cam, RDProj.STAGE).y < RDProj.project([0, 0, 0], cam, RDProj.STAGE).y,
+      "projection: " + name + " must draw -Z higher on screen");
+    ok(RDProj.project([0, 1.55, 0], cam, RDProj.STAGE).y < RDProj.project([0, 0, 0], cam, RDProj.STAGE).y,
+      "projection: " + name + " must draw +Y higher on screen");
+    // the lens really is perspective: a near tile reads wider than a far one
+    var nearW = Math.abs(RDProj.project([0.5, 0, 2], cam, RDProj.STAGE).x - RDProj.project([-0.5, 0, 2], cam, RDProj.STAGE).x);
+    var farW = Math.abs(RDProj.project([0.5, 0, -2], cam, RDProj.STAGE).x - RDProj.project([-0.5, 0, -2], cam, RDProj.STAGE).x);
+    ok(nearW > farW * 1.05, "projection: " + name + " a near unit must read wider than a far one, got " + nearW.toFixed(1) + " vs " + farW.toFixed(1));
+  });
 }
 if (RDMat) {
   ["makeSteppedMaterial", "createRenderer", "createOutlinePass"].forEach(function (fn) {
@@ -507,6 +543,8 @@ if (RDMat) {
 var RDBB = RD.Billboards;
 ok(!!RDBB && typeof RDBB.makeCutout === "function" && typeof RDBB.faceCamera === "function",
   "billboards: Billboards.makeCutout / faceCamera did not load (D139)");
+ok(!!RDBB && typeof RDBB.textureFromUrl === "function" && typeof RDBB.loadTexture === "function",
+  "billboards: textureFromUrl / loadTexture helpers did not load (file:// Image loader)");
 if (RDBB) {
   var cutThrew = false;
   try { RDBB.makeCutout("x.png", {}); } catch (e) { cutThrew = true; }
@@ -515,6 +553,9 @@ if (RDBB) {
   ok(bbSrc.indexOf("depthWrite: false") >= 0 && bbSrc.indexOf("noInk") >= 0,
     "billboards: the cutout must write no depth and be flagged noInk (D139 — the ink pass skips it)");
   ok(bbSrc.indexOf("NearestFilter") >= 0, "billboards: the cutout texture must be nearest-filtered");
+  ok(bbSrc.indexOf("textureFromUrl(url)") >= 0, "billboards: makeCutout must use the Image-based textureFromUrl loader");
+  // Ensure billboards.js no longer uses TextureLoader
+  ok(bbSrc.indexOf("TextureLoader") === -1, "billboards: no TextureLoader usage (file:// safe)");
 }
 
 // E35-L2 (D125 / D140): the embedded-model registry + the first scripted mesh
@@ -597,6 +638,9 @@ var e35 = fs.readFileSync(path.join(ROOT, "docs", "samples", "e35-style-sample.h
 });
 ok(e35.indexOf("spike only") >= 0 && e35.indexOf("Nothing here is wired into the game yet") >= 0,
   "e35 page: missing the spike-only / not-wired notes (D89)");
+// Ensure the page no longer uses the cross‑origin TextureLoader
+ok(e35.indexOf("TextureLoader") === -1, "e35 page: no TextureLoader usage (file:// safe)");
+ok(e35.indexOf("BB.loadTexture") >= 0, "e35 page: must use Billboards.loadTexture (file:// safe)");
 // second pass (D136–D139): the three new bands call the real modules
 ["2 · World angle at the real game zoom", "4 · Cutout fallback", "5 · Blob shadow + backdrop plate"].forEach(function (t) {
   ok(e35.indexOf(t) >= 0, "e35 page: missing the band \"" + t + "\" (second pass)");

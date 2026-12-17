@@ -1,0 +1,185 @@
+(function (RPG) {
+  RPG.Render3D = RPG.Render3D || {};
+
+  // =========================================================================
+  // RENDER3D · UNITS (E35-L1 pass 2 → L3, D126–D128 · D140) — the rig → unit.
+  //
+  // The renderer-side bridge between the embedded hero_rig model
+  // (assets/models/hero_rig.js, scripted by scripts/blender/hero_rig.py) and
+  // a live, tinted, animated hero in a scene. Headless-safe like the other
+  // render3d modules: THREE is only touched INSIDE the functions, so Node can
+  // load this file (validate-art) without a browser.
+  //
+  //  - heroTint(palette)  heroes.js palette (hair · cloak · armor · accent) →
+  //      the rig's 9 material slots (skin · hair · cloak · armor · accent ·
+  //      blade · grip · guard · shield). D126: one universal body, identity by
+  //      palette tint — skin, blade and grip are shared by every hero.
+  //  - cloneRig(source)  a bone-by-bone glTF skin clone (SkeletonUtils is not
+  //      vendored — D131 keeps the vendor at two files): the hierarchy is
+  //      cloned, then every cloned SkinnedMesh is rebound to a fresh Skeleton
+  //      over the CLONED bones, so each hero animates on its own mixer while
+  //      geometry + clips stay shared.
+  //  - applyTint(root, tint, { materialFor })  swaps the rig's grey slot
+  //      materials for the hero's palette surfaces (default: the 6-step toon
+  //      material, D143) and sets cast/receive shadow flags.
+  //  - pickIdentity(root, piece)  shows exactly ONE of the 6 `id_*` head
+  //      pieces (D128); setGear(root, { weapon, shield }) toggles the
+  //      weapon_sword / shield_round props.
+  //  - makeHero(heroDef, { identity, gear, model, materialFor, castShadow })
+  //      Promise<{ id, root, mixer, actions, tint, play(name, { at }),
+  //      update(dt) }> — `play` starts one of the 5 STEP clips (idle · walk ·
+  //      attack · cast · hit); idle / walk loop, the other three hold on their
+  //      last key.
+  // =========================================================================
+
+  var SLOTS = ["skin", "hair", "cloak", "armor", "accent", "blade", "grip", "guard", "shield"];
+  var IDENTITY_PIECES = ["id_hood", "id_helm", "id_horned", "id_hair_short", "id_hair_long", "id_circlet"];
+  var GEAR_MESHES = ["weapon_sword", "shield_round"];
+  var CLIPS = ["idle", "walk", "attack", "cast", "hit"];
+  var LOOP_CLIPS = { idle: true, walk: true };
+
+  function three() {
+    if (typeof window === "undefined" || !window.THREE) {
+      throw new Error("Render3D.Units needs window.THREE (vendor/three.min.js r147)");
+    }
+    return window.THREE;
+  }
+
+  // heroes.js palette → the rig's 9 material slots (see header).
+  function heroTint(palette) {
+    var Pal = RPG.Render3D.Palette;
+    var p = palette || {};
+    var C = Pal.COLORS;
+    return {
+      skin: C.skin,
+      hair: p.hair || C.hair,
+      cloak: p.cloak || C.crimson,
+      armor: p.armor || C.steel,
+      accent: p.accent || C.brass,
+      blade: C.blade,
+      grip: C.grip,
+      guard: p.accent || C.brass,
+      shield: p.cloak || C.crimson
+    };
+  }
+
+  // A glTF skin clone, bone by bone (see header).
+  function cloneRig(source) {
+    var T = three();
+    var clone = source.clone(true);
+    var srcBones = [], dstBones = [], srcSkinned = [], dstSkinned = [];
+    source.traverse(function (o) { if (o.isBone) srcBones.push(o); });
+    clone.traverse(function (o) { if (o.isBone) dstBones.push(o); });
+    var boneMap = {};
+    for (var i = 0; i < srcBones.length; i++) boneMap[srcBones[i].name] = dstBones[i];
+    source.traverse(function (o) { if (o.isSkinnedMesh) srcSkinned.push(o); });
+    clone.traverse(function (o) { if (o.isSkinnedMesh) dstSkinned.push(o); });
+    for (var j = 0; j < dstSkinned.length; j++) {
+      var sm = srcSkinned[j], dm = dstSkinned[j];
+      var bones = sm.skeleton.bones.map(function (b) { return boneMap[b.name] || b; });
+      dm.bind(new T.Skeleton(bones, sm.skeleton.boneInverses), sm.bindMatrix);
+    }
+    return clone;
+  }
+
+  // Swap every mesh's grey slot material for the tinted palette surface.
+  function applyTint(root, tint, opts) {
+    var Pal = RPG.Render3D.Palette;
+    var Mat = RPG.Render3D.Materials;
+    var o = opts || {};
+    var make = o.materialFor || function (hex) { return Mat.makeToonMaterial({ color: hex }); };
+    var cache = {};
+    root.traverse(function (m) {
+      if (!m.isMesh) return;
+      var list = Array.isArray(m.material) ? m.material : [m.material];
+      var mapped = list.map(function (src) {
+        var name = src && src.name ? src.name : "";
+        var hex = tint[name] || Pal.COLORS.clay;
+        if (!cache[name]) cache[name] = make(hex);
+        return cache[name];
+      });
+      m.material = Array.isArray(m.material) ? mapped : mapped[0];
+      m.castShadow = o.castShadow !== false;
+      m.receiveShadow = o.receiveShadow === true; // heroes cast; the ground receives
+    });
+    return root;
+  }
+  function pickIdentity(root, piece) {
+    var seen = false;
+    root.traverse(function (o) {
+      if (IDENTITY_PIECES.indexOf(o.name) >= 0) {
+        o.visible = (o.name === piece);
+        if (o.name === piece) seen = true;
+      }
+    });
+    return seen;
+  }
+
+  function setGear(root, gear) {
+    var g = gear || {};
+    root.traverse(function (o) {
+      if (o.name === "weapon_sword") o.visible = g.weapon !== false;
+      if (o.name === "shield_round") o.visible = g.shield !== false;
+    });
+  }
+
+  function makeHero(heroDef, opts) {
+    var T = three();
+    var o = opts || {};
+    var MR = RPG.Render3D.ModelRegistry;
+    if (!MR || typeof MR.load !== "function") {
+      return Promise.reject(new Error("Render3D.Units.makeHero needs Render3D.ModelRegistry"));
+    }
+    var model = o.model || "hero_rig";
+    return MR.load(model).then(function (gltf) {
+      var root = cloneRig(gltf.root);
+      var def = heroDef || {};
+      var tint = heroTint(def.palette);
+      applyTint(root, tint, o);
+      pickIdentity(root, o.identity || "id_hair_short");
+      setGear(root, o.gear);
+      var mixer = new T.AnimationMixer(root);
+      var actions = {};
+      (gltf.animations || []).forEach(function (clip) {
+        actions[clip.name] = mixer.clipAction(clip);
+      });
+      var active = null;
+      function play(name, playOpts) {
+        var a = actions[name];
+        if (!a) return null;
+        if (active && active !== a) active.stop();
+        a.reset();
+        a.setLoop(LOOP_CLIPS[name] ? T.LoopRepeat : T.LoopOnce, Infinity);
+        a.clampWhenFinished = !LOOP_CLIPS[name];
+        a.time = playOpts && playOpts.at !== undefined ? playOpts.at : 0;
+        a.play();
+        active = a;
+        mixer.update(0); // pose immediately (STEP samplers hold their key)
+        return a;
+      }
+      return {
+        id: def.id || o.id || "",
+        root: root,
+        mixer: mixer,
+        actions: actions,
+        tint: tint,
+        play: play,
+        update: function (dt) { mixer.update(dt); }
+      };
+    });
+  }
+
+  RPG.Render3D.Units = {
+    SLOTS: SLOTS,
+    IDENTITY_PIECES: IDENTITY_PIECES,
+    GEAR_MESHES: GEAR_MESHES,
+    CLIPS: CLIPS,
+    LOOP_CLIPS: LOOP_CLIPS,
+    heroTint: heroTint,
+    cloneRig: cloneRig,
+    applyTint: applyTint,
+    pickIdentity: pickIdentity,
+    setGear: setGear,
+    makeHero: makeHero
+  };
+})((window.RPG = window.RPG || {}));

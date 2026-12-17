@@ -3213,9 +3213,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 44,
-      "E35-L2: index.html carries 44 <script src> tags (42 game scripts + the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 45, "E35-L2: 44 script tags + styles.css = 45 ?v= spots (D131)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 51,
+      "E35-L3: index.html carries 51 <script src> tags (49 game scripts incl. the 7 render3d modules + the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 52, "E35-L3: 51 script tags + styles.css = 52 ?v= spots (D131)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -3335,6 +3335,217 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       });
     });
   })
+  .then(function () {
+    // G3. E35-L3 battle3d.js (D121-D144) — headless: no window.THREE and no document in this
+    // sandbox (G2b deleted both), so this proves the 3D battle renderer loads, exposes the
+    // pure layout, keeps the whole Base renderer contract and degrades to the 2D battle canvas.
+    ["src/render3d/palette.js", "src/render3d/projection.js", "src/render3d/materials.js",
+      "src/render3d/billboards.js", "src/render3d/units.js", "src/render3d/battle3d.js"].forEach(function (f) {
+      loadScript(sandbox, f);
+    });
+    var B3 = RPG.Render3D.Battle3D;
+    var BC3 = RPG.Render.BattleCanvasRenderer;
+    function sameAx(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    assert.ok(B3 && typeof B3.create === "function" && typeof B3.Renderer === "function" && B3.layout,
+      "src/render3d/battle3d.js must export RPG.Render3D.Battle3D = { Renderer, create, layout }");
+    assert.strictEqual(Object.getPrototypeOf(B3.Renderer.prototype), BC3.prototype,
+      "the 3D battle renderer must inherit RPG.Render.BattleCanvasRenderer (drop-in, D121)");
+
+    // index.html order: the render3d modules load after battleCanvas.js, battle3d.js last, and
+    // no assets/models/*.js is a <script> tag (D125: ModelRegistry injects it on first need).
+    var html3 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    var iBc3 = html3.indexOf("src/render/battleCanvas.js");
+    var iPal3 = html3.indexOf("src/render3d/palette.js");
+    var iUnit3 = html3.indexOf("src/render3d/units.js");
+    var iB3 = html3.indexOf("src/render3d/battle3d.js");
+    var iMain3 = html3.indexOf("src/main.js");
+    assert.ok(iBc3 > 0 && iPal3 > iBc3 && iUnit3 > iPal3 && iB3 > iUnit3 && iMain3 > iB3,
+      "index.html must load battleCanvas.js, then the render3d modules (palette < units < battle3d.js), then main.js");
+    assert.strictEqual(html3.indexOf('<script src="assets/models/'), -1, "no assets/models/*.js <script> tag may sit in index.html (D125)");
+    var mainSrc3 = fs.readFileSync(path.join(rootDir, "src/main.js"), "utf8");
+    assert.ok(mainSrc3.indexOf("RPG.Render3D.Battle3D.create(canvas)") !== -1 &&
+      mainSrc3.indexOf("new RPG.Render.BattleCanvasRenderer(canvas)") !== -1,
+      "main.js must prefer RPG.Render3D.Battle3D.create(canvas) and keep the 2D renderer as the fallback (D130)");
+
+    // the drop-in contract: nothing Base defines may disappear, and the 3D overrides are own props
+    var P3 = B3.Renderer.prototype;
+    Object.getOwnPropertyNames(BC3.prototype).forEach(function (fn) {
+      if (typeof BC3.prototype[fn] === "function") {
+        assert.strictEqual(typeof P3[fn], "function", "Battle3D must keep the Base renderer method " + fn);
+      }
+    });
+    ["render", "getUnitPosition", "_drawEnemy", "_drawHero", "_drawDioramaBackdrop", "_drawFlatDebugBackdrop",
+      "_drawLightRays", "_drawDioramaForeground", "_syncUnits", "_syncUnit", "_ensurePlate", "_animDelta", "_spotTint"].forEach(function (fn) {
+      assert.ok(Object.prototype.hasOwnProperty.call(P3, fn), "battle3d.js must override " + fn);
+    });
+    var L = B3.layout;
+    assert.strictEqual(L.SLAB.cols, 16, "the battle slab is 16 tiles wide (1 tile = 1 unit, bible 14.1)");
+    assert.strictEqual(L.SLAB.rows, 10, "the battle slab is 10 tiles deep");
+    assert.strictEqual(L.HERO_SLOTS.length, 5, "5 hero slots (4 party members + the companion monster)");
+    assert.strictEqual(L.ENEMY_SLOTS.length, 5, "5 enemy slots");
+    assert.strictEqual(L.BOSS_SLOT.length, 2, "the boss takes its own slot");
+    assert.strictEqual(L.BODY.hero, 1.55, "D136: the hero rig is 1.55 u tall");
+    assert.strictEqual(L.BODY.boss, 1.9, "the boss stands 1.9 u");
+    assert.ok(L.BODY.boss > L.BODY.recruitable && L.BODY.recruitable > L.BODY.hero,
+      "the scale table reads boss > recruitable > hero");
+    assert.ok(sameAx(L.POSE_CLIP, { attack: "attack", cast: "cast", hit: "hit" }),
+      "the 2D combat poses map onto the rig clips (bible 14.5); everything else is idle");
+
+    // slotFor — side-aware, clamped to slot 4, boss -> BOSS_SLOT, a missing unit never throws
+    assert.ok(sameAx(L.slotFor({ side: "hero", slotIndex: 0 }), L.HERO_SLOTS[0]), "hero slot 0");
+    assert.ok(sameAx(L.slotFor({ side: "hero", slotIndex: 99 }), L.HERO_SLOTS[4]), "slotIndex clamps to slot 4");
+    assert.ok(sameAx(L.slotFor({ side: "enemy", slotIndex: 2 }), L.ENEMY_SLOTS[2]), "enemy slot 2");
+    assert.ok(sameAx(L.slotFor({ side: "enemy", slotIndex: 3, isBoss: true }), L.BOSS_SLOT), "a boss stands at BOSS_SLOT");
+    assert.ok(sameAx(L.slotFor(undefined), L.HERO_SLOTS[0]), "slotFor tolerates a missing unit");
+
+    // bodyHeight — the 2D scale table in world units
+    assert.strictEqual(L.bodyHeight({ side: "hero" }), 1.55, "hero 1.55 u");
+    assert.strictEqual(L.bodyHeight({ side: "hero", isMonster: true }), 1.5, "companion monster 1.5 u");
+    assert.strictEqual(L.bodyHeight({ side: "enemy" }), 1.55, "enemy 1.55 u");
+    assert.strictEqual(L.bodyHeight({ side: "enemy", isRecruitable: true }), 1.66, "recruitable champion 1.66 u");
+    assert.strictEqual(L.bodyHeight({ side: "enemy", isBoss: true }), 1.9, "boss 1.9 u");
+
+    // facingFor — the signed-off hero fan (D89 style sheet); foes and cutouts face the lens
+    assert.ok(Math.abs(L.facingFor({ side: "hero", slotIndex: 0 }) - 0.28) < 1e-9, "hero slot 0 fans 0.28 rad");
+    assert.ok(Math.abs(L.facingFor({ side: "hero", slotIndex: 4 }) - 0.0) < 1e-9, "each hero slot turns -0.07 rad");
+    assert.strictEqual(L.facingFor({ side: "hero", slotIndex: 2, isMonster: true }), 0, "a companion faces the lens squarely");
+    assert.strictEqual(L.facingFor({ side: "enemy", slotIndex: 1 }), 0, "foes face the lens");
+
+    // cutoutKeys (D129) — the shipped PNG via SPRITE_OVERRIDES; view "back" tries _back first
+    assert.ok(sameAx(L.cutoutKeys({ spriteKey: "goblin" }), ["goblin"]), "a foe cutout keys on its spriteKey");
+    assert.ok(sameAx(L.cutoutKeys({ spriteKey: "goblin", view: "back" }), ["goblin_back", "goblin"]), "the back view tries _back first");
+    assert.ok(sameAx(L.cutoutKeys({}), []), "no spriteKey -> no cutout, no throw");
+
+    // heroIdentity / heroGear read heroes.js (D127/D128) so the scene can never drift from data
+    assert.strictEqual(L.heroIdentity("kael"), "id_hood", "kael wears the hood (palette.hood)");
+    assert.strictEqual(L.heroIdentity("lyra"), "id_hair_long", "lyra is the staff mage -> long hair");
+    assert.strictEqual(L.heroIdentity("torin"), "id_helm", "torin is the heavy blade -> helm");
+    assert.strictEqual(L.heroIdentity("bram"), "id_horned", "bram is the spear knight -> horned helm");
+    assert.strictEqual(L.heroIdentity("soren"), "id_hood", "soren's palette.hood wins over the archer rule");
+    var gK3 = L.heroGear("kael"), gL3 = L.heroGear("lyra"), gT3 = L.heroGear("torin"), gB3 = L.heroGear("bram");
+    assert.ok(gK3.weapon && gK3.shield, "kael (sword_shield) gets weapon + shield");
+    assert.ok(!gL3.weapon && !gL3.shield, "lyra (staff_mage) carries no weapon mesh and no shield");
+    assert.ok(gT3.weapon && !gT3.shield, "torin (heavy_blade) gets a weapon, no shield");
+    assert.ok(gB3.weapon && gB3.shield, "bram (spear_knight) gets weapon + shield");
+
+    // stageGeo — every slot lands ON the 960 x 460 stage and the hero line stands in front
+    for (var si3 = 0; si3 < 5; si3++) {
+      var gh3 = L.stageGeo({ side: "hero", slotIndex: si3 });
+      var ge3 = L.stageGeo({ side: "enemy", slotIndex: si3 });
+      [gh3, ge3].forEach(function (g) {
+        assert.ok(g.x > 0 && g.x < 960 && g.y > 0 && g.y < 460, "slot off-stage: " + JSON.stringify(g));
+        assert.ok(g.h >= 20 && g.w > 0, "stageGeo must clamp the on-screen height (>= 20 px) and keep an aspect");
+      });
+      assert.ok(gh3.y > ge3.y, "hero slot " + si3 + " must stand below enemy slot " + si3 + " on the stage, got " + gh3.y + " vs " + ge3.y);
+    }
+    assert.ok(L.stageGeo({ side: "enemy", slotIndex: 0, isBoss: true }).h > L.stageGeo({ side: "enemy", slotIndex: 0 }).h,
+      "the 1.9 u boss reads taller on the stage than a 1.55 u foe");
+  })
+  .then(function () {
+    // G3b. E35-L3 fallback trace (D88/D129): a headless boot (no window.THREE, no WebGL) must
+    // keep the shipped 2D battle canvas drawing — the renderer constructs, warns once, and
+    // every override really delegates to Base while ready === false.
+    var B3b = RPG.Render3D.Battle3D;
+    var BC3b = RPG.Render.BattleCanvasRenderer;
+    var warns3 = [];
+    var realWarn3 = sandbox.console.warn;
+    sandbox.console.warn = function () { warns3.push(Array.prototype.join.call(arguments, " ")); };
+    var r3b;
+    try {
+      r3b = B3b.create({
+        style: {}, width: 0, height: 0,
+        getContext: function () { return { save: function () {}, restore: function () {} }; }
+      });
+    } finally {
+      sandbox.console.warn = realWarn3;
+    }
+    assert.strictEqual(r3b.ready, false, "without window.THREE the 3D renderer must mark itself not ready");
+    assert.ok(r3b instanceof BC3b, "the 3D renderer is still a BattleCanvasRenderer (drop-in, D121)");
+    assert.ok(warns3.some(function (w) { return w.indexOf("staying on the 2D battle canvas") !== -1; }),
+      "a headless boot must warn once that it stays on the 2D battle canvas, got " + JSON.stringify(warns3));
+
+    // every gated override hands the call to the 2D Base while not ready
+    ["_drawDioramaBackdrop", "_drawFlatDebugBackdrop", "_drawLightRays", "_drawDioramaForeground",
+      "_drawEnemy", "_drawHero"].forEach(function (fn) {
+      var baseFn = BC3b.prototype[fn];
+      var hit = 0;
+      BC3b.prototype[fn] = function () { hit++; return "base:" + fn; };
+      var out;
+      try { out = r3b[fn]({}, {}, {}, false); } finally { BC3b.prototype[fn] = baseFn; }
+      assert.strictEqual(hit, 1, "ready=false: " + fn + " must delegate to the 2D Base (D129 spirit)");
+      assert.strictEqual(out, "base:" + fn, "ready=false: " + fn + " must return the Base result");
+    });
+    var gpBase3 = BC3b.prototype.getUnitPosition;
+    BC3b.prototype.getUnitPosition = function () { return "base:pos"; };
+    try {
+      assert.strictEqual(r3b.getUnitPosition({}, "x"), "base:pos", "ready=false: getUnitPosition falls back to the 2D anchor");
+    } finally {
+      BC3b.prototype.getUnitPosition = gpBase3;
+    }
+  })
+  .then(function () {
+    // G3c. E35-L3 anchor trace (D88): with the scene "ready" (forced: the pure projection needs
+    // no WebGL) the 2D HUD anchors come from the SAME projection the meshes use — the hit-test
+    // rect rides the projected anchor and _drawEnemy / _drawHero no longer blit a sprite.
+    var B3c = RPG.Render3D.Battle3D;
+    var L3 = B3c.layout;
+    var quiet3c = sandbox.console.warn; sandbox.console.warn = function () {};   // the forced-ready boot stays quiet
+    var r3c = B3c.create({
+      style: {}, width: 0, height: 0,
+      getContext: function () { return { save: function () {}, restore: function () {} }; }
+    });
+    sandbox.console.warn = quiet3c;
+    r3c.ready = true;
+    r3c.renderMode = "diorama";
+    r3c.time = 1.25;
+    var foe3 = { id: "e_smoke", side: "enemy", slotIndex: 1, name: "Goblin", alive: true, hp: 12, maxHp: 30,
+      weaknesses: ["fire"], statuses: { poison: 1 } };
+    var eng3 = { getUnit: function (id) { return id === "e_smoke" ? foe3 : null; },
+      getActiveUnit: function () { return null; }, activeUnitId: null, phase: "idle" };
+    var g3 = L3.stageGeo(foe3);
+    var pos3 = r3c.getUnitPosition(eng3, "e_smoke");
+    assert.ok(pos3 && Math.abs(pos3.x - g3.x) < 1e-6 && Math.abs(pos3.y - (g3.y - g3.h * 0.5)) < 1e-6,
+      "getUnitPosition must return the projected body centre of the 3D slot, got " + JSON.stringify(pos3));
+    assert.strictEqual(r3c.getUnitPosition(eng3, "nobody"), null, "an unknown unit id returns null");
+
+    var drew3 = [];
+    var ctx3 = new Proxy({}, {
+      get: function (t, p) {
+        if (p === "measureText") return function (s) { return { width: String(s).length * 9 }; };
+        return function () { drew3.push(String(p)); };
+      },
+      set: function () { return true; }
+    });
+    r3c._drawEnemy(ctx3, eng3, foe3, false);
+    var rect3 = r3c._lastUnitRects.e_smoke;
+    assert.ok(rect3, "_drawEnemy must register the enemy hit-test rect");
+    var bob3 = Math.sin(1.25 * 2.8 + 1) * 2.4;   // the 2D enemy bob (Base _animDelta number)
+    assert.ok(Math.abs((rect3.x + rect3.w / 2) - g3.x) < 1e-6,
+      "the enemy hitbox must be centred on the projected anchor x, got " + (rect3.x + rect3.w / 2) + " vs " + g3.x);
+    assert.ok(Math.abs(rect3.y - (g3.y - g3.h * 0.5 + bob3 - g3.h / 2 - 18)) < 1e-6 &&
+      Math.abs(rect3.h - (g3.h + 48)) < 1e-6,
+      "the enemy hitbox must ride the 2D bob delta on the projected anchor y, got top " + rect3.y);
+    assert.strictEqual(drew3.indexOf("drawImage"), -1,
+      "the 3D frame owns the sprites: _drawEnemy must not blit a sprite any more (D121)");
+    assert.ok(drew3.indexOf("fillText") !== -1 && drew3.indexOf("strokeRect") !== -1 && drew3.indexOf("fillRect") !== -1,
+      "the 2D HUD stays on top: nameplate text + HP bar + status pills");
+    assert.strictEqual(r3c.getUnitAtPoint(rect3.x + rect3.w / 2, rect3.y + rect3.h / 2), "e_smoke",
+      "a tap on the projected anchor must pick the foe through the inherited hit-test");
+
+    var hro3 = { id: "h_smoke", side: "hero", slotIndex: 0, name: "Kael", alive: true, hp: 40, maxHp: 40,
+      guarding: true, statuses: {} };
+    var eng4 = { getUnit: function (id) { return id === "h_smoke" ? hro3 : null; }, activeUnitId: null, phase: "idle" };
+    drew3.length = 0;
+    r3c._drawHero(ctx3, eng4, hro3, false);
+    var g4 = L3.stageGeo(hro3);
+    var rect4 = r3c._lastUnitRects.h_smoke;
+    assert.ok(rect4 && Math.abs((rect4.x + rect4.w / 2) - g4.x) < 1e-6 &&
+      Math.abs((rect4.y + rect4.h / 2) - (g4.y - g4.h * 0.5)) < 1e-6,
+      "the hero hitbox must be centred on the projected hero anchor");
+    assert.ok(drew3.indexOf("drawImage") === -1 && drew3.indexOf("arc") !== -1,
+      "_drawHero keeps the guard bubble (arc) and draws no sprite — the mesh is the hero now");
+  })
+
   .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader) verified.");
   })

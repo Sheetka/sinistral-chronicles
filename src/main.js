@@ -37,7 +37,12 @@
 
     var canvas = document.getElementById("battle-canvas");
     this.canvas = canvas;
-    this.battleRenderer = new RPG.Render.BattleCanvasRenderer(canvas);
+    // E35-L3 (D121 / D130): the 3D diorama battle renderer drops in for the 2D one — same
+    // Base contract, same 960 x 460 stage, the 2D HUD layers still drawn by the Base. Without
+    // WebGL / three.js it flips itself back to the 2D battle canvas on every call (D129 spirit).
+    this.battleRenderer = (RPG.Render3D && RPG.Render3D.Battle3D)
+      ? RPG.Render3D.Battle3D.create(canvas)
+      : new RPG.Render.BattleCanvasRenderer(canvas);
     this.worldRenderer = new RPG.Render.TileWorldCanvasRenderer(canvas);
     this.renderer = this.battleRenderer;
 

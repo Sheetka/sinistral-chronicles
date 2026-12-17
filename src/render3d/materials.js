@@ -3,42 +3,58 @@
   var Pal = RPG.Render3D.Palette;
 
   // =========================================================================
-  // RENDER3D · MATERIALS (E35, D122/D131) — the THIN THREE layer: the stepped
-  // ramp material, the low-res WebGL renderer and the 1 px ink outline pass.
+  // RENDER3D · MATERIALS (E35, D122 · D131 · D141–D143) — the THIN THREE
+  // layer: the surface materials, the light rig, the WebGL renderer and the
+  // 1 px ink outline pass.
   //
   // Everything here needs window.THREE (vendor/three.min.js, pinned r147 —
   // D131). The module itself loads headless: THREE is only touched INSIDE the
   // functions, so Node can require the file (validate-art) without a browser.
   //
-  //  - makeSteppedMaterial({ color })  a ShaderMaterial that lights with a
-  //      4-tone HARD ladder (deep / lo / base / hi) from Palette.ramp() — no
-  //      smooth shading, so every lit face lands on a palette hex (D122).
-  //      The light is fixed in WORLD space, top-left ~45 deg — the same rule
-  //      the 2D art follows (E29 style-sheet lock), so a hero reads the same
-  //      whichever way it faces.
+  //  - makeToonMaterial({ color })  THE diorama surface (D143): a
+  //      MeshToonMaterial lit by a 6-step HARD gradient map built from the
+  //      palette ladder (deep · lo · low-mid · base · hi-mid · hi), so every
+  //      lit face still lands on a palette band — but 6 tones instead of 4,
+  //      and it RECEIVES real cast shadows (shadow map) for free.
+  //  - makeLightRig({ target, extent })  the 3-light rig (D143): a shadow-
+  //      casting key from LIGHT_DIR (world-fixed top-left ~45 deg, the 2D
+  //      art's rule), a cool ambient fill and a dim back-right rim.
+  //  - makeSteppedMaterial({ color })  the ORIGINAL 4-tone ShaderMaterial
+  //      (D122) — kept for the A/B comparison on the style sheet.
   //  - makeBlobShadow({ radius, x, z, ... })  the ground shadow (D138): a flat
   //      dark ellipse under a unit / prop, offset to the LOWER-RIGHT (the 2D
   //      art's cast direction). Colour pass ONLY — no depth write, so the
   //      depth-based ink pass never sees it and draws no ring around it.
-  //  - createRenderer(canvas, { width, height })  the low-res buffer renderer
-  //      (480 x 230, D122): no antialias, pixel ratio 1 — the CSS upscale is
-  //      nearest-neighbour (the page sets image-rendering: pixelated).
-  //  - createOutlinePass({ width, height })  renders the scene into a render
-  //      target, then draws a full-screen quad over it: pixels on the FAR side
-  //      of a depth step become Palette.INK — a 1 px ink ring hugged around
-  //      the outside of every shape. The metric is the second difference of
-  //      depth, so a flat plane at ANY slope (the tilted floor) stays clean
-  //      and only real silhouette / occlusion steps ink. Because the camera
-  //      is ORTHOGRAPHIC the depth buffer is linear — no perspective maths.
+  //      It now sits under the PNG cutout billboards (D129); real meshes cast
+  //      a real shadow through the key light (D143).
+  //  - createRenderer(canvas, { width, height })  the crisp 960 x 460 stage
+  //      renderer (D142): no antialias, pixel ratio 1, shadow map on.
+  //  - createOutlinePass({ width, height, perspective })  renders the scene
+  //      into a render target, then draws a full-screen quad over it: pixels
+  //      on the FAR side of a depth step become Palette.INK — a 1 px ink ring
+  //      hugged around the outside of every shape. The metric is the second
+  //      difference of depth, so a flat plane at ANY slope (the tilted floor)
+  //      stays clean and only real silhouette / occlusion steps ink. The
+  //      depth buffer is linearised to WORLD distance first, so the same
+  //      threshold works for the ortho cameras AND the diorama perspective
+  //      lens (D141).
   // =========================================================================
 
   // Top-left-front light, the 2D art's rule (E29: "light top-left ~45 deg").
   var LIGHT_DIR = [-0.55, 0.78, 0.45];
+  // The rim: from behind-right, low — it catches the silhouette edges the key
+  // leaves in its darkest band (D143).
+  var RIM_DIR = [0.6, 0.4, -0.7];
 
   // World units of depth step that draw ink. On the battle camera the floor's
   // own depth gradient is ~0.10 units per buffer px, but the second difference
-  // cancels any linear gradient — this only has to beat noise, not the slope.
+  // cancels any linear gradient — this only has to beat noise, not the slope
+  // (on the perspective floor the residual second difference at the bottom of
+  // the frame is ~0.00004 world units, ~900x below this threshold).
   var EDGE_DEPTH_WORLD = 0.035;
+
+  // The 6-tone toon ladder (D143).
+  var TOON_STEPS = 6;
 
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
@@ -95,6 +111,113 @@
     });
   }
 
+  // --- the 6-step toon material (D143) ---------------------------------------
+  // The palette ramp, widened to 6 tones: deep · lo · lo→base · base ·
+  // base→hi · hi. Pure hexes — the sheet's gradient map is built from these.
+  function toonRamp(hex) {
+    var r = Pal.ramp(hex);
+    return [
+      r.deep,
+      r.lo,
+      Pal.mix(r.lo, r.base, 0.5),
+      r.base,
+      Pal.mix(r.base, r.hi, 0.55),
+      r.hi
+    ];
+  }
+
+  function lumOf(hex) {
+    var c = Pal.parse(hex);
+    return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  }
+
+  // The gradient map MeshToonMaterial samples on dot(N, L) * 0.5 + 0.5: one
+  // texel per band (6), NearestFilter, values = the band's luminance RELATIVE
+  // to the top band — so the material colour (the ramp's `hi` hex) darkens
+  // band by band onto the palette ladder.
+  function toonGradient(hex) {
+    var T = three();
+    var stops = toonRamp(hex);
+    var top = lumOf(stops[stops.length - 1]) || 1;
+    var data = new Uint8Array(TOON_STEPS * 4);
+    for (var i = 0; i < TOON_STEPS; i++) {
+      var m = Math.round(Math.min(1, lumOf(stops[i]) / top) * 255);
+      data[i * 4] = m; data[i * 4 + 1] = m; data[i * 4 + 2] = m; data[i * 4 + 3] = 255;
+    }
+    var tex = new T.DataTexture(data, TOON_STEPS, 1, T.RGBAFormat);
+    tex.magFilter = T.NearestFilter;
+    tex.minFilter = T.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeToonMaterial(opts) {
+    var T = three();
+    var o = opts || {};
+    var hex = o.color || Pal.COLORS.clay;
+    return new T.MeshToonMaterial({
+      color: new T.Color(Pal.ramp(hex).hi),  // the top band = the palette hi
+      gradientMap: o.gradientMap || toonGradient(hex),
+      // a per-tile tint baked into a colour attribute (the battle slab checker,
+      // L3): vertex colours MULTIPLY the hi colour, so the gradient (built from
+      // `color`) still steps the shading
+      vertexColors: !!o.vertexColors,
+      side: o.doubleSided ? T.DoubleSide : T.FrontSide
+    });
+  }
+
+  // --- the light rig (D143) --------------------------------------------------
+  // key (shadow-casting, LIGHT_DIR) + ambient fill + back-right rim. Built as a
+  // Group so a scene adds one object; read the lights off `userData`.
+  function normalizeDir(d) {
+    var len = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) || 1;
+    return [d[0] / len, d[1] / len, d[2] / len];
+  }
+
+  function makeLightRig(opts) {
+    var T = three();
+    var o = opts || {};
+    var t = o.target || [0, 0, 0];
+    var extent = o.extent || 7;
+    var g = new T.Group();
+    g.name = "LightRig";
+
+    var key = new T.DirectionalLight(0xffffff, o.keyIntensity === undefined ? 0.95 : o.keyIntensity);
+    var kd = normalizeDir(LIGHT_DIR);
+    key.position.set(t[0] + kd[0] * 14, t[1] + kd[1] * 14, t[2] + kd[2] * 14);
+    key.target.position.set(t[0], t[1], t[2]);
+    key.castShadow = o.castShadow !== false;
+    var size = o.shadowMapSize || 1024;
+    key.shadow.mapSize.set(size, size);
+    key.shadow.camera.left = -extent;
+    key.shadow.camera.right = extent;
+    key.shadow.camera.top = extent;
+    key.shadow.camera.bottom = -extent;
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 32;
+    key.shadow.camera.updateProjectionMatrix();
+    key.shadow.bias = -0.0008;
+    key.shadow.normalBias = 0.03;
+    g.add(key);
+    g.add(key.target);
+
+    var ambient = new T.AmbientLight(0xdfe7f2, o.ambientIntensity === undefined ? 0.24 : o.ambientIntensity);
+    g.add(ambient);
+
+    var rim = new T.DirectionalLight(0x9fb6d8, o.rimIntensity === undefined ? 0.28 : o.rimIntensity);
+    var rd = normalizeDir(RIM_DIR);
+    rim.position.set(t[0] + rd[0] * 12, t[1] + rd[1] * 12, t[2] + rd[2] * 12);
+    rim.target.position.set(t[0], t[1], t[2]);
+    g.add(rim);
+    g.add(rim.target);
+
+    g.userData.key = key;
+    g.userData.ambient = ambient;
+    g.userData.rim = rim;
+    return g;
+  }
+
   // --- the blob shadow (D138) -----------------------------------------------
   // Screen right = +X, screen down = +Z on the world camera (yaw 0), so the
   // lower-right offset of the 2D art (D97/D98) is (+X, +Z).
@@ -122,7 +245,7 @@
     return mesh;
   }
 
-  // --- the low-res buffer renderer (D122) -----------------------------------
+  // --- the crisp stage renderer (D142) --------------------------------------
   function createRenderer(canvas, opts) {
     var T = three();
     var o = opts || {};
@@ -134,8 +257,12 @@
     });
     r.setPixelRatio(1);
     // updateStyle = false: canvas.width / height become the drawing buffer
-    // (480 x 230); the page owns the CSS size (nearest upscale).
-    r.setSize(o.width || 480, o.height || 230, false);
+    // (960 x 460 by default); the page owns the CSS size.
+    r.setSize(o.width || 960, o.height || 460, false);
+    // D143: real cast shadows, hard-edged (BasicShadowMap = no PCF blur, the
+    // shadow keeps the stepped look).
+    r.shadowMap.enabled = o.shadows !== false;
+    r.shadowMap.type = T.BasicShadowMap;
     return r;
   }
 
@@ -153,15 +280,24 @@
     "uniform sampler2D tDepth;",
     "uniform vec2 uTexel;",
     "uniform vec3 uInk;",
-    "uniform float uStep;",
+    "uniform float uStep;",     // world units of depth step that inks
+    "uniform float uPersp;",    // 1 = perspective depth buffer (non-linear)
+    "uniform float uNear;",
+    "uniform float uFar;",
     "varying vec2 vUv;",
-    "float depthAt(vec2 uv) { return texture2D(tDepth, uv).x; }",
+    // distance from the camera in WORLD units, whatever the lens (D141): ortho
+    // depth is already linear, a perspective depth buffer is linearised here.
+    "float distAt(vec2 uv) {",
+    "  float d = texture2D(tDepth, uv).x;",
+    "  if (uPersp > 0.5) return (uNear * uFar) / (uFar - (uFar - uNear) * d);",
+    "  return uNear + d * (uFar - uNear);",
+    "}",
     "void main() {",
     "  vec3 col = texture2D(tColor, vUv).rgb;",
-    "  float c = depthAt(vUv);",
+    "  float c = distAt(vUv);",
     // second difference along x and y: zero on a flat plane (any slope), big at a step
-    "  float lx = depthAt(vUv - vec2(uTexel.x, 0.0)) + depthAt(vUv + vec2(uTexel.x, 0.0)) - 2.0 * c;",
-    "  float ly = depthAt(vUv - vec2(0.0, uTexel.y)) + depthAt(vUv + vec2(0.0, uTexel.y)) - 2.0 * c;",
+    "  float lx = distAt(vUv - vec2(uTexel.x, 0.0)) + distAt(vUv + vec2(uTexel.x, 0.0)) - 2.0 * c;",
+    "  float ly = distAt(vUv - vec2(0.0, uTexel.y)) + distAt(vUv + vec2(0.0, uTexel.y)) - 2.0 * c;",
     // the centre is the FAR side of the step when the second difference is negative
     "  float edge = step(uStep, max(max(-lx, -ly), 0.0));",
     "  gl_FragColor = vec4(mix(col, uInk, edge), 1.0);",
@@ -172,7 +308,7 @@
     var T = three();
     var Pj = RPG.Render3D.Projection;
     var o = opts || {};
-    var w = o.width || 480, h = o.height || 230;
+    var w = o.width || 960, h = o.height || 460;
     var near = o.near !== undefined ? o.near : (Pj ? Pj.NEAR : 0.5);
     var far = o.far !== undefined ? o.far : (Pj ? Pj.FAR : 40);
 
@@ -198,7 +334,10 @@
         tDepth: { value: depthTex },
         uTexel: { value: new T.Vector2(1 / w, 1 / h) },
         uInk: { value: new T.Color(Pal.INK) },
-        uStep: { value: (o.depthWorld !== undefined ? o.depthWorld : EDGE_DEPTH_WORLD) / (far - near) }
+        uStep: { value: o.depthWorld !== undefined ? o.depthWorld : EDGE_DEPTH_WORLD },
+        uPersp: { value: o.perspective ? 1 : 0 },
+        uNear: { value: near },
+        uFar: { value: far }
       },
       vertexShader: QUAD_VERT,
       fragmentShader: OUTLINE_FRAG,
@@ -237,8 +376,14 @@
 
   RPG.Render3D.Materials = {
     LIGHT_DIR: LIGHT_DIR,
+    RIM_DIR: RIM_DIR,
     EDGE_DEPTH_WORLD: EDGE_DEPTH_WORLD,
+    TOON_STEPS: TOON_STEPS,
     BLOB_OFFSET: BLOB_OFFSET,
+    toonRamp: toonRamp,
+    toonGradient: toonGradient,
+    makeToonMaterial: makeToonMaterial,
+    makeLightRig: makeLightRig,
     makeSteppedMaterial: makeSteppedMaterial,
     makeBlobShadow: makeBlobShadow,
     createRenderer: createRenderer,

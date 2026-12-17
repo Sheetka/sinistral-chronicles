@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 7,
-    patch: 14,
+    patch: 15,
     stage: "alpha",
     build: "001",
-    codename: "Painted Props",
-    tag: "v0.7.14-alpha.001",
-    label: "v0.7.14-alpha.001 (Alpha)"
+    codename: "The Third Dimension",
+    tag: "v0.7.15-alpha.001",
+    label: "v0.7.15-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

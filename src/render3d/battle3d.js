@@ -1,0 +1,867 @@
+(function (RPG) {
+  RPG.Render3D = RPG.Render3D || {};
+  RPG.Render = RPG.Render || {};
+
+  // =========================================================================
+  // RENDER3D · BATTLE (E35-L3, D121–D143) — the 3D "diorama" battle renderer.
+  //
+  // It REPLACES src/render/battleCanvas.js at the same contract: it extends
+  // BattleCanvasRenderer, so every caller (main.js, battleUI.js, Dev Tools)
+  // keeps talking to the exact same object — update · render · setRenderMode ·
+  // resetEffects · triggerEvent · setTargetState · setPointerNormalized ·
+  // toLogicalPoint · getUnitAtPoint · selectedTargetIds / _lastUnitRects. The
+  // engine, the data tables and the HTML UI never learn the frame is 3D (D121).
+  //
+  // How the frame is made (two canvases, one display canvas):
+  //   1. a 960 x 460 WebGL canvas (D142, pixel ratio 1, no antialias) — the
+  //      slab, the backdrop plate (D134), the units, the ink outline pass
+  //      (D122) — through the locked 3/4 diorama lens (D141);
+  //   2. blitted 1 : 1 onto the game's own 2D canvas (`#battle-canvas`), then
+  //      the 2D HUD is drawn ON TOP in logical 960 x 460 units: nameplates, HP
+  //      bars, weaknesses, status pills, recruit / catch badges, target
+  //      arrows, the guarded bubble, VFX, impact sparks, float text, the
+  //      action banner, the spotlight veil and the debug HUD. Those are the
+  //      2D that stays (D132 / D133) — every anchor comes from the 3D
+  //      projection.
+  //
+  // Units (D126–D140):
+  //   · heroes  → the scripted Blender rig (units.js): tinted from heroes.js,
+  //               the D128 identity piece + weapon / shield gear, the 5 STEP
+  //               clips driven by the battle's own lunge / hit poses.
+  //   · monsters → the shipped PNG as a camera-facing cutout (D129 / D139)
+  //               with a blob shadow (D138); a hero whose mesh fails to load
+  //               falls back to its PNG cutout the same way.
+  //   · dead enemies vanish (as in 2D), a dead hero falls backwards onto the
+  //               slab, a dead companion cutout dims.
+  //
+  // The choreography (lunge, knockback, shake, step-forward, hover bob) is the
+  // 2D battleCanvas's OWN anim numbers converted from logical pixels to world
+  // units at the unit's own depth — so the scene moves exactly like the 2D one
+  // did and the 2D overlay (drawn from the same anim) stays glued to it.
+  //
+  // The module loads headless (no THREE, no DOM): THREE is only touched inside
+  // functions, so smoke-test.js / validate-art.js assert the pure layout. If
+  // anything 3D is unavailable (no vendor/three.min.js, no WebGL) every call
+  // degrades to the shipped 2D battleCanvas (D129 spirit: per-piece fallback,
+  // never a black screen).
+  // =========================================================================
+
+  var Base = RPG.Render.BattleCanvasRenderer || null;
+  var DEG = Math.PI / 180;
+
+  // ---- the stage layout (pure — asserted headless) -------------------------
+  // 1 tile = 1 unit (bible §14.1). The slab is a 16 x 10 tile table centred on
+  // the origin; the hero line sits front-left (5 slots, one per party member
+  // incl. the companion monster), the enemy line back-right (5 slots), and a
+  // boss takes its own spot in front of that line.
+  var SLAB = { cols: 16, rows: 10, thickness: 0.2, top: 0.004 };
+  var HERO_SLOTS = [[-4.2, 3.0], [-2.9, 3.3], [-1.6, 3.6], [-0.3, 3.9], [1.0, 4.2]];
+  var ENEMY_SLOTS = [[1.8, -3.0], [3.1, -2.5], [4.4, -2.0], [5.7, -1.5], [7.0, -1.0]];
+  var BOSS_SLOT = [4.2, -1.6];
+  // world height of a unit (the rig is 1.55 u, D136/D128) — the boss and the
+  // recruitable champions read taller, as they do in the 2D scale table
+  var BODY = { hero: 1.55, companion: 1.5, enemy: 1.55, recruitable: 1.66, boss: 1.9 };
+
+  function slotFor(unit) {
+    var i = Math.max(0, Math.min(4, (unit && unit.slotIndex) | 0));
+    if (unit && unit.side === "enemy") return unit.isBoss ? BOSS_SLOT : ENEMY_SLOTS[i];
+    return HERO_SLOTS[i];
+  }
+
+  function bodyHeight(unit) {
+    if (unit.isBoss) return BODY.boss;
+    if (unit.isRecruitable) return BODY.recruitable;
+    if (unit.isMonster) return BODY.companion;
+    return unit.side === "enemy" ? BODY.enemy : BODY.hero;
+  }
+
+  // Heroes face the lens, fanned slightly toward the foe line — the pose the
+  // pass-3 style sheet was signed off on (D89). Cutouts always face the camera
+  // through the billboard quad (D139), so they have no facing of their own.
+  function facingFor(unit) {
+    if (!unit || unit.side !== "hero" || unit.isMonster) return 0;
+    var i = Math.max(0, Math.min(4, unit.slotIndex | 0));
+    return 0.28 - i * 0.07;
+  }
+
+  // SPRITE_OVERRIDES keys a cutout tries, in order (D129: the shipped PNG).
+  function cutoutKeys(unit) {
+    var sk = (unit && unit.spriteKey) || "";
+    if (!sk) return [];
+    return unit.view === "back" ? [sk + "_back", sk] : [sk];
+  }
+
+  // The pure anchor maths: a unit's slot + height → its feet point on the
+  // 960 x 460 stage, and its on-screen height in px (→ every 2D overlay
+  // offset, the way the 2D renderer sized them off the sprite).
+  function stageGeo(unit, cam, buffer) {
+    var Pj = RPG.Render3D.Projection;
+    var s = slotFor(unit), h = bodyHeight(unit);
+    var feet = Pj.project([s[0], 0, s[1]], cam, buffer);
+    var head = Pj.project([s[0], h, s[1]], cam, buffer);
+    var hpx = Math.max(20, feet.y - head.y);
+    return { x: feet.x, y: feet.y, w: hpx * 0.74, h: hpx };
+  }
+
+  function heroDefOf(heroId) {
+    var H = (RPG.Data && RPG.Data.HEROES) || {};
+    return heroId && H[heroId] ? H[heroId] : null;
+  }
+
+  // D128 identity piece + weapon / shield flags, read off heroes.js so the
+  // scene can never drift from the data (same rules as the style sheet).
+  function heroIdentity(heroId) {
+    var def = heroDefOf(heroId) || {};
+    if (def.palette && def.palette.hood) return "id_hood";
+    if (def.archetype === "staff_mage" || def.archetype === "archer") return "id_hair_long";
+    if (def.archetype === "spear_knight") return "id_horned";
+    if (def.archetype === "heavy_blade") return "id_helm";
+    return "id_hair_short";
+  }
+
+  function heroGear(heroId) {
+    var a = (heroDefOf(heroId) || {}).archetype;
+    return {
+      weapon: a !== "staff_mage" && a !== "archer",
+      shield: a === "sword_shield" || a === "spear_knight"
+    };
+  }
+
+  function three() {
+    if (typeof window === "undefined" || !window.THREE) {
+      throw new Error("Render3D.Battle3D needs window.THREE (vendor/three.min.js r147)");
+    }
+    return window.THREE;
+  }
+
+  function clonePreset(p) {
+    var o = {};
+    for (var k in p) o[k] = p[k];
+    o.target = (p.target || [0, 0, 0]).slice();
+    return o;
+  }
+
+  // the camera's up axis projected on the ground = "up-screen" for a unit
+  // standing on the floor (the lunge / bob / step-forward axis)
+  function groundUp(bs) {
+    var x = bs.up[0], z = bs.up[2];
+    var len = Math.sqrt(x * x + z * z) || 1;
+    return [x / len, 0, z / len];
+  }
+
+  var ZERO_ANIM = { offsetX: 0, offsetY: 0, flash: 0, shake: 0, pose: "idle", poseTimer: 0, scalePop: 1 };
+
+  // ---- the renderer --------------------------------------------------------
+  function Battle3DRenderer(canvas) {
+    Base.call(this, canvas);
+    this.glCanvas = null;
+    this.renderer = null;
+    this.scene = null;
+    this.outline = null;
+    this.camPersp = null;
+    this.camOrtho = null;
+    this._preset = null;
+    this._plate = null;
+    this._plateUrl = null;
+    this._units = {};
+    this._swayX = 0;
+    this._swayY = 0;
+    this.ready = false;
+    try {
+      this._init3D();
+      this.ready = true;
+    } catch (err) {
+      // D129 spirit: a missing piece never blanks the screen — the shipped 2D
+      // renderer keeps drawing every frame through the Base fallbacks below.
+      this.ready = false;
+      if (typeof console !== "undefined" && console.warn) {
+        console.warn("[render3d] battle3d unavailable — staying on the 2D battle canvas:", err && err.message);
+      }
+    }
+  }
+  Battle3DRenderer.prototype = Object.create(Base.prototype);
+  Battle3DRenderer.prototype.constructor = Battle3DRenderer;
+
+  Battle3DRenderer.prototype._init3D = function () {
+    var T = three();
+    var Pj = RPG.Render3D.Projection, Mat = RPG.Render3D.Materials, Pal = RPG.Render3D.Palette;
+    if (!Pj || !Mat || !Pal || !RPG.Render3D.Billboards || !RPG.Render3D.Units) {
+      throw new Error("render3d modules missing (palette · projection · materials · billboards · units)");
+    }
+    var w = this.width || Pj.STAGE.width, h = this.height || Pj.STAGE.height;
+    this.glCanvas = document.createElement("canvas");
+    this.renderer = Mat.createRenderer(this.glCanvas, { width: w, height: h, preserveDrawingBuffer: true });
+    this.scene = new T.Scene();
+    this.scene.background = new T.Color(Pal.COLORS.slate);
+    // the lens is LOCKED (D141): one 3/4 perspective preset, plus the flat
+    // ortho preset for the debug view — never a free orbit
+    this._preset = clonePreset(Pj.CAMERAS.battleDiorama);
+    this.camPersp = this._makeCamera(this._preset);
+    this.camOrtho = this._makeCamera(Pj.CAMERAS.battle);
+    this.outline = Mat.createOutlinePass({ width: w, height: h, perspective: true, near: Pj.NEAR, far: Pj.FAR });
+    this.scene.add(Mat.makeLightRig({ target: [0, 0.4, 0], extent: 11, shadowMapSize: 1024 }));
+    this.scene.add(this._buildSlab());
+  };
+
+  Battle3DRenderer.prototype._makeCamera = function (preset) {
+    var T = three(), Pj = RPG.Render3D.Projection;
+    var cam;
+    if (Pj.isPerspective(preset)) {
+      cam = new T.PerspectiveCamera(preset.fovDeg, this.width / this.height, Pj.NEAR, Pj.FAR);
+    } else {
+      var b = Pj.orthoBounds(preset, { width: this.width, height: this.height });
+      cam = new T.OrthographicCamera(b.left, b.right, b.top, b.bottom, b.near, b.far);
+    }
+    var pos = Pj.cameraPosition(preset);
+    cam.position.set(pos[0], pos[1], pos[2]);
+    cam.lookAt(preset.target[0], preset.target[1], preset.target[2]);
+    return cam;
+  };
+
+  // The slab: one 16 x 10 tile checker of the meadow palette (D138/D143) as a
+  // per-tile vertex tint over the moss toon material, on a short box skirt so
+  // the table has a visible edge against the slate backdrop.
+  Battle3DRenderer.prototype._buildSlab = function () {
+    var T = three(), Mat = RPG.Render3D.Materials, Pal = RPG.Render3D.Palette;
+    var g = new T.Group();
+    g.name = "Slab";
+    var plane = new T.PlaneGeometry(SLAB.cols, SLAB.rows, SLAB.cols, SLAB.rows);
+    plane.rotateX(-Math.PI / 2);
+    var geo = plane.toNonIndexed();
+    plane.dispose();
+    var pos = geo.attributes.position, n = pos.count;
+    var col = new Float32Array(n * 3);
+    var dark = Pal.parse(Pal.COLORS.mossDark), light = Pal.parse(Pal.COLORS.moss);
+    // the vertex tint MULTIPLIES the material's hi colour, so the dark tile is
+    // expressed as its ratio to the light one and the toon gradient still steps
+    var d = [
+      dark.r / Math.max(0.001, light.r),
+      dark.g / Math.max(0.001, light.g),
+      dark.b / Math.max(0.001, light.b)
+    ];
+    for (var q = 0; q * 6 < n; q++) {
+      var cx = 0, cz = 0;
+      for (var k = 0; k < 6; k++) { cx += pos.getX(q * 6 + k); cz += pos.getZ(q * 6 + k); }
+      var ci = Math.floor(cx / 6 + SLAB.cols * 0.5);
+      var ri = Math.floor(cz / 6 + SLAB.rows * 0.5);
+      var c = ((ci + ri) % 2 + 2) % 2 === 0 ? d : [1, 1, 1];
+      for (var k2 = 0; k2 < 6; k2++) {
+        col[(q * 6 + k2) * 3] = c[0];
+        col[(q * 6 + k2) * 3 + 1] = c[1];
+        col[(q * 6 + k2) * 3 + 2] = c[2];
+      }
+    }
+    geo.setAttribute("color", new T.BufferAttribute(col, 3));
+    var top = new T.Mesh(geo, Mat.makeToonMaterial({ color: Pal.COLORS.moss, vertexColors: true }));
+    top.position.y = SLAB.top;
+    top.receiveShadow = true;
+    g.add(top);
+    var skirt = new T.Mesh(
+      new T.BoxGeometry(SLAB.cols, SLAB.thickness, SLAB.rows),
+      Mat.makeToonMaterial({ color: Pal.COLORS.stoneDark })
+    );
+    skirt.position.y = -SLAB.thickness * 0.5;
+    g.add(skirt);
+    return g;
+  };
+
+  // ---- the lens the pure projection maths and the THREE camera share --------
+  Battle3DRenderer.prototype._cam = function () {
+    if (this.renderMode === "debug") return RPG.Render3D.Projection.CAMERAS.battle;
+    return this._preset || RPG.Render3D.Projection.CAMERAS.battleDiorama;   // never null: the anchor maths stays pure
+  };
+  Battle3DRenderer.prototype._activeCamera = function () {
+    return this.renderMode === "debug" ? this.camOrtho : this.camPersp;
+  };
+
+  Battle3DRenderer.prototype._setTarget = function (x, y, z) {
+    var t = this._preset.target;
+    if (t[0] === x && t[1] === y && t[2] === z) return;
+    t[0] = x; t[1] = y; t[2] = z;
+    var pos = RPG.Render3D.Projection.cameraPosition(this._preset);
+    this.camPersp.position.set(pos[0], pos[1], pos[2]);
+    this.camPersp.lookAt(t[0], t[1], t[2]);
+  };
+
+  // The 2D diorama swayed the world by ±8 px (+ pointer ±14) — the same motion
+  // as sliding the look-at target along the camera's own axes. The frame spans
+  // ~9.6 world units over 460 px, so 1 px ≈ 0.021 u.
+  Battle3DRenderer.prototype._syncCamera = function (dt) {
+    var Pj = RPG.Render3D.Projection, base = Pj.CAMERAS.battleDiorama;
+    if (this.renderMode === "debug") {
+      this._swayX = 0;
+      this._swayY = 0;
+      this._setTarget(base.target[0], base.target[1], base.target[2]);
+      return;
+    }
+    var wantX = Math.sin(this.time * 0.52) * 0.17 + this.pointerX * 0.30;
+    var wantY = Math.cos(this.time * 0.37) * 0.06 - (this.pointerY || 0) * 0.11;
+    var ease = 1 - Math.exp(-dt * 4.5);
+    this._swayX += (wantX - this._swayX) * ease;
+    this._swayY += (wantY - this._swayY) * ease;
+    var bs = Pj.basis(base);
+    this._setTarget(
+      base.target[0] + bs.right[0] * this._swayX + bs.up[0] * this._swayY,
+      base.target[1] + bs.right[1] * this._swayX + bs.up[1] * this._swayY,
+      base.target[2] + bs.right[2] * this._swayX + bs.up[2] * this._swayY
+    );
+  };
+
+  var POSE_CLIP = { attack: "attack", cast: "cast", hit: "hit" };
+
+  Battle3DRenderer.prototype.update = function (dt) {
+    Base.prototype.update.call(this, dt);
+    if (!this.ready) return;
+    // the 3D lens carries the sway now (the 2D ctx keeps its own screen shake)
+    this.camX = 0;
+    this.camY = 0;
+    this._syncCamera(dt);
+    var frozen = this.hitStop > 0;   // the 2D hit-stop freezes the clips too
+    var ids = Object.keys(this._units);
+    for (var i = 0; i < ids.length; i++) {
+      var rec = this._units[ids[i]];
+      if (!rec.hero) continue;
+      if (rec.down) { rec.hero.update(0); continue; }   // a fallen hero holds still
+      var anim = this.unitAnims[ids[i]] || ZERO_ANIM;
+      var clip = POSE_CLIP[anim.pose] || "idle";
+      if (rec.clip !== clip) { rec.hero.play(clip); rec.clip = clip; }
+      rec.hero.update(frozen ? 0 : dt);
+    }
+  };
+
+  Battle3DRenderer.prototype.render = function (engine) {
+    if (!this.ready) return Base.prototype.render.call(this, engine);
+    this._draw3D(engine);
+    Base.prototype.render.call(this, engine);
+  };
+
+  Battle3DRenderer.prototype._draw3D = function (engine) {
+    var Pj = RPG.Render3D.Projection;
+    this._ensurePlate(engine.encounter && engine.encounter.theme);
+    this._syncUnits(engine);
+    this.outline.material.uniforms.uPersp.value = Pj.isPerspective(this._cam()) ? 1 : 0;
+    this.outline.render(this.renderer, this.scene, this._activeCamera());
+  };
+
+  // ---- the backdrop plate (D134: the 3 arena PNGs stay, as a flat layer) ----
+  Battle3DRenderer.prototype._ensurePlate = function (theme) {
+    var T = three(), Pj = RPG.Render3D.Projection, BB = RPG.Render3D.Billboards;
+    var SA = RPG.Render.SpriteAssets;
+    var url = (SA && SA.backdropUrl) ? SA.backdropUrl(theme) : null;
+    if (!url) {
+      if (this._plate) this._plate.visible = false;
+      this._plateUrl = null;
+      return;
+    }
+    if (this._plateUrl === url) return;
+    this._plateUrl = url;
+    var preset = Pj.CAMERAS.battleDiorama, bs = Pj.basis(preset), back = 9;
+    if (!this._plate) {
+      var hgt = 2 * (preset.distance + back) * Math.tan(preset.fovDeg * DEG * 0.5) * 1.16;
+      var wid = hgt * (this.width / this.height);
+      this._plate = new T.Mesh(
+        new T.PlaneGeometry(wid, hgt),
+        new T.MeshBasicMaterial({ depthWrite: false })
+      );
+      this._plate.name = "BackdropPlate";
+      this._plate.userData.noInk = true;
+      this._plate.position.set(
+        preset.target[0] + bs.forward[0] * back,
+        preset.target[1] + bs.forward[1] * back,
+        preset.target[2] + bs.forward[2] * back
+      );
+      this._plate.quaternion.copy(this.camPersp.quaternion);   // square to the locked lens
+      this._plate.visible = false;
+      this.scene.add(this._plate);
+    }
+    var self = this;
+    BB.loadTexture(url).then(function (tex) {
+      if (self._plateUrl !== url || !self._plate) return;
+      self._plate.material.map = tex;
+      self._plate.material.needsUpdate = true;
+      self._plate.visible = true;
+    }, function () {
+      /* no PNG (or file:// blocked): the plain slate backdrop stays */
+    });
+  };
+
+  // ---- the blit + the 2D layers the 3D frame replaces ----------------------
+  Battle3DRenderer.prototype._blit3D = function (ctx) {
+    var w = this.width || 960, h = this.height || 460;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.glCanvas, 0, 0, w, h);
+    ctx.restore();
+  };
+
+  Battle3DRenderer.prototype._drawDioramaBackdrop = function (ctx, theme) {
+    if (!this.ready) return Base.prototype._drawDioramaBackdrop.call(this, ctx, theme);
+    this._blit3D(ctx);
+  };
+
+  Battle3DRenderer.prototype._drawFlatDebugBackdrop = function (ctx, theme) {
+    if (!this.ready) return Base.prototype._drawFlatDebugBackdrop.call(this, ctx, theme);
+    this._blit3D(ctx);
+  };
+
+  // the 3D rig has its own key / rim light — no 2D light shafts or foreground
+  // leaves over the rendered diorama (the vignette + motes stay: they are 2D)
+  Battle3DRenderer.prototype._drawLightRays = function (ctx, theme, mult) {
+    if (!this.ready) return Base.prototype._drawLightRays.call(this, ctx, theme, mult);
+  };
+
+  Battle3DRenderer.prototype._drawDioramaForeground = function (ctx, theme) {
+    if (!this.ready) return Base.prototype._drawDioramaForeground.call(this, ctx, theme);
+  };
+
+  // ---- the units -----------------------------------------------------------
+  Battle3DRenderer.prototype._syncUnits = function (engine) {
+    var list = engine.getHeroes().concat(engine.getEnemies());
+    var seen = {};
+    for (var i = 0; i < list.length; i++) {
+      var u = list[i];
+      seen[u.id] = true;
+      var rec = this._units[u.id] || this._spawnUnit(u);
+      this._syncUnit(rec, u, engine);
+    }
+    var ids = Object.keys(this._units);
+    for (var j = 0; j < ids.length; j++) {
+      if (!seen[ids[j]]) this._dropRec(ids[j]);   // a new encounter: sweep the old cast
+    }
+  };
+
+  Battle3DRenderer.prototype._dropRec = function (id) {
+    var rec = this._units[id];
+    if (!rec) return;
+    this.scene.remove(rec.anchor);
+    rec.anchor.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
+    delete this._units[id];
+  };
+
+  Battle3DRenderer.prototype._spawnUnit = function (unit) {
+    var T = three(), Mat = RPG.Render3D.Materials;
+    var slot = slotFor(unit);
+    var anchor = new T.Group();
+    anchor.name = "unit_" + unit.id;
+    anchor.position.set(slot[0], 0, slot[1]);
+    var rec = {
+      id: unit.id, anchor: anchor, body: null, hero: null, cutoutMat: null,
+      kind: "none", clip: "", down: false, h: bodyHeight(unit), w: 0,
+      baseX: slot[0], baseZ: slot[1], ring: null, blob: null
+    };
+    this.scene.add(anchor);
+    // the ground ring replaces the 2D ellipses: one flat annulus just above
+    // the slab, recoloured per state (selected / active / candidate / aura)
+    var ring = new T.Mesh(
+      new T.RingGeometry(0.40, 0.50, 28),
+      new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, side: T.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = SLAB.top + 0.012;
+    ring.userData.noInk = true;
+    ring.renderOrder = 2;
+    ring.visible = false;
+    anchor.add(ring);
+    rec.ring = ring;
+    this._units[unit.id] = rec;
+
+    var heroId = unit.heroId || null;
+    if (!heroId && unit.side === "hero" && !unit.isMonster && unit.spriteKey && unit.spriteKey.indexOf("hero_") === 0) {
+      heroId = unit.spriteKey.slice(5);
+    }
+    var def = heroId ? heroDefOf(heroId) : null;
+    if (def) {
+      // a real hero → the scripted Blender rig (D126–D140)
+      rec.kind = "mesh";
+      rec.blob = Mat.makeBlobShadow({ radius: 0.46, y: SLAB.top + 0.006 });
+      anchor.add(rec.blob);
+      var self = this;
+      RPG.Render3D.Units.makeHero(def, {
+        identity: heroIdentity(heroId),
+        gear: heroGear(heroId),
+        castShadow: true
+      }).then(function (hero) {
+        if (self._units[unit.id] !== rec) return;   // the encounter changed while it loaded
+        rec.hero = hero;
+        rec.body = hero.root;
+        rec.body.rotation.order = "YXZ";
+        rec.body.rotation.y = facingFor(unit);
+        anchor.add(rec.body);
+        hero.play("idle");
+        rec.clip = "idle";
+      }, function () {
+        // D129: a missing mesh falls back to the shipped PNG cutout
+        if (self._units[unit.id] !== rec) return;
+        rec.kind = "none";
+        self._spawnCutout(rec, unit);
+      });
+    } else {
+      this._spawnCutout(rec, unit);
+    }
+    return rec;
+  };
+
+  // monsters (and any hero without a mesh) draw their shipped PNG as a
+  // camera-facing quad (D129 / D139) with a blob shadow (D138)
+  Battle3DRenderer.prototype._spawnCutout = function (rec, unit) {
+    var BB = RPG.Render3D.Billboards, Mat = RPG.Render3D.Materials;
+    var O = RPG.Render.SPRITE_OVERRIDES || {};
+    var keys = cutoutKeys(unit), url = null;
+    for (var i = 0; i < keys.length && !url; i++) url = O[keys[i]] || null;
+    if (!url) return;   // no PNG for this key: nothing to draw (the 2D HUD stays)
+    rec.kind = "cutout";
+    var self = this;
+    BB.loadTexture(url).then(function (tex) {
+      if (self._units[unit.id] !== rec) return;
+      var img = tex.image || {};
+      var aspect = (img.width && img.height) ? img.width / img.height : 0.8;
+      var h = rec.h, w = h * aspect;
+      var mesh = BB.makeCutout(tex, { width: w, height: h });
+      mesh.position.set(0, h * 0.5, 0);
+      rec.body = mesh;
+      rec.cutoutMat = mesh.material;
+      rec.w = w;
+      rec.anchor.add(mesh);
+      if (!rec.blob) {
+        rec.blob = Mat.makeBlobShadow({ radius: w * 0.34, y: SLAB.top + 0.006 });
+        rec.anchor.add(rec.blob);
+      }
+    }, function () { /* PNG missing: the unit is simply not drawn in 3D */ });
+  };
+
+  // the 2D choreography in logical px — the SAME numbers the base _drawEnemy /
+  // _drawHero use, so the mesh and its 2D nameplate can never drift apart
+  Battle3DRenderer.prototype._animDelta = function (unit, engine, isDebug) {
+    var anim = this.unitAnims[unit.id] || ZERO_ANIM;
+    var dx, dy;
+    if (unit.side === "enemy") {
+      var bob = isDebug ? 0 : Math.sin(this.time * 2.8 + unit.slotIndex) * 2.4;
+      dx = anim.offsetX + (anim.shake > 0 ? Math.sin(this.time * 85) * 9 : 0);
+      dy = anim.offsetY + bob;
+    } else {
+      var isActive = engine.activeUnitId === unit.id && engine.phase === "player_input";
+      dx = anim.offsetX + (anim.shake > 0 ? Math.sin(this.time * 82) * 8 : 0);
+      dy = anim.offsetY + (isActive ? -14 : 0);
+      if (unit.isMonster && unit.alive) dy += Math.sin(this.time * 3.2 + 1.4) * 2.8;   // hover bob
+    }
+    return { dx: dx, dy: dy, anim: anim };
+  };
+
+  // D143 spotlight: the 2D pass lays a 46 % veil over the whole frame, so the
+  // 3D side compensates — the acting pair is tinted up, the rest down, and
+  // after the veil the actors stay bright while the table dims
+  Battle3DRenderer.prototype._spotTint = function (unit, isDebug) {
+    var sp = isDebug ? 0 : (this.actionSpotlight || 0);
+    if (sp <= 0.15) return 1;
+    var p = this.actionParticipants && this.actionParticipants[unit.id];
+    return p ? 1 + sp * 0.75 : 1 - sp * 0.22;
+  };
+
+  function tintMaterial(m, k) {
+    if (!m || !m.color) return;
+    if (!m.userData._rgb) m.userData._rgb = [m.color.r, m.color.g, m.color.b];
+    var c = m.userData._rgb;
+    m.color.setRGB(c[0] * k, c[1] * k, c[2] * k);
+  }
+
+  function tintRoot(root, k) {
+    root.traverse(function (o) {
+      if (!o.material) return;
+      if (Object.prototype.toString.call(o.material) === "[object Array]") {
+        for (var i = 0; i < o.material.length; i++) tintMaterial(o.material[i], k);
+      } else {
+        tintMaterial(o.material, k);
+      }
+    });
+  }
+
+  Battle3DRenderer.prototype._syncUnit = function (rec, unit, engine) {
+    var Pj = RPG.Render3D.Projection, bs = Pj.basis(this._cam());
+    var isDebug = this.renderMode === "debug";
+    var geo = this._unitGeo(unit);
+    var delta = this._animDelta(unit, engine, isDebug);
+    var perPx = rec.h / Math.max(16, geo.h);          // world units per logical px at this slot
+    var gu = groundUp(bs);
+    var ox = delta.dx * perPx, oy = delta.dy * perPx; // screen-right / screen-down in world space
+    rec.anchor.position.set(
+      rec.baseX + bs.right[0] * ox - gu[0] * oy,
+      0,
+      rec.baseZ + bs.right[2] * ox - gu[2] * oy
+    );
+    rec.anchor.scale.setScalar(delta.anim.scalePop || 1);
+
+    var dead = !unit.alive;
+    var isEnemy = unit.side === "enemy";
+    if (rec.body) {
+      if (rec.kind === "mesh") {
+        rec.body.rotation.y = facingFor(unit);
+        var tilt = dead ? -1.32 : 0;                   // a fallen hero lies back on the slab
+        if (rec.body.rotation.x !== tilt) rec.body.rotation.x += (tilt - rec.body.rotation.x) * 0.22;
+        rec.down = dead;
+      } else {
+        RPG.Render3D.Billboards.faceCamera(rec.body, this._activeCamera());
+      }
+    }
+
+    // a dead foe simply vanishes, as in 2D; a dead companion cutout dims
+    rec.anchor.visible = !(isEnemy && dead);
+    var tint = this._spotTint(unit, isDebug);
+    if (rec.kind === "cutout" && rec.cutoutMat) {
+      var bright = delta.anim.flash > 0 ? 2.6 : 1;     // the 2D sprite flash, as a colour boost
+      rec.cutoutMat.color.setScalar(tint * bright * (dead ? 0.45 : 1));
+      rec.cutoutMat.opacity = dead ? 0.4 : 1;
+    } else if (rec.kind === "mesh" && rec.body) {
+      tintRoot(rec.body, tint * (delta.anim.flash > 0 ? 2.2 : 1));
+    }
+
+    // the ground ring: selected / active / candidate / aura, 2D priority order
+    var ring = rec.ring;
+    if (ring) {
+      var col = null, alpha = 0.9, radius = 1;
+      var selected = this.selectedTargetIds.indexOf(unit.id) !== -1;
+      var candidate = this.targetCandidateIds.indexOf(unit.id) !== -1;
+      var active = engine.activeUnitId === unit.id;
+      if (isEnemy && unit.alive) {
+        if (selected) col = 0xd4af63;
+        else if (active) col = 0xdc2626;
+        else if (candidate) { col = 0xd4af63; alpha = 0.35; radius = 0.96; }
+        else if (unit.isRecruitable) { col = 0xd4af63; alpha = 0.45 + Math.sin(this.time * 4.2) * 0.2; radius = 1.1; }
+      } else if (!isEnemy && unit.alive) {
+        if (selected) col = 0x4ade80;
+        else if (active && engine.phase === "player_input") col = 0xd4af63;
+        else if (unit.ip >= 50 && !unit.isMonster) {
+          col = 0xd4af63;
+          alpha = 0.28 + Math.sin(this.time * 5) * 0.14;
+          radius = 1.12;
+        }
+      }
+      ring.visible = !!col && rec.anchor.visible;
+      if (col) {
+        ring.material.color.setHex(col);
+        ring.material.opacity = Math.max(0.06, Math.min(1, alpha));
+        ring.scale.setScalar(radius);
+      }
+    }
+  };
+
+  // ---- anchors: every 2D overlay is drawn from the 3D projection ------------
+  Battle3DRenderer.prototype._unitGeo = function (unit) {
+    var g = stageGeo(unit, this._cam(), RPG.Render3D.Projection.STAGE);
+    var rec = this._units[unit.id];
+    if (rec && rec.w > 0) g.w = rec.w * (g.h / rec.h);   // the measured cutout aspect
+    return g;
+  };
+
+  Battle3DRenderer.prototype.getUnitPosition = function (engine, unitId) {
+    if (!this.ready) return Base.prototype.getUnitPosition.call(this, engine, unitId);
+    var unit = engine.getUnit(unitId);
+    if (!unit) return null;
+    var g = this._unitGeo(unit);
+    return { x: g.x, y: g.y - g.h * 0.5 };   // the body centre, as the 2D renderer returned
+  };
+
+  // ---- the 2D HUD that stays (D132 / D133) ---------------------------------
+  // The frame and the cast are 3D now, so the enemy pass keeps everything the
+  // 2D one drew EXCEPT the sprite, its ground shadow and its ground rings:
+  // the hitbox rect, the debug box, the recruit / catch badges, the target
+  // arrow, the nameplate + blood HP bar, the weakness line and the status pills.
+  Battle3DRenderer.prototype._drawEnemy = function (ctx, engine, unit, isDebug) {
+    if (!this.ready) return Base.prototype._drawEnemy.call(this, ctx, engine, unit, isDebug);
+    if (!unit.alive) return;
+    var geo = this._unitGeo(unit);
+    var basePos = { x: geo.x, y: geo.y - geo.h * 0.5 };
+    var delta = this._animDelta(unit, engine, isDebug);
+    var anim = delta.anim;
+    var pop = anim.scalePop || 1;
+    var drawW = geo.w * pop, drawH = geo.h * pop;
+    var x = basePos.x + delta.dx;
+    var y = basePos.y + delta.dy;
+
+    var isSelected = this.selectedTargetIds.indexOf(unit.id) !== -1;
+
+    // clickable hitbox, following the animated x / y (lunge, knockback, shake, bob)
+    var rect = {
+      x: x - drawW / 2 - 12,
+      y: y - drawH / 2 - 18,
+      w: drawW + 24,
+      h: drawH + 48
+    };
+    this._lastUnitRects[unit.id] = rect;
+
+    if (isDebug) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(248, 113, 113, 0.7)";
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = "600 10px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("E" + unit.slotIndex + " (" + Math.round(basePos.x) + "," + Math.round(basePos.y) + ")", rect.x, rect.y + rect.h + 11);
+      ctx.restore();
+    }
+
+    if (unit.isRecruitable) {
+      var activeActor = engine.getActiveUnit();
+      var recruitInfo = RPG.Engine.Formulas.calculateRecruitChance(
+        activeActor && activeActor.side === "hero" ? activeActor : null,
+        unit
+      );
+      var tagY = y - drawH / 2 - (isSelected ? 34 : 18);
+      var tagW = 116;
+      var tagX = Math.max(tagW / 2 + 6, Math.min(this.width - tagW / 2 - 6, basePos.x));
+      ctx.save();
+      ctx.fillStyle = "rgba(44, 24, 14, 0.92)";
+      ctx.fillRect(tagX - tagW / 2, tagY - 13, tagW, 19);
+      ctx.strokeStyle = "#c9a25e";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(tagX - tagW / 2, tagY - 13, tagW, 19);
+      ctx.font = "700 12px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fef08a";
+      ctx.fillText("★ RECRUIT " + recruitInfo.percent + "%", tagX, tagY);
+      ctx.restore();
+    }
+
+    if (unit.catchable) {
+      var catchActor = engine.getActiveUnit();
+      var catchInfo = RPG.Engine.Formulas.calculateCaptureChance(
+        catchActor && catchActor.side === "hero" ? catchActor : null,
+        unit
+      );
+      var catchTagY = y - drawH / 2 - (isSelected ? 34 : 18);
+      var catchTagW = 116;
+      var catchTagX = Math.max(catchTagW / 2 + 6, Math.min(this.width - catchTagW / 2 - 6, basePos.x));
+      ctx.save();
+      ctx.fillStyle = "rgba(12, 24, 46, 0.92)";
+      ctx.fillRect(catchTagX - catchTagW / 2, catchTagY - 13, catchTagW, 19);
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(catchTagX - catchTagW / 2, catchTagY - 13, catchTagW, 19);
+      ctx.font = "700 12px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#bae6fd";
+      ctx.fillText("★ CATCH " + catchInfo.percent + "%", catchTagX, catchTagY);
+      ctx.restore();
+    }
+
+    if (isSelected) {
+      var arrowY = y - drawH / 2 - 20 + Math.sin(this.time * 8) * 4;
+      ctx.fillStyle = "#d4af63";
+      ctx.beginPath();
+      ctx.moveTo(basePos.x, arrowY + 10);
+      ctx.lineTo(basePos.x - 8, arrowY);
+      ctx.lineTo(basePos.x + 8, arrowY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    var barW = unit.isBoss ? 140 : 114;
+    var barY = basePos.y + drawH * 0.49;
+
+    ctx.font = "800 17px Georgia, 'Times New Roman', serif";
+    ctx.textAlign = "center";
+    var nameW = ctx.measureText(unit.name).width;
+    var nameX = Math.max(nameW / 2 + 8, Math.min(this.width - nameW / 2 - 8, basePos.x));
+    var barX = Math.round(nameX - barW / 2);
+    ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
+    ctx.lineWidth = 4;
+    ctx.strokeText(unit.name, nameX, barY);
+    ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#e8dfd0";
+    ctx.fillText(unit.name, nameX, barY);
+
+    ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
+    ctx.fillRect(barX, barY + 6, barW, 9);
+    var hpRatio = Math.max(0, unit.hp / unit.maxHp);
+    ctx.fillStyle = hpRatio > 0.5 ? "#991b1b" : hpRatio > 0.25 ? "#b45309" : "#ef4444";
+    ctx.fillRect(barX + 1, barY + 7, Math.round((barW - 2) * hpRatio), 7);
+    ctx.strokeStyle = "#6e5a39";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(barX, barY + 6, barW, 9);
+
+    if (unit.weaknesses && unit.weaknesses.length > 0) {
+      var wText = "WK: " + unit.weaknesses.map(function (el) { return RPG.Data.ELEMENTS[el].short; }).join(" ");
+      ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillStyle = "#fdba74";
+      ctx.fillText(wText, nameX, barY + 32);
+    }
+
+    this._drawStatusPills(ctx, unit, nameX, barY + 38);
+  };
+
+  // the hero pass keeps ONLY what is not a sprite layer: the guard bubble,
+  // the hitbox rect, the debug box, the selection arrow and the status pills
+  Battle3DRenderer.prototype._drawHero = function (ctx, engine, unit, isDebug) {
+    if (!this.ready) return Base.prototype._drawHero.call(this, ctx, engine, unit, isDebug);
+    var geo = this._unitGeo(unit);
+    var basePos = { x: geo.x, y: geo.y - geo.h * 0.5 };
+    var delta = this._animDelta(unit, engine, isDebug);
+    var anim = delta.anim;
+    var pop = anim.scalePop || 1;
+    var drawW = geo.w * pop, drawH = geo.h * pop;
+    var x = basePos.x + delta.dx;
+    var y = basePos.y + delta.dy;
+    var isSelected = this.selectedTargetIds.indexOf(unit.id) !== -1;
+
+    if (unit.alive && unit.guarding) {
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.72)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.min(drawW, drawH) * 0.42, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    var rect = {
+      x: x - drawW / 2 - 12,
+      y: y - drawH / 2 - 18,
+      w: drawW + 24,
+      h: drawH + 36
+    };
+    this._lastUnitRects[unit.id] = rect;
+
+    if (isDebug) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#7dd3fc";
+      ctx.font = "600 10px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText("H" + unit.slotIndex + " (" + Math.round(basePos.x) + "," + Math.round(basePos.y) + ")", rect.x + 3, rect.y + rect.h - 4);
+      ctx.restore();
+    }
+
+    if (isSelected) {
+      var arrowY = y - drawH / 2 - 16 + Math.sin(this.time * 8) * 3;
+      ctx.fillStyle = "#4ade80";
+      ctx.beginPath();
+      ctx.moveTo(basePos.x, arrowY + 9);
+      ctx.lineTo(basePos.x - 7, arrowY);
+      ctx.lineTo(basePos.x + 7, arrowY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    this._drawStatusPills(ctx, unit, basePos.x, y - drawH / 2 - 10);
+  };
+
+  // ---- registration --------------------------------------------------------
+  RPG.Render3D.Battle3D = {
+    Renderer: Battle3DRenderer,
+    create: function (canvas) { return new Battle3DRenderer(canvas); },
+    // the pure layout, exposed for the smoke test (D88): no THREE, no DOM
+    layout: {
+      SLAB: SLAB, HERO_SLOTS: HERO_SLOTS, ENEMY_SLOTS: ENEMY_SLOTS, BOSS_SLOT: BOSS_SLOT,
+      BODY: BODY, POSE_CLIP: POSE_CLIP,
+      slotFor: slotFor, bodyHeight: bodyHeight, facingFor: facingFor,
+      cutoutKeys: cutoutKeys, heroIdentity: heroIdentity, heroGear: heroGear,
+      stageGeo: function (unit, cam) {
+        return stageGeo(unit, cam || RPG.Render3D.Projection.CAMERAS.battleDiorama, RPG.Render3D.Projection.STAGE);
+      }
+    }
+  };
+})((window.RPG = window.RPG || {}));
+

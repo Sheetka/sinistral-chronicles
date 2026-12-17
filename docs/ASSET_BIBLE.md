@@ -2502,7 +2502,7 @@ accepted.
 
 ---
 
-## 14. THE 3D PIPELINE — the Blender model rounds (E35 · D121–D140)
+## 14. THE 3D PIPELINE — the Blender model rounds (E35 · D121–D144)
 
 > **Status: conventions locked 2026-12-17 (D126–D140); the per-model sheets are written here as
 > each E35 layer lands.** This chapter replaces Rounds 1–8 (§3–§10, paused / retired under D121).
@@ -2591,7 +2591,9 @@ accepted.
 
 ### 14.8 The locked cameras, the shadow and the cutout (D136–D139)
 
-- **Both cameras are strictly orthographic and never orbit** (D121 · D137): battle = side diorama,
+- **Both cameras are strictly orthographic and never orbit** (D121 · D137 · *amended for the battle
+  screen by D141 / D144 — see §14.9: the shipped battle lens is the 3/4 perspective
+  `battleDiorama`, pending the user's sign-off*): battle = side diorama,
   yaw 0, **22°** down-tilt, `viewHeight` 8.8 u; **world = 55° down-tilt** (D136 — was the 2D map's
   73°), yaw 0, `viewHeight` **10.65 u**. The 3D world reads flatter than today's perspective 2D
   camera (fov 28°, zoom 1.08) — signed off on the style sheet.
@@ -2615,3 +2617,40 @@ accepted.
 - **Authoring route (D140):** every mesh comes from a committed **Blender Python script** in
   `scripts/blender/` (headless run → `.glb` → `scripts/convert-3d-model.js` → embedded `.js`);
   the first one is the universal hero rig, `scripts/blender/hero_rig.py` (E35-L2).
+
+### 14.9 The battle renderer as built (D141–D144 · E35-L3, `v0.7.15-alpha.001`)
+
+- **The locked 3/4 `diorama` lens (D141):** the battle scene is seen through one fixed
+  **perspective** preset — `Projection.CAMERAS.battleDiorama` = yaw **30°** · pitch **29°** ·
+  **fov 30°** · distance 18 · target `[0, 0.85, 0]`; `worldDiorama` = yaw 30° · pitch 52° ·
+  fov 30° · distance 20 · target `[0, 0.4, 0]` (for L4). A preset **with** `fovDeg` is
+  perspective, without it orthographic; the ortho `battle` (yaw 0 · 22° · `viewHeight` 8.8) and
+  `world` (yaw 0 · 55° · `viewHeight` 10.65) presets stay in the table as the fallback. Never an orbit.
+- **D144 is open:** the user signs off (or rejects) `battleDiorama` on the first `F5` of the 3D
+  battle screen; `worldDiorama` is asked again at L4. Rejected → flip the battle `_preset` to the
+  ortho lock. Accepting amends D121 / D136 / D137's "strictly orthographic" wording for that screen.
+- **Crisp 960 × 460 render target (D142):** `Projection.STAGE` 960 × 460 — the game's own logical
+  stage size — WebGL renderer `pixelRatio 1`, `antialias: false`, blitted **1 : 1** onto
+  `#battle-canvas`. The pixel charm comes from the palette ramps, the 6-tone toon bands and the
+  1 px ink outline, not from an upscaled 480 × 230 buffer (`BUFFER` stays as the 2D stage reference).
+- **Toon surface + 3-light rig + hard shadows (D143):** `materials.js` — `makeToonMaterial`
+  (6-tone ladder over the D122 palette), `makeLightRig` (key with a real shadow map at
+  `BasicShadowMap` — hard-edged, no PCF blur · fill · rim), `makeStageRenderer` (no AA, pixel
+  ratio 1, shadow map on); the blob disc (D138) stays under every unit.
+- **Spotlight pre-tint (D143):** the 2D pass lays a **46 %** veil over the whole frame, so the 3D
+  pass pre-tints its materials (`battle3d.js` `_spotTint`): the acting pair **× (1 + 0.75 · spot)**,
+  everyone else **× (1 − 0.22 · spot)** — after the veil the actors stay bright while the table dims.
+- **The battle layout (pure, headless-asserted):** `SLAB` 16 × 10 tiles (`thickness` 0.2,
+  `top` 0.004) · `HERO_SLOTS` (5, front-left) · `ENEMY_SLOTS` (5, back-right) · `BOSS_SLOT` ·
+  `BODY` heights (hero 1.55 · companion 1.5 · enemy 1.55 · recruitable 1.66 · boss 1.9) ·
+  `POSE_CLIP` (idle · walk · attack · cast · hit) · `slotFor` · `bodyHeight` · `facingFor` ·
+  `cutoutKeys` · `heroIdentity` (the D128 piece per hero) · `heroGear` (weapon / shield per
+  archetype) · `stageGeo`.
+- **The renderer contract:** `RPG.Render3D.Battle3D.create(canvas)` / `.Renderer` **extends**
+  `RPG.Render.BattleCanvasRenderer`; the 3D pass draws first (slab · backdrop plate · units · ink
+  pass), blits 1 : 1, then `Base` draws every 2D HUD layer on top (the 2D that stays: busts D132,
+  icons D133). No THREE / no WebGL → one **"staying on the 2D battle canvas"** warning and every
+  gated method delegates to the base.
+- **Not yet built (→ L5):** the monster meshes (D135) — every monster is its PNG cutout; the other
+  weapon-family gear meshes (D127 — `hero_rig` carries `weapon_sword` + `shield_round` today);
+  backdrop props / parallax.

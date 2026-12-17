@@ -33,13 +33,37 @@
   // =========================================================================
 
   var BUFFER = Object.freeze({ width: 480, height: 230 });
+  // E35-L1 pass 2 (D142): the CRISP render target — the game's own 960 x 460
+  // logical stage drawn 1:1 (retires the 480 x 230 chunky buffer as the look's
+  // source; the pixel charm comes from the palette ramps, the toon bands and
+  // the 1 px ink outline instead). BUFFER stays for the shipped 2D stage size.
+  var STAGE = Object.freeze({ width: 960, height: 460 });
   var NEAR = 0.5;
   var FAR = 40;
 
+  // The two ORTHO presets are the shipped lock (D121 / D136-D137). The two
+  // DIORAMA presets are the E35-L1 pass 2 proposal (D141 / D144, pending
+  // sign-off): the same locked cameras — never orbits — but a 3/4 yaw and a
+  // PERSPECTIVE lens, so the ground recedes and the scene reads as a diorama.
+  // A preset with `fovDeg` is perspective; without it, orthographic.
   var CAMERAS = Object.freeze({
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
-    world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 })
+    world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
+    battleDiorama: Object.freeze({ yawDeg: 30, pitchDeg: 29, fovDeg: 30, distance: 18, target: Object.freeze([0, 0.85, 0]) }),
+    worldDiorama: Object.freeze({ yawDeg: 30, pitchDeg: 52, fovDeg: 30, distance: 20, target: Object.freeze([0, 0.4, 0]) })
   });
+
+  // Is this preset a perspective lens? (a `fovDeg` field makes it one)
+  function isPerspective(cam) {
+    return !!cam && typeof cam.fovDeg === "number";
+  }
+
+  // Vertical focal length in pixels for a perspective preset — the same
+  // (height / 2) / tan(fov / 2) a THREE.PerspectiveCamera derives.
+  function focalPx(cam, buffer) {
+    var b = buffer || STAGE;
+    return (b.height * 0.5) / Math.tan(rad(cam.fovDeg) * 0.5);
+  }
 
   var WORLD_HERO_SCALE = 1.3;
 
@@ -86,8 +110,20 @@
   }
 
   // World point [x, y, z] -> buffer pixel { x, y } (y grows downward).
+  // Orthographic presets default to BUFFER; perspective presets to STAGE.
   function project(p, cam, buffer) {
-    var b = buffer || BUFFER, bs = basis(cam), t = cam.target || [0, 0, 0];
+    var persp = isPerspective(cam);
+    var b = buffer || (persp ? STAGE : BUFFER), bs = basis(cam), t = cam.target || [0, 0, 0];
+    if (persp) {
+      var o = cameraPosition(cam);
+      var w = [p[0] - o[0], p[1] - o[1], p[2] - o[2]];
+      var depth = Math.max(0.001, dot(w, bs.forward));
+      var f = focalPx(cam, b);
+      return {
+        x: b.width * 0.5 + (dot(w, bs.right) / depth) * f,
+        y: b.height * 0.5 - (dot(w, bs.up) / depth) * f
+      };
+    }
     var v = [p[0] - t[0], p[1] - t[1], p[2] - t[2]];
     var sx = dot(v, bs.right), sy = dot(v, bs.up);
     var halfH = cam.viewHeight * 0.5, halfW = halfH * (b.width / b.height);
@@ -97,21 +133,38 @@
     };
   }
 
-  // Buffer pixel -> the world point where that ortho ray crosses the
-  // y = planeY plane (default y = 0, the tile floor). null when the camera
-  // looks perfectly horizontal (no ground intersection).
+  // Buffer pixel -> the world point where that camera ray crosses the
+  // y = planeY plane (default y = 0, the tile floor). Ortho: the ray is the
+  // forward vector; perspective: the ray through the pixel (D88 hit-test
+  // inverse — project a floor point, unproject it, get it back). null when the
+  // ray cannot reach the plane (camera horizontal / behind the pixel).
   function unprojectGround(px, py, cam, buffer, planeY) {
-    var b = buffer || BUFFER, bs = basis(cam);
+    var y = planeY === undefined ? 0 : planeY;
+    var bs = basis(cam), o = cameraPosition(cam);
+    if (isPerspective(cam)) {
+      var pb = buffer || STAGE;
+      var f = focalPx(cam, pb);
+      var xc = (px - pb.width * 0.5) / f;
+      var yc = (pb.height * 0.5 - py) / f;
+      var d = [
+        bs.right[0] * xc + bs.up[0] * yc + bs.forward[0],
+        bs.right[1] * xc + bs.up[1] * yc + bs.forward[1],
+        bs.right[2] * xc + bs.up[2] * yc + bs.forward[2]
+      ];
+      if (Math.abs(d[1]) < 1e-6) return null;
+      var t = (y - o[1]) / d[1];
+      if (t <= 0) return null;
+      return [o[0] + d[0] * t, y, o[2] + d[2] * t];
+    }
+    var b = buffer || BUFFER;
     var halfH = cam.viewHeight * 0.5, halfW = halfH * (b.width / b.height);
     var u = (px / b.width - 0.5) * 2 * halfW;   // camera-right offset (world units)
     var v = (0.5 - py / b.height) * 2 * halfH;  // camera-up offset (world units)
-    var o = cameraPosition(cam);
     var org = [
       o[0] + bs.right[0] * u + bs.up[0] * v,
       o[1] + bs.right[1] * u + bs.up[1] * v,
       o[2] + bs.right[2] * u + bs.up[2] * v
     ];
-    var y = planeY === undefined ? 0 : planeY;
     if (Math.abs(bs.forward[1]) < 1e-6) return null;
     var k = (y - org[1]) / bs.forward[1];
     return [org[0] + bs.forward[0] * k, y, org[2] + bs.forward[2] * k];
@@ -130,10 +183,13 @@
 
   RPG.Render3D.Projection = {
     BUFFER: BUFFER,
+    STAGE: STAGE,
     NEAR: NEAR,
     FAR: FAR,
     CAMERAS: CAMERAS,
     WORLD_HERO_SCALE: WORLD_HERO_SCALE,
+    isPerspective: isPerspective,
+    focalPx: focalPx,
     basis: basis,
     orthoBounds: orthoBounds,
     cameraPosition: cameraPosition,
