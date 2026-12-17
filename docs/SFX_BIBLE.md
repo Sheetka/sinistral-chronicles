@@ -61,6 +61,11 @@ profile) and a **paste-ready generation prompt** (positive + negative) for that 
 — §1.2). Combat keys carry **3 variants each** (`_v1` … `_v3`, the sampled twin of the engine's
 3–4 random variations); UI, world single-shots and jingles carry **1** file. 69 files total.
 
+**Planned (E36 — D153, not a key in `src/engine/sfx.js` yet):** `achievement` — the
+achievement-unlock jingle (R8 · §9 · `achievement.ogg`) → **+1 key / +1 file (70 total)** once E36
+wires the key; until the file lands the engine plays the existing `level_up` synth. It stays out of
+the 69 and out of §1 (the live manifest) until the code key exists — the smoke test G4 asserts both.
+
 **Slashing rule (binding):** every **slashing sound made by a weapon** ships as a **3-variation
 set** — never a single file. That is `swing_bladed`, `hit_flesh_bladed` and `hit_armor_bladed`
 (R1) plus the bladed finisher `crit_gore` (R5): each delivers `_v1` · `_v2` · `_v3` — three
@@ -447,7 +452,7 @@ faint eerie draft.
 
 ## 9. ROUND R8 — SHORT JINGLES
 
-The four **≤ 1 s** stingers the engine bus-duck and plays as stingers. The **longer** jingles
+The four live **≤ 1 s** stingers — plus the planned `achievement` (E36, §0.3) — the engine bus-duck and plays as stingers. The **longer** jingles
 (3–25 s) live in `docs/AUDIO_SPEC.md` §5; the **BGM loops** have their own track sheet in **§12**.
 One file per key, **jingle bus** (28 % reverb send, ducks BGM 40 ms attack / 300 ms release).
 
@@ -460,6 +465,7 @@ reverb, vocal, music bed, stereo width`
 | `encounter` | `encounter.ogg` | 0.58 s | rising dread whoosh 180 → 1900 Hz 0–0.42 · saw rise 110 → 330 Hz 0–0.44 · low impact thump 130 → 50 Hz at 0.28 |
 | `victory` | `victory.ogg` | 0.98 s | war-drum thump 110 → 60 Hz at 0 · triangle motif C4 + E4 (0.04) → G4 (0.18) → C5 (0.32, 0.66 s) · metallic shimmer 523 Hz at 0.32 |
 | `defeat` | `defeat.ogg` | 0.85 s | falling saw 262 → 92 Hz 0–0.80 · sine 196 → 62 Hz at 0.05 · sub thump 110 → 36 Hz at 0.30 · low dust burst at 0.40 |
+| `achievement` | `achievement.ogg` | 0.70 s | ⚠ **planned (E36)** — triangle A4 + E5 (0 · 0.09) → A5 hold at 0.18 (0.48 s) · bell shimmer 880 Hz partials [1, 2, 3] at 0.18 · soft low thump 98 → 60 Hz at 0 |
 
 **`level_up`** — sonic profile: a bright ascending four-note chime (C5 → E5 → G5 → C6) with a
 bell shimmer — gothic blessing, not fanfare brass.
@@ -485,6 +491,14 @@ sine 196 → 62 Hz), a deep sub thump and a low dust burst.
 - **Positive:** `A defeat stinger: two dark tones sliding downward together into a deep sub-bass thump and a low dusty collapse, hopeless and heavy, 0.85 seconds. Dry, mono, transient at 0 ms, true peak -1 dBFS.`
 - **Negative:** `sad piano chord, orchestral string fade, melody, long reverb, comedic slide`
 
+**`achievement`** — sonic profile: ⚠ **planned (E36, D153)** — a compact, noble three-note chime
+(A4 → E5 → A5) with a bright bell shimmer over a soft low thump: a gothic reward, shorter and
+softer than `level_up` so the two do not blur when they land together (an achievement and a level
+can unlock on the same kill). Jingle bus, ≤ 1 s.
+
+- **Positive:** `An achievement-unlocked stinger: a compact rising chime A4 to E5 to A5 with a bright metallic bell shimmer over a soft low thump, proud and rewarding but dark-fantasy, 0.7 seconds. Dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `major fanfare, brass section, coin sound, slot-machine arpeggio, long reverb, choir`
+
 ## 10. TOTALS + DELIVERY CHECKLIST
 
 | Round | Keys | Files (`assets/sfx/`) |
@@ -498,6 +512,9 @@ sine 196 → 62 Hz), a deep sub thump and a low dust burst.
 | R7 world & life skills | 4 | 8 |
 | R8 short jingles | 4 | 4 |
 | **Total** | **33 keys** (+ 2 aliases, no files) | **69 files** |
+
+**Planned (E36):** `achievement` (R8, §9) → +1 key / +1 file — **70 files** once the key exists in
+`src/engine/sfx.js` (not counted in the 69 above until then; §0.3).
 
 **Per-file checklist (tick before a file counts as delivered):**
 
