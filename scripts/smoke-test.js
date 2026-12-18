@@ -82,7 +82,8 @@ var coreScripts = [
   "src/ui/achievementsUI.js",
   "src/ui/shopUI.js",
   "src/ui/transitionUI.js",
-  "src/ui/runUI.js"
+  "src/ui/runUI.js",
+  "src/ui/tipUI.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -3338,9 +3339,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 68,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: index.html carries 68 <script src> tags (66 game scripts incl. the 12 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 69, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: 68 script tags + styles.css = 69 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 69,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: index.html carries 69 <script src> tags (66 game scripts incl. the 12 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 70, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: 69 script tags + styles.css = 70 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -6534,9 +6535,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var party31 = fs.readFileSync(path.join(rootDir, "src", "engine", "party.js"), "utf8");
 
     // (a) the display renames — top bar + both modal headings (index.html).
-    assert.ok(html31.indexOf('title="Disciplines — Labors &amp; Scars (K)">Disciplines <span class="nav-kbd">K</span>') !== -1,
+    assert.ok(html31.indexOf('data-tip="Disciplines — Labors &amp; Scars (K)">Disciplines <span class="nav-kbd">K</span>') !== -1,
       "E54/D179: the top bar reads Disciplines (K)");
-    assert.ok(html31.indexOf('title="Marks of Alefia — earned marks (T)">Marks <span class="nav-kbd">T</span>') !== -1,
+    assert.ok(html31.indexOf('data-tip="Marks of Alefia — earned marks (T)">Marks <span class="nav-kbd">T</span>') !== -1,
       "E54/D179: the top bar reads Marks (T)");
     assert.ok(html31.indexOf("<h2>Disciplines</h2>") !== -1, "E54/D179: the K modal heading reads Disciplines");
     assert.ok(html31.indexOf("<h2>Marks of Alefia</h2>") !== -1, "E54/D179: the T modal heading reads Marks of Alefia");
@@ -6544,7 +6545,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 69, "E54 + E68 + E69 + E35-L4 layer B: ?v= is 69 (idleSync.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 70, "E54 + E68 + E69 + E35-L4 layer B + tipUI: ?v= is 70 (idleSync.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -7349,7 +7350,59 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 68 script tags / 69 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand -> 31 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    // G9. Gothic tooltips (user instruction 2026-12-18) — the browser's native
+    // title popup (system font + square backdrop) is gone: every tip is a
+    // [data-tip] attribute shown by RPG.UI.TipUI in the boxless gothic face
+    // (#game-tip). Pure placement math is tested headless; the DOM is optional.
+    var T9 = RPG.UI.TipUI;
+    assert.ok(T9 && T9.positionFor, "G9: tipUI.js loads in the sandbox");
+    assert.strictEqual(T9.TIP_ATTR, "data-tip", "G9: the tip text rides data-tip");
+    assert.strictEqual(T9.TIP_ID, "game-tip", "G9: one shared tip node");
+    var under9 = T9.positionFor({ left: 100, top: 20, width: 80, height: 24, bottom: 44 }, 120, 16, 800, 600);
+    assert.strictEqual(under9.left, 140, "G9: the tip is centred under its trigger");
+    assert.strictEqual(under9.top, 52, "G9: the tip sits GAP px under the trigger");
+    assert.strictEqual(under9.flipped, false, "G9: room below keeps the tip under the trigger");
+    var flip9 = T9.positionFor({ left: 100, top: 560, width: 80, height: 24, bottom: 584 }, 120, 16, 800, 600);
+    assert.strictEqual(flip9.flipped, true, "G9: a trigger at the bottom flips the tip above");
+    assert.strictEqual(flip9.top, 536, "G9: the flipped tip sits GAP px above the trigger");
+    var edge9l = T9.positionFor({ left: 0, top: 20, width: 40, height: 24, bottom: 44 }, 120, 16, 800, 600);
+    assert.strictEqual(edge9l.left, 66, "G9: a left-edge trigger clamps the tip inside the viewport");
+    var edge9r = T9.positionFor({ left: 780, top: 20, width: 20, height: 24, bottom: 44 }, 120, 16, 800, 600);
+    assert.strictEqual(edge9r.left, 734, "G9: a right-edge trigger clamps the tip inside the viewport");
+    assert.strictEqual(T9.textFor({ getAttribute: function () { return "  Open Global Bag (B)  "; } }), "Open Global Bag (B)",
+      "G9: textFor trims the data-tip text");
+    assert.strictEqual(T9.textFor(null), "", "G9: textFor tolerates nothing");
+    assert.strictEqual(T9.showFor(null), false, "G9: showFor is a headless no-op");
+    assert.strictEqual(T9.isShown(), false, "G9: nothing is shown before a hover");
+
+    // Wiring: the node, the script tag, and no native title= left in the markup.
+    var html9 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html9.indexOf('id="game-tip"') !== -1, "G9: index.html hosts the one #game-tip node");
+    assert.ok(html9.indexOf('src="src/ui/tipUI.js?v=') !== -1 &&
+      html9.indexOf('src="src/ui/tipUI.js?v=') < html9.indexOf('src="src/main.js?v='),
+      "G9: index.html loads tipUI.js before main.js");
+    assert.strictEqual(html9.indexOf('title="'), -1, "G9: no native title popup is left in index.html");
+    assert.ok((html9.match(/data-tip="/g) || []).length >= 10, "G9: the top bar + run HUD carry data-tip tooltips");
+    ["battleUI.js", "creatorUI.js", "shopUI.js"].forEach(function (f) {
+      var src9 = fs.readFileSync(path.join(rootDir, "src", "ui", f), "utf8");
+      assert.strictEqual(src9.indexOf('title="'), -1, "G9: " + f + " builds data-tip tooltips only");
+    });
+
+    // Styles: the gothic face token, and NO square backdrop on .game-tip.
+    var css9 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(/--font-gothic:\s*"Cinzel"/.test(css9), "G9: styles.css defines the --font-gothic face token");
+    assert.ok(/\.brand h1\s*\{[^}]*var\(--font-gothic\)/.test(css9), "G9: the brand title uses the gothic face");
+    assert.ok(/\.game-tip\s*\{[^}]*font-family:\s*var\(--font-gothic\)/.test(css9),
+      "G9: the tooltip uses the gothic face");
+    assert.ok(!/\.game-tip\s*\{[^}]*background/.test(css9),
+      "G9: the tooltip has NO square backdrop (no background rule)");
+    assert.ok(!/\.game-tip\s*\{[^}]*border/.test(css9),
+      "G9: the tooltip has NO border box");
+    assert.ok(/\.game-tip\.is-on\s*\{[^}]*opacity:\s*1/.test(css9), "G9: .game-tip.is-on shows the tip");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand -> 31 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

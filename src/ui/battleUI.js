@@ -1378,14 +1378,14 @@
       var isActive = ps.activeIds.indexOf(hid) !== -1;
       var isLeader = isActive && leaderId === hid; // D15: Character 1 = leader = activeIds[0]
       var leaderBadge = isLeader
-        ? ' <span class="leader-badge" title="' + (leaderLocked ? "Campaign leader — locked to Character 1" : "Party leader — Character 1 (reassignable)") + '">★ Leader</span>'
+        ? ' <span class="leader-badge" data-tip="' + (leaderLocked ? "Campaign leader — locked to Character 1" : "Party leader — Character 1 (reassignable)") + '">★ Leader</span>'
         : "";
       var toggleDisabled = inCombat || (isLeader && leaderLocked); // a locked leader cannot leave slot 1
       var isSel = self.selectedRosterHeroId === hid;
       // E10b: endgame parties are unlocked, so any active hero can take the
       // Character 1 slot (Party.setLeader moves them to activeIds[0]).
       var makeLeaderHtml = (!inCombat && !leaderLocked && isActive && !isLeader)
-        ? '<button class="toggle-party-btn make-leader-btn" data-set-leader="' + hid + '" title="Make this hero Character 1 (the party leader)">★ Make Leader</button>'
+        ? '<button class="toggle-party-btn make-leader-btn" data-set-leader="' + hid + '" data-tip="Make this hero Character 1 (the party leader)">★ Make Leader</button>'
         : "";
       // E14 (D55/D56): the bust portrait heads every roster row (20x20 crop, x4).
       var bustHtml = RPG.Render && RPG.Render.Portraits ? RPG.Render.Portraits.heroPortraitHtml(h, ps) : "";
@@ -1766,7 +1766,7 @@
       if (st.id === current) active = st;
       return '<button class="toggle-party-btn' + (st.id === current ? " active" : "") + '"' +
         ' data-set-stance="' + escapeHtml(st.id) + '"' + (inCombat ? " disabled" : "") +
-        ' title="' + escapeHtml(st.desc) + '">' + escapeHtml(st.label) + "</button>";
+        ' data-tip="' + escapeHtml(st.desc) + '">' + escapeHtml(st.label) + "</button>";
     }).join("");
     return '<div class="section-label">Battle Stance (auto-battle)</div>' +
       '<div class="mini-pills">' + buttons + "</div>" +

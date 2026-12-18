@@ -218,7 +218,7 @@
               '<div class="shop-desc">' + escapeHtml(blurb) + "</div>" +
             "</div>" +
             '<button class="secondary-btn" data-buy="' + escapeHtml(entry.id) + '"' +
-              (canAfford ? "" : ' disabled title="Not enough gold"') + ">Buy</button>" +
+              (canAfford ? "" : ' disabled data-tip="Not enough gold"') + ">Buy</button>" +
           "</div>";
       });
       html += "</div>";

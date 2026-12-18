@@ -16,6 +16,10 @@
   --danger: #b91c1c;
   /* D87 — the one display / heading face: area title, victory + defeat card headings, modals. */
   --font-display: Georgia, "Times New Roman", serif;
+  /* 2026-12-18 — the gothic inscription face (top-bar brand plate + tooltips): Cinzel where
+     installed, else the Windows gothic-serif fallback Palatino Linotype; --font-display stays
+     the body-facing display token. */
+  --font-gothic: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
 }
 
 * {
@@ -118,7 +122,7 @@ html, body {
 
 .brand h1 {
   margin: 0;
-  font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  font-family: var(--font-gothic);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -4068,4 +4072,47 @@ button.gather-pill:hover {
 .disc-status strong {
   color: var(--text);
   font-weight: 600;
+}
+
+/* =========================================================================
+   Gothic tooltips (user instruction 2026-12-18) — replaces the browser's
+   native title popup. ONE floating node (#game-tip, driven by src/ui/tipUI.js)
+   in the gothic inscription face with NO box: no background, no border, no
+   padding — the text sits straight on the canvas behind a hard ink shadow.
+   ========================================================================= */
+.game-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  max-width: 320px;
+  transform: translateX(-50%);
+  font-family: var(--font-gothic);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #f0deb2;
+  text-shadow:
+    0 0 2px rgba(5, 7, 12, 0.98),
+    0 0 7px rgba(5, 7, 12, 0.92),
+    0 1px 0 #000,
+    0 2px 8px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease-out;
+}
+
+.game-tip.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-tip {
+    transition: none;
+  }
 }

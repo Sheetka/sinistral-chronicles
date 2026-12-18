@@ -139,7 +139,7 @@
       var on = current === opt.id;
       html += '<button type="button" class="creator-swatch' + (on ? " is-on" : "") + '"' +
         ' data-creator-part="' + escapeHtml(groupId) + '" data-creator-id="' + escapeHtml(opt.id) + '"' +
-        ' title="' + escapeHtml(opt.label || opt.id) + '" aria-label="' + escapeHtml(opt.label || opt.id) + '"' +
+        ' data-tip="' + escapeHtml(opt.label || opt.id) + '" aria-label="' + escapeHtml(opt.label || opt.id) + '"' +
         (on ? ' aria-pressed="true"' : ' aria-pressed="false"') +
         ' style="' + swatchStyle(groupId, opt) + '"></button>';
     });

@@ -2,6 +2,21 @@
 
 Open `index.html` in the browser and press **F5**. Tick the lines.
 
+## v0.8.14-alpha.002 — Gothic Inscriptions (tooltip hotfix: gothic font, no square box)
+**Top bar**
+- Hover Bag / Party / Monsters / Disciplines / Map / Marks / Dev → the tooltip is now in the gothic serif (the same face as the "Sinistral Chronicles" title), small spaced capitals, parchment gold with a dark ink shadow.
+- The grey/white browser box behind the tooltip is gone — the words sit straight on the screen with no frame at all.
+- The tooltip appears just under the button and stays inside the window (it flips above near the bottom edge, slides inward at the left/right edges).
+- Move the mouse away or click → it disappears at once; no native browser tooltip shows anywhere any more.
+- The "…" gathering pill and the run HUD Escape button use the same gothic tooltip.
+**Modals**
+- Party modal → hover the ★ Leader badge and ★ Make Leader → same gothic tooltip, no box.
+- Monsters modal → Active Companion → hover the three stance buttons → same gothic tooltip (the stance description in spaced capitals).
+- Endgame creator swatches and the shop's greyed **Buy** button ("Not enough gold") → same gothic tooltip.
+**World · Battle**
+- Should look unchanged (the brand title in the top bar looks exactly the same as before).
+- The version tag in the top bar reads `v0.8.14-alpha.002`.
+
 ## v0.8.14-alpha.001 — Grounded Stone (overworld polish pass 1: water, bridges, haze, grade, camera)
 **World**
 - Walk the whole starting island → the sea is no longer flat blue squares: it gets darker away from the shore, with small stepped ripples sliding across it and a thin light foam line where the water touches the land.
