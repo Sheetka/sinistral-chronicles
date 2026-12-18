@@ -12,8 +12,9 @@
   // meta.lifeSkills is read for the gatherer goal (it lives in the save envelope, not the party).
 
   // E52 — revives (Tether Pull), campfires (the floor 3/6/9 pause), flawlessFloors (no hero down).
+  // E57 — weakHits (a hero hit an elemental weakness), absorbSeen (a foe swallowed an element).
   var COUNTERS = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "heroesCreated",
-    "revives", "campfires", "flawlessFloors"];
+    "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen"];
 
   function rows() {
     var t = RPG.Data && RPG.Data.ACHIEVEMENTS;
@@ -47,6 +48,8 @@
       revives: 0,
       campfires: 0,
       flawlessFloors: 0,
+      weakHits: 0,
+      absorbSeen: 0,
       speciesKilled: {},
       areasVisited: []
     };
@@ -164,6 +167,8 @@
       case "revives": return stats.revives;
       case "campfires": return stats.campfires;
       case "flawlessFloors": return stats.flawlessFloors;
+      case "weakHits": return stats.weakHits;
+      case "absorbSeen": return stats.absorbSeen;
       case "species": return Object.keys(stats.speciesKilled).length;
       case "areas": return stats.areasVisited.length;
       case "gearOwned": return (partyState && Array.isArray(partyState.inventory)) ? partyState.inventory.length : 0;

@@ -60,6 +60,8 @@
         stats: stats,
         weaknesses: (tmpl.weaknesses || []).slice(),
         resistances: (tmpl.resistances || []).slice(),
+        immunities: (tmpl.immunities || []).slice(),
+        absorbs: (tmpl.absorbs || []).slice(),
         statuses: {},
         guarding: false,
         alive: true
@@ -97,6 +99,8 @@
           stats: mStats,
           weaknesses: (mSpecies.weaknesses || []).slice(),
           resistances: (mSpecies.resistances || []).slice(),
+          immunities: (mSpecies.immunities || []).slice(),
+          absorbs: (mSpecies.absorbs || []).slice(),
           skills: mSkillIds,
           skillChance: 0,
           stance: RPG.Engine.Party.getCompanionStance ? RPG.Engine.Party.getCompanionStance(companion) : "aggressive",
@@ -164,6 +168,8 @@
         },
         weaknesses: tmpl.weaknesses.slice(),
         resistances: tmpl.resistances.slice(),
+        immunities: (tmpl.immunities || []).slice(),
+        absorbs: (tmpl.absorbs || []).slice(),
         skills: (tmpl.skills || []).slice(),
         skillChance: tmpl.skillChance || 0.35,
         statuses: {},
@@ -768,6 +774,35 @@
     }
 
     var result = RPG.Engine.Formulas.calculateDamage(attacker, target, opts);
+    var AchvAff = RPG.Engine.Achievements;
+    var hitEl = opts.element || "physical";
+    var hitElDef = RPG.Data.ELEMENTS && RPG.Data.ELEMENTS[hitEl];
+    var hitElName = (hitElDef && hitElDef.name) || hitEl;
+
+    // E57 — the immune tier (0.0x): the element simply does nothing to this target.
+    if (result.affinity === "immune") {
+      this._addLog(target.name + " is immune to " + hitElName + " — no damage.", "status");
+      events.push({
+        type: "float_text", targetId: target.id, text: "IMMUNE",
+        subtext: hitElName + " has no hold", color: "#94a3b8"
+      });
+      return 0;
+    }
+
+    // E57 — the absorb tier (-0.5x): the hit is swallowed and heals the target instead.
+    if (result.affinity === "absorb") {
+      var absorbed = result.absorbed || 0;
+      target.hp = Math.min(target.maxHp, target.hp + absorbed);
+      this._addLog(target.name + " absorbs the " + hitElName + " — heals " + absorbed + " HP.", "status");
+      events.push({
+        type: "float_text", targetId: target.id, text: "ABSORB",
+        subtext: "+" + absorbed + " HP", color: "#a3e635"
+      });
+      // E57 (D151 scan): the first absorb witnessed unlocks The Devourer.
+      if (AchvAff) AchvAff.bump(this.partyState, "absorbSeen", 1);
+      return 0;
+    }
+
     target.hp = Math.max(0, target.hp - result.amount);
 
     var tag = "";
@@ -806,6 +841,8 @@
     // Bonus IP for attacker hitting an elemental weakness
     if (attacker.side === "hero" && result.affinity === "weak") {
       attacker.ip = RPG.Engine.Formulas.clamp(attacker.ip + 10, 0, attacker.maxIp);
+      // E57 (D151 scan): the first weakness hit unlocks Weak Point.
+      if (AchvAff) AchvAff.bump(this.partyState, "weakHits", 1);
     }
 
     if (target.hp <= 0) {

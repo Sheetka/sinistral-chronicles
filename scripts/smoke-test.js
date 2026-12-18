@@ -4042,20 +4042,21 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // E4/E5 (D151 scan): the table grew from 16 to 20 with the four Phenomenon goals
     // (rift_walker, deep_descent, azure_hoard, phenomenon_champion); E10b added two more
     // (forged_hero, hero_maker) on the new heroesCreated counter; E52 added three more
-    // (tether_mended, campfire_embers, unbroken_floor).
-    assert.ok(Array.isArray(Data22) && Data22.length === 25, "E36/D151 + E4/E5 + E10b + E52: the list is 25 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire), got " + (Data22 && Data22.length));
+    // (tether_mended, campfire_embers, unbroken_floor); E57 added two more on the
+    // affinity chart (weak_point, the_devourer).
+    assert.ok(Array.isArray(Data22) && Data22.length === 27, "E36/D151 + E4/E5 + E10b + E52 + E57: the list is 27 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity), got " + (Data22 && Data22.length));
     var ids22 = Data22.map(function (r) { return r.id; });
-    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 25, "E36: every achievement id is unique");
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 27, "E36: every achievement id is unique");
     var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax",
       "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest", "heroesCreated",
-      "revives", "campfires", "flawlessFloors"];
+      "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen"];
     Data22.forEach(function (r) {
       assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
       assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
       assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
     });
-    assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 5, "E36/D152 + E4/E5 + E52: 5 secret goals (2 original + azure_hoard + phenomenon_champion + campfire_embers)");
-    assert.strictEqual(Achv22.total(), 25, "E36 + E4/E5 + E10b + E52: total() reports 25 rows");
+    assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 6, "E36/D152 + E4/E5 + E52 + E57: 6 secret goals (2 original + azure_hoard + phenomenon_champion + campfire_embers + the_devourer)");
+    assert.strictEqual(Achv22.total(), 27, "E36 + E4/E5 + E10b + E52 + E57: total() reports 27 rows");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E36/D151: SAVE_SCHEMA is 3 (stats + achievements joined the envelope)");
     var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
     assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
@@ -4122,7 +4123,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // snapshot + secret masking: the Trophies window's view model (D152).
     goldParty22.stats.playtime = 125;
     var snap22 = Achv22.snapshot(goldParty22, meta22);
-    assert.strictEqual(snap22.rows.length, 25, "E36 + E4/E5 + E10b + E52: snapshot lists every row (25)");
+    assert.strictEqual(snap22.rows.length, 27, "E36 + E4/E5 + E10b + E52 + E57: snapshot lists every row (27)");
     assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
     var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
     assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
@@ -4268,9 +4269,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
-    assert.strictEqual(model22.total, 25, "E36 + E4/E5 + E10b + E52: the Trophies window renders a 25 row view model");
+    assert.strictEqual(model22.total, 27, "E36 + E4/E5 + E10b + E52 + E57: the Trophies window renders a 27 row view model");
     assert.ok(body22.innerHTML.indexOf("Trophies of Alefia") !== -1, "E36: the body carries the window title");
-    assert.ok(body22.innerHTML.indexOf(" of 25 unlocked") !== -1, "E36 + E4/E5 + E10b + E52: the header shows the unlocked count (of 25)");
+    assert.ok(body22.innerHTML.indexOf(" of 27 unlocked") !== -1, "E36 + E4/E5 + E10b + E52 + E57: the header shows the unlocked count (of 27)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -5701,7 +5702,207 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    // 29. E57 "Affinity Code" — the 10-element affinity chart (GENERAL_BIBLE §4.1 / §5.7):
+    // the 3 new elements, the immune / absorb tiers, the six hero backstory weaknesses
+    // (both hero files), the blight reclassification, the monster matrix + the 3 new
+    // statuses, wired through battleEngine and the 2 new Trophies (D151 scan). Data +
+    // formulas only; SAVE_SCHEMA stays 3.
+    var P29 = RPG.Engine.Party;
+    var B29 = RPG.Engine.BattleEngine;
+    var Achv29 = RPG.Engine.Achievements;
+    var F29 = RPG.Engine.Formulas;
+    // (a) the 10 elements + the 5 affinity tiers.
+    ["physical", "ballistic", "fire", "ice", "lightning", "water", "earth", "blight", "holy", "phantom"].forEach(function (id) {
+      var e29 = RPG.Data.ELEMENTS[id];
+      assert.ok(e29, "E57/F-02: element '" + id + "' ships in ELEMENTS");
+      assert.ok(e29.name && e29.short && e29.color && e29.bg, "E57: element '" + id + "' carries name / short / colour tokens");
+    });
+    assert.strictEqual(Object.keys(RPG.Data.ELEMENTS).length, 10, "E57/D178: the chart is exactly 10 elements (7 -> 10)");
+    assert.strictEqual(RPG.Data.ELEMENTS.ballistic.short, "BAL", "E57: ballistic is BAL");
+    assert.strictEqual(RPG.Data.ELEMENTS.earth.short, "ERT", "E57: earth is ERT");
+    assert.strictEqual(RPG.Data.ELEMENTS.blight.short, "BLT", "E57: blight is BLT");
+    var M29 = RPG.Data.ELEMENT_MULTIPLIERS;
+    assert.strictEqual(M29.weak, 1.5, "E57: weak stays 1.5x");
+    assert.strictEqual(M29.normal, 1.0, "E57: normal stays 1.0x");
+    assert.strictEqual(M29.resist, 0.5, "E57: resist stays 0.5x");
+    assert.strictEqual(M29.immune, 0.0, "E57: the immune tier is 0.0x");
+    assert.strictEqual(M29.absorb, -0.5, "E57: the absorb tier is -0.5x");
+
+    // (b) the hero backstory weaknesses — heroes.js AND characterParts.js carry the same six rows.
+    var heroAff29 = {
+      kael: { weak: ["phantom"], resist: ["fire"], arch: "sword_shield" },
+      lyra: { weak: ["ballistic"], resist: ["ice", "phantom"], arch: "staff_mage" },
+      torin: { weak: ["lightning"], resist: ["physical", "earth"], arch: "heavy_blade" },
+      vesper: { weak: ["fire"], resist: ["lightning", "blight"], arch: "dual_dagger" },
+      soren: { weak: ["blight"], resist: ["ice", "earth"], arch: "archer" },
+      bram: { weak: ["water"], resist: ["fire", "ballistic"], arch: "spear_knight" }
+    };
+    var archToHero29 = {};
+    Object.keys(heroAff29).forEach(function (id) {
+      var row29 = heroAff29[id];
+      archToHero29[row29.arch] = id;
+      var h29 = RPG.Data.HEROES[id];
+      assert.ok(h29, "E57: hero " + id + " exists");
+      assert.strictEqual(JSON.stringify(h29.weaknesses), JSON.stringify(row29.weak), "E57/F-03: " + id + " carries its backstory weakness (§4.1)");
+      assert.strictEqual(JSON.stringify(h29.resistances), JSON.stringify(row29.resist), "E57/F-03: " + id + " carries its backstory resistances (§4.1)");
+      assert.strictEqual(h29.resistances.indexOf("holy"), -1, "E57/F-01: " + id + " never resists holy (soren's dead holy resist is gone)");
+      assert.ok(RPG.Data.ELEMENTS[h29.weaknesses[0]], "E57: " + id + "'s weakness is a real element id");
+    });
+    var archs29 = RPG.Data.CHARACTER_PARTS.archetypes;
+    assert.strictEqual(archs29.length, 6, "E57: characterParts.js still carries the 6 archetypes");
+    archs29.forEach(function (a29) {
+      var hid29 = archToHero29[a29.id];
+      assert.ok(hid29, "E57: archetype " + a29.id + " maps to a lore hero");
+      assert.strictEqual(JSON.stringify(a29.weaknesses), JSON.stringify(heroAff29[hid29].weak), "E57/F-03: characterParts " + a29.id + " mirrors " + hid29 + "'s weakness (the two-file trap)");
+      assert.strictEqual(JSON.stringify(a29.resistances), JSON.stringify(heroAff29[hid29].resist), "E57/F-03: characterParts " + a29.id + " mirrors " + hid29 + "'s resistances");
+    });
+    // (c) the affinity reader: immune -> absorb -> weak -> resist -> normal; holy stays unresistable.
+    var tgt29 = { weaknesses: ["fire"], resistances: ["ice"], immunities: ["water"], absorbs: ["blight"] };
+    assert.strictEqual(F29.getElementAffinity(tgt29, "water").type, "immune", "E57: immunities resolve before everything else");
+    assert.strictEqual(F29.getElementAffinity(tgt29, "water").multiplier, 0.0, "E57: the immune multiplier is 0.0");
+    assert.strictEqual(F29.getElementAffinity(tgt29, "blight").type, "absorb", "E57: absorbs resolve before weak / resist");
+    assert.strictEqual(F29.getElementAffinity(tgt29, "blight").multiplier, -0.5, "E57: the absorb multiplier is -0.5");
+    assert.strictEqual(F29.getElementAffinity(tgt29, "fire").type, "weak", "E57: weaknesses stay 1.5x");
+    assert.strictEqual(F29.getElementAffinity(tgt29, "ice").type, "resist", "E57: resistances stay 0.5x");
+    assert.strictEqual(F29.getElementAffinity(tgt29, "earth").type, "normal", "E57: an unlisted element is normal");
+    var holyTgt29 = { weaknesses: [], resistances: ["holy"], immunities: ["holy"], absorbs: ["holy"] };
+    assert.strictEqual(F29.getElementAffinity(holyTgt29, "holy").type, "normal", "E57/F-01: holy ignores resistances, immunities and absorbs");
+    assert.strictEqual(F29.getElementAffinity({ weaknesses: ["holy"] }, "holy").type, "weak", "E57: holy still lands a weakness where one is listed");
+
+    // (d) calculateDamage resolves the two new tiers before the roll.
+    var atk29 = { stats: { atk: 40, mag: 40 }, statuses: {} };
+    var immTarget29 = { stats: { def: 10, mag: 10 }, statuses: {}, weaknesses: [], resistances: [], immunities: ["blight"] };
+    var immRes29 = F29.calculateDamage(atk29, immTarget29, { element: "blight", power: 1.2 });
+    assert.strictEqual(immRes29.amount, 0, "E57: an immune hit deals 0 damage");
+    assert.strictEqual(immRes29.affinity, "immune", "E57: calculateDamage reports the immune affinity");
+    var absTarget29 = { stats: { def: 10, mag: 10 }, statuses: {}, weaknesses: [], resistances: [], absorbs: ["fire"] };
+    var absRes29 = F29.calculateDamage(atk29, absTarget29, { element: "fire", power: 1.2 });
+    assert.strictEqual(absRes29.amount, 0, "E57: an absorbed hit deals 0 damage");
+    assert.strictEqual(absRes29.affinity, "absorb", "E57: calculateDamage reports the absorb affinity");
+    assert.ok(absRes29.absorbed > 0, "E57: an absorbed hit carries the heal amount the engine applies");
+
+    // (e) the blight reclassification (F-02).
+    ["toxic_mist", "ip_venom_fang", "monster_acid_spit", "monster_plague_burst", "enemy_acid_spit", "enemy_dark_flare"].forEach(function (skId) {
+      var sk29 = RPG.Data.SKILLS[skId];
+      assert.ok(sk29, "E57: skill " + skId + " exists");
+      assert.strictEqual(sk29.element, "blight", "E57/F-02: " + skId + " is reclassified to blight");
+    });
+    // (f) the monster affinity matrix (§5.7) + the enemy mirror.
+    var mono29 = RPG.Data.MONSTERS;
+    var matrix29 = {
+      blighted_carrion: { element: "blight", elements: ["blight"], weak: ["fire", "holy"], resist: ["blight", "water"] },
+      skeletal_revenant: { element: "physical", elements: ["physical", "blight"], weak: ["holy", "lightning"], resist: ["ballistic"] },
+      blightwing_wraith: { element: "lightning", elements: ["lightning", "phantom"], weak: ["ice", "ballistic"], resist: ["lightning", "earth"] },
+      ossuary_behemoth: { element: "ice", elements: ["ice", "earth"], weak: ["fire", "lightning"], resist: ["physical", "ice"], immune: ["blight"] },
+      hollow_sovereign: { element: "blight", elements: ["blight", "lightning"], weak: ["holy", "ice"], resist: ["fire", "physical"], absorb: ["blight"] }
+    };
+    Object.keys(matrix29).forEach(function (mid29) {
+      var sp29 = mono29[mid29];
+      var row29 = matrix29[mid29];
+      assert.strictEqual(sp29.element, row29.element, "E57: " + mid29 + " primary element is " + row29.element);
+      assert.strictEqual(JSON.stringify(sp29.elements), JSON.stringify(row29.elements), "E57: " + mid29 + " element list");
+      assert.strictEqual(JSON.stringify(sp29.weaknesses), JSON.stringify(row29.weak), "E57: " + mid29 + " weaknesses");
+      assert.strictEqual(JSON.stringify(sp29.resistances), JSON.stringify(row29.resist), "E57: " + mid29 + " resistances");
+      assert.strictEqual(JSON.stringify(sp29.immunities || []), JSON.stringify(row29.immune || []), "E57: " + mid29 + " immunities");
+      assert.strictEqual(JSON.stringify(sp29.absorbs || []), JSON.stringify(row29.absorb || []), "E57: " + mid29 + " absorbs");
+    });
+    assert.strictEqual(JSON.stringify(mono29.wayay.weaknesses), '["lightning"]', "E57: Wayay's chart row is unchanged");
+    assert.strictEqual(JSON.stringify(mono29.wayay.resistances), '["physical","ice"]', "E57: Wayay still resists physical + ice");
+    Object.keys(RPG.Data.ENEMIES).forEach(function (eid29) {
+      var en29 = RPG.Data.ENEMIES[eid29];
+      var sp29b = mono29[en29.monsterId];
+      assert.ok(sp29b, "E57: enemy " + eid29 + " has a species");
+      assert.strictEqual(JSON.stringify(en29.weaknesses), JSON.stringify(sp29b.weaknesses), "E57: enemy " + eid29 + " mirrors its species weaknesses");
+      assert.strictEqual(JSON.stringify(en29.resistances), JSON.stringify(sp29b.resistances), "E57: enemy " + eid29 + " mirrors its species resistances");
+      assert.strictEqual(JSON.stringify(en29.immunities || []), JSON.stringify(sp29b.immunities || []), "E57: enemy " + eid29 + " mirrors its species immunities");
+      assert.strictEqual(JSON.stringify(en29.absorbs || []), JSON.stringify(sp29b.absorbs || []), "E57: enemy " + eid29 + " mirrors its species absorbs");
+    });
+
+    // (g) the 3 new statuses (F-13) — data only, the 5 live rows untouched.
+    ["poison", "stun", "atk_up", "def_up", "phased"].forEach(function (s29) {
+      assert.ok(RPG.Data.STATUSES[s29], "E57: live status " + s29 + " is untouched");
+    });
+    ["tether_fray", "rot", "audited"].forEach(function (s29) {
+      var st29 = RPG.Data.STATUSES[s29];
+      assert.ok(st29 && st29.name && st29.short && st29.color && st29.bg && st29.description && st29.defaultTurns > 0 && st29.type === "debuff",
+        "E57/F-13: status " + s29 + " ships as a full debuff row");
+    });
+    assert.strictEqual(RPG.Data.STATUSES.tether_fray.short, "FRY", "E57: Tether Fray is FRY");
+    assert.strictEqual(RPG.Data.STATUSES.rot.short, "ROT", "E57: Rot is ROT");
+    assert.strictEqual(RPG.Data.STATUSES.audited.short, "AUD", "E57: Audited is AUD");
+    assert.ok(/25%/.test(RPG.Data.STATUSES.tether_fray.description) && /phantom/.test(RPG.Data.STATUSES.tether_fray.description) && /IP/.test(RPG.Data.STATUSES.tether_fray.description),
+      "E57: Tether Fray reads +25 % phantom/holy taken, +30 % IP gain");
+    assert.ok(/50%/.test(RPG.Data.STATUSES.rot.description) && /healing/i.test(RPG.Data.STATUSES.rot.description), "E57: Rot reads -50 % healing received");
+    assert.ok(/25%/.test(RPG.Data.STATUSES.audited.description) && /ballistic/.test(RPG.Data.STATUSES.audited.description), "E57: Audited reads +25 % ballistic/physical taken");
+    assert.strictEqual(Object.keys(RPG.Data.STATUSES).length, 8, "E57: the status pool is 5 live + 3 new");
+    // (h) the battle engine: immune deals 0, absorb heals, both counters reach the Trophies.
+    var bImm29 = new B29(P29.createInitialPartyState(), RPG.Data.ENCOUNTERS[1]);
+    var behemoth29 = bImm29.getEnemies().filter(function (u) { return u.enemyId === "frost_golem"; })[0];
+    assert.ok(behemoth29, "E57: the Frozen Ossuary carries the Calcified Choir (Ossuary Behemoth)");
+    assert.strictEqual(behemoth29.immunities.indexOf("blight") !== -1, true, "E57: the immune showcase unit carries immunities[]");
+    var hpBefore29 = behemoth29.hp;
+    var immEvs29 = [];
+    var immDealt29 = bImm29._applyAttackHit(bImm29.getHeroes()[0], behemoth29, { stat: "mag", power: 1.0, element: "blight" }, immEvs29);
+    assert.strictEqual(immDealt29, 0, "E57: the immune hit deals nothing");
+    assert.strictEqual(behemoth29.hp, hpBefore29, "E57: an immune target keeps every HP");
+    assert.ok(bImm29.log.some(function (l) { return /immune/i.test(typeof l === "string" ? l : (l && l.text) || ""); }), "E57: the battle log names the immunity");
+    assert.ok(immEvs29.some(function (ev) { return ev.type === "float_text" && ev.text === "IMMUNE"; }), "E57: an IMMUNE float text is pushed");
+    assert.ok(!immEvs29.some(function (ev) { return ev.type === "damage"; }), "E57: an immune hit never emits a damage event");
+    assert.strictEqual(bImm29.partyState.stats.absorbSeen, 0, "E57: immunity is not an absorb (no Devourer credit)");
+
+    var pAbs29 = P29.createInitialPartyState();
+    var bAbs29 = new B29(pAbs29, RPG.Data.ENCOUNTERS[2]);
+    var boss29 = bAbs29.getEnemies().filter(function (u) { return u.enemyId === "sinistral_warden"; })[0];
+    assert.ok(boss29, "E57: the Hollow Sovereign (False Demiurge) is in the throne encounter");
+    assert.strictEqual(boss29.absorbs.indexOf("blight") !== -1, true, "E57: the absorb showcase unit carries absorbs[]");
+    boss29.hp = Math.floor(boss29.maxHp / 2);
+    var bossHp29 = boss29.hp;
+    var absEvs29 = [];
+    var absDealt29 = bAbs29._applyAttackHit(bAbs29.getHeroes()[0], boss29, { stat: "mag", power: 1.0, element: "blight" }, absEvs29);
+    assert.strictEqual(absDealt29, 0, "E57: the absorbed hit deals nothing");
+    assert.ok(boss29.hp > bossHp29, "E57: an absorb heals its target instead");
+    assert.ok(boss29.hp <= boss29.maxHp, "E57: the absorb heal clamps at max HP");
+    assert.ok(absEvs29.some(function (ev) { return ev.type === "float_text" && ev.text === "ABSORB"; }), "E57: an ABSORB float text is pushed");
+    assert.strictEqual(pAbs29.stats.absorbSeen, 1, "E57/D151 scan: a witnessed absorb bumps the absorbSeen counter");
+
+    // the weakness hit: a hero fire hit on the Blighted Carrion (weak to fire + holy).
+    var pWeak29 = P29.createInitialPartyState();
+    var bWeak29 = new B29(pWeak29, RPG.Data.ENCOUNTERS[0]);
+    var slime29 = bWeak29.getEnemies().filter(function (u) { return u.enemyId === "emerald_slime"; })[0];
+    var slimeHp29 = slime29.hp;
+    bWeak29._applyAttackHit(bWeak29.getHeroes()[0], slime29, { stat: "mag", power: 1.0, element: "fire" }, []);
+    assert.ok(slime29.hp < slimeHp29, "E57: the fire weakness hits for real damage");
+    assert.strictEqual(pWeak29.stats.weakHits, 1, "E57/D151 scan: a hero weakness hit bumps the weakHits counter");
+
+    // (i) the 2 new Trophies (D151) — counters, goals, unlock + 1 point each (D150).
+    assert.strictEqual(Achv29.defaultStats().weakHits, 0, "E57: weakHits defaults to 0");
+    assert.strictEqual(Achv29.defaultStats().absorbSeen, 0, "E57: absorbSeen defaults to 0");
+    var oldStats29 = Achv29.normalizeStats({ kills: 4 });
+    assert.strictEqual(oldStats29.weakHits, 0, "E57: an old save's stats rehydrate weakHits to 0");
+    assert.strictEqual(oldStats29.absorbSeen, 0, "E57: an old save's stats rehydrate absorbSeen to 0");
+    var goalIds29 = RPG.Data.ACHIEVEMENTS.map(function (r) { return r.id; });
+    ["weak_point", "the_devourer"].forEach(function (id29) {
+      assert.ok(goalIds29.indexOf(id29) !== -1, "E57/D151 scan: " + id29 + " ships in the goal table");
+    });
+    var pAch29 = P29.createInitialPartyState();
+    assert.strictEqual(Achv29.collect(pAch29, {}).length, 0, "E57: the two new goals never unlock for free");
+    var freshWeak29 = Achv29.collect(pWeak29, {});
+    assert.ok(freshWeak29.some(function (r) { return r.id === "weak_point"; }), "E57: the first weakness hit unlocks Weak Point");
+    var freshAbs29 = Achv29.collect(pAbs29, {});
+    assert.ok(freshAbs29.some(function (r) { return r.id === "the_devourer"; }), "E57: the first absorbed hit unlocks The Devourer");
+    assert.ok(freshAbs29.every(function (r) { return r.id !== "weak_point"; }), "E57: a witnessed absorb never credits Weak Point");
+    assert.strictEqual(Achv29.points(pWeak29), 1, "E57/D150: Weak Point is exactly 1 skill-tree point");
+    assert.strictEqual(Achv29.valueFor("weakHits", pWeak29, {}), 1, "E57: valueFor reads the live weakHits counter");
+    assert.strictEqual(Achv29.valueFor("absorbSeen", pAbs29, {}), 1, "E57: valueFor reads the live absorbSeen counter");
+    var dev29 = RPG.Data.getAchievement("the_devourer");
+    assert.strictEqual(dev29.secret, true, "E57/D152: The Devourer is a secret row");
+    var snap29 = Achv29.snapshot(pAch29, {});
+    assert.strictEqual(snap29.total, 27, "E57: the snapshot reports 27 goals");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E57: SAVE_SCHEMA stays 3 (the two new counters default defensively)");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

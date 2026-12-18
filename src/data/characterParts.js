@@ -76,7 +76,7 @@
         defaultGear: { weapon: "flame_brand", armor: "knights_plate", accessory: "lion_crest" },
         baseStats: { maxHp: 128, maxMp: 32, atk: 24, def: 16, mag: 16, agi: 16 },
         growth: { maxHp: 18, maxMp: 5, atk: 4, def: 3, mag: 3, agi: 2 },
-        weaknesses: [],
+        weaknesses: ["phantom"],
         resistances: ["fire"],
         learnset: [
           { level: 1, skillId: "spark_bolt" },
@@ -92,8 +92,8 @@
         defaultGear: { weapon: "storm_staff", armor: "crimson_robe", accessory: "silver_charm" },
         baseStats: { maxHp: 102, maxMp: 54, atk: 14, def: 12, mag: 29, agi: 18 },
         growth: { maxHp: 13, maxMp: 9, atk: 2, def: 2, mag: 5, agi: 3 },
-        weaknesses: [],
-        resistances: ["ice"],
+        weaknesses: ["ballistic"],
+        resistances: ["ice", "phantom"],
         learnset: [
           { level: 1, skillId: "frost_lance" },
           { level: 1, skillId: "volt_arc" },
@@ -110,8 +110,8 @@
         defaultGear: { weapon: "glacier_blade", armor: "glacial_mail", accessory: null },
         baseStats: { maxHp: 152, maxMp: 18, atk: 30, def: 20, mag: 10, agi: 12 },
         growth: { maxHp: 24, maxMp: 3, atk: 5, def: 4, mag: 1, agi: 2 },
-        weaknesses: [],
-        resistances: ["physical"],
+        weaknesses: ["lightning"],
+        resistances: ["physical", "earth"],
         learnset: [
           { level: 1, skillId: "valor_hymn" },
           { level: 3, skillId: "iron_chant" }
@@ -125,8 +125,8 @@
         defaultGear: { weapon: "viper_dagger", armor: "ranger_vest", accessory: "volt_ring" },
         baseStats: { maxHp: 110, maxMp: 42, atk: 20, def: 13, mag: 22, agi: 24 },
         growth: { maxHp: 14, maxMp: 7, atk: 3, def: 2, mag: 4, agi: 4 },
-        weaknesses: [],
-        resistances: ["lightning"],
+        weaknesses: ["fire"],
+        resistances: ["lightning", "blight"],
         learnset: [
           { level: 1, skillId: "toxic_mist" },
           { level: 1, skillId: "mend" },
@@ -142,8 +142,8 @@
         defaultGear: { weapon: "hunters_bow", armor: null, accessory: null },
         baseStats: { maxHp: 106, maxMp: 48, atk: 21, def: 13, mag: 25, agi: 23 },
         growth: { maxHp: 14, maxMp: 8, atk: 3, def: 2, mag: 4, agi: 4 },
-        weaknesses: [],
-        resistances: ["ice", "holy"],
+        weaknesses: ["blight"],
+        resistances: ["ice", "earth"],
         learnset: [
           { level: 1, skillId: "blizzard" },
           { level: 1, skillId: "sanctuary" },
@@ -158,8 +158,8 @@
         defaultGear: { weapon: "sunlit_spear", armor: null, accessory: null },
         baseStats: { maxHp: 160, maxMp: 16, atk: 31, def: 22, mag: 9, agi: 11 },
         growth: { maxHp: 25, maxMp: 2, atk: 5, def: 4, mag: 1, agi: 1 },
-        weaknesses: [],
-        resistances: ["fire"],
+        weaknesses: ["water"],
+        resistances: ["fire", "ballistic"],
         learnset: [
           { level: 1, skillId: "valor_hymn" }
         ]

@@ -12,20 +12,31 @@
     return min + RPG.Rand.next() * (max - min);
   }
 
+  // E57 — the 10-element affinity chart (GENERAL_BIBLE §5.7). Reads the target's lists
+  // in tier order: immunities (0.0) → absorbs (-0.5) → weaknesses (1.5) → resistances (0.5)
+  // → normal (1.0). `holy` stays universally unresistable: it only ever checks the
+  // weakness list, so immunities / absorbs / resistances never touch it.
   function getElementAffinity(target, element) {
+    var mult = RPG.Data.ELEMENT_MULTIPLIERS || {};
     if (!element || element === "holy") {
       if (target.weaknesses && target.weaknesses.indexOf(element) !== -1) {
-        return { type: "weak", multiplier: RPG.Data.ELEMENT_MULTIPLIERS.weak };
+        return { type: "weak", multiplier: mult.weak || 1.5 };
       }
-      return { type: "normal", multiplier: 1.0 };
+      return { type: "normal", multiplier: mult.normal || 1.0 };
+    }
+    if (target.immunities && target.immunities.indexOf(element) !== -1) {
+      return { type: "immune", multiplier: mult.immune || 0.0 };
+    }
+    if (target.absorbs && target.absorbs.indexOf(element) !== -1) {
+      return { type: "absorb", multiplier: mult.absorb || -0.5 };
     }
     if (target.weaknesses && target.weaknesses.indexOf(element) !== -1) {
-      return { type: "weak", multiplier: RPG.Data.ELEMENT_MULTIPLIERS.weak };
+      return { type: "weak", multiplier: mult.weak || 1.5 };
     }
     if (target.resistances && target.resistances.indexOf(element) !== -1) {
-      return { type: "resist", multiplier: RPG.Data.ELEMENT_MULTIPLIERS.resist };
+      return { type: "resist", multiplier: mult.resist || 0.5 };
     }
-    return { type: "normal", multiplier: 1.0 };
+    return { type: "normal", multiplier: mult.normal || 1.0 };
   }
 
   function calculateDamage(attacker, target, opts) {
@@ -61,6 +72,16 @@
     }
 
     var affinity = getElementAffinity(target, element);
+    // E57: the two new tiers resolve before the damage roll — an immune hit deals
+    // nothing (amount 0) and an absorb hit heals the target for |multiplier| x raw
+    // (amount 0, `absorbed` carries the heal the battle engine applies).
+    if (affinity.type === "immune") {
+      return { amount: 0, affinity: "immune", isCrit: false, absorbed: 0 };
+    }
+    if (affinity.type === "absorb") {
+      var absorbed = Math.max(1, Math.round(raw * Math.abs(affinity.multiplier)));
+      return { amount: 0, affinity: "absorb", isCrit: false, absorbed: absorbed };
+    }
     raw *= affinity.multiplier;
 
     var isCrit = false;

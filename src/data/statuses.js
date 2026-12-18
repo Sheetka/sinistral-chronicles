@@ -51,6 +51,39 @@
       color: "#c084fc",
       bg: "#4c1d95",
       description: "Half-shifted into the noumenal: direct damage taken is reduced by 50%."
+    },
+    // E57 (F-13) — the three lore statuses join the pool with the 10-element chart
+    // (GENERAL_BIBLE §5.7). Data only: the battle-engine consumers of tether_fray /
+    // rot / audited land with E53 / E40.
+    tether_fray: {
+      id: "tether_fray",
+      name: "Tether Fray",
+      short: "FRY",
+      type: "debuff",
+      defaultTurns: 3,
+      color: "#c084fc",
+      bg: "#4c1d95",
+      description: "Unanchored: takes 25% more phantom and holy damage and gains 30% more IP."
+    },
+    rot: {
+      id: "rot",
+      name: "Rot",
+      short: "ROT",
+      type: "debuff",
+      defaultTurns: 3,
+      color: "#a3e635",
+      bg: "#365314",
+      description: "Blighted: healing received is reduced by 50%."
+    },
+    audited: {
+      id: "audited",
+      name: "Audited",
+      short: "AUD",
+      type: "debuff",
+      defaultTurns: 3,
+      color: "#e7c26b",
+      bg: "#4a3416",
+      description: "Foundry target-lock: takes 25% more ballistic and physical damage."
     }
   };
 })((window.RPG = window.RPG || {}));

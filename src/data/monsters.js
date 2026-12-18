@@ -8,9 +8,10 @@
   // Species fields:
   //   id, name, role, title        — identity shown in the Monsters modal / battle UI
   //   spriteKey                    — battle sprite key (a matching *_back view is auto-derived)
-  //   element / elements           — primary element + full element list (labels only for now)
+  //   element / elements           — primary element + full element list (E57: the 10-element chart)
   //   baseStats / growth           — Lv 1 stats and per-level gains
   //   weaknesses / resistances     — element ids used by Formulas.getElementAffinity
+  //   immunities / absorbs         — E57 optional tiers (0.0x / -0.5x), read before weak / resist
   //   learnset                     — [{ level, skillId }] of kind:"magic" moves
   //   ability                      — { id, name, description } passive hook (optional)
   //   catchRate                    — base catch chance at full HP (0 = not catchable)
@@ -89,12 +90,12 @@
       role: "Blight",
       title: "Rotting Mire-Slime",
       spriteKey: "enemy_slime",
-      element: "physical",
-      elements: ["physical"],
+      element: "blight",
+      elements: ["blight"],
       baseStats: { maxHp: 96, maxMp: 18, atk: 20, def: 11, mag: 16, agi: 12 },
       growth: { maxHp: 16, maxMp: 3, atk: 3.4, def: 2.4, mag: 3, agi: 2 },
-      weaknesses: ["fire"],
-      resistances: ["ice"],
+      weaknesses: ["fire", "holy"],
+      resistances: ["blight", "water"],
       learnset: [
         { level: 1, skillId: "monster_acid_spit" },
         { level: 1, skillId: "monster_rot_bite" },
@@ -113,11 +114,11 @@
       title: "Restless Bone-Bound",
       spriteKey: "enemy_goblin",
       element: "physical",
-      elements: ["physical"],
+      elements: ["physical", "blight"],
       baseStats: { maxHp: 100, maxMp: 16, atk: 22, def: 12, mag: 11, agi: 15 },
       growth: { maxHp: 17, maxMp: 2, atk: 3.6, def: 2.6, mag: 2, agi: 2.8 },
-      weaknesses: ["lightning"],
-      resistances: [],
+      weaknesses: ["holy", "lightning"],
+      resistances: ["ballistic"],
       learnset: [
         { level: 1, skillId: "monster_bone_slash" },
         { level: 1, skillId: "monster_war_howl" },
@@ -136,11 +137,11 @@
       title: "Stormsick Shade",
       spriteKey: "enemy_drake",
       element: "lightning",
-      elements: ["lightning"],
+      elements: ["lightning", "phantom"],
       baseStats: { maxHp: 92, maxMp: 20, atk: 21, def: 11, mag: 20, agi: 19 },
       growth: { maxHp: 15, maxMp: 4, atk: 3.2, def: 2.2, mag: 3.4, agi: 3.4 },
-      weaknesses: ["ice"],
-      resistances: ["lightning"],
+      weaknesses: ["ice", "ballistic"],
+      resistances: ["lightning", "earth"],
       learnset: [
         { level: 1, skillId: "monster_static_claw" },
         { level: 1, skillId: "monster_wing_gale" },
@@ -159,11 +160,12 @@
       title: "Walking Ossuary",
       spriteKey: "enemy_golem",
       element: "ice",
-      elements: ["ice"],
+      elements: ["ice", "earth"],
       baseStats: { maxHp: 140, maxMp: 18, atk: 24, def: 18, mag: 20, agi: 9 },
       growth: { maxHp: 22, maxMp: 3, atk: 3.8, def: 3.2, mag: 3.2, agi: 1.6 },
       weaknesses: ["fire", "lightning"],
-      resistances: ["ice", "physical"],
+      resistances: ["physical", "ice"],
+      immunities: ["blight"],
       learnset: [
         { level: 1, skillId: "monster_bone_crush" },
         { level: 1, skillId: "monster_frost_breath" }
@@ -181,12 +183,13 @@
       role: "Sovereign",
       title: "Dread-Lord of the Peak",
       spriteKey: "enemy_sinistral",
-      element: "lightning",
-      elements: ["lightning", "fire"],
+      element: "blight",
+      elements: ["blight", "lightning"],
       baseStats: { maxHp: 165, maxMp: 30, atk: 26, def: 17, mag: 26, agi: 15 },
       growth: { maxHp: 26, maxMp: 6, atk: 4, def: 3, mag: 4, agi: 2.4 },
-      weaknesses: ["ice", "holy"],
-      resistances: ["fire"],
+      weaknesses: ["holy", "ice"],
+      resistances: ["fire", "physical"],
+      absorbs: ["blight"],
       learnset: [
         { level: 1, skillId: "monster_sinister_claw" },
         { level: 1, skillId: "monster_dread_flare" }

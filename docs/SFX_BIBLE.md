@@ -141,6 +141,13 @@ when the engine gains its recipe.
 | Duration | the sheet's duration, **±10 %**; transient at 0 ms, no tail past the end |
 | BGM loops (M1–M3, §12) | `assets/audio/bgm/<key>.ogg` — stereo Ogg Vorbis 128–160 kbps, 60–105 s (the victory bed 24 s), **seamless loop** (no fade-out), −14 … −16 LUFS (§12.5) |
 
+### 0.9 Soundbox / audio.cpp verified production standards (Part 7 inbox, `[APPROVED]`)
+
+- **Always route through the Soundbox HTTP API** (`http://127.0.0.1:17494/api/render` or `/api/generate`) rather than invoking `audiocpp_cli.exe` with guessed parameters, so model defaults and `max_cfg` guards are enforced.
+- **Distilled models run at their catalog defaults:** `audiocpp-stable-audio-3-sfx` and `audiocpp-ace-step` use **steps=8, cfg=1.0** (hard ceiling `max_cfg=3.0`). Higher CFG values (≥ 4.5) blow up latents into clipped buzzing noise.
+- **SFX prompting + post-processing:** one concrete physical sentence (material, action, dry close mic) with **no duration or dBFS text in the prompt**. Trim by peak alignment around `t_peak` — `[max(0, t_peak − 0.03), t_peak + 0.42]`, 0.03 s fade-out, `loudnorm I=-12 TP=-1 LRA=7`, mono 44.1 kHz Vorbis 112k — instead of blind `silenceremove` + `atrim=0:0.24`.
+- **BGM engine:** **ACE-Step 1.5 Turbo** (`audiocpp-ace-step`, MIT licence, commercial-safe, 48 kHz stereo, steps=8, cfg=1.0, omit lyrics for instrumental) instead of Stable Audio 3.0 Small Music.
+
 ## 1. LIVE CODE — the sound manifest
 
 Every row is a recipe in `src/engine/sfx.js` `RECIPES`. **Duration** = the longest layer's
@@ -1151,6 +1158,23 @@ fanfare, ~6 s · (3) loopable 12 s dark string / soft war-percussion spoils bed 
 
 - **Positive:** `Weary candlelit hearth respite theme, 84 BPM, D dorian, understated and bittersweet. Warm muted acoustic guitar arpeggios, slow lonely oboe phrase and gentle low cello warmth without percussion. Instrumental, seamless loop, modern dark production, 80 seconds.`
 - **Negative:** `cheerful cozy tavern, bright music box, loud drums, pop melody, chiptune, vocals, fade-out`
+
+### 12.8 PLANNED MODERN-ORCHESTRAL BGM SCENE MAP (Part 7 inbox, `[APPROVED]` — outside the 10 live loops)
+
+**Musical direction:** strong, memorable, **melody-forward classic JRPG compositions** inspired by *Yasunori Shiono*'s *Lufia II* structural and melodic writing, arranged in **warm modern orchestral studio quality** — solo oboe, French horn, wooden flute, solo violin / cello, concert harp, nylon acoustic guitar, symphonic strings, timpani. **No** sharp bit-like, chiptune or harsh retro synth textures; **strictly instrumental** (no singing or choir vocals). Every track is an **original composition** inspired by mood and structure only — never include copyrighted *Lufia II* rips in game builds. Generated with **ACE-Step 1.5 Turbo** (§0.9: steps=8, cfg=1.0, omit lyrics, 48 kHz stereo). **Planned** — no `sfx.js` / `music.js` key yet, so not in §1 and not in the totals.
+
+| Key | Scene | *Lufia II* mood reference | Tempo | Direction |
+|---|---|---|---|---|
+| `bgm_overworld` | World Map / Overworld | "The Earth" | ~118 BPM | Heroic bittersweet solo oboe + French horn lead, harp & nylon guitar arpeggios, symphonic strings, melodic walking bass, natural orchestral snare + marching percussion. |
+| `bgm_town` | Elcid Village | "204. The Lost World" (Narvick) | ~72 BPM | Solemn adagio — echoing celesta chimes and tubular bells, lonely wooden flute + oboe melody, spacious sustained chamber strings, sparse slow heartbeat timpani pulse, isolated mystical calm with quiet foreboding. |
+| `bgm_dungeon_deep` | Late endgame dungeon floors | "The Savior of Those on Earth" | ~78 BPM | Solemn heartbeat timpani / contrabass pulse, soaring weeping heroic French horn + solo violin lead, shimmering harp arpeggios, sweeping tragic strings. |
+| `bgm_boss_endgame` | Endgame final boss | "Final Battle" | ~152 BPM | Fierce dramatic brass, solo violin + dark pipe organ melody, relentless staccato string ostinato, thunderous timpani and battle percussion. |
+| `bgm_lore_encounter` | Major lore figure / antagonist reveal | "Theme of Daos" | ~128 BPM | Commanding sharp flute, oboe + dark brass motif, booming ritualistic tubular bells and heavy timpani, urgent driving low string ostinato. |
+| `bgm_sidequest_comedy` | Humorous / eccentric side stories (§1 tone pillar) | "The Greatest Thieves in the World" | ~126 BPM | Bouncy staccato brass + playful bassoon / clarinet melody, sneaky pizzicato strings, upright bass walk, snappy light snare and woodblock clicks. |
+| `bgm_serious_enemy` | Confronting a serious enemy | "Shudder" | ~92 BPM | Asymmetrical 7/4 halting rhythm, minimalist creeping psychological dread, heavy uneven low contrabass + timpani stabs, stark chilling solo oboe and muted violin motif, sharp shivering high string accents, warm modern orchestral studio mix. |
+| `bgm_theme_halvard` | Halvard personal theme | "The Strongest Man" (Dekar's Theme) | ~134 BPM | Upbeat bombastic heroic yet tongue-in-cheek orchestral brass fanfare, proud sweeping symphonic strings, brisk military marching snare + timpani, theatrical tubular bell accents, warm modern orchestral studio mix. |
+| `bgm_tower_babel` | Babel's Spine / Seal Watchtower dungeon (`GENERAL_BIBLE` §3.7) | "Watchtowers of the Seal" | ~124 BPM | Brisk heroic yet solemn marching tempo, driving rhythmic string ostinato, soaring grand brass and woodwind lead melody, resonant timpani fifths + crisp marching orchestral snare, monumental ancient-duty dungeon scale, warm modern orchestral studio mix. |
+| `bgm_boss_sinistral` | Endgame Sinistral / climax boss battle | "Battle 3" (Sinistral Battle Theme) | ~156 BPM | High-force modern symphonic rock and orchestral fusion — roaring soaring brass, virtuoso lead violin + punchy modern electric guitar melody, relentless fast string and harpsichord arpeggios, driving aggressive bassline, pounding full-force drums and orchestral timpani, apocalyptic urgency and heroic defiance, clean modern studio production. |
 
 ---
 

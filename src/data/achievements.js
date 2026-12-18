@@ -2,12 +2,14 @@
   RPG.Data = RPG.Data || {};
 
   // E36 (D151–D154) — "Trophies of Alefia": the goal table (16 shipped with E36, +4 with
-  // E4/E5's Phenomenon, +2 with E10b's character creator, +3 with E52's Field-Kit/campfire).
+  // E4/E5's Phenomenon, +2 with E10b's character creator, +3 with E52's Field-Kit/campfire,
+  // +2 with E57's affinity chart).
   // Pure data: no DOM, no canvas, no timers.
   //
   // Durable state (party snapshot, SAVE_SCHEMA 3):
   //   partyState.stats        { kills, catches, steps, playtime, goldEarned, chestsOpened,
   //                             heroesCreated, revives, campfires, flawlessFloors,
+  //                             weakHits, absorbSeen,
   //                             speciesKilled: { [monsterId]: true }, areasVisited: [areaKey] }
   //   partyState.achievements [achievementId]  — one entry per unlocked trophy
   //
@@ -260,6 +262,27 @@
       statKey: "flawlessFloors",
       target: 3,
       label: "Floors cleared with no hero down"
+    },
+    // E57 (D151 scan): the 10-element affinity chart — the first weakness hit and the
+    // first time a foe swallows an element whole (the absorb tier).
+    {
+      id: "weak_point",
+      name: "Weak Point",
+      description: "Strike an enemy's elemental weakness in battle.",
+      glyph: "⚡",
+      statKey: "weakHits",
+      target: 1,
+      label: "Weakness hits"
+    },
+    {
+      id: "the_devourer",
+      name: "The Devourer",
+      description: "Watch an enemy absorb an element it was fed.",
+      glyph: "◉",
+      statKey: "absorbSeen",
+      target: 1,
+      label: "Absorbs witnessed",
+      secret: true
     }
   ];
 

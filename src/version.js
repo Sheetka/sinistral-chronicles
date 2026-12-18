@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 3,
+    patch: 4,
     stage: "alpha",
     build: "001",
-    codename: "Tether & Campfire",
-    tag: "v0.8.3-alpha.001",
-    label: "v0.8.3-alpha.001 (Alpha)"
+    codename: "Affinity Code",
+    tag: "v0.8.4-alpha.001",
+    label: "v0.8.4-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

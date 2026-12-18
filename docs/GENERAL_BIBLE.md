@@ -19,6 +19,13 @@ Canonical reference for world-building, philosophy, factions, characters, monste
 - **Conspiracies as In-World Institutional Rot:** Express conspiracy themes as grounded institutional corruption, never internet slang or memes. Examples: *The Ashbound Foundry* faking Blight alerts to spike brass-oil prices, or *The Covenant Choir* suppressing Blue Chest records from expeditions that never returned.
 - **No Hand-Holding & Intuitive Feel:** Hard difficulty with no forced tutorials, no quest GPS arrows, and no walls of explanatory text for familiar RPG/idle mechanics. Players learn through intuitive visual/audio feedback, *Examine* lore snippets, and crisp 1-line combat tooltips.
 
+### The Tonal Humour Pillar — Integral Humorous Side Stories (Part 7 inbox, `[APPROVED]`)
+
+- **Design intent:** Humour is an **integral side layer** of Sinistral Chronicles, not a spin-off. It relieves the heavy, uncanny and controversial seriousness of the main plot — the *Lufia II* balance, where tragic Sinistral stakes sit beside eccentric side-quests and recurring comic relief so the dark and emotional beats land harder.
+- **Execution rule:** keep main-plot revelations, Phenomena and villain threats **grave and uncanny**; weave recurring dry / absurdist humour, bumbling thief or rival subplots, and sharp party banter into **optional side stories, NPCs and town encounters**.
+- **Halvard (`torin`) — the comic archetype:** the lovable bulky-strongman, bombastically overconfident powerhouse (the *Dekar* type). His tragic Foundry debt-writ backstory gets the comedy: he is too proudly thick-headed to read the fine print on his own chest-writ (which is how Master Tubal hid the anonymous payoff for two years), brags loudly about being the strongest man alive, is baffled by Mirabel's Choir terminology, and charges headfirst into traps flexing his glacier greatsword.
+- **Roadmap:** backlog epic **E59 — "Laughter Between the Graves"**.
+
 ---
 
 ## 2. Cosmology, Philosophy & Live Glossary (`src/data/lore.js` — 32 Entries)
@@ -141,6 +148,20 @@ Whichever faction currently holds the player's highest standing alters the UI, `
 - **Gaia Beasts vs. Phenomena Husks (`L-13`) — the ecological split:** World and combat teach the player to tell a living beast from a *Phenomena* abomination. Gaia's beasts (*Thornback*, *Mire Croaker*) bleed red, flee at 15 % HP unless cornered, and never drop Fake Intents; *Phenomena* husks never bleed, stop animating smoothly (8–12 FPS step), and mimic UI cues.
 - **The Naming Prohibition (`L-14`) — *Alefia*:** No NPC calls the land *Alefia* any more. The name derives from Kabbalah *Alef* — the silent first breath before the world split. The Foundry mocks it as superstition (*Malkuth* = real dirt), the Choir banned it as heresy (*Keteris*), and only Wayay's bestiary echoes and old pre-Rift boundary stones still bear the carved word.
 
+### 3.7 Featured Dungeon Pillar — Babel's Spine Watchtower Dungeon (Part 7 inbox, `[APPROVED]`)
+
+- **Pillar:** elevate **Babel's Spine** into a signature **multi-floor vertical tower dungeon**, inspired by *Lufia II*'s **Watchtowers of the Seal**.
+- **Gameplay & lore tie-in:** ascending **puzzle-rich tower chambers** with ancient **oil-less braziers**, **resonant seal locks**, and escalating uncanny architecture as the party climbs toward the **Noumenal Seal**. Ties straight into **Kael's missing brother Oren** (§4.1) and the Watchtowers sealing away ancient Sinistral forces.
+- **Score:** `bgm_tower_babel` (planned, `docs/SFX_BIBLE.md` §12.8).
+- **Roadmap:** backlog epic **E60 — "Babel's Spine"**.
+
+### 3.8 Future Event Lore Arc — The Madness of Alifia (Reality-Fiction Collapse) (Part 7 inbox, `[APPROVED]`)
+
+- **Premise:** a planned future patch / late-game world event in which the population of Alifia succumbs to **mass madness**, losing the ability to tell reality (*Phenomena*) from fiction, rumour, myth and hallucination — driving ordinary people and factions into extreme, disturbing action.
+- **Lore & philosophical integration:** ties into the *Phenomena* / *Noumena* divide, the conflicting faction names for the world (§3.1), and soul-engineering perception control (the Beacon, Choir chimes, or a Sinistral veil fracture). When consensus reality breaks, citizens mistake neighbours for husks, carry out desperate purges or self-destructive rituals to prove they are real, treat fabricated rumours as literal orders, or chase phantom apparitions into Sheol.
+- **Gameplay & tonal hooks:** contradictory NPC testimony and subtly unreliable *Examine* lore lines; uncomfortable moral dilemmas where stopping extremists means confronting people who genuinely believe they are saving Alifia. Contrasts sharply with the humorous side-story layer (§1) as early eccentricities curve into unsettling extremism.
+- **Roadmap:** backlog epic **E61 — "The Madness of Alifia"**.
+
 ---
 
 ## 4. Cast: Playable Heroes & Named NPCs
@@ -160,7 +181,7 @@ One brass lantern tethers at most 4 living heroes plus 1 Companion (`lantern_tet
 | 5 | **Gideon** (`soren`) | Male (`a`) | Bow (`Gale Bow`) | Wildgrove Keepers (*Olam*) | `ice`, `earth` | `blight` |
 | 6 | **Astrid** (`bram`) | Female (`b`) | Spear (`Sunlit Spear`) | Old-Guard Lantern Warden (*Olam*) | `fire`, `ballistic` | `water` |
 
-*Approved design target (`E57`, `D178`): `src/data/heroes.js` and `src/data/characterParts.js` still carry `weaknesses: []` on all six and `soren`'s dead `holy` resistance until that epic lands — the rows above are what both files must become.*
+*✅ Shipped `v0.8.4-alpha.001` (`E57` "Affinity Code", `D178`): the rows above are live in BOTH `src/data/heroes.js` and `src/data/characterParts.js` (`weaknesses` + `resistances`; `soren`'s dead `holy` resistance is replaced by `earth`).*
 
 - **Kael (Main Protagonist, Sword & Shield, `spark_bolt`, `mend`, `valor_hymn`):** Kael never asked to sit at the top of Elcid's watch-roll. Three years ago, when Babel's Spine lit its braziers without oil or flint, his older brother Oren led the first Warden detail up the ridge. Four men went north; three came back carrying Oren's cold brass lamp. Virgil the Unlit scraped Oren off the ledger and wrote Kael onto line one. Kael still carries that scorched lamp (leaving ordinary `fire` unable to blister him), and Wayay latched onto its blue afterglow outside the walls. The unreturned bond to his brother leaves his own tether half-open to Astral (`phantom`) strikes.
   - *Public Lore:* First name on Elcid's watch-roll. Took the Lantern Wardens' oath the year Babel's Spine burned and has been walking toward the Peak ever since.
@@ -168,7 +189,7 @@ One brass lantern tethers at most 4 living heroes plus 1 Companion (`lantern_tet
 - **Mirabel (replaces Lyra, Rod / Staff, `frost_lance`, `volt_arc`, `mend`, `flame_wave`, `sanctuary`):** Mirabel spent seven years calibrating Sinistral Crystal chimes in freezing Covenant Choir vaults, bleaching her hair bone-white at twenty-four and hardening her against `ice` and Astral `phantom` resonance, though thin Choir robes offer no defense against Foundry gunpowder (`ballistic`). Expelled by Sister Cassia after asking why the Chapel's soul-lattice hums at the same frequency as Master Tubal's Foundry drills, she now rents a damp back room behind Elcid's Inn and slips into calling the world *Keteris* by habit.
   - *Public Lore:* Former Choir scholar dismissed for erratic nerves. Studies Sinistral Crystal from a rented room in Elcid and reads its hum like weather.
   - *Unredacted Lore:* The night she was barred from the vault, Mirabel tore three pages from Cassia's Blue Chest manifest. One lists a Cipher Seed and a delivery date three weeks in the future.
-- **Halvard (replaces Torin, Greatsword, `valor_hymn`, `iron_chant`):** Raised on Purgatory Ridge where frost splits quarry stone by noon, Halvard signed a seven-year Ledger's Tether contract with Master Tubal to pay his mother's winter fuel and apothecary debts; she died in the fourth month and the Foundry kept compounding the interest. A lifetime in the shafts hardened him against `physical` blows and falling rock (`earth`), though the stamped brass debt-charm riveted beneath his collarbone and his iron mail conduct `lightning`. After a ridge shaft collapse, he pried an ice-tempered greatsword from a frozen husk and takes Sheol contracts to buy back his chest-writ.
+- **Halvard (replaces Torin, Greatsword, `valor_hymn`, `iron_chant`):** Raised on Purgatory Ridge where frost splits quarry stone by noon, Halvard signed a seven-year Ledger's Tether contract with Master Tubal to pay his mother's winter fuel and apothecary debts; she died in the fourth month and the Foundry kept compounding the interest. A lifetime in the shafts hardened him against `physical` blows and falling rock (`earth`), though the stamped brass debt-charm riveted beneath his collarbone and his iron mail conduct `lightning`. After a ridge shaft collapse, he pried an ice-tempered greatsword from a frozen husk and takes Sheol contracts to buy back his chest-writ. **Comic archetype (Part 7, §1):** the lovable bulky-strongman, bombastically overconfident powerhouse — too proudly thick-headed to read the fine print on his own chest-writ, brags loudly about being the strongest man alive, and charges headfirst into traps flexing his glacier greatsword.
   - *Public Lore:* Ridge-born quarry breaker who walked down from Purgatory Ridge hauling a glacier-forged greatsword and very little else.
   - *Unredacted Lore:* An anonymous Choir transfer paid off Halvard's debt-charm two years ago. Master Tubal never canceled the writ because Halvard hauls more crystal than any three men.
 - **Vesper (kept, Dagger, `toxic_mist`, `mend`, `iron_chant`, `blizzard`):** Charted game trails and Blight sinks across *Selva Oscura* for Yael of the Briar before surviving a dry-lightning strike on the high ridge canopy at sixteen, leaving pale branching scars down her left forearm and bitter immunity to stray arcs and stagnant venom (`lightning`, `blight`). Oiled trail leathers and alchemical flasks leave her badly exposed to `fire`. Two winters ago, when famine hit outer logging camps, she sold hidden forest trail maps to Master Tubal for rations and oil; she shifts between *Olam* and *Malkuth* by buyer and knows how to dump contraband loot at Old Jonah's pier.
@@ -286,7 +307,7 @@ Prevents offline gathering from trivializing Floor 1 in permanent Steel plate by
   - *Mining:* A copper vein occasionally bleeds or twitches (a *Crystal Crawler* mimic). Clicking the bleed triggers an ambush; letting the beat pass lets you harvest a `Sinistral Shard` safely.
   - *Fishing (Old Jonah's Pier):* Sometimes the bobber sinks upward or knocks in a steady human *knock-knock-knock* rhythm. Reeling it in yields uncanny contraband or lost expedition dog-tags (turn in to Virgil for unredacted lore, or to Cassia to suppress for Choir rep).
 
-### 5.7 Element, Resistance & Affinity System (Planned 10-Element Overhaul for `E40`)
+### 5.7 Element, Resistance & Affinity System (✅ shipped `v0.8.4-alpha.001` — `E57` "Affinity Code"; the `E40` combat consumers stay planned)
 
 Replaces the initial 7-element stub (`physical`, `fire`, `ice`, `lightning`, `holy`, `water`, `phantom`) with a tight 10-element chart across 5 affinity tiers (`weak` 1.5x, `normal` 1.0x, `resist` 0.5x, `immune` 0.0x for elites/bosses, `absorb` -0.5x for Phase 2 bosses or cursed gimmicks).
 
@@ -337,9 +358,9 @@ Replaces the initial 7-element stub (`physical`, `fire`, `ice`, `lightning`, `ho
 | ATK Up | `atk_up` | **live** — attack buff |
 | DEF Up | `def_up` | **live** — defence buff |
 | Phased | `phased` | **live** — flat 0.5x shield today; becomes 0.25x vs `physical` (§5.1) |
-| Tether Fray *(Unanchored)* | `tether_fray` | **planned** — +25 % `phantom` / `holy` damage taken, +30 % IP gain |
-| Rot *(Blighted)* | `rot` | **planned** — healing received reduced by 50 % |
-| Audited *(Foundry Target-Lock)* | `audited` | **planned** — +25 % `ballistic` / `physical` damage taken |
+| Tether Fray *(Unanchored)* | `tether_fray` | **data only (`E57` ✅)** — +25 % `phantom` / `holy` damage taken, +30 % IP gain (engine consumer with `E53` / `E40`) |
+| Rot *(Blighted)* | `rot` | **data only (`E57` ✅)** — healing received reduced by 50 % (engine consumer with `E53` / `E40`) |
+| Audited *(Foundry Target-Lock)* | `audited` | **data only (`E57` ✅)** — +25 % `ballistic` / `physical` damage taken (engine consumer with `E53` / `E40`) |
 
 ### 5.8 Sheol Field-Kit, Tether Pull & Campfire Interludes (`E52`)
 
