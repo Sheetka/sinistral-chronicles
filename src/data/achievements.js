@@ -3,13 +3,13 @@
 
   // E36 (D151–D154) — "Trophies of Alefia": the goal table (16 shipped with E36, +4 with
   // E4/E5's Phenomenon, +2 with E10b's character creator, +3 with E52's Field-Kit/campfire,
-  // +2 with E57's affinity chart).
+  // +2 with E57's affinity chart, +3 with E53's Read the Tell → 30 goals).
   // Pure data: no DOM, no canvas, no timers.
   //
   // Durable state (party snapshot, SAVE_SCHEMA 3):
   //   partyState.stats        { kills, catches, steps, playtime, goldEarned, chestsOpened,
   //                             heroesCreated, revives, campfires, flawlessFloors,
-  //                             weakHits, absorbSeen,
+  //                             weakHits, absorbSeen, staggers, heaviesBroken, companionWeakHits,
   //                             speciesKilled: { [monsterId]: true }, areasVisited: [areaKey] }
   //   partyState.achievements [achievementId]  — one entry per unlocked trophy
   //
@@ -283,6 +283,36 @@
       target: 1,
       label: "Absorbs witnessed",
       secret: true
+    },
+    // E53 (D151 scan) — Read the Tell: the first Stagger landed, the first telegraphed heavy
+    // broken, the first Companion weakness hit. One skill-tree point each (D150).
+    {
+      id: "off_balance",
+      name: "Off Balance",
+      description: "Knock an enemy back in the turn order with a weakness hit.",
+      glyph: "⇥",
+      statKey: "staggers",
+      target: 1,
+      label: "Staggers landed"
+    },
+    {
+      id: "broke_the_tell",
+      name: "Broke the Tell",
+      description: "Break a boss's telegraphed heavy attack before it lands.",
+      glyph: "✂",
+      statKey: "heaviesBroken",
+      target: 1,
+      label: "Telegraphed heavies broken",
+      secret: true
+    },
+    {
+      id: "wayays_angle",
+      name: "Wayay's Angle",
+      description: "Have your Companion strike an enemy's elemental weakness.",
+      glyph: "✧",
+      statKey: "companionWeakHits",
+      target: 1,
+      label: "Companion weakness hits"
     }
   ];
 

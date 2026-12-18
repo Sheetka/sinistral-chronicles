@@ -824,6 +824,8 @@
     ctx.strokeRect(barX, barY + 5, barW, 8);
 
     this._drawStatusPills(ctx, unit, nameX, barY + 24);
+    // E53 (M-02 · D189): the boss posture tell, mirrored from the 2D Base under the pills.
+    this._drawEnemyIntentPill(ctx, engine, unit, nameX, barY + 45);
   };
 
   // the hero pass keeps ONLY what is not a sprite layer: the guard bubble,

@@ -285,7 +285,8 @@
     }
     return {
       kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0,
-      heroesCreated: 0, revives: 0, campfires: 0, flawlessFloors: 0, speciesKilled: {}, areasVisited: []
+      heroesCreated: 0, revives: 0, campfires: 0, flawlessFloors: 0, weakHits: 0, absorbSeen: 0,
+      staggers: 0, heaviesBroken: 0, companionWeakHits: 0, speciesKilled: {}, areasVisited: []
     };
   }
 

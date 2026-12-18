@@ -706,6 +706,25 @@ small splash plip.
 - **Positive:** `A small campfire catching in a dark cave: one crisp dry twig snap, a low soft puff of kindling flame, three or four sparse ember crackles settling down, close and intimate, 0.78 seconds. Close-miked, dry, mono, transient at 0 ms.`
 - **Negative:** `roaring bonfire, fireplace loop, wind howl, cheerful tavern music, reverb tail`
 
+### 8.5 Planned E53 cues — Read the Tell: Stagger & the boss posture (`R5.2` · `R6.1`, provisional)
+
+**Planned (§0.7):** the two sounds **E53** asks for — again **outside** the 69, §1 and smoke G4 until `src/engine/sfx.js` gains the key. Until the files land the engine plays the existing synth: `stagger_push` → `hit_armor` (the turn-order shove), `boss_posture` → `ui_cursor` (the tell line / posture shift).
+
+| Key (provisional) | Files | Duration | Bus | Where it plays |
+|---|---|---|---|---|
+| `stagger_push` | `stagger_push.ogg` | 0.34 s | combat | a weakness hit Staggers an enemy — its turn slides 1–2 slots back (or the telegraph breaks) |
+| `boss_posture` | `boss_posture.ogg` | 0.52 s | combat | the boss's posture shifts — the log telegraphs the next move (the amber `NEXT · <skill>` tell) |
+
+**`stagger_push`** — sonic profile: a body shoved off-balance — a short scuff of boot heel dragging back over stone into a dull armoured thud, no ring.
+
+- **Positive:** `A foe knocked back a step: quick boot-heel scuff dragging over stone into a dull muffled armour thud, off-balance stumble, 0.34 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `bright sword clang, coin jingle, cartoon boing, long reverb, music`
+
+**`boss_posture`** — sonic profile: a vast thing shifting its weight — a low cloth-and-iron rustle rising into one hollow distant bell-toll, dry and cold, gone as fast as it came.
+
+- **Positive:** `A great armoured figure shifting its stance in a stone hall: low cloth and iron-plate rustle rising into one hollow distant bell toll, cold and ominous, 0.52 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `jump-scare stinger, monster roar, brass fanfare, long organ chord, music bed`
+
 ## 9. ROUND R8 — SHORT JINGLES
 
 The four live **≤ 1 s** stingers — plus the planned `achievement` (E36, §0.3) — the engine bus-duck and plays as stingers. The **longer** jingles

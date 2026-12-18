@@ -1,12 +1,17 @@
 (function (RPG) {
   RPG.Data = RPG.Data || {};
 
+  // E53 (M-02, D187) — `ai` picks the enemy's action policy in battleEngine._chooseEnemyAction
+  // (an absent `ai` is "instinctive"): instinctive = the old skillChance roll · predatory =
+  // lowest-HP% / Phased hunter · inquisitorial = buff-stack + caster punisher · boss_cycle =
+  // the scripted `bossCycle` posture list (ignores skillChance).
   RPG.Data.ENEMIES = {
     emerald_slime: {
       id: "emerald_slime",
       name: "Blighted Carrion",
       spriteKey: "enemy_slime",
       monsterId: "blighted_carrion",
+      ai: "instinctive",
       catchable: true,
       level: 1,
       stats: { maxHp: 95, atk: 24, def: 10, mag: 18, agi: 13 },
@@ -21,13 +26,14 @@
       name: "Skeletal Revenant",
       spriteKey: "enemy_goblin",
       monsterId: "skeletal_revenant",
+      ai: "inquisitorial",
       catchable: true,
       level: 2,
       stats: { maxHp: 115, atk: 29, def: 13, mag: 12, agi: 17 },
       weaknesses: ["holy", "lightning"],
       resistances: ["ballistic"],
       exp: 42,
-      skills: ["enemy_warcry"],
+      skills: ["enemy_warcry", "enemy_rot_edict"],
       skillChance: 0.3
     },
     frost_golem: {
@@ -35,6 +41,7 @@
       name: "Ossuary Behemoth",
       spriteKey: "enemy_golem",
       monsterId: "ossuary_behemoth",
+      ai: "instinctive",
       catchable: false,
       level: 3,
       stats: { maxHp: 190, atk: 34, def: 18, mag: 28, agi: 10 },
@@ -50,6 +57,7 @@
       name: "Blightwing Wraith",
       spriteKey: "enemy_drake",
       monsterId: "blightwing_wraith",
+      ai: "predatory",
       catchable: true,
       level: 3,
       stats: { maxHp: 155, atk: 33, def: 14, mag: 26, agi: 21 },
@@ -64,6 +72,8 @@
       name: "Hollow Sovereign",
       spriteKey: "enemy_sinistral",
       monsterId: "hollow_sovereign",
+      ai: "boss_cycle",
+      bossCycle: ["enemy_gather_tether", "enemy_false_intent_strike", "enemy_dark_flare"],
       catchable: false,
       isBoss: true,
       level: 5,

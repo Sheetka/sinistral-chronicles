@@ -692,6 +692,51 @@
       statusEffect: { id: "atk_up", chance: 1.0, turns: 3 },
       description: "Raises attack power."
     },
+    // E53 (M-02 · D187) — the Hollow Sovereign's 3-turn posture cycle (bossCycle in enemies.js):
+    // Gather Tether -> False Intent Strike -> Crimson Flare (the shipped enemy_dark_flare).
+    // Gather Tether: no damage, frays every hero's tether (tether_fray 100 %, 3 turns).
+    enemy_gather_tether: {
+      id: "enemy_gather_tether",
+      name: "Gather Tether",
+      kind: "enemy",
+      mpCost: 0,
+      ipCost: 0,
+      element: "phantom",
+      category: "buff",
+      targetType: "enemy_all",
+      statusEffect: { id: "tether_fray", chance: 1.0, turns: 3 },
+      description: "Pulls at every hero's tether — all foes gain Tether Fray (takes 25% more phantom and holy, gains 30% more IP)."
+    },
+    // False Intent Strike: the telegraphed heavy — a weak hit before the Sovereign's turn breaks it.
+    enemy_false_intent_strike: {
+      id: "enemy_false_intent_strike",
+      name: "False Intent Strike",
+      kind: "enemy",
+      mpCost: 0,
+      ipCost: 0,
+      element: "lightning",
+      category: "attack",
+      stat: "atk",
+      power: 1.75,
+      targetType: "enemy_single",
+      telegraph: true,
+      description: "A telegraphed heavy blow. A weakness hit before it lands breaks the tell."
+    },
+    // Rot Edict (inquisitorial): an attack that can Rot a caster (healing received -50 %).
+    enemy_rot_edict: {
+      id: "enemy_rot_edict",
+      name: "Rot Edict",
+      kind: "enemy",
+      mpCost: 0,
+      ipCost: 0,
+      element: "blight",
+      category: "attack",
+      stat: "mag",
+      power: 1.05,
+      targetType: "enemy_single",
+      statusEffect: { id: "rot", chance: 0.7, turns: 3 },
+      description: "A blighted writ that can Rot its target (healing received -50%)."
+    },
 
     // --- E13 (D149): TALENT ABILITIES — granted to every hero by the Fighter / Mystic capstones ---
     tree_sunder: {

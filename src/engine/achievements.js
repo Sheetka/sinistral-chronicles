@@ -13,8 +13,12 @@
 
   // E52 — revives (Tether Pull), campfires (the floor 3/6/9 pause), flawlessFloors (no hero down).
   // E57 — weakHits (a hero hit an elemental weakness), absorbSeen (a foe swallowed an element).
+  // E53 — staggers (a weakness hit knocked a foe back in the turn order), heaviesBroken (a
+  // telegraphed boss heavy was broken before it landed), companionWeakHits (Wayay / a caught
+  // beast struck an elemental weakness).
   var COUNTERS = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "heroesCreated",
-    "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen"];
+    "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen",
+    "staggers", "heaviesBroken", "companionWeakHits"];
 
   function rows() {
     var t = RPG.Data && RPG.Data.ACHIEVEMENTS;
@@ -50,6 +54,9 @@
       flawlessFloors: 0,
       weakHits: 0,
       absorbSeen: 0,
+      staggers: 0,
+      heaviesBroken: 0,
+      companionWeakHits: 0,
       speciesKilled: {},
       areasVisited: []
     };
@@ -169,6 +176,9 @@
       case "flawlessFloors": return stats.flawlessFloors;
       case "weakHits": return stats.weakHits;
       case "absorbSeen": return stats.absorbSeen;
+      case "staggers": return stats.staggers;
+      case "heaviesBroken": return stats.heaviesBroken;
+      case "companionWeakHits": return stats.companionWeakHits;
       case "species": return Object.keys(stats.speciesKilled).length;
       case "areas": return stats.areasVisited.length;
       case "gearOwned": return (partyState && Array.isArray(partyState.inventory)) ? partyState.inventory.length : 0;

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 4,
+    patch: 5,
     stage: "alpha",
     build: "001",
-    codename: "Affinity Code",
-    tag: "v0.8.4-alpha.001",
-    label: "v0.8.4-alpha.001 (Alpha)"
+    codename: "Read the Tell",
+    tag: "v0.8.5-alpha.001",
+    label: "v0.8.5-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -172,6 +172,12 @@
         absorbs: (tmpl.absorbs || []).slice(),
         skills: (tmpl.skills || []).slice(),
         skillChance: tmpl.skillChance || 0.35,
+        // E53 (M-02 · D187): the AI archetype + the boss posture-cycle state (absent ai = instinctive).
+        ai: tmpl.ai || "instinctive",
+        bossCycle: (tmpl.bossCycle || []).slice(),
+        bossCycleIndex: 0,
+        staggerPush: 0,   // E53 (M-03): pending slot pushback carried into the next round's sort
+        staggerRound: 0,  // the last round a weakness hit staggered this unit (once per round)
         statuses: {},
         guarding: false,
         alive: true
@@ -230,17 +236,37 @@
     currentQueue.forEach(function (u) { list.push(u); });
 
     // Append a preview of next round's order so the turn bar always looks full.
-    var nextRound = this.units
-      .filter(function (u) { return u.alive; })
-      .slice()
-      .sort(function (a, b) {
-        if (b.stats.agi !== a.stats.agi) return b.stats.agi - a.stats.agi;
-        return a.side === "hero" ? -1 : 1;
-      });
+    // E53 (M-03): the preview runs the same sort as round start, so a pending Stagger
+    // pushback (a staggered foe that already acted this round) shows up before it happens.
+    var nextRound = this._roundOrder(this.units.filter(function (u) { return u.alive; }), false);
     nextRound.forEach(function (u) {
       if (list.length < 8) list.push(u);
     });
     return list.slice(0, 8);
+  };
+
+  // E53 (M-03 · D188) — the round's turn order: fastest AGI first (heroes win ties, then
+  // slot order), then every unit carrying a pending Stagger pushback is slid that many slots
+  // later. `consume` resets the counters at round start; the turn-bar preview passes false.
+  BattleEngine.prototype._roundOrder = function (list, consume) {
+    var sorted = list.slice().sort(function (a, b) {
+      var diff = b.stats.agi - a.stats.agi;
+      if (diff !== 0) return diff;
+      if (a.side !== b.side) return a.side === "hero" ? -1 : 1;
+      return a.slotIndex - b.slotIndex;
+    });
+    sorted.forEach(function (u) {
+      var push = Math.max(0, Math.min(3, Math.round(u.staggerPush || 0)));
+      if (push <= 0) return;
+      var idx = sorted.indexOf(u);
+      var move = Math.min(sorted.length - 1, idx + push);
+      if (move !== idx) {
+        sorted.splice(idx, 1);
+        sorted.splice(move, 0, u);
+      }
+      if (consume) u.staggerPush = 0;
+    });
+    return sorted;
   };
 
   BattleEngine.prototype._addLog = function (text, tone) {
@@ -251,13 +277,9 @@
   BattleEngine.prototype._startNextRound = function () {
     this.round += 1;
     var alive = this.units.filter(function (u) { return u.alive; });
-    alive.sort(function (a, b) {
-      var diff = b.stats.agi - a.stats.agi;
-      if (diff !== 0) return diff;
-      if (a.side !== b.side) return a.side === "hero" ? -1 : 1;
-      return a.slotIndex - b.slotIndex;
-    });
-    this.turnQueue = alive.map(function (u) { return u.id; });
+    // E53 (M-03): the same sort the turn-bar preview uses — a pending Stagger pushback is spent here.
+    var order = this._roundOrder(alive, true);
+    this.turnQueue = order.map(function (u) { return u.id; });
     this._addLog("Round " + this.round + " begins.", "round");
     this._planCompanionIntent();
     this.advanceTurn();
@@ -526,6 +548,7 @@
 
       if (skill.drainRatio && totalDealt > 0 && unit.alive) {
         var drainHeal = Math.max(8, Math.round(totalDealt * skill.drainRatio));
+        drainHeal = Math.max(1, RPG.Engine.Formulas.adjustHealingReceived(unit, drainHeal));
         unit.hp = Math.min(unit.maxHp, unit.hp + drainHeal);
         events.push({ type: "float_text", targetId: unit.id, text: "+" + drainHeal, color: "#4ade80" });
       }
@@ -555,6 +578,8 @@
         var ally = targets[j];
         if (!ally.alive) continue;
         var amount = RPG.Engine.Formulas.calculateHeal(unit, { stat: skill.stat || "mag", power: skill.power || 1.0 });
+        // E53 (M-03): Rot halves the healing received — the log + float show what actually lands.
+        amount = Math.max(1, RPG.Engine.Formulas.adjustHealingReceived(ally, amount));
         ally.hp = Math.min(ally.maxHp, ally.hp + amount);
         this._addLog(ally.name + " recovers " + amount + " HP.", "heal");
         events.push({ type: "float_text", targetId: ally.id, text: "+" + amount, color: "#4ade80" });
@@ -832,8 +857,10 @@
     });
 
     // Charge hero IP when taking damage (core Lufia II feel)
+    // E53 (M-03): a Tether-Frayed hero gains +30 % IP on the hit.
     if (target.side === "hero" && target.hp > 0) {
-      var ipGain = RPG.Engine.Formulas.calculateIpGainOnHit(result.amount, target.maxHp, target.guarding);
+      var ipGain = RPG.Engine.Formulas.calculateIpGainOnHit(result.amount, target.maxHp, target.guarding,
+        { tetherFray: !!(target.statuses && target.statuses.tether_fray) });
       target.ip = RPG.Engine.Formulas.clamp(target.ip + ipGain, 0, target.maxIp);
       events.push({ type: "ip_gain", targetId: target.id, amount: ipGain });
     }
@@ -843,6 +870,10 @@
       attacker.ip = RPG.Engine.Formulas.clamp(attacker.ip + 10, 0, attacker.maxIp);
       // E57 (D151 scan): the first weakness hit unlocks Weak Point.
       if (AchvAff) AchvAff.bump(this.partyState, "weakHits", 1);
+      // E53 (D151 scan): a Companion weakness hit feeds Wayay's Angle.
+      if (attacker.isMonster && AchvAff) AchvAff.bump(this.partyState, "companionWeakHits", 1);
+      // E53 (M-03): a weakness hit on an enemy staggers it — and breaks a boss's tell.
+      this._maybeStaggerEnemy(attacker, target, result, events);
     }
 
     if (target.hp <= 0) {
@@ -855,6 +886,52 @@
     }
 
     return result.amount;
+  };
+
+  // E53 (M-03 · D188) — Stagger: a weakness hit on an enemy pushes its pending turn 1 slot
+  // later (2 on a crit), once per enemy per round. When the enemy already acted (or is not
+  // waiting in the queue) the pushback is carried into the next round's sort + preview.
+  // While a boss is winding up its telegraphed heavy (skill.telegraph), the same weak hit
+  // breaks the tell: the posture cycle steps back one slot and the boss must re-wind-up.
+  BattleEngine.prototype._maybeStaggerEnemy = function (attacker, target, result, events) {
+    if (!target || target.side !== "enemy" || !target.alive || target.hp <= 0) return false;
+    if (!attacker || attacker.side !== "hero" || !result || result.affinity !== "weak") return false;
+    var evs = events || [];
+    var Achv = RPG.Engine.Achievements;
+    var staggered = false;
+
+    // 1) Telegraph break — a weakness hit while the heavy is telegraphed.
+    var intent = this.getEnemyIntent(target);
+    if (intent && intent.telegraph) {
+      target.bossCycleIndex = Math.max(0, intent.index - 1);
+      var fallback = this.getEnemyIntent(target);
+      this._addLog(target.name + "'s " + intent.skillName + " is broken — it falls back to " +
+        (fallback ? fallback.skillName : "its opening") + ".", "status");
+      evs.push({ type: "float_text", targetId: target.id, text: "TELL BROKEN", color: "#fde68a" });
+      if (Achv) Achv.bump(this.partyState, "heaviesBroken", 1);
+    }
+
+    // 2) Stagger pushback — once per enemy per round.
+    if (target.staggerRound !== this.round) {
+      target.staggerRound = this.round;
+      var slots = result.isCrit ? 2 : 1;
+      var idx = this.turnQueue.indexOf(target.id);
+      if (idx !== -1) {
+        var move = Math.min(this.turnQueue.length - 1, idx + slots);
+        if (move !== idx) {
+          this.turnQueue.splice(idx, 1);
+          this.turnQueue.splice(move, 0, target.id);
+        }
+      } else {
+        target.staggerPush = Math.max(target.staggerPush || 0, slots);
+      }
+      staggered = true;
+      this._addLog(target.name + " staggers — pushed back " + slots + " slot" + (slots > 1 ? "s" : "") + ".", "status");
+      evs.push({ type: "float_text", targetId: target.id, text: "STAGGER", color: "#fbbf24" });
+      if (Achv) Achv.bump(this.partyState, "staggers", 1);
+    }
+
+    return staggered;
   };
 
   BattleEngine.prototype._tryApplyStatus = function (target, statusEffect, events) {
@@ -922,16 +999,64 @@
     return foe ? [foe] : [];
   };
 
+  // --- E53 (M-02 · D187): enemy AI archetypes -------------------------------------------
+  // Every ENEMIES row carries an `ai` tag (absent -> "instinctive"). The action contract
+  // stays { type, skillId?, targetId? } so executeTurn and the presentation layer never learn
+  // about it:
+  //   instinctive   — the pre-E53 skillChance roll (simple beasts and carrion)
+  //   predatory     — hunts the lowest-HP% hero, and a Phased one above all
+  //   inquisitorial — punishes 2+ buff stacks, else Rots an mp > 0 caster not yet Rot-ed
+  //   boss_cycle    — walks the scripted bossCycle list, ignoring skillChance
   BattleEngine.prototype._chooseEnemyAction = function (enemy) {
     var aliveHeroes = this.getAliveBySide("hero");
     if (aliveHeroes.length === 0) return { type: "defend" };
+    var ai = (enemy && enemy.ai) || "instinctive";
+    if (ai === "boss_cycle") return this._chooseBossAction(enemy, aliveHeroes);
+    if (ai === "predatory") return this._choosePredatoryAction(enemy, aliveHeroes);
+    if (ai === "inquisitorial") return this._chooseInquisitorialAction(enemy, aliveHeroes);
+    return this._chooseInstinctiveAction(enemy, aliveHeroes);
+  };
 
+  // The enemy's own skills that may fire right now (warcry is skipped while it already buffs).
+  BattleEngine.prototype._usableEnemySkills = function (enemy) {
+    return (enemy.skills || []).filter(function (skId) {
+      if (skId === "enemy_warcry" && enemy.statuses && enemy.statuses.atk_up) return false;
+      return !!RPG.Data.SKILLS[skId];
+    });
+  };
+
+  // Highest raw-power attack in the enemy's kit — null when it has none (a pure buffer).
+  BattleEngine.prototype._strongestEnemyAttack = function (enemy) {
+    var best = null;
+    var bestPower = -1;
+    this._usableEnemySkills(enemy).forEach(function (skId) {
+      var sk = RPG.Data.SKILLS[skId];
+      if (!sk || sk.category !== "attack") return;
+      var power = (sk.power || 1) * (sk.hits || 1);
+      if (power > bestPower) { bestPower = power; best = sk; }
+    });
+    return best;
+  };
+
+  function hpFraction(unit) {
+    return unit && unit.maxHp > 0 ? unit.hp / unit.maxHp : 0;
+  }
+
+  // Buff rows a unit is carrying right now (STATUSES[id].type === "buff").
+  function buffStacks(unit) {
+    var count = 0;
+    Object.keys((unit && unit.statuses) || {}).forEach(function (id) {
+      var def = RPG.Data.STATUSES[id];
+      if (def && def.type === "buff") count += 1;
+    });
+    return count;
+  }
+
+  // E53 — instinctive: the pre-E53 policy, unchanged (simple beasts and carrion).
+  BattleEngine.prototype._chooseInstinctiveAction = function (enemy, aliveHeroes) {
     // Use an enemy skill based on skillChance
     if (enemy.skills && enemy.skills.length > 0 && RPG.Rand.chance(enemy.skillChance)) {
-      var usable = enemy.skills.filter(function (skId) {
-        if (skId === "enemy_warcry" && enemy.statuses.atk_up) return false;
-        return !!RPG.Data.SKILLS[skId];
-      });
+      var usable = this._usableEnemySkills(enemy);
       if (usable.length > 0) {
         var chosenId = usable[RPG.Rand.int(usable.length)];
         var targetHero = aliveHeroes[RPG.Rand.int(aliveHeroes.length)];
@@ -942,6 +1067,87 @@
     // Standard attack: slightly prefer lower-HP targets or random hero
     var chosenHero = aliveHeroes[RPG.Rand.int(aliveHeroes.length)];
     return { type: "attack", targetId: chosenHero.id };
+  };
+
+  // E53 — predatory: the lowest-HP% hero, with a Phased hero picked out of the crowd first.
+  BattleEngine.prototype._choosePredatoryAction = function (enemy, aliveHeroes) {
+    var phased = aliveHeroes.filter(function (h) { return !!(h.statuses && h.statuses.phased); });
+    var pool = phased.length > 0 ? phased : aliveHeroes;
+    var prey = pool[0];
+    pool.forEach(function (h) { if (hpFraction(h) < hpFraction(prey)) prey = h; });
+    if (enemy.skills && enemy.skills.length > 0 && RPG.Rand.chance(enemy.skillChance)) {
+      var strike = this._strongestEnemyAttack(enemy);
+      if (strike) return { type: "skill", skillId: strike.id, targetId: prey.id };
+    }
+    return { type: "attack", targetId: prey.id };
+  };
+
+  // E53 — inquisitorial: punish a buff stacker (2+ buffs), else Rot a caster not yet Rot-ed.
+  BattleEngine.prototype._chooseInquisitorialAction = function (enemy, aliveHeroes) {
+    var hasEdict = (enemy.skills || []).indexOf("enemy_rot_edict") !== -1;
+    var edict = (hasEdict && RPG.Data.SKILLS.enemy_rot_edict) || null;
+
+    // 1) Two or more buff stacks is a provocation — the strongest attack goes there.
+    var stacker = null;
+    var mostStacks = 1;
+    aliveHeroes.forEach(function (h) {
+      var n = buffStacks(h);
+      if (n > mostStacks) { mostStacks = n; stacker = h; }
+    });
+    if (stacker) {
+      var punish = this._strongestEnemyAttack(enemy) || edict;
+      if (punish) return { type: "skill", skillId: punish.id, targetId: stacker.id };
+    }
+
+    // 2) Rot Edict on a caster (mp > 0) that is not carrying Rot yet — the fullest pool first.
+    if (edict) {
+      var caster = null;
+      aliveHeroes.forEach(function (h) {
+        if (!(h.mp > 0)) return;
+        if (h.statuses && h.statuses.rot) return;
+        if (!caster || h.mp > caster.mp) caster = h;
+      });
+      if (caster) return { type: "skill", skillId: edict.id, targetId: caster.id };
+    }
+
+    return this._chooseInstinctiveAction(enemy, aliveHeroes);
+  };
+
+  // E53 — boss_cycle: the scripted posture loop (Gather Tether -> False Intent Strike ->
+  // Crimson Flare). skillChance is ignored; the index advances HERE, so a Stunned boss
+  // (executeTurn returns before choosing) never advances the cycle.
+  BattleEngine.prototype._chooseBossAction = function (enemy, aliveHeroes) {
+    var cycle = enemy.bossCycle || [];
+    if (cycle.length === 0) return this._chooseInstinctiveAction(enemy, aliveHeroes);
+    var index = ((enemy.bossCycleIndex || 0) % cycle.length + cycle.length) % cycle.length;
+    var sk = RPG.Data.SKILLS[cycle[index]];
+    if (!sk) return this._chooseInstinctiveAction(enemy, aliveHeroes);
+
+    var target = aliveHeroes[0];
+    if (sk.targetType !== "enemy_all") {
+      aliveHeroes.forEach(function (h) { if (hpFraction(h) < hpFraction(target)) target = h; });
+    }
+    enemy.bossCycleIndex = (index + 1) % cycle.length;
+    // E53 — the battle-log telegraph: the next posture is readable before it lands.
+    var next = this.getEnemyIntent(enemy);
+    if (next) {
+      this._addLog(enemy.name + " shifts posture — next: " + next.skillName + ".", "status");
+    }
+    return { type: "skill", skillId: sk.id, targetId: target.id };
+  };
+
+  // E53 (M-02) — the posture a boss will use on its next turn: the canvas NEXT pill and the
+  // telegraph-break check read this. Non-bosses / a finished battle return null.
+  BattleEngine.prototype.getEnemyIntent = function (unit) {
+    if (!unit || !unit.alive || unit.side !== "enemy") return null;
+    if (this.phase === "victory" || this.phase === "defeat") return null;
+    if ((unit.ai || "instinctive") !== "boss_cycle") return null;
+    var cycle = unit.bossCycle || [];
+    if (cycle.length === 0) return null;
+    var index = ((unit.bossCycleIndex || 0) % cycle.length + cycle.length) % cycle.length;
+    var sk = RPG.Data.SKILLS[cycle[index]];
+    if (!sk) return null;
+    return { skillId: sk.id, skillName: sk.name, name: sk.name, index: index, telegraph: !!sk.telegraph };
   };
 
   // --- E15 (D19/D21): Companion auto-battle chooser ----------------------------
@@ -981,16 +1187,60 @@
     return moves;
   };
 
-  // Highest-value damaging move; area moves only pay off against 2+ foes.
-  BattleEngine.prototype._companionAttackMove = function (moves, enemyCount) {
+  // E53 (M-05 · D190) — affinity-aware attack scoring. Every attack option (the affordable
+  // attack moves + the plain physical attack, power 1.0) is scored per target as
+  // power * hits * affinity and the best (move, target) pair wins: a weakness is worth 1.5x,
+  // normal 1.0x, a resistance 0.5x, and an immune or absorbing target is never picked (0).
+  // Area moves only pay off against 2+ foes and sum their per-foe affinity score.
+  var COMPANION_AFFINITY_SCORE = { weak: 1.5, normal: 1.0, resist: 0.5, immune: 0, absorb: 0 };
+
+  function companionAffinityScore(affinity) {
+    var type = affinity && affinity.type;
+    if (type !== undefined && Object.prototype.hasOwnProperty.call(COMPANION_AFFINITY_SCORE, type)) {
+      return COMPANION_AFFINITY_SCORE[type];
+    }
+    return 1.0;
+  }
+
+  BattleEngine.prototype._companionAttackAction = function (unit, moves, enemies) {
+    var F = RPG.Engine.Formulas;
+    var options = [];
+    (moves || []).forEach(function (sk) {
+      if (sk.category === "attack") options.push(sk);
+    });
+    // the plain attack is always an option — no MP, physical, power 1.0
+    options.push({ id: null, power: 1.0, hits: 1, element: "physical", targetType: "enemy_single" });
+
     var best = null;
     var bestScore = 0;
-    moves.forEach(function (sk) {
-      if (sk.category !== "attack") return;
+    options.forEach(function (sk) {
       var isGroup = sk.targetType === "enemy_all";
-      if (isGroup && enemyCount < 2) return;
-      var score = (sk.power || 1) * (sk.hits || 1) * (isGroup ? enemyCount : 1);
-      if (score > bestScore) { bestScore = score; best = sk; }
+      if (isGroup && enemies.length < 2) return;
+      var element = sk.element || "physical";
+      var base = (sk.power || 1) * (sk.hits || 1);
+      if (isGroup) {
+        var sum = 0;
+        enemies.forEach(function (e) {
+          sum += companionAffinityScore(F.getElementAffinity(e, element));
+        });
+        var groupScore = base * sum;
+        if (groupScore > bestScore) {
+          bestScore = groupScore;
+          best = { type: "skill", skillId: sk.id, targetId: enemies[0].id };
+        }
+        return;
+      }
+      enemies.forEach(function (e) {
+        var factor = companionAffinityScore(F.getElementAffinity(e, element));
+        if (factor <= 0) return; // immune / absorb: never pick
+        var score = base * factor;
+        if (score > bestScore) {
+          bestScore = score;
+          best = sk.id
+            ? { type: "skill", skillId: sk.id, targetId: e.id }
+            : { type: "attack", targetId: e.id };
+        }
+      });
     });
     return best;
   };
@@ -1047,10 +1297,9 @@
     });
     var moves = this._companionMoves(unit);
     var weakestEnemy = companionLowestHp(enemies);
-    var attackMove = this._companionAttackMove(moves, enemies.length);
-    var attackAction = attackMove
-      ? { type: "skill", skillId: attackMove.id, targetId: weakestEnemy.id }
-      : { type: "attack", targetId: weakestEnemy.id };
+    // E53 (M-05): the best affinity-weighted (move, target) pair — the plain attack is in the pool.
+    var attackAction = this._companionAttackAction(unit, moves, enemies) ||
+      { type: "attack", targetId: weakestEnemy.id };
     var stance = unit.stance || "aggressive";
 
     if (stance === "guard") {

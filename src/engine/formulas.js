@@ -4,6 +4,15 @@
   // Global dev/test flags (toggled from the Dev Tools modal).
   RPG.DebugFlags = RPG.DebugFlags || { easyCatch: false };
 
+  // E53 (M-03 · D188) — the battle consumers of the three E57 statuses (data in statuses.js).
+  // One tuning table, read by calculateDamage / calculateIpGainOnHit / adjustHealingReceived.
+  var STATUS_TUNING = {
+    tetherFrayDamageBonus: 0.25, // +25 % damage taken from phantom + holy
+    tetherFrayIpBonus: 0.30,     // +30 % IP gained when hit
+    auditedDamageBonus: 0.25,    // +25 % damage taken from ballistic + physical
+    rotHealMult: 0.5             // -50 % healing received
+  };
+
   function clamp(val, min, max) {
     return Math.max(min, Math.min(max, val));
   }
@@ -84,6 +93,15 @@
     }
     raw *= affinity.multiplier;
 
+    // E53 (M-03): the debuff consumers resolve before the crit roll — Tether Fray opens a
+    // target to phantom + holy, Audited marks it for ballistic + physical.
+    if (target.statuses && target.statuses.tether_fray && (element === "phantom" || element === "holy")) {
+      raw *= 1 + STATUS_TUNING.tetherFrayDamageBonus;
+    }
+    if (target.statuses && target.statuses.audited && (element === "ballistic" || element === "physical")) {
+      raw *= 1 + STATUS_TUNING.auditedDamageBonus;
+    }
+
     var isCrit = false;
     if (stat !== "mag" && RPG.Rand.chance(0.08)) {
       isCrit = true;
@@ -108,11 +126,22 @@
   }
 
   // Classic Lufia II IP gain: taking damage charges the IP meter (0-100).
-  function calculateIpGainOnHit(damage, maxHp, isGuarding) {
+  // E53 (M-03): a Tether-Frayed holder gains +30 % IP on the hit (opts.tetherFray).
+  function calculateIpGainOnHit(damage, maxHp, isGuarding, opts) {
     if (!maxHp || damage <= 0) return 0;
     var ratio = damage / maxHp;
     var gain = Math.round(ratio * 105) + 8 + (isGuarding ? 12 : 0);
-    return clamp(gain, 6, 55);
+    if (opts && opts.tetherFray) gain *= 1 + STATUS_TUNING.tetherFrayIpBonus;
+    return clamp(Math.round(gain), 6, 55);
+  }
+
+  // E53 (M-03): healing received — a Rot-ed target recovers only half (floor 1).
+  function adjustHealingReceived(target, amount) {
+    var n = Math.max(0, Math.round(Number(amount) || 0));
+    if (target && target.statuses && target.statuses.rot) {
+      return Math.max(1, Math.round(n * STATUS_TUNING.rotHealMult));
+    }
+    return n;
   }
 
   function calculatePoisonDamage(unit) {
@@ -208,11 +237,13 @@
   }
 
   RPG.Engine.Formulas = {
+    STATUS_TUNING: STATUS_TUNING,
     clamp: clamp,
     getElementAffinity: getElementAffinity,
     calculateDamage: calculateDamage,
     calculateHeal: calculateHeal,
     calculateIpGainOnHit: calculateIpGainOnHit,
+    adjustHealingReceived: adjustHealingReceived,
     calculatePoisonDamage: calculatePoisonDamage,
     expForNextLevel: expForNextLevel,
     calculateRecruitChance: calculateRecruitChance,

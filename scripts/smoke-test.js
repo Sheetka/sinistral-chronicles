@@ -1033,7 +1033,9 @@ deadTarget.alive = false;
 var replanned = aggroBattle.getCompanionIntent();
 assert.ok(replanned && replanned.targetId !== deadTarget.id, "Killing the planned target must re-plan the intent");
 assert.ok(aggroBattle.getUnit(replanned.targetId).alive, "The re-planned target must be alive");
-assert.strictEqual(replanned.skillId, "wayay_splash", "Re-planning keeps the same best attack");
+// E53 (M-05): only Blighted Carrion are left, and they resist water — the affinity-aware
+// scorer now prefers the plain physical attack (1.0x) over Splash (1.25 x 0.5 = 0.625).
+assert.strictEqual(replanned.type, "attack", "E53/M-05: with only water-resistant foes left the re-plan drops Splash for the plain attack");
 
 // Aggressive: area moves only when 2+ foes are alive; no MP falls back to a plain attack
 var soloParty = RPG.Engine.Party.createInitialPartyState();
@@ -4043,20 +4045,22 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // (rift_walker, deep_descent, azure_hoard, phenomenon_champion); E10b added two more
     // (forged_hero, hero_maker) on the new heroesCreated counter; E52 added three more
     // (tether_mended, campfire_embers, unbroken_floor); E57 added two more on the
-    // affinity chart (weak_point, the_devourer).
-    assert.ok(Array.isArray(Data22) && Data22.length === 27, "E36/D151 + E4/E5 + E10b + E52 + E57: the list is 27 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity), got " + (Data22 && Data22.length));
+    // affinity chart (weak_point, the_devourer); E53 added three more (off_balance,
+    // broke_the_tell, wayays_angle).
+    assert.ok(Array.isArray(Data22) && Data22.length === 30, "E36/D151 + E4/E5 + E10b + E52 + E57 + E53: the list is 30 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity + 3 Read the Tell), got " + (Data22 && Data22.length));
     var ids22 = Data22.map(function (r) { return r.id; });
-    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 27, "E36: every achievement id is unique");
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 30, "E36: every achievement id is unique");
     var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax",
       "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest", "heroesCreated",
-      "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen"];
+      "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen",
+      "staggers", "heaviesBroken", "companionWeakHits"];
     Data22.forEach(function (r) {
       assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
       assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
       assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
     });
-    assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 6, "E36/D152 + E4/E5 + E52 + E57: 6 secret goals (2 original + azure_hoard + phenomenon_champion + campfire_embers + the_devourer)");
-    assert.strictEqual(Achv22.total(), 27, "E36 + E4/E5 + E10b + E52 + E57: total() reports 27 rows");
+    assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 7, "E36/D152 + E4/E5 + E52 + E57 + E53: 7 secret goals (2 original + azure_hoard + phenomenon_champion + campfire_embers + the_devourer + broke_the_tell)");
+    assert.strictEqual(Achv22.total(), 30, "E36 + E4/E5 + E10b + E52 + E57 + E53: total() reports 30 rows");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E36/D151: SAVE_SCHEMA is 3 (stats + achievements joined the envelope)");
     var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
     assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
@@ -4123,7 +4127,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // snapshot + secret masking: the Trophies window's view model (D152).
     goldParty22.stats.playtime = 125;
     var snap22 = Achv22.snapshot(goldParty22, meta22);
-    assert.strictEqual(snap22.rows.length, 27, "E36 + E4/E5 + E10b + E52 + E57: snapshot lists every row (27)");
+    assert.strictEqual(snap22.rows.length, 30, "E36 + E4/E5 + E10b + E52 + E57 + E53: snapshot lists every row (30)");
     assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
     var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
     assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
@@ -4269,9 +4273,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
-    assert.strictEqual(model22.total, 27, "E36 + E4/E5 + E10b + E52 + E57: the Trophies window renders a 27 row view model");
+    assert.strictEqual(model22.total, 30, "E36 + E4/E5 + E10b + E52 + E57 + E53: the Trophies window renders a 30 row view model");
     assert.ok(body22.innerHTML.indexOf("Trophies of Alefia") !== -1, "E36: the body carries the window title");
-    assert.ok(body22.innerHTML.indexOf(" of 27 unlocked") !== -1, "E36 + E4/E5 + E10b + E52 + E57: the header shows the unlocked count (of 27)");
+    assert.ok(body22.innerHTML.indexOf(" of 30 unlocked") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53: the header shows the unlocked count (of 30)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -5891,18 +5895,399 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var freshAbs29 = Achv29.collect(pAbs29, {});
     assert.ok(freshAbs29.some(function (r) { return r.id === "the_devourer"; }), "E57: the first absorbed hit unlocks The Devourer");
     assert.ok(freshAbs29.every(function (r) { return r.id !== "weak_point"; }), "E57: a witnessed absorb never credits Weak Point");
-    assert.strictEqual(Achv29.points(pWeak29), 1, "E57/D150: Weak Point is exactly 1 skill-tree point");
+    // E53 update: that same weak hit now also staggers the Carrion (M-03), so the party
+    // banks Off Balance beside Weak Point — one hit, two trophies, 1 point each (D150).
+    assert.ok(Achv29.snapshot(pWeak29, {}).unlocked.indexOf("weak_point") !== -1, "E57/D150: the first weakness hit unlocks Weak Point");
+    assert.strictEqual(Achv29.points(pWeak29), 2, "E57/D150 + E53: Weak Point (1) + Off Balance from the stagger (1) = 2 skill-tree points");
     assert.strictEqual(Achv29.valueFor("weakHits", pWeak29, {}), 1, "E57: valueFor reads the live weakHits counter");
     assert.strictEqual(Achv29.valueFor("absorbSeen", pAbs29, {}), 1, "E57: valueFor reads the live absorbSeen counter");
     var dev29 = RPG.Data.getAchievement("the_devourer");
     assert.strictEqual(dev29.secret, true, "E57/D152: The Devourer is a secret row");
     var snap29 = Achv29.snapshot(pAch29, {});
-    assert.strictEqual(snap29.total, 27, "E57: the snapshot reports 27 goals");
+    assert.strictEqual(snap29.total, 30, "E57 + E53: the snapshot now reports 30 goals (27 + E53's 3)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E57: SAVE_SCHEMA stays 3 (the two new counters default defensively)");
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    // 30. E53 "Read the Tell" — enemy AI archetypes + the boss posture cycle (M-02), Stagger
+    // turn pushback (M-03), the three E57 status consumers (D188), the affinity-aware
+    // Companion AI (M-05 · D190) and 3 new Trophies (D151 scan). SAVE_SCHEMA stays 3.
+    var P30 = RPG.Engine.Party;
+    var B30 = RPG.Engine.BattleEngine;
+    var F30 = RPG.Engine.Formulas;
+    var Achv30 = RPG.Engine.Achievements;
+    var S30 = RPG.Data.SKILLS;
+
+    // (a) data: the ai tags, the boss cycle, the 3 new enemy skills.
+    assert.strictEqual(RPG.Data.ENEMIES.emerald_slime.ai, "instinctive", "E53/M-02: the Blighted Carrion stays instinctive");
+    assert.strictEqual(RPG.Data.ENEMIES.frost_golem.ai, "instinctive", "E53/M-02: the Ossuary Behemoth stays instinctive");
+    assert.strictEqual(RPG.Data.ENEMIES.volt_drake.ai, "predatory", "E53/M-02: the Blightwing Wraith is predatory");
+    assert.strictEqual(RPG.Data.ENEMIES.goblin_raider.ai, "inquisitorial", "E53/M-02: the Skeletal Revenant is inquisitorial");
+    assert.strictEqual(RPG.Data.ENEMIES.sinistral_warden.ai, "boss_cycle", "E53/M-02: the Hollow Sovereign runs the boss cycle");
+    assert.strictEqual(JSON.stringify(RPG.Data.ENEMIES.sinistral_warden.bossCycle),
+      JSON.stringify(["enemy_gather_tether", "enemy_false_intent_strike", "enemy_dark_flare"]), "E53/D187: the 3-posture cycle (Gather Tether -> False Intent Strike -> Crimson Flare)");
+    RPG.Data.ENEMIES.sinistral_warden.bossCycle.forEach(function (id) {
+      assert.ok(S30[id], "E53: boss cycle skill " + id + " ships in SKILLS");
+    });
+    assert.ok(RPG.Data.ENEMIES.goblin_raider.skills.indexOf("enemy_rot_edict") !== -1, "E53: the inquisitor carries Rot Edict");
+    assert.ok(RPG.Data.ENEMIES.sinistral_warden.skills.indexOf("enemy_dark_flare") !== -1, "E53/D187: Crimson Flare reuses the shipped enemy_dark_flare");
+    var knownAi30 = ["instinctive", "predatory", "inquisitorial", "boss_cycle"];
+    Object.keys(RPG.Data.ENEMIES).forEach(function (eid) {
+      var en = RPG.Data.ENEMIES[eid];
+      assert.ok(!en.ai || knownAi30.indexOf(en.ai) !== -1, "E53: enemy " + eid + " carries a known ai tag");
+    });
+    var gt30 = S30.enemy_gather_tether, fis30 = S30.enemy_false_intent_strike, re30 = S30.enemy_rot_edict;
+    [gt30, fis30, re30].forEach(function (sk) {
+      assert.ok(sk && sk.kind === "enemy" && sk.mpCost === 0 && sk.description, "E53: " + (sk && sk.id) + " is a free enemy skill");
+    });
+    assert.strictEqual(gt30.category, "buff", "E53: Gather Tether is a buff-category cast (no damage)");
+    assert.strictEqual(gt30.targetType, "enemy_all", "E53: Gather Tether reaches every hero");
+    assert.strictEqual(gt30.element, "phantom", "E53: Gather Tether is phantom");
+    assert.strictEqual(gt30.statusEffect.id, "tether_fray", "E53: Gather Tether applies tether_fray");
+    assert.strictEqual(gt30.statusEffect.chance, 1, "E53: Gather Tether is a 100 % tether_fray");
+    assert.strictEqual(gt30.statusEffect.turns, 3, "E53: tether_fray lasts 3 turns");
+    assert.ok(!gt30.power, "E53: Gather Tether deals no damage");
+    assert.strictEqual(fis30.category, "attack", "E53: False Intent Strike is an attack");
+    assert.strictEqual(fis30.element, "lightning", "E53: False Intent Strike is lightning");
+    assert.strictEqual(fis30.power, 1.75, "E53: False Intent Strike is the heavy (1.75x)");
+    assert.strictEqual(fis30.targetType, "enemy_single", "E53: False Intent Strike hits one hero");
+    assert.strictEqual(fis30.telegraph, true, "E53: False Intent Strike is the telegraphed heavy");
+    assert.strictEqual(re30.category, "attack", "E53: Rot Edict is an attack");
+    assert.strictEqual(re30.element, "blight", "E53: Rot Edict is blight");
+    assert.strictEqual(re30.statusEffect.id, "rot", "E53: Rot Edict applies rot");
+    assert.strictEqual(re30.statusEffect.chance, 0.7, "E53: Rot Edict is a 70 % rot");
+    assert.ok(!S30.enemy_dark_flare.telegraph && !gt30.telegraph, "E53: only the heavy carries telegraph: true");
+    // the unit init copies the archetype + cycle onto every enemy unit.
+    var e53Party = P30.createInitialPartyState();
+    var e53Engine = new B30(e53Party, RPG.Data.ENCOUNTERS[2]);
+    var e53Boss = e53Engine.getEnemies().filter(function (u) { return u.enemyId === "sinistral_warden"; })[0];
+    var e53Slime = e53Engine.getEnemies().filter(function (u) { return u.enemyId === "emerald_slime"; })[0];
+    assert.strictEqual(e53Boss.ai, "boss_cycle", "E53: the boss unit carries its archetype");
+    assert.strictEqual(e53Boss.bossCycle.length, 3, "E53: the boss unit carries its 3-posture cycle");
+    assert.strictEqual(e53Boss.bossCycleIndex, 0, "E53: the cycle starts on Gather Tether");
+    assert.strictEqual(e53Slime.ai, "instinctive", "E53: an instinctive enemy unit reads instinctive");
+    assert.strictEqual(e53Engine.getEnemyIntent(e53Slime), null, "E53/D189: only a boss reports an intent (the NEXT pill)");
+    assert.strictEqual(e53Engine.getEnemyIntent(e53Boss).skillId, "enemy_gather_tether", "E53: the boss's first tell is Gather Tether");
+    assert.strictEqual(e53Engine.getEnemyIntent(e53Boss).telegraph, false, "E53: Gather Tether is not a telegraphed heavy");
+
+    // (b) the boss cycle: skillChance ignored, 3 postures, the log telegraph.
+    assert.strictEqual(e53Engine._chooseEnemyAction(e53Boss).skillId, "enemy_gather_tether", "E53/M-02: boss turn 1 = Gather Tether");
+    assert.strictEqual(e53Boss.bossCycleIndex, 1, "E53: the cycle advances after choosing");
+    assert.strictEqual(e53Engine.getEnemyIntent(e53Boss).skillId, "enemy_false_intent_strike", "E53: the next tell is False Intent Strike");
+    assert.strictEqual(e53Engine.getEnemyIntent(e53Boss).telegraph, true, "E53: the heavy is flagged as the telegraph");
+    assert.ok(e53Engine.log.some(function (l) { return /shifts posture/.test(l.text) && /False Intent Strike/.test(l.text); }),
+      "E53/D189: the battle log telegraphs the next posture");
+    e53Boss.skillChance = 0; // the cycle never rolls skillChance
+    assert.strictEqual(e53Engine._chooseEnemyAction(e53Boss).skillId, "enemy_false_intent_strike", "E53: boss turn 2 = False Intent Strike even at skillChance 0");
+    assert.strictEqual(e53Boss.bossCycleIndex, 2, "E53: the cycle moves to Crimson Flare");
+    assert.strictEqual(e53Engine.getEnemyIntent(e53Boss).skillId, "enemy_dark_flare", "E53: the next tell is Crimson Flare");
+    assert.strictEqual(e53Engine._chooseEnemyAction(e53Boss).skillId, "enemy_dark_flare", "E53: boss turn 3 = Crimson Flare");
+    assert.strictEqual(e53Boss.bossCycleIndex, 0, "E53: the cycle wraps back to Gather Tether");
+
+    // the real turn path: a Stunned boss loses its turn and the cycle does NOT advance.
+    var stunParty30 = P30.createInitialPartyState();
+    var stunEngine30 = new B30(stunParty30, RPG.Data.ENCOUNTERS[2]);
+    var stunBoss30 = stunEngine30.getEnemies().filter(function (u) { return u.enemyId === "sinistral_warden"; })[0];
+    stunBoss30.skillChance = 0;
+    stunEngine30.turnQueue = [stunBoss30.id];
+    stunEngine30.advanceTurn();
+    assert.strictEqual(stunEngine30.phase, "enemy_turn", "E53: the boss's turn is an enemy turn");
+    stunBoss30.statuses.stun = 1;
+    var stunEvs30 = stunEngine30.executeTurn(null);
+    assert.ok(stunEvs30.some(function (e) { return e.type === "float_text" && e.text === "STUNNED"; }), "E53: the Stun branch still fires");
+    assert.strictEqual(stunBoss30.bossCycleIndex, 0, "E53: a Stunned boss never advances the posture cycle");
+    assert.strictEqual(stunEngine30.getEnemyIntent(stunBoss30).skillId, "enemy_gather_tether", "E53: the tell stays on Gather Tether");
+    stunEngine30.turnQueue = [stunBoss30.id];
+    stunEngine30.advanceTurn();
+    stunEngine30.executeTurn(null);
+    assert.strictEqual(stunBoss30.bossCycleIndex, 1, "E53: the unstunned turn executes Gather Tether and advances");
+    assert.strictEqual(stunEngine30.getEnemyIntent(stunBoss30).skillId, "enemy_false_intent_strike", "E53: the posture is now False Intent Strike");
+    var frayedHeroes30 = stunEngine30.getAliveBySide("hero").filter(function (h) { return !!(h.statuses && h.statuses.tether_fray); });
+    assert.strictEqual(frayedHeroes30.length, stunEngine30.getAliveBySide("hero").length, "E53: Gather Tether frays every hero's tether");
+    assert.strictEqual(frayedHeroes30[0].statuses.tether_fray, 3, "E53: tether_fray is a 3-turn debuff");
+    // (c) telegraph break: a weakness hit while the heavy is telegraphed steps the cycle back.
+    var brkParty30 = P30.createInitialPartyState();
+    var brkEngine30 = new B30(brkParty30, RPG.Data.ENCOUNTERS[2]);
+    var brkBoss30 = brkEngine30.getEnemies().filter(function (u) { return u.enemyId === "sinistral_warden"; })[0];
+    var brkHero30 = brkEngine30.getHeroes()[0];
+    brkBoss30.bossCycleIndex = 1; // the tell is up (False Intent Strike)
+    var brkEvs30 = [];
+    brkEngine30._applyAttackHit(brkHero30, brkBoss30, { stat: "mag", power: 1.0, element: "ice" }, brkEvs30);
+    assert.strictEqual(brkBoss30.bossCycleIndex, 0, "E53/M-03: a weak hit breaks the tell — the cycle steps back");
+    assert.strictEqual(brkEngine30.getEnemyIntent(brkBoss30).skillId, "enemy_gather_tether", "E53: the boss falls back to Gather Tether");
+    assert.ok(brkEvs30.some(function (e) { return e.type === "float_text" && e.text === "TELL BROKEN"; }), "E53: TELL BROKEN floats over the boss");
+    assert.strictEqual(brkParty30.stats.heaviesBroken, 1, "E53/D151 scan: the first broken tell bumps heaviesBroken");
+    assert.ok(brkEngine30.log.some(function (l) { return /is broken/.test(l.text); }), "E53: the log names the broken heavy");
+    var brkHp30 = brkBoss30.hp;
+    brkEngine30._applyAttackHit(brkHero30, brkBoss30, { stat: "mag", power: 1.0, element: "ice" }, []);
+    assert.strictEqual(brkParty30.stats.heaviesBroken, 1, "E53: with the tell already broken a second weak hit does not credit it again");
+    assert.ok(brkBoss30.hp < brkHp30, "E53: the boss still takes the weakness damage");
+
+    // (d) Stagger: a weak hit pushes the enemy's pending turn 1 slot later (2 on a crit),
+    // once per enemy per round, and carries into the next round when it already acted.
+    var stgParty30 = P30.createInitialPartyState();
+    var stgEngine30 = new B30(stgParty30, RPG.Data.ENCOUNTERS[1]);
+    var stgGolem30 = stgEngine30.getEnemies().filter(function (u) { return u.enemyId === "frost_golem"; })[0];
+    var stgHero30 = stgEngine30.getHeroes()[0];
+    var stgOthers30 = stgEngine30.units.filter(function (u) { return u.alive && u.id !== stgGolem30.id; });
+    var stgOrder30 = [stgHero30.id, stgGolem30.id, stgOthers30[0].id, stgOthers30[1].id];
+    stgEngine30.turnQueue = stgOrder30.slice();
+    var stgHp30 = stgGolem30.hp;
+    var stgEvs30 = [];
+    stgEngine30._applyAttackHit(stgHero30, stgGolem30, { stat: "mag", power: 1.0, element: "fire" }, stgEvs30);
+    assert.ok(stgGolem30.hp < stgHp30, "E53: the fire weakness hits the Ossuary Behemoth");
+    assert.strictEqual(stgEngine30.turnQueue.indexOf(stgGolem30.id), 2, "E53/M-03: the weak hit pushes the golem one slot later in the turn queue");
+    assert.ok(stgEvs30.some(function (e) { return e.type === "float_text" && e.text === "STAGGER"; }), "E53: a STAGGER float is pushed");
+    assert.strictEqual(stgParty30.stats.staggers, 1, "E53/D151 scan: the first Stagger bumps the staggers counter");
+    stgEngine30._applyAttackHit(stgHero30, stgGolem30, { stat: "mag", power: 1.0, element: "fire" }, []);
+    assert.strictEqual(stgEngine30.turnQueue.indexOf(stgGolem30.id), 2, "E53: a second weak hit in the same round does not push it again");
+    assert.strictEqual(stgParty30.stats.staggers, 1, "E53: and it never double-counts the Stagger");
+    stgGolem30.staggerRound = 0;
+    stgEngine30.turnQueue = stgOrder30.slice();
+    stgEngine30._maybeStaggerEnemy(stgHero30, stgGolem30, { affinity: "weak", isCrit: true }, []);
+    assert.strictEqual(stgEngine30.turnQueue.indexOf(stgGolem30.id), 3, "E53: a critical weakness hit pushes 2 slots back");
+    stgGolem30.staggerRound = 0;
+    stgEngine30._maybeStaggerEnemy(stgHero30, stgGolem30, { affinity: "resist", isCrit: true }, []);
+    assert.strictEqual(stgEngine30.turnQueue.indexOf(stgGolem30.id), 3, "E53: a resisted hit never staggers");
+    // an enemy that already acted carries the pushback into next round's preview + sort
+    var carryEngine30 = new B30(P30.createInitialPartyState(), RPG.Data.ENCOUNTERS[1]);
+    var carryGolem30 = carryEngine30.getEnemies().filter(function (u) { return u.enemyId === "frost_golem"; })[0];
+    carryEngine30.turnQueue = []; // the golem has already acted this round
+    carryEngine30._maybeStaggerEnemy(carryEngine30.getHeroes()[0], carryGolem30, { affinity: "weak", isCrit: false }, []);
+    assert.strictEqual(carryGolem30.staggerPush, 1, "E53: an enemy that already acted banks the pushback for the next round");
+    var aliveCarry30 = carryEngine30.units.filter(function (u) { return u.alive; }).slice().sort(function (a, b) {
+      if (b.stats.agi !== a.stats.agi) return b.stats.agi - a.stats.agi;
+      if (a.side !== b.side) return a.side === "hero" ? -1 : 1;
+      return a.slotIndex - b.slotIndex;
+    });
+    var idealIdx30 = aliveCarry30.map(function (u) { return u.id; }).indexOf(carryGolem30.id);
+    carryEngine30.activeUnitId = null;
+    var preview30 = carryEngine30.getUpcomingTurnOrder().map(function (u) { return u.id; });
+    assert.strictEqual(preview30.indexOf(carryGolem30.id), Math.min(preview30.length - 1, idealIdx30 + 1),
+      "E53: the turn-bar preview already shows the staggered enemy one slot later");
+    var roundEngine30 = new B30(P30.createInitialPartyState(), RPG.Data.ENCOUNTERS[1]);
+    var roundGolem30 = roundEngine30.getEnemies().filter(function (u) { return u.enemyId === "frost_golem"; })[0];
+    var roundHero30 = roundEngine30.getHeroes()[0];
+    roundGolem30.stats.agi = 100;   // the fastest unit by a mile
+    roundHero30.stats.agi = 99;     // the runner-up
+    roundGolem30.staggerPush = 1;   // carried from last round
+    var roundOrder30 = roundEngine30._roundOrder(roundEngine30.units.filter(function (u) { return u.alive; }), true);
+    assert.strictEqual(roundOrder30[0].id, roundHero30.id, "E53: a staggered fastest enemy drops behind the runner-up");
+    assert.strictEqual(roundOrder30[1].id, roundGolem30.id, "E53: the carried pushback slides it exactly one slot");
+    assert.strictEqual(roundGolem30.staggerPush, 0, "E53: the pushback is spent once");
+    roundHero30.stats.agi = 1;      // now the golem is the clear first
+    roundGolem30.staggerPush = 1;
+    roundEngine30.turnQueue = [];
+    roundEngine30._startNextRound();
+    assert.strictEqual(roundGolem30.staggerPush, 0, "E53: _startNextRound spends the carried pushback");
+    assert.strictEqual(roundEngine30.turnQueue[0], roundGolem30.id,
+      "E53: the staggered golem drops behind the next unit and no longer opens the round");
+    // (e) the other two archetypes: predatory hunts the lowest-HP% / Phased hero;
+    // inquisitorial punishes 2+ buff stacks and Rots a caster not yet Rot-ed.
+    var aiEngine30 = new B30(P30.createInitialPartyState(), RPG.Data.ENCOUNTERS[1]);
+    var aiDrake30 = aiEngine30.getEnemies().filter(function (u) { return u.enemyId === "volt_drake"; })[0];
+    var aiRaider30 = aiEngine30.getEnemies().filter(function (u) { return u.enemyId === "goblin_raider"; })[0];
+    var aiHeroes30 = aiEngine30.getAliveBySide("hero");
+    aiHeroes30.forEach(function (h) { h.hp = h.maxHp; h.statuses = {}; });
+    var aiWeakling30 = aiHeroes30[2];
+    aiWeakling30.hp = Math.max(1, Math.floor(aiWeakling30.maxHp * 0.2));
+    aiDrake30.skillChance = 0;
+    var aiPrey30 = aiEngine30._chooseEnemyAction(aiDrake30);
+    assert.strictEqual(aiPrey30.type, "attack", "E53: the Wraith's predatory turn is a plain attack at skillChance 0");
+    assert.strictEqual(aiPrey30.targetId, aiWeakling30.id, "E53/M-02: predatory hunts the lowest-HP% hero");
+    aiDrake30.skillChance = 1;
+    var aiClaw30 = aiEngine30._chooseEnemyAction(aiDrake30);
+    assert.strictEqual(aiClaw30.type, "skill", "E53: predatory spends its skill on the lowest-HP% hero");
+    assert.strictEqual(aiClaw30.skillId, "enemy_thunder_claw", "E53: the Wraith's strongest attack is Shock Claw");
+    assert.strictEqual(aiClaw30.targetId, aiWeakling30.id, "E53: and it aims at the same prey");
+    aiWeakling30.hp = aiWeakling30.maxHp;
+    var aiPhased30 = aiHeroes30[0];
+    aiPhased30.hp = aiPhased30.maxHp;
+    aiPhased30.statuses.phased = 2;
+    var aiHurt30 = aiHeroes30[1];
+    aiHurt30.hp = Math.max(1, Math.floor(aiHurt30.maxHp * 0.5));
+    var aiPhasedPick30 = aiEngine30._chooseEnemyAction(aiDrake30);
+    assert.strictEqual(aiPhasedPick30.targetId, aiPhased30.id, "E53/M-02: predatory prefers a Phased hero over a lower-HP% unphased one");
+
+    aiHeroes30.forEach(function (h) { h.hp = h.maxHp; h.statuses = {}; h.mp = 1; });
+    var aiCaster30 = aiHeroes30[1];
+    aiCaster30.mp = 80;
+    var aiEdict30 = aiEngine30._chooseEnemyAction(aiRaider30);
+    assert.strictEqual(aiEdict30.type, "skill", "E53/M-02: the inquisitor opens with Rot Edict");
+    assert.strictEqual(aiEdict30.skillId, "enemy_rot_edict", "E53: the inquisitor's opener is enemy_rot_edict");
+    assert.strictEqual(aiEdict30.targetId, aiCaster30.id, "E53: it Rots the fullest-MP hero (mp > 0)");
+    aiCaster30.statuses.rot = 3;
+    var aiEdictAgain30 = aiEngine30._chooseEnemyAction(aiRaider30);
+    assert.ok(aiEdictAgain30.targetId !== aiCaster30.id, "E53: a Rot-ed caster is skipped — the next mp > 0 hero is picked");
+    aiHeroes30.forEach(function (h) { h.statuses = {}; });
+    var aiStacker30 = aiHeroes30[2];
+    aiStacker30.statuses.atk_up = 3;
+    aiStacker30.statuses.def_up = 3;
+    var aiPunish30 = aiEngine30._chooseEnemyAction(aiRaider30);
+    assert.strictEqual(aiPunish30.targetId, aiStacker30.id, "E53/M-02: a hero carrying 2+ buff stacks is the inquisitor's priority");
+    assert.strictEqual(aiPunish30.type, "skill", "E53: the punishment is a skill");
+    aiHeroes30.forEach(function (h) { h.statuses = {}; h.mp = 0; });
+    aiRaider30.skillChance = 0;
+    var aiFallback30 = aiEngine30._chooseEnemyAction(aiRaider30);
+    assert.strictEqual(aiFallback30.type, "attack", "E53: with no casters and no buff stacks the inquisitor falls back to the instinctive roll");
+    assert.strictEqual(aiEngine30.getUnit(aiFallback30.targetId).side, "hero", "E53: the fallback still targets a hero");
+    // (f) affinity-aware Companion AI (M-05 · D190): the best (move, target) pair wins and
+    // an immune / absorbing element is never picked.
+    var soloP30 = P30.createInitialPartyState();
+    soloP30.companionMonster.level = 5;
+    var soloB30 = new B30(soloP30, { enemies: ["emerald_slime"] });
+    var soloI30 = soloB30.getCompanionIntent();
+    assert.strictEqual(soloI30.skillId, "wayay_echo", "E53/M-05: vs a water-resistant Carrion Wayay picks phantom Noumenal Echo over water Splash");
+    assert.strictEqual(soloI30.targetId, soloB30.getEnemies()[0].id, "E53: the only foe is the target");
+    var ccParty30 = P30.createInitialPartyState();
+    var ccEngine30 = new B30(ccParty30, RPG.Data.ENCOUNTERS[2]);
+    var ccBoss30 = ccEngine30.getEnemies().filter(function (u) { return u.enemyId === "sinistral_warden"; })[0];
+    var ccWayay30 = ccEngine30.getCompanionUnit();
+    var blightBomb30 = { id: "test_blight_bomb", element: "blight", category: "attack", power: 4.0, targetType: "enemy_single" };
+    var icePick30 = { id: "test_ice_pick", element: "ice", category: "attack", power: 1.2, targetType: "enemy_single" };
+    var ccAbsorb30 = ccEngine30._companionAttackAction(ccWayay30, [blightBomb30], [ccBoss30]);
+    assert.ok(ccAbsorb30 && ccAbsorb30.skillId !== "test_blight_bomb",
+      "E53/M-05: a blight-absorbing boss is never fed blight, however big the move");
+    assert.strictEqual(ccAbsorb30.type, "attack", "E53: with only an absorbing move on offer the Companion falls back to the plain attack");
+    var ccWeak30 = ccEngine30._companionAttackAction(ccWayay30, [RPG.Data.SKILLS.wayay_echo, icePick30], [ccBoss30]);
+    assert.strictEqual(ccWeak30.skillId, "test_ice_pick", "E53/M-05: weak ice (1.2 x 1.5 = 1.8) beats phantom Echo (1.5 x 1.0) on the Hollow Sovereign");
+    assert.strictEqual(ccWeak30.targetId, ccBoss30.id, "E53: the weak-element target is the pick");
+    var immEngine30 = new B30(P30.createInitialPartyState(), RPG.Data.ENCOUNTERS[1]);
+    var immGolem30 = immEngine30.getEnemies().filter(function (u) { return u.enemyId === "frost_golem"; })[0];
+    var immPick30 = immEngine30._companionAttackAction(immEngine30.getCompanionUnit(), [blightBomb30], [immGolem30]);
+    assert.ok(immPick30 && immPick30.skillId !== "test_blight_bomb", "E53/M-05: a blight-immune behemoth is never fed blight either");
+    var ccEvs30 = [];
+    ccEngine30._applyAttackHit(ccWayay30, ccBoss30, { stat: "mag", power: 1.0, element: "ice" }, ccEvs30);
+    assert.strictEqual(ccParty30.stats.companionWeakHits, 1, "E53/D151 scan: a Companion weakness hit bumps companionWeakHits");
+    // (g) the three E57 status consumers (D188 · Formulas.STATUS_TUNING). The RNG is pinned
+    // to its midpoint for the damage comparisons so every number is exact.
+    var T30 = F30.STATUS_TUNING;
+    assert.strictEqual(T30.tetherFrayDamageBonus, 0.25, "E53: Tether Fray is +25 % phantom/holy damage taken");
+    assert.strictEqual(T30.tetherFrayIpBonus, 0.30, "E53: Tether Fray is +30 % IP on hit");
+    assert.strictEqual(T30.auditedDamageBonus, 0.25, "E53: Audited is +25 % ballistic/physical damage taken");
+    assert.strictEqual(T30.rotHealMult, 0.5, "E53: Rot is -50 % healing received");
+    var atk30 = { stats: { atk: 40, mag: 40 }, statuses: {} };
+    function dmg30(statuses, element) {
+      var tgt = { stats: { def: 10, mag: 10 }, statuses: statuses || {}, weaknesses: [], resistances: [] };
+      return F30.calculateDamage(atk30, tgt, { stat: "mag", power: 1.2, element: element }).amount;
+    }
+    var realNext30 = RPG.Rand.next;
+    RPG.Rand.next = function () { return 0.5; }; // variance midpoint -> 1.0x, no crit (stat mag)
+    try {
+      assert.strictEqual(dmg30({}, "phantom"), 87, "E53: the baseline phantom hit is 87 (mid-variance)");
+      assert.strictEqual(dmg30({ tether_fray: 3 }, "phantom"), 108, "E53: tether_fray takes the phantom hit 87 -> 108 (+25 %)");
+      assert.strictEqual(dmg30({ tether_fray: 3 }, "holy"), 108, "E53: tether_fray takes the holy hit 87 -> 108 (+25 %)");
+      assert.strictEqual(dmg30({ tether_fray: 3 }, "fire"), 87, "E53: tether_fray leaves fire at 87");
+      assert.strictEqual(dmg30({ audited: 3 }, "physical"), 108, "E53: audited takes the physical hit 87 -> 108 (+25 %)");
+      assert.strictEqual(dmg30({ audited: 3 }, "ballistic"), 108, "E53: audited takes the ballistic hit 87 -> 108 (+25 %)");
+      assert.strictEqual(dmg30({ audited: 3 }, "ice"), 87, "E53: audited leaves ice at 87");
+    } finally {
+      RPG.Rand.next = realNext30;
+    }
+    assert.strictEqual(F30.calculateIpGainOnHit(40, 400, false), 19, "E53: the base IP gain on a 10 % hit is 19");
+    assert.strictEqual(F30.calculateIpGainOnHit(40, 400, false, { tetherFray: true }), 25, "E53: tether_fray raises the IP gain by 30 % (19 -> 25)");
+    assert.strictEqual(F30.adjustHealingReceived({ statuses: { rot: 2 } }, 100), 50, "E53: Rot halves the healing received");
+    assert.strictEqual(F30.adjustHealingReceived({ statuses: {} }, 100), 100, "E53: without Rot healing is untouched");
+    assert.strictEqual(F30.adjustHealingReceived({ statuses: { rot: 1 } }, 1), 1, "E53: a Rot-ed heal never rounds down to nothing");
+    // the engine applies the +30 % IP to a Tether-Frayed hero ...
+    var ipParty30 = P30.createInitialPartyState();
+    var ipEngine30 = new B30(ipParty30, RPG.Data.ENCOUNTERS[0]);
+    var ipHero30 = ipEngine30.getHeroes()[0];
+    var ipFoe30 = ipEngine30.getEnemies()[0];
+    ipHero30.ip = 0;
+    ipHero30.statuses.tether_fray = 3;
+    var ipEvs30 = [];
+    ipEngine30._applyAttackHit(ipFoe30, ipHero30, { stat: "atk", power: 0.6, element: "physical" }, ipEvs30);
+    var ipDmg30 = ipEvs30.filter(function (e) { return e.type === "damage"; })[0];
+    var ipGain30 = ipEvs30.filter(function (e) { return e.type === "ip_gain"; })[0];
+    assert.ok(ipDmg30 && ipGain30, "E53: the hit deals damage and charges IP");
+    assert.strictEqual(ipGain30.amount, F30.calculateIpGainOnHit(ipDmg30.amount, ipHero30.maxHp, ipHero30.guarding, { tetherFray: true }),
+      "E53: a Tether-Frayed hero gains the +30 % IP on the hit");
+    assert.strictEqual(ipHero30.ip, ipGain30.amount, "E53: the IP meter receives exactly that gain");
+    // ... and Rot halves the engine's heal branch (calculateHeal stubbed for a fixed 100).
+    var rotParty30 = P30.createInitialPartyState();
+    var rotEngine30 = new B30(rotParty30, RPG.Data.ENCOUNTERS[0]);
+    var rotHealer30 = rotEngine30.getCompanionUnit();
+    var rotAlly30 = rotEngine30.getHeroes().filter(function (h) { return !h.isMonster; })[0];
+    assert.ok(rotAlly30.maxHp > 101, "E53: the test hero has the HP headroom for the heal check");
+    var realHeal30 = F30.calculateHeal;
+    RPG.Engine.Formulas.calculateHeal = function () { return 100; };
+    try {
+      rotAlly30.statuses.rot = 3;
+      rotAlly30.hp = 1;
+      rotEngine30._executeSkill(rotHealer30, RPG.Data.SKILLS.wayay_mending_rain, rotHealer30.id, []);
+      assert.strictEqual(rotAlly30.hp, 51, "E53: a Rot-ed hero receives only half of a 100-point heal");
+      delete rotAlly30.statuses.rot;
+      rotAlly30.hp = 1;
+      rotEngine30._executeSkill(rotHealer30, RPG.Data.SKILLS.wayay_mending_rain, rotHealer30.id, []);
+      assert.strictEqual(rotAlly30.hp, 101, "E53: without Rot the same heal lands in full");
+    } finally {
+      RPG.Engine.Formulas.calculateHeal = realHeal30;
+    }
+    // (h) the 3 new Trophies (D151 scan) → 30 goals, one skill-tree point each.
+    assert.strictEqual(Achv30.defaultStats().staggers, 0, "E53: staggers defaults to 0");
+    assert.strictEqual(Achv30.defaultStats().heaviesBroken, 0, "E53: heaviesBroken defaults to 0");
+    assert.strictEqual(Achv30.defaultStats().companionWeakHits, 0, "E53: companionWeakHits defaults to 0");
+    var oldStats30 = Achv30.normalizeStats({ kills: 4 });
+    assert.strictEqual(oldStats30.staggers + oldStats30.heaviesBroken + oldStats30.companionWeakHits, 0,
+      "E53: an old save rehydrates the 3 counters to 0");
+    var goalIds30 = RPG.Data.ACHIEVEMENTS.map(function (r) { return r.id; });
+    ["off_balance", "broke_the_tell", "wayays_angle"].forEach(function (id) {
+      assert.ok(goalIds30.indexOf(id) !== -1, "E53/D151 scan: " + id + " ships in the goal table");
+    });
+    assert.strictEqual(RPG.Data.getAchievement("off_balance").name, "Off Balance", "E53: staggers unlocks Off Balance");
+    assert.strictEqual(RPG.Data.getAchievement("broke_the_tell").name, "Broke the Tell", "E53: heaviesBroken unlocks Broke the Tell");
+    assert.strictEqual(RPG.Data.getAchievement("broke_the_tell").secret, true, "E53/D152: Broke the Tell is a secret row");
+    assert.strictEqual(RPG.Data.getAchievement("wayays_angle").name, "Wayay's Angle", "E53: companionWeakHits unlocks Wayay's Angle");
+    var fresh30 = P30.createInitialPartyState();
+    assert.strictEqual(Achv30.collect(fresh30, {}).length, 0, "E53: none of the 3 new goals unlocks for free");
+    assert.ok(Achv30.collect(stgParty30, {}).some(function (r) { return r.id === "off_balance"; }), "E53: the first Stagger unlocks Off Balance");
+    assert.ok(Achv30.collect(brkParty30, {}).some(function (r) { return r.id === "broke_the_tell"; }), "E53: the first broken tell unlocks Broke the Tell");
+    var ccFresh30 = Achv30.collect(ccParty30, {});
+    assert.ok(ccFresh30.some(function (r) { return r.id === "wayays_angle"; }), "E53: the first Companion weakness hit unlocks Wayay's Angle");
+    assert.ok(ccFresh30.every(function (r) { return r.id !== "broke_the_tell"; }), "E53: a Companion weakness hit never credits Broke the Tell");
+    var pointsParty30 = P30.createInitialPartyState();
+    Achv30.bump(pointsParty30, "staggers", 1);
+    assert.strictEqual(Achv30.collect(pointsParty30, {}).length, 1, "E53: one Stagger unlocks exactly one trophy");
+    assert.strictEqual(Achv30.points(pointsParty30), 1, "E53/D150: Off Balance is exactly 1 skill-tree point");
+    assert.strictEqual(Achv30.valueFor("staggers", stgParty30, {}), 2, "E53: valueFor reads the live staggers counter (the weak hit + the crit stagger = 2)");
+    assert.strictEqual(Achv30.valueFor("heaviesBroken", brkParty30, {}), 1, "E53: valueFor reads the live heaviesBroken counter");
+    assert.strictEqual(Achv30.valueFor("companionWeakHits", ccParty30, {}), 1, "E53: valueFor reads the live companionWeakHits counter");
+    assert.strictEqual(Achv30.snapshot(fresh30, {}).total, 30, "E53: the snapshot reports 30 goals");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E53: SAVE_SCHEMA stays 3 (the 3 new counters default defensively)");
+
+    // (i) the wiring (D88): engine hooks, the canvas tell, the 3D mirror, the turn strip, the SFX bible.
+    var engineSrc30 = fs.readFileSync(path.join(rootDir, "src", "engine", "battleEngine.js"), "utf8");
+    ["getEnemyIntent = function", "_chooseBossAction = function", "_choosePredatoryAction = function",
+      "_chooseInquisitorialAction = function", "_chooseInstinctiveAction = function", "_maybeStaggerEnemy = function",
+      "_roundOrder = function", "_companionAttackAction = function"].forEach(function (needle) {
+      assert.ok(engineSrc30.indexOf(needle) !== -1, "E53: battleEngine.js carries " + needle);
+    });
+    assert.ok(engineSrc30.indexOf("this._maybeStaggerEnemy(attacker, target, result, events)") !== -1,
+      "E53/M-03: _applyAttackHit hands every hero-side weakness hit to the stagger resolver");
+    assert.ok(engineSrc30.indexOf("this._addLog(enemy.name + \" shifts posture — next: \"") !== -1,
+      "E53/D189: the boss chooser writes the battle-log telegraph");
+    var canvasSrc30 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    assert.ok(canvasSrc30.indexOf("_drawEnemyIntentPill = function") !== -1, "E53/D189: the canvas carries the NEXT tell helper");
+    assert.ok(canvasSrc30.indexOf("this._drawEnemyIntentPill(ctx, engine, unit, nameX, barY + 45)") !== -1,
+      "E53/D189: the 2D enemy plate draws the boss tell under the status pills");
+    assert.ok(canvasSrc30.indexOf("\"NEXT · \" + intent.skillName") !== -1 && canvasSrc30.indexOf("#451a03") !== -1 && canvasSrc30.indexOf("#fde68a") !== -1,
+      "E53/D189: the tell uses the NEXT · <skill> wording + the Companion intent pill palette");
+    var b3dSrc30 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
+    assert.ok(b3dSrc30.indexOf("this._drawEnemyIntentPill(ctx, engine, unit, nameX, barY + 45)") !== -1,
+      "E53/D189: the 3D battle renderer mirrors the boss tell (no battleUI change needed)");
+    var uiSrc30 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(uiSrc30.indexOf("engine.getUpcomingTurnOrder()") !== -1,
+      "E53/M-03: the turn strip reads getUpcomingTurnOrder, so the Stagger pushback previews for free");
+    assert.strictEqual(uiSrc30.indexOf("_drawEnemyIntentPill"), -1,
+      "E53/D189: the boss tell stays canvas-drawn — no DOM pill in battleUI.js");
+    var sfb30 = fs.readFileSync(path.join(rootDir, "docs", "SFX_BIBLE.md"), "utf8");
+    assert.ok(sfb30.indexOf("stagger_push") !== -1 && sfb30.indexOf("boss_posture") !== -1,
+      "E53/D153: both new cues are spec'd in the SFX bible as planned keys");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

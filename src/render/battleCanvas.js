@@ -1327,6 +1327,8 @@
     ctx.strokeRect(barX, barY + 5, barW, 8);
 
     this._drawStatusPills(ctx, unit, nameX, barY + 24);
+    // E53 (M-02 · D189): the boss's next posture, telegraphed on its own nameplate.
+    this._drawEnemyIntentPill(ctx, engine, unit, nameX, barY + 45);
   };
 
   BattleCanvasRenderer.prototype._drawHero = function (ctx, engine, unit, isDebug) {
@@ -1474,6 +1476,29 @@
       ctx.fillStyle = def.color;
       ctx.fillText(def.short, px + pillW / 2, y + 12);
     }
+  };
+
+  // E53 (M-02 · D189) — the amber "NEXT · <skill>" tell for a boss with a posture cycle,
+  // drawn directly under the status pills in the same palette as the Companion intent pill
+  // (text #fde68a · border #f59e0b · bg #451a03). Only units the engine reports an intent
+  // for are drawn (engine.getEnemyIntent is null for everything else).
+  BattleCanvasRenderer.prototype._drawEnemyIntentPill = function (ctx, engine, unit, cx, y) {
+    if (!engine || typeof engine.getEnemyIntent !== "function") return;
+    var intent = engine.getEnemyIntent(unit);
+    if (!intent) return;
+    var label = "NEXT · " + intent.skillName;
+    ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    var textW = ctx.measureText ? ctx.measureText(label).width : label.length * 6;
+    var pillW = Math.max(64, Math.ceil(textW) + 14);
+    var px = Math.round(cx - pillW / 2);
+    ctx.fillStyle = "#451a03";
+    ctx.fillRect(px, y, pillW, 17);
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px, y, pillW, 17);
+    ctx.fillStyle = "#fde68a";
+    ctx.fillText(label, px + pillW / 2, y + 12);
   };
 
   BattleCanvasRenderer.prototype._drawImpactParticles = function (ctx) {
