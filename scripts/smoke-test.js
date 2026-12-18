@@ -62,6 +62,7 @@ var coreScripts = [
   "src/engine/runState.js",
   "src/engine/mapGen.js",
   "src/engine/lifeSkills.js",
+  "src/engine/idleSync.js",
   "src/engine/achievements.js",
   "src/engine/talentTree.js",
   "src/engine/battleEngine.js",
@@ -3251,9 +3252,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 63,
-      "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52: index.html carries 63 <script src> tags (61 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 64, "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52: 63 script tags + styles.css = 64 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 64,
+      "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: index.html carries 64 <script src> tags (62 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 65, "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: 64 script tags + styles.css = 65 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4046,21 +4047,21 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // (forged_hero, hero_maker) on the new heroesCreated counter; E52 added three more
     // (tether_mended, campfire_embers, unbroken_floor); E57 added two more on the
     // affinity chart (weak_point, the_devourer); E53 added three more (off_balance,
-    // broke_the_tell, wayays_angle).
-    assert.ok(Array.isArray(Data22) && Data22.length === 30, "E36/D151 + E4/E5 + E10b + E52 + E57 + E53: the list is 30 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity + 3 Read the Tell), got " + (Data22 && Data22.length));
+    // broke_the_tell, wayays_angle); E68 added one more (steady_hand, idlePayouts).
+    assert.ok(Array.isArray(Data22) && Data22.length === 31, "E36/D151 + E4/E5 + E10b + E52 + E57 + E53 + E68: the list is 31 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity + 3 Read the Tell + 1 Canonical Clock), got " + (Data22 && Data22.length));
     var ids22 = Data22.map(function (r) { return r.id; });
-    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 30, "E36: every achievement id is unique");
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 31, "E36: every achievement id is unique");
     var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax",
       "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest", "heroesCreated",
       "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen",
-      "staggers", "heaviesBroken", "companionWeakHits"];
+      "staggers", "heaviesBroken", "companionWeakHits", "idlePayouts"];
     Data22.forEach(function (r) {
       assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
       assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
       assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
     });
     assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 7, "E36/D152 + E4/E5 + E52 + E57 + E53: 7 secret goals (2 original + azure_hoard + phenomenon_champion + campfire_embers + the_devourer + broke_the_tell)");
-    assert.strictEqual(Achv22.total(), 30, "E36 + E4/E5 + E10b + E52 + E57 + E53: total() reports 30 rows");
+    assert.strictEqual(Achv22.total(), 31, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68: total() reports 31 rows");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E36/D151: SAVE_SCHEMA is 3 (stats + achievements joined the envelope)");
     var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
     assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
@@ -4127,7 +4128,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // snapshot + secret masking: the Trophies window's view model (D152).
     goldParty22.stats.playtime = 125;
     var snap22 = Achv22.snapshot(goldParty22, meta22);
-    assert.strictEqual(snap22.rows.length, 30, "E36 + E4/E5 + E10b + E52 + E57 + E53: snapshot lists every row (30)");
+    assert.strictEqual(snap22.rows.length, 31, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68: snapshot lists every row (31)");
     assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
     var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
     assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
@@ -4273,9 +4274,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
-    assert.strictEqual(model22.total, 30, "E36 + E4/E5 + E10b + E52 + E57 + E53: the Trophies window renders a 30 row view model");
+    assert.strictEqual(model22.total, 31, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68: the Trophies window renders a 31 row view model");
     assert.ok(body22.innerHTML.indexOf("Marks of Alefia") !== -1, "E36/E54: the body carries the window title (renamed Marks of Alefia, D179)");
-    assert.ok(body22.innerHTML.indexOf(" of 30 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53: the header shows the earned count (of 30)");
+    assert.ok(body22.innerHTML.indexOf(" of 31 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68: the header shows the earned count (of 31)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -5061,7 +5062,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TT26.nodeCost(), 1, "E54: no argument = the base NODE_COST");
     var totalCost26 = TT26.allNodes().reduce(function (sum, nd) { return sum + TT26.nodeCost(nd); }, 0);
     assert.strictEqual(totalCost26, 30, "E54/D180: the whole tree costs 30 Marks (12 x 1 + 3 x 6)");
-    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 30, "E54/D180: 30 Marks exist = the tree can be fully paid");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 31, "E54/D180 + E68: 31 Marks exist = the tree can still be fully paid");
 
     // Purchase rules: achievement points only (D150), linear prerequisites, 1 point each.
     var p26 = P26.createInitialPartyState();
@@ -5072,7 +5073,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TT26.available(p26), 0, "E13/D150: no trophies = no talent points");
     assert.strictEqual(TT26.canBuy(p26, "f_iron_skin").reason, "no_points", "E13: a node cannot be bought without a point");
     assert.strictEqual(TT26.canBuy(p26, "nope").reason, "unknown", "E13: unknown nodes are refused");
-    var achv26 = RPG.Data.ACHIEVEMENTS.map(function (r) { return r.id; });
+    // E68 adds a 31st goal (steady_hand); the tree still costs exactly 30 Marks, so the
+    // exact-30 check below pays the whole tree with the first 30 trophies and nothing over.
+    var achv26 = RPG.Data.ACHIEVEMENTS.map(function (r) { return r.id; }).slice(0, 30);
     p26.achievements = [achv26[0], achv26[1], achv26[2]];
     assert.strictEqual(TT26.totalPoints(p26), 3, "E13/D150: 1 point per unlocked trophy");
     assert.strictEqual(TT26.available(p26), 3, "E13: all 3 points are free");
@@ -5960,7 +5963,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var dev29 = RPG.Data.getAchievement("the_devourer");
     assert.strictEqual(dev29.secret, true, "E57/D152: The Devourer is a secret row");
     var snap29 = Achv29.snapshot(pAch29, {});
-    assert.strictEqual(snap29.total, 30, "E57 + E53: the snapshot now reports 30 goals (27 + E53's 3)");
+    assert.strictEqual(snap29.total, 31, "E57 + E53 + E68: the snapshot now reports 31 goals (27 + E53's 3 + E68's 1)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E57: SAVE_SCHEMA stays 3 (the two new counters default defensively)");
   })
 
@@ -6309,7 +6312,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(Achv30.valueFor("staggers", stgParty30, {}), 2, "E53: valueFor reads the live staggers counter (the weak hit + the crit stagger = 2)");
     assert.strictEqual(Achv30.valueFor("heaviesBroken", brkParty30, {}), 1, "E53: valueFor reads the live heaviesBroken counter");
     assert.strictEqual(Achv30.valueFor("companionWeakHits", ccParty30, {}), 1, "E53: valueFor reads the live companionWeakHits counter");
-    assert.strictEqual(Achv30.snapshot(fresh30, {}).total, 30, "E53: the snapshot reports 30 goals");
+    assert.strictEqual(Achv30.snapshot(fresh30, {}).total, 31, "E53 + E68: the snapshot reports 31 goals");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E53: SAVE_SCHEMA stays 3 (the 3 new counters default defensively)");
 
     // (i) the wiring (D88): engine hooks, the canvas tell, the 3D mirror, the turn strip, the SFX bible.
@@ -6368,7 +6371,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 64, "E54: ?v= stays 64 (no new script files)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 65, "E54 + E68: ?v= is 65 (E68 added idleSync.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -6414,7 +6417,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E54: the two tree skill descriptions read Scar ability");
     assert.ok(party31.indexOf('gearName: "Scar"') !== -1 && party31.indexOf('gearName: "Talent"') === -1,
       "E54: the tree abilities join the IP list as a Scar (slot stays \"talent\")");
-    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 30, "E54: the 30 goal ids are unchanged");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 31, "E54 + E68: 31 goal ids (the 30 E54 ones + steady_hand)");
 
     // (d) F-11 — the bleak NPC voice pass (data strings only, no new NPCs or vendors).
     assert.strictEqual(vend31.indexOf("Coin and candle"), -1, "E54/F-11: Maren's old cheerful greeting is gone");
@@ -6427,8 +6430,233 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E54: SAVE_SCHEMA stays 3 (display-only rename)");
   })
 
+  // 32. E68 — "The Canonical Clock" (D207–D209): the idle-synchronizer contract — the pure
+  //     clock rules, the bit-masked payload, replay / rollback / clamp and the boot path.
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    var IS32 = RPG.Engine.IdleSync;
+    var LS32 = RPG.Engine.LifeSkills;
+    var LSData32 = RPG.Data.LIFE_SKILLS;
+    assert.ok(IS32 && typeof IS32.build === "function" && typeof IS32.validate === "function" &&
+      typeof IS32.apply === "function", "E68/D88: RPG.Engine.IdleSync exposes build / validate / apply headless");
+    var idleSrc32 = fs.readFileSync(path.join(rootDir, "src", "engine", "idleSync.js"), "utf8");
+    var idleCode32 = idleSrc32.split(/\r?\n/).filter(function (l) { return l.trim().indexOf("//") !== 0; }).join("\n");
+    assert.strictEqual(idleCode32.indexOf("Date.now("), -1, "E68: the contract never reads the clock itself — now is injected");
+    assert.strictEqual(idleCode32.indexOf("localStorage"), -1, "E68: the contract never touches storage (rules decoupled from storage)");
+    assert.strictEqual(idleCode32.indexOf("document."), -1, "E68: the contract never touches the DOM");
+    var html32 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html32.indexOf("src/engine/idleSync.js?v=") > html32.indexOf("src/engine/lifeSkills.js?v="),
+      "E68: idleSync.js loads after lifeSkills.js in index.html");
+
+    // (a) D209 — every pool owns one bit, the 6 doc pools + the 6 idle-gathering yields.
+    assert.strictEqual(IS32.POOLS.length, 12, "E68/D209: 12 resource pools own a bit (6 doc pools + 6 gathering yields)");
+    ["brass_lamp_oil", "sinistral_crystal", "gold", "purified_ash", "blight_distillation", "sheol_salvage",
+      "oak_log", "amber_resin", "copper_ore", "rough_gem", "river_trout", "pale_carp"].forEach(function (id) {
+      assert.ok(IS32.POOLS.indexOf(id) !== -1, "E68/D209: the pool " + id + " owns a bit");
+    });
+    assert.strictEqual(IS32.poolsIn(IS32.maskFor({ river_trout: 37, gold: 5 })).sort().join(","), "gold,river_trout",
+      "E68/D209: mask round-trip — river_trout + gold set, everything else 0");
+    assert.strictEqual(IS32.maskFor({}), 0, "E68/D209: an empty delta map is mask 0 (0 = unchanged)");
+    assert.strictEqual(IS32.poolsIn(IS32.maskFor({ oak_log: 3 })).join(","), "oak_log", "E68/D209: one pool set = one bit");
+
+    // (b) the canonical clock: clamp(now - lastVerifiedAt, 0, cap) on the 25 % / 8 h rules.
+    var cap32 = 8 * 3600 * 1000;
+    var T32 = 1700000000000;
+    var eight32 = IS32.clockDelta(T32 + cap32, T32, cap32);
+    assert.strictEqual(eight32.awayMs, cap32, "E68: exactly 8 h away = the full cap");
+    assert.strictEqual(eight32.capped, false, "E68: exactly at the cap is not flagged as capped");
+    assert.strictEqual(eight32.rollback, false, "E68: a forward delta is not a rollback");
+    var jump32 = IS32.clockDelta(T32 + 100 * 3600 * 1000, T32, cap32);
+    assert.strictEqual(jump32.awayMs, cap32, "E68: a forward jump is clamped at the 8 h cap");
+    assert.strictEqual(jump32.capped, true, "E68: the clamp is flagged as capped");
+    var back32 = IS32.clockDelta(T32 - 60000, T32, cap32);
+    assert.strictEqual(back32.awayMs, 0, "E68/D207: a clock rollback accrues 0 ms");
+    assert.strictEqual(back32.rollback, true, "E68/D207: the rollback is flagged");
+    assert.strictEqual(IS32.clockDelta(T32 + 5000, 0, cap32).awayMs, 0, "E68: no anchor yet = nothing accrues");
+
+    // (c) the payload: header (seq + 1), bit mask, exact deltas, faction zeros + threshold flags.
+    var rec32 = IS32.normalize(null);
+    assert.strictEqual(rec32.lastVerifiedAt, 0, "E68/D208: normalize(null) = defensive zeros (old save)");
+    assert.strictEqual(rec32.seq, 0, "E68/D208: a fresh ledger starts at seq 0");
+    assert.strictEqual(rec32.resources.river_trout, 0, "E68/D208: every pool defaults to 0");
+    assert.strictEqual(rec32.faction.warden, 0, "E68/D208: the four faction meters ride along as zeros until E64");
+    var open32 = IS32.normalize(rec32);
+    open32.lastVerifiedAt = T32;
+    var payload32 = IS32.build(open32, { now: T32 + 10 * 60 * 1000, capMs: cap32, resources: { river_trout: 37, pale_carp: 2 } });
+    assert.strictEqual(payload32.header.lastVerifiedAt, T32, "E68: the header echoes the anchor it was built on");
+    assert.strictEqual(payload32.header.submittedAt, T32 + 10 * 60 * 1000, "E68: the header stamps submittedAt = now");
+    assert.strictEqual(payload32.header.seq, 1, "E68: build bumps seq (0 -> 1)");
+    assert.strictEqual(payload32.mask, (1 << 10) | (1 << 11), "E68/D209: the mask sets river_trout (bit 10) + pale_carp (bit 11)");
+    assert.strictEqual(payload32.resources.river_trout, 37, "E68: the exact delta rides with the bit");
+    assert.strictEqual(IS32.poolsIn(payload32.mask).join(","), "river_trout,pale_carp", "E68/D209: poolsIn decodes the mask");
+    assert.strictEqual(payload32.faction.warden, 0, "E68: faction deltas are zeros until E64");
+    assert.strictEqual(payload32.thresholds.warden.t25, false, "E68: no crossed flag at meter 0");
+
+    // faction flags (§3.9: 25 / 50 / 75) — E64 fills the meters, the contract only flags them.
+    var flags32 = IS32.factionFlags({ warden: 60, foundry: 100, choir: 24, wildgrove: 25 });
+    assert.strictEqual(flags32.warden.t25, true, "E68: meter 60 crosses 25");
+    assert.strictEqual(flags32.warden.t50, true, "E68: meter 60 crosses 50");
+    assert.strictEqual(flags32.warden.t75, false, "E68: meter 60 does not cross 75");
+    assert.strictEqual(flags32.choir.t25, false, "E68: meter 24 crosses nothing");
+    assert.strictEqual(flags32.wildgrove.t25, true, "E68: meter 25 crosses exactly 25");
+    assert.strictEqual(flags32.foundry.t75, true, "E68: meter 100 crosses all three");
+
+    // (d) validate: clean accept, clamp to the offline bound, replay, stale, rollback.
+    var ok32 = IS32.validate(payload32, open32, { capMs: cap32, bounds: { river_trout: 37, pale_carp: 2 } });
+    assert.strictEqual(ok32.ok, true, "E68: a payload inside its bounds validates");
+    assert.strictEqual(ok32.clamped, false, "E68: nothing is clamped when the delta is inside the bound");
+    assert.strictEqual(ok32.awayMs, 10 * 60 * 1000, "E68: validate reports the canonical away time");
+    assert.strictEqual(ok32.resources.river_trout, 37, "E68: the validated delta is paid out whole");
+    var tampered32 = IS32.build(open32, { now: T32 + 10 * 60 * 1000, capMs: cap32, resources: { river_trout: 9999 } });
+    var clamp32 = IS32.validate(tampered32, open32, { capMs: cap32, bounds: { river_trout: 37 } });
+    assert.strictEqual(clamp32.ok, true, "E68: a clamped payload still commits (clamp before commit)");
+    assert.strictEqual(clamp32.clamped, true, "E68: the oversized delta is flagged as clamped");
+    assert.strictEqual(clamp32.resources.river_trout, 37, "E68: the delta is clamped to the offline bound (37)");
+    assert.strictEqual(clamp32.mask, 1 << 10, "E68: the mask follows the clamped delta");
+    assert.strictEqual(IS32.validate(tampered32, open32, { capMs: cap32, bounds: {} }).resources.river_trout, 0,
+      "E68: no offline bound = nothing is payable");
+    assert.strictEqual(IS32.validate(null, open32, { capMs: cap32 }).reason, "invalid", "E68: a junk payload is invalid");
+    assert.strictEqual(IS32.validate({ header: { submittedAt: 0, seq: 1 } }, open32, { capMs: cap32 }).reason, "invalid",
+      "E68: a payload without a usable submittedAt is invalid");
+    // faction clamping: the E64 bounds gate the meters the same way.
+    var fPayload32 = IS32.build(open32, { now: T32 + 10 * 60 * 1000, capMs: cap32, faction: { warden: 30 } });
+    assert.strictEqual(fPayload32.thresholds.warden.t25, true, "E68: a +30 warden delta flags the 25 threshold");
+    var fClamp32 = IS32.validate(fPayload32, open32, { capMs: cap32, factionBounds: { warden: 10 }, factionWeight: { warden: 40 } });
+    assert.strictEqual(fClamp32.faction.warden, 10, "E68: the faction delta clamps to its bound (30 -> 10)");
+    assert.strictEqual(fClamp32.thresholds.warden.t50, true, "E68: the flag is recomputed from 40 + 10 (crosses 50)");
+    assert.strictEqual(fClamp32.thresholds.warden.t75, false, "E68: 50 does not cross 75");
+
+    // the committed state, then replay the same payload -> rejected, state untouched.
+    var applied32 = IS32.apply(open32, payload32, { capMs: cap32, bounds: { river_trout: 37, pale_carp: 2 } });
+    assert.strictEqual(applied32.ok, true, "E68: apply commits the accepted payload");
+    assert.strictEqual(applied32.state.seq, 1, "E68: apply advances seq (0 -> 1)");
+    assert.strictEqual(applied32.state.lastVerifiedAt, T32 + 10 * 60 * 1000, "E68: apply writes the new lastVerifiedAt");
+    assert.strictEqual(applied32.state.submittedAt, T32 + 10 * 60 * 1000, "E68: apply stamps submittedAt");
+    assert.strictEqual(applied32.state.resources.river_trout, 37, "E68: the ledger keeps the accepted delta");
+    assert.strictEqual(open32.resources.river_trout, 0, "E68: apply is pure — the old record is untouched");
+    var replay32 = IS32.apply(applied32.state, payload32, { capMs: cap32, bounds: { river_trout: 37, pale_carp: 2 } });
+    assert.strictEqual(replay32.ok, false, "E68: a replayed payload (seq 1 on seq 1) is rejected");
+    assert.strictEqual(replay32.reason, "replay", "E68: the reason is replay");
+    assert.strictEqual(replay32.state.seq, 1, "E68: a rejected replay never advances the ledger");
+    assert.strictEqual(replay32.mask, 0, "E68: a rejected replay grants nothing");
+    var stale32 = IS32.validate({ header: { lastVerifiedAt: T32 - 1, submittedAt: T32 + 20 * 60 * 1000, seq: 2 } },
+      applied32.state, { capMs: cap32, bounds: { river_trout: 37 } });
+    assert.strictEqual(stale32.ok, false, "E68: a payload built on a stale anchor is rejected");
+    assert.strictEqual(stale32.reason, "stale", "E68: the reason is stale");
+
+    // D207 on the contract itself: clock earlier than the anchor -> 0 + re-anchor, never a wipe.
+    var rolled32 = IS32.apply(applied32.state,
+      IS32.build(applied32.state, { now: T32, capMs: cap32, resources: { river_trout: 500 } }),
+      { capMs: cap32, bounds: { river_trout: 500 } });
+    assert.strictEqual(rolled32.ok, false, "E68/D207: a rollback payload is not paid");
+    assert.strictEqual(rolled32.reason, "rollback", "E68/D207: the reason is rollback");
+    assert.strictEqual(rolled32.rollback, true, "E68/D207: the rollback flag is set");
+    assert.strictEqual(rolled32.mask, 0, "E68/D207: a rollback accrues 0 — the proposed 500 is never granted");
+    assert.strictEqual(rolled32.resources.river_trout, 0, "E68/D207: no resource delta survives a rollback");
+    assert.strictEqual(rolled32.state.lastVerifiedAt, T32, "E68/D207: the clock is quietly re-anchored to now");
+    assert.strictEqual(rolled32.state.seq, 2, "E68/D207: the re-anchor bumps seq (1 -> 2)");
+    assert.strictEqual(rolled32.state.resources.river_trout, 0, "E68/D207: the ledger records a zero rollback");
+
+    // (e) boot path (D88): the real payout runs through the contract.
+    function boot32(glyph, lastTickAt) {
+      var party = RPG.Engine.Party.createInitialPartyState();
+      var world = new RPG.Engine.TileWorldEngine(party);
+      var skills = LSData32.createInitial(party);
+      world.lifeSkillsState = skills;
+      world.enterInstance("instance_elcid");
+      world._initPartyChain(2, 2, "right");
+      return {
+        party: party, world: world, skills: skills,
+        gathering: { glyph: glyph, skillId: "fishing", tx: 3, ty: 2, instanceId: "instance_elcid",
+          startedAt: lastTickAt, lastTickAt: lastTickAt }
+      };
+    }
+    var half32 = function () { return 0.5; };
+    // 10 min at the Elcid fishing spot with a fresh ledger: 37 trout, seq 1, anchored to now.
+    var b10 = boot32("F", T32);
+    var outB10 = LS32.applyOfflineAtBoot({
+      partyState: b10.party, state: b10.skills, heroIds: b10.party.activeIds,
+      gathering: b10.gathering, now: T32 + 10 * 60 * 1000, rng: half32,
+      idleSync: null, resume: function (saved) { return b10.world.resumeGathering(saved); }
+    });
+    assert.ok(outB10.result && outB10.result.cycles === 37, "E68: a verified 10 min gap still pays 37 fishing cycles");
+    assert.strictEqual(b10.party.bag.river_trout, 37, "E68: the contract let the 37 trout through");
+    assert.ok(outB10.idle && outB10.idle.ok === true, "E68: the boot payout was accepted by the contract");
+    assert.strictEqual(outB10.idle.reason, "ok", "E68: the contract reports ok");
+    assert.strictEqual(IS32.poolsIn(outB10.idle.mask).join(","), "river_trout", "E68/D209: the boot payload masks river_trout only");
+    assert.strictEqual(outB10.idleSync.seq, 1, "E68: the advanced ledger is seq 1");
+    assert.strictEqual(outB10.idleSync.lastVerifiedAt, T32 + 10 * 60 * 1000, "E68: the ledger is anchored to the boot time");
+    assert.strictEqual(outB10.idleSync.resources.river_trout, 37, "E68: the ledger records the accepted delta");
+    assert.strictEqual(b10.party.stats.idlePayouts, 1, "E68/D151: the accepted payout bumps the idlePayouts counter");
+    assert.strictEqual(RPG.Engine.Achievements.collect(b10.party, {}).map(function (r) { return r.id; }).join(","),
+      "steady_hand", "E68/D151: the first verified payout unlocks steady_hand");
+
+    // the same ledger after a clock rollback: 0 payout, re-anchor, the session still resumes.
+    var bRB = boot32("F", T32 + 10 * 60 * 1000);
+    var ledgerRB = IS32.normalize(outB10.idleSync); // anchored at T32 + 10 min
+    var outRB = LS32.applyOfflineAtBoot({
+      partyState: bRB.party, state: bRB.skills, heroIds: bRB.party.activeIds,
+      gathering: bRB.gathering, now: T32 + 5 * 60 * 1000, rng: half32, // the clock now reads EARLIER
+      idleSync: ledgerRB, resume: function (saved) { return bRB.world.resumeGathering(saved); }
+    });
+    assert.strictEqual(outRB.result, null, "E68/D207: a rollback boot pays nothing out");
+    assert.strictEqual(outRB.summary, null, "E68/D207: a rollback boot shows no welcome-back screen");
+    assert.ok(!bRB.party.bag.river_trout, "E68/D207: no trout enter the bag on a rollback");
+    assert.strictEqual(outRB.resumed, true, "E68/D207: the gathering session still resumes (never a wipe)");
+    assert.ok(outRB.idle && outRB.idle.rollback === true, "E68/D207: the contract flags the rollback");
+    assert.strictEqual(outRB.idleSync.lastVerifiedAt, T32 + 5 * 60 * 1000, "E68/D207: the clock is re-anchored to now");
+    assert.strictEqual(outRB.idleSync.seq, ledgerRB.seq + 1, "E68/D207: the re-anchor bumps seq");
+    assert.strictEqual(outRB.idleSync.resources.river_trout, 0, "E68/D207: the ledger records a zero rollback");
+    assert.strictEqual(bRB.party.stats.idlePayouts, 0, "E68/D207: a rollback never counts as a verified payout");
+
+    // a forward clock jump is clamped at the 8 h cap: a 100 h gap pays the 8 h resolve exactly.
+    var bFJ = boot32("F", T32);
+    var outFJ = LS32.applyOfflineAtBoot({
+      partyState: bFJ.party, state: bFJ.skills, heroIds: bFJ.party.activeIds,
+      gathering: bFJ.gathering, now: T32 + 100 * 3600 * 1000, rng: half32,
+      idleSync: null, resume: function (saved) { return bFJ.world.resumeGathering(saved); }
+    });
+    // 8 h at 25 % on a 4.0 s cycle = floor(7200 / 4) = 1800 cycles.
+    assert.strictEqual(outFJ.result.cycles, 1800, "E68: a 100 h jump pays the 8 h cap (1800 trout)");
+    assert.strictEqual(outFJ.result.capped, true, "E68: the 8 h clamp is flagged as capped");
+    assert.strictEqual(outFJ.idle.awayMs, cap32, "E68: the contract's canonical away time is the 8 h cap");
+    assert.strictEqual(bFJ.party.bag.river_trout, 1800, "E68: the clamped 1800 trout land in the bag");
+
+    // an existing ledger is respected, not re-anchored: absent 10 min after a verified boot,
+    // the payout window is the clock's away time (never more than the session earned).
+    var bNext = boot32("F", T32 + 10 * 60 * 1000 + 60 * 1000); // 1 min of live gathering after the boot
+    var outNext = LS32.applyOfflineAtBoot({
+      partyState: bNext.party, state: bNext.skills, heroIds: bNext.party.activeIds,
+      gathering: bNext.gathering, now: T32 + 20 * 60 * 1000, rng: half32,
+      idleSync: outB10.idleSync, resume: function (saved) { return bNext.world.resumeGathering(saved); }
+    });
+    assert.strictEqual(outNext.idle.awayMs, 10 * 60 * 1000, "E68: the clock measures from the verified anchor (10 min)");
+    assert.strictEqual(outNext.idleSync.seq, 2, "E68: the second accepted payout bumps seq (1 -> 2)");
+    assert.strictEqual(outNext.idleSync.lastVerifiedAt, T32 + 20 * 60 * 1000, "E68: the ledger re-anchors to the new boot");
+
+    // the record survives defensive zeros: an old save's meta.idleSync = junk rehydrates clean.
+    var junk32 = IS32.normalize({ lastVerifiedAt: "x", seq: -4, resources: { river_trout: -2, bogus: 9 }, faction: 7 });
+    assert.strictEqual(junk32.lastVerifiedAt, 0, "E68: a junk anchor defaults to 0");
+    assert.strictEqual(junk32.seq, 0, "E68: a negative seq clamps to 0");
+    assert.strictEqual(junk32.resources.river_trout, 0, "E68: a negative delta clamps to 0");
+    assert.strictEqual(IS32.POOLS.slice().sort().join(","), Object.keys(junk32.resources).sort().join(","),
+      "E68/D208: only the known pools survive normalize");
+    assert.strictEqual(junk32.faction.warden, 0, "E68: a junk faction block defaults to the four zeros");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E68/D208: SAVE_SCHEMA stays 3 (meta.idleSync defaults defensively)");
+
+    // wiring: main.js hands the record in / writes the advanced one back; the engine bumps the counter.
+    var main32 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main32.indexOf("idleSync: this.gameMeta.idleSync") !== -1, "E68/D208: main.js passes meta.idleSync into the boot payout");
+    assert.ok(main32.indexOf("this.gameMeta.idleSync = out.idleSync") !== -1, "E68/D208: main.js writes the advanced record back");
+    assert.ok(main32.indexOf("RPG.Engine.IdleSync.normalize(meta ? meta.idleSync : null)") !== -1,
+      "E68/D208: a loaded save gets defensive zeros for meta.idleSync");
+    var lifeSrc32 = fs.readFileSync(path.join(rootDir, "src", "engine", "lifeSkills.js"), "utf8");
+    assert.ok(lifeSrc32.indexOf("IS.clockDelta(") !== -1, "E68/D88: the boot payout reads the canonical clock through the contract");
+    assert.ok(lifeSrc32.indexOf("Achievements.bump(partyState, \"idlePayouts\", 1)") !== -1,
+      "E68/D151: the accepted payout bumps the idlePayouts counter");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand -> 31 goals, ?v= 65, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

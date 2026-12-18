@@ -13,7 +13,7 @@
     // and campaignComplete (the durable "the north rift opens" flag — Dev Tools flips it today).
     // E5 adds phenomenon (the durable run records: best score, personal bests per seed and
     // the blue treasure claims — RunState.defaultPhenomenon()).
-    this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false, phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.defaultPhenomenon) ? RPG.Engine.RunState.defaultPhenomenon() : null };
+    this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false, phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.defaultPhenomenon) ? RPG.Engine.RunState.defaultPhenomenon() : null, idleSync: null };
 
     this.mode = "world"; // "world" (Overworld + Instances) | "battle" (Manual Combat)
     this.renderMode = "diorama"; // "diorama" (SNES World / 2.5D Diorama Battle) | "debug" (Clean Flat Grid)
@@ -551,10 +551,14 @@
       gathering: g,
       now: Date.now(),
       rng: RPG.Rand.next,
+      idleSync: this.gameMeta.idleSync, // E68 — the canonical-clock record (D208)
       resume: function (saved) { return self.world.resumeGathering(saved); }
     });
+    if (out.idleSync) this.gameMeta.idleSync = out.idleSync;
     var res = out.result;
     if (res && res.cycles > 0) {
+      // E68: the world poll picks the steady_hand Mark up on its next tick.
+      if (this.world) this.world.achievementDirty = true;
       var rareText = res.rareItemId && res.rareQty > 0
         ? " + " + res.rareQty + " " + (RPG.Data.ITEMS[res.rareItemId] ? RPG.Data.ITEMS[res.rareItemId].name : res.rareItemId)
         : "";
@@ -1088,7 +1092,10 @@
       campaignComplete: !!(meta && meta.campaignComplete === true),
       // E5 — the Phenomenon records (best score, personal bests per seed, blue claims):
       // an old or junk save comes back with the empty defaults (SAVE_SCHEMA stays 3).
-      phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.normalizePhenomenon) ? RPG.Engine.RunState.normalizePhenomenon(meta ? meta.phenomenon : null) : null
+      phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.normalizePhenomenon) ? RPG.Engine.RunState.normalizePhenomenon(meta ? meta.phenomenon : null) : null,
+      // E68 (D207–D209) — the canonical-clock ledger: an old or junk save comes back as
+      // defensive zeros (SAVE_SCHEMA stays 3).
+      idleSync: (RPG.Engine.IdleSync && RPG.Engine.IdleSync.normalize) ? RPG.Engine.IdleSync.normalize(meta ? meta.idleSync : null) : null
     };
     this.world.lifeSkillsState = this.gameMeta.lifeSkills;
     this.world.campaignState = this.gameMeta;

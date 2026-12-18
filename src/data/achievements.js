@@ -3,7 +3,8 @@
 
   // E36 (D151–D154) — "Trophies of Alefia": the goal table (16 shipped with E36, +4 with
   // E4/E5's Phenomenon, +2 with E10b's character creator, +3 with E52's Field-Kit/campfire,
-  // +2 with E57's affinity chart, +3 with E53's Read the Tell → 30 goals).
+  // +2 with E57's affinity chart, +3 with E53's Read the Tell, +1 with E68's canonical
+  // clock → 31 goals).
   // Pure data: no DOM, no canvas, no timers.
   //
   // Durable state (party snapshot, SAVE_SCHEMA 3):
@@ -313,6 +314,17 @@
       statKey: "companionWeakHits",
       target: 1,
       label: "Companion weakness hits"
+    },
+    // E68 (D151 scan): the canonical clock — the first idle payout the contract accepted
+    // (header verified, every delta inside its bound).
+    {
+      id: "steady_hand",
+      name: "Steady Hand",
+      description: "Claim your first verified idle payout.",
+      glyph: "⌛",
+      statKey: "idlePayouts",
+      target: 1,
+      label: "Verified idle payouts"
     }
   ];
 

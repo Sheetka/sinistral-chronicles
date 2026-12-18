@@ -7,6 +7,8 @@
   //   resolveOffline — idle accrual on the next boot (25 % rate, 8 h real-time cap)
   // E32 adds the boot payout path + the "Welcome Back" summary (welcomeBackEligible /
   // buildWelcomeBack / applyOfflineAtBoot) — same numbers, now shown as a screen.
+  // E68 routes that payout through the idle-synchronizer contract (RPG.Engine.IdleSync,
+  // src/engine/idleSync.js): the canonical clock gates the window, a rollback accrues 0.
   // Durable state lives in envelope.meta.lifeSkills (tables in src/data/lifeSkills.js).
   // The rare-yield roll goes through the injected rng callback (RPG.Rand.next from
   // worldEngine/main); the Math.random fallback keeps standalone calls working.
@@ -344,11 +346,16 @@
 
   // The whole boot payout in one call — main.js `_applyOfflineGathering()` only wires it:
   //   resolve -> bag items -> XP per active hero (before/after snapshot) -> resume -> summary
-  // input: { partyState, state, heroIds, gathering, now, rng, resume(saved) -> boolean }
-  // -> { result, summary, resumed, xp }
+  // E68 (D207–D209): the payout now runs through the idle-synchronizer contract
+  // (RPG.Engine.IdleSync, src/engine/idleSync.js). The canonical clock gates the window
+  // (awayMs = clamp(now - lastVerifiedAt, 0, cap)); the resolve result is proposed as a
+  // payload and the contract validates + clamps it before anything enters the bag. A clock
+  // rollback accrues 0 and quietly re-anchors — never a wipe.
+  // input: { partyState, state, heroIds, gathering, now, rng, resume(saved) -> boolean, idleSync }
+  // -> { result, summary, resumed, xp, idleSync, idle }
   function applyOfflineAtBoot(input) {
     var src = input && typeof input === "object" ? input : {};
-    var out = { result: null, summary: null, resumed: false, xp: 0 };
+    var out = { result: null, summary: null, resumed: false, xp: 0, idleSync: null, idle: null };
     var gathering = src.gathering;
     if (!gathering || typeof gathering !== "object") return out;
     var node = getNode(gathering.glyph);
@@ -361,11 +368,68 @@
     });
     var now = typeof src.now === "number" ? src.now : Date.now();
     var last = typeof gathering.lastTickAt === "number" ? gathering.lastTickAt : now;
-    var awayMs = Math.max(0, now - last);
+    var realAway = Math.max(0, now - last);
+    var rules = offlineRules();
+    var capMs = rules.capSeconds * 1000;
+    var IS = RPG.Engine && RPG.Engine.IdleSync;
+
+    // The canonical clock. A fresh / legacy record (no anchor yet) adopts the session's last
+    // tick as its first anchor — an upgrade keeps its first payout and never back-pays.
+    var sync = IS ? IS.normalize(src.idleSync) : null;
+    if (sync && !(sync.lastVerifiedAt > 0)) sync.lastVerifiedAt = last;
+    var clock = IS ? IS.clockDelta(now, sync.lastVerifiedAt, capMs)
+                   : { awayMs: realAway, rollback: false, capped: realAway > capMs };
+    function resumeNow() {
+      var resumed = typeof src.resume === "function" ? !!src.resume(gathering) : false;
+      out.resumed = resumed;
+      if (out.summary) out.summary.resumed = resumed;
+      return resumed;
+    }
+
+    if (IS && clock.rollback) {
+      // D207: the system clock rolled back -> accrue 0 and re-anchor to now. Never a wipe.
+      var reanchored = IS.apply(sync, IS.build(sync, { now: now, capMs: capMs }), { capMs: capMs, bounds: {} });
+      out.idleSync = reanchored.state;
+      out.idle = { ok: false, reason: "rollback", rollback: true, clamped: false, mask: 0,
+        resources: reanchored.resources, awayMs: 0, capped: false };
+      resumeNow();
+      return out;
+    }
+
+    // The canonical window: never pay more away-time than the clock has verified.
+    var windowStart = IS ? Math.max(last, now - clock.awayMs) : last;
     var level = getLevel(state, heroIds, node.skillId);
-    var res = resolveOffline(gathering, now, level, src.rng, treeBoosts(partyState));
-    out.result = res;
+    var res = resolveOffline({ glyph: gathering.glyph, lastTickAt: windowStart }, now, level, src.rng, treeBoosts(partyState));
     if (!res) return out;
+    res.capped = realAway > capMs;
+    out.result = res;
+
+    if (IS) {
+      // Propose the resolve result as the payload; the offline resolve is the bound the
+      // rules allow, so validate() clamps a tampered / oversized delta to it.
+      var proposed = {};
+      if (res.qty > 0) proposed[res.itemId] = res.qty;
+      if (res.rareItemId && res.rareQty > 0) proposed[res.rareItemId] = res.rareQty;
+      var bounds = {};
+      Object.keys(proposed).forEach(function (k) { bounds[k] = proposed[k]; });
+      var payload = IS.build(sync, { now: now, capMs: capMs, resources: proposed });
+      var applied = IS.apply(sync, payload, { capMs: capMs, bounds: bounds });
+      out.idleSync = applied.state;
+      out.idle = { ok: applied.ok, reason: applied.reason, rollback: !!applied.rollback,
+        clamped: !!applied.clamped, mask: applied.mask || 0, resources: applied.resources || {},
+        awayMs: clock.awayMs, capped: clock.capped };
+      if (!applied.ok) {
+        out.result = null; // refused by the contract -> nothing is paid out
+        resumeNow();
+        return out;
+      }
+      // The payout is exactly what the contract granted (clamped to the offline bound).
+      var share = res.qty > 0 ? (applied.resources[res.itemId] || 0) / res.qty : 0;
+      res.xp = Math.round(res.xp * share);
+      res.qty = applied.resources[res.itemId] || 0;
+      res.rareQty = res.rareItemId ? (applied.resources[res.rareItemId] || 0) : 0;
+      if (res.qty <= 0) res.cycles = 0;
+    }
 
     if (res.cycles > 0) {
       if (partyState && RPG.Engine.Party && RPG.Engine.Party.addBagItem) {
@@ -375,9 +439,14 @@
       var before = snapshotHeroes(state, partyState, heroIds, node.skillId);
       var gain = gainXp(state, heroIds, node.skillId, res.xp);
       out.xp = gain.amount || res.xp;
+      // E68 (D151 scan): the first payout the contract accepted (header verified, every
+      // delta inside its bound) is the steady_hand goal.
+      if (RPG.Engine.Achievements && RPG.Engine.Achievements.bump) {
+        RPG.Engine.Achievements.bump(partyState, "idlePayouts", 1);
+      }
       out.summary = buildWelcomeBack({
         result: res,
-        awayMs: awayMs,
+        awayMs: realAway,
         xp: out.xp,
         levelUps: gain.levelUps,
         heroesBefore: before,
@@ -386,9 +455,7 @@
       });
     }
 
-    var resumed = typeof src.resume === "function" ? !!src.resume(gathering) : false;
-    out.resumed = resumed;
-    if (out.summary) out.summary.resumed = resumed;
+    resumeNow();
     return out;
   }
 

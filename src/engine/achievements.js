@@ -16,9 +16,10 @@
   // E53 — staggers (a weakness hit knocked a foe back in the turn order), heaviesBroken (a
   // telegraphed boss heavy was broken before it landed), companionWeakHits (Wayay / a caught
   // beast struck an elemental weakness).
+  // E68 — idlePayouts (an idle payout the Canonical Clock contract accepted).
   var COUNTERS = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "heroesCreated",
     "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen",
-    "staggers", "heaviesBroken", "companionWeakHits"];
+    "staggers", "heaviesBroken", "companionWeakHits", "idlePayouts"];
 
   function rows() {
     var t = RPG.Data && RPG.Data.ACHIEVEMENTS;
@@ -57,6 +58,7 @@
       staggers: 0,
       heaviesBroken: 0,
       companionWeakHits: 0,
+      idlePayouts: 0,
       speciesKilled: {},
       areasVisited: []
     };
@@ -179,6 +181,7 @@
       case "staggers": return stats.staggers;
       case "heaviesBroken": return stats.heaviesBroken;
       case "companionWeakHits": return stats.companionWeakHits;
+      case "idlePayouts": return stats.idlePayouts;
       case "species": return Object.keys(stats.speciesKilled).length;
       case "areas": return stats.areasVisited.length;
       case "gearOwned": return (partyState && Array.isArray(partyState.inventory)) ? partyState.inventory.length : 0;
