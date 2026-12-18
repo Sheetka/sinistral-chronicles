@@ -1,0 +1,177 @@
+// docs/f5-latest.js — the tick-list data behind docs/f5-checklist.html (classic <script>, so it works over file://).
+//
+//   shots  — one real screenshot per screen state: { src, w, h } (f5shots/*.png from `node scripts/f5-shots.js`,
+//            the style-sheet ones from the timelapse/ folder).
+//   builds — one section per build, NEWEST FIRST: the page reads top to bottom — newest build on top, oldest at the bottom.
+//            Inside a build the lines run in screen order: Top bar · World · Battle · Modals · Style sheet.
+//            items = [[id, screen, text, picture], ...]; ids are stable, never renumber: a tick must survive new lines.
+//            picture = "shot" or "shot@x,y,w,h" (a crop in the picture's own pixels; clicking it opens the full PNG).
+//
+// HOW TO ADD A BUILD'S CHECKS: add a NEW build section at the TOP of `builds` in THIS file (its tag + codename, then the rows).
+// A build that shipped nothing visible (a dev-only change) still gets its own section, tag like 'dev tools'.
+// Never edit docs/f5-checklist.html for new lines — it only renders whatever this file holds.
+// A build whose lines are all ticked and retired moves to docs/f5-archive.js (keep the row ids, so ticks survive).
+window.F5_LATEST = {
+  shots: {
+    world:       { src: 'f5shots/world.png',        w: 960,  h: 460 },
+    area:        { src: 'f5shots/area.png',         w: 960,  h: 460 },
+    tooltip:     { src: 'f5shots/tooltip.png',      w: 960,  h: 460 },
+    battle:      { src: 'f5shots/battle.png',       w: 1400,  h: 900 },
+    party:       { src: 'f5shots/party.png',        w: 1280,  h: 860 },
+    monsters:    { src: 'f5shots/monsters.png',     w: 1280,  h: 860 },
+    bag:         { src: 'f5shots/bag.png',          w: 1280,  h: 860 },
+    disciplines: { src: 'f5shots/disciplines.png',  w: 1280,  h: 860 },
+    map:         { src: 'f5shots/map.png',          w: 1280,  h: 860 },
+    trophies:    { src: 'f5shots/trophies.png',     w: 1280,  h: 860 },
+    dev:         { src: 'f5shots/dev.png',          w: 1280,  h: 860 },
+    shop:        { src: 'f5shots/shop.png',         w: 1280,  h: 860 },
+    run:         { src: 'f5shots/run.png',          w: 960,  h: 460 },
+    sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
+    sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
+    sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
+    sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
+  },
+  builds: [
+    { tag: 'v0.8.14-alpha.004', name: 'Rough Forms', items: [
+      ['tb08', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.004</b> — tick this one first.', 'world@800,0,160,42'],
+      ['w16', 'World', 'The oak tree in Elcid Village is now a small choppable tree: cooler teal-green leaves, a warmer brown trunk, and a pale axe-cut notch on one side of the trunk.', 'world'],
+      ['w17', 'World', 'The copper vein is a grey rock lump with copper-brown facets; the crystal vein is a dark rock with a cluster of cold teal crystal spikes.', 'world'],
+      ['w18', 'World', 'The fishing spot is a set of flat ripple rings on the water (no dark shadow under it); a chest is a banded wooden box — lid flat when closed, hinged open when already looted.', 'world'],
+      ['w19', 'World', 'Everywhere else on the overworld looks exactly as before: the regular forest trees, the three landmarks, the bridges, the fog and the lighting are unchanged.', 'world@100,40,760,372'],
+      ['b03', 'Battle', 'Monsters are no longer flat pictures: the Blighted Carrion is a squat green ooze, the Skeletal Revenant a pale bone soldier with a blade, the Blightwing Wraith a hovering hooded wraith with spread wings.', 'battle'],
+      ['b04', 'Battle', 'The Ossuary Behemoth is a hunched bone quadruped with horns and green growths; the Hollow Sovereign is a tall robed figure with a brass crown; Wayay (your companion in the fifth slot) is a small hovering blue spirit with a ring.', 'battle'],
+      ['b05', 'Battle', 'Names, health bars, target rings and shadows sit where they did before, and the heroes, slab, backdrop and lighting are unchanged.', 'battle@200,150,1040,150'],
+      ['s05', 'Style sheet', 'Open <a href="samples/d215-placeholder-sample.html" target="_blank" rel="noopener">samples/d215-placeholder-sample.html</a> → every placeholder in the real battle and world views, each beside the shipped picture it replaces — sign this sheet off if the shapes and colours read right.']
+    ] },
+    { tag: 'docs sync', name: 'Paperwork only — Gemini handoff filed (no bump)', items: [
+      ['ds01', 'Modals', 'Nothing on screen changed in this build — it was paperwork only; the game looks exactly the same as <b>v0.8.14-alpha.003</b>.'],
+      ['ds02', 'Modals', 'Gemini’s new handoff is filed in the plan: <b>Counterplay</b> (parry &amp; dodge) · <b>The Four Counters</b> (four hub NPCs, one per faction) · <b>Diegetic Motion</b> (world life &amp; framing) — none of it is built yet.'],
+      ['ds03', 'Modals', 'Four small visual fixes are queued on top of the shipped world pass: northern fog, fog bands, foam dots, bridge rails.'],
+      ['ds04', 'Modals', 'Two lore sheets gained a section: the factions’ building &amp; naming styles, and the modelling guide for four faction building kits. Three dodge / parry sounds are specced but not made — the live sound list is unchanged (33 keys / 69 files).'],
+      ['ds05', 'Modals', 'Six picks wait on you (a recommendation sits next to each): the game’s name · when the small fixes land · how parry / dodge should work · two new hero animations · a name clash on “Maren” · how big the world-motion pass is.']
+    ] },
+    { tag: 'dev tools', name: 'World Look helpers (dev-only, no bump)', items: [
+      ['m15', 'Modals', 'Dev Tools (Dev button, <code>`</code> or F2) has a new <b>World Look (F5 checks)</b> section at the top; on a desktop screen the panel now docks to the right edge so the world stage stays visible while you tune.', 'dev@350,52,580,200'],
+      ['m16', 'Modals', 'The four camera snap buttons: Locked default · West bridge (2x2) · East causeway · Northern ridges — click one and the world lens parks on that spot; Locked default makes it follow your hero again.', 'dev@350,52,580,200'],
+      ['m17', 'Modals', 'The <b>Fog</b> · <b>Foam / dither</b> · <b>Terrain steps</b> toggles switch the look off and back on in one click: fog off → no haze bands; foam / dither off → no foam rim; terrain steps off → the flat map (the style sheet’s steps:false).', 'world@100,40,760,372'],
+      ['m18', 'Modals', 'The sliders (4 fog band edges · 4 fog band amounts · fog edge dither · foam dither · shadow bias) change the picture live while you drag; <b>Copy JSON</b> copies the tuned values (paste them in chat); <b>Reset look</b> returns to the shipped look.', 'dev@350,52,580,200'],
+      ['m19', 'Modals', 'Bookmarkable links work on load: <code>index.html?cam=westbridge&amp;fog=off&amp;steps=false</code> (also <code>?foam=off</code> · <code>?stamp=1</code> · <code>?fogEdges=24,28.5,32.5,36.5</code> · <code>?fogAmt=0.3,0.5,0.66,0.8</code> · <code>?fogDither=2.5</code> · <code>?foamDither=0.05</code> · <code>?shadowBias=-0.0008</code>) — open them in several tabs and F5 them together.', 'world@100,40,760,372'],
+      ['m20', 'Modals', 'With the Dev Tools panel open on the world screen a thin dark line sits bottom-left over the stage: <code>cam · fog · foamDither · steps · bias · tris · calls</code> (counters refresh about 4 times a second); it stays hidden on a normal boot.', 'world@0,410,520,50']
+    ] },
+    { tag: 'v0.8.14-alpha.003', name: 'The Carved Word', items: [
+      ['tb01', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.003</b> — tick this one first.', 'world@800,0,160,42'],
+      ['tb02', 'Top bar', 'The nav buttons (Tutorial Island · Bag · Party · Monsters · Disciplines · Map · Marks · Dev) read in spaced gothic capitals — no font install needed.', 'world@158,0,478,42'],
+      ['tb03', 'Top bar', 'The “Sinistral Chronicles” brand title and every hover tooltip use the same bundled face.', 'world@0,0,270,42'],
+      ['tb04', 'Top bar', 'Dev Tools → Save Now / Copy Save Code / Import Code tooltips: boxless gothic text, unchanged.', 'dev@355,620,575,130'],
+      ['w01', 'World', 'The area title card that fades in when you change area (name + small region line) is in the gothic face.', 'area@280,40,420,110'],
+      ['b01', 'Battle', 'The turn pill, the round badge, the enemy info name and the victory / defeat card headings are in the gothic face (HP numbers, damage numbers and canvas nameplates unchanged).', 'battle@0,44,250,30'],
+      ['m01', 'Modals', 'Modal titles (“Dev Tools”, “Party”, …), hero names in the Party list, the campfire speaker name and the discipline tabs (Blade / Ember / Ward) are in the gothic face.', 'party@250,50,780,110'],
+      ['m02', 'Modals', 'Body text, descriptions, numbers and the little key chips keep the normal sans face — if any paragraph looks gothic, say so. (The face’s lowercase letters are small capitals, so “Kael” reads as <b>K</b>AEL — that is the font’s own design.)', 'dev@350,52,580,180'],
+      ['s04', 'Style sheet', 'Open <a href="samples/d228-font-sample.html" target="_blank" rel="noopener">samples/d228-font-sample.html</a> → the bundled gothic face (Cinzel) on the headings.', 'sheetFont@55,640,1090,300']
+    ] },
+    { tag: 'v0.8.14-alpha.002', name: 'Gothic Inscriptions', items: [
+      ['tb05', 'Top bar', 'Hover Bag / Party / Monsters / Disciplines / Map / Marks / Dev → the tooltip is gothic serif, parchment gold with a dark ink shadow, no grey browser box.', 'tooltip@90,0,220,80'],
+      ['tb06', 'Top bar', 'The tooltip sits just under the button and stays in the window (flips above near the bottom edge, slides inward at the sides); mouse away or click → gone at once; no native browser tooltip anywhere.', 'tooltip@90,0,220,80'],
+      ['tb07', 'Top bar', 'The “…” gathering pill and the run HUD Escape button use the same gothic tooltip.', 'run@10,40,260,140'],
+      ['m03', 'Modals', 'Party modal → hover the ★ Leader badge and ★ Make Leader → the same gothic tooltip, no box.', 'party@360,150,160,90'],
+      ['m04', 'Modals', 'Monsters modal → Active Companion → hover the three stance buttons → the same gothic tooltip (the stance description in spaced capitals).', 'monsters@226,420,270,64'],
+      ['m05', 'Modals', 'Endgame creator swatches and the shop’s greyed <b>Buy</b> button (“Not enough gold”) → the same gothic tooltip.', 'shop@790,195,140,60']
+    ] },
+    { tag: 'v0.8.14-alpha.001', name: 'Grounded Stone', items: [
+      ['w02', 'World', 'Walk the whole starting island → the sea is no longer flat blue squares: it darkens away from the shore, small stepped ripples slide across it, and a thin light foam line touches the land.', 'world@480,230,380,180'],
+      ['w03', 'World', 'The open sea beyond the island’s edge is one smooth stepped sheet to the horizon — no seams, gaps or dark void.', 'world@540,240,320,175'],
+      ['w04', 'World', 'Every stone bridge span (the east causeway out of the tall grass and the crossings on the south land) is a carved stone slab bridge with a low rail, sitting on the water.', 'world@380,300,260,130'],
+      ['w05', 'World', 'Shadows across the overworld are cooler and a touch bluer; the battle screen keeps its own lighting.', 'world@130,50,700,360'],
+      ['w06', 'World', 'Far land and water fade into a soft blue-grey haze in a few soft bands, lifting slightly with height — no hard cut.', 'world@100,40,760,372'],
+      ['w07', 'World', 'A faint cool-shadow / warm-highlight grade over the picture: dark areas lean blue, the brightest bits lean parchment; no visible film grain.', 'world@100,40,760,372'],
+      ['w08', 'World', 'Walk a few seconds and stop → the ground and tree edges no longer shimmer / crawl; the picture sits still.', 'world@100,40,760,372'],
+      ['w09', 'World', 'Walk onto each landmark → it still opens its area as before (Elcid Village castle, Whispering Woods grove, Sinistral Peak mouth, the Phenomenon Gate ring).', 'world@150,50,640,340'],
+      ['w10', 'World', 'Tall grass and roads trigger the same things as before; the camera is the same lens (nothing zoomed or turned).', 'world@470,170,330,150'],
+      ['s01', 'Style sheet', 'Open <a href="samples/e69-world-polish.html" target="_blank" rel="noopener">samples/e69-world-polish.html</a> → the before / after bands at 1× and ×3 (water, apron, bridges, haze bands, grade, camera snap).', 'sheetE69@60,320,1040,700']
+    ] },
+    { tag: 'v0.8.13-alpha.001', name: 'Halls and Hollows', items: [
+      ['w11', 'World', 'Elcid Village on the overworld map is a small walled castle — wall with battlements, two towers with pointed roofs and lit windows, a gatehouse with a wooden door.', 'world@420,130,220,130'],
+      ['w12', 'World', 'Whispering Woods is a special grove — one big elder tree in cooler teal-green with a dark hollow at its base and small blue motes, flanked by two younger trees.', 'world@620,80,200,130'],
+      ['w13', 'World', 'Sinistral Peak is a dungeon mouth — a rocky crag with a dark opening, a stone arch, three steps down and two glowing braziers.', 'world@230,50,210,140'],
+      ['w14', 'World', 'The Phenomenon Gate up north is the broken stone ring with the cold blue glow plate inside it.', 'world@400,40,220,130'],
+      ['w15', 'World', 'A small copy of the old landmark picture floats above each of the three name plates, always visible, gently bobbing; the name plate stays underneath it.', 'world@270,70,540,160'],
+      ['s02', 'Style sheet', 'Open <a href="samples/e35-world-style-sample.html" target="_blank" rel="noopener">samples/e35-world-style-sample.html</a> → band 7 shows the four landmark models at 1× and ×3.', 'sheetWorld@60,1930,1180,760']
+    ] },
+    { tag: 'v0.8.12-alpha.001', name: 'Straight Horizon', items: [
+      ['b02', 'Battle', 'Start any battle → the far edge of the arena is one dead-straight horizontal line across the frame.', 'battle@200,150,1040,150'],
+      ['b03', 'Battle', 'Behind that line: a hazy green strip of distant ground stepping darker toward the back, then the arena picture’s top slice (sky · trees · cavern roof) filling the frame to the top edge — nothing black above it.', 'battle@200,70,1040,170'],
+      ['b04', 'Battle', 'Heroes stand as a level row low in the frame, foes as a level row above them, both inside the middle (clear of the hero cards on the left and the log on the right).', 'battle@200,230,1040,400'],
+      ['b05', 'Battle', 'Tap an enemy / a hero card → the same unit is picked as before.', 'battle@600,240,440,130'],
+      ['b06', 'Battle', 'Nothing flickers or pops between frames; the picture stays crisp pixel art, no blur.', 'battle@200,70,1040,520'],
+      ['s03', 'Style sheet', 'Open <a href="samples/e35-straight-horizon.html" target="_blank" rel="noopener">samples/e35-straight-horizon.html</a> → before / after lens, the far edge at 4×, the three arena pictures on the wall, the numbers.', 'sheetHorizon@60,390,960,620']
+    ] },
+    { tag: 'v0.8.11-alpha.001', name: 'Wider Shores', items: [
+      ['w16', 'World', 'Walk south from the cliff path just below the Elcid road → new 2-wide stone bridge → the whole southern landmass (woods west · tall grass centre · highland plateau south-east · rock ridge at the south coast).', 'world@100,240,560,200'],
+      ['w17', 'World', 'From the old tall-grass field, walk east over the stone causeway → east coast strip, with a road running down it into the south land’s road.', 'world@620,180,260,200'],
+      ['w18', 'World', 'Wild battles trigger on the new tall grass / woods / highland tiles.', 'world@560,180,300,120'],
+      ['m06', 'Modals', 'Press <b>M</b> → the map modal shows the bigger island (432 × 336 canvas, scaled to fit).', 'map@365,222,548,355']
+    ] },
+    { tag: 'v0.8.10-alpha.001', name: 'One View', items: [
+      ['tb08', 'Top bar', 'No “View: Standard / Compact” button.', 'world@158,0,478,42'],
+      ['m07', 'Modals', 'Dev Tools → Graphics → Game size (normal / small) still works.', 'dev@355,530,575,110']
+    ] },
+    { tag: 'v0.8.9-alpha.001', name: 'Open Sea', items: [
+      ['w19', 'World', 'Walk off any map edge → open sea to the horizon, never black.', 'world@540,240,320,175'],
+      ['w20', 'World', 'The world looks a bit wider (camera pulled back) and crisp (renders at full screen width).', 'world@100,40,760,372'],
+      ['b07', 'Battle', 'Hit / cast / UI sounds play from the .ogg files (no synth fallback needed).', 'dev@355,430,570,100']
+    ] },
+    { tag: 'v0.8.8-alpha.001', name: 'First Growth', items: [
+      ['w21', 'World', 'Overworld and instances draw in 3D: trees on woods tiles, boulders on the highlands, pillars on Sinistral Peak — and the tap ring, name plates, toasts, dialogue and the battle transition still draw on top.', 'world@150,50,640,340']
+    ] },
+    { tag: 'v0.8.7-alpha.001', name: 'The Canonical Clock', items: [
+      ['w22', 'World', 'Reload after being away: the offline payout pays once at boot, a second reload pays nothing, a clock set back pays 0 and never wipes the save.', 'world@100,40,760,372']
+    ] },
+    { tag: 'v0.8.6-alpha.001', name: 'Bleak Grammar', items: [
+      ['tb09', 'Top bar', 'The nav reads <b>Disciplines [K]</b> and <b>Marks [T]</b> (the old labels are gone).', 'world@360,0,340,42'],
+      ['m08', 'Modals', 'The <b>K</b> modal opens on the <b>Labors | Scars</b> tabs (with the 1-line status bar), and a Tier-5 Scar costs 6 Marks.', 'disciplines@348,140,582,210'],
+      ['m09', 'Modals', 'Maren and the map scouts speak in the bleak register.', 'shop@350,52,580,190']
+    ] },
+    { tag: 'v0.8.5-alpha.001', name: 'Read the Tell', items: [
+      ['b08', 'Battle', 'Enemies show an amber <b>NEXT · &lt;skill&gt;</b> tell; the Hollow Sovereign cycles 3 postures; Stagger pushes the turn back.', 'battle@0,600,215,116']
+    ] },
+    { tag: 'v0.8.4-alpha.001', name: 'Affinity Code', items: [
+      ['b09', 'Battle', 'Elemental hits can show 0.0x (immune) and absorb (−0.5x); the 3 new statuses (tether_fray · rot · audited) can land.', 'battle@420,512,565,210']
+    ] },
+    { tag: 'v0.8.3-alpha.001', name: 'Tether & Campfire', items: [
+      ['b10', 'Battle', 'Sheol Field-Kit consumables work, Tether Pull revives at 25 % HP, and a campfire card appears after floors 3 / 6 / 9.', 'battle@420,512,565,210']
+    ] },
+    { tag: 'v0.8.2-alpha.001', name: 'Forge a Hero', items: [
+      ['m10', 'Modals', 'Endgame only: Party modal → <b>Create Hero…</b> builds Character 1, <b>★ Make Leader</b> reassigns the lead, 2 new trophies.', 'party@250,50,780,300']
+    ] },
+    { tag: 'v0.8.1-alpha.001', name: 'Talents of Alefia', items: [
+      ['m11', 'Modals', 'A 3-branch × 4-node talent tree spends trophy points; gold respec works.', 'disciplines@348,205,582,320']
+    ] },
+    { tag: 'v0.8.0-alpha.001', name: 'The First Descent', items: [
+      ['w23', 'World', 'The north Phenomenon Gate opens a 10-floor dungeon: floors, Red / Blue chests, a boss, loot and 4 new trophies.', 'run@0,0,960,200']
+    ] },
+    { tag: 'v0.7.18-alpha.001', name: 'The Sealed Gate', items: [
+      ['w24', 'World', 'The north Phenomenon Gate shows its unlocked / sealed state, and the run state survives a reload.', 'world@400,40,220,130']
+    ] },
+    { tag: 'v0.7.17-alpha.001', name: 'The Trophy Hall', items: [
+      ['tb10', 'Top bar', 'The <b>Trophies</b> button in the top bar opens the window, and the shortcut <b>T</b> works.', 'world@530,0,220,42'],
+      ['b11', 'Battle', 'Win a battle → the <b>First Blood</b> banner + log line + the jingle play, and the Trophies button gets flagged.', 'trophies@350,130,578,110'],
+      ['m12', 'Modals', 'The Trophies window: 16 rows with progress bars; the secret rows read <b>???</b> + <i>Progress hidden</i>.', 'trophies@350,130,578,330'],
+      ['m13', 'Modals', 'Visit a new area / open a chest / buy gear at Maren → the matching row climbs and unlocks on the spot.', 'trophies@355,150,575,90'],
+      ['m14', 'Modals', 'The Trophies list survives a reload; an old save wipes once (SAVE_SCHEMA 3).', 'trophies@350,52,578,140']
+    ] },
+    { tag: 'v0.7.16-alpha.001', name: 'Painted Diorama', items: [
+      ['b12', 'Battle', 'Over file:// the monster / Wayay cutouts and the 3 battle backdrops draw (not blank).', 'battle@600,230,440,150'],
+      ['b13', 'Battle', '<b>★ CATCH</b> clears its [C] badge (no clipped text).', 'battle@700,520,280,90'],
+      ['b14', 'Battle', 'Is the slab’s right edge / far horizon still black? (the open recheck from that build)', 'battle@200,70,1040,300']
+    ] },
+    { tag: 'v0.7.15-alpha.005', name: 'Iron Ledger', items: [
+      ['b15', 'Battle', 'On a desktop screen the battle fills the frame: the command menu never collapses, the turn bar sits top-left, the hero cards run down the left edge and the log + commands down the right.', 'battle@0,0,1400,745']
+    ] },
+    { tag: 'v0.7.15-alpha.004', name: 'Attached Ground', items: [
+      ['b16', 'Battle', 'The battle slab runs past the bottom of the frame — no dark void under the table.', 'battle@200,560,700,180']
+    ] },
+    { tag: 'v0.7.9-alpha.001', name: 'Coffers and Snares', items: [
+      ['w25', 'World', 'Whispering Woods + Sinistral Peak hold 3 chests and 4 traps; open a chest, step on a trap.', 'world@150,50,640,340']
+    ] }
+  ]
+};

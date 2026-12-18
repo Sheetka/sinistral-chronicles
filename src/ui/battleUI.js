@@ -1936,8 +1936,73 @@
       return '<button class="secondary-btn" data-dev-enc="' + enc.id + '">' + escapeHtml(enc.name) + "</button>";
     }).join("");
 
+    // F5 world-look helpers (dev-only, session-only; user instruction 2026-12-18):
+    // camera snaps, the fog / foam-dither / terrain-steps toggles, the live-tune
+    // sliders + Copy JSON. The state lives on the world renderer (world3dRenderer.js).
+    var wr = self.app.worldRenderer;
+    var WDevL = (RPG.Render3D && RPG.Render3D.World3DRenderer && RPG.Render3D.World3DRenderer.layout) || null;
+    var devLive = !!(wr && typeof wr.devState === "function" && WDevL && WDevL.parseDevQuery);
+    var wdev = devLive ? wr.devState() : null;
+    var camLabels = (WDevL && WDevL.DEV_CAM_LABELS) || {};
+    var camOrder = (WDevL && WDevL.DEV_CAM_ORDER) || ["default"];
+    var devFmtTune = function (key, v) {
+      if (key === "fogEdges") return String(v);
+      if (key === "fogAmt") return Number(v).toFixed(2);
+      if (key === "fogDither") return Number(v).toFixed(1);
+      if (key === "foamDither") return Number(v).toFixed(3);
+      if (key === "shadowBias") return Number(v).toFixed(4);
+      return String(v);
+    };
+    var tuneRow = function (label, key, idx, min, max, step, val) {
+      var outKey = key + (idx === null ? "" : ":" + idx);
+      return '<label class="dev-tune-row"><span class="dev-tune-name">' + label + "</span>" +
+        '<input type="range" data-dev-tune="' + key + '"' +
+        (idx === null ? "" : ' data-dev-index="' + idx + '"') +
+        ' min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" />' +
+        '<output data-dev-out="' + outKey + '">' + devFmtTune(key, val) + "</output></label>";
+    };
+    var tuneHtml = "";
+    if (devLive) {
+      var edgeNames = ["Fog band 1 edge", "Fog band 2 edge", "Fog band 3 edge", "Fog band 4 edge"];
+      var amtNames = ["Fog band 1 amount", "Fog band 2 amount", "Fog band 3 amount", "Fog band 4 amount"];
+      for (var ei = 0; ei < 4; ei++) tuneHtml += tuneRow(edgeNames[ei], "fogEdges", ei, 8, 60, 0.5, wdev.fogEdges[ei]);
+      for (var ai = 0; ai < 4; ai++) tuneHtml += tuneRow(amtNames[ai], "fogAmt", ai, 0, 1, 0.02, wdev.fogAmt[ai]);
+      tuneHtml += tuneRow("Fog edge dither", "fogDither", null, 0, 8, 0.1, wdev.fogDither);
+      tuneHtml += tuneRow("Foam dither", "foamDither", null, 0, 0.4, 0.005, wdev.foamDither);
+      tuneHtml += tuneRow("Shadow bias", "shadowBias", null, -0.005, 0, 0.0001, wdev.shadowBias);
+    }
+    var camBtns = camOrder.map(function (key) {
+      return '<button class="' + (wdev && wdev.cam === key ? "primary-btn" : "secondary-btn") +
+        '" data-dev-cam="' + key + '">' + escapeHtml(camLabels[key] || key) + "</button>";
+    }).join("");
+    var worldHtml =
+      '<div class="dev-section" id="dev-world-section">' +
+        '<div class="section-label">World Look (F5 checks) — dev-only, session-only</div>' +
+        (devLive
+          ? '<div class="dev-btn-grid">' + camBtns + "</div>" +
+            '<div class="dev-btn-grid dev-gap">' +
+              '<button class="secondary-btn" id="dev-toggle-fog">Fog: ' + (wdev.fog ? "ON" : "OFF") + "</button>" +
+              '<button class="secondary-btn" id="dev-toggle-foam">Foam / dither: ' + (wdev.foam ? "ON" : "OFF") + "</button>" +
+              '<button class="secondary-btn" id="dev-toggle-steps">Terrain steps: ' + (wdev.steps ? "ON" : "OFF") + "</button>" +
+            "</div>" +
+            tuneHtml +
+            '<div class="dev-btn-grid dev-gap">' +
+              '<button class="secondary-btn" id="dev-look-copy">Copy JSON</button>' +
+              '<button class="secondary-btn" id="dev-look-reset">Reset look</button>' +
+              '<span id="dev-look-meta" class="dev-save-meta"></span>' +
+            "</div>" +
+            '<textarea id="dev-look-json" rows="3" readonly placeholder="Tuned look JSON — Copy JSON fills this box and the clipboard" ' +
+              'style="width:100%;min-height:52px;margin-top:6px;font-family:monospace;font-size:11px;"></textarea>' +
+            '<div class="roster-sub">Bookmarkable: <code>?cam=westbridge&amp;fog=off&amp;foam=off&amp;steps=false&amp;stamp=1</code> ' +
+              '· <code>fogEdges=24,28.5,32.5,36.5</code> · <code>fogAmt=0.3,0.5,0.66,0.8</code> · ' +
+              '<code>fogDither=2.5</code> · <code>foamDither=0.05</code> · <code>shadowBias=-0.0008</code>. ' +
+              "The corner status line shows the active states + tris / calls.</div>"
+          : '<div class="roster-sub">3D world renderer not active — the world look helpers need the 3D pass.</div>') +
+      "</div>";
+
     this.els.devModalBody.innerHTML =
       '<p class="overlay-sub">Build: <code>' + escapeHtml(ver) + "</code></p>" +
+      worldHtml +
       '<div class="dev-section">' +
         '<div class="section-label">Game Mode (dev) — both parties stay saved</div>' +
         '<div class="dev-btn-grid">' +
@@ -2131,6 +2196,74 @@
         if (typeof self.app._syncStageScale === "function") self.app._syncStageScale();
         self._renderDevModal();
       });
+    }
+
+    // --- World Look helpers (dev-only): camera snaps, toggles, tune sliders ---
+    if (devLive) {
+      var lookMeta = document.getElementById("dev-look-meta");
+      var lookBox = document.getElementById("dev-look-json");
+      var setLookMeta = function (text) { if (lookMeta) lookMeta.textContent = text; };
+      var lookJsonText = function () { return JSON.stringify(WDevL.devJsonOf(wr.devState()), null, 2); };
+      self.els.devModalBody.querySelectorAll("[data-dev-cam]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-dev-cam");
+          wr.setDevCam(key);
+          if (self.app.world && self.app.world._addLog) {
+            self.app.world._addLog("[Dev] Camera snap: " + (camLabels[key] || key) + ".", "status");
+          }
+          self._renderDevModal();
+          self.renderAll();
+        });
+      });
+      [["dev-toggle-fog", "fog"], ["dev-toggle-foam", "foam"], ["dev-toggle-steps", "steps"]].forEach(function (pair) {
+        var btn = document.getElementById(pair[0]);
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          wr.setDevToggle(pair[1], !wr.devState()[pair[1]]);
+          self._renderDevModal();
+          self.renderAll();
+        });
+      });
+      self.els.devModalBody.querySelectorAll("[data-dev-tune]").forEach(function (sl) {
+        sl.addEventListener("input", function () {
+          var key = sl.getAttribute("data-dev-tune");
+          var idx = sl.getAttribute("data-dev-index");
+          var val = parseFloat(sl.value);
+          var ok = (idx === null || idx === undefined)
+            ? wr.setDevTune(key, val) : wr.setDevTune(key, val, parseInt(idx, 10));
+          if (!ok) return;
+          var out = self.els.devModalBody.querySelector(
+            '[data-dev-out="' + key + (idx === null || idx === undefined ? "" : ":" + idx) + '"]');
+          if (out) out.textContent = devFmtTune(key, val);
+          if (lookBox) lookBox.value = lookJsonText();
+        });
+      });
+      var lookCopyBtn = document.getElementById("dev-look-copy");
+      if (lookCopyBtn) {
+        lookCopyBtn.addEventListener("click", function () {
+          var text = lookJsonText();
+          if (lookBox) { lookBox.value = text; lookBox.select(); }
+          var copied = false;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text);
+              copied = true;
+            }
+          } catch (e) { copied = false; }
+          if (!copied) {
+            try { copied = document.execCommand("copy"); } catch (e2) { copied = false; }
+          }
+          setLookMeta(copied ? "— JSON copied" : "— JSON in box (select & copy)");
+        });
+      }
+      var lookResetBtn = document.getElementById("dev-look-reset");
+      if (lookResetBtn) {
+        lookResetBtn.addEventListener("click", function () {
+          wr.resetDev();
+          self._renderDevModal();
+          self.renderAll();
+        });
+      }
     }
 
     // Save Data (Task A): Save Now / Copy Save Code / Import Code / Delete Save

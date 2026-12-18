@@ -65,6 +65,14 @@
       : new RPG.Render.TileWorldCanvasRenderer(canvas);
     this.renderer = this.battleRenderer;
 
+    // F5 dev look presets (dev-only, session-only; user instruction 2026-12-18):
+    // bookmarkable links like ?cam=westbridge&fog=off&steps=false apply on load so
+    // several tabs can be refreshed together with F5. Unknown params are ignored.
+    if (this.worldRenderer && typeof this.worldRenderer.applyDevQuery === "function" &&
+        typeof window !== "undefined" && window.location && window.location.search) {
+      this.worldRenderer.applyDevQuery(window.location.search);
+    }
+
     // E20b: HiDPI backing store for the shared 960 x 460 stage (D48/D69). The battle
     // renderer already sized it; applying again is a no-op while the scale is unchanged.
     // When the device pixel ratio changes (other monitor / browser zoom) re-apply it and
@@ -1153,6 +1161,33 @@
     });
   };
 
+  // Dev-only F5 corner stamp (user instruction 2026-12-18): one line with the
+  // active world-look helpers + the renderer's own perf counters (tris / calls).
+  // Shown only on the world screen while a dev look helper is active, the Dev
+  // Tools panel is open, or ?stamp=1 was passed — a normal boot never shows it.
+  GameApp.prototype._syncDevStamp = function (dt) {
+    if (typeof document === "undefined") return;
+    var el = this._devStampEl || (this._devStampEl = document.getElementById("dev-stamp"));
+    if (!el) return;
+    var wr = this.worldRenderer;
+    var dev = wr && typeof wr.devState === "function" ? wr.devState() : null;
+    var devModal = !!(this.ui && this.ui.els && this.ui.els.devModal &&
+      !this.ui.els.devModal.classList.contains("hidden"));
+    var show = !!(dev && this.mode === "world" &&
+      (dev.stamp || devModal || (typeof wr.devActive === "function" && wr.devActive())));
+    if (!show) {
+      this._devStampAcc = 0;
+      if (!el.classList.contains("hidden")) el.classList.add("hidden");
+      return;
+    }
+    if (el.classList.contains("hidden")) el.classList.remove("hidden");
+    this._devStampAcc = (this._devStampAcc || 0) + (dt || 0);
+    if (this._devStampAcc >= 0.25 || !el.textContent) {
+      this._devStampAcc = 0;
+      el.textContent = typeof wr.devSummary === "function" ? wr.devSummary() : "";
+    }
+  };
+
   GameApp.prototype._startLoop = function () {
     var self = this;
     function frame(ts) {
@@ -1243,6 +1278,7 @@
         self.battleRenderer.render(self.engine);
       }
 
+      self._syncDevStamp(dt);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

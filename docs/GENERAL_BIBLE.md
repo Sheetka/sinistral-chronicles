@@ -1,6 +1,6 @@
 # THE GENERAL BIBLE: Sinistral Chronicles
 
-Canonical reference for world-building, philosophy, factions, characters, monsters, mechanics-as-lore, UI palette tokens, the style guide (§11, merged from `STYLE_GUIDE.md`), companion SOP, and 3D visual grammar. Reconciled from the live codebase (`v0.8.5-alpha.001` "Read the Tell", `SAVE_SCHEMA` 3), the Design Feedback review, the Gemini design handoff (`docs/IMPROVEMENTS_GEMINI.md`, 2026-12-18 — routed into `docs/ROADMAP.md` E62–E66 and §1 · §3.6 · §3.9 · §5.11 · §5.12 · §12 below), and code-grounded systems analysis.
+Canonical reference for world-building, philosophy, factions, characters, monsters, mechanics-as-lore, UI palette tokens, the style guide (§11, merged from `STYLE_GUIDE.md`), companion SOP, and 3D visual grammar. Reconciled from the live codebase (`v0.8.5-alpha.001` "Read the Tell", `SAVE_SCHEMA` 3), the Design Feedback review, the Gemini design handoff (`docs/IMPROVEMENTS_GEMINI.md`, 2026-12-18 — routed into `docs/ROADMAP.md` E62–E66 and §1 · §3.6 · §3.9 · §5.11 · §5.12 · §12 below), the live Doc's Cycle "Patch #2 (Fresh Start)" (2026-12-18 — **§3.10** below, plus `docs/ROADMAP.md` E70–E72 and D231–D236, mirrored in `docs/IMPROVEMENTS_GEMINI.md` `## Current sync`), and code-grounded systems analysis.
 
 ---
 
@@ -192,6 +192,23 @@ Every major faction choice, quest resolution and campfire debate shifts the prot
 
 - **Open (`D204`):** confirm the 25 / 50 / 75 thresholds, whether opposing meters are **zero-sum pairs** (Wardens ↔ Foundry, Choir ↔ Wildgrove) or independent scores with cross-penalties, and the UI presentation (diegetic compass / scales vs. numeric bars).
 - **Persisted shape:** `meta.factionWeight` as four defensive zeros — **`SAVE_SCHEMA` stays 3** unless the build needs more.
+
+### 3.10 Faction Cultural DNA — architecture, naming & dialect (Gemini Doc "IMPROVEMENTS_GEMINI — Redraft", Cycle Patch #2, item 10 — 2026-12-18)
+
+**Background context.** Gemini's Patch #2 block asks for a repeatable cultural grammar per faction so that writers, NPC authors and 3D modellers produce consistent material without a style guide in their head: *refract a real-world historical anchor through material survival rather than direct cosplay*, filtered through three layers — **architecture & materiality · naming & onomastics · register & dialect**.
+
+| Faction (anchor) | Architecture & visual cues | Names & titles | Dialect & speech |
+|---|---|---|---|
+| **Ashbound Foundry** — Hanseatic counting-houses, Ruhr guildhalls | stepped brick / stone gables, iron tie-rods, numbered lintels, narrow ledger windows; **no ornament unless it is load-bearing** | short utilitarian given names + an occupational / ledger tag (*Bramwell · Klock · Haver · Master-of-Weights*) | clipping, passive voice, accounting metaphors ("carried over", "net loss", "unbooked"), sparse adjectives |
+| **Covenant Choir** — Byzantine scriptoria, Iberian cloisters, Latinate canon law | thick ashlar walls, acoustic vaults, recessed niches, wax-sealed plaques, ink-and-chalk signage | saintly / calendar names, double-barrelled offices, archaic honorifics (*Cantor · Vicar · Sub-Reader*) | ceremonial cadence, euphemisms for deletion ("reconciled", "set aside", "cleared of dust"), courtroom conditionals |
+| **Lantern Wardens** — North Sea beacons, border towers, peat-and-timber garrisons | batter-walled stone, storm shutters, tarred oak, wind-scoured parapets, signal brackets | weather- / land-rooted names, squad call-signs, kinship epithets (*Maren · Torg · Cistern-born*) | terse imperatives, nautical / tether idioms, dry understatement, dropped articles in hurried speech |
+| **Wildgrove / Canopy** — Levantine apothecaries, marsh-dyke cooperatives, port fermentaries | terraced courtyards, louvered vents, glazed cisterns, woven reed screens, moss-trapped channels | botanical / trade nicknames, matronymics, graft-names (*Veyl · Paracels · Salt-Cask*) | sensory, cyclical phrasing, fermentation / rot metaphors ("steeped", "souring", "turned"), warm-but-guarded |
+
+**Decision-making context.** Three rules keep it usable in a game with no build step and no glossary: **a shared "Common" floor** for every UI label, road sign and everyday survival noun, so nothing in the interface ever needs a glossary · **syntax before slang** — shift sentence length, formality and metaphor first, and reserve **one or two signature words per faction** (no heavy phonetic eye-dialect) · **anchor names in function** (a repeatable naming grammar per faction) so writers and the assistant can generate consistent NPCs. Friction shows up in **desks and props** rather than in lecturing dialogue: brass weights and stamped slips (Foundry) vs. bone folders and scraped parchment (Choir) vs. glass jars and stained rags (Canopy). Rejected: a fifth conlang, a phonetically spelled dialect per faction, and a hard mechanical link (culture is flavour — it must not gate any choice).
+
+**System / lore links.** §3.3 faction overview · §3.9 Ideological Weight (the conviction ladders the dialect colours) · §4 named NPCs (Sister Cassia, Master Tubal, Old Jonah, Maren the Provisioner — the voice pass of E54 "Bleak Grammar") · the E45 founding work and the E71 "The Four Counters" hub NPCs (`docs/ROADMAP.md` — Maren clash: **D235**) · the E64 3D faction kits (`docs/ASSET_BIBLE.md` **§14.11**, the modelling side of this table) · the naming pool `src/data/characterParts.js` and the vendor / campfire records (`src/data/vendors.js`, `src/data/campfire.js`, `src/data/worldMaps.js`). One naming grammar clause is load-bearing for E71: a Warden keeps a **kinship epithet** of this grammar (*Maren Cistern-born*), which is the recommended resolution of D235.
+
+**Open questions for development.** (1) Whether a faction's register is enforced per speaker table (a style check in the smoke test) or stays a writing convention — recommend convention. (2) Whether the "Common" word list gets written out (≈ 40 survival nouns) or stays implicit. (3) Which faction gets a second named speaker first — E71's four NPCs (E70 / E71 are outlined, unblocked, but need D233–D236 answered first).
 
 ---
 

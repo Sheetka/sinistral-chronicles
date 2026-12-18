@@ -745,6 +745,37 @@ small splash plip.
 - **Positive:** `A great armoured figure shifting its stance in a stone hall: low cloth and iron-plate rustle rising into one hollow distant bell toll, cold and ominous, 0.52 seconds. Close-miked, dry, mono, transient at 0 ms.`
 - **Negative:** `jump-scare stinger, monster roar, brass fanfare, long organ chord, music bed`
 
+### 8.6 Planned E70 cues — Counterplay: dodge & parry (`R5.2` · `R6.1`, provisional — Gemini Doc "IMPROVEMENTS_GEMINI — Redraft", Cycle Patch #2, item 5 — 2026-12-18)
+
+**Planned (§0.7):** the three sounds **E70 "Counterplay"** asks for — **outside** the 69-file total, the §1 live manifest and smoke G4 until `src/engine/sfx.js` gains the keys. **E70 is not built yet** (it is outlined in `docs/ROADMAP.md`, blocked on D233 / D234) — these rows are the spec, not a claim that the keys exist. Until the files land the engine plays the existing synth: `parry_ring` → `hit_armor_bladed`, `dodge_whoosh` → `step`, `block_muted` → `guard`. All three are **combat-bus**, dry, mono, transient at 0 ms, diegetic (D153 — spec'd here, never asked for).
+
+| Key (provisional) | Files | Duration | Bus | Where it plays |
+|---|---|---|---|---|
+| `parry_ring` | `parry_ring.ogg` | 0.42 s (perfect read 0.30 s, a fifth higher) | combat | a Parry answers the telegraphed heavy — the deflect read; a **perfect** read (the D188 tell-break) plays the shorter, higher variant |
+| `dodge_whoosh` | `dodge_whoosh.ogg` | 0.26 s | combat | a Dodge sidesteps a fast / single-target strike — the evasive step |
+| `block_muted` | `block_muted.ogg` | 0.22 s | combat | a late / wrong read — a Parry called on a False Intent, or the hit landing at full |
+
+**`parry_ring`** — sonic profile: a sharp metallic ring off a small anvil — one struck brass-and-iron clink with a tight resonant tail, no reverb wash; the perfect-read variant is the same strike pitched up about a fifth and cut short.
+
+- **Positive:** `A short blade striking a small brass anvil in a stone hall: one sharp metallic ring, tight resonant clink, dry and bright, 0.42 seconds. Close-miked, mono, transient at 0 ms.`
+- **Negative:** `church bell, gong, coin jingle, sword clash loop, reverb wash, music bed`
+- **Perfect read variant — Positive:** `The same narrow brass-anvil ring struck once, pitched a fifth higher and cut short, crisp and triumphant but restrained, 0.30 seconds. Close-miked, mono, transient at 0 ms.`
+- **Perfect read variant — Negative:** `church bell, gong, sparkle chime, fanfare, long tail, music bed`
+
+**`dodge_whoosh`** — sonic profile: a body slipping aside — a hollow airy whoosh with a soft cloth brush along its tail, quick and dry, no impact.
+
+- **Positive:** `A quick evasive side-step in a stone hall: a short hollow air whoosh with a soft cloth-brush tail, dry and close, 0.26 seconds. Close-miked, mono, transient at 0 ms.`
+- **Negative:** `jet engine, wind howl, whip crack, impact thud, cartoon whoosh, reverb tail, music`
+
+**`block_muted`** — sonic profile: a blow turned aside too late — one dull muffled thud into padded leather, with a faint wooden knock and no ring.
+
+- **Positive:** `A blow landing on a padded leather buckler: one dull muffled thud with a faint wooden knock, dead and anti-climactic, 0.22 seconds. Close-miked, mono, transient at 0 ms.`
+- **Negative:** `bright clang, metallic ring, coin jingle, explosion, long reverb, music`
+
+**System / lore links.** `docs/ROADMAP.md` **E70 "Counterplay"** (D233 the model · D234 the two rig clips) · `src/engine/sfx.js` (the fallback map and the future keys) · `src/engine/battleEngine.js` (the parry / dodge resolution) · §8.5 (`stagger_push` — the D188 tell-break companion) · D153 (spec'd, never asked) · D188 / D189 (the tell-break and the intent pill).
+
+**Open questions for development.** (1) Whether the perfect-read variant is a second key (`parry_ring_hi`) or one key played at a raised playback rate — recommend the raised rate, one file. (2) Whether `block_muted` is reused for an ordinary blocked hit outside E70 — recommend keeping it E70-only until a key exists. (3) The final durations, tuned to the E70 animation length on the sheet.
+
 ## 9. ROUND R8 — SHORT JINGLES
 
 The four live **≤ 1 s** stingers — plus the planned `achievement` (E36, §0.3) — the engine bus-duck and plays as stingers. The **longer** jingles

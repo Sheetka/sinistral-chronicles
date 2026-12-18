@@ -44,6 +44,11 @@
     mossDark: "#253022",
     stone: "#5b6472",
     stoneDark: "#333b47",
+    // D215 (2026-12-18) — the monster placeholder tones: pale bone, a sickly
+    // blight green and the cold spectre blue-violet (code-built stand-ins only)
+    bone: "#cdc3ab",
+    blight: "#6d8a3c",
+    spectre: "#7e8bb5",
     // world — the overworld / instance turf ramp (E35-L4 / D161). Every hex is
     // the 2D ground painter's own colour (worldCanvas.js:394 · 414–418 · 451 ·
     // 463 · 507–508 · 549 · 574 · 597), so the 3D ground reads as the same map.

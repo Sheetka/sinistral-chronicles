@@ -2724,7 +2724,7 @@ accepted.
 | **D126–D128** — the 3D rig (retires D113 / D114) | **one universal hero rig** for all six heroes, identity by palette tint (D126) · **weapon-family gear meshes** parented to bones, colour per item from data (D127) · socket bones exactly `hand_r · hand_l · spine · head · hip` (D128) — §14.2 / §14.3 |
 | **D129** — per-asset cutout fallback | the 3D scene draws the shipped PNG as a standing cutout wherever no mesh exists yet; each `.glb` upgrades its own asset |
 | **D130–D131** — no switch, r147 | no `?renderer=2d` flag — battle flips once (L3), the world once (L4) · three.js pinned at **r147** (the last classic `three.min.js` + `examples/js/GLTFLoader.js`), 2 vendor files + MIT licence |
-| **D132–D135** — what stays 2D, what becomes 3D | the 90×90 busts stay PNG (D132) · the 27 icons + UI glyphs stay PNG (D133) · the 3 battle backdrops become a parallax layer (D134) · all 7 monster species become rigged meshes (D135) — §14.4 / §14.5 |
+| **D132–D135** — what stays 2D, what becomes 3D | the 90×90 busts stay PNG (D132) · the 27 icons + UI glyphs stay PNG (D133) · the 3 battle backdrops become a parallax layer (D134) · all 6 monster species become rigged meshes (D135 · D215) — §14.4 / §14.5 |
 
 ### 13.2 Lineage
 
@@ -2835,9 +2835,11 @@ accepted.
 
 ### 14.4 Monsters (D135)
 
-- **One rigged mesh per species** — the 6 Round-3 enemies + Wayay (7 in `monsters.js`); clips
-  `idle` · `attack` · `cast` · `hit`; ≤ 2 k tris. Until a mesh lands its shipped PNG stands in
-  the scene as a cutout (D129).
+- **One rigged mesh per species** — **6 species** in `monsters.js` (`wayay` + the five enemies — **D215** corrects the old “7” roster count): `mon_carrion` · `mon_revenant` · `mon_wraith` · `mon_behemoth` · `mon_wayay` · `mon_sovereign` (D216, two Blender batches); clips `idle` · `attack` · `cast` · `hit`; ≤ 2 k tris. Until a mesh lands the
+  **code-built placeholder** stands in the scene (`src/render3d/monsterPlaceholders.js` — six unique
+  shapes: ooze · bone soldier · winged wraith · quadruped brute · floating spirit · crowned boss,
+  D215), the shipped PNG cutout stays the last-resort fallback (D129). Spawn order: **hero mesh →
+  real `mon_*` mesh → placeholder → PNG cutout**.
 
 ### 14.5 World meshes
 
@@ -2845,7 +2847,12 @@ accepted.
 - **Structures / buildings / landmarks:** `.glb` meshes when they land (E30 re-targeted); until
   then the shipped PNG is a cutout.
 - **Props / nodes / chests / gates:** the shipped PNG stays a cutout until a mesh exists; a prop
-  mesh's origin is its ground-contact point.
+  mesh's origin is its ground-contact point. **Resource POIs (D219, 2026-12-18):** `node_oak` ·
+  `node_copper` · `node_crystal` · `node_fishing` · `chest_closed` / `chest_open` get code-built
+  placeholder shapes (`src/render3d/propPlaceholders.js`) — spawn order **mesh → placeholder → PNG
+  cutout**. The oak node mounts the shipped `tree_oak` mesh as a **choppable variant** (×0.92,
+  `leaf → groveLeaf` + `bark → ochre` tint override, plus a pale axe-cut notch — the interactability
+  tell; user pick 2026-12-18) with its placeholder as the fallback.
 - **Shipped prop meshes (E35-L4 layer B, `v0.8.8-alpha.001` "First Growth", D140):**
 
   | model | Blender script | tris (budget) | tint slots | size (u) | where it spawns |
@@ -3056,8 +3063,52 @@ timelapse (D214).
   TextureStore's lazy script inject resolves relative to the page and would otherwise miss them.
 - **Links:** `src/render3d/projection.js` (`CAMERAS.battleDiorama`) · `src/render3d/battle3d.js`
   (`HORIZON` · `HERO_SLOTS` · `ENEMY_SLOTS` · `BOSS_SLOT` · `FOE_FOCUS` · `_buildHorizon`) ·
-  `scripts/smoke-test.js` block **G3** · `scripts/validate-art.js` lens table · `docs/F5_CHECKS.md`.
+  `scripts/smoke-test.js` block **G3** · `scripts/validate-art.js` lens table · `docs/f5-checklist.html`.
 - **Open questions for development:** `worldDiorama`'s pitch (D158) is still signed off only on the
   world sheet · the horizon bands are a fixed moss → slate ramp — an instance (`slate` → `night`) or
   a future arena biome needs its own `HORIZON.base` / `.haze` pair · nothing parallaxes yet (a
   later pass may let the wall track the 2D camera sway).
+
+### 14.11 Faction architecture & props — the Blender modelling guide (Gemini Doc "IMPROVEMENTS_GEMINI — Redraft", Cycle Patch #2, item 11 — 2026-12-18)
+
+**Background context.** Gemini's companion block to `GENERAL_BIBLE.md` §3.10 turns the cultural matrix into a
+**modelling** guide: modular box-modelling with silhouette-first geometry and **material slots mapped to the
+world palette**, matching the 1 × 1 u grid and the low-poly mobile / web budget (`bridge_span.py` → `.glb` →
+`.js`, ~144 tris, D140 / D125). Nothing here is built yet — it is the sheet the faction kits are authored
+against when an epic asks for them (E71's four NPCs, E72's silhouette / beacon props, E64's faction buildings).
+
+**Decision-making context — the shared setup (match the overworld pipeline, §14.2 / §14.4):**
+- **Scale & units:** metric, **1.0 unit = 1 tile (1 × 1 u)**, origin at **bottom-centre** (Z 0 = ground level,
+  or −0.32 u sunk into water, the `STEP.WATER` depth).
+- **Shading:** **flat shading** so crisp planes catch the directional light and the `dot(normal, up)`
+  edge-readability read (D224).
+- **Material slots — no UV textures:** named slots (`stone` · `stone_dark` · `wood` · `iron` · `brass` ·
+  `parchment` …) that the loader maps to world palette colours (`world3d.js` `PROP_TINT_KEYS`, D122 stepped palette).
+- **Triangle budget:** **100–250 tris** per modular tile / building facade, **20–60 tris** per prop (post, crate, jar, weight).
+
+**The four kits (one silhouette each, readable before any dialogue loads):**
+
+| Faction | Silhouette & material | How to build it in Blender (box modelling) |
+|---|---|---|
+| **Foundry / Audit-Minded** | stepped brick / stone gables, iron tie-rods, numbered lintels, narrow ledger windows | **Gable:** Cube 1.0 × 0.25 × 1.2, four vertical loop cuts along the gable edge, extrude alternate strips up in crisp 0.15 u stair-steps · **window:** tall narrow 0.12 u rectangle, inset (I), extrude inward −Y 0.06 u, proud (+0.02 u) horizontal lintel box · **tie-rod:** thin rotated plane / flat cube 0.08 × 0.02 × 0.08 as an X or S anchor plate (`iron` / `stone_dark`) · **props (20–40 tris):** stacked flat boxes with a chamfered top bar for the ledger desk, a 6-sided cylinder for brass weights |
+| **Choir / Archival-Liturgical** | thick ashlar walls, acoustic vaults, recessed niches, wax-sealed plaques | **niche:** thick wall block 1.0 × 0.35 × 1.4, vertical loop cut down the centre, bevel the top opening (Ctrl+B, 2–3 segments) or raise the centre vertex for an arch, extrude inward 0.15 u · **vault:** 6-sided cylinder, delete the bottom half, scale slightly in Z, bridge the open front faces or solidify 0.05 u · **plaque:** thin flat cube 0.25 × 0.02 × 0.35 (`parchment`) flush on the wall + flattened 6-sided cylinder at the bottom corner for the wax seal |
+| **Wardens / Frontier-Watch** | batter-walled stone, storm shutters, tarred oak, signal brackets | **tower:** cube 1.0 × 1.0 × 1.6, select the top 4 vertices and scale inward to 0.82 for the wind-scoured batter · **parapet:** inset the top face (I, 0.12), extrude the outer ring up 0.18 u, 2–3 loop cuts per side, alternate the teeth for chunky crenellations · **shutter / bracket:** thin angled cube flaps rotated 30–45° outward (`wood` = tarred oak); an L-shaped bracket (2 joined boxes) off the parapet corner for hanging beacons / lanterns |
+| **Canopy / Refiners & Salvagers** | terraced courtyards, louvered vents, glazed cisterns, reed screens | **terrace:** platform 1.0 × 1.0 × 0.3, duplicate, shrink to 0.7, raise 0.25 u, carve a 0.08 u-wide / 0.04 u-deep groove along the edge for the moss-trapped drainage channel · **louver:** 3–4 thin horizontal slats tilted 35° on X inside an Array modifier (applied before export) instead of cutting holes · **cistern / screen:** 8-sided cylinder tapered inward at the top with an inset top face and a tiny lid knob; a thin angled plane / box framed by 2 timber poles (~12–24 tris) |
+
+**Export checklist (every script, D140):** apply transforms (`Ctrl+A` → all transforms, rotation 0,0,0 ·
+scale 1,1,1) · keep quads / tris clean (the glTF exporter triangulates) · **recalculate normals outside**
+(`Shift+N`) so the `dot(normal, up)` read and backface culling never invert a wall · export **glTF 2.0
+(.glb)** with apply-modifiers and selected objects only (no cameras, no lights) — scriptable with `bpy`, as
+`scripts/blender/bridge_span.py` already is → `node scripts/convert-3d-model.js` → `assets/models/<name>.js`.
+
+**System / lore links.** `GENERAL_BIBLE.md` **§3.10** (the cultural DNA this kit set models) · §14.2 / §14.4
+(the rig and mesh conventions, D126–D148) · §14.5 (world props) · §14.8 (`bridge_span` and the `=` bridge tiles) ·
+`src/render3d/palette.js` + `world3d.js` `PROP_TINT_KEYS` (the material-slot → palette map) · D140 (Blender
+Python only, D157 keeps it) · D112 (a new kit is written into this bible before it is built).
+
+**Open questions for development.** (1) Which kit is built first — recommend the **Foundry** kit for E71's
+Clerk Bramwell (one gable facade + ledger desk + weights, the cheapest read on the world lens). (2) Whether
+a kit ships as **one building mesh per faction plus prop models** (recommended) or a tileable facade set.
+(3) Whether the six material slots stay fixed or gain `brass` / `parchment` variants per kit — the palette map
+reads `PROP_TINT_KEYS`, so a new slot needs a token there first. (4) Whether any of this is 2D-paused under
+D121 — no: meshes are the live path, the busts are the paused part.

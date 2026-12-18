@@ -676,9 +676,54 @@
         self._spawnCutout(rec, unit);
       });
     } else {
-      this._spawnCutout(rec, unit);
+      this._spawnMonster(rec, unit);
     }
     return rec;
+  };
+
+  // D215 (2026-12-18): a monster's spawn order — the real `mon_*` mesh when
+  // ModelRegistry has it (D216), else the code-built placeholder
+  // (MonsterPlaceholders), else the shipped PNG cutout (D129). The placeholder
+  // stands in at once so a unit is never missing; a mesh that resolves later
+  // upgrades it (and drives the clips through rec.hero, like a hero rig).
+  Battle3DRenderer.prototype._spawnMonster = function (rec, unit) {
+    var MP = RPG.Render3D.MonsterPlaceholders, Mat = RPG.Render3D.Materials;
+    var key = MP && typeof MP.speciesOf === "function" ? MP.speciesOf(unit) : "";
+    var info = (MP && key) ? MP.forSpecies(key) : null;
+    if (!info) { this._spawnCutout(rec, unit); return; }
+    var self = this;
+    var ph = MP.make(key, { castShadow: true });
+    if (ph) {
+      rec.kind = "mesh";
+      rec.placeholder = true;          // a code-built stand-in until a mon_* mesh lands
+      rec.body = ph;
+      rec.body.rotation.order = "YXZ";
+      rec.body.rotation.y = facingFor(unit);
+      rec.anchor.add(ph);
+      if (!rec.blob) {
+        var bo = blobOffsetFor();
+        rec.blob = Mat.makeBlobShadow({
+          radius: 0.46, y: SLAB.top + 0.006,
+          offsetX: bo.offsetX, offsetZ: bo.offsetZ
+        });
+        rec.anchor.add(rec.blob);
+      }
+    }
+    if (typeof MP.makeMesh !== "function") return;
+    MP.makeMesh(key, { castShadow: true }).then(function (mon) {
+      if (self._units[unit.id] !== rec) return;      // the encounter changed while it loaded
+      if (rec.body && rec.body !== ph) return;       // already upgraded
+      if (rec.body) rec.anchor.remove(rec.body);     // drop the placeholder
+      rec.body = mon.root;
+      rec.body.rotation.order = "YXZ";
+      rec.body.rotation.y = facingFor(unit);
+      rec.anchor.add(rec.body);
+      rec.hero = mon;                                // update() drives its clips
+      rec.clip = "";
+      mon.play("idle");
+      rec.clip = "idle";
+      rec.placeholder = false;
+    }, function () { /* no mon_* mesh yet (D216): the placeholder stays (D129 spirit) */ });
   };
 
   // monsters (and any hero without a mesh) draw their shipped PNG as a

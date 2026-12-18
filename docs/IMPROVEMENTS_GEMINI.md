@@ -1,3 +1,186 @@
+# IMPROVEMENTS_GEMINI — the Gemini handoff · local mirror (read-only)
+
+> **The inbox is the Google Doc “IMPROVEMENTS_GEMINI — Redraft”.** Gemini appends its `[PROPOSED]` blocks there; the assistant copies the Doc into this file when Patrick answers **yes** to the new-chat question (`.clinerules` → *New-Chat Kick-off Protocol*, step 1).
+> **A mirror, not an inbox** — overwritten on every sync, never hand-edited, never emptied; an item keeps the wording Gemini gave it (roadmap / bible lines cite the Doc + the item's own title).
+> **Last sync: 2026-12-18** — the Doc's own header reads `Patch: v0.8.4-alpha.001 · Cleared/Reset: 2026-12-18 21:38 CET · Cycle: Patch #2 (Fresh Start — Previous log cleared by Patrick)` (that `v0.8.4-alpha.001` label is stale — the repo was on `v0.8.14-alpha.003`), copied from the Doc's export `IMPROVEMENTS_GEMINI (2).docx` · 20,587 chars · **11 `[PROPOSED]` blocks**.
+> **Routing (2026-12-18, docs only — detail in the `docs/ROADMAP.md` session log):** items 1–4 → **E69 pass 2** (the overworld polish follow-ups on the shipped pass 1) · item 5 → **E70 “Counterplay”** · item 6 → **E71 “The Four Counters”** · item 7 → **D231** (the rename — **open**, not decided) · item 8 → E69 (a pointer — the brief restates D220–D227, already specced) · item 9 → **E72 “Diegetic Motion”** · item 10 → `GENERAL_BIBLE.md` **§3.10** · item 11 → `ASSET_BIBLE.md` **§14.11** · the dodge / parry sounds → `SFX_BIBLE.md` **§8.6** (planned only).
+
+---
+
+## Current sync — the live Doc · Cycle “Patch #2 (Fresh Start)” · 2026-12-18
+
+IMPROVEMENTS_GEMINI — Redraft (AI-to-Dev Handoff)
+Patch: v0.8.4-alpha.001 · Cleared/Reset: 2026-12-18 21:38 CET
+Cycle: Patch #2 (Fresh Start — Previous log cleared by Patrick)
+Status: Empty — ready for new proposals, notes, and decisions.
+
+Active Session Notes & Proposals
+Northern "Grey Loom" Fog & Ridge Contrast Fix [PROPOSED]
+Patch: v0.8.4-alpha.001 (Patch #2) · Logged: Friday, December 18, 2026
+Issue: Heavy, milky slate-grey haze across the upper third of the 3D overworld washes out the northern +0.90u ridges, Whispering Woods arch, and upper-left forest into flat grey.
+Root Causes:
+Distance fog near starts too close and fades too aggressively along the shallow northward camera pitch.
+Ridge height-tint desaturation ("cooler grey-blue on high ridges") compounds with the fog on +0.30u / +0.90u tiles.
+Milky slate-grey fog color lifts dark shadow/ink contrast instead of receding into deep darkness.
+Requested Fixes:
+Push the fog near distance back so the mid-ground (Elcid Village, Whispering Woods, main forest) stays crisp and full-contrast, letting fog only gently touch the far back border.
+Darken the fog color from milky slate-grey to a deeper cool indigo/charcoal (e.g., #0b0e17 / #101520).
+Dial back ridge height-tint desaturation so moss/olive/dark-stone saturation holds under the fog.
+Exempt or reduce fog influence on POI sprites (Elcid Village, Whispering Woods arch) so key landmarks punch through the haze.
+4-Band Fog Tuning & Luma-Split Grade (D225–D227) [PROPOSED]
+Patch: v0.8.4-alpha.001 (Patch #2) · Logged: Friday, December 18, 2026
+Screenshot Evidence: Comparing fog: off vs. the 4-band haze confirms the fog is the primary cause of the northern "grey loom." With fog: off, the ridges, Whispering Woods arch, northern water, and Elcid Village read sharply and cleanly.
+Current Values (Too Aggressive):
+Haze distances: 24 / 28.5 / 32.5 / 36.5 u
+Haze amounts: [0.30, 0.50, 0.66, 0.80] — puts 50–80% milky haze straight over the northern third of the map.
+Requested Fixes:
+Keep the water + apron + bridges + luma-split grade (pulling shadows toward shadowIndigo and lifting top 5% toward parchment works well).
+Push the 4-band haze distances back (e.g., from 24 / 28.5 / 32.5 / 36.5 u out to 32 / 38 / 44 / 50 u).
+Lower the haze amounts (e.g., from [0.30, 0.50, 0.66, 0.80] down to [0.08, 0.16, 0.28, 0.42]) so fog hints at distance instead of burying the north in flat grey.
+Water Dither / White-Dots Artifact Fix (foamDither: 0.05) [PROPOSED]
+Patch: v0.8.4-alpha.001 (Patch #2) · Logged: Friday, December 18, 2026
+Issue: Bright white pixel speckles pepper the dark deep water and slightly bleed onto adjacent road tiles south of the bridge (caused by the 4×4 Bayer ordered dither at foamDither: 0.05).
+Root Causes:
+Dither threshold / shoreline fade band is too wide, spilling stippled dots into deep water instead of staying confined to the coast.
+Pure white/bright-blue foam pixels contrast too harshly against the dark blue-slate water depth tint, reading as static noise.
+Requested Fixes:
+Drop foamDither to 0.0 for clean stepped shading, or clamp the dither fade band strictly to the outermost 1–2 pixels along the shoreline.
+Mute the foam rim color from bright white to a desaturated cool grey-blue (~20–30% brighter than waterShore).
+For transitions between the three ripple tones (water → waterDeep), use hard crisp steps or a tiny alpha blend instead of a Bayer dither.
+Bridge Span Cleanup — bridge_span (D226) [PROPOSED]
+Patch: v0.8.4-alpha.001 (Patch #2) · Logged: Friday, December 18, 2026
+What Works Well: The 144-tri mesh, +0.06 u proud stone deck, capped stone posts, and timber rails read clearly and add real 3D weight over the flat grey SHIPPED box.
+Issues Identified:
+Interior double rails on multi-tile bridges (Critical): On the 2×2 west bridge, placing a full bridge_span mesh on every = tile drops three parallel rows of posts and timber rails straight down the middle of the road, splitting one wide crossing into fenced chutes. On the 4-tile east causeway, it creates repetitive posts on every tile.
+Post/rail shadow artifact: In rotY 0 and rotY π/2 close-ups, thin timber rails/posts cast a jagged dark shadow curling across the deck and onto the water surface.
+Requested Fixes:
+Adjacent-tile rail culling: Only spawn a rail/post edge on a bridge tile side that borders water or empty air—never when bordering another = bridge tile. This yields clean outer-only rails on both 2×2 crossings and multi-tile causeways.
+Shadow cleanup: Slightly increase shadow.bias / shadow.normalBias on the directional light, limit castShadow to the stone deck/posts if needed, or disable receiveShadow on the water plane directly under bridges to eliminate jagged shadow smearing.
+Optional deck edge contrast: Add a subtle 0.02 u darker bevel/curb strip along the deck rails (or reuse stoneDark on the underside lip) so the walkway pops from the locked camera angle.
+Combat Feedback: Dodge & Parry Mechanics, Animations & SFX [PROPOSED]
+Source: Session note (Friday, December 18, 2026)
+Core Request: Add active or reactive dodge and parry mechanics to combat, paired with distinct animations and sound effects (SFX).
+Suggested Alignment with Existing Systems:
+Mechanics & Counterplay: Tie timing/telegraphs directly to existing combat intent icons, False Intent tells, and enemy posture so parrying rewards reading the enemy rather than button-mashing.
+Animations: Crisp visual distinction between a quick dodge (evasive step/dash with brief afterimage or 4x4 Bayer dither trail) and a firm parry (deflect stance, spark/hitstop flash, staggered recoil on attacker).
+Sound Effects (SFX): Pair with the existing diegetic audio direction—e.g., sharp metallic ring / anvil clink for a successful parry (resonant, higher pitch on perfect timing), hollow whoosh / cloth-brush for a dodge, and distinct muted thud on a missed/late block.
+Additional NPC Proposals [PROPOSED]
+Source: Session brainstorming (Friday, December 18, 2026)
+1. Clerk Bramwell — The Salvage Assessor (Elcid Gate / Foundry Annex):
+Role & Mechanic: Stands beside Sera's counter stamping recovered Sheol gear and logging Task Board quotas.
+Lore Correlation: Embodies the Ashbound Foundry's "empiricism as optimization" frame—believes that if an item is not weighed, stamped, and taxed at 50%, Elcid's oil budget collapses.
+System Hook: Unlocks a bulk appraisal shortcut (auto-stamps Red Chest salvage for faster Foundry Standing) while flagging Forged Cipher Slips. At Mirror-Tax Tier 2+, reads aloud from a ledger page listing the party's next retreat.
+2. Cantor Orla — The Redaction Tuner (Covenant Chapel):
+Role & Mechanic: Works under Sister Cassia maintaining the chapel's seven silver tuning forks and handling Purified Ash exchanges.
+Lore Correlation: Represents the Covenant Choir's "corrective calibration"—views censorship as public hygiene.
+System Hook: Trades Unredacted Lore scraps for Purified Ash (cleansing rot or pinning Short-Term Recollections in Sheol Circles 4–9). Selling more to her cleans up Elcid's ambient soundscape while quietly removing Examine clues from the hub.
+3. Maren of the Cistern — The Retired Tether-Tender (The Uncounted Twelfths / Lantern Wardens):
+Role & Mechanic: Former Lantern Warden living at the dimming edge of the Beacon's oil radius, keeping a private rack of unclaimed Dead Watch brass lamps.
+Lore Correlation: Gives a human face to The Obsolete Warden (G-10)—displaced when the Council decided Foundry Striders mapped Sheol cheaper than living crews.
+System Hook: Offers Brass Lamp Oil fieldcraft tips and swaps stamped Bolt Carbines back into quiet, oil-efficient Warden gear. Discounts for high Lantern Wardens conviction; refuses trade at high Foundry standing.
+4. Veyl the Fermenter — The Canopy Botanist (Misty Pier / Back-Alley Cellar):
+Role & Mechanic: Works alongside Paracels and Old Jonah refining Verdant Canopy spores and Raw Astral Ash into time-gated essences.
+Lore Correlation: Embodies Verdant Canopy's "biochemistry and metabolic synthesis" lens—treating institutional waste as raw material for adaptation.
+System Hook: Hub face for the time-gated, server-validated refinery and Context Poisoning—lets players taint Unredacted Lore scraps with spore-ink before turning them in to the Choir or Foundry.
+Branding & Title Candidate — "Redraft" [PROPOSED]
+Source: Session brainstorming (Friday, December 18, 2026)
+Primary Candidate: Redraft (faction-neutral replacement candidate for placeholder Sinistral Chronicles).
+Why It Fits Core Lore:
+Double Meaning: In publishing/architecture, a rework drawn over an earlier version; in-world, also evokes re-conscription (sending another Watch squad down into Sheol).
+Faction-Neutral: None of the four factions own the word—all are trapped inside the same cycle of revising reality (Foundry punch-cards, Choir redactions, Warden watch-rolls, Canopy mutations).
+Systemic Tie-Ins: Connects directly to Mirror-Tax on Death (L-01), Model Collapse (G-08), World Epoch cycles, and Deprecation Bell drift.
+Visual & Logo Potential: Clean 7-letter silhouette for Play Store icons and Steam capsules. Title card can degrade diegetically across wipes/updates (e.g., faint strikethrough, 1px ink flicker, corner marginalia like DRAFT IV / ERR. 03).
+Optional Subtitles: Redraft (standalone), Redraft: Below Elcid, Redraft: The Ninth Seam, Redraft: Uncounted.
+Other Faction-Neutral Candidates Noted: Errata, Recension, Lacuna, Palimpsest, Corrigenda, Anamnesis, Apocrypha.
+3D Overworld Visual Polish & Performance Pass (D161 Height-Steps) [PROPOSED]
+Source: Overworld 3D conversion review (Friday, December 18, 2026)
+Target Aesthetic & Constraints: Dark gothic, archival, industrial-melancholic palette (cool slate/indigo shadows, muted moss/olive lowlands, worn sepia/ochre roads, grey-blue ridges, warm parchment/brass highlights). Mobile/web-friendly—no real-time SSAO, multi-pass bloom, or high-res dynamic shadow maps; preserve { steps: false } toggle.
+1. Water Readability & Shoreline Polish:
+Depth tinting based on submerged floor depth below y=0, subtle animated ripple/normal offset (cheap UV scroll or world-pos sin wave), thin shoreline/foam rim at terrain intersections without heavy alpha overdraw, and distinct bridge timber/stone plank tint with minimal posts/railings.
+2. Vertex-Baked Ambient Occlusion & Height Tinting (Zero Runtime Cost):
+Bake AO into vertex colors at mesh-build time (bottom edges of plateau columns, inner step corners, beneath tree groves). Use vertex colors on a single shared material for biome variation (moss near water, sepia/ochre roads, grey-blue ridges) plus subtle world-space grain/noise to break up flat faces.
+3. Edge Readability & Texel Snapping:
+Use dot(normal, up) in terrain shader to brighten top faces and darken vertical cliff walls for ink-like step silhouettes without inverted-hull outline meshes. Snap camera position/target to worldUnitsPerPixel to prevent shimmer.
+4. Grounding POIs & Foliage (Blob Contact Shadows + Instanced Scatter):
+Cool-indigo oval blob/decal contact shadows under Elcid Village, Whispering Woods, and tree groves. Match warm lantern bounce light around Elcid onto adjacent tiles. Unify tree cluster scale/grouping. Render pebbles, grass tufts, shrubs, and leaves via a single InstancedMesh sharing one atlas with subtle vertex wind sway (sin(time + worldPos.x)).
+5. Lighting, Dithered Atmospheric Fog & Single-Pass Color Grading:
+Tint shadows cool slate/indigo. Add gentle distance/height fog fading far corners into horizon color (optional 4x4 Bayer ordered dither for fog/shoreline transitions). Apply a lightweight single-pass LUT / color-grading tweak to unify pixel-art billboards and low-poly terrain.
+Overworld Follow-Up Polish — Diegetic Motion, Framing & Atmosphere [PROPOSED]
+Source: Overworld follow-up review (Friday, December 18, 2026) — excludes POI name tooltips (already handled).
+1. Diegetic Landmarks & Motion:
+Elcid Village beacon: Subtle breathing flicker (sin(time) intensity modulation) on the warm ground light/decal; wire radius to scale later with Brass Lamp Oil / Tether or Mirror-Tax wipe count.
+Tiny looping landmark props: 2–3 rising chimney smoke billboard quads at Elcid, subtle lantern sway on bridge posts, and gentle drifting spore/dust motes near Whispering Woods.
+Old Jonah's moored boats: Tiny low-poly moored boats gently bobbing on the water near the pier, exposed as a count/toggle parameter (default 3) so Mirror-Tax Tier 1 can quietly flip it to 4 after wipes.
+2. Framing, Roads & Verticality:
+Dark, desaturated silhouette ridges or dead pines just outside the playable border to frame the island.
+Tapered road corner caps / worn dirt decals leading into Elcid and Whispering Woods, plus 1–2 tiny roadside signposts at intersections.
+Faint vertical anchor over Elcid (thin watchtower/beacon silhouette) and a slightly higher arch/canopy frame at Whispering Woods for skyline hierarchy.
+3. Cheap Atmospheric Drift:
+Single-texture scrolling weather/streak overlay (or subtle drift in fog density/tint between Elcid and adjacent zones) instead of expensive 3D particle systems.
+Faction Cultural DNA — Architecture, Naming & Dialect [PROPOSED]
+Patch: v0.8.4-alpha.001 (Patch #2) · Logged: Friday, December 18, 2026
+Core Principle: Refract real-world cultural/historical anchors through material survival rather than direct cosplay. Filter each faction through three layers: Architecture & Materiality, Naming & Onomastics, and Register & Dialect.
+Cultural Anchor Matrix:
+Foundry / Audit-Minded (Hanseatic / Ruhr / early industrial counting-houses & guildhalls)
+Architecture & Visual Cues: Stepped brick/stone gables, iron tie-rods, numbered lintels, narrow ledger windows, zero ornament unless load-bearing.
+Names & Titles: Short, utilitarian given names + occupational/ledger tags (Bramwell, Klock, Haver, Master-of-Weights).
+Dialect & Speech Patterns: Clipping, passive voice, accounting metaphors ("carried over," "net loss," "unbooked"), sparse adjectives.
+Choir / Archival-Liturgical (Byzantine scriptoria / Iberian monastic cloisters / Latinate canon law)
+Architecture & Visual Cues: Thick ashlar walls, acoustic vaults, recessed niches, wax-sealed plaques, high-contrast ink-and-chalk signage.
+Names & Titles: Saintly/calendar names, double-barreled offices, archaic honorifics (Cantor, Vicar, Sub-Reader).
+Dialect & Speech Patterns: Ceremonial cadence, euphemisms for deletion ("reconciled," "set aside," "cleared of dust"), courtroom conditionals.
+Wardens / Frontier-Watch (North Sea coastal beacons, Scottish/Scandinavian border towers, peat-and-timber garrisons)
+Architecture & Visual Cues: Batter-walled stone, storm shutters, tarred oak, wind-scoured parapets, signal brackets.
+Names & Titles: Weather/land-rooted names, squad call-signs, kinship epithets (Maren, Torg, Cistern-born).
+Dialect & Speech Patterns: Terse imperatives, nautical/tether idioms, dry understatement, dropping articles in hurried speech.
+Canopy / Refiners & Salvagers (Levantine/Mediterranean apothecaries, marsh-dyke cooperatives, port-side fermentaries)
+Architecture & Visual Cues: Terraced courtyards, louvered vents, glazed cisterns, woven/reed screens, moss-trapped drainage channels.
+Names & Titles: Botanical/trade nicknames, matronymics, graft-names (Veyl, Paracels, Salt-Cask).
+Dialect & Speech Patterns: Sensory, cyclical phrasing, fermentation/rot metaphors ("steeped," "souring," "turned"), warm-but-guarded idioms.
+Practical Design Rules:
+Keep a shared "Common" floor for basic UI, roads, and everyday survival nouns so players never need a glossary.
+Use syntax before slang: shift sentence length, formality, and metaphors first; reserve 1–2 signature words per faction for flavor (avoid heavy phonetic eye-dialect).
+Anchor names in function (a repeatable naming grammar per faction) so writers/AI can generate consistent NPCs.
+Let cultural friction show up in desk/environmental props (brass weights & stamped slips vs. bone folders & scraped parchment vs. glass jars & stained rags).
+Modeling Reminder (3D Assets & Props): Keep each faction's architectural silhouette, materiality, and environmental props in mind when modeling in Blender—e.g., Foundry stepped brick/stone gables & iron tie-rods, Choir thick ashlar & acoustic vaults, Wardens batter-walled stone & storm shutters, Canopy terraced courtyards & louvered vents—so faction identity reads immediately in the 3D geometry before dialogue even loads.
+Blender Modeling Guide — Faction Architecture & Props [PROPOSED]
+Patch: v0.8.4-alpha.001 (Patch #2) · Logged: Friday, December 18, 2026
+Goal: Modular box-modeling with silhouette-first geometry and material slots mapped to the world palette—matching the 1 × 1 u grid and low-poly mobile/web constraints (bridge_span.py → .glb → .js, ~144 tris).
+1. Shared Blender Setup (Match Overworld Pipeline):
+Scale & Units: Metric, 1.0 unit = 1 tile (1 × 1 u), origin at bottom-center (Z = 0 at ground level, or -0.32 u if sunk into water).
+Shading: Flat Shading (Right-click → Shade Flat) so crisp planes catch directional light and the dot(normal, up) edge-readability shader.
+Material Slots: No UV textures—assign named material slots (stone, stone_dark, wood, iron, brass, parchment) so the loader maps them to world palette colors.
+Triangle Budget: Aim for 100–250 tris per modular tile/building facade and 20–60 tris per prop (posts, crates, jars, weights).
+2. Faction Architectural Kits:
+Foundry / Audit-Minded (Stepped gables, iron tie-rods, numbered lintels):
+Stepped Brick/Stone Gable: Start with a Cube (e.g., 1.0 × 0.25 × 1.2), add 4 vertical loop cuts (Ctrl+R) along the gable edge, extrude (E) alternate strips upward in crisp 0.15 u stair-steps.
+Narrow Ledger Windows & Lintels: Loop cuts (Ctrl+R) for a tall narrow rectangle (0.12 u wide), inset (I), extrude inward (-Y, 0.06 u), and add a proud (+0.02 u) horizontal lintel box.
+Iron Tie-Rods: Thin rotated Plane or flat Cube (0.08 × 0.02 × 0.08) on exterior corners shaped like an X or S anchor plate (iron / stone_dark slot).
+Props (20–40 tris): Stacked flat boxes with chamfered top bar for ledger desk; 6-sided cylinder for brass weights.
+Choir / Archival-Liturgical (Thick ashlar walls, acoustic vaults, recessed niches):
+Recessed Arch / Niche: Thick wall block (1.0 × 0.35 × 1.4), vertical loop cut down center, bevel top opening (Ctrl+B, 2–3 segments) or raise center vertex for arch, extrude inward (0.15 u) for a shadow-catching niche.
+Acoustic Vaults: 6-sided cylinder, delete bottom half, scale slightly along Z for a tall vaulted rib, bridge open front faces or solidify (0.05 u).
+Wax-Sealed Plaques & Signage: Thin flat Cube (0.25 × 0.02 × 0.35, parchment slot) flush on the wall + flattened 6-sided cylinder at bottom corner for wax seal.
+Wardens / Frontier-Watch (Batter-walled stone, storm shutters, tarred oak):
+Batter-Walled Tower/Base: Cube (1.0 × 1.0 × 1.6), select top 4 vertices in Edit Mode and scale (S) inward to 0.82 for a wind-scoured taper.
+Wind-Scoured Parapets: Inset top face (I, 0.12), extrude outer ring up (E, 0.18 u), add 2–3 loop cuts per side and alternate teeth for chunky crenellations.
+Storm Shutters & Signal Brackets: Thin angled Cube flaps rotated 30°–45° outward (wood slot for tarred oak); L-shaped bracket (2 joined boxes) off parapet corner for hanging beacons/lanterns.
+Canopy / Refiners & Salvagers (Terraced courtyards, louvered vents, glazed cisterns):
+Terraced Steps & Drainage Channels: Platform (1.0 × 1.0 × 0.3), duplicate (Shift+D), shrink to 0.7, move up 0.25 u. Carve a narrow groove (0.08 u wide, 0.04 u deep) along the edge for a moss-trapped drainage channel.
+Louvered Vents: 3–4 thin horizontal slats tilted at 35° on X-axis inside an Array modifier (apply before export) instead of cutting holes.
+Glazed Cisterns & Reed Screens: 8-sided cylinder tapered inward at top with inset top face and tiny lid knob; thin angled plane/box framed by 2 timber poles (~12–24 tris).
+3. Export Checklist:
+Apply Transforms: Ctrl+A → All Transforms (Rotation 0,0,0, Scale 1,1,1).
+Triangulate / Clean N-Gons: Keep quads/tris clean; glTF exporter triangulates on export.
+Check Normals: Select all (A) in Edit Mode → Shift+N (Recalculate Outside) so dot(normal, up) shading and backface culling don't invert walls.
+Export glTF/GLB: File → Export → glTF 2.0 (.glb), check Apply Modifiers and Selected Objects (omit cameras/lights). Compatible with bpy Python automation like bridge_span.py.
+
+---
+
+## Archive — the `IMPROVEMENTS_GEMINI.docx` handoff of 2026-12-18 (`G-01`…`G-26`, `L-01`…`L-03`)
+
+> Kept verbatim below because **E62–E67 and D192–D206 cite it by section / line** (`§9` · `§10 L293` · `§12 L313–321`). It is **no longer the live inbox** — the Google Doc replaced it as the inbox on 2026-12-18.
+
 # Gemini design handoff — 2026-12-18 (routed)
 
 > Source: `IMPROVEMENTS_GEMINI.docx` (Gemini, 2026-12-18). Text extracted verbatim — Word tables flattened to ` | ` rows, list numbering lost (the `G-xx` / `L-xx` ids are the anchors).

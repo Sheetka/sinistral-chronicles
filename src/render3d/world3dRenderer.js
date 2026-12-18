@@ -95,6 +95,179 @@
     return Math.max(1, Math.min(GL_SCALE_MAX, Math.round(s)));
   }
 
+  // =========================================================================
+  // F5 DEV LOOK HELPERS (dev-only, session-only — never saved, never persisted)
+  // Driven by the Dev Tools panel (battleUI.js) and the bookmarkable
+  // `?cam=westbridge&fog=off&foam=off&steps=false&stamp=1` URL presets (applied
+  // on boot in main.js). A normal boot touches nothing: every toggle is ON and
+  // every tuned value equals the shipped POLISH block.
+  // =========================================================================
+  // camera snap presets: the locked default follows the lead hero; the three
+  // named snaps park the lens on a fixed tile (overworld coords — clamped into
+  // bounds on any other map). Tile centres in continuous tiles: westbridge is
+  // the 2 x 2 stone bridge (rows 14-15, cols 13-14), the east causeway is
+  // row 10 cols 24-27, the northern ridges sit between the two `^` ranges.
+  var DEV_CAMS = Object.freeze({
+    default: null,
+    westbridge: Object.freeze({ tx: 13.5, ty: 14.5 }),
+    eastcauseway: Object.freeze({ tx: 25.5, ty: 10 }),
+    northridges: Object.freeze({ tx: 17.5, ty: 2 })
+  });
+  var DEV_CAM_ORDER = Object.freeze(["default", "westbridge", "eastcauseway", "northridges"]);
+  var DEV_CAM_LABELS = Object.freeze({
+    default: "Camera: Locked default",
+    westbridge: "Camera: West bridge (2x2)",
+    eastcauseway: "Camera: East causeway",
+    northridges: "Camera: Northern ridges"
+  });
+  // the shipped values — the starting point of every tune slider (the copy
+  // JSON compares against these: all equal = the shipped look, no overrides)
+  var DEV_TUNE_DEFAULTS = Object.freeze({
+    fogEdges: Object.freeze([24, 28.5, 32.5, 36.5]),
+    fogAmt: Object.freeze([0.30, 0.50, 0.66, 0.80]),
+    fogDither: 2.5,
+    foamDither: 0.05,
+    shadowBias: -0.0008
+  });
+  // read the live POLISH block when world3d.js is loaded (index.html order),
+  // constants otherwise — the dev defaults can never drift from the look
+  function devDefaults() {
+    var R3 = RPG.Render3D || {};
+    var W3 = R3.World3D, P = (W3 && W3.POLISH) || {}, f = P.fog || {};
+    return {
+      fogEdges: (f.edges && f.edges.length === 4 ? f.edges : DEV_TUNE_DEFAULTS.fogEdges).slice(),
+      fogAmt: (f.amt && f.amt.length === 4 ? f.amt : DEV_TUNE_DEFAULTS.fogAmt).slice(),
+      fogDither: typeof f.dither === "number" ? f.dither : DEV_TUNE_DEFAULTS.fogDither,
+      foamDither: typeof P.foamDither === "number" ? P.foamDither : DEV_TUNE_DEFAULTS.foamDither,
+      shadowBias: DEV_TUNE_DEFAULTS.shadowBias
+    };
+  }
+  function devStateDefault() {
+    var d = devDefaults();
+    return {
+      cam: "default", fog: true, foam: true, steps: true, stamp: false,
+      fogEdges: d.fogEdges, fogAmt: d.fogAmt, fogDither: d.fogDither,
+      foamDither: d.foamDither, shadowBias: d.shadowBias
+    };
+  }
+  function devOnOff(v) {
+    if (v === undefined || v === null) return null;
+    var s = String(v).toLowerCase();
+    if (s === "off" || s === "0" || s === "false" || s === "no") return false;
+    if (s === "on" || s === "1" || s === "true" || s === "yes") return true;
+    return null;
+  }
+  function devList(v, len) {
+    if (typeof v !== "string") return null;
+    var parts = v.split(",");
+    if (parts.length !== len) return null;
+    var out = [];
+    for (var i = 0; i < len; i++) {
+      var n = parseFloat(parts[i]);
+      if (!isFinite(n)) return null;
+      out.push(n);
+    }
+    return out;
+  }
+  function devCamName(v) {
+    if (typeof v !== "string") return "";
+    var key = v.replace(/[-_\s]+/g, "").toLowerCase();
+    for (var k in DEV_CAMS) {
+      if (k.toLowerCase() === key) return k;
+    }
+    return "";
+  }
+  // `?cam=westbridge&fog=off&foam=off&steps=false&stamp=1` (+ the numeric tune
+  // params `fogEdges=24,28.5,32.5,36.5` · `fogAmt=…` · `fogDither=…` ·
+  // `foamDither=…` · `shadowBias=…`) -> the dev-state keys the URL sets;
+  // unknown or malformed params are ignored (never a throw).
+  function parseDevQuery(search) {
+    var out = {};
+    if (typeof search !== "string" || !search) return out;
+    var q = search.charAt(0) === "?" ? search.slice(1) : search;
+    var pairs = q.split("&");
+    for (var i = 0; i < pairs.length; i++) {
+      if (!pairs[i]) continue;
+      var eq = pairs[i].indexOf("=");
+      var key = eq < 0 ? pairs[i] : pairs[i].slice(0, eq);
+      var val = eq < 0 ? "" : pairs[i].slice(eq + 1);
+      try {
+        key = decodeURIComponent(key);
+        val = decodeURIComponent(val.replace(/\+/g, " "));
+      } catch (e) { /* keep the raw text */ }
+      var k = key.toLowerCase();
+      if (k === "cam") {
+        var cam = devCamName(val);
+        if (cam) out.cam = cam;
+      } else if (k === "fog" || k === "foam" || k === "steps" || k === "stamp") {
+        var b = devOnOff(val);
+        if (b !== null) out[k] = b;
+      } else if (k === "fogedges" || k === "fogamt") {
+        var list = devList(val, 4);
+        if (list) out[k === "fogedges" ? "fogEdges" : "fogAmt"] = list;
+      } else if (k === "fogdither" || k === "foamdither" || k === "shadowbias") {
+        var n = parseFloat(val);
+        if (isFinite(n)) {
+          out[k === "fogdither" ? "fogDither" : (k === "foamdither" ? "foamDither" : "shadowBias")] = n;
+        }
+      }
+    }
+    return out;
+  }
+  function devFmt(n, digits) {
+    var v = Number(n);
+    if (!isFinite(v)) return String(n);
+    var s = v.toFixed(digits);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s;
+  }
+  // true while any dev look helper differs from the shipped look (the corner
+  // status stamp shows only then — or while the Dev Tools panel is open)
+  function devActive(dev) {
+    if (!dev) return false;
+    var d = devDefaults();
+    if ((dev.cam || "default") !== "default") return true;
+    if (dev.fog === false || dev.foam === false || dev.steps === false || dev.stamp) return true;
+    for (var i = 0; i < 4; i++) {
+      if (Math.abs(dev.fogEdges[i] - d.fogEdges[i]) > 1e-9) return true;
+      if (Math.abs(dev.fogAmt[i] - d.fogAmt[i]) > 1e-9) return true;
+    }
+    if (Math.abs(dev.fogDither - d.fogDither) > 1e-9) return true;
+    if (Math.abs(dev.foamDither - d.foamDither) > 1e-9) return true;
+    if (Math.abs(dev.shadowBias - d.shadowBias) > 1e-9) return true;
+    return false;
+  }
+  // the Copy JSON payload (paste it back in chat to bake the tuned numbers)
+  function devJsonOf(dev) {
+    var s = dev || devStateDefault();
+    return {
+      cam: s.cam || "default",
+      fog: s.fog !== false,
+      foam: s.foam !== false,
+      steps: s.steps !== false,
+      tune: {
+        fogEdges: (s.fogEdges || []).slice(),
+        fogAmt: (s.fogAmt || []).slice(),
+        fogDither: s.fogDither,
+        foamDither: s.foamDither,
+        shadowBias: s.shadowBias
+      }
+    };
+  }
+  // the one-line corner stamp: the active dev states + the perf counters of the
+  // last frame (triangles / draw calls, scene + ink pass summed)
+  function devSummary(dev, stats) {
+    var s = dev || devStateDefault();
+    var p = stats || {};
+    return "cam " + (s.cam || "default") +
+      " · fog " + (s.fog === false ? "off" : "on") +
+      " · foamDither " + devFmt(s.foamDither, 3) +
+      " · steps " + (s.steps === false ? "off" : "on") +
+      " · bias " + devFmt(s.shadowBias, 4) +
+      " · " + Math.round(p.tris || 0) + " tris" +
+      " · " + Math.round(p.calls || 0) + " calls";
+  }
+
   // --- pure helpers (exported through layout for the smoke block) -----------
   // world px -> the 3D unit grid (1 tile = 1 unit, centred on the origin, the
   // same mapping SceneWorld / Projection.tileCenter use)
@@ -194,6 +367,7 @@
     this._partyState = null;
     this._bo = null;            // the lens's blob offset (W3.blobOffsetFor)
     this._glScaleNow = 0;       // D210: the scale the GL pass is built at
+    this._dev = devStateDefault(); // F5 dev look helpers (session-only; never saved)
 
     // the 3D pass owns its own lens; while a 3D frame is on screen the Base
     // overlays (tap ring, toasts, name plates) read 3D positions through the
@@ -241,6 +415,8 @@
     glCanvas.width = width;
     glCanvas.height = height;
     var renderer = Mat.createRenderer(glCanvas, { width: width, height: height, preserveDrawingBuffer: true });
+    // the corner status stamp sums ONE frame across the scene + ink (+ tilt) passes
+    renderer.info.autoReset = false;
     var oo = W3.outlineOptions({ width: width, height: height, far: W3.farFor(W3.lens()) });
     oo.sampleScale = scale;                    // D145: the ink ring stays 1 LOGICAL px
     if (WORLD_POLISH) oo.grade = W3.POLISH.grade;   // E69 (D227): the luma-split grade
@@ -318,7 +494,7 @@
     var Pj = RPG.Render3D.Projection, W3 = RPG.Render3D.World3D;
     var SW = RPG.Render3D.SceneWorld, self = this;
     var m = world.currentMap;
-    var desc = SW.build(m, { areaType: world.areaType, openedChests: openedChestsFor(world), bridges: WORLD_POLISH });
+    var desc = SW.build(m, { areaType: world.areaType, openedChests: openedChestsFor(world), bridges: WORLD_POLISH, steps: this._dev.steps !== false });
     var gen = ++this._gen;
     this._pendingKey = key;
     var preset = W3.lens();                              // D158: pitch 45 · yaw 0
@@ -346,6 +522,7 @@
       self._actorGroup.name = "Actors";
       built.scene.add(self._actorGroup);
       built.update(0);
+      self._applyDevUniforms();   // fog / foam / shadow-bias dev overrides (no-op at defaults)
     }, function (err) {
       if (gen !== self._gen) return;
       self._pendingKey = "";
@@ -359,6 +536,8 @@
   World3DRenderer.prototype._focusPoint = function (world) {
     var desc = this._desc, m = world.currentMap;
     if (!desc || !m) return { x: 0, y: 0, z: 0 };
+    var snap = this._devCamPoint();          // F5 dev camera snap: locks the lens to a tile
+    if (snap) return snap;
     var ts = m.tileSize;
     var node = world.getLeader ? world.getLeader() : null;
     if (!node) return { x: 0, y: 0, z: 0 };
@@ -382,6 +561,140 @@
     cam.position.set(pos[0], pos[1], pos[2]);
     cam.lookAt(preset.target[0], preset.target[1], preset.target[2]);
     cam.updateMatrixWorld();
+  };
+
+  // =========================================================================
+  // F5 DEV LOOK HELPERS — the renderer half (dev-only, session-only). The Dev
+  // Tools panel + the URL presets drive these; nothing is persisted. Toggles and
+  // sliders apply live (fog uniforms · foam dither · shadow bias) or rebuild the
+  // scene once (the terrain-steps flag is a SceneWorld.build input).
+  // =========================================================================
+  // the snapped lens target: a named tile in unit-grid space (clamped to the map)
+  World3DRenderer.prototype._devCamPoint = function () {
+    var d = this._dev, desc = this._desc, m = this._map;
+    if (!d || !d.cam || d.cam === "default" || !desc || !m) return null;
+    var c = DEV_CAMS[d.cam];
+    if (!c) return null;
+    var ts = m.tileSize;
+    var tx = Math.max(0, Math.min(desc.cols - 1, c.tx));
+    var ty = Math.max(0, Math.min(desc.rows - 1, c.ty));
+    var u = unitPos((tx + 0.5) * ts, (ty + 0.5) * ts, ts, desc.cols, desc.rows);
+    return { x: u.x, y: levelAt(desc, Math.floor(tx), Math.floor(ty)), z: u.z };
+  };
+  // push the tuned values onto the live scene: the shared fog uniform slots
+  // (ground · props · hero · water), the water material's foam slots and the
+  // key light's shadow bias. Built once, edited many times — no rebuild.
+  World3DRenderer.prototype._applyDevUniforms = function () {
+    var built = this._built, d = this.devState();
+    if (!built) return;
+    if (built.fog) {
+      var amt = d.fog === false ? [0, 0, 0, 0] : d.fogAmt;
+      if (built.fog.uFogAmt && built.fog.uFogAmt.value && built.fog.uFogAmt.value.set) {
+        built.fog.uFogAmt.value.set(amt[0], amt[1], amt[2], amt[3]);
+      }
+      if (built.fog.uFogEdge && built.fog.uFogEdge.value && built.fog.uFogEdge.value.set) {
+        built.fog.uFogEdge.value.set(d.fogEdges[0], d.fogEdges[1], d.fogEdges[2], d.fogEdges[3]);
+      }
+      if (built.fog.uFogDither) built.fog.uFogDither.value = d.fogDither;
+    }
+    var W3 = RPG.Render3D.World3D;
+    var foamAmt = (W3 && W3.POLISH && typeof W3.POLISH.foamAmt === "number") ? W3.POLISH.foamAmt : 0.55;
+    if (built.scene && built.scene.traverse) {
+      built.scene.traverse(function (o) {
+        if (!o.userData || o.userData.polish !== "water" || !o.material || !o.material.uniforms) return;
+        var u = o.material.uniforms;
+        if (u.uFoamDither) u.uFoamDither.value = d.foam === false ? 0 : d.foamDither;
+        if (u.uFoamAmt) u.uFoamAmt.value = d.foam === false ? 0 : foamAmt;
+      });
+    }
+    var rig = built.scene && built.scene.getObjectByName ? built.scene.getObjectByName("LightRig") : null;
+    var key = rig && rig.userData ? rig.userData.key : null;
+    if (key && key.shadow) key.shadow.bias = d.shadowBias;
+  };
+  // the next frame rebuilds the scene (SceneWorld.build reads the steps flag)
+  World3DRenderer.prototype._devInvalidate = function () {
+    this._mapKey = "";
+    this._pendingKey = "";
+    this._failedKey = "";
+  };
+
+  World3DRenderer.prototype.devState = function () {
+    if (!this._dev) this._dev = devStateDefault();
+    return this._dev;
+  };
+  World3DRenderer.prototype.devActive = function () { return devActive(this.devState()); };
+  World3DRenderer.prototype.setDevCam = function (name) {
+    var key = devCamName(name === undefined || name === null ? "" : String(name));
+    this.devState().cam = key || "default";
+    return this._dev.cam;
+  };
+  World3DRenderer.prototype.setDevToggle = function (name, on) {
+    var d = this.devState(), k = String(name || "").toLowerCase();
+    if (k !== "fog" && k !== "foam" && k !== "steps" && k !== "stamp") return false;
+    var next = !!on;
+    var stepsChanged = (k === "steps" && d.steps !== next);
+    d[k] = next;
+    if (stepsChanged) this._devInvalidate();
+    this._applyDevUniforms();
+    return true;
+  };
+  // `setDevTune("fogEdges", 30, 1)` for one fog band · `setDevTune("foamDither", 0.12)` for a scalar
+  World3DRenderer.prototype.setDevTune = function (key, value, index) {
+    var d = this.devState(), v = Number(value);
+    if (!isFinite(v)) return false;
+    if (key === "fogEdges" || key === "fogAmt") {
+      var arr = d[key], i = index === undefined ? -1 : (index | 0);
+      if (!arr || i < 0 || i >= arr.length) return false;
+      arr[i] = v;
+    } else if (key === "fogDither" || key === "foamDither" || key === "shadowBias") {
+      d[key] = v;
+    } else {
+      return false;
+    }
+    this._applyDevUniforms();
+    return true;
+  };
+  World3DRenderer.prototype.resetDev = function () {
+    var was = this.devState();
+    var next = devStateDefault();
+    next.stamp = was.stamp;                 // the stamp flag is not part of the look
+    var stepsChanged = (was.steps !== next.steps);
+    this._dev = next;
+    if (stepsChanged) this._devInvalidate();
+    this._applyDevUniforms();
+    return next;
+  };
+  // the `?cam=…&fog=off&steps=false…` URL presets, applied on boot (main.js)
+  World3DRenderer.prototype.applyDevQuery = function (search) {
+    var q = parseDevQuery(search), d = this.devState(), changed = false, stepsChanged = false;
+    if (q.cam) { d.cam = q.cam; changed = true; }
+    ["fog", "foam", "steps", "stamp"].forEach(function (k) {
+      if (q[k] === undefined) return;
+      if (k === "steps" && d.steps !== q[k]) stepsChanged = true;
+      d[k] = q[k];
+      changed = true;
+    });
+    if (q.fogEdges) { d.fogEdges = q.fogEdges.slice(); changed = true; }
+    if (q.fogAmt) { d.fogAmt = q.fogAmt.slice(); changed = true; }
+    ["fogDither", "foamDither", "shadowBias"].forEach(function (k) {
+      if (q[k] === undefined) return;
+      d[k] = q[k];
+      changed = true;
+    });
+    if (stepsChanged) this._devInvalidate();
+    if (changed) this._applyDevUniforms();
+    return q;
+  };
+  // the perf counters of the last rendered frame (scene + ink pass summed via
+  // renderer.info.autoReset = false + the reset at the top of render())
+  World3DRenderer.prototype.devStats = function () {
+    var pl = this._player;
+    var info = pl && pl.renderer && pl.renderer.info;
+    var r = info && info.render;
+    return { tris: r && r.triangles ? r.triangles : 0, calls: r && r.calls ? r.calls : 0 };
+  };
+  World3DRenderer.prototype.devSummary = function () {
+    return devSummary(this.devState(), this.devStats());
   };
 
   // --- 2D world px <-> the 3D lens (the Base overlays' camera contract) -----
@@ -861,6 +1174,7 @@
     this._lastT = this.time;
     built.update(dt);
     this._updateActors(dt);
+    pl.renderer.info.reset();   // the dev stamp sums this whole frame (scene + ink + tilt)
     pl.outline.render(pl.renderer, built.scene, built.camera);
     this._blit3D(ctx);
 
@@ -895,7 +1209,12 @@
       COMPANION_LIGHT: COMPANION_LIGHT, FACE_ROT: FACE_ROT, GATE_ICON: GATE_ICON,
       unitPos: unitPos, unitTile: unitTile, facingRot: facingRot, levelAt: levelAt,
       clonePreset: clonePreset, propPictures: propPictures, mapKeyFor: mapKeyFor,
-      openedChestsFor: openedChestsFor
+      openedChestsFor: openedChestsFor,
+      // F5 dev look helpers (pure half — the smoke block traces these)
+      DEV_CAMS: DEV_CAMS, DEV_CAM_ORDER: DEV_CAM_ORDER, DEV_CAM_LABELS: DEV_CAM_LABELS,
+      DEV_TUNE_DEFAULTS: DEV_TUNE_DEFAULTS,
+      devStateDefault: devStateDefault, devActive: devActive, devJsonOf: devJsonOf,
+      devFmt: devFmt, parseDevQuery: parseDevQuery, devSummary: devSummary
     }
   };
 })((window.RPG = window.RPG || {}));

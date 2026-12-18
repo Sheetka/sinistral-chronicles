@@ -92,7 +92,11 @@ var FILES = [
   // E35-L4 (D158 / D159 / D161): the pure world scene builder + the thin THREE
   // world layer (headless-safe: THREE is only touched inside its functions)
   "src/render3d/sceneWorld.js",
-  "src/render3d/world3d.js"
+  "src/render3d/world3d.js",
+  // D215 / D219 (2026-12-18): the code-built monster + resource placeholders
+  // (headless-safe — THREE is only touched inside make() / makeMesh() / notch())
+  "src/render3d/monsterPlaceholders.js",
+  "src/render3d/propPlaceholders.js"
 ];
 FILES.forEach(function (f) {
   var code = fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -781,6 +785,50 @@ if (wInline) {
   ok(!wThrew, "world page threw without THREE: " + (wThrew && wThrew.message));
   ok(wHost.innerHTML.indexOf("failed to load") >= 0, "world page: the no-THREE fallback message did not render");
 }
+
+// ---- D215 / D219 placeholder sheet: docs/samples/d215-placeholder-sample.html ----
+var d215pg = fs.readFileSync(path.join(ROOT, "docs", "samples", "d215-placeholder-sample.html"), "utf8");
+["../../vendor/three.min.js", "../../vendor/GLTFLoader.js", "../../src/render3d/palette.js",
+  "../../src/render3d/projection.js", "../../src/render3d/materials.js", "../../src/render3d/modelRegistry.js",
+  "../../src/render3d/units.js", "../../src/render3d/monsterPlaceholders.js", "../../src/render3d/battle3d.js",
+  "../../src/render3d/sceneWorld.js", "../../src/render3d/propPlaceholders.js", "../../src/render3d/world3d.js",
+  "../../assets/models/hero_rig.js", "../../assets/models/tree_oak.js"].forEach(function (s) {
+  ok(d215pg.indexOf('src="' + s + '"') >= 0, "d215 page: missing script tag " + s);
+});
+ok(d215pg.indexOf("spike only") >= 0 && d215pg.indexOf("style-sheet page (D89)") >= 0,
+  "d215 page: missing the spike-only (D89) note");
+ok(d215pg.indexOf("TextureLoader") === -1, "d215 page: no TextureLoader usage (file:// safe)");
+["D215", "D219", "MonsterPlaceholders", "PropPlaceholders", "MP.make", "W3.buildScene", "Battle3D.layout",
+  "tintVariant"].forEach(function (t) {
+  ok(d215pg.indexOf(t) >= 0, "d215 page: must name / call " + t);
+});
+var d215blocks = d215pg.match(/<script>([\s\S]*?)<\/script>/g) || [];
+var d215Inline = d215blocks.length ? d215blocks[d215blocks.length - 1].replace(/^<script>/, "").replace(/<\/script>$/, "") : null;
+ok(!!d215Inline, "d215 page: inline script not found");
+if (d215Inline) {
+  var d215Host = { innerHTML: "", children: [], appendChild: function (c) { this.children.push(c); return c; } };
+  var d215Doc = {
+    createElement: function (tag) {
+      var e = { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+        appendChild: function (c) { e.children.push(c); return c; } };
+      return e;
+    },
+    getElementById: function () { return d215Host; }
+  };
+  var d215Threw = null;
+  try {
+    vm.runInNewContext(d215Inline, { window: global.window, document: d215Doc, console: console },
+      { filename: "d215-placeholder-sample.html" });
+  } catch (e) { d215Threw = e; }
+  ok(!d215Threw, "d215 page threw without THREE: " + (d215Threw && d215Threw.message));
+  ok(d215Host.innerHTML.indexOf("failed to load") >= 0, "d215 page: the no-THREE fallback message did not render");
+}
+ok(!!RD.MonsterPlaceholders && RD.MonsterPlaceholders.SHAPES.length === 6,
+  "monsterPlaceholders: Render3D.MonsterPlaceholders must load headless with its 6 shapes (D215)");
+ok(!!RD.PropPlaceholders && RD.PropPlaceholders.NAMES.length === 6 && typeof RD.PropPlaceholders.notch === "function",
+  "propPlaceholders: Render3D.PropPlaceholders must load headless with its 6 names + notch() (D219)");
+ok(RD.PropPlaceholders && RD.PropPlaceholders.shapeOf("node_oak") === "oak" && RD.PropPlaceholders.BLOBLESS.node_fishing === true,
+  "propPlaceholders: node_oak maps to the oak shape and node_fishing is the blob-less one");
 
 // ---- E35-L4 (D158 / D159 / D161): the 3D world scene builder + the world page --
 var RDSW = RD.SceneWorld, RDW = RD.World3D;

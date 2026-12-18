@@ -62,13 +62,24 @@
     grove_leaf: "groveLeaf", grove_leaf_dark: "groveLeafDark",
     hollow: "night", wisp: "rift"
   });
-  function propTintFor(Pal) {
+  // D219 — a named per-prop override of the slots above: the choppable oak node
+  // mounts tree_oak with the grove greens + a warm trunk, so it reads apart from
+  // the overworld canopies (its leaf / bark slots only; every other slot stays)
+  var PROP_TINT_VARIANTS = Object.freeze({
+    choppable: Object.freeze({ leaf: "groveLeaf", leaf_dark: "groveLeafDark", bark: "ochre" })
+  });
+  function propTintFor(Pal, variant) {
     var t = {};
     for (var slot in PROP_TINT_KEYS) t[slot] = Pal.COLORS[PROP_TINT_KEYS[slot]];
+    // D219 (user pick 2026-12-18): a per-prop tint variant — the choppable oak
+    // node reuses the tree_oak mesh with the grove greens and a warm bark
+    var v = variant && PROP_TINT_VARIANTS[variant];
+    if (v) for (var k in v) t[k] = Pal.COLORS[v[k]];
     return t;
   }
-  // the blob-shadow radius per prop kind, at meshScale 1 (D138)
-  var PROP_BLOB = Object.freeze({ canopy: 0.52, boulder: 0.34, pillar: 0.30, gate: 0.80, rift: 0.62, bridge: 0.30 });
+  // the blob-shadow radius per prop kind, at meshScale 1 (D138) — node / chest
+  // added with D219 (the resource placeholders + the choppable oak's 0.46)
+  var PROP_BLOB = Object.freeze({ canopy: 0.52, boulder: 0.34, pillar: 0.30, gate: 0.80, rift: 0.62, bridge: 0.30, node: 0.46, chest: 0.38 });
 
   // E69 "Grounded Stone" — the polish block (D221–D227). One opt-in flag on
   // buildScene: `polish: true` (or an object of overrides). Until the ship turns
@@ -376,13 +387,39 @@
         offsetX: bo.offsetX, offsetZ: bo.offsetZ
       }));
     }
+    // D219 (2026-12-18): the code-built resource stand-ins — one placeholder
+    // group per node / chest texture name (PropPlaceholders), rotY hashed, a
+    // blob shadow unless the shape rides the water (node_fishing). Returns
+    // false when the module has no shape for the name (→ the PNG cutout).
+    var PP = RPG.Render3D.PropPlaceholders;
+    function mountPropPlaceholder(p) {
+      if (!PP || typeof PP.make !== "function") return false;
+      var ph = PP.make(p.texture, { open: p.opened === true });
+      if (!ph) return false;
+      ph.position.set(p.x, p.y || 0, p.z);
+      ph.rotation.y = typeof p.rotY === "number" ? p.rotY : 0;
+      propGroup.add(ph);
+      if (!PP.BLOBLESS[p.texture]) {
+        blobs.add(Mat.makeBlobShadow({
+          radius: (PROP_BLOB[p.kind] || 0.4), x: p.x, y: (p.y || 0) + 0.012, z: p.z,
+          offsetX: bo.offsetX, offsetZ: bo.offsetZ
+        }));
+      }
+      return true;
+    }
     // D129 fallback: a prop whose mesh did not arrive keeps its old look — the
-    // placeholder box, or for a gate its shipped PNG cutout (D217); the rift has
-    // no 2D art, so its cold pool light stays the marker
+    // placeholder box, the D219 resource stand-in (node / chest), or for a gate
+    // its shipped PNG cutout (D217); the rift has no 2D art, so its cold pool
+    // light stays the marker
     function modelPlaceholder(p) {
       if (p.kind === "gate") { mountCutout(p); return; }
       if (p.kind === "rift") return;
       if (p.kind === "bridge") return;   // E69: the tile's own ground box stays the look
+      if (p.kind === "node" || p.kind === "chest") {
+        if (mountPropPlaceholder(p)) return;
+        mountCutout(p);
+        return;
+      }
       var fallback = p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone;
       placeholder(p, p.size, p.height, p.size, Pal.COLORS[p.color] || fallback);
     }
@@ -397,7 +434,10 @@
       if (p.kind === "gate" || p.kind === "node" || p.kind === "chest") {
         // E35-L4 (D217): a gate with a Blender mesh mounts the mesh instead of
         // the cutout; the shipped PNG stays its D129 fallback (and its icon, D218)
-        if (p.kind === "gate" && p.model && MR) modelProps.push(p);
+        if (p.model && MR) modelProps.push(p);
+        // D219: spawn order mesh → code placeholder → PNG cutout (the nodes /
+        // chests without a mesh get their placeholder group instead of the cutout)
+        else if ((p.kind === "node" || p.kind === "chest") && mountPropPlaceholder(p)) { /* D219 stand-in */ }
         else mountCutout(p);
       } else if (p.kind === "bridge") {
         // E69 (D226): the bridge span — a Blender mesh only; a tile whose model
@@ -446,12 +486,21 @@
           root.traverse(function (o) {
             if (o.isMesh) o.userData.registry = true;   // geometry belongs to the registry
           });
-          Units.applyTint(root, propTint, { castShadow: true, receiveShadow: true });
+          Units.applyTint(root, p.tintVariant ? propTintFor(Pal, p.tintVariant) : propTint,
+            { castShadow: true, receiveShadow: true });
           var s = typeof p.meshScale === "number" ? p.meshScale : 1;
           root.scale.setScalar(s);
           root.rotation.y = typeof p.rotY === "number" ? p.rotY : 0;
           root.position.set(p.x, p.y || 0, p.z);
           propGroup.add(root);
+          // D219: the choppable oak node carries the pale axe-cut notch (the
+          // interactability tell), turned to the prop's hashed face
+          if (p.tintVariant === "choppable" && PP && typeof PP.notch === "function") {
+            var nt = PP.notch({ castShadow: true });
+            nt.position.set(p.x, p.y || 0, p.z);
+            nt.rotation.y = root.rotation.y;
+            propGroup.add(nt);
+          }
           blobs.add(Mat.makeBlobShadow({
             radius: (PROP_BLOB[p.kind] || 0.4) * s, x: p.x, y: (p.y || 0) + 0.012, z: p.z,
             offsetX: bo.offsetX, offsetZ: bo.offsetZ
@@ -530,6 +579,7 @@
     TILT: TILT,
     LIGHT_BASE_YAW: LIGHT_BASE_YAW,
     PROP_TINT_KEYS: PROP_TINT_KEYS,
+    PROP_TINT_VARIANTS: PROP_TINT_VARIANTS,
     PROP_BLOB: PROP_BLOB,
     POLISH: POLISH,
     polishOf: polishOf,

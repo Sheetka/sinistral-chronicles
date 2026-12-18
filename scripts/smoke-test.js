@@ -83,7 +83,10 @@ var coreScripts = [
   "src/ui/shopUI.js",
   "src/ui/transitionUI.js",
   "src/ui/runUI.js",
-  "src/ui/tipUI.js"
+  "src/ui/tipUI.js",
+  // D215 / D219 (2026-12-18): the headless-safe placeholder modules
+  "src/render3d/monsterPlaceholders.js",
+  "src/render3d/propPlaceholders.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -3343,9 +3346,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 69,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: index.html carries 69 <script src> tags (66 game scripts incl. the 12 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 70, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: 69 script tags + styles.css = 70 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 71,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + D215/D219: index.html carries 71 <script src> tags (68 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 72, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + D215/D219: 71 script tags + styles.css = 72 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -6549,7 +6552,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 70, "E54 + E68 + E69 + E35-L4 layer B + tipUI: ?v= is 70 (idleSync.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 72, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219: ?v= is 72 (idleSync.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -7084,8 +7087,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "world3d: buildScene must load every prop model through ModelRegistry.load and swallow a rejection (D129)");
     assert.ok(w37.indexOf("if (!gltf || !gltf.root) { modelPlaceholder(p); return; }") !== -1,
       "world3d: a prop whose mesh failed to load must fall back to its placeholder box");
-    assert.ok(w37.indexOf("o.userData.registry = true;") !== -1 && w37.indexOf("Units.applyTint(root, propTint,") !== -1,
-      "world3d: a prop mesh clone must be registry-flagged (shared geometry) and tinted through Units.applyTint");
+    assert.ok(w37.indexOf("o.userData.registry = true;") !== -1 &&
+      w37.indexOf("Units.applyTint(root, p.tintVariant ? propTintFor(Pal, p.tintVariant) : propTint,") !== -1,
+      "world3d: a prop mesh clone must be registry-flagged (shared geometry) and tinted through Units.applyTint (D219: the per-prop tint variant falls back to the default propTint)");
     assert.ok(w37.indexOf("Mat.makeBlobShadow({") !== -1 && w37.indexOf("PROP_BLOB") !== -1,
       "world3d: a mounted prop gets a blob shadow (D138)");
     assert.strictEqual(W7.PROP_TINT_KEYS.bark, "grip", "world3d: bark tints with the palette grip brown");
@@ -7131,8 +7135,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(rift7.model, "rift_gate", "sceneWorld: the Phenomenon Gate carries model rift_gate");
     assert.ok(rift7.width === 1.86 && Math.abs(rift7.height - 1.99) < 1e-9,
       "sceneWorld: the rift prop takes the ring's footprint (1.86 x 1.99 u), got " + rift7.width + " x " + rift7.height);
-    assert.ok(w37.indexOf("if (p.kind === \"gate\" && p.model && MR) modelProps.push(p);") !== -1,
-      "world3d: a gate with a model mounts the mesh (D217)");
+    assert.ok(w37.indexOf("if (p.model && MR) modelProps.push(p);") !== -1,
+      "world3d: a gate with a model mounts the mesh (D217) — D219 lets the oak node's tree_oak model ride the same branch");
     assert.ok(w37.indexOf("if (p.kind === \"gate\") { mountCutout(p); return; }") !== -1,
       "world3d: a gate whose mesh fails falls back to its shipped PNG cutout (D129)");
     var sb7r = createSandbox();
@@ -7424,7 +7428,265 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand -> 31 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    // G10. Dev Tools F5 world-look helpers (user instruction 2026-12-18) — dev-only,
+    // session-only: the camera snap table, the bookmarkable ?cam=…&fog=off&steps=false
+    // URL presets, the fog / foam-dither / terrain-steps toggles, the tune sliders
+    // (fog band edges + amounts, fog dither, foamDither, shadow bias) + Copy JSON and
+    // the one-line corner stamp (states + tris / calls). Headless trace (D88).
+    var sb10 = createSandbox();
+    ["src/version.js", "src/render3d/palette.js", "src/render3d/projection.js",
+      "src/render3d/sceneWorld.js", "src/render3d/world3d.js", "src/data/worldMaps.js"]
+      .forEach(function (f) { loadScript(sb10, f); });
+    sb10.RPG.Render = { TileWorldCanvasRenderer: function () {} };
+    loadScript(sb10, "src/render3d/world3dRenderer.js");
+    var WR10 = sb10.RPG.Render3D.World3DRenderer, L10 = WR10.layout;
+    assert.ok(L10 && L10.DEV_CAMS && L10.parseDevQuery && L10.devSummary && L10.devJsonOf,
+      "G10: world3dRenderer.layout carries the pure dev look helpers");
+    // --- camera snaps ---------------------------------------------------------
+    assert.strictEqual(L10.DEV_CAM_ORDER.join(","), "default,westbridge,eastcauseway,northridges",
+      "G10: four camera snaps — locked default + west bridge / east causeway / northern ridges");
+    var grid10 = sb10.RPG.Data.OVERWORLD_MAP.grid;
+    var wb10 = L10.DEV_CAMS.westbridge, ec10 = L10.DEV_CAMS.eastcauseway, nr10 = L10.DEV_CAMS.northridges;
+    assert.strictEqual(grid10[Math.floor(wb10.ty)][Math.floor(wb10.tx)], "=",
+      "G10: the west bridge snap lands on a bridge tile (the 2 x 2 stone bridge, rows 14-15 cols 13-14)");
+    assert.ok(grid10[14][13] === "=" && grid10[14][14] === "=" && grid10[15][13] === "=" && grid10[15][14] === "=",
+      "G10: the west bridge really is the 2 x 2 block of `=` tiles");
+    assert.strictEqual(grid10[Math.floor(ec10.ty)][Math.floor(ec10.tx)], "=",
+      "G10: the east causeway snap lands on the causeway (row 10, cols 24-27)");
+    assert.ok(nr10 && isFinite(nr10.tx) && isFinite(nr10.ty) && nr10.ty <= 3,
+      "G10: the northern ridges snap parks on the northern band of the map");
+    // --- the URL presets --------------------------------------------------------
+    var q10 = L10.parseDevQuery("?cam=westbridge&fog=off&steps=false");
+    assert.strictEqual(q10.cam, "westbridge", "G10: ?cam=westbridge picks the snap");
+    assert.strictEqual(q10.fog, false, "G10: ?fog=off turns the haze bands off");
+    assert.strictEqual(q10.steps, false, "G10: ?steps=false flattens the terrain steps");
+    var q10b = L10.parseDevQuery("cam=East-Causeway&foam=0&stamp=on&fogAmt=0.1,0.2,0.3,0.4&fogEdges=10,20,30,40&fogDither=1.5&foamDither=0.12&shadowBias=-0.002");
+    assert.strictEqual(q10b.cam, "eastcauseway", "G10: the cam name tolerates dashes + case");
+    assert.strictEqual(q10b.foam, false, "G10: ?foam=0 turns the foam / dither off");
+    assert.strictEqual(q10b.stamp, true, "G10: ?stamp=on forces the corner stamp");
+    assert.strictEqual(q10b.fogAmt.join(","), "0.1,0.2,0.3,0.4", "G10: ?fogAmt= takes the 4 band amounts");
+    assert.strictEqual(q10b.fogEdges.join(","), "10,20,30,40", "G10: ?fogEdges= takes the 4 band edges");
+    assert.strictEqual(q10b.fogDither, 1.5, "G10: ?fogDither= sets the fog edge dither");
+    assert.strictEqual(q10b.foamDither, 0.12, "G10: ?foamDither= sets the foam dither");
+    assert.strictEqual(q10b.shadowBias, -0.002, "G10: ?shadowBias= sets the key light's shadow bias");
+    var q10c = L10.parseDevQuery("?cam=nowhere&fog=maybe&fogEdges=1,2&shadowBias=abc");
+    assert.strictEqual(Object.keys(q10c).length, 0, "G10: unknown / malformed params are ignored (headless, no throw)");
+    assert.strictEqual(Object.keys(L10.parseDevQuery("")).length, 0, "G10: no query = no overrides");
+    // --- the state, the shipped defaults, the JSON payload, the stamp ----------
+    var d10 = L10.devStateDefault();
+    assert.ok(d10.cam === "default" && d10.fog === true && d10.foam === true && d10.steps === true && d10.stamp === false,
+      "G10: a normal boot starts on the shipped look (every toggle ON)");
+    assert.strictEqual(d10.fogEdges.join(","), "24,28.5,32.5,36.5", "G10: the default fog edges are the POLISH block's");
+    assert.strictEqual(d10.fogAmt.join(","), "0.3,0.5,0.66,0.8", "G10: the default fog amounts are the POLISH block's");
+    assert.strictEqual(d10.fogDither, 2.5, "G10: the default fog dither is the POLISH block's 2.5");
+    assert.strictEqual(d10.foamDither, 0.05, "G10: the default foamDither is the POLISH block's 0.05");
+    assert.strictEqual(d10.shadowBias, -0.0008, "G10: the default shadow bias is the key light's -0.0008");
+    assert.strictEqual(L10.devActive(d10), false, "G10: the shipped look is not active (the corner stamp stays hidden)");
+    var d10b = L10.devStateDefault(); d10b.fog = false;
+    assert.strictEqual(L10.devActive(d10b), true, "G10: any dev override marks the look active (stamp on)");
+    var d10c = L10.devStateDefault(); d10c.foamDither = 0.2;
+    assert.strictEqual(L10.devActive(d10c), true, "G10: a tuned foamDither marks the look active");
+    var json10 = L10.devJsonOf(d10c);
+    assert.ok(json10.foam === true && json10.tune.foamDither === 0.2 && json10.tune.fogEdges.length === 4,
+      "G10: Copy JSON carries the toggles + the 4-edge / 4-amount fog bands + foamDither + shadowBias");
+    var sum10 = L10.devSummary(d10b, { tris: 1234, calls: 56 });
+    ["cam default", "fog off", "foamDither 0.05", "steps on", "bias -0.0008", "1234 tris", "56 calls"]
+      .forEach(function (bit) {
+        assert.ok(sum10.indexOf(bit) !== -1, "G10: the corner stamp must carry '" + bit + "', got: " + sum10);
+      });
+    // --- the renderer methods on a bare prototype object (no canvas, no THREE) ---
+    var fake10 = Object.create(WR10.Renderer.prototype);
+    fake10._dev = L10.devStateDefault();
+    fake10.applyDevQuery("?cam=westbridge&fog=off&foam=off&steps=false&foamDither=0.11");
+    assert.ok(fake10.devState().cam === "westbridge" && fake10.devState().fog === false &&
+      fake10.devState().foam === false && fake10.devState().steps === false &&
+      Math.abs(fake10.devState().foamDither - 0.11) < 1e-9,
+      "G10: applyDevQuery applies the bookmarkable preset to the renderer state");
+    assert.strictEqual(fake10._pendingKey, "", "G10: ?steps=false invalidates the scene so the next frame rebuilds it flat");
+    assert.strictEqual(fake10.setDevCam("northridges"), "northridges", "G10: setDevCam picks a snap");
+    assert.strictEqual(fake10.setDevCam("bogus"), "default", "G10: an unknown cam falls back to the locked default");
+    assert.strictEqual(fake10.setDevToggle("fog", true), true, "G10: setDevToggle flips fog back on");
+    assert.strictEqual(fake10.setDevToggle("bogus", true), false, "G10: setDevToggle rejects an unknown toggle");
+    assert.strictEqual(fake10.setDevTune("fogEdges", 30, 1), true, "G10: a fog band edge slider writes one band");
+    assert.strictEqual(fake10.devState().fogEdges[1], 30, "G10: the tuned fog edge is stored in state");
+    assert.strictEqual(fake10.setDevTune("fogEdges", 99, 9), false, "G10: an out-of-range band index is rejected");
+    assert.strictEqual(fake10.setDevTune("shadowBias", -0.002), true, "G10: the shadow-bias slider writes the state");
+    assert.strictEqual(fake10.setDevTune("bogus", 1), false, "G10: setDevTune rejects an unknown key");
+    var st10 = fake10.devStats();
+    assert.ok(st10.tris === 0 && st10.calls === 0,
+      "G10: devStats is a safe zeros read with no GL player");
+    fake10.resetDev();
+    assert.ok(fake10.devState().cam === "default" && fake10.devState().fog === true &&
+      fake10.devState().steps === true && Math.abs(fake10.devState().foamDither - 0.05) < 1e-9,
+      "G10: resetDev returns to the shipped look");
+    // --- the wiring --------------------------------------------------------------
+    var w3r10 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    ["steps: this._dev.steps !== false", "renderer.info.autoReset = false;",
+      "pl.renderer.info.reset();", "self._applyDevUniforms();", "if (snap) return snap;",
+      "built.fog.uFogAmt.value.set(", "u.uFoamDither.value = d.foam === false ? 0 : d.foamDither;",
+      "key.shadow.bias = d.shadowBias;"].forEach(function (needle) {
+      assert.ok(w3r10.indexOf(needle) !== -1, "G10: world3dRenderer.js must carry: " + needle);
+    });
+    var main10 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main10.indexOf("applyDevQuery(window.location.search)") !== -1 &&
+      main10.indexOf("_syncDevStamp") !== -1 && main10.indexOf("self._syncDevStamp(dt);") !== -1,
+      "G10: main.js applies the ?cam=… presets on boot + drives the corner stamp every frame");
+    var ui10 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    ["dev-toggle-fog", "dev-toggle-foam", "dev-toggle-steps", "dev-look-copy", "dev-look-reset",
+      "data-dev-cam", "data-dev-tune", "dev-world-section"].forEach(function (needle) {
+      assert.ok(ui10.indexOf(needle) !== -1, "G10: the Dev Tools panel must carry: " + needle);
+    });
+    var html10 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html10.indexOf('id="dev-stamp"') !== -1 && html10.indexOf('class="dev-stamp world-only hidden"') !== -1,
+      "G10: index.html hosts the hidden #dev-stamp line in the stage");
+    var css10 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(/#dev-modal\s*\{[^}]*inset:\s*0 0 0 auto/.test(css10),
+      "G10: the dev modal docks to the right edge on desktop (the stage stays visible while tuning)");
+    assert.ok(/\.dev-stamp\s*\{[^}]*position:\s*absolute/.test(css10) && /\.dev-tune-row\s*\{/.test(css10),
+      "G10: styles.css carries the corner stamp + the tune-slider rows");
+    assert.strictEqual(WR10.layout.GL_SCALE, 2, "G10: the dev helpers leave the GL scale untouched");
+  })
+
+  .then(function () {
+    // G11. D215 · D219 (2026-12-18) — the placeholder pass: the 6 monster
+    // placeholders (one unique shape per species, model names per D216), the 6
+    // resource placeholders + the choppable oak node (D219), the spawn order in
+    // battle3d.js / world3d.js and the index.html wiring. No save field, no
+    // achievement (D151 scan — visual stand-ins only).
+    var sb11 = createSandbox();
+    ["src/version.js", "src/render3d/palette.js", "src/render3d/projection.js", "src/render3d/materials.js",
+      "src/render3d/billboards.js", "src/render3d/modelRegistry.js", "src/render3d/units.js",
+      "src/render3d/monsterPlaceholders.js", "src/render3d/propPlaceholders.js",
+      "src/render3d/sceneWorld.js", "src/render3d/world3d.js", "src/render/spriteAssets.js",
+      "src/data/monsters.js", "src/data/worldMaps.js"].forEach(function (f) { loadScript(sb11, f); });
+    var R11 = sb11.RPG.Render3D, MP11 = R11.MonsterPlaceholders, PP11 = R11.PropPlaceholders;
+    var SW11 = R11.SceneWorld, W11 = R11.World3D, Pal11 = R11.Palette;
+    assert.ok(MP11 && PP11, "G11: MonsterPlaceholders + PropPlaceholders must load headless");
+    // --- the palette tones (D215) ------------------------------------------------
+    ["bone", "blight", "spectre"].forEach(function (k) {
+      assert.ok(/^#[0-9a-f]{6}$/.test(Pal11.COLORS[k] || ""), "G11: palette tone " + k + " must be a hex entry");
+    });
+    // --- the 6 monster species -> 6 unique shapes + the D216 mesh names ---------
+    assert.strictEqual(MP11.SHAPES.slice().sort().join(","),
+      "brute,ooze,soldier,sovereign,spirit,wraith",
+      "G11: the 6 monster shapes are unique (D215)");
+    var species11 = Object.keys(sb11.RPG.Data.MONSTERS);
+    assert.strictEqual(species11.length, 6, "G11: the roster is 6 monster species, not 7 (D215)");
+    var shapes11 = {};
+    species11.forEach(function (id) {
+      var info = MP11.forSpecies(id);
+      assert.ok(info && MP11.SHAPES.indexOf(info.shape) >= 0, "G11: species " + id + " must map to a placeholder shape");
+      shapes11[info.shape] = true;
+    });
+    assert.strictEqual(Object.keys(shapes11).length, 6, "G11: every species gets its OWN shape — 6 species, 6 shapes");
+    assert.strictEqual(MP11.forSpecies("blighted_carrion").shape, "ooze", "G11: Blighted Carrion -> ooze");
+    assert.strictEqual(MP11.forSpecies("skeletal_revenant").shape, "soldier", "G11: Skeletal Revenant -> bone soldier");
+    assert.strictEqual(MP11.forSpecies("blightwing_wraith").shape, "wraith", "G11: Blightwing Wraith -> winged wraith");
+    assert.strictEqual(MP11.forSpecies("ossuary_behemoth").shape, "brute", "G11: Ossuary Behemoth -> quadruped brute");
+    assert.strictEqual(MP11.forSpecies("wayay").shape, "spirit", "G11: Wayay -> floating spirit");
+    assert.strictEqual(MP11.forSpecies("hollow_sovereign").shape, "sovereign", "G11: Hollow Sovereign -> crowned boss");
+    assert.strictEqual(species11.map(function (id) { return MP11.forSpecies(id).model; }).sort().join(","),
+      "mon_behemoth,mon_carrion,mon_revenant,mon_sovereign,mon_wayay,mon_wraith",
+      "G11/D216: the real mesh names are mon_carrion · mon_revenant · mon_wraith · mon_behemoth · mon_wayay · mon_sovereign");
+    // the unit lookup: monsterId first, else the spriteKey map (fixtures)
+    assert.strictEqual(MP11.speciesOf({ monsterId: "wayay", spriteKey: "mon_wayay" }), "wayay",
+      "G11: speciesOf reads monsterId first");
+    assert.strictEqual(MP11.speciesOf({ spriteKey: "enemy_golem" }), "ossuary_behemoth",
+      "G11: speciesOf falls back to the spriteKey map (enemy_golem)");
+    assert.strictEqual(MP11.speciesOf({ spriteKey: "enemy_skeleton" }), "",
+      "G11: an unknown spriteKey has no species -> the cutout path stays");
+    assert.strictEqual(typeof MP11.makeMesh, "function", "G11: makeMesh exists for the D216 meshes");
+    // --- the 6 resource placeholder names + the notch (D219) --------------------
+    assert.strictEqual(PP11.NAMES.join(","), "node_oak,node_copper,node_crystal,node_fishing,chest_closed,chest_open",
+      "G11: the 6 resource placeholder texture names (D219)");
+    PP11.NAMES.forEach(function (n) {
+      assert.ok(PP11.shapeOf(n), "G11: resource " + n + " must map to a placeholder shape");
+    });
+    assert.strictEqual(PP11.shapeOf("chest_closed"), PP11.shapeOf("chest_open"),
+      "G11: the two chest states share one shape (the lid differs)");
+    assert.strictEqual(PP11.BLOBLESS.node_fishing, true, "G11: the fishing ripples draw no blob shadow");
+    assert.ok(!PP11.BLOBLESS.node_oak && !PP11.BLOBLESS.chest_closed, "G11: the other resources keep their blob shadow");
+    assert.strictEqual(typeof PP11.notch, "function", "G11: the axe-cut notch is exported for the tree_oak mesh (D219)");
+    assert.strictEqual(PP11.shapeOf("gate_village_0"), null, "G11: a gate texture has no resource placeholder");
+    // --- sceneWorld: the choppable oak node + hashed rotY (D219) ----------------
+    var elcid11 = SW11.build(sb11.RPG.Data.INSTANCES.instance_elcid);
+    var nodes11 = elcid11.props.filter(function (p) { return p.kind === "node"; });
+    assert.strictEqual(nodes11.length, 3, "G11: Elcid's 3 gathering nodes still build");
+    var oak11 = nodes11.filter(function (p) { return p.glyph === "O"; })[0];
+    assert.ok(oak11, "G11: the Elcid instance carries an oak node");
+    assert.strictEqual(oak11.model, "tree_oak", "G11/D219: the oak node mounts the shipped tree_oak mesh");
+    assert.strictEqual(oak11.meshScale, 0.92, "G11/D219: the choppable oak is 0.92 scale");
+    assert.strictEqual(oak11.tintVariant, "choppable", "G11/D219: the choppable oak carries the tint variant");
+    assert.strictEqual(oak11.texture, "node_oak", "G11: the oak node keeps its node_oak texture (the cutout fallback)");
+    nodes11.forEach(function (p) {
+      assert.ok(typeof p.rotY === "number" && isFinite(p.rotY), "G11/D219: every node prop has a hashed rotY");
+    });
+    var fish11 = nodes11.filter(function (p) { return p.glyph === "F"; })[0];
+    assert.ok(fish11 && fish11.texture === "node_fishing" && !fish11.model,
+      "G11: the fishing node has no mesh — it falls to the placeholder ring shape");
+    var tower11 = SW11.build(sb11.RPG.Data.INSTANCES.instance_tower);
+    var chests11 = tower11.props.filter(function (p) { return p.kind === "chest"; });
+    assert.ok(chests11.length >= 1, "G11: the tower's chests build as chest props");
+    chests11.forEach(function (p) {
+      assert.ok(typeof p.rotY === "number" && isFinite(p.rotY), "G11/D219: every chest prop has a hashed rotY");
+      assert.ok(PP11.shapeOf(p.texture), "G11: chest texture " + p.texture + " has a placeholder shape");
+    });
+    var xnode11 = tower11.props.filter(function (p) { return p.kind === "node"; })[0];
+    assert.ok(xnode11 && !xnode11.model && PP11.shapeOf(xnode11.texture),
+      "G11: the copper / crystal nodes have no mesh — placeholder shapes");
+    // --- world3d: the tint variant + the blob radii + the mount wiring ----------
+    assert.strictEqual(W11.PROP_TINT_VARIANTS.choppable.leaf, "groveLeaf", "G11/D219: choppable leaf -> groveLeaf");
+    assert.strictEqual(W11.PROP_TINT_VARIANTS.choppable.bark, "ochre", "G11/D219: choppable bark -> ochre");
+    assert.strictEqual(W11.propTintFor(Pal11, "choppable").leaf, Pal11.COLORS.groveLeaf,
+      "G11: propTintFor(Pal, 'choppable') overrides the leaf slot");
+    assert.strictEqual(W11.propTintFor(Pal11).leaf, Pal11.COLORS.moss,
+      "G11: the default prop tint is untouched (overworld canopies keep moss)");
+    assert.strictEqual(W11.PROP_BLOB.node, 0.46, "G11/D219: the node blob radius is 0.46");
+    assert.strictEqual(W11.PROP_BLOB.chest, 0.38, "G11/D219: the chest blob radius is 0.38");
+    var w3s11 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    ["function mountPropPlaceholder(p)", "PropPlaceholders", "PP.make(p.texture",
+      "if (!PP.BLOBLESS[p.texture])", "p.tintVariant === \"choppable\"", "PP.notch({ castShadow: true })",
+      "PROP_TINT_VARIANTS"].forEach(function (needle) {
+      assert.ok(w3s11.indexOf(needle) !== -1, "G11/D219: world3d.js must carry: " + needle);
+    });
+    // --- battle3d: the monster spawn order (hero mesh -> mon_* -> placeholder -> cutout)
+    var b3s11 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
+    ["this._spawnMonster(rec, unit);", "Battle3DRenderer.prototype._spawnMonster = function (rec, unit)",
+      "RPG.Render3D.MonsterPlaceholders", "var ph = MP.make(key, { castShadow: true })",
+      "if (!info) { this._spawnCutout(rec, unit); return; }", "MP.makeMesh(key, { castShadow: true })",
+      "rec.placeholder = true"].forEach(function (needle) {
+      assert.ok(b3s11.indexOf(needle) !== -1, "G11/D215: battle3d.js must carry: " + needle);
+    });
+    // --- index.html: the two new classic script tags, in the right order --------
+    var html11 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    var q11 = sb11.RPG.VERSION.tag.replace(/^v/, "");
+    assert.ok(html11.indexOf('<script src="src/render3d/monsterPlaceholders.js?v=' + q11 + '"></script>') !== -1,
+      "G11: index.html loads monsterPlaceholders.js with ?v= (D215)");
+    assert.ok(html11.indexOf('<script src="src/render3d/propPlaceholders.js?v=' + q11 + '"></script>') !== -1,
+      "G11: index.html loads propPlaceholders.js with ?v= (D219)");
+    assert.ok(html11.indexOf("src/render3d/units.js") < html11.indexOf("src/render3d/monsterPlaceholders.js") &&
+      html11.indexOf("src/render3d/monsterPlaceholders.js") < html11.indexOf("src/render3d/battle3d.js"),
+      "G11: load order units.js -> monsterPlaceholders.js -> battle3d.js");
+    assert.ok(html11.indexOf("src/render3d/sceneWorld.js") < html11.indexOf("src/render3d/propPlaceholders.js") &&
+      html11.indexOf("src/render3d/propPlaceholders.js") < html11.indexOf("src/render3d/world3d.js"),
+      "G11: load order sceneWorld.js -> propPlaceholders.js -> world3d.js");
+    // --- docs: the D89 sheet + the asset bible note -----------------------------
+    var sheet11 = fs.readFileSync(path.join(rootDir, "docs", "samples", "d215-placeholder-sample.html"), "utf8");
+    assert.ok(sheet11.indexOf("monsterPlaceholders.js") !== -1 && sheet11.indexOf("propPlaceholders.js") !== -1 &&
+      sheet11.indexOf("Battle3D.layout") !== -1,
+      "G11: the D89 sheet must load the real placeholder modules + the battle layout");
+    var bible11 = fs.readFileSync(path.join(rootDir, "docs", "ASSET_BIBLE.md"), "utf8");
+    assert.ok(bible11.indexOf("6 species") !== -1 && bible11.indexOf("monsterPlaceholders.js") !== -1 &&
+      bible11.indexOf("propPlaceholders.js") !== -1,
+      "G11: ASSET_BIBLE §14.4 / §14.5 record the 6-species roster + the placeholder modules");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G11: SAVE_SCHEMA stays 3 (no save shape changed)");
+    assert.ok(RPG.Data.ACHIEVEMENTS && Object.keys(RPG.Data.ACHIEVEMENTS).length > 0 &&
+      !Object.keys(RPG.Data.ACHIEVEMENTS).some(function (k) { return /placeholder/i.test(k); }),
+      "G11/D151: no achievement was added — the placeholder pass is visual only");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand -> 31 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA stays 3).");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

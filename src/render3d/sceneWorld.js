@@ -412,11 +412,22 @@
       tiles.forEach(function (t) {
         if (t.glyph === "O" || t.glyph === "C" || t.glyph === "X" || t.glyph === "F") {
           var name = nodeName(t.glyph);
-          props.push({
+          var node = {
             kind: "node", glyph: t.glyph, tx: t.tx, ty: t.ty,
             x: t.x, y: t.height, z: t.z + 0.28,          // the 2D anchor is 78 % down the tile
-            width: pw, height: ph, texture: name, url: propUrl(name)
-          });
+            width: pw, height: ph, texture: name, url: propUrl(name),
+            rotY: hash(t.tx, t.ty, 61) * Math.PI * 2     // D219: the placeholder's hashed face
+          };
+          // D219 (2026-12-18, user pick): the oak node is the CHOPPABLE variant —
+          // the shipped tree_oak mesh at 0.92 with the grove-green / warm-bark
+          // tint override + the pale axe-cut notch (world3d.js); its placeholder
+          // mirrors the same look as the D129 fallback
+          if (t.glyph === "O") {
+            node.model = "tree_oak";
+            node.meshScale = 0.92;
+            node.tintVariant = "choppable";
+          }
+          props.push(node);
           if (t.glyph === "X") {
             lights.push({ x: t.x, z: t.z + 0.28, y: t.height, radius: 68 / tilePx,
               color: [96, 175, 235], intensity: 0.26 });
@@ -435,7 +446,8 @@
         props.push({
           kind: "chest", id: obj.id, tx: obj.tx, ty: obj.ty,
           x: worldX(obj.tx, cols), y: heightAtTile(obj.tx, obj.ty), z: worldZ(obj.ty, rows) + 0.25,
-          width: pw, height: ph, texture: cname, url: propUrl(cname), opened: !!opened[obj.id]
+          width: pw, height: ph, texture: cname, url: propUrl(cname), opened: !!opened[obj.id],
+          rotY: hash(obj.tx, obj.ty, 62) * Math.PI * 2   // D219: the placeholder's hashed face
         });
       });
       (map.buildings || []).forEach(function (b) {

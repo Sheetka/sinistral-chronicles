@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>D215 · D219 — monster &amp; resource placeholders — style sheet (D89)</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 1100px; }
+  .sub code, footer code { background: #10151d; padding: 1px 5px; border-radius: 3px; color: var(--text); }
+  .locks {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 18px; padding: 0; list-style: none;
+    color: var(--dim); font-size: 12px;
+  }
+  .locks li { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+  .locks b { color: var(--brass); font-weight: 600; }
+  .status { color: var(--brass); font-size: 13px; margin: 0 0 18px; }
+  .status.err { color: #f87171; }
+  section.band {
+    margin: 0 0 30px; padding: 14px 16px 18px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  section.band h2 { margin: 0 0 2px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; }
+  section.band .note { margin: 0 0 12px; color: var(--dim); font-size: 12px; max-width: 1100px; }
+  section.band .note b { color: var(--brass); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  figure.item { margin: 0; }
+  figure.item .art {
+    display: inline-block; padding: 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: repeating-conic-gradient(#161c26 0% 25%, #10151d 0% 50%) 50% / 16px 16px; line-height: 0;
+  }
+  figure.item canvas, figure.item img { display: block; image-rendering: pixelated; }
+  figure.item figcaption { margin-top: 5px; color: var(--dim); font-size: 11px; letter-spacing: 0.02em; max-width: 960px; }
+  figure.item.new figcaption { color: var(--brass); }
+  footer { color: var(--dim); font-size: 12px; margin-top: 24px; max-width: 1100px; }
+</style>
+</head>
+<body>
+<h1>D215 · D219 — the monster &amp; resource placeholders (D89 gate)</h1>
+<p class="sub">
+  The <b>D89 sign-off sheet for the placeholder pass</b>. Every frame is rendered <b>live</b> by the real modules —
+  <code>monsterPlaceholders.js</code> (six unique monster shapes), <code>propPlaceholders.js</code> (six resource shapes + the axe-cut
+  notch) and the real scenes: the <b>battle lens</b> (<code>Projection.CAMERAS.battleDiorama</code>, the real
+  <code>Battle3D.layout</code> slots, light rig + ink pass) and the <b>world lens</b> (<code>world3d.buildScene</code> with the
+  choppable oak on the shipped <code>tree_oak</code> mesh). Each placeholder is shown <b>beside the shipped PNG cutout the game draws
+  today</b>. Refresh the page to re-render — no server needed.
+</p>
+<ul class="locks">
+  <li><b>D215 · new</b> 6 monster placeholders — ooze · bone soldier · winged wraith · quadruped brute · floating spirit · crowned boss</li>
+  <li><b>D215 · new</b> new palette tones <code>bone</code> · <code>blight</code> · <code>spectre</code></li>
+  <li><b>D219 · new</b> 6 resource placeholders — oak · copper · crystal · fishing · chest closed / open</li>
+  <li><b>D219 · new</b> the oak node = the choppable variant: <code>tree_oak</code> ×0.92, grove-green / ochre tint, pale axe-cut notch</li>
+  <li><b>kept</b> spawn order mesh → placeholder → PNG cutout · D122 stepped palette + 1 px ink · blob shadow (D138)</li>
+</ul>
+<p id="status" class="status">Building the frames…</p>
+<main id="bands"></main>
+<footer>
+  Sign-off sheet for the placeholder pass (D89) — the modules here are the modules the game uses. The placeholder group stands in until
+  the <code>mon_*</code> Blender sheet (D216) / the <code>node_*</code> · <code>chest_*</code> meshes land; the shipped PNG stays the last-resort
+  cutout. Headless twin: <code>node scripts/smoke-test.js</code> + <code>node scripts/validate-art.js</code>.
+  <p class="note">spike only – style-sheet page (D89)</p>
+<!-- the battle3d layout table needs its Base class; the sheet never builds the full battle renderer -->
+<script>
+  window.RPG = window.RPG || {};
+  window.RPG.Render = window.RPG.Render || {};
+  if (!window.RPG.Render.BattleCanvasRenderer) window.RPG.Render.BattleCanvasRenderer = function () {};
+</script>
+<script src="../../vendor/three.min.js"></script>
+<script src="../../vendor/GLTFLoader.js"></script>
+<script src="../../src/version.js"></script>
+<script src="../../src/render3d/palette.js"></script>
+<script src="../../src/render3d/projection.js"></script>
+<script src="../../src/render3d/materials.js"></script>
+<script src="../../src/render3d/billboards.js"></script>
+<script src="../../src/render3d/modelRegistry.js"></script>
+<script src="../../src/render3d/units.js"></script>
+<script src="../../src/render3d/monsterPlaceholders.js"></script>
+<script src="../../src/render3d/battle3d.js"></script>
+<script src="../../src/render3d/sceneWorld.js"></script>
+<script src="../../src/render3d/propPlaceholders.js"></script>
+<script src="../../src/render3d/world3d.js"></script>
+<script src="../../src/data/heroes.js"></script>
+<script src="../../assets/models/hero_rig.js"></script>
+<script src="../../assets/models/tree_oak.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R3 = window.RPG && window.RPG.Render3D;
+  var host = document.getElementById("bands");
+  var status = document.getElementById("status");
+  if (!window.THREE || !R3 || !R3.Palette || !R3.Projection || !R3.Materials || !R3.ModelRegistry ||
+      !R3.Units || !R3.MonsterPlaceholders || !R3.PropPlaceholders || !R3.SceneWorld || !R3.World3D ||
+      !R3.Battle3D || !window.RPG.Data || !window.RPG.Data.HEROES) {
+    host.innerHTML = "<p style='color:#f87171'>three.js r147 or the render3d modules failed to load — check the vendor/, src/render3d/ and assets/ script paths.</p>";
+    return;
+  }
+  var T = window.THREE, Pal = R3.Palette, Pj = R3.Projection, Mat = R3.Materials, W3 = R3.World3D;
+  var MP = R3.MonsterPlaceholders, PP = R3.PropPlaceholders, B3 = R3.Battle3D.layout;
+  var STAGE = Pj.STAGE;
+  // ---- page helpers ---------------------------------------------------------
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function figure(kind, caption, canvas) {
+    var fig = el("figure", "item " + kind);
+    var art = el("span", "art");
+    art.appendChild(canvas);
+    fig.appendChild(art);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  }
+  // a shipped PNG (2D art) shown at an integer zoom, next to a 3D frame
+  function pngFigure(src, z, caption) {
+    var fig = el("figure", "item old");
+    var art = el("span", "art");
+    var img = document.createElement("img");
+    img.src = src;
+    img.style.width = "auto";
+    img.style.height = (z || 2) * 90 + "px";
+    art.appendChild(img);
+    fig.appendChild(art);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  }
+  function bandOf(title, note) {
+    var s = el("section", "band");
+    s.appendChild(el("h2", "", title));
+    var p = el("p", "note");
+    p.innerHTML = note;
+    s.appendChild(p);
+    var row = el("div", "row");
+    s.appendChild(row);
+    host.appendChild(s);
+    secs.push(s);
+    return row;
+  }
+  function copy(src, sx, sy, sw, sh, k) {
+    var c = document.createElement("canvas");
+    c.width = Math.round(sw * k);
+    c.height = Math.round(sh * k);
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+  function crop(src, preset, centre, k, cw, ch) {
+    cw = cw || 190; ch = ch || 150;
+    var p = Pj.project(centre, preset, STAGE);
+    var sx = Math.max(0, Math.min(STAGE.width - cw, Math.round(p.x - cw / 2)));
+    var sy = Math.max(0, Math.min(STAGE.height - ch, Math.round(p.y - ch / 2)));
+    return copy(src, sx, sy, cw, ch, k);
+  }
+  // the studio: ONE WebGL context for the whole page ---------------------------
+  var glCanvas = document.createElement("canvas");
+  var renderer = Mat.createRenderer(glCanvas, { width: STAGE.width, height: STAGE.height, preserveDrawingBuffer: true });
+  var secs = [];
+
+  // ---- band 1 · the battle lens: the six monster placeholders ----------------
+  var SPECIES = ["blighted_carrion", "skeletal_revenant", "blightwing_wraith", "ossuary_behemoth", "wayay", "hollow_sovereign"];
+  var PNG_OF = {
+    blighted_carrion: "enemy_slime", skeletal_revenant: "enemy_goblin", blightwing_wraith: "enemy_drake",
+    ossuary_behemoth: "enemy_golem", wayay: "mon_wayay", hollow_sovereign: "enemy_sinistral"
+  };
+  function battleShot() {
+    var preset = Pj.CAMERAS.battleDiorama;
+    var scene = new T.Scene();
+    scene.background = new T.Color(Pal.COLORS.slate);
+    var camera = new T.PerspectiveCamera(preset.fovDeg, STAGE.width / STAGE.height, Pj.NEAR, 80);
+    var cp = Pj.cameraPosition(preset);
+    camera.position.set(cp[0], cp[1], cp[2]);
+    camera.lookAt(preset.target[0], preset.target[1], preset.target[2]);
+    // the slab — the real SLAB size, the battle checker (moss / mossDark)
+    var unit = new T.BoxGeometry(1, 1, 1);
+    var mA = Mat.makeToonMaterial({ color: Pal.COLORS.moss });
+    var mB = Mat.makeToonMaterial({ color: Pal.COLORS.mossDark });
+    var z0 = B3.SLAB.centerZ - (B3.SLAB.rows - 1) * 0.5;
+    for (var r = 0; r < B3.SLAB.rows; r++) {
+      for (var c = 0; c < B3.SLAB.cols; c++) {
+        var tile = new T.Mesh(unit, ((r + c) % 2) ? mA : mB);
+        tile.scale.set(1, B3.SLAB.thickness, 1);
+        tile.position.set(c - (B3.SLAB.cols - 1) * 0.5, -B3.SLAB.thickness * 0.5 + B3.SLAB.top, z0 + r);
+        tile.receiveShadow = true;
+        scene.add(tile);
+      }
+    }
+    scene.add(Mat.makeLightRig({
+      target: preset.target, extent: 16, shadowMapSize: 1024, yawDeg: preset.yawDeg - B3.LIGHT_BASE_YAW
+    }));
+    var bo = B3.blobOffsetFor(preset);
+    var plan = [
+      ["blighted_carrion", B3.ENEMY_SLOTS[0]],
+      ["skeletal_revenant", B3.ENEMY_SLOTS[1]],
+      ["blightwing_wraith", B3.ENEMY_SLOTS[2]],
+      ["ossuary_behemoth", B3.ENEMY_SLOTS[3]],
+      ["hollow_sovereign", B3.BOSS_SLOT],
+      ["wayay", B3.HERO_SLOTS[4]]
+    ];
+    var spots = {};
+    plan.forEach(function (it) {
+      var id = it[0], s = it[1];
+      var ph = MP.make(id, { castShadow: true });
+      ph.rotation.order = "YXZ";
+      ph.position.set(s[0], B3.SLAB.top, s[1]);
+      scene.add(ph);
+      scene.add(Mat.makeBlobShadow({
+        radius: 0.46, x: s[0], z: s[1], y: B3.SLAB.top + 0.006,
+        offsetX: bo.offsetX, offsetZ: bo.offsetZ
+      }));
+      spots[id] = { x: s[0], z: s[1], shape: MP.forSpecies(id).shape };
+    });
+    // the real hero rig in its own slot, for scale
+    return R3.Units.makeHero(window.RPG.Data.HEROES.kael, {
+      identity: B3.heroIdentity("kael"), gear: B3.heroGear("kael"), castShadow: true
+    }).then(function (hero) {
+      hero.root.position.set(B3.HERO_SLOTS[0][0], B3.SLAB.top, B3.HERO_SLOTS[0][1]);
+      hero.root.rotation.y = B3.facingFor({ side: "hero", slotIndex: 0 });
+      hero.play("idle");
+      scene.add(hero.root);
+      var pass = Mat.createOutlinePass({
+        width: STAGE.width, height: STAGE.height, perspective: true, near: Pj.NEAR, far: 80
+      });
+      pass.render(renderer, scene, camera);
+      var snap = copy(glCanvas, 0, 0, STAGE.width, STAGE.height, 1);
+      pass.dispose();
+      return { canvas: snap, preset: preset, spots: spots };
+    });
+  }
+
+  // ---- band 3 · the world lens: the resource placeholders + the choppable oak -
+  // a 13 x 6 meadow pad (one `~` tile under the fishing spot) with the seven
+  // resource props — the same prop descriptions sceneWorld.js emits (D219)
+  var RES = [
+    ["node_oak", 0, "oak — the choppable variant: tree_oak ×0.92 + grove/ochre tint + the pale notch"],
+    ["node_oak", 1, "oak — the placeholder fallback (same trunk / canopy / notch look)"],
+    ["node_copper", 2, "copper vein — rock lump + brass / ochre facets"],
+    ["node_crystal", 3, "Sinistral Crystal vein — rift / light spike cluster on dark rock"],
+    ["node_fishing", 4, "fishing spot — flat ripple rings on the water (no blob)"],
+    ["chest_closed", 5, "chest — closed (banded timber box + lid)"],
+    ["chest_open", 6, "chest — open (lid hinged up, dark inside)"]
+  ];
+  function propPad() {
+    var cols = 13, rows = 6, tiles = [];
+    var tones = [Pal.COLORS.meadow, Pal.COLORS.meadowLight, Pal.COLORS.meadowDark];
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
+        var cx = tx - (cols - 1) * 0.5, cz = ty - (rows - 1) * 0.5;
+        var water = (tx === 8 && ty === 2);
+        tiles.push({
+          tx: tx, ty: ty, x: cx, z: cz, glyph: water ? "~" : ".", kind: water ? "water" : "meadow",
+          height: water ? -0.35 : 0, color: water ? Pal.COLORS.water : tones[(tx + ty * 2) % 3]
+        });
+      }
+    }
+    function prop(kind, x, z, texture, extra) {
+      var p = { kind: kind, tx: 0, ty: 0, x: x, y: 0, z: z, width: 1.33, height: 1.5, texture: texture, rotY: 0.45 };
+      for (var k in (extra || {})) p[k] = extra[k];
+      return p;
+    }
+    var props = [
+      prop("node", -5.2, 0.2, "node_oak", { model: "tree_oak", meshScale: 0.92, tintVariant: "choppable" }),
+      prop("node", -3.6, 0.9, "node_oak"),
+      prop("node", -2.0, 0.3, "node_copper"),
+      prop("node", -0.4, 0.8, "node_crystal"),
+      prop("node", 2.0, -0.5, "node_fishing", { y: -0.35, rotY: 0 }),
+      prop("chest", 3.6, 0.6, "chest_closed"),
+      prop("chest", 5.0, 0.6, "chest_open", { opened: true })
+    ];
+    return {
+      desc: {
+        id: "placeholder_pad", name: "resource placeholders", areaType: "instance", theme: "village",
+        cols: cols, rows: rows, tile: 1, tilePx: 32, baseY: -1.2, stepped: true,
+        bounds: { minX: -6.5, maxX: 6.5, minZ: -3.5, maxZ: 3 },
+        tiles: tiles, props: props, lights: [], labels: [],
+        hero: { tx: 0, ty: 0, x: 0, y: 0, z: 0 }
+      },
+      spots: props.map(function (p) { return { texture: p.texture, x: p.x, z: p.z, y: p.y }; })
+    };
+  }
+  function worldShot() {
+    var pad = propPad();
+    return W3.buildScene(pad.desc, {
+      hero: false, preset: W3.lens(45, { distance: 20 }), textures: {}, shadowMapSize: 1024
+    }).then(function (built) {
+      var pass = Mat.createOutlinePass(W3.outlineOptions({ far: built.far }));
+      pass.render(renderer, built.scene, built.camera);
+      var snap = copy(glCanvas, 0, 0, STAGE.width, STAGE.height, 1);
+      pass.dispose();
+      return { canvas: snap, preset: built.preset, spots: pad.spots };
+    });
+  }
+
+  // ---- the four bands + the run ----------------------------------------------
+  var row1, row2, row3, row4;
+  function bands() {
+    row1 = bandOf("1 · Battle — the six monster placeholders in the real battle lens (D215)",
+      "<b>What this is</b>: every monster species gets its own code-built placeholder (<code>monsterPlaceholders.js</code> — " +
+      "boxes / cylinders / cones / spheres in the palette tones <code>bone</code> · <code>blight</code> · <code>spectre</code> + the existing " +
+      "entries), standing where the 3D scene drew the flat PNG cutout. Same locked lens, the real slot table from " +
+      "<code>Battle3D.layout</code>, the D143 light rig + the 1 px ink pass, a blob shadow per unit (D138). The spawn order in battle is " +
+      "<b>hero mesh → real <code>mon_*</code> mesh (D216) → placeholder → PNG cutout</b> — today every species lands on its placeholder.");
+    row2 = bandOf("2 · Each species — the shipped PNG beside the placeholder (×3)",
+      "Left: the <code>enemy_*</code> / <code>mon_wayay</code> PNG the game draws as a cutout today. Right: the placeholder at ×3 from " +
+      "the band-1 frame, dropped into the species' own slot (enemy slots 0–3, the boss slot, the companion slot).");
+    row3 = bandOf("3 · World — the resource placeholders + the choppable oak in the real world lens (D219)",
+      "<b>What this is</b>: the instance resource POIs leave the cutout-only path (<code>world3d.buildScene</code> node / chest branches). " +
+      "The oak node mounts the shipped <code>tree_oak</code> mesh as the <b>choppable variant</b> — ×0.92, the " +
+      "<code>tintVariant: \"choppable\"</code> override (<code>leaf → groveLeaf</code> · <code>leaf_dark → groveLeafDark</code> · <code>bark → ochre</code>) " +
+      "and the pale <b>axe-cut notch</b> on its hashed face (the interactability tell); the other five are code-built placeholders " +
+      "(<code>propPlaceholders.js</code>), each with a blob shadow except the fishing ripples, which ride the water. Spawn order: " +
+      "<b>mesh → placeholder → PNG cutout</b>.");
+    row4 = bandOf("4 · Each resource — the shipped PNG beside the placeholder (×3)",
+      "Left: the shipped <code>assets/sprites/props/*.png</code> cutout. Right: the placeholder (or, for the first oak, the choppable " +
+      "<code>tree_oak</code> mesh a real node mounts) at ×3 from the band-3 frame.");
+  }
+  function run() {
+    bands();
+    status.textContent = "Rendering the battle frame (six placeholders on the real slab)…";
+    battleShot().then(function (b) {
+      row1.appendChild(figure("new", "NEW · the battle lens (yaw 0 · pitch 23° · fov 36°), the real 24 × 20 slab, light rig + ink pass — the four enemy placeholders · the crowned boss on the boss slot · the floating spirit (Wayay) in the companion slot · the real hero rig on the left for scale (960 × 460 at 1×)", b.canvas));
+      SPECIES.forEach(function (id) {
+        var sp = b.spots[id];
+        row2.appendChild(pngFigure("../../assets/sprites/monsters/" + PNG_OF[id] + ".png", 2,
+          "SHIPPED · " + PNG_OF[id] + ".png — the cutout the 3D scene draws today"));
+        row2.appendChild(figure("new", "NEW ×3 · " + id + " → " + sp.shape + " (" + MP.forSpecies(id).model + " when its mesh lands)",
+          crop(b.canvas, b.preset, [sp.x, 0.75, sp.z], 3, 168, 136)));
+      });
+      status.textContent = "Rendering the world frame (resources + the choppable oak)…";
+      return worldShot();
+    }).then(function (w) {
+      row3.appendChild(figure("new", "NEW · the world lens (45° · distance 20), world3d.buildScene on a 13 × 6 pad — the choppable oak (tree_oak ×0.92 + the pale notch), the oak placeholder, copper, crystal, the fishing ripples on the water, the closed and the open chest (960 × 460 at 1×)", w.canvas));
+      RES.forEach(function (r, i) {
+        var sp = w.spots[i];
+        row4.appendChild(pngFigure("../../assets/sprites/props/" + r[0] + ".png", 2,
+          "SHIPPED · " + r[0] + ".png — the cutout the 3D scene draws today"));
+        row4.appendChild(figure("new", "NEW ×3 · " + r[2],
+          crop(w.canvas, w.preset, [sp.x, 0.7, sp.z], 3, 168, 136)));
+      });
+      status.textContent = "Done — every frame is live-rendered by the real modules.";
+      status.className = "status";
+    }).catch(function (err) {
+      status.textContent = "Failed: " + (err && err.message ? err.message : err);
+      status.className = "status err";
+    });
+  }
+  run();
+})();
+</script>
+</body>
+</html>
