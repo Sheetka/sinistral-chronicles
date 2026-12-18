@@ -146,7 +146,7 @@
           facing: "down",
           palette: { hair: "#8b6d4b", cloak: "#3f4d3b", armor: "#78716c", accent: "#c9a25e" },
           kind: "dialog",
-          dialogue: "Keep your lanterns lit beyond Elcid's walls. The dead stir in the Dark Woods and along Highland Pass."
+          dialogue: "Keep your lanterns lit past the walls. The dead stir in the Dark Woods and along Highland Pass — and they do not care how tired you are."
         },
         {
           id: "npc_innkeeper",
@@ -156,7 +156,7 @@
           facing: "down",
           palette: { hair: "#6b4c3b", cloak: "#2c3e55", armor: "#94a3b8", accent: "#c9a25e" },
           kind: "inn",
-          dialogue: "Warm yourselves by the hearth at Elcid Inn. Your party's HP and MP have been fully restored."
+          dialogue: "Warm yourselves, then. Your party's HP and MP have been fully restored. The road will not care how you slept."
         },
         {
           // E26 (D45/D47) — the one and only vendor: stands beside the Elcid shop door.
@@ -177,7 +177,7 @@
           facing: "down",
           palette: { hair: "#475569", cloak: "#3b2c4a", armor: "#78828e", accent: "#b89052" },
           kind: "dialog",
-          dialogue: "Cross the stone bridge north toward Whispering Woods or the crypts of Sinistral Peak. Watch the shadows inside."
+          dialogue: "Stone bridge north — Whispering Woods, or the crypts under Sinistral Peak. Watch the shadows. The ones that move are the honest ones."
         }
       ],
       monsters: [],
@@ -220,7 +220,7 @@
           facing: "right",
           palette: { hair: "#4b5563", cloak: "#2a3c32", armor: "#7c8591", accent: "#c9a25e" },
           kind: "dialog",
-          dialogue: "Risen dead prowl beneath these boughs. Engage them carefully — fire and lightning scatter their cursed bones."
+          dialogue: "Risen dead prowl beneath these boughs. Fire and lightning scatter their cursed bones; nothing else does. Engage them carefully — or not at all."
         }
       ],
       monsters: [

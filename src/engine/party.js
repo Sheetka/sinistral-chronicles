@@ -88,7 +88,7 @@
       RPG.Engine.TalentTree.abilitySkillIds(partyState).forEach(function (skillId) {
         var treeSkill = RPG.Data.SKILLS[skillId];
         if (!treeSkill) return;
-        list.push({ skill: treeSkill, gearId: null, gearName: "Talent", slot: "talent" });
+        list.push({ skill: treeSkill, gearId: null, gearName: "Scar", slot: "talent" });
       });
     }
     return list;

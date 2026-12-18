@@ -14,7 +14,7 @@
       areaId: "instance_elcid",
       npcId: "npc_merchant",
       // D60 — shown on the first visit only (the transient flag lives in the world engine, D62).
-      greeting: "Coin and candle, friend! I buy what you haul out of the dark and sell honest goods for the road.",
+      greeting: "Everything on the shelf has a price, and none of it is charity. I buy what you drag out of the dark — if it still has a shape. Coin first.",
       stock: [
         // consumables
         "healing_herb",

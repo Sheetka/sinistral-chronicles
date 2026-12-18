@@ -4112,3 +4112,36 @@ button.gather-pill:hover {
     grid-area: item;
   }
 }
+
+
+/* =========================================================================
+   E54 (U-06 / D179) — the Disciplines modal: Labors | Scars tabs + the
+   1-line live status bar that replaced the old 3-line tutorial paragraph.
+   ========================================================================= */
+.disc-tabs {
+  margin-bottom: 8px;
+}
+
+.disc-tab {
+  flex: 1 1 0;
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.disc-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 10px;
+  padding: 5px 10px;
+  border-left: 2px solid var(--border-hi);
+  background: linear-gradient(90deg, rgba(201, 162, 94, 0.10), transparent 70%);
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.disc-status strong {
+  color: var(--text);
+  font-weight: 600;
+}

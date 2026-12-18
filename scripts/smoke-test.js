@@ -4274,8 +4274,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
     assert.strictEqual(model22.total, 30, "E36 + E4/E5 + E10b + E52 + E57 + E53: the Trophies window renders a 30 row view model");
-    assert.ok(body22.innerHTML.indexOf("Trophies of Alefia") !== -1, "E36: the body carries the window title");
-    assert.ok(body22.innerHTML.indexOf(" of 30 unlocked") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53: the header shows the unlocked count (of 30)");
+    assert.ok(body22.innerHTML.indexOf("Marks of Alefia") !== -1, "E36/E54: the body carries the window title (renamed Marks of Alefia, D179)");
+    assert.ok(body22.innerHTML.indexOf(" of 30 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53: the header shows the earned count (of 30)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -5022,15 +5022,17 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TTD26.BRANCHES.length, 3, "E13/D149: three branches");
     assert.strictEqual(TTD26.BRANCHES.map(function (b) { return b.id; }).join(","), "fighter,mystic,gatherer",
       "E13/D149: Fighter · Mystic · Gatherer");
+    assert.strictEqual(TTD26.BRANCHES.map(function (b) { return b.name; }).join(","), "Iron,Ether,Hand",
+      "E54/D179: the branch display names read Iron · Ether · Hand");
     var nodeIds26 = [];
     var abilityCount26 = 0;
     TTD26.BRANCHES.forEach(function (br) {
-      assert.strictEqual(br.nodes.length, 4, "E13/D149: " + br.id + " has 4 nodes");
+      assert.strictEqual(br.nodes.length, 5, "E54/D180: " + br.id + " has 5 nodes (4 from E13 + the Tier 5 deep Scar)");
       assert.ok(br.name && br.blurb, "E13: branch " + br.id + " carries a name + blurb for the UI");
       br.nodes.forEach(function (nd, idx) {
         nodeIds26.push(nd.id);
         assert.ok(nd.name && nd.description, "E13: node " + nd.id + " carries a name + description");
-        assert.strictEqual(nd.tier, idx + 1, "E13: node tiers run 1..4 down the branch");
+        assert.strictEqual(nd.tier, idx + 1, "E13: node tiers run 1..5 down the branch");
         if (nd.kind === "ability") {
           abilityCount26 += 1;
           if (nd.skillId) {
@@ -5043,11 +5045,23 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
         }
       });
     });
-    assert.strictEqual(nodeIds26.length, 12, "E13/D149: 12 nodes in total");
+    assert.strictEqual(nodeIds26.length, 15, "E54/D180: 15 nodes in total (3 branches x 5 tiers)");
     assert.strictEqual(abilityCount26, 3, "E13/D149: 3 ability nodes (one per branch)");
-    assert.strictEqual(TT26.allNodes().length, 12, "E13: allNodes() flattens the table");
+    assert.strictEqual(TT26.allNodes().length, 15, "E13: allNodes() flattens the table");
     assert.strictEqual(TT26.prereqOf("f_iron_skin"), null, "E13: tier 1 has no prerequisite");
     assert.strictEqual(TT26.prereqOf("f_sunder"), "f_bulwark", "E13: each node follows the one above it in its branch");
+    // E54 (D180) — the three Tier-5 deep Scars: 6 Marks each, linear prereq, 30-Mark total.
+    assert.strictEqual(TT26.prereqOf("f_iron_blood"), "f_sunder", "E54: Iron Blood sits under Sunder");
+    assert.strictEqual(TT26.prereqOf("m_still_well"), "m_aether_font", "E54: Still Well sits under Aether Font");
+    assert.strictEqual(TT26.prereqOf("g_old_roots"), "g_harvest_feast", "E54: Old Roots sits under Harvest Feast");
+    assert.strictEqual(TT26.nodeCost("f_iron_blood"), 6, "E54/D180: Iron Blood costs 6 Marks");
+    assert.strictEqual(TT26.nodeCost("m_still_well"), 6, "E54/D180: Still Well costs 6 Marks");
+    assert.strictEqual(TT26.nodeCost("g_old_roots"), 6, "E54/D180: Old Roots costs 6 Marks");
+    assert.strictEqual(TT26.nodeCost("f_iron_skin"), 1, "E54: the E13 nodes keep their 1-Mark price");
+    assert.strictEqual(TT26.nodeCost(), 1, "E54: no argument = the base NODE_COST");
+    var totalCost26 = TT26.allNodes().reduce(function (sum, nd) { return sum + TT26.nodeCost(nd); }, 0);
+    assert.strictEqual(totalCost26, 30, "E54/D180: the whole tree costs 30 Marks (12 x 1 + 3 x 6)");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 30, "E54/D180: 30 Marks exist = the tree can be fully paid");
 
     // Purchase rules: achievement points only (D150), linear prerequisites, 1 point each.
     var p26 = P26.createInitialPartyState();
@@ -5099,7 +5113,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E13: no talent ability without the node");
     var ipTal26 = P26.getHeroIpSkills(pAb26.roster.kael, pAb26);
     var sunderEntry26 = ipTal26.filter(function (e) { return e.skill.id === "tree_sunder"; })[0];
-    assert.ok(sunderEntry26 && sunderEntry26.gearName === "Talent", "E13: Sunder joins the hero's IP skill list");
+    assert.ok(sunderEntry26 && sunderEntry26.gearName === "Scar", "E13/E54: Sunder joins the hero's IP skill list under the \"Scar\" label");
     var battle26 = new RPG.Engine.BattleEngine(pAb26, RPG.Data.ENCOUNTERS[0]);
     var foes26 = battle26.getEnemies();
     foes26.forEach(function (u) { u.hp = 500; u.maxHp = 500; });
@@ -5190,6 +5204,48 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     delete oldSnap26.talents;
     assert.strictEqual(JSON.stringify(P26.rehydrate(oldSnap26).talents), "[]", "E13: an old save without the key comes back with an empty tree");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E13: SAVE_SCHEMA stays 3 (defensive default only)");
+
+    // E54 (D180) — the 6-Mark Tier 5 Scar: refused with 1 Mark free, bought once 6 are free,
+    // its boost stacks with the tier below, the whole 30-Mark tree can be paid and refunded.
+    var pT526 = P26.createInitialPartyState();
+    pT526.achievements = achv26.slice(0, 5);
+    pT526.talents = ["f_iron_skin", "f_keen_edge", "f_bulwark", "f_sunder"];
+    assert.strictEqual(TT26.available(pT526), 1, "E54: 5 Marks earned, 4 spent = 1 free");
+    assert.strictEqual(TT26.canBuy(pT526, "f_iron_blood").reason, "no_points",
+      "E54/D180: a Tier 5 Scar cannot be bought with 1 Mark");
+    pT526.achievements = achv26.slice(0, 12);
+    assert.strictEqual(TT26.available(pT526), 8, "E54: 12 Marks earned, 4 spent = 8 free");
+    var buyT526 = TT26.buy(pT526, "f_iron_blood");
+    assert.strictEqual(buyT526.ok, true, "E54/D180: 8 free Marks buy Iron Blood");
+    assert.strictEqual(TT26.spent(pT526), 10, "E54: 4 x 1 + Iron Blood 6 = 10 Marks spent");
+    assert.strictEqual(TT26.available(pT526), 2, "E54: 12 - 10 = 2 Marks still free");
+    var t5Stats26 = P26.computeHeroStats(pT526.roster.kael, pT526);
+    assert.strictEqual(t5Stats26.maxHp, Math.round(plainStats26.maxHp * 1.30),
+      "E54: Iron Blood stacks with Iron Skin (+10 % + 20 %)");
+    var pT5M26 = P26.createInitialPartyState();
+    pT5M26.talents = ["m_deep_well", "m_arcane_focus", "m_swift_mind", "m_aether_font", "m_still_well"];
+    assert.strictEqual(P26.computeHeroStats(pT5M26.roster.lyra, pT5M26).maxMp, Math.round(baseLyra26.maxMp * 1.35),
+      "E54: Still Well stacks with Deep Well (+15 % + 20 %)");
+    var pT5G26 = P26.createInitialPartyState();
+    pT5G26.talents = ["g_steady_hands", "g_swift_rhythm", "g_lucky_find", "g_harvest_feast", "g_old_roots"];
+    assert.strictEqual(TT26.boosts(pT5G26).cyclePct, 0.30, "E54: Old Roots stacks with Swift Rhythm (15 % + 15 %)");
+    assert.ok(Math.abs(TT26.effectiveCycle(oak26, pT5G26) - 2.1) < 1e-9, "E54: the oak cycle drops from 3.0 s to 2.1 s");
+    assert.strictEqual(TT26.snapshot(pT5G26).nodeCost, 1, "E54: the snapshot keeps nodeCost = the base price");
+    var snapCosts26 = TT26.snapshot(pT5G26).branches[2].nodes.map(function (nd) { return nd.cost; });
+    assert.strictEqual(snapCosts26.join(","), "1,1,1,1,6", "E54: the snapshot prices each node (Tier 5 = 6)");
+    var pFull26 = P26.createInitialPartyState();
+    pFull26.achievements = achv26.slice();
+    assert.strictEqual(TT26.totalPoints(pFull26), 30, "E54/D180: 30 Marks earned");
+    TT26.allNodes().forEach(function (nd26) {
+      assert.strictEqual(TT26.buy(pFull26, nd26.id).ok, true, "E54/D180: " + nd26.id + " can be bought with the full 30 Marks");
+    });
+    assert.strictEqual(TT26.spent(pFull26), 30, "E54/D180: the whole tree spends exactly 30 Marks");
+    assert.strictEqual(TT26.available(pFull26), 0, "E54/D180: nothing is left over");
+    P26.addGold(pFull26, 250);
+    var resFull26 = TT26.respec(pFull26);
+    assert.strictEqual(resFull26.ok, true, "E54: Lethean Absolution clears the full tree");
+    assert.strictEqual(resFull26.refunded, 30, "E54: the respec returns all 30 Marks (6-Mark Scars included)");
+    assert.strictEqual(TT26.available(pFull26), 30, "E54: all 30 Marks are free again");
 
     // Wiring (D88): the Skills modal renders + drives the tree; the runtime hooks are real.
     var ui26 = fs.readFileSync(path.join(rootDir, "src", "ui", "skillsUI.js"), "utf8");
@@ -6287,7 +6343,92 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    // 31. E54 "Bleak Grammar" — D179 display-only renames (Disciplines · Scars · Marks ·
+    // Iron / Ether / Hand), the split K modal (Labors | Scars tabs + the 1-line live status
+    // bar), the Lethean Absolution respec copy and the F-11 bleak NPC voice pass. Ids, save
+    // keys, ?v= (64) and SAVE_SCHEMA (3) stay put.
+    var html31 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    var css31 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    var sui31 = fs.readFileSync(path.join(rootDir, "src", "ui", "skillsUI.js"), "utf8");
+    var achUi31 = fs.readFileSync(path.join(rootDir, "src", "ui", "achievementsUI.js"), "utf8");
+    var main31 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    var vend31 = fs.readFileSync(path.join(rootDir, "src", "data", "vendors.js"), "utf8");
+    var maps31 = fs.readFileSync(path.join(rootDir, "src", "data", "worldMaps.js"), "utf8");
+    var skillsData31 = fs.readFileSync(path.join(rootDir, "src", "data", "skills.js"), "utf8");
+    var party31 = fs.readFileSync(path.join(rootDir, "src", "engine", "party.js"), "utf8");
+
+    // (a) the display renames — top bar + both modal headings (index.html).
+    assert.ok(html31.indexOf('title="Disciplines — Labors &amp; Scars (K)">Disciplines <span class="nav-kbd">K</span>') !== -1,
+      "E54/D179: the top bar reads Disciplines (K)");
+    assert.ok(html31.indexOf('title="Marks of Alefia — earned marks (T)">Marks <span class="nav-kbd">T</span>') !== -1,
+      "E54/D179: the top bar reads Marks (T)");
+    assert.ok(html31.indexOf("<h2>Disciplines</h2>") !== -1, "E54/D179: the K modal heading reads Disciplines");
+    assert.ok(html31.indexOf("<h2>Marks of Alefia</h2>") !== -1, "E54/D179: the T modal heading reads Marks of Alefia");
+    assert.strictEqual(html31.indexOf("Life Skills, Gathering &amp; Talents"), -1, "E54/D179: the old K modal heading is gone");
+    assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
+    assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
+      "E54/D179: the rename is display copy only — the button ids stay");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 64, "E54: ?v= stays 64 (no new script files)");
+
+    // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
+    assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
+    assert.ok(sui31.indexOf('label: "Labors"') !== -1 && sui31.indexOf('label: "Scars"') !== -1,
+      "E54/D179: the two tabs read Labors and Scars");
+    assert.ok(sui31.indexOf("Active: <strong>") !== -1 && sui31.indexOf("Node: <strong>") !== -1,
+      "E54: the 1-line status bar shows Active + Node");
+    assert.ok(sui31.indexOf("Scar etched — ") !== -1, "E54/D179: the buy log line reads Scar etched");
+    assert.ok(sui31.indexOf("Lethean Absolution — ") !== -1, "E54: the respec log line names Lethean Absolution");
+    assert.ok(sui31.indexOf("[Dev] Mark earned — ") !== -1, "E54: the dev grant log line reads Mark earned");
+    assert.strictEqual(sui31.indexOf("Talent learned — "), -1, "E54: the old Talent learned log line is gone");
+    assert.strictEqual(sui31.indexOf("Talent tree reset — "), -1, "E54: the old Talent tree reset log line is gone");
+    assert.strictEqual(sui31.indexOf("[Dev] Trophy unlocked — "), -1, "E54: the old dev trophy log line is gone");
+    assert.ok(css31.indexOf(".disc-tabs {") !== -1 && css31.indexOf(".disc-tab {") !== -1 &&
+      css31.indexOf(".disc-status {") !== -1, "E54: the append-only .disc-* CSS block ships");
+    if (!RPG.UI.SkillsUI) loadScript(sandbox, "src/ui/skillsUI.js");
+    var SUI31 = RPG.UI.SkillsUI;
+    assert.ok(SUI31 && typeof SUI31.setTab === "function" && typeof SUI31.getTab === "function" &&
+      typeof SUI31.statusLine === "function", "E54/D88: SkillsUI exports setTab · getTab · statusLine headless");
+    assert.strictEqual(SUI31.getTab(), "labors", "E54: the modal opens on the Labors tab");
+    assert.strictEqual(SUI31.setTab("scars"), "scars", "E54: setTab switches to Scars");
+    assert.strictEqual(SUI31.getTab(), "scars", "E54: getTab reports the active tab");
+    assert.strictEqual(SUI31.setTab("junk"), "labors", "E54: an unknown tab falls back to Labors");
+    var stIdle31 = SUI31.statusLine({});
+    assert.strictEqual(stIdle31.active, "Idle", "E54: the status bar reads Idle when nobody gathers");
+    assert.strictEqual(stIdle31.node, "—", "E54: no node = the placeholder dash");
+    var stGather31 = SUI31.statusLine({ world: { gathering: { glyph: "O" } } });
+    assert.strictEqual(stGather31.active, "Gathering", "E54: the status bar reads Gathering during a session");
+    assert.strictEqual(stGather31.node, "Oak Tree", "E54: the status bar names the node (Oak Tree)");
+    // (c) the Marks window copy + the "Scar" label on the tree abilities.
+    assert.ok(achUi31.indexOf("Marks of Alefia") !== -1, "E54/D179: the Marks window body uses the new name");
+    assert.ok(achUi31.indexOf(" earned · ") !== -1 && achUi31.indexOf('" Mark" + (model.points === 1') !== -1,
+      "E54/D179: the header counts earned Marks");
+    assert.ok(achUi31.indexOf("Every Mark etches one Scar. A new game starts with an empty list.") !== -1,
+      "E54/D179: the footer explains Marks -> Scars");
+    assert.ok(achUi31.indexOf("Mark earned — ") !== -1, "E54/D179: the unlock banner reads Mark earned");
+    assert.ok(achUi31.indexOf("A secret Mark — keep playing to reveal it.") !== -1, "E54: the hidden row copy says Mark");
+    assert.strictEqual(achUi31.indexOf("Trophy unlocked — "), -1, "E54: the old Trophy unlocked banner is gone");
+    assert.strictEqual(achUi31.indexOf("<strong>Trophies of Alefia</strong>"), -1, "E54: the old window title is gone");
+    assert.ok(main31.indexOf("Mark earned — ") !== -1 && main31.indexOf("Trophy unlocked — ") === -1,
+      "E54: the activity log line reads Mark earned");
+    assert.ok(skillsData31.indexOf("Scar ability: ") !== -1 && skillsData31.indexOf("Talent ability: ") === -1,
+      "E54: the two tree skill descriptions read Scar ability");
+    assert.ok(party31.indexOf('gearName: "Scar"') !== -1 && party31.indexOf('gearName: "Talent"') === -1,
+      "E54: the tree abilities join the IP list as a Scar (slot stays \"talent\")");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 30, "E54: the 30 goal ids are unchanged");
+
+    // (d) F-11 — the bleak NPC voice pass (data strings only, no new NPCs or vendors).
+    assert.strictEqual(vend31.indexOf("Coin and candle"), -1, "E54/F-11: Maren's old cheerful greeting is gone");
+    assert.ok(vend31.indexOf("Everything on the shelf has a price") !== -1, "E54/F-11: Maren greets in the new bleak voice");
+    assert.ok(maps31.indexOf("they do not care how tired you are") !== -1, "E54/F-11: the Town Scout's line is rewritten");
+    assert.ok(maps31.indexOf("The road will not care how you slept") !== -1, "E54/F-11: the Innkeeper's line is rewritten");
+    assert.ok(maps31.indexOf("The ones that move are the honest ones") !== -1, "E54/F-11: the Gate Scout's line is rewritten");
+    assert.ok(maps31.indexOf("or not at all") !== -1, "E54/F-11: the Woods Ranger's line is rewritten");
+    assert.strictEqual(maps31.indexOf("Warm yourselves by the hearth at Elcid Inn"), -1, "E54/F-11: the old Innkeeper line is gone");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E54: SAVE_SCHEMA stays 3 (display-only rename)");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

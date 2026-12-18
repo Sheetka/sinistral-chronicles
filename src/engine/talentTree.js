@@ -2,9 +2,10 @@
   RPG.Engine = RPG.Engine || {};
 
   // E13 (D17 amended by D150, D149) — party-wide talent tree engine (pure: no DOM, no timers).
-  // Currency: achievement points (RPG.Engine.Achievements.points — 1 per trophy, E36).
+  // Display copy: "Scars" · branches Iron / Ether / Hand · currency Mark (E54 / D179).
+  // Currency: Marks (RPG.Engine.Achievements.points — 1 per unlocked goal, E36).
   // Durable state: partyState.talents = [nodeId, ...] — normalized defensively (no schema bump).
-  // The table (3 branches x 4 nodes, one linear path per branch, respec price) lives in
+  // The table (3 branches x 5 nodes, one linear path per branch, per-node cost, respec price) lives in
   // src/data/talentTree.js. Effects are read by:
   //   party.js      — computeHeroStats (stat % boosts) + getHeroIpSkills (ability IP skills)
   //   lifeSkills.js — rollHarvest / applyHarvest / resolveOffline (gathering boosts)
@@ -42,7 +43,13 @@
     return null;
   }
 
-  function nodeCost() { var t = table(); return (t && t.NODE_COST) || 1; }
+  function baseCost() { var t = table(); return (t && t.NODE_COST) || 1; }
+  // The price of one Scar in Marks: a node may carry its own `cost` (the three Tier 5
+  // deep Scars cost 6, E54 / D180); no argument (or an unknown id) = the base NODE_COST.
+  function nodeCost(nodeOrId) {
+    var nd = typeof nodeOrId === "string" ? nodeById(nodeOrId) : nodeOrId;
+    return (nd && nd.cost) || baseCost();
+  }
   function respecCost() { var t = table(); return (t && t.RESPEC_COST) || 0; }
 
   // Only ids that still exist in the table survive; duplicates are dropped.
@@ -73,7 +80,9 @@
     return (A && A.points) ? A.points(partyState) : 0;
   }
 
-  function spent(partyState) { return list(partyState).length * nodeCost(); }
+  function spent(partyState) {
+    return list(partyState).reduce(function (sum, id) { return sum + nodeCost(id); }, 0);
+  }
   function available(partyState) { return Math.max(0, totalPoints(partyState) - spent(partyState)); }
 
   function isUnlocked(partyState, nodeId) {
@@ -89,7 +98,7 @@
     if (!node) return { ok: false, reason: "unknown" };
     if (isTaken(partyState, nodeId)) return { ok: false, reason: "taken" };
     if (!isUnlocked(partyState, nodeId)) return { ok: false, reason: "locked" };
-    if (available(partyState) < nodeCost()) return { ok: false, reason: "no_points" };
+    if (available(partyState) < nodeCost(node)) return { ok: false, reason: "no_points" };
     return { ok: true, reason: null };
   }
 
@@ -105,18 +114,19 @@
     return { ok: true, reason: null, node: node, spent: spent(partyState), available: available(partyState) };
   }
 
-  // Respec (D149): the whole tree is cleared, every point comes back — paid in gold.
+  // Respec — "Lethean Absolution" (D149, E54): the whole tree is cleared, every Mark comes
+  // back (each node's own price), paid in gold.
   // -> { ok, reason: null | "nothing" | "no_gold", refunded, cost }
   function respec(partyState) {
-    var count = list(partyState).length;
+    var refund = spent(partyState);
     var cost = respecCost();
-    if (!count) return { ok: false, reason: "nothing", refunded: 0, cost: cost };
+    if (!refund) return { ok: false, reason: "nothing", refunded: 0, cost: cost };
     var Party = RPG.Engine && RPG.Engine.Party;
     if (!Party || !Party.spendGold || !Party.spendGold(partyState, cost)) {
       return { ok: false, reason: "no_gold", refunded: 0, cost: cost };
     }
     partyState.talents = [];
-    return { ok: true, reason: null, refunded: count * nodeCost(), cost: cost };
+    return { ok: true, reason: null, refunded: refund, cost: cost };
   }
 
   // The summed effects of every owned node:
@@ -177,7 +187,7 @@
       points: totalPoints(partyState),
       spent: spent(partyState),
       available: available(partyState),
-      nodeCost: nodeCost(),
+      nodeCost: baseCost(),
       respecCost: respecCost(),
       gold: (Party && Party.getGold) ? Party.getGold(partyState) : 0,
       boosts: boosts(partyState),
@@ -193,6 +203,7 @@
               id: nd.id,
               name: nd.name,
               tier: nd.tier,
+              cost: nodeCost(nd),
               kind: nd.kind,
               description: nd.description,
               taken: owned,

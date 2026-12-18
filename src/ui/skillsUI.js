@@ -3,12 +3,20 @@
 
   // E8 — Life Skills & Idle Gathering modal body (rendered into #skills-modal-body).
   // E13 (D149 / D150) — the talent tree lives here too: it replaced the "Coming later" card.
+  // E54 (D179 / D180) — the K modal is split into two tabs: Labors (life skills + gathering)
+  // and Scars (the tree, now with a Tier 5 priced in Marks), with a 1-line live status bar
+  // replacing the old 3-line tutorial paragraph. Display copy only — ids + save keys unchanged.
   // battleUI.openSkillsModal() only opens the modal and delegates here.
   // Reuses existing classes (.mini-pills / .toggle-party-btn / .planned-list / .planned-card /
-  // .bar-row / .roster-sub / .section-label / .empty-hint) plus a small .talent-* block in
-  // styles.css (E13).
+  // .bar-row / .roster-sub / .section-label / .empty-hint), the .talent-* block (E13) and a
+  // small .disc-* block in styles.css (E54).
 
   var selectedHeroId = null;
+  var activeTab = "labors"; // "labors" | "scars" — the two Disciplines tabs (E54)
+  var TABS = [
+    { id: "labors", label: "Labors" },
+    { id: "scars", label: "Scars" }
+  ];
 
   function escapeHtml(str) {
     return String(str)
@@ -16,6 +24,37 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  // E54 — the active tab (headless-testable, D88): only the two known tabs stick.
+  function setTab(tab) {
+    activeTab = tab === "scars" ? "scars" : "labors";
+    return activeTab;
+  }
+
+  function getTab() { return activeTab; }
+
+  // E54 — the 1-line live status bar view model:
+  //   { active: "Idle" | "Gathering", node: "Oak Tree" | "—" }
+  function statusLine(app) {
+    var g = app && app.world && app.world.gathering;
+    if (!g) return { active: "Idle", node: "—" };
+    var LS = RPG.Engine && RPG.Engine.LifeSkills;
+    var node = (LS && LS.getNode) ? LS.getNode(g.glyph) : null;
+    return { active: "Gathering", node: (node && node.name) || g.glyph || "—" };
+  }
+
+  function statusLineHtml(app) {
+    var st = statusLine(app);
+    return '<div class="disc-status"><span>Active: <strong>' + escapeHtml(st.active) +
+      "</strong></span><span>Node: <strong>" + escapeHtml(st.node) + "</strong></span></div>";
+  }
+
+  function tabBarHtml() {
+    return '<div class="mini-pills disc-tabs">' + TABS.map(function (t) {
+      return '<button class="toggle-party-btn disc-tab' + (t.id === activeTab ? " active" : "") +
+        '" data-disc-tab="' + t.id + '">' + t.label + "</button>";
+    }).join("") + "</div>";
   }
 
   function heroName(app, heroId) {
@@ -62,18 +101,19 @@
     "</div>";
   }
 
-  // E13 (D149 / D150) — the party-wide talent tree: 3 branches x 4 nodes, paid with the
-  // skill-tree points the Trophies earn (1 per trophy). Pure markup here; the rules live in
+  // E13 (D149 / D150) · E54 (D179 / D180) — the Scars tab: 3 branches x 5 nodes
+  // (Iron / Ether / Hand), paid with the Marks the Marks of Alefia goals earn (1 per goal;
+  // the three Tier 5 deep Scars cost 6 each). Pure markup here; the rules live in
   // RPG.Engine.TalentTree.
-  function talentTreeHtml(app) {
+  function scarsHtml(app) {
     var TT = RPG.Engine && RPG.Engine.TalentTree;
     if (!TT) return "";
     var snap = TT.snapshot(app.partyState);
     var free = snap.available;
-    var html = '<div class="section-label">Talents — ' + free + " of " + snap.points +
-      " point" + (snap.points === 1 ? "" : "s") + " free</div>";
-    html += '<div class="roster-sub">Every Trophies of Alefia goal is worth 1 talent point (open T). ' +
-      "Nodes apply to the whole party. A respec clears the tree and refunds every point for " +
+    var html = '<div class="section-label">Scars — ' + free + " of " + snap.points +
+      " Mark" + (snap.points === 1 ? "" : "s") + " free</div>";
+    html += '<div class="roster-sub">Each goal in Marks of Alefia pays 1 Mark (open T) — one Mark etches ' +
+      "one Scar. Scars apply to the whole party. Lethean Absolution clears the tree and returns every Mark for " +
       snap.respecCost + " gold.</div>";
     html += '<div class="talent-branches">';
     snap.branches.forEach(function (br) {
@@ -84,12 +124,14 @@
           ' <span class="roster-sub">' + owned + " / " + br.nodes.length + "</span></strong>" +
         '<div class="roster-sub">' + escapeHtml(br.blurb || "") + "</div>";
       br.nodes.forEach(function (nd) {
+        var cost = nd.cost;
+        var unit = " Mark" + (cost === 1 ? "" : "s");
         var state = nd.taken ? "is-taken" : (nd.unlocked ? "is-open" : "is-locked");
-        var tag = nd.taken ? "✓ Owned"
-          : !nd.unlocked ? "Locked — take the node above first"
-          : free >= snap.nodeCost ? "Learn · " + snap.nodeCost + " pt"
-          : "Need " + snap.nodeCost + " point";
-        var disabled = nd.taken || !nd.unlocked || free < snap.nodeCost;
+        var tag = nd.taken ? "✓ Etched"
+          : !nd.unlocked ? "Locked — take the Scar above first"
+          : free >= cost ? "Learn · " + cost + unit
+          : "Need " + cost + unit;
+        var disabled = nd.taken || !nd.unlocked || free < cost;
         html += '<button class="toggle-party-btn talent-node ' + state + '" data-talent-buy="' +
             escapeHtml(nd.id) + '"' + (disabled ? " disabled" : "") + ">" +
           '<span class="talent-head"><strong>T' + nd.tier + " · " + escapeHtml(nd.name) + "</strong>" +
@@ -102,9 +144,9 @@
     html += "</div>";
     var canRespec = snap.spent > 0 && snap.gold >= snap.respecCost;
     html += '<div class="mini-pills"><button class="toggle-party-btn talent-respec" data-talent-respec="1"' +
-      (canRespec ? "" : " disabled") + ">Respec — " + snap.respecCost + " gold (refunds " + snap.spent +
-      " point" + (snap.spent === 1 ? "" : "s") + " · you carry " + snap.gold + " gold)</button></div>";
-    // Dev Tools — grant one still-locked trophy so the tree can be tested without playing
+      (canRespec ? "" : " disabled") + ">Lethean Absolution — " + snap.respecCost + " gold (returns " +
+      snap.spent + " Mark" + (snap.spent === 1 ? "" : "s") + " · you carry " + snap.gold + " gold)</button></div>";
+    // Dev Tools — grant one still-locked Mark so the tree can be tested without playing
     // the goal out (the E8 Dev Tools row pattern).
     var A = RPG.Engine.Achievements;
     if (A && RPG.Data.ACHIEVEMENTS) {
@@ -115,32 +157,25 @@
       });
       if (nextLocked) {
         html += '<div class="mini-pills"><button class="toggle-party-btn" data-dev-trophy="' +
-          escapeHtml(nextLocked.id) + '">Dev — Grant 1 trophy (' + escapeHtml(nextLocked.name) + ")</button></div>";
+          escapeHtml(nextLocked.id) + '">Dev — Grant 1 Mark (' + escapeHtml(nextLocked.name) + ")</button></div>";
       }
     }
     return html;
   }
 
-  function render(bodyEl, ctx) {
-    if (!bodyEl || !ctx || !ctx.app) return;
-    var app = ctx.app;
+  // E8 · E54 — the Labors tab: hero tabs, the 3 labour cards, the live gathering session
+  // and the Dev Tools XP/level row.
+  function laborsHtml(app, state) {
     var LS = RPG.Engine.LifeSkills;
     var table = RPG.Data.LIFE_SKILLS;
-    if (!LS || !table) return;
-    if (!app.gameMeta.lifeSkills) app.gameMeta.lifeSkills = table.createInitial(app.partyState);
-    var state = app.gameMeta.lifeSkills;
-
     var heroIds = activeHeroIds(app);
     if (!selectedHeroId || heroIds.indexOf(selectedHeroId) === -1) {
       selectedHeroId = heroIds[0] || null;
     }
     var heroSkills = (selectedHeroId && state[selectedHeroId]) || {};
 
-    var html = '<p class="overlay-sub">Harvest nodes in the instances: interact once and the cycle repeats while you stand next to it. ' +
-      "Every active hero gains the same XP. Close the tab while gathering and the node keeps producing at 25 % for up to 8 hours.</p>";
-
     // Hero tabs (the 4 active heroes — all of them earn the same life-skill XP).
-    html += '<div class="mini-pills">' + heroIds.map(function (heroId) {
+    var html = '<div class="mini-pills">' + heroIds.map(function (heroId) {
       return '<button class="toggle-party-btn' + (heroId === selectedHeroId ? " active" : "") +
         '" data-skill-hero="' + escapeHtml(heroId) + '">' + escapeHtml(heroName(app, heroId)) + "</button>";
     }).join("") + "</div>";
@@ -151,9 +186,6 @@
       html += skillCardHtml(def, heroSkills[def.id]);
     });
     html += "</div>";
-
-    // E13 (D149 / D150) — the talent tree (it replaced the "Coming later" card).
-    html += talentTreeHtml(app);
 
     // Live session line + Stop (the timer is paused while this modal is open).
     var g = app.world && app.world.gathering;
@@ -176,7 +208,30 @@
           escapeHtml(def.name) + " +1 Lv</button>";
     }).join("") + "</div>";
 
+    return html;
+  }
+
+  function render(bodyEl, ctx) {
+    if (!bodyEl || !ctx || !ctx.app) return;
+    var app = ctx.app;
+    var LS = RPG.Engine.LifeSkills;
+    var table = RPG.Data.LIFE_SKILLS;
+    if (!LS || !table) return;
+    if (!app.gameMeta.lifeSkills) app.gameMeta.lifeSkills = table.createInitial(app.partyState);
+    var state = app.gameMeta.lifeSkills;
+
+    // E54 — tab bar + 1-line live status bar, then only the active tab's body.
+    var html = tabBarHtml() + statusLineHtml(app);
+    html += activeTab === "scars" ? scarsHtml(app) : laborsHtml(app, state);
+
     bodyEl.innerHTML = html;
+
+    bodyEl.querySelectorAll("[data-disc-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setTab(btn.getAttribute("data-disc-tab"));
+        render(bodyEl, ctx);
+      });
+    });
 
     bodyEl.querySelectorAll("[data-skill-hero]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -212,14 +267,15 @@
       });
     });
 
-    // E13 — the talent tree: learn a node (1 trophy point) · respec for gold · dev trophy grant.
+    // E13 · E54 — the Scars tab: etch a Scar (1 Mark, Tier 5 = 6) · Lethean Absolution for gold ·
+    // dev Mark grant.
     bodyEl.querySelectorAll("[data-talent-buy]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var TT = RPG.Engine.TalentTree;
         if (!TT) return;
         var res = TT.buy(app.partyState, btn.getAttribute("data-talent-buy"));
         if (res.ok && res.node) {
-          if (app.world && app.world._addLog) app.world._addLog("Talent learned — " + res.node.name + ".", "victory");
+          if (app.world && app.world._addLog) app.world._addLog("Scar etched — " + res.node.name + ".", "victory");
           if (app._autosave) app._autosave("talent");
         }
         render(bodyEl, ctx);
@@ -234,7 +290,7 @@
         var res = TT.respec(app.partyState);
         if (res.ok) {
           if (app.world && app.world._addLog) {
-            app.world._addLog("Talent tree reset — " + res.refunded + " point" + (res.refunded === 1 ? "" : "s") +
+            app.world._addLog("Lethean Absolution — " + res.refunded + " Mark" + (res.refunded === 1 ? "" : "s") +
               " back for " + res.cost + " gold.", "status");
           }
           if (app._autosave) app._autosave("talent_respec");
@@ -255,7 +311,7 @@
         var row = null;
         (RPG.Data.ACHIEVEMENTS || []).forEach(function (r) { if (r.id === id) row = r; });
         if (app.world && app.world._addLog) {
-          app.world._addLog("[Dev] Trophy unlocked — " + (row ? row.name : id) + " (+1 talent point).", "victory");
+          app.world._addLog("[Dev] Mark earned — " + (row ? row.name : id) + ".", "victory");
         }
         if (app._autosave) app._autosave("dev_trophy");
         render(bodyEl, ctx);
@@ -264,5 +320,10 @@
     });
   }
 
-  RPG.UI.SkillsUI = { render: render };
+  RPG.UI.SkillsUI = {
+    render: render,
+    setTab: setTab,
+    getTab: getTab,
+    statusLine: statusLine
+  };
 })((window.RPG = window.RPG || {}));

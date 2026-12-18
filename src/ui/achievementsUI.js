@@ -1,8 +1,9 @@
 (function (RPG) {
   RPG.UI = RPG.UI || {};
 
-  // E36 (D152) — "Trophies of Alefia" modal body (rendered into #achievements-modal-body)
-  // + the unlock banner. battleUI.openAchievementsModal() only opens the modal and delegates
+  // E36 (D152) — "Marks of Alefia" modal body (rendered into #achievements-modal-body; the
+  // E54 / D179 rename is display copy only — ids, save keys and the read-only "Trophies of
+  // Alefia" left in engine code are unchanged) + the unlock banner. battleUI.openAchievementsModal() only opens the modal and delegates
   // here; main.js._checkAchievements() calls showBanner() and writes the activity-log line.
   // Reuses the existing classes (.planned-card / .bar-row / .bar-label / .bar-track /
   // .bar-fill / .roster-sub) plus the small .achv-* block at the end of styles.css.
@@ -30,7 +31,7 @@
   function rowHtml(state) {
     var cls = "planned-card achv-row " + (state.unlocked ? "is-unlocked" : "is-locked");
     var name = state.hidden ? "???" : state.name;
-    var desc = state.hidden ? "A secret trophy — keep playing to reveal it." : state.description;
+    var desc = state.hidden ? "A secret Mark — keep playing to reveal it." : state.description;
     return '<div class="' + cls + '">' +
       '<span class="achv-glyph">' + (state.hidden ? "?" : escapeHtml(state.glyph)) + "</span>" +
       '<div class="achv-main">' +
@@ -48,17 +49,17 @@
     var app = ctx.app;
     var model = A.snapshot(app.partyState, app.gameMeta);
     var html = '<div class="achv-head">' +
-        "<strong>Trophies of Alefia</strong>" +
-        '<span class="roster-sub">' + model.points + " of " + model.total + " unlocked · " +
-          model.points + " skill-tree point" + (model.points === 1 ? "" : "s") + "</span>" +
+        "<strong>Marks of Alefia</strong>" +
+        '<span class="roster-sub">' + model.points + " of " + model.total + " earned · " +
+          model.points + " Mark" + (model.points === 1 ? "" : "s") + "</span>" +
       "</div>" +
       '<div class="achv-list">' + model.rows.map(rowHtml).join("") + "</div>" +
-      '<div class="roster-sub achv-foot">Every trophy is worth 1 skill-tree point. A new game starts with an empty list.</div>';
+      '<div class="roster-sub achv-foot">Every Mark etches one Scar. A new game starts with an empty list.</div>';
     bodyEl.innerHTML = html;
     return model;
   }
 
-  // D152 — the unlock announcement: a banner for the newest trophy (+ a counter when several
+  // D152 — the unlock announcement: a banner for the newest Mark (+ a counter when several
   // land at once). Caller plays the jingle and writes the activity-log line.
   function showBanner(rows) {
     if (typeof document === "undefined" || !document.body || !rows || !rows.length) return null;
@@ -73,7 +74,7 @@
     var first = rows[0];
     el.innerHTML =
       '<span class="achv-glyph">' + escapeHtml(first.glyph || "★") + "</span>" +
-      "<div><strong>Trophy unlocked — " + escapeHtml(first.name) + "</strong>" +
+      "<div><strong>Mark earned — " + escapeHtml(first.name) + "</strong>" +
       (rows.length > 1 ? '<div class="roster-sub">+' + (rows.length - 1) + " more</div>" : "") +
       "</div>";
     el.classList.remove("hidden");

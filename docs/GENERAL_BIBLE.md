@@ -6,7 +6,7 @@ Canonical reference for world-building, philosophy, factions, characters, monste
 
 ## 1. High Concept, Identity & Creative Charter
 
-- **Title & Build:** Sinistral Chronicles (`v0.8.5-alpha.001`, `SAVE_SCHEMA` 3).
+- **Title & Build:** Sinistral Chronicles (`v0.8.6-alpha.001`, `SAVE_SCHEMA` 3).
 - **Platform:** Windows PC desktop first (zero-dependency vanilla HTML/CSS/JS plus vendored Three.js r147, double-click `index.html` over `file://`). Smartphone mode (**E33**) is deferred until the PC version is solid.
 - **Genre:** Pixelated-3D gothic JRPG with a seeded roguelite endgame (*The Phenomena / Sheol*) and *Melvor Idle* / *Old School RuneScape*-style Life Skills.
 - **Core Inspirations:** *Lufia II: Rise of the Sinistrals* (Ancient Cave, IP gear skills, Red vs. Blue chests), *Octopath Traveler* (2.5D diorama), *Darkest Dungeon* (bleak tone, torchlight risk), *RIFT Online* (Guardians vs. Defiant faction split), *Melvor Idle* / *Old School RuneScape* (slow idle gathering, active cues, right-click *Examine*).
@@ -272,11 +272,11 @@ One brass lantern tethers at most 4 living heroes plus 1 Companion (`lantern_tet
 
 - **Manual Tactical Combat Only:** No idle auto-repeat combat. Turn-based 4 heroes + 1 auto-battling Companion (`Wayay`, whose **`NEXT ...` Intent** you read because Companions are free astral fragments, never puppets).
 - **Shipped E13 Talent Tree (`src/data/talentTree.js`, 1 Mark per E36 achievement, 250G respec):**
-  - **Iron** *(code id `fighter`; display name via `U-06`)*: `Iron Skin` (+10% Max HP) · `Keen Edge` (+8% ATK) · `Bulwark` (+12% DEF) · `Sunder` (35 IP sweeping AoE strike).
-  - **Ether** *(code id `mystic`)*: `Deep Well` (+15% Max MP) · `Arcane Focus` (+8% MAG) · `Swift Mind` (+8% AGI) · `Aether Font` (35 IP party heal + cures Poison and Stun).
-  - **Hand** *(code id `gatherer`)*: `Steady Hands` (+20% gather XP) · `Swift Rhythm` (15% faster cycles, live & offline) · `Lucky Find` (+5% rare drop chance) · `Harvest Feast` (+1 extra item per harvest).
+  - **Iron** *(code id `fighter`; display name via `U-06`)*: `Iron Skin` (+10% Max HP) · `Keen Edge` (+8% ATK) · `Bulwark` (+12% DEF) · `Sunder` (35 IP sweeping AoE strike) · **`Iron Blood`** (+20% Max HP — **Tier 5, 6 Marks**).
+  - **Ether** *(code id `mystic`)*: `Deep Well` (+15% Max MP) · `Arcane Focus` (+8% MAG) · `Swift Mind` (+8% AGI) · `Aether Font` (35 IP party heal + cures Poison and Stun) · **`Still Well`** (+20% Max MP — **Tier 5, 6 Marks**).
+  - **Hand** *(code id `gatherer`)*: `Steady Hands` (+20% gather XP) · `Swift Rhythm` (15% faster cycles, live & offline) · `Lucky Find` (+5% rare drop chance) · `Harvest Feast` (+1 extra item per harvest) · **`Old Roots`** (+15% faster gather cycles, live & offline — **Tier 5, 6 Marks**).
   - **Display renames (`U-06` · `E54` · `D179`):** the tree reads **Scars**, its three branches **Iron · Ether · Hand**, and its currency the **Mark** (one per unlocked achievement — the `Trophies [T]` panel becomes **`Marks [T]`**). JS ids and save keys are unchanged.
-  - **Tier 5 — spending the surplus (`F-10` · `D180`):** `achievements.js` grants ~20 Marks but the 12 shipped nodes cost only 12 → add a **Tier 5** of deep Scars under each of the three branches, priced so the full Mark total can be spent (no fourth branch); retheme the generic node/trophy copy (*Anamnesis Scars*, *First Bleed*, *Salvage Broker*) in the `E51` pass.
+  - **Tier 5 — spending the surplus (`F-10` · `D180`):** `achievements.js` grants ~20 Marks but the 12 shipped nodes cost only 12 → add a **Tier 5** of deep Scars under each of the three branches, priced so the full Mark total can be spent (no fourth branch); retheme the generic node/trophy copy (*Anamnesis Scars*, *First Bleed*, *Salvage Broker*) in the `E51` pass. **✅ shipped `v0.8.6-alpha.001` (E54):** 3 Tier-5 nodes at **6 Marks** each — `f_iron_blood` **Iron Blood** (+20% max HP) · `m_still_well` **Still Well** (+20% max MP) · `g_old_roots` **Old Roots** (+15% gather cycle) → **15 nodes / 30 Marks**; `engine/talentTree.js` gains `nodeCost(nodeOrId)` (internal `baseCost()`), `spent()` / `respec` refund the real per-node cost and `snapshot()` exposes per-node `cost` + top-level `nodeCost`. The 30 goal ids and the trophy copy ship **unchanged** (`G-16`'s trophy rework stays out).
 - **Planned Combat Polish (`E40`) & Deep-Dive Improvements:**
   - Front Row / Back Row formation, Boss telegraphs, Stagger/Delay/Break, Elemental/Status Resonance combos, `1x`/`2x` speed.
   - Keep `holy` unresistable and add a magic payoff (small crit chance against `weak` targets or Elemental Resonance).

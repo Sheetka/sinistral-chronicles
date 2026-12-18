@@ -981,7 +981,7 @@
     fresh.forEach(function (row) {
       if (self.world && self.world._addLog) {
         self.world._addLog(
-          "Trophy unlocked — " + row.name + " (" + RPG.Engine.Achievements.points(self.partyState) + "/" + total + ").",
+          "Mark earned — " + row.name + " (" + RPG.Engine.Achievements.points(self.partyState) + "/" + total + ").",
           "victory"
         );
       }

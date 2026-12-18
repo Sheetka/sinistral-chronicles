@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 5,
+    patch: 6,
     stage: "alpha",
     build: "001",
-    codename: "Read the Tell",
-    tag: "v0.8.5-alpha.001",
-    label: "v0.8.5-alpha.001 (Alpha)"
+    codename: "Bleak Grammar",
+    tag: "v0.8.6-alpha.001",
+    label: "v0.8.6-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

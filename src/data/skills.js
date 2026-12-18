@@ -750,7 +750,7 @@
       stat: "atk",
       power: 1.45,
       targetType: "enemy_all",
-      description: "Talent ability: a sweeping blow that strikes every enemy."
+      description: "Scar ability: a sweeping blow that strikes every enemy."
     },
     tree_aether_font: {
       id: "tree_aether_font",
@@ -764,7 +764,7 @@
       power: 0.85,
       targetType: "ally_all",
       cleanseDebuffs: true,
-      description: "Talent ability: mends the whole party and washes away Poison and Stun."
+      description: "Scar ability: mends the whole party and washes away Poison and Stun."
     }
   };
 })((window.RPG = window.RPG || {}));
