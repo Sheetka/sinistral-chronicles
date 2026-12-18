@@ -1,0 +1,801 @@
+(function (RPG) {
+  RPG.Render3D = RPG.Render3D || {};
+  RPG.Render = RPG.Render || {};
+
+  // =========================================================================
+  // RENDER3D · WORLD RENDERER (E35-L4 layer B, D121 · D130 · D142 · D158 ·
+  // D159 · D161 · D166) — the 3D world screen behind the world canvas.
+  //
+  // `TileWorld3DRenderer` EXTENDS `RPG.Render.TileWorldCanvasRenderer` — the
+  // same drop-in contract battle3d.js has: the 3D pass draws first, is blitted
+  // 1:1 over the logical 960 x 460 stage, and the Base then paints every 2D
+  // overlay that stays (tap / breadcrumb ring, toasts, weather, dialogue, the
+  // battle transition). The 2D ground atlas, water shimmer, props, drawables
+  // and light pools are NOT painted — the 3D scene owns them.
+  //
+  //  - ready           true once THREE + the render3d modules + a WebGL context
+  //                    are there. When `ready` is false EVERY override delegates
+  //                    to Base (D130: no in-game 2D/3D switch; the fallback is
+  //                    picked once at boot) — never a black screen.
+  //  - the stage       1920 x 920 (D142 / D145 GL_SCALE 2): the ink ring stays
+  //                    one LOGICAL px through `createOutlinePass({ sampleScale })`,
+  //                    and the D159 tilt-shift blurs only the top / bottom 12 %.
+  //  - the scene       `SceneWorld.build(map)` -> `World3D.buildScene(desc, …)`
+  //                    (the D161 stepped ground, the gate / node / chest cutouts,
+  //                    the light pools). `hero: false`: the rigs are spawned by
+  //                    this renderer's own actor layer so the party can walk.
+  //  - the actors      one THREE.Group added to the built scene: the lead hero
+  //                    (+ the village caterpillar followers) as `Units.makeHero`
+  //                    rigs at the D136 / D137 world scale x1.3, NPCs as the
+  //                    procedural canvas cutout, monsters / the companion as the
+  //                    packed PNG cutout (D129 / D139) + blob shadow (D138).
+  //                    Every actor carries a blob shadow and the boss (and the
+  //                    phantom companion) its own additive pool.
+  //  - the lens        `World3D.lens()` (D158: pitch 45 · yaw 0 straight on),
+  //                    the target follows the lead hero so the land pulls past
+  //                    the frame like the 2D camera did. Never an orbit (D141).
+  //  - hit-testing     `getTileAtPoint(cx, cy, world)` unprojects through the
+  //                    same lens + map centring (`Projection.unprojectGround`),
+  //                    so tap-to-walk lands on the tile the player tapped. While
+  //                    the 2D fallback is on screen it delegates to Base.
+  //  - rebuilds        on map / instance / opened-chest changes the scene is
+  //                    rebuilt (async); the frames in between show the 2D pass.
+  //
+  // Headless-safe: THREE is only touched INSIDE the functions, so Node can
+  // require this file (smoke-test) without a browser.
+  // =========================================================================
+
+  var Base = RPG.Render.TileWorldCanvasRenderer;
+
+  var GL_SCALE = 2;                          // D142 / D145: 2x the logical stage -> 1920 x 920
+  var SHADOW_MAP = 2048;                     // the layer-A style sheet's shadow map
+  var TARGET_LIFT = 0.4;                     // the locked worldDiorama target height
+
+  // the rigs stand 1.55 u (D136) at world scale x1.3; the PNG actors are sized
+  // in world units so they read a touch smaller than the lead hero
+  var SIZE = Object.freeze({
+    npc: 1.55,
+    monster: 1.4,
+    boss: 2.35,
+    companion: 1.05
+  });
+  var BOSS_KEY = "enemy_sinistral";
+  // the 2D pass's crimson boss pool (worldCanvas.js:1028): 98 px at ts 32 -> 3.06 u
+  var BOSS_LIGHT = Object.freeze({ radius: 3.06, color: [220, 50, 50], intensity: 0.32 });
+  // the 2D companion's violet halo (worldCanvas.js:2056)
+  var COMPANION_LIGHT = Object.freeze({ radius: 0.85, color: [167, 139, 250], intensity: 0.22 });
+
+  // facing -> rig rotation.y: the rig faces +Z (battle3d's atan2(dx, dz) rule)
+  var FACE_ROT = Object.freeze({ down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 });
+
+  // --- pure helpers (exported through layout for the smoke block) -----------
+  // world px -> the 3D unit grid (1 tile = 1 unit, centred on the origin, the
+  // same mapping SceneWorld / Projection.tileCenter use)
+  function unitPos(wx, wy, ts, cols, rows) {
+    return {
+      x: wx / ts - 0.5 - (cols - 1) * 0.5,
+      z: wy / ts - 0.5 - (rows - 1) * 0.5
+    };
+  }
+  // the unit-grid point -> its tile (the exact inverse of unitPos on a centre)
+  function unitTile(x, z, cols, rows) {
+    return { tx: Math.floor(x + cols * 0.5), ty: Math.floor(z + rows * 0.5) };
+  }
+  function facingRot(facing) {
+    return FACE_ROT[facing] === undefined ? 0 : FACE_ROT[facing];
+  }
+  function levelAt(desc, tx, ty) {
+    if (!desc || !desc.tiles) return 0;
+    var t = desc.tiles[ty * desc.cols + tx];
+    return t ? t.height : 0;
+  }
+  function clonePreset(p) {
+    var o = {};
+    for (var k in p) o[k] = p[k];
+    o.target = (p.target || [0, 0, 0]).slice();
+    return o;
+  }
+  // the prop pictures the scene asks for (name -> PNG url); the D156 store
+  // resolves the embedded data first, the plain PNG otherwise
+  function propPictures(desc) {
+    var map = {};
+    ((desc && desc.props) || []).forEach(function (p) {
+      if (p.texture && p.url) map[p.texture] = p.url;
+    });
+    return map;
+  }
+  // the scene identity: a new map, a new instance or an opened chest rebuilds it
+  function mapKeyFor(world) {
+    var m = world.currentMap || {};
+    var opened = (world.openedChestsByInstance && world.currentInstanceId &&
+      world.openedChestsByInstance[world.currentInstanceId]) || null;
+    return [m.id || "", world.areaType || "", world.currentInstanceId || "",
+      opened ? Object.keys(opened).sort().join(",") : ""].join("|");
+  }
+  function openedChestsFor(world) {
+    return (world.openedChestsByInstance && world.currentInstanceId &&
+      world.openedChestsByInstance[world.currentInstanceId]) || {};
+  }
+  // dispose only the meshes this renderer made (rig geometry is shared)
+  function disposeOwned(node) {
+    if (!node || !node.traverse) return;
+    node.traverse(function (o) {
+      if (!o.userData || !o.userData.own) return;
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        var list = Array.isArray(o.material) ? o.material : [o.material];
+        list.forEach(function (m) { if (m && m.dispose) m.dispose(); });
+      }
+    });
+  }
+  // dispose the whole built scene (the ground boxes + props + pools it made).
+  // E35-L4 layer B (D140): a cloned Blender prop mesh carries `userData.registry`
+  // — its geometry is the ModelRegistry's shared buffer, so it stays alive.
+  function disposeBuilt(built) {
+    if (!built || !built.scene) return;
+    built.scene.traverse(function (o) {
+      var shared = o.userData && o.userData.registry;
+      if (o.geometry && o.geometry.dispose && !shared) o.geometry.dispose();
+      if (o.material) {
+        var list = Array.isArray(o.material) ? o.material : [o.material];
+        list.forEach(function (m) { if (m && m.dispose) m.dispose(); });
+      }
+    });
+  }
+
+  // =========================================================================
+  // THE RENDERER
+  // =========================================================================
+  function World3DRenderer(canvas) {
+    Base.call(this, canvas);
+    this.ready = false;
+    this._player = null;        // { renderer, outline }
+    this._gl = null;            // { canvas: 1920 x 920 }
+    this._built = null;         // the World3D.buildScene result
+    this._desc = null;          // the SceneWorld description it was built from
+    this._map = null;
+    this._mapKey = "";
+    this._pendingKey = "";
+    this._failedKey = "";
+    this._gen = 0;
+    this._actorGroup = null;
+    this._actors = {};
+    this._camPreset = null;
+    this._3dLive = false;
+    this._lastT = 0;
+    this._warned = false;
+    this._partyState = null;
+    this._bo = null;            // the lens's blob offset (W3.blobOffsetFor)
+
+    // the 3D pass owns its own lens; while a 3D frame is on screen the Base
+    // overlays (tap ring, toasts, name plates) read 3D positions through the
+    // patched camera instead of the 2D Camera25D
+    var self = this, cam = this.camera, proto = Object.getPrototypeOf(cam);
+    this._baseProject = proto.project;
+    this._baseUnproject = proto.unprojectGround;
+    cam.project = function (wx, wy, wz) {
+      return self._3dLive ? self._project3D(wx, wy, wz) : self._baseProject.call(cam, wx, wy, wz);
+    };
+    cam.unprojectGround = function (cx, cy) {
+      return self._3dLive ? self._unproject3D(cx, cy) : self._baseUnproject.call(cam, cx, cy);
+    };
+
+    // D129 spirit (same contract as battle3d.js:214): a missing piece never
+    // blanks the screen — `ready` stays false and every override delegates Base
+    try {
+      this._init3D();
+    } catch (err) {
+      this.ready = false;
+      warnOnce(this, err);
+    }
+  }
+  World3DRenderer.prototype = Object.create(Base.prototype);
+  World3DRenderer.prototype.constructor = World3DRenderer;
+
+  // --- boot: the GL stage, the outline pass, the warn-once failure path -----
+  function warnOnce(self, err) {
+    if (self._warned) return;
+    self._warned = true;
+    if (typeof console !== "undefined" && console.warn) {
+      console.warn("[world3d] 3D world unavailable, keeping the 2D pass:", err && err.message ? err.message : err);
+    }
+  }
+  World3DRenderer.prototype._init3D = function () {
+    var T = typeof window !== "undefined" ? window.THREE : null;
+    var R3 = RPG.Render3D;
+    var Mat = R3.Materials, Pj = R3.Projection, W3 = R3.World3D, SW = R3.SceneWorld;
+    if (!T || !Mat || !Pj || !W3 || !SW || !R3.Billboards || !R3.Units || !R3.ModelRegistry || !R3.TextureStore) {
+      throw new Error("world3dRenderer needs window.THREE + the render3d modules");
+    }
+    var width = Pj.STAGE.width * GL_SCALE, height = Pj.STAGE.height * GL_SCALE;
+    var glCanvas = document.createElement("canvas");
+    glCanvas.width = width;
+    glCanvas.height = height;
+    var renderer = Mat.createRenderer(glCanvas, { width: width, height: height, preserveDrawingBuffer: true });
+    var oo = W3.outlineOptions({ width: width, height: height });
+    oo.sampleScale = GL_SCALE;                 // D145: the ink ring stays 1 LOGICAL px
+    var outline = Mat.createOutlinePass(oo);
+    this._gl = { canvas: glCanvas };
+    this._player = { renderer: renderer, outline: outline };
+    this.ready = true;
+  };
+
+  // D130: each screen flips to 3D once. The old Dev Tools switches stay as
+  // no-ops on this renderer (the Base still answers them for the smoke test).
+  World3DRenderer.prototype.setRenderMode = function () { return this; };
+  World3DRenderer.prototype.setCameraPitchOverride = function () { return this; };
+  World3DRenderer.prototype.getEffectivePitch = function () {
+    var W3 = RPG.Render3D.World3D;
+    return this.ready && W3 ? W3.PITCH_DEG : Base.prototype.getEffectivePitch.call(this);
+  };
+
+
+  // --- the scene build (async, generation-guarded) --------------------------
+  World3DRenderer.prototype._loadTextures = function (desc) {
+    var BB = RPG.Render3D.Billboards;
+    var pics = propPictures(desc), names = Object.keys(pics), out = {};
+    return Promise.all(names.map(function (name) {
+      return BB.loadTexture(pics[name]).then(function (tex) { out[name] = tex; },
+        function () { out[name] = null; });
+    })).then(function () { return out; });
+  };
+
+  World3DRenderer.prototype._disposeBuilt = function (built) {
+    if (!built) return;
+    disposeBuilt(built);
+  };
+
+  World3DRenderer.prototype._ensureBuilt = function (world, key) {
+    if (!this.ready || !world || !world.currentMap) return;
+    if (this._built && this._mapKey === key) return;      // already live
+    if (this._pendingKey === key) return;                 // build in flight
+    if (this._failedKey === key) return;                  // failed once: stay 2D
+    this._buildWorld(world, key);
+  };
+
+  World3DRenderer.prototype._buildWorld = function (world, key) {
+    var Pj = RPG.Render3D.Projection, W3 = RPG.Render3D.World3D;
+    var SW = RPG.Render3D.SceneWorld, self = this;
+    var m = world.currentMap;
+    var desc = SW.build(m, { areaType: world.areaType, openedChests: openedChestsFor(world) });
+    var gen = ++this._gen;
+    this._pendingKey = key;
+    var preset = W3.lens();                              // D158: pitch 45 · yaw 0
+    // one static key-light rig over the whole map (the shadow box has to hold
+    // the furthest corner, so it grows with the map; the style sheet's 2048 map)
+    var extent = Math.max(18, Math.max(desc.cols, desc.rows) * 0.5 + 5);
+    this._loadTextures(desc).then(function (textures) {
+      return W3.buildScene(desc, {
+        preset: preset, hero: false, textures: textures, extent: extent,
+        shadowMapSize: SHADOW_MAP, width: Pj.STAGE.width, height: Pj.STAGE.height
+      });
+    }).then(function (built) {
+      if (gen !== self._gen) { disposeBuilt(built); return; }
+      self._disposeBuilt(self._built);
+      var T = window.THREE;
+      self._built = built;
+      self._desc = desc;
+      self._map = m;
+      self._mapKey = key;
+      self._pendingKey = "";
+      self._camPreset = clonePreset(built.preset);
+      self._actors = {};
+      self._actorGroup = new T.Group();
+      self._actorGroup.name = "Actors";
+      built.scene.add(self._actorGroup);
+      built.update(0);
+    }, function (err) {
+      if (gen !== self._gen) return;
+      self._pendingKey = "";
+      self._failedKey = key;
+      warnOnce(self, err);
+    });
+  };
+
+
+  // --- the lens: the locked worldDiorama preset, target on the lead hero ----
+  World3DRenderer.prototype._focusPoint = function (world) {
+    var desc = this._desc, m = world.currentMap;
+    if (!desc || !m) return { x: 0, y: 0, z: 0 };
+    var ts = m.tileSize;
+    var node = world.getLeader ? world.getLeader() : null;
+    if (!node) return { x: 0, y: 0, z: 0 };
+    var p = world.stepProgress === undefined ? 1 : world.stepProgress;
+    var wx = (node.prevTx + (node.tx - node.prevTx) * p + 0.5) * ts;
+    var wy = (node.prevTy + (node.ty - node.prevTy) * p + 0.74) * ts;
+    var u = unitPos(wx, wy, ts, desc.cols, desc.rows);
+    return { x: u.x, y: levelAt(desc, node.tx, node.ty), z: u.z };
+  };
+
+  World3DRenderer.prototype._syncCamera3D = function (world) {
+    if (!this._built || !world || !world.currentMap) return;
+    var Pj = RPG.Render3D.Projection;
+    var preset = this._camPreset || (this._camPreset = clonePreset(this._built.preset));
+    var f = this._focusPoint(world);
+    preset.target = [f.x, f.y + TARGET_LIFT, f.z];
+    var pos = Pj.cameraPosition(preset);
+    var cam = this._built.camera;
+    cam.position.set(pos[0], pos[1], pos[2]);
+    cam.lookAt(preset.target[0], preset.target[1], preset.target[2]);
+    cam.updateMatrixWorld();
+  };
+
+  // --- 2D world px <-> the 3D lens (the Base overlays' camera contract) -----
+  World3DRenderer.prototype._project3D = function (wx, wy, wz) {
+    var Pj = RPG.Render3D.Projection, desc = this._desc;
+    if (!desc || !this._camPreset) return { x: 0, y: 0, scale: 1, camZ: 1 };
+    var ts = this._map.tileSize, preset = this._camPreset;
+    var u = unitPos(wx, wy, ts, desc.cols, desc.rows);
+    var y = levelAt(desc, Math.floor(wx / ts), Math.floor(wy / ts)) + (wz || 0) / ts;
+    var p = Pj.project([u.x, y, u.z], preset, Pj.STAGE);
+    // the 2D contract: pixels per WORLD px (stage px per unit / tile size)
+    var bs = Pj.basis(preset), o = Pj.cameraPosition(preset);
+    var w = [u.x - o[0], y - o[1], u.z - o[2]];
+    var depth = Math.max(0.001, w[0] * bs.forward[0] + w[1] * bs.forward[1] + w[2] * bs.forward[2]);
+    return { x: p.x, y: p.y, scale: Pj.focalPx(preset, Pj.STAGE) / depth / ts, camZ: depth };
+  };
+
+  // the buffer pixel -> the ground point the 3D ray hits: a flat cast, then one
+  // re-cast on the stepped tile's own level (D161), so a tapped plateau lands
+  // on the plateau tile
+  World3DRenderer.prototype._groundHit3D = function (cx, cy) {
+    var Pj = RPG.Render3D.Projection, desc = this._desc, preset = this._camPreset;
+    if (!desc || !preset) return null;
+    var hit = Pj.unprojectGround(cx, cy, preset, Pj.STAGE, 0);
+    if (!hit) return null;
+    var t = unitTile(hit[0], hit[2], desc.cols, desc.rows);
+    var h = levelAt(desc, t.tx, t.ty);
+    if (h) {
+      hit = Pj.unprojectGround(cx, cy, preset, Pj.STAGE, h) || hit;
+      t = unitTile(hit[0], hit[2], desc.cols, desc.rows);
+    }
+    return { tx: t.tx, ty: t.ty, x: hit[0], z: hit[2] };
+  };
+
+  World3DRenderer.prototype._unproject3D = function (cx, cy) {
+    var hit = this._groundHit3D(cx, cy);
+    if (!hit) return null;
+    var ts = this._map.tileSize, desc = this._desc;
+    return {
+      wx: (hit.x + (desc.cols - 1) * 0.5 + 0.5) * ts,
+      wy: (hit.z + (desc.rows - 1) * 0.5 + 0.5) * ts
+    };
+  };
+
+  // D88: the tap -> tile contract, through the live 3D lens
+  World3DRenderer.prototype.getTileAtPoint = function (cx, cy, world) {
+    if (!this._3dLive || !this._built || !world || !world.currentMap) {
+      return Base.prototype.getTileAtPoint.call(this, cx, cy, world);
+    }
+    this._syncCamera3D(world);
+    var m = world.currentMap;
+    var hit = this._groundHit3D(cx, cy);
+    if (!hit) return null;
+    if (hit.tx < 0 || hit.tx >= m.cols || hit.ty < 0 || hit.ty >= m.rows) return null;
+    return { tx: hit.tx, ty: hit.ty };
+  };
+
+
+  // =========================================================================
+  // THE ACTOR LAYER — rigs (heroes), PNG cutouts (monsters / companion) and
+  // the procedural canvas cutout (NPCs), each on its own anchor group
+  // =========================================================================
+  World3DRenderer.prototype._addBlob = function (anchor, radius, bo) {
+    var Mat = RPG.Render3D.Materials;
+    var blob = Mat.makeBlobShadow({
+      radius: radius, x: 0, y: 0.012, z: 0, offsetX: bo.offsetX, offsetZ: bo.offsetZ
+    });
+    blob.userData.own = true;
+    anchor.add(blob);
+    return blob;
+  };
+
+  // the 2D additive pool (glowTexture) as a ground decal inside the actor
+  World3DRenderer.prototype._addPool = function (anchor, spec) {
+    var T = window.THREE, W3 = RPG.Render3D.World3D;
+    var glow = W3 && W3.glowTexture ? W3.glowTexture(T) : null;
+    if (!glow) return null;
+    var c = spec.color || [245, 175, 72];
+    var mat = new T.MeshBasicMaterial({
+      map: glow, color: new T.Color(c[0] / 255, c[1] / 255, c[2] / 255),
+      transparent: true, opacity: spec.intensity || 0.3,
+      blending: T.AdditiveBlending, depthWrite: false
+    });
+    var mesh = new T.Mesh(new T.PlaneGeometry(spec.radius * 2, spec.radius * 2), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = 0.04;
+    mesh.userData.noInk = true;
+    mesh.userData.own = true;
+    mesh.userData.baseIntensity = spec.intensity || 0.3;
+    mesh.userData.phase = Object.keys(this._actors).length * 1.7;
+    mesh.renderOrder = 2;
+    anchor.add(mesh);
+    return mesh;
+  };
+
+  // a camera-facing quad: a loaded THREE texture, or the procedural sprite
+  // canvas when no packed PNG exists (the D129 cutout fallback)
+  World3DRenderer.prototype._addCutout = function (rec, tex, sprite, height) {
+    var T = window.THREE, BB = RPG.Render3D.Billboards;
+    var img = tex.image || {};
+    var aspect = (img.width && img.height) ? img.width / img.height : 0.9;
+    var cut = BB.makeCutout(tex, { width: height * aspect, height: height });
+    cut.userData.own = true;
+    BB.faceCamera(cut, this._built.camera);
+    rec.anchor.add(cut);
+    rec.body = cut;
+    rec.kind = "cutout";
+  };
+
+  // a packed PNG actor (D156: the embedded data first, the plain PNG otherwise);
+  // `spriteKey` falls back to the procedural canvas when no PNG is mapped
+  World3DRenderer.prototype._spawnBillboard = function (rec, url, height, spriteKey, palette, facing) {
+    var self = this, BB = RPG.Render3D.Billboards, S = RPG.Render.Sprites;
+    var gen = this._gen;
+    rec.kind = "pending";                       // one spawn per record, never two
+    function alive() { return gen === self._gen && self._actors[rec.key] === rec && self._built; }
+    function useCanvas() {
+      if (!alive() || !S || typeof S.getDirectionalSprite !== "function") return;
+      var sprite = S.getDirectionalSprite(spriteKey, facing || "down", 0, palette);
+      if (!sprite || !sprite.width) return;
+      var T = window.THREE;
+      var tex = new T.CanvasTexture(sprite);
+      tex.magFilter = T.NearestFilter;
+      tex.minFilter = T.NearestFilter;
+      tex.generateMipmaps = false;
+      self._addCutout(rec, tex, sprite, height);
+    }
+    if (!url) { useCanvas(); return; }
+    BB.loadTexture(url).then(function (tex) {
+      if (!alive()) return;
+      self._addCutout(rec, tex, null, height);
+    }, function () { useCanvas(); });
+  };
+
+  // a hero rig: Units.makeHero at the D136 / D137 world scale x1.3; a missing
+  // model falls back to the shipped PNG cutout (D129)
+  World3DRenderer.prototype._spawnHero = function (rec, hero) {
+    var self = this, W3 = RPG.Render3D.World3D, Units = RPG.Render3D.Units;
+    var Pj = RPG.Render3D.Projection;
+    var gen = this._gen;
+    rec.kind = "pending";                       // one spawn per record, never two
+    var heroId = hero && hero.id ? hero.id : "kael";
+    var H = (RPG.Data && RPG.Data.HEROES) || {};
+    var A = RPG.Engine && RPG.Engine.Avatar;
+    var visual = (A && typeof A.getHeroVisual === "function")
+      ? A.getHeroVisual(hero, this._partyState) : null;
+    var palette = (visual && visual.palette) || (hero && hero.palette) || {};
+    var def = H[heroId] || { id: heroId, palette: palette };
+    var scale = Pj.WORLD_HERO_SCALE || 1.3;
+    Units.makeHero(def, {
+      identity: W3.heroIdentity(heroId), gear: W3.heroGear(heroId), castShadow: true
+    }).then(function (rig) {
+      if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;
+      rec.hero = rig;
+      rec.body = rig.root;
+      rig.root.rotation.order = "YXZ";
+      rig.root.scale.setScalar(scale);
+      rig.root.rotation.y = 0;
+      rec.anchor.add(rig.root);
+      rig.root.rotation.y = facingRot(rec.facing || "down");
+      rig.play("idle");
+      rec.clip = "idle";
+      rec.kind = "rig";
+    }, function () {
+      if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;
+      var key = (visual && visual.spriteKey) || ("hero_" + heroId);
+      var O = RPG.Render.SPRITE_OVERRIDES || {};
+      self._spawnBillboard(rec, O[key] || null, SIZE.npc, key, palette, "down");
+    });
+  };
+
+
+  // --- the actor anchors: world px -> the unit grid on the tile's own level --
+  World3DRenderer.prototype._unitOf = function (wx, wy) {
+    var desc = this._desc, ts = this._map.tileSize;
+    var u = unitPos(wx, wy, ts, desc.cols, desc.rows);
+    var tx = Math.floor(wx / ts), ty = Math.floor(wy / ts);
+    if (tx < 0) tx = 0; else if (tx >= desc.cols) tx = desc.cols - 1;
+    if (ty < 0) ty = 0; else if (ty >= desc.rows) ty = desc.rows - 1;
+    return { x: u.x, y: levelAt(desc, tx, ty), z: u.z };
+  };
+
+  World3DRenderer.prototype._blobOffset = function () {
+    if (!this._bo) {
+      var W3 = RPG.Render3D.World3D;
+      this._bo = W3.blobOffsetFor(this._camPreset || this._built.preset);
+    }
+    return this._bo;
+  };
+
+  // the warm iron-gold ring under the lead hero (worldCanvas.js:2006)
+  World3DRenderer.prototype._addLeaderRing = function (anchor) {
+    var T = window.THREE;
+    var ring = new T.Mesh(
+      new T.RingGeometry(0.52, 0.58, 24),
+      new T.MeshBasicMaterial({ color: 0xc9a25e, transparent: true, opacity: 0.35, side: T.DoubleSide, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.03;
+    ring.userData.noInk = true;
+    ring.userData.own = true;
+    ring.renderOrder = 2;
+    anchor.add(ring);
+    return ring;
+  };
+
+  // the NPC billboard: the procedural canvas sprite (no packed PNG exists)
+  World3DRenderer.prototype._spawnNpc = function (rec, npc) {
+    var S = RPG.Render.Sprites;
+    rec.kind = "pending";
+    var sprite = S && S.getDirectionalSprite
+      ? S.getDirectionalSprite("npc_villager", npc.facing || "down", 0, npc.palette) : null;
+    if (!sprite || !sprite.width) { rec.kind = "none"; return; }
+    var T = window.THREE;
+    var tex = new T.CanvasTexture(sprite);
+    tex.magFilter = T.NearestFilter;
+    tex.minFilter = T.NearestFilter;
+    tex.generateMipmaps = false;
+    this._addCutout(rec, tex, sprite, SIZE.npc);
+  };
+
+  // one record per actor key on the Actors group; a retired record is reused
+  World3DRenderer.prototype._acquire = function (key) {
+    var rec = this._actors[key];
+    if (rec) { rec.anchor.visible = true; return rec; }
+    var T = window.THREE;
+    rec = {
+      key: key, anchor: new T.Group(), body: null, hero: null, blob: null, pool: null,
+      kind: "none", clip: "", facing: "down", baseY: 0, bob: false
+    };
+    rec.anchor.name = "actor:" + key;
+    this._actorGroup.add(rec.anchor);
+    this._actors[key] = rec;
+    return rec;
+  };
+
+  World3DRenderer.prototype._placeActor = function (rec, wx, wy, moving, facing) {
+    var u = this._unitOf(wx, wy);
+    rec.baseY = u.y;
+    rec.anchor.position.set(u.x, u.y, u.z);
+    if (facing) rec.facing = facing;
+    if (rec.kind === "rig" && rec.hero) {
+      if (rec.body) rec.body.rotation.y = facingRot(rec.facing);
+      var want = moving ? "walk" : "idle";
+      if (rec.clip !== want) { rec.hero.play(want); rec.clip = want; }
+    }
+  };
+
+  // =========================================================================
+  // THE FRAME'S ACTOR ROSTER — the same slots, positions and rules the 2D
+  // pass draws (worldCanvas.js:996–1085): the lead hero (+ the village
+  // caterpillar), the companion, the NPCs, the roaming monsters. Anything the
+  // map no longer has (a defeated monster) is hidden, never destroyed
+  // =========================================================================
+  World3DRenderer.prototype._syncActors = function (world) {
+    if (!this._actorGroup || !this._desc || !world || !world.currentMap) return;
+    var self = this, ts = world.currentMap.tileSize;
+    var seen = {};
+    function take(key) { seen[key] = true; return self._acquire(key); }
+    var bo = this._blobOffset();
+    var p = world.stepProgress === undefined ? 1 : world.stepProgress;
+    var moving = p < 1;
+
+    // 1) the party: the lead hero, plus the village caterpillar followers
+    var ps = world.partyState || {};
+    this._partyState = ps;
+    var activeIds = ps.activeIds || [];
+    var roster = ps.roster || {};
+    var activeHeroes = activeIds.map(function (id) { return roster[id]; }).filter(Boolean);
+    var showFollowers = world.shouldRenderPartyFollowers ? !!world.shouldRenderPartyFollowers() : false;
+    var chain = world.partyChain || [];
+    var maxSlots = showFollowers ? Math.min(chain.length, activeHeroes.length) : 1;
+    for (var slot = 0; slot < maxSlots; slot++) {
+      var node = chain[slot], hero = activeHeroes[slot];
+      if (!node || !hero) continue;
+      var rec = take("hero:" + slot);
+      var wx = (node.prevTx + (node.tx - node.prevTx) * p + 0.5) * ts;
+      var wy = (node.prevTy + (node.ty - node.prevTy) * p + 0.74) * ts;
+      this._placeActor(rec, wx, wy, moving, node.facing);
+      if (rec.kind === "none") {
+        this._spawnHero(rec, hero);
+        this._addBlob(rec.anchor, 0.5, bo);
+        if (slot === 0) this._addLeaderRing(rec.anchor);
+      }
+    }
+
+    // 2) the companion follower (Overworld + Villages only, worldEngine.js:136)
+    var comp = ps.companionMonster;
+    if (comp && world.shouldRenderCompanionFollower && world.shouldRenderCompanionFollower()) {
+      var species = (RPG.Data && RPG.Data.MONSTERS && RPG.Data.MONSTERS[comp.monsterId]) || null;
+      var compKey = species ? species.spriteKey : "mon_wayay";
+      var compIdx = showFollowers ? Math.min(activeHeroes.length, chain.length - 1) : 1;
+      var cnode = chain[compIdx];
+      if (cnode) {
+        var crec = take("companion");
+        var cwx = (cnode.prevTx + (cnode.tx - cnode.prevTx) * p + 0.5) * ts;
+        var cwy = (cnode.prevTy + (cnode.ty - cnode.prevTy) * p + 0.74) * ts;
+        crec.bob = true;
+        this._placeActor(crec, cwx, cwy, moving, cnode.facing);
+        if (crec.kind === "none") {
+          var SA = RPG.Render.SpriteAssets;
+          var curl = SA && SA.monsterUrl ? SA.monsterUrl(compKey, "back") : null;
+          this._spawnBillboard(crec, curl, SIZE.companion, compKey, null, cnode.facing);
+          this._addBlob(crec.anchor, 0.3, bo);
+          crec.pool = this._addPool(crec.anchor, COMPANION_LIGHT);
+        }
+      }
+    }
+
+    // 3) the NPCs (Elcid Village): static, named by the 2D tags above the head
+    var npcs = world.npcs || [];
+    for (var n = 0; n < npcs.length; n++) {
+      var npc = npcs[n];
+      var nrec = take("npc:" + (npc.id || n));
+      this._placeActor(nrec, (npc.tx + 0.5) * ts, (npc.ty + 0.72) * ts, false, npc.facing);
+      if (nrec.kind === "none") {
+        this._spawnNpc(nrec, npc);
+        this._addBlob(nrec.anchor, 0.4, bo);
+      }
+    }
+
+    // 4) the roaming monsters (Whispering Woods / Sinistral Peak): the boss is
+    //    taller and carries the crimson pool (worldCanvas.js:1028)
+    var mons = world.monsters || [];
+    for (var k = 0; k < mons.length; k++) {
+      var mon = mons[k];
+      if (mon.defeated) continue;
+      var mrec = take("mon:" + (mon.id || k));
+      var mp = mon.moveProgress === undefined ? 1 : mon.moveProgress;
+      var mwx = (mon.prevTx + (mon.tx - mon.prevTx) * mp + 0.5) * ts;
+      var mwy = (mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.74) * ts;
+      var isBoss = mon.spriteKey === BOSS_KEY;
+      this._placeActor(mrec, mwx, mwy, false, mon.facing);
+      if (mrec.kind === "none") {
+        var SAm = RPG.Render.SpriteAssets;
+        var mh = isBoss ? SIZE.boss : SIZE.monster;
+        this._spawnBillboard(mrec, SAm && SAm.monsterUrl ? SAm.monsterUrl(mon.spriteKey) : null,
+          mh, mon.spriteKey, null, mon.facing);
+        this._addBlob(mrec.anchor, mh * 0.32, bo);
+        if (isBoss) mrec.pool = this._addPool(mrec.anchor, BOSS_LIGHT);
+      }
+    }
+
+    // retire what this map no longer has
+    for (var key in this._actors) {
+      if (!seen[key]) this._actors[key].anchor.visible = false;
+    }
+  };
+
+  // the per-frame clock of the actor layer: rig clips, the companion bob and
+  // the additive pool flicker (the same 0.92 +- 0.08 rule world3d.js:311 uses)
+  World3DRenderer.prototype._updateActors = function (dt) {
+    var t = this.time;
+    for (var key in this._actors) {
+      var rec = this._actors[key];
+      if (!rec.anchor.visible) continue;
+      if (rec.hero) rec.hero.update(dt || 0);
+      if (rec.bob) rec.anchor.position.y = rec.baseY + Math.sin(t * 3.4) * 0.1;
+      if (rec.pool && rec.pool.material) {
+        var base = rec.pool.userData.baseIntensity || 0.3;
+        rec.pool.material.opacity = base * (0.92 + Math.sin(t * 7.5 + (rec.pool.userData.phase || 0)) * 0.08);
+      }
+    }
+  };
+
+  // --- the 2D name tags that stay over the 3D actors ------------------------
+  // (the NPC plaque and the boss banner, worldCanvas.js:2021 / 2098: the 3D
+  //  pass draws the bodies, these two overlays still ride the patched lens)
+  World3DRenderer.prototype._drawActorTag = function (ctx, text, wx, wy, height, boss) {
+    var base = this.camera.project(wx, wy, 0);
+    var sc = base.scale, ts = this._map.tileSize;
+    var drawH = height * ts * sc;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = boss ? "700 10px Georgia, serif"
+      : "600 " + Math.max(9, Math.round(10 * sc)) + "px Georgia, serif";
+    var pad = boss ? 12 : 10, bh = boss ? 15 : 14;
+    var tw = Math.ceil(ctx.measureText(text).width) + pad;
+    var bx = base.x - tw * 0.5, by = base.y - drawH - 13 * sc;
+    ctx.fillStyle = boss ? "rgba(42, 10, 16, 0.9)" : "rgba(14, 17, 24, 0.84)";
+    ctx.fillRect(bx, by, tw, bh);
+    ctx.strokeStyle = boss ? "#b91c1c" : "rgba(163, 131, 74, 0.6)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx, by, tw, bh);
+    ctx.fillStyle = boss ? "#fecaca" : "#e8dcc4";
+    ctx.fillText(text, base.x, by + 11);
+    ctx.restore();
+  };
+
+  World3DRenderer.prototype._drawActorTags = function (ctx, world, ts) {
+    if (!this._desc || !this._map) return;
+    var npcs = world.npcs || [];
+    for (var n = 0; n < npcs.length; n++) {
+      var npc = npcs[n];
+      if (!npc.name) continue;
+      this._drawActorTag(ctx, npc.name, (npc.tx + 0.5) * ts, (npc.ty + 0.72) * ts, SIZE.npc, false);
+    }
+    var mons = world.monsters || [];
+    for (var k = 0; k < mons.length; k++) {
+      var mon = mons[k];
+      if (mon.defeated || mon.spriteKey !== BOSS_KEY || !mon.label) continue;
+      var mp = mon.moveProgress === undefined ? 1 : mon.moveProgress;
+      var mwx = (mon.prevTx + (mon.tx - mon.prevTx) * mp + 0.5) * ts;
+      var mwy = (mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.74) * ts;
+      this._drawActorTag(ctx, mon.label, mwx, mwy, SIZE.boss, true);
+    }
+  };
+
+  // --- the blit + the frame --------------------------------------------------
+  // mirror of battle3d.js:455: the GL canvas is GL_SCALE x the logical stage
+  // (1920 x 920); drawing it into the 960 x 460 logical rect is 1 : 1 on the
+  // wide backing store and a clean half-size filter at DPR 1
+  World3DRenderer.prototype._blit3D = function (ctx) {
+    var w = this.width || 960, h = this.height || 460;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(this._gl.canvas, 0, 0, w, h);
+    ctx.restore();
+  };
+
+  // D130 / E35-L4: the 3D pass FIRST, then every 2D overlay that stays (tap
+  // ring, name plates, actor tags, toasts, weather + vignette, dialogue, the
+  // battle transition). While the scene builds — or when `ready` is false —
+  // Base paints the whole 2D frame, so the screen is never blank.
+  World3DRenderer.prototype.render = function (world, transitionProgress) {
+    if (!this.ready || !world || !world.currentMap) {
+      return Base.prototype.render.call(this, world, transitionProgress);
+    }
+    var key = mapKeyFor(world);
+    if (!this._built || this._mapKey !== key) {
+      this._3dLive = false;
+      this._ensureBuilt(world, key);
+      return Base.prototype.render.call(this, world, transitionProgress);
+    }
+    var ctx = this.ctx, m = world.currentMap, ts = m.tileSize;
+    var built = this._built, pl = this._player;
+    if (RPG.Render.CanvasScale) RPG.Render.CanvasScale.applyTransform(ctx);
+
+    this._3dLive = true;
+    this._syncCamera3D(world);
+    this._syncActors(world);
+    var dt = this.time - this._lastT;
+    if (!(dt > 0) || dt > 0.25) dt = 1 / 60;
+    this._lastT = this.time;
+    built.update(dt);
+    this._updateActors(dt);
+    pl.outline.render(pl.renderer, built.scene, built.camera);
+    this._blit3D(ctx);
+
+    // the 2D overlays, in the 2D pass's own order (worldCanvas.js:660–713)
+    this._drawTapPathOverlay(ctx, world, ts);
+    if (this.renderMode === "debug") this._drawDebugTileOverlay(ctx, world, m, ts);
+    if (world.areaType === "overworld") {
+      this._drawNamePlate(ctx, this._collectWorldLabels(m, ts));
+    }
+    this._drawActorTags(ctx, world, ts);
+    this._drawToasts(ctx, world, ts);
+    this._drawWeatherAndAtmosphere(ctx, world);
+    if (world.activeDialog) this._drawDialogBox(ctx, world.activeDialog);
+    if (this.renderMode === "debug") this._drawDebugHud(ctx, world);
+    if (transitionProgress > 0) this._drawBattleTransition(ctx, transitionProgress);
+  };
+
+  // ---- registration --------------------------------------------------------
+  // (RPG.Render3D.World3D is world3d.js's scene module, so the renderer takes
+  //  its own key: `RPG.Render3D.World3DRenderer.create(canvas)`)
+  RPG.Render3D.World3DRenderer = {
+    Renderer: World3DRenderer,
+    create: function (canvas) { return new World3DRenderer(canvas); },
+    // the pure layout, exposed for the smoke test (D88): no THREE, no DOM
+    layout: {
+      GL_SCALE: GL_SCALE, SHADOW_MAP: SHADOW_MAP, TARGET_LIFT: TARGET_LIFT,
+      SIZE: SIZE, BOSS_KEY: BOSS_KEY, BOSS_LIGHT: BOSS_LIGHT,
+      COMPANION_LIGHT: COMPANION_LIGHT, FACE_ROT: FACE_ROT,
+      unitPos: unitPos, unitTile: unitTile, facingRot: facingRot, levelAt: levelAt,
+      clonePreset: clonePreset, propPictures: propPictures, mapKeyFor: mapKeyFor,
+      openedChestsFor: openedChestsFor
+    }
+  };
+})((window.RPG = window.RPG || {}));
+

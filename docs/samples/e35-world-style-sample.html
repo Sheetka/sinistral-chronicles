@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E35-L4 · the 3D overworld — world style sheet (layer A + layer B prop meshes)</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 1100px; }
+  .locks {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 18px; padding: 0; list-style: none;
+    color: var(--dim); font-size: 12px;
+  }
+  .locks li { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+  .locks b { color: var(--brass); font-weight: 600; }
+  .status { color: var(--brass); font-size: 13px; margin: 0 0 18px; }
+  .status.err { color: #f87171; }
+  section.band {
+    margin: 0 0 30px; padding: 14px 16px 18px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  section.band h2 { margin: 0 0 2px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; }
+  section.band .note { margin: 0 0 12px; color: var(--dim); font-size: 12px; max-width: 1100px; }
+  section.band .note b { color: var(--brass); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  figure.item { margin: 0; }
+  figure.item .art {
+    display: inline-block; padding: 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: repeating-conic-gradient(#161c26 0% 25%, #10151d 0% 50%) 50% / 16px 16px; line-height: 0;
+  }
+  figure.item canvas { display: block; image-rendering: pixelated; }
+  figure.item figcaption { margin-top: 5px; color: var(--dim); font-size: 11px; letter-spacing: 0.02em; max-width: 960px; }
+  figure.item.new figcaption { color: var(--brass); }
+  footer { color: var(--dim); font-size: 12px; margin-top: 24px; max-width: 1100px; }
+  code { background: #10151d; padding: 1px 5px; border-radius: 3px; color: var(--text); }
+</style>
+</head>
+<body>
+<h1>E35-L4 · the 3D overworld — world style sheet (layer A + layer B prop meshes)</h1>
+<p class="sub">
+  The <b>D89 gate for E35-L4</b> (the world screen on the 3D renderer). Every 3D frame on this page is rendered <b>live</b> by the real
+  modules — <code>src/render3d/sceneWorld.js</code> (map data → scene description, pure) and <code>src/render3d/world3d.js</code>
+  (the thin three.js layer) on top of <code>palette.js</code> · <code>projection.js</code> · <code>materials.js</code> · <code>textures.js</code> ·
+  <code>billboards.js</code> · <code>units.js</code> — from the real <code>src/data/worldMaps.js</code> maps (the overworld island and the
+  instances). The hero is the real Blender rig (<code>assets/models/hero_rig.js</code>), the gates and nodes are the shipped Comfy PNGs
+  (embedded, D156). Refreshing this page is the whole test — no server needed. <b>Layer B is wired:</b> the world renderer
+  (<code>src/render3d/world3dRenderer.js</code>) draws this same scene in the game, and band 6 is the first Blender prop batch.
+</p>
+<ul class="locks">
+  <li><b>D158 · new</b> world lens pitch <b>45°</b> · yaw <b>0° straight on</b> (fov 30 · distance 20 — locked, never orbits)</li>
+  <li><b>D159 · new</b> tilt-shift blur, top / bottom <b>12 %</b> (world screen only)</li>
+  <li><b>D161 · new</b> height-stepped terrain: water −0.35 u · highlands +0.30 · mountains +0.90</li>
+  <li><b>D136 · D137</b> world hero ×1.3 (the rig is 1.55 u) · 1 tile = 1 unit</li>
+  <li><b>D129 · D139</b> gates / nodes = PNG cutouts (camera-facing, skipped by the ink pass)</li>
+  <li><b>D138</b> blob shadow under every cutout, lower-right on screen</li>
+  <li><b>D122 · D142 · D143</b> 1 px ink ring · 960×460 rendered 1:1 · 6-step toon + key / fill / rim, hard shadows</li>
+  <li><b>D140 · new</b> canopy / pillars / boulders are now Blender meshes (<code>tree_oak</code> · <code>pillar_stone</code> · <code>rock_boulder</code>); tufts + inn remain placeholders</li>
+</ul>
+<p id="status" class="status">Building the frames…</p>
+<main id="bands"></main>
+<footer>
+  Layer B is wired: the world renderer (<code>src/render3d/world3dRenderer.js</code>) draws this scene behind the 2D world canvas contract.
+  The frames here stay the <b>D89 style sheet</b> — the spike-only page (sign-off for new art happens on this page first); band 6 is
+  the first prop-mesh batch, built by <code>scripts/blender/tree_oak.py</code> · <code>rock_boulder.py</code> · <code>pillar_stone.py</code>
+  (headless Blender 5.3 → <code>assets/models/*.glb</code> → <code>*.js</code>, D140 / D125).
+  Headless twin: <code>node scripts/validate-art.js</code> + <code>node scripts/smoke-test.js</code>.
+  <p class="note">spike only – style-sheet page (D89)</p>
+</footer>
+<script src="../../vendor/three.min.js"></script>
+<script src="../../vendor/GLTFLoader.js"></script>
+<script src="../../src/version.js"></script>
+<script src="../../src/render3d/palette.js"></script>
+<script src="../../src/render3d/projection.js"></script>
+<script src="../../src/render3d/materials.js"></script>
+<script src="../../src/render3d/textures.js"></script>
+<script src="../../src/render3d/billboards.js"></script>
+<script src="../../src/render3d/modelRegistry.js"></script>
+<script src="../../src/render3d/units.js"></script>
+<script src="../../src/render3d/sceneWorld.js"></script>
+<script src="../../src/render3d/world3d.js"></script>
+<script src="../../src/render/spriteAssets.js"></script>
+<script src="../../src/data/heroes.js"></script>
+<script src="../../src/data/worldMaps.js"></script>
+<script src="../../assets/models/hero_rig.js"></script>
+<script src="../../assets/models/tree_oak.js"></script>
+<script src="../../assets/models/rock_boulder.js"></script>
+<script src="../../assets/models/pillar_stone.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R3 = window.RPG && window.RPG.Render3D;
+  var host = document.getElementById("bands");
+  var status = document.getElementById("status");
+  if (!window.THREE || !R3 || !R3.Palette || !R3.Projection || !R3.Materials || !R3.Billboards ||
+      !R3.ModelRegistry || !R3.Units || !R3.SceneWorld || !R3.World3D || !window.RPG.Data ||
+      !window.RPG.Data.OVERWORLD_MAP) {
+    host.innerHTML = "<p style='color:#f87171'>three.js r147 or the render3d modules failed to load — check the vendor/, src/render3d/ and assets/ script paths.</p>";
+    return;
+  }
+  var T = window.THREE, Pal = R3.Palette, Pj = R3.Projection, Mat = R3.Materials, BB = R3.Billboards;
+  var SW = R3.SceneWorld, W3 = R3.World3D, SA = window.RPG.Render.SpriteAssets;
+  var OVERWORLD = window.RPG.Data.OVERWORLD_MAP, INST = window.RPG.Data.INSTANCES;
+  var STAGE = Pj.STAGE;
+
+  // ---- page helpers ---------------------------------------------------------
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function figure(kind, caption, canvas) {
+    var fig = el("figure", "item " + kind);
+    var art = el("span", "art");
+    art.appendChild(canvas);
+    fig.appendChild(art);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  }
+  function bandOf(title, note) {
+    var s = el("section", "band");
+    s.appendChild(el("h2", "", title));
+    var p = el("p", "note");
+    p.innerHTML = note;
+    s.appendChild(p);
+    var row = el("div", "row");
+    s.appendChild(row);
+    host.appendChild(s);
+    return row;
+  }
+  // a 2D canvas holding source pixels at k x (nearest) — the whole frame or a crop
+  function copy(src, sx, sy, sw, sh, k) {
+    var c = document.createElement("canvas");
+    c.width = Math.round(sw * k);
+    c.height = Math.round(sh * k);
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+  // a k x crop of the 960x460 frame centred on a world point, projected with STAGE
+  function crop(src, preset, centre, k, cw, ch) {
+    cw = cw || 220; ch = ch || 168;
+    var p = Pj.project(centre || [0, 0.8, 0], preset, STAGE);
+    var sx = Math.max(0, Math.min(STAGE.width - cw, Math.round(p.x - cw / 2)));
+    var sy = Math.max(0, Math.min(STAGE.height - ch, Math.round(p.y - ch / 2)));
+    return copy(src, sx, sy, cw, ch, k);
+  }
+  // run promise-returning steps one after the other (keeps the figure order)
+  function series(steps) {
+    return steps.reduce(function (p, fn) { return p.then(fn); }, Promise.resolve());
+  }
+
+  // ---- the studio: ONE WebGL context for the whole page (as the E35 sheet) ---
+  var glCanvas = document.createElement("canvas");
+  var renderer = Mat.createRenderer(glCanvas, { width: STAGE.width, height: STAGE.height, preserveDrawingBuffer: true });
+
+  // ---- the shipped pictures, through the real TextureStore + billboards path -
+  // (the page lives in docs/samples/, so IT injects the data files with the right
+  // relative path; the store itself then serves them to billboards.loadTexture)
+  function injectTextureFile(name) {
+    return new Promise(function (resolve, reject) {
+      var tag = window.RPG.VERSION && window.RPG.VERSION.tag ? String(window.RPG.VERSION.tag).replace(/^v/, "") : "";
+      var s = document.createElement("script");
+      s.src = "../../assets/textures/" + name + ".js" + (tag ? "?v=" + tag : "");
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("could not load " + s.src)); };
+      (document.head || document.body || document.documentElement).appendChild(s);
+    });
+  }
+  var textures = {};
+  function loadWorldTextures() {
+    var list = (SA && SA.worldTextures ? SA.worldTextures() : []);
+    return series(list.map(function (e) {
+      return function () {
+        return injectTextureFile(e.name)
+          .then(function () { return BB.loadTexture(e.png); })
+          .then(function (tex) { textures[e.name] = tex; },
+                function () { textures[e.name] = null; });
+      };
+    }));
+  }
+  // ---- one frame: desc -> scene -> ink pass (+ D159 tilt-shift) -> 960x460 ---
+  function shoot(map, opts) {
+    opts = opts || {};
+    var desc = opts.desc || SW.build(map, opts.build);
+    return W3.buildScene(desc, {
+      preset: opts.preset, lens: opts.lens, hero: opts.hero,
+      textures: textures, extent: opts.extent, shadowMapSize: opts.shadowMapSize
+    }).then(function (built) {
+      built.update(0.24);   // one walk beat + the pool flicker, then the still
+      var pass = Mat.createOutlinePass(W3.outlineOptions({ tilt: opts.tilt, far: built.far }));
+      pass.render(renderer, built.scene, built.camera);
+      var snap = copy(glCanvas, 0, 0, STAGE.width, STAGE.height, 1);
+      pass.dispose();
+      if (opts.labels !== false) drawLabels(snap, desc.labels, built.preset);
+      return { canvas: snap, preset: built.preset, desc: desc };
+    });
+  }
+
+  // the 2D label post-pass (E21 / D54 look): a dark plate with a brass border
+  // ABOVE the art — page-local here; layer B paints it in the world overlay
+  function drawLabels(canvas, labels, preset) {
+    if (!labels || !labels.length) return canvas;
+    var ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    labels.forEach(function (l) {
+      if (!l.text) return;
+      var p = Pj.project([l.x, l.top, l.z], preset, STAGE);
+      ctx.font = "700 12px Georgia, 'Times New Roman', serif";
+      var tw = Math.ceil(ctx.measureText(l.text).width) + 14;
+      var bh = 17, gap = 5;
+      var bx = Math.round(p.x - tw / 2), by = Math.round(p.y - gap - bh);
+      ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
+      ctx.fillRect(bx, by, tw, bh);
+      ctx.strokeStyle = "#8a6d3b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 0.5, by + 0.5, tw - 1, bh - 1);
+      ctx.fillStyle = "#e7dcc5";
+      ctx.fillText(l.text, p.x, by + 12);
+    });
+    ctx.restore();
+    return canvas;
+  }
+
+  function heroSpec(id, rest) {
+    var o = { id: id || "kael", clip: "walk", at: 0.16, rotY: 0.35 };
+    for (var k in (rest || {})) o[k] = rest[k];
+    return o;
+  }
+  function dup(src) { return copy(src, 0, 0, STAGE.width, STAGE.height, 1); }
+
+  var row1, row2, row3, row4, row5, row6;
+  var main = null;   // the band-1 frame — its canvas feeds every ×3 crop below
+
+  // ---- band 6 · the first Blender prop batch (E35-L4 layer B, D140) ---------
+  // scripts/blender/<model>.py -> assets/models/<model>.glb -> .js (D125/D140).
+  // Each mesh is shown at 1x beside the placeholder box it replaces, from the
+  // real world3d.buildScene path (same lens · light rig · ink pass).
+  var PROP_MODELS = [
+    { model: "tree_oak", kind: "canopy", size: 0.70, height: 0.80, color: "mossDark",
+      meshScale: 1, rotY: 0.55, focus: [-0.70, 1.15, 0] },
+    { model: "rock_boulder", kind: "boulder", size: 0.52, height: 0.40, color: "stone",
+      meshScale: 1, rotY: 0.60, focus: [-0.70, 0.25, 0] },
+    { model: "pillar_stone", kind: "pillar", size: 0.42, height: 1.70, color: "stone",
+      meshScale: 1, rotY: 0.35, focus: [-0.70, 0.85, 0] }
+  ];
+  function modelStats(name) {
+    var MR = R3.ModelRegistry;
+    var e = MR && typeof MR.info === "function" ? MR.info(name) : null;
+    if (!e) return "";
+    return " · " + e.tris + " tris · slots " + (e.materials || []).join(" / ");
+  }
+  // a 7 x 5 meadow pad: the mesh at x -0.70 (left) and its placeholder box at +0.95
+  function propShowcase(spec) {
+    var cols = 7, rows = 5, tiles = [], tones = [Pal.COLORS.meadow, Pal.COLORS.meadowLight, Pal.COLORS.meadowDark];
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
+        tiles.push({
+          tx: tx, ty: ty, x: tx - (cols - 1) * 0.5, z: ty - (rows - 1) * 0.5,
+          glyph: ".", kind: "meadow", height: 0, color: tones[(tx * 3 + ty * 5) % 3]
+        });
+      }
+    }
+    return {
+      id: "prop_" + spec.model, name: spec.model, areaType: "overworld", theme: "overworld",
+      cols: cols, rows: rows, tile: 1, tilePx: 32, baseY: 0, stepped: false,
+      bounds: { minX: -3.5, maxX: 3.5, minZ: -2.5, maxZ: 2.5 },
+      tiles: tiles,
+      props: [
+        { kind: spec.kind, x: -0.70, y: 0, z: 0, size: spec.size, height: spec.height,
+          color: spec.color, model: spec.model, meshScale: spec.meshScale, rotY: spec.rotY },
+        { kind: spec.kind, x: 0.95, y: 0, z: 0, size: spec.size, height: spec.height, color: spec.color }
+      ],
+      lights: [], labels: [], hero: { tx: 3, ty: 2, x: 0, y: 0, z: 0 }
+    };
+  }
+
+  function bands() {
+    row1 = bandOf("1 · The overworld island — the locked 45° lens (D158 · D161 · D159)",
+      "<b>What this is:</b> the real <code>OVERWORLD_MAP</code> (28 × 16) built by <code>sceneWorld.js</code> and rendered by " +
+      "<code>world3d.js</code> through the locked world lens — yaw 0° (straight on), <b>45° down-tilt (D158)</b>, fov 30, distance 20 (never orbits). " +
+      "The frame is the game's own <b>960 × 460 stage at 1:1</b> (D142). The hero is the real Blender rig (<b>Kael</b>, the " +
+      "<code>walk</code> clip) at the world scale ×1.3 (D136) on the spawn tile below the Elcid Village gate. The ground is " +
+      "<b>height-stepped (D161)</b>: the ocean recesses 0.35 u, the highland pass steps up 0.30 u and the mountain ridges 0.90 u, so " +
+      "cliffs read as real faces the 1 px ink ring can hug. The three gates are the shipped PNGs as camera-facing cutouts " +
+      "(D129 / D139) with their own 2D light pools (V warm lanterns · D orange braziers · G cold wisps) and a blob shadow (D138). " +
+      "The dark canopy boxes and the tall-grass clumps are <b>placeholders</b> (D140 — the shipped meshes come from Blender scripts at " +
+      "L5). The top / bottom 12 % carry the <b>tilt-shift blur (D159)</b>; the labels are a 2D post-pass above the art (E21 / D54).");
+    row2 = bandOf("2 · The lens — D158: pitch 45° (locked) vs 52°, and side yaw 0° (locked) vs +30°",
+      "Same scene, same target, same light rig — only the lens moves. <b>1</b>: 45° pitch · yaw 0° (D158, the locked lens — straight on). " +
+      "<b>2</b>: the 52° <code>worldDiorama</code> the E35-L1 pass proposed. At 45° the cliffs, the woodland boxes, the gates and the hero " +
+      "show their front faces while the island still reads as a map (the 2D canvas sat at 73°). <b>3</b>: the old +30° yaw diagonal " +
+      "(replaced 2026-12-18 — it put the camera on the wrong side of the island); at yaw 0° the 28 × 16 grid reads square again.");
+    row3 = bandOf("3 · Height steps — D161: water sunk, plateaus stepped",
+      "<b>Left</b>: stepped — the locked look (water −0.35 u, highland pass +0.30 u, ridges +0.90 u, every tile a column from below). " +
+      "<b>Right</b>: the same map built with <code>{ steps: false }</code> — a flat plane, the 2D canvas's own reading. The two ×3 " +
+      "crops zoom on the shore where the bay meets the road and on the ridge line.");
+    row4 = bandOf("4 · Lights + tilt-shift — D159",
+      "<b>Left</b>: tilt-shift on, the locked look — the top / bottom 12 % blurred with one 8-tap disc over the inked frame; the sharp " +
+      "middle pays nothing. <b>Right</b>: tilt-shift off, every pixel sharp. The ×3 crop shows the Elcid Village gate: the two warm " +
+      "pools on the road, the cutout keeping its own baked outline (no ink ring — D139), the blob shadow lower-right (D138) and the " +
+      "ink ring hugging the road cliff.");
+    row5 = bandOf("5 · Instances — the world screen covers them too",
+      "The same builder on the real instance maps. <b>Elcid Village</b> (20 × 12, tile 40): the cobbled lane grid, the <code>#</code> " +
+      "walls as raised blocks, the inn as a placeholder box (D140 — its footprint matches the 6 × 3 building) with the two warm door " +
+      "pools, the oak tree and the fishing spots as the shipped prop PNGs (cutouts + blobs). <b>Sinistral Peak 1F</b> (dungeon " +
+      "theme): blue-slate flagstones, the six pillars as the <code>pillar_stone</code> Blender mesh with their orange brazier pools and the three Sinistral " +
+      "crystal veins as the shipped <code>node_crystal</code> cutouts with their cold glow.");
+    row6 = bandOf("6 · Prop meshes — the first Blender batch (D140 · D125)",
+      "<b>What this is:</b> the first three world props that are no longer placeholder boxes. Each one is authored by a headless Blender " +
+      "script (<code>scripts/blender/tree_oak.py</code> · <code>scripts/blender/rock_boulder.py</code> · <code>scripts/blender/pillar_stone.py</code>) into " +
+      "<code>assets/models/&lt;name&gt;.glb</code>, embedded as the <code>.js</code> this page loads (D125), and mounted by " +
+      "<code>world3d.buildScene</code> through <code>ModelRegistry.load</code>: cloned per prop, the grey slot materials swapped for the " +
+      "world palette (bark → grip · leaf → moss · leaf_dark → mossDark · rock → highland · rock_light → stone · stone → stone · " +
+      "stone_dark → stoneDark) and shadowed by a blob (D138). <b>Left</b>: the mesh. <b>Right</b>: the placeholder box it replaces — " +
+      "the D129 fallback a prop keeps when its mesh does not load. <code>sceneWorld.js</code> scatters the oak / boulders / pillars with " +
+      "a hashed <code>meshScale</code> + <code>rotY</code>; the grass tufts and the village inn stay placeholders for the next batch.");
+  }
+  var KAEL = heroSpec("kael", { rotY: 0.35 });
+
+  // ---- band 1 · the overworld frame + the whole island -----------------------
+  function step1() {
+    return shoot(OVERWORLD, { hero: KAEL }).then(function (f) {
+      main = f;
+      row1.appendChild(figure("new", "NEW · the overworld frame — 960×460 at 1×, the real pixels: 45° lens (D158), stepped ground (D161), gate cutouts + pools, tilt-shift (D159)", f.canvas));
+      return shoot(OVERWORLD, { lens: { distance: 44 }, extent: 26, shadowMapSize: 1024, labels: false });
+    }).then(function (g) {
+      row1.appendChild(figure("new", "the whole island — the same scene pulled back (distance 44, the same 45° lens) so all 28 × 16 tiles read", g.canvas));
+      row1.appendChild(figure("new", "×3 crop — the Elcid Village gate: the cutout, the two warm pools, the blob, the ink ring", crop(main.canvas, main.preset, [0, 0.9, 1.65], 3, 250, 190)));
+      row1.appendChild(figure("new", "×3 crop — the hero on the spawn road: the walk clip, ×1.3, a real cast shadow", crop(main.canvas, main.preset, [-0.5, 0.9, 0.5], 3, 240, 190)));
+    });
+  }
+
+  // ---- band 2 · the lens: 45° (locked) vs the old 52° + yaw 0° vs +30° --------
+  function step2() {
+    return shoot(OVERWORLD, { hero: KAEL, labels: false }).then(function (a) {
+      row2.appendChild(figure("new", "45° · yaw 0° — the locked lens (D158): straight on, the grid reads square", a.canvas));
+      return shoot(OVERWORLD, { preset: W3.lens(52), hero: KAEL, labels: false });
+    }).then(function (b) {
+      row2.appendChild(figure("new", "52° · yaw 0° — the E35-L1 pass-3 pitch 52 (replaced by D158)", b.canvas));
+      return shoot(OVERWORLD, { preset: W3.lens(45, { yawDeg: 30 }), hero: KAEL, labels: false });
+    }).then(function (c) {
+      row2.appendChild(figure("new", "45° · yaw +30° — the old diagonal side (replaced 2026-12-18: the wrong side of the island)", c.canvas));
+    });
+  }
+
+  // ---- band 3 · the height steps (D161) --------------------------------------
+  function step3() {
+    return shoot(OVERWORLD, { build: { steps: false }, hero: KAEL, labels: false }).then(function (flat) {
+      row3.appendChild(figure("new", "stepped — the locked look (D161)", dup(main.canvas)));
+      row3.appendChild(figure("new", "flat — { steps: false }: every tile at 0, the 2D canvas's own reading", flat.canvas));
+      row3.appendChild(figure("new", "×3 crop — the shore: the bay sits 0.35 u below the road", crop(main.canvas, main.preset, [2.5, 0.2, 2.5], 3, 250, 190)));
+      row3.appendChild(figure("new", "×3 crop — the ridge: highland pass (+0.30) → mountain plateau (+0.90)", crop(main.canvas, main.preset, [-7.0, 0.6, -6.35], 3, 250, 190)));
+    });
+  }
+
+  // ---- band 4 · tilt-shift on / off (D159) -----------------------------------
+  function step4() {
+    return shoot(OVERWORLD, { hero: KAEL, labels: false }).then(function (tilted) {
+      row4.appendChild(figure("new", "tilt-shift on — top / bottom 12 % (D159), the locked look", tilted.canvas));
+      return shoot(OVERWORLD, { hero: KAEL, tilt: false, labels: false });
+    }).then(function (sharp) {
+      row4.appendChild(figure("new", "tilt-shift off — every pixel sharp", sharp.canvas));
+      row4.appendChild(figure("new", "×3 crop — the Elcid Village gate: the two warm pools, the cutout's own outline (no ink ring), the blob shadow, the road cliff ink", crop(main.canvas, main.preset, [0, 0.9, 1.65], 3, 260, 200)));
+    });
+  }
+
+  // ---- band 5 · the instances ------------------------------------------------
+  function step5() {
+    var elcid = INST.instance_elcid, tower = INST.instance_tower;
+    return shoot(elcid, { lens: { distance: 24 }, shadowMapSize: 1024, hero: heroSpec("lyra", { clip: "idle", at: 0, rotY: 0 }) }).then(function (a) {
+      row5.appendChild(figure("new", "Elcid Village — 20 × 12 at distance 24: the lane grid, the wall blocks, the inn placeholder + its two door pools, the oak & fishing cutouts", a.canvas));
+      row5.appendChild(figure("new", "×3 crop — the inn door: the two warm pools on the cobbles", crop(a.canvas, a.preset, [1, 0.6, -3.0], 3, 250, 190)));
+      return shoot(tower, { lens: { distance: 26 }, shadowMapSize: 1024, hero: heroSpec("kael", { clip: "walk", at: 0.16, rotY: 0 }) });
+    }).then(function (b) {
+      row5.appendChild(figure("new", "Sinistral Peak 1F — the dungeon theme: flagstones, 6 pillar_stone meshes + brazier pools, 3 crystal-vein cutouts with their cold glow", b.canvas));
+    });
+  }
+
+  // ---- band 6 · the first Blender prop batch (D140) ---------------------------
+  function step6() {
+    return series(PROP_MODELS.map(function (spec) {
+      return function () {
+        return shoot(null, {
+          desc: propShowcase(spec),
+          lens: { distance: 8, target: [0, 0.80, 0] },
+          extent: 3.5, shadowMapSize: 1024, hero: false, labels: false
+        }).then(function (f) {
+          row6.appendChild(figure("new", spec.model + modelStats(spec.model) +
+            " — left: the Blender mesh (scripts/blender/" + spec.model + ".py → .glb → .js) at 1× · right: the placeholder box it replaces (D129 fallback)", f.canvas));
+          row6.appendChild(figure("new", "×4 crop — " + spec.model + ": the chunky flat-shaded parts in the tinted palette slots + its blob shadow",
+            crop(f.canvas, f.preset, spec.focus, 4, 130, 150)));
+        });
+      };
+    }));
+  }
+
+  // ---- load every picture first, then build the bands in order ----------------
+  loadWorldTextures().then(function () {
+    bands();
+    return series([step1, step2, step3, step4, step5, step6]);
+  }).then(function () {
+    if (status) status.textContent = "All frames built live with three.js r147 — refresh the page to re-render.";
+  }).catch(function (err) {
+    if (status) { status.className = "status err"; status.textContent = "Failed: " + (err && err.message ? err.message : err); }
+    if (window.console) console.error(err);
+  });
+})();
+</script>
+</body>
+</html>

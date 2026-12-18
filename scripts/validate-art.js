@@ -88,7 +88,11 @@ var FILES = [
   "src/render3d/billboards.js",
   // E35-L2 (D125): the embedded-model registry — pure base64 decode + the
   // lazy <script> loader; the generated assets/models/<name>.js registers here
-  "src/render3d/modelRegistry.js"
+  "src/render3d/modelRegistry.js",
+  // E35-L4 (D158 / D159 / D161): the pure world scene builder + the thin THREE
+  // world layer (headless-safe: THREE is only touched inside its functions)
+  "src/render3d/sceneWorld.js",
+  "src/render3d/world3d.js"
 ];
 FILES.forEach(function (f) {
   var code = fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -491,8 +495,10 @@ if (RDProj) {
     "projection: isPerspective / focalPx missing (D141)");
   ok(!RDProj.isPerspective(cb) && !RDProj.isPerspective(cw), "projection: the shipped battle / world presets must stay orthographic (D137)");
   // D145 / D146: the battle diorama sits BEHIND the hero line on the low shoulder
-  // lens (yaw -18 · pitch 17 · fov 38); the world diorama stays +30
-  [["battleDiorama", -18, 17, 38], ["worldDiorama", 30, 52, 30]].forEach(function (row) {
+  // lens (yaw -18 · pitch 17 · fov 38). D158 (2026-12-18): the world pitch is
+  // 45 (was 52) and, amended the same day, the world yaw is 0 (straight on;
+  // was +30).
+  [["battleDiorama", -18, 17, 38], ["worldDiorama", 0, 45, 30]].forEach(function (row) {
     var name = row[0], cam = RDProj.CAMERAS[name];
     ok(!!cam, "projection: the diorama preset " + name + " is missing (D141)");
     if (!cam) return;
@@ -676,6 +682,162 @@ if (e35inline) {
   ok(e35host.innerHTML.indexOf("failed to load") >= 0, "e35 page: the no-THREE fallback message did not render");
 }
 
+// ---- E35-L4 world style sheet: docs/samples/e35-world-style-sample.html ------
+var wpg = fs.readFileSync(path.join(ROOT, "docs", "samples", "e35-world-style-sample.html"), "utf8");
+["../../vendor/three.min.js", "../../src/render3d/palette.js", "../../src/render3d/projection.js",
+  "../../src/render3d/materials.js", "../../src/render3d/textures.js", "../../src/render3d/billboards.js",
+  "../../src/render3d/modelRegistry.js", "../../src/render3d/units.js", "../../src/render3d/sceneWorld.js",
+  "../../src/render3d/world3d.js", "../../src/data/worldMaps.js", "../../assets/models/hero_rig.js",
+  "../../assets/models/tree_oak.js", "../../assets/models/rock_boulder.js", "../../assets/models/pillar_stone.js"].forEach(function (s) {
+  ok(wpg.indexOf('src="' + s + '"') >= 0, "world page: missing script tag " + s);
+});
+ok(wpg.indexOf("spike only") >= 0 && wpg.indexOf("Layer B is wired") >= 0,
+  "world page: missing the spike-only (D89) / layer-B-wired notes");
+["tree_oak", "rock_boulder", "pillar_stone"].forEach(function (n) {
+  ok(wpg.indexOf("scripts/blender/" + n + ".py") >= 0,
+    "world page: band 6 must name the Blender mesh script scripts/blender/" + n + ".py (D140)");
+});
+ok(wpg.indexOf("TextureLoader") === -1, "world page: no TextureLoader usage (file:// safe)");
+ok(wpg.indexOf("BB.loadTexture") >= 0 && wpg.indexOf("SW.build") >= 0 && wpg.indexOf("W3.buildScene") >= 0,
+  "world page: the frames must call the real modules (sceneWorld.build / world3d.buildScene)");
+["D158", "D159", "D161"].forEach(function (d) {
+  ok(wpg.indexOf(d) >= 0, "world page: must name the answered decision " + d);
+});
+var wInline = wpg.match(/<script>([\s\S]*?)<\/script>/);
+ok(!!wInline, "world page: inline script not found");
+if (wInline) {
+  var wHost = { innerHTML: "", children: [], appendChild: function (c) { this.children.push(c); return c; } };
+  var wDoc = {
+    createElement: function (tag) {
+      var e = { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+        appendChild: function (c) { e.children.push(c); return c; } };
+      return e;
+    },
+    getElementById: function () { return wHost; }
+  };
+  var wThrew = null;
+  try {
+    vm.runInNewContext(wInline[1], { window: global.window, document: wDoc, console: console },
+      { filename: "e35-world-style-sample.html" });
+  } catch (e) { wThrew = e; }
+  ok(!wThrew, "world page threw without THREE: " + (wThrew && wThrew.message));
+  ok(wHost.innerHTML.indexOf("failed to load") >= 0, "world page: the no-THREE fallback message did not render");
+}
+
+// ---- E35-L4 (D158 / D159 / D161): the 3D world scene builder + the world page --
+var RDSW = RD.SceneWorld, RDW = RD.World3D;
+ok(!!RDSW && typeof RDSW.build === "function" && typeof RDSW.anchors === "function",
+  "sceneWorld: Render3D.SceneWorld did not load (E35-L4)");
+ok(!!RDW && typeof RDW.buildScene === "function" && typeof RDW.lens === "function" && typeof RDW.outlineOptions === "function",
+  "world3d: Render3D.World3D did not load (E35-L4)");
+if (RDSW && RDW) {
+  // the world builder reads the real maps + the hero tables (worldCanvas does
+  // the same in the page); load them here for the headless run
+  vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/data/heroes.js"), "utf8"), { filename: "src/data/heroes.js" });
+  vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/data/worldMaps.js"), "utf8"), { filename: "src/data/worldMaps.js" });
+  // D158 / D159: the world lens is 45° and the tilt-shift band is 12 %
+  ok(RDW.PITCH_DEG === 45, "world3d: D158 pins the world pitch at 45, got " + RDW.PITCH_DEG);
+  ok(RDProj.CAMERAS.worldDiorama.pitchDeg === 45, "projection: D158 moved worldDiorama from 52 to 45, got " + RDProj.CAMERAS.worldDiorama.pitchDeg);
+  var wl = RDW.lens();
+  ok(wl.pitchDeg === 45 && wl.yawDeg === 0 && wl.fovDeg === 30 && wl.distance === 20,
+    "world3d: lens() must clone the locked worldDiorama (45 / 0 / 30 / 20), got " + JSON.stringify(wl));
+  ok(RDW.lens(52).pitchDeg === 52 && RDW.lens(45, { yawDeg: 30 }).yawDeg === 30 && RDW.lens(45, { distance: 44 }).distance === 44,
+    "world3d: lens() overrides the pitch / yaw / distance for the A/B and the overview");
+  ok(RDProj.CAMERAS.worldDiorama.pitchDeg === 45 && RDProj.CAMERAS.worldDiorama.yawDeg === 0,
+    "world3d: lens() must never mutate the locked preset");
+  ok(RDW.TILT.top === 0.12 && RDW.TILT.bottom === 0.12 && RDW.TILT.radius > 0,
+    "world3d: D159 tilt-shift must be top / bottom 12 %, got " + JSON.stringify(RDW.TILT));
+  var oo = RDW.outlineOptions();
+  ok(oo.perspective === true && oo.tiltShift && oo.tiltShift.top === 0.12 && oo.tiltShift.bottom === 0.12,
+    "world3d: outlineOptions() must carry the D159 tilt-shift + perspective depth");
+  ok(RDW.outlineOptions({ tilt: false }).tiltShift === undefined, "world3d: tilt:false must drop the tilt-shift (the sharp A/B)");
+  var bo = RDW.blobOffsetFor();
+  var wbs = RDProj.basis(RDProj.CAMERAS.worldDiorama);
+  var boRight = bo.offsetX * wbs.right[0] + bo.offsetZ * wbs.right[2];
+  ok(boRight > 0.12 && Math.sqrt(bo.offsetX * bo.offsetX + bo.offsetZ * bo.offsetZ) > 0.15,
+    "world3d: blobOffsetFor must push the blob screen-right in the world lens's axes, got " + JSON.stringify(bo));
+  ok(RDW.heroIdentity("kael") === "id_hood",
+    "world3d: heroIdentity must read heroes.js (D128) — Kael is the hood, got " + RDW.heroIdentity("kael"));
+  ok(RDW.heroGear("kael").weapon === true && RDW.heroGear("kael").shield === true,
+    "world3d: heroGear must read heroes.js — Kael carries sword + shield");
+  var w3Threw = false;
+  try { RDW.buildScene({}); } catch (e) { w3Threw = true; }
+  ok(w3Threw, "world3d: buildScene without window.THREE must throw a clear error (headless path)");
+  var tiltSrc = fs.readFileSync(path.join(ROOT, "src/render3d/materials.js"), "utf8");
+  ok(tiltSrc.indexOf("uTop") >= 0 && tiltSrc.indexOf("TILT_FRAG") >= 0 && tiltSrc.indexOf("tiltShift") >= 0,
+    "materials: createOutlinePass must carry the D159 tilt-shift pass");
+}
+if (RDSW && RDW) {
+  // the real overworld map -> the scene description (D161 heights, gates, lights)
+  var owMap = RPG.Data.OVERWORLD_MAP;
+  var ow = RDSW.build(owMap);
+  ok(ow.tiles.length === owMap.cols * owMap.rows, "sceneWorld: one tile per grid cell, got " + ow.tiles.length);
+  ok(ow.baseY < -0.5, "sceneWorld: the terrain columns must start below the water (baseY), got " + ow.baseY);
+  var hs = {};
+  ow.tiles.forEach(function (t) { hs[t.kind] = t.height; });
+  ok(hs.water === -0.35, "sceneWorld/D161: water recessed 0.35 u, got " + hs.water);
+  ok(hs.highland === 0.3, "sceneWorld/D161: the highland pass plateau is +0.30 u, got " + hs.highland);
+  ok(hs.mountain === 0.9, "sceneWorld/D161: the mountain ridge is +0.90 u, got " + hs.mountain);
+  ok(hs.meadow === 0 && hs.road === 0 && hs.woods === 0 && hs.bridge === 0, "sceneWorld/D161: the walkable plains stay at 0");
+  var flat = RDSW.build(owMap, { steps: false });
+  ok(flat.tiles.every(function (t) { return t.height === 0; }), "sceneWorld: { steps: false } must flatten every tile");
+  ok(RDSW.heightAt(owMap, 0, 15) === -0.35 && RDSW.heightAt(owMap, 13, 8) === 0, "sceneWorld: heightAt reads the tile's level");
+  var gates = ow.props.filter(function (p) { return p.kind === "gate"; });
+  ok(gates.length === 3 && gates.map(function (g) { return g.glyph; }).sort().join("") === "DGV",
+    "sceneWorld: the 3 overworld gates (V · G · D) must be cutout props, got " + gates.map(function (g) { return g.glyph; }).join(""));
+  var vGate = gates.filter(function (g) { return g.glyph === "V"; })[0];
+  ok(Math.abs(vGate.x) < 1e-9 && Math.abs(vGate.z - 1.65) < 1e-9,
+    "sceneWorld: the Elcid gate sits at the map centre (x 0, z 1.65), got " + vGate.x + ", " + vGate.z);
+  ok(Math.abs(vGate.width - 2.0833) < 0.01 && Math.abs(vGate.height - 2) < 0.01,
+    "sceneWorld: gate V is 100 x 96 sprite px at K 1.5 / tile 32 = 2.08 x 2.0 u, got " + vGate.width + " x " + vGate.height);
+  ok(vGate.texture === "gate_village_0" && vGate.altTexture === "gate_village_1" && /gate_village_0\.png$/.test(vGate.url),
+    "sceneWorld: the gate cutout must carry both packed frames (D156), got " + vGate.texture + " / " + vGate.url);
+  ok(ow.props.filter(function (p) { return p.kind === "rift"; }).length === 1, "sceneWorld: the Phenomenon Gate (rift) is an anchor prop");
+  ok(ow.lights.length === 6, "sceneWorld: V x2 + D x2 + G x1 + the rift pool = 6 lights, got " + ow.lights.length);
+  ok(ow.labels.length === 4 && ow.labels[0].text === "Elcid Village", "sceneWorld: the 4 labels (3 gates + the rift) ride the props");
+  ok(ow.hero.tx === 13 && ow.hero.ty === 8 && ow.hero.y === 0,
+    "sceneWorld: the hero spawns at (13, 8) on the road, got " + JSON.stringify(ow.hero));
+  // the instances: the inn, its two door pools, the node + chest cutouts
+  var elc = RDSW.build(RPG.Data.INSTANCES.instance_elcid);
+  var inn = elc.props.filter(function (p) { return p.kind === "building"; })[0];
+  ok(!!inn && inn.width === 6 && inn.depth === 3, "sceneWorld: the inn placeholder matches the 6 x 3 building footprint");
+  var elcNodes = elc.props.filter(function (p) { return p.kind === "node"; });
+  ok(elcNodes.length === 3, "sceneWorld: Elcid's 3 node glyphs become cutout props, got " + elcNodes.length);
+  ok(elcNodes.every(function (p) { return /^node_/.test(p.texture); }), "sceneWorld: the node cutouts use the shipped node_* PNGs");
+  ok(elc.lights.length === 2 && elc.lights[0].color[0] === 245, "sceneWorld: the two warm door pools of the inn");
+  ok(elc.tiles.filter(function (t) { return t.kind === "wall"; }).length > 0 && elc.tiles[0].height === 0.6,
+    "sceneWorld: the instance walls are raised blocks (+0.6 u)");
+  var two = RDSW.build(RPG.Data.INSTANCES.instance_tower);
+  ok(two.theme === "dungeon" && two.tiles[0].kind === "dungeonWall" && two.tiles[0].height === 0.9,
+    "sceneWorld: the dungeon theme walls rise +0.9 u");
+  ok(two.lights.length === 9, "sceneWorld: 6 pillar braziers + 3 crystal veins = 9 dungeon pools, got " + two.lights.length);
+  var woodsDesc = RDSW.build(RPG.Data.INSTANCES.instance_woods, { openedChests: { chest_woods_west: true } });
+  var chests = woodsDesc.props.filter(function (p) { return p.kind === "chest"; });
+  ok(chests.length === 2 && chests[0].texture === "chest_open" && chests[1].texture === "chest_closed",
+    "sceneWorld: an opened chest takes chest_open, the other stays closed");
+  ok(/props\/node_oak\.png$/.test(elcNodes.filter(function (p) { return p.texture === "node_oak"; })[0].url),
+    "sceneWorld: the prop urls point at the shipped assets/sprites/props PNGs");
+  // E35-L4 layer B (D140): the first Blender prop batch is wired into the scene
+  var canopies = ow.props.filter(function (p) { return p.kind === "canopy"; });
+  ok(canopies.length > 0 && canopies.every(function (p) { return p.model === "tree_oak"; }),
+    "sceneWorld: every woodland canopy carries model tree_oak (D140), got " + canopies.length + " canopies");
+  ok(canopies.every(function (p) { return typeof p.meshScale === "number" && typeof p.rotY === "number" && typeof p.size === "number"; }),
+    "sceneWorld: a canopy keeps its placeholder size / height (D129 fallback) plus a hashed meshScale + rotY");
+  var boulders = ow.props.filter(function (p) { return p.kind === "boulder"; });
+  ok(boulders.length > 0 && boulders.every(function (p) { return p.model === "rock_boulder" && Math.abs(p.y - 0.3) < 1e-9; }),
+    "sceneWorld: boulders scatter on the highland plateau (+0.30 u) with model rock_boulder, got " + boulders.length);
+  var pillars = two.props.filter(function (p) { return p.kind === "pillar"; });
+  ok(pillars.length === 6 && pillars.every(function (p) { return p.model === "pillar_stone" && p.height === 1.7; }),
+    "sceneWorld: the 6 dungeon pillars carry model pillar_stone (height 1.7), got " + pillars.length);
+  ok(RDW.PROP_TINT_KEYS.bark === "grip" && RDW.PROP_TINT_KEYS.rock === "highland" && RDW.PROP_TINT_KEYS.stone_dark === "stoneDark",
+    "world3d: the prop mesh tint slots must map to palette entries");
+  ["tree_oak", "rock_boulder", "pillar_stone"].forEach(function (n) {
+    ok(fs.existsSync(path.join(ROOT, "assets", "models", n + ".glb")) && fs.existsSync(path.join(ROOT, "assets", "models", n + ".js")),
+      "models: assets/models/" + n + ".glb + .js must ship (D140 / D125)");
+    ok(fs.existsSync(path.join(ROOT, "scripts", "blender", n + ".py")),
+      "models: scripts/blender/" + n + ".py is missing (D140 — every mesh comes from a Blender script)");
+  });
+}
 console.log("Art samples (" + samples.length + "):");
 console.log(rows.join("\n"));
 console.log("Ink-outline passes: " + ink + "   canvases created: " + ALL.length);

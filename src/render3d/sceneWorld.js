@@ -1,0 +1,428 @@
+(function (RPG) {
+  RPG.Render3D = RPG.Render3D || {};
+
+  // =========================================================================
+  // RENDER3D · SCENE WORLD (E35-L4, D121 · D158 · D161) — map data → a scene
+  // description. PURE: no THREE, no DOM, plain objects + numbers, so Node
+  // (smoke-test · validate-art) runs the exact same build the renderer does.
+  //
+  // Input: a map object from src/data/worldMaps.js (OVERWORLD_MAP or one of
+  // RPG.Data.INSTANCES) — `grid` glyphs, `portals[]`, `objects[]`, `buildings[]`
+  // and `spawn`. Output:
+  //
+  //   {
+  //     id, name, areaType ("overworld" | "instance"), theme,
+  //     cols, rows, tile: 1, tilePx (the 2D px per tile — sizes the PNGs),
+  //     baseY (the floor every terrain column starts from),
+  //     bounds { minX, maxX, minZ, maxZ },
+  //     tiles:  [{ tx, ty, x, z, glyph, kind, height, color }],
+  //     props:  [{ kind, x, z, y, ... }]   gates · nodes · chests · rift ·
+  //             canopy (model tree_oak) · boulder (model rock_boulder) ·
+  //             pillar (model pillar_stone) · the placeholders that stay
+  //             (tuft · building). Every model prop ALSO carries the
+  //             placeholder `size` / `height` / `color` as the D129 fallback,
+  //             plus a deterministic `meshScale` · `rotY`.
+  //     lights: [{ x, z, y, radius, color: [r, g, b], intensity }],
+  //     labels: [{ text, x, z, top, kind, glyph }],
+  //     hero:   { tx, ty, x, y, z }
+  //   }
+  //
+  // 1 tile = 1 unit, origin at the feet, +Y up (bible §14.1). Row 0 is the
+  // BACK row (-Z), column 0 the LEFT one, and the grid is centred on the
+  // origin — the same `tileCenter` maths as Projection.
+  //
+  // D161 height steps (world units, the plains top = 0):
+  //   water `~`        -0.35  (recessed 0.3–0.4 u — cliff ledges + shore line)
+  //   highland `s`     +0.30  (the first plateau)
+  //   mountain `^`     +0.90  (the ridge; `T` dense canopy rides it too)
+  //   instance `#`     +0.60  (wall / fence / hedge; the dungeon wall +0.90)
+  // `build(map, { steps: false })` returns the FLAT map (every tile at 0) — the
+  // A/B the style sheet shows beside the stepped terrain.
+  //
+  // The lights are the 2D pass's own pools (worldCanvas.js:849–855 the gates,
+  // :887 the pillars, :901 the crystal veins, :956–957 the village doors), px →
+  // units at the map's own `tileSize`; the rift gate's cold pool is the L4
+  // proposal (it has no 2D art — its `kind: "rift"` portal draws nothing in 2D).
+  // =========================================================================
+
+  var SW = RPG.Render3D.SceneWorld = RPG.Render3D.SceneWorld || {};
+
+  var BASE_Y = -1.2;   // every terrain column starts here, so cliffs have a face
+  var TILE = 1;        // 1 tile = 1 unit (bible §14.1)
+
+  var STEP = Object.freeze({
+    WATER: -0.35,        // D161: recessed 0.3–0.4 u below the plains
+    PLAIN: 0,
+    HIGHLAND: 0.30,
+    RIDGE: 0.90,
+    WALL: 0.60,
+    DUNGEON_WALL: 0.90
+  });
+
+  // gate art sizes (sprite px) — LandmarkSprites.SIZES is the source when it is
+  // loaded; the literal table is the same numbers (landmarkSprites.js) so this
+  // module also runs on its own (smoke-test sandbox).
+  var GATE_FILES = { V: "gate_village", G: "gate_woods", D: "gate_peak" };
+  var GATE_SIZES = {
+    V: { w: 100, h: 96, ax: 50, ay: 68 },
+    G: { w: 104, h: 88, ax: 52, ay: 62 },
+    D: { w: 104, h: 80, ax: 52, ay: 56 }
+  };
+  var GATE_K = 1.5;   // sprite px per old sc unit (D90)
+  // instance node + chest props (spriteAssets.js PROP_SIZE / PROP_K / NODE_PROPS)
+  var NODE_FILES = { O: "node_oak", C: "node_copper", X: "node_crystal", F: "node_fishing" };
+  var PROP_SIZE = { w: 64, h: 72 };
+  var PROP_K = 1.5;
+
+  // kind → Palette.COLORS key (the world ramp added for E35-L4)
+  var COLOR_KEY = {
+    water: "water", meadow: "meadow", turf: "woodsTurf", road: "road",
+    tallgrass: "tallGrass", woods: "woodsFloor", highland: "highland",
+    mountain: "mountain", bridge: "bridge", canopy: "woodsFloor",
+    lane: "lane", timberBridge: "timberBridge", dungeonFloor: "dungeonFloor",
+    dungeonWall: "dungeonWall", wall: "stoneDark"
+  };
+
+  function pal() {
+    var P = RPG.Render3D.Palette;
+    if (!P || !P.COLORS) throw new Error("Render3D.SceneWorld needs Render3D.Palette (load palette.js first)");
+    return P;
+  }
+
+  // deterministic 0..1 noise (no Math.random — the scene must be reproducible)
+  function hash(tx, ty, seed) {
+    var n = Math.sin(tx * 127.1 + ty * 311.7 + seed * 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
+  // --- glyph → kind / height / colour ---------------------------------------
+  function kindOf(glyph, areaType, theme) {
+    if (areaType === "overworld") {
+      if (glyph === "~") return "water";
+      if (glyph === "d") return "road";
+      if (glyph === "g") return "tallgrass";
+      if (glyph === "w") return "woods";
+      if (glyph === "s") return "highland";
+      if (glyph === "^") return "mountain";
+      if (glyph === "=") return "bridge";
+      if (glyph === "T") return "canopy";
+      return "meadow";   // . and the V / G / D gate tiles (the gate art covers them)
+    }
+    if (glyph === "~") return "water";
+    if (theme === "dungeon") return glyph === "#" ? "dungeonWall" : "dungeonFloor";
+    if (glyph === "#") return "wall";
+    if (glyph === "," || glyph === "E") return "lane";
+    if (glyph === "=") return "timberBridge";
+    return theme === "woods" ? "turf" : "meadow";   // . f H P O C X F + anything else
+  }
+
+  function heightOf(glyph, areaType, theme) {
+    var k = kindOf(glyph, areaType, theme);
+    if (k === "water") return STEP.WATER;
+    if (k === "highland") return STEP.HIGHLAND;
+    if (k === "mountain" || k === "canopy") return STEP.RIDGE;
+    if (k === "wall") return STEP.WALL;
+    if (k === "dungeonWall") return STEP.DUNGEON_WALL;
+    return STEP.PLAIN;
+  }
+
+  // the colour key of one tile (water picks its depth by its neighbours, and
+  // the plains get the 2D's 3-tone speckle: meadowLight / meadow / meadowDark)
+  function colorKeyOf(tile, tileAt) {
+    if (tile.kind === "water") {
+      var near4 = tileAt(tile.tx - 1, tile.ty) !== "~" || tileAt(tile.tx + 1, tile.ty) !== "~" ||
+        tileAt(tile.tx, tile.ty - 1) !== "~" || tileAt(tile.tx, tile.ty + 1) !== "~";
+      if (near4) return "waterShallow";
+      var nearDiag = tileAt(tile.tx - 1, tile.ty - 1) !== "~" || tileAt(tile.tx + 1, tile.ty - 1) !== "~" ||
+        tileAt(tile.tx - 1, tile.ty + 1) !== "~" || tileAt(tile.tx + 1, tile.ty + 1) !== "~";
+      return nearDiag ? "water" : "waterDeep";
+    }
+    if (tile.kind === "meadow") {
+      var v = hash(tile.tx, tile.ty, 1);
+      return v > 0.66 ? "meadowLight" : v > 0.33 ? "meadow" : "meadowDark";
+    }
+    if (tile.kind === "wall") return tile.theme === "woods" ? "mossDark" : "stoneDark";
+    return COLOR_KEY[tile.kind] || "meadow";
+  }
+
+  // --- grid helpers ---------------------------------------------------------
+  function worldX(u, cols) { return u - (cols - 1) * 0.5; }   // u = a tile-centre coordinate
+  function worldZ(v, rows) { return v - (rows - 1) * 0.5; }
+
+  function gridAt(map, areaType) {
+    var fallback = areaType === "overworld" ? "~" : "#";
+    return function (tx, ty) {
+      if (ty < 0 || ty >= map.rows || tx < 0 || tx >= map.cols) return fallback;
+      var row = map.grid[ty];
+      return row ? row.charAt(tx) : fallback;
+    };
+  }
+
+  function areaOf(map, opts) {
+    return (opts && opts.areaType) || (map.kind === "overworld" ? "overworld" : "instance");
+  }
+  function themeOf(map, areaType) {
+    return map.theme || (areaType === "overworld" ? "overworld" : "village");
+  }
+
+  // the ground height a unit stands on (layer B: the hero follows this)
+  function heightAt(map, tx, ty, opts) {
+    var o = opts || {};
+    var areaType = areaOf(map, o), theme = themeOf(map, areaType);
+    if (o.steps === false) return STEP.PLAIN;
+    return heightOf(gridAt(map, areaType)(tx, ty), areaType, theme);
+  }
+
+  // --- the PNG helpers (SpriteAssets when loaded, the same literals otherwise)
+  function spriteAssets() { return RPG.Render && RPG.Render.SpriteAssets ? RPG.Render.SpriteAssets : null; }
+
+  function gateName(glyph) {
+    var SA = spriteAssets();
+    return SA && SA.GATES && SA.GATES[glyph] ? SA.GATES[glyph] : GATE_FILES[glyph];
+  }
+  function gateUrl(glyph, frame) {
+    var SA = spriteAssets();
+    if (SA && SA.gateUrl) return SA.gateUrl(glyph, frame);
+    var f = gateName(glyph);
+    return f ? "assets/sprites/entrances/" + f + "_" + (frame ? 1 : 0) + ".png" : null;
+  }
+  function gateSize(glyph) {
+    var LS = RPG.Render && RPG.Render.LandmarkSprites;
+    if (LS && LS.SIZES && LS.SIZES[glyph] && LS.K) return { s: LS.SIZES[glyph], k: LS.K };
+    return { s: GATE_SIZES[glyph], k: GATE_K };
+  }
+  function nodeName(glyph) {
+    var SA = spriteAssets();
+    return SA && SA.NODE_PROPS && SA.NODE_PROPS[glyph] ? SA.NODE_PROPS[glyph] : NODE_FILES[glyph];
+  }
+  function propUrl(name) {
+    var SA = spriteAssets();
+    if (SA && SA.propUrl) return SA.propUrl(name);
+    return name ? "assets/sprites/props/" + name + ".png" : null;
+  }
+  function propK() {
+    var SA = spriteAssets();
+    return SA && SA.PROP_K ? SA.PROP_K : PROP_K;
+  }
+  function propSize() {
+    var SA = spriteAssets();
+    return SA && SA.PROP_SIZE ? SA.PROP_SIZE : PROP_SIZE;
+  }
+  // --- the scene ------------------------------------------------------------
+  function build(map, opts) {
+    if (!map || !map.grid) throw new Error("Render3D.SceneWorld.build needs a map with a grid");
+    var P = pal();
+    var o = opts || {};
+    var areaType = areaOf(map, o);
+    var theme = themeOf(map, areaType);
+    var cols = map.cols, rows = map.rows;
+    var tilePx = map.tileSize || 32;          // 2D px per tile — only converts the PNG art sizes
+    var steps = o.steps !== false;            // D161 on (false = the flat A/B)
+    var tileAt = gridAt(map, areaType);
+    var opened = o.openedChests || {};
+
+    var tiles = [];
+    var byCell = {};                          // "tx,ty" -> tile (props sit on it)
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
+        var glyph = tileAt(tx, ty);
+        var kind = kindOf(glyph, areaType, theme);
+        var t = {
+          tx: tx, ty: ty,
+          x: worldX(tx, cols), z: worldZ(ty, rows),
+          glyph: glyph, kind: kind, theme: theme,
+          height: steps ? heightOf(glyph, areaType, theme) : STEP.PLAIN
+        };
+        t.color = P.COLORS[colorKeyOf(t, tileAt)] || P.COLORS.meadow;
+        delete t.theme;
+        tiles.push(t);
+        byCell[tx + "," + ty] = t;
+      }
+    }
+
+    function heightAtTile(tx, ty) {
+      var t = byCell[tx + "," + ty];
+      return t ? t.height : STEP.PLAIN;
+    }
+    function groundOf(portal) {
+      var h = STEP.PLAIN;
+      for (var dy = 0; dy < (portal.h || 1); dy++) {
+        for (var dx = 0; dx < (portal.w || 1); dx++) {
+          h = Math.max(h, heightAtTile((portal.tx | 0) + dx, (portal.ty | 0) + dy));
+        }
+      }
+      return h;
+    }
+
+    var props = [], lights = [], labels = [];
+
+    // --- the overworld portals: 3 gates (PNG cutouts) + the rift (light only)
+    (map.portals || []).forEach(function (prt) {
+      var gx = worldX((prt.tx | 0) + ((prt.w || 1) - 1) * 0.5, cols);
+      var gz = worldZ((prt.ty | 0) + (prt.h || 1) * 0.65 - 0.5, rows);
+      var gy = groundOf(prt);
+      function rel(dxPx, dyPx, radiusPx, color, intensity) {
+        lights.push({ x: gx + dxPx / tilePx, z: gz + dyPx / tilePx, y: gy,
+          radius: radiusPx / tilePx, color: color, intensity: intensity });
+      }
+      var pg = prt.tileChar;
+      if (pg && GATE_SIZES[pg]) {
+        var gs = gateSize(pg), s = gs.s, k = gs.k;
+        var gw = s.w / k / tilePx, gh = s.h / k / tilePx;
+        props.push({
+          kind: "gate", glyph: pg, tx: prt.tx, ty: prt.ty,
+          x: gx, y: gy, z: gz, width: gw, height: gh,
+          texture: gateName(pg) + "_0", url: gateUrl(pg, 0),
+          altTexture: gateName(pg) + "_1", altUrl: gateUrl(pg, 1),
+          label: prt.label || null, portal: prt
+        });
+        labels.push({ text: prt.label || "", x: gx, z: gz, top: gy + gh, kind: "gate", glyph: pg });
+        // the 2D pass's own lantern / brazier / wisp pools (worldCanvas.js:848–856)
+        if (pg === "V") {
+          rel(-10, -4, 74, [245, 172, 72], 0.36);
+          rel(12, -2, 66, [245, 165, 65], 0.32);
+        } else if (pg === "D") {
+          rel(-18, 0, 64, [249, 115, 22], 0.45);
+          rel(18, 0, 64, [249, 115, 22], 0.45);
+        } else if (pg === "G") {
+          rel(0, -6, 72, [96, 185, 210], 0.28);
+        }
+      } else if (prt.kind === "rift") {
+        // E3 layer B's Phenomenon Gate — no 2D art yet (worldCanvas draws
+        // nothing): the L4 proposal is a cold pool + a plate, no mesh
+        props.push({ kind: "rift", x: gx, y: gy, z: gz, width: (prt.w || 1) * TILE, height: 1.2,
+          label: prt.label || null, portal: prt });
+        lights.push({ x: gx, z: gz, y: gy, radius: 2.4, color: [96, 185, 210], intensity: 0.34 });
+        labels.push({ text: prt.label || "", x: gx, z: gz, top: gy + 1.2, kind: "rift", glyph: "" });
+      }
+    });
+    // --- the overworld's props (E35-L4 layer B): the woodland canopy on `w`
+    // and the highland boulders on `s` carry a Blender mesh (D140:
+    // assets/models/<model>.js, loaded by world3d.js through ModelRegistry),
+    // with the code-built placeholder box kept as the D129 fallback (size /
+    // height / color); the tall-grass tufts on `g` are still placeholders only
+    if (areaType === "overworld") {
+      tiles.forEach(function (t) {
+        if (t.kind === "woods") {
+          props.push({
+            kind: "canopy", tx: t.tx, ty: t.ty,
+            x: t.x + (hash(t.tx, t.ty, 5) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 6) - 0.5) * 0.3,
+            y: t.height, size: 0.58 + hash(t.tx, t.ty, 7) * 0.24,
+            height: 0.55 + hash(t.tx, t.ty, 8) * 0.32, color: "mossDark",
+            model: "tree_oak",
+            meshScale: 0.78 + hash(t.tx, t.ty, 7) * 0.30,
+            rotY: hash(t.tx, t.ty, 9) * Math.PI * 2
+          });
+        } else if (t.kind === "highland" && hash(t.tx, t.ty, 41) > 0.84) {
+          // a sparse, deterministic scatter of boulders on the first plateau
+          props.push({
+            kind: "boulder", tx: t.tx, ty: t.ty,
+            x: t.x + (hash(t.tx, t.ty, 42) - 0.5) * 0.5, z: t.z + (hash(t.tx, t.ty, 43) - 0.5) * 0.5,
+            y: t.height, size: 0.42 + hash(t.tx, t.ty, 44) * 0.22,
+            height: 0.30 + hash(t.tx, t.ty, 45) * 0.18, color: "stone",
+            model: "rock_boulder",
+            meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
+            rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
+          });
+        } else if (t.kind === "tallgrass") {
+          for (var i = 0; i < 2; i++) {
+            props.push({
+              kind: "tuft", x: t.x + (hash(t.tx, t.ty, 11 + i) - 0.5) * 0.56,
+              z: t.z + (hash(t.tx, t.ty, 21 + i) - 0.5) * 0.56, y: t.height,
+              size: 0.12, height: 0.16 + hash(t.tx, t.ty, 31 + i) * 0.1, color: "tallGrass"
+            });
+          }
+        }
+      });
+    }
+
+    // --- the instances: nodes (PNG cutouts), chests, pillars, the village inn
+    if (areaType !== "overworld") {
+      var size = propSize(), k2 = propK();
+      var pw = size.w / k2 / tilePx, ph = size.h / k2 / tilePx;
+      tiles.forEach(function (t) {
+        if (t.glyph === "O" || t.glyph === "C" || t.glyph === "X" || t.glyph === "F") {
+          var name = nodeName(t.glyph);
+          props.push({
+            kind: "node", glyph: t.glyph, tx: t.tx, ty: t.ty,
+            x: t.x, y: t.height, z: t.z + 0.28,          // the 2D anchor is 78 % down the tile
+            width: pw, height: ph, texture: name, url: propUrl(name)
+          });
+          if (t.glyph === "X") {
+            lights.push({ x: t.x, z: t.z + 0.28, y: t.height, radius: 68 / tilePx,
+              color: [96, 175, 235], intensity: 0.26 });
+          }
+        } else if (t.glyph === "P") {
+          props.push({ kind: "pillar", tx: t.tx, ty: t.ty, x: t.x, z: t.z, y: t.height,
+            size: 0.42, height: 1.7, color: "stone", model: "pillar_stone",
+            meshScale: 1, rotY: hash(t.tx, t.ty, 13) * Math.PI * 2 });
+          lights.push({ x: t.x, z: t.z - 4 / tilePx, y: t.height, radius: 115 / tilePx,
+            color: [249, 128, 36], intensity: 0.44 });
+        }
+      });
+      (map.objects || []).forEach(function (obj) {
+        if (!obj || obj.kind !== "chest") return;
+        var cname = opened[obj.id] ? "chest_open" : "chest_closed";
+        props.push({
+          kind: "chest", id: obj.id, tx: obj.tx, ty: obj.ty,
+          x: worldX(obj.tx, cols), y: heightAtTile(obj.tx, obj.ty), z: worldZ(obj.ty, rows) + 0.25,
+          width: pw, height: ph, texture: cname, url: propUrl(cname), opened: !!opened[obj.id]
+        });
+      });
+      (map.buildings || []).forEach(function (b) {
+        var bw = b.w || 1, bh = b.h || 1;
+        var bx = worldX((b.tx | 0) + (bw - 1) * 0.5, cols);
+        var bz = worldZ((b.ty | 0) + (bh - 1) * 0.5, rows);
+        props.push({ kind: "building", x: bx, z: bz, y: STEP.PLAIN, width: bw, depth: bh,
+          height: 1.5, color: "stoneDark", roof: "crimson", sign: b.sign || null, building: b });
+        var doorX = worldX((b.doorTx === undefined ? b.tx : b.doorTx) + 0.5, cols);
+        var doorZ = worldZ((b.doorTy === undefined ? (b.ty | 0) + bh : b.doorTy) + 0.5, rows);
+        [-28, 28].forEach(function (dx) {
+          lights.push({ x: doorX + dx / tilePx, z: doorZ, y: STEP.PLAIN, radius: 110 / tilePx,
+            color: [245, 175, 72], intensity: 0.42 });
+        });
+      });
+    }
+
+    // --- the hero's spawn spot (the level the rig stands on)
+    var sp = o.hero || map.spawn || { tx: 0, ty: 0 };
+    var htx = sp.tx | 0, hty = sp.ty | 0;
+    var hero = {
+      tx: htx, ty: hty, x: worldX(htx, cols), y: heightAtTile(htx, hty), z: worldZ(hty, rows)
+    };
+
+    return {
+      id: map.id || "", name: map.name || "",
+      areaType: areaType, theme: theme,
+      cols: cols, rows: rows, tile: TILE, tilePx: tilePx,
+      baseY: BASE_Y, stepped: steps,
+      bounds: {
+        minX: -(cols - 1) * 0.5 - 0.5, maxX: (cols - 1) * 0.5 + 0.5,
+        minZ: -(rows - 1) * 0.5 - 0.5, maxZ: (rows - 1) * 0.5 + 0.5
+      },
+      tiles: tiles,
+      props: props,
+      lights: lights,
+      labels: labels,
+      hero: hero
+    };
+  }
+
+  // the gates + rift anchors on their own (layer B's label plates / portal hit
+  // rects, and the smoke test): the same numbers `build` computed
+  function anchors(map, opts) {
+    return build(map, opts).props.filter(function (p) { return p.kind === "gate" || p.kind === "rift"; });
+  }
+
+  SW.BASE_Y = BASE_Y;
+  SW.TILE = TILE;
+  SW.STEP = STEP;
+  SW.PROP_SIZE = PROP_SIZE;
+  SW.PROP_K = PROP_K;
+  SW.kindOf = kindOf;
+  SW.heightOf = heightOf;
+  SW.heightAt = heightAt;
+  SW.worldX = worldX;
+  SW.worldZ = worldZ;
+  SW.build = build;
+  SW.anchors = anchors;
+})((window.RPG = window.RPG || {}));

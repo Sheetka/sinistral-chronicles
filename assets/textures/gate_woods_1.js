@@ -1,0 +1,19 @@
+// GENERATED FILE — do not edit by hand (E35-L3, D156).
+// Source: assets/sprites/entrances/gate_woods_1.png (2046 bytes, 104x88 px)
+// Rebuild: node scripts/embed-textures.js
+// Over file:// an <img> cannot become a WebGL texture: the bytes ride as base64,
+// TextureStore injects this file as a classic <script> and hands the plain
+// Image path a data: URL — no fetch(), no server, still opens by double-click.
+(function (RPG) {
+  RPG.Render3D = RPG.Render3D || {};
+  var R = RPG.Render3D.TextureStore = RPG.Render3D.TextureStore || {};
+  var entry = {
+    name: "gate_woods_1",
+    source: "assets/sprites/entrances/gate_woods_1.png",
+    bytes: 2046,
+    width: 104, height: 88,
+    data: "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"
+  };
+  if (typeof R.register === "function") R.register("gate_woods_1", entry);
+  else (R.__pending = R.__pending || []).push(["gate_woods_1", entry]);
+})((window.RPG = window.RPG || {}));

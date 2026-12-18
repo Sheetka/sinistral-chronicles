@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 7,
+    patch: 8,
     stage: "alpha",
     build: "001",
-    codename: "The Canonical Clock",
-    tag: "v0.8.7-alpha.001",
-    label: "v0.8.7-alpha.001 (Alpha)"
+    codename: "First Growth",
+    tag: "v0.8.8-alpha.001",
+    label: "v0.8.8-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

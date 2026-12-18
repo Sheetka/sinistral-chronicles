@@ -44,6 +44,26 @@
     mossDark: "#253022",
     stone: "#5b6472",
     stoneDark: "#333b47",
+    // world — the overworld / instance turf ramp (E35-L4 / D161). Every hex is
+    // the 2D ground painter's own colour (worldCanvas.js:394 · 414–418 · 451 ·
+    // 463 · 507–508 · 549 · 574 · 597), so the 3D ground reads as the same map.
+    meadow: "#2d3b2d",
+    meadowLight: "#334232",
+    meadowDark: "#283529",
+    tallGrass: "#344631",
+    woodsFloor: "#1a251f",
+    woodsTurf: "#243227",
+    highland: "#3d444d",
+    mountain: "#262d38",
+    road: "#4b4946",
+    bridge: "#4d5561",
+    lane: "#3d4a5c",
+    timberBridge: "#4b382a",
+    waterShallow: "#1e374b",
+    water: "#162b40",
+    waterDeep: "#102035",
+    dungeonFloor: "#2b3441",
+    dungeonWall: "#171c24",
     // steel / sword
     blade: "#c3ccd8",
     grip: "#4a3423"

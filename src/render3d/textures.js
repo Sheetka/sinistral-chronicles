@@ -85,6 +85,8 @@
     (SA.MONSTER_BACKS || []).forEach(function (k) { out[k + "_back"] = true; });
     var bd = SA.BACKDROPS || {};
     Object.keys(bd).forEach(function (theme) { out[bd[theme]] = true; });
+    // E35-L4: the world pass's pictures — the 3 gates (2 frames) + the 6 props
+    (typeof SA.worldTextures === "function" ? SA.worldTextures() : []).forEach(function (e) { out[e.name] = true; });
     return out;
   }
 

@@ -2846,6 +2846,20 @@ accepted.
   then the shipped PNG is a cutout.
 - **Props / nodes / chests / gates:** the shipped PNG stays a cutout until a mesh exists; a prop
   mesh's origin is its ground-contact point.
+- **Shipped prop meshes (E35-L4 layer B, `v0.8.8-alpha.001` "First Growth", D140):**
+
+  | model | Blender script | tris (budget) | tint slots | size (u) | where it spawns |
+  |---|---|---|---|---|---|
+  | `tree_oak` | `scripts/blender/tree_oak.py` | 140 (300) | `bark` · `leaf` · `leaf_dark` | 1.6 w × 2.5 h | every overworld `w` woods tile — the canopy prop in `sceneWorld.js`, hashed `meshScale` 0.78–1.08 · `rotY` |
+  | `rock_boulder` | `scripts/blender/rock_boulder.py` | 80 (150) | `rock` · `rock_light` | 0.9 w × 0.5 h | a sparse deterministic scatter on the overworld `s` highland tiles (+0.30 u), `meshScale` 0.70–1.05 |
+  | `pillar_stone` | `scripts/blender/pillar_stone.py` | 132 (200) | `stone` · `stone_dark` | 0.52 w × 1.70 h | the six `P` pillars of Sinistral Peak 1F (`instance_tower`), `rotY` hashed |
+
+  Every one: origin at the ground contact, +Z up in Blender (→ +Y up in the glTF), flat-shaded
+  chunky parts, neutral grey slot materials tinted in code by `world3d.js` `PROP_TINT_KEYS`
+  (`bark → grip` · `leaf → moss` · `leaf_dark → mossDark` · `rock → highland` · `rock_light → stone` ·
+  `stone → stone` · `stone_dark → stoneDark`), a blob shadow (D138), and the D129 placeholder box
+  kept as the fallback when the mesh does not load. Still placeholders: the grass tufts (`g`) and
+  the village inn.
 
 ### 14.6 Export + convert (D124 / D125)
 

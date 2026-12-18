@@ -1,0 +1,404 @@
+(function (RPG) {
+  RPG.Render3D = RPG.Render3D || {};
+
+  // =========================================================================
+  // RENDER3D · WORLD (E35-L4, D121 · D158 · D159 · D161) — the 3D world scene.
+  //
+  // Thin THREE layer over the PURE scene description (src/render3d/sceneWorld.js):
+  // it turns one `SceneWorld.build()` result into a live three.js scene + the
+  // locked world lens. Layer A was the style sheet; **layer B is wired** behind
+  // the world renderer (`world3dRenderer.js`) — the D158 45° lens, the D159
+  // tilt-shift band, the D161 stepped ground. `hero: false` skips the single
+  // style-sheet rig so the renderer can spawn every party / NPC / monster rig.
+  //
+  //  - lens(pitchDeg, { yawDeg, distance, target, fovDeg })  a clone of the
+  //    locked `worldDiorama` preset (yaw 0 straight on · fov 30 · distance 20 ·
+  //    target [0, 0.4, 0]); D158 pins the pitch at **45°** and the yaw at
+  //    **0°** (amended 2026-12-18). The lens never orbits (D141).
+  //  - outlineOptions({ width, height, tilt })  the ink-pass options the world
+  //    frame uses: perspective depth (the lens is perspective), the world NEAR /
+  //    FAR, plus the D159 tilt-shift (top / bottom 12 %, radius 4 texels). Pass
+  //    `tilt: false` for the sharp A/B.
+  //  - buildScene(desc, { preset, lens, hero, textures, extent, shadowMapSize,
+  //    width, height }) -> Promise<{ scene, camera, preset, hero, desc,
+  //    update(dt) }>
+  //      · ground  — one shared unit box per tile, a column from `baseY` up to
+  //        the tile's height: water sinks, highlands and ridges step, cliffs
+  //        show their faces (D161), all through the 6-step toon material;
+  //      · props   — gates / nodes / chests are the shipped PNG as a
+  //        camera-facing cutout (D129 / D139) + a blob shadow (D138);
+  //        canopies (`tree_oak`), boulders (`rock_boulder`) and pillars
+  //        (`pillar_stone`) are the Blender meshes of scripts/blender/*.py
+  //        (D140) loaded through ModelRegistry, tinted to the world palette
+  //        and shadowed by a blob; grass tufts + the village inn are still
+  //        code-built PLACEHOLDER boxes, and a prop whose mesh failed to
+  //        load keeps its placeholder box as the D129 fallback;
+  //      · lights  — the 2D pass's own warm / cold pools as additive ground
+  //        decals (canvas radial gradient, no PNG), flickering together;
+  //      · hero    — the scripted rig (units.js) tinted per hero (D126), at
+  //        the D136 / D137 world scale ×1.3, on the level of its spawn tile.
+  //
+  // Headless-safe: THREE is only touched INSIDE the functions, so Node can
+  // require this file (smoke-test / validate-art) without a browser.
+  // =========================================================================
+
+  var PITCH_DEG = 45;                       // D158 (2026-12-18)
+  var TILT = Object.freeze({ top: 0.12, bottom: 0.12, radius: 4 });   // D159
+  var LIGHT_BASE_YAW = 0;                   // the rig is authored for a yaw-0 camera
+  var BLOB_FALLBACK = { x: 0.16, z: 0.11 }; // Materials.BLOB_OFFSET
+
+  // the Blender prop meshes' tint slots (D140 · bible §14.5): slot name in the
+  // GLB -> Palette.COLORS key. The mesh scripts ship neutral grey materials;
+  // these are the world's own tones (the plateau / moss / stone ramps).
+  var PROP_TINT_KEYS = Object.freeze({
+    bark: "grip", leaf: "moss", leaf_dark: "mossDark",
+    rock: "highland", rock_light: "stone",
+    stone: "stone", stone_dark: "stoneDark"
+  });
+  function propTintFor(Pal) {
+    var t = {};
+    for (var slot in PROP_TINT_KEYS) t[slot] = Pal.COLORS[PROP_TINT_KEYS[slot]];
+    return t;
+  }
+  // the blob-shadow radius per prop kind, at meshScale 1 (D138)
+  var PROP_BLOB = Object.freeze({ canopy: 0.52, boulder: 0.34, pillar: 0.30 });
+
+  function three() {
+    if (typeof window === "undefined" || !window.THREE) {
+      throw new Error("Render3D.World3D needs window.THREE (vendor/three.min.js r147)");
+    }
+    return window.THREE;
+  }
+
+  function clonePreset(p) {
+    var o = {};
+    for (var k in p) o[k] = p[k];
+    o.target = (p.target || [0, 0, 0]).slice();
+    return o;
+  }
+
+  // the world lens: the locked worldDiorama preset, pitch 45 · yaw 0 (D158),
+  // with an optional distance / target override (the style sheet's wide island
+  // view) and an optional yaw override (the sheet's side A/B)
+  function lens(pitchDeg, o) {
+    var Pj = RPG.Render3D.Projection;
+    var p = clonePreset(Pj.CAMERAS.worldDiorama);
+    if (typeof pitchDeg === "number") p.pitchDeg = pitchDeg;
+    if (o && typeof o.yawDeg === "number") p.yawDeg = o.yawDeg;
+    if (o && typeof o.distance === "number") p.distance = o.distance;
+    if (o && o.target) p.target = o.target.slice();
+    if (o && typeof o.fovDeg === "number") p.fovDeg = o.fovDeg;
+    return p;
+  }
+
+  // the camera for a preset (perspective when it has a fovDeg, ortho otherwise);
+  // `far` widens the far plane for a pulled-back lens (the island overview)
+  function makeCamera(preset, width, height, far) {
+    var T = three(), Pj = RPG.Render3D.Projection;
+    var cam;
+    if (Pj.isPerspective(preset)) {
+      cam = new T.PerspectiveCamera(preset.fovDeg, width / height, Pj.NEAR, far || Pj.FAR);
+    } else {
+      var b = Pj.orthoBounds(preset, { width: width, height: height });
+      cam = new T.OrthographicCamera(b.left, b.right, b.top, b.bottom, b.near, far || b.far);
+    }
+    var pos = Pj.cameraPosition(preset);
+    cam.position.set(pos[0], pos[1], pos[2]);
+    cam.lookAt(preset.target[0], preset.target[1], preset.target[2]);
+    return cam;
+  }
+
+  // the ink pass the world frame uses: perspective + the D159 tilt-shift bands
+  function outlineOptions(o) {
+    var Pj = RPG.Render3D.Projection;
+    var s = o || {};
+    var res = {
+      width: s.width || Pj.STAGE.width,
+      height: s.height || Pj.STAGE.height,
+      perspective: true, near: Pj.NEAR, far: s.far || Pj.FAR
+    };
+    if (s.tilt !== false) {
+      res.tiltShift = s.tiltShift || { top: TILT.top, bottom: TILT.bottom, radius: TILT.radius };
+    }
+    return res;
+  }
+  // the camera's up axis projected on the ground (screen-up for a floor unit)
+  function groundUp(bs) {
+    var x = bs.up[0], z = bs.up[2];
+    var len = Math.sqrt(x * x + z * z) || 1;
+    return [x / len, 0, z / len];
+  }
+
+  // D138 / D145: the blob shadow sits lower-right ON SCREEN whatever the lens
+  // yaw — Materials.BLOB_OFFSET expressed in the lens's own axes
+  function blobOffsetFor(cam) {
+    var Pj = RPG.Render3D.Projection;
+    var Mat = RPG.Render3D.Materials;
+    var bs = Pj.basis(cam || Pj.CAMERAS.worldDiorama);
+    var gu = groundUp(bs);
+    var ox = (Mat && Mat.BLOB_OFFSET && Mat.BLOB_OFFSET.x) || BLOB_FALLBACK.x;
+    var oy = (Mat && Mat.BLOB_OFFSET && Mat.BLOB_OFFSET.z) || BLOB_FALLBACK.z;
+    return { offsetX: bs.right[0] * ox - gu[0] * oy, offsetZ: bs.right[2] * ox - gu[2] * oy };
+  }
+
+  // the D128 identity piece + weapon / shield flags, read off heroes.js (same
+  // rules as battle3d.js so a hero looks the same on both screens)
+  function heroDefOf(heroId) {
+    var H = (RPG.Data && RPG.Data.HEROES) || {};
+    return heroId && H[heroId] ? H[heroId] : null;
+  }
+  function heroIdentity(heroId) {
+    var def = heroDefOf(heroId) || {};
+    if (def.palette && def.palette.hood) return "id_hood";
+    if (def.archetype === "staff_mage" || def.archetype === "archer") return "id_hair_long";
+    if (def.archetype === "spear_knight") return "id_horned";
+    if (def.archetype === "heavy_blade") return "id_helm";
+    return "id_hair_short";
+  }
+  function heroGear(heroId) {
+    var a = (heroDefOf(heroId) || {}).archetype;
+    return {
+      weapon: a !== "staff_mage" && a !== "archer",
+      shield: a === "sword_shield" || a === "spear_knight"
+    };
+  }
+
+  // the soft radial glow a light pool draws with — a code-made CanvasTexture
+  // (no PNG: the D156 picture route stays untouched, nothing to pack)
+  var glowCache = null;
+  function glowTexture(T) {
+    if (glowCache) return glowCache;
+    if (typeof document === "undefined" || !document.createElement) return null;
+    var c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    var ctx = c.getContext("2d");
+    var g = ctx.createRadialGradient(32, 32, 1, 32, 32, 32);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.45, "rgba(255,255,255,0.35)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    var tex = new T.CanvasTexture(c);
+    tex.magFilter = T.LinearFilter;
+    tex.minFilter = T.LinearFilter;
+    tex.generateMipmaps = false;
+    glowCache = tex;
+    return tex;
+  }
+  // --- the scene ------------------------------------------------------------
+  function buildScene(desc, opts) {
+    var T = three();
+    var Pj = RPG.Render3D.Projection, Mat = RPG.Render3D.Materials, Pal = RPG.Render3D.Palette;
+    var SW = RPG.Render3D.SceneWorld, BB = RPG.Render3D.Billboards, Units = RPG.Render3D.Units;
+    if (!Pj || !Mat || !Pal || !SW || !BB || !Units) {
+      throw new Error("render3d modules missing (palette · projection · materials · billboards · units · sceneWorld)");
+    }
+    var o = opts || {};
+    var preset = o.preset || lens(PITCH_DEG, o.lens);
+    var width = o.width || Pj.STAGE.width, height = o.height || Pj.STAGE.height;
+    var scene = new T.Scene();
+    scene.background = new T.Color(Pal.COLORS.slate);
+    // the far plane follows the lens: the default distance 20 needs ~46 u, a
+    // pulled-back overview lens needs its own distance + the map's half depth
+    var far = o.far || Math.max(Pj.FAR, (preset.distance || 20) + 26);
+    var camera = makeCamera(preset, width, height, far);
+    var textures = o.textures || {};
+    var mats = {};
+    function surf(hex) {
+      if (!mats[hex]) mats[hex] = Mat.makeToonMaterial({ color: hex });
+      return mats[hex];
+    }
+
+    // the 3-light rig (D143): the key stays screen-top-left whatever the yaw (D145)
+    scene.add(Mat.makeLightRig({
+      target: preset.target, extent: o.extent || 18,
+      shadowMapSize: o.shadowMapSize || 2048,
+      yawDeg: preset.yawDeg - LIGHT_BASE_YAW
+    }));
+
+    // 1) the ground — one shared unit box per tile, a column from baseY to the
+    // tile's own height (D161: water sunk, plateaus stepped, cliffs get a face)
+    var ground = new T.Group();
+    ground.name = "Ground";
+    var box = new T.BoxGeometry(1, 1, 1);
+    var baseY = desc.baseY === undefined ? SW.BASE_Y : desc.baseY;
+    desc.tiles.forEach(function (t) {
+      var span = Math.max(0.01, t.height - baseY);
+      var m = new T.Mesh(box, surf(t.color));
+      m.scale.set(1, span, 1);
+      m.position.set(t.x, baseY + span * 0.5, t.z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      ground.add(m);
+    });
+    scene.add(ground);
+
+    // 2) the props — PNG cutouts (D129 / D139) + their blob (D138), and the
+    // code-built placeholder boxes (D140 stand-ins, style sheet only)
+    var propGroup = new T.Group();
+    propGroup.name = "Props";
+    var blobs = new T.Group();
+    blobs.name = "Blobs";
+    var bo = blobOffsetFor(preset);
+    function placeholder(p, sx, sy, sz, hex) {
+      var m = new T.Mesh(box, surf(hex));
+      m.scale.set(sx, sy, sz);
+      m.position.set(p.x, (p.y || 0) + sy * 0.5, p.z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      propGroup.add(m);
+      return m;
+    }
+    // D129 fallback: the placeholder box of a prop whose mesh did not arrive
+    function modelPlaceholder(p) {
+      var fallback = p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone;
+      placeholder(p, p.size, p.height, p.size, Pal.COLORS[p.color] || fallback);
+    }
+    // the Blender prop meshes (E35-L4 layer B, D140): every prop with a `model`
+    // is mounted once ModelRegistry.load() resolves; a failed load keeps its
+    // placeholder box (D129 — never a hole in the scene, never a throw)
+    var MR = RPG.Render3D.ModelRegistry;
+    if (!MR || typeof MR.load !== "function") MR = null;
+    var modelProps = [];
+    var propTint = propTintFor(Pal);
+    desc.props.forEach(function (p) {
+      if (p.kind === "gate" || p.kind === "node" || p.kind === "chest") {
+        var tex = textures[p.texture];
+        if (!tex) return;   // no texture loaded: the caller's plain-Image path may still fill it
+        var cut = BB.makeCutout(tex, { width: p.width, height: p.height });
+        cut.position.set(p.x, p.y + p.height * 0.5, p.z);
+        BB.faceCamera(cut, camera);
+        propGroup.add(cut);
+        blobs.add(Mat.makeBlobShadow({
+          radius: p.width * 0.42, x: p.x, y: p.y + 0.012, z: p.z,
+          offsetX: bo.offsetX, offsetZ: bo.offsetZ
+        }));
+      } else if (p.kind === "canopy" || p.kind === "tuft" || p.kind === "boulder" || p.kind === "pillar") {
+        if (p.model && MR) modelProps.push(p);   // a Blender mesh — mounted below
+        else placeholder(p, p.size, p.height, p.size,
+          Pal.COLORS[p.color] || (p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone));
+      } else if (p.kind === "building") {
+        placeholder(p, p.width, p.height, p.depth, Pal.COLORS[p.color] || Pal.COLORS.stoneDark);
+        if (p.roof) {
+          var roof = new T.Mesh(box, surf(Pal.COLORS[p.roof] || Pal.COLORS.crimson));
+          roof.scale.set(p.width + 0.3, 0.45, p.depth + 0.3);
+          roof.position.set(p.x, (p.y || 0) + p.height + 0.225, p.z);
+          roof.castShadow = true;
+          propGroup.add(roof);
+        }
+      }
+      // "rift": the cold pool light below is the marker this pass (art / mesh = L5)
+    });
+    scene.add(propGroup);
+    scene.add(blobs);
+
+    // 2b) the Blender prop meshes (D140): one ModelRegistry.load per distinct
+    // model, a clone per prop (shared geometry — flagged `userData.registry`
+    // so the renderer's dispose pass leaves the registry's buffers alone), the
+    // grey slots swapped for the world's tinted toon materials (Units.applyTint)
+    // and a blob shadow (D138). A rejected load = the D129 placeholder box.
+    var modelsDone = Promise.resolve();
+    if (MR && modelProps.length) {
+      var wanted = [];
+      modelProps.forEach(function (p) { if (wanted.indexOf(p.model) < 0) wanted.push(p.model); });
+      modelsDone = Promise.all(wanted.map(function (name) {
+        return MR.load(name).then(function (gltf) { return gltf; }, function () { return null; });
+      })).then(function (list) {
+        var byName = {};
+        wanted.forEach(function (name, i) { byName[name] = list[i]; });
+        modelProps.forEach(function (p) {
+          var gltf = byName[p.model];
+          if (!gltf || !gltf.root) { modelPlaceholder(p); return; }
+          var root = gltf.root.clone(true);
+          root.traverse(function (o) {
+            if (o.isMesh) o.userData.registry = true;   // geometry belongs to the registry
+          });
+          Units.applyTint(root, propTint, { castShadow: true, receiveShadow: true });
+          var s = typeof p.meshScale === "number" ? p.meshScale : 1;
+          root.scale.setScalar(s);
+          root.rotation.y = typeof p.rotY === "number" ? p.rotY : 0;
+          root.position.set(p.x, p.y || 0, p.z);
+          propGroup.add(root);
+          blobs.add(Mat.makeBlobShadow({
+            radius: (PROP_BLOB[p.kind] || 0.4) * s, x: p.x, y: (p.y || 0) + 0.012, z: p.z,
+            offsetX: bo.offsetX, offsetZ: bo.offsetZ
+          }));
+        });
+      });
+    }
+
+    // 3) the light pools — the 2D pass's additive pools as ground decals; the
+    // D159 tilt-shift (outlineOptions) blurs only the far / near bands
+    var glow = glowTexture(T);
+    var pools = [];
+    desc.lights.forEach(function (L, i) {
+      if (!glow) return;
+      var col = new T.Color(L.color[0] / 255, L.color[1] / 255, L.color[2] / 255);
+      var mat = new T.MeshBasicMaterial({
+        map: glow, color: col, transparent: true, opacity: L.intensity,
+        blending: T.AdditiveBlending, depthWrite: false
+      });
+      var pool = new T.Mesh(new T.PlaneGeometry(L.radius * 2, L.radius * 2), mat);
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(L.x, (L.y || 0) + 0.03 + i * 0.002, L.z);
+      pool.userData.noInk = true;
+      pool.userData.baseIntensity = L.intensity;
+      pool.renderOrder = 2;
+      pools.push(pool);
+      scene.add(pool);
+    });
+
+    // 4) the hero — the scripted rig (units.js) at the world scale (D136 / D137).
+    //    `hero: false` (E35-L4 layer B) = the world renderer spawns its own
+    //    party rigs on the actor layer, so no static hero is built here.
+    var hs = o.hero === false ? null : (o.hero || {});
+    var heroId = (hs && hs.id) || "kael";
+    var heroDef = hs ? heroDefOf(heroId) : null;
+    var heroPromise = heroDef
+      ? Units.makeHero(heroDef, {
+          identity: heroIdentity(heroId), gear: heroGear(heroId), castShadow: true
+        })
+      : Promise.resolve(null);
+
+    return Promise.all([heroPromise, modelsDone]).then(function (res) {
+      var hero = res[0];
+      var at = desc.hero || { x: 0, y: 0, z: 0 };
+      if (hero) {
+        hero.root.position.set(at.x + (hs.dx || 0), at.y, at.z + (hs.dz || 0));
+        hero.root.rotation.y = typeof hs.rotY === "number" ? hs.rotY : 0;
+        hero.root.scale.setScalar(Pj.WORLD_HERO_SCALE);
+        hero.play(hs.clip || "walk", { at: hs.at || 0 });
+        scene.add(hero.root);
+      }
+      var time = 0;
+      return {
+        scene: scene, camera: camera, preset: preset, hero: hero, desc: desc, far: far,
+        // the flicker of the 2D pools (worldCanvas.js:2123) + the clip clock
+        update: function (dt) {
+          time += dt || 0;
+          if (hero) hero.update(dt || 0);
+          for (var i = 0; i < pools.length; i++) {
+            var flick = 0.92 + Math.sin(time * 7.5 + i * 2.1) * 0.08;
+            pools[i].material.opacity = pools[i].userData.baseIntensity * flick;
+          }
+        }
+      };
+    });
+  }
+
+  RPG.Render3D.World3D = {
+    PITCH_DEG: PITCH_DEG,
+    TILT: TILT,
+    LIGHT_BASE_YAW: LIGHT_BASE_YAW,
+    PROP_TINT_KEYS: PROP_TINT_KEYS,
+    PROP_BLOB: PROP_BLOB,
+    propTintFor: propTintFor,
+    lens: lens,
+    outlineOptions: outlineOptions,
+    blobOffsetFor: blobOffsetFor,
+    heroIdentity: heroIdentity,
+    heroGear: heroGear,
+    glowTexture: glowTexture,
+    buildScene: buildScene
+  };
+})((window.RPG = window.RPG || {}));

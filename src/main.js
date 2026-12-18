@@ -16,7 +16,9 @@
     this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false, phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.defaultPhenomenon) ? RPG.Engine.RunState.defaultPhenomenon() : null, idleSync: null };
 
     this.mode = "world"; // "world" (Overworld + Instances) | "battle" (Manual Combat)
-    this.renderMode = "diorama"; // "diorama" (SNES World / 2.5D Diorama Battle) | "debug" (Clean Flat Grid)
+    // E35-L4 (D130): each screen flips to 3D ONCE — there is no in-game 2D/3D render-mode
+    // switch any more (the Dev Tools "Debug Flat" toy is gone). The Base renderers still
+    // answer setRenderMode for the smoke test; the 3D renderers ignore it.
 
     this.world = new RPG.Engine.TileWorldEngine(this.partyState);
     // E8 — the world engine reads/writes this exact object for live harvests.
@@ -54,7 +56,13 @@
     this.battleRenderer = (RPG.Render3D && RPG.Render3D.Battle3D)
       ? RPG.Render3D.Battle3D.create(canvas)
       : new RPG.Render.BattleCanvasRenderer(canvas);
-    this.worldRenderer = new RPG.Render.TileWorldCanvasRenderer(canvas);
+    // E35-L4 layer B (D121 / D130): the 3D world renderer drops in for the 2D world canvas the
+    // same way — it extends TileWorldCanvasRenderer, so every caller keeps the same contract;
+    // the 2D overlays (tap ring, name plates, toasts, weather, dialogue, transition) still draw
+    // over the blitted 3D frame. Without WebGL / three.js it flips itself back to the 2D pass.
+    this.worldRenderer = (RPG.Render3D && RPG.Render3D.World3DRenderer)
+      ? RPG.Render3D.World3DRenderer.create(canvas)
+      : new RPG.Render.TileWorldCanvasRenderer(canvas);
     this.renderer = this.battleRenderer;
 
     // E20b: HiDPI backing store for the shared 960 x 460 stage (D48/D69). The battle
@@ -105,13 +113,6 @@
       if (rect && rect.width > 0) cssW = rect.width;
     }
     return cs.apply(this.canvas, 960, 460, undefined, cssW || undefined);
-  };
-
-  GameApp.prototype.toggleRenderMode = function () {
-    this.renderMode = this.renderMode === "diorama" ? "debug" : "diorama";
-    this.battleRenderer.setRenderMode(this.renderMode);
-    this.worldRenderer.setRenderMode(this.renderMode);
-    this.ui.renderAll();
   };
 
   // --- Game mode (E10a, dev-only switch) --------------------------------------

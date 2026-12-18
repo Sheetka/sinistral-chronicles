@@ -414,7 +414,7 @@
       "tint, not the body (D126).");
     row3 = bandOf("3 · World — pick A (the shipped lock) or B (the diorama)",
       "<b>A · the shipped lock (D136 · D137):</b> 55° down-tilt, strictly orthographic, yaw 0, hero ×1.3 — the camera the world was signed " +
-      "off on. <b>B · the diorama proposal (D141):</b> about the same tilt (52°) but yawed 30° with a perspective lens (fov 30°) — tiles " +
+      "off on. <b>B · the diorama proposal (D141):</b> about the same tilt (45° since D158) but yawed 30° with a perspective lens (fov 30°) — tiles " +
       "recede, the props stand in front of and behind the hero, and the slab reads as a table-top diorama. Both frames: 22 × 13 tiles of " +
       "1 unit, the hero 2.015 u tall, the same palette and the same ink pass. <b>Your pick decides E35-L4.</b> The reference beside them " +
       "is the shipped 48×60 down-facing PNG at 4×.");
@@ -488,7 +488,7 @@
       // The diorama and 2D PNG are kept as additional visual references but
       // are not part of the band that the validator checks.
       return shot("worldDiorama", opts).then(function (b) {
-        row3.appendChild(figure("new", "B · the diorama proposal (D141) — yaw 30°, 52° tilt, perspective fov 30° — pick me if you like depth", b.canvas));
+        row3.appendChild(figure("new", "B · the diorama proposal (D141) — yaw 30°, 45° tilt (D158), perspective fov 30° — pick me if you like depth", b.canvas));
         row3.appendChild(png("2D · dir_hero_kael_down_0.png 48×60 at 4× — the shipped world hero for scale", DOWN_PNG, 4));
       });
     });

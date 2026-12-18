@@ -104,6 +104,22 @@
     return file ? BASE + "backdrops/" + file + ".png" : null;
   }
 
+  // E35-L4 (D156 route): the pictures the 3D WORLD pass draws — the 3 overworld
+  // gates (both flicker frames) + the 6 instance props (the 4 gathering nodes
+  // and the 2 chest states). Same embedded-base64 packing as the battle set,
+  // derived from the tables above so the pack set can never drift.
+  function worldTextures() {
+    var out = [];
+    Object.keys(GATES).sort().forEach(function (glyph) {
+      out.push({ name: GATES[glyph] + "_0", png: gateUrl(glyph, 0) });
+      out.push({ name: GATES[glyph] + "_1", png: gateUrl(glyph, 1) });
+    });
+    PROP_FILES.slice().sort().forEach(function (name) {
+      out.push({ name: name, png: propUrl(name) });
+    });
+    return out;
+  }
+
   // --- async image cache (same contract as sprites.js getOverrideImage) -----
   var images = {};
 
@@ -193,6 +209,7 @@
     chestPropUrl: chestPropUrl,
     iconUrl: iconUrl,
     backdropUrl: backdropUrl,
+    worldTextures: worldTextures,
     image: image,
     gateImage: gateImage,
     exitImage: exitImage,

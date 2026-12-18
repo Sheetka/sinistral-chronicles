@@ -49,15 +49,20 @@
   // D146 ("Over the Shoulder"): the BATTLE lens drops to a low, tight shoulder
   // view — yaw -18 (still behind the hero line, D145), pitch 17, fov 38,
   // distance 16, target [1.80, 0.19, 0.68] — so the party reads big in the near
-  // foreground (bottom-left) and the foe line recedes to the far top-right; the
-  // world diorama stays +30. Measured on the real slots (battle3d.js, STAGE
+  // foreground (bottom-left) and the foe line recedes to the far top-right.
+  // D158 (answered 2026-12-18): the world diorama's pitch drops 52 -> **45**
+  // so cliffs, buildings, trees and heroes read as true 2.5D (E35-L4), and
+  // (amended 2026-12-18, user review of the layer-A sheet) its yaw turns
+  // 30 -> **0** — straight on, left-right symmetric, the most map-like: the
+  // +30 diagonal read as the wrong side of the island. Measured on the real
+  // slots (battle3d.js, STAGE
   // 960 x 460): heroes ~91 px tall with feet at y 342, centroid x ~370; foes
   // 44-50 px tall at y 170-190; every hero view-forward dot 0.89-0.96.
   var CAMERAS = Object.freeze({
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
     battleDiorama: Object.freeze({ yawDeg: -18, pitchDeg: 17, fovDeg: 38, distance: 16, target: Object.freeze([1.8, 0.19, 0.68]) }),
-    worldDiorama: Object.freeze({ yawDeg: 30, pitchDeg: 52, fovDeg: 30, distance: 20, target: Object.freeze([0, 0.4, 0]) })
+    worldDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 45, fovDeg: 30, distance: 20, target: Object.freeze([0, 0.4, 0]) })
   });
 
   // Is this preset a perspective lens? (a `fovDeg` field makes it one)

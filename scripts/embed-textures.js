@@ -13,8 +13,9 @@
 // registers its PNG bytes as base64 with RPG.Render3D.TextureStore.
 //
 // The picture list is DERIVED from src/render/spriteAssets.js (MONSTER_KEYS +
-// MONSTER_BACKS backs + the 3 BACKDROPS) — the one source of truth the game
-// also reads, so the pack set can never drift from the sprites on disk.
+// MONSTER_BACKS backs + the 3 BACKDROPS + E35-L4's worldTextures(): the 3 gates
+// x 2 frames + the 6 instance props) — the one source of truth the game also
+// reads, so the pack set can never drift from the sprites on disk.
 //
 // The plain-Image path stays as the fallback (a dev server / http://): a name
 // that is not packed simply resolves to null and the caller loads the PNG.
@@ -45,6 +46,11 @@ function manifest() {
   });
   Object.keys(SA.BACKDROPS || {}).sort().forEach(function (theme) {
     list.push({ name: SA.BACKDROPS[theme], png: SA.backdropUrl(theme) }); // the arena plate
+  });
+  // E35-L4: the world pass — the 3 overworld gates (2 frames each) + the 6
+  // instance props (nodes O/C/X/F + the 2 chest states), same D156 route
+  (typeof SA.worldTextures === "function" ? SA.worldTextures() : []).forEach(function (e) {
+    list.push({ name: e.name, png: e.png });
   });
   return list;
 }

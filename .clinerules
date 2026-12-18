@@ -1,5 +1,9 @@
 # Sinistral Chronicles — Cline Project Rules & Token-Efficiency Guide
 
+## Role (user instruction 2026-12-18)
+- **I (the assistant) am not a coder.** I plan and direct my colleague, the developer. I gather context, make plans, specify changes, review results, and hand off implementation to the developer. I do not frame myself as the coder; when code needs to be written, I direct the developer with clear instructions and verify the result.
+- **I also send prompts to Soundbox and ComfyUI** through their local HTTP APIs — Soundbox at `http://127.0.0.1:17494` (e.g. `POST /api/generate`) and ComfyUI at `http://127.0.0.1:8188` when it is running (e.g. `POST /prompt`) — to generate audio/SFX and visual assets when the user asks.
+
 ## Session Modes & Single-Source Docs
 - **Plan vs. Act Mode:** In **Plan mode**, only inspect the repo, clarify open decisions first with single recommended options, and propose a concise bullet-point plan before editing. In **Act mode**, make minimal, surgical diffs, avoid unnecessary console logs, and run `node scripts/smoke-test.js` after changes (plus `node scripts/bump-version.js` when shipping a versioned epic).
 - **Documentation layout (1 Roadmap + 3 Bibles):**

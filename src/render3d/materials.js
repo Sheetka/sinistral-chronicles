@@ -43,6 +43,10 @@
   //      depth buffer is linearised to WORLD distance first, so the same
   //      threshold works for the ortho cameras AND the diorama perspective
   //      lens (D141).
+  //      `tiltShift: { top, bottom, radius }` (D159, E35-L4) adds the world
+  //      screen's tilt-shift DOF blur — an optional second pass that blurs the
+  //      top / bottom bands (uv fractions) and leaves the sharp middle alone.
+  //      Omitted = the unchanged battle pipeline (battle3d never passes it).
   // =========================================================================
 
   // Top-left-front light, the 2D art's rule (E29: "light top-left ~45 deg").
@@ -320,6 +324,34 @@
     "}"
   ].join("\n");
 
+  // D159 (E35-L4): the tilt-shift DOF blur — an optional second pass over the
+  // inked frame. The top / bottom bands (uv fractions) are blurred with an
+  // 8-tap + centre disc; the sharp middle pays for ONE colour fetch (the `if`
+  // skips every tap when band == 0). World screen only — the battle pass never
+  // passes `tiltShift`, so its pipeline is unchanged.
+  var TILT_FRAG = [
+    "uniform sampler2D tColor;",
+    "uniform vec2 uTexel;",
+    "uniform float uTop;",      // top band height as a uv fraction (0 = off)
+    "uniform float uBottom;",   // bottom band height (0 = off)
+    "uniform float uRadius;",   // blur radius in render-target texels
+    "varying vec2 vUv;",
+    "vec3 tap(float x, float y) { return texture2D(tColor, vUv + vec2(x, y) * uTexel * uRadius).rgb; }",
+    "void main() {",
+    "  vec3 c = texture2D(tColor, vUv).rgb;",
+    "  float band = 0.0;",
+    "  if (uTop > 0.0) band = max(band, smoothstep(1.0 - uTop, 1.0, vUv.y));",
+    "  if (uBottom > 0.0) band = max(band, 1.0 - smoothstep(0.0, uBottom, vUv.y));",
+    "  if (band > 0.0) {",
+    "    vec3 s = c * 0.2",
+    "      + (tap(-1.0, 0.0) + tap(1.0, 0.0) + tap(0.0, -1.0) + tap(0.0, 1.0)) * 0.15",
+    "      + (tap(-0.7, -0.7) + tap(0.7, -0.7) + tap(-0.7, 0.7) + tap(0.7, 0.7)) * 0.05;",
+    "    c = mix(c, s, band);",
+    "  }",
+    "  gl_FragColor = vec4(c, 1.0);",
+    "}"
+  ].join("\n");
+
   // `sampleScale` (D145): when the scene is rendered at N x the logical stage
   // (the battle renderer's GL_SCALE), the second difference must still step ONE
   // LOGICAL pixel — N device texels — or the ink ring reads thinner and picks
@@ -372,25 +404,67 @@
     quadScene.add(quad);
     var quadCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
+    // D159: the optional tilt-shift pass (world screen only) — the ink quad
+    // renders into rt2, then the tilt quad blits rt2 to the canvas
+    var tilt = o.tiltShift && ((o.tiltShift.top || 0) > 0 || (o.tiltShift.bottom || 0) > 0) ? o.tiltShift : null;
+    var rt2 = null, tiltScene = null, tiltMat = null, tiltQuad = null;
+    if (tilt) {
+      rt2 = new T.WebGLRenderTarget(w, h, {
+        minFilter: T.NearestFilter, magFilter: T.NearestFilter,
+        format: T.RGBAFormat, type: T.UnsignedByteType,
+        depthBuffer: false, stencilBuffer: false
+      });
+      rt2.texture.generateMipmaps = false;
+      tiltMat = new T.ShaderMaterial({
+        uniforms: {
+          tColor: { value: rt.texture },
+          uTexel: { value: new T.Vector2(1 / w, 1 / h) },
+          uTop: { value: tilt.top || 0 },
+          uBottom: { value: tilt.bottom || 0 },
+          uRadius: { value: tilt.radius || 4 }
+        },
+        vertexShader: QUAD_VERT,
+        fragmentShader: TILT_FRAG,
+        depthTest: false,
+        depthWrite: false
+      });
+      tiltQuad = new T.Mesh(new T.PlaneGeometry(2, 2), tiltMat);
+      tiltQuad.frustumCulled = false;
+      tiltScene = new T.Scene();
+      tiltScene.add(tiltQuad);
+    }
+
     return {
       target: rt,
       depthTexture: depthTex,
       scene: quadScene,
       camera: quadCamera,
       material: material,
-      // scene -> render target -> ink quad -> canvas
+      tiltShift: !!tilt,
+      // scene -> render target -> ink quad -> (tilt quad) -> canvas
       render: function (renderer, worldScene, worldCamera) {
         renderer.setRenderTarget(rt);
         renderer.clear();
         renderer.render(worldScene, worldCamera);
-        renderer.setRenderTarget(null);
+        if (!tilt) {
+          renderer.setRenderTarget(null);
+          renderer.render(quadScene, quadCamera);
+          return;
+        }
+        renderer.setRenderTarget(rt2);
+        renderer.clear();
         renderer.render(quadScene, quadCamera);
+        renderer.setRenderTarget(null);
+        renderer.render(tiltScene, quadCamera);
       },
       dispose: function () {
         rt.dispose();
         depthTex.dispose();
         material.dispose();
         quad.geometry.dispose();
+        if (rt2) rt2.dispose();
+        if (tiltMat) tiltMat.dispose();
+        if (tiltQuad) tiltQuad.geometry.dispose();
       }
     };
   }
