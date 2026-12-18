@@ -53,7 +53,14 @@
   var PROP_TINT_KEYS = Object.freeze({
     bark: "grip", leaf: "moss", leaf_dark: "mossDark",
     rock: "highland", rock_light: "stone",
-    stone: "stone", stone_dark: "stoneDark"
+    stone: "stone", stone_dark: "stoneDark",
+    // D217 — the landmark meshes: timber → the bridge timber brown, ironwork →
+    // steel, moss → moss, lit windows / brazier coals → ember, the rift plate and
+    // the grove's wisps → rift, the grove's own cool greens, a dark doorway /
+    // hollow → night
+    wood: "timberBridge", metal: "steel", moss: "moss", ember: "ember", rift: "rift",
+    grove_leaf: "groveLeaf", grove_leaf_dark: "groveLeafDark",
+    hollow: "night", wisp: "rift"
   });
   function propTintFor(Pal) {
     var t = {};
@@ -61,7 +68,7 @@
     return t;
   }
   // the blob-shadow radius per prop kind, at meshScale 1 (D138)
-  var PROP_BLOB = Object.freeze({ canopy: 0.52, boulder: 0.34, pillar: 0.30 });
+  var PROP_BLOB = Object.freeze({ canopy: 0.52, boulder: 0.34, pillar: 0.30, gate: 0.80, rift: 0.62 });
 
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
@@ -280,8 +287,25 @@
       propGroup.add(m);
       return m;
     }
-    // D129 fallback: the placeholder box of a prop whose mesh did not arrive
+    // the shipped PNG as an in-scene billboard quad + its blob shadow (D129 / D139)
+    function mountCutout(p) {
+      var tex = textures[p.texture];
+      if (!tex) return;   // no texture loaded: the caller's plain-Image path may still fill it
+      var cut = BB.makeCutout(tex, { width: p.width, height: p.height });
+      cut.position.set(p.x, p.y + p.height * 0.5, p.z);
+      BB.faceCamera(cut, camera);
+      propGroup.add(cut);
+      blobs.add(Mat.makeBlobShadow({
+        radius: p.width * 0.42, x: p.x, y: p.y + 0.012, z: p.z,
+        offsetX: bo.offsetX, offsetZ: bo.offsetZ
+      }));
+    }
+    // D129 fallback: a prop whose mesh did not arrive keeps its old look — the
+    // placeholder box, or for a gate its shipped PNG cutout (D217); the rift has
+    // no 2D art, so its cold pool light stays the marker
     function modelPlaceholder(p) {
+      if (p.kind === "gate") { mountCutout(p); return; }
+      if (p.kind === "rift") return;
       var fallback = p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone;
       placeholder(p, p.size, p.height, p.size, Pal.COLORS[p.color] || fallback);
     }
@@ -294,16 +318,10 @@
     var propTint = propTintFor(Pal);
     desc.props.forEach(function (p) {
       if (p.kind === "gate" || p.kind === "node" || p.kind === "chest") {
-        var tex = textures[p.texture];
-        if (!tex) return;   // no texture loaded: the caller's plain-Image path may still fill it
-        var cut = BB.makeCutout(tex, { width: p.width, height: p.height });
-        cut.position.set(p.x, p.y + p.height * 0.5, p.z);
-        BB.faceCamera(cut, camera);
-        propGroup.add(cut);
-        blobs.add(Mat.makeBlobShadow({
-          radius: p.width * 0.42, x: p.x, y: p.y + 0.012, z: p.z,
-          offsetX: bo.offsetX, offsetZ: bo.offsetZ
-        }));
+        // E35-L4 (D217): a gate with a Blender mesh mounts the mesh instead of
+        // the cutout; the shipped PNG stays its D129 fallback (and its icon, D218)
+        if (p.kind === "gate" && p.model && MR) modelProps.push(p);
+        else mountCutout(p);
       } else if (p.kind === "canopy" || p.kind === "tuft" || p.kind === "boulder" || p.kind === "pillar") {
         if (p.model && MR) modelProps.push(p);   // a Blender mesh — mounted below
         else placeholder(p, p.size, p.height, p.size,
@@ -317,8 +335,11 @@
           roof.castShadow = true;
           propGroup.add(roof);
         }
+      } else if (p.kind === "rift") {
+        // D217: the Phenomenon Gate's first art — a Blender mesh when it loads;
+        // the cold pool light below stays the marker (there is no 2D art)
+        if (p.model && MR) modelProps.push(p);
       }
-      // "rift": the cold pool light below is the marker this pass (art / mesh = L5)
     });
     scene.add(propGroup);
     scene.add(blobs);

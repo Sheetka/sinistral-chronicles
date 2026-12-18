@@ -2861,6 +2861,27 @@ accepted.
   kept as the fallback when the mesh does not load. Still placeholders: the grass tufts (`g`) and
   the village inn.
 
+- **Landmark meshes (E35-L4 "Gatekeepers", `v0.8.13-alpha.001` "Halls and Hollows", D217 — reworked
+  2026-12-18 after the user's note "I dont really want gates": the three overworld doorways are
+  landmarks, not gate arches):**
+
+  | model | Blender script | tris (budget) | tint slots | size (u) | where it spawns |
+  |---|---|---|---|---|---|
+  | `town_elcid` | `scripts/blender/town_elcid.py` | 420 (2000) | `stone` · `stone_dark` · `wood` · `ember` | 2.20 w × 2.38 h | the Elcid Village portal (`V`) — a walled citadel: curtain wall + merlons, two towers with pyramid roofs + ember windows, a gatehouse with a wood door |
+  | `grove_woods` | `scripts/blender/grove_woods.py` | 292 (2000) | `bark` · `grove_leaf` · `grove_leaf_dark` · `hollow` · `wisp` | 2.23 w × 2.40 h | the Whispering Woods portal (`G`) — a special grove: one elder tree in the cool grove greens with a dark hollow + three wisps, two younger trees flanking it |
+  | `dungeon_peak` | `scripts/blender/dungeon_peak.py` | 252 (2000) | `stone` · `stone_dark` · `ember` · `hollow` | 2.12 w × 2.10 h | the Sinistral Peak portal (`D`) — a dungeon mouth: rock shoulders + ridge, a stone arch with keystone, a dark mouth, three steps down, two braziers |
+  | `rift_gate` | `scripts/blender/rift_gate.py` | 224 (2000) | `stone` · `stone_dark` · `rift` | 1.86 w × 1.99 h | the Phenomenon Gate (`kind: "rift"`) — the broken stone ring (9 of 10 segments) + the cold glow plate |
+
+  The new tint keys in `world3d.js` `PROP_TINT_KEYS`: `wood → timberBridge` · `metal → steel` ·
+  `moss → moss` · `ember → ember` · `rift → rift` · `grove_leaf → groveLeaf` ·
+  `grove_leaf_dark → groveLeafDark` · `hollow → night` · `wisp → rift`; new palette tones in
+  `palette.js` — `ember` `#f97316` · `rift` `#3f8ea8` · `groveLeaf` `#2f5a4c` ·
+  `groveLeafDark` `#1c3a33`. A landmark prop keeps its shipped PNG as the D129 cutout fallback (a
+  failed mesh load draws the PNG). **D218:** the PNG also floats as a small always-visible icon
+  (36 logical px, 4 px above the plate, bob 3 px / 2.4 s — `world3dRenderer.js` `GATE_ICON` ·
+  `_drawGateIcons`, drawn on the 2D overlay pass right after `_drawNamePlate` so the plate stays
+  underneath) — crisp pixel art, not palette-quantised, never tilt-shifted.
+
 ### 14.6 Export + convert (D124 / D125)
 
 1. Blender ▸ File ▸ Export ▸ glTF 2.0, format **glb**, +Y up, apply modifiers, no Draco — in the

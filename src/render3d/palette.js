@@ -64,6 +64,16 @@
     waterDeep: "#102035",
     dungeonFloor: "#2b3441",
     dungeonWall: "#171c24",
+    // the gate light pools' own colours (worldCanvas gates — brazier / lantern
+    // [249, 115, 22] and the rift's cold [96, 185, 210]): the `ember` and `rift`
+    // tint slots of the D217 gate meshes (the rift plate is a shade under the
+    // cold light pool so the toon ladder does not wash it out)
+    ember: "#f97316",
+    rift: "#3f8ea8",
+    // the Whispering Woods grove's cool greens (D217 rework, 2026-12-18): a grove
+    // tree reads apart from the moss-green `tree_oak` canopies
+    groveLeaf: "#2f5a4c",
+    groveLeafDark: "#1c3a33",
     // steel / sword
     blade: "#c3ccd8",
     grip: "#4a3423"

@@ -61,6 +61,8 @@
   <li><b>D138</b> blob shadow under every cutout, lower-right on screen</li>
   <li><b>D122 · D142 · D143</b> 1 px ink ring · 960×460 rendered 1:1 · 6-step toon + key / fill / rim, hard shadows</li>
   <li><b>D140 · new</b> canopy / pillars / boulders are now Blender meshes (<code>tree_oak</code> · <code>pillar_stone</code> · <code>rock_boulder</code>); tufts + inn remain placeholders</li>
+  <li><b>D217 · new</b> the 4 landmark meshes — <code>town_elcid</code> (the village citadel) · <code>grove_woods</code> (the Whispering Woods grove) · <code>dungeon_peak</code> (the Sinistral Peak dungeon) · <code>rift_gate</code> (the broken ring) (band 7)</li>
+  <li><b>D218 · new</b> the 2D landmark PNG as a small always-visible icon (36 px, bob 3 px / 2.4 s) ABOVE the model, the name plate stays underneath</li>
 </ul>
 <p id="status" class="status">Building the frames…</p>
 <main id="bands"></main>
@@ -91,6 +93,10 @@
 <script src="../../assets/models/tree_oak.js"></script>
 <script src="../../assets/models/rock_boulder.js"></script>
 <script src="../../assets/models/pillar_stone.js"></script>
+<script src="../../assets/models/town_elcid.js"></script>
+<script src="../../assets/models/grove_woods.js"></script>
+<script src="../../assets/models/dungeon_peak.js"></script>
+<script src="../../assets/models/rift_gate.js"></script>
 <script>
 (function () {
   "use strict";
@@ -239,7 +245,7 @@
   }
   function dup(src) { return copy(src, 0, 0, STAGE.width, STAGE.height, 1); }
 
-  var row1, row2, row3, row4, row5, row6;
+  var row1, row2, row3, row4, row5, row6, row7;
   var main = null;   // the band-1 frame — its canvas feeds every ×3 crop below
 
   // ---- band 6 · the first Blender prop batch (E35-L4 layer B, D140) ---------
@@ -285,6 +291,84 @@
     };
   }
 
+  // ---- band 7 · the landmark models (E35-L4 "Gatekeepers", D217 · D218) ------
+  // scripts/blender/<model>.py -> assets/models/<model>.glb -> .js (D125/D140).
+  // Left: the mesh at 1x, with the D218 icon preview (the shipped 2D PNG above
+  // the name plate). Right: the shipped PNG cutout it replaces (the D129 fallback).
+  // D217 rework (2026-12-18, user): no gates - the village is a citadel, the
+  // woods a grove that reads apart from the trees, the peak a real dungeon mouth;
+  // the broken ring stays for the Phenomenon Gate.
+  var GATE_MODELS = [
+    { model: "town_elcid", glyph: "V", kind: "gate", width: 2.0833, height: 2.0,
+      tex: "gate_village_0", png: "gate_village_0.png", label: "Elcid Village" },
+    { model: "grove_woods", glyph: "G", kind: "gate", width: 2.1667, height: 1.8333,
+      tex: "gate_woods_0", png: "gate_woods_0.png", label: "Whispering Woods" },
+    { model: "dungeon_peak", glyph: "D", kind: "gate", width: 2.1667, height: 1.6667,
+      tex: "gate_peak_0", png: "gate_peak_0.png", label: "Sinistral Peak" },
+    { model: "rift_gate", glyph: "", kind: "rift", width: 1.86, height: 1.99,
+      tex: null, png: null, label: null }
+  ];
+  // D218 — the icon size (logical px) and the bob (amplitude / period, seconds)
+  var GATE_ICON = { w: 36, gap: 4, bob: 3, period: 2.4 };
+  // an 8 x 5 meadow pad: the mesh at x -1.00 (left) and its PNG cutout at +1.20
+  function gateShowcase(spec) {
+    var cols = 8, rows = 5, tiles = [], tones = [Pal.COLORS.meadow, Pal.COLORS.meadowLight, Pal.COLORS.meadowDark];
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
+        tiles.push({
+          tx: tx, ty: ty, x: tx - (cols - 1) * 0.5, z: ty - (rows - 1) * 0.5,
+          glyph: ".", kind: "meadow", height: 0, color: tones[(tx * 3 + ty * 5) % 3]
+        });
+      }
+    }
+    var mx = spec.png ? -1.00 : 0.0;
+    var props = [
+      { kind: spec.kind, x: mx, y: 0, z: 0, width: spec.width, height: spec.height,
+        model: spec.model, meshScale: 1, rotY: 0 }
+    ];
+    if (spec.png) {
+      props.push({ kind: "gate", x: 1.20, y: 0, z: 0, width: spec.width, height: spec.height,
+        texture: spec.tex, url: "assets/sprites/entrances/" + spec.png });
+    }
+    return {
+      id: "gate_" + spec.model, name: spec.model, areaType: "overworld", theme: "overworld",
+      cols: cols, rows: rows, tile: 1, tilePx: 32, baseY: 0, stepped: false,
+      bounds: { minX: -4, maxX: 4, minZ: -2.5, maxZ: 2.5 },
+      tiles: tiles, props: props, lights: [], labels: [],
+      hero: { tx: 4, ty: 2, x: 0, y: 0, z: 0 }
+    };
+  }
+  // the D218 overlay preview: the name plate UNDER, the 2D gate PNG as a small
+  // always-visible icon ABOVE it (the game draws this beside _drawNamePlate)
+  function drawGateOverlay(canvas, preset, spec, x, z) {
+    if (!spec.label) return canvas;
+    var ctx = canvas.getContext("2d");
+    var p = Pj.project([x, spec.height, z], preset, STAGE);
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "700 12px Georgia, 'Times New Roman', serif";
+    var tw = Math.ceil(ctx.measureText(spec.label).width) + 14;
+    var bh = 17, gap = 5;
+    var bx = Math.round(p.x - tw / 2), by = Math.round(p.y - gap - bh);
+    ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
+    ctx.fillRect(bx, by, tw, bh);
+    ctx.strokeStyle = "#8a6d3b";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 0.5, by + 0.5, tw - 1, bh - 1);
+    ctx.fillStyle = "#e7dcc5";
+    ctx.fillText(spec.label, p.x, by + 12);
+    var img = spec.tex && textures[spec.tex] ? textures[spec.tex].image : null;
+    if (img && img.width) {
+      var w = GATE_ICON.w, h = Math.round(w * img.height / img.width);
+      var ix = Math.round(p.x - w / 2), iy = Math.round(by - GATE_ICON.gap - h);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, ix, iy, w, h);
+    }
+    ctx.restore();
+    return canvas;
+  }
+
   function bands() {
     row1 = bandOf("1 · The overworld island — the locked 45° lens (D158 · D161 · D159)",
       "<b>What this is:</b> the real <code>OVERWORLD_MAP</code> (36 × 28 — the bigger island, 2026-12-18; was 28 × 16) built by <code>sceneWorld.js</code> and rendered by " +
@@ -325,6 +409,20 @@
       "stone_dark → stoneDark) and shadowed by a blob (D138). <b>Left</b>: the mesh. <b>Right</b>: the placeholder box it replaces — " +
       "the D129 fallback a prop keeps when its mesh does not load. <code>sceneWorld.js</code> scatters the oak / boulders / pillars with " +
       "a hashed <code>meshScale</code> + <code>rotY</code>; the grass tufts and the village inn stay placeholders for the next batch.");
+    row7 = bandOf("7 · Landmark meshes — Elcid, the woods grove, the Peak dungeon + the rift ring (D217 · D218)",
+      "<b>What this is:</b> the second Blender prop batch — the 4 overworld landmarks (D217; reworked after your note: no gates). Each is authored by a " +
+      "headless Blender script (<code>scripts/blender/town_elcid.py</code> · <code>scripts/blender/grove_woods.py</code> · <code>scripts/blender/dungeon_peak.py</code> · " +
+      "<code>scripts/blender/rift_gate.py</code>) into <code>assets/models/&lt;name&gt;.glb</code>, embedded as the <code>.js</code> this page loads (D125), " +
+      "and mounted by <code>world3d.buildScene</code> through <code>ModelRegistry.load</code>: cloned per prop, the grey slot materials swapped for the " +
+      "world palette (stone → stone · stone_dark → stoneDark · wood → timberBridge · metal → steel · moss → moss · ember → ember · rift → rift · " +
+      "grove_leaf → groveLeaf · grove_leaf_dark → groveLeafDark · hollow → night · wisp → rift) and one blob shadow (D138). " +
+      "<b>Elcid Village</b>: a walled citadel — curtain wall with merlons, two towers with pyramid roofs and lit windows, a gatehouse with a wood door. " +
+      "<b>Whispering Woods</b>: a special grove — one great elder tree in the cool grove greens with a dark hollow and three floating wisps, flanked by two younger trees. " +
+      "<b>Sinistral Peak</b>: a real dungeon — rock shoulders + ridge, a stone arch with a keystone, a dark mouth, three steps down and two braziers. " +
+      "<b>Phenomenon Gate</b>: the kept broken stone ring + the cold <code>rift</code> glow plate (no 2D art — its cold pool light stays the marker). " +
+      "<b>Left</b>: the mesh at 1×, with the <b>D218</b> preview — the shipped 2D PNG as a small always-visible icon " +
+      "(36 logical px, gentle bob 3 px / 2.4 s) floating ABOVE the name plate; the plate stays underneath. <b>Right</b>: the shipped PNG cutout it " +
+      "replaces — the D129 fallback when a mesh fails to load.");
   }
   var KAEL = heroSpec("kael", { rotY: 0.35 });
 
@@ -405,10 +503,40 @@
     }));
   }
 
+  // ---- band 7 · the gate models (D217 · D218) --------------------------------
+  function step7() {
+    return series(GATE_MODELS.map(function (spec) {
+      return function () {
+        var mx = spec.png ? -1.00 : 0.0;
+        return shoot(null, {
+          desc: gateShowcase(spec),
+          lens: { distance: 9, target: [0, 0.95, 0] },
+          extent: 4, shadowMapSize: 1024, hero: false, labels: false
+        }).then(function (f) {
+          if (spec.label) drawGateOverlay(f.canvas, f.preset, spec, mx, 0);
+          row7.appendChild(figure("new", spec.model + modelStats(spec.model) +
+            " — left: the Blender mesh (scripts/blender/" + spec.model + ".py → .glb → .js) at 1×" +
+            (spec.png ? " + the D218 icon preview above the name plate · right: the shipped PNG cutout it replaces"
+                      : " — no 2D art: the cold pool light stays the marker"), f.canvas));
+          row7.appendChild(figure("new", "×3 crop — " + spec.model + ": the chunky flat-shaded parts in the tinted palette slots" +
+            (spec.png ? ", the icon above, the plate underneath" : ""),
+            crop(f.canvas, f.preset, [mx, 1.0, 0], 3, 250, 190)));
+        });
+      };
+    }));
+  }
+
   // ---- load every picture first, then build the bands in order ----------------
+  // (scratch helper: `?only=7` builds just that one band — a quick screenshot
+  //  of a single row without waiting for the six above it)
+  var ONLY = (function () {
+    var m = /[?&]only=(\d+)/.exec(window.location.search || "");
+    var all = { "1": step1, "2": step2, "3": step3, "4": step4, "5": step5, "6": step6, "7": step7 };
+    return m && all[m[1]] ? [all[m[1]]] : null;
+  })();
   loadWorldTextures().then(function () {
     bands();
-    return series([step1, step2, step3, step4, step5, step6]);
+    return series(ONLY || [step1, step2, step3, step4, step5, step6, step7]);
   }).then(function () {
     if (status) status.textContent = "All frames built live with three.js r147 — refresh the page to re-render.";
   }).catch(function (err) {

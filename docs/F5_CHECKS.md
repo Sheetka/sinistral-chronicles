@@ -2,6 +2,19 @@
 
 Open `index.html` in the browser and press **F5**. Tick the lines.
 
+## v0.8.13-alpha.001 — Halls and Hollows (landmark models + the floating landmark icon)
+**World**
+- Elcid Village on the overworld map is now a small walled castle — wall with battlements, two towers with pointed roofs and lit windows, a gatehouse with a wooden door (it used to be the flat PNG gate picture).
+- Whispering Woods is now a special grove — one big elder tree in cooler teal-green with a dark hollow at its base and small blue motes floating around it, flanked by two younger trees; it reads clearly different from the ordinary trees around it.
+- Sinistral Peak is now a real dungeon mouth — a rocky crag with a dark opening, a stone arch, three steps down and two glowing braziers.
+- The Phenomenon Gate up north is now the broken stone ring with the cold blue glow plate inside it (before it was only a cold pool of light).
+- A small copy of the old landmark picture floats above each of the three name plates, always visible, gently bobbing up and down — the name plate stays underneath it.
+- Walk onto each landmark → it still opens its area exactly as before.
+**Style sheet**
+- Open `docs/samples/e35-world-style-sample.html` → band 7 shows the four models at 1× and at ×3.
+**Battle · Modals · Top bar**
+- Should look unchanged; the version tag reads `v0.8.13-alpha.001`.
+
 ## v0.8.12-alpha.001 — Straight Horizon (front-on battle lens + far edge)
 **Battle**
 - Start any battle → the far edge of the arena is one dead-straight horizontal line across the frame (it used to tilt down to the right).

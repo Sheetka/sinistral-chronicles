@@ -80,6 +80,9 @@
   // loaded; the literal table is the same numbers (landmarkSprites.js) so this
   // module also runs on its own (smoke-test sandbox).
   var GATE_FILES = { V: "gate_village", G: "gate_woods", D: "gate_peak" };
+  // D217 (reworked 2026-12-18) — the landmark MESHES: the 2D PNGs above stay the
+  // D129 cutout fallback, these are the Blender models the 3D pass mounts
+  var GATE_MODELS = { V: "town_elcid", G: "grove_woods", D: "dungeon_peak" };
   var GATE_SIZES = {
     V: { w: 100, h: 96, ax: 50, ay: 68 },
     G: { w: 104, h: 88, ax: 52, ay: 62 },
@@ -321,6 +324,7 @@
           x: gx, y: gy, z: gz, width: gw, height: gh,
           texture: gateName(pg) + "_0", url: gateUrl(pg, 0),
           altTexture: gateName(pg) + "_1", altUrl: gateUrl(pg, 1),
+          model: GATE_MODELS[pg], meshScale: 1, rotY: 0,
           label: prt.label || null, portal: prt
         });
         labels.push({ text: prt.label || "", x: gx, z: gz, top: gy + gh, kind: "gate", glyph: pg });
@@ -335,12 +339,14 @@
           rel(0, -6, 72, [96, 185, 210], 0.28);
         }
       } else if (prt.kind === "rift") {
-        // E3 layer B's Phenomenon Gate — no 2D art yet (worldCanvas draws
-        // nothing): the L4 proposal is a cold pool + a plate, no mesh
-        props.push({ kind: "rift", x: gx, y: gy, z: gz, width: (prt.w || 1) * TILE, height: 1.2,
+        // E3 layer B's Phenomenon Gate — no 2D art: the D217 mesh (rift_gate —
+        // the broken stone ring + cold glow plate) rides the portal on the same
+        // cold pool light; a failed load leaves that pool as the marker (D129)
+        props.push({ kind: "rift", x: gx, y: gy, z: gz, width: 1.86, height: 1.99,
+          color: "stoneDark", model: "rift_gate", meshScale: 1, rotY: 0,
           label: prt.label || null, portal: prt });
         lights.push({ x: gx, z: gz, y: gy, radius: 2.4, color: [96, 185, 210], intensity: 0.34 });
-        labels.push({ text: prt.label || "", x: gx, z: gz, top: gy + 1.2, kind: "rift", glyph: "" });
+        labels.push({ text: prt.label || "", x: gx, z: gz, top: gy + 1.99, kind: "rift", glyph: "" });
       }
     });
     // --- the overworld's props (E35-L4 layer B): the woodland canopy on `w`

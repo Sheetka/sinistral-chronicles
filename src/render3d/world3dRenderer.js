@@ -66,6 +66,11 @@
   // the 2D companion's violet halo (worldCanvas.js:2056)
   var COMPANION_LIGHT = Object.freeze({ radius: 0.85, color: [167, 139, 250], intensity: 0.22 });
 
+  // D218 — the landmark icon: the shipped 2D PNG as a small, always-visible,
+  // gently bobbing icon ABOVE the name plate (logical px — crisp pixel art, not
+  // palette-quantised, never touched by the D159 tilt-shift: it is a 2D overlay)
+  var GATE_ICON = Object.freeze({ width: 36, gap: 4, bob: 3, period: 2.4 });
+
   // facing -> rig rotation.y: the rig faces +Z (battle3d's atan2(dx, dz) rule)
   var FACE_ROT = Object.freeze({ down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 });
 
@@ -728,6 +733,38 @@
     }
   };
 
+  // --- D218: the 2D landmark PNG as a small always-visible icon ---------------
+  // (the 2D overlay pass beside _drawNamePlate: the plate is UNDER, the icon
+  //  floats above it with a gentle bob. LandmarkSprites.gate returns the shipped
+  //  PNG once it is loaded — its own procedural sprite stands in until then.)
+  World3DRenderer.prototype._drawGateIcons = function (ctx, labels, time) {
+    if (!labels || !labels.length) return;
+    var LS = RPG.Render && RPG.Render.LandmarkSprites;
+    if (!LS || typeof LS.gate !== "function") return;
+    var gap = (Base && Base.LABEL_GAP) || 5;
+    var bh = (Base && Base.LABEL_HEIGHT) || 16;
+    var t = typeof time === "number" ? time : 0;
+    var bob = Math.sin(t * (Math.PI * 2 / GATE_ICON.period)) * GATE_ICON.bob;
+    var drew = false;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    for (var i = 0; i < labels.length; i++) {
+      var l = labels[i];
+      var art = LS.gate(l.tileChar, 0);
+      if (!art || !art.width || !art.height) continue;
+      var base = this.camera.project(l.wx, l.wy, 0);
+      var sc = base.scale;
+      var plateTop = base.y - (l.topSc + gap) * sc - bh;   // where _drawNamePlate put the plate
+      var w = GATE_ICON.width;
+      var h = Math.round(w * art.height / art.width);
+      ctx.drawImage(art, Math.round(base.x - w * 0.5),
+        Math.round(plateTop - GATE_ICON.gap - h + bob), w, h);
+      drew = true;
+    }
+    ctx.restore();
+    return drew;
+  };
+
   // --- the 2D name tags that stay over the 3D actors ------------------------
   // (the NPC plaque and the boss banner, worldCanvas.js:2021 / 2098: the 3D
   //  pass draws the bodies, these two overlays still ride the patched lens)
@@ -817,7 +854,10 @@
     this._drawTapPathOverlay(ctx, world, ts);
     if (this.renderMode === "debug") this._drawDebugTileOverlay(ctx, world, m, ts);
     if (world.areaType === "overworld") {
-      this._drawNamePlate(ctx, this._collectWorldLabels(m, ts));
+      var wlabels = this._collectWorldLabels(m, ts);
+      this._drawNamePlate(ctx, wlabels);
+      // D218: the landmark PNG floats as a small icon ABOVE the plate
+      this._drawGateIcons(ctx, wlabels, this.time);
     }
     this._drawActorTags(ctx, world, ts);
     this._drawToasts(ctx, world, ts);
@@ -838,7 +878,7 @@
       GL_SCALE: GL_SCALE, GL_SCALE_MAX: GL_SCALE_MAX, SHADOW_MAP: SHADOW_MAP, TARGET_LIFT: TARGET_LIFT,
       glScaleFor: glScaleFor,
       SIZE: SIZE, BOSS_KEY: BOSS_KEY, BOSS_LIGHT: BOSS_LIGHT,
-      COMPANION_LIGHT: COMPANION_LIGHT, FACE_ROT: FACE_ROT,
+      COMPANION_LIGHT: COMPANION_LIGHT, FACE_ROT: FACE_ROT, GATE_ICON: GATE_ICON,
       unitPos: unitPos, unitTile: unitTile, facingRot: facingRot, levelAt: levelAt,
       clonePreset: clonePreset, propPictures: propPictures, mapKeyFor: mapKeyFor,
       openedChestsFor: openedChestsFor

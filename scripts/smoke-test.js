@@ -6997,7 +6997,11 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var MODELS7 = [
       { name: "tree_oak", slots: ["bark", "leaf", "leaf_dark"], budget: 300, kind: "canopy" },
       { name: "rock_boulder", slots: ["rock", "rock_light"], budget: 150, kind: "boulder" },
-      { name: "pillar_stone", slots: ["stone", "stone_dark"], budget: 200, kind: "pillar" }
+      { name: "pillar_stone", slots: ["stone", "stone_dark"], budget: 200, kind: "pillar" },
+      { name: "town_elcid", slots: ["stone", "stone_dark", "wood", "ember"], budget: 2000, kind: "gate" },
+      { name: "grove_woods", slots: ["bark", "grove_leaf", "grove_leaf_dark", "hollow", "wisp"], budget: 2000, kind: "gate" },
+      { name: "dungeon_peak", slots: ["stone", "stone_dark", "ember", "hollow"], budget: 2000, kind: "gate" },
+      { name: "rift_gate", slots: ["stone", "stone_dark", "rift"], budget: 2000, kind: "rift" }
     ];
     MODELS7.forEach(function (m) {
       var py = path.join(rootDir, "scripts", "blender", m.name + ".py");
@@ -7099,6 +7103,47 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(w3r7.indexOf("var shared = o.userData && o.userData.registry;") !== -1 &&
       w3r7.indexOf("if (o.geometry && o.geometry.dispose && !shared) o.geometry.dispose();") !== -1,
       "world3dRenderer: disposeBuilt must skip registry-owned geometry (the prop meshes share ModelRegistry buffers)");
+    // D217 (reworked 2026-12-18) — the landmark models: the 3 gates carry their
+    // mesh keys (town_elcid · grove_woods · dungeon_peak), the rift carries its
+    // ring; the tints resolve; the D218 icon rides the 2D overlay pass
+    assert.strictEqual(W7.PROP_TINT_KEYS.wood, "timberBridge", "world3d: wood tints with the bridge timber brown");
+    assert.strictEqual(W7.PROP_TINT_KEYS.metal, "steel", "world3d: metal tints with palette steel");
+    assert.strictEqual(W7.PROP_TINT_KEYS.moss, "moss", "world3d: moss tints with palette moss");
+    assert.strictEqual(W7.PROP_TINT_KEYS.ember, "ember", "world3d: ember tints with the gate light-pool ember");
+    assert.strictEqual(W7.PROP_TINT_KEYS.rift, "rift", "world3d: rift tints with the cold rift tone");
+    assert.strictEqual(W7.PROP_TINT_KEYS.grove_leaf, "groveLeaf", "world3d: grove_leaf tints with the grove green");
+    assert.strictEqual(W7.PROP_TINT_KEYS.grove_leaf_dark, "groveLeafDark", "world3d: grove_leaf_dark tints with the dark grove green");
+    assert.strictEqual(W7.PROP_TINT_KEYS.hollow, "night", "world3d: hollow tints with the palette night");
+    assert.strictEqual(W7.PROP_TINT_KEYS.wisp, "rift", "world3d: wisp tints with the cold rift tone");
+    assert.ok(Pal7.COLORS.ember && Pal7.COLORS.rift && Pal7.COLORS.groveLeaf && Pal7.COLORS.groveLeafDark,
+      "palette: the D217 tones (ember · rift · groveLeaf · groveLeafDark) must exist");
+    var gates7 = d7.props.filter(function (p) { return p.kind === "gate"; });
+    assert.strictEqual(gates7.map(function (g) { return g.model; }).sort().join(","),
+      "dungeon_peak,grove_woods,town_elcid", "sceneWorld: the 3 overworld gates carry the D217 landmark models");
+    assert.ok(gates7.every(function (g) { return g.meshScale === 1 && g.rotY === 0; }),
+      "sceneWorld: every landmark model prop carries meshScale 1 + rotY 0");
+    var rift7 = d7.props.filter(function (p) { return p.kind === "rift"; })[0];
+    assert.strictEqual(rift7.model, "rift_gate", "sceneWorld: the Phenomenon Gate carries model rift_gate");
+    assert.ok(rift7.width === 1.86 && Math.abs(rift7.height - 1.99) < 1e-9,
+      "sceneWorld: the rift prop takes the ring's footprint (1.86 x 1.99 u), got " + rift7.width + " x " + rift7.height);
+    assert.ok(w37.indexOf("if (p.kind === \"gate\" && p.model && MR) modelProps.push(p);") !== -1,
+      "world3d: a gate with a model mounts the mesh (D217)");
+    assert.ok(w37.indexOf("if (p.kind === \"gate\") { mountCutout(p); return; }") !== -1,
+      "world3d: a gate whose mesh fails falls back to its shipped PNG cutout (D129)");
+    var sb7r = createSandbox();
+    sb7r.RPG.Render = { TileWorldCanvasRenderer: function () {} };
+    loadScript(sb7r, "src/render3d/world3dRenderer.js");
+    var WR7 = sb7r.RPG.Render3D.World3DRenderer;
+    assert.strictEqual(typeof WR7.Renderer.prototype._drawGateIcons, "function",
+      "D218: the 2D overlay icon pass (_drawGateIcons) must exist");
+    assert.strictEqual(WR7.layout.GATE_ICON.width, 36, "D218: the landmark icon is 36 logical px wide");
+    assert.strictEqual(WR7.layout.GATE_ICON.bob, 3, "D218: the landmark icon bobs 3 logical px");
+    assert.strictEqual(WR7.layout.GATE_ICON.period, 2.4, "D218: the landmark icon bob period is 2.4 s");
+    assert.ok(w3r7.indexOf("this._drawNamePlate(ctx, wlabels);") !== -1 &&
+      w3r7.indexOf("this._drawGateIcons(ctx, wlabels, this.time);") !== -1,
+      "D218: the icon is drawn on the 2D overlay pass right after the name plate (plate underneath)");
+    assert.ok(w3r7.indexOf("this._drawNamePlate(ctx, wlabels);") < w3r7.indexOf("this._drawGateIcons(ctx, wlabels, this.time);"),
+      "D218: the name plate is drawn BEFORE the icon (it stays underneath)");
     // the style sheet page shows the batch (D89)
     var wpg7 = fs.readFileSync(path.join(rootDir, "docs", "samples", "e35-world-style-sample.html"), "utf8");
     MODELS7.forEach(function (m) {

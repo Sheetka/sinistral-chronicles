@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 12,
+    patch: 13,
     stage: "alpha",
     build: "001",
-    codename: "Straight Horizon",
-    tag: "v0.8.12-alpha.001",
-    label: "v0.8.12-alpha.001 (Alpha)"
+    codename: "Halls and Hollows",
+    tag: "v0.8.13-alpha.001",
+    label: "v0.8.13-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
