@@ -55,6 +55,83 @@
       parent: "alefia",
       blurb: "The living world-soul beneath Alefia: the soil, waters, and beasts as one breathing organism. Both the Sinistral Blight and reckless crystal extraction wound her; the Nature circle tends her recovery."
     },
+    astral_ether: {
+      id: "astral_ether",
+      name: "The Astral Ether",
+      kind: "cosmology",
+      parent: "noumena",
+      blurb: "The permanent spiritual plane beneath The Noumena. Bodies rot and minds forget, but the soul endures in the Ether — carrying its true scars and recollections across every descent."
+    },
+    the_husk: {
+      id: "the_husk",
+      name: "The Husk",
+      kind: "cosmology",
+      parent: "phenomena",
+      blurb: "The temporary vessel that anchors a soul to the waking world. When a husk is severed from its soul — or bound to another's will — it walks the Blight as an uncanny, hollow thing."
+    },
+    soul_engineering: {
+      id: "soul_engineering",
+      name: "Soul-Engineering",
+      kind: "canon",
+      parent: "astral_ether",
+      blurb: "The unspoken craft shared by priests and brokers alike: using symbols, hymns, and contracts as rituals to bend, tether, or harvest the souls of the willing and the desperate."
+    },
+    the_ledger_tether: {
+      id: "the_ledger_tether",
+      name: "The Ledger's Tether",
+      kind: "canon",
+      parent: "soul_engineering",
+      blurb: "A modern ritual disguised as commerce. Through quotas, debt-charms, and endless shift-work, the Foundry binds the living to the Rift far more tightly than any iron chain."
+    },
+    the_cipher_seed: {
+      id: "the_cipher_seed",
+      name: "The Cipher Seed",
+      kind: "cosmology",
+      parent: "phenomena",
+      blurb: "Every descent into The Phenomena is stamped by a Cipher etched into the north gate. The Choir calls it proof of fixed fate; the Wardens say your choices inside the seed are the only free will left."
+    },
+    brass_beacon: {
+      id: "brass_beacon",
+      name: "The Brass Lamp Beacon",
+      kind: "canon",
+      parent: "lantern_wardens",
+      blurb: "Elcid's brass street lamps act as a tether in the Astral Ether, pulling defeated Wardens back into mended husks before they drift into Revenants. When the lantern goes out, the tether snaps."
+    },
+    crystal_scar: {
+      id: "crystal_scar",
+      name: "Gaia's Scar Tissue",
+      kind: "canon",
+      parent: "gaia",
+      blurb: "Where the Rift tore into Gaia, raw Astral Ether bled into stone and hardened into Sinistral Crystals — ground into powder by the Foundry, carved into runes by the Choir, and mourned by the Wildgrove."
+    },
+    phased_state: {
+      id: "phased_state",
+      name: "The Phased State",
+      kind: "cosmology",
+      parent: "astral_ether",
+      blurb: "When a husk slips halfway out of The Noumena into the Astral Ether. Steel passes harmlessly through an unanchored shell, though the mind risks forgetting how to return."
+    },
+    intrinsic_power: {
+      id: "intrinsic_power",
+      name: "Intrinsic Power (Anamnesis)",
+      kind: "canon",
+      parent: "soul_engineering",
+      blurb: "The bound memory sleeping inside forged gear. Friction in battle awakens the weapon's True Form for a single strike, ignoring mortal limits."
+    },
+    lantern_tether_cap: {
+      id: "lantern_tether_cap",
+      name: "The Four-Soul Tether",
+      kind: "canon",
+      parent: "lantern_wardens",
+      blurb: "One brass lantern can anchor at most four living souls and a single stray astral fragment beyond Elcid's walls. Anyone left behind must remain inside the Beacon's reach."
+    },
+    salvage_tax: {
+      id: "salvage_tax",
+      name: "The Salvage Tax",
+      kind: "canon",
+      parent: "the_ledger_tether",
+      blurb: "The Ashbound Foundry's half-price buyback law: anything dragged out of The Phenomena is classed as unverified salvage until the Foundry skims fifty percent to stamp it legal."
+    },
 
     // --- Sites of Tutorial Island (E25) ---
     elcid_village: {

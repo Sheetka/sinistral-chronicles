@@ -19,11 +19,12 @@ both merged into this book on 2026-12-17 and deleted (§13.2).
   converts it · the game draws anchors, glow and UI on top. The coding assistant writes code,
   never art (`.clinerules` → Art Ownership). *(3D, D124: the user authors every mesh in Blender and
   exports `.glb`; the assistant writes the converter + renderer + scene code, never meshes.)*
-- **Live code numbers:** `docs/STYLE_GUIDE.md` (what the game actually draws today) ·
-  `docs/ROADMAP.md` (decisions D102, D108–D111).
-- **The sound sibling:** every short sound round lives in **`docs/SFX_BIBLE.md`** — the SFX bible
+- **Live code numbers:** `docs/GENERAL_BIBLE.md` **§11** style guide (what the game actually draws
+  today — merged from the deleted `STYLE_GUIDE.md`) · `docs/ROADMAP.md` (decisions D102, D108–D111).
+- **The sound sibling:** every sound round lives in **`docs/SFX_BIBLE.md`** — the SFX bible
   (R1–R8, one chapter per round, keys read from the live `src/engine/sfx.js`, 69 files under
-  `assets/sfx/`); BGM + the long music cues stay in `docs/AUDIO_SPEC.md`.
+  `assets/sfx/`; the 10 BGM loops §12, the 9 long micro-jingles §12.6, the design brief §13 —
+  merged from the deleted `docs/AUDIO_SPEC.md`).
 
 ## 0. HOW TO USE THIS BOOK
 
@@ -2453,7 +2454,7 @@ accepted.
 | Decision | What it fixed |
 |---|---|
 | **D89** — style sheet first | no visual change is wired into the game before a sample page shows the real module at 1× and 4× beside the current art and gets the OK |
-| **D102** — base body + anchors *(amended by D113)* | a hero PNG is the **body only**; the game layers gear at fixed anchor pixels; the first accepted `body_a` `world_down_0` PNG locks the real anchor table (`§1.2`, `docs/STYLE_GUIDE.md §2.1`); `gearLayers.js` re-fits to it |
+| **D102** — base body + anchors *(amended by D113)* | a hero PNG is the **body only**; the game layers gear at fixed anchor pixels; the first accepted `body_a` `world_down_0` PNG locks the real anchor table (`§1.2`, `docs/GENERAL_BIBLE.md §11.2.1`); `gearLayers.js` re-fits to it |
 | **D108** — Round 8 world set *(amended by D116)* | 3 facings × (idle 6 + walk 8) = 42 authored frames per body + 14 derived `world_left` mirrors; the shipped `_1` frames become `walk_0` |
 | **D109** — Round 8 battle set *(amended by D116)* | `battle_rear` 36 (idle 6 · attack 8 · cast 7 · hit 4 · guard 3 · downed 2 · victory 6) + `battle_side` 25 (idle 6 · attack 8 · cast 7 · hit 4) per body — 103 authored frames per body |
 | **D110** — per-frame anchors | an anchor belongs to the frame, not the stance: `frame anchor = locked frame-0 anchor + motion offset` (§10.2); plus the ceiling rule (§10.2.5) |
@@ -2500,7 +2501,8 @@ accepted.
   §13 master check → §2.6.
 - The old "Rounds 4–7 have no converter yet" notes are obsolete and were rewritten (§2.1).
 - Docs that pointed at the two old files now point here: `README.md`, `docs/ROADMAP.md`,
-  `docs/STYLE_GUIDE.md`, `assets/sprites/HANDOFF_FOR_CODING_AI.md`,
+  `docs/GENERAL_BIBLE.md` §11 (formerly `docs/STYLE_GUIDE.md`, now deleted),
+  `assets/sprites/HANDOFF_FOR_CODING_AI.md`,
   `scripts/convert-comfy-sprite.ps1` header, `.clinerules`.
 
 ---

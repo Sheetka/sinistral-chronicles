@@ -276,6 +276,19 @@
     };
   }
 
+  // E36 (D151, SAVE_SCHEMA 3): the durable running totals for the Trophies of Alefia goals.
+  // achievements.js owns the shape + defaults; this thin forwarder keeps every fresh party
+  // (campaign · endgame · run) on the same list even if the engine script loads later.
+  function defaultPartyStats() {
+    if (RPG.Engine.Achievements && RPG.Engine.Achievements.defaultStats) {
+      return RPG.Engine.Achievements.defaultStats();
+    }
+    return {
+      kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0,
+      heroesCreated: 0, speciesKilled: {}, areasVisited: []
+    };
+  }
+
   function createInitialPartyState() {
     gearUidCounter = 1;
     monsterUidCounter = 1;
@@ -290,10 +303,7 @@
       gold: 0,                // E26 (D41): vendor currency — a plain integer, old saves default to 0
       // E36 (D151, SAVE_SCHEMA 3): durable running totals for the Trophies of Alefia goals.
       // A new game starts empty (D154); achievements.js owns the shape + defaults.
-      stats: {
-        kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0,
-        speciesKilled: {}, areasVisited: []
-      },
+      stats: defaultPartyStats(),
       achievements: [],       // E36 (D152): unlocked trophy ids — 1 skill-tree point each
       talents: [],            // E13 (D149): owned talent-tree node ids — party-wide
       bag: {
@@ -342,8 +352,78 @@
     return state;
   }
 
+  // E10b — a created avatar (RPG.Engine.Avatar.createAvatar) joins the party as Character 1:
+  //   · D-E10b-1: it REPLACES the current Character 1 (the old leader leaves the roster;
+  //     the gear it wore stays in the inventory, unequipped) — rebuildable at any time.
+  //   · D-E10b-2: the archetype's starter kit (template.defaultGear = the mirror hero's kit)
+  //     is added to the inventory and equipped on the new hero.
+  //   · leaderLocked is left untouched: an endgame party stays unlocked (campaign is locked,
+  //     so joinCreatedHero() refuses a locked party and the campaign leader stays Kael).
+  // Returns { hero, replacedHeroId, newGearNames, ipSkills } or null when refused.
+  function joinCreatedHero(partyState, hero, opts) {
+    if (!partyState || !hero || !hero.id) return null;
+    if (isLeaderLocked(partyState)) return null;
+    var roster = partyState.roster || (partyState.roster = {});
+    if (roster[hero.id]) return null; // id collision — the caller picks a fresh id (Avatar.freshAvatarId)
+    var tmpl = heroTemplate(hero);
+    if (!tmpl) return null;
+
+    var activeIds = Array.isArray(partyState.activeIds) ? partyState.activeIds : (partyState.activeIds = []);
+    var oldLeaderId = activeIds.length > 0 ? activeIds[0] : (partyState.leaderId || null);
+    var replacedHeroId = null;
+    if (oldLeaderId && roster[oldLeaderId] && oldLeaderId !== hero.id) {
+      replacedHeroId = oldLeaderId;
+      // The outgoing hero's gear stays in the inventory — it is unequipped, never deleted.
+      ["weapon", "armor", "accessory"].forEach(function (slot) {
+        var uid = roster[oldLeaderId].equipment && roster[oldLeaderId].equipment[slot];
+        if (!uid) return;
+        var inst = findGearInstance(partyState, uid);
+        if (inst && inst.equippedBy === oldLeaderId) inst.equippedBy = null;
+      });
+      delete roster[oldLeaderId];
+    }
+
+    partyState.inventory = Array.isArray(partyState.inventory) ? partyState.inventory : [];
+    hero.equipment = hero.equipment || { weapon: null, armor: null, accessory: null };
+
+    // D-E10b-2 — the starter kit: add the instances to the inventory and equip them.
+    var newGearNames = [];
+    var starter = tmpl.defaultGear || {};
+    ["weapon", "armor", "accessory"].forEach(function (slot) {
+      var gearId = starter[slot];
+      if (!gearId || !RPG.Data.GEAR || !RPG.Data.GEAR[gearId]) return;
+      var inst = makeGearInstance(gearId, hero.id);
+      partyState.inventory.push(inst);
+      hero.equipment[slot] = inst.uid;
+      newGearNames.push(RPG.Data.GEAR[gearId].name);
+    });
+
+    partyState.activeIds = activeIds.filter(function (id) { return id !== replacedHeroId && id !== hero.id; });
+    partyState.activeIds.unshift(hero.id); // Character 1 = leader = activeIds[0] (D15)
+    partyState.leaderId = hero.id;
+    roster[hero.id] = hero;
+
+    var stats = computeHeroStats(hero, partyState);
+    hero.hp = stats.maxHp;
+    hero.mp = stats.maxMp;
+
+    // E10b (D151 scan): the "heroes forged" tally behind the Forge a Hero trophies. The random
+    // starter that createEndgameParty rolls passes { silent: true } — only a real creation counts.
+    if (!(opts && opts.silent) && RPG.Engine.Achievements && RPG.Engine.Achievements.bump) {
+      RPG.Engine.Achievements.bump(partyState, "heroesCreated", 1);
+    }
+
+    return {
+      hero: hero,
+      replacedHeroId: replacedHeroId,
+      newGearNames: newGearNames,
+      ipSkills: getHeroIpSkills(hero, partyState)
+    };
+  }
+
   // E10a — a fresh endgame party: one randomly created avatar as Character 1
   // (unlocked, so slot 1 is reassignable) plus the starter companion & provisions.
+  // E10b: the avatar joins through joinCreatedHero() so it arrives with its starter kit.
   // NOTE: UID counters are deliberately NOT reset (the campaign party may still be
   // sitting in the drawer, and its gear/monster UIDs must never collide).
   function createEndgameParty(opts) {
@@ -353,13 +433,15 @@
 
     var state = {
       roster: {},
-      activeIds: [avatar.id],
-      leaderId: avatar.id,
+      activeIds: [],
+      leaderId: null,
       leaderLocked: false,
       companionMonster: null,
       monsterStable: [],
       inventory: [],
       gold: 0,
+      stats: defaultPartyStats(),
+      achievements: [],
       talents: [],
       bag: {
         healing_herb: 3,
@@ -367,7 +449,7 @@
         camp_ration: 2
       }
     };
-    state.roster[avatar.id] = avatar;
+    if (!joinCreatedHero(state, avatar, { silent: true })) return null;
     state.companionMonster = createMonsterInstance("wayay", 1, "starter");
     restParty(state);
     return state;
@@ -389,10 +471,7 @@
       monsterStable: [],
       inventory: [],
       gold: 0,
-      stats: {
-        kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0,
-        speciesKilled: {}, areasVisited: []
-      },
+      stats: defaultPartyStats(),
       achievements: [],
       talents: [],
       bag: {}
@@ -792,7 +871,7 @@
       state.stats = RPG.Engine.Achievements.normalizeStats(state.stats);
       state.achievements = RPG.Engine.Achievements.normalizeUnlocked(state.achievements);
     } else {
-      if (!state.stats || typeof state.stats !== "object" || Array.isArray(state.stats)) state.stats = { kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0, speciesKilled: {}, areasVisited: [] };
+      if (!state.stats || typeof state.stats !== "object" || Array.isArray(state.stats)) state.stats = defaultPartyStats();
       if (!Array.isArray(state.achievements)) state.achievements = [];
     }
     // E13 (D149): the talent tree is new since v0.8.1 — a snapshot without the key comes
@@ -830,6 +909,8 @@
     createInitialPartyState: createInitialPartyState,
     createEndgameParty: createEndgameParty,
     createRunParty: createRunParty,
+    // E10b — the creator's commit path (replaces Character 1, grants the starter kit)
+    joinCreatedHero: joinCreatedHero,
     computeHeroStats: computeHeroStats,
     findGearInstance: findGearInstance,
     getHeroIpSkills: getHeroIpSkills,

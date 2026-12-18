@@ -1,12 +1,13 @@
 (function (RPG) {
   RPG.Data = RPG.Data || {};
 
-  // E36 (D151–D154) — "Trophies of Alefia": the 16-goal starting list.
+  // E36 (D151–D154) — "Trophies of Alefia": the goal table (16 shipped with E36, +4 with
+  // E4/E5's Phenomenon, +2 with E10b's character creator).
   // Pure data: no DOM, no canvas, no timers.
   //
   // Durable state (party snapshot, SAVE_SCHEMA 3):
   //   partyState.stats        { kills, catches, steps, playtime, goldEarned, chestsOpened,
-  //                             speciesKilled: { [monsterId]: true }, areasVisited: [areaKey] }
+  //                             heroesCreated, speciesKilled: { [monsterId]: true }, areasVisited: [areaKey] }
   //   partyState.achievements [achievementId]  — one entry per unlocked trophy
   //
   // Row shape:
@@ -210,6 +211,25 @@
       target: 1000,
       label: "Best run score",
       secret: true
+    },
+    // E10b (D151 scan): the endgame character creator — a hero forged in the Creator UI.
+    {
+      id: "forged_hero",
+      name: "Forge a Hero",
+      description: "Create your own hero in the Character Creator.",
+      glyph: "✧",
+      statKey: "heroesCreated",
+      target: 1,
+      label: "Heroes created"
+    },
+    {
+      id: "hero_maker",
+      name: "Hero Maker",
+      description: "Create 6 heroes of your own.",
+      glyph: "❂",
+      statKey: "heroesCreated",
+      target: 6,
+      label: "Heroes created"
     }
   ];
 

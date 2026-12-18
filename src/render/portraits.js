@@ -3,7 +3,7 @@
 
   // =========================================================================
   // E14 — HERO PORTRAITS (D55 / D56 / D58) — the ONE shared portrait module.
-  // Contract: docs/STYLE_GUIDE.md §3.
+  // Contract: docs/GENERAL_BIBLE.md §11.3 (was STYLE_GUIDE.md §3).
   //  - (asset pass) Lore heroes: the delivered 90x90 bust PNG under
   //    assets/sprites/<id>/ is the portrait, referenced by URL (no canvas).
   //  - Crop, don't redraw (fallback): the 18x18 top-centre block of the hero's

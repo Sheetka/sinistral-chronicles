@@ -3248,9 +3248,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 61,
-      "E35-L3 + E36 + E3-B + E4 + E5 + E13: index.html carries 61 <script src> tags (59 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + runUI.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 62, "E35-L3 + E36 + E3-B + E4 + E5 + E13: 61 script tags + styles.css = 62 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 62,
+      "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b: index.html carries 62 <script src> tags (60 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + runUI.js + creatorUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 63, "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b: 62 script tags + styles.css = 63 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4039,19 +4039,20 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var Data22 = RPG.Data.ACHIEVEMENTS;
     var Party22 = RPG.Engine.Party;
     // E4/E5 (D151 scan): the table grew from 16 to 20 with the four Phenomenon goals
-    // (rift_walker, deep_descent, azure_hoard, phenomenon_champion).
-    assert.ok(Array.isArray(Data22) && Data22.length === 20, "E36/D151 + E4/E5: the list is 20 goals (16 + 4 Phenomenon), got " + (Data22 && Data22.length));
+    // (rift_walker, deep_descent, azure_hoard, phenomenon_champion); E10b added two more
+    // (forged_hero, hero_maker) on the new heroesCreated counter.
+    assert.ok(Array.isArray(Data22) && Data22.length === 22, "E36/D151 + E4/E5 + E10b: the list is 22 goals (16 + 4 Phenomenon + 2 Creator), got " + (Data22 && Data22.length));
     var ids22 = Data22.map(function (r) { return r.id; });
-    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 20, "E36: every achievement id is unique");
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 22, "E36: every achievement id is unique");
     var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax",
-      "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest"];
+      "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest", "heroesCreated"];
     Data22.forEach(function (r) {
       assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
       assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
       assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
     });
     assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 4, "E36/D152 + E4/E5: 4 secret goals (2 original + azure_hoard + phenomenon_champion)");
-    assert.strictEqual(Achv22.total(), 20, "E36 + E4/E5: total() reports 20 rows");
+    assert.strictEqual(Achv22.total(), 22, "E36 + E4/E5 + E10b: total() reports 22 rows");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E36/D151: SAVE_SCHEMA is 3 (stats + achievements joined the envelope)");
     var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
     assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
@@ -4118,7 +4119,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // snapshot + secret masking: the Trophies window's view model (D152).
     goldParty22.stats.playtime = 125;
     var snap22 = Achv22.snapshot(goldParty22, meta22);
-    assert.strictEqual(snap22.rows.length, 20, "E36 + E4/E5: snapshot lists every row (20)");
+    assert.strictEqual(snap22.rows.length, 22, "E36 + E4/E5 + E10b: snapshot lists every row (22)");
     assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
     var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
     assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
@@ -4264,9 +4265,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
-    assert.strictEqual(model22.total, 20, "E36 + E4/E5: the Trophies window renders a 20 row view model");
+    assert.strictEqual(model22.total, 22, "E36 + E4/E5 + E10b: the Trophies window renders a 22 row view model");
     assert.ok(body22.innerHTML.indexOf("Trophies of Alefia") !== -1, "E36: the body carries the window title");
-    assert.ok(body22.innerHTML.indexOf(" of 20 unlocked") !== -1, "E36 + E4/E5: the header shows the unlocked count (of 20)");
+    assert.ok(body22.innerHTML.indexOf(" of 22 unlocked") !== -1, "E36 + E4/E5 + E10b: the header shows the unlocked count (of 22)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -5210,8 +5211,235 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E13: the append-only .talent-* CSS block ships");
   })
 
+  // 27. E10b — "Create Your Hero": the endgame Character Creator (D-E10b-1 · D-E10b-2).
+  //     Archetype starter kits, collision-safe avatar ids, joinCreatedHero() replacing
+  //     Character 1, the heroesCreated counter + the two Forge trophies, the creator modal.
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    var CP27 = RPG.Data.CHARACTER_PARTS;
+    var Av27 = RPG.Engine.Avatar;
+    var P27 = RPG.Engine.Party;
+    var Achv27 = RPG.Engine.Achievements;
+    var Data27 = RPG.Data.ACHIEVEMENTS;
+    var Gear27 = RPG.Data.GEAR;
+
+    // (a) D-E10b-2 — every archetype carries its mirror hero's starter kit.
+    var kits27 = {
+      sword_shield: ["flame_brand", "knights_plate", "lion_crest"],
+      staff_mage: ["storm_staff", "crimson_robe", "silver_charm"],
+      heavy_blade: ["glacier_blade", "glacial_mail", null],
+      dual_dagger: ["viper_dagger", "ranger_vest", "volt_ring"],
+      archer: ["hunters_bow", null, null],
+      spear_knight: ["sunlit_spear", null, null]
+    };
+    Object.keys(kits27).forEach(function (archId) {
+      var arch27 = RPG.Data.getCharacterPart("archetypes", archId);
+      assert.ok(arch27, "E10b: archetype " + archId + " exists");
+      assert.ok(arch27.defaultGear && typeof arch27.defaultGear === "object",
+        "E10b/D-E10b-2: archetype " + archId + " carries defaultGear");
+      var got27 = [arch27.defaultGear.weapon || null, arch27.defaultGear.armor || null, arch27.defaultGear.accessory || null];
+      assert.deepStrictEqual(got27, kits27[archId],
+        "E10b/D-E10b-2: " + archId + " starter kit = " + kits27[archId].join(" / "));
+      got27.forEach(function (g27) {
+        if (g27) assert.ok(Gear27[g27], "E10b: starter kit gear " + g27 + " exists in RPG.Data.GEAR");
+      });
+    });
+
+    // (b) the avatar template copies the kit (a created hero can be re-kitted after a reload).
+    var av27a = Av27.createAvatar({ id: "custom_t_kit", archetype: "sword_shield", name: "Wren" });
+    assert.ok(av27a, "E10b: createAvatar returns a hero");
+    // (join, not deepStrictEqual: the sandbox realm has its own object prototype)
+    assert.strictEqual(
+      [av27a.template.defaultGear.weapon, av27a.template.defaultGear.armor, av27a.template.defaultGear.accessory].join("|"),
+      "flame_brand|knights_plate|lion_crest",
+      "E10b: the created template carries the archetype starter kit");
+    av27a.template.defaultGear.weapon = null;
+    assert.strictEqual(RPG.Data.getCharacterPart("archetypes", "sword_shield").defaultGear.weapon, "flame_brand",
+      "E10b: the template kit is a copy — the archetype table is never mutated");
+
+    // (c) collision-safe ids: Avatar's counter resets on reload, a saved custom_1 must never repeat.
+    var fresh27 = Av27.freshAvatarId(["custom_1", "custom_2"]);
+    assert.match(fresh27, /^custom_\d+$/, "E10b: freshAvatarId returns a custom_<n> id");
+    assert.ok(["custom_1", "custom_2"].indexOf(fresh27) === -1,
+      "E10b: freshAvatarId skips every taken id (" + fresh27 + ")");
+    assert.notStrictEqual(Av27.freshAvatarId([fresh27]), fresh27, "E10b: freshAvatarId never hands out the same id twice");
+    // (d) createEndgameParty(): one created avatar as Character 1 with its starter kit equipped,
+    //     unlocked, and the rolled starter is silent — it does NOT count as a forged hero.
+    var eg27 = P27.createEndgameParty({ avatar: { id: "custom_t_archer", archetype: "archer", name: "Wren" } });
+    assert.ok(eg27, "E10b: createEndgameParty builds a party");
+    assert.strictEqual(eg27.leaderLocked, false, "E10b: an endgame party starts unlocked (D-E10b-1)");
+    assert.strictEqual(P27.getLeaderId(eg27), "custom_t_archer", "E10b: the created avatar is Character 1");
+    assert.strictEqual(eg27.activeIds[0], "custom_t_archer", "E10b: Character 1 = activeIds[0] (D15)");
+    var archer27 = eg27.roster.custom_t_archer;
+    assert.ok(archer27 && archer27.equipment.weapon, "E10b/D-E10b-2: the created hero arrives with its starter weapon equipped");
+    assert.strictEqual(archer27.equipment.armor, null, "E10b: an empty kit slot stays unequipped (Archer)");
+    assert.strictEqual(eg27.inventory.length, 1, "E10b: the Archer starter kit is one piece (Gale Bow)");
+    assert.strictEqual(eg27.stats.heroesCreated, 0, "E10b: the rolled endgame starter is silent — heroesCreated stays 0");
+    assert.ok(Array.isArray(eg27.achievements) && Array.isArray(eg27.talents),
+      "E10b: createEndgameParty carries the E36 trophies + E13 talents shape");
+    assert.ok(!!eg27.companionMonster, "E10b: the starter Wayay still joins");
+
+    // (e) joinCreatedHero(): replaces Character 1 (D-E10b-1) and grants the starter kit (D-E10b-2).
+    var egMage27 = Av27.createAvatar({ id: "custom_t_mage", archetype: "staff_mage", name: "Mira" });
+    var joined27 = P27.joinCreatedHero(eg27, egMage27);
+    assert.ok(joined27, "E10b: joinCreatedHero accepts an unlocked party");
+    assert.strictEqual(joined27.replacedHeroId, "custom_t_archer", "E10b/D-E10b-1: the old Character 1 is replaced");
+    assert.strictEqual(eg27.roster.custom_t_archer, undefined, "E10b: the replaced hero leaves the roster");
+    assert.strictEqual(P27.getLeaderId(eg27), "custom_t_mage", "E10b: the new hero is Character 1");
+    assert.strictEqual(eg27.activeIds[0], "custom_t_mage", "E10b: the new hero takes activeIds[0]");
+    assert.strictEqual(eg27.activeIds.indexOf("custom_t_archer"), -1, "E10b: the replaced hero leaves the active party");
+    var bow27 = eg27.inventory.filter(function (g27) { return g27.gearId === "hunters_bow"; })[0];
+    assert.ok(bow27, "E10b/D-E10b-1: the replaced hero's gear stays in the inventory");
+    assert.strictEqual(bow27.equippedBy, null, "E10b/D-E10b-1: the replaced hero's gear is unequipped, never deleted");
+    assert.strictEqual(joined27.newGearNames.join("|"),
+      [Gear27.storm_staff.name, Gear27.crimson_robe.name, Gear27.silver_charm.name].join("|"),
+      "E10b/D-E10b-2: the starter kit is granted (weapon + armor + accessory)");
+    ["weapon", "armor", "accessory"].forEach(function (slot27) {
+      var uid27 = egMage27.equipment[slot27];
+      assert.ok(uid27, "E10b/D-E10b-2: " + slot27 + " is equipped on the new hero");
+      var inst27 = eg27.inventory.filter(function (g27) { return g27.uid === uid27; })[0];
+      assert.ok(inst27 && inst27.equippedBy === "custom_t_mage", "E10b: the " + slot27 + " instance is bound to the new hero");
+    });
+    assert.strictEqual(eg27.stats.heroesCreated, 1, "E10b/D151 scan: a real creation bumps heroesCreated");
+    assert.strictEqual(joined27.ipSkills.length, 3, "E10b: the 3-piece starter kit grants 3 IP skills immediately");
+    assert.strictEqual(P27.joinCreatedHero(eg27, Av27.createAvatar({ id: "custom_t_mage", archetype: "archer" })), null,
+      "E10b: a roster id collision is refused");
+    // (f) refusals: the campaign party is leader-locked → Kael always stays Character 1.
+    var camp27 = P27.createInitialPartyState();
+    assert.strictEqual(P27.joinCreatedHero(camp27, Av27.createAvatar({ id: "custom_t_camp", archetype: "archer" })), null,
+      "E10b/D-E10b-1: a leader-locked campaign party refuses a created hero");
+    assert.ok(camp27.roster.kael && P27.getLeaderId(camp27) === "kael",
+      "E10b: the campaign's Character 1 is still Kael");
+    assert.strictEqual(camp27.stats.heroesCreated, 0, "E10b: a refused join never bumps the counter");
+    // (f2) the ★ Make Leader engine half: an endgame party stays reassignable, the campaign never.
+    var lead27 = P27.createEndgameParty();
+    var second27 = Av27.createAvatar({ id: "custom_t_second", archetype: "archer" });
+    lead27.roster[second27.id] = second27;
+    lead27.activeIds.push(second27.id);
+    assert.strictEqual(P27.isLeaderLocked(lead27), false, "E10b: an endgame party is unlocked");
+    assert.ok(P27.setLeader(lead27, second27.id), "E10b: setLeader moves an active hero into slot 1");
+    assert.strictEqual(lead27.activeIds[0], second27.id, "E10b: the new leader now sits in slot 1");
+    assert.strictEqual(P27.getLeaderId(lead27), second27.id, "E10b: leaderId follows the reassignment");
+    assert.strictEqual(P27.setLeader(lead27, "nobody"), false, "E10b: setLeader refuses an unknown hero");
+    assert.strictEqual(P27.setLeader(camp27, second27.id), false,
+      "E10b: setLeader refuses a leader-locked campaign party");
+
+    // (g) the trophies (D151 scan): heroesCreated counter + Forge a Hero / Hero Maker.
+    assert.strictEqual(Achv27.defaultStats().heroesCreated, 0, "E10b: heroesCreated defaults to 0");
+    assert.strictEqual(Achv27.valueFor("heroesCreated", eg27, {}), 1,
+      "E10b: the counter reads back through Achievements.valueFor");
+    var forged27 = Data27.filter(function (r27) { return r27.id === "forged_hero"; })[0];
+    var maker27 = Data27.filter(function (r27) { return r27.id === "hero_maker"; })[0];
+    assert.ok(forged27 && maker27, "E10b/D151 scan: forged_hero + hero_maker ship in the goal table");
+    assert.strictEqual(forged27.statKey, "heroesCreated", "E10b: Forge a Hero reads heroesCreated");
+    assert.strictEqual(Achv27.targetFor(forged27), 1, "E10b: Forge a Hero unlocks at 1 created hero");
+    assert.strictEqual(maker27.statKey, "heroesCreated", "E10b: Hero Maker reads heroesCreated");
+    assert.strictEqual(Achv27.targetFor(maker27), 6, "E10b: Hero Maker unlocks at 6 created heroes");
+    var unlocked27 = Achv27.collect(eg27, {}).map(function (r27) { return r27.id; });
+    assert.ok(unlocked27.indexOf("forged_hero") !== -1, "E10b/D151 scan: one real creation unlocks Forge a Hero");
+    assert.ok(unlocked27.indexOf("hero_maker") === -1, "E10b: Hero Maker is still locked at 1 created hero");
+    for (var n27 = 0; n27 < 5; n27++) {
+      var extra27 = Av27.createAvatar({ id: "custom_t_more" + n27, archetype: "spear_knight", name: "Rook" });
+      assert.ok(P27.joinCreatedHero(eg27, extra27), "E10b: creation " + (n27 + 2) + " joins the endgame party");
+    }
+    assert.strictEqual(eg27.stats.heroesCreated, 6, "E10b: six real creations counted");
+    var unlocked27b = Achv27.collect(eg27, {}).map(function (r27) { return r27.id; });
+    assert.ok(unlocked27b.indexOf("hero_maker") !== -1, "E10b: six creations unlock Hero Maker");
+    // (h) the modal model (D88): every option comes from RPG.Data.CHARACTER_PARTS.
+    if (!RPG.UI.CreatorUI) loadScript(sandbox, "src/ui/creatorUI.js");
+    var CU27 = RPG.UI.CreatorUI;
+    assert.ok(CU27 && typeof CU27.render === "function", "E10b: RPG.UI.CreatorUI ships");
+    CU27.resetSelection();
+    var zero27 = function () { return 0; };
+    var sel27 = CU27.newSelection(zero27);
+    assert.strictEqual(sel27.name, CP27.names[0], "E10b: newSelection(rng) picks the first name for rng() = 0");
+    assert.strictEqual(sel27.archetype, CP27.archetypes[0].id, "E10b: newSelection(rng) picks the first archetype for rng() = 0");
+    assert.strictEqual(sel27.hood, !!CP27.archetypes[0].hood, "E10b: the archetype brings its own hood silhouette");
+    var partLists27 = { body: "bodies", skin: "skins", hair: "hairs", cloak: "cloaks", armor: "armors", accent: "accents" };
+    Object.keys(partLists27).forEach(function (key27) {
+      assert.strictEqual(sel27[key27], CP27[partLists27[key27]][0].id,
+        "E10b: newSelection(rng) picks the first " + key27 + " option for rng() = 0");
+    });
+    assert.notStrictEqual(CU27.newSelection(function () { return 0.99; }).name, sel27.name,
+      "E10b: a different roll gives a different look");
+    assert.strictEqual(CU27.starterKitNames(RPG.Data.getCharacterPart("archetypes", "sword_shield")).join("|"),
+      [Gear27.flame_brand.name, Gear27.knights_plate.name, Gear27.lion_crest.name].join("|"),
+      "E10b: starterKitNames lists the archetype's 3-piece kit");
+    assert.strictEqual(CU27.starterKitNames(RPG.Data.getCharacterPart("archetypes", "archer")).join("|"),
+      [Gear27.hunters_bow.name].join("|"), "E10b: starterKitNames skips the empty kit slots");
+    assert.strictEqual(typeof CU27.previewUrl(sel27), "string",
+      "E10b: previewUrl degrades to an empty string without a canvas");
+
+    var fakeBody27 = { innerHTML: "" };
+    var view27 = CU27.render(fakeBody27, { app: {} });
+    assert.ok(view27 && view27.selection, "E10b: CreatorUI.render returns the live selection");
+    var html27c = fakeBody27.innerHTML;
+    assert.strictEqual(CU27.selection(), view27.selection, "E10b: the selection survives reopening the modal");
+    assert.ok(html27c.indexOf('id="creator-name"') !== -1, "E10b: the creator renders the name input");
+    assert.ok(html27c.indexOf('data-creator-archetype="' + sel27.archetype + '"') !== -1,
+      "E10b: the creator renders the archetype cards");
+    assert.ok(html27c.indexOf('data-creator-part="skin"') !== -1, "E10b: the creator renders the part swatch rows");
+    assert.ok(html27c.indexOf("data-creator-random") !== -1 && html27c.indexOf("data-creator-forge") !== -1,
+      "E10b: the creator renders Randomize + Forge Hero");
+    assert.ok(html27c.indexOf("data-creator-hood") !== -1, "E10b: the creator renders the hood toggle");
+    assert.ok(html27c.indexOf("Starter kit:") !== -1 && html27c.indexOf(CU27.starterKitNames(view27.components.arch)[0]) !== -1,
+      "E10b: the preview names the archetype's starter kit");
+    assert.ok(html27c.indexOf("takes the place of Character 1") !== -1,
+      "E10b: the preview tells the player Character 1 is replaced");
+    assert.strictEqual(CU27.render({ innerHTML: "" }, null), null, "E10b: render() without a ctx is a safe no-op");
+    CU27.resetSelection();
+    // (i) the wiring: modal markup, script order, battleUI tracking, the app entry point, the CSS.
+    var ui27 = fs.readFileSync(path.join(rootDir, "src", "ui", "creatorUI.js"), "utf8");
+    assert.ok(ui27.indexOf("RPG.UI.CreatorUI = {") !== -1, "E10b: creatorUI.js exports RPG.UI.CreatorUI");
+    assert.ok(ui27.indexOf("var joined = ctx.commit(state);") !== -1,
+      "E10b/D88: Forge Hero commits through ctx.commit -> GameApp.createEndgameHero");
+    var bu27 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(bu27.indexOf('creatorModal: document.getElementById("creator-modal")') !== -1,
+      "E10b: battleUI caches #creator-modal");
+    assert.ok(bu27.indexOf("BattleUI.prototype.openCreatorModal = function") !== -1,
+      "E10b: battleUI.openCreatorModal opens the creator");
+    assert.ok(bu27.indexOf('!!(this.els.creatorModal && !this.els.creatorModal.classList.contains("hidden"))') !== -1,
+      "E10b: the creator modal pauses the world (isAnyModalOpen)");
+    assert.ok(bu27.indexOf('if (this.els.creatorModal) this.els.creatorModal.classList.add("hidden");') !== -1,
+      "E10b: closeAllModals closes the creator modal");
+    assert.ok(bu27.indexOf("this.els.achievementsModal, this.els.creatorModal") !== -1,
+      "E10b: the creator joins the Esc / backdrop-close list");
+    assert.ok(bu27.indexOf("data-open-creator") !== -1, "E10b: the Party modal carries the Create Hero button");
+    assert.ok(bu27.indexOf("self.app.createEndgameHero(selection)") !== -1,
+      "E10b: the modal body commits through the ONE app entry point");
+    assert.ok(bu27.indexOf('if (next === "endgame") self.openCreatorModal();') !== -1,
+      "E10b: switching to the endgame opens the creator");
+    assert.ok(bu27.indexOf('data-set-leader="') !== -1,
+      "E10b: the Party modal roster renders the ★ Make Leader button");
+    assert.ok(bu27.indexOf("RPG.Engine.Party.setLeader(ps, heroId)") !== -1,
+      "E10b: ★ Make Leader reassigns Character 1 through Party.setLeader");
+    assert.ok(bu27.indexOf('querySelectorAll("[data-set-leader]")') !== -1,
+      "E10b/D88: the ★ Make Leader button has a real click handler");
+    var main27 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main27.indexOf("GameApp.prototype.createEndgameHero = function") !== -1,
+      "E10b: GameApp.createEndgameHero is the creator commit");
+    assert.ok(main27.indexOf("RPG.Engine.Party.joinCreatedHero(this.partyState, hero)") !== -1,
+      "E10b: the app entry point delegates to Party.joinCreatedHero");
+    assert.ok(main27.indexOf("RPG.Engine.Avatar.freshAvatarId(this._takenHeroIds())") !== -1,
+      "E10b: the app picks a collision-safe avatar id (roster + campaign drawer)");
+    assert.ok(main27.indexOf('this._autosave("creator")') !== -1, "E10b: a created hero is autosaved");
+    var html27 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html27.indexOf('id="creator-modal"') !== -1 && html27.indexOf('id="creator-modal-body"') !== -1,
+      "E10b: index.html carries the #creator-modal markup");
+    assert.ok(html27.indexOf('data-close-modal="creator-modal"') !== -1, "E10b: the creator modal has a Close button");
+    var iCreator27 = html27.indexOf('src="src/ui/creatorUI.js?v=');
+    assert.ok(iCreator27 !== -1, "E10b: index.html loads src/ui/creatorUI.js");
+    assert.ok(iCreator27 > html27.indexOf('src="src/render/portraits.js?v=') && iCreator27 < html27.indexOf("src/main.js"),
+      "E10b: creatorUI.js loads after portraits.js and before main.js");
+    var css27 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(css27.indexOf(".creator-wrap {") !== -1 && css27.indexOf(".creator-swatch.is-on {") !== -1 &&
+      css27.indexOf(".creator-arch.is-on {") !== -1, "E10b: the append-only .creator-* CSS block ships");
+    assert.ok(css27.indexOf(".make-leader-btn {") !== -1 && css27.indexOf(".roster-actions {") !== -1,
+      "E10b: the ★ Make Leader roster CSS ships");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E10b: SAVE_SCHEMA stays 3 (the new counter defaults defensively)");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

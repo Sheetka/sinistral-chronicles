@@ -84,6 +84,9 @@
       mapModalBody: document.getElementById("map-modal-body"),
       achievementsModal: document.getElementById("achievements-modal"),
       achievementsModalBody: document.getElementById("achievements-modal-body"),
+      // E10b — the Character Creator (endgame hero creation)
+      creatorModal: document.getElementById("creator-modal"),
+      creatorModalBody: document.getElementById("creator-modal-body"),
       devModal: document.getElementById("dev-modal"),
       devModalBody: document.getElementById("dev-modal-body"),
       monstersModal: document.getElementById("monsters-modal"),
@@ -109,6 +112,7 @@
       !this.els.skillsModal.classList.contains("hidden") ||
       !this.els.mapModal.classList.contains("hidden") ||
       !!(this.els.achievementsModal && !this.els.achievementsModal.classList.contains("hidden")) ||
+      !!(this.els.creatorModal && !this.els.creatorModal.classList.contains("hidden")) ||
       !this.els.devModal.classList.contains("hidden") ||
       !!(this.els.monstersModal && !this.els.monstersModal.classList.contains("hidden")) ||
       !!(this.els.shopModal && !this.els.shopModal.classList.contains("hidden")) ||
@@ -255,6 +259,7 @@
     this.els.skillsModal.classList.add("hidden");
     this.els.mapModal.classList.add("hidden");
     if (this.els.achievementsModal) this.els.achievementsModal.classList.add("hidden");
+    if (this.els.creatorModal) this.els.creatorModal.classList.add("hidden");
     this.els.devModal.classList.add("hidden");
     if (this.els.monstersModal) this.els.monstersModal.classList.add("hidden");
     if (this.els.shopModal) this.els.shopModal.classList.add("hidden");
@@ -458,7 +463,7 @@
     });
 
     // Click backdrop to close centered modals
-    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal, this.els.achievementsModal, this.els.runSummaryModal].filter(Boolean).forEach(function (backdrop) {
+    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal, this.els.achievementsModal, this.els.creatorModal, this.els.runSummaryModal].filter(Boolean).forEach(function (backdrop) {
       backdrop.addEventListener("click", function (ev) {
         if (ev.target === backdrop) {
           backdrop.classList.add("hidden");
@@ -1289,6 +1294,11 @@
         : "";
       var toggleDisabled = inCombat || (isLeader && leaderLocked); // a locked leader cannot leave slot 1
       var isSel = self.selectedRosterHeroId === hid;
+      // E10b: endgame parties are unlocked, so any active hero can take the
+      // Character 1 slot (Party.setLeader moves them to activeIds[0]).
+      var makeLeaderHtml = (!inCombat && !leaderLocked && isActive && !isLeader)
+        ? '<button class="toggle-party-btn make-leader-btn" data-set-leader="' + hid + '" title="Make this hero Character 1 (the party leader)">★ Make Leader</button>'
+        : "";
       // E14 (D55/D56): the bust portrait heads every roster row (20x20 crop, x4).
       var bustHtml = RPG.Render && RPG.Render.Portraits ? RPG.Render.Portraits.heroPortraitHtml(h, ps) : "";
       rosterHtml +=
@@ -1300,9 +1310,12 @@
               '<div class="roster-sub">Lv ' + h.level + " · " + escapeHtml(h.role) + " · HP " + h.hp + "</div>" +
             "</div>" +
           "</div>" +
-          '<button class="toggle-party-btn ' + (isActive ? "active" : "") + '" data-toggle-hero="' + hid + '"' + (toggleDisabled ? " disabled" : "") + ">" +
-            (isActive ? "Active" : "Reserve") +
-          "</button>" +
+          '<div class="roster-actions">' +
+            makeLeaderHtml +
+            '<button class="toggle-party-btn ' + (isActive ? "active" : "") + '" data-toggle-hero="' + hid + '"' + (toggleDisabled ? " disabled" : "") + ">" +
+              (isActive ? "Active" : "Reserve") +
+            "</button>" +
+          "</div>" +
         "</div>";
     });
 
@@ -1387,10 +1400,17 @@
       ? '<div class="combat-readonly-banner"><strong>Read-Only During Combat:</strong> Inspect your party stats and IP skills here. Swap formation or gear outside battle.</div>'
       : "";
 
+    // E10b — the Character Creator entry: endgame parties only (a locked party = the campaign,
+    // or a Phenomenon run party) and never mid-battle.
+    var creatorHtml = (!inCombat && RPG.Engine.Party.isLeaderLocked && !RPG.Engine.Party.isLeaderLocked(ps))
+      ? '<button type="button" class="secondary-btn creator-open-btn" data-open-creator="1">Create Hero…</button>'
+      : "";
+
     this.els.partyModalBody.innerHTML =
       readOnlyBanner +
       '<div class="modal-grid">' +
         '<div class="modal-col">' +
+          creatorHtml +
           '<div class="section-label">Heroes (' + ps.activeIds.length + "/4 Active)</div>" +
           '<div class="roster-list">' + rosterHtml + "</div>" +
           monsterSlotHtml +
@@ -1433,6 +1453,16 @@
         });
       });
 
+      // E10b — "★ Make Leader": reassigns Character 1 in an unlocked (endgame) party.
+      this.els.partyModalBody.querySelectorAll("[data-set-leader]").forEach(function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var heroId = btn.getAttribute("data-set-leader");
+          if (RPG.Engine.Party.setLeader(ps, heroId)) self.selectedRosterHeroId = heroId;
+          self._renderPartyModal();
+        });
+      });
+
       this.els.partyModalBody.querySelectorAll(".gear-select").forEach(function (sel) {
         sel.addEventListener("change", function () {
           var slot = sel.getAttribute("data-slot");
@@ -1446,6 +1476,10 @@
 
     this.els.partyModalBody.querySelectorAll("[data-open-monsters]").forEach(function (btn) {
       btn.addEventListener("click", function () { self.openMonstersModal(); });
+    });
+
+    this.els.partyModalBody.querySelectorAll("[data-open-creator]").forEach(function (btn) {
+      btn.addEventListener("click", function () { self.openCreatorModal(); });
     });
   };
 
@@ -1734,6 +1768,37 @@
     }
   };
 
+  // --- CENTERED MODAL 4c: CHARACTER CREATOR (E10b) ---
+  // The body lives in src/ui/creatorUI.js so this file stays out of the growth path.
+  // Endgame party only — a locked party (campaign, Phenomenon run) keeps its Character 1.
+  BattleUI.prototype.openCreatorModal = function () {
+    if (this.app.mode !== "world") return;
+    if (!this.els.creatorModal) return;
+    if (!RPG.Engine.Party || !RPG.Engine.Party.isLeaderLocked) return;
+    if (RPG.Engine.Party.isLeaderLocked(this.app.partyState)) return;
+    this.closeAllModals();
+    this.els.creatorModal.classList.remove("hidden");
+    this._renderCreatorModal();
+  };
+
+  BattleUI.prototype._renderCreatorModal = function () {
+    if (!(RPG.UI && RPG.UI.CreatorUI)) return;
+    var self = this;
+    RPG.UI.CreatorUI.render(this.els.creatorModalBody, {
+      app: this.app,
+      rerender: function () { self._renderCreatorModal(); },
+      // The commit goes through the ONE app entry point (E10b): it replaces Character 1,
+      // grants the starter kit, checks the trophies, autosaves and re-renders the HUD.
+      commit: function (selection) {
+        var joined = self.app.createEndgameHero(selection);
+        if (!joined) return null;
+        self.closeAllModals();
+        self.renderAll();
+        return joined;
+      }
+    });
+  };
+
   // --- CENTERED MODAL 4b: VENDOR SHOP (E26 / D45) ---
   // The body lives in src/ui/shopUI.js so this file stays out of the growth path.
   BattleUI.prototype.openShopModal = function (vendorId, greeting) {
@@ -1890,6 +1955,8 @@
         );
         self.renderAll();
         self._renderDevModal();
+        // E10b — a fresh endgame party starts you in the Character Creator.
+        if (next === "endgame") self.openCreatorModal();
       });
     }
 

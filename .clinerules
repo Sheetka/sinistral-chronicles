@@ -1,5 +1,14 @@
 # Sinistral Chronicles — Cline Project Rules & Token-Efficiency Guide
 
+## Session Modes & Single-Source Docs
+- **Plan vs. Act Mode:** In **Plan mode**, only inspect the repo, clarify open decisions first with single recommended options, and propose a concise bullet-point plan before editing. In **Act mode**, make minimal, surgical diffs, avoid unnecessary console logs, and run `node scripts/smoke-test.js` after changes (plus `node scripts/bump-version.js` when shipping a versioned epic).
+- **Documentation layout (1 Roadmap + 3 Bibles):**
+  - `docs/ROADMAP.md` — Active epics, backlog, open decisions, and session queues (shipped epics & older logs live in `docs/archive/`).
+  - `docs/GENERAL_BIBLE.md` — Single source of truth for lore, world-building, design mechanics, UI palette tokens, and monster-authoring SOP.
+  - `docs/ASSET_BIBLE.md` — Visual asset production sheets, ComfyUI workflows, and 3D Blender pipeline (`§0–§14`).
+  - `docs/SFX_BIBLE.md` — Soundbox audio sheets, live SFX manifest (`§1`), BGM track sheet (`§12`), and mix architecture (`§13`).
+  - `docs/IMPROVEMENTS.txt` — Shared AI-to-AI handoff inbox from Antigravity; read at the start of every new chat, route `[APPROVED]` items into their target files, and empty back to a clean inbox header once processed.
+
 ## Architecture & Tech Stack
 - **No build step: vanilla HTML/CSS/JavaScript (classic `<script>` tags attaching to `window.RPG`) + ONE vendored library** — three.js, one pinned **classic-script** release in `vendor/` (D123, 2026-12-17; core + its `GLTFLoader` from the same release, **never** ES modules — ESM cannot load over `file://`). No npm packages, no bundler, no other third-party code. `index.html` must open directly in any browser without a server, so nothing may `fetch()` — 3D model data ships as embedded `.js` (`assets/models/<name>.js`, base64 → `atob()` → `GLTFLoader.parse()`, D125) loaded by classic `<script>` tags, **battle picture textures follow the same route** (`assets/textures/<name>.js`, D156 — a `file://` `<img>` cannot be uploaded as a WebGL texture), and audio stays `<audio>` (D29/D32).
 - Keep modules strictly separated:
@@ -61,11 +70,12 @@ The user wants you to help them remember good token-saving habits. Only mention 
 
 ## New-Chat Kick-off Protocol (confirmed 2026-12-16)
 At the **start of every new chat**, right after the first message and **before any code or edits**:
-1. **Roadmap check:** read `docs/ROADMAP.md` (Shipped · unblocked epics · blocked epics + their decisions). Verify the header line against reality (`git log -1 --oneline`, `src/version.js`, `git status --short`) and fix stale facts instead of trusting them.
-2. **Plan mode first:** if the user is **not** in Plan mode, ask them to switch (`Shift+Tab`) before anything gets edited — stay read-only until they confirm. Say so explicitly in the reply.
-3. **Topic-by-topic pass:** go through **every** topic of the request and decide for each whether you (a) have enough context, (b) need extra context (name the file/command you would read), or (c) have a tip/observation worth giving.
-4. **Questions before work:** ask **every** open design question immediately — the current epic's *and* every `D`-number still open anywhere in `docs/ROADMAP.md` — with the question tool, one at a time, clickable options, recommendation first. Keep asking until none are left; never start implementing on assumptions or while a decision is open. Record every answer in the roadmap's *Open decisions* section.
-5. Present the **session plan** — `This session / Done when / Next session / Files to read` (see `## Session planning (one chat = one session)` in `docs/ROADMAP.md`) — and wait for confirmation.
+1. **Improvements inbox check (mandatory):** always read `docs/IMPROVEMENTS.txt` at the start of every new chat. If it contains `[APPROVED]` items, include routing/placing them into `docs/GENERAL_BIBLE.md`, `docs/ROADMAP.md`, or `src/` in the session plan, and empty `docs/IMPROVEMENTS.txt` (leaving only a clean 2-line blank inbox header) once all items are filed.
+2. **Roadmap check:** read `docs/ROADMAP.md` (Shipped · unblocked epics · blocked epics + their decisions). Verify the header line against reality (`git log -1 --oneline`, `src/version.js`, `git status --short`) and fix stale facts instead of trusting them.
+3. **Plan mode first:** if the user is **not** in Plan mode, ask them to switch (`Shift+Tab`) before anything gets edited — stay read-only until they confirm. Say so explicitly in the reply.
+4. **Topic-by-topic pass:** go through **every** topic of the request and decide for each whether you (a) have enough context, (b) need extra context (name the file/command you would read), or (c) have a tip/observation worth giving.
+5. **Questions before work:** ask **every** open design question immediately — the current epic's *and* every `D`-number still open anywhere in `docs/ROADMAP.md` — with the question tool, one at a time, clickable options, recommendation first. Keep asking until none are left; never start implementing on assumptions or while a decision is open. Record every answer in the roadmap's *Open decisions* section.
+6. Present the **session plan** — `This session / Done when / Next session / Files to read` (see `## Session planning (one chat = one session)` in `docs/ROADMAP.md`) — and wait for confirmation.
 
 ## Session Planning (one chat = one session)
 - Plan every session around the moment the user opens a new chat: the plan line above, **one epic per session** (bundling 2 small epics only if the plan says so), ≤ 2 files over 1,000 lines, split M/L epics by layer (data → engine → UI) into separate sessions.

@@ -4,8 +4,9 @@
   // E19 S1 — Audio / SFX v2 ("Gothic Resonance"). Zero-dependency WebAudio synthesis, no
   // audio assets, no fetch(): every sound is layered from oscillators + filtered noise and
   // routed through a four-bus gothic mix with a synthesized crypt-hall reverb. Design brief:
-  // docs/AUDIO_SPEC.md (layered combat foley per weapon class, gothic UI materials, 3-4
-  // variations + ±4 % pitch jitter, master -> ui / combat / jingle / bgm buses, ducking).
+  // docs/SFX_BIBLE.md §13 (merged from the old docs/AUDIO_SPEC.md) -- layered combat foley per
+  // weapon class, gothic UI materials, 3-4 variations + ±4 % pitch jitter,
+  // master -> ui / combat / jingle / bgm buses, ducking. Per-sound sheets: docs/SFX_BIBLE.md.
   //
   // Everything here is a silent no-op when there is no window / AudioContext / localStorage
   // (the smoke test runs inside a bare vm sandbox). Nothing in this module ever throws.

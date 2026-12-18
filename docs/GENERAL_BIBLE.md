@@ -1,0 +1,592 @@
+# THE GENERAL BIBLE: Sinistral Chronicles
+
+Canonical reference for world-building, philosophy, factions, characters, monsters, mechanics-as-lore, UI palette tokens, the style guide (§11, merged from `STYLE_GUIDE.md`), companion SOP, and 3D visual grammar. Reconciled from the live codebase (`v0.8.1-alpha.001` "Talents of Alefia", `SAVE_SCHEMA` 3), the Design Feedback review, and code-grounded systems analysis.
+
+---
+
+## 1. High Concept, Identity & Creative Charter
+
+- **Title & Build:** Sinistral Chronicles (`v0.8.1-alpha.001`, `SAVE_SCHEMA` 3).
+- **Platform:** Windows PC desktop first (zero-dependency vanilla HTML/CSS/JS plus vendored Three.js r147, double-click `index.html` over `file://`). Smartphone mode (**E33**) is deferred until the PC version is solid.
+- **Genre:** Pixelated-3D gothic JRPG with a seeded roguelite endgame (*The Phenomena / Sheol*) and *Melvor Idle* / *Old School RuneScape*-style Life Skills.
+- **Core Inspirations:** *Lufia II: Rise of the Sinistrals* (Ancient Cave, IP gear skills, Red vs. Blue chests), *Octopath Traveler* (2.5D diorama), *Darkest Dungeon* (bleak tone, torchlight risk), *RIFT Online* (Guardians vs. Defiant faction split), *Melvor Idle* / *Old School RuneScape* (slow idle gathering, active cues, right-click *Examine*).
+- **Classless Weapon-Driven Roles:** There are **no fixed character classes**, only **equipped weapon families**. Combat roles come from equipped gear (`sword`, `greatsword`, `dagger`, `rod`, `bow`, `spear`, `halberd`, `censer`, `katana`, plus future Foundry ballistic weapon families).
+
+### Creative, Tone & Difficulty Charter
+
+- **Uncanny, Uncomfortable & Controversial:** Both style and lore are raw, philosophical, and unsettling. The game explores Biblical myth, Plato, Dante and Virgil, Kant, Kabbalah (Soul-Engineering), Gaia, and modern capitalistic extraction without sanitizing them.
+- **Restraint & Contrast:** Keep Elcid Village and the Lantern Wardens bleak, dry, and stoic so cursing lands when someone snaps. Make *Phenomena* monsters **quietly wrong** (too many joints, hollow villager-voice mimics, mimicking a Defend pose while charging a spell) rather than relying on constant shock value.
+- **Conspiracies as In-World Institutional Rot:** Express conspiracy themes as grounded institutional corruption, never internet slang or memes. Examples: *The Ashbound Foundry* faking Blight alerts to spike brass-oil prices, or *The Covenant Choir* suppressing Blue Chest records from expeditions that never returned.
+- **No Hand-Holding & Intuitive Feel:** Hard difficulty with no forced tutorials, no quest GPS arrows, and no walls of explanatory text for familiar RPG/idle mechanics. Players learn through intuitive visual/audio feedback, *Examine* lore snippets, and crisp 1-line combat tooltips.
+
+---
+
+## 2. Cosmology, Philosophy & Live Glossary (`src/data/lore.js` — 32 Entries)
+
+The entire setting revolves around a **Spiritual vs. Material Battle** spanning Biblical myth (*Babel / Plagues / Covenants / dusty silent Sheol*), Plato (*Forms / Allegory of the Cave / Anamnesis*), Dante and Virgil (*Selva Oscura / Nine Circles / Contrapasso / the Stars*), Kant (*Noumena vs. Phenomena / Categorical Imperative*), Kabbalah (*Astral Ether / The Husk / Soul-Engineering*), Gaia, and modern capitalistic extraction (*The Ledger's Tether / Salvage Tax*).
+
+### 2.1 Cosmology, Planes & Canon Entries (Verbatim from `src/data/lore.js`)
+
+| ID | Name | Kind | Parent | Canon Text |
+|---|---|---|---|---|
+| `alefia` | Alefia | `world` | — | "The world. Coral coasts, dark woods and highland passes, all under the long shadow of Sinistral Peak." |
+| `tutorial_island` | Tutorial Island | `subcontinent` | `alefia` | "The subcontinent of Alefia where every journey begins — a fixed, hand-built land that teaches the rules before the world stops obeying them." |
+| `noumena` | The Noumena | `cosmology` | — | "Reality as it is: the authored campaign and the shared combat rules beneath it. Fixed, reliable, the same for every traveller." |
+| `phenomena` | The Phenomena | `cosmology` | — | "Reality as it appears: runs instantiated from a seed. Endlessly recombined, never twice the same, and measured only by what you carry out." |
+| `gaia` | Gaia | `cosmology` | `alefia` | "The living world-soul beneath Alefia: the soil, waters, and beasts as one breathing organism. Both the Sinistral Blight and reckless crystal extraction wound her; the Nature circle tends her recovery." |
+| `astral_ether` | The Astral Ether | `cosmology` | `noumena` | "The permanent spiritual plane beneath The Noumena. Bodies rot and minds forget, but the soul endures in the Ether — carrying its true scars and recollections across every descent." |
+| `the_husk` | The Husk | `cosmology` | `phenomena` | "The temporary vessel that anchors a soul to the waking world. When a husk is severed from its soul — or bound to another's will — it walks the Blight as an uncanny, hollow thing." |
+| `soul_engineering` | Soul-Engineering | `canon` | `astral_ether` | "The unspoken craft shared by priests and brokers alike: using symbols, hymns, and contracts as rituals to bend, tether, or harvest the souls of the willing and the desperate." |
+| `the_ledger_tether` | The Ledger's Tether | `canon` | `soul_engineering` | "A modern ritual disguised as commerce. Through quotas, debt-charms, and endless shift-work, the Foundry binds the living to the Rift far more tightly than any iron chain." |
+| `the_cipher_seed` | The Cipher Seed | `cosmology` | `phenomena` | "Every descent into The Phenomena is stamped by a Cipher etched into the north gate. The Choir calls it proof of fixed fate; the Wardens say your choices inside the seed are the only free will left." |
+| `brass_beacon` | The Brass Lamp Beacon | `canon` | `lantern_wardens` | "Elcid's brass street lamps act as a tether in the Astral Ether, pulling defeated Wardens back into mended husks before they drift into Revenants. When the lantern goes out, the tether snaps." |
+| `crystal_scar` | Gaia's Scar Tissue | `canon` | `gaia` | "Where the Rift tore into Gaia, raw Astral Ether bled into stone and hardened into Sinistral Crystals — ground into powder by the Foundry, carved into runes by the Choir, and mourned by the Wildgrove." |
+| `phased_state` | The Phased State | `cosmology` | `astral_ether` | "When a husk slips halfway out of The Noumena into the Astral Ether. Steel passes harmlessly through an unanchored shell, though the mind risks forgetting how to return." |
+| `intrinsic_power` | Intrinsic Power (Anamnesis) | `canon` | `soul_engineering` | "The bound memory sleeping inside forged gear. Friction in battle awakens the weapon's True Form for a single strike, ignoring mortal limits." |
+| `lantern_tether_cap` | The Four-Soul Tether | `canon` | `lantern_wardens` | "One brass lantern can anchor at most four living souls and a single stray astral fragment beyond Elcid's walls. Anyone left behind must remain inside the Beacon's reach." |
+| `salvage_tax` | The Salvage Tax | `canon` | `the_ledger_tether` | "The Ashbound Foundry's half-price buyback law: anything dragged out of The Phenomena is classed as unverified salvage until the Foundry skims fifty percent to stamp it legal." |
+| `companion_rift` | The Companion Rift | `cosmology` | `phenomena` | "Where a caught wild thing stops being an enemy of the Phenomena and becomes a Companion of the Noumena. Whatever steps through fights beside you — as itself, and as it appears." |
+| `lantern_wardens` | The Lantern Wardens | `faction` | `tutorial_island` | "The watch that keeps the lamps of Elcid lit and walks the passes with them. Their one rule: never carry an unlit lantern past the walls." |
+| `sinistral_crystal` | Sinistral Crystal | `relic` | `sinistral_peak` | "Pale blue shards that grow in the Peak's veins. They hum when something is about to happen, and they are the only stone that does not go dark at night." |
+| `sinistral_blight` | The Sinistral Blight | `blight` | `sinistral_peak` | "A pale creeping rot that seeps out of Sinistral Peak and lifts the dead where it pools. Fire scatters it; nothing yet has cured it." |
+| `hollow_sovereign` | The Hollow Sovereign | `figure` | `sinistral_peak` | "The crowned thing on the Peak's throne. No chronicle records it arriving — only that the tower was found already kneeling to it." |
+
+### 2.2 Sites (Verbatim from `src/data/lore.js`)
+
+| ID | Name | Kind | Canon Text |
+|---|---|---|---|
+| `elcid_village` | Elcid Village | `settlement` | "The last walled village before the wilds. Lantern-lit, frugal and stubborn — its inn keeps a hearth burning for anyone who walks back in alive." |
+| `whispering_woods` | Whispering Woods | `site` | "Old growth split by a stone bridge and a slow river. Travellers say the canopy repeats what you say — but a half-breath late, and in a voice not quite yours." |
+| `sinistral_peak` | Sinistral Peak | `site` | "The crooked tower at the island's high point. Its braziers burn without fuel, its floor hums with pale blue crystal, and the dead inside never stay down for long." |
+| `highland_pass` | Highland Pass | `site` | "A cold rock corridor between the peaks. Frost takes the grass by noon, and storms gather over the ridges as if called." |
+| `ancient_cave` | The Ancient Cave | `site` | "A rift in the northern rock that the Wardens sealed and never mapped. The old texts call it the place where Alefia stops agreeing with itself." |
+
+### 2.3 Six Code-to-Lore Reinforcements (Grounded in Engine Math)
+
+1. **Why `holy` Cannot Be Resisted (`src/engine/formulas.js:16`):** `getElementAffinity` skips `target.resistances` for `"holy"`. In a fractured material world, husks can adapt to fire, ice, or lightning, but `holy` is **Noumenal Light** anchored in the Astral Ether above *The Phenomena*. Nothing made of *The Husk* can resist it.
+2. **Why Taking Hits Builds IP (`src/engine/formulas.js:90-95`):** `calculateIpGainOnHit` awards `6-55` IP on taking damage (`+12` when guarding). Under *Intrinsic Power (Anamnesis)*, a weapon's bound memory awakens through battle friction and endurance (*Contrapasso*).
+3. **Why `Phased` Only Fears `phantom`, `holy`, and Silver-Tipped Rounds (`phased_state`):** When a creature slips halfway into the Astral Ether, ordinary iron passes through empty air. Only Etheric forces (`phantom` like Wayay), Noumenal Light (`holy`), or Foundry **Silver-Tipped Cartridges** (crystal-laced lead) strike across the boundary.
+4. **Why Enemy Skills Cost `mp: 0` (`src/data/skills.js`):** Heroes spend MP through the strain of their Intermediary Mind. Severed Husks (`the_husk`) have no mind to tire: they are hollow shells running an endless echo of their final act, so heavy enemy skills are paced by **turn cooldowns** rather than MP exhaustion.
+5. **Why Recruit Uses `>= 50 IP` Resonance (`src/engine/formulas.js:117`):** `calculateRecruitChance` adds `+15%` when `actor.ip >= 50` (`usesIpResonance`). Recruiting requires matching soul-frequency across your weapon/lantern to anchor a new soul onto your **Four-Soul Tether** (`lantern_tether_cap`).
+6. **Why Wayay Is `water` + `phantom` (`src/data/monsters.js:55-80`):** Water in Kabbalah and Dante marks the underworld shoreline (Styx / Old Jonah's Pier), while Phantom is the Ether. **Wayay** is a wandering soul-fragment caught on the shore between *Malkuth* and *The Astral Ether*.
+
+---
+
+## 3. World, Deliberate Uncertainty, Factions & Narrative Twists
+
+### 3.1 Faction-Dependent World Names (Deliberate Confusion)
+
+Even the inhabitants do not agree on what the world is called, creating deliberate uncertainty about where the player really is:
+
+- **The Ashbound Foundry** calls the world **Malkuth** (Kabbalah: the lowest, material realm of ore and extraction).
+- **The Covenant Choir** calls it **Keteris** (from *Keter*, the Crown: a fallen reflection waiting to be purified).
+- **The Lantern Wardens & Wildgrove** call it **Olam** (Hebrew: "world / hidden eternity" to endure and tend).
+
+### 3.2 Regions & Planned Rename Pass (`E51` — *Elcid* stays unchanged)
+
+- **Elcid Village:** Unchanged. The walled sanctuary lit by Brass Flame lamps.
+- **Tutorial Island -> The Vestibule:** Dante's Ante-Inferno, the fixed threshold before the Rift.
+- **Whispering Woods -> Selva Oscura:** Dante's Dark Wood where the straight road is lost.
+- **Sinistral Peak -> Babel's Spine:** The shattered tower built to storm *The Noumena*.
+- **Highland Pass -> Purgatory Ridge:** The cold rock ascent to the north gate.
+- **The Ancient Cave -> Sheol (The Ninefold Pit):** In the Hebrew Bible, Sheol is a silent, shadowy, dusty pit where the dead drift as hollow shades (*rephaim*) rather than fire-and-brimstone hell. Blending Biblical Sheol with Dante's Nine Circles fits the bleak, hollow grey tone of *The Phenomena*.
+
+### 3.3 The Four Factions (`E45` — *RIFT Online* Guardians vs. Defiant Dynamic)
+
+1. **The Lantern Wardens** (*Spiritual / Duty & Protection*): Kantian unconditional duty (*"never carry an unlit lantern past the walls"*). Perks: protection, survival, Blue Chest preservation.
+2. **The Covenant Choir** (*Spiritual / Faith & Arcana*): Magic, healing, purifying the Blight, MP sustain, elemental Resonance, and **Runecrafting / Soulbinding**, while secretly suppressing lost expedition ledgers and tethering souls into the Chapel's lattice.
+3. **The Wildgrove Keepers** (*Nature / Gaia & Animals*): Protects *Selva Oscura*, wild beasts, and Gaia against both the Blight and Foundry drills. Perks: **Beast Mastery**, **Catch %**, Companion posture/stats, **Foraging**, and **Farming**.
+4. **The Ashbound Foundry** (*Material / Technocratic Weaponcraft*): Engineers, gunsmiths, and Rift profiteers treating *The Phenomena* as an infinite extraction mine. Supplies **industrial Rift-tech ballistics** (`E49`), runs **Task Board** (`E44`) quotas, enforces the **50% Salvage Tax**, and exploits debt-charms.
+
+### 3.4 Faction-Exclusive "World Lenses"
+
+Whichever faction currently holds the player's highest standing alters the UI, `Examine` text, and Cipher Seed modifiers:
+
+- **High Foundry Standing (*Malkuth*):** Resource nodes display market GP value on hover; Sheol floors spawn more Crystal Veins and Foundry Strider salvage, while Gaia's wildlife in *Selva Oscura* turns hostile on sight.
+- **High Choir Standing (*Keteris*):** `Examine` text shifts to theological judgment; Chapel altars purify Cursed relics, but certain lost-expedition codex entries become redacted with black ink bars (Cassia's censorship literally touches your UI).
+- **High Wildgrove Standing (*Olam*):** You hear Gaia's heartbeat near hidden Crystal Scars; natural beasts occasionally refuse to attack, while Foundry shopkeepers charge a "Non-Compliance Surcharge."
+
+### 3.5 Narrative Twists & Redacted Lore
+
+- **"The Seed is a Receipt" Twist (Circle 7 of Sheol):** The Choir calls the Cipher Seed fixed fate; the Wardens call your choices inside it free will. Deep in the 7th circle of Sheol, the party uncovers a Foundry Ledger bearing the **exact Cipher Seed of their current run** printed on a shipping manifest dated three weeks in the future. Someone is instantiating seeds on purpose to farm Blue Chest True Forms.
+- **Redacted vs. Unredacted Lore (`lore.js`):** Give 6 to 8 lore entries two states: the **Public Entry** (what Elcid believes) and the **Unredacted Entry**, unlocked by catching Cassia's hidden ledgers, reeling up expedition dog-tags at Old Jonah's pier, or surviving a 0%-oil floor. Unlocks render as handwritten marginalia contradicting the printed record.
+
+---
+
+## 4. Cast: Playable Heroes & Named NPCs
+
+### 4.1 The 6 Playable Heroes (Kael Protagonist + Element & Faction Rework)
+
+One brass lantern tethers at most 4 living heroes plus 1 Companion (`lantern_tether_cap`). Roles come strictly from equipped weapon families rather than rigid classes. Every starter carries distinct faction friction, a single clear weakness, one or two resistances tied to their history, and a Public vs. Unredacted lore record (internal IDs `kael`, `lyra`, `torin`, `vesper`, `soren`, `bram` and `spriteKey` values remain unchanged in data/saves during any rename pass):
+
+| Slot | Hero (Code ID) | Default Weapon Family | Faction Tie & World-Name | Resists (0.5x) | Weak (1.5x) |
+|---|---|---|---|---|---|
+| 1 | **Kael** (`kael`, Protagonist) | Sword & Shield (`Flame Brand`, `Aegis Plate`, `Lion Crest`) | Lantern Wardens (*Olam*) | `fire` | `phantom` |
+| 2 | **Mirabel** (`lyra`) | Rod / Staff (`Storm Rod`, `Ember Vestment`, `Silver Harp`) | Excommunicated Choir (*Keteris*) | `ice`, `phantom` | `ballistic` |
+| 3 | **Halvard** (`torin`) | Greatsword (`Glacier Blade`, `Glacial Mail`) | Ashbound Foundry Debtor (*Malkuth*) | `physical`, `earth` | `lightning` |
+| 4 | **Vesper** (`vesper`) | Dagger (`Viper Dagger`, `Scout Brigandine`, `Volt Ring`) | Fallen Wildgrove / Smuggler (*Olam* / *Malkuth*) | `lightning`, `blight` | `fire` |
+| 5 | **Gideon** (`soren`) | Bow (`Gale Bow`) | Wildgrove Keepers (*Olam*) | `ice`, `earth` | `blight` |
+| 6 | **Oswin** (`bram`) | Spear (`Sunlit Spear`) | Old-Guard Lantern Warden (*Olam*) | `fire`, `ballistic` | `water` |
+
+- **Kael (Main Protagonist, Sword & Shield, `spark_bolt`, `mend`, `valor_hymn`):** Kael never asked to sit at the top of Elcid's watch-roll. Three years ago, when Babel's Spine lit its braziers without oil or flint, his older brother Oren led the first Warden detail up the ridge. Four men went north; three came back carrying Oren's cold brass lamp. Virgil the Unlit scraped Oren off the ledger and wrote Kael onto line one. Kael still carries that scorched lamp (leaving ordinary `fire` unable to blister him), and Wayay latched onto its blue afterglow outside the walls. The unreturned bond to his brother leaves his own tether half-open to Astral (`phantom`) strikes.
+  - *Public Lore:* First name on Elcid's watch-roll. Took the Lantern Wardens' oath the year Babel's Spine burned and has been walking toward the Peak ever since.
+  - *Unredacted Lore:* Virgil never logged Oren as dead. In Sister Cassia's sealed chapel register, Oren's soul-weight is still marked "drawn, unreturned" somewhere inside Sheol.
+- **Mirabel (replaces Lyra, Rod / Staff, `frost_lance`, `volt_arc`, `mend`, `flame_wave`, `sanctuary`):** Mirabel spent seven years calibrating Sinistral Crystal chimes in freezing Covenant Choir vaults, bleaching her hair bone-white at twenty-four and hardening her against `ice` and Astral `phantom` resonance, though thin Choir robes offer no defense against Foundry gunpowder (`ballistic`). Expelled by Sister Cassia after asking why the Chapel's soul-lattice hums at the same frequency as Master Tubal's Foundry drills, she now rents a damp back room behind Elcid's Inn and slips into calling the world *Keteris* by habit.
+  - *Public Lore:* Former Choir scholar dismissed for erratic nerves. Studies Sinistral Crystal from a rented room in Elcid and reads its hum like weather.
+  - *Unredacted Lore:* The night she was barred from the vault, Mirabel tore three pages from Cassia's Blue Chest manifest. One lists a Cipher Seed and a delivery date three weeks in the future.
+- **Halvard (replaces Torin, Greatsword, `valor_hymn`, `iron_chant`):** Raised on Purgatory Ridge where frost splits quarry stone by noon, Halvard signed a seven-year Ledger's Tether contract with Master Tubal to pay his mother's winter fuel and apothecary debts; she died in the fourth month and the Foundry kept compounding the interest. A lifetime in the shafts hardened him against `physical` blows and falling rock (`earth`), though the stamped brass debt-charm riveted beneath his collarbone and his iron mail conduct `lightning`. After a ridge shaft collapse, he pried an ice-tempered greatsword from a frozen husk and takes Sheol contracts to buy back his chest-writ.
+  - *Public Lore:* Ridge-born quarry breaker who walked down from Purgatory Ridge hauling a glacier-forged greatsword and very little else.
+  - *Unredacted Lore:* An anonymous Choir transfer paid off Halvard's debt-charm two years ago. Master Tubal never canceled the writ because Halvard hauls more crystal than any three men.
+- **Vesper (kept, Dagger, `toxic_mist`, `mend`, `iron_chant`, `blizzard`):** Charted game trails and Blight sinks across *Selva Oscura* for Yael of the Briar before surviving a dry-lightning strike on the high ridge canopy at sixteen, leaving pale branching scars down her left forearm and bitter immunity to stray arcs and stagnant venom (`lightning`, `blight`). Oiled trail leathers and alchemical flasks leave her badly exposed to `fire`. Two winters ago, when famine hit outer logging camps, she sold hidden forest trail maps to Master Tubal for rations and oil; she shifts between *Olam* and *Malkuth* by buyer and knows how to dump contraband loot at Old Jonah's pier.
+  - *Public Lore:* Trail-mapper and scout who learned every sinkhole, bridge, and ambush lane in *Selva Oscura* before anyone paid for it.
+  - *Unredacted Lore:* Vesper deliberately misdrew two ravines on the copy she sold Tubal, steering a Foundry survey crew straight into a Thornback nest. She plays both sides and sleeps with her dagger bare.
+- **Gideon (replaces Soren, Bow, `blizzard`, `sanctuary`, `volt_arc`):** Remembers childhood hunts through *Selva Oscura* by starlight before Elcid bolted brass lamps to every street post. He studies a beast before loosing and tips his arrows with highland frost and old Gaia rites (`ice`, `earth`). Refusing Choir soul-wards while walking close to Gaia's soil replaces the old dead-code `holy` resistance with `earth`, leaving Sinistral `blight` to bite harder into him than anyone else in camp. He views the Brass Lamp Beacon as a collar, clashes with Vesper over the betrayed trails, and trusts Wayay more than most humans.
+  - *Public Lore:* Quiet highland tracker and Wildgrove hunter who lends his bow to Elcid when the Blight presses south.
+  - *Unredacted Lore:* Years ago, Gideon snuffed an outlying Warden road-lamp on purpose to prove the dead would stay buried without the Beacon. They did not, and he still wears the soot-stained bow-glove from that night.
+- **Oswin (replaces Bram, Spear, `valor_hymn`):** Fifty-something last survivor of Elcid's old standing wall-guard whose oxblood cloak still smells of burned lamp-tallow, Blight smoke, and gunpowder. Thirty years of hearth fires and riot suppression hardened him against `fire` and `ballistic` shot, while heavy iron plate and stiff joints leave him vulnerable to `water` and underworld tide strikes. Twelve years ago during a winter surge, he barred Elcid's south gate against eleven logging-camp refugees because the oil reserve could not tether eleven extra souls, and still defends the charter. Virgil placed him on Kael's roster as an unspoken minder.
+  - *Public Lore:* Last veteran of Elcid's standing guard. Holds the line where the map ends, spear planted, and has never stepped back from fire.
+  - *Unredacted Lore:* Oswin keeps eleven bent copper coat-buttons sewn inside his cloak hem from the gate-ditch the morning after the surge. He never prays for them; he counts them before every descent.
+- **Optional 7th Recruit (Weapon-Family Driven, No Class):** An Ashbound-affiliated recruit (or Endgame avatar) who defaults to Foundry **ballistic weapon families** (bolt carbines, trench shotguns, crystal-powder charges) once **E49** lands, giving the Foundry's worldview a voice in camp without breaking the classless weapon-family system.
+
+### 4.2 Named NPCs & Planned World Points of Interest (`E50` / `E51`)
+
+| NPC (Rename Pass -> Current) | Location / POI | Role & Backstory |
+|---|---|---|
+| **Sera of the Scales** (*Maren*) | Elcid Village Shop | Runs the fixed-stock store and enforces the Foundry's 50% Salvage Tax on haul buybacks. |
+| **Virgil the Unlit** (*Verrin*) | The Watchtower / Lantern Outpost | Veteran Warden who lost his left hand on a denied expedition. Guards the north pass with a cold-burning lamp, runs the **Task Board** (`E44`), and guides you through Sheol's circles without ever crossing the Rift himself. |
+| **Sister Cassia** (*Mirelle*) | The Covenant Chapel | Keeper of sealed expedition ledgers. Preaches purity while hiding lost names so Elcid does not panic; teaches **Runecrafting** in exchange for Blue Chest relics. |
+| **Master Tubal** (*Krenn*) | The Ashbound Foundry | Former quarryman wearing a riveted brass brace over a crushed hand. Builds **Steel** and **Rift-tech carbines**; rumoured to fake Blight alerts to spike Foundry orders. |
+| **Yael of the Briar** (*Tamsin*) | The Wildgrove Sanctuary | Treats **Gaia** as a wounded animal, hates both Foundry drills and Choir bells, trains **Beast Mastery** and Companion bonding. |
+| **Paracels** (*Vael*) | The Apothecary Cellar | Disgraced exiled physician with one milky-white eye who tests Blight distillations on himself; teaches **Alchemy**. |
+| **Old Jonah** (*Bramwell*) | The Misty Pier / Boathouse | Half-deaf fisherman who teaches **Fishing & Cooking**, trades dry gallows humour, and occasionally hauls uncanny non-fish things up in his nets. |
+
+**Full 10-POI Map Plan (with Tutorial Island / *Vestibule* & Elcid Redesign):** *The Quarry & Smelter*, *The Watchtower*, *The Logging Camp / Sawmill*, *The Misty Pier / Boathouse*, *The Walled Garden / Village Plots*, *The Apothecary Cellar*, *The Ashbound Foundry*, *The Covenant Chapel*, *The Wildgrove Sanctuary*, and *The Old Catacombs / Crypt Gate*.
+
+---
+
+## 5. Philosophy-as-Systems Mechanics (Shipped & Integrated Design)
+
+### 5.1 Combat Rules, Talent Tree (`v0.8.1`) & Code-Grounded Tuning
+
+- **Manual Tactical Combat Only:** No idle auto-repeat combat. Turn-based 4 heroes + 1 auto-battling Companion (`Wayay`, whose **`NEXT ...` Intent** you read because Companions are free astral fragments, never puppets).
+- **Shipped E13 Talent Tree (`src/data/talentTree.js`, 1 trophy point per E36 achievement, 250G respec):**
+  - **Fighter:** `Iron Skin` (+10% Max HP) · `Keen Edge` (+8% ATK) · `Bulwark` (+12% DEF) · `Sunder` (35 IP sweeping AoE strike).
+  - **Mystic:** `Deep Well` (+15% Max MP) · `Arcane Focus` (+8% MAG) · `Swift Mind` (+8% AGI) · `Aether Font` (35 IP party heal + cures Poison and Stun).
+  - **Gatherer:** `Steady Hands` (+20% gather XP) · `Swift Rhythm` (15% faster cycles, live & offline) · `Lucky Find` (+5% rare drop chance) · `Harvest Feast` (+1 extra item per harvest).
+- **Planned Combat Polish (`E40`) & Deep-Dive Improvements:**
+  - Front Row / Back Row formation, Boss telegraphs, Stagger/Delay/Break, Elemental/Status Resonance combos, `1x`/`2x` speed.
+  - Keep `holy` unresistable and add a magic payoff (small crit chance against `weak` targets or Elemental Resonance).
+  - Add proactive IP gain (`+6-8` IP on normal `Attack`, `+4` on weakness hits) alongside hit-IP so glass-cannon casters also build IP.
+  - Rework `Phased` from a flat `0.5x` shield into **`0.25x` vs `physical`** while taking **`100-125%`** from `phantom`, `holy`, and **Silver-Tipped Cartridges**.
+  - Add an early-game Spiritual cleanse (`purify` / `Viper-Gall Antidote` / `Smelling Salts`) to complement `Aether Font`, and give heavy enemy skills turn cooldowns while keeping `mp: 0`.
+
+### 5.2 False Intent & Noumenal Sight (Combat UI Subversion)
+
+- **Mimetic Intents:** Uncanny *Phenomena* enemies display false E40 intent icons (e.g., showing a normal "Defend" icon marked only by a subtle 1px tremor, slight hue shift, or extra joint twitch on the 3D mesh).
+- **Counterplay:** Spending **Brass Lamp Oil**, using Wayay's passive scan, or using Right-Click **Examine** in combat strips the illusion and exposes the true **Noumenal Intent** (e.g., "Defend" cracks open into "Counter-Drain"). No tutorial: players learn by getting bitten when they trust appearances on Floor 3.
+
+### 5.3 Lantern Fuel & The Tether Dial (Sheol Risk/Reward Loop)
+
+Turns *The Brass Lamp Beacon* into an active resource inside Sheol:
+
+- **Bright Tether (75–100% Oil):** Full Noumenal anchor, honest telegraphs, normal Salvage Tax, safe retreat to Elcid.
+- **Dim Tether (25–74% Oil):** The Four-Soul Tether frays. `Phased` triggers more often on both sides, IP charges 30% faster from Ether friction, and Blue Chest drop rate rises.
+- **Snuffed (0% Oil):** Enemy HP bars and intents vanish, *Unlit Sentinels* hunt the floor, and a fallen hero does not snap back to Elcid's beacon. Their husk stays on that floor as a mini-boss you must defeat on a future seed to recover their Blue Chest gear.
+
+### 5.4 Smuggling vs. Stamping & *Contrapasso* Relics
+
+- **Legal Route (Master Tubal / Sera):** Declare your Sheol haul at the gate, pay the **50% Salvage Tax**, gain Foundry Standing, and receive Stamped gear eligible for Forge upgrades.
+- **Smuggling Route (Old Jonah / Paracels):** Dump unstamped Red Chest relics into the Misty Pier's net-traps or Paracels' cellar before entering Elcid. Bypass the 50% tax and dissolve Mimetic Copies into **Raw Astral Ash** (for Runecrafting/Alchemy). Caught contraband spikes Task Board quotas and doubles Elcid shop prices for 3 days.
+- **Red vs. Blue Chests & Unidentified Loot:** Red Chests drop ephemeral *Mimetic Copies* (and unidentified items like *"Unmarked Husk-Blade"* until Examined); Blue Chests drop permanent *True Forms*.
+- ***Contrapasso* Relics (Cursed Blue Chest Gear):**
+  - *Usurer's Ledger (Accessory):* Doubles gold drops and halves Salvage Tax, but every 100G carried reduces wearer's Max HP by 1%.
+  - *Tongue of Babel (Staff):* Casts two elements simultaneously for solo Resonance combos, but scrambles party combat tooltips into untranslated glyphs while equipped.
+  - *Censor's Signet (Ring):* Grants immunity to False Intent (always reveals true telegraphs), but permanently blinds the wearer's minimap/fog-of-war in Sheol.
+
+### 5.5 The "Smuggled Provision" Bridge (Idle Life Skills -> Sheol)
+
+Prevents offline gathering from trivializing Floor 1 in permanent Steel plate by making Life Skills craft **expedition consumables, contraband, and permanence anchors**:
+
+| Life Skill | Feeds Into Sheol (Roguelite) | Feeds Into Elcid (Campaign) |
+|---|---|---|
+| **Smithing / Ordnance** | Field-Kit Charges (`Crystal-Powder Charge`, `Silver-Tipped Cartridge` bypassing `Phased`). | Permanent Bronze/Iron/Steel gear for campaign bosses. |
+| **Alchemy (Paracels)** | `Brass Lamp Oil` (controls Tether Dial) and Blight Distillations (high-risk buffs with withdrawal debuffs). | Antidotes, resistance tonics, smelling salts. |
+| **Runecrafting (Cassia)** | **Anchor Seals** (rare consumable converting 1 Red Chest item per run into a permanent Blue Chest True Form). | Socketing runes/essences into Blue Chest relics. |
+| **Fishing / Cooking (Jonah)** | Between-floor Campfire Rations (uncanny catches like `Pale Carp` / `Charred Eel` grant floor-long mutators). | Steady HP/MP recovery and passive food buffs. |
+| **Farming / Beast Mastery (Yael)** | **Wayay's Diet** (feeding specific *Selva Oscura* herbs alters Wayay's auto-battle posture: Aggro / Phased Tank / Intent Scanner). | Companion stat scaling and Catch % boosts. |
+
+### 5.6 Activity Mode, Party-Wide Levels & Uncanny Active Gathering (`E50`)
+
+- **Station-Based Activity Mode:** Walk to a physical node or station; **Right-click / long-press** opens a *RuneScape*-style context menu (**Active [Skill]**, **Idle [Skill]**, **Examine**).
+- **Slow Idle Baseline (100% Online/Offline Parity) vs. Active Mode:** Idle runs slowly (so overnight AFK sessions supply steady basics without flooding the economy); paying attention to Active cues yields **2x–4x** speed and rare drops. **Farming** ticks in parallel.
+- **Party-Wide Skill Lookup Fix (`lifeSkills.js:64-69`):** Change `getLevel` from reading only `heroIds[0]` (leader) to `Math.max` across active heroes (or store Life Skills party-wide in `meta.lifeSkills`) so rotating the leader never drops your gathering level.
+- **Uncanny Active Cues (Anti-Bot Feel):**
+  - *Mining:* A copper vein occasionally bleeds or twitches (a *Crystal Crawler* mimic). Clicking the bleed triggers an ambush; letting the beat pass lets you harvest a `Sinistral Shard` safely.
+  - *Fishing (Old Jonah's Pier):* Sometimes the bobber sinks upward or knocks in a steady human *knock-knock-knock* rhythm. Reeling it in yields uncanny contraband or lost expedition dog-tags (turn in to Virgil for unredacted lore, or to Cassia to suppress for Choir rep).
+
+### 5.7 Element, Resistance & Affinity System (Planned 10-Element Overhaul for `E40`)
+
+Replaces the initial 7-element stub (`physical`, `fire`, `ice`, `lightning`, `holy`, `water`, `phantom`) with a tight 10-element chart across 5 affinity tiers (`weak` 1.5x, `normal` 1.0x, `resist` 0.5x, `immune` 0.0x for elites/bosses, `absorb` -0.5x for Phase 2 bosses or cursed gimmicks).
+
+**The 10 Elements:**
+
+| Group | ID | Short | Role, Lore & Matchups |
+|---|---|---|---|
+| Material | `physical` | `PHY` | Melee blades, spears, and blunt strikes. Heavy stone/iron plates resist steel more reliably than gunpowder. |
+| Material | `ballistic` | `BAL` | **(New)** Ashbound Foundry firearms, grenades, and ordnance (`E49`). Strong vs. winged/fleshy husks (*Torn Cherub*, *Thornback Stalker*); `Silver-Tipped Cartridges` pierce `Phased`. |
+| Natural | `fire` | `FIR` | Hearth flame and Sinistral cinders. Scatters `blight` husks and oiled gear, weak into deep water. |
+| Natural | `ice` | `ICE` | Purgatory Ridge frost. Bites into `earth` and airborne `lightning` wraiths; resisted by cold constructs. |
+| Natural | `lightning` | `LTN` | Conductive arcs with Stun pressure. Tears through `water` spirits and conductive metal gear, grounded by `earth`. |
+| Natural | `water` | `WTR` | **(Activated)** Underworld shoreline and Wayay tides. Quenches `fire` and Foundry slag/steam hulls, feeds `earth`, weak vs. `lightning` and `ice`. |
+| Natural | `earth` | `ERT` | **(New)** Gaia, *Selva Oscura* briars, and quarry stone. Grounds `lightning` and resists unanchored `phantom`, vulnerable to `blight` and `ice`. |
+| Metaphysical | `blight` | `BLT` | **(New)** Sinistral rot, venom, and dark decay. Reclassifies `toxic_mist`, `ip_venom_fang`, `enemy_acid_spit`, `monster_plague_burst`, and `enemy_dark_flare`. Countered by `fire` and `holy`. |
+| Metaphysical | `holy` | `HLY` | Noumenal Light anchored in the Astral Ether. Remains universally unresistable (`formulas.js:16`); Gideon/Soren drops the dead-code `holy` resist for `earth`. |
+| Metaphysical | `phantom` | `PHN` | **(Activated)** Astral echoes and `Phased` strikes. Pierces `Phased` targets alongside `holy` and Silver-Tipped shot; resisted by rooted `earth` beasts. |
+
+**Updated Monster Affinity Matrix (Current 6 + Planned 12):**
+
+| Species (`E51` Rename) | Element(s) | Weak (1.5x) | Resist (0.5x) | Immune / Absorb (Planned) |
+|---|---|---|---|---|
+| **Wayay** *(Companion)* | `water`, `phantom` | `lightning` | `physical`, `ice` | — |
+| **Severed Husk** *(Blighted Carrion)* | `blight` | `fire`, `holy` | `blight`, `water` | — |
+| **Unclaimed Frame** *(Skeletal Revenant)* | `physical`, `blight` | `holy`, `lightning` | `ballistic` | — |
+| **Torn Cherub** *(Blightwing Wraith)* | `lightning`, `phantom` | `ice`, `ballistic` | `lightning`, `earth` | — |
+| **Calcified Choir** *(Ossuary Behemoth)* | `ice`, `earth` | `fire`, `lightning` | `physical`, `ice` | Elite: `blight` Immune |
+| **The False Demiurge** *(Hollow Sovereign, Boss)* | `blight`, `lightning` | `holy`, `ice` | `fire`, `physical` | Phase 2: `blight` Absorb |
+| **Thornback Stalker** *(Selva Oscura, catchable)* | `earth` | `fire`, `ballistic` | `lightning`, `phantom` | — |
+| **Mire Croaker** *(Selva Oscura, catchable)* | `water`, `blight` | `lightning`, `holy` | `water`, `fire` | — |
+| **Weeping Sapling** *(Selva Oscura)* | `earth`, `blight` | `fire`, `ice` | `water`, `lightning` | — |
+| **Crystal Crawler** *(Quarry Vein Mimic)* | `earth`, `phantom` | `water`, `physical` | `lightning`, `ice` | — |
+| **Unlit Sentinel** *(Lantern Shade)* | `phantom`, `blight` | `holy`, `fire` | `physical` | `Phased` cuts `physical` to 0.25x |
+| **Cinder Gargoyle** *(Catacombs, catchable)* | `earth`, `fire` | `water`, `ice` | `fire`, `ballistic` | — |
+| **Foundry Strider** *(Brass Automaton)* | `ballistic`, `fire` | `water`, `lightning` | `physical`, `blight` | — |
+| **Ashbound Fusilier** *(Foundry)* | `ballistic` | `blight`, `phantom` | `fire` | — |
+| **Slag Behemoth** *(Foundry)* | `fire`, `earth` | `water`, `ice` | `fire`, `physical` | — |
+| **Pale Boatman** *(Sheol Mini-Boss)* | `water`, `phantom` | `lightning`, `holy` | `water`, `ice` | — |
+| **Ashbound Cerberus** *(Sheol, rare catchable)* | `fire`, `ballistic` | `water`, `ice` | `fire`, `blight` | — |
+| **Seraph of Ash** *(Sheol Elite/Boss)* | `blight`, `fire` | `holy`, `water` | `fire`, `lightning` | Elite: `blight` Immune |
+
+---
+
+## 6. Economy, Gear, Materials & Monster Roster
+
+### 6.1 Shipped Gear (`src/data/gear.js` — 17 Pieces) & Items (`src/data/items.js` — 10 Items)
+
+- **Weapons (9):** `Flame Brand` (380G), `Glacier Blade` (420G), `Viper Dagger` (280G), `Storm Rod` (460G), `Gale Bow` (320G), `Sunlit Spear` (520G), `Aether Censer` (440G), `Frost Halberd` (640G), `Eclipse Blade` (760G).
+- **Armour (4):** `Aegis Plate` (560G), `Ember Vestment` (340G), `Scout Brigandine` (300G), `Glacial Mail` (460G).
+- **Accessories (4):** `Silver Harp` (220G), `Volt Ring` (260G), `Lion Crest` (360G), `Sinistral Sigil` (900G).
+- **Consumables (3) & Resources (7):** `Healing Herb` (40G), `Mana Tonic` (45G), `Traveler's Ration` (55G) · `Oak Log` (12G), `Amber Resin` (60G), `Copper Ore` (18G), `Rough Gem` (75G), `Sinistral Crystal` (150G), `River Trout` (15G), `Pale Carp` (90G).
+
+### 6.2 Planned Crafting Tiers, Consumables & Foundry Ballistics (`E38` / `E46` / `E49`)
+
+- **First 3 Active Tiers:**
+  - *Metals (Ores -> Bars):* **Bronze** (`Copper Ore` + `Bog Tin` -> `Bronze Ingot`) -> **Iron** (`Quarry Iron Ore` -> `Wrought Iron Bar`) -> **Steel** (`Wrought Iron Bar` + `Charcoal` from `Oak Log` -> `Crucible Steel Bar`).
+  - *Bows & Staves:* **Oak** (`Oak Log`) -> **Yew** (`Yew Bough`) -> **Ashwood** (`Ashen Timber`).
+  - *Robes & Vests:* **Linen** (`Raw Flax` -> `Linen Bolt`) -> **Boiled Leather** (`Beast Hide` -> `Boiled Leather`) -> **Velvet / Warden Weave**.
+- **Later Placeholders (Do Not Build Yet):** *Blacksteel Ingot · Silversteel Bar · Voidglass Shard (Obsidian) · Sinistralite Bar · Starforged Ingot* (plus *Dreadwood* and *Sinistral Silk*).
+- **Herbs, Tonics, Cooked Food, Choir Runes & Foundry Ordnance:** `Grave-Moss`, `Bitter Nightshade`, `Warden's Rue`, `Ashen Poppy` · `Bitter Draught`, `Ether Tincture`, `Viper-Gall Antidote`, `Smelling Salts`, `Brass Lamp Oil` · `Smoked Trout`, `Salted Ration`, `Bitter Broth`, `Charred Eel` · `Blank Slate Rune`, `Sinistral Shard`, `Purified Ash`, `Tether Sigil`, `Anchor Seal` · `Saltpetre`, `Lead Shot`, `Brass Casing`, `Crystal-Powder Charge` (grenade), `Silver-Tipped Cartridge` (plus industrial Rift-tech pistols, bolt carbines, and trench shotguns).
+
+### 6.3 Monsters: Current 6 (`src/data/monsters.js`) & Planned 12
+
+**Current 6 Species (with `E51` Display Renames — Wayay Unchanged):**
+1. **Wayay** (`water`, Companion): "A blue spirit caught between the world as it appears (phenomena) and the world as it is (noumena). Wayay drifts through both at once, and blows that should land sometimes find nothing at all."
+2. **Blighted Carrion -> Severed Husk** (`physical`): "A sodden mass of blighted remains. Slow, patient, and endlessly hungry."
+3. **Skeletal Revenant -> Unclaimed Frame** (`physical`): "A marauder's skeleton that never learned it was dead. It still howls the old war cries."
+4. **Blightwing Wraith -> Torn Cherub** (`lightning`): "A drake that died mid-flight and forgot to fall. Lightning still crawls along its bones."
+5. **Ossuary Behemoth -> Calcified Choir** (`ice`): "A crypt's worth of bones fused into one frame. It does not pursue; it simply arrives."
+6. **Hollow Sovereign -> The False Demiurge** (`lightning`, Boss): "The hollow throne's occupant. It wears the Peak's silence like a mantle."
+
+**Planned 12 Biome/Faction Species:**
+- *Selva Oscura / Gaia:* **Thornback Stalker** (catchable), **Mire Croaker** (catchable), **Weeping Sapling**
+- *Quarry / Catacombs:* **Crystal Crawler** (Vein Mimic), **Unlit Sentinel** (Lantern Shade), **Cinder Gargoyle** (catchable)
+- *Ashbound Foundry:* **Foundry Strider** (Brass Automaton), **Ashbound Fusilier**, **Slag Behemoth**
+- *Sheol / Bosses:* **Pale Boatman** (Ferryman mini-boss), **Ashbound Cerberus** (rare catchable), **Seraph of Ash** (elite/boss)
+
+---
+
+## 7. Visual Grammar (Three.js r147 + Blender) & Typography
+
+### 7.1 Weaponizing the `1px #090b10` Outline & Zone Palettes
+
+- **Outline Grammar:**
+  - *Anchored / Real (`Noumena`, Blue Chests, Elcid):* Solid, unbroken `1px #090b10` ink outline.
+  - *Phased State / Astral Ether:* Drop the `#090b10` outline completely and render the mesh with a **4x4 Bayer ordered-dither** alpha pattern (via `onBeforeCompile`), making `Phased` instantly readable without an icon.
+  - *Mimetic / Uncanny (Red Chests, False Intent enemies):* Outline flickers or drops on one side for 2 frames every few seconds, or shifts 1px off-center like a misregistered woodcut.
+- **4-Tone Zone Palettes:**
+  - *Elcid:* Cold slate shadows (`#090b10` to `#1e2430`) cut by warm brass highlights (`#c99a45` to `#f2d388`).
+  - *Selva Oscura:* Deep peat/verdigris shadows with moss-gold highlights; Sinistral Crystal Scars are the sole harsh cyan/violet, reading like an infection.
+  - *The Ashbound Foundry:* Soot charcoal, blued steel, furnace ember orange (zero greens).
+  - *Sheol (The Ninefold Pit):* Desaturate by 10–15% every 2 circles until Circles 7–9 read as near-monochrome woodcut, letting piercing cobalt Blue Chests and warm amber Brass Lantern light pop immediately.
+
+### 7.2 Pixel-Stability, Uncanny Stepping & Blender `.glb` Rules
+
+- **Texel-Snapped Camera:** Snap the locked camera's world position to `worldUnitsPerPixel` every frame to prevent sub-pixel edge shimmer. For `world3d.js` (`E35-L4`), use a **42° to 48° pitch** with height-stepped terrain (recessed water `~`, raised hills/mountains).
+- **Integer Animation Stepping:** Step *Phenomena* monster `.glb` mixers at **8–12 FPS** (uncanny stop-motion jerkiness) while heroes animate at **24 FPS**.
+- **Quantized Light Bands:** Snap Three.js lantern falloff into 3–4 hard concentric bands; when Lantern Fuel drops, the outer band snaps inward abruptly.
+- **Blender `.glb` Pipeline:** Exaggerate silhouettes over micro-detail; bake subtle AO into vertex colors and use flat `16x16` palette-strip lookup textures. Export `.glb` into `assets/models/` and convert via `node scripts/convert-3d-model.js <name>`.
+- **UI & Typography (`E17` Phase 2):** Bundle a crisp gothic/medieval-readable font in `assets/fonts/` for `file://`, fix blurry scaled canvas labels by rendering at native HiDPI / HTML overlay without `shadowBlur`, and apply notched/beveled dark-iron + brass double-frame chrome.
+
+*(For audio/SFX specs and BGM track sheets, see `docs/SFX_BIBLE.md`. For Blender/ComfyUI asset sheets, see `docs/ASSET_BIBLE.md`.)*
+
+---
+
+## 8. Open Brainstorming Prompts for Gemini
+
+1. **Redacted Lore Pairs:** Draft Public vs. Unredacted handwritten marginalia for 6–8 `lore.js` entries (*The Lantern Wardens*, *The Hollow Sovereign*, *Elcid Village*, *The Companion Rift*, *Sinistral Crystal*, *The Brass Lamp Beacon*).
+2. **Hero Institutional Friction Banter:** Write 2-3 line Elcid Inn / Campfire Ration exchanges where Kael, Mirabel, Halvard, Vesper, Gideon, and Oswin clash over Cassia's ledgers, Tubal's debt-charms, and Oswin's literal Warden orders.
+3. **Uncanny *Examine* & Fishing/Mining Dread Lines:** Short 1-line observations for nodes, Blue/Red chests, *knock-knock-knock* pier pulls, bleeding copper veins, and False Intent monster tells.
+4. **Faction Questlines & Betrayals:** Multi-step missions in *The Vestibule* and *Sheol* culminating in *"The Seed is a Receipt"* in Circle 7.
+
+---
+
+## 9. UI Palette Tokens (`styles.css:1-17`, merged from `STYLE_GUIDE.md` — the rest of the style guide is **§11**)
+
+New CSS must use these tokens rather than raw hex values. Keep one warm accent per surface (`--brass` / `--accent`), body copy in `--text` (`#e7dfd0`, never `#ffffff`), and everything else cold iron/grey/bone.
+
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#08090c` | Page base under radial body gradient |
+| `--surface` | `#14171d` | Panels and cards |
+| `--surface-2` | `#1c2028` | Nested rows and hover fills |
+| `--iron-top` / `--iron-bot` | `#262b35` / `#12151b` | Forged-iron gradient (top menubar, buttons) |
+| `--border` | `#4a3f2f` | Default hairline border |
+| `--border-hi` | `#8c6f3e` | Lit / focus border |
+| `--brass` | `#c9a25e` | Single warm accent (chrome, labels, focus) |
+| `--text` | `#e7dfd0` | Body copy (bone white) |
+| `--muted` | `#98938a` | Secondary copy and hints |
+| `--accent` | `#c9a25e` | Interactive accent (matches brass) |
+| `--ip` | `#d4a34a` | IP gauge |
+| `--hp` | `#2d7a46` | HP gauge |
+| `--mp` | `#3b6ea5` | MP gauge |
+| `--danger` | `#b91c1c` | Destructive / KO |
+
+---
+
+## 10. Companion Monster Authoring Checklist (merged from `ADDING_MONSTERS.md`)
+
+Adding a catchable companion species touches only the data layer (`RPG.Data.*`) unless a brand-new passive ability hook is needed:
+
+1. **Species (`src/data/monsters.js`):** Add entry to `RPG.Data.MONSTERS` (`id`, `name`, `role`, `title`, `spriteKey`, primary `element`, full `elements` array for dual-element species like Wayay `["water", "phantom"]`, Lv 1 `baseStats` in hero range `maxHp` 84–140 / `atk` 14–26 / `mag` 10–26 / `agi` 9–19, per-level `growth`, `weaknesses`, `resistances`, `learnset`, `catchRate`, `catchable`, `lore`, `loreId`) and append its `id` to `RPG.Data.MONSTER_ORDER`.
+   - `catchRate` full-HP baseline: `0.22–0.25` (common), `0.18–0.20` (mid), `0.12–0.15` (rare), `0` + `catchable: false` (bosses).
+2. **Moves (`src/data/skills.js`):** Companion moves use `kind: "magic"` (never `kind: "enemy"`), follow `monster_*` naming, and reference valid `ELEMENTS` and `STATUSES` keys (2 moves at Lv 1, third around Lv 4).
+3. **Enemy Link (`src/data/enemies.js`):** Point enemy template at `monsterId` with `catchable: true`.
+4. **Tunables (`RPG.Data.MONSTER_TUNING`):** Caught monsters join at Lv 1 (`catchStartLevel`), stable cap is `12` (`stableCap`), companion gains `1.0` active battle EXP (`0.0` in stable).
+5. **Verify:** Run `node scripts/smoke-test.js` (validates species <-> enemy <-> skill links) and check Bestiary `???` -> discovered toggle.
+
+---
+
+## 11. Style Guide (E17 phase 1 — merged from `STYLE_GUIDE.md`)
+
+> **Status & scope.** The 11-section style guide written in Session 0 (E17 phase 1 · D25 / D59,
+> 2026-12-16) lives here now — `docs/STYLE_GUIDE.md` was deleted in the docs restructure. It was
+> written for the 2D canvas era: the **3D pivot** (E35, D121–D148 — §7 above) supersedes the canvas
+> sections for the battle and world renderers, while the HTML UI rules, the portrait contract, the
+> tile-glyph table and the anchor / layer contracts still bind (the 2D code stays as the fallback
+> until each screen flips). `file:line` numbers were accurate when recorded — re-grep when a number
+> matters; when the code and this text disagree the code is the truth and the text gets fixed in the
+> session that finds it. The UI palette tokens (old §1.1) are **§9** above.
+
+**The look in one sentence:** a night-lit gothic diorama — cold blue-black ground and stone,
+ink-outlined pixel sprites, and **one** warm brass accent (UI chrome + point light glows). Zero
+external assets, everything procedural, `file://` must keep working (no npm, no bundlers, no ES
+modules).
+
+### 11.1 Canvas palette (old §1.2 — not centralised, read the constants)
+
+- **Ink outline:** `INK = "#090b10"` (`sprites.js:12`, `gearLayers.js:14`), soft ink `INK_SOFT = "#141821"` (`sprites.js:13`). Every sprite silhouette is outlined in ink; layered gear passes the same `INK`.
+- **Bone ramp** (`sprites.js:14-17`): `BONE_HI #e6dec8` → `BONE_MID #bfb397` → `BONE_SHADE #7b715c` → `BONE_DARK #453e33` for stone, bone and undead tones.
+- **Derive, don't pick:** `shadeHex(hex, factor)` (`sprites.js:51-57`) builds highlights (×1.24–1.30) and shades (×0.38–0.62) from one base colour. A new sprite/palette should carry **one** base colour per material and derive the rest.
+- **Hero palette fields:** `hair`, `cloak`, `armor`, `accent`, `skin` (+ derived `*Hi` / `*Dark` / `*Shade`), `hood`, `archetype`, `body` — `resolveHeroPalette` (`sprites.js:59-85`). Skin defaults to `#d8b499` only as a fallback.
+- **The single look resolver:** `RPG.Engine.Avatar.getHeroVisual(hero, partyState)` (`src/engine/avatar.js:46-69`) returns the palette **including** `gearWeapon` / `gearArmor` / `gearAccessory`. Never read `hero.palette` or `RPG.Data.HEROES[id].palette` directly in new code.
+- **Item colour lives with the item:** `GearLayers.DESCRIPTORS` (`gearLayers.js:41-64`) — 9 weapon families, 4 armor families, 4 accessory emblems; the *family* drives the silhouette, the *item* drives the colours. Unknown ids fall back to `FALLBACK` (`gearLayers.js:67-70`).
+- **World turf ramp** (`worldCanvas.js:412-415`): `w` `#1a251f` (wild grass) · `g` `#344631` (dark turf) · `s` `#3d444d` / `#343b44` (slate highland) · `^` `#262d38` / `#212731` (mountain).
+- **Lights are `"r, g, b"` strings** for `lights.push({ wx, wy, wz, radius, color, intensity })` — e.g. portal glow `"96, 185, 210"` (`worldCanvas.js:828`), warm candle/lantern `"249, 128, 36"` (`worldCanvas.js:860`). Cold blue = place, warm orange = warmth/threat.
+
+### 11.2 Sprites & scale (old §2)
+
+| Surface | Size | Entry point |
+|---|---|---|
+| World hero (4 facings × 2 frames) | **32 × 40** | `buildHeroDirectionalCanvas` (`sprites.js:101`) |
+| Battle hero (rear view, poses idle/attack/cast) | **44 × 52** | `buildHeroBattleCanvas` (`sprites.js:349`) |
+| World / battle getters | — | `getDirectionalSprite(spriteKey, dir, frame, palette)` (`sprites.js:1056`), `getSprite(spriteKey, palette, pose, view)` (`sprites.js:1025`) |
+
+**Rules**
+- **Nearest-neighbour everywhere:** `ctx.imageSmoothingEnabled = false` (`sprites.js:24`); pixels go through `px()` / `poly()` with `Math.round()` (+0.5 for 1px strokes) — `sprites.js:28-49`.
+- **Left/right are pre-flipped by the caller**; a sprite routine only draws the canonical facing (`gearLayers.js:297-299`).
+- **Layer order (bottom → top):** base body → clothing / hair → archetype weapon (**skipped when `palette.gearWeapon` is set**) → `GearLayers` stack **armor → accessory → weapon** (`gearLayers.js:267-299`, called at `sprites.js:338` world / `:563` battle). ⚰ The D114 shipped-PNG stack (`body → hair → outfit → hood → armor → accessory → shield → weapon`) is **retired under D121**; the code layers remain the 2D fallback.
+- **Cache keys must include the whole look:** `paletteHash` (`sprites.js:996`) hashes hair/cloak/armor/accent/hood/skin/archetype/body **and** the gear fields — a new look-affecting palette field belongs in that hash or the sprite cache goes stale.
+- **PNG override hook:** `RPG.Render.SPRITE_OVERRIDES` (`sprites.js:7`, resolved `:1001`) — async load, and a cross-origin image taints the canvas (see §11.3).
+- **The one asset map (asset pass, `v0.7.13-alpha.003`):** `src/render/spriteAssets.js` (`RPG.Render.SpriteAssets`) registers every delivered PNG under `assets/sprites/` — 6 heroes × (8 dir + 4 battle) keys, 6 monsters (idle + attack, the single roam frame aliased to all 4 dirs × 2 frames, 4 `_back` views), the 3 gates × 2 frames and the 3 exit tiles — plus `heroBustUrl` / `monsterUrl` for the `<img>` portraits. Key = filename without `.png`. **Delivered PNGs are 1.5× the legacy canvas grid** (48×60 · 66×78 · 84×90 · 102×108 · 48×51, gates 100×96 / 104×88 / 104×80, exit 60×60), so a renderer that derives its dest rect from `sprite.width` divides by `Sprites.pixelDensity(sprite)` (1.5 for an `<img>`, 1 for a canvas); the world renderer sizes by the tile rect and needs nothing. Placeholders are overwritten in place (same name, same size) — no code change.
+- New art goes in `src/render/gearLayers.js` (gear) or `src/render/sprites.js` (bodies/archetypes) — never inline in a UI file.
+
+#### 11.2.1 Base-body contract — the gear anchor table (D102, amended D113 · D114)
+
+*(2D-era contract: D121 replaced the two-mannequin / layer plan with the 3D universal rig — `.clinerules`, E35. The anchor pixel table below is still the reference geometry of `src/render/heroSprites.js`, which the code-drawn gear layers and the 2D fallback must match.)*
+
+**Split of responsibility:** the AI-generated hero PNG is the **body only**; the game draws
+everything a hero wears on top (hair · outfit · hood · weapon · shield · armour · accessory) so a
+gear swap stays visible on a PNG-override sprite (keeps **E11** intact). Two decisions
+(`docs/ASSET_BIBLE.md` §3–§4 · §10.3):
+
+- **D113 — two shared base bodies** ⚰: the six painted per-hero bodies are replaced by **two
+  featureless naked mannequins** — **Body A** (male: kael · torin · soren · bram) and **Body B**
+  (female: lyra · vesper) — one shared skin ramp (`#d8b499` · light `#f2dcc4` · shade `#a98268` ·
+  deep `#7d5f4a`) and **one skeleton**. A hero PNG is delivered bald, featureless and unclothed —
+  nothing held, nothing worn, the chest a plain flat surface.
+- **D114 — layer assets** ⚰: hair, hood, the two shared outfit sets (`outfit_a` / `outfit_b`) and
+  the 18 gear overlays are **separate per-frame PNGs on the body frame's own canvas and origin**
+  (48×60 world / 66×78 battle, `assets/sprites/overlays/`), authored against the body frame (the
+  layer = dressed frame minus body frame, denoise ≤ 0.5–0.6) and tinted per hero from the
+  palette (`cloak` · `accent` · `hair` · `hairHi`).
+- **Stack, bottom → top:** `body → hair → outfit → hood → armor → accessory → shield → weapon`.
+  `world_up`: armour / shield / weapon overlays are empty frames (the cloak covers the back).
+- **Per-layer fallback:** a loaded layer PNG is blitted; a missing one falls back to the code-drawn
+  equivalent (`heroSprites.js` wardrobe for outfit · hair · hood, `gearLayers.js` for gear). The
+  code wardrobe is **mandatory** while the base body is naked.
+- The **portrait** is the shared body bust (`body_<b>_bust.png`) + the hair / hood layer.
+- The **shield moves to code** (Kael is no longer shield-baked; the world `up` view hides it); a
+  hero with an empty weapon slot draws **nothing** in the hand.
+
+**Anchor pixels — centre of each empty fist, inside the canvas (identical for both bodies).**
+These numbers are the reference geometry of `src/render/heroSprites.js` (world 48×60 `cx 24 / feet
+y 56`; battle 66×78 `cx 33 / feet y 72`), which the code-drawn gear layers must match:
+
+| Surface | Frame / pose | weapon hand | off-hand (shield) |
+|---|---|---|---|
+| world 48×60 | down | (35, 40) | (13, 39) |
+| world 48×60 | up | (35, 40) | (13, 39) |
+| world 48×60 | right (leading hand) | (34, 34) | (16, 38) |
+| world 48×60 | left (= right mirrored) | (13, 34) | (31, 38) |
+| battle 66×78 | idle | (50, 44) | (18, 49) |
+| battle 66×78 | attack (leanX +3, leanY −3) | (45, 39) | (21, 46) |
+| battle 66×78 | cast (leanX +1, leanY −2) | (48, 36) | (19, 47) |
+| battle 66×78 | hit (leanX −5, leanY +2) | (42, 50) | (13, 51) |
+
+- **World frame 1** is the 1 px bob: every anchor on frame 1 sits **1 px higher**.
+- **Tolerance ±1 px**; the measured pixel of the first accepted **`body_a` `world_down_0`** locks
+  the table (mirror it into `docs/ASSET_BIBLE.md` §1.2 and the code-side `GEOM` table).
+- `world/left` = `world/right` mirrored about the canvas (`x → 47 − x`); battle poses shift with
+  the pose's `leanX / leanY` from `HeroSprites.POSE`.
+- A **layer carries no anchors of its own**: a same-size, same-origin transparent PNG (48×60 /
+  66×78) lands where its pixels are — never cropped, re-centred or feet-lined on its own. Only a
+  held piece (weapon, shield) is pinned to an anchor above.
+- The prompt copy of this contract is **`docs/ASSET_BIBLE.md` §1.2 + §3 / §4** (the asset book; the
+  old `Asset Generation Prompt - Pixel Edition.txt` was merged into it and deleted).
+
+### 11.3 Portraits (old §3 — the contract E14 hero portraits builds on)
+
+Decided for E14 (**D55 — bust crop**, **D56 — party modal only**, **D58 — companion card gets monster portrait**):
+
+- **Delivered bust PNG first (asset pass, D91):** for the six lore heroes the portrait *is* the delivered **90 × 90** `assets/sprites/<id>/hero_<id>_bust.png`, referenced as a plain relative `<img src>` (30 × 30 crop of the down frame, ×3). No canvas, so no `file://` taint. Six monsters likewise: `assets/sprites/monsters/<key>.png` (front) and `<key>_back.png` for the four that shipped a back view.
+- **Crop, don't redraw (fallback):** take the **18 × 18 top-centre block** of the hero's **down-facing** directional sprite, scale it **×5 with nearest-neighbour** → **90 × 90 CSS px** — used for created avatars (`hero_avatar`, no PNG) and for monster views without art (golem / sinistral back). No new pixel art, no smoothing.
+- **Box size (D91):** `.portrait-frame` / `.hero-portrait` are **90 × 90** CSS px (since `v0.7.13-alpha.003`).
+- **Frame in CSS, never in pixels:** the brass border / background is a CSS rule on the portrait wrapper — the bitmap stays frame-less so the same bitmap can be re-framed anywhere.
+- **One shared module:** `src/render/portraits.js`. `monsterPortraitHtml` moves out of `battleUI.js:23-36` into it (a second copy is not allowed), and hero portraits go through the same data-URL helper.
+- **Look resolver:** `Avatar.getHeroVisual(hero, partyState)` only — so a created avatar (E10b) and its gear (E11) show up in the portrait for free. (A PNG bust cannot follow gear / palette changes until the gear layer lands.)
+- **Taint-safe + cached:** `toDataURL()` throws on a tainted canvas — wrap in `try/catch` and return `""` on failure (as `battleUI.js:26-33` does today); cache the returned **data-URL string**, not the canvas.
+- **Placement (D56/D58):** the party modal's roster rows (hero portraits) + the Companion card (monster portrait). Nothing else in E14.
+
+### 11.4 Typography (old §4)
+
+- **One family stack:** `"Segoe UI", system-ui, -apple-system, sans-serif` (`styles.css:29`). No web fonts (offline `file://`). *(Headings use the display face — D87, `.clinerules`.)*
+- **Base:** `14px` / `line-height: 1.4` (`styles.css:30-31`).
+- **Sizes in use:** `9px` (micro chips/labels) · `10–12px` (tags, hints, small buttons) · `14px` (body) · `16px` (section titles). Anything larger belongs to a hero/header moment only.
+- **Labels are uppercase + letter-spaced:** `text-transform: uppercase` with `letter-spacing: 0.02–0.08em` (`styles.css:121-122`, `:228-229`, `:163`, `:301`) — headings take `0.08em`, small captions `0.02–0.05em`.
+- Numbers in the HUD are **not** letter-spaced; keep gauges/tabular values tight.
+
+### 11.5 Layout & chrome (old §5)
+
+- **Shell:** `.app-shell { max-width: var(--shell-max-w, 1020px); padding: 10px 14px 16px; gap: 8px }` (`styles.css:41-49`; the token block is the E20a appendix at the end of the file). **Standard** = 1020px, **Compact** (`#app-shell.is-compact`) = **1280px** with a tighter chrome pass — every new screen lives inside this shell and must look right in both modes.
+- **Stage cap:** `.app-shell.mode-battle #battle-canvas { max-height: var(--stage-max-h, min(44dvh, 460px)) }` — Standard `min(44dvh, 460px)`, Compact `min(58dvh, 560px)`; the phone rule `max-height: 40dvh` still wins. Never write a new pixel cap for the stage.
+- **Overlays are viewport-fixed:** `.battle-overlay { position: fixed; inset: 0; z-index: 36 }` — above the fixed menubar (z 30), below `.modal-backdrop` (z 40). Anything that must cover the stage lives here, never inside `.stage-wrap` (`overflow: hidden`). **One deliberate exception:** the E28 **area title** (`#area-title.area-title`) is anchored **inside** `.stage-wrap` on purpose — it belongs to the game view, sits at its top and is clipped by the frame; it is `pointer-events: none` and never eats input.
+- **Display font (D87):** headings — the area title (`.area-title-name` / `.area-title-region`) and `.overlay-card h2` (Victory / Party Defeated) — use **`var(--font-display)`** (`Georgia, "Times New Roman", serif`, defined once in `:root`). Never write a literal serif stack in CSS; body text, numbers and `.kbd` keep the body face.
+- **Mode split:** `.app-shell.mode-world` hides `.combat-only`, `.mode-battle` hides `.world-only` (`styles.css:52-58`). A control that only makes sense in one mode gets one of those two classes — do not write a new visibility rule.
+- **Radii are 1–3px** (`border-radius: 1px` / `2px`, `0 0 3px 3px` on the collapsed menubar tab) — forged iron, not rounded cards.
+- **Borders:** 1px `var(--border)` by default, `var(--border-hi)` when lit/focused.
+- **Collapsed top bar:** fixed position; the content offset is `padding-top: calc(var(--combat-tab-h, 32px) + 2px)` (`styles.css:257-260`) and the token is **measured** from `#combat-bar-handle` by `RPG.UI.ViewMode.measureTab()` (D50, shipped in E20a) — the old hard-coded `32px` + the conflicting `padding-top: 6px` are gone, so the tab no longer overlaps the first row. Derive any new offset from `--combat-tab-h`, never a new magic number.
+- **Modals:** one host (`battleUI.js`), opened via `isAnyModalOpen()`; the world engine pauses (never cancels) gathering while a modal is open (`main.js:636-638`).
+
+### 11.6 The world tile-glyph contract (old §6)
+
+A **glyph is a tile** (one character in a map's `grid` string). Anything that is *not* a tile — portals, NPCs, buildings, roaming monsters, and E18's chests/traps/objects — lives in a **per-map array**, never as a new glyph.
+
+| Glyph | Meaning | Blocked? | Art source |
+|---|---|---|---|
+| `~` | ocean (overworld) / river (instance) | yes (both) | `worldCanvas.js:309` |
+| `.` | plains / grass | no | `:487` |
+| `,` | cobblestone village lane | no | `:550` |
+| `d` | dirt road | no | `:440` |
+| `=` | bridge (timber + iron bolts) | no | `:456`, `:573` |
+| `w` | wild grass (overworld wild-encounter zone) | no | `:434`, `:779` |
+| `g` | dark turf | no | `:413`, `:791` |
+| `s` | slate highland | no | `:424`, `:476` |
+| `^` | mountain peak | **yes** | `:415`, `:762` |
+| `T` | dense canopy | **yes** | engine only (`worldEngine.js:131`) |
+| `#` | wall / fence | **yes** (instance) | `:837` |
+| `H` | building | **yes** (instance) | building art |
+| `P` | pillar | **yes** (instance) | `:849` |
+| `O` | **Oak Tree** (Woodcutting node) | **yes** | `:862` (E8 art) |
+| `C` | **Copper Vein** (Mining node) | **yes** | `:862` |
+| `X` | **Sinistral Crystal Vein** (Mining node) | **yes** | `:862` |
+| `F` | **Fishing Spot** (Fishing node) | **yes** | `:862` |
+| `f` | wildflowers (decor) | no | `:589` |
+| `V` / `G` / `D` | overworld portal glyphs (village / woods / dungeon) | walkable *into* the portal | `portals[]` + landmark art |
+| `E` | instance exit tile | no (monsters may not step on it, `worldEngine.js:153`) | `:525`, `:569` |
+
+Blocked-glyph lists: `worldEngine.js:131` (overworld) and `:136` (instances). Node glyphs are owned by **E8 — Life Skills & Idle Gathering**; **E18 — objects layer** adds `objects[]` (chests + traps) and does not touch this table (D26).
+
+### 11.7 Diorama, depth & lighting (old §7)
+
+*(3D pivot: the locked `diorama` camera presets replace this 2.5D camera — `.clinerules` D141 / D145; the `Camera25D` round-trip test in smoke block 5 still guards the 2D fallback.)*
+
+- **Camera:** 2.5D projection with a ground raycast — `Camera25D.project` / `unprojectGround`; the round-trip accuracy is asserted in smoke block 5, so any change to pitch/FOV must keep that test green.
+- **Depth:** everything that stands on a tile pushes a `sortY` and is drawn back-to-front; a prop can also push a light (`lights.push`) so its glow lands on the ground pass.
+- **Labels/banners go in a post-pass:** landmark banners and name plates are painted **after every prop**, anchored **above** the art they label — never inside the prop's own draw closure (painting a banner inside a prop is what let the mountain row clip the Elcid Village label; **E21 — World labels** fixes it).
+- **Light budget:** one ambient gradient + the prop lights; add a new warm light only where a prop visually emits it (hearth, lantern, candle, portal).
+
+### 11.8 UI component conventions (old §8)
+
+- **Reuse before you add CSS.** Existing primitives: `.location-pill` (top-bar pill), `.mini-pills` + `.toggle-party-btn` (small option rows), `.status-tag` (micro label), `.monster-row-card` / `.monster-row-portrait` (roster rows), `dev-pitch-row` (Dev Tools rows). E15 added a 3-button stance picker with **zero** `styles.css` edits by composing these.
+- **New classes** are prefixed by their component (`.portrait-frame`, `.shop-row`) and appended at the end of the relevant `styles.css` section; never re-style an existing class for a new purpose.
+- **Buttons:** `type="button"` always; disabled state via the `disabled` attribute + the existing `disabled` styling.
+- **Ids / `data-*` hooks are API:** don't rename `data-dev-jump`, `#battle-canvas`, `#gather-pill`, etc. — `main.js` and the smoke tests select on them.
+- **Escaping:** any data-derived string interpolated into HTML goes through the UI module's `escapeHtml` (`battleUI.js`), never raw.
+
+### 11.9 Copy & naming (old §9)
+
+- **Companion vs monster (D20):** a party member is a **Companion**; a wild species is a **monster** ("Catch Monster", "Bestiary", the Monsters nav/modal).
+- **Tutorial Island vs Alefia (D7):** Tutorial Island is the subcontinent we play on; **Alefia** is the world/region context.
+- **Noumena / Phenomena:** the authored campaign is the *Noumena*; generated runs are the *Phenomena* (`src/data/lore.js`).
+- **Version strings are assistant-owned:** never hand-edit `src/version.js` or a `?v=` query — run `node scripts/bump-version.js <tag> ["Codename"]`.
+
+### 11.10 Do / Don't (old §10)
+
+**Do**
+- Start pixel work from an existing palette + a `shadeHex` derivation.
+- Route every hero look through `getHeroVisual`.
+- Put a new look-affecting field in `paletteHash`.
+- Add a glyph only when the thing really is a tile; otherwise extend the map's arrays.
+- Verify with `node scripts/smoke-test.js` and let the user `F5` the visual result.
+
+**Don't**
+- Don't add a raw hex to CSS when a token exists; don't add a token before you've checked the 15 in `styles.css:1-17` (§9).
+- Don't draw a label inside a prop's draw closure (§11.7).
+- Don't smooth a sprite (`imageSmoothingEnabled = false`).
+- Don't redraw a portrait by hand — crop ×5 (§11.3).
+- Don't introduce an asset file (PNG/woff) or a dependency; `file://` + zero-dep is fixed.
+
+### 11.11 Where the truth lives (old §11)
+
+| Topic | File |
+|---|---|
+| UI palette tokens | `styles.css:1-17` (§9 above) |
+| Shell / layout / mode split | `styles.css:41-58`, `:250-320` |
+| Sprite canvas sizes, ink, shade helpers | `src/render/sprites.js:12-57`, `:101`, `:349`, `:1025-1075` |
+| Hero palette resolution | `src/engine/avatar.js:46-69`, `src/render/sprites.js:59-85` |
+| Gear families & layer stack | `src/render/gearLayers.js:41-70`, `:267-299` |
+| Available body / skin / hair / archetype parts | `src/data/characterParts.js` |
+| Tile art + lights + sortY + landmark art | `src/render/worldCanvas.js` (tile pass `:300-600`, props `:760-880`, art `:1556+`) |
+| 2.5D camera | `Camera25D` in `src/render/worldCanvas.js` (smoke block 5) |
+| World glyph semantics | `src/engine/worldEngine.js:131-153` |
+| Battle canvas / diorama | `src/render/battleCanvas.js` (3D: `src/render3d/battle3d.js` — §7) |
+| Lore / world vocabulary | `src/data/lore.js` (mirrored in §2 above) |

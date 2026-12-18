@@ -64,13 +64,16 @@
       { id: "ember", label: "Ember", hex: "#c96a3a" }
     ],
     // Archetypes are authoritative for sprite art (sprites.js) and hero math.
-    // defaultGear stays null on purpose: the starting kit comes from E9/E10b.
+    // E10b: defaultGear is the starter kit a created hero joins the party with (D-E10b-2) —
+    // the mirror lore hero's kit, granted + equipped by Party.joinCreatedHero().
+    // A null slot simply means that archetype starts without that piece.
     archetypes: [
       {
         id: "sword_shield",
         label: "Sword & Shield",
         role: "Vanguard",
         hood: true,
+        defaultGear: { weapon: "flame_brand", armor: "knights_plate", accessory: "lion_crest" },
         baseStats: { maxHp: 128, maxMp: 32, atk: 24, def: 16, mag: 16, agi: 16 },
         growth: { maxHp: 18, maxMp: 5, atk: 4, def: 3, mag: 3, agi: 2 },
         weaknesses: [],
@@ -86,6 +89,7 @@
         label: "Staff Mage",
         role: "Arcanist",
         hood: false,
+        defaultGear: { weapon: "storm_staff", armor: "crimson_robe", accessory: "silver_charm" },
         baseStats: { maxHp: 102, maxMp: 54, atk: 14, def: 12, mag: 29, agi: 18 },
         growth: { maxHp: 13, maxMp: 9, atk: 2, def: 2, mag: 5, agi: 3 },
         weaknesses: [],
@@ -103,6 +107,7 @@
         label: "Heavy Blade",
         role: "Bruiser",
         hood: false,
+        defaultGear: { weapon: "glacier_blade", armor: "glacial_mail", accessory: null },
         baseStats: { maxHp: 152, maxMp: 18, atk: 30, def: 20, mag: 10, agi: 12 },
         growth: { maxHp: 24, maxMp: 3, atk: 5, def: 4, mag: 1, agi: 2 },
         weaknesses: [],
@@ -117,6 +122,7 @@
         label: "Dual Dagger",
         role: "Tactician",
         hood: true,
+        defaultGear: { weapon: "viper_dagger", armor: "ranger_vest", accessory: "volt_ring" },
         baseStats: { maxHp: 110, maxMp: 42, atk: 20, def: 13, mag: 22, agi: 24 },
         growth: { maxHp: 14, maxMp: 7, atk: 3, def: 2, mag: 4, agi: 4 },
         weaknesses: [],
@@ -133,6 +139,7 @@
         label: "Archer",
         role: "Sage Archer",
         hood: true,
+        defaultGear: { weapon: "hunters_bow", armor: null, accessory: null },
         baseStats: { maxHp: 106, maxMp: 48, atk: 21, def: 13, mag: 25, agi: 23 },
         growth: { maxHp: 14, maxMp: 8, atk: 3, def: 2, mag: 4, agi: 4 },
         weaknesses: [],
@@ -148,6 +155,7 @@
         label: "Spear Knight",
         role: "Sentinel",
         hood: false,
+        defaultGear: { weapon: "sunlit_spear", armor: null, accessory: null },
         baseStats: { maxHp: 160, maxMp: 16, atk: 31, def: 22, mag: 9, agi: 11 },
         growth: { maxHp: 25, maxMp: 2, atk: 5, def: 4, mag: 1, agi: 1 },
         weaknesses: [],

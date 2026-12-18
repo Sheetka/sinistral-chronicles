@@ -8,10 +8,11 @@ profile) and a **paste-ready generation prompt** (positive + negative) for that 
   (`RPG.Engine.Sfx.RECIPES`, 33 recipes + 2 legacy aliases — read straight from the source, not
   invented). The game **synthesizes** every key today with WebAudio; the files this book describes
   are the recorded library for the sampled pass, so **nothing loads `assets/sfx/` yet**.
-- **The design brief stays in `docs/AUDIO_SPEC.md`** — the high-level gothic direction, the mix
-  buses, the ducking rules and the long music jingles (§5). **This book covers the short sounds
-  (< 2 s) and short jingles (§2–§9) plus the 10 BGM loops (§12)** — one track sheet per game
-  state (overworld · town/village · tavern · dungeon · cathedral · battle tiers 1–4 · victory bed).
+- **The design brief lives in §13 of this book** (merged from the old `docs/AUDIO_SPEC.md`) — the
+  high-level gothic direction, the mix buses, the ducking rules, the BGM pacing bands (§13.4) and the
+  long micro-jingle table (§13.3). **This book covers every sound the game needs:** the short sounds
+  (< 2 s) and short jingles (§2–§9), the 10 BGM loops (§12), the 9 long-form micro-jingles (§12.6,
+  planned) and the planned world / life-skill sounds (§8.1, planned).
 - **Sound ownership:** *you* generate every sample with your audio generator of choice and drop
   the finished files into `assets/sfx/`; the coding assistant never generates audio files — it
   writes the code side (engine, mixing, mapping a delivered file to its key).
@@ -27,7 +28,7 @@ profile) and a **paste-ready generation prompt** (positive + negative) for that 
    (§0.6 tone line + the round's negatives). One generation = one take of one sound.
 3. **Listen before you keep it** — trim the dead air, keep the transient at 0 ms, remove any
    baked reverb tail past the listed duration (the engine adds its own crypt-hall reverb).
-4. Normalise: **−9 … −11 LUFS** for combat foley and jingles (AUDIO_SPEC §7), true peak ≤ −1 dBFS,
+4. Normalise: **−9 … −11 LUFS** for combat foley and jingles (§13.2), true peak ≤ −1 dBFS,
    then export in the format from §0.8 under the exact file name from the sheet.
 5. Drop the files into `assets/sfx/`. Nothing plays them yet — the synthesized recipes in
    `src/engine/sfx.js` stay the source of truth until the sampled-engine pass lands; a delivered
@@ -54,6 +55,7 @@ profile) and a **paste-ready generation prompt** (positive + negative) for that 
 | R7 | **world & life skills** — steps, stone push, mechanism, chest | 4 | 8 | §8 |
 | R8 | **short jingles** — level up, encounter, victory, defeat | 4 | 4 | §9 |
 | M1–M3 | **BGM loops** — 10 music tracks (separate folder — **not** in the 69) | 10 | 10 | §12 |
+| M4 | **long-form micro-jingles** — 9 event cues (planned, `assets/audio/jingle/` — **not** in the 69) | 9 | 9 | §12.6 |
 | — | totals + delivery checklist | 33 (+2 aliases) | **69** | §10 |
 | — | pointers, lineage | — | — | §11 |
 
@@ -65,6 +67,11 @@ profile) and a **paste-ready generation prompt** (positive + negative) for that 
 achievement-unlock jingle (R8 · §9 · `achievement.ogg`) → **+1 key / +1 file (70 total)** once E36
 wires the key; until the file lands the engine plays the existing `level_up` synth. It stays out of
 the 69 and out of §1 (the live manifest) until the code key exists — the smoke test G4 asserts both.
+
+**Planned (E19 S2 — not keys in `src/engine/sfx.js` yet):** the 9 long-form micro-jingles (M4 ·
+§12.6), the 10 BGM loops (§12) and the planned world / life-skill sounds in §8.1 (`thunder`,
+`mine_strike`, `forage_pluck`, `fish_reel`). None of them is in the 69, in §1 or in smoke G4 until
+the engine gains its key.
 
 **Slashing rule (binding):** every **slashing sound made by a weapon** ships as a **3-variation
 set** — never a single file. That is `swing_bladed`, `hit_flesh_bladed` and `hit_armor_bladed`
@@ -92,7 +99,7 @@ R6 (UI), R7 (world), R8 (jingles).
 - Durations are ±10 %; the transient must sit at **0 ms** (no leading silence), because the
   engine plays every key exactly on the beat.
 - No 16-bit lo-fi character, no bright cartoon beeps, no orchestral music beds — this is a
-  modern, dark, gothic, **visceral** mix (AUDIO_SPEC §1).
+  modern, dark, gothic, **visceral** mix (§13.1).
 
 ### 0.6 ROLE — the framing paragraph
 
@@ -123,7 +130,7 @@ when the engine gains its recipe.
 | File name | `<key>.ogg` for single files · `<key>_v1.ogg`, `<key>_v2.ogg`, `<key>_v3.ogg` for variant sets — the key is the exact `RECIPES` name in `src/engine/sfx.js` |
 | Short foley (R1–R5, R7) | mono Ogg Vorbis 96–112 kbps, **or** 16-bit / 44.1 kHz mono WAV when the steel / gore transient is the point; 15–75 KB per file |
 | UI (R6) and jingles (R8) | mono Ogg Vorbis 128 kbps; UI 10–50 KB, jingles 50–350 KB |
-| Loudness | **−9 … −11 LUFS**, true peak ≤ −1 dBFS (AUDIO_SPEC §7) |
+| Loudness | **−9 … −11 LUFS**, true peak ≤ −1 dBFS (§13.2) |
 | Reverb | **none baked** — the engine's crypt-hall send adds it per bus (ui 10 % · combat 20 % · jingle 28 %) |
 | Duration | the sheet's duration, **±10 %**; transient at 0 ms, no tail past the end |
 | BGM loops (M1–M3, §12) | `assets/audio/bgm/<key>.ogg` — stereo Ogg Vorbis 128–160 kbps, 60–105 s (the victory bed 24 s), **seamless loop** (no fade-out), −14 … −16 LUFS (§12.5) |
@@ -414,8 +421,9 @@ whoosh with a muted triangle rise.
 ## 8. ROUND R7 — WORLD & LIFE SKILLS
 
 All on the **ui bus**. `mechanism_unlock` is built and smoke-tested with **no live caller yet**
-(it lands with the puzzle / gate pass). Life-skill sounds (mining / foraging / fishing) are
-**planned** — they get keys here when the engine gains them.
+(it lands with the puzzle / gate pass). Life-skill sounds (mining / foraging / fishing) and the
+weather cue `thunder` are **planned** — their provisional keys and ready-made prompts sit in
+**§8.1**.
 
 **Round negatives (all R7 prompts):** `music, melodic tones, bright cartoon sounds, reverb,
 stereo width, fade-out, leading silence, lo-fi 16-bit crunch`
@@ -450,10 +458,49 @@ faint eerie draft.
 - **Positive:** `An old iron-bound chest opening: a rusty latch snap, a creaking aged wooden lid lifting, and a faint hollow draft from inside, 0.6 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
 - **Negative:** `coins spilling, magic sparkle, cartoon spring, music, long reverb`
 
+### 8.1 Planned R7 keys — no code key yet (E31 · E50)
+
+**Planned (§0.7):** the engine has no recipe for these yet, so they are **not** in the 69, not in §1
+and not in smoke G4. The sheet + prompts are ready so the files can be made the day the code key
+lands (E31 Weather & Light → `thunder`; E50 active life-skill gathering — `docs/GENERAL_BIBLE.md`
+§5.6 → the three life-skill cues). The keys are **provisional** until `src/engine/sfx.js` carries
+them, and the **R7 round negatives above apply** to every prompt here.
+
+| Key (provisional) | Files | Duration | Layers (reference) | Where it plays |
+|---|---|---|---|---|
+| `thunder` | `thunder.ogg` | 2.4–3.2 s | distant rumble roll (lp 180 Hz) swelling twice · soft mid crack 600–1500 Hz · long decaying low tail | a delayed roll after the sky flash (E31 weather) |
+| `mine_strike` | `mine_strike_v1.ogg` … `_v3.ogg` | 0.22 s | steel pick ring on rock (partials 900 Hz [1, 2.1, 3.3]) 0–0.14 · gritty stone-chip burst 0–0.22 | active Mining cue (E50) — Copper Vein / Sinistral Crystal Vein |
+| `forage_pluck` | `forage_pluck_v1.ogg` … `_v3.ogg` | 0.20 s | leafy rustle burst 0–0.16 · small crisp stem snap 600 → 300 Hz at 0.04 | active Woodcutting / herb harvest cue (E50) — Oak Tree node |
+| `fish_reel` | `fish_reel.ogg` | 0.55 s | ratchet clicks ×4 (20 ms apart, 900 Hz) 0–0.18 · thin line whirr 0.10–0.42 · small splash plip 0.34–0.55 | active Fishing reel-in cue (E50) — Fishing Spot |
+
+**`thunder`** — sonic profile: a distant, rolling thunder that swells twice and decays — weather
+scale, not a foley crack (a little longer than the ≤ 2 s foley sheet because it is a weather cue).
+
+- **Positive:** `Distant rolling thunder: a deep sub-bass rumble that swells twice and decays slowly with one soft mid-range crack, no rain. Close, mostly dry, mono, 2.8 seconds, true peak -1 dBFS.`
+- **Negative:** `rain loop, sharp gunshot crack, bright synth, music, stereo width, lo-fi crust`
+
+**`mine_strike`** — sonic profile: a steel pick biting a copper-ore vein — a bright steel ring on rock
+followed by a short gritty chip burst.
+
+- **Positive:** `A steel pickaxe striking a copper-ore vein: a bright steel ring on rock followed by a short gritty stone-chip burst, 0.22 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `metal pipe clang, large rock slide, music, reverb, cartoon bonk`
+
+**`forage_pluck`** — sonic profile: a quick pull from the soil — a leafy rustle and one small stem snap
+(not a tree fall).
+
+- **Positive:** `Pulling a plant from the soil: a quick leafy rustle and one small crisp stem snap, 0.2 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -3 dBFS.`
+- **Negative:** `large tree fall, bones crunching, music, reverb, cartoon boing`
+
+**`fish_reel`** — sonic profile: a quick reel-in — ratchet clicks over a thin line whirr, ending in a
+small splash plip.
+
+- **Positive:** `Reeling in a fishing line: a quick run of ratchet clicks over a thin line whirr, ending in a small water splash plip, 0.55 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
+- **Negative:** `big whale splash, boat creak, music, reverb, cartoon bubble pop`
+
 ## 9. ROUND R8 — SHORT JINGLES
 
 The four live **≤ 1 s** stingers — plus the planned `achievement` (E36, §0.3) — the engine bus-duck and plays as stingers. The **longer** jingles
-(3–25 s) live in `docs/AUDIO_SPEC.md` §5; the **BGM loops** have their own track sheet in **§12**.
+(3–25 s) have their own sheet in **§12.6** (M4, planned); the **BGM loops** are in **§12**.
 One file per key, **jingle bus** (28 % reverb send, ducks BGM 40 ms attack / 300 ms release).
 
 **Round negatives (all R8 prompts):** `cheerful major fanfare, pop drums, 8-bit chiptune, long
@@ -528,22 +575,24 @@ can unlock on the same kill). Jingle bus, ≤ 1 s.
       `hit_armor_bladed` (R1) and `crit_gore` (R5) each delivered as `_v1` · `_v2` · `_v3`
 - [ ] no music bed, melody or vocal on any foley file
 
-**Not in this book:** the 3–25 s music jingles (AUDIO_SPEC §5) and the mix / ducking architecture
-— those stay in `docs/AUDIO_SPEC.md`. The **BGM loops** have their own sheet in **§12** (10 tracks,
-`assets/audio/bgm/` — counted separately, not part of the 69). A sampled playback path
-(`assets/sfx/` → engine) is **not wired yet**: `src/engine/sfx.js` still synthesizes every key,
-and wiring a delivered file to its key is the sampled-engine pass (a new engine layer, same key
-names).
+**The longer music lives in the same book:** the 9 long-form micro-jingles are **§12.6** (M4 —
+planned, `assets/audio/jingle/`), the **BGM loops** are **§12** (10 tracks, `assets/audio/bgm/` —
+counted separately, not part of the 69) and the mix / ducking architecture is **§13** — all merged
+from the old `AUDIO_SPEC.md`. A sampled playback path (`assets/sfx/` → engine) is **not wired
+yet**: `src/engine/sfx.js` still synthesizes every key, and wiring a delivered file to its key is
+the sampled-engine pass (a new engine layer, same key names).
 
 ## 11. POINTERS + LINEAGE
 
-- `docs/AUDIO_SPEC.md` — the design brief (tone, formats, mixing, ducking, BGM §6, checklist §7).
+- **§13** — the design brief (tone, formats, mixing, ducking · the BGM pacing bands §13.4 · the
+  implementation checklist §13.5 — merged from the deleted `docs/AUDIO_SPEC.md`).
 - `docs/ASSET_BIBLE.md` — the sibling book for art (2D rounds §3–§10, the Blender 3D pipeline §14).
 - `src/engine/sfx.js` — the live manifest: `RECIPES` (33) + aliases, buses, reverb, variations,
   weapon-family scaling, `battleEvent` / `worldEvent` mapping; smoke test block 9 asserts it.
 - `docs/ROADMAP.md` — E19 (audio: S1 SFX v2 shipped `v0.7.1-alpha.001`, S2 music pending).
 - **§12** — the **BGM track sheet**: 10 music loops under `assets/audio/bgm/`, planned keys for
-  the E19 S2 `src/engine/music.js` track map (AUDIO_SPEC §6 pacing guide).
+  the E19 S2 `src/engine/music.js` track map (pacing bands: §13.4). **§12.6** — the 9 long-form
+  micro-jingles (M4, planned, `assets/audio/jingle/`).
 - **Lineage:** created 2026-12-17 as the bible-style SFX sheet (D112 — one source per asset
   family); mirrors the `ASSET_BIBLE` layout (§0 how-to · rounds · totals · pointers). Read from
   the live `sfx.js` recipes, so every key, duration and layer list matches the build. §12 (BGM
@@ -551,9 +600,10 @@ names).
 
 ## 12. BGM — MUSIC LOOPS (long-form, `assets/audio/bgm/`)
 
-The 10 looping music tracks, one per game state. Every tempo band, instrumentation list and
-Lufia II reference is taken from the BGM pacing guide in `docs/AUDIO_SPEC.md` §6. The keys below
-are **planned** — no `src/engine/music.js` exists yet (E19 S2): they become the exact `TRACKS`
+The 10 looping music tracks, one per game state — plus the nine one-shot **M4** long micro-jingles
+(**§12.6**, in the sibling `assets/audio/jingle/` folder). Every tempo band, instrumentation list and
+Lufia II reference is taken from the BGM pacing bands in **§13.4** (the old audio brief §6). The keys
+below are **planned** — no `src/engine/music.js` exists yet (E19 S2): they become the exact `TRACKS`
 keys of that module when it ships, and nothing loads `assets/audio/bgm/` yet.
 
 > **Loop rule (all tracks):** a **seamless loop** — the render ends exactly where bar 1 starts
@@ -568,6 +618,7 @@ keys of that module when it ships, and nothing loads `assets/audio/bgm/` yet.
 | M2 | **dungeons & tension** — catacombs / crypts · cathedral / tower | 2 | §12.3 |
 | M3 | **combat & aftermath** — battle tiers 1–4 · spoils bed | 5 | §12.4 |
 | — | BGM delivery rules, totals, checklist | 10 | §12.5 |
+| M4 | **long-form micro-jingles** — 9 one-shot event cues (`assets/audio/jingle/`, planned — separate from the 10 loops) | 9 | §12.6 |
 
 ### 12.2 ROUND M1 — EXPLORATION & SAFE ZONES
 
@@ -669,7 +720,7 @@ massive cathedral organ, roaring choir, industrial percussion, weaving the earli
 - **Negative:** `cheerful, pop, chiptune, clean piano only, lyrics, vocals, fade-out`
 
 **`bgm_victory_bed`** — sonic profile: the brooding, loopable 12-second bed from `Jingle_Battle_Victory`
-(AUDIO_SPEC §5), stretched to a 24 s loop for the reward tally. Layers: dark string bed · soft
+(§12.6), stretched to a 24 s loop for the reward tally. Layers: dark string bed · soft
 war-drum pulse · low horn swell · **no lead melody** so `level_up` and the reward sfx cut through.
 
 - **Positive:** `Brooding dark victory aftermath bed, 100 BPM, D minor, calm but grim. A low dark string bed, a soft war-drum pulse and a low horn swell, no lead melody, sitting low so reward sounds cut through. Instrumental, seamless loop, modern dark production, 24 seconds.`
@@ -679,12 +730,12 @@ war-drum pulse · low horn swell · **no lead melody** so `level_up` and the rew
 
 | What | Rule |
 |---|---|
-| Folder | `assets/audio/bgm/` (one flat folder, `assets/audio/jingle/` is reserved for the long AUDIO_SPEC §5 jingles) |
+| Folder | `assets/audio/bgm/` (one flat folder; the M4 long jingles use the sibling `assets/audio/jingle/` — §12.6) |
 | File name | `<key>.ogg` — exactly the track key above (`bgm_overworld.ogg` … `bgm_victory_bed.ogg`) |
 | Format | stereo Ogg Vorbis 128–160 kbps, 44.1 kHz |
 | Length | 60–105 s per loop (`bgm_victory_bed` 24 s); 1.0–1.8 MB per track |
 | Loop | **seamless** — the last sample joins the first, no fade-out, no silence tail; play it twice in a row and listen at the join |
-| Loudness | **−14 … −16 LUFS**, true peak ≤ −1 dBFS (AUDIO_SPEC §7) |
+| Loudness | **−14 … −16 LUFS**, true peak ≤ −1 dBFS (§13.2) |
 | Mix room | keep 200–800 Hz controlled so combat foley (combat bus) and jingles cut through the BGM bus |
 | Reverb | the track's own mix reverb is fine (unlike the dry SFX) — just keep the tail inside the loop |
 | Playback (planned) | `src/engine/music.js` (E19 S2): `<audio>`-element player (file://-safe), crossfade, `musicVolume` / `musicEnabled` in `sinistral.settings.v1`, `Sfx.duckBgm()` on every jingle-bus sound — the key names above are its `TRACKS` map |
@@ -703,10 +754,202 @@ war-drum pulse · low horn swell · **no lead melody** so `level_up` and the rew
 - [ ] loop length inside the sheet's row (60–105 s; `bgm_victory_bed` 24 s)
 - [ ] stereo, Ogg Vorbis 128–160 kbps 44.1 kHz, **−14 … −16 LUFS**, true peak ≤ −1 dBFS
 - [ ] low-mids (200–800 Hz) controlled — the combat foley and jingles must still cut through
-- [ ] tempo / key / mood match the sheet row and stay inside the AUDIO_SPEC §6 band
+- [ ] tempo / key / mood match the sheet row and stay inside the §13.4 band
 
-**Not in this sheet yet:** the 3–25 s long music jingles (AUDIO_SPEC §5 — `Jingle_Puzzle_Solved`,
-`Jingle_Item_Standard`, `Jingle_Item_Key_Relic`, `Jingle_Item_Skill_Ritual`,
-`Jingle_Companion_Evolution`, `Jingle_Party_Recruit`, `Jingle_Sanctuary_Rest`, `Jingle_Dread_Shock`,
-`Jingle_Battle_Victory`) — they get keys in §12 here once `music.js` defines them (M4 planned).
+**Long-form micro-jingles:** the nine 3–25 s event cues (`Jingle_Puzzle_Solved`, `Jingle_Item_Standard`,
+`Jingle_Item_Key_Relic`, `Jingle_Item_Skill_Ritual`, `Jingle_Companion_Evolution`,
+`Jingle_Party_Recruit`, `Jingle_Sanctuary_Rest`, `Jingle_Dread_Shock`, `Jingle_Battle_Victory`) have
+their own sheet — **§12.6 (M4, planned)**.
 
+### 12.6 ROUND M4 — LONG-FORM MICRO-JINGLES (planned, `assets/audio/jingle/`)
+
+The nine **3–25 s one-shot musical stingers** from the brief (**§13.3**). A melody, a harmony and a
+real ending are wanted here — unlike the dry foley these ARE music, so a musical mix (reverb, stereo
+space) is fine. Every key is **planned** (the E19 S2 `music.js` defines them): nothing plays
+`assets/audio/jingle/` yet, and they are **not** in the 69, not in §1 and not in smoke G4 — the same
+planned convention as `achievement` (§0.3) and the BGM loops (§12).
+
+**Round negatives (all M4 prompts):** `cheerful major fanfare, upbeat pop, 16-bit chiptune, lo-fi,
+pop drums, electric guitar solo, lyrics, vocals, fade-out, long silence tail, hard cut, clipping,
+copyright theme, bright toy percussion`
+
+| Cue | Key · file | Length | Where it plays |
+|---|---|---|---|
+| `Jingle_Puzzle_Solved` | `jingle_puzzle_solved.ogg` | 3–4 s | a crypt puzzle solved, a passage unsealed |
+| `Jingle_Item_Standard` | `jingle_item_standard.ogg` | 4–5 s | standard loot, consumables, common weapons |
+| `Jingle_Item_Key_Relic` | `jingle_item_key_relic.ogg` | 6 s | cursed artifacts, key quest relics, major progression items |
+| `Jingle_Item_Skill_Ritual` | `jingle_item_skill_ritual.ogg` | 5–6 s | learning dark arts, blood magic, weapon techniques |
+| `Jingle_Companion_Evolution` | `jingle_companion_evolution.ogg` | 10–14 s | a companion mutation / dark transformation |
+| `Jingle_Party_Recruit` | `jingle_party_recruit.ogg` | 7 s | a new survivor / hunter joining the party |
+| `Jingle_Sanctuary_Rest` | `jingle_sanctuary_rest.ogg` | 7–8 s | resting at a sanctuary, campfire or safe haven |
+| `Jingle_Dread_Shock` | `jingle_dread_shock.ogg` | 3–4 s | ambush reveal, gruesome discovery, betrayal beat |
+| `Jingle_Battle_Victory` | `jingle_battle_victory.ogg` | 18–24 s | battle won — cadence → fanfare → spoils bed |
+
+**M4 delivery rules:**
+
+| What | Rule |
+|---|---|
+| Folder | `assets/audio/jingle/` (one flat folder, sibling of `assets/audio/bgm/`) |
+| File name | `<key>.ogg` — exactly the lowercase key in the table above (`jingle_puzzle_solved.ogg` … `jingle_battle_victory.ogg`) |
+| Format | stereo Ogg Vorbis 128 kbps, 44.1 kHz (§13.2) |
+| Length | the table row, ±10 %; 50–350 KB per cue |
+| Ending | a **real musical ending** — the last chord rings out and decays inside the file (no hard cut, no dead air past the ring; the BGM returns under the jingle) |
+| Loudness | **−9 … −11 LUFS**, true peak ≤ −1 dBFS (§13.2) — the jingle bus ducks the BGM 40 ms attack / 300 ms release (§13.2) |
+| Bus | `jingle` (28 % crypt-hall send) — one file per key, **no** `_v1…_v3` set |
+| Music pair | `jingle_battle_victory`'s 12 s spoils bed is the same bed as `bgm_victory_bed` (§12.4, stretched to a 24 s loop) — 100 BPM, D minor, no lead melody |
+
+**`jingle_puzzle_solved`** — *Puzzle Solved* (3–4 s) — sonic profile: ominous yet rewarding: the seal
+gives way, it does not celebrate. Layers: ascending harpsichord arpeggio (eighth-note run rising into
+a rolled chord) · tubular bells doubling the top notes · low cello sustain · natural ring-out.
+
+- **Positive:** `Ominous yet rewarding gothic puzzle-solved jingle, D minor add9: an ascending harpsichord arpeggio rising into a rolled minor-add9 chord, tubular bells doubling the top notes and a low cello sustain underneath. Dark baroque, instrumental, modern dark production, one-shot stinger with a natural ringing ending, 3.5 seconds.`
+- **Negative:** `cheerful victory fanfare, bright major chord, sparkle magic, chiptune, pop drums, vocals, fade-out, long silence`
+
+**`jingle_item_standard`** — *Item* (4–5 s) — sonic profile: crisp dark baroque, matter-of-fact — a
+routine find heard hundreds of times, so it stays short and never gets annoying. Layers: 4-note
+harpsichord motif · muted brass answer · plucked cello bass.
+
+- **Positive:** `Crisp dark baroque four-note loot motif, harpsichord with muted brass and plucked cello bass, minor key, quick and matter-of-fact. Dark gothic fantasy, instrumental, modern dark production, one-shot stinger with a natural ending, 4 seconds.`
+- **Negative:** `cheerful bright chime, jingle bells, magic sparkle, chiptune, pop drums, vocals, fade-out`
+
+**`jingle_item_key_relic`** — *Scenario Item* (6 s) — sonic profile: dramatic, weighty, important.
+Layers: pipe organ + low brass swell · one tolling cathedral bell · deep timpani strike.
+
+- **Positive:** `Dramatic dark gothic relic jingle: a swelling pipe organ and low brass chord, a single tolling cathedral bell and a deep timpani strike, ominous and important. Dark gothic fantasy, instrumental, modern dark production, one-shot stinger with a natural ringing ending, 6 seconds.`
+- **Negative:** `cheerful bright orchestra, ascending harp glissando magic sparkle, chiptune, pop drums, vocals, fade-out`
+
+**`jingle_item_skill_ritual`** — *Skill Item* (5–6 s) — sonic profile: eerie, arcane, shimmering.
+Layers: bowed glass + high tremolo strings · dark whisper-style choir swell · single celesta chime.
+
+- **Positive:** `Eerie shimmering gothic jingle: bowed glass and high tremolo strings with a dark whispering choir swell and a single celesta chime, arcane and mysterious. Instrumental, modern dark production, one-shot stinger with a natural ending, 5.5 seconds.`
+- **Negative:** `bright sparkle magic, fairy twinkle, cheerful major key, chiptune, pop drums, vocals, fade-out`
+
+**`jingle_companion_evolution`** — *Growth! / Mutation* (10–14 s) — sonic profile: visceral, rising,
+then the release. Layers: rising dark synth pulse · heartbeat percussion · ascending dissonant
+strings → climax on a powerful pipe-organ + low brass chord.
+
+- **Positive:** `Visceral gothic transformation jingle: a rising dark synth pulse and heartbeat-like percussion under ascending dissonant strings that climax and resolve into a powerful pipe organ and low brass chord. Instrumental, modern dark production, one-shot stinger with a natural ending, 12 seconds.`
+- **Negative:** `cheerful ascending happy fanfare, anime transformation, chiptune, pop drums, vocals, fade-out`
+
+**`jingle_party_recruit`** — *Comrade* (7 s) — sonic profile: somber, noble — grim resolve, never a
+celebration. Layers: low strings (cello / double bass) · solo French horn oath motif · soft
+war-drum accent.
+
+- **Positive:** `Somber noble oath motif for a newly recruited companion: low strings and a solo French horn playing a slow grim four-bar melody, solemn and resolved, not cheerful. Instrumental, modern dark production, one-shot stinger with a natural ending, 7 seconds.`
+- **Negative:** `cheerful celebratory fanfare, heroic major brass march, chiptune, pop drums, vocals, fade-out`
+
+**`jingle_sanctuary_rest`** — *Light Slumber* (7–8 s) — sonic profile: melancholic, warm, weary — a
+safe place, not a happy one. Layers: solo cello melody · soft music-box / harp lullaby figure ·
+airy decay "into embers".
+
+- **Positive:** `Melancholic safe-haven lullaby: a solo cello melody over a soft music-box and harp figure, slow and weary, gently decaying like fading embers. Instrumental, modern dark production, one-shot stinger with a natural ending, 8 seconds.`
+- **Negative:** `cheerful lullaby, bright music box tune, church hymn, chiptune, pop drums, vocals, fade-out`
+
+**`jingle_dread_shock`** — *Shock* (3–4 s) — sonic profile: a sudden terrifying stab that never
+resolves. Layers: sharp dissonant high-string screech (psycho staccato stabs) · deep sub-bass drop.
+
+- **Positive:** `Terrifying shock stinger: a sharp dissonant high string screech in staccato stabs over a deep sub-bass drop, abrupt and unsettling. Instrumental, modern dark production, one-shot stinger, 3.5 seconds.`
+- **Negative:** `bright orchestral jump scare with choir, anime shock sound, comedic slide whistle, chiptune, pop drums, vocals, fade-out`
+
+**`jingle_battle_victory`** — *Triumph* (18–24 s) — sonic profile: grim, victorious, then brooding —
+three parts in one file. Layers: (1) heavy war-drum cadence, ~2 s · (2) gothic brass + pipe-organ
+fanfare, ~6 s · (3) loopable 12 s dark string / soft war-percussion spoils bed with **no lead melody**
+(the same bed as `bgm_victory_bed` §12.4 — 100 BPM, D minor).
+
+- **Positive:** `Grim gothic victory theme, 20 seconds: a heavy war-drum cadence leading into a six-second dark brass and pipe-organ fanfare, then resolving into a brooding twelve-second bed of low strings and soft war percussion with no lead melody. Instrumental, modern dark production, ends on a clean sustained chord.`
+- **Negative:** `cheerful triumphant fanfare, bright major brass march, chiptune, pop drums, electric guitar solo, vocals, fade-out, silence`
+
+| Music round | Cues | Files (`assets/audio/jingle/`) |
+|---|---|---|
+| M4 long-form micro-jingles (planned) | 9 | 9 |
+
+**M4 per-file checklist (tick before a cue counts as delivered):**
+
+- [ ] in `assets/audio/jingle/` as `<key>.ogg` — the exact lowercase key from the table
+- [ ] length inside the table row (±10 %), 50–350 KB
+- [ ] a real musical ending: the last chord rings out, no hard cut, no dead air after it
+- [ ] stereo, Ogg Vorbis 128 kbps 44.1 kHz, **−9 … −11 LUFS**, true peak ≤ −1 dBFS
+- [ ] one-shot — **never** looped (only the 12 s tail of `jingle_battle_victory` doubles as `bgm_victory_bed`)
+- [ ] no `_v1…_v3` variants (variants are a foley rule — §0.3)
+
+
+
+---
+
+## 13. DESIGN BRIEF & MIX ARCHITECTURE (merged from `AUDIO_SPEC.md`)
+
+Structural Inspiration: *Lufia II: Rise of the Sinistrals* (Melodic Pacing & Cues)
+Sonic & Thematic Palette: Dark Gothic, Visceral, Gritty & Gory (Modern Production)
+
+### 13.1 Core Philosophy
+
+- **Structural DNA Meets Dark Gothic Tone:** Retain *Lufia II*'s memorable melodic hooks, escalating combat tiers, and distinct musical micro-jingles for gameplay state changes, transformed into a dark, gothic, visceral experience.
+- **Modernized Dark Hybrid Production:** Do NOT use 16-bit lo-fi or bright, cheerful synth tones. Use brooding gothic instrumentation: pipe organs, harpsichords, dark cello/double-bass ensembles, haunting choirs, distorted low-end synths, and heavy industrial/war percussion.
+- **Visceral Combat & Foley:** Combat audio must feel heavy, sharp, and consequential (razor-sharp steel ring + wet tear for blades; bone-crunching low thud for blunt weapons).
+- **Frequency Separation:** Keep BGM low-mid frequencies controlled so sharp metallic transients, visceral impacts, and dark melodic cues cut cleanly through the mix.
+
+### 13.2 Technical Budget, Formats & Mixing Rules
+
+- **File Formats & Targets (Keep Total Audio Package ~15–25 MB):**
+  - **BGM Loops (60–105s, ~1.0–1.8 MB/track):** Ogg Vorbis (`.ogg`) at 128–160 kbps (44.1 kHz, Stereo) with seamless loop markers (no MP3 silence gaps).
+  - **Micro-Jingles (3–25s, 50–350 KB/cue):** Ogg Vorbis (`.ogg`) at 128 kbps (44.1 kHz, Stereo).
+  - **Combat Foley & UI SFX (< 2s, 15–75 KB/sound):** Mono Ogg Vorbis (`.ogg`) at 96–112 kbps, or 16-bit / 44.1 kHz Mono WAV for crisp steel/gore transients.
+- **Dynamic Mixing & Anti-Fatigue:**
+  - Route audio through `Master -> [BGM Bus], [Jingle Bus], [Combat Foley Bus], [UI Bus]`.
+  - **BGM Ducking:** Duck BGM by `-6 dB` to `-10 dB` (40 ms attack, 300 ms release) when Micro-Jingles trigger, plus `-2` to `-3 dB` sidechain ducking on heavy combat impacts.
+  - **Loudness:** BGM at `-14` to `-16 LUFS`; Combat Foley & Micro-Jingles at `-9` to `-11 LUFS`.
+  - **Variation:** 3–4 variations per weapon swing/impact with `+/- 4%` pitch and velocity randomization.
+
+### 13.3 Long-Form Micro-Jingles (3–25s, Non-Foley Reference — prompts in §12.6)
+
+| Cue | Length | Musical Direction & Purpose |
+|---|---|---|
+| `Jingle_Puzzle_Solved` | 3–4s | Ominous ascending arpeggio on harpsichord + tubular bells, minor-add9 resolution (unsealing passages). |
+| `Jingle_Item_Standard` | 4–5s | Dark baroque 4-note motif on harpsichord, muted brass, plucked cello (standard loot). |
+| `Jingle_Item_Key_Relic` | 6s | Dramatic pipe organ + low brass swell with cathedral bell and timpani strike (cursed artifacts / key relics). |
+| `Jingle_Item_Skill_Ritual` | 5–6s | Shimmering bowed glass/strings layered with dark choir swell and celesta chime (learning dark arts/techniques). |
+| `Jingle_Companion_Evolution` | 10–14s | Rising dark synth pulse, heartbeat percussion, dissonant strings resolving in organ/brass (companion mutation). |
+| `Jingle_Party_Recruit` | 7s | Somber, noble low-string and French horn oath motif (new survivor/hunter joining). |
+| `Jingle_Sanctuary_Rest` | 7–8s | Melancholic solo cello and soft music-box/harp lullaby fading into embers (inn/sanctuary rest). |
+| `Jingle_Dread_Shock` | 3–4s | Sharp dissonant string screech paired with a deep sub-bass drop (ambushes, betrayals, gruesome reveals). |
+| `Jingle_Battle_Victory` | 18–24s | Heavy war-drum cadence -> 6s gothic brass/organ fanfare -> loopable 12s dark string/percussion spoils bed. |
+
+The per-cue sheets with layers, sonic profile and the paste-ready **positive + negative prompts**
+live in **§12.6** (M4).
+
+### 13.4 BGM pacing bands (the brief §6, as carried into §12)
+
+| # | Zone / state | Reference | Tempo band | Instrumentation | Track |
+|---|---|---|---|---|---|
+| 1 | Overworld / Cursed Lands | "The Earth" | 112–120 BPM | driving cello ostinato, heroic yet tragic French horns, heavy war snare, atmospheric wind / choir pads | `bgm_overworld` (116) |
+| 2 | Towns, Keeps & Sanctuaries | "Town" / "Village" | 85–100 BPM | classical guitar / lute, melancholic solo violin or oboe, soft harpsichord, sparse subtle percussion | `bgm_town` (92) |
+| 3 | Tavern / Underground Den | "Forfeit Island Casino" | 120–130 BPM | scratchy fiddle, detuned upright piano, stomping boots, booming upright bass | `bgm_tavern` (126) |
+| 4 | Catacombs, Sewers & Crypts | "Cave" / "Labyrinth" | 80–95 BPM | deep sub-bass drones, echoing metallic hits, eerie bowed contrabass, sparse haunting bell motifs | `bgm_dungeon` (88) |
+| 5 | Cathedrals, Towers & Fortresses | "Tower" / "The Island in the Void" | 128–138 BPM | pipe organ arpeggios, pounding timpani, dark Latin-style choir, razor-sharp violin runs | `bgm_cathedral` (132) |
+| 6 | Tier 1 — Standard Encounter | "Battle #1" | 145–155 BPM | punchy heavy drums, distorted bass, aggressive staccato strings, sharp harpsichord / lead synth riffs | `bgm_battle_1` (150) |
+| 7 | Tier 2 — Abomination / Mini-Boss | "Battle #2" | 150–160 BPM | chugging low-tuned guitars / synths, thunderous war drums, growling low brass, tense chromatic string trills | `bgm_battle_2` (155) |
+| 8 | Tier 3 — Major Villain / Arc Boss | "Battle #3" (Sinistral theme) | 158–168 BPM | virtuosic baroque pipe organ & harpsichord runs against heavy percussion, soaring tragic violin / guitar lead, choir | `bgm_battle_3` (163) |
+| 9 | Tier 4 — Final Eldritch / Lord Boss | "Final Battle" | 165–175 BPM | full dark orchestra, massive cathedral organ, roaring choir, industrial percussion, earlier motifs woven in | `bgm_battle_4` (170) |
+| — | Battle won — spoils tally | (new) | 100 BPM | dark string bed, soft war-drum pulse, low horn swell, no lead melody | `bgm_victory_bed` (24 s) |
+
+A new music track stays inside its row's tempo band and names its reference; a track that leaves
+the band is a new row in this table first (§0.7).
+
+### 13.5 Implementation checklist (the brief §7, as it stands)
+
+`[x]` = decided in this book / already true in the live synth · `[ ]` = waiting on the files or on
+E19 S2.
+
+- [x] **Layer every melee SFX from 3 components** — air whoosh + weapon-material transient + target
+  impact (flesh / gore vs armour) → R1–R3 (§2–§4), synthesized per weapon family today.
+- [x] **3–4 micro-variations per weapon hit / swing**, ±4 % pitch jitter → the `sfx.js` variation
+  engine plus the `_v1…_v3` files of the slashing set (§0.3).
+- [x] **Route through `Master → [BGM] [Jingle] [Combat Foley] [UI]`**, with automatic BGM ducking on
+  jingles and heavy impacts → the four buses in `src/engine/sfx.js` (§0.2, §13.2).
+- [x] **Loudness split written down:** BGM −14 … −16 LUFS; combat foley + micro-jingles −9 … −11 LUFS
+  → §0.8, §12.5, §12.6 (applied by the normalise pass when the files are rendered).
+- [ ] **BGM loops rendered with clean loop boundaries, no fade-outs** (§12) → `music.js` +
+  `assets/audio/bgm/` (E19 S2).
+- [ ] **Long micro-jingles rendered** (§12.6) → `assets/audio/jingle/` (after E19 S2 defines the keys).
+- [ ] **Sampled playback wired** — a delivered file found under its key replaces the synth
+  (§0.1 step 5).

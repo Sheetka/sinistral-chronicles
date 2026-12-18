@@ -3,7 +3,7 @@
 
   // Companion monsters: catchable, player-controlled species that fight as the 5th
   // hero-side unit. Enemies (src/data/enemies.js) reference a species via monsterId.
-  // See docs/ADDING_MONSTERS.md for the full "add a new monster" checklist.
+  // See docs/GENERAL_BIBLE.md §10 for the full "add a new monster" checklist.
   //
   // Species fields:
   //   id, name, role, title        — identity shown in the Monsters modal / battle UI

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 1,
+    patch: 2,
     stage: "alpha",
     build: "001",
-    codename: "Talents of Alefia",
-    tag: "v0.8.1-alpha.001",
-    label: "v0.8.1-alpha.001 (Alpha)"
+    codename: "Forge a Hero",
+    tag: "v0.8.2-alpha.001",
+    label: "v0.8.2-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -10,7 +10,7 @@
 
   var MAP_TILE = 12; // px per tile cell on the map canvas
 
-  // One flat colour per glyph of the tile-glyph contract (docs/STYLE_GUIDE.md §6).
+  // One flat colour per glyph of the tile-glyph contract (docs/GENERAL_BIBLE.md §11.6).
   // Marker glyphs (gather nodes, instance exits, overworld portals) sit on the
   // plains floor — the marker dot is drawn on top of that cell.
   var PALETTE = {

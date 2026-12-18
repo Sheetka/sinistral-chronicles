@@ -158,6 +158,48 @@
     return true;
   };
 
+  // --- E10b — the Character Creator commit --------------------------------------
+  // A hero forged in the Creator modal (RPG.UI.CreatorUI) joins the endgame party through
+  // Party.joinCreatedHero(): it replaces Character 1 (D-E10b-1) and arrives with its
+  // archetype's starter kit already in the inventory + equipped (D-E10b-2).
+  // Refused mid-battle, during a Phenomenon run, and for a locked party (campaign keeps Kael).
+  // The id is collision-safe against the live roster AND the drawer's campaign party, since
+  // Avatar's own counter restarts on every page load.
+  GameApp.prototype._takenHeroIds = function () {
+    var ids = Object.keys((this.partyState && this.partyState.roster) || {});
+    var drawer = this.gameMeta && this.gameMeta.campaignParty;
+    if (drawer && drawer.roster) ids = ids.concat(Object.keys(drawer.roster));
+    return ids;
+  };
+
+  GameApp.prototype.createEndgameHero = function (opts) {
+    if (this.mode !== "world" || !this.partyState) return null;
+    if (!RPG.Engine.Avatar || !RPG.Engine.Party || !RPG.Engine.Party.joinCreatedHero) return null;
+    if (RPG.Engine.RunState && RPG.Engine.RunState.isRunActive(this.gameMeta)) return null;
+    if (RPG.Engine.Party.isLeaderLocked(this.partyState)) return null;
+
+    var o = {};
+    if (opts) Object.keys(opts).forEach(function (k) { o[k] = opts[k]; });
+    if (!o.id) o.id = RPG.Engine.Avatar.freshAvatarId(this._takenHeroIds());
+
+    var hero = RPG.Engine.Avatar.createAvatar(o);
+    if (!hero) return null;
+    var joined = RPG.Engine.Party.joinCreatedHero(this.partyState, hero);
+    if (!joined) return null;
+
+    this.world.partyState = this.partyState; // worldEngine holds a reference to the live party
+    if (this.world && this.world._addLog) {
+      this.world._addLog(
+        "Hero forged — " + hero.name + " (" + hero.role + ")" +
+          (joined.newGearNames.length ? " joins with " + joined.newGearNames.join(", ") + "." : " joins the party."),
+        "victory"
+      );
+    }
+    this._checkAchievements(); // catches the Forge a Hero / Hero Maker trophies + re-renders
+    this._autosave("creator");
+    return joined;
+  };
+
   // --- The Phenomenon Gate (E3 layer B, D16) -----------------------------------
   // meta.campaignComplete is the durable "the campaign is finished -> the north rift
   // opens" flag. The world engine only READS it (world.campaignState); nothing in the

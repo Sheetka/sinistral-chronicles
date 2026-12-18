@@ -11,7 +11,7 @@
   // The 16 rows live in src/data/achievements.js; the saves live in party.js (SAVE_SCHEMA 3).
   // meta.lifeSkills is read for the gatherer goal (it lives in the save envelope, not the party).
 
-  var COUNTERS = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened"];
+  var COUNTERS = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "heroesCreated"];
 
   function rows() {
     var t = RPG.Data && RPG.Data.ACHIEVEMENTS;
@@ -41,6 +41,7 @@
       playtime: 0,
       goldEarned: 0,
       chestsOpened: 0,
+      heroesCreated: 0,
       speciesKilled: {},
       areasVisited: []
     };
@@ -154,6 +155,7 @@
       case "playtime": return stats.playtime;
       case "goldEarned": return stats.goldEarned;
       case "chestsOpened": return stats.chestsOpened;
+      case "heroesCreated": return stats.heroesCreated;
       case "species": return Object.keys(stats.speciesKilled).length;
       case "areas": return stats.areasVisited.length;
       case "gearOwned": return (partyState && Array.isArray(partyState.inventory)) ? partyState.inventory.length : 0;

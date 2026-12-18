@@ -89,6 +89,21 @@
     return names[Math.floor(Math.random() * names.length)];
   }
 
+  // E10b — collision-safe avatar id: "custom_<n>", skipping every id already in use
+  // (takenIds = the roster keys in play; the module counter resets on reload, so a
+  // saved custom_1 must never be handed out twice).
+  function freshAvatarId(takenIds) {
+    var taken = Array.isArray(takenIds) ? takenIds : [];
+    var n = avatarCounter;
+    var id = "custom_" + n;
+    while (taken.indexOf(id) !== -1) {
+      n += 1;
+      id = "custom_" + n;
+    }
+    avatarCounter = n + 1;
+    return id;
+  }
+
   // Creates a complete roster-ready hero. Every part is optional: anything not
   // supplied is picked at random (so createAvatar() alone = a random character).
   function createAvatar(opts) {
@@ -102,7 +117,7 @@
     var armor = pickPart("armors", o.armor);
     var accent = pickPart("accents", o.accent);
 
-    var id = o.id || ("custom_" + (avatarCounter++));
+    var id = o.id || freshAvatarId(o.takenIds);
     var name = o.name || randomName();
     var level = Math.max(1, o.level || 1);
 
@@ -132,7 +147,15 @@
       weaknesses: (arch.weaknesses || []).slice(),
       resistances: (arch.resistances || []).slice(),
       learnset: JSON.parse(JSON.stringify(arch.learnset || [])),
-      defaultGear: null // starting kit comes from E9 / E10b
+      // E10b (D-E10b-2): the archetype's starter kit (the mirror hero's gear) travels on the
+      // template so Party.joinCreatedHero() can grant + equip it after a reload too.
+      defaultGear: arch.defaultGear
+        ? {
+            weapon: arch.defaultGear.weapon || null,
+            armor: arch.defaultGear.armor || null,
+            accessory: arch.defaultGear.accessory || null
+          }
+        : { weapon: null, armor: null, accessory: null }
     };
 
     var lvlOffset = level - 1;
@@ -154,6 +177,7 @@
     getHeroTemplate: getHeroTemplate,
     getHeroVisual: getHeroVisual,
     createAvatar: createAvatar,
+    freshAvatarId: freshAvatarId,
     randomName: randomName
   };
 })((window.RPG = window.RPG || {}));
