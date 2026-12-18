@@ -2,6 +2,18 @@
 
 Open `index.html` in the browser and press **F5**. Tick the lines.
 
+## v0.8.12-alpha.001 — Straight Horizon (front-on battle lens + far edge)
+**Battle**
+- Start any battle → the far edge of the arena is one dead-straight horizontal line across the frame (it used to tilt down to the right).
+- Behind that line: a hazy green strip of distant ground stepping darker toward the back, then the arena picture's top slice (sky · trees · cavern roof) filling the rest of the frame to the top edge — nothing black above it.
+- Heroes stand as a level row low in the frame, foes as a level row above them, both inside the middle of the screen (clear of the hero cards on the left and the log on the right).
+- Tap an enemy / a hero card → the same unit is picked as before (hit-test unchanged).
+- Nothing flickers or pops between frames; the picture stays crisp pixel art, no blur.
+**Style sheet**
+- Open `docs/samples/e35-straight-horizon.html` → before / after lens, the far edge at 4×, the three arena pictures on the wall, the numbers. This is the sign-off page for the look (D89).
+**World · Modals · Top bar**
+- Should look unchanged: the world screen, instanced areas, all modals and the top bar (version tag reads `v0.8.12-alpha.001`).
+
 ## v0.8.11-alpha.001 — Wider Shores (island 36 × 28)
 **World**
 - Walk south from the cliff path just below the Elcid road → new 2-wide stone bridge → whole southern landmass (woods west · tall grass centre · highland plateau south-east · rock ridge at the south coast).

@@ -3531,15 +3531,22 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(L.bodyHeight({ side: "enemy", isRecruitable: true }), 1.66, "recruitable champion 1.66 u");
     assert.strictEqual(L.bodyHeight({ side: "enemy", isBoss: true }), 1.9, "boss 1.9 u");
 
-    // facingFor — D145 / D146: the lens stands behind the hero line (yaw -18),
-    // so each hero mesh turns to face the foe line; foes and cutouts face the lens
+    // facingFor — D145 / D146 / D212: the front-on lens (yaw 0) looks straight
+    // down the foe direction, so each hero mesh turns to FOE_FOCUS [3.0, -5.4];
+    // the rank fans evenly and every hero still faces AWAY from the lens
     var Pj3 = RPG.Render3D.Projection, cam3 = Pj3.CAMERAS.battleDiorama;
     var bs3 = Pj3.basis(cam3);
     var facing0 = L.facingFor({ side: "hero", slotIndex: 0 });
     assert.ok(Math.abs(facing0 - Math.atan2(L.FOE_FOCUS[0] - L.HERO_SLOTS[0][0], L.FOE_FOCUS[1] - L.HERO_SLOTS[0][1])) < 1e-9,
       "D145: hero slot 0 turns toward the foe focus, got " + facing0.toFixed(3));
-    var facing4 = L.facingFor({ side: "hero", slotIndex: 4 });
-    assert.ok(facing4 > facing0, "D145: the hero line fans toward the foes (slot 4 turns further than slot 0)");
+    function offAway3(f3) { return Math.PI - Math.abs(f3); }   // radians off straight-away (-z)
+    var off0 = offAway3(facing0), off2 = offAway3(L.facingFor({ side: "hero", slotIndex: 2 })),
+      off4 = offAway3(L.facingFor({ side: "hero", slotIndex: 4 }));
+    assert.ok(off0 > off2 && off2 > off4,
+      "D212: under the front-on lens the hero line fans monotonically toward the foe focus (0.65 > 0.30 > 0.09 rad off straight-away), got " +
+      off0.toFixed(3) + " / " + off2.toFixed(3) + " / " + off4.toFixed(3));
+    assert.ok(off0 < 0.8,
+      "D212: no hero turns more than ~45 deg off straight-away (the rank reads as a facing line), got " + off0.toFixed(3));
     [0, 1, 2, 3, 4].forEach(function (si3) {
       var f3 = L.facingFor({ side: "hero", slotIndex: si3 });
       var faceDot = Math.sin(f3) * bs3.forward[0] + Math.cos(f3) * bs3.forward[2];
@@ -3548,14 +3555,23 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(L.facingFor({ side: "hero", slotIndex: 2, isMonster: true }), 0, "a companion cutout faces the lens squarely");
     assert.strictEqual(L.facingFor({ side: "enemy", slotIndex: 1 }), 0, "foes face the lens");
 
-    // D145 / D146 — the wider field on the low shoulder lens: the lens is yawed
-    // -18 (still behind the hero line) and everything around it follows
-    assert.strictEqual(cam3.yawDeg, -18, "D146: the battle diorama lens sits behind the hero line (yaw -18)");
-    assert.strictEqual(cam3.pitchDeg, 17, "D146: a low 17 deg down-tilt (the shoulder view)");
-    assert.strictEqual(cam3.fovDeg, 38, "D146: fov 38 — the tighter shoulder perspective");
-    assert.strictEqual(cam3.distance, 16, "D146: the lens stands 16 u off the target");
-    assert.ok(sameAx(cam3.target, [1.8, 0.19, 0.68]),
-      "D146: target [1.8, 0.19, 0.68] keeps the hero centroid mid-frame, got " + JSON.stringify(cam3.target));
+    // D212 — "Straight Horizon": the battle diorama stands FRONT-ON (yaw 0) so the
+    // slab's far edge is one dead-straight horizontal line; supersedes D146's
+    // -18 deg shoulder yaw (D144 stays: the tilted lens was signed off, this one
+    // replaces it)
+    assert.strictEqual(cam3.yawDeg, 0, "D212: the battle diorama stands straight on (yaw 0) — the far edge is a straight horizontal line");
+    assert.strictEqual(cam3.pitchDeg, 23, "D212: a 23 deg down-tilt (was 17)");
+    assert.strictEqual(cam3.fovDeg, 36, "D212: fov 36 (was 38)");
+    assert.strictEqual(cam3.distance, 16, "D212: the lens stands 16 u off the target");
+    assert.ok(sameAx(cam3.target, [0, 0.45, 0]),
+      "D212: target [0, 0.45, 0] centres the field, got " + JSON.stringify(cam3.target));
+    var farL3 = Pj3.project([-L.SLAB.cols * 0.5, 0, -8], cam3), farR3 = Pj3.project([L.SLAB.cols * 0.5, 0, -8], cam3);
+    assert.ok(Math.abs(farL3.y - farR3.y) < 0.01,
+      "D212: the slab's far edge (z -8) must be dead level — both corners at the same screen y, got " +
+      farL3.y.toFixed(2) + " vs " + farR3.y.toFixed(2));
+    assert.ok(Math.abs(farL3.y - 148.46) < 0.05 && farL3.x > 118 && farL3.x < 120 && farR3.x > 840 && farR3.x < 842,
+      "D212: the far edge sits at y 148.46, x 119.15…840.85, got y " + farL3.y.toFixed(2) +
+      ", x " + farL3.x.toFixed(2) + "…" + farR3.x.toFixed(2));
     assert.strictEqual(Pj3.CAMERAS.worldDiorama.yawDeg, 0, "D158 amended: the world diorama lens stands straight on (yaw 0)");
     var farDepth3 = -Infinity;
     [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (cn3) {
@@ -3569,6 +3585,66 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     });
     assert.ok(L.PLATE_BACK > 9 && farDepth3 < L.PLATE_BACK,
       "D145: the backdrop plate (back " + L.PLATE_BACK + ") must sit behind the far slab corner (" + farDepth3.toFixed(2) + ")");
+
+    // D213 — past the straight edge: a hazy STEPPED apron around the slab and a far
+    // wall that carries the arena backdrop picture. Nothing may show black above
+    // the line: the wall rises past the frame's top row and the clear tone is the
+    // moss -> slate haze mix, never the flat slate.
+    var Pal3 = RPG.Render3D.Palette, hz3 = L.HORIZON;
+    function lum3(h3) {
+      var n3 = parseInt(String(h3).replace("#", ""), 16);
+      return ((n3 >> 16) & 255) + ((n3 >> 8) & 255) + (n3 & 255);
+    }
+    assert.ok(hz3 && hz3.bands === 4 && hz3.steps.length === 4,
+      "D213: the horizon is a four-band stepped apron (HORIZON.bands / .steps)");
+    var bands3 = L.horizonBands();
+    assert.strictEqual(bands3.length, 4, "D213: horizonBands() returns the four apron bands");
+    for (var bi3 = 0; bi3 < bands3.length; bi3++) {
+      var bd3 = bands3[bi3];
+      assert.ok(bd3.x1 - bd3.x0 > L.SLAB.cols && bd3.z1 - bd3.z0 > L.SLAB.rows,
+        "D213: band " + (bi3 + 1) + " must surround the slab (its far ground)");
+      assert.ok(bd3.y < L.SLAB.top, "D213: band " + (bi3 + 1) + " sits below the slab top — it is the ground past the edge");
+      if (bi3 > 0) {
+        var prv3 = bands3[bi3 - 1];
+        assert.ok(bd3.x0 < prv3.x0 && bd3.x1 > prv3.x1 && bd3.z0 < prv3.z0 && bd3.z1 > prv3.z1,
+          "D213: band " + (bi3 + 1) + " wraps band " + bi3 + " (each band is one stepOut wider + deeper)");
+        assert.ok(bd3.y < prv3.y, "D213: band " + (bi3 + 1) + " steps a hair lower than band " + bi3 + " (stepDown — no z-fight)");
+        assert.ok(lum3(bd3.color) < lum3(prv3.color),
+          "D213: band " + (bi3 + 1) + " hazes further toward the haze tone than band " + bi3 + " (" + bd3.color + " vs " + prv3.color + ")");
+      }
+    }
+    var outer3 = bands3[bands3.length - 1];
+    assert.ok(outer3.z1 >= (L.SLAB.centerZ + L.SLAB.rows * 0.5) && Math.abs(outer3.x0) >= L.SLAB.cols * 0.5,
+      "D213: the outer band wraps the slab's front + sides too, so no bare slab edge shows against the clear tone");
+    var w3 = L.horizonWall(cam3), fr3 = L.frameAtZ(cam3, w3.z);
+    assert.ok(w3.z < -15.5 && w3.z > -16.6,
+      "D213: the far wall stands ~16.1 u out (PLATE_BACK 15 along the view ray at ground level), got z " + w3.z.toFixed(2));
+    assert.ok(Math.abs(w3.x - (fr3.x0 + fr3.x1) * 0.5) < 1e-6, "D213: the wall is centred on the frame at its own depth");
+    assert.ok(w3.width > (fr3.x1 - fr3.x0) && Math.abs(w3.width - (fr3.x1 - fr3.x0) * hz3.wallMargin) < 1e-6,
+      "D213: the wall is wallMargin wider than the frame at its plane, got " + w3.width.toFixed(2) +
+      " vs frame " + (fr3.x1 - fr3.x0).toFixed(2));
+    assert.ok(w3.topY > fr3.topY + 0.1,
+      "D213: the wall rises past the frame's top row — no sky gap, nothing black above the line — got wall top " +
+      w3.topY.toFixed(2) + " vs frame top " + fr3.topY.toFixed(2));
+    assert.ok(w3.bottomY < 0 && w3.height === w3.topY - w3.bottomY,
+      "D213: the wall's foot sinks below the ground plane so the apron meets it with no gap");
+    assert.ok(Math.abs(w3.repeatY - w3.height / (w3.width / hz3.picAspect)) < 1e-9 && w3.repeatY > 0.15 && w3.repeatY < 0.3,
+      "D213: the wall shows only the picture's TOP slice (repeat.y ~0.24 of the 576 x 294 backdrop), got " + w3.repeatY.toFixed(3));
+    var sky3 = L.horizonSky();
+    assert.strictEqual(sky3, Pal3.mix(Pal3.COLORS[hz3.base], Pal3.COLORS[hz3.haze], hz3.sky),
+      "D213: the clear tone is the moss -> slate haze mix at HORIZON.sky, got " + sky3);
+    assert.ok(lum3(sky3) > 60 && sky3 !== Pal3.COLORS.slate,
+      "D213: the sky tone is never black and is not the old flat slate, got " + sky3);
+    // the builder itself: unlit bands + wall, all flagged noInk; the wall WRITES
+    // depth (amended D213) so the far apron bands (to z -20) cannot paint over the
+    // picture — they have nothing to test against otherwise
+    var b3Src3 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
+    var hzSrc3 = b3Src3.slice(b3Src3.indexOf("prototype._buildHorizon = function"), b3Src3.indexOf("prototype._cam = function"));
+    assert.ok(hzSrc3.indexOf("noInk") !== -1 && hzSrc3.indexOf("horizonWall") !== -1 &&
+      hzSrc3.indexOf("MeshBasicMaterial") !== -1 && hzSrc3.indexOf("depthWrite: false") === -1,
+      "D213: _buildHorizon builds the unlit noInk bands + wall and the wall writes depth");
+    assert.ok(b3Src3.indexOf("scene.background = new T.Color(horizonSky())") !== -1,
+      "D213: the scene clears to the horizon tone, never the flat slate");
     assert.strictEqual(L.GL_SCALE, 2, "D145: the WebGL pass renders at 2x the 960 x 460 stage (1920 x 920)");
     assert.strictEqual(L.LIGHT_BASE_YAW, 30, "D145: the light rig is turned from its +30 authoring yaw");
     var bo3 = L.blobOffsetFor();
@@ -3576,24 +3652,35 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var guX = bs3.up[0], guZ = bs3.up[2], guLen = Math.sqrt(guX * guX + guZ * guZ) || 1;
     guX /= guLen; guZ /= guLen;
     var downDot = -(bo3.offsetX * guX + bo3.offsetZ * guZ);
-    assert.ok(rightDot > 0.14 && rightDot < 0.18, "D146: the blob shadow stays 0.16 u to screen-RIGHT under the shoulder lens, got " + rightDot.toFixed(3));
-    assert.ok(downDot > 0.09 && downDot < 0.13, "D146: and 0.11 u screen-DOWN, got " + downDot.toFixed(3));
+    assert.ok(rightDot > 0.14 && rightDot < 0.18, "D212: the blob shadow stays 0.16 u to screen-RIGHT under the front-on lens, got " + rightDot.toFixed(3));
+    assert.ok(downDot > 0.09 && downDot < 0.13, "D212: and 0.11 u screen-DOWN, got " + downDot.toFixed(3));
 
-    // D146 — "Over the Shoulder": the two lines read as ONE diagonal, bottom-left
-    // (heroes, big) -> top-right (foes, far), and both keep clear of the HUD
-    assert.ok(sameAx(L.FOE_FOCUS, [4.2, -5.2]), "D146: the foe focus is the mean of the new enemy line, got " + JSON.stringify(L.FOE_FOCUS));
-    assert.ok(sameAx(L.BOSS_SLOT, [4.0, -4.0]), "D146: the boss slot follows the deeper foe line, got " + JSON.stringify(L.BOSS_SLOT));
+    // D212 — the re-flattened slot tables: under the front-on lens the two ranks
+    // read as straight rows, heroes low (big, near) and foes above them (far)
+    assert.ok(sameAx(L.FOE_FOCUS, [3, -5.4]), "D212: the foe focus is the mean of the re-flattened enemy line, got " + JSON.stringify(L.FOE_FOCUS));
+    assert.ok(sameAx(L.BOSS_SLOT, [2.4, -4.2]), "D212: the boss slot follows the re-flattened foe line, got " + JSON.stringify(L.BOSS_SLOT));
     var gh0 = L.stageGeo({ side: "hero", slotIndex: 0 });
     var gh4 = L.stageGeo({ side: "hero", slotIndex: 4 });
     var ge0 = L.stageGeo({ side: "enemy", slotIndex: 0 });
     var ge4 = L.stageGeo({ side: "enemy", slotIndex: 4 });
-    assert.ok(gh0.x > 148, "D146: hero slot 0 clears the left hero-card column (ends ~x 148), got x " + gh0.x.toFixed(0));
-    assert.ok(gh4.x > gh0.x && gh4.x < 640, "D146: the hero line runs left -> right, got " + gh0.x.toFixed(0) + ".." + gh4.x.toFixed(0));
-    assert.ok(gh0.y > 320 && gh4.y < 460, "D146: hero feet sit low in the frame (y ~342), got " + gh0.y.toFixed(0));
-    assert.ok(ge4.x > gh4.x, "D146: the foe line sits to the right of the hero line on screen, got " + ge4.x.toFixed(0) + " vs " + gh4.x.toFixed(0));
-    assert.ok(ge4.x < 760, "D146: the last foe clears the right-hand log column, got x " + ge4.x.toFixed(0));
-    assert.ok(ge4.y < 200 && ge0.y < 200, "D146: the foes sit in the far top-right (y < 200), got " + ge0.y.toFixed(0) + ".." + ge4.y.toFixed(0));
-    assert.ok(gh0.h > 1.6 * ge0.h, "D146: heroes read much bigger than foes (the shoulder view), got " + gh0.h.toFixed(0) + " vs " + ge0.h.toFixed(0));
+    assert.ok(gh0.x > 148, "D212: hero slot 0 clears the left hero-card column (ends ~x 148), got x " + gh0.x.toFixed(0));
+    assert.ok(gh4.x > gh0.x && gh4.x < 760, "D212: the hero line runs left -> right and stops short of the right-hand dock, got " + gh0.x.toFixed(0) + ".." + gh4.x.toFixed(0));
+    assert.ok(gh0.y > 320 && gh4.y < 460, "D212: hero feet sit low in the frame (y 371..418), got " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
+    var heroSteps3 = [], prevHeroY3 = gh0.y;
+    for (var hi3 = 1; hi3 < 5; hi3++) {
+      var hy3 = L.stageGeo({ side: "hero", slotIndex: hi3 }).y;
+      heroSteps3.push(hy3 - prevHeroY3);
+      prevHeroY3 = hy3;
+    }
+    assert.ok(Math.max.apply(null, heroSteps3) - Math.min.apply(null, heroSteps3) < 4,
+      "D212: the hero rank stays ONE even row under the front-on lens — the per-slot screen-y step barely varies, got " +
+      heroSteps3.map(function (s) { return s.toFixed(1); }).join(", "));
+    assert.ok(ge0.x > 343 && ge4.x < 674,
+      "D212: the foe line sits inside the D145 cast band (logical x 343..674), got " + ge0.x.toFixed(0) + ".." + ge4.x.toFixed(0));
+    assert.ok(Math.max(ge0.y, ge4.y) < Math.min(gh0.y, gh4.y),
+      "D212: every foe sits ABOVE every hero on screen (the front-on depth stack), got foe y " + ge0.y.toFixed(0) + ".." + ge4.y.toFixed(0) +
+      " vs hero y " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
+    assert.ok(gh0.h > 1.5 * ge0.h, "D212: heroes read much bigger than foes, got " + gh0.h.toFixed(0) + " vs " + ge0.h.toFixed(0));
 
     // D148 — the ground is ATTACHED to the bottom of the frame: at the shoulder
     // lens the old z +8 front edge crossed the stage bottom-right (x 242 ->

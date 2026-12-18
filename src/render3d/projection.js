@@ -61,10 +61,16 @@
   // D210 ("Open Sea", 2026-12-18): the world lens pulls back 20 -> **26** so the
   // island sits in open sea with room around the party (fov 30, pitch 45 and yaw 0
   // unchanged).
+  // D212 ("Straight Horizon", 2026-12-18 — supersedes the D146 -18 shoulder yaw):
+  // the BATTLE lens goes FRONT-ON — yaw **0**, pitch **23**, fov **36**, distance
+  // 16, target **[0, 0.45, 0]** — so the slab's far edge (z -8, x +-12) reads as a
+  // straight horizontal line: y 148.46 at BOTH corners (x 119..841), pixel-identical
+  // left and right. Measured on STAGE 960 x 460: heroes ~84-90 px tall at y 371-418,
+  // foes ~49-52 px at y 165-182, hero / foe ratio ~1.6, every slot still on the slab.
   var CAMERAS = Object.freeze({
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
-    battleDiorama: Object.freeze({ yawDeg: -18, pitchDeg: 17, fovDeg: 38, distance: 16, target: Object.freeze([1.8, 0.19, 0.68]) }),
+    battleDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 23, fovDeg: 36, distance: 16, target: Object.freeze([0, 0.45, 0]) }),
     worldDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 45, fovDeg: 30, distance: 26, target: Object.freeze([0, 0.4, 0]) })
   });
 

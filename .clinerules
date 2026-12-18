@@ -106,3 +106,9 @@ When the user says they are going **AFK / night-shift** (or switches autopilot o
 - `SaveManager.STALE_SAVE_POLICY = "delete"` controls how a stale save is treated on boot.
 - Snapshots are **durable-only** (`RPG.Engine.Party.serialize/rehydrate`, `TileWorldEngine.serialize/restore`); never persist transient state (animations, paths, toasts) and never save mid-battle.
 - `SaveManager` API stays Promise-based (`peek/save/load/clear/exportCode/importCode`). Dev Tools has Save Now / Copy Save Code / Import Code / Delete Save.
+
+## Timelapse (D214, user instruction 2026-12-18)
+- **Every verified step leaves two shots.** After each step that passes its check (a preview sheet, a wired change), capture BOTH the preview page and the battle screen with `node scripts/capture-shot.js <target> <session>` → `docs/timelapse/<date>-<session>-<nn>.png` (headless Edge, Chrome fallback, zero deps, auto-creates the folder and numbers the shot). `<session>` is the session slug (e.g. `straight-horizon`); the folder is the running record of how the look moves — never edit or delete a shot, just add the next number.
+- **When:** after the step is verified (`node scripts/smoke-test.js` / `validate-art.js` PASS) and before the version bump; the shots are part of the hand-off, never an `index.html` asset and never copied into `dist/`.
+- **Extra flags:** `--width=960 --height=460` (defaults), `--budget=3000` (headless virtual time in ms — raise it for a slower page), `--out=<file.png>`, `--browser=<path to msedge.exe / chrome.exe>`, or the `CAPTURE_BROWSER` env var.
+

@@ -2884,8 +2884,8 @@ accepted.
 ### 14.8 The locked cameras, the shadow and the cutout (D136–D139)
 
 - **Both cameras are strictly orthographic and never orbit** (D121 · D137 · *amended for the battle
-  screen by D141 / D144 — see §14.9: the shipped battle lens is the 3/4 perspective
-  `battleDiorama`, pending the user's sign-off*): battle = side diorama,
+  screen by D141 / D144 — see §14.9, and now front-on under D212 — see §14.10: the shipped battle
+  lens is the 3/4 perspective `battleDiorama`, pending the user's sign-off*): battle = side diorama,
   yaw 0, **22°** down-tilt, `viewHeight` 8.8 u; **world = 55° down-tilt** (D136 — was the 2D map's
   73°), yaw 0, `viewHeight` **10.65 u**. The 3D world reads flatter than today's perspective 2D
   camera (fov 28°, zoom 1.08) — signed off on the style sheet.
@@ -2920,6 +2920,9 @@ accepted.
   fov 30° · distance 20 · target `[0, 0.4, 0]` (for L4). A preset **with** `fovDeg` is
   perspective, without it orthographic; the ortho `battle` (yaw 0 · 22° · `viewHeight` 8.8) and
   `world` (yaw 0 · 55° · `viewHeight` 10.65) presets stay in the table as the fallback. Never an orbit.
+  **Amended by D212 (§14.10, `v0.8.12-alpha.001`):** the battle lens is **front-on** now — `yaw 0° ·
+  pitch 23° · fov 36° · distance 16 · target [0, 0.45, 0]` — and the slot tables + the backdrop plate
+  below describe the D146 lens; §14.10 has the current numbers.
 - **D144 is open:** the user signs off (or rejects) `battleDiorama` — now the D146 low shoulder
   lens — on the first `F5` of the 3D battle screen; `worldDiorama` is asked again at L4.
   Rejected → flip the battle `_preset` to the ortho lock. Accepting amends D121 / D136 / D137's
@@ -2984,3 +2987,56 @@ accepted.
 - **Not yet built (→ L5):** the monster meshes (D135) — every monster is its PNG cutout; the other
   weapon-family gear meshes (D127 — `hero_rig` carries `weapon_sword` + `shield_round` today);
   backdrop props / parallax.
+
+### 14.10 Straight Horizon — the front-on battle lens, the far edge and the timelapse (D212–D214, `v0.8.12-alpha.001`)
+
+**Background context.** At the D146 lens (yaw −18°) the table was seen from a shoulder, so the slab's
+far edge (z −8, x ±12) projected to y **196.9** on one side and **151.9** on the other — the horizon
+was a diagonal that read as a tilted table rather than a world. The user asked for a straight far
+edge with something behind it (D212 · D213) and for the work to be captured as screenshots for a
+timelapse (D214).
+
+- **The lens (D212) — supersedes D146's yaw:** `Projection.CAMERAS.battleDiorama` = `yaw 0° ·
+  pitch 23° · fov 36° · distance 16 · target [0, 0.45, 0]`. The slab's far edge sits at **y 148.46 at
+  both corners** (x 119…841, pixel-identical left and right); heroes ≈ 84–93 px tall at y 374–439,
+  foes ≈ 49–52 px at y 163–179, boss ≈ 65 px, hero / foe ratio 1.62, every slot on the slab. The
+  ortho `battle` preset (yaw 0 · 22° · `viewHeight` 8.8) stays as the fallback.
+- **The re-flattened cast (`battle3d.js`):** `HERO_SLOTS [-4.8, 4.9] · [-2.6, 5.2] · [-0.4, 5.5] ·
+  [1.8, 5.8] · [4.0, 6.1]` (a level row low in the frame, clear of the left hero-card column ending
+  ~x 148) · `ENEMY_SLOTS [0.4, -4.6] · [1.7, -5.0] · [3.0, -5.4] · [4.3, -5.8] · [5.6, -6.2]` (1.3 /
+  0.4 steps) · `BOSS_SLOT [2.4, -4.2]` · `FOE_FOCUS [3.0, -5.4]` (the mean of the enemy row — the
+  point `facingFor` turns each hero mesh to; under yaw 0 the last hero slot wraps to −3.0549 rad, so
+  the facing check is a monotonic fan off straight-away, not `facing4 > facing0`).
+- **The horizon group (D213) — nothing black above the line:** `HORIZON` config + pure helpers
+  `horizonSky()` · `horizonBands()` · `horizonWall(cam)` · `frameAtZ(cam, zW)`, built as one
+  `noInk` group in `battle3d.js` `_buildHorizon`:
+  - **4 haze bands** — nested rectangles around the slab, `stepOut` 3 tiles larger each, `stepDown`
+    0.02 lower each, `Pal.mix(moss → slate)` at `steps: [0.20, 0.40, 0.58, 0.72]`
+    (`#35422f · #2e3b2f · #283430 · #242f30`, z −11 / −14 / −17 / −20) — the D210 sea-band convention,
+    stepped, never a smooth fog (D122).
+  - **the far wall** — a single quad at **z −16.10**, **41.52** wide, **5.00** tall (foot `wallFoot`
+    0.5 sunk below the ground, head `wallHead` 0.5 above the frame's top row at that plane), carrying
+    the **top 23.6 %** of the 576 × 294 arena backdrop (`repeat.y` 0.236, `offset.y` 0.764 — sky,
+    trees, the cavern roof; `picAspect` 576 / 294) so the picture runs off the top of the frame.
+  - `scene.background` = `horizonSky()` — `Pal.mix(moss → slate, 0.80)` = `#212c30`, the same tone as
+    the wall's base, so there is never a black sky gap at any pitch or sway.
+  - **Depth + ink:** the bands and the wall are unlit `MeshBasicMaterial` in the `noInk` group; the
+    **wall writes depth** so the outer bands (out to z −20) can never paint over the picture, and the
+    wall foot meets the ground at the same world z the apron starts, so the depth field stays
+    continuous across the seam and the ink pass fires no ring along it.
+- **The timelapse rule (D214):** `scripts/capture-shot.js <url> [name] [--size=WxH]` — headless Edge
+  (Chrome fallback) `--screenshot` into `docs/timelapse/<date>-<session>-<nn>.png`; the rule lives in
+  the `.clinerules` **file** (`## Timelapse (D214)`): one shot after every verified step, at minimum
+  the style sheet / sample page and the live game screen.
+- **D89 style sheet:** `docs/samples/e35-straight-horizon.html` (+ `docs/samples/sheet.js`) — the
+  before / after lens, the far edge at 4×, the three arena pictures on the wall, the numbers. The
+  page must list the 5 embedded texture data files (`assets/textures/battle_meadow|battle_shrine|
+  battle_cavern|enemy_goblin|enemy_slime.js`) **before** `sheet.js`, because over `file://` the
+  TextureStore's lazy script inject resolves relative to the page and would otherwise miss them.
+- **Links:** `src/render3d/projection.js` (`CAMERAS.battleDiorama`) · `src/render3d/battle3d.js`
+  (`HORIZON` · `HERO_SLOTS` · `ENEMY_SLOTS` · `BOSS_SLOT` · `FOE_FOCUS` · `_buildHorizon`) ·
+  `scripts/smoke-test.js` block **G3** · `scripts/validate-art.js` lens table · `docs/F5_CHECKS.md`.
+- **Open questions for development:** `worldDiorama`'s pitch (D158) is still signed off only on the
+  world sheet · the horizon bands are a fixed moss → slate ramp — an instance (`slate` → `night`) or
+  a future arena biome needs its own `HORIZON.base` / `.haze` pair · nothing parallaxes yet (a
+  later pass may let the wall track the 2D camera sway).

@@ -54,43 +54,127 @@
   // ---- the stage layout (pure — asserted headless) -------------------------
   // 1 tile = 1 unit (bible §14.1). The slab is a 24 x 20 tile table (D145: 24
   // wide; D148: grown 4 tiles forward so the ground runs past the bottom of the
-  // frame — world x -12..12, z -8..12, centre z +2). At the shoulder lens the
-  // old z +8 front edge crossed the bottom-right of the stage (x 242 -> y 330 at
-  // the right edge) and left a dark void; the bottom row unprojects to z 10.56
-  // (10.91 at the widest camera sway), so z +12 puts the near edge off-screen.
-  // The far edge stays z -8 — the backdrop plate clearance is unchanged. The
-  // hero line sits front-left (5 slots, one per party member incl. the
-  // companion monster, NEAR the lens), the enemy line back-right (5 slots), and
-  // a boss takes its own spot in front of that line. D146 pulls both lines
-  // deeper along that diagonal so the low shoulder lens reads the party big and
-  // the foes far.
+  // frame — world x -12..12, z -8..12, centre z +2). The bottom row unprojects to
+  // z 7.02 (inside the slab at every camera sway), so the near edge is off-screen.
+  // The far edge stays z -8: under the D212 front-on lens it projects to y 148.46
+  // at BOTH corners (x 119..841) — a straight horizontal line (D213's horizon
+  // starts there). The hero line sits in the near foreground (5 slots, one per
+  // party member incl. the companion monster), the enemy line in the far (5
+  // slots), and a boss takes its own spot in front of that line. D212 flattens
+  // both lines into straight ranks across the frame, symmetric about x 0.
   var SLAB = { cols: 24, rows: 20, thickness: 0.2, top: 0.004, centerZ: 2 };
-  // D146: the hero line steps back (z 3.0-4.2 -> 4.6-6.2) and right so the low
-  // shoulder lens sees a deep front line: feet at y 342, first hero at x 213
-  // (the left hero-card column ends at x ~148), last at x 527.
-  var HERO_SLOTS = [[-4.0, 4.6], [-2.8, 5.0], [-1.6, 5.4], [-0.4, 5.8], [0.8, 6.2]];
-  // D146: the foe line is pushed back and right with it (1.2 / 0.4 steps kept)
-  // so the two lines read as one diagonal, bottom-left -> top-right; the last
-  // slot projects to x 551, clear of the right-hand log column.
-  var ENEMY_SLOTS = [[1.8, -4.4], [3.0, -4.8], [4.2, -5.2], [5.4, -5.6], [6.6, -6.0]];
-  var BOSS_SLOT = [4.0, -4.0];
-  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS, D146)
-  var FOE_FOCUS = [4.2, -5.2];
+  // D212 ("Straight Horizon", 2026-12-18): the lens is FRONT-ON (yaw 0), so the
+  // two lines become two straight horizontal ranks, symmetric about x 0 — no
+  // more bottom-left -> top-right diagonal. The hero rank is slightly wider than
+  // the slab's half-width budget with its feet at y 371..418 (first hero x 189,
+  // clear of the left hero-card column ending at x ~148; last at x 748, clear of
+  // the right log column at x ~760).
+  var HERO_SLOTS = [[-4.8, 4.9], [-2.6, 5.2], [-0.4, 5.5], [1.8, 5.8], [4.0, 6.1]];
+  // the foe rank: 1.3 / 0.4 steps, centred on the same x 0 axis, y 165..182 on
+  // the stage (x 408..569)
+  var ENEMY_SLOTS = [[0.4, -4.6], [1.7, -5.0], [3.0, -5.4], [4.3, -5.8], [5.6, -6.2]];
+  var BOSS_SLOT = [2.4, -4.2];
+  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS, D212)
+  var FOE_FOCUS = [3.0, -5.4];
   // D145: the WebGL canvas + its ink target render at this multiple of the
   // 960 x 460 logical stage (1920 x 920) — a TRUE double-resolution render,
   // not an upscaled blit; the blit maps it onto the logical stage rect.
   var GL_SCALE = 2;
-  // D145 / D146: the light rig was authored against the old +30 battle yaw; the
-  // lens now yaws to -18, so the rig turns by the difference (-48) to keep the
-  // key light top-left ON SCREEN (materials.makeLightRig yawDeg).
+  // D145 / D146: the light rig was authored against a +30 battle yaw; the rig
+  // turns by the difference between the lens yaw and that authoring yaw, so the
+  // key light stays top-left ON SCREEN (materials.makeLightRig yawDeg). D212:
+  // the lens yaw is 0, so the rig turns -30.
   var LIGHT_BASE_YAW = 30;
-  // D145: the backdrop plate sits this far behind the target along the view ray
-  // (was 9) — at yaw -18 / pitch 17 the far slab corner lies 10.96 u along the
-  // ray (was 11.6 at yaw -30), so 15 still clears it with room to spare.
+  // D213: the far backdrop WALL (it carries the arena picture, D134/D156) sits
+  // this far behind the target along the view ray — the same 15 D145 chose, and
+  // at the front-on lens the far slab edge is only 7.54 u along the ray.
   var PLATE_BACK = 15;
   // world height of a unit (the rig is 1.55 u, D136/D128) — the boss and the
   // recruitable champions read taller, as they do in the 2D scale table
   var BODY = { hero: 1.55, companion: 1.5, enemy: 1.55, recruitable: 1.66, boss: 1.9 };
+
+  // ---- D213: the horizon past the straight far edge --------------------------
+  // The slab's far edge (z -8) is a dead-straight line under the D212 lens, so
+  // behind it the table needs a world: a strip of hazy distant ground (unlit
+  // palette bands, the D210 sea-band convention) and then a far WALL carrying the
+  // arena backdrop picture (D134 / D156). Nothing may show black above that line:
+  // the wall is wider and taller than the frame at its own plane, and the scene
+  // background takes the same horizon tone as the wall's base colour.
+  var HORIZON = {
+    bands: 4,                          // stepped haze bands around the slab (D122: no smooth fog)
+    stepOut: 3,                        // each band grows this much in every direction, in tiles
+    stepDown: 0.02,                    // each band a hair lower than the one inside it (no z-fight)
+    steps: [0.20, 0.40, 0.58, 0.72],   // Palette.mix(base -> haze) per band
+    base: "moss",
+    haze: "slate",
+    sky: 0.80,                         // the tone above the wall (moss -> haze)
+    wallMargin: 1.04,                  // the wall is this much wider than the frame at its plane
+    wallFoot: 0.5,                     // sunk below the ground so no gap shows at the strip's far edge
+    wallHead: 0.5,                     // rises this far above the frame's top row — never a sky gap
+    picAspect: 576 / 294               // every arena backdrop PNG is 576 x 294 (D134)
+  };
+
+  // the tone above the wall / behind the whole scene (never black)
+  function horizonSky() {
+    var Pal = RPG.Render3D.Palette;
+    return Pal.mix(Pal.COLORS[HORIZON.base], Pal.COLORS[HORIZON.haze], HORIZON.sky);
+  }
+
+  // the stepped apron: nested rectangles around the slab, hazier outward
+  function horizonBands() {
+    var Pal = RPG.Render3D.Palette, out = [];
+    var hw = SLAB.cols * 0.5;
+    var back = SLAB.centerZ - SLAB.rows * 0.5, front = SLAB.centerZ + SLAB.rows * 0.5;
+    for (var i = 0; i < HORIZON.bands; i++) {
+      var grow = (i + 1) * HORIZON.stepOut;
+      out.push({
+        band: i,
+        x0: -hw - grow, x1: hw + grow,
+        z0: back - grow, z1: front + grow,
+        y: -HORIZON.stepDown * (i + 1),
+        color: Pal.mix(Pal.COLORS[HORIZON.base], Pal.COLORS[HORIZON.haze], HORIZON.steps[i] || 0)
+      });
+    }
+    return out;
+  }
+
+  // where the locked frame's corner rays cross the plane z = zW (D213) — the
+  // rectangle of world this lens can see at that depth
+  function frameAtZ(cam, zW) {
+    var Pj = RPG.Render3D.Projection, bs = Pj.basis(cam), o = Pj.cameraPosition(cam);
+    var k = Math.tan(cam.fovDeg * DEG * 0.5);
+    var asp = Pj.STAGE.width / Pj.STAGE.height;
+    function hit(xc, yc) {
+      var d = [
+        bs.right[0] * xc + bs.up[0] * yc + bs.forward[0],
+        bs.right[1] * xc + bs.up[1] * yc + bs.forward[1],
+        bs.right[2] * xc + bs.up[2] * yc + bs.forward[2]
+      ];
+      var t = (zW - o[2]) / d[2];
+      return [o[0] + d[0] * t, o[1] + d[1] * t];
+    }
+    var tl = hit(-k * asp, k), tr = hit(k * asp, k), br = hit(k * asp, -k);
+    return { x0: Math.min(tl[0], tr[0]), x1: Math.max(tl[0], tr[0]), topY: tl[1], bottomY: br[1] };
+  }
+
+  // the far wall: where it stands (PLATE_BACK behind the target along the view
+  // ray, measured at ground level), how wide / tall it is, and how much of the
+  // arena picture it shows (the TOP of the picture — sky, trees, the cavern roof)
+  function horizonWall(cam) {
+    var Pj = RPG.Render3D.Projection, c = cam || Pj.CAMERAS.battleDiorama;
+    var bs = Pj.basis(c), t = c.target, f = bs.forward;
+    var zW = t[2] + (PLATE_BACK + t[1] * f[1]) / f[2];
+    var fr = frameAtZ(c, zW);
+    var width = (fr.x1 - fr.x0) * HORIZON.wallMargin;
+    var bottomY = -HORIZON.wallFoot, topY = fr.topY + HORIZON.wallHead;
+    var height = topY - bottomY;
+    return {
+      z: zW, x: (fr.x0 + fr.x1) * 0.5, width: width, height: height,
+      bottomY: bottomY, topY: topY,
+      repeatY: height / (width / HORIZON.picAspect)   // fraction of the picture's height the wall shows
+    };
+  }
+
 
   function slotFor(unit) {
     var i = Math.max(0, Math.min(4, (unit && unit.slotIndex) | 0));
@@ -239,7 +323,9 @@
     this.glCanvas = document.createElement("canvas");
     this.renderer = Mat.createRenderer(this.glCanvas, { width: gw, height: gh, preserveDrawingBuffer: true });
     this.scene = new T.Scene();
-    this.scene.background = new T.Color(Pal.COLORS.slate);
+    // D213: the frame is cleared to the horizon tone (moss -> slate haze), never
+    // to a plain backdrop slate — nothing may read as black above the hedge line
+    this.scene.background = new T.Color(horizonSky());
     // the lens is LOCKED (D141): one 3/4 perspective preset, plus the flat
     // ortho preset for the debug view — never a free orbit
     this._preset = clonePreset(Pj.CAMERAS.battleDiorama);
@@ -254,6 +340,7 @@
       yawDeg: Pj.CAMERAS.battleDiorama.yawDeg - LIGHT_BASE_YAW
     }));
     this.scene.add(this._buildSlab());
+    this.scene.add(this._buildHorizon());
   };
 
   Battle3DRenderer.prototype._makeCamera = function (preset) {
@@ -321,6 +408,42 @@
     );
     skirt.position.set(0, -SLAB.thickness * 0.5, SLAB.centerZ);
     g.add(skirt);
+    return g;
+  };
+
+  // D213 — the horizon: the stepped haze apron around the table + the far wall
+  // that carries the arena picture (see _ensurePlate). Unlit MeshBasicMaterial,
+  // the same convention as the D210 sea bands, so the bands read as flat stepped
+  // haze. The wall WRITES depth (D213, amended): the outer apron bands run far
+  // past it (to z -20) and would otherwise paint over the picture, because the
+  // bands have no depth to test against. It still never inks — the wall's foot
+  // meets the apron at the same world z, so the depth field stays continuous
+  // across the seam (the ink pass only fires on a second-difference step).
+  Battle3DRenderer.prototype._buildHorizon = function () {
+    var T = three(), Pj = RPG.Render3D.Projection;
+    var g = new T.Group();
+    g.name = "Horizon";
+    horizonBands().forEach(function (b) {
+      var plane = new T.Mesh(
+        new T.PlaneGeometry(b.x1 - b.x0, b.z1 - b.z0),
+        new T.MeshBasicMaterial({ color: b.color })
+      );
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.set((b.x0 + b.x1) * 0.5, b.y, (b.z0 + b.z1) * 0.5);
+      plane.userData.noInk = true;
+      plane.userData.horizonBand = b.band;
+      g.add(plane);
+    });
+    var w = horizonWall(Pj.CAMERAS.battleDiorama);
+    this._plate = new T.Mesh(
+      new T.PlaneGeometry(w.width, w.height),
+      new T.MeshBasicMaterial({ color: horizonSky() })
+    );
+    this._plate.name = "HorizonWall";
+    this._plate.userData.noInk = true;
+    this._plate.userData.horizonWall = true;
+    this._plate.position.set(w.x, (w.topY + w.bottomY) * 0.5, w.z);
+    g.add(this._plate);
     return g;
   };
 
@@ -402,48 +525,35 @@
     this.outline.render(this.renderer, this.scene, this._activeCamera());
   };
 
-  // ---- the backdrop plate (D134: the 3 arena PNGs stay, as a flat layer) ----
+  // ---- the backdrop plate (D134 + D156: the 3 arena PNGs stay) --------------
+  // D213: the plate is no longer a free-floating rectangle square to the lens —
+  // it is the TEXTURE on the far horizon wall (built in _buildHorizon), so the
+  // picture always stands on the distant ground strip. The wall is far wider
+  // than the picture's natural 576 x 294, so only the TOP slice of the picture
+  // shows (sky / trees / the cavern roof) and the rest is hidden below the
+  // strip. Without a PNG the wall keeps its horizon haze colour — never black.
   Battle3DRenderer.prototype._ensurePlate = function (theme) {
-    var T = three(), Pj = RPG.Render3D.Projection, BB = RPG.Render3D.Billboards;
+    var Pj = RPG.Render3D.Projection, BB = RPG.Render3D.Billboards;
     var SA = RPG.Render.SpriteAssets;
     var url = (SA && SA.backdropUrl) ? SA.backdropUrl(theme) : null;
-    if (!url) {
-      if (this._plate) this._plate.visible = false;
+    if (!url || !this._plate) {
       this._plateUrl = null;
       return;
     }
     if (this._plateUrl === url) return;
     this._plateUrl = url;
-    // D145: the plate sits further back than the shipped 9 (PLATE_BACK) — at
-    // the D146 lens (yaw -18, pitch 17) the far slab corner (12, 0, -8) lies
-    // 10.96 u along the view ray
-    var preset = Pj.CAMERAS.battleDiorama, bs = Pj.basis(preset), back = PLATE_BACK;
-    if (!this._plate) {
-      var hgt = 2 * (preset.distance + back) * Math.tan(preset.fovDeg * DEG * 0.5) * 1.16;
-      var wid = hgt * (this.width / this.height);
-      this._plate = new T.Mesh(
-        new T.PlaneGeometry(wid, hgt),
-        new T.MeshBasicMaterial({ depthWrite: false })
-      );
-      this._plate.name = "BackdropPlate";
-      this._plate.userData.noInk = true;
-      this._plate.position.set(
-        preset.target[0] + bs.forward[0] * back,
-        preset.target[1] + bs.forward[1] * back,
-        preset.target[2] + bs.forward[2] * back
-      );
-      this._plate.quaternion.copy(this.camPersp.quaternion);   // square to the locked lens
-      this._plate.visible = false;
-      this.scene.add(this._plate);
-    }
+    var w = horizonWall(Pj.CAMERAS.battleDiorama);
     var self = this;
     BB.loadTexture(url).then(function (tex) {
       if (self._plateUrl !== url || !self._plate) return;
+      tex.repeat.set(1, w.repeatY);            // clamp to the picture's top slice
+      tex.offset.set(0, 1 - w.repeatY);
+      tex.needsUpdate = true;
       self._plate.material.map = tex;
+      self._plate.material.color.set(0xffffff);   // the picture's own colours
       self._plate.material.needsUpdate = true;
-      self._plate.visible = true;
     }, function () {
-      /* no PNG (or file:// blocked): the plain slate backdrop stays */
+      /* no PNG (or file:// blocked): the haze wall colour stays — never black */
     });
   };
 
@@ -898,6 +1008,8 @@
       BODY: BODY, POSE_CLIP: POSE_CLIP,
       slotFor: slotFor, bodyHeight: bodyHeight, facingFor: facingFor,
       blobOffsetFor: blobOffsetFor,
+      HORIZON: HORIZON, horizonSky: horizonSky, horizonBands: horizonBands,
+      horizonWall: horizonWall, frameAtZ: frameAtZ,
       cutoutKeys: cutoutKeys, heroIdentity: heroIdentity, heroGear: heroGear,
       stageGeo: function (unit, cam) {
         return stageGeo(unit, cam || RPG.Render3D.Projection.CAMERAS.battleDiorama, RPG.Render3D.Projection.STAGE);

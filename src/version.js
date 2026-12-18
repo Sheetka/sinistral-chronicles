@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 11,
+    patch: 12,
     stage: "alpha",
     build: "001",
-    codename: "Wider Shores",
-    tag: "v0.8.11-alpha.001",
-    label: "v0.8.11-alpha.001 (Alpha)"
+    codename: "Straight Horizon",
+    tag: "v0.8.12-alpha.001",
+    label: "v0.8.12-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
