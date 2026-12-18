@@ -70,6 +70,28 @@ The entire setting revolves around a **Spiritual vs. Material Battle** spanning 
 5. **Why Recruit Uses `>= 50 IP` Resonance (`src/engine/formulas.js:117`):** `calculateRecruitChance` adds `+15%` when `actor.ip >= 50` (`usesIpResonance`). Recruiting requires matching soul-frequency across your weapon/lantern to anchor a new soul onto your **Four-Soul Tether** (`lantern_tether_cap`).
 6. **Why Wayay Is `water` + `phantom` (`src/data/monsters.js:55-80`):** Water in Kabbalah and Dante marks the underworld shoreline (Styx / Old Jonah's Pier), while Phantom is the Ether. **Wayay** is a wandering soul-fragment caught on the shore between *Malkuth* and *The Astral Ether*.
 
+### 2.4 Nine Code-to-Lore Reinforcements, Round 2 (`L-01` … `L-09`)
+
+1. **The Dead Watch's Hand-Me-Downs (`L-01`) — 17 starting gear pieces:** `party.js` / `achievements.js` start the party with 17 equipped pieces. Elcid issues salvaged *True Forms* stripped from earlier Wardens whose lanterns failed. Every starting piece hides scratched-out initials under the grip-wrap, and their dead owners' *Unclaimed Frames* still walk Sheol wearing shadows of your own kit.
+2. **The Mining of Forms / Platonic Amputation (`L-02`) — `blueFound`:** `runState.js` permanently marks claimed Blue Chests in `blueFound`. Red Chests hold dissolving *Mimetic Copies*; Blue Chests hold single *True Forms*. Carrying a Blue Chest home literally amputates an Archetype from Sheol, leaving that vault empty forever and turning deeper floors hollow and monochrome.
+3. **Anamnesis Scars & the Lethe Draught (`L-03`) — talents + the 250G respec:** The Phenomenon Gate strips the mortal *Husk* to Lv 1 with empty hands, but the Astral Soul keeps its witnessed Trophy scars (*Anamnesis*). Paying 250 gold buys a chemical *Lethe Draught* from Paracels or Cassia to scrub soul memory clean and re-etch it.
+4. **Contraband Cipher Slips (`L-04`) — `makeShareCode`:** Seed strings (`phenomenon-<hex>`) act in-world as forged Foundry shipping coordinates stamped onto lead foil and traded under Elcid tavern tables — tying directly into Circle 7's *"The Seed is a Receipt"* (§3.5).
+5. **The Ten Floors as Elcid's Inverted Sins (`L-05`) — `caveTables.js` `floorNames`:**
+   - F1 *The Threshold* — Astrid's south gate and the eleven uncounted refugees.
+   - F2 *Fractured Gallery* (Blue) — quarry walls echoing Halvard's debt chimes.
+   - F3 *Whispering Dark* — the canopy mimicking Vesper's doctored trail maps.
+   - F4 *Cistern of Echoes* — flooded stone holding catches from Old Jonah's pier.
+   - F5 *The Broken Stair* (Blue) — arches vibrating at the shared Choir/Foundry pitch Mirabel heard beneath the chapel stones.
+   - F6 *Hall of Mirrors* — *False Intent* enemies mimicking Defend telegraphs.
+   - F7 *Ember Vault* — a Foundry manifest printed with the current run's Cipher Seed.
+   - F8 *Hollow Choir* (Blue) — unredacted chapel liturgy chanting erased casualties.
+   - F9 *The Long Descent* — a frozen quarry gallery holding Halvard's buried crew.
+   - F10 *Heart of the Phenomenon* — the False Demiurge's throne and Oren's cold lamp.
+6. **Gaia's Forced Regrowth (`L-06`) — non-depleting gathering nodes:** Sinistral Crystal contamination traps Gaia in an unnatural, panicked healing loop. Trees and veins bleed back within seconds; `Amber Resin` is clotting sap, while `Rough Gems` and `Sinistral Crystals` are calcified nerve-knots — driving Gideon's and Yael's hatred of industrial harvesting.
+7. **The Half-Born Soul (`L-07`) — what Wayay might be:** When a Warden's lantern snaps inside Sheol, Elcid's Beacon sometimes drags a wet, unformed scrap across the underworld shoreline while the husk stays behind. Wayay is neither beast nor complete human; the game never states bluntly whether it is a stray Rift echo or the shred of Kael's brother Oren that reached the gate.
+8. **The Soul-Market Dilemma (`L-08`) — `stableCap: 12`:** Caught echoes fill Elcid's 12-slot stable. Yael wants them tended back into *The Noumena*, Cassia pays to audit their voices for lost villagers, and Tubal pays to bleed shades and automata into Foundry battery cores.
+9. **The Brass-Oil Hoax (`L-09`) — the `X` vein inside `instance_tower`:** Brass Lamp Oil is secretly refined from crushed Sinistral Crystal mined beneath Babel's Spine. Burning it anchors human souls inside the walls while sending a lighthouse hum across the Astral Ether that draws more *Phenomena* south — keeping the Council, the Foundry and the Choir indispensable.
+
 ---
 
 ## 3. World, Deliberate Uncertainty, Factions & Narrative Twists
@@ -111,22 +133,34 @@ Whichever faction currently holds the player's highest standing alters the UI, `
 - **"The Seed is a Receipt" Twist (Circle 7 of Sheol):** The Choir calls the Cipher Seed fixed fate; the Wardens call your choices inside it free will. Deep in the 7th circle of Sheol, the party uncovers a Foundry Ledger bearing the **exact Cipher Seed of their current run** printed on a shipping manifest dated three weeks in the future. Someone is instantiating seeds on purpose to farm Blue Chest True Forms.
 - **Redacted vs. Unredacted Lore (`lore.js`):** Give 6 to 8 lore entries two states: the **Public Entry** (what Elcid believes) and the **Unredacted Entry**, unlocked by catching Cassia's hidden ledgers, reeling up expedition dog-tags at Old Jonah's pier, or surviving a 0%-oil floor. Unlocks render as handwritten marginalia contradicting the printed record.
 
+### 3.6 Five More Approved Lore Ideas (`L-10` … `L-14`)
+
+- **The Choir's Tuning Forks (`L-10`) — Chapel Resonance:** Sister Cassia keeps seven silver tuning forks locked in the Chapel sacristy, each filed to match the crystal pitch of one of Sheol's deeper circles. Her Novices think they are hymnal pitch pipes; Mirabel realised they are used to tune dead Wardens' vocal cords until they obey Foundry Ledger commands.
+- **The Uncounted Twelfths (`L-11`) — Elcid's shrinking map:** Behind Elcid's main square sit several boarded-up stone cottages with no doors facing the street. Years ago the Council shrank the Beacon's outer oil radius to cut costs, abandoning the outermost houses to *The Phenomena*. Official Elcid maps omit that street entirely; Astrid still patrols past those bricked doors every dusk.
+- **The Mirror-Tax on Death (`L-12`) — the subtle Husk drift:** Every time the party wipes inside Sheol and snaps back to Elcid's Beacon, one minor detail in NPC `Examine` text shifts slightly (Sera calls a regular customer by the wrong name; Old Jonah insists there were always four boats instead of three) — implying the Brass Lamp rebuilds Husks imperfectly from the Astral Ether.
+- **Gaia Beasts vs. Phenomena Husks (`L-13`) — the ecological split:** World and combat teach the player to tell a living beast from a *Phenomena* abomination. Gaia's beasts (*Thornback*, *Mire Croaker*) bleed red, flee at 15 % HP unless cornered, and never drop Fake Intents; *Phenomena* husks never bleed, stop animating smoothly (8–12 FPS step), and mimic UI cues.
+- **The Naming Prohibition (`L-14`) — *Alefia*:** No NPC calls the land *Alefia* any more. The name derives from Kabbalah *Alef* — the silent first breath before the world split. The Foundry mocks it as superstition (*Malkuth* = real dirt), the Choir banned it as heresy (*Keteris*), and only Wayay's bestiary echoes and old pre-Rift boundary stones still bear the carved word.
+
 ---
 
 ## 4. Cast: Playable Heroes & Named NPCs
 
-### 4.1 The 6 Playable Heroes (Kael Protagonist + Element & Faction Rework)
+### 4.1 The 6 Playable Heroes (3M / 3F Roster · Kael Protagonist + Element & Faction Rework)
 
 One brass lantern tethers at most 4 living heroes plus 1 Companion (`lantern_tether_cap`). Roles come strictly from equipped weapon families rather than rigid classes. Every starter carries distinct faction friction, a single clear weakness, one or two resistances tied to their history, and a Public vs. Unredacted lore record (internal IDs `kael`, `lyra`, `torin`, `vesper`, `soren`, `bram` and `spriteKey` values remain unchanged in data/saves during any rename pass):
 
-| Slot | Hero (Code ID) | Default Weapon Family | Faction Tie & World-Name | Resists (0.5x) | Weak (1.5x) |
-|---|---|---|---|---|---|
-| 1 | **Kael** (`kael`, Protagonist) | Sword & Shield (`Flame Brand`, `Aegis Plate`, `Lion Crest`) | Lantern Wardens (*Olam*) | `fire` | `phantom` |
-| 2 | **Mirabel** (`lyra`) | Rod / Staff (`Storm Rod`, `Ember Vestment`, `Silver Harp`) | Excommunicated Choir (*Keteris*) | `ice`, `phantom` | `ballistic` |
-| 3 | **Halvard** (`torin`) | Greatsword (`Glacier Blade`, `Glacial Mail`) | Ashbound Foundry Debtor (*Malkuth*) | `physical`, `earth` | `lightning` |
-| 4 | **Vesper** (`vesper`) | Dagger (`Viper Dagger`, `Scout Brigandine`, `Volt Ring`) | Fallen Wildgrove / Smuggler (*Olam* / *Malkuth*) | `lightning`, `blight` | `fire` |
-| 5 | **Gideon** (`soren`) | Bow (`Gale Bow`) | Wildgrove Keepers (*Olam*) | `ice`, `earth` | `blight` |
-| 6 | **Oswin** (`bram`) | Spear (`Sunlit Spear`) | Old-Guard Lantern Warden (*Olam*) | `fire`, `ballistic` | `water` |
+**The roster is 3 male / 3 female** — 2M + 2F in the starting active four (Kael · Mirabel · Halvard · Vesper) and 1M + 1F in Reserve (Gideon · Astrid). Only `bram` flips `baseBody` from `"a"` to `"b"`, which costs one rerolled bust portrait (`hero_bram_bust.png`, `docs/ASSET_BIBLE.md` Round 1.5).
+
+| Slot | Hero (Code ID) | Gender (`baseBody`) | Default Weapon Family | Faction Tie & World-Name | Resists (0.5x) | Weak (1.5x) |
+|---|---|---|---|---|---|---|
+| 1 | **Kael** (`kael`, Protagonist) | Male (`a`) | Sword & Shield (`Flame Brand`, `Aegis Plate`, `Lion Crest`) | Lantern Wardens (*Olam*) | `fire` | `phantom` |
+| 2 | **Mirabel** (`lyra`) | Female (`b`) | Rod / Staff (`Storm Rod`, `Ember Vestment`, `Silver Harp`) | Excommunicated Choir (*Keteris*) | `ice`, `phantom` | `ballistic` |
+| 3 | **Halvard** (`torin`) | Male (`a`) | Greatsword (`Glacier Blade`, `Glacial Mail`) | Ashbound Foundry Debtor (*Malkuth*) | `physical`, `earth` | `lightning` |
+| 4 | **Vesper** (`vesper`) | Female (`b`) | Dagger (`Viper Dagger`, `Scout Brigandine`, `Volt Ring`) | Fallen Wildgrove / Smuggler (*Olam* / *Malkuth*) | `lightning`, `blight` | `fire` |
+| 5 | **Gideon** (`soren`) | Male (`a`) | Bow (`Gale Bow`) | Wildgrove Keepers (*Olam*) | `ice`, `earth` | `blight` |
+| 6 | **Astrid** (`bram`) | Female (`b`) | Spear (`Sunlit Spear`) | Old-Guard Lantern Warden (*Olam*) | `fire`, `ballistic` | `water` |
+
+*Approved design target (`E57`, `D178`): `src/data/heroes.js` and `src/data/characterParts.js` still carry `weaknesses: []` on all six and `soren`'s dead `holy` resistance until that epic lands — the rows above are what both files must become.*
 
 - **Kael (Main Protagonist, Sword & Shield, `spark_bolt`, `mend`, `valor_hymn`):** Kael never asked to sit at the top of Elcid's watch-roll. Three years ago, when Babel's Spine lit its braziers without oil or flint, his older brother Oren led the first Warden detail up the ridge. Four men went north; three came back carrying Oren's cold brass lamp. Virgil the Unlit scraped Oren off the ledger and wrote Kael onto line one. Kael still carries that scorched lamp (leaving ordinary `fire` unable to blister him), and Wayay latched onto its blue afterglow outside the walls. The unreturned bond to his brother leaves his own tether half-open to Astral (`phantom`) strikes.
   - *Public Lore:* First name on Elcid's watch-roll. Took the Lantern Wardens' oath the year Babel's Spine burned and has been walking toward the Peak ever since.
@@ -143,10 +177,16 @@ One brass lantern tethers at most 4 living heroes plus 1 Companion (`lantern_tet
 - **Gideon (replaces Soren, Bow, `blizzard`, `sanctuary`, `volt_arc`):** Remembers childhood hunts through *Selva Oscura* by starlight before Elcid bolted brass lamps to every street post. He studies a beast before loosing and tips his arrows with highland frost and old Gaia rites (`ice`, `earth`). Refusing Choir soul-wards while walking close to Gaia's soil replaces the old dead-code `holy` resistance with `earth`, leaving Sinistral `blight` to bite harder into him than anyone else in camp. He views the Brass Lamp Beacon as a collar, clashes with Vesper over the betrayed trails, and trusts Wayay more than most humans.
   - *Public Lore:* Quiet highland tracker and Wildgrove hunter who lends his bow to Elcid when the Blight presses south.
   - *Unredacted Lore:* Years ago, Gideon snuffed an outlying Warden road-lamp on purpose to prove the dead would stay buried without the Beacon. They did not, and he still wears the soot-stained bow-glove from that night.
-- **Oswin (replaces Bram, Spear, `valor_hymn`):** Fifty-something last survivor of Elcid's old standing wall-guard whose oxblood cloak still smells of burned lamp-tallow, Blight smoke, and gunpowder. Thirty years of hearth fires and riot suppression hardened him against `fire` and `ballistic` shot, while heavy iron plate and stiff joints leave him vulnerable to `water` and underworld tide strikes. Twelve years ago during a winter surge, he barred Elcid's south gate against eleven logging-camp refugees because the oil reserve could not tether eleven extra souls, and still defends the charter. Virgil placed him on Kael's roster as an unspoken minder.
+- **Astrid (replaces Bram, Female `baseBody` `"b"`, Spear, `valor_hymn`):** Weathered fifty-something veteran and last survivor of Elcid's standing wall-guard, in an oxblood cloak stained by tallow, smoke and black powder (`fire`, `ballistic` resist). Heavy iron plate and stiff knees expose her to `water` and underworld tide strikes. Twelve years ago during a winter surge she barred Elcid's south gate against eleven logging-camp refugees because the Beacon lacked oil to anchor eleven extra souls, and still calls it duty. Virgil placed her on Kael's roster as an unspoken minder.
   - *Public Lore:* Last veteran of Elcid's standing guard. Holds the line where the map ends, spear planted, and has never stepped back from fire.
-  - *Unredacted Lore:* Oswin keeps eleven bent copper coat-buttons sewn inside his cloak hem from the gate-ditch the morning after the surge. He never prays for them; he counts them before every descent.
+  - *Unredacted Lore:* Astrid keeps eleven bent copper coat-buttons sewn inside her cloak hem from the gate-ditch after the surge, counting them before every descent.
 - **Optional 7th Recruit (Weapon-Family Driven, No Class):** An Ashbound-affiliated recruit (or Endgame avatar) who defaults to Foundry **ballistic weapon families** (bolt carbines, trench shotguns, crystal-powder charges) once **E49** lands, giving the Foundry's worldview a voice in camp without breaking the classless weapon-family system.
+
+**Party Friction Hooks:**
+- **Astrid vs. Kael:** literal Warden oil duty vs. Kael's refusal to abandon Oren.
+- **Mirabel vs. Astrid:** twin soul-engineering cages vs. Babel's Spine hubris.
+- **Gideon vs. Vesper:** betrayed Wildgrove trails vs. starving logging camps.
+- **Halvard vs. everyone:** collarbone debt vs. romanticized poverty.
 
 ### 4.2 Named NPCs & Planned World Points of Interest (`E50` / `E51`)
 
@@ -162,6 +202,16 @@ One brass lantern tethers at most 4 living heroes plus 1 Companion (`lantern_tet
 
 **Full 10-POI Map Plan (with Tutorial Island / *Vestibule* & Elcid Redesign):** *The Quarry & Smelter*, *The Watchtower*, *The Logging Camp / Sawmill*, *The Misty Pier / Boathouse*, *The Walled Garden / Village Plots*, *The Apothecary Cellar*, *The Ashbound Foundry*, *The Covenant Chapel*, *The Wildgrove Sanctuary*, and *The Old Catacombs / Crypt Gate*.
 
+**NPC Voice & Tone (`F-11` · `E54`):** Elcid is bleak, tired and matter-of-fact — no "Coin and candle, friend!", no heroic cheerleading, no cozy banter. Each of the seven speaks with one hard register:
+
+- **Sera of the Scales:** clipped, transactional — quotes prices like a ledger entry.
+- **Virgil the Unlit:** dry warnings; names the cost before he names the plan.
+- **Sister Cassia:** gentle words carrying hard terms.
+- **Master Tubal:** blunt shop-floor economics; money is the unit of mercy.
+- **Yael of the Briar:** talks about Gaia as a wounded animal she is nursing back.
+- **Paracels:** clinical, faintly amused by his own decay.
+- **Old Jonah:** half-deaf gallows humour; never finishes a sentence he does not have to.
+
 ---
 
 ## 5. Philosophy-as-Systems Mechanics (Shipped & Integrated Design)
@@ -169,21 +219,28 @@ One brass lantern tethers at most 4 living heroes plus 1 Companion (`lantern_tet
 ### 5.1 Combat Rules, Talent Tree (`v0.8.1`) & Code-Grounded Tuning
 
 - **Manual Tactical Combat Only:** No idle auto-repeat combat. Turn-based 4 heroes + 1 auto-battling Companion (`Wayay`, whose **`NEXT ...` Intent** you read because Companions are free astral fragments, never puppets).
-- **Shipped E13 Talent Tree (`src/data/talentTree.js`, 1 trophy point per E36 achievement, 250G respec):**
-  - **Fighter:** `Iron Skin` (+10% Max HP) · `Keen Edge` (+8% ATK) · `Bulwark` (+12% DEF) · `Sunder` (35 IP sweeping AoE strike).
-  - **Mystic:** `Deep Well` (+15% Max MP) · `Arcane Focus` (+8% MAG) · `Swift Mind` (+8% AGI) · `Aether Font` (35 IP party heal + cures Poison and Stun).
-  - **Gatherer:** `Steady Hands` (+20% gather XP) · `Swift Rhythm` (15% faster cycles, live & offline) · `Lucky Find` (+5% rare drop chance) · `Harvest Feast` (+1 extra item per harvest).
+- **Shipped E13 Talent Tree (`src/data/talentTree.js`, 1 Mark per E36 achievement, 250G respec):**
+  - **Iron** *(code id `fighter`; display name via `U-06`)*: `Iron Skin` (+10% Max HP) · `Keen Edge` (+8% ATK) · `Bulwark` (+12% DEF) · `Sunder` (35 IP sweeping AoE strike).
+  - **Ether** *(code id `mystic`)*: `Deep Well` (+15% Max MP) · `Arcane Focus` (+8% MAG) · `Swift Mind` (+8% AGI) · `Aether Font` (35 IP party heal + cures Poison and Stun).
+  - **Hand** *(code id `gatherer`)*: `Steady Hands` (+20% gather XP) · `Swift Rhythm` (15% faster cycles, live & offline) · `Lucky Find` (+5% rare drop chance) · `Harvest Feast` (+1 extra item per harvest).
+  - **Display renames (`U-06` · `E54` · `D179`):** the tree reads **Scars**, its three branches **Iron · Ether · Hand**, and its currency the **Mark** (one per unlocked achievement — the `Trophies [T]` panel becomes **`Marks [T]`**). JS ids and save keys are unchanged.
+  - **Tier 5 — spending the surplus (`F-10` · `D180`):** `achievements.js` grants ~20 Marks but the 12 shipped nodes cost only 12 → add a **Tier 5** of deep Scars under each of the three branches, priced so the full Mark total can be spent (no fourth branch); retheme the generic node/trophy copy (*Anamnesis Scars*, *First Bleed*, *Salvage Broker*) in the `E51` pass.
 - **Planned Combat Polish (`E40`) & Deep-Dive Improvements:**
   - Front Row / Back Row formation, Boss telegraphs, Stagger/Delay/Break, Elemental/Status Resonance combos, `1x`/`2x` speed.
   - Keep `holy` unresistable and add a magic payoff (small crit chance against `weak` targets or Elemental Resonance).
   - Add proactive IP gain (`+6-8` IP on normal `Attack`, `+4` on weakness hits) alongside hit-IP so glass-cannon casters also build IP.
   - Rework `Phased` from a flat `0.5x` shield into **`0.25x` vs `physical`** while taking **`100-125%`** from `phantom`, `holy`, and **Silver-Tipped Cartridges**.
   - Add an early-game Spiritual cleanse (`purify` / `Viper-Gall Antidote` / `Smelling Salts`) to complement `Aether Font`, and give heavy enemy skills turn cooldowns while keeping `mp: 0`.
+  - **Enemy AI archetypes (`M-02` · `E53`):** tag `ENEMIES` entries — *Predatory* (hounds/wraiths) focus the lowest-HP% or `Phased` target; *Inquisitorial* (Choir/Foundry) punish buff stacking or `Stun`/`Rot` `mp > 0` casters; *Telegraphed Boss Cycle* (Hollow Sovereign / False Demiurge) repeats a 3-turn posture (*Gather Tether* → *False Intent Strike* → *Crimson Flare* AoE). Simple beasts and carrion stay instinctive; `_chooseEnemyAction` (`battleEngine.js:711-731`) stops rolling uniform random.
+  - **Stagger / turn pushback (`M-03` · `E53`):** a hit on an enemy's `weak` element pushes its next action **1–2 slots back** in `turnQueue` (`battleEngine.js:237-246` sorts only by static `agi` today), or breaks a telegraphed heavy boss skill — element discovery becomes turn-order play, beside the existing `stun`.
+  - **Affinity-aware Companion AI (`M-05` · `E53`):** `_companionAttackMove` (`battleEngine.js:771-782`) multiplies its `power * hits * enemyCount` score by known enemy affinity via `Formulas.getElementAffinity`, so Wayay and caught beasts stop throwing `wayay_tide` into water-resistant foes.
+  - **Battle speed toggle (`S-01` · `E40`):** a compact `1x / 2x` button in the top-right combat bar multiplies animation lerp / wait timers in `main.js` — never RNG or damage math — so multi-floor Sheol runs stay snappy.
 
 ### 5.2 False Intent & Noumenal Sight (Combat UI Subversion)
 
 - **Mimetic Intents:** Uncanny *Phenomena* enemies display false E40 intent icons (e.g., showing a normal "Defend" icon marked only by a subtle 1px tremor, slight hue shift, or extra joint twitch on the 3D mesh).
 - **Counterplay:** Spending **Brass Lamp Oil**, using Wayay's passive scan, or using Right-Click **Examine** in combat strips the illusion and exposes the true **Noumenal Intent** (e.g., "Defend" cracks open into "Counter-Drain"). No tutorial: players learn by getting bitten when they trust appearances on Floor 3.
+- **Progressive Bestiary Discovery (`S-03` · `E56`):** enemy weaknesses read `???` in both the Monster Info popup and the Bestiary until earned — by hitting them with that element, using `Examine`, or Wayay's passive scan. `Examine` becomes a real combat scouting tool instead of pure flavour.
 
 ### 5.3 Lantern Fuel & The Tether Dial (Sheol Risk/Reward Loop)
 
@@ -192,6 +249,7 @@ Turns *The Brass Lamp Beacon* into an active resource inside Sheol:
 - **Bright Tether (75–100% Oil):** Full Noumenal anchor, honest telegraphs, normal Salvage Tax, safe retreat to Elcid.
 - **Dim Tether (25–74% Oil):** The Four-Soul Tether frays. `Phased` triggers more often on both sides, IP charges 30% faster from Ether friction, and Blue Chest drop rate rises.
 - **Snuffed (0% Oil):** Enemy HP bars and intents vanish, *Unlit Sentinels* hunt the floor, and a fallen hero does not snap back to Elcid's beacon. Their husk stays on that floor as a mini-boss you must defeat on a future seed to recover their Blue Chest gear.
+- **Code note (`D181`):** no lantern-fuel field exists in `src/` yet — the Tether Dial is design-only until the `E52` lantern-fuel work lands, and Tether Pull revival therefore ships **without** its `−10%` Oil drain (§5.8, `M-01`).
 
 ### 5.4 Smuggling vs. Stamping & *Contrapasso* Relics
 
@@ -202,6 +260,8 @@ Turns *The Brass Lamp Beacon* into an active resource inside Sheol:
   - *Usurer's Ledger (Accessory):* Doubles gold drops and halves Salvage Tax, but every 100G carried reduces wearer's Max HP by 1%.
   - *Tongue of Babel (Staff):* Casts two elements simultaneously for solo Resonance combos, but scrambles party combat tooltips into untranslated glyphs while equipped.
   - *Censor's Signet (Ring):* Grants immunity to False Intent (always reveals true telegraphs), but permanently blinds the wearer's minimap/fog-of-war in Sheol.
+  - *Oren's Cracked Wick (Accessory, `E58`):* Oren's charred, half-melted brass wick-holder on a faded crimson watch-ribbon — a *Contrapasso* relic whose mechanical effect is still open; proposed at build time, never guessed.
+- **`blueLoot` cleanup (`F-08` · `E58`):** `caveTables.js:68-79` still lists `knights_plate`, `glacier_blade`, `glacial_mail`, `storm_staff`, `volt_ring`, `lion_crest` and `sunlit_spear` — all seven are already equipped at game start. Replace them (floors 2 / 5 / 8 first) with Sheol-exclusive permanent *True Forms* and the four *Contrapasso* relics above.
 
 ### 5.5 The "Smuggled Provision" Bridge (Idle Life Skills -> Sheol)
 
@@ -215,10 +275,12 @@ Prevents offline gathering from trivializing Floor 1 in permanent Steel plate by
 | **Fishing / Cooking (Jonah)** | Between-floor Campfire Rations (uncanny catches like `Pale Carp` / `Charred Eel` grant floor-long mutators). | Steady HP/MP recovery and passive food buffs. |
 | **Farming / Beast Mastery (Yael)** | **Wayay's Diet** (feeding specific *Selva Oscura* herbs alters Wayay's auto-battle posture: Aggro / Phased Tank / Intent Scanner). | Companion stat scaling and Catch % boosts. |
 
+- **Resource sink (`F-07` · `E58`):** `items.js:36-92` leaves `oak_log`, `amber_resin`, `copper_ore`, `rough_gem`, `sinistral_crystal`, `river_trout` and `pale_carp` useful only for selling at 50% gold (`vendors.js`). Wire all seven into the **Smuggled Provision Bridge** recipes — `Brass Lamp Oil`, `Antidotes`, `Anchor Seals`, `Silver-Tipped Cartridges`, `Campfire Rations` — so gathering feeds combat.
+
 ### 5.6 Activity Mode, Party-Wide Levels & Uncanny Active Gathering (`E50`)
 
 - **Station-Based Activity Mode:** Walk to a physical node or station; **Right-click / long-press** opens a *RuneScape*-style context menu (**Active [Skill]**, **Idle [Skill]**, **Examine**).
-- **Slow Idle Baseline (100% Online/Offline Parity) vs. Active Mode:** Idle runs slowly (so overnight AFK sessions supply steady basics without flooding the economy); paying attention to Active cues yields **2x–4x** speed and rare drops. **Farming** ticks in parallel.
+- **Slow Idle Baseline (100% Online/Offline Parity) vs. Active Mode:** Idle runs slowly (so overnight AFK sessions supply steady basics without flooding the economy); paying attention to Active cues yields **2x–4x** speed and rare drops. **Farming** ticks in parallel. *(Live code today: `OFFLINE.rate: 0.25` over fast 3.0–4.0 s cycles, `src/data/lifeSkills.js:94-96` → set `OFFLINE.rate: 1.0` and slow the live cycles; `F-05`.)*
 - **Party-Wide Skill Lookup Fix (`lifeSkills.js:64-69`):** Change `getLevel` from reading only `heroIds[0]` (leader) to `Math.max` across active heroes (or store Life Skills party-wide in `meta.lifeSkills`) so rotating the leader never drops your gathering level.
 - **Uncanny Active Cues (Anti-Bot Feel):**
   - *Mining:* A copper vein occasionally bleeds or twitches (a *Crystal Crawler* mimic). Clicking the bleed triggers an ambush; letting the beat pass lets you harvest a `Sinistral Shard` safely.
@@ -266,6 +328,50 @@ Replaces the initial 7-element stub (`physical`, `fire`, `ice`, `lightning`, `ho
 | **Ashbound Cerberus** *(Sheol, rare catchable)* | `fire`, `ballistic` | `water`, `ice` | `fire`, `blight` | — |
 | **Seraph of Ash** *(Sheol Elite/Boss)* | `blight`, `fire` | `holy`, `water` | `fire`, `lightning` | Elite: `blight` Immune |
 
+**Combat Status Pool — 5 live + 3 planned (`F-13` · `E40` / `E57`):** `src/data/statuses.js` ships only `poison`, `stun`, `atk_up`, `def_up` and `phased`; the three lore statuses below join them with the 10-element chart.
+
+| Status | Id | Effect |
+|---|---|---|
+| Poison | `poison` | **live** — damage over time, cured by `Aether Font` / Field-Kit `Antidote` |
+| Stun | `stun` | **live** — skips the unit's next turn |
+| ATK Up | `atk_up` | **live** — attack buff |
+| DEF Up | `def_up` | **live** — defence buff |
+| Phased | `phased` | **live** — flat 0.5x shield today; becomes 0.25x vs `physical` (§5.1) |
+| Tether Fray *(Unanchored)* | `tether_fray` | **planned** — +25 % `phantom` / `holy` damage taken, +30 % IP gain |
+| Rot *(Blighted)* | `rot` | **planned** — healing received reduced by 50 % |
+| Audited *(Foundry Target-Lock)* | `audited` | **planned** — +25 % `ballistic` / `physical` damage taken |
+
+### 5.8 Sheol Field-Kit, Tether Pull & Campfire Interludes (`E52`)
+
+- **In-battle Field-Kit command (`F-04`):** `items.js:7-34` limits `healing_herb` and `mana_tonic` to outside battle, and `poison` / `stun` can only be cured in combat by 30–35 IP skills (`ip_soothing_aria`, `ip_aether_elixir`, `tree_aether_font`). Add a combat **Field-Kit / Item** command — `Antidote`, `Smelling Salts`, `Brass Lamp Oil`, `Silver-Tipped Cartridges`, `Crystal-Powder Charges` — so Alchemy, Cooking and Foundry ordnance matter live in tactical combat.
+- **Tether Pull — in-battle revival (`M-01` · `D181`):** `battleEngine.js:540-558,703-706` skips `!ally.alive` on every heal and target resolve and `items.js` has no revival item, so a round-2 KO stays down until the battle ends. Add a Choir revival spell / `Brass Lamp Oil` combat action reviving **one fallen hero at 25 % HP**. The `−10 %` Lantern Fuel drain inside Sheol is deferred until a lantern-fuel system exists (§5.3 note).
+- **Cross-fight IP carryover (`M-04`):** `battleEngine.js:50` hard-resets every hero's `ip` to `25` at battle start. Inside Sheol (`meta.runState`) carry **50 % of ending hero IP** — floor **25** minimum — into the next encounter on the same floor, so resource management spans rooms instead of resetting every skirmish.
+- **Campfire interludes (`S-02`):** every 3 floors (after floors 3, 6 and 9) insert a one-screen pause between stairs: eat *Old Jonah* / smuggled rations, spend `Brass Lamp Oil` if needed, and read a 2-line **Party Institutional Friction** banter exchange reacting to the current oil tier or Foundry / Choir / Wildgrove standing.
+- **✅ Shipped `v0.8.3-alpha.001` "Tether & Campfire" (2026-12-18, E52 — D182–D186):** the battle **Field-Kit [6]** command (`src/data/items.js` `fieldKit: true` — Viper-Gall Antidote · Smelling Salts · Brass Lamp Oil revive 25 % HP · Silver-Tipped Cartridge fixed 60 ignoring Phased · Crystal-Powder Charge fixed 45 AoE, all five on Maren's stock + the run's Red-chest pool), the cross-fight IP carryover (50 %, floor 25, `RunState.carryIp`), and the campfire card after floors 3 / 6 / 9 (`src/data/campfire.js`, optional 1 Traveler's Ration = +35 % HP / MP, resting free). 3 new Trophies → 25; `docs/SFX_BIBLE.md` §8.4 specs `revive_chime` / `campfire_ignite` (synth fallbacks `heal` / `ui_confirm`).
+
+### 5.9 Grounded Renames & the `K` Modal (`U-06` · `E54`)
+
+Display names only — every internal JS id and save key stays exactly as it is (`fighter`, `mystic`, `gatherer`, `trophies`, `lifeSkills`, …).
+
+| Where | Current | Approved |
+|---|---|---|
+| Top bar | `Skills [K]` | **`Disciplines [K]`** (`D179`) |
+| `K` modal heading | `Life Skills, Gathering & Talents` | **`Labors`** + **`Scars`** — two tabs, not one scroll |
+| Talent tree | `Talents` | **`Scars`** — links straight to *Anamnesis* (`L-03`, §2.4) |
+| Talent branches | `Fighter` / `Mystic` / `Gatherer` | **`Iron`** / **`Ether`** / **`Hand`** |
+| Achievement panel | `Trophies [T]` | **`Marks [T]`** |
+| Currency | trophy point | **`Mark`** — 1 Mark per unlocked milestone etches 1 Scar |
+
+- **Layout fix (`src/ui/skillsUI.js` + `index.html`):** split the `K` modal into two tabs (**Labors** | **Scars**) instead of one long scrolling window, and replace the 3-line instruction paragraph with a compact 1-line live status bar (`Active: Idle` / `Node: Oak Tree`) so the cards are visible immediately (no hand-holding).
+
+### 5.10 Battle UI Ergonomics (`U-01` … `U-05` · `E56`)
+
+- **Hero-card right-click inspect (`U-01`):** right-click / long-press already opens `openUnitInfo` on 3D units (`battleUI.js:274`) but nothing advertises it. Let right-click on any `.hero-card` in `#party-strip` open its elemental affinity / skill summary, and add a subtle `[RMB: Inspect]` hint in the combat footer/bar.
+- **Enemy plate W/R badges (`U-02`):** keep unknown affinities hidden (`???` — §5.2 `S-03`), and once a weakness or resistance is triggered in battle (or scanned via `Examine` / Wayay), show tiny micro-dots under that enemy's HP bar — `W` orange, `R` slate. Tactical clarity is earned through play; the `Iron Ledger` no-cheatsheet rule stands.
+- **Classless hero-card subtitle (`U-03`):** `battleUI.js:683` still prints legacy classes (`Lv 1 · Vanguard`, `Arcanist`, `Bruiser`, `Tactician`). Replace `u.role` on hero cards with the equipped weapon family or weapon name (`Lv 1 · Flame Brand` / `Sword & Shield`); `role` stays for monsters (`Phantom`, `Reaver`).
+- **Status turn counts (`U-04`):** `battleUI.js:674` prints `PSN`, `ATK+`, `DEF+`, `PHZ` with no remaining turns — render compact `short + turns` (`PSN 2`, `ATK+ 3`, `PHZ 1`).
+- **Round boundary & active-unit chevron (`U-05`):** `getUpcomingTurnOrder` (`battleEngine.js:208-230`) stitches next round's preview straight onto this round's queue. Insert a crisp vertical hairline / `R+1` pill between the two in `#turn-strip` (`battleUI.js:603-613`), and float a small brass chevron above the acting unit on the 3D field so `… CHOOSE COMMAND` draws the eye to the right rig.
+
 ---
 
 ## 6. Economy, Gear, Materials & Monster Roster
@@ -302,6 +408,9 @@ Replaces the initial 7-element stub (`physical`, `fire`, `ice`, `lightning`, `ho
 - *Ashbound Foundry:* **Foundry Strider** (Brass Automaton), **Ashbound Fusilier**, **Slag Behemoth**
 - *Sheol / Bosses:* **Pale Boatman** (Ferryman mini-boss), **Ashbound Cerberus** (rare catchable), **Seraph of Ash** (elite/boss)
 
+- **Floor pools & mutators (`F-09` · `E58`):** `caveTables.js:42-53` repeats `frost_cavern` on floors 4–9. Split floors 4–9 into distinct circle-specific encounter pools and add floor mutators as the 12 planned monsters arrive.
+- **Catch scaling & stable training (`F-12` · `E58`):** `monsters.js:26,38` holds `catchStartLevel: 1` and `companionExp.stableRate: 0.0`, so a caught beast never catches up to Wayay. Scale the caught level to `max(1, enemy.level − 1)` and grant passive `stableRate: 0.25` (or unlock stable training through Yael's Wildgrove perks).
+
 ---
 
 ## 7. Visual Grammar (Three.js r147 + Blender) & Typography
@@ -325,6 +434,23 @@ Replaces the initial 7-element stub (`physical`, `fire`, `ice`, `lightning`, `ho
 - **Quantized Light Bands:** Snap Three.js lantern falloff into 3–4 hard concentric bands; when Lantern Fuel drops, the outer band snaps inward abruptly.
 - **Blender `.glb` Pipeline:** Exaggerate silhouettes over micro-detail; bake subtle AO into vertex colors and use flat `16x16` palette-strip lookup textures. Export `.glb` into `assets/models/` and convert via `node scripts/convert-3d-model.js <name>`.
 - **UI & Typography (`E17` Phase 2):** Bundle a crisp gothic/medieval-readable font in `assets/fonts/` for `file://`, fix blurry scaled canvas labels by rendering at native HiDPI / HTML overlay without `shadowBlur`, and apply notched/beveled dark-iron + brass double-frame chrome.
+
+### 7.3 3D Diorama Polish & the KO Clip (`A-01` … `A-05` · `F-14` · `F-15` · `E55`)
+
+*Style-sheet gate (D89): every visual item below is signed off on `docs/samples/e35-style-sample.html` before it is wired.*
+
+- **Ground slab weathering & perimeter framing (`A-01`):** the `24x20` vertex-coloured checker slab reads flat and mathematical. Add seeded per-tile vertex-colour noise (worn stone, dark peat patches, muted tile seams), darken the outer perimeter edge vertices into the night shadow, and drop 3–4 non-colliding low-poly perimeter props (broken column base, briar tuft, rusted iron post) outside `HERO_SLOTS` / `ENEMY_SLOTS`.
+- **Weapon-family meshes on `hand_r` (`A-02` · `E35-L5`):** `scripts/blender/hero_rig.py` builds only `weapon_sword` and `shield_round`, so Mirabel (Rod), Halvard (Greatsword), Vesper (Dagger), Gideon (Bow) and Astrid (Spear) all carry the same sword. Add scripted Blender props `wp_staff`, `wp_greatsword`, `wp_dagger`, `wp_spear` / `wp_bow` on `hand_r`, driven by the equipped item's weapon family in `gear.js`.
+- **Theme rim light, element hit flash & hit-stop (`A-03`):** `materials.js:224` uses one cool `0x9fb6d8` rim everywhere and `battle3d.js:688` flashes plain white. Tint the rim by battle theme (`meadow` cold moon blue, `cavern` cyan frost, `shrine` crimson ember, `foundry` furnace orange, `sheol_deep` bone monochrome), tint the hit flash by attack element (`fire` orange, `lightning` yellow, `blight` violet, `holy` gold), and add a `40 ms` hit-stop pulse on weakness / crit blows.
+- **Bayer dither for `Phased` (`A-04`):** `statuses.js:46` defines `phased`, which today shows only a `PHZ` pill. Inject a `4x4` ordered-dither discard pass via `onBeforeCompile` in `materials.js` and switch the `#090b10` depth outline off (`noInk`) on `Phased` units, so unanchored entities look visibly half-erased in 3D (§7.1).
+- **Grounded idle posture (`A-05` · `hero_rig.py`):** standing heroes hold straight locked knees with identical weapon angles. Bend the knees `5–8°`, angle torsos `12°` toward the diagonal foe focus, stagger the idle breathing offset per slot index so the four heroes do not bob in unison, and give Spear / Staff / Greatsword distinct arm-rest offsets.
+- **Hero KO — the `downed` clip (`F-14`):** today `battle3d.js:672-674` fakes KO by tipping the rigid standing mesh backward (`rec.body.rotation.x → −1.32`) and freezing updates (`battle3d.js:383`), so fallen heroes look like planks. Ship a 6th `hero_rig.py` clip **`downed`** — `0.64 s`, 32 frames @ 50 FPS, 17-bone `HeroRig`, four beats:
+  - Beat 1 (frames 0–6): fatal stagger recoil, limbs jolting outward, `root` −0.08 u.
+  - Beat 2 (frame 12): collapse onto both knees (`root` −0.48 u, sharp knee bend, spine and head slumping forward, weapon arm limp).
+  - Beat 3 (frame 20): crumple sideways onto the left hip and shoulder, bent-knee side-prone (`root` −0.74 u), sword / shield resting flat beside the body so gear never clips vertically into the slab.
+  - Beat 4 (frames 28–32): heavy settle, held via `clampWhenFinished`.
+  - Wiring: add `"downed"` to `CLIPS` in `units.js` and keep it **out of** `LOOP_CLIPS` (`LoopOnce` + `clampWhenFinished = true`); delete the plank tilt; `battle3d.js` `update` plays `downed` once on `rec.down` and keeps advancing until the final keyframe, returning to `idle` on revive; dim the fallen tint (`× 0.58`), hide `rec.ring`, widen / shift `rec.blob` under the crumpled pose; keep `Sfx.play("ko")`, optionally a quiet ground-thud at frame 20. Re-export `assets/models/hero_rig.glb` → `node scripts/convert-3d-model.js assets/models/hero_rig.glb` → `hero_rig.js`, then sign off on the style sheet (D89).
+- **Wayay cutout bounding box (`F-15`):** the 2026-12-18 screenshot shows a crisp 1-px dark rectangle around the whole billboard quad of `mon_wayay_back.png`. Check that PNG for stray opaque edge pixels and the cutout path (`materials.js` outline pass — `userData.noInk` / `depthWrite: false` for cutouts in `billboards.js:88-93`) so billboards render with zero bounding-box outline (D139: cutouts are skipped by the ink pass).
 
 *(For audio/SFX specs and BGM track sheets, see `docs/SFX_BIBLE.md`. For Blender/ComfyUI asset sheets, see `docs/ASSET_BIBLE.md`.)*
 
@@ -558,6 +684,7 @@ Blocked-glyph lists: `worldEngine.js:131` (overworld) and `:136` (instances). No
 - **Tutorial Island vs Alefia (D7):** Tutorial Island is the subcontinent we play on; **Alefia** is the world/region context.
 - **Noumena / Phenomena:** the authored campaign is the *Noumena*; generated runs are the *Phenomena* (`src/data/lore.js`).
 - **Version strings are assistant-owned:** never hand-edit `src/version.js` or a `?v=` query — run `node scripts/bump-version.js <tag> ["Codename"]`.
+- **Grounded renames (`U-06`, `D179`):** `Disciplines [K]`, `Labors`, `Scars`, `Iron · Ether · Hand`, `Marks [T]` — display only, ids and save keys unchanged (§5.9).
 
 ### 11.10 Do / Don't (old §10)
 

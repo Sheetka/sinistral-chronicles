@@ -60,9 +60,11 @@
     redChests: 2,                 // per floor
     blueChestFloors: [2, 5, 8],   // a Blue chest also appears on these floors
     // Run-only pool (ITEMS + the GEAR pieces that are NOT blue treasures) — never overlaps blueLoot.
+    // E52 — the five Field-Kit consumables are appended (never inserted: block 25 pins index 3).
     redLootPool: [
       "healing_herb", "mana_tonic", "camp_ration",
-      "viper_dagger", "ranger_vest", "silver_charm", "crimson_robe", "hunters_bow", "flame_brand"
+      "viper_dagger", "ranger_vest", "silver_charm", "crimson_robe", "hunters_bow", "flame_brand",
+      "viper_gall_antidote", "smelling_salts", "brass_lamp_oil", "silver_tipped_cartridge", "crystal_powder_charge"
     ],
     // One blue treasure per floor (index = floor - 1, clamped) — permanent campaign loot.
     blueLoot: [

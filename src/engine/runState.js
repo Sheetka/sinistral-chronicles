@@ -7,7 +7,7 @@
   // floor boundary snapshots the run party again (run.floorSnapshot) so a refresh
   // resumes the floor instead of a half-resolved fight (E4 owns the floor loop).
   //
-  //   run = { version, seed, kind, depth, floor, score, partySnapshot, floorSnapshot, startedAt }
+  //   run = { version, seed, kind, depth, floor, score, partySnapshot, floorSnapshot, startedAt, carryIp }
   //
   //   makeSeed()                          new "phenomenon-xxxxxxxx" tag
   //   normalizeRun(raw)                   defensive shape: junk / no seed -> null
@@ -15,6 +15,8 @@
   //   enter(partyState, meta, seed)       seed RPG.Rand, drawer the campaign party,
   //                                       store meta.runState, return the run party
   //   saveFloor(partyState, meta, prog)   floor-boundary snapshot (+ depth / floor / score)
+  //   setCarryIp(meta, ipMap)             E52 (M-04): ending hero IP -> the next encounter
+  //   clearCarryIp(meta)                  drop the carry on descent / new run
   //   resume(meta)                        rehydrate the run party + re-seed RPG.Rand
   //   exit(runParty, meta)                restore the campaign party, drop run gear,
   //                                       RPG.Rand.unseed(), meta.runState = null
@@ -40,6 +42,21 @@
     return SEED_PREFIX + ("0000000" + n.toString(16)).slice(-8);
   }
 
+  // E52 (M-04) — the ending-IP map carried between fights on the same floor:
+  // { [heroId]: ip }. Junk / missing -> null (no carry). Cleared per floor / new run.
+  function normalizeCarryIp(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    var out = {};
+    var any = false;
+    Object.keys(raw).forEach(function (heroId) {
+      var n = Math.floor(Number(raw[heroId]));
+      if (!isFinite(n) || n < 0) return;
+      out[String(heroId)] = Math.min(100, n);
+      any = true;
+    });
+    return any ? out : null;
+  }
+
   // Defensive shape: a missing / junk run is simply "no run" (null). Every field
   // gets a safe default so an old or hand-edited save can never throw.
   function normalizeRun(raw) {
@@ -54,7 +71,8 @@
       score: intAtLeast(raw.score, 0),
       partySnapshot: (raw.partySnapshot && typeof raw.partySnapshot === "object") ? raw.partySnapshot : null,
       floorSnapshot: (raw.floorSnapshot && typeof raw.floorSnapshot === "object") ? raw.floorSnapshot : null,
-      startedAt: (typeof raw.startedAt === "number" && isFinite(raw.startedAt)) ? raw.startedAt : 0
+      startedAt: (typeof raw.startedAt === "number" && isFinite(raw.startedAt)) ? raw.startedAt : 0,
+      carryIp: normalizeCarryIp(raw.carryIp)
     };
   }
 
@@ -89,7 +107,8 @@
       score: 0,
       partySnapshot: RPG.Engine.Party.serialize(partyState),
       floorSnapshot: null,
-      startedAt: Date.now()
+      startedAt: Date.now(),
+      carryIp: null
     };
     return runParty;
   }
@@ -108,6 +127,24 @@
     if (RPG.Engine.Party && RPG.Engine.Party.serialize) {
       run.floorSnapshot = RPG.Engine.Party.serialize(partyState);
     }
+    meta.runState = run;
+    return run;
+  }
+
+  // E52 (M-04) — the IP heroes leave a battle with: stored on the run, read by the next
+  // encounter on the same floor (main.js -> BattleEngine.carryIpFrom), cleared on descent.
+  function setCarryIp(meta, ipMap) {
+    var run = getRun(meta);
+    if (!run) return null;
+    run.carryIp = normalizeCarryIp(ipMap);
+    meta.runState = run;
+    return run.carryIp;
+  }
+
+  function clearCarryIp(meta) {
+    var run = getRun(meta);
+    if (!run) return null;
+    run.carryIp = null;
     meta.runState = run;
     return run;
   }
@@ -311,6 +348,10 @@
     isRunActive: isRunActive,
     enter: enter,
     saveFloor: saveFloor,
+    // E52 (M-04) — the cross-fight IP carryover inside a run
+    normalizeCarryIp: normalizeCarryIp,
+    setCarryIp: setCarryIp,
+    clearCarryIp: clearCarryIp,
     resume: resume,
     exit: exit,
     // E5 — Phenomenon records, scoring, Blue treasures and the share code

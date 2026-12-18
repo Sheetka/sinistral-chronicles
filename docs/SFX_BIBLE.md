@@ -73,6 +73,12 @@ the 69 and out of §1 (the live manifest) until the code key exists — the smok
 `mine_strike`, `forage_pluck`, `fish_reel`). None of them is in the 69, in §1 or in smoke G4 until
 the engine gains its key.
 
+**Planned — 2026-12-18 inbox round (also not counted):** the 14 gathering / uncanny cues in
+**§8.2**, the R3.1 ballistics set (**§4.1**, 5 keys), the 7 Sheol / combat / economy cues in
+**§8.3**, the 2 E52 cues (`revive_chime`, `campfire_ignite` — **§8.4**) and 10 extra BGM loops
+(**§12.7**). Every one of them is provisional, absent from §1 and absent from the 69-file total —
+smoke G4 stays green.
+
 **Slashing rule (binding):** every **slashing sound made by a weapon** ships as a **3-variation
 set** — never a single file. That is `swing_bladed`, `hit_flesh_bladed` and `hit_armor_bladed`
 (R1) plus the bladed finisher `crit_gore` (R5): each delivers `_v1` · `_v2` · `_v3` — three
@@ -275,6 +281,43 @@ arrow whistle.
 - **Positive:** `An arrow striking flesh: a wet punching meat thud with a subtle wooden shaft rattle, dull and heavy, no crack. Close-miked, dry, mono, 0.22 seconds, transient at 0 ms, true peak -1 dBFS.`
 - **Negative:** `steel clang, armour, ricochet, gore spray, melody, boing`
 
+### 4.1 ROUND R3.1 — FOUNDRY BALLISTICS & ORDNANCE (planned, `E49` — outside the 69)
+
+**Planned (§0.7):** sub-round of R3 for the Ashbound Foundry's firearms (`E49`). No code key yet, so **not** in §1, not in the 69 and not in smoke G4. The **R3 round negatives above apply**. Variants: the two gunshots and the flesh hit carry `_v1` … `_v3`; the bolt and the grenade are single files.
+
+| Key (provisional) | Files | Duration | Bus | Where it plays |
+|---|---|---|---|---|
+| `gunshot_carbine` | `gunshot_carbine_v1.ogg` … `_v3.ogg` | 0.38 s | combat | bolt-action carbine shot |
+| `gunshot_shotgun` | `gunshot_shotgun_v1.ogg` … `_v3.ogg` | 0.48 s | combat | trench-shotgun blast |
+| `reload_bolt` | `reload_bolt.ogg` | 0.32 s | combat / ui | rifle bolt racked shut |
+| `grenade_crystal` | `grenade_crystal.ogg` | 0.72 s | combat | *Crystal-Powder Charge* detonation |
+| `hit_ballistic` | `hit_ballistic_v1.ogg` … `_v3.ogg` | 0.26 s | combat | `ballistic` damage landing |
+
+**`gunshot_carbine`** — sonic profile: heavy black-powder bolt-action carbine crack — sharp breech snap, dense mid punch, short metallic chamber ring.
+
+- **Positive:** `A heavy black-powder bolt-action carbine shot: sharp dry primer crack, dense mid-range powder punch and brief cold steel barrel ring, no echo tail, 0.38 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `modern automatic rifle, sci-fi laser, canyon echo tail, cinematic explosion, music, reverb`
+
+**`gunshot_shotgun`** — sonic profile: heavy industrial trench-shotgun blast with a thick iron thump and a coarse lead-shot burst.
+
+- **Positive:** `A heavy brass-cased trench shotgun blast: brutal low-mid iron thump, coarse black-powder concussion and short raw lead-shot burst, trimmed tight, 0.48 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `distant echo, reload pump, Hollywood sub boom, music, long reverb, stereo width`
+
+**`reload_bolt`** — sonic profile: oiled steel bolt snapping back and a brass casing clicking home.
+
+- **Positive:** `Racking a heavy iron rifle bolt shut: oily steel slide rasp followed by a crisp brass cartridge lock click, dry mechanical metal, 0.32 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `cocking plastic toy, sci-fi charge whine, music, reverb, stereo width`
+
+**`grenade_crystal`** — sonic profile: *Crystal-Powder Charge* detonation — brass casing rupture, sharp shattering crystal hiss, deep sub thud.
+
+- **Positive:** `An industrial brass crystal-powder grenade detonating: tight brass casing split, shrill shattering crystal hiss and a heavy compact sub-bass concussion cut clean, 0.72 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `long firework whistle, cartoonish bomb whistle, huge cinema rumble tail, music, long reverb`
+
+**`hit_ballistic`** — sonic profile: heavy lead slug punching into armoured bone and damp flesh.
+
+- **Positive:** `A heavy lead bullet punching hard into damp armor and bone: sharp supersonic slap, dense visceral flesh thud and brief bone crack, 0.26 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `ricochet western whistle, metallic bell ping, laser hit, music, long reverb`
+
 ## 5. ROUND R4 — MAGIC + ELEMENTS
 
 **Round negatives (all R4 prompts):** `reverb, long room tail, cheerful sparkle, 8-bit chiptune,
@@ -463,21 +506,21 @@ faint eerie draft.
 **Planned (§0.7):** the engine has no recipe for these yet, so they are **not** in the 69, not in §1
 and not in smoke G4. The sheet + prompts are ready so the files can be made the day the code key
 lands (E31 Weather & Light → `thunder`; E50 active life-skill gathering — `docs/GENERAL_BIBLE.md`
-§5.6 → the three life-skill cues). The keys are **provisional** until `src/engine/sfx.js` carries
+§5.6 → the three life-skill cues; the expanded 14-key set is **§8.2**). The keys are **provisional** until `src/engine/sfx.js` carries
 them, and the **R7 round negatives above apply** to every prompt here.
 
 | Key (provisional) | Files | Duration | Layers (reference) | Where it plays |
 |---|---|---|---|---|
 | `thunder` | `thunder.ogg` | 2.4–3.2 s | distant rumble roll (lp 180 Hz) swelling twice · soft mid crack 600–1500 Hz · long decaying low tail | a delayed roll after the sky flash (E31 weather) |
 | `mine_strike` | `mine_strike_v1.ogg` … `_v3.ogg` | 0.22 s | steel pick ring on rock (partials 900 Hz [1, 2.1, 3.3]) 0–0.14 · gritty stone-chip burst 0–0.22 | active Mining cue (E50) — Copper Vein / Sinistral Crystal Vein |
-| `forage_pluck` | `forage_pluck_v1.ogg` … `_v3.ogg` | 0.20 s | leafy rustle burst 0–0.16 · small crisp stem snap 600 → 300 Hz at 0.04 | active Woodcutting / herb harvest cue (E50) — Oak Tree node |
+| `forage_pluck` | `forage_pluck_v1.ogg` … `_v3.ogg` | 0.20 s | leafy rustle burst 0–0.16 · small crisp stem snap 600 → 300 Hz at 0.04 | active Foraging / Farming herb harvest cue (E50) — Wildgrove / Village plots |
 | `fish_reel` | `fish_reel.ogg` | 0.55 s | ratchet clicks ×4 (20 ms apart, 900 Hz) 0–0.18 · thin line whirr 0.10–0.42 · small splash plip 0.34–0.55 | active Fishing reel-in cue (E50) — Fishing Spot |
 
 **`thunder`** — sonic profile: a distant, rolling thunder that swells twice and decays — weather
 scale, not a foley crack (a little longer than the ≤ 2 s foley sheet because it is a weather cue).
 
 - **Positive:** `Distant rolling thunder: a deep sub-bass rumble that swells twice and decays slowly with one soft mid-range crack, no rain. Close, mostly dry, mono, 2.8 seconds, true peak -1 dBFS.`
-- **Negative:** `rain loop, sharp gunshot crack, bright synth, music, stereo width, lo-fi crust`
+- **Negative:** `rain loop, sharp gunshot crack, bright synth, music, stereo width, lo-fi crunch`
 
 **`mine_strike`** — sonic profile: a steel pick biting a copper-ore vein — a bright steel ring on rock
 followed by a short gritty chip burst.
@@ -496,6 +539,165 @@ small splash plip.
 
 - **Positive:** `Reeling in a fishing line: a quick run of ratchet clicks over a thin line whirr, ending in a small water splash plip, 0.55 seconds. Close-miked, dry, mono, transient at 0 ms, true peak -1 dBFS.`
 - **Negative:** `big whale splash, boat creak, music, reverb, cartoon bubble pop`
+
+### 8.2 Planned gathering & uncanny cues — R7 expansion (`E50`, provisional)
+
+**Planned (§0.7):** the expanded active-gathering set for `E50` — same rule as §8.1: no code key in `src/engine/sfx.js` yet, so **not** in the 69, not in §1 and not in smoke G4. The **R7 round negatives above apply** to every prompt here. The tool strikes with a `_v1 … _v3` set are three separate re-seeded takes (the §0.3 variation rule).
+
+| Key (provisional) | Files | Duration | Bus | Where it plays |
+|---|---|---|---|---|
+| `wood_chop` | `wood_chop_v1.ogg` … `_v3.ogg` | 0.24 s | ui / world | active Woodcutting — oak timber nodes (`forage_pluck` only covers herbs) |
+| `bobber_knock` | `bobber_knock.ogg` | 0.45 s | ui / world | uncanny Fishing cue — three slow knocks under the water at Old Jonah's pier |
+| `vein_bleed` | `vein_bleed.ogg` | 0.38 s | ui / world | uncanny Mining tell — the *Crystal Crawler* mimic vein |
+| `crystal_mine` | `crystal_mine_v1.ogg` … `_v3.ogg` | 0.30 s | ui / world | Mining `X` node — Sinistral Crystal Vein |
+| `fish_cast` | `fish_cast.ogg` | 0.36 s | ui / world | Fishing cast |
+| `fish_bite` | `fish_bite_v1.ogg` … `_v3.ogg` | 0.28 s | ui / world | active Fishing bite alert |
+| `farm_till` | `farm_till_v1.ogg` … `_v3.ogg` | 0.28 s | ui / world | Farming soil prep (Yael's plots) |
+| `smith_hammer` | `smith_hammer_v1.ogg` … `_v3.ogg` | 0.34 s | ui / world | Smithing / Foundry anvil |
+| `smith_quench` | `smith_quench.ogg` | 0.65 s | ui / world | Smithing — quench trough |
+| `alchemy_brew` | `alchemy_brew_v1.ogg` … `_v3.ogg` | 0.42 s | ui / world | Alchemy distillation (Paracels' cellar) |
+| `cook_sizzle` | `cook_sizzle_v1.ogg` … `_v3.ogg` | 0.45 s | ui / world | Cooking — camp skillet / hearth |
+| `rune_carve` | `rune_carve_v1.ogg` … `_v3.ogg` | 0.36 s | ui / world | Runecrafting — slate chisel (Cassia) |
+| `lockpick_click` | `lockpick_click_v1.ogg` … `_v3.ogg` | 0.18 s | ui / world | Thieving — lockpick |
+| `beast_feed` | `beast_feed.ogg` | 0.35 s | ui / world | Beast Mastery — feeding / bonding |
+
+**`wood_chop`** — sonic profile: heavy iron hatchet biting deep into solid oak timber with a short resonant wood crack.
+
+- **Positive:** `A heavy iron hatchet chopping deep into a solid oak trunk: crisp steel bite followed by a short dense wooden thunk and splinter crack, 0.24 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `tree falling crash, chainsaw, hollow log drum, music, reverb, stereo width, lo-fi crunch`
+
+**`bobber_knock`** — sonic profile: three slow, deliberate wooden knuckle knocks rising from under still river water (an uncanny human rhythm on Old Jonah's pier).
+
+- **Positive:** `Three slow hollow wooden knuckle knocks rising from just beneath still water, muted and uncanny underwater thud with subtle dark water ripple, 0.45 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `doorbell chime, cheerful splash, cartoon bubble, music, long reverb, stereo width`
+
+**`vein_bleed`** — sonic profile: hairline mineral fracture then a soft wet visceral twitch inside a copper ore vein (*Crystal Crawler* mimic tell).
+
+- **Positive:** `A sharp mineral vein crack immediately followed by a soft wet organic twitch and low sub-bass shudder inside stone, unsettling and subtle, 0.38 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `loud explosion, monster roar, gore splatter loop, music, reverb, stereo width`
+
+**`crystal_mine`** — sonic profile: crisp steel pick striking crystalline rock with a sharp glassy fracture and a faint pale resonance hum.
+
+- **Positive:** `A steel pickaxe striking a glowing crystalline vein in stone: sharp steel strike, crisp mineral glass shatter crack and a faint eerie hollow ring decay, 0.30 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `fairy wind chimes, bright magic sparkle, heavy boulder crash, music, long reverb`
+
+**`fish_cast`** — sonic profile: taut wooden rod whip, thin line whirr, and the soft plop of a lead weight into still river water.
+
+- **Positive:** `Casting a wooden fishing rod: quick airy whip whoosh, brief taut line whirr and a soft dull lead sinker plop into calm cold water, 0.36 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `big splash cannonball, reel crank loop, cheerful chime, music, reverb`
+
+**`fish_bite`** — sonic profile: sudden wet tug and muffled water gulp as a line jerks under.
+
+- **Positive:** `A fish biting a taut fishing line: abrupt hollow water-surface tug, small crisp splash snap and tight wooden rod creak, 0.28 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `cartoon alert ding, bell chime, big ocean wave, music, reverb`
+
+**`farm_till`** — sonic profile: heavy iron spade biting into damp dark garden earth and turning peat clods.
+
+- **Positive:** `An iron garden spade slicing into damp dark earth: dull steel edge bite followed by gritty peat soil crunch and clod turn, 0.28 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `shovel hitting concrete pipe, dry sand loop, music, reverb, stereo width`
+
+**`smith_hammer`** — sonic profile: heavy blacksmith hammer ring on a hot steel bar over a solid cast-iron anvil.
+
+- **Positive:** `A heavy blacksmith hammer striking red-hot iron on a massive steel anvil: dense solid metallic impact with a short controlled low ring, dark forge grit, 0.34 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `orchestral anvil chorus, bright sword clang, wind chime, music, long cathedral reverb`
+
+**`smith_quench`** — sonic profile: glowing steel blade plunged into a dark oil trough with a fierce steam boil hiss.
+
+- **Positive:** `Plunging red-hot forged steel into an oil quench trough: sharp initial liquid plunge followed by an aggressive turbulent steam sizzle and hiss fading tight, 0.65 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `firehose spray, kettle whistle, water fountain loop, music, reverb`
+
+**`alchemy_brew`** — sonic profile: thick dark liquid bubbling inside thick apothecary glass with a subtle cork pop and chemical hiss.
+
+- **Positive:** `Dark liquid brewing inside a thick glass apothecary flask: soft hollow cork pull, two thick viscous bubbles and a faint acrid steam hiss, 0.42 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `cartoon cauldron witch cackle, soda fizz, magic sparkle, music, reverb`
+
+**`cook_sizzle`** — sonic profile: salted trout or meat hitting a scorching cast-iron pan over hearth embers.
+
+- **Positive:** `Fresh fish hitting a hot cast-iron skillet over hearth embers: crisp fat sear sizzle and soft pan crackle fading clean, 0.45 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `deep fryer restaurant roar, sizzling applause, kitchen bell, music, reverb`
+
+**`rune_carve`** — sonic profile: hardened steel chisel gouging cold slate stone then a low dark harmonic stone hum.
+
+- **Positive:** `A sharp steel chisel carving a glyph into cold slate stone: crisp mineral scrape bite and a faint ominous low-pitched crystal hum decay, 0.36 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `laser engraving zap, fairy magic twinkle, hammer smash, music, long reverb`
+
+**`lockpick_click`** — sonic profile: fine steel tension pick scraping a rusted iron ward and snapping a heavy brass tumbler.
+
+- **Positive:** `Picking an old iron chest lock: subtle tense metal wire scrape followed by a dry solid brass tumbler pin click, quiet and close, 0.18 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `electronic keypad beep, rattling jail keys loop, door slam, music, reverb`
+
+**`beast_feed`** — sonic profile: a cautious creature snuffle in the dark then quick dry herb crunch.
+
+- **Positive:** `A wary nocturnal beast sniffing and eating dry herbs from a gloved hand: soft low breath snuffle and two crisp dry herb crunches, 0.35 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `happy puppy whine, cartoon chomp, loud dragon roar, music, reverb`
+
+### 8.3 Planned Sheol, combat & economy cues (`R5.1`, provisional)
+
+**Planned (§0.7):** the Sheol / combat / economy set — again **outside** the 69, §1 and smoke G4 until `src/engine/sfx.js` gains the key.
+
+| Key (provisional) | Files | Duration | Bus | Where it plays |
+|---|---|---|---|---|
+| `trap_snap` | `trap_snap_v1.ogg` … `_v3.ogg` | 0.24 s | combat | instance floor snare triggers |
+| `phase_shimmer` | `phase_shimmer.ogg` | 0.42 s | combat | `Phased` status entry (the `A-04` dither look, `GENERAL_BIBLE` §7.3) |
+| `lantern_dim` | `lantern_dim.ogg` | 0.55 s | ui | Lantern Fuel tier drop (the Tether Dial, `GENERAL_BIBLE` §5.3) |
+| `blight_rot` | `blight_rot.ogg` | 0.40 s | combat | `blight` / Poison turn tick |
+| `false_intent_crack` | `false_intent_crack.ogg` | 0.32 s | combat | uncovering a *False Intent* (`GENERAL_BIBLE` §5.2) |
+| `stamp_tax` | `stamp_tax.ogg` | 0.26 s | ui | Foundry customs stamp — the 50 % Salvage Tax haul check |
+| `smuggle_drop` | `smuggle_drop.ogg` | 0.38 s | ui | Old Jonah / Paracels contraband stash |
+
+**`trap_snap`** — sonic profile: rusted iron jaw-snare snapping shut underfoot on dungeon flagstone.
+
+- **Positive:** `A rusted iron floor snare snapping shut violently: tight coil spring release and heavy toothed steel jaws clapping together on stone, 0.24 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `bear trap comedy spring boing, gun shot, chain rattle loop, music, reverb`
+
+**`phase_shimmer`** — sonic profile: a cold hollow air-displacement warp as a husk slips halfway out of *The Noumena*.
+
+- **Positive:** `A ghostly air warp as flesh phases half out of reality: hollow cold breath suck, subtle pitch-warped glass tremor and dead silence cut, 0.42 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `sci-fi teleport beam, bright anime chime, laser whoosh, music, long reverb`
+
+**`lantern_dim`** — sonic profile: a brass streetlamp wick sputtering dry with a rising cold draft.
+
+- **Positive:** `A brass oil lantern flame sputtering down toward empty: wet oil hiss, two dry wick crackles and a sudden faint cold wind draft, bleak and tense, 0.55 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `hearth campfire loop, cartoon blow-out whistle, dramatic horn, music, reverb`
+
+**`blight_rot`** — sonic profile: dark acid-blight sizzling under skin with a low sickening pulse.
+
+- **Positive:** `Dark blight poison biting through tissue: quick damp corrosive acid hiss over a tight low organic pulse, grim and dry, 0.40 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `bubbling swamp cauldron, comedy slime squish, bright zap, music, reverb`
+
+**`false_intent_crack`** — sonic profile: a dry hairline mirror-glass fracture shattering an illusion.
+
+- **Positive:** `A hairline crack snapping across cold dark glass: razor-sharp crystalline split followed by a low ominous sub drop, unsettling reveal, 0.32 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `shattering window crash, magic fairy reveal chime, music, long reverb`
+
+**`stamp_tax`** — sonic profile: a heavy cast-brass customs seal slammed hard onto a parchment ledger.
+
+- **Positive:** `A heavy solid brass customs seal slammed decisively onto thick ledger paper on an oak counter: dense wooden thump and brass clack, 0.26 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `cash register ka-ching, coin shower, bright confirmation ding, music, reverb`
+
+**`smuggle_drop`** — sonic profile: a heavy wrapped parcel slipping quietly into a wet rope net or water.
+
+- **Positive:** `Dropping a heavy oiled-canvas parcel into a wet rope smuggling net over dark water: muffled rope strain creak and quiet hollow water slap, 0.38 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `loud belly flop splash, coins clinking, cheerful loot chime, music, reverb`
+
+### 8.4 Planned E52 cues — Tether Pull & the campfire (`R5.2` · `R6.1`, provisional)
+
+**Planned (§0.7):** the two sounds **E52** asks for — again **outside** the 69, §1 and smoke G4 until `src/engine/sfx.js` gains the key. Until the files land the engine plays the existing synth: `revive_chime` → `heal`, `campfire_ignite` → `ui_confirm`.
+
+| Key (provisional) | Files | Duration | Bus | Where it plays |
+|---|---|---|---|---|
+| `revive_chime` | `revive_chime.ogg` | 0.62 s | jingle | Brass Lamp Oil / Tether Pull brings a fallen hero back (25 % HP) |
+| `campfire_ignite` | `campfire_ignite.ogg` | 0.78 s | ui | the campfire interlude card opens after floors 3 · 6 · 9 |
+
+**`revive_chime`** — sonic profile: a breath returns to a body — a low inhale swell pulling up into a small warm bell, the oil catching behind a held note.
+
+- **Positive:** `A fallen hero breathing back in: soft low inhale swell rising into one warm struck brass bell with a faint oil-flame catch behind it, gothic and restrained, 0.62 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `bright anime power-up, choir swell, harp glissando, cartoon wake-up ding, music, long reverb`
+
+**`campfire_ignite`** — sonic profile: a small tinder fire catching — dry twig snap, low puff of kindling flame, sparse ember crackle settling into a quiet bed of heat.
+
+- **Positive:** `A small campfire catching in a dark cave: one crisp dry twig snap, a low soft puff of kindling flame, three or four sparse ember crackles settling down, close and intimate, 0.78 seconds. Close-miked, dry, mono, transient at 0 ms.`
+- **Negative:** `roaring bonfire, fireplace loop, wind howl, cheerful tavern music, reverb tail`
 
 ## 9. ROUND R8 — SHORT JINGLES
 
@@ -563,6 +765,11 @@ can unlock on the same kill). Jingle bus, ≤ 1 s.
 **Planned (E36):** `achievement` (R8, §9) → +1 key / +1 file — **70 files** once the key exists in
 `src/engine/sfx.js` (not counted in the 69 above until then; §0.3).
 
+**Planned — 2026-12-18 inbox round (not counted):** **§8.2** 14 gathering & uncanny cues · **§4.1**
+R3.1 5 Foundry ballistics keys · **§8.3** 7 Sheol / combat / economy cues · **§12.7** 10 extra BGM
+loops (separate `assets/audio/bgm/` folder, not foley). None of them is a code key yet, so the live
+total above stays **33 keys / 69 files** and smoke G4 keeps passing.
+
 **Per-file checklist (tick before a file counts as delivered):**
 
 - [ ] file in `assets/sfx/` under the **exact key name** (`<key>.ogg` or `<key>_v1.ogg` … `_v3.ogg`)
@@ -597,6 +804,11 @@ the sampled-engine pass (a new engine layer, same key names).
   family); mirrors the `ASSET_BIBLE` layout (§0 how-to · rounds · totals · pointers). Read from
   the live `sfx.js` recipes, so every key, duration and layer list matches the build. §12 (BGM
   track sheet) added the same day; §0.3 slashing rule (3 variations per slashing weapon sound).
+  **2026-12-18 inbox routing (Antigravity round, all `[APPROVED]`):** §8.1 `forage_pluck` scope fix
+  (Foraging / Farming herbs, not the Oak Tree) + the `lo-fi crust` → `lo-fi crunch` typo fix; new
+  **planned-only** blocks §4.1 (R3.1 ballistics), §8.2 (14 gathering & uncanny cues), §8.3 (7
+  Sheol / combat / economy cues) and §12.7 (10 extra BGM loops) — all outside the 69, §1 and
+  smoke G4.
 
 ## 12. BGM — MUSIC LOOPS (long-form, `assets/audio/bgm/`)
 
@@ -619,6 +831,7 @@ keys of that module when it ships, and nothing loads `assets/audio/bgm/` yet.
 | M3 | **combat & aftermath** — battle tiers 1–4 · spoils bed | 5 | §12.4 |
 | — | BGM delivery rules, totals, checklist | 10 | §12.5 |
 | M4 | **long-form micro-jingles** — 9 one-shot event cues (`assets/audio/jingle/`, planned — separate from the 10 loops) | 9 | §12.6 |
+| M5 | **planned extra loops** — biome, day/night, menu & Sheol depth (planned — separate from the 10 loops) | 10 | §12.7 |
 
 ### 12.2 ROUND M1 — EXPLORATION & SAFE ZONES
 
@@ -872,7 +1085,72 @@ fanfare, ~6 s · (3) loopable 12 s dark string / soft war-percussion spoils bed 
 - [ ] one-shot — **never** looped (only the 12 s tail of `jingle_battle_victory` doubles as `bgm_victory_bed`)
 - [ ] no `_v1…_v3` variants (variants are a foley rule — §0.3)
 
+### 12.7 ROUND M5 — PLANNED EXTRA BGM LOOPS (`planned`, `assets/audio/bgm/`)
 
+**Planned:** ten more loops (the source list says "8 additional" but actually lists **10**) expanding biome, day/night and menu coverage on top of the 10 core tracks in §12.2–§12.4. They are **not** in the §12.5 count of 10 tracks, not in the 69, and are not `TRACKS` keys until `src/engine/music.js` ships (E19 S2). The **loop rule (§12 preamble) and the delivery rules in §12.5 apply**: seamless, stereo, −14 … −16 LUFS, true peak ≤ −1 dBFS.
+
+| Key (planned) | File | Loop | Tempo | Key / mode | Where it plays |
+|---|---|---|---|---|---|
+| `bgm_sheol_deep` | `bgm_sheol_deep.ogg` | 96 s | 76 BPM | C# minor | Sheol Circles 7–9 (*Hollow Choir* / *The Long Descent*) — near-silent woodcut depth |
+| `bgm_sheol_upper` | `bgm_sheol_upper.ogg` | 96 s | 86 BPM | E minor | Sheol Circles 1–6 (*The Threshold* / *Cistern of Echoes* / *Hall of Mirrors*) |
+| `bgm_foundry` | `bgm_foundry.ogg` | 84 s | 112 BPM | F minor | *The Ashbound Foundry* and late quarry sectors |
+| `bgm_title` | `bgm_title.ogg` | 80 s | 82 BPM | D minor | boot / Continue / New Game (*The Brass Lamp in the Dark*) |
+| `bgm_town_night` | `bgm_town_night.ogg` | 90 s | 78 BPM | A minor | Elcid Village after curfew (`E34` day/night cycle) |
+| `bgm_selva_oscura` | `bgm_selva_oscura.ogg` | 92 s | 94 BPM | F# minor | Whispering Woods / *The Wildgrove Sanctuary* |
+| `bgm_highland_pass` | `bgm_highland_pass.ogg` | 88 s | 102 BPM | B minor | Highland Pass (*Purgatory Ridge*) |
+| `bgm_misty_pier` | `bgm_misty_pier.ogg` | 84 s | 74 BPM (3/4) | G minor | Old Jonah's Misty Pier, boathouse, idle fishing |
+| `bgm_chapel_choir` | `bgm_chapel_choir.ogg` | 88 s | 80 BPM | C minor | *The Covenant Chapel* — Crystal Chimes and Cassia's hymns |
+| `bgm_idle_hearth` | `bgm_idle_hearth.ogg` | 80 s | 84 BPM | D dorian | Elcid Inn rest, Campfire Rations, idle gathering / crafting |
+
+**`bgm_sheol_deep`** — sonic profile: near-silent oppressive woodcut depth atmosphere for Circles 7–9, leaving huge negative space.
+
+- **Positive:** `Oppressive minimalist dark gothic dungeon ambience, 76 BPM, C-sharp minor, stark and hollow. Sub-bass bow scrapes on double bass, distant slow cathedral iron bell resonance and sparse lonely cello drone with wide silent space. Instrumental, seamless loop, modern dark production, 96 seconds.`
+- **Negative:** `upbeat drums, heroic strings, cheerful melody, chiptune, vocals, lyrics, fade-out`
+
+**`bgm_sheol_upper`** — sonic profile: dusty echoing underworld descent for Sheol Circles 1–6.
+
+- **Positive:** `Dusty echoing subterranean descent theme, 86 BPM, E minor, hollow and dread-filled. Sparse prepared piano bass notes, soft echoing chamber percussion, tense muted string harmonics and eerie bowed glass. Instrumental, seamless loop, modern dark production, 96 seconds.`
+- **Negative:** `action synthwave, heroic dungeon march, upbeat chiptune, rock guitar, vocals, fade-out`
+
+**`bgm_foundry`** — sonic profile: grinding industrial weaponcraft for *The Ashbound Foundry* and the late quarry sectors.
+
+- **Positive:** `Grim industrial gothic workshop theme, 112 BPM, F minor, metallic and relentless. Rhythmic heavy anvil clangs, churning low bellows bass pulse, tense muted cello ostinato and cold brass swells. Instrumental, seamless loop, modern dark production, 84 seconds.`
+- **Negative:** `cheerful tavern lute, pop drums, sci-fi synthwave, chiptune, vocals, lyrics, fade-out`
+
+**`bgm_title`** — sonic profile: cold, solitary, solemn opening (*The Brass Lamp in the Dark*) for the boot / Continue / New Game prompts.
+
+- **Positive:** `Solemn dark gothic fantasy title theme, 82 BPM, D minor, cold and fragile. Lonely solo cello melody over sparse muted harpsichord chords, faint distant wind whistle and soft pipe organ sustain underneath. Instrumental, seamless loop, modern dark production, 80 seconds.`
+- **Negative:** `epic trailer brass blast, cheerful adventure, pop drums, chiptune, vocals, lyrics, fade-out`
+
+**`bgm_town_night`** — sonic profile: hushed curfew variant of Elcid Village after sundown (`E34`) when the brass lamps carry the town alone.
+
+- **Positive:** `Hushed curfew gothic village night theme, 78 BPM, A minor, bleak and tense. Slow sparse fingerpicked acoustic lute, low muted viola drone, occasional soft night watchman wooden clapper and very faint wind. Instrumental, seamless loop, modern dark production, 90 seconds.`
+- **Negative:** `happy tavern folk, bright harp, lullaby chimes, pop beat, chiptune, vocals, fade-out`
+
+**`bgm_selva_oscura`** — sonic profile: damp ancient forest tension for Whispering Woods (*Selva Oscura*) and *The Wildgrove Sanctuary*.
+
+- **Positive:** `Eerie dark woodland gothic theme, 94 BPM, F-sharp minor, damp and watchful. Hollow wooden flute sighs over plucked dark harp ostinato, muted low contrabass swells and subtle dry twig percussion. Instrumental, seamless loop, modern dark production, 92 seconds.`
+- **Negative:** `cheerful elven forest, bright pan flute jig, fantasy tavern, chiptune, vocals, fade-out`
+
+**`bgm_highland_pass`** — sonic profile: freezing mountain exposure for Highland Pass (*Purgatory Ridge*).
+
+- **Positive:** `Bleak frostbitten mountain pass theme, 102 BPM, B minor, cold and relentless. Brittle high tremolo strings, icy bowed metal shimmer, stark low French horn calls and a slow cold highland wind pad. Instrumental, seamless loop, modern dark production, 88 seconds.`
+- **Negative:** `warm heroic fanfare, triumphant marching band, cheerful celtic, chiptune, vocals, fade-out`
+
+**`bgm_misty_pier`** — sonic profile: cold river fog and gallows calm for Old Jonah's Misty Pier, boathouse and idle fishing sessions.
+
+- **Positive:** `Melancholic misty river pier theme, 74 BPM, three-four time, G minor, cold and swaying. Slow solo accordion and bowed cello in a weary river waltz over soft deep water swell and distant wooden rope creaks. Instrumental, seamless loop, modern dark production, 84 seconds.`
+- **Negative:** `upbeat pirate shanty, jolly sea song, bright marimba, pop drums, chiptune, vocals, fade-out`
+
+**`bgm_chapel_choir`** — sonic profile: cold liturgical control for *The Covenant Chapel*, where Crystal Chimes and Cassia's hymns mask her soul-engineering ledgers.
+
+- **Positive:** `Cold austere gothic chapel theme, 80 BPM, C minor, sacred yet unsettling. Resonant cathedral pipe organ chords, distant ghostly wordless choir pad and slow metallic crystal tuning-fork chimes. Instrumental, seamless loop, modern dark production, 88 seconds.`
+- **Negative:** `uplifting Sunday church hymn, joyful gospel choir, bright bells, chiptune, lyrics, fade-out`
+
+**`bgm_idle_hearth`** — sonic profile: weary quiet respite for Elcid Inn resting, Campfire Rations (`GENERAL_BIBLE` §5.8), and idle gathering / crafting station management.
+
+- **Positive:** `Weary candlelit hearth respite theme, 84 BPM, D dorian, understated and bittersweet. Warm muted acoustic guitar arpeggios, slow lonely oboe phrase and gentle low cello warmth without percussion. Instrumental, seamless loop, modern dark production, 80 seconds.`
+- **Negative:** `cheerful cozy tavern, bright music box, loud drums, pop melody, chiptune, vocals, fade-out`
 
 ---
 

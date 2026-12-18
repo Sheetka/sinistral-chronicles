@@ -33,6 +33,66 @@
       description: "Hearty provisions for crossing wild overworld routes."
     },
 
+    // --- E52 (F-04 · M-01 · D182–D183) — Sheol Field-Kit: battle-only consumables ---
+    // The battle Field-Kit command spends one of these for the hero's turn; outside battle
+    // Party.useBagItem skips them (no healHp / healMp), so they never fire from the Bag modal.
+    // Sold by Maren the Provisioner (vendors.js) and dropped by Red chests (caveTables.js).
+    viper_gall_antidote: {
+      id: "viper_gall_antidote",
+      name: "Viper-Gall Antidote",
+      price: 30,
+      category: "consumable",
+      color: "#a7f3d0",
+      fieldKit: true,
+      cures: "poison",
+      description: "Field-Kit: cures Poison on one ally in battle."
+    },
+    smelling_salts: {
+      id: "smelling_salts",
+      name: "Smelling Salts",
+      price: 35,
+      category: "consumable",
+      color: "#fde68a",
+      fieldKit: true,
+      cures: "stun",
+      description: "Field-Kit: clears Stun on one ally in battle."
+    },
+    brass_lamp_oil: {
+      id: "brass_lamp_oil",
+      name: "Brass Lamp Oil",
+      price: 120,
+      category: "consumable",
+      color: "#f59e0b",
+      fieldKit: true,
+      revivePct: 0.25,
+      description: "Field-Kit: Tether Pull — revives one fallen hero at 25 % HP in battle."
+    },
+    silver_tipped_cartridge: {
+      id: "silver_tipped_cartridge",
+      name: "Silver-Tipped Cartridge",
+      price: 60,
+      category: "consumable",
+      color: "#e2e8f0",
+      fieldKit: true,
+      targetType: "enemy_single",
+      element: "physical",
+      damage: 60,
+      ignoresPhased: true,
+      description: "Field-Kit: fixed 60 damage to one foe — Phased cannot slip it."
+    },
+    crystal_powder_charge: {
+      id: "crystal_powder_charge",
+      name: "Crystal-Powder Charge",
+      price: 90,
+      category: "consumable",
+      color: "#fb923c",
+      fieldKit: true,
+      targetType: "enemy_all",
+      element: "fire",
+      damageAll: 45,
+      description: "Field-Kit: fixed 45 damage to every foe."
+    },
+
     // --- E8 Life Skills resources (category "resource"; not consumed yet) ---
     oak_log: {
       id: "oak_log",

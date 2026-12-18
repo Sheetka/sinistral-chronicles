@@ -2,12 +2,13 @@
   RPG.Data = RPG.Data || {};
 
   // E36 (D151–D154) — "Trophies of Alefia": the goal table (16 shipped with E36, +4 with
-  // E4/E5's Phenomenon, +2 with E10b's character creator).
+  // E4/E5's Phenomenon, +2 with E10b's character creator, +3 with E52's Field-Kit/campfire).
   // Pure data: no DOM, no canvas, no timers.
   //
   // Durable state (party snapshot, SAVE_SCHEMA 3):
   //   partyState.stats        { kills, catches, steps, playtime, goldEarned, chestsOpened,
-  //                             heroesCreated, speciesKilled: { [monsterId]: true }, areasVisited: [areaKey] }
+  //                             heroesCreated, revives, campfires, flawlessFloors,
+  //                             speciesKilled: { [monsterId]: true }, areasVisited: [areaKey] }
   //   partyState.achievements [achievementId]  — one entry per unlocked trophy
   //
   // Row shape:
@@ -230,6 +231,35 @@
       statKey: "heroesCreated",
       target: 6,
       label: "Heroes created"
+    },
+    // E52 (D151 scan): the Sheol Field-Kit, Tether Pull and the campfire pauses.
+    {
+      id: "tether_mended",
+      name: "Tether Mended",
+      description: "Revive a fallen hero with Brass Lamp Oil.",
+      glyph: "✚",
+      statKey: "revives",
+      target: 1,
+      label: "Heroes revived in battle"
+    },
+    {
+      id: "campfire_embers",
+      name: "Embers in the Dark",
+      description: "Rest at a campfire inside the Phenomenon.",
+      glyph: "♨",
+      statKey: "campfires",
+      target: 1,
+      label: "Campfire rests taken",
+      secret: true
+    },
+    {
+      id: "unbroken_floor",
+      name: "Not One Down",
+      description: "Clear 3 Phenomenon floors without losing a hero.",
+      glyph: "⬢",
+      statKey: "flawlessFloors",
+      target: 3,
+      label: "Floors cleared with no hero down"
     }
   ];
 

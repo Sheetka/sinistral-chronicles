@@ -4027,3 +4027,88 @@ button.gather-pill:hover {
   font-family: var(--font-display);
   letter-spacing: 0.04em;
 }
+
+/* ==========================================================================
+   E52 — TETHER & CAMPFIRE (append-only)
+   · the campfire interlude card (#campfire-modal body, floors 3 / 6 / 9)
+   · the Field-Kit command button in the D145 desktop dock: a third grid row,
+     grid areas only — the 2 x 2 core grid + the Catch / Flee side column stay.
+   ========================================================================== */
+.campfire-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.campfire-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.campfire-head strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #fbbf24;
+}
+
+.campfire-flame {
+  align-self: center;
+  font-size: 34px;
+  line-height: 1;
+  color: #f59e0b;
+  text-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+}
+
+.campfire-banter {
+  border-left: 2px solid rgba(251, 191, 36, 0.55);
+  padding: 6px 0 6px 10px;
+  background: rgba(69, 26, 3, 0.22);
+}
+
+.campfire-line {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.campfire-line:last-child {
+  margin-bottom: 0;
+}
+
+.campfire-speaker {
+  font-family: var(--font-display);
+  color: #fcd34d;
+  margin-right: 4px;
+}
+
+.campfire-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.campfire-actions .secondary-btn,
+.campfire-actions .primary-btn {
+  flex: 1 1 140px;
+}
+
+.campfire-note {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@media (min-width: 821px) and (min-height: 620px) {
+  #app-shell.mode-battle .bottom-dock .cmd-grid {
+    grid-template-areas:
+      "attack magic catch"
+      "defend ip    flee"
+      "item   item  item";
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="item"] {
+    grid-area: item;
+  }
+}

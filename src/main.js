@@ -280,6 +280,9 @@
     var ph = RunState.normalizePhenomenon(this.gameMeta.phenomenon);
     if (floor > ph.bestFloor) ph.bestFloor = floor;
     this.gameMeta.phenomenon = ph;
+    // E52 — a fresh floor: any campfire pause is behind us and no hero has fallen here yet.
+    this._campfireFloor = null;
+    this._runFloorKo = false;
     if (this.transitionUI) this.transitionUI.begin({ name: map.name, region: map.region });
     this._syncRunHud();
     this._autosave("run_floor");
@@ -288,22 +291,75 @@
   };
 
   // The floor's stairs ('E' → run_stairs): bank the floor, descend, or finish on floor 10.
+  // E52: floors 3 · 6 · 9 pause at a campfire first — the bank + descent happen on Continue
+  // (the `_campfireFloor` guard keeps a second tap on the same stairs from double-banking).
   GameApp.prototype._onRunStairs = function () {
     var RunState = RPG.Engine.RunState;
     var run = RunState.getRun(this.gameMeta);
     if (!run) return false;
+    if (this._campfireFloor === run.floor) return this._openCampfire(run.floor);
     var tables = this._runTables();
     var block = (tables && tables.blockFloors) || 10;
-    var floorPts = (tables && tables.score && tables.score.floor) || 0;
-    RunState.addScore(this.gameMeta, floorPts);
-    run = RunState.getRun(this.gameMeta);
     if (run.floor >= block) {
+      // Floor 10's stairs finish the run: bank the last floor, then conquer (no campfire).
+      RunState.addScore(this.gameMeta, (tables && tables.score && tables.score.floor) || 0);
+      this._bankFlawlessFloor();
+      this._checkAchievements();
+      run = RunState.getRun(this.gameMeta);
       this._endRun("conquered", run.floor);
       return true;
     }
+    var fire = RPG.Data.CAMPFIRE;
+    if (fire && fire.isCampfireFloor && fire.isCampfireFloor(run.floor)) {
+      return this._openCampfire(run.floor);
+    }
+    return this._descendRunFloor();
+  };
+
+  // E52 — bank the cleared floor (score + the flawless-floor counter), snapshot the party at
+  // the next floor's boundary, drop the cross-fight IP carry (it never crosses floors) and
+  // generate the next floor.
+  GameApp.prototype._descendRunFloor = function () {
+    var RunState = RPG.Engine.RunState;
+    var run = RunState.getRun(this.gameMeta);
+    if (!run) return false;
+    var tables = this._runTables();
+    RunState.addScore(this.gameMeta, (tables && tables.score && tables.score.floor) || 0);
+    this._bankFlawlessFloor();
+    this._checkAchievements();
+    run = RunState.getRun(this.gameMeta);
     var nextFloor = run.floor + 1;
     RunState.saveFloor(this.partyState, this.gameMeta, { depth: run.depth, floor: nextFloor, score: run.score });
+    if (RunState.clearCarryIp) RunState.clearCarryIp(this.gameMeta);
     return !!this._enterRunFloor(run.depth, nextFloor);
+  };
+
+  // E52 (D151 scan) — a floor cleared without a hero down feeds the Not One Down trophy.
+  GameApp.prototype._bankFlawlessFloor = function () {
+    if (this._runFloorKo) return;
+    if (!RPG.Engine.Achievements) return;
+    RPG.Engine.Achievements.bump(this.partyState, "flawlessFloors", 1);
+  };
+
+  // E52 (S-02) — the campfire interlude after floors 3 / 6 / 9: the descent waits behind a
+  // one-screen rest (banter + an optional Traveler's Ration) until the player hits Continue.
+  GameApp.prototype._openCampfire = function (floor) {
+    var Fire = RPG.Data.CAMPFIRE;
+    if (!Fire || !RPG.UI.RunUI || !RPG.UI.RunUI.showCampfire) return false;
+    this._campfireFloor = floor;
+    if (RPG.Engine.Achievements) RPG.Engine.Achievements.bump(this.partyState, "campfires", 1);
+    this._checkAchievements();
+    this._autosave("campfire");
+    if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("ui_confirm"); // the planned campfire_ignite fallback (SFX_BIBLE §8.4)
+    RPG.UI.RunUI.showCampfire(this, floor);
+    return true;
+  };
+
+  // The campfire's Continue button: close the card and take the stairs for real.
+  GameApp.prototype.closeCampfire = function () {
+    if (RPG.UI && RPG.UI.RunUI && RPG.UI.RunUI.hideCampfire) RPG.UI.RunUI.hideCampfire();
+    this._campfireFloor = null;
+    return this._descendRunFloor();
   };
 
   // Escape (the HUD button): bank the score and climb back out through the gate.
@@ -321,6 +377,8 @@
     var RunState = RPG.Engine.RunState;
     var run = RunState.getRun(this.gameMeta);
     if (!run) return null;
+    if (RPG.UI && RPG.UI.RunUI && RPG.UI.RunUI.hideCampfire) RPG.UI.RunUI.hideCampfire();
+    this._campfireFloor = null;
     var tables = this._runTables();
     var blueIds = (tables && tables.blueLoot) || [];
     var cleared = (typeof floorsCleared === "number") ? floorsCleared : Math.max(0, run.floor - 1);
@@ -831,6 +889,12 @@
       var runTablesRw = this._runTables();
       RPG.Engine.RunState.addScore(this.gameMeta, (runTablesRw && runTablesRw.score && runTablesRw.score.battle) || 0);
     }
+    // E52 (M-04): the hero IP at the end of this fight carries into the next one on the
+    // same floor (50 %, floor 25 — BattleEngine.carryIpFrom). A hero down voids the flawless floor.
+    if (runActive && !wipedOut && this.engine && RPG.Engine.RunState.setCarryIp && this.engine.getEndingIp) {
+      RPG.Engine.RunState.setCarryIp(this.gameMeta, this.engine.getEndingIp());
+    }
+    if (this.engine && this.engine.heroKos > 0) this._runFloorKo = true;
     this.activeBattleMeta = null;
     this.mode = "world";
     this.world.safeSteps = 4;
@@ -886,7 +950,14 @@
     }
 
     this.battleRenderer.resetEffects();
-    this.engine = new RPG.Engine.BattleEngine(this.partyState, encounter);
+    // E52 (M-04): inside a run the previous fight's closing IP seeds this one (start IP =
+    // 50 % of the ending IP, floor 25); outside a run every hero starts on the flat 25.
+    var carryOpts = null;
+    var runForCarry = (RPG.Engine.RunState && this.gameMeta) ? RPG.Engine.RunState.getRun(this.gameMeta) : null;
+    if (runForCarry && runForCarry.carryIp && RPG.Engine.BattleEngine.carryIpFrom) {
+      carryOpts = { startIp: RPG.Engine.BattleEngine.carryIpFrom(runForCarry.carryIp) };
+    }
+    this.engine = new RPG.Engine.BattleEngine(this.partyState, encounter, carryOpts);
     this.ui.setCombatBarPinned(false);
     this.ui.resetForTurn();
     this._syncStageScale();   // D145: renderAll just switched the shell to the battle frame — measure it

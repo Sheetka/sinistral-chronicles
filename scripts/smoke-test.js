@@ -52,6 +52,7 @@ var coreScripts = [
   "src/data/enemies.js",
   "src/data/worldMaps.js",
   "src/data/caveTables.js",
+  "src/data/campfire.js",
   "src/data/lore.js",
   "src/data/characterParts.js",
   "src/engine/rng.js",
@@ -3248,9 +3249,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 62,
-      "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b: index.html carries 62 <script src> tags (60 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + runUI.js + creatorUI.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 63, "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b: 62 script tags + styles.css = 63 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 63,
+      "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52: index.html carries 63 <script src> tags (61 game scripts incl. the 8 render3d modules, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 64, "E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52: 63 script tags + styles.css = 64 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4040,19 +4041,21 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var Party22 = RPG.Engine.Party;
     // E4/E5 (D151 scan): the table grew from 16 to 20 with the four Phenomenon goals
     // (rift_walker, deep_descent, azure_hoard, phenomenon_champion); E10b added two more
-    // (forged_hero, hero_maker) on the new heroesCreated counter.
-    assert.ok(Array.isArray(Data22) && Data22.length === 22, "E36/D151 + E4/E5 + E10b: the list is 22 goals (16 + 4 Phenomenon + 2 Creator), got " + (Data22 && Data22.length));
+    // (forged_hero, hero_maker) on the new heroesCreated counter; E52 added three more
+    // (tether_mended, campfire_embers, unbroken_floor).
+    assert.ok(Array.isArray(Data22) && Data22.length === 25, "E36/D151 + E4/E5 + E10b + E52: the list is 25 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire), got " + (Data22 && Data22.length));
     var ids22 = Data22.map(function (r) { return r.id; });
-    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 22, "E36: every achievement id is unique");
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 25, "E36: every achievement id is unique");
     var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax",
-      "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest", "heroesCreated"];
+      "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest", "heroesCreated",
+      "revives", "campfires", "flawlessFloors"];
     Data22.forEach(function (r) {
       assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
       assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
       assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
     });
-    assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 4, "E36/D152 + E4/E5: 4 secret goals (2 original + azure_hoard + phenomenon_champion)");
-    assert.strictEqual(Achv22.total(), 22, "E36 + E4/E5 + E10b: total() reports 22 rows");
+    assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 5, "E36/D152 + E4/E5 + E52: 5 secret goals (2 original + azure_hoard + phenomenon_champion + campfire_embers)");
+    assert.strictEqual(Achv22.total(), 25, "E36 + E4/E5 + E10b + E52: total() reports 25 rows");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E36/D151: SAVE_SCHEMA is 3 (stats + achievements joined the envelope)");
     var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
     assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
@@ -4119,7 +4122,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // snapshot + secret masking: the Trophies window's view model (D152).
     goldParty22.stats.playtime = 125;
     var snap22 = Achv22.snapshot(goldParty22, meta22);
-    assert.strictEqual(snap22.rows.length, 22, "E36 + E4/E5 + E10b: snapshot lists every row (22)");
+    assert.strictEqual(snap22.rows.length, 25, "E36 + E4/E5 + E10b + E52: snapshot lists every row (25)");
     assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
     var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
     assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
@@ -4265,9 +4268,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
-    assert.strictEqual(model22.total, 22, "E36 + E4/E5 + E10b: the Trophies window renders a 22 row view model");
+    assert.strictEqual(model22.total, 25, "E36 + E4/E5 + E10b + E52: the Trophies window renders a 25 row view model");
     assert.ok(body22.innerHTML.indexOf("Trophies of Alefia") !== -1, "E36: the body carries the window title");
-    assert.ok(body22.innerHTML.indexOf(" of 22 unlocked") !== -1, "E36 + E4/E5 + E10b: the header shows the unlocked count (of 22)");
+    assert.ok(body22.innerHTML.indexOf(" of 25 unlocked") !== -1, "E36 + E4/E5 + E10b + E52: the header shows the unlocked count (of 25)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -5438,8 +5441,267 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E10b: SAVE_SCHEMA stays 3 (the new counter defaults defensively)");
   })
 
+  // 28. E52 — "Tether & Campfire" (F-04 · M-01 · M-04 · S-02 · D182–D186): the Field-Kit
+  //     command, Tether Pull revival, the cross-fight IP carryover and the campfire pauses.
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    var Items28 = RPG.Data.ITEMS;
+    var Achv28 = RPG.Engine.Achievements;
+    var P28 = RPG.Engine.Party;
+    var B28 = RPG.Engine.BattleEngine;
+    var RS28 = RPG.Engine.RunState;
+    var Fire28 = RPG.Data.CAMPFIRE;
+
+    // (a) the five Field-Kit items: priced, battle-only, stocked at Maren + the Red chests.
+    var kitIds28 = ["viper_gall_antidote", "smelling_salts", "brass_lamp_oil", "silver_tipped_cartridge", "crystal_powder_charge"];
+    kitIds28.forEach(function (id) {
+      var def = Items28[id];
+      assert.ok(def && def.fieldKit === true, "E52/F-04: " + id + " ships as a Field-Kit item");
+      assert.ok(def.price > 0, "E52: " + id + " carries a price (Maren stocks it)");
+      assert.ok(def.name && def.description, "E52: " + id + " has a name + description");
+      assert.ok(!def.healHp && !def.healMp, "E52: " + id + " is battle-only (no out-of-battle heal fields)");
+    });
+    assert.strictEqual(Items28.viper_gall_antidote.cures, "poison", "E52: the Antidote cures Poison");
+    assert.strictEqual(Items28.smelling_salts.cures, "stun", "E52: Smelling Salts clears Stun");
+    assert.strictEqual(Items28.brass_lamp_oil.revivePct, 0.25, "E52/D181: Tether Pull revives at 25 % HP (no oil resource field)");
+    assert.strictEqual(Items28.silver_tipped_cartridge.ignoresPhased, true, "E52/D182: the cartridge ignores Phased");
+    assert.strictEqual(Items28.silver_tipped_cartridge.damage, 60, "E52/D182: fixed 60 damage to one foe");
+    assert.strictEqual(Items28.crystal_powder_charge.damageAll, 45, "E52/D182: fixed 45 damage to every foe");
+    var bagParty28 = P28.createInitialPartyState();
+    assert.strictEqual(P28.useBagItem(bagParty28, "brass_lamp_oil"), null,
+      "E52: a Field-Kit item never fires from the Global Bag modal");
+    var stock28 = RPG.Data.VENDORS.elcid_merchant.stock;
+    kitIds28.forEach(function (id) {
+      assert.ok(stock28.indexOf(id) !== -1, "E52/D183: Maren the Provisioner stocks " + id);
+    });
+    var pool28 = RPG.Data.CAVE_TABLES.redLootPool;
+    kitIds28.forEach(function (id) {
+      assert.ok(pool28.indexOf(id) !== -1, "E52: a run's Red chests can drop " + id);
+    });
+    assert.strictEqual(pool28[3], "viper_dagger", "E52: the Field-Kit ids are appended — the old Red pool indices stay put");
+
+    // (b) the real battle path: cure / revive / cartridge / charge + the bag is spent.
+    var p28 = P28.createInitialPartyState();
+    P28.addBagItem(p28, "viper_gall_antidote", 2);
+    P28.addBagItem(p28, "smelling_salts", 1);
+    P28.addBagItem(p28, "brass_lamp_oil", 1);
+    P28.addBagItem(p28, "silver_tipped_cartridge", 1);
+    P28.addBagItem(p28, "crystal_powder_charge", 2);
+    var battle28 = new B28(p28, RPG.Data.ENCOUNTERS[0]);
+    var heroes28 = battle28.getHeroes();
+    var foes28 = battle28.getEnemies();
+    assert.ok(heroes28.length >= 4 && foes28.length >= 1, "E52: the sandbox battle fields heroes + foes");
+    heroes28.forEach(function (u) { u.hp = u.maxHp; });
+    foes28.forEach(function (u) { u.hp = 500; u.maxHp = 500; });
+    var actor28 = heroes28[0];
+    function act28(action) {
+      battle28.activeUnitId = actor28.id;
+      battle28.phase = "player_input";
+      return battle28.executeTurn(action);
+    }
+    var sick28 = heroes28[1];
+    sick28.statuses.poison = 2;
+    var curedEv28 = act28({ type: "item", itemId: "viper_gall_antidote", targetId: sick28.id });
+    assert.ok(!sick28.statuses.poison, "E52/F-04: the Antidote cures Poison in battle");
+    assert.ok(curedEv28.some(function (ev) { return ev.type === "float_text" && ev.text === "CURED"; }),
+      "E52: the cure emits its presentation event through the real turn path");
+    assert.strictEqual(p28.bag.viper_gall_antidote, 1, "E52: one Antidote was spent from the bag");
+    act28({ type: "item", itemId: "viper_gall_antidote" });
+    assert.strictEqual(p28.bag.viper_gall_antidote, 1, "E52: no Poisoned ally = nothing spent");
+    var stunned28 = heroes28[2];
+    stunned28.statuses.stun = 1;
+    act28({ type: "item", itemId: "smelling_salts", targetId: stunned28.id });
+    assert.ok(!stunned28.statuses.stun, "E52/F-04: Smelling Salts clears Stun in battle");
+    assert.ok(!p28.bag.smelling_salts, "E52: the last Smelling Salts leaves the bag");
+    var fallen28 = heroes28[3];
+    fallen28.alive = false;
+    fallen28.hp = 0;
+    var entries28b = battle28.getFieldKitEntries(actor28);
+    assert.ok(entries28b.filter(function (e) { return e.id === "brass_lamp_oil"; })[0].usable,
+      "E52: with a hero down, Brass Lamp Oil is offered as usable");
+    act28({ type: "item", itemId: "brass_lamp_oil", targetId: fallen28.id });
+    assert.strictEqual(fallen28.alive, true, "E52/M-01: Tether Pull revives the fallen hero in battle");
+    assert.strictEqual(fallen28.hp, Math.max(1, Math.floor(fallen28.maxHp * 0.25)),
+      "E52/D181: the revived hero stands at 25 % of max HP");
+    assert.strictEqual(p28.stats.revives, 1, "E52/D151 scan: the Tether Pull revive bumps the revives counter");
+    assert.ok(Achv28.collect(p28, {}).some(function (r) { return r.id === "tether_mended"; }),
+      "E52: the first revive unlocks Tether Mended");
+    assert.ok(!p28.bag.brass_lamp_oil, "E52: the lamp oil is consumed");
+    var phasedFoe28 = foes28[0];
+    phasedFoe28.statuses.phased = 3;
+    phasedFoe28.abilityId = "phase_shift";
+    var foeHp28 = foes28.map(function (u) { return u.hp; });
+    act28({ type: "item", itemId: "silver_tipped_cartridge", targetId: phasedFoe28.id });
+    assert.strictEqual(phasedFoe28.hp, foeHp28[0] - 60, "E52/D182: the cartridge deals its fixed 60 through Phased");
+    assert.strictEqual(foes28[1].hp, foeHp28[1], "E52: the cartridge hits one foe only");
+    act28({ type: "item", itemId: "crystal_powder_charge" });
+    assert.strictEqual(foes28[0].hp, foeHp28[0] - 60 - 45, "E52/D182: the charge hits the first foe for a fixed 45");
+    assert.strictEqual(foes28[1].hp, foeHp28[1] - 45, "E52/D182: the charge hits every foe for a fixed 45");
+    assert.strictEqual(p28.bag.crystal_powder_charge, 1, "E52: one charge was spent of two");
+    var entries28c = battle28.getFieldKitEntries(actor28);
+    assert.strictEqual(entries28c.filter(function (e) { return e.id === "viper_gall_antidote"; })[0].usable, false,
+      "E52: an item with no legal target is listed but not usable");
+    assert.strictEqual(entries28c.filter(function (e) { return e.id === "crystal_powder_charge"; })[0].usable, true,
+      "E52: the charge stays usable while foes stand");
+
+    // (c) the cross-fight IP carryover (M-04): 50 %, floor 25, cap 100.
+    assert.strictEqual(B28.IP_CARRY_RATIO, 0.5, "E52: the carry ratio is 50 %");
+    assert.strictEqual(B28.IP_CARRY_FLOOR, 25, "E52: the carry floor is 25");
+    var carried28 = B28.carryIpFrom({ kael: 60, lyra: 20, torin: 100, vesper: 0 });
+    assert.strictEqual(carried28.kael, 30, "E52/M-04: 50 % of the ending IP carries into the next fight");
+    assert.strictEqual(carried28.lyra, 25, "E52/M-04: the floor keeps a low IP at 25");
+    assert.strictEqual(carried28.torin, 50, "E52/M-04: 100 ending IP carries 50");
+    assert.strictEqual(carried28.vesper, 25, "E52/M-04: even 0 ending IP returns at 25");
+    assert.strictEqual(Object.keys(B28.carryIpFrom("junk")).length, 0, "E52: carryIpFrom(junk) is a safe empty map");
+    var pCarry28 = P28.createInitialPartyState();
+    var flat28 = new B28(pCarry28, RPG.Data.ENCOUNTERS[0]);
+    assert.strictEqual(flat28.getHeroes()[0].ip, 25, "E52: outside a run every hero still starts at the flat 25 IP");
+    var bCarry28 = new B28(pCarry28, RPG.Data.ENCOUNTERS[0], { startIp: carried28 });
+    var hCarry28 = bCarry28.getHeroes();
+    assert.strictEqual(hCarry28[0].ip, 30, "E52/M-04: the constructor seeds hero IP from startIp (Kael)");
+    assert.strictEqual(hCarry28[2].ip, 50, "E52/M-04: the constructor seeds hero IP from startIp (Torin)");
+    assert.strictEqual(hCarry28[4].ip, 0, "E52: the companion never carries IP");
+    hCarry28[0].ip = 77;
+    var ending28 = bCarry28.getEndingIp();
+    assert.strictEqual(ending28.kael, 77, "E52/M-04: getEndingIp() reads the closing hero IP");
+    assert.strictEqual(Object.keys(ending28).length, 4, "E52: the ending map holds the four heroes, never the companion");
+    // the hero-down tally the flawless-floor goal reads
+    var battleKo28 = new B28(P28.createInitialPartyState(), RPG.Data.ENCOUNTERS[0]);
+    assert.strictEqual(battleKo28.heroKos, 0, "E52: a fresh battle has no hero down");
+    var koVictim28 = battleKo28.getHeroes()[1];
+    koVictim28.hp = 1;
+    battleKo28._applyAttackHit(battleKo28.getEnemies()[0], koVictim28, { stat: "atk", power: 3, element: "physical" }, []);
+    assert.strictEqual(koVictim28.alive, false, "E52: the heavy hit downs the hero");
+    assert.strictEqual(battleKo28.heroKos, 1, "E52/D151 scan: a downed hero bumps heroKos (voids the flawless floor)");
+
+    // (d) the run-state carry (defensive default, junk-proof) — SAVE_SCHEMA stays 3.
+    var meta28 = {};
+    var runP28 = RS28.enter(P28.createInitialPartyState(), meta28, "phenomenon-e52test");
+    assert.ok(runP28, "E52: a test run enters");
+    assert.strictEqual(RS28.getRun(meta28).carryIp, null, "E52: a fresh run carries no IP");
+    var setCarry28 = RS28.setCarryIp(meta28, { kael: 88, lyra: "junk", bad: -4 });
+    assert.strictEqual(setCarry28.kael, 88, "E52: setCarryIp stores the ending IP map on the run");
+    assert.strictEqual(setCarry28.lyra, undefined, "E52: junk values are dropped from the carry map");
+    assert.strictEqual(RS28.getRun(meta28).carryIp.kael, 88, "E52: the carry survives the normalizeRun round-trip");
+    assert.strictEqual(RS28.normalizeRun({ seed: "phenomenon-abc", carryIp: "junk" }).carryIp, null,
+      "E52: a junk carryIp normalizes to null (old saves keep loading)");
+    RS28.clearCarryIp(meta28);
+    assert.strictEqual(RS28.getRun(meta28).carryIp, null, "E52: clearCarryIp drops the carry when the floor ends");
+
+    // (e) the campfire interludes (S-02): floors 3 / 6 / 9, a 2-line banter, an optional meal.
+    assert.ok(Fire28, "E52/S-02: RPG.Data.CAMPFIRE ships (src/data/campfire.js)");
+    assert.strictEqual(Fire28.FLOORS.join(","), "3,6,9", "E52/S-02: campfires sit after floors 3, 6 and 9");
+    assert.strictEqual(Fire28.isCampfireFloor(3), true, "E52: floor 3 ends at a campfire");
+    assert.strictEqual(Fire28.isCampfireFloor(6), true, "E52: floor 6 ends at a campfire");
+    assert.strictEqual(Fire28.isCampfireFloor(9), true, "E52: floor 9 ends at a campfire");
+    assert.strictEqual(Fire28.isCampfireFloor(4), false, "E52: floor 4 has no campfire");
+    assert.strictEqual(Fire28.isCampfireFloor("junk"), false, "E52: isCampfireFloor junk is a safe false");
+    [3, 6, 9].forEach(function (f) {
+      var b28 = Fire28.banterFor(f);
+      assert.ok(b28 && b28.lines.length === 2, "E52/S-02: floor " + f + " carries a 2-line banter exchange");
+      b28.lines.forEach(function (line) {
+        assert.ok(line.speaker && line.text, "E52: every banter line names a speaker + its text");
+      });
+    });
+    assert.strictEqual(Fire28.banterFor(5), null, "E52: no banter on a non-campfire floor");
+    assert.strictEqual(Fire28.RATIONS.itemId, "camp_ration", "E52/D185: the campfire meal spends a Traveler's Ration");
+    assert.strictEqual(Fire28.RATIONS.hpPct, 0.35, "E52/D185: the meal restores 35 % of max HP");
+    assert.strictEqual(Fire28.RATIONS.mpPct, 0.35, "E52/D185: the meal restores 35 % of max MP");
+    var pFire28 = P28.createInitialPartyState();
+    pFire28.bag = {}; // the starter bag carries 2 rations — start from an empty one
+    assert.strictEqual(Fire28.eatRation(pFire28), null, "E52: with no ration in the bag the meal is a no-op");
+    P28.addBagItem(pFire28, "camp_ration", 1);
+    pFire28.roster.kael.hp = 10;
+    var kaelStats28 = P28.computeHeroStats(pFire28.roster.kael, pFire28);
+    var fed28 = Fire28.eatRation(pFire28);
+    assert.ok(fed28 && fed28.healed.length >= 4, "E52: one ration feeds the whole party (+ the companion)");
+    assert.strictEqual(pFire28.roster.kael.hp, Math.min(kaelStats28.maxHp, 10 + Math.ceil(kaelStats28.maxHp * 0.35)),
+      "E52/D185: a hero gains 35 % of max HP, clamped at the maximum");
+    assert.ok(!pFire28.bag.camp_ration, "E52: the ration is consumed");
+    assert.strictEqual(Fire28.eatRation(pFire28), null, "E52: a second meal needs a second ration");
+
+    // (f) the three new Trophies (D151 scan): counters, goals, unlock + 1 point each (D150).
+    assert.strictEqual(Achv28.defaultStats().revives, 0, "E52: revives defaults to 0");
+    assert.strictEqual(Achv28.defaultStats().campfires, 0, "E52: campfires defaults to 0");
+    assert.strictEqual(Achv28.defaultStats().flawlessFloors, 0, "E52: flawlessFloors defaults to 0");
+    assert.strictEqual(JSON.stringify(Achv28.normalizeStats({ kills: 3 }).revives), "0",
+      "E52: an old save's stats rehydrate the new counters to 0");
+    var goalIds28 = RPG.Data.ACHIEVEMENTS.map(function (r) { return r.id; });
+    ["tether_mended", "campfire_embers", "unbroken_floor"].forEach(function (id) {
+      assert.ok(goalIds28.indexOf(id) !== -1, "E52/D151 scan: " + id + " ships in the goal table");
+    });
+    var pAch28 = P28.createInitialPartyState();
+    assert.strictEqual(Achv28.collect(pAch28, {}).length, 0, "E52: the three new goals never unlock for free");
+    Achv28.bump(pAch28, "revives", 1);
+    assert.ok(Achv28.collect(pAch28, {}).some(function (r) { return r.id === "tether_mended"; }),
+      "E52: the first revive unlocks Tether Mended");
+    Achv28.bump(pAch28, "campfires", 1);
+    assert.ok(Achv28.collect(pAch28, {}).some(function (r) { return r.id === "campfire_embers"; }),
+      "E52: the first campfire unlocks Embers in the Dark");
+    Achv28.bump(pAch28, "flawlessFloors", 2);
+    assert.ok(!Achv28.collect(pAch28, {}).some(function (r) { return r.id === "unbroken_floor"; }),
+      "E52: two flawless floors are not enough");
+    Achv28.bump(pAch28, "flawlessFloors", 1);
+    assert.ok(Achv28.collect(pAch28, {}).some(function (r) { return r.id === "unbroken_floor"; }),
+      "E52: three flawless floors unlock Not One Down");
+    assert.strictEqual(Achv28.points(pAch28), 3, "E52/D150: each new trophy is exactly 1 skill-tree point");
+    assert.strictEqual(Achv28.valueFor("revives", p28, {}), 1, "E52: valueFor reads the live revives counter");
+
+    // (g) the wiring (D88): command dock, campfire card, run loop, markup, CSS, SFX bible.
+    var RJ28 = RPG.UI.RunUI;
+    var fireHtml28 = RJ28.campfireHtml({ partyState: pFire28 }, 3);
+    assert.ok(fireHtml28.indexOf("Campfire — Floor 3") !== -1, "E52/D88: the campfire card names its floor");
+    assert.ok(fireHtml28.indexOf('data-campfire-continue="1"') !== -1, "E52: the card carries the Continue button");
+    assert.ok(fireHtml28.indexOf('data-campfire-eat="1"') !== -1, "E52: the card carries the optional meal button");
+    assert.ok(fireHtml28.indexOf("Kael:") !== -1, "E52: the banter renders with its speakers");
+    assert.ok(fireHtml28.indexOf("disabled") !== -1, "E52: with no ration left the meal is disabled — Continue never is");
+    assert.ok(typeof RJ28.showCampfire === "function" && typeof RJ28.hideCampfire === "function",
+      "E52: RunUI exports showCampfire / hideCampfire");
+    var ui28 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(ui28.indexOf('data-cmd="item"') !== -1 && ui28.indexOf("Field-Kit</strong>") !== -1,
+      "E52/F-04: the command dock carries the Field-Kit button");
+    assert.ok(ui28.indexOf('this.menuMode === "item"') !== -1, "E52: the command panel renders the Field-Kit submenu");
+    assert.ok(ui28.indexOf("BattleUI.prototype._selectFieldKitItem = function") !== -1,
+      "E52/D88: picking an item opens its target picker through a real handler");
+    assert.ok(ui28.indexOf('e.key === "6"') !== -1, "E52: the 6 key opens the Field-Kit menu");
+    assert.ok(ui28.indexOf('payload.itemId = this.pendingAction.itemId') !== -1,
+      "E52/D88: the confirmed target carries the item id to the engine");
+    assert.ok(ui28.indexOf('campfireModal: document.getElementById("campfire-modal")') !== -1 && 
+      ui28.indexOf('!!(this.els.campfireModal && !this.els.campfireModal.classList.contains("hidden"))') !== -1,
+      "E52: the campfire card pauses the world (isAnyModalOpen)");
+    var main28 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main28.indexOf("GameApp.prototype._openCampfire = function") !== -1, "E52: main opens the campfire pause on floors 3/6/9");
+    assert.ok(main28.indexOf("GameApp.prototype.closeCampfire = function") !== -1,
+      "E52/D88: Continue leaves the campfire through closeCampfire");
+    assert.ok(main28.indexOf("GameApp.prototype._descendRunFloor = function") !== -1,
+      "E52: the floor bank + descent live in _descendRunFloor");
+    assert.ok(main28.indexOf("if (this._campfireFloor === run.floor) return this._openCampfire(run.floor);") !== -1,
+      "E52: a second tap on the same stairs never double-banks the floor");
+    assert.ok(main28.indexOf('"flawlessFloors"') !== -1 && main28.indexOf('"campfires"') !== -1,
+      "E52/D151 scan: main bumps the flawless-floor + campfire counters");
+    assert.ok(main28.indexOf("RPG.Engine.BattleEngine.carryIpFrom(runForCarry.carryIp)") !== -1,
+      "E52/M-04: startEncounter seeds the fight with the carried IP");
+    assert.ok(main28.indexOf("RunState.setCarryIp(this.gameMeta, this.engine.getEndingIp())") !== -1,
+      "E52/M-04: returnToWorld stores the ending IP on the run");
+    assert.ok(main28.indexOf("RunState.clearCarryIp(this.gameMeta)") !== -1,
+      "E52/M-04: the carry is dropped when the floor ends");
+    var html28 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html28.indexOf('id="campfire-modal"') !== -1 && html28.indexOf('id="campfire-modal-body"') !== -1,
+      "E52: index.html carries the #campfire-modal markup");
+    var iCamp28 = html28.indexOf('src="src/data/campfire.js?v=');
+    assert.ok(iCamp28 > html28.indexOf('src="src/data/caveTables.js?v=') && iCamp28 < html28.indexOf("src/main.js"),
+      "E52: campfire.js loads after caveTables.js and before main.js");
+    var css28 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(css28.indexOf(".campfire-wrap {") !== -1 && css28.indexOf("grid-area: item;") !== -1,
+      "E52: the append-only .campfire-* CSS + the desktop Field-Kit grid row ship");
+    var sfb28 = fs.readFileSync(path.join(rootDir, "docs", "SFX_BIBLE.md"), "utf8");
+    assert.ok(sfb28.indexOf("revive_chime") !== -1 && sfb28.indexOf("campfire_ignite") !== -1,
+      "E52/D153: both new sounds are spec'd in the SFX bible as planned keys");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3,
+      "E52: SAVE_SCHEMA stays 3 (the three new counters default defensively)");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

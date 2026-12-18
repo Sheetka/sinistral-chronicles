@@ -20,6 +20,12 @@
         "healing_herb",
         "mana_tonic",
         "camp_ration",
+        // E52 (D183) — the Sheol Field-Kit shelf: all five battle consumables
+        "viper_gall_antidote",
+        "smelling_salts",
+        "brass_lamp_oil",
+        "silver_tipped_cartridge",
+        "crystal_powder_charge",
         // entry-tier gear
         "viper_dagger",
         "hunters_bow",

@@ -120,11 +120,91 @@
     if (modal) modal.classList.add("hidden");
   }
 
+  // --- E52 (S-02 · D184–D185) — the campfire interlude card (floors 3 · 6 · 9) ----------
+  // One screen between stairs: the 2-line Party Friction banter, an OPTIONAL meal
+  // (1 Traveler's Ration -> +35 % HP / MP, CAMPFIRE.eatRation) and Continue. Nothing is
+  // forced and nothing is charged for resting. Continue -> app.closeCampfire().
+  function campfireHtml(app, floor) {
+    var Fire = RPG.Data && RPG.Data.CAMPFIRE;
+    if (!Fire) return "";
+    var banter = Fire.banterFor(floor);
+    var bag = (app && app.partyState && app.partyState.bag) || {};
+    var rationId = (Fire.RATIONS && Fire.RATIONS.itemId) || "camp_ration";
+    var rations = bag[rationId] || 0;
+    var rationName = (RPG.Data.ITEMS && RPG.Data.ITEMS[rationId] && RPG.Data.ITEMS[rationId].name) || "Traveler's Ration";
+    var lines = (banter && banter.lines) || [];
+    var h = '<div class="campfire-wrap">' +
+      '<div class="campfire-head">' +
+        "<strong>Campfire — Floor " + escapeHtml(String(floor)) + "</strong>" +
+        '<span class="roster-sub">' + escapeHtml(Fire.subtitle || "") + "</span>" +
+      "</div>" +
+      '<div class="campfire-flame" aria-hidden="true">♨</div>' +
+      '<div class="campfire-banter">';
+    lines.forEach(function (line) {
+      h += '<p class="campfire-line"><span class="campfire-speaker">' + escapeHtml(line.speaker) + ':</span> ' +
+        escapeHtml(line.text) + "</p>";
+    });
+    h += "</div>" +
+      '<div class="campfire-actions">' +
+        '<button class="secondary-btn" data-campfire-eat="1"' + (rations > 0 ? "" : " disabled") + ">" +
+          "Eat a Ration" + (rations > 0 ? " (" + rations + ")" : " — none left") + "</button>" +
+        '<button class="primary-btn" data-campfire-continue="1">Continue to the stairs</button>' +
+      "</div>" +
+      '<div class="campfire-note roster-sub">' + escapeHtml(Fire.rationNote || "") +
+        " · " + escapeHtml(rationName) + " in bag: " + rations + "</div>" +
+      "</div>";
+    return h;
+  }
+
+  function renderCampfire(app, floor) {
+    var modal = document.getElementById("campfire-modal");
+    var body = document.getElementById("campfire-modal-body");
+    if (!modal || !body) return null;
+    body.innerHTML = campfireHtml(app, floor);
+    modal.classList.remove("hidden");
+    var eatBtn = body.querySelector("[data-campfire-eat]");
+    if (eatBtn) eatBtn.addEventListener("click", function () {
+      var Fire = RPG.Data && RPG.Data.CAMPFIRE;
+      var eaten = Fire && Fire.eatRation ? Fire.eatRation(app.partyState) : null;
+      if (!eaten) return;
+      if (app.world && app.world._addLog) {
+        app.world._addLog("Campfire: the party shares a " + eaten.name + " (+35 % HP / MP).", "heal");
+      }
+      if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("heal");
+      renderCampfire(app, floor);
+      if (app.ui && app.ui.renderAll) app.ui.renderAll();
+    });
+    var goBtn = body.querySelector("[data-campfire-continue]");
+    if (goBtn) goBtn.addEventListener("click", function () {
+      if (app && typeof app.closeCampfire === "function") app.closeCampfire();
+    });
+    return modal;
+  }
+
+  // Opens the campfire card (#campfire-modal). The world pauses (battleUI isAnyModalOpen).
+  function showCampfire(app, floor) {
+    if (!hasDom()) return null;
+    var Fire = RPG.Data && RPG.Data.CAMPFIRE;
+    var f = (typeof floor === "number") ? floor : ((app && app.gameMeta && RPG.Engine.RunState && RPG.Engine.RunState.getRun(app.gameMeta)) ? RPG.Engine.RunState.getRun(app.gameMeta).floor : 0);
+    if (Fire && Fire.banterFor(f)) f = Fire.banterFor(f).floor;
+    return renderCampfire(app, f);
+  }
+
+  function hideCampfire() {
+    if (!hasDom()) return;
+    var modal = document.getElementById("campfire-modal");
+    if (modal) modal.classList.add("hidden");
+  }
+
   RPG.UI.RunUI = {
     escapeHtml: escapeHtml,
     sync: sync,
     summaryHtml: summaryHtml,
     showSummary: showSummary,
-    hideSummary: hideSummary
+    hideSummary: hideSummary,
+    // E52 — the campfire interlude card
+    campfireHtml: campfireHtml,
+    showCampfire: showCampfire,
+    hideCampfire: hideCampfire
   };
 })((window.RPG = window.RPG || {}));

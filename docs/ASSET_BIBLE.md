@@ -17,8 +17,7 @@ both merged into this book on 2026-12-17 and deleted (§13.2).
 
 - **Art ownership:** *you* generate every PNG in local ComfyUI · `scripts/convert-comfy-sprite.ps1`
   converts it · the game draws anchors, glow and UI on top. The coding assistant writes code,
-  never art (`.clinerules` → Art Ownership). *(3D, D124: the user authors every mesh in Blender and
-  exports `.glb`; the assistant writes the converter + renderer + scene code, never meshes.)*
+  never art (`.clinerules` → Art Ownership). *(3D, D140: the assistant scripts every mesh via `scripts/blender/<name>.py` → `.glb` → `.js`; the user sets direction and signs off style sheets — D124 is reversed, see §14.)*
 - **Live code numbers:** `docs/GENERAL_BIBLE.md` **§11** style guide (what the game actually draws
   today — merged from the deleted `STYLE_GUIDE.md`) · `docs/ROADMAP.md` (decisions D102, D108–D111).
 - **The sound sibling:** every sound round lives in **`docs/SFX_BIBLE.md`** — the SFX bible
@@ -68,13 +67,29 @@ See the banner at the top of this book.*
 | — | the converter: real commands, coverage, gaps | — | — | §11 |
 | — | delivery order, scale fallback, master checklist | — | — | §12 |
 | — | decisions, lineage, history | — | — | §13 |
-| 3D | **the Blender model rounds** — universal hero rig · weapon families · gear · 7 monster species · structures (E35, D126–D135; replaces Rounds 1–8) | per model (`.glb` → embedded `.js`) | **Blender**, not ComfyUI (D124) | §14 |
+| 1.5 | **bust portraits** — 90×90 busts: the Astrid reroll (`hero_bram_bust`) + 7 NPC busts — **planned** | 8 | 8 | §4A |
+| 3.2 | **the 12 planned monsters** — ComfyUI cutouts + `-Pose back` for the 4 catchables — **planned** | 28 | 24 (+4 back) | §5A |
+| 4.2 / 7.2 | **missing gates, landmarks & station props** — 4 gates/landmarks + 7 props — **planned** | 11 | 11 | §9A |
+| 5.2 | **planned icons** — ballistics 6 · crafting tiers 9 · herbs/potions/food 11 · runes & relics 7 — **planned** | 33 | 33 | §7A |
+| 6.2 | **3 new battle backdrops** — Sheol upper · Sheol deep · Foundry — **planned** | 3 | 3 | §8A |
+| 3D | **the Blender model rounds** — universal hero rig · weapon families · gear · 7 monster species · structures (E35, D126–D135; replaces Rounds 1–8) | per model (`.glb` → embedded `.js`) | **Blender**, not ComfyUI (D140) | §14 |
+
+**Planned 2D rounds — 2026-12-18 inbox, all `[APPROVED]` (not counted in the 89):** the five rows
+marked *planned* above are specced and prompt-ready below, but they add **nothing** to the 89-file
+total in §12 — 2D is paused under D121. They land as they are needed: the busts (D132) and icons
+(D133) stay 2D, the backdrops are the D134 backdrop layer, and the monsters/props ship as D129
+cutout billboards until their meshes exist. Every new chapter carries the ⏸ PAUSED (D121) banner.
 
 **Rounds 1–2 are two shared naked mannequins, not six painted heroes** (D113, 2026-12-17): every
 hero is `body_a` (kael · torin · soren · bram) or `body_b` (lyra · vesper) plus **layer assets**
 that fit the skeleton — hair, hood, outfit, gear (§10.3, D114). Rounds 1–7 total **89 files**
 (§12). Round 8 is the animation upgrade of Rounds 1–2: the accepted body files become frame 0 of
 their stance (§10.1 — legacy map).
+
+**3M / 3F roster note (2026-12-18, `GENERAL_BIBLE.md` §4.1):** hero 6 is now **Astrid** (`bram`,
+female) — `bram` flips `baseBody` from `"a"` to `"b"`, so the D113 split becomes Body A =
+kael · torin · soren, Body B = lyra · vesper · bram. The 2D cost is one bust reroll
+(`hero_bram_bust.png`, §4A); the 3D cost is zero (one universal rig, D126).
 
 ### 0.4 The order of work
 
@@ -693,6 +708,44 @@ The §3.5 checklist applies word for word with `body_b` names, **plus**:
 - [ ] the silhouette differs only inside the wardrobe envelope (±2 px) — one outfit fits both
 - [ ] the same skin ramp as Body A — the two bodies read as one mannequin pair
 
+## 4A. ROUND 1.5 — BUST PORTRAITS (8 busts — planned, 2026-12-18 inbox)
+
+> ⏸ **PAUSED under D121** — 2D on hold; busts themselves **stay 2D** (D132) and are not counted in the 89-file total (§12).
+
+**Sheet:** `90x90` PNG-32 with alpha, plain pure white background removed, head-and-shoulders
+framing. Paste the **§2.2 style prefix** with `full body` swapped for `head and shoulders portrait,
+close-up bust`, plus the **§2.3 core negative** and `full body, legs, hands, weapon, frame, border`.
+8 files, 8 generations — the Astrid reroll of the 3M / 3F roster (`GENERAL_BIBLE.md` §4.1) plus
+the 7 named NPCs of `GENERAL_BIBLE.md` §4.2.
+
+| File | Who | Why |
+|---|---|---|
+| `hero_bram_bust.png` | **Astrid** (`bram`, Female, Spear) | slot 6 reroll — `bram` flips `baseBody` `"a"` → `"b"` |
+| `npc_sera_bust.png` | Sera of the Scales | Elcid provisioner (Shop) |
+| `npc_virgil_bust.png` | Virgil the Unlit | Watchtower Warden (Task Board) |
+| `npc_cassia_bust.png` | Sister Cassia | Covenant Choir (Runecrafting) |
+| `npc_tubal_bust.png` | Master Tubal | Ashbound Foundry (Smithing, ballistics) |
+| `npc_yael_bust.png` | Yael of the Briar | Wildgrove Keepers (Beast Mastery, Farming) |
+| `npc_paracels_bust.png` | Paracels | Apothecary Cellar (Alchemy) |
+| `npc_jonah_bust.png` | Old Jonah | Misty Pier (Fishing, Cooking) |
+
+### 4A.1 ComfyUI prompts
+
+- **`hero_bram_bust.png`** (Astrid): `weathered fifty-year-old female wall-guard veteran, sharp scarred jawline, steely greying tied-back hair, grim stern expression, dark oxblood cloak pinned at collar over forged iron gorget and pauldrons, front three-quarter bust portrait facing slightly left`
+- **`npc_sera_bust.png`** (Sera of the Scales): `sharp-eyed middle-aged female merchant in dark brown wool vest over soot-stained linen shirt, tiny brass balance-scale clasp pinning an ash-grey shawl, tied dark hair, guarded calculating expression, bust portrait`
+- **`npc_virgil_bust.png`** (Virgil the Unlit): `gaunt veteran male warden in heavy dark slate wool coat, neat greying beard, hollow tired eyes, tarnished cold brass lantern collar-clasp on shoulder, stern stoic expression, bust portrait`
+- **`npc_cassia_bust.png`** (Sister Cassia): `austere pale middle-aged choir nun in black high-collared liturgical habit and dark plum veil, silver geometric crystal pin at throat, severe cold unblinking stare, bust portrait`
+- **`npc_tubal_bust.png`** (Master Tubal): `broad-shouldered soot-smudged master smith, heavy leather apron straps over blued steel gorget, pushed-up brass welding goggles resting on scarred brow, cropped dark beard, gruff shrewd expression, bust portrait`
+- **`npc_yael_bust.png`** (Yael of the Briar): `weather-beaten wildgrove herbalist woman in deep moss-green hooded mantle stitched with dried grey briar twigs, silver streak in dark braided hair, sharp watchful eyes, bust portrait`
+- **`npc_paracels_bust.png`** (Paracels): `hunched disgraced apothecary in stained dark charcoal coat, one milky-white scarred blind left eye and one intense dark right eye, thin pale hair, high-collared linen wrap covering mouth, bust portrait`
+- **`npc_jonah_bust.png`** (Old Jonah): `grizzled half-deaf old fisherman in dark salt-crusted oilskin rain hood, thick weathered grey beard, squinted crow-footed eyes, dry gallows-humour smirk, bust portrait`
+
+### 4A.2 Checklist
+
+- [ ] `90 x 90`, PNG-32 with alpha, head-and-shoulders framing (no legs, hands, weapon, frame)
+- [ ] Astrid's bust matches the **female** body read (`baseBody` `"b"`) and the oxblood cloak / iron gorget of `hero_bram_bust.png`
+- [ ] the 7 NPC busts match their §4.2 roles and the 3-light gothic palette (`#090b10` outline on the outer silhouette only)
+
 ## 5. ROUND 3 — MONSTERS (6 species)
 
 ### 5.1 The six species — canvases, files, prompt blocks and checklist
@@ -917,6 +970,90 @@ margin · wings, tail and claws not cut off at an edge · no arena, no ground pl
 spell effect, no aura · no text, no frame · flat colour blocks.
 
 ---
+
+## 5A. ROUND 3.2 — THE 12 PLANNED MONSTERS (planned cutouts, 2026-12-18 inbox)
+
+> ⏸ **PAUSED under D121** — 2D on hold. These 12 species are the `GENERAL_BIBLE.md` §5.7 matrix
+> additions and ship as **D129 cutout billboards** (camera-facing quad, D139) until each has a
+> D140 Blender mesh. Not counted in the 89-file total (§12).
+
+**Sheet:** 24 cutouts (idle + attack per species) + 4 `-Pose back` passes for the catchable
+species = **28 files**. Paste the **§2.2 style prefix** before every prompt and the **§2.3 Round 3
+negatives** after. Catchable species (`enemy_thornback`, `enemy_croaker`, `enemy_gargoyle`,
+`enemy_cerberus`) also take a `-Pose back` pass using the **§2.2.1 BACK leads and view
+negatives**. `enemy_seraph` is the boss: generate at **`768x768`**.
+
+| Species | File stem | Catchable | Biome / element |
+|---|---|---|---|
+| Thornback Stalker | `enemy_thornback` | yes (+back) | *Selva Oscura* / Earth |
+| Mire Croaker | `enemy_croaker` | yes (+back) | *Selva Oscura* / Water-Blight |
+| Weeping Sapling | `enemy_sapling` | — | *Selva Oscura* / Earth-Blight |
+| Crystal Crawler | `enemy_crawler` | — | Quarry Vein Mimic / Earth-Phantom |
+| Unlit Sentinel | `enemy_sentinel` | — | Lantern Shade / Phantom-Blight |
+| Cinder Gargoyle | `enemy_gargoyle` | yes (+back) | Catacombs / Earth-Fire |
+| Foundry Strider | `enemy_strider` | — | Brass Automaton / Ballistic-Fire |
+| Ashbound Fusilier | `enemy_fusilier` | — | Foundry Rifleman / Ballistic |
+| Slag Behemoth | `enemy_slag` | — | Foundry Heavy / Fire-Earth |
+| Pale Boatman | `enemy_boatman` | — | Sheol Mini-Boss / Water-Phantom |
+| Ashbound Cerberus | `enemy_cerberus` | yes, rare (+back) | Sheol / Fire-Ballistic |
+| Seraph of Ash | `enemy_seraph` | — (`768x768`) | Sheol Boss / Blight-Fire |
+
+### 5A.1 ComfyUI prompts — idle + attack
+
+- **`enemy_thornback`** (Thornback Stalker — catchable, *Selva Oscura* / Earth)
+  - idle: `gaunt four-legged forest hound fused with twisted blackthorn bark and pale bone horns, thorny ridge down the spine, moss-dark hide, narrow glowing amber eyes, crouched stalking stance, front view facing the viewer`
+  - attack: `thorny hound creature lunging forward toward the lower left, jagged blackthorn jaws wide, pale horn lowered, dry briar splinters flaring from the back`
+
+- **`enemy_croaker`** (Mire Croaker — catchable, *Selva Oscura* / Water-Blight)
+  - idle: `bloated corpse-pale swamp toad-beast, translucent throat sac glowing faint toxic violet, sunken dark eye sockets, webbed clawed forelegs dripping dark mire water, crouched front view facing the viewer`
+  - attack: `bloated pale swamp toad-beast snapping a long barbed violet-tipped tongue toward the lower left, throat sac puffed wide, clawed forelegs braced low`
+
+- **`enemy_sapling`** (Weeping Sapling — *Selva Oscura* / Earth-Blight)
+  - idle: `twisted ash-bark humanoid treant sapling, hollow split trunk revealing pale blue sinistral crystal sap inside the chest, drooping ragged peat leaves, root-claw feet, asymmetrical gnarled arms hanging uneven, front view facing the viewer`
+  - attack: `twisted ash-bark treant whipping a long knotted branch arm toward the lower left, pale blue crystal chest slit flaring bright, roots bracing`
+
+- **`enemy_crawler`** (Crystal Crawler — Quarry Vein Mimic / Earth-Phantom)
+  - idle: `multi-jointed pale crab-like bone horror bursting out of a dark copper ore boulder, six uneven spider-thin iron legs, glowing cyan sinistral crystal clusters jutting through cracked stone carapace, front view facing the viewer`
+  - attack: `multi-jointed crystal ore spider rearing up on jagged stone legs, twin ragged mineral pincers snapping toward the lower left, glowing cyan crystal spines flared`
+
+- **`enemy_sentinel`** (Unlit Sentinel — Lantern Shade / Phantom-Blight)
+  - idle: `tall faceless hooded warden shade in tattered storm-slate cloak, hollow ribcage visible inside open coat, clutching a cold dead blackened brass streetlamp held forward in one bony hand, faint grey mist swirling around ragged hem, front view facing the viewer`
+  - attack: `tall hollow warden shade sweeping a blackened brass lantern down toward the lower left like a mace, torn slate cloak billowing upward, cold pale blue flame slit inside the glass`
+
+- **`enemy_gargoyle`** (Cinder Gargoyle — catchable, Catacombs / Earth-Fire)
+  - idle: `stocky weathered basalt stone gargoyle, jagged stubby bat wings folded tight, horned slate skull, ember-orange furnace glow radiating between cracked chest plates, heavy clawed feet planted, front view facing the viewer`
+  - attack: `weathered stone gargoyle diving forward with jagged basalt wings flared, heavy ember-cracked fist smashing toward the lower left, glowing orange jaws open`
+
+- **`enemy_strider`** (Foundry Strider — Brass Automaton / Ballistic-Fire)
+  - idle: `heavy riveted brass-and-blued-steel walking boiler automaton, smoky glass furnace viewport in the torso, twin stubby iron cannon arms, brass chimney stack on one shoulder, stumpy mechanical tripod legs, front view facing the viewer`
+  - attack: `riveted brass boiler automaton bracing forward, raised right iron barrel firing a small orange-white muzzle spark toward the lower left, furnace chest vents glowing hot`
+
+- **`enemy_fusilier`** (Ashbound Fusilier — Foundry Rifleman / Ballistic)
+  - idle: `hunched soot-stained industrial soldier in dark grey oilskin coat, brass-rimmed respirator mask with dull glass lenses, iron shoulder plate, holding a heavy dark-wood bolt-action carbine across the chest, front view facing the viewer`
+  - attack: `soot-stained masked rifleman leaning into a braced stance aiming a long dark-wood carbine toward the lower left, faint pale smoke puff from the barrel tip`
+
+- **`enemy_slag`** (Slag Behemoth — Foundry Heavy / Fire-Earth)
+  - idle: `hulking broad-shouldered iron smelting-crucible golem, molten ember-orange slag sloshing inside an open cast-iron crown skull, thick riveted armor slabs, dragging a massive rusted sledge hammer, front view facing the viewer`
+  - attack: `hulking cast-iron crucible golem slamming a massive rusted iron hammer overhead toward the lower left, bright orange molten slag spilling over the cracked crown rim`
+
+- **`enemy_boatman`** (Pale Boatman — Sheol Mini-Boss / Water-Phantom)
+  - idle: `tall gaunt skeletal ferryman wrapped in wet soaked dark funerary linen, sunken pale face under a broad brimmed reed hat, leaning on a long dark iron punt-pole wrapped in copper dog-tags, cold river-blue mist around knees, front view facing the viewer`
+  - attack: `gaunt shrouded ferryman thrusting a long dark iron punt-pole diagonally toward the lower left, wet linen sleeves trailing, cold pale river-blue lantern glare around the tip`
+
+- **`enemy_cerberus`** (Ashbound Cerberus — rare catchable, Sheol / Fire-Ballistic)
+  - idle: `three-headed gaunt charcoal-furred foundry war-hound wearing a heavy riveted brass triple-collar, iron boiler core glowing orange behind scarred ribs, three scarred snouts snarling in uneven heights, front view facing the viewer`
+  - attack: `three-headed brass-collared iron war-hound lunging toward the lower left, three charred jaws snapping with cinder sparks inside the throats, heavy spiked collar gleaming`
+
+- **`enemy_seraph`** (Seraph of Ash — Sheol Boss, **`768x768`**, Blight-Fire)
+  - idle: `colossal weeping fallen angel statue-creature, six asymmetrical ash-grey feathered wings riddled with black rot holes, blindfolded pale marble skull weeping dark ember tears, shattered brass halo rings floating behind shoulders, cracked iron censer hanging from chained arms, front view facing the viewer`
+  - attack: `colossal six-winged ash seraph sweeping chained iron censer and blindfolded marble face forward toward the lower left, blackened wing feathers flaring, dark crimson ash burst around the broken halo rings`
+
+### 5A.2 Back poses & checklist
+
+- **`-Pose back`** (×4 — `enemy_thornback`, `enemy_croaker`, `enemy_gargoyle`, `enemy_cerberus`): re-run the **idle** prompt with the **§2.2.1 BACK leads** and view negatives so the catchable species read from behind in the 3D scene (D129 cutout / caught-companion back view). `enemy_seraph` stays **`768x768`** (boss canvas), the rest follow the §2.5 monster canvas.
+- [ ] 24 cutouts (idle + attack) + 4 back poses = **28 files**, names exactly `enemy_<species>_<pose>.png`
+- [ ] `enemy_seraph` at `768x768`; catchables carry the back pass
+- [ ] palette per species from the `GENERAL_BIBLE.md` §5.7 elements (cyan/violet only on Sinistral Crystal, ember orange only on Foundry / fire)
 
 ## 6. ROUND 4 — INSTANCE ENTRANCES (3 gates + 3 exit tiles = 9 files)
 
@@ -1457,6 +1594,67 @@ sparks outside the object · white margin all round.
 
 ---
 
+## 7A. ROUND 5.2 — PLANNED ICONS (33 icons, 2026-12-18 inbox)
+
+> ⏸ **PAUSED under D121** — 2D on hold; icons themselves **stay 2D** (D133). Not counted in the
+> 89-file total (§12).
+
+**Sheet:** `32x32` per the Round 5 slot rule (§7.0 — one object, dead centre, 26 px safe box, no
+frame, no ground shadow). Paste the **§2.2 icon prefix swap** and the **§2.3 icon negatives**.
+Groups: Foundry ballistics & ordnance **6** · crafting tiers **9** · herbs, potions & cooked food
+**11** · Choir runes & *Contrapasso* relics **7** = **33 files**.
+
+### 7A.1 Foundry ballistics & ordnance (6)
+
+- **`icon_pistol_flintlock`**: `heavy iron and walnut flintlock pistol with tarnished brass lockplate, angled diagonally`
+- **`icon_carbine_bolt`**: `industrial dark steel bolt-action carbine rifle with carved ash stock and brass barrel bands, angled diagonally`
+- **`icon_shotgun_trench`**: `stubby twin-barrel blued-steel trench shotgun with ribbed grip and riveted brass muzzle cap, angled diagonally`
+- **`icon_cartridge_silver`**: `single tall tarnished brass rifle cartridge tipped with gleaming pale silver conical bullet, upright`
+- **`icon_charge_crystal`**: `heavy riveted brass cylinder grenade banded with glowing cyan sinistral crystal slits and iron fuse pin`
+- **`icon_brass_oil`**: `squat riveted dark brass lantern-oil flask stoppered with waxed cork and glowing faint amber rim`
+
+### 7A.2 Crafting tiers — metals, timber & cloth (9)
+
+- **`icon_ingot_bronze`**: `single cast dull warm bronze metal ingot bar angled diagonally`
+- **`icon_ingot_iron`**: `single rough hammered dark wrought iron ingot bar angled diagonally`
+- **`icon_ingot_steel`**: `single sharp honed blued crucible steel ingot bar angled diagonally`
+- **`icon_ore_iron`**: `jagged dark slate rock chunk laced with matte silver-grey raw iron ore seams`
+- **`icon_wood_yew`**: `pale reddish-brown curved yew tree bough cut clean at both ends`
+- **`icon_wood_ashwood`**: `charred silver-grey ashwood timber log with dark ember grain lines`
+- **`icon_cloth_linen`**: `neatly rolled bolt of unbleached bone-grey coarse linen cloth tied with hemp cord`
+- **`icon_leather_boiled`**: `folded dark espresso-brown stiffened leather hide sheet with stitched awl edge`
+- **`icon_cloth_warden`**: `folded bolt of deep storm-slate heavy wool weave trimmed with thin tarnished brass thread`
+
+### 7A.3 Herbs, potions & cooked food (11)
+
+- **`icon_herb_gravemoss`**: `small clump of damp pale grey-green gravemoss clinging to tiny bone chip`
+- **`icon_herb_nightshade`**: `single sprig of dark thorny nightshade stem bearing three glossy black-violet berries`
+- **`icon_herb_rue`**: `bundled sprig of pale silver-green warden rue leaves tied with thin dark twine`
+- **`icon_herb_poppy`**: `single drooping ash-grey poppy blossom with cracked dark charcoal seed pod`
+- **`icon_potion_bitter`**: `narrow dark glass bottle filled with murky brown-green herbal draught and twine neck wrap`
+- **`icon_potion_ether`**: `faceted glass apothecary phial holding pale glowing ice-blue ether tincture with lead cap`
+- **`icon_antidote_viper`**: `small curved dark vial filled with sharp emerald-green venom antidote liquid and wax seal`
+- **`icon_smelling_salts`**: `tiny corked white-salt glass ampoule wrapped in coarse linen strip`
+- **`icon_food_smoked_trout`**: `single golden-brown smoked river trout fish resting on dark slate cut diagonal`
+- **`icon_food_salted_ration`**: `waxed brown parchment travel parcel tied with dark cord beside cured dark jerky strip`
+- **`icon_food_charred_eel`**: `dark coal-charred glossy underworld eel curled slightly in an S-shape`
+
+### 7A.4 Choir runes & *Contrapasso* / Blue Chest relics (7)
+
+- **`icon_rune_blank`**: `flat hexagonal carved cold grey slate runestone tablet with bare recessed border`
+- **`icon_sinistral_shard`**: `jagged splinter of glowing pale cyan-violet sinistral crystal shard`
+- **`icon_anchor_seal`**: `heavy round lead-and-brass stamped wax tether seal engraved with small lantern glyph`
+- **`icon_relic_usurer_ledger`**: `thick black iron-clasped accounting ledger book leaking faint crimson blood stain from pages`
+- **`icon_relic_tongue_babel`**: `twisted silver-and-obsidian twin-pronged ritual wand carved with fractured script rings`
+- **`icon_relic_censor_signet`**: `heavy dark iron signet ring set with flat black blindfolded eye onyx stone`
+- **`icon_relic_oren_wick`**: `charred half-melted brass lantern wick holder wrapped in faded crimson watch-ribbon`
+
+### 7A.5 Checklist
+
+- [ ] 33 files, names exactly as listed, `32 x 32`, 26 px safe box, no frame, no ground shadow
+- [ ] the four `icon_relic_*` files match the *Contrapasso* relics (`GENERAL_BIBLE.md` §5.4: *Usurer's Ledger*, *Tongue of Babel*, *Censor's Signet*, *Oren's Cracked Wick*)
+- [ ] `icon_cartridge_silver` / `icon_charge_crystal` / `icon_brass_oil` read as the three Foundry combat consumables (`E49`)
+
 ## 8. ROUND 6 — BATTLE BACKDROPS (3 theme plates)
 
 ### 8.1 The three plates
@@ -1656,6 +1854,22 @@ ruined crimson temple court at dusk under a blood-red sky, four flat horizontal 
 
 ---
 
+## 8A. ROUND 6.2 — 3 NEW BATTLE BACKDROPS (2026-12-18 inbox)
+
+> ⏸ **PAUSED under D121** — 2D on hold; the backdrops become the **D134 backdrop layer** behind the
+> 3D scene. Not counted in the 89-file total (§12).
+
+**Sheet:** 3 plates, `1152x640` → `-Pose backdrop`. Paste the **§8.2 backdrop prefix** and the
+**§2.3 backdrop negatives**. Same rules as Round 6: full-bleed, opaque, no figures / text / UI /
+vignette / rays / motes, the visible frame inside the bleed.
+
+- **`battle_sheol_upper.png`** (Sheol Circles 1–4 — *Cistern of Echoes* / *Threshold*): `underground flooded gothic limestone cistern, four flat horizontal bands of ash-grey stone shadow, a distant broken iron watergate arch in the upper centre-right, a single small pale amber brass lantern reflection point high in the mist, calm flooded dark slate floor with three nested flat puddle ripple rings, crumbling wet vault corners overhead, calm dark empty floor in the lower half`
+- **`battle_sheol_deep.png`** (Sheol Circles 7–9 — monochrome woodcut + cobalt Rift): `desaturated bone-grey and woodcut-black underground cathedral chasm, four flat horizontal bands of ash and charcoal mist, jagged shattered gothic rib-arches along the horizon, one sharp narrow vertical pale cobalt-blue rift crack glowing in the center far stone wall, flat cracked monochrome stone floor with a narrow faint blue reflection band, dark jagged arch rubble in top corners, calm dark empty floor in the lower half`
+- **`battle_foundry.png`** (Ashbound Foundry interior): `industrial gothic subterranean iron foundry, four flat horizontal bands of dark soot-charcoal ceiling haze, heavy riveted blued-steel support girders and tall furnace pipes along the midground, three dim furnace grate vents glowing dull ember orange near the horizon line, a flat oiled dark iron grating floor with a dim dull orange reflection pool, heavy iron chains hanging into the top corners, calm dark empty floor in the lower half`
+
+**Checklist:** 3 files exactly named as above · `1152x640` → `-Pose backdrop` · the Sheol deep plate
+must read near-monochrome so the cobalt rift and Blue Chests pop (`GENERAL_BIBLE.md` §7.1).
+
 ## 9. ROUND 7 — WORLD PROPS (4 gathering nodes + 2 chest states = 6 files)
 
 ### 9.1 The six props
@@ -1813,6 +2027,36 @@ the pipeline later — **do not draw one**.
 - The oak is the only prop that fills the frame; the veins and the chest stay small.
 
 ---
+
+## 9A. ROUND 4.2 & 7.2 — MISSING GATES, LANDMARKS & WORLD STATION PROPS (11 prompts, 2026-12-18 inbox)
+
+> ⏸ **PAUSED under D121** — 2D on hold; not counted in the 89-file total (§12).
+
+**Sheet:** 11 new files — 4 gates & landmarks (use the **§2.2 gate prefix** + **Round 4 negatives**)
+and 7 world props & crafting stations (use the **§2.2 prop prefix** + **Round 7 negatives**). These
+are the physical stations of the 10-POI map plan (`GENERAL_BIBLE.md` §4.2) and the new Red / Blue
+chest pair.
+
+### 9A.1 Gates & landmarks (4)
+
+- **`gate_phenomenon_rift`**: `tall jagged obsidian stone archway standing split open in highland slate, pale cobalt-blue vertical dimensional fracture crack humming inside the dark void arch, frost-rimed weathered pillars, single building isolated on plain pure white background`
+- **`landmark_watchtower`**: `squat fortified dark slate stone warden watchtower with iron-barred slit windows, wooden shingle roof overhang, cold tarnished brass signal bracket mounted beside the heavy oak door, single building isolated on plain pure white background`
+- **`landmark_chapel`**: `narrow bleak gothic grey-stone covenant chapel with steep pitched slate roof, small rose iron-lattice window glowing faint cold violet, pointed bell gable, heavy oak double doors, single building isolated on plain pure white background`
+- **`landmark_foundry`**: `heavy soot-blackened brick and riveted iron foundry smithy building with tall smoking stone chimney stack, wide arched furnace mouth glowing dull ember orange inside, iron crane hook over doorway, single building isolated on plain pure white background`
+
+### 9A.2 World props & crafting stations (7)
+
+- **`prop_forge_anvil`**: `heavy horned blackened-iron blacksmith anvil mounted on thick charred oak stump beside small glowing ember coal brazier bucket, single small terrain object on plain pure white background`
+- **`prop_apothecary_still`**: `compact weathered dark oak alchemist table holding copper alembic condenser coil over small glass distillation flask, single small terrain object on plain pure white background`
+- **`prop_campfire_hearth`**: `ring of soot-darkened field stones around low burning orange-amber wood embers with simple iron tripod spit, single small terrain object on plain pure white background`
+- **`prop_farm_plot`**: `small timber-bordered square raised garden bed filled with damp dark furrowed peat soil and pale green herb sprouts, single small terrain object on plain pure white background`
+- **`prop_task_board`**: `tall weathered dark timber village notice post with pitched wooden rain hood and three pinned parchment bounty notices, single small terrain object on plain pure white background`
+- **`prop_chest_blue`**: `heavy iron-bound dark blue painted timber treasure chest with bright silver-blue lockplate and crisp beveled lid, closed front three-quarter view, single small terrain object on plain pure white background`
+- **`prop_chest_red`**: `weathered crimson-lacquered iron-strapped dungeon chest with dull tarnished brass clasp, closed front three-quarter view, single small terrain object on plain pure white background`
+
+**Checklist:** 11 files exactly named as listed · gates / landmarks follow the Round 4 canvas and
+anchor rules · props follow Round 7 (`64 x 72`, anchor `(32, 58)`, baked shadow) · `prop_chest_red`
+is the missing Red Chest counterpart of the shipped blue chest.
 
 ## 10. ROUND 8 — THE BODY ANIMATION SET (103 frames per body + the layer sets)
 
@@ -2409,6 +2653,16 @@ reference screenshots. Wait for approval after each round:
   Round 7  world props ........... 4 gathering nodes + 2 chest states = 6 files
 Everything when approved: 13 + 13 + 18 + 9 + 27 + 3 + 6 = 89 files.
 
+PLANNED 2D ROUNDS (2026-12-18 inbox — NOT in the 89 above, 2D paused under D121; chapters in
+parentheses, every one carries the ⏸ banner):
+  Round 1.5  bust portraits ......... 8 files   (§4A — Astrid reroll + 7 NPCs; stays 2D, D132)
+  Round 3.2  12 planned monsters .... 28 files  (§5A — 24 cutouts + 4 `-Pose back`; D129 cutouts)
+  Round 4.2  gates & landmarks ...... 4 files   (§9A)
+  Round 5.2  planned icons .......... 33 files  (§7A — stays 2D, D133)
+  Round 6.2  new battle backdrops .... 3 files   (§8A — D134 backdrop layer)
+  Round 7.2  station props .......... 7 files   (§9A)
+  = 83 planned files, outside the 89 and outside Round 8's 2,781.
+
 SCALE FALLBACK: if your image tool cannot output the exact small canvases, output at an
 exact INTEGER multiple (x4 shown here) with hard pixels and NO smoothing, and state the
 scale factor. Never deliver a non-integer scale.
@@ -2473,6 +2727,15 @@ accepted.
 | **D132–D135** — what stays 2D, what becomes 3D | the 90×90 busts stay PNG (D132) · the 27 icons + UI glyphs stay PNG (D133) · the 3 battle backdrops become a parallax layer (D134) · all 7 monster species become rigged meshes (D135) — §14.4 / §14.5 |
 
 ### 13.2 Lineage
+
+- **2026-12-18 — the inbox round (Antigravity, all `[APPROVED]`): 5 planned 2D chapters added.**
+  §4A Round 1.5 (8 busts — the Astrid reroll + 7 NPCs) · §5A Round 3.2 (the 12 planned monsters,
+  24 cutouts + 4 `-Pose back`) · §7A Round 5.2 (33 planned icons) · §8A Round 6.2 (3 new battle
+  backdrops) · §9A Round 4.2 & 7.2 (4 gates/landmarks + 7 station props). Bookkeeping: the §0.3
+  round map gained 5 *planned* rows + the 3M / 3F roster note (`bram` → Body B), the whole-book
+  ownership line was corrected from the **reversed D124** to **D140**, §12 gained the 83-file
+  planned list, §14.2 promoted `downed` to the 6th required clip and §14.3 gained `wp_greatsword`.
+  Every 2D round wears the ⏸ PAUSED (D121) banner; the 89-file total is unchanged.
 
 - **2026-12-17 (the last edit of the day)** — **§14 added: the 3D pipeline (E35 · D126–D135).**
   One universal hero rig, the socket bones, the clip names, weapon-family gear meshes, the 7
@@ -2543,7 +2806,12 @@ accepted.
   `hand_l` (off-hand: shield / focus) · `spine` (torso: armour / cloak) · `head` (hood / hair /
   helm) · `hip` (belt / accessory). No other names, no `.001` suffixes in the exported bone list.
 - **Animation clips — exact names:** `idle` · `walk` · `attack` · `cast` · `hit` (`idle` / `walk`
-  loop; `attack` / `cast` / `hit` one-shot). Optional later: `guard` · `downed` · `victory`.
+  loop; `attack` / `cast` / `hit` one-shot). **`downed` is the 6th required clip (F-14, 2026-12-18
+  — promoted from optional):** `0.64 s`, 32 frames @ 50 FPS, four beats (recoil `root` −0.08 u →
+  both knees −0.48 u → side-prone on the left hip −0.74 u → settle), `LoopOnce` +
+  `clampWhenFinished`; `units.js` keeps it **out of** `LOOP_CLIPS`, and the rigid plank tilt in
+  `battle3d.js` is deleted (tint ×0.58, ring hidden, blob widened — `GENERAL_BIBLE.md` §7.3).
+  Sign off on the style sheet (D89) before wiring. Optional later: `guard` · `victory`.
 - Step the keys (hold poses 2–3 frames, 12 fps feel) — the look is pixel art, not smooth modern
   animation.
 - **Tri budget:** body ≤ 1.5 k tris · gear mesh ≤ 2 k tris · a full battle scene ≤ 60 k tris
@@ -2552,8 +2820,13 @@ accepted.
 ### 14.3 Gear meshes (D127)
 
 - **Weapon families**, one mesh each, parented to `hand_r`, origin at the grip: `wp_wand` ·
-  `wp_sword` · `wp_axe` · `wp_bow` · `wp_staff` · `wp_dagger` · `wp_mace` · `wp_spear` (≈ 6–8;
-  the exact family list is locked in the L5 table beside the 17 gear items).
+  `wp_sword` · `wp_greatsword` · `wp_axe` · `wp_bow` · `wp_staff` · `wp_dagger` · `wp_mace` ·
+  `wp_spear` (≈ 6–8; the exact family list is locked in the L5 table beside the 17 gear items).
+  **`wp_greatsword` added 2026-12-18 (A-02 · E55):** today `hero_rig.py` builds only `weapon_sword`
+  + `shield_round`, so Mirabel (Rod), Halvard (Greatsword), Vesper (Dagger), Gideon (Bow) and
+  Astrid (Spear) all carry the same sword — the next five scripted props are `wp_staff` ·
+  `wp_greatsword` · `wp_dagger` · `wp_spear` · `wp_bow`, chosen by the equipped item's weapon family
+  in `gear.js` (`GENERAL_BIBLE.md` §7.3 `A-02`).
 - **Armour / accessories:** material tint on the body's armour slot, or one small mesh on
   `spine` / `hip` / `head` / `hand_l`.
 - **Author in neutral light values** — the per-item colour comes from **data** (the

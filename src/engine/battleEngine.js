@@ -3,9 +3,12 @@
 
   // Pure state-machine turn-based battle engine.
   // Produces structured presentation events so any renderer (Canvas, Godot, etc.) can animate them.
-  function BattleEngine(partyState, encounter) {
+  // E52 (M-04): the optional third argument `opts.startIp` = { [heroId]: ip } carries hero IP
+  // over from the previous fight on the same floor (main.js builds it with carryIpFrom()).
+  function BattleEngine(partyState, encounter, opts) {
     this.partyState = partyState;
     this.encounter = encounter;
+    this.startIp = (opts && opts.startIp && typeof opts.startIp === "object") ? opts.startIp : null;
     this.round = 0;
     // "player_input" | "companion_turn" | "enemy_turn" | "victory" | "defeat"
     this.phase = "player_input";
@@ -18,6 +21,7 @@
     this.recruitedHeroes = [];
     this.caughtMonsters = [];
     this.companionIntent = null; // E15 (D22): telegraphed auto-action, planned each round
+    this.heroKos = 0;            // E52 (D151 scan): hero-side units that fell this battle
 
     this._initUnits();
     this._startNextRound();
@@ -33,6 +37,10 @@
       if (!tmpl) return;
       var visual = RPG.Engine.Avatar.getHeroVisual(hero, self.partyState);
       var stats = RPG.Engine.Party.computeHeroStats(hero, self.partyState);
+      // E52 (M-04): a carried-over start IP replaces the flat 25 when the run handed one in.
+      var carried = (self.startIp && typeof self.startIp[heroId] === "number" && isFinite(self.startIp[heroId]))
+        ? Math.max(0, Math.min(100, Math.floor(self.startIp[heroId])))
+        : null;
       self.units.push({
         id: "hero_" + heroId,
         heroId: heroId,
@@ -47,7 +55,7 @@
         maxHp: stats.maxHp,
         mp: Math.min(hero.mp, stats.maxMp),
         maxMp: stats.maxMp,
-        ip: 25, // Start with 25 IP so IP skills charge cleanly within 1-2 rounds
+        ip: carried === null ? 25 : carried, // 25 flat — or the E52 carryover inside the run
         maxIp: 100,
         stats: stats,
         weaknesses: (tmpl.weaknesses || []).slice(),
@@ -329,6 +337,9 @@
       if (skill) {
         this._executeSkill(unit, skill, action.targetId, events);
       }
+    } else if (action.type === "item") {
+      // E52 (F-04): the Field-Kit — one bag consumable for the hero's turn.
+      this._executeFieldKit(unit, action.itemId, action.targetId, events);
     } else if (action.type === "recruit") {
       this._executeRecruit(unit, action.targetId, events);
     } else if (action.type === "catch") {
@@ -584,6 +595,170 @@
     }
   };
 
+  // --- E52 (F-04 · M-01 · D182) — the Field-Kit: one bag item for the hero's turn --------
+  // Five battle-only consumables (src/data/items.js, `fieldKit: true`):
+  //   cures "poison" / "stun"  -> clean one ally (alive, carrying that status)
+  //   revivePct: 0.25          -> Tether Pull: one fallen hero back at 25 % HP
+  //   targetType enemy_single  -> fixed `damage`, ignores Phased (no phase roll, no 0.5x)
+  //   targetType enemy_all     -> fixed `damageAll` to every living foe
+  // The item is deducted from partyState.bag only when a legal target exists.
+  BattleEngine.prototype._fieldKitCandidates = function (def) {
+    if (def.targetType === "enemy_all" || def.targetType === "enemy_single") return this.getAliveBySide("enemy");
+    return this.getHeroes().filter(function (u) {
+      if (def.revivePct) return !u.alive;
+      if (!u.alive) return false;
+      return def.cures ? !!u.statuses[def.cures] : true;
+    });
+  };
+
+  BattleEngine.prototype._fieldKitTargets = function (def, targetId) {
+    var candidates = this._fieldKitCandidates(def);
+    if (candidates.length === 0) return [];
+    if (def.targetType === "enemy_all") return candidates;
+    var chosen = targetId ? this.getUnit(targetId) : null;
+    if (chosen && candidates.indexOf(chosen) !== -1) return [chosen];
+    return [candidates[0]];
+  };
+
+  BattleEngine.prototype._executeFieldKit = function (unit, itemId, targetId, events) {
+    var def = RPG.Data.ITEMS && RPG.Data.ITEMS[itemId];
+    if (!def || !def.fieldKit) return;
+    var bag = this.partyState.bag || {};
+    if (!(bag[itemId] > 0)) {
+      var emptyMsg = unit.name + " reaches for " + def.name + " — none left in the bag.";
+      this._addLog(emptyMsg, "status");
+      events.push({ type: "announce", unitId: unit.id, text: emptyMsg });
+      return;
+    }
+    var targets = this._fieldKitTargets(def, targetId);
+    if (targets.length === 0) {
+      var noTargetMsg = unit.name + " has nothing to use " + def.name + " on.";
+      this._addLog(noTargetMsg, "status");
+      events.push({ type: "announce", unitId: unit.id, text: noTargetMsg });
+      return;
+    }
+
+    bag[itemId] -= 1;
+    if (bag[itemId] <= 0) delete bag[itemId];
+
+    var useMsg = unit.name + " uses " + def.name + ".";
+    this._addLog(useMsg, "skill");
+    events.push({ type: "announce", unitId: unit.id, text: useMsg });
+
+    if (def.cures) {
+      var curedDef = (RPG.Data.STATUSES && RPG.Data.STATUSES[def.cures]) || null;
+      var curedName = curedDef ? curedDef.name : def.cures;
+      events.push({ type: "lunge", unitId: unit.id, targetId: targets[0].id, pose: "cast", element: "holy" });
+      events.push({
+        type: "vfx", effect: "holy", casterId: unit.id,
+        targetIds: targets.map(function (t) { return t.id; }),
+        isMagic: true, skillName: def.name
+      });
+      targets.forEach(function (t) {
+        delete t.statuses[def.cures];
+        this._addLog(t.name + " is cured of " + curedName + ".", "heal");
+        events.push({ type: "float_text", targetId: t.id, text: "CURED", color: "#a7f3d0" });
+      }, this);
+      return;
+    }
+
+    if (def.revivePct) {
+      var fallen = targets[0];
+      fallen.alive = true;
+      fallen.guarding = false;
+      fallen.statuses = {};
+      fallen.hp = Math.max(1, Math.floor(fallen.maxHp * def.revivePct));
+      this._addLog(fallen.name + " is pulled back along the tether — " + fallen.hp + " HP.", "heal");
+      events.push({ type: "lunge", unitId: unit.id, targetId: fallen.id, pose: "cast", element: "holy" });
+      events.push({
+        type: "vfx", effect: "holy", casterId: unit.id, targetIds: [fallen.id],
+        isMagic: true, skillName: def.name
+      });
+      events.push({ type: "float_text", targetId: fallen.id, text: "REVIVED", subtext: "+" + fallen.hp + " HP", color: "#fde68a" });
+      // E52 (D151 scan): the Tether Pull revive feeds the Tether Mended trophy.
+      var Achv = RPG.Engine.Achievements;
+      if (Achv) Achv.bump(this.partyState, "revives", 1);
+      return;
+    }
+
+    var single = def.targetType === "enemy_single";
+    var amount = single ? (def.damage || 0) : (def.damageAll || 0);
+    var el = def.element || "physical";
+    if (amount <= 0) return;
+    events.push({ type: "lunge", unitId: unit.id, targetId: targets[0].id, pose: single ? "attack" : "cast", element: el });
+    events.push({
+      type: "vfx", effect: el, casterId: unit.id,
+      targetIds: targets.map(function (t) { return t.id; }),
+      isMagic: false, skillName: def.name
+    });
+    targets.forEach(function (t) {
+      if (!t.alive) return;
+      // Fixed damage: no attack roll, no element chart and no Phased roll (D182 — ordnance
+      // strikes across the boundary the husks hide in).
+      t.hp = Math.max(0, t.hp - amount);
+      this._addLog(t.name + " takes " + amount + " damage from " + def.name + ".", "normal");
+      events.push({
+        type: "damage", attackerId: unit.id, targetId: t.id, amount: amount,
+        affinity: "normal", isCrit: false, element: el, color: "#f8fafc"
+      });
+      if (t.hp <= 0) {
+        t.alive = false;
+        t.statuses = {};
+        t.guarding = false;
+        this._addLog(t.name + " is defeated.", "ko");
+        events.push({ type: "ko", targetId: t.id });
+      }
+    }, this);
+  };
+
+  // The Field-Kit list for the command dock: every bag entry that is a field-kit item,
+  // with its count and whether the board offers a legal target right now.
+  BattleEngine.prototype.getFieldKitEntries = function (unit) {
+    var self = this;
+    var bag = (this.partyState && this.partyState.bag) || {};
+    var out = [];
+    Object.keys(bag).forEach(function (itemId) {
+      var qty = bag[itemId];
+      var def = RPG.Data.ITEMS && RPG.Data.ITEMS[itemId];
+      if (!def || !def.fieldKit || !(qty > 0)) return;
+      var targets = self._fieldKitTargets(def, null);
+      out.push({
+        id: itemId,
+        item: def,
+        qty: qty,
+        usable: targets.length > 0,
+        needsTarget: def.targetType !== "enemy_all"
+      });
+    });
+    return out;
+  };
+
+  // E52 (M-04) — hero IP at the end of this battle, keyed by heroId (the companion never
+  // carries). 50 % of it — floor 25 — seeds the next encounter on the same floor.
+  BattleEngine.prototype.getEndingIp = function () {
+    var out = {};
+    this.getHeroes().forEach(function (u) {
+      if (u.isMonster || !u.heroId) return;
+      out[u.heroId] = Math.max(0, Math.min(u.maxIp, Math.round(u.ip)));
+    });
+    return out;
+  };
+
+  // Pure: ending IP map -> the next battle's start IP map (50 %, floor 25, cap 100).
+  BattleEngine.IP_CARRY_RATIO = 0.5;
+  BattleEngine.IP_CARRY_FLOOR = 25;
+  BattleEngine.carryIpFrom = function (ending) {
+    var out = {};
+    if (!ending || typeof ending !== "object") return out;
+    Object.keys(ending).forEach(function (heroId) {
+      var n = Number(ending[heroId]);
+      if (!isFinite(n)) return;
+      var carried = Math.max(BattleEngine.IP_CARRY_FLOOR, Math.floor(Math.max(0, n) * BattleEngine.IP_CARRY_RATIO));
+      out[heroId] = Math.min(100, carried);
+    });
+    return out;
+  };
+
   BattleEngine.prototype._applyAttackHit = function (attacker, target, opts, events) {
     // Wayay's Phase Shift passive: while not Phased, a direct hit can slip straight through.
     if (target.isMonster && target.abilityId === "phase_shift" && !(target.statuses && target.statuses.phased) && RPG.Rand.chance(0.12)) {
@@ -637,6 +812,7 @@
       target.alive = false;
       target.statuses = {};
       target.guarding = false;
+      if (target.side === "hero") this.heroKos += 1; // E52: a hero who fell this floor
       this._addLog(target.name + " is defeated.", "ko");
       events.push({ type: "ko", targetId: target.id });
     }
@@ -670,6 +846,7 @@
       if (unit.hp <= 0) {
         unit.alive = false;
         unit.statuses = {};
+        if (unit.side === "hero") this.heroKos += 1; // E52: Poison counts as a hero down too
         this._addLog(unit.name + " succumbs to Poison.", "ko");
         events.push({ type: "ko", targetId: unit.id });
         return;

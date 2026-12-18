@@ -33,9 +33,19 @@
     return RPG.UI && RPG.UI.CommandIcons ? RPG.UI.CommandIcons.get(id) : "";
   }
 
+  // E52 (F-04): the scope chip beside a Field-Kit item in the battle command list.
+  function itemScopeLabel(item) {
+    if (!item) return "";
+    if (item.targetType === "enemy_all") return "All Foes";
+    if (item.targetType === "enemy_single") return "1 Foe";
+    if (item.revivePct) return "Fallen Ally";
+    if (item.cures) return "1 Ally";
+    return "Party";
+  }
+
   function BattleUI(app) {
     this.app = app;
-    this.menuMode = "root"; // "root" | "magic" | "ip" | "target"
+    this.menuMode = "root"; // "root" | "magic" | "ip" | "item" | "target"
     this.pendingAction = null;
     this.selectedRosterHeroId = "kael";
     this.combatBarPinned = false;
@@ -95,7 +105,9 @@
       shopModalBody: document.getElementById("shop-modal-body"),
       // E5 — the Phenomenon end-of-run summary card
       runSummaryModal: document.getElementById("run-summary-modal"),
-      runSummaryBody: document.getElementById("run-summary-body")
+      runSummaryBody: document.getElementById("run-summary-body"),
+      // E52 — the campfire interlude card (floors 3 · 6 · 9)
+      campfireModal: document.getElementById("campfire-modal")
     };
 
     if (this.els.versionTag && RPG.VERSION) {
@@ -117,6 +129,7 @@
       !!(this.els.monstersModal && !this.els.monstersModal.classList.contains("hidden")) ||
       !!(this.els.shopModal && !this.els.shopModal.classList.contains("hidden")) ||
       !!(this.els.runSummaryModal && !this.els.runSummaryModal.classList.contains("hidden")) ||
+      !!(this.els.campfireModal && !this.els.campfireModal.classList.contains("hidden")) ||
       this.isUnitInfoOpen() ||
       this.isBootOverlayOpen()
     );
@@ -651,7 +664,7 @@
       var cls = "hero-card";
       if (isActive) cls += " is-active";
       if (!u.alive) cls += " is-ko";
-      if (isTargetAlly && u.alive) cls += " is-targetable";
+      if (isTargetAlly && (u.alive || (self.pendingAction && self.pendingAction.allowKo))) cls += " is-targetable";
       if (isTargeted) cls += " is-targeted";
 
       var speciesMeta = "";
@@ -753,12 +766,16 @@
       var hasReadyIp = ipSkills.some(function (entry) { return active.ip >= entry.skill.ipCost; });
       var fleeCheck = engine.canFlee();
       var catchBtnHtml = this._buildCatchCommandButton(engine);
+      // E52 (F-04): the Field-Kit command — the battle-only consumables in the Global Bag.
+      var kitEntries = isMonsterTurn ? [] : engine.getFieldKitEntries(active);
+      var kitUsable = kitEntries.filter(function (entry) { return entry.usable; }).length;
       this.els.commandBody.innerHTML =
         '<div class="cmd-grid' + (catchBtnHtml ? " has-catch" : "") + '">' +
           '<button class="cmd-btn" data-cmd="attack">' + cmdIcon("attack") + '<span class="kbd">1</span><strong>Attack</strong><small>' + (isMonsterTurn ? "Physical strike" : "Physical strike (+8 IP)") + "</small></button>" +
           '<button class="cmd-btn" data-cmd="magic">' + cmdIcon("magic") + '<span class="kbd">2</span><strong>' + (isMonsterTurn ? "Moves" : "Magic") + '</strong><small>' + magicSkills.length + (isMonsterTurn ? " monster moves (MP)" : " spells (MP)") + "</small></button>" +
           (isMonsterTurn ? "" : '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip">' + cmdIcon("ip") + '<span class="kbd">3</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>") +
           '<button class="cmd-btn" data-cmd="defend">' + cmdIcon("defend") + '<span class="kbd">4</span><strong>Defend</strong><small>' + (isMonsterTurn ? "-45% dmg taken" : "-45% dmg taken, +12 IP") + "</small></button>" +
+          (isMonsterTurn ? "" : '<button class="cmd-btn is-kit-btn" data-cmd="item">' + cmdIcon("item") + '<span class="kbd">6</span><strong>Field-Kit</strong><small>' + (kitEntries.length ? kitEntries.length + " items · " + kitUsable + " ready" : "no items in bag") + "</small></button>") +
           catchBtnHtml +
           '<button class="cmd-btn is-flee-btn" data-cmd="flee"' + (fleeCheck.allowed ? "" : " disabled") + '>' + cmdIcon("flee") + '<span class="kbd">5</span><strong>FLEE</strong><small>' + (fleeCheck.allowed ? "Instantly escape back to map" : escapeHtml(fleeCheck.reason || "Cannot flee")) + "</small></button>" +
         "</div>";
@@ -813,6 +830,38 @@
       ipHtml += '</div><div class="sub-actions"><button class="link-btn" data-back="1">Back [Esc]</button></div>';
       this.els.commandBody.innerHTML = ipHtml;
       this._bindSkillButtons();
+    } else if (this.menuMode === "item") {
+      // E52 (F-04 · D182–D183): the Field-Kit — battle-only bag items, one per hero turn.
+      this.els.commandTitle.textContent = active.name + " — Field-Kit";
+      var kitList = engine.getFieldKitEntries(active);
+      var kHtml = '<div class="skill-list">';
+      if (kitList.length === 0) {
+        kHtml += '<div class="empty-hint">No Field-Kit items in the bag — Maren the Provisioner in Elcid sells Antidote, Smelling Salts, Brass Lamp Oil and Foundry ordnance.</div>';
+      } else {
+        kitList.forEach(function (entry) {
+          kHtml +=
+            '<button class="skill-row kit-row" data-item-id="' + entry.id + '"' + (entry.usable ? "" : " disabled") + ">" +
+              '<div class="skill-main">' +
+                '<span class="el-chip" style="color:' + (entry.item.color || "#e2e8f0") + ';background:#1e293b">' + escapeHtml(itemScopeLabel(entry.item)) + "</span>" +
+                '<span class="skill-name">' + escapeHtml(entry.item.name) + "</span>" +
+                '<span class="skill-scope">x' + entry.qty + "</span>" +
+              "</div>" +
+              '<div class="skill-sub">' + escapeHtml(entry.item.description) + "</div>" +
+              '<span class="skill-cost">' + (entry.usable ? "Use" : "No target") + "</span>" +
+            "</button>";
+        });
+      }
+      kHtml += '</div><div class="sub-actions"><button class="link-btn" data-back="1">Back [Esc]</button></div>';
+      this.els.commandBody.innerHTML = kHtml;
+      this.els.commandBody.querySelectorAll("[data-item-id]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          self._selectFieldKitItem(btn.getAttribute("data-item-id"));
+        });
+      });
+      var kitBack = this.els.commandBody.querySelector("[data-back]");
+      if (kitBack) {
+        kitBack.addEventListener("click", function () { self._cancelSubmenu(); });
+      }
     } else if (this.menuMode === "target" && this.pendingAction) {
       var pa = this.pendingAction;
       var targetUnit = engine.getUnit(pa.candidates[pa.selectedIndex]);
@@ -934,6 +983,12 @@
       this._renderCommandPanel(engine);
       return;
     }
+    if (cmd === "item") {
+      // E52 (F-04): the Field-Kit submenu.
+      this.menuMode = "item";
+      this._renderCommandPanel(engine);
+      return;
+    }
     if (cmd === "attack") {
       var enemies = engine.getAliveBySide("enemy").map(function (u) { return u.id; });
       if (enemies.length === 0) return;
@@ -1021,6 +1076,43 @@
     this._renderBattlePartyStrip(engine);
   };
 
+  // E52 (F-04 · M-01) — a Field-Kit item picked in the submenu: an enemy-wide charge fires
+  // at once, everything else opens the target picker over its legal candidates (a fallen
+  // ally for Tether Pull, a poisoned / stunned ally for a cure, a foe for a cartridge).
+  BattleUI.prototype._selectFieldKitItem = function (itemId) {
+    var engine = this.app.engine;
+    var def = RPG.Data.ITEMS && RPG.Data.ITEMS[itemId];
+    if (!engine || !def || !def.fieldKit) return;
+    if (def.targetType === "enemy_all") {
+      this.app.submitPlayerAction({ type: "item", itemId: itemId });
+      return;
+    }
+    var side = def.targetType === "enemy_single" ? "enemy" : "hero";
+    var candidates = side === "enemy"
+      ? engine.getAliveBySide("enemy").map(function (u) { return u.id; })
+      : engine.getHeroes().filter(function (u) {
+          if (def.revivePct) return !u.alive;
+          if (!u.alive) return false;
+          return def.cures ? !!u.statuses[def.cures] : true;
+        }).map(function (u) { return u.id; });
+    if (candidates.length === 0) return;
+
+    this.menuMode = "target";
+    this.pendingAction = {
+      type: "item",
+      itemId: itemId,
+      label: def.name,
+      element: null,
+      targetSide: side,
+      allowKo: !!def.revivePct,
+      candidates: candidates,
+      selectedIndex: 0
+    };
+    this._syncTargetHighlight();
+    this._renderCommandPanel(engine);
+    this._renderBattlePartyStrip(engine);
+  };
+
   BattleUI.prototype._syncTargetHighlight = function () {
     if (!this.pendingAction) {
       this.app.battleRenderer.setTargetState([], []);
@@ -1035,6 +1127,7 @@
     var targetId = this.pendingAction.candidates[this.pendingAction.selectedIndex];
     var payload = { type: this.pendingAction.type, targetId: targetId };
     if (this.pendingAction.skillId) payload.skillId = this.pendingAction.skillId;
+    if (this.pendingAction.itemId) payload.itemId = this.pendingAction.itemId;
     this.pendingAction = null;
     this.menuMode = "root";
     this.app.battleRenderer.setTargetState([], []);
@@ -1102,6 +1195,7 @@
       else if (e.key === "3") { e.preventDefault(); this._selectRootCommand("ip"); }
       else if (e.key === "4") { e.preventDefault(); this._selectRootCommand("defend"); }
       else if (e.key === "5") { e.preventDefault(); this._selectRootCommand("flee"); }
+      else if (e.key === "6") { e.preventDefault(); this._selectRootCommand("item"); }
       else if (e.key === "c" || e.key === "C") { e.preventDefault(); this._selectRootCommand("catch"); }
     } else if (this.menuMode === "target" && this.pendingAction) {
       var len = this.pendingAction.candidates.length;
@@ -1715,7 +1809,7 @@
             "</div>" +
             (canUse
               ? '<button class="secondary-btn" data-use-item="' + entry.item.id + '">Use on Party</button>'
-              : '<span class="roster-sub">' + (inCombat ? "Out of battle only" : entry.item.category) + "</span>") +
+              : '<span class="roster-sub">' + (inCombat ? "Out of battle only" : (entry.item.fieldKit ? "In battle — Field-Kit" : entry.item.category)) + "</span>") +
           "</div>";
       });
       html += "</div>";

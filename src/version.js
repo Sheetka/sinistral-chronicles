@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 2,
+    patch: 3,
     stage: "alpha",
     build: "001",
-    codename: "Forge a Hero",
-    tag: "v0.8.2-alpha.001",
-    label: "v0.8.2-alpha.001 (Alpha)"
+    codename: "Tether & Campfire",
+    tag: "v0.8.3-alpha.001",
+    label: "v0.8.3-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
