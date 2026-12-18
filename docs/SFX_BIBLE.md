@@ -141,6 +141,15 @@ when the engine gains its recipe.
 | Duration | the sheet's duration, **±10 %**; transient at 0 ms, no tail past the end |
 | BGM loops (M1–M3, §12) | `assets/audio/bgm/<key>.ogg` — stereo Ogg Vorbis 128–160 kbps, 60–105 s (the victory bed 24 s), **seamless loop** (no fade-out), −14 … −16 LUFS (§12.5) |
 
+**Mastering note — loudness on very short clips (SFX master, 2026-12-18).** The `loudnorm`
+meter works in 400 ms blocks, so a clip shorter than **0.45 s** cannot be read for LUFS
+(its reading flips between `-inf` and a bogus low number). Those files are
+**peak-normalised to their true-peak target** instead and the −9 … −11 LUFS band applies to
+every clip the meter can read. Trim rule: the transient is anchored at 0 ms at the −20 dB
+onset (`t10 − 5 ms`), or — when the take's peak lands later than the target duration
+permits — 30 ms before the peak. File sizes come out at 5–18 KB for the 0.06–1.02 s takes,
+under the size guidance above; bitrate and duration are the controlling specs there.
+
 ### 0.9 Soundbox / audio.cpp verified production standards (Part 7 inbox, `[APPROVED]`)
 
 - **Always route through the Soundbox HTTP API** (`http://127.0.0.1:17494/api/render` or `/api/generate`) rather than invoking `audiocpp_cli.exe` with guessed parameters, so model defaults and `max_cfg` guards are enforced.
