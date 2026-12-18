@@ -3338,9 +3338,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 67,
-      "E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: index.html carries 67 <script src> tags (65 game scripts incl. the 11 render3d modules — sceneWorld.js + world3d.js + world3dRenderer.js joined at L4 layer B —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 68, "E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: 67 script tags + styles.css = 68 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 68,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: index.html carries 68 <script src> tags (66 game scripts incl. the 12 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 69, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68: 68 script tags + styles.css = 69 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -6544,7 +6544,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 68, "E54 + E68 + E35-L4 layer B: ?v= is 68 (idleSync.js + sceneWorld.js + world3d.js + world3dRenderer.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 69, "E54 + E68 + E69 + E35-L4 layer B: ?v= is 69 (idleSync.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -7161,7 +7161,195 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 67 script tags / 68 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand -> 31 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
+    // G8. E69 "Grounded Stone" pass 1 (D221–D227) — the merged water mesh + sea
+    // apron (waterMesh.js), the cool ambient + 4-band fog + luma-split grade
+    // (world3d.js POLISH, opt-in behind world3dRenderer's WORLD_POLISH flag),
+    // the bridge_span Blender mesh (D226) and the pixel-snapped camera target
+    // (projection.worldPerPx / snapTarget). Pure + headless: waterMesh.js and
+    // projection.js carry no THREE.
+    var sb8 = createSandbox();
+    ["src/version.js", "src/render3d/palette.js", "src/render3d/projection.js",
+      "src/render3d/sceneWorld.js", "src/render3d/waterMesh.js", "src/render3d/world3d.js",
+      "src/data/worldMaps.js"].forEach(function (f) { loadScript(sb8, f); });
+    var R8 = sb8.RPG.Render3D, WM8 = R8.WaterMesh, SW8 = R8.SceneWorld, W8 = R8.World3D, Pj8 = R8.Projection, Pal8 = R8.Palette;
+    assert.ok(WM8 && W8 && Pj8 && SW8, "E69: WaterMesh · World3D · Projection · SceneWorld must load headless");
+    var map8 = sb8.RPG.Data.OVERWORLD_MAP;
+    var d8 = SW8.build(map8);
+    var sf8 = WM8.shoreField(d8), wm8 = WM8.waterMesh(d8), ap8 = WM8.apronMesh(d8);
+    // --- D222 · the merged water mesh + the per-corner shore field -----------
+    assert.strictEqual(sf8.tiles, 387, "E69/D222: the shore field covers the 387 `~` tiles of the overworld");
+    assert.ok(sf8.max >= WM8.SHORE_DEEP, "E69/D222: the shore field reaches the open sea (max >= SHORE_DEEP " + WM8.SHORE_DEEP + ", got " + sf8.max + ")");
+    assert.strictEqual(wm8.tileCount, 387, "E69/D222: the merged water mesh covers every water tile");
+    assert.strictEqual(wm8.verts, wm8.tileCount * 4, "E69/D222: one quad (4 verts) per water tile");
+    assert.strictEqual(wm8.tris, wm8.tileCount * 2, "E69/D222: one quad (2 tris) per water tile");
+    assert.strictEqual(wm8.positions.length, wm8.verts * 3, "E69/D222: one position per vertex");
+    assert.strictEqual(wm8.shores.length, wm8.verts, "E69/D222: one aShore attribute per vertex");
+    assert.strictEqual(wm8.index.length, wm8.tris * 3, "E69/D222: 3 indices per triangle");
+    assert.strictEqual(wm8.shoreDeep, 4, "E69/D222: aShore reaches 1 four tiles out from the shore (SHORE_DEEP 4)");
+    var sMin8 = 1, sMax8 = 0, sBad8 = 0;
+    for (var si8 = 0; si8 < wm8.shores.length; si8++) {
+      var sv8 = wm8.shores[si8];
+      if (!(sv8 >= 0 && sv8 <= 1)) sBad8++;
+      if (sv8 < sMin8) sMin8 = sv8;
+      if (sv8 > sMax8) sMax8 = sv8;
+    }
+    assert.strictEqual(sBad8, 0, "E69/D222: every aShore value stays inside 0..1");
+    assert.strictEqual(sMin8, 0, "E69/D222: a corner that touches land carries aShore 0 (the shore tint + foam line)");
+    assert.strictEqual(sMax8, 1, "E69/D222: open-sea corners carry aShore 1 (waterDeep)");
+    assert.ok(Math.abs(wm8.positions[1] - SW8.STEP.WATER) < 1e-6, "E69/D222: the water mesh sits at the tile's own height (STEP.WATER " + SW8.STEP.WATER + "), got " + wm8.positions[1]);
+    // --- D210 · the 4 sea bands merged into one vertex-coloured apron ---------
+    assert.strictEqual(ap8.bands, 4, "E69/D210: the merged apron keeps the 4 sea bands");
+    assert.strictEqual(ap8.tris, 8, "E69/D210: 4 bands = 8 tris in ONE merged geometry");
+    assert.strictEqual(ap8.colors.length, ap8.verts * 3, "E69/D210: one RGB colour per apron vertex");
+    assert.ok(ap8.colors.every(function (c) { return c >= 0 && c <= 1; }), "E69/D210: apron colours are 0..1 floats (vertexColors)");
+    // --- D222 · the new water ramp --------------------------------------------
+    function lum8(hex) {
+      var c = Pal8.parse(hex);
+      return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+    }
+    assert.ok(Pal8.COLORS.waterShore && Pal8.COLORS.foam, "E69/D222: the palette gains waterShore + foam");
+    assert.ok(lum8(Pal8.COLORS.waterShore) > lum8(Pal8.COLORS.water) && lum8(Pal8.COLORS.water) > lum8(Pal8.COLORS.waterDeep),
+      "E69/D222: the depth ramp runs waterShore > water > waterDeep in luma");
+    assert.ok(lum8(Pal8.COLORS.foam) > lum8(Pal8.COLORS.waterShore), "E69/D222: the foam rim is the lightest water tone");
+    // --- D225 / D227 · the polish block + its opt-in merge ---------------------
+    var P8 = W8.POLISH;
+    assert.ok(P8 && P8.water && P8.apron && P8.bridges, "E69: the POLISH block carries the water · apron · bridges switches");
+    assert.strictEqual(P8.ambientColor, "shadowIndigo", "E69/D225: the polish ambient is the cool shadowIndigo tone");
+    assert.strictEqual(P8.ambientIntensity, 0.34, "E69/D225: the cool ambient sits at 0.34");
+    assert.strictEqual(P8.grade.amount, 1, "E69/D227: the luma-split grade is on at amount 1");
+    assert.strictEqual(P8.grade.shadow.join(","), "0.84,0.9,1.12", "E69/D227: the grade's shadow multiplier pushes toward indigo");
+    assert.strictEqual(P8.grade.hi, "parchment", "E69/D227: the top 5 % of luma lifts toward parchment");
+    assert.strictEqual(P8.fog.amt.length, 4, "E69/D227: the distance haze has 4 bands");
+    assert.ok(P8.fog.edges.length === 4 && P8.fog.edges[0] < P8.fog.edges[3], "E69/D227: the 4 haze edges step outward");
+    assert.ok(P8.foamWidth === 0.09 && P8.foamDither === 0.05 && P8.ripple === 0.18,
+      "E69/D222: the foam rim (0.09 u, dithered 0.05) + the ripple depth (0.18) are in the polish block");
+    assert.strictEqual(W8.polishOf({}), null, "E69: buildScene takes the shipped look when no polish flag is passed");
+    assert.strictEqual(W8.polishOf({ polish: false }), null, "E69: polish: false keeps the shipped look");
+    assert.strictEqual(W8.polishOf({ polish: true }), P8, "E69: polish: true is the full Grounded Stone block");
+    var pm8 = W8.polishOf({ polish: { grade: { amount: 0 } } });
+    assert.ok(pm8.water === true && pm8.grade.amount === 0 && pm8.grade.hi === "parchment",
+      "E69: a partial polish object merges over the block (grade.amount 0, the rest of grade kept)");
+    var pf8 = W8.polishOf({ polish: { fog: { amt: [0, 0, 0, 0] } } });
+    assert.ok(pf8.fog.amt.join(",") === "0,0,0,0" && pf8.fog.color === "haze" && pf8.fog.dither === 2.5,
+      "E69: a partial fog override keeps the block's other fog keys");
+    // --- D226 · the bridge spans: 1 mesh per `=` tile, turned to the walk axis -
+    assert.strictEqual(d8.props.filter(function (p) { return p.kind === "bridge"; }).length, 0,
+      "E69/D226: the shipped build (no bridges flag) keeps the placeholder bridge boxes — no bridge props");
+    var d8b = SW8.build(map8, { bridges: true });
+    var br8 = d8b.props.filter(function (p) { return p.kind === "bridge"; });
+    assert.strictEqual(br8.length, 10, "E69/D226: every `=` tile of the overworld becomes a bridge prop (10), got " + br8.length);
+    assert.ok(br8.every(function (b) { return b.model === "bridge_span" && b.meshScale === 1 && b.size === 1 && b.height === 0.40 && b.color === "bridge"; }),
+      "E69/D226: every bridge prop carries model bridge_span, size 1, height 0.40, color bridge, meshScale 1");
+    var brEW8 = br8.filter(function (b) { return b.ty === 10; }), brNS8 = br8.filter(function (b) { return b.ty !== 10; });
+    assert.strictEqual(brEW8.length, 4, "E69/D226: the east causeway (row 10, cols 24-27) is 4 spans");
+    assert.ok(brEW8.every(function (b) { return Math.abs(b.rotY - Math.PI / 2) < 1e-9; }),
+      "E69/D226: a span with water north / south turns π/2 (the rails follow the east-west walk)");
+    assert.strictEqual(brNS8.length, 6, "E69/D226: the stone bridge south of the Elcid road + the two north spans are 6 spans");
+    assert.ok(brNS8.every(function (b) { return b.rotY === 0; }),
+      "E69/D226: a span with water east / west keeps rotY 0 (the rails follow the north-south walk)");
+    assert.ok(d8b.props.filter(function (p) { return p.model; }).length ===
+      d8.props.filter(function (p) { return p.model; }).length + 10,
+      "E69/D226: the bridges flag adds only the 10 bridge model props — no other prop moves");
+    assert.ok(W8.PROP_BLOB.bridge > 0, "E69/D226: the bridge prop carries a blob shadow radius");
+    assert.ok(W8.PROP_TINT_KEYS.stone === "stone" && W8.PROP_TINT_KEYS.stone_dark === "stoneDark" && W8.PROP_TINT_KEYS.wood === "timberBridge",
+      "E69/D226: the bridge_span slots (stone · stone_dark · wood) resolve to stone · stoneDark · timberBridge");
+    // the mesh itself: Blender script -> .glb -> embedded .js (D140 / D125)
+    var conv8 = require(path.join(rootDir, "scripts", "convert-3d-model.js"));
+    var bpy8 = path.join(rootDir, "scripts", "blender", "bridge_span.py");
+    var bglb8 = path.join(rootDir, "assets", "models", "bridge_span.glb");
+    var bjs8 = path.join(rootDir, "assets", "models", "bridge_span.js");
+    assert.ok(fs.existsSync(bpy8) && fs.existsSync(bglb8) && fs.existsSync(bjs8),
+      "E69/D140: scripts/blender/bridge_span.py + assets/models/bridge_span.glb + .js must ship");
+    var bpySrc8 = fs.readFileSync(bpy8, "utf8");
+    ["stone", "stone_dark", "wood"].forEach(function (s) {
+      assert.ok(bpySrc8.indexOf('"' + s + '"') !== -1, "bridge_span.py must declare the tint slot " + s);
+    });
+    var bbuf8 = fs.readFileSync(bglb8);
+    assert.strictEqual(bbuf8.readUInt32LE(0), 0x46546c67, "bridge_span.glb must start with the glTF magic");
+    var bstats8 = conv8.readStats(conv8.glbJson(bbuf8));
+    assert.ok(bstats8.tris > 0 && bstats8.tris <= 400, "bridge_span.glb must stay inside its 400-tri budget, got " + bstats8.tris);
+    assert.strictEqual(bstats8.joints, 0, "bridge_span.glb is a static prop — no skin");
+    assert.strictEqual(bstats8.clips.length, 0, "bridge_span.glb carries no animation clips");
+    assert.strictEqual(bstats8.materials.slice().sort().join(","), "stone,stone_dark,wood",
+      "bridge_span.glb materials must be the tint slots stone / stone_dark / wood, got " + bstats8.materials.join(","));
+    assert.ok(conv8.convert(bglb8, { check: true }).upToDate,
+      "assets/models/bridge_span.js is STALE — rerun node scripts/convert-3d-model.js assets/models/bridge_span.glb");
+    var sb8m = createSandbox();
+    ["src/version.js", "src/render3d/modelRegistry.js", "assets/models/bridge_span.js"].forEach(function (f) { loadScript(sb8m, f); });
+    var info8 = sb8m.RPG.Render3D.ModelRegistry.info("bridge_span");
+    assert.ok(info8 && info8.tris === bstats8.tris && info8.clips.length === 0,
+      "ModelRegistry: bridge_span.js must self-register headless with its tri count (no clips)");
+    assert.strictEqual(info8.materials.slice().sort().join(","), "stone,stone_dark,wood",
+      "ModelRegistry: bridge_span registers its tint slots");
+    var html8 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.strictEqual(html8.indexOf("assets/models/bridge_span.js"), -1,
+      "bridge_span.js must NOT be an index.html <script> tag (D125 — the registry injects it on first need)");
+    assert.ok(html8.indexOf("src/render3d/waterMesh.js") !== -1 &&
+      html8.indexOf("src/render3d/sceneWorld.js") < html8.indexOf("src/render3d/waterMesh.js") &&
+      html8.indexOf("src/render3d/waterMesh.js") < html8.indexOf("src/render3d/world3d.js"),
+      "index.html must load waterMesh.js between sceneWorld.js and world3d.js (pure, no THREE)");
+    // --- D227 · the pixel-snapped camera target ------------------------------
+    var cam8 = Pj8.CAMERAS.worldDiorama;
+    var upp8 = Pj8.worldPerPx(cam8);
+    assert.ok(Math.abs(upp8 - 0.0303) < 0.0002, "E69/D227: one logical STAGE px is ~0.0303 u at the target plane, got " + upp8);
+    assert.ok(Pj8.worldPerPx(cam8, Pj8.BUFFER) > upp8, "E69/D227: the half-res BUFFER doubles the world size of a pixel");
+    var bs8 = Pj8.basis(cam8);
+    function dot8(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+    var tp8 = [1.234, 0.5, -2.71];
+    var ts8 = Pj8.snapTarget(tp8, cam8);
+    assert.ok(Math.abs(dot8(ts8, bs8.right) / upp8 - Math.round(dot8(ts8, bs8.right) / upp8)) < 1e-6,
+      "E69/D227: the snapped target sits on a whole pixel in camera-right space");
+    assert.ok(Math.abs(dot8(ts8, bs8.up) / upp8 - Math.round(dot8(ts8, bs8.up) / upp8)) < 1e-6,
+      "E69/D227: the snapped target sits on a whole pixel in camera-up space");
+    assert.ok(Math.abs(dot8(ts8, bs8.forward) - dot8(tp8, bs8.forward)) < 1e-6,
+      "E69/D227: snapping leaves the camera distance untouched (forward component unchanged)");
+    var ts8b = Pj8.snapTarget(ts8, cam8);
+    assert.ok(Math.abs(ts8b[0] - ts8[0]) < 1e-9 && Math.abs(ts8b[1] - ts8[1]) < 1e-9 && Math.abs(ts8b[2] - ts8[2]) < 1e-9,
+      "E69/D227: snapTarget is idempotent — a snapped target never moves again");
+    // --- the wiring: every polish branch behind the one flag -------------------
+    var w38 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    ["if (polish && polish.water && t.kind === \"water\") return;",
+      "if (polish && polish.water && WMr && WMr.waterMesh) {",
+      "var wm = WMr.waterMesh(desc);",
+      "if (polish && polish.apron && WMr && WMr.apronMesh) {",
+      "var ap = WMr.apronMesh(desc);",
+      "Mat.makeFogUniforms(polish.fog)",
+      "if (fogU) Mat.fogWater(waterMat, fogU);",
+      "if (fogU) Mat.applyFog(scene, fogU);",
+      "rigOpts.ambientColor = Pal.COLORS[polish.ambientColor] || polish.ambientColor;",
+      "grade: polish ? polish.grade : null,",
+      "if (s.grade) res.grade = s.grade;"].forEach(function (needle) {
+      assert.ok(w38.indexOf(needle) !== -1, "E69/D221: world3d.js must carry the gated line: " + needle);
+    });
+    var mat8 = fs.readFileSync(path.join(rootDir, "src", "render3d", "materials.js"), "utf8");
+    ["function makeWaterMaterial(", "function makeFogUniforms(", "uniform float uGradeAmt;",
+      "uniform vec3 uGradeShadow;", "uniform vec3 uGradeHi;",
+      "o.ambientIntensity === undefined ? 0.24 : o.ambientIntensity",
+      "GRADE_SHADOW"].forEach(function (needle) {
+      assert.ok(mat8.indexOf(needle) !== -1, "E69: materials.js must carry: " + needle);
+    });
+    var w3r8 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(/var WORLD_POLISH = (true|false);/.test(w3r8), "E69/D221: world3dRenderer.js carries ONE WORLD_POLISH switch");
+    assert.ok(w3r8.indexOf("bridges: WORLD_POLISH") !== -1 && w3r8.indexOf("polish: WORLD_POLISH") !== -1 &&
+      w3r8.indexOf("if (WORLD_POLISH) oo.grade = W3.POLISH.grade;") !== -1 &&
+      w3r8.indexOf("if (WORLD_POLISH) tgt = Pj.snapTarget(tgt, preset);") !== -1,
+      "E69/D221: the renderer passes WORLD_POLISH to the scene build, the bridges, the grade and the camera snap");
+    assert.ok(w3r8.indexOf("var WORLD_POLISH = false;") !== -1 || w3r8.indexOf("var WORLD_POLISH = true;") !== -1,
+      "E69/D221: WORLD_POLISH is a plain boolean literal (the one line that turns the pass on)");
+    // --- the D89 style sheet page ---------------------------------------------
+    var ep8 = fs.readFileSync(path.join(rootDir, "docs", "samples", "e69-world-polish.html"), "utf8");
+    assert.ok(ep8.indexOf("src/render3d/waterMesh.js") !== -1 && ep8.indexOf("assets/models/bridge_span.js") !== -1,
+      "E69/D89: the style sheet page must load waterMesh.js and the bridge_span mesh");
+    assert.ok(ep8.indexOf("W3.buildScene") !== -1 && ep8.indexOf("polish:") !== -1 && ep8.indexOf("waterSpots(") !== -1,
+      "E69/D89: the style sheet page must render through the real world3d buildScene with and without the polish flag");
+    assert.ok(ep8.indexOf("spike only") !== -1 && ep8.indexOf("style-sheet page (D89)") !== -1,
+      "E69/D89: the style sheet page keeps the spike note");
+    assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e69-world-polish.html") !== -1,
+      "E69: scripts/validate-art.js must check the E69 style sheet page");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 68 script tags / 69 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand -> 31 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified.");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

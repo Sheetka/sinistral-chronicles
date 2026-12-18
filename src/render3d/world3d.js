@@ -68,7 +68,30 @@
     return t;
   }
   // the blob-shadow radius per prop kind, at meshScale 1 (D138)
-  var PROP_BLOB = Object.freeze({ canopy: 0.52, boulder: 0.34, pillar: 0.30, gate: 0.80, rift: 0.62 });
+  var PROP_BLOB = Object.freeze({ canopy: 0.52, boulder: 0.34, pillar: 0.30, gate: 0.80, rift: 0.62, bridge: 0.30 });
+
+  // E69 "Grounded Stone" — the polish block (D221–D227). One opt-in flag on
+  // buildScene: `polish: true` (or an object of overrides). Until the ship turns
+  // it on, every branch below is skipped and the scene is the shipped D161 look.
+  var POLISH = Object.freeze({
+    water: true,          // D222: merged water mesh + shader (shore tint · ripple · foam)
+    apron: true,          // D210: the 4 sea bands merged into one vertex-coloured draw
+    bridges: true,        // D226: bridge props are Blender spans
+    ambientColor: "shadowIndigo", ambientIntensity: 0.34,   // D225/D227: cool ambient
+    fog: { color: "haze", amt: [0.30, 0.50, 0.66, 0.80], edges: [24, 28.5, 32.5, 36.5], dither: 2.5, height: 8 },
+    grade: { amount: 1, shadow: [0.84, 0.90, 1.12], hi: "parchment" },   // D227: luma-split grade
+    ripple: 0.18, foamWidth: 0.09, foamAmt: 0.55, foamDither: 0.05
+  });
+  function polishOf(o) {
+    if (!o.polish) return null;
+    if (o.polish === true) return POLISH;
+    var p = {}, k;
+    for (k in POLISH) p[k] = POLISH[k];
+    for (k in o.polish) p[k] = o.polish[k];
+    if (o.polish.fog) { p.fog = {}; for (k in POLISH.fog) p.fog[k] = POLISH.fog[k]; for (k in o.polish.fog) p.fog[k] = o.polish.fog[k]; }
+    if (o.polish.grade) { p.grade = {}; for (k in POLISH.grade) p.grade[k] = POLISH.grade[k]; for (k in o.polish.grade) p.grade[k] = o.polish.grade[k]; }
+    return p;
+  }
 
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
@@ -136,6 +159,9 @@
     if (s.tilt !== false) {
       res.tiltShift = s.tiltShift || { top: TILT.top, bottom: TILT.bottom, radius: TILT.radius };
     }
+    // E69 (D227): the optional luma-split grade — only forwarded when the caller
+    // passes one (the shipped renderer passes none → uGradeAmt 0)
+    if (s.grade) res.grade = s.grade;
     return res;
   }
   // the camera's up axis projected on the ground (screen-up for a floor unit)
@@ -210,6 +236,8 @@
       throw new Error("render3d modules missing (palette · projection · materials · billboards · units · sceneWorld)");
     }
     var o = opts || {};
+    var polish = polishOf(o), WMr = RPG.Render3D.WaterMesh;
+    var fogU = polish ? Mat.makeFogUniforms(polish.fog) : null;
     var preset = o.preset || lens(PITCH_DEG, o.lens);
     var width = o.width || Pj.STAGE.width, height = o.height || Pj.STAGE.height;
     var scene = new T.Scene();
@@ -228,20 +256,29 @@
       return mats[hex];
     }
 
-    // the 3-light rig (D143): the key stays screen-top-left whatever the yaw (D145)
-    scene.add(Mat.makeLightRig({
+    // the 3-light rig (D143): the key stays screen-top-left whatever the yaw (D145).
+    // E69 (D227): the world's polish passes a cool shadowIndigo ambient at 0.34;
+    // the battle rig passes nothing → the D143 default, untouched.
+    var rigOpts = {
       target: preset.target, extent: o.extent || 18,
       shadowMapSize: o.shadowMapSize || 2048,
       yawDeg: preset.yawDeg - LIGHT_BASE_YAW
-    }));
+    };
+    if (polish) {
+      rigOpts.ambientColor = Pal.COLORS[polish.ambientColor] || polish.ambientColor;
+      rigOpts.ambientIntensity = polish.ambientIntensity;
+    }
+    scene.add(Mat.makeLightRig(rigOpts));
 
     // 1) the ground — one shared unit box per tile, a column from baseY to the
-    // tile's own height (D161: water sunk, plateaus stepped, cliffs get a face)
+    // tile's own height (D161: water sunk, plateaus stepped, cliffs get a face).
+    // E69 (D222): a polished scene leaves the `~` tiles to the merged water mesh.
     var ground = new T.Group();
     ground.name = "Ground";
     var box = new T.BoxGeometry(1, 1, 1);
     var baseY = desc.baseY === undefined ? SW.BASE_Y : desc.baseY;
     desc.tiles.forEach(function (t) {
+      if (polish && polish.water && t.kind === "water") return;
       var span = Math.max(0.01, t.height - baseY);
       var m = new T.Mesh(box, surf(t.color));
       m.scale.set(1, span, 1);
@@ -252,23 +289,62 @@
     });
     scene.add(ground);
 
+    // 1a) E69 (D222): the merged water mesh — ONE mesh for every `~` tile with a
+    // per-vertex aShore attribute; the shader does the depth tint, the 3-tone
+    // ripple and the foam rim (Materials.makeWaterMaterial)
+    var waterMat = null;
+    if (polish && polish.water && WMr && WMr.waterMesh) {
+      var wm = WMr.waterMesh(desc);
+      if (wm.tileCount) {
+        var wg = new T.BufferGeometry();
+        wg.setAttribute("position", new T.BufferAttribute(wm.positions, 3));
+        wg.setAttribute("aShore", new T.BufferAttribute(wm.shores, 1));
+        wg.setIndex(new T.BufferAttribute(wm.index, 1));
+        waterMat = Mat.makeWaterMaterial({
+          ripple: polish.ripple, foamWidth: polish.foamWidth,
+          foamAmt: polish.foamAmt, foamDither: polish.foamDither
+        });
+        if (fogU) Mat.fogWater(waterMat, fogU);
+        var wmesh = new T.Mesh(wg, waterMat);
+        wmesh.name = "Water";
+        wmesh.userData.polish = "water";
+        scene.add(wmesh);
+      }
+    }
+
     // 1b) the open sea (D210) — the apron under and around the island: walking to the
     // map edge, or the pulled-back lens, shows ocean / fog, never the void. Unlit
     // palette bands step hazier outward; the ink pass only inks the shore line (a
-    // flat plane has no depth second-difference).
+    // flat plane has no depth second-difference). E69: the same 4 bands merged into
+    // one vertex-coloured mesh (one draw call instead of four).
     var sea = new T.Group();
     sea.name = "Sea";
-    SW.seaBands(desc).forEach(function (b) {
-      var plane = new T.Mesh(
-        new T.PlaneGeometry(b.size, b.size),
-        new T.MeshBasicMaterial({ color: b.color })
-      );
-      plane.rotation.x = -Math.PI / 2;
-      plane.position.set(0, b.y, 0);
-      plane.userData.noInk = true;
-      plane.userData.seaBand = b.band;
-      sea.add(plane);
-    });
+    if (polish && polish.apron && WMr && WMr.apronMesh) {
+      var ap = WMr.apronMesh(desc);
+      if (ap.bands) {
+        var ag = new T.BufferGeometry();
+        ag.setAttribute("position", new T.BufferAttribute(ap.positions, 3));
+        ag.setAttribute("color", new T.BufferAttribute(ap.colors, 3));
+        ag.setIndex(new T.BufferAttribute(ap.index, 1));
+        var apron = new T.Mesh(ag, new T.MeshBasicMaterial({ vertexColors: true }));
+        apron.name = "SeaApron";
+        apron.userData.noInk = true;
+        apron.userData.seaBand = "merged";
+        sea.add(apron);
+      }
+    } else {
+      SW.seaBands(desc).forEach(function (b) {
+        var plane = new T.Mesh(
+          new T.PlaneGeometry(b.size, b.size),
+          new T.MeshBasicMaterial({ color: b.color })
+        );
+        plane.rotation.x = -Math.PI / 2;
+        plane.position.set(0, b.y, 0);
+        plane.userData.noInk = true;
+        plane.userData.seaBand = b.band;
+        sea.add(plane);
+      });
+    }
     scene.add(sea);
 
     // 2) the props — PNG cutouts (D129 / D139) + their blob (D138), and the
@@ -306,6 +382,7 @@
     function modelPlaceholder(p) {
       if (p.kind === "gate") { mountCutout(p); return; }
       if (p.kind === "rift") return;
+      if (p.kind === "bridge") return;   // E69: the tile's own ground box stays the look
       var fallback = p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone;
       placeholder(p, p.size, p.height, p.size, Pal.COLORS[p.color] || fallback);
     }
@@ -322,6 +399,10 @@
         // the cutout; the shipped PNG stays its D129 fallback (and its icon, D218)
         if (p.kind === "gate" && p.model && MR) modelProps.push(p);
         else mountCutout(p);
+      } else if (p.kind === "bridge") {
+        // E69 (D226): the bridge span — a Blender mesh only; a tile whose model
+        // did not load keeps the D161 look (its own ground box, no extra prop)
+        if (p.model && MR) modelProps.push(p);
       } else if (p.kind === "canopy" || p.kind === "tuft" || p.kind === "boulder" || p.kind === "pillar") {
         if (p.model && MR) modelProps.push(p);   // a Blender mesh — mounted below
         else placeholder(p, p.size, p.height, p.size,
@@ -422,13 +503,19 @@
         hero.play(hs.clip || "walk", { at: hs.at || 0 });
         scene.add(hero.root);
       }
+      // E69 (D227): one fog pass over everything now in the scene — the toon
+      // materials of the ground, the prop meshes and the hero turn hazy toward
+      // the horizon; the water material already shares the same slots.
+      if (fogU) Mat.applyFog(scene, fogU);
       var time = 0;
       return {
         scene: scene, camera: camera, preset: preset, hero: hero, desc: desc, far: far,
+        polish: polish, fog: fogU, grade: polish ? polish.grade : null,
         // the flicker of the 2D pools (worldCanvas.js:2123) + the clip clock
         update: function (dt) {
           time += dt || 0;
           if (hero) hero.update(dt || 0);
+          if (waterMat) waterMat.uniforms.uTime.value = time;
           for (var i = 0; i < pools.length; i++) {
             var flick = 0.92 + Math.sin(time * 7.5 + i * 2.1) * 0.08;
             pools[i].material.opacity = pools[i].userData.baseIntensity * flick;
@@ -444,6 +531,8 @@
     LIGHT_BASE_YAW: LIGHT_BASE_YAW,
     PROP_TINT_KEYS: PROP_TINT_KEYS,
     PROP_BLOB: PROP_BLOB,
+    POLISH: POLISH,
+    polishOf: polishOf,
     propTintFor: propTintFor,
     lens: lens,
     farFor: farFor,

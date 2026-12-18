@@ -1,0 +1,170 @@
+(function (RPG) {
+  RPG.Render3D = RPG.Render3D || {};
+
+  // =========================================================================
+  // RENDER3D · WATER MESH (E69, D222 · D210) — PURE & headless-safe: no
+  // THREE, no DOM. Builds the merged water surface the E69 water shader draws
+  // and the merged sea-apron mesh (D210's four bands → one draw call).
+  //
+  //  - shoreField(desc)   BFS over the `~` tiles: the tile distance to the
+  //      nearest land (0 = touches land, higher = further out to sea). A tile
+  //      outside the grid counts as open sea, so the map's own rim never gets
+  //      a false foam line. Water that no land touches gets SHORE_DEEP.
+  //  - waterMesh(desc)    ONE quad per `~` tile at the tile's own height
+  //      (STEP.WATER, −0.35 u) with a per-vertex `aShore` attribute: 0 at the
+  //      shore corner → 1 out in the open sea (replaces the per-tile depth
+  //      colour pick — the shader does it now, D222).
+  //  - apronMesh(desc)    SceneWorld.seaBands(desc) merged into one
+  //      vertex-coloured geometry (unlit), so the apron is one draw call.
+  //
+  // Outputs are plain typed arrays: { positions, shores, colors, index,
+  // verts, tris, ... } — the thin THREE layer (world3d.js) only wraps them.
+  // =========================================================================
+
+  var WM = RPG.Render3D.WaterMesh = RPG.Render3D.WaterMesh || {};
+
+  var SHORE_DEEP = 4;    // tiles from the shore where aShore reaches 1 (open sea)
+  var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+  function cellsOf(desc) {
+    var m = {};
+    var tiles = desc.tiles || [];
+    for (var i = 0; i < tiles.length; i++) m[tiles[i].tx + "," + tiles[i].ty] = tiles[i];
+    return m;
+  }
+  function inGrid(tx, ty, cols, rows) { return tx >= 0 && ty >= 0 && tx < cols && ty < rows; }
+  function isWater(cells, tx, ty, cols, rows) {
+    if (!inGrid(tx, ty, cols, rows)) return true;   // outside the grid = open sea
+    var t = cells[tx + "," + ty];
+    return !!t && t.kind === "water";
+  }
+  function isLand(cells, tx, ty, cols, rows) {
+    if (!inGrid(tx, ty, cols, rows)) return false;
+    var t = cells[tx + "," + ty];
+    return !!t && t.kind !== "water";
+  }
+
+  // the BFS shore field: { cols, rows, dist: { "tx,ty": n } (water only),
+  // tiles: number of water tiles, max: the deepest distance found }
+  function shoreField(desc) {
+    var cols = desc.cols, rows = desc.rows, cells = cellsOf(desc);
+    var dist = {}, queue = [], max = 0;
+    (desc.tiles || []).forEach(function (t) {
+      if (t.kind !== "water") return;
+      var near = false;
+      for (var d = 0; d < DIRS.length && !near; d++) {
+        if (isLand(cells, t.tx + DIRS[d][0], t.ty + DIRS[d][1], cols, rows)) near = true;
+      }
+      var k = t.tx + "," + t.ty;
+      if (near) { dist[k] = 0; queue.push(t); }
+      else dist[k] = -1;
+    });
+    for (var h = 0; h < queue.length; h++) {
+      var c = queue[h], cd = dist[c.tx + "," + c.ty];
+      for (var j = 0; j < DIRS.length; j++) {
+        var nx = c.tx + DIRS[j][0], ny = c.ty + DIRS[j][1];
+        if (!isWater(cells, nx, ny, cols, rows)) continue;
+        var nk = nx + "," + ny;
+        if (dist[nk] !== -1) continue;
+        dist[nk] = cd + 1;
+        if (cd + 1 > max) max = cd + 1;
+        queue.push({ tx: nx, ty: ny });
+      }
+    }
+    // water no land reaches (a map that is all sea) → deepest, no foam line
+    for (var k in dist) if (dist[k] === -1) dist[k] = SHORE_DEEP;
+    return { cols: cols, rows: rows, dist: dist, tiles: Object.keys(dist).length, max: max };
+  }
+
+  // the corner's shore measure in tiles: the minimum over the (up to) four
+  // tiles that meet at that corner — land = 0, a water tile with BFS distance
+  // d = d + 1. The min is what lets the foam line wrap a shore corner.
+  function cornerMeasure(cells, field, cx, cy) {
+    var m = SHORE_DEEP + 1;
+    for (var dx = -1; dx <= 0; dx++) {
+      for (var dy = -1; dy <= 0; dy++) {
+        var tx = cx + dx, ty = cy + dy;
+        var v;
+        if (isLand(cells, tx, ty, field.cols, field.rows)) v = 0;
+        else {
+          var d = field.dist[tx + "," + ty];
+          v = (d === undefined ? SHORE_DEEP : d) + 1;
+        }
+        if (v < m) m = v;
+      }
+    }
+    return m;
+  }
+
+  // ONE quad per water tile (4 verts, 6 indices), y = the tile's own height,
+  // `aShore` = clamp(corner tiles / SHORE_DEEP, 0, 1)
+  function waterMesh(desc) {
+    var cols = desc.cols, rows = desc.rows, cells = cellsOf(desc);
+    var field = shoreField(desc);
+    var tiles = (desc.tiles || []).filter(function (t) { return t.kind === "water"; });
+    var n = tiles.length;
+    var positions = new Float32Array(n * 12);
+    var shores = new Float32Array(n * 4);
+    var index = n * 4 > 65535 ? new Uint32Array(n * 6) : new Uint16Array(n * 6);
+    for (var i = 0; i < n; i++) {
+      var t = tiles[i], y = t.height;
+      var x0 = t.x - 0.5, x1 = t.x + 0.5, z0 = t.z - 0.5, z1 = t.z + 0.5;
+      var p = i * 12;
+      // a (x0,z0) · b (x1,z0) · c (x1,z1) · d (x0,z1); winding a, d, c / a, c, b = +Y
+      positions[p] = x0; positions[p + 1] = y; positions[p + 2] = z0;
+      positions[p + 3] = x1; positions[p + 4] = y; positions[p + 5] = z0;
+      positions[p + 6] = x1; positions[p + 7] = y; positions[p + 8] = z1;
+      positions[p + 9] = x0; positions[p + 10] = y; positions[p + 11] = z1;
+      var s = i * 4;
+      shores[s] = Math.min(1, cornerMeasure(cells, field, t.tx, t.ty) / SHORE_DEEP);
+      shores[s + 1] = Math.min(1, cornerMeasure(cells, field, t.tx + 1, t.ty) / SHORE_DEEP);
+      shores[s + 2] = Math.min(1, cornerMeasure(cells, field, t.tx + 1, t.ty + 1) / SHORE_DEEP);
+      shores[s + 3] = Math.min(1, cornerMeasure(cells, field, t.tx, t.ty + 1) / SHORE_DEEP);
+      var q = i * 6, v = i * 4;
+      index[q] = v; index[q + 1] = v + 3; index[q + 2] = v + 2;
+      index[q + 3] = v; index[q + 4] = v + 2; index[q + 5] = v + 1;
+    }
+    return {
+      tileCount: n, verts: n * 4, tris: n * 2,
+      positions: positions, shores: shores, index: index,
+      field: field, shoreDeep: SHORE_DEEP
+    };
+  }
+
+  // the D210 sea apron merged: 4 nested squares, one quad each, vertex-coloured
+  // (an unlit MeshBasicMaterial with vertexColors). Needs SceneWorld.seaBands.
+  function apronMesh(desc) {
+    var SW = RPG.Render3D.SceneWorld, Pal = RPG.Render3D.Palette;
+    var bands = SW && SW.seaBands ? SW.seaBands(desc) : [];
+    var n = bands.length;
+    var positions = new Float32Array(n * 12);
+    var colors = new Float32Array(n * 12);
+    var index = new Uint16Array(n * 6);
+    for (var i = 0; i < n; i++) {
+      var b = bands[i], h = b.size * 0.5, y = b.y;
+      var p = i * 12;
+      positions[p] = -h; positions[p + 1] = y; positions[p + 2] = -h;
+      positions[p + 3] = h; positions[p + 4] = y; positions[p + 5] = -h;
+      positions[p + 6] = h; positions[p + 7] = y; positions[p + 8] = h;
+      positions[p + 9] = -h; positions[p + 10] = y; positions[p + 11] = h;
+      var c = Pal.parse(b.color);
+      for (var k = 0; k < 4; k++) {
+        colors[p + k * 3] = c.r / 255;
+        colors[p + k * 3 + 1] = c.g / 255;
+        colors[p + k * 3 + 2] = c.b / 255;
+      }
+      var q = i * 6, v = i * 4;
+      index[q] = v; index[q + 1] = v + 3; index[q + 2] = v + 2;
+      index[q + 3] = v; index[q + 4] = v + 2; index[q + 5] = v + 1;
+    }
+    return {
+      bands: n, verts: n * 4, tris: n * 2,
+      positions: positions, colors: colors, index: index, bandInfo: bands
+    };
+  }
+
+  WM.SHORE_DEEP = SHORE_DEEP;
+  WM.shoreField = shoreField;
+  WM.waterMesh = waterMesh;
+  WM.apronMesh = apronMesh;
+})((window.RPG = window.RPG || {}));

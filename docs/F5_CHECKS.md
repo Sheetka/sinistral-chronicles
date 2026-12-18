@@ -2,6 +2,24 @@
 
 Open `index.html` in the browser and press **F5**. Tick the lines.
 
+## v0.8.14-alpha.001 — Grounded Stone (overworld polish pass 1: water, bridges, haze, grade, camera)
+**World**
+- Walk the whole starting island → the sea is no longer flat blue squares: it gets darker away from the shore, with small stepped ripples sliding across it and a thin light foam line where the water touches the land.
+- The open sea beyond the island's edge is now one smooth stepped sheet running to the horizon (no seams, no gaps, no dark void).
+- Every stone bridge span (the east causeway out of the tall grass and the crossings on the south land) is now a carved stone slab bridge with a low rail — you can see it sitting on the water.
+- Shadows are cooler and a touch bluer (the whole overworld reads cooler and calmer; the battle screen is unchanged).
+- Far away land and water fade into a soft blue-grey haze — the distance now steps back in a few soft bands instead of a hard cut, and it lifts slightly with height.
+- The picture has a faint cool-shadow / warm-highlight grade over it — dark areas lean blue, the brightest bits lean parchment; no visible film grain.
+- Walk around for a few seconds and stop → the ground and tree edges no longer shimmer / crawl while the camera settles; the image sits still.
+- Walk onto each landmark → it still opens its area exactly as before (unchanged: Elcid Village castle, Whispering Woods grove, Sinistral Peak mouth, the Phenomenon Gate ring).
+- Walk into tall grass / onto a road → the same tiles trigger the same things as before; the camera is the same lens (nothing zoomed or turned).
+**Style sheet**
+- Open `docs/samples/e69-world-polish.html` → the before / after bands at 1× and ×3 (water, apron, bridges, haze bands, grade, camera snap).
+**Battle · Modals · Top bar**
+- Battle should look unchanged (the battle lighting keeps its own rig; smoke tests pass).
+- Modals should look unchanged.
+- The version tag in the top bar reads `v0.8.14-alpha.001`.
+
 ## v0.8.13-alpha.001 — Halls and Hollows (landmark models + the floating landmark icon)
 **World**
 - Elcid Village on the overworld map is now a small walled castle — wall with battlements, two towers with pointed roofs and lit windows, a gatehouse with a wooden door (it used to be the flat PNG gate picture).

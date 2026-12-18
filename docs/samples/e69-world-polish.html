@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E69 · "Grounded Stone" — the overworld polish (water · apron · bridge span · light / fog / grade) style sheet</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 1100px; }
+  .sub code, footer code { background: #10151d; padding: 1px 5px; border-radius: 3px; color: var(--text); }
+  .locks {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 18px; padding: 0; list-style: none;
+    color: var(--dim); font-size: 12px;
+  }
+  .locks li { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+  .locks b { color: var(--brass); font-weight: 600; }
+  .status { color: var(--brass); font-size: 13px; margin: 0 0 18px; }
+  .status.err { color: #f87171; }
+  section.band {
+    margin: 0 0 30px; padding: 14px 16px 18px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  section.band h2 { margin: 0 0 2px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; }
+  section.band .note { margin: 0 0 12px; color: var(--dim); font-size: 12px; max-width: 1100px; }
+  section.band .note b { color: var(--brass); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  figure.item { margin: 0; }
+  figure.item .art {
+    display: inline-block; padding: 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: repeating-conic-gradient(#161c26 0% 25%, #10151d 0% 50%) 50% / 16px 16px; line-height: 0;
+  }
+  figure.item canvas { display: block; image-rendering: pixelated; }
+  figure.item figcaption { margin-top: 5px; color: var(--dim); font-size: 11px; letter-spacing: 0.02em; max-width: 960px; }
+  figure.item.new figcaption { color: var(--brass); }
+  footer { color: var(--dim); font-size: 12px; margin-top: 24px; max-width: 1100px; }
+</style>
+</head>
+<body>
+<h1>E69 · "Grounded Stone" — the overworld polish style sheet (D89 gate)</h1>
+<p class="sub">
+  The <b>D89 gate for E69 pass 1</b>. Every frame is rendered <b>live</b> by the real modules — <code>waterMesh.js</code> (the merged
+  water mesh + merged sea apron, pure typed arrays), <code>materials.js</code> (the water shader · the shared fog chunk · the luma-split
+  grade), <code>sceneWorld.js</code> (the bridge props) and <code>world3d.js</code> (<code>buildScene(desc, { polish: true })</code>) on the
+  real <code>OVERWORLD_MAP</code>. <b>Shipped frames = the D161 look (polish off) · Grounded Stone frames = polish on.</b> Every polish branch
+  sits behind the one <code>polish</code> flag — until you sign this sheet off, the game renders the left-hand frames. Refresh the page to
+  re-render — no server needed.
+</p>
+<ul class="locks">
+  <li><b>D222 · new</b> water = ONE merged mesh + a shader: depth tint (waterShore → water → waterDeep) · 3-tone ripple · foam rim</li>
+  <li><b>D222 · new</b> the 4 D210 sea bands merge into ONE vertex-coloured apron draw</li>
+  <li><b>D225 · new</b> the 2 light pools stay; the rig's ambient turns cool (<code>shadowIndigo</code> at 0.34)</li>
+  <li><b>D226 · new</b> the bridge span is a Blender mesh (<code>bridge_span</code>, scripts/blender/bridge_span.py → .glb → .js), 1 per <code>=</code> tile</li>
+  <li><b>D227 · new</b> 4-band distance haze (Bayer-dithered edges) + a luma-split grade (shadows → indigo, highlights → parchment)</li>
+  <li><b>kept</b> 45° lens (D158) · 12 % tilt-shift (D159) · stepped ground (D161) · 1 px ink ring (D122) · 960×460 1:1 (D142)</li>
+</ul>
+<p id="status" class="status">Building the frames…</p>
+<main id="bands"></main>
+<footer>
+  Sign-off sheet for E69 pass 1 (D89) — the modules here are the modules the game uses; the polish flag in
+  <code>src/render3d/world3dRenderer.js</code> is the one line that turns them on. Bridge mesh:
+  <code>scripts/blender/bridge_span.py</code> → <code>assets/models/bridge_span.glb</code> → <code>bridge_span.js</code> (D140 / D125).
+  Headless twin: <code>node scripts/validate-art.js</code> + <code>node scripts/smoke-test.js</code>.
+  <p class="note">spike only – style-sheet page (D89)</p>
+</footer>
+<script src="../../vendor/three.min.js"></script>
+<script src="../../vendor/GLTFLoader.js"></script>
+<script src="../../src/version.js"></script>
+<script src="../../src/render3d/palette.js"></script>
+<script src="../../src/render3d/projection.js"></script>
+<script src="../../src/render3d/materials.js"></script>
+<script src="../../src/render3d/textures.js"></script>
+<script src="../../src/render3d/billboards.js"></script>
+<script src="../../src/render3d/modelRegistry.js"></script>
+<script src="../../src/render3d/units.js"></script>
+<script src="../../src/render3d/sceneWorld.js"></script>
+<script src="../../src/render3d/waterMesh.js"></script>
+<script src="../../src/render3d/world3d.js"></script>
+<script src="../../src/render/spriteAssets.js"></script>
+<script src="../../src/data/heroes.js"></script>
+<script src="../../src/data/worldMaps.js"></script>
+<script src="../../assets/models/hero_rig.js"></script>
+<script src="../../assets/models/tree_oak.js"></script>
+<script src="../../assets/models/rock_boulder.js"></script>
+<script src="../../assets/models/pillar_stone.js"></script>
+<script src="../../assets/models/town_elcid.js"></script>
+<script src="../../assets/models/grove_woods.js"></script>
+<script src="../../assets/models/dungeon_peak.js"></script>
+<script src="../../assets/models/rift_gate.js"></script>
+<script src="../../assets/models/bridge_span.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R3 = window.RPG && window.RPG.Render3D;
+  var host = document.getElementById("bands");
+  var status = document.getElementById("status");
+  if (!window.THREE || !R3 || !R3.Palette || !R3.Projection || !R3.Materials || !R3.Billboards ||
+      !R3.ModelRegistry || !R3.Units || !R3.SceneWorld || !R3.WaterMesh || !R3.World3D ||
+      !window.RPG.Data || !window.RPG.Data.OVERWORLD_MAP) {
+    host.innerHTML = "<p style='color:#f87171'>three.js r147 or the render3d modules failed to load — check the vendor/, src/render3d/ and assets/ script paths.</p>";
+    return;
+  }
+  var T = window.THREE, Pal = R3.Palette, Pj = R3.Projection, Mat = R3.Materials, BB = R3.Billboards;
+  var SW = R3.SceneWorld, WM = R3.WaterMesh, W3 = R3.World3D, SA = window.RPG.Render.SpriteAssets;
+  var OVERWORLD = window.RPG.Data.OVERWORLD_MAP;
+  var STAGE = Pj.STAGE;
+
+  // ---- page helpers ---------------------------------------------------------
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function figure(kind, caption, canvas) {
+    var fig = el("figure", "item " + kind);
+    var art = el("span", "art");
+    art.appendChild(canvas);
+    fig.appendChild(art);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  }
+  function bandOf(title, note) {
+    var s = el("section", "band");
+    s.appendChild(el("h2", "", title));
+    var p = el("p", "note");
+    p.innerHTML = note;
+    s.appendChild(p);
+    var row = el("div", "row");
+    s.appendChild(row);
+    host.appendChild(s);
+    secs.push(s);
+    return row;
+  }
+  function copy(src, sx, sy, sw, sh, k) {
+    var c = document.createElement("canvas");
+    c.width = Math.round(sw * k);
+    c.height = Math.round(sh * k);
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+  // a k x crop of the 960x460 frame centred on a world point, projected with STAGE
+  function crop(src, preset, centre, k, cw, ch) {
+    cw = cw || 220; ch = ch || 168;
+    var p = Pj.project(centre || [0, 0.8, 0], preset, STAGE);
+    var sx = Math.max(0, Math.min(STAGE.width - cw, Math.round(p.x - cw / 2)));
+    var sy = Math.max(0, Math.min(STAGE.height - ch, Math.round(p.y - ch / 2)));
+    return copy(src, sx, sy, cw, ch, k);
+  }
+  function series(steps) {
+    return steps.reduce(function (p, fn) { return p.then(fn); }, Promise.resolve());
+  }
+  function dup(src) { return copy(src, 0, 0, STAGE.width, STAGE.height, 1); }
+  function heroSpec(id, rest) {
+    var o = { id: id || "kael", clip: "walk", at: 0.16, rotY: 0.35 };
+    for (var k in (rest || {})) o[k] = rest[k];
+    return o;
+  }
+
+  // ---- the studio: ONE WebGL context for the whole page ----------------------
+  var glCanvas = document.createElement("canvas");
+  var renderer = Mat.createRenderer(glCanvas, { width: STAGE.width, height: STAGE.height, preserveDrawingBuffer: true });
+
+  // ---- the shipped pictures, through the real TextureStore + billboards path -
+  function injectTextureFile(name) {
+    return new Promise(function (resolve, reject) {
+      var tag = window.RPG.VERSION && window.RPG.VERSION.tag ? String(window.RPG.VERSION.tag).replace(/^v/, "") : "";
+      var s = document.createElement("script");
+      s.src = "../../assets/textures/" + name + ".js" + (tag ? "?v=" + tag : "");
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("could not load " + s.src)); };
+      (document.head || document.body || document.documentElement).appendChild(s);
+    });
+  }
+  var textures = {};
+  function loadWorldTextures() {
+    var list = (SA && SA.worldTextures ? SA.worldTextures() : []);
+    return series(list.map(function (e) {
+      return function () {
+        return injectTextureFile(e.name)
+          .then(function () { return BB.loadTexture(e.png); })
+          .then(function (tex) { textures[e.name] = tex; },
+                function () { textures[e.name] = null; });
+      };
+    }));
+  }
+
+  // ---- one frame: desc -> scene -> ink pass (+ D159 tilt-shift, + E69 grade) --
+  // `opts.polish` is the E69 flag: absent = the shipped D161 look; true = the
+  // full Grounded Stone (or an object of overrides, merged by W3.polishOf).
+  function shoot(map, opts) {
+    opts = opts || {};
+    var desc = opts.desc || SW.build(map, opts.build || (opts.polish ? { bridges: true } : null));
+    return W3.buildScene(desc, {
+      preset: opts.preset, lens: opts.lens, hero: opts.hero,
+      textures: textures, extent: opts.extent, shadowMapSize: opts.shadowMapSize,
+      polish: opts.polish
+    }).then(function (built) {
+      built.update(opts.time === undefined ? 0.24 : opts.time);   // one ripple beat, then the still
+      var oo = W3.outlineOptions({ tilt: opts.tilt, far: built.far });
+      if (built.grade) oo.grade = built.grade;                   // D227: only when polished
+      var pass = Mat.createOutlinePass(oo);
+      pass.render(renderer, built.scene, built.camera);
+      var snap = copy(glCanvas, 0, 0, STAGE.width, STAGE.height, 1);
+      pass.dispose();
+      if (opts.labels !== false) drawLabels(snap, desc.labels, built.preset);
+      return { canvas: snap, preset: built.preset, desc: desc, built: built };
+    });
+  }
+
+  // the 2D label post-pass (E21 / D54 look) — page-local, as the E35 sheet
+  function drawLabels(canvas, labels, preset) {
+    if (!labels || !labels.length) return canvas;
+    var ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    labels.forEach(function (l) {
+      if (!l.text) return;
+      var p = Pj.project([l.x, l.top, l.z], preset, STAGE);
+      ctx.font = "700 12px Georgia, 'Times New Roman', serif";
+      var tw = Math.ceil(ctx.measureText(l.text).width) + 14;
+      var bh = 17, gap = 5;
+      var bx = Math.round(p.x - tw / 2), by = Math.round(p.y - gap - bh);
+      ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
+      ctx.fillRect(bx, by, tw, bh);
+      ctx.strokeStyle = "#8a6d3b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 0.5, by + 0.5, tw - 1, bh - 1);
+      ctx.fillStyle = "#e7dcc5";
+      ctx.fillText(l.text, p.x, by + 12);
+    });
+    ctx.restore();
+    return canvas;
+  }
+
+  // ---- E69 page helpers ------------------------------------------------------
+  function modelStats(name) {
+    var MR = R3.ModelRegistry;
+    var e = MR && typeof MR.info === "function" ? MR.info(name) : null;
+    if (!e) return "";
+    return " · " + e.tris + " tris · slots " + (e.materials || []).join(" / ");
+  }
+  // the map's own water tiles (the `~` glyph) — a shore tile (a land neighbour)
+  // and a deep tile (all water in a 5 x 5 box), as world points for the crops
+  function waterSpots(map) {
+    var g = map.grid, cols = map.cols, rows = map.rows;
+    function at(tx, ty) { return (tx < 0 || ty < 0 || tx >= cols || ty >= rows) ? "~" : g[ty].charAt(tx); }
+    function isW(tx, ty) { return at(tx, ty) === "~"; }
+    function w(t) {
+      return t ? [t[0] - (cols - 1) * 0.5, 0.0, t[1] - (rows - 1) * 0.5] : [0, 0, 0];
+    }
+    // of every candidate tile keep the one whose crop lands nearest the middle of
+    // the stage — so both crops are centred on open water, not on the frame edge
+    var lens = Pj.CAMERAS && Pj.CAMERAS.worldDiorama;
+    function near(t, best) {
+      if (!lens || !best) return true;
+      var p = Pj.project(w(t), lens, STAGE), q = Pj.project(w(best), lens, STAGE);
+      return Math.abs(p.x - STAGE.width / 2) + Math.abs(p.y - STAGE.height / 2) <
+             Math.abs(q.x - STAGE.width / 2) + Math.abs(q.y - STAGE.height / 2);
+    }
+    var shore = null, deep = null;
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
+        if (!isW(tx, ty)) continue;
+        var landN = !isW(tx + 1, ty) || !isW(tx - 1, ty) || !isW(tx, ty + 1) || !isW(tx, ty - 1);
+        // no bridge span within 2 tiles — the water crops stay about the water
+        var hasBridge = false;
+        for (var d = -2; d <= 2; d++) {
+          if (at(tx + d, ty) === "=" || at(tx, ty + d) === "=") hasBridge = true;
+        }
+        if (!hasBridge && landN && ty >= 9 && ty <= 12 && tx >= 4 && tx <= 26 && near([tx, ty], shore)) shore = [tx, ty];
+        var box = true;
+        for (var dy = -2; dy <= 2 && box; dy++) {
+          for (var dx = -2; dx <= 2; dx++) { if (!isW(tx + dx, ty + dy)) { box = false; break; } }
+        }
+        if (box && near([tx, ty], deep)) deep = [tx, ty];
+      }
+    }
+    return { shore: w(shore), deep: w(deep), shoreTile: shore, deepTile: deep };
+  }
+  // a 9 x 5 pad: one 1-tile-wide water channel crossed by a road, the bridge span
+  // on the middle tile. `vertical` false -> the channel runs along X (the walk is
+  // along Z, the mesh as authored at rotY 0: rails along Blender Y); `vertical`
+  // true -> the channel runs along Z (the walk along X — the east causeway case,
+  // where the scene turns the mesh pi/2).
+  function bridgeShowcase(rotY, vertical) {
+    var cols = 9, rows = 5, tiles = [];
+    var tones = [Pal.COLORS.meadow, Pal.COLORS.meadowLight, Pal.COLORS.meadowDark];
+    var waterY = SW.STEP ? SW.STEP.WATER : -0.35;
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
+        var cx = tx - (cols - 1) * 0.5, cz = ty - (rows - 1) * 0.5;
+        var onChannel = vertical ? (tx === 4) : (ty === 2);
+        var mid = onChannel && (vertical ? (ty === 2) : (tx === 4));
+        var onRoad = vertical ? (ty === 2) : (tx === 4);
+        if (onChannel && !mid) {
+          tiles.push({ tx: tx, ty: ty, x: cx, z: cz, glyph: "~", kind: "water",
+            height: waterY, color: Pal.COLORS.water });
+        } else {
+          tiles.push({ tx: tx, ty: ty, x: cx, z: cz, glyph: mid ? "=" : ".",
+            kind: mid ? "bridge" : "meadow", height: 0,
+            color: (mid || onRoad) ? Pal.COLORS.lane : tones[(tx + ty * 2) % 3] });
+        }
+      }
+    }
+    return {
+      id: "bridge_" + Math.round(rotY * 100), name: "bridge_span", areaType: "overworld", theme: "overworld",
+      cols: cols, rows: rows, tile: 1, tilePx: 32, baseY: SW.BASE_Y, stepped: true,
+      bounds: { minX: -4.5, maxX: 4.5, minZ: -2.5, maxZ: 2.5 },
+      tiles: tiles,
+      props: [ { kind: "bridge", tx: 4, ty: 2, x: 0, y: 0, z: 0, size: 1, height: 0.40,
+        color: "bridge", model: "bridge_span", meshScale: 1, rotY: rotY } ],
+      lights: [], labels: [], hero: { tx: 2, ty: 2, x: -2, y: 0, z: 0 }
+    };
+  }
+  // close enough that the 9 x 5 pad fills x 50-910 / y 92-402 of the 960 x 460 stage
+  var PAD = { distance: 11, target: [0, 0.15, 0] };
+
+  var row1, row2, row3, row4;
+  var secs = [];
+  var main = null, polished = null, spots = null;
+  // ?only=N — show just that band; bands 2-4 still need the band-1 frames (they crop / copy them)
+  var ONLYN = (function () {
+    var m = /[?&]only=(\d+)/.exec((window.location && window.location.search) || "");
+    return m && /^[1-4]$/.test(m[1]) ? m[1] : null;
+  })();
+
+  function bands() {
+    row1 = bandOf("1 · The island — shipped (D161) vs Grounded Stone",
+      "<b>Shipped</b> (first frame): the shipped look (no <code>polish</code> flag) — the flat <code>water</code> tone, the 4 sea band planes, the default light rig. " +
+      "<b>Grounded Stone</b> (second frame): the same <code>OVERWORLD_MAP</code> with <code>buildScene(desc, { polish: true })</code> — the merged water mesh + shader " +
+      "(<b>D222</b>: a depth tint from <code>waterShore</code> at the coast to <code>waterDeep</code> out at sea, a 3-tone ripple, a dithered " +
+      "<code>foam</code> rim), the merged apron, the cool <code>shadowIndigo</code> ambient at 0.34 (<b>D225</b>), the 4-band haze and the " +
+      "luma-split grade (<b>D227</b>). Same lens (45° · yaw 0), same 960 × 460 stage, nothing else changed.");
+    row2 = bandOf("2 · Water — the shader: depth tint · 3-tone ripple · foam rim (D222)",
+      "Crops of the two frames above, at ×2 and ×3, on the same map tiles (the page finds the shore and deep tiles itself). " +
+      "<b>Deep</b>: the water runs <code>water</code> → <code>waterDeep</code> as the shore field falls off (the same <code>shoreField</code> the " +
+      "apron uses), with three ripple tones banding over it. <b>Shore</b>: the foam rim sits in a 0.09 u band where the field crosses the coast — " +
+      "Bayer-dithered (<code>foamDither</code> 0.05) so the edge reads as pixel art, not an airbrush. Both come from ONE merged mesh " +
+      "(<code>WaterMesh.waterMesh</code>) drawn with <code>Materials.makeWaterMaterial</code>: the 387 <code>~</code> tiles are no longer " +
+      "grid boxes in the polished frame, and the 4 apron planes are one vertex-coloured draw.");
+    row3 = bandOf("3 · The bridge span — bridge_span (D226)",
+      "<b>What this is</b>: every <code>=</code> tile becomes a Blender mesh instead of the bare lane tile. " +
+      "<code>scripts/blender/bridge_span.py</code> → <code>assets/models/bridge_span.glb</code> → " +
+      "<code>assets/models/bridge_span.js</code> (D125 / D140): a 1 × 1 u stone deck whose top sits +0.06 u proud of the road, an underside " +
+      "at −0.32 u, four capped posts and two timber rails along the <b>walk axis</b> (Blender Y at <code>rotY 0</code>) — the scene turns it " +
+      "<code>π/2</code> when the causeway runs east-west. Slots <code>stone</code> / <code>stone_dark</code> / <code>wood</code> take " +
+      "<code>stone</code> / <code>stoneDark</code> / <code>timberBridge</code> from the world palette" + modelStats("bridge_span") + ". " +
+      "<b>Row 1–2</b>: the mesh alone on a stone road that crosses a water channel — the road running north-south (rotY 0), then east-west " +
+      "(rotY π/2, the causeway case); the rest of the pad is meadow. <b>Then</b> the real crossings, shipped vs polished: the west bridge south of the Elcid road " +
+      "(cols 13-14, rows 14-15 — four spans) and the east causeway (row 10, cols 24-27 — four spans); the two north spans (row 4, cols 13-14) " +
+      "sit directly behind Elcid in the far haze — they are in the full frames at the top of band 4.");
+    row4 = bandOf("4 · Light · fog · grade — the three pieces turned on one at a time (D225 · D227)",
+      "<b>1</b>: water + apron + bridges, fog and grade <b>off</b> (<code>fog: { amt: [0,0,0,0] }</code>, <code>grade: { amount: 0 }</code>) — " +
+      "the shader alone on the cool ambient. <b>2</b>: + the 4-band haze from <code>haze</code> at 0.30 / 0.50 / 0.66 / 0.80 over " +
+      "24 / 28.5 / 32.5 / 36.5 u, edges Bayer-dithered (2.5) so the bands read as a printed gradient — the same fog chunk rides the water " +
+      "and the toon materials. <b>3</b>: + the luma-split grade in the ink pass: shadows drop toward <code>shadowIndigo</code> " +
+      "(× 0.84 · 0.90 · 1.12), the top 5 % of luma lifts toward <code>parchment</code>. The ×3 crop is the far north-east ridge " +
+      "(rows 2-5, cols 20-26) with the sea behind it, sitting in the band-4 haze: the fog dither and the grade together.");
+    if (ONLYN) {
+      secs.forEach(function (s, i) { if (String(i + 1) !== ONLYN) s.style.display = "none"; });
+    }
+  }
+  var KAEL = heroSpec("kael", { rotY: 0.35, clip: "idle", at: 0 });
+
+  // ---- band 1 · the island: shipped vs polished -------------------------------
+  function step1() {
+    spots = waterSpots(OVERWORLD);
+    return shoot(OVERWORLD, { hero: KAEL, labels: false }).then(function (f) {
+      main = f;
+      row1.appendChild(figure("old", "SHIPPED · no polish flag — the D161 look the game renders today (960×460 at 1×)", dup(f.canvas)));
+      return shoot(OVERWORLD, { hero: KAEL, labels: false, polish: true });
+    }).then(function (f) {
+      polished = f;
+      row1.appendChild(figure("new", "NEW · polish on — merged water + shader, merged apron, bridge spans, cool ambient, 4-band haze, luma-split grade", f.canvas));
+    });
+  }
+
+  // ---- band 2 · water: depth tint · ripple · foam -----------------------------
+  function step2() {
+    var sp = spots;
+    row2.appendChild(figure("old", "SHIPPED ×2 — a flat water tone per tile box",
+      crop(main.canvas, main.preset, sp.shore, 2, 220, 160)));
+    row2.appendChild(figure("new", "NEW ×2 — the shore: waterShore at the coast, the foam rim, the ripple tones",
+      crop(polished.canvas, polished.preset, sp.shore, 2, 220, 160)));
+    row2.appendChild(figure("old", "SHIPPED ×2 — the same deep tile: one flat water tone per box",
+      crop(main.canvas, main.preset, sp.deep, 2, 220, 160)));
+    row2.appendChild(figure("new", "NEW ×2 — the deep: water → waterDeep, three ripple tones",
+      crop(polished.canvas, polished.preset, sp.deep, 2, 220, 160)));
+    row2.appendChild(figure("new", "NEW ×3 — the foam rim: the dithered band where the shore field crosses the coast",
+      crop(polished.canvas, polished.preset, sp.shore, 3, 200, 140)));
+  }
+
+  // ---- band 3 · the bridge span ----------------------------------------------
+  function step3() {
+    return shoot(null, { desc: bridgeShowcase(0, false), lens: PAD, extent: 5, shadowMapSize: 1024,
+      hero: false, labels: false, polish: true }).then(function (a) {
+      row3.appendChild(figure("new", "bridge_span at rotY 0 — the mesh as authored: the road crosses the channel north-south, the rails run along the walk axis (Z)",
+        a.canvas));
+      row3.appendChild(figure("new", "×2 crop — the stone deck (+0.06 u proud of the road), the posts, the timber rail",
+        crop(a.canvas, a.preset, [0, 0.30, 0], 2, 200, 150)));
+      return shoot(null, { desc: bridgeShowcase(Math.PI / 2, true), lens: PAD, extent: 5, shadowMapSize: 1024,
+        hero: false, labels: false, polish: true });
+    }).then(function (b) {
+      row3.appendChild(figure("new", "bridge_span at rotY π/2 — the causeway case: the channel runs north-south, the road crosses it east-west and the scene turns the mesh",
+        b.canvas));
+      // the two real crossings (world x = tx - 17.5, z = ty - 13.5): the west bridge centre (-4.0, 1.0),
+      // the east causeway centre (8.0, -3.5) — see mapcheck: `=` tiles [13..14, 14..15] and [24..27, 10]
+      var bridgeC = [-4.0, 0.30, 1.0], causeC = [8.0, 0.30, -3.5];
+      // the crossings sit on their own line under the pads
+      var sub = el("div", "row");
+      sub.style.marginTop = "14px";
+      row3.parentNode.appendChild(sub);
+      sub.appendChild(figure("old", "SHIPPED ×2 — the west bridge: the bare lane tiles, a flat strip over the water (no bridge props while the flag is off)",
+        crop(main.canvas, main.preset, bridgeC, 2, 170, 130)));
+      sub.appendChild(figure("new", "NEW ×2 — the west bridge: four bridge_span meshes over the shader water",
+        crop(polished.canvas, polished.preset, bridgeC, 2, 170, 130)));
+      sub.appendChild(figure("old", "SHIPPED ×2 — the east causeway: the bare lane tiles, a flat strip over the water",
+        crop(main.canvas, main.preset, causeC, 2, 200, 130)));
+      sub.appendChild(figure("new", "NEW ×2 — the east causeway: four bridge_span meshes, turned π/2 for the east-west walk",
+        crop(polished.canvas, polished.preset, causeC, 2, 200, 130)));
+    });
+  }
+
+  // ---- band 4 · light · fog · grade, one at a time ----------------------------
+  function step4() {
+    var bare = { fog: { amt: [0, 0, 0, 0] }, grade: { amount: 0 } };
+    var fogOnly = { grade: { amount: 0 } };
+    return shoot(OVERWORLD, { hero: KAEL, labels: false, polish: bare }).then(function (a) {
+      row4.appendChild(figure("new", "1 · the shader alone — water + apron + bridges, fog off, grade off", a.canvas));
+      return shoot(OVERWORLD, { hero: KAEL, labels: false, polish: fogOnly });
+    }).then(function (b) {
+      row4.appendChild(figure("new", "2 · + the 4-band haze: haze at 0.30 / 0.50 / 0.66 / 0.80, dithered edges, the far shore fading out", b.canvas));
+      row4.appendChild(figure("new", "3 · + the luma-split grade (the full Grounded Stone — the same frame as the second frame of band 1)", dup(polished.canvas)));
+      row4.appendChild(figure("new", "×3 crop — the far north-east ridge (rows 2-5, cols 20-26) and the sea beyond, in the band-4 haze: the fog dither and the grade together",
+        crop(polished.canvas, polished.preset, [5.5, 0.55, -10.5], 3, 220, 160)));
+    });
+  }
+
+  // ---- load every picture first, then build the bands in order ----------------
+  var STEPS = { "1": step1, "2": step2, "3": step3, "4": step4 };
+  function plan() {
+    if (!ONLYN) return [step1, step2, step3, step4];
+    // step 1 always runs: bands 2-4 crop / duplicate its main + polished frames
+    return ONLYN === "1" ? [step1] : [step1, STEPS[ONLYN]];
+  }
+  loadWorldTextures().then(function () {
+    bands();
+    return series(plan());
+  }).then(function () {
+    if (status) status.textContent = "All frames built live with three.js r147 — refresh the page to re-render.";
+  }).catch(function (err) {
+    if (status) { status.className = "status err"; status.textContent = "Failed: " + (err && err.message ? err.message : err); }
+    if (window.console) console.error(err);
+  });
+})();
+</script>
+</body>
+</html>

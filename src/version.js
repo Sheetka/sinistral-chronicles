@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 13,
+    patch: 14,
     stage: "alpha",
     build: "001",
-    codename: "Halls and Hollows",
-    tag: "v0.8.13-alpha.001",
-    label: "v0.8.13-alpha.001 (Alpha)"
+    codename: "Grounded Stone",
+    tag: "v0.8.14-alpha.001",
+    label: "v0.8.14-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

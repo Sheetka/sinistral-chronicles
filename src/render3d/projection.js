@@ -191,6 +191,31 @@
     return [org[0] + bs.forward[0] * k, y, org[2] + bs.forward[2] * k];
   }
 
+  // E69 (D227) — the pixel-snap step for the moving world camera. At a
+  // perspective preset one logical STAGE px is `worldPerPx` world units at the
+  // target plane (worldDiorama: 2 * 26 * tan(15 deg) / 460 = 0.0303 u / px).
+  // Snapping the target in camera-right / camera-up space to a whole number of
+  // pixels keeps tile edges and the 1 px ink ring from shimmering while the
+  // camera follows the party; the depth (forward) component is left untouched,
+  // so the camera distance never changes. Pure numbers -> Node-safe.
+  function worldPerPx(cam, buffer) {
+    var b = buffer || STAGE;
+    var fov = cam && typeof cam.fovDeg === "number" ? cam.fovDeg : 30;
+    var d = (cam && cam.distance) || 14;
+    return (2 * d * Math.tan(rad(fov) * 0.5)) / b.height;
+  }
+  function snapTarget(p, cam, buffer) {
+    var u = worldPerPx(cam, buffer), bs = basis(cam);
+    var r = Math.round(dot(p, bs.right) / u) * u;
+    var v = Math.round(dot(p, bs.up) / u) * u;
+    var f = dot(p, bs.forward);
+    return [
+      bs.right[0] * r + bs.up[0] * v + bs.forward[0] * f,
+      bs.right[1] * r + bs.up[1] * v + bs.forward[1] * f,
+      bs.right[2] * r + bs.up[2] * v + bs.forward[2] * f
+    ];
+  }
+
   // Tile (col, row) of a cols x rows grid, 1 tile = 1 unit (bible §14.1),
   // centred on the origin -> the tile's ground centre [x, 0, z].
   function tileCenter(col, row, cols, rows, tile) {
@@ -216,6 +241,8 @@
     cameraPosition: cameraPosition,
     project: project,
     unprojectGround: unprojectGround,
+    worldPerPx: worldPerPx,
+    snapTarget: snapTarget,
     tileCenter: tileCenter
   };
 })((window.RPG = window.RPG || {}));

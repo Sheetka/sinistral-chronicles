@@ -222,7 +222,11 @@
     g.add(key);
     g.add(key.target);
 
-    var ambient = new T.AmbientLight(0xdfe7f2, o.ambientIntensity === undefined ? 0.24 : o.ambientIntensity);
+    // E69 (D227): `ambientColor` — the world passes the cool shadowIndigo tone so
+    // shadow faces read slate instead of near-black; omitted = the D143 default
+    // (the battle rig passes nothing → unchanged)
+    var ambient = new T.AmbientLight(o.ambientColor || 0xdfe7f2,
+      o.ambientIntensity === undefined ? 0.24 : o.ambientIntensity);
     g.add(ambient);
 
     var rim = new T.DirectionalLight(0x9fb6d8, o.rimIntensity === undefined ? 0.28 : o.rimIntensity);
@@ -265,6 +269,170 @@
     return mesh;
   }
 
+  // --- E69 (D227): the shared distance-haze chunk ----------------------------
+  // 4 discrete bands toward ONE haze tone, each band edge cleaned by a 4 x 4
+  // Bayer ordered dither (D164's pattern) — stepped, never a smooth gradient
+  // (D122). One chunk: the water shader includes it, applyFog() injects the
+  // same source into the toon material (ground · props · hero) so everything
+  // recedes identically. Off = uFogAmt all zero (the shipped look).
+  var FOG_BITS = [
+    "uniform vec3 uFogColor;",
+    "uniform vec4 uFogAmt;",     // how far each band mixes toward uFogColor
+    "uniform vec4 uFogEdge;",    // view depth (world units) of each band edge
+    "uniform float uFogDither;", // band-edge dither spread (world units)
+    "uniform float uFogHeight;", // extra depth per unit of height (0 = off)
+    "float bayer2(vec2 a) { a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75); }",
+    "float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }",
+    "vec3 applyFog(vec3 col, float depth, float wy, vec2 fragCoord) {",
+    "  float d = depth + clamp(wy, 0.0, 1.0) * uFogHeight + (bayer4(fragCoord) - 0.5) * uFogDither;",
+    "  float amt = 0.0;",
+    "  if (d > uFogEdge.x) amt = uFogAmt.x;",
+    "  if (d > uFogEdge.y) amt = uFogAmt.y;",
+    "  if (d > uFogEdge.z) amt = uFogAmt.z;",
+    "  if (d > uFogEdge.w) amt = uFogAmt.w;",
+    "  return mix(col, uFogColor, amt);",
+    "}"
+  ].join("\n");
+  var FOG_VERT_PARS = "varying float vFogDepth;\nvarying float vFogY;";
+  var FOG_FRAG_PARS = "varying float vFogDepth;\nvarying float vFogY;";
+
+  // the 5 uniform slots, shared by reference across every material a scene
+  // fogged — one place to tweak the bands
+  function makeFogUniforms(opts) {
+    var T = three();
+    var o = opts || {};
+    var hex = Pal.COLORS[o.color || "haze"] || o.color || Pal.COLORS.haze;
+    var amt = o.amt || [0.30, 0.50, 0.66, 0.80];
+    var edge = o.edges || [24, 28.5, 32.5, 36.5];
+    return {
+      uFogColor: { value: new T.Color(hex) },
+      uFogAmt: { value: new T.Vector4(amt[0], amt[1], amt[2], amt[3]) },
+      uFogEdge: { value: new T.Vector4(edge[0], edge[1], edge[2], edge[3]) },
+      uFogDither: { value: o.dither === undefined ? 2.5 : o.dither },
+      uFogHeight: { value: o.height === undefined ? 8 : o.height }
+    };
+  }
+
+  // inject the fog chunk into every MeshToonMaterial under `root` (the ground,
+  // the prop meshes, the hero rig). Guarded: if a three build lacks either
+  // include the shader is left untouched (never a compile error).
+  function applyFog(root, uniforms) {
+    if (!root || !uniforms || typeof root.traverse !== "function") return root;
+    root.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      var list = Array.isArray(o.material) ? o.material : [o.material];
+      list.forEach(function (m) {
+        if (!m.isMeshToonMaterial || m.userData.fogInjected) return;
+        m.onBeforeCompile = function (shader) {
+          if (shader.vertexShader.indexOf("#include <project_vertex>") < 0 ||
+              shader.fragmentShader.indexOf("#include <output_fragment>") < 0) return;
+          shader.uniforms.uFogColor = uniforms.uFogColor;
+          shader.uniforms.uFogAmt = uniforms.uFogAmt;
+          shader.uniforms.uFogEdge = uniforms.uFogEdge;
+          shader.uniforms.uFogDither = uniforms.uFogDither;
+          shader.uniforms.uFogHeight = uniforms.uFogHeight;
+          shader.vertexShader = FOG_VERT_PARS + "\n" + shader.vertexShader.replace(
+            "#include <project_vertex>",
+            "#include <project_vertex>\n  vFogDepth = -mvPosition.z;\n  vFogY = (modelMatrix * vec4(transformed, 1.0)).y;"
+          );
+          shader.fragmentShader = FOG_FRAG_PARS + "\n" + FOG_BITS + "\n" + shader.fragmentShader.replace(
+            "#include <output_fragment>",
+            "#include <output_fragment>\n  gl_FragColor.rgb = applyFog(gl_FragColor.rgb, vFogDepth, vFogY, gl_FragCoord.xy);"
+          );
+        };
+        m.userData.fogInjected = true;
+        m.needsUpdate = true;
+      });
+    });
+    return root;
+  }
+
+  // --- E69 (D222): the water surface shader ---------------------------------
+  // One merged mesh, a handful of ALU a fragment, no texture, no transparent
+  // pass:
+  //   · depth tint   aShore 0 → 0.35 waterShore→water, 0.45 → 0.85 →waterDeep
+  //   · ripple       sin(x·1.7 + z·2.3 + t·1.1) quantised to 3 steps, each
+  //                  step a small mix toward the shore / deep tone (D122)
+  //   · foam rim     1 − smoothstep(0, uFoamWidth, dithered aShore) → foam
+  var WATER_VERT = [
+    "attribute float aShore;",
+    "varying float vShore;",
+    "varying vec3 vWorld;",
+    "varying float vFogDepth;",
+    "varying float vFogY;",
+    "void main() {",
+    "  vec4 wp = modelMatrix * vec4(position, 1.0);",
+    "  vWorld = wp.xyz;",
+    "  vShore = aShore;",
+    "  vFogDepth = -(viewMatrix * wp).z;",
+    "  vFogY = wp.y;",
+    "  gl_Position = projectionMatrix * viewMatrix * wp;",
+    "}"
+  ].join("\n");
+  var WATER_FRAG = [
+    FOG_FRAG_PARS,
+    FOG_BITS,
+    "uniform vec3 uShoreTone;",
+    "uniform vec3 uWater;",
+    "uniform vec3 uDeep;",
+    "uniform vec3 uFoam;",
+    "uniform float uTime;",
+    "uniform float uRipple;",
+    "uniform float uFoamWidth;",
+    "uniform float uFoamAmt;",
+    "uniform float uFoamDither;",
+    "varying float vShore;",
+    "varying vec3 vWorld;",
+    "void main() {",
+    "  float d = vShore;",
+    "  vec3 c = mix(uShoreTone, uWater, smoothstep(0.0, 0.35, d));",
+    "  c = mix(c, uDeep, smoothstep(0.45, 0.85, d));",
+    "  float w = sin(vWorld.x * 1.7 + vWorld.z * 2.3 + uTime * 1.1);",
+    "  float step3 = floor(w * 1.5 + 0.5 + 1.5);",
+    "  c = step3 > 1.5 ? mix(c, uShoreTone, uRipple) : (step3 > 0.5 ? c : mix(c, uDeep, uRipple));",
+    "  float dr = d + (bayer4(gl_FragCoord.xy) - 0.5) * uFoamDither;",
+    "  float rim = 1.0 - smoothstep(0.0, uFoamWidth, dr);",
+    "  c = mix(c, uFoam, rim * uFoamAmt);",
+    "  c = applyFog(c, vFogDepth, vFogY, gl_FragCoord.xy);",
+    "  gl_FragColor = vec4(c, 1.0);",
+    "}"
+  ].join("\n");
+
+  function makeWaterMaterial(opts) {
+    var T = three();
+    var o = opts || {};
+    var C = Pal.COLORS;
+    return new T.ShaderMaterial({
+      uniforms: {
+        uShoreTone: { value: new T.Color(o.shoreTone || C.waterShore) },
+        uWater: { value: new T.Color(o.water || C.water) },
+        uDeep: { value: new T.Color(o.deep || C.waterDeep) },
+        uFoam: { value: new T.Color(o.foam || C.foam) },
+        uTime: { value: 0 },
+        uRipple: { value: o.ripple === undefined ? 0.18 : o.ripple },
+        uFoamWidth: { value: o.foamWidth === undefined ? 0.09 : o.foamWidth },
+        uFoamAmt: { value: o.foamAmt === undefined ? 0.55 : o.foamAmt },
+        uFoamDither: { value: o.foamDither === undefined ? 0.05 : o.foamDither },
+        uFogColor: { value: new T.Color(C.haze) },
+        uFogAmt: { value: new T.Vector4(0, 0, 0, 0) },
+        uFogEdge: { value: new T.Vector4(24, 28.5, 32.5, 36.5) },
+        uFogDither: { value: 0 },
+        uFogHeight: { value: 0 }
+      },
+      vertexShader: WATER_VERT,
+      fragmentShader: WATER_FRAG,
+      side: T.FrontSide
+    });
+  }
+  // share the scene's fog uniform slots with the water material (one source)
+  function fogWater(material, uniforms) {
+    if (!material || !uniforms || !material.uniforms) return material;
+    ["uFogColor", "uFogAmt", "uFogEdge", "uFogDither", "uFogHeight"].forEach(function (k) {
+      if (uniforms[k]) material.uniforms[k] = uniforms[k];
+    });
+    return material;
+  }
+
   // --- the crisp stage renderer (D142) --------------------------------------
   function createRenderer(canvas, opts) {
     var T = three();
@@ -304,6 +472,9 @@
     "uniform float uPersp;",    // 1 = perspective depth buffer (non-linear)
     "uniform float uNear;",
     "uniform float uFar;",
+    "uniform float uGradeAmt;",   // E69 (D227): 0 = off (battle / shipped look)
+    "uniform vec3 uGradeShadow;", // the shadow multiplier (pushes toward indigo)
+    "uniform vec3 uGradeHi;",     // the highlight tone (parchment)
     "varying vec2 vUv;",
     // distance from the camera in WORLD units, whatever the lens (D141): ortho
     // depth is already linear, a perspective depth buffer is linearised here.
@@ -320,9 +491,21 @@
     "  float ly = distAt(vUv - vec2(0.0, uTexel.y)) + distAt(vUv + vec2(0.0, uTexel.y)) - 2.0 * c;",
     // the centre is the FAR side of the step when the second difference is negative
     "  float edge = step(uStep, max(max(-lx, -ly), 0.0));",
-    "  gl_FragColor = vec4(mix(col, uInk, edge), 1.0);",
+    "  vec3 c1 = mix(col, uInk, edge);",
+    // E69 (D227): the luma-split grade — dark pixels pushed toward shadowIndigo,
+    // bright ones kissed with parchment; tints the cutouts too (they bypass the
+    // scene's toon materials). uGradeAmt 0 → c1 untouched.
+    "  float l = dot(c1, vec3(0.2126, 0.7152, 0.0722));",
+    "  float gt = smoothstep(0.35, 0.75, l);",
+    "  vec3 c2 = mix(c1 * uGradeShadow, mix(c1, uGradeHi, 0.05), gt);",
+    "  gl_FragColor = vec4(mix(c1, c2, uGradeAmt), 1.0);",
     "}"
   ].join("\n");
+
+  // E69 (D227): the grade's shadow multiplier — a luma-normalised push toward
+  // the indigo shade; the highlight tone is the palette's parchment. Tuned on
+  // the E69 style sheet (docs/samples/e69-world-polish.html).
+  var GRADE_SHADOW = Object.freeze([0.84, 0.90, 1.12]);
 
   // D159 (E35-L4): the tilt-shift DOF blur — an optional second pass over the
   // inked frame. The top / bottom bands (uv fractions) are blurred with an
@@ -364,6 +547,14 @@
     var sample = (typeof o.sampleScale === "number" && o.sampleScale > 0) ? o.sampleScale : 1;
     var near = o.near !== undefined ? o.near : (Pj ? Pj.NEAR : 0.5);
     var far = o.far !== undefined ? o.far : (Pj ? Pj.FAR : 40);
+    // E69 (D227): the optional world grade — no `grade` option = uGradeAmt 0,
+    // so the battle pass (which never passes one) is bit-for-bit unchanged
+    var grade = o.grade || null;
+    var gShadow = (grade && grade.shadow) || GRADE_SHADOW;
+    var gAmt = grade ? (typeof grade.amount === "number" ? grade.amount : 1) : 0;
+    // `hi` is a palette NAME ("parchment") or a hex — resolve the name first
+    var gHiKey = (grade && grade.hi) || "";
+    var gHi = gHiKey ? (Pal.COLORS[gHiKey] || gHiKey) : Pal.COLORS.parchment;
 
     var rt = new T.WebGLRenderTarget(w, h, {
       minFilter: T.NearestFilter,
@@ -390,7 +581,10 @@
         uStep: { value: o.depthWorld !== undefined ? o.depthWorld : EDGE_DEPTH_WORLD },
         uPersp: { value: o.perspective ? 1 : 0 },
         uNear: { value: near },
-        uFar: { value: far }
+        uFar: { value: far },
+        uGradeAmt: { value: gAmt },
+        uGradeShadow: { value: new T.Vector3(gShadow[0], gShadow[1], gShadow[2]) },
+        uGradeHi: { value: new T.Color(gHi) }
       },
       vertexShader: QUAD_VERT,
       fragmentShader: OUTLINE_FRAG,
@@ -481,6 +675,12 @@
     makeLightRig: makeLightRig,
     makeSteppedMaterial: makeSteppedMaterial,
     makeBlobShadow: makeBlobShadow,
+    makeFogUniforms: makeFogUniforms,
+    applyFog: applyFog,
+    makeWaterMaterial: makeWaterMaterial,
+    fogWater: fogWater,
+    FOG_BITS: FOG_BITS,
+    GRADE_SHADOW: GRADE_SHADOW,
     createRenderer: createRenderer,
     createOutlinePass: createOutlinePass
   };

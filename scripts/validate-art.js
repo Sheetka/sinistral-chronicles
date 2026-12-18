@@ -681,6 +681,48 @@ if (e35inline) {
   ok(e35host.innerHTML.indexOf("failed to load") >= 0, "e35 page: the no-THREE fallback message did not render");
 }
 
+// ---- E69 "Grounded Stone" world polish sheet: docs/samples/e69-world-polish.html
+var e69pg = fs.readFileSync(path.join(ROOT, "docs", "samples", "e69-world-polish.html"), "utf8");
+["../../vendor/three.min.js", "../../src/render3d/palette.js", "../../src/render3d/projection.js",
+  "../../src/render3d/materials.js", "../../src/render3d/textures.js", "../../src/render3d/billboards.js",
+  "../../src/render3d/modelRegistry.js", "../../src/render3d/units.js", "../../src/render3d/sceneWorld.js",
+  "../../src/render3d/waterMesh.js", "../../src/render3d/world3d.js", "../../src/data/worldMaps.js",
+  "../../assets/models/bridge_span.js"].forEach(function (s) {
+  ok(e69pg.indexOf('src="' + s + '"') >= 0, "e69 page: missing script tag " + s);
+});
+ok(e69pg.indexOf("spike only") >= 0 && e69pg.indexOf("style-sheet page (D89)") >= 0,
+  "e69 page: missing the spike-only (D89) note");
+ok(e69pg.indexOf("scripts/blender/bridge_span.py") >= 0,
+  "e69 page: band 3 must name the Blender mesh script scripts/blender/bridge_span.py (D140)");
+ok(e69pg.indexOf("TextureLoader") === -1, "e69 page: no TextureLoader usage (file:// safe)");
+ok(e69pg.indexOf("SW.build") >= 0 && e69pg.indexOf("W3.buildScene") >= 0 && e69pg.indexOf("polish:") >= 0,
+  "e69 page: the frames must call the real modules (sceneWorld.build / world3d.buildScene) with and without the polish flag");
+ok(e69pg.indexOf("WaterMesh.waterMesh") >= 0 && e69pg.indexOf("bridgeShowcase") >= 0,
+  "e69 page: the sheet must show the merged water mesh and the bridge span");
+["D222", "D225", "D226", "D227"].forEach(function (d) {
+  ok(e69pg.indexOf(d) >= 0, "e69 page: must name the build decision " + d);
+});
+var e69Inline = e69pg.match(/<script>([\s\S]*?)<\/script>/);
+ok(!!e69Inline, "e69 page: inline script not found");
+if (e69Inline) {
+  var e69Host = { innerHTML: "", children: [], appendChild: function (c) { this.children.push(c); return c; } };
+  var e69Doc = {
+    createElement: function (tag) {
+      var e = { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+        appendChild: function (c) { e.children.push(c); return c; } };
+      return e;
+    },
+    getElementById: function () { return e69Host; }
+  };
+  var e69Threw = null;
+  try {
+    vm.runInNewContext(e69Inline[1], { window: global.window, document: e69Doc, console: console },
+      { filename: "e69-world-polish.html" });
+  } catch (e) { e69Threw = e; }
+  ok(!e69Threw, "e69 page threw without THREE: " + (e69Threw && e69Threw.message));
+  ok(e69Host.innerHTML.indexOf("failed to load") >= 0, "e69 page: the no-THREE fallback message did not render");
+}
+
 // ---- E35-L4 world style sheet: docs/samples/e35-world-style-sample.html ------
 var wpg = fs.readFileSync(path.join(ROOT, "docs", "samples", "e35-world-style-sample.html"), "utf8");
 ["../../vendor/three.min.js", "../../src/render3d/palette.js", "../../src/render3d/projection.js",
@@ -845,7 +887,9 @@ if (RDSW && RDW) {
     "sceneWorld: the 6 dungeon pillars carry model pillar_stone (height 1.7), got " + pillars.length);
   ok(RDW.PROP_TINT_KEYS.bark === "grip" && RDW.PROP_TINT_KEYS.rock === "highland" && RDW.PROP_TINT_KEYS.stone_dark === "stoneDark",
     "world3d: the prop mesh tint slots must map to palette entries");
-  ["tree_oak", "rock_boulder", "pillar_stone"].forEach(function (n) {
+  // E69 (D226): bridge_span joins the Blender prop batch — the 1 x 1 stone
+  // span that replaces the `=` placeholder boxes under the polish flag
+  ["tree_oak", "rock_boulder", "pillar_stone", "bridge_span"].forEach(function (n) {
     ok(fs.existsSync(path.join(ROOT, "assets", "models", n + ".glb")) && fs.existsSync(path.join(ROOT, "assets", "models", n + ".js")),
       "models: assets/models/" + n + ".glb + .js must ship (D140 / D125)");
     ok(fs.existsSync(path.join(ROOT, "scripts", "blender", n + ".py")),

@@ -47,6 +47,16 @@
 
   var Base = RPG.Render.TileWorldCanvasRenderer;
 
+  // -------------------------------------------------------------------------
+  // E69 "Grounded Stone" (D221-D227) — THE ONE POLISH SWITCH.
+  // false = the shipped D161 look. Signed off on the D89 style sheet
+  // `docs/samples/e69-world-polish.html` (2026-12-18) and flipped ON in
+  // v0.8.14-alpha.001: the merged water mesh + shader, the merged sea apron, the
+  // Blender bridge spans, the cool ambient, the 4-band fog, the luma-split grade
+  // and the pixel-snapped camera all come on together.
+  // -------------------------------------------------------------------------
+  var WORLD_POLISH = true;
+
   var GL_SCALE = 2;                          // D142 / D145: the 2x style-sheet default (1920 x 920)
   var GL_SCALE_MAX = 3;                      // D210: the ceiling = CanvasScale.MAX_SCALE
   var SHADOW_MAP = 2048;                     // the layer-A style sheet's shadow map
@@ -233,6 +243,7 @@
     var renderer = Mat.createRenderer(glCanvas, { width: width, height: height, preserveDrawingBuffer: true });
     var oo = W3.outlineOptions({ width: width, height: height, far: W3.farFor(W3.lens()) });
     oo.sampleScale = scale;                    // D145: the ink ring stays 1 LOGICAL px
+    if (WORLD_POLISH) oo.grade = W3.POLISH.grade;   // E69 (D227): the luma-split grade
     var outline = Mat.createOutlinePass(oo);
     this._gl = { canvas: glCanvas, scale: scale };
     this._player = { renderer: renderer, outline: outline };
@@ -307,7 +318,7 @@
     var Pj = RPG.Render3D.Projection, W3 = RPG.Render3D.World3D;
     var SW = RPG.Render3D.SceneWorld, self = this;
     var m = world.currentMap;
-    var desc = SW.build(m, { areaType: world.areaType, openedChests: openedChestsFor(world) });
+    var desc = SW.build(m, { areaType: world.areaType, openedChests: openedChestsFor(world), bridges: WORLD_POLISH });
     var gen = ++this._gen;
     this._pendingKey = key;
     var preset = W3.lens();                              // D158: pitch 45 · yaw 0
@@ -317,7 +328,8 @@
     this._loadTextures(desc).then(function (textures) {
       return W3.buildScene(desc, {
         preset: preset, hero: false, textures: textures, extent: extent,
-        shadowMapSize: SHADOW_MAP, width: Pj.STAGE.width, height: Pj.STAGE.height
+        shadowMapSize: SHADOW_MAP, width: Pj.STAGE.width, height: Pj.STAGE.height,
+        polish: WORLD_POLISH
       });
     }).then(function (built) {
       if (gen !== self._gen) { disposeBuilt(built); return; }
@@ -362,7 +374,9 @@
     var Pj = RPG.Render3D.Projection;
     var preset = this._camPreset || (this._camPreset = clonePreset(this._built.preset));
     var f = this._focusPoint(world);
-    preset.target = [f.x, f.y + TARGET_LIFT, f.z];
+    var tgt = [f.x, f.y + TARGET_LIFT, f.z];
+    if (WORLD_POLISH) tgt = Pj.snapTarget(tgt, preset);   // E69 (D227): whole-pixel steps
+    preset.target = tgt;
     var pos = Pj.cameraPosition(preset);
     var cam = this._built.camera;
     cam.position.set(pos[0], pos[1], pos[2]);

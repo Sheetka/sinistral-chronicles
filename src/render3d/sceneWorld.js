@@ -294,6 +294,10 @@
       var t = byCell[tx + "," + ty];
       return t ? t.height : STEP.PLAIN;
     }
+    function isWaterCell(tx, ty) {
+      var t = byCell[tx + "," + ty];
+      return !!t && t.kind === "water";
+    }
     function groundOf(portal) {
       var h = STEP.PLAIN;
       for (var dy = 0; dy < (portal.h || 1); dy++) {
@@ -385,6 +389,18 @@
               size: 0.12, height: 0.16 + hash(t.tx, t.ty, 31 + i) * 0.1, color: "tallGrass"
             });
           }
+        } else if (t.kind === "bridge" && o.bridges) {
+          // E69 (D226): the bridge span mesh — rails run along the walking axis:
+          // water to the east / west means walking north / south (rotY 0), water
+          // north / south means the east / west causeway (rotY π/2)
+          var wEW = isWaterCell(t.tx - 1, t.ty) || isWaterCell(t.tx + 1, t.ty);
+          var wNS = isWaterCell(t.tx, t.ty - 1) || isWaterCell(t.tx, t.ty + 1);
+          props.push({
+            kind: "bridge", tx: t.tx, ty: t.ty, x: t.x, y: t.height, z: t.z,
+            size: 1, height: 0.40, color: "bridge",
+            model: "bridge_span", meshScale: 1,
+            rotY: (!wEW && wNS) ? Math.PI / 2 : 0
+          });
         }
       });
     }
