@@ -34,14 +34,56 @@ Open `index.html` in the browser and press **F5**. Tick the lines.
 - Tap ring, name plates, toasts, dialogue and the battle transition still draw on top.
 - Should look unchanged: battle, modals, top bar.
 
-## Older builds (v0.8.0 – v0.8.7) — one line each
-- **v0.8.7 Canonical Clock (E68)** — reload after being away: offline payout pays once at boot, a fresh reload pays nothing twice, a clock set back pays 0 and never wipes the save.
-- **v0.8.6 Bleak Grammar (E54)** — `K` modal has **Labors | Scars** tabs, names read Disciplines · Labors · Scars · Marks, Tier-5 Scars cost 6 Marks.
+## Earlier builds — one line each (v0.8.7 → v0.1.0, newest first)
+- **v0.8.7 Canonical Clock (E68)** — reload after being away: the offline payout pays once at boot, a second reload pays nothing, a clock set back pays 0 and never wipes the save.
+- **v0.8.6 Bleak Grammar (E54)** — `K` modal has **Labors | Scars** tabs; names read Disciplines · Labors · Scars · Marks; Tier-5 Scars cost 6 Marks.
 - **v0.8.5 Read the Tell (E53)** — enemies show an amber `NEXT · <skill>` tell; the Hollow Sovereign cycles 3 postures; Stagger pushes the turn back.
-- **v0.8.4 Affinity Code (E57)** — elemental hits show 0.0x (immune) and absorb (−0.5x) results; the 3 new statuses (tether_fray · rot · audited) can land.
+- **v0.8.4 Affinity Code (E57)** — elemental hits can show 0.0x (immune) and absorb (−0.5x); the 3 new statuses (tether_fray · rot · audited) can land.
 - **v0.8.3 Tether & Campfire (E52)** — Sheol Field-Kit consumables work, Tether Pull revives at 25 % HP, a campfire card appears after floors 3 / 6 / 9.
 - **v0.8.2 Forge a Hero (E10b)** — endgame only: Party modal → **Create Hero…** builds Character 1, **★ Make Leader** reassigns the lead, 2 new trophies.
-- **v0.8.1 Talents of Alefia (E13)** — a 3-branch × 4-node talent tree spends achievement points; gold respec works.
-- **v0.8.0 The First Descent (E4 + E5)** — the 10-floor Phenomenon dungeon runs start → floors → boss → loot, Red/Blue chests open, 4 new trophies.
+- **v0.8.1 Talents of Alefia (E13)** — a 3-branch × 4-node talent tree spends trophy points; gold respec works.
+- **v0.8.0 The First Descent (E4 + E5)** — the north Phenomenon Gate opens a 10-floor dungeon: floors, Red/Blue chests, boss, loot, 4 new trophies.
+- **v0.7.18 The Sealed Gate (E3-LB)** — the north Phenomenon Gate shows its unlocked / sealed state; run state survives a reload.
+- **v0.7.17 The Trophy Hall (E36)** — 16 goals; earning one pops a toast; each is worth 1 point.
+- **v0.7.16 Painted Diorama (D156)** — over `file://` the monster / Wayay cutouts and the 3 battle backdrops draw again.
+- **v0.7.15.005 Iron Ledger** — desktop battle frame: command menu never collapses; turn bar top-left, cards left, log + commands right.
+- **v0.7.15.004 Attached Ground (D148)** — the battle slab runs past the bottom of the frame; no dark void under the table.
+- **v0.7.15.003 Over the Shoulder (D146 · D147)** — deep-shoulder battle lens, bottom-centre command bar, smaller action banner.
+- **v0.7.15.002 A Wider Field (D145)** — on a desktop screen (≥ 821 × 620) the battle fills the whole frame; hero cards down the left edge.
+- **v0.7.15.001 The Third Dimension (E35-L3)** — the battle screen draws in 3D under the same HUD; a browser without WebGL falls back to 2D with one warning.
+- **v0.7.14 Painted Props** — the Round 7 world props draw from the delivered PNGs.
+- **v0.7.13.004 Battle hit-test hotfix** — clicking a monster lands on that monster (no offset from the zoom / pan camera).
+- **v0.7.13.003 Pixel Edition, painted** — the 109 delivered PNGs draw the world + battle sprites and landmarks.
+- **v0.7.13.002 Pixel Edition, first wire** — landmarks + exit tiles draw from the Pixel Edition art.
+- **v0.7.13.001 Welcome Back (E32)** — closing the tab and reopening shows the idle-gathering "Welcome back" screen at boot.
+- **v0.7.12.003 Veil hotfix** — the area title on entering an area is half-size.
+- **v0.7.12.002 Veil re-cut** — area change fades to black 250 ms → back in 200 ms → area title fades in on top (walkable at once); tapping Maren while next to her opens the shop; headings use the display font.
+- **v0.7.12.001 The Veil Between (E28)** — area changes fade through a black location name card; modals fade / scale in.
+- **v0.7.11 Coin and Candle (E26)** — Maren the Provisioner (tile 12, 4 in Elcid Village) opens the shop modal; buy and sell work.
+- **v0.7.10 Words of Alefia (E25)** — the glossary has 20 entries; the lore modal reads right.
+- **v0.7.9 Coffers and Snares (E24)** — Whispering Woods + Sinistral Peak hold 3 chests and 4 traps; open a chest, step on a trap.
+- **v0.7.8 Cartographer's Lantern (E23)** — the **Map** button opens a real map of the current area.
+- **v0.7.7 Iron Sigils (E22)** — every battle command button draws its icon + key badge.
+- **v0.7.6 Keen Edge (E20b)** — the stage canvas renders at device resolution (crisp on a HiDPI screen).
+- **v0.7.5 Iron Margins (E20a)** — modals size to fit; the View toggle added here was later retired in v0.8.10.
+- **v0.7.4 Names Above the Hills (E21)** — landmark banners (Elcid Village · Whispering Woods · Sinistral Peak) sit over the world.
+- **v0.7.3 Spoils of the Slain (E27)** — the victory / defeat card is never clipped; Leave Combat is always visible.
+- **v0.7.2 Gallery of Souls (E14)** — 80 × 80 hero busts show on the party cards and in battle.
+- **v0.7.1 Gothic Resonance (E19 S1)** — the placeholder beeps are replaced by layered synth SFX.
+- **v0.7.0 Alefia's Bounty (E8)** — `K` opens three life skills (Woodcutting · Mining · Fishing); gather nodes work and idle gathering pays at boot.
+- **v0.6.6 Companion auto-battle (E15)** — the Companion acts on its own with an intent preview.
+- **v0.6.5 Gear visible on sprites (E11)** — equipped gear draws on the hero sprites.
+- **v0.6.4 Leader & avatar (E10a) + items (E9)** — Character 1 is the leader; the item catalog + Global Bag work.
+- **v0.6.3 Audio / SFX (E1)** — battle / heal / catch / UI sounds play (first synth pass).
+- **v0.6.2 Tutorial Island naming pass** — the area names read Tutorial Island / Alefia.
+- **v0.6.1 Phone layout & touch pass** — phone width: compact top bar + nav drawer, wider phone camera.
+- **v0.6.0** — companion monsters, grid instances, combat VFX, cross-release save / load.
+- **v0.5.0 Wayay & the Companion Rift** — Wayay joins as the 5th party unit; the Catch command works.
+- **v0.4.0 Gothic Dark Fantasy overhaul** — high-angle 2.5D camera, mountain ranges, cliff drop-offs.
+- **v0.3.2** — the FLEE command is prominent and works.
+- **v0.3.1** — Kael roster, tap / click tile walking, diagonal battle anchor, standalone HTML build.
+- **v0.3.0** — SNES tile-grid overworld, grid instances, 4-direction sprites, Main Top Bar, Global Bag.
+- **v0.2.0** — 2.5D diorama depth pass + flat Debug View.
+- **v0.1.0** — battle system baseline.
 
-Older than v0.8.0: see `docs/archive/SHIPPED_EPICS_ARCHIVE.md` and the README changelog.
+Older than v0.1.0: see `docs/archive/SHIPPED_EPICS_ARCHIVE.md` and the README changelog. The one-line entries are rebuilt from the README changelog (the original F5 lists were only in chat before v0.8.11).
