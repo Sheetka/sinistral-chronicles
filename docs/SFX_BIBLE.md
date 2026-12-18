@@ -6,8 +6,11 @@ profile) and a **paste-ready generation prompt** (positive + negative) for that 
 
 - **The manifest is the live code.** Every key below already exists in `src/engine/sfx.js`
   (`RPG.Engine.Sfx.RECIPES`, 33 recipes + 2 legacy aliases — read straight from the source, not
-  invented). The game **synthesizes** every key today with WebAudio; the files this book describes
-  are the recorded library for the sampled pass, so **nothing loads `assets/sfx/` yet**.
+  invented). **The 69 delivered files are live** — `Sfx.SAMPLES` in `src/engine/sfx.js`
+  (`CLIP_COUNT`: 18 three-take sets + 15 singles) plays `assets/sfx/<key>[_v1..v3].ogg` through
+  plain `<audio>` elements on every `play()` (file:// safe, D29/D32) and falls back to the
+  WebAudio synth when a file is missing, errors or autoplay is blocked — the synth stays the
+  safety net.
 - **The design brief lives in §13 of this book** (merged from the old `docs/AUDIO_SPEC.md`) — the
   high-level gothic direction, the mix buses, the ducking rules, the BGM pacing bands (§13.4) and the
   long micro-jingle table (§13.3). **This book covers every sound the game needs:** the short sounds
@@ -30,9 +33,10 @@ profile) and a **paste-ready generation prompt** (positive + negative) for that 
    baked reverb tail past the listed duration (the engine adds its own crypt-hall reverb).
 4. Normalise: **−9 … −11 LUFS** for combat foley and jingles (§13.2), true peak ≤ −1 dBFS,
    then export in the format from §0.8 under the exact file name from the sheet.
-5. Drop the files into `assets/sfx/`. Nothing plays them yet — the synthesized recipes in
-   `src/engine/sfx.js` stay the source of truth until the sampled-engine pass lands; a delivered
-   file must match its key name exactly so wiring it later is a one-line lookup.
+5. Drop the files into `assets/sfx/`. They play the moment they land — `Sfx.SAMPLES` maps every
+   live key to its `<key>.ogg` / `<key>_v1..v3.ogg` files, and a key whose file is missing keeps
+   its synthesized recipe. A delivered file must match its key name exactly (smoke block 9 asserts
+   every listed file exists on disk and that no orphan `.ogg` sits in the folder).
 
 ### 0.2 Who makes what
 
@@ -212,6 +216,13 @@ file at the 1.00 reference** — never pre-pitched for one weapon.
 
 `hit_physical` → the `hit_flesh_blunt` files; `crit` → the `crit_gore` files. Both names stay
 valid callers (`main.js`, smoke block 9). A delivery for these rows is a delivery of the target key.
+
+**Sampled playback (live since `v0.8.9-alpha.001`):** `RPG.Engine.Sfx.SAMPLES` holds the
+`assets/sfx/` table — `dir`, `variants` (33 keys: 18 × `_v1.._v3` + 15 singles = **69 files**),
+`alias`, `urls(key)`, `warm()`. Each play picks a random take of the set, sets
+`volume = master volume × BUS_LEVEL[bus]` and `playbackRate` = the weapon-family pitch × ±3 %
+jitter, then restarts the `<audio>` element. `warm()` preloads every file on the first gesture
+(`unlock()`); a file that errors is marked dead and its key falls back to the synth recipe.
 
 ## 2. ROUND R1 — BLADED (the style proof)
 
@@ -796,6 +807,10 @@ can unlock on the same kill). Jingle bus, ≤ 1 s.
 | R7 world & life skills | 4 | 8 |
 | R8 short jingles | 4 | 4 |
 | **Total** | **33 keys** (+ 2 aliases, no files) | **69 files** |
+
+**Delivered 2026-12-18:** all **69 files** landed in `assets/sfx/` and are live through
+`Sfx.SAMPLES` — the synth recipes stay as the fallback. Smoke block 9 asserts the manifest:
+33 live keys, 69 files, every url resolves on disk, no orphan takes.
 
 **Planned (E36):** `achievement` (R8, §9) → +1 key / +1 file — **70 files** once the key exists in
 `src/engine/sfx.js` (not counted in the 69 above until then; §0.3).

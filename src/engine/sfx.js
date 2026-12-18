@@ -2,7 +2,9 @@
   RPG.Engine = RPG.Engine || {};
 
   // E19 S1 — Audio / SFX v2 ("Gothic Resonance"). Zero-dependency WebAudio synthesis, no
-  // audio assets, no fetch(): every sound is layered from oscillators + filtered noise and
+  // fetch(): every sound is layered from oscillators + filtered noise and
+  // — plus the artist's sampled library (assets/sfx/*.ogg, SFX_BIBLE §0.8), played through
+  // plain <audio> elements when the files are there (see "sampled library" below):
   // routed through a four-bus gothic mix with a synthesized crypt-hall reverb. Design brief:
   // docs/SFX_BIBLE.md §13 (merged from the old docs/AUDIO_SPEC.md) -- layered combat foley per
   // weapon class, gothic UI materials, 3-4 variations + ±4 % pitch jitter,
@@ -373,6 +375,39 @@
   RECIPES.hit_physical = RECIPES.hit_flesh_blunt;
   RECIPES.crit = RECIPES.crit_gore;
 
+  // --- sampled library (artist-delivered Ogg files · SFX_BIBLE §0.8) -----------
+  // assets/sfx/<key>.ogg for single files and <key>_v1..v3.ogg for variant sets — the
+  // artist's 69 delivered files. They are played through plain <audio> elements (D29 /
+  // D32) — no fetch(), no XHR, no decodeAudioData — so the game still opens straight
+  // from file://. A key with no playable file (missing folder, blocked autoplay, a load
+  // error) falls back to its synth recipe, so the synth stays the safety net and the
+  // headless smoke test stays a silent no-op.
+  var FILE_DIR = "assets/sfx/";
+  var FILE_JITTER = 0.03;          // ±3 % pitch jitter on top of the delivered takes
+  // key -> file count (3 = the _v1.._v3 set, 1 = a single file). 18 sets + 15 singles
+  // = 33 live keys / 69 files (docs/SFX_BIBLE.md §0.3 · §1 · §10).
+  var CLIP_COUNT = {
+    swing_bladed: 3, hit_flesh_bladed: 3, hit_armor_bladed: 3,
+    swing_blunt: 3, hit_flesh_blunt: 3, hit_armor_blunt: 3,
+    bow_release: 3, projectile_thud: 3,
+    crit_gore: 3, enemy_death: 3, ko: 3, catch_throw: 3, catch_fail: 3,
+    hit_magic: 3, guard: 3, status_apply: 3, step: 3, stone_push: 3,
+    heal: 1, catch_success: 1, recruit: 1, level_up: 1, encounter: 1, victory: 1, defeat: 1,
+    ui_cursor: 1, ui_click: 1, ui_confirm: 1, ui_cancel: 1, ui_open: 1, ui_error: 1,
+    mechanism_unlock: 1, chest_open: 1
+  };
+  // The E1 aliases share their target's files (the same pairs as the RECIPES aliases above).
+  var CLIP_ALIAS = { hit_physical: "hit_flesh_blunt", crit: "crit_gore" };
+
+  function clipUrls(key) {
+    var base = CLIP_ALIAS[key] || key;
+    var n = CLIP_COUNT[base];
+    if (!n) return [];
+    var urls = [];
+    for (var i = 1; i <= n; i++) urls.push(FILE_DIR + base + (n > 1 ? "_v" + i : "") + ".ogg");
+    return urls;
+  }
+
   // Dev Tools "Test Sound" walks this list so every new family can be auditioned by ear.
   var DEMO_SEQUENCE = [
     { label: "swing bladed", name: "swing_bladed", opts: { pitch: 1.00, durScale: 1.00 } },
@@ -476,6 +511,7 @@
   // --- boot / mix graph ------------------------------------------------------
   function unlock() {
     if (!isEnabled()) return false;
+    warmClips();                     // preload the delivered Ogg library (no-op headless)
     if (!ctx) {
       if (typeof window === "undefined" || (!window.AudioContext && !window.webkitAudioContext)) return false;
       var Ctor = window.AudioContext || window.webkitAudioContext;
@@ -682,15 +718,83 @@
     }
   }
 
+  // One <audio> element per delivered file, built lazily and kept for the session.
+  var clipPool = {};        // key -> [ HTMLAudioElement ] | null (null = no files for this key)
+  var clipsWarmed = false;
+
+  function clipCtor() {
+    if (typeof document === "undefined" || typeof window === "undefined") return null;
+    return window.Audio || null;
+  }
+
+  function onClipError() { try { this.__dead = true; } catch (e) { /* ignore */ } }
+
+  function poolFor(key) {
+    if (clipPool[key] !== undefined) return clipPool[key];
+    var A = clipCtor();
+    var urls = clipUrls(key);
+    if (!A || !urls.length) { clipPool[key] = null; return null; }
+    var list = [];
+    for (var i = 0; i < urls.length; i++) {
+      var el;
+      try { el = new A(urls[i]); } catch (e) { clipPool[key] = null; return null; }
+      try { el.preload = "auto"; } catch (e2) { /* auto is the default */ }
+      try { el.addEventListener("error", onClipError, false); } catch (e3) { /* ignore */ }
+      list.push(el);
+    }
+    clipPool[key] = list;
+    return list;
+  }
+
+  // Preloads every delivered file once (the first gesture calls unlock() -> warmClips()).
+  function warmClips() {
+    if (clipsWarmed) return true;
+    if (!clipCtor()) return false;
+    clipsWarmed = true;
+    for (var key in CLIP_COUNT) {
+      if (Object.prototype.hasOwnProperty.call(CLIP_COUNT, key)) poolFor(key);
+    }
+    return true;
+  }
+
+  // Plays one delivered take: a random variation of the set, bus level x master volume,
+  // the weapon-family pitch on playbackRate. True when an element took the sound.
+  function playClip(key, recipe, options) {
+    var list = poolFor(key);
+    if (!list || !list.length) return false;
+    var live = [];
+    for (var i = 0; i < list.length; i++) if (!list[i].__dead) live.push(list[i]);
+    if (!live.length) { clipPool[key] = null; return false; }
+    var el = live[Math.floor(Math.random() * live.length)];
+    var bus = BUS_LEVEL[recipe.bus] == null ? 1 : BUS_LEVEL[recipe.bus];
+    var pitch = (options.pitch || 1) * (1 + (Math.random() * 2 - 1) * FILE_JITTER);
+    try {
+      el.volume = clamp01(settings.volume * bus);
+      el.playbackRate = Math.max(0.5, Math.min(2, pitch));
+      el.currentTime = 0;
+    } catch (e) { /* browser defaults are fine */ }
+    var p = null;
+    try { p = el.play(); } catch (e2) { return false; }
+    if (p && typeof p.then === "function") p.then(null, function () { /* autoplay blocked — the next gesture retries */ });
+    return true;
+  }
+
   function start(key, recipe, options) {
     if (!isEnabled()) return false;
-    if (!ctx && !unlock()) return false;
-    if (!ctx || !master || !buses) return false;
     var nowMs = Date.now();
     if (recipe.throttle && lastPlayed[key] && (nowMs - lastPlayed[key]) < recipe.throttle) return false;
+    var opts = options || {};
+    // 1) the artist's delivered Ogg takes (assets/sfx/) when the browser can play them
+    if (playClip(key, recipe, opts)) {
+      lastPlayed[key] = nowMs;
+      return true;
+    }
+    // 2) synth fallback — the safety net when a file is missing or audio is blocked
+    if (!ctx && !unlock()) return false;
+    if (!ctx || !master || !buses) return false;
     lastPlayed[key] = nowMs;
     try {
-      renderRecipe(recipe, options || {});
+      renderRecipe(recipe, opts);
       return true;
     } catch (e) {
       return false;
@@ -821,12 +925,21 @@
     }
   }
 
+  var SAMPLES = {
+    dir: FILE_DIR,
+    variants: CLIP_COUNT,
+    alias: CLIP_ALIAS,
+    urls: clipUrls,
+    warm: warmClips
+  };
+
   loadSettings();
 
   RPG.Engine.Sfx = {
     STORAGE_KEY: STORAGE_KEY,
     RECIPES: RECIPES,
     DEMO_SEQUENCE: DEMO_SEQUENCE,
+    SAMPLES: SAMPLES,
     BUS_NAMES: BUS_NAMES,
     GEAR_FAMILY: GEAR_FAMILY,
     FAMILY_PROFILE: FAMILY_PROFILE,

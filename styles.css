@@ -41,7 +41,7 @@ html, body {
 }
 
 .app-shell {
-  /* D66 (E20a): 1020px standard, 1280px in compact — see the E20a token block at the end */
+  /* D66 (E20a): 1020px — the one view since D211 (Compact retired); see the token block below */
   max-width: var(--shell-max-w, 1020px);
   margin: 0 auto;
   padding: 10px 14px 16px;
@@ -1620,8 +1620,7 @@ input[type="range"] {
   /* E22 (D74): with the command key badge hidden the label copy can use the
      full right-hand width again. */
   .cmd-btn,
-  #app-shell.mode-battle .cmd-btn,
-  #app-shell.is-compact .cmd-btn {
+  #app-shell.mode-battle .cmd-btn {
     padding-right: 10px;
   }
 }
@@ -2534,11 +2533,12 @@ button.gather-pill:hover {
 }
 
 /* ==========================================================================
-   E20a — DISPLAY MODES & COMPACT CHROME ("Iron Margins", 2026-12-16)
-   #app-shell.is-compact is flipped by RPG.UI.ViewMode (src/ui/viewMode.js).
-   Tokens first (D66), then compact-only tightening — the Standard look below
-   these rules is untouched. Phone rule `.app-shell.mode-battle #battle-canvas
-   { max-height: 40dvh }` stays and still wins on small screens.
+   E20a — VIEW TOKENS ("Iron Margins", 2026-12-16; Compact retired by D211)
+   The Standard view is the ONE view since D211: no display-mode toggle and no
+   compact-class rules — RPG.UI.ViewMode (src/ui/viewMode.js) only
+   measures the --combat-tab-h / --combat-bar-h tokens (D50). Phone rule
+   `.app-shell.mode-battle #battle-canvas { max-height: 40dvh }` still wins on
+   small screens.
    ========================================================================== */
 #app-shell {
   --shell-max-w: 1020px;
@@ -2546,84 +2546,8 @@ button.gather-pill:hover {
   --stage-max-h: min(44dvh, 460px);
 }
 
-#app-shell.is-compact {
-  --shell-max-w: 1280px;
-  --bar-max-w: 1240px;
-  --stage-max-h: min(58dvh, 560px);
-}
-
-/* --- The toggle itself (D64): sits beside the Dev cluster, pushed right by margin-left:auto --- */
-#app-shell .view-mode-btn {
-  margin-left: auto;
-  flex-shrink: 0;
-  min-width: 104px;
-  letter-spacing: 0.04em;
-}
-
-#app-shell .view-mode-btn[aria-pressed="true"] {
-  background: linear-gradient(180deg, #47371f 0%, #271e11 100%);
-  border-color: var(--brass);
-  color: #fef3c7;
-}
-
-/* --- Compact chrome: same forged look, tighter margins, bigger stage --- */
-#app-shell.is-compact .main-bar {
-  gap: 8px;
-  padding: 5px 12px;
-}
-
-#app-shell.is-compact .bar-left {
-  gap: 8px;
-}
-
-#app-shell.is-compact .brand h1 {
-  font-size: 13px;
-}
-
-#app-shell.is-compact .nav-btn {
-  padding: 3px 8px;
-  font-size: 11px;
-}
-
-#app-shell.is-compact .dev-btn {
-  padding: 2px 9px;
-  font-size: 10px;
-}
-
-#app-shell.is-compact .dev-version {
-  font-size: 8px;
-}
-
-#app-shell.is-compact .world-status-bar {
-  padding: 3px 10px;
-  font-size: 11px;
-}
-
-#app-shell.is-compact .panel {
-  padding: 8px 10px;
-  gap: 6px;
-  min-height: 0;
-}
-
-#app-shell.is-compact .hero-card {
-  padding: 3px 7px;
-}
-
-#app-shell.is-compact .cmd-btn {
-  padding: 4px 24px 4px 30px;
-}
-
-#app-shell.is-compact .footer-hint {
-  display: none;
-}
-
-@media (max-width: 820px) {
-  #app-shell .view-mode-btn {
-    min-width: 0;
-    padding: 3px 6px;
-    font-size: 9px;
-  }
-}
+/* D211: the E20a top-bar view toggle and the whole compact chrome block
+   (2026-12-16) are deleted — the Standard view is the only view. */
 
 /* ==========================================================================
    E20b — HiDPI canvas backing store (D68)

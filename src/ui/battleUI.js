@@ -2128,7 +2128,6 @@
     if (vmCtl && sizeBtn) {
       sizeBtn.addEventListener("click", function () {
         vmCtl.toggleGameSize();
-        if (typeof self.app._syncViewModeBtn === "function") self.app._syncViewModeBtn();
         if (typeof self.app._syncStageScale === "function") self.app._syncStageScale();
         self._renderDevModal();
       });

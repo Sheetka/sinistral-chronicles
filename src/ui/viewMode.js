@@ -1,18 +1,17 @@
 (function (RPG) {
-  // E20a — Display modes & compact chrome ("Iron Margins", 2026-12-16)
+  // E20a — View tokens & game size ("Iron Margins", 2026-12-16)
+  // D211 (2026-12-18) — the Compact display mode is RETIRED: the Standard view is
+  // the one view, there is no toggle and #app-shell.is-compact is never applied.
+  // A legacy displayMode:"compact" in the shared settings blob
+  // (sinistral.settings.v1 — D67, read-modify-write beside Sfx) is normalized back
+  // to "standard" and healed on the next save.
   //
-  // One persisted choice (sinistral.settings.v1 — D67, shared with Sfx; both
-  // modules read-modify-write so neither erases the other's keys) flips
-  // #app-shell between Standard and Compact (D63). Everything visual lives in
-  // CSS under .is-compact; this module only owns the class, the stored value
-  // and the measured --combat-tab-h token (D50).
-  //
-  // Headless contract: with no document / no localStorage everything still
-  // loads and the mode still round-trips in memory — the smoke sandbox has
-  // neither, and apply()/measureTab() simply report 0/false there.
+  // What this module still owns: the measured --combat-tab-h / --combat-bar-h
+  // tokens (D50) and the persisted game size ("normal" | "small", Dev Tools ->
+  // Graphics). Everything visual lives in CSS; apply() is a silent no-op headless.
 
   var STORAGE_KEY = "sinistral.settings.v1";
-  var MODES = ["standard", "compact"];
+  var MODES = ["standard"];   // D211 — Compact retired; one view only
   var SETTINGS_FIELD = "displayMode";
   var COMPACT_CLASS = "is-compact";
   var SHELL_ID = "app-shell";

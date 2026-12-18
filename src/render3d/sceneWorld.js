@@ -59,6 +59,23 @@
     DUNGEON_WALL: 0.90
   });
 
+  // D210 — the open sea (the "Open Sea" pass, 2026-12-18): the island floats in an
+  // endless ocean and an instance sits in its own dark fog — never a slab on a void.
+  // seaBands(desc) returns the concentric apron planes drawn under the grid: flat
+  // squares centred on the map, each outer one a hair lower and one palette mix
+  // closer to the horizon tone, so distance reads as BANDS (D122 — no smooth fog
+  // gradient, no shader).
+  var SEA = Object.freeze({
+    MARGIN: 6,        // tiles of open water before the first haze step
+    REACH: 140,       // half-size (world units) of the outermost plane — past the far plane
+    DROP: 0.02,       // the apron sits this far UNDER the water tiles (STEP.WATER) — no z-fight
+    STEP_DOWN: 0.01   // each outer band drops a hair so the inner band wins the depth test
+  });
+  var APRON = Object.freeze({
+    overworld: Object.freeze({ base: "waterDeep", haze: "dim", steps: [0, 0.16, 0.32, 0.46], sky: 0.58 }),
+    instance: Object.freeze({ base: "slate", haze: "night", steps: [0, 0.2, 0.4, 0.6], sky: 0.72 })
+  });
+
   // gate art sizes (sprite px) — LandmarkSprites.SIZES is the source when it is
   // loaded; the literal table is the same numbers (landmarkSprites.js) so this
   // module also runs on its own (smoke-test sandbox).
@@ -208,6 +225,37 @@
     return SA && SA.PROP_SIZE ? SA.PROP_SIZE : PROP_SIZE;
   }
   // --- the scene ------------------------------------------------------------
+  // --- the open sea apron (D210) ---------------------------------------------
+  function apronOf(desc) {
+    return (desc && desc.areaType === "overworld") ? APRON.overworld : APRON.instance;
+  }
+  // The concentric apron planes for a scene description: inner (darkest) -> outer
+  // (haziest). Each entry: { band, size (square edge, world units), y, color }.
+  function seaBands(desc) {
+    var P = pal(), t = apronOf(desc);
+    var d = desc || {};
+    var half = Math.max(d.cols || 1, d.rows || 1) * 0.5;
+    var m = SEA.MARGIN;
+    var reach = [half + m, half + m * 3, half + m * 9, SEA.REACH];
+    var out = [];
+    for (var i = 0; i < reach.length; i++) {
+      var r = reach[i];
+      if (i && r <= reach[i - 1] + 4) r = reach[i - 1] + 4;   // strictly nested
+      reach[i] = r;
+      out.push({
+        band: i, size: r * 2,
+        y: STEP.WATER - SEA.DROP - i * SEA.STEP_DOWN,
+        color: P.mix(P.COLORS[t.base], P.COLORS[t.haze], t.steps[i])
+      });
+    }
+    return out;
+  }
+  // the backdrop tone the outermost band melts into (never the void)
+  function skyColor(desc) {
+    var P = pal(), t = apronOf(desc);
+    return P.mix(P.COLORS[t.base], P.COLORS[t.haze], t.sky);
+  }
+
   function build(map, opts) {
     if (!map || !map.grid) throw new Error("Render3D.SceneWorld.build needs a map with a grid");
     var P = pal();
@@ -425,4 +473,8 @@
   SW.worldZ = worldZ;
   SW.build = build;
   SW.anchors = anchors;
+  SW.SEA = SEA;
+  SW.APRON = APRON;
+  SW.seaBands = seaBands;
+  SW.skyColor = skyColor;
 })((window.RPG = window.RPG || {}));

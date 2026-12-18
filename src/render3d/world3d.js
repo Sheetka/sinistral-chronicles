@@ -108,6 +108,15 @@
     return cam;
   }
 
+  // D210: the far plane follows the lens — the world lens sits further back (distance
+  // 26) and the open-sea apron runs out to the horizon. One formula for the camera and
+  // the ink pass, so the perspective depth linearisation matches the real far plane.
+  function farFor(preset) {
+    var Pj = RPG.Render3D.Projection;
+    var d = (preset && typeof preset.distance === "number") ? preset.distance : 20;
+    return Math.max(Pj.FAR, d + 70);
+  }
+
   // the ink pass the world frame uses: perspective + the D159 tilt-shift bands
   function outlineOptions(o) {
     var Pj = RPG.Render3D.Projection;
@@ -197,10 +206,13 @@
     var preset = o.preset || lens(PITCH_DEG, o.lens);
     var width = o.width || Pj.STAGE.width, height = o.height || Pj.STAGE.height;
     var scene = new T.Scene();
-    scene.background = new T.Color(Pal.COLORS.slate);
+    // D210: the backdrop is the horizon haze of the apron (deep-sea blue on the
+    // overworld, near-night in an instance) — the far plane and the sky meet in the
+    // same tone, so the edge of the world is never a black band
+    scene.background = new T.Color(SW.skyColor(desc));
     // the far plane follows the lens: the default distance 20 needs ~46 u, a
     // pulled-back overview lens needs its own distance + the map's half depth
-    var far = o.far || Math.max(Pj.FAR, (preset.distance || 20) + 26);
+    var far = o.far || farFor(preset);   // D210: the lens sits at 26 and the apron runs out
     var camera = makeCamera(preset, width, height, far);
     var textures = o.textures || {};
     var mats = {};
@@ -232,6 +244,25 @@
       ground.add(m);
     });
     scene.add(ground);
+
+    // 1b) the open sea (D210) — the apron under and around the island: walking to the
+    // map edge, or the pulled-back lens, shows ocean / fog, never the void. Unlit
+    // palette bands step hazier outward; the ink pass only inks the shore line (a
+    // flat plane has no depth second-difference).
+    var sea = new T.Group();
+    sea.name = "Sea";
+    SW.seaBands(desc).forEach(function (b) {
+      var plane = new T.Mesh(
+        new T.PlaneGeometry(b.size, b.size),
+        new T.MeshBasicMaterial({ color: b.color })
+      );
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.set(0, b.y, 0);
+      plane.userData.noInk = true;
+      plane.userData.seaBand = b.band;
+      sea.add(plane);
+    });
+    scene.add(sea);
 
     // 2) the props — PNG cutouts (D129 / D139) + their blob (D138), and the
     // code-built placeholder boxes (D140 stand-ins, style sheet only)
@@ -394,6 +425,7 @@
     PROP_BLOB: PROP_BLOB,
     propTintFor: propTintFor,
     lens: lens,
+    farFor: farFor,
     outlineOptions: outlineOptions,
     blobOffsetFor: blobOffsetFor,
     heroIdentity: heroIdentity,

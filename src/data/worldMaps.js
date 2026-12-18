@@ -33,8 +33,16 @@
     lore: "tutorial_island", // E25 — site canon lives in RPG.Data.LORE
     kind: "overworld",
     tileSize: 32,
-    cols: 28,
-    rows: 16,
+    // 2026-12-18 — the bigger island (user: "increase the height of the starting
+    // island", 36 x 28): the original 28 x 16 block is kept cell-for-cell in the
+    // top-left (rows 0-15, cols 0-27); the land is appended east (cols 28-35)
+    // and south (rows 16-27). The two landmasses are joined by the stone
+    // bridge south of the Elcid road (rows 14-15, cols 13-14) and the east
+    // causeway out of the tall grass (row 10, cols 24-27). Spawn, gates and
+    // the rift keep their tile coordinates — only the world-space centre
+    // (worldX / worldZ) shifts.
+    cols: 36,
+    rows: 28,
     spawn: { tx: 13, ty: 8 },
     wildTiles: {
       g: { encounterId: "meadow_patrol", rate: 0.16, zoneName: "Tall Grass (Wild)" },
@@ -42,22 +50,34 @@
       s: { encounterId: "frost_cavern", rate: 0.18, zoneName: "Highland Pass (Wild)" }
     },
     grid: [
-      "~~~~^^^^^^...ss...^^^^^^~~~~",
-      "~~~^^^DD^^..ssss..^^^^^^^~~~",
-      "~~^^^^..^^..ssss..^^..^^^^~~",
-      "~~^^^...~~..ssss..~~...^^^~~",
-      "~^^^....~~~..==..~~~....^^^~",
-      "~^^^....~~~..dd..~~~..GG^^^~",
-      "~^^^...~~~~..dd..gg...^^^^^~",
-      "~^^^..wwwww..dd..gggg..^^^^~",
-      "~^^^.wwwwww..dd..ggggg..^^^~",
-      "~^^^.wwwwww..VV..gggg...~~~~",
-      "~~^^.wwwwww.....~~~~....~~~~",
-      "~~^^.wwwwwww...~~~~~~..~~~~~",
-      "~~~^.wwwwwww...~~~~~~~~~~~~~",
-      "~~~^^^^^^^^^...~~~~~~~~~~~~~",
-      "~~~~^^^^^^^~~~~~~~~~~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+      "~~~~^^^^^^...ss...^^^^^^~~~~~~~~~~~~",
+      "~~~^^^DD^^..ssss..^^^^^^^~~~~~~~~~~~",
+      "~~^^^^..^^..ssss..^^..^^^^~~~~~~~~~~",
+      "~~^^^...~~..ssss..~~...^^^~~~~~~~~~~",
+      "~^^^....~~~..==..~~~....^^^~~~~~..~~",
+      "~^^^....~~~..dd..~~~..GG^^^~~~~.ss.~",
+      "~^^^...~~~~..dd..gg...^^^^^~~~.sss.~",
+      "~^^^..wwwww..dd..gggg..^^^^~~~.sss.~",
+      "~^^^.wwwwww..dd..ggggg..^^^~~~..ss.~",
+      "~^^^.wwwwww..VV..gggg...~~~~~.gggg.~",
+      "~~^^.wwwwww.....~~~~....====dd.ggg.~",
+      "~~^^.wwwwwww...~~~~~~..~~~~~.dgggg.~",
+      "~~~^.wwwwwww...~~~~~~~~~~~~~.dgggg.~",
+      "~~~^^^^^^^^^...~~~~~~~~~~~~~.dwww..~",
+      "~~~~^^^^^^^~~==~~~~~~~~~~~~~.dwwww.~",
+      "~~~~~~~~~~~~~==~~~~~~~~~~~~~.dwwww.~",
+      "~~~~~~.......dd..............d....~~",
+      "~~~~~~~......dd..............d....~~",
+      "~~~~~~~wwwwwwdd.....gggggggggdwwww~~",
+      "~~~~~~~~wwwwwdd.....gggggggggdwwww~~",
+      "~~~~~~~~~wwwwdddddddddddddddddwwww~~",
+      "~~~~~~~~~wwww......gggggggsssss...~~",
+      "~~~~~~~~~~www......gggggggssssss..~~",
+      "~~~~~~~~~~~..........ssssss......~~~",
+      "~~~~~~~~~~~~.........sssssss.....~~~",
+      "~~~~~~~~~~~~~^^^^^^^^^........~~~~~~",
+      "~~~~~~~~~~~~~~~^^^^^^^......~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~^^~~~~~~~~~~~~~~"
     ],
     portals: [
       {

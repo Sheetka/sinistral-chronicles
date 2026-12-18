@@ -739,8 +739,10 @@ if (RDSW && RDW) {
   ok(RDW.PITCH_DEG === 45, "world3d: D158 pins the world pitch at 45, got " + RDW.PITCH_DEG);
   ok(RDProj.CAMERAS.worldDiorama.pitchDeg === 45, "projection: D158 moved worldDiorama from 52 to 45, got " + RDProj.CAMERAS.worldDiorama.pitchDeg);
   var wl = RDW.lens();
-  ok(wl.pitchDeg === 45 && wl.yawDeg === 0 && wl.fovDeg === 30 && wl.distance === 20,
-    "world3d: lens() must clone the locked worldDiorama (45 / 0 / 30 / 20), got " + JSON.stringify(wl));
+  ok(wl.pitchDeg === 45 && wl.yawDeg === 0 && wl.fovDeg === 30 && wl.distance === 26,
+    "world3d/D210: lens() must clone the locked worldDiorama (45 / 0 / 30 / 26), got " + JSON.stringify(wl));
+  ok(RDW.farFor && RDW.farFor(RDProj.CAMERAS.worldDiorama) >= 96,
+    "world3d/D210: farFor clears the 26 u lens + the sea apron, got " + (RDW.farFor ? RDW.farFor(RDProj.CAMERAS.worldDiorama) : "n/a"));
   ok(RDW.lens(52).pitchDeg === 52 && RDW.lens(45, { yawDeg: 30 }).yawDeg === 30 && RDW.lens(45, { distance: 44 }).distance === 44,
     "world3d: lens() overrides the pitch / yaw / distance for the A/B and the overview");
   ok(RDProj.CAMERAS.worldDiorama.pitchDeg === 45 && RDProj.CAMERAS.worldDiorama.yawDeg === 0,
@@ -782,12 +784,25 @@ if (RDSW && RDW) {
   var flat = RDSW.build(owMap, { steps: false });
   ok(flat.tiles.every(function (t) { return t.height === 0; }), "sceneWorld: { steps: false } must flatten every tile");
   ok(RDSW.heightAt(owMap, 0, 15) === -0.35 && RDSW.heightAt(owMap, 13, 8) === 0, "sceneWorld: heightAt reads the tile's level");
+  // D210 — the open sea apron: concentric bands under and around the island
+  var seaB = RDSW.seaBands(ow);
+  ok(seaB.length === 4, "sceneWorld/D210: the open-sea apron has 4 stepped bands, got " + seaB.length);
+  ok(seaB.every(function (b) { return b.y < -0.35; }), "sceneWorld/D210: every apron band sits under the water tiles");
+  ok(seaB.every(function (b, i) { return i === 0 || b.size > seaB[i - 1].size + 8; }), "sceneWorld/D210: the bands are strictly nested, inner -> outer");
+  ok(seaB.every(function (b, i) { return i === 0 || b.y < seaB[i - 1].y; }), "sceneWorld/D210: each outer band drops a hair (depth order, no z-fight)");
+  ok(seaB[0].size >= Math.max(ow.cols, ow.rows) + 12, "sceneWorld/D210: the first band clears the island by the 6-tile margin, got " + seaB[0].size);
+  ok(seaB[seaB.length - 1].size >= 240, "sceneWorld/D210: the outer band reaches past the far plane, got " + seaB[seaB.length - 1].size);
+  ok(/^#[0-9a-f]{6}$/.test(seaB[0].color) && seaB[0].color !== seaB[seaB.length - 1].color, "sceneWorld/D210: the bands step a palette mix toward the horizon tone");
+  ok(/^#[0-9a-f]{6}$/.test(RDSW.skyColor(ow)) && RDSW.skyColor(ow) !== seaB[seaB.length - 1].color, "sceneWorld/D210: the backdrop sky is its own horizon tone (never the void)");
+  ok(RDSW.skyColor({ areaType: "instance", cols: 10, rows: 10 }) !== RDSW.skyColor(ow), "sceneWorld/D210: an instance gets its own dark fog, not the open sea");
   var gates = ow.props.filter(function (p) { return p.kind === "gate"; });
   ok(gates.length === 3 && gates.map(function (g) { return g.glyph; }).sort().join("") === "DGV",
     "sceneWorld: the 3 overworld gates (V · G · D) must be cutout props, got " + gates.map(function (g) { return g.glyph; }).join(""));
   var vGate = gates.filter(function (g) { return g.glyph === "V"; })[0];
-  ok(Math.abs(vGate.x) < 1e-9 && Math.abs(vGate.z - 1.65) < 1e-9,
-    "sceneWorld: the Elcid gate sits at the map centre (x 0, z 1.65), got " + vGate.x + ", " + vGate.z);
+  // the bigger island (36 x 28): the grid centres on cols/rows, so the Elcid
+  // gate anchor moved with it — x -4, z -4.35 (same tile, portal anchor 13.5 / 9.15)
+  ok(Math.abs(vGate.x + 4) < 1e-9 && Math.abs(vGate.z + 4.35) < 1e-9,
+    "sceneWorld: the Elcid gate sits at the centred portal anchor (-4, -4.35) on the 36 x 28 grid, got " + vGate.x + ", " + vGate.z);
   ok(Math.abs(vGate.width - 2.0833) < 0.01 && Math.abs(vGate.height - 2) < 0.01,
     "sceneWorld: gate V is 100 x 96 sprite px at K 1.5 / tile 32 = 2.08 x 2.0 u, got " + vGate.width + " x " + vGate.height);
   ok(vGate.texture === "gate_village_0" && vGate.altTexture === "gate_village_1" && /gate_village_0\.png$/.test(vGate.url),

@@ -108,7 +108,11 @@
     var cs = RPG.Render.CanvasScale;
     if (!cs || !this.canvas) return 1;
     var cssW = 0;
-    if (this.mode === "battle" && typeof this.canvas.getBoundingClientRect === "function") {
+    // D210: BOTH screens can be wider than 960 CSS px (D145's wider field; the
+    // overworld shares the same frame width), so the backing store follows the
+    // measured width on either one — the world frame was DPR-only and read as a
+    // blurry upscale on a big screen.
+    if (typeof this.canvas.getBoundingClientRect === "function") {
       var rect = this.canvas.getBoundingClientRect();
       if (rect && rect.width > 0) cssW = rect.width;
     }
@@ -429,36 +433,14 @@
   };
 
 
-  // --- Display mode & compact chrome (E20a) -----------------------------------
-  // RPG.UI.ViewMode owns the persisted choice (sinistral.settings.v1, D67), the
-  // #app-shell.is-compact class and the measured --combat-tab-h token (D50).
-  // main only wires the top-bar toggle + keeps its label in sync.
+  // --- View tokens (E20a -> D211) ---------------------------------------------
+  // RPG.UI.ViewMode owns the measured --combat-tab-h / --combat-bar-h tokens (D50)
+  // and the persisted game size (sinistral.settings.v1, D67). The Standard view is
+  // the one view since D211 — no display-mode toggle, no compact chrome.
   GameApp.prototype._bindViewMode = function () {
     var vm = RPG.UI && RPG.UI.ViewMode;
     if (!vm) return;
-    this._viewModeBtn = document.getElementById("btn-view-mode");
     vm.init();
-    this._syncViewModeBtn();
-    var self = this;
-    if (this._viewModeBtn) {
-      this._viewModeBtn.addEventListener("click", function () {
-        vm.toggle();
-        self._syncViewModeBtn();
-        self._syncStageScale();   // D145: the measured --combat-tab-h sizes the battle frame
-      });
-    }
-  };
-
-  GameApp.prototype._syncViewModeBtn = function () {
-    var btn = this._viewModeBtn;
-    var vm = RPG.UI && RPG.UI.ViewMode;
-    if (!btn || !vm) return;
-    var compact = vm.isCompact();
-    btn.textContent = "View: " + (compact ? "Compact" : "Standard");
-    btn.setAttribute("aria-pressed", compact ? "true" : "false");
-    btn.title = compact
-      ? "Display mode: Compact — click for Standard"
-      : "Display mode: Standard — click for Compact";
   };
 
   // --- Life skills & idle gathering (E8) --------------------------------------

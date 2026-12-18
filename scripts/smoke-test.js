@@ -205,6 +205,43 @@ assert.strictEqual(RPG.Data.OVERWORLD_MAP.grid.length, RPG.Data.OVERWORLD_MAP.ro
 RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
   assert.strictEqual(row.length, RPG.Data.OVERWORLD_MAP.cols, "Overworld row " + idx + " width mismatch");
 });
+// 4a. The bigger island (2026-12-18, user pick: 36 x 28) — the original 28 x 16
+// block is kept cell-for-cell in the top-left corner; the land appended east
+// (cols 28-35) and south (rows 16-27) is joined to it by the south stone bridge
+// (rows 14-15, cols 13-14) and the east causeway (row 10, cols 24-27), and every
+// walkable tile is reachable from the spawn (a headless trace, D88).
+(function () {
+  var m = RPG.Data.OVERWORLD_MAP;
+  assert.strictEqual(m.cols, 36, "bigger island: 36 tiles wide (was 28)");
+  assert.strictEqual(m.rows, 28, "bigger island: 28 tiles tall (was 16)");
+  assert.strictEqual(m.spawn.tx, 13, "bigger island: the spawn tile is unchanged (tx)");
+  assert.strictEqual(m.spawn.ty, 8, "bigger island: the spawn tile is unchanged (ty)");
+  [[13, 14], [14, 14], [13, 15], [14, 15], [24, 10], [25, 10], [26, 10], [27, 10]].forEach(function (c) {
+    assert.strictEqual(m.grid[c[1]].charAt(c[0]), "=",
+      "bigger island: the bridge tile (" + c[0] + "," + c[1] + ") is walkable stone");
+  });
+  assert.strictEqual(m.grid[17].charAt(20), ".", "bigger island: the appended south land carries land (17, 20)");
+  assert.strictEqual(m.grid[11].charAt(33), "g", "bigger island: the appended east land carries wild tall grass (11, 33)");
+  var walk = function (tx, ty) {
+    if (tx < 0 || tx >= m.cols || ty < 0 || ty >= m.rows) return false;
+    var ch = m.grid[ty].charAt(tx);
+    return ch !== "~" && ch !== "T" && ch !== "^";   // the overworld walkable rule (worldEngine.isTileWalkable)
+  };
+  var seen = {}, q = [[m.spawn.tx, m.spawn.ty]], total = 0, reached = 0;
+  for (var y = 0; y < m.rows; y++) for (var x = 0; x < m.cols; x++) if (walk(x, y)) total++;
+  seen[m.spawn.tx + "," + m.spawn.ty] = true;
+  while (q.length) {
+    var cur = q.shift(); reached++;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+      var nx = cur[0] + d[0], ny = cur[1] + d[1], k = nx + "," + ny;
+      if (seen[k] || !walk(nx, ny)) return;
+      seen[k] = true; q.push([nx, ny]);
+    });
+  }
+  assert.strictEqual(total, 504, "bigger island: 504 walkable tiles, got " + total);
+  assert.strictEqual(reached, total, "bigger island: every walkable tile is reachable from the spawn (the new land is connected)");
+})();
+
 Object.keys(RPG.Data.INSTANCES).forEach(function (id) {
   var inst = RPG.Data.INSTANCES[id];
   assert.strictEqual(inst.grid.length, inst.rows, inst.id + " row count mismatch");
@@ -1456,6 +1493,39 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       assert.ok(sfx.RECIPES[entry.name], "DEMO_SEQUENCE points at a missing recipe: " + entry.name);
     });
 
+    // Sampled library (SFX_BIBLE §0.8): the artist's 69 Ogg files under assets/sfx/ back every
+    // live key; Sfx.SAMPLES is the table the runtime plays from (src/engine/sfx.js).
+    var samples = sfx.SAMPLES;
+    assert.ok(samples && samples.dir === "assets/sfx/", "Sfx.SAMPLES must point at assets/sfx/");
+    var sampleAliases = ["hit_physical", "crit"];
+    var sampleKeys = Object.keys(sfx.RECIPES).filter(function (k) { return sampleAliases.indexOf(k) === -1; });
+    var sampleFileTotal = 0;
+    sampleKeys.forEach(function (k) {
+      assert.ok(samples.variants[k], "sampled library has no entry for the live key: " + k);
+      sampleFileTotal += samples.variants[k];
+    });
+    assert.strictEqual(Object.keys(samples.variants).length, 33, "Sfx.SAMPLES.variants must cover the 33 live keys");
+    assert.strictEqual(sampleFileTotal, 69, "Sfx.SAMPLES must total the 69 delivered files, got " + sampleFileTotal);
+    sampleKeys.forEach(function (k) {
+      var urls = samples.urls(k);
+      assert.strictEqual(urls.length, samples.variants[k], "clipUrls(" + k + ") must list one url per variation");
+      urls.forEach(function (u) {
+        assert.ok(fs.existsSync(path.join(rootDir, u)), "missing delivered SFX file: " + u);
+      });
+    });
+    assert.strictEqual(samples.urls("hit_physical").join(","), samples.urls("hit_flesh_blunt").join(","),
+      "the hit_physical alias must share hit_flesh_blunt's files");
+    assert.strictEqual(samples.urls("crit").join(","), samples.urls("crit_gore").join(","),
+      "the crit alias must share crit_gore's files");
+    // every .ogg in the folder is claimed by the manifest (no orphan takes left behind)
+    var sfxOnDisk = fs.readdirSync(path.join(rootDir, "assets", "sfx")).filter(function (f) { return /.ogg$/i.test(f); });
+    var sfxClaimed = {};
+    sampleKeys.forEach(function (k) { samples.urls(k).forEach(function (u) { sfxClaimed[u.split("/").pop()] = true; }); });
+    sfxOnDisk.forEach(function (f) {
+      assert.ok(sfxClaimed[f], "assets/sfx/" + f + " is not claimed by any live SFX key");
+    });
+    assert.strictEqual(sfxOnDisk.length, 69, "assets/sfx/ must hold the 69 delivered files, got " + sfxOnDisk.length);
+
     // Settings live in their own key (survives the save wipe on any version bump).
     assert.strictEqual(sfx.setVolume(5), 1, "setVolume should clamp to 1");
     assert.strictEqual(sfx.setVolume(-3), 0, "setVolume should clamp to 0");
@@ -1845,22 +1915,23 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     }
   })
   .then(function () {
-    // 12. Display modes & compact chrome (E20a) — RPG.UI.ViewMode
+    // 12. One view only (D211 — E20a's Compact display mode is retired) — RPG.UI.ViewMode
     var VM = RPG.UI && RPG.UI.ViewMode;
     assert.ok(VM, "RPG.UI.ViewMode should be exported by src/ui/viewMode.js");
-    assert.strictEqual(VM.MODES.join(","), "standard,compact", "E20a: exactly two display modes, Standard and Compact (D63)");
-    assert.strictEqual(VM.STORAGE_KEY, "sinistral.settings.v1", "E20a: the display mode lives in the shared D67 settings key");
+    assert.strictEqual(VM.MODES.join(","), "standard", "D211: Standard is the one display mode (Compact retired)");
+    assert.strictEqual(VM.STORAGE_KEY, "sinistral.settings.v1", "E20a: the view settings live in the shared D67 settings key");
     assert.strictEqual(VM.TAB_TOKEN, "--combat-tab-h", "E20a: the measured menubar tab token is --combat-tab-h (D50)");
-    assert.strictEqual(VM.COMPACT_CLASS, "is-compact", "E20a: compact is a class on #app-shell");
+    assert.strictEqual(VM.COMPACT_CLASS, "is-compact", "E20a: the retired compact class token is still exported");
 
-    // Headless (no document, no localStorage): nothing throws, the mode still round-trips.
-    assert.strictEqual(VM.load(), "standard", "E20a: headless load() defaults to standard");
+    // Headless (no document, no localStorage): nothing throws, the view stays Standard.
+    assert.strictEqual(VM.load(), "standard", "D211: headless load() is standard");
     assert.strictEqual(VM.apply(), false, "E20a: apply() without a document is a safe no-op");
     assert.strictEqual(VM.measureTab(), 0, "E20a: measureTab() without a document returns 0");
+    assert.strictEqual(VM.normalize("compact"), "standard", "D211: a stored compact mode normalizes to standard");
     assert.strictEqual(VM.normalize("nonsense"), "standard", "E20a: an unknown mode falls back to standard");
-    assert.strictEqual(VM.toggle(), "compact", "E20a: toggle() flips standard -> compact");
-    assert.strictEqual(VM.isCompact(), true, "E20a: isCompact() follows the mode");
-    assert.strictEqual(VM.toggle(), "standard", "E20a: toggle() flips compact -> standard");
+    assert.strictEqual(VM.setMode("compact"), "standard", "D211: setMode('compact') cannot switch away from Standard");
+    assert.strictEqual(VM.toggle(), "standard", "D211: toggle() can no longer switch away from Standard");
+    assert.strictEqual(VM.isCompact(), false, "D211: isCompact() is always false");
     assert.strictEqual(VM.getMode(), "standard", "E20a: getMode() reports the current mode");
 
     // Persistence (D67): one shared settings blob — neither module may erase the other's keys.
@@ -1875,21 +1946,25 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     sfxApi2.setEnabled(false);
     VM.setMode("compact");
     var blob = JSON.parse(vmStore["sinistral.settings.v1"]);
-    assert.strictEqual(blob.displayMode, "compact", "E20a: the chosen mode persists under sinistral.settings.v1");
-    assert.strictEqual(blob.volume, 0.6, "D67: choosing a display mode must not wipe the SFX volume");
-    assert.strictEqual(blob.enabled, false, "D67: choosing a display mode must not wipe the mute flag");
+    assert.strictEqual(blob.displayMode, "standard", "D211: a view save always writes displayMode = standard");
+    assert.strictEqual(blob.volume, 0.6, "D67: saving the view must not wipe the SFX volume");
+    assert.strictEqual(blob.enabled, false, "D67: saving the view must not wipe the mute flag");
 
     // ... and the other way round: the SFX save path must keep displayMode.
     sfxApi2.setVolume(0.25);
     blob = JSON.parse(vmStore["sinistral.settings.v1"]);
-    assert.strictEqual(blob.displayMode, "compact", "D67: a volume change must not wipe the display mode");
+    assert.strictEqual(blob.displayMode, "standard", "D67: a volume change must not wipe the stored view");
     assert.strictEqual(blob.volume, 0.25, "D67: the volume change itself still lands");
-    assert.strictEqual(VM.load(), "compact", "E20a: load() reads the stored mode back");
+    assert.strictEqual(VM.load(), "standard", "E20a: load() reads the stored mode back");
     sfxApi2.setEnabled(true);
 
     // Corrupt blob -> defaults, never a throw.
     vmStore["sinistral.settings.v1"] = "{not json";
     assert.strictEqual(VM.load(), "standard", "E20a: a corrupt settings blob falls back to standard");
+
+    // D211: a pre-retirement blob that still says compact boots the one Standard view.
+    vmStore["sinistral.settings.v1"] = JSON.stringify({ displayMode: "compact", volume: 0.5 });
+    assert.strictEqual(VM.load(), "standard", "D211: a legacy displayMode:'compact' boots Standard");
 
     // DOM contract: the class flip on #app-shell + the measured --combat-tab-h token.
     function makeVmEl(id, h) {
@@ -1918,18 +1993,29 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       },
       documentElement: { style: { setProperty: function (k, v) { tokens[k] = v; } } }
     };
-    assert.strictEqual(VM.init(), "compact", "E20a: init() loads the stored mode and applies it in one call");
-    assert.strictEqual(shellEl.classList.contains(VM.COMPACT_CLASS), true, "E20a: compact adds is-compact to #app-shell");
-    assert.strictEqual(shellEl.attrs["data-view-mode"], "compact", "E20a: the shell also carries data-view-mode");
+    assert.strictEqual(VM.init(), "standard", "D211: init() applies the one Standard view");
+    assert.strictEqual(shellEl.classList.contains(VM.COMPACT_CLASS), false, "D211: is-compact never lands on #app-shell");
+    assert.strictEqual(shellEl.attrs["data-view-mode"], "standard", "E20a: the shell carries data-view-mode = standard");
     assert.strictEqual(tokens["--combat-tab-h"], "41px", "D50: measureTab() publishes the real tab height as --combat-tab-h");
-    assert.strictEqual(VM.toggle(), "standard", "E20a: the toggle goes back to standard");
-    assert.strictEqual(shellEl.classList.contains(VM.COMPACT_CLASS), false, "E20a: standard removes is-compact again");
+    assert.strictEqual(VM.toggle(), "standard", "D211: toggle() leaves Standard in place");
+    assert.strictEqual(shellEl.classList.contains(VM.COMPACT_CLASS), false, "D211: #app-shell stays free of is-compact");
     tabEl.offsetHeight = 0;
     assert.strictEqual(VM.measureTab(), VM.FALLBACK_TAB_H, "E20a: an unmeasurable (hidden) tab falls back to 32px");
     assert.strictEqual(tokens["--combat-tab-h"], VM.FALLBACK_TAB_H + "px", "D50: the fallback is published too, never left unset");
     delete sandbox.document;
     delete sandbox.localStorage;
     VM.setMode("standard", { save: false });
+
+    // D211 wiring: the top-bar View toggle is gone from the markup, its click wiring
+    // from main.js and the compact chrome from styles.css.
+    var html12 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    var main12 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    var css12 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.strictEqual(html12.indexOf("btn-view-mode"), -1, "D211: the View: Standard toggle button is gone from index.html");
+    assert.strictEqual(html12.indexOf("view-mode-btn"), -1, "D211: no view-mode button hook left in index.html");
+    assert.strictEqual(main12.indexOf("_syncViewModeBtn"), -1, "D211: main.js no longer wires or syncs a view-mode toggle");
+    assert.strictEqual(css12.indexOf(".is-compact"), -1, "D211: the compact chrome rules are gone from styles.css");
+    assert.strictEqual(css12.indexOf(".view-mode-btn"), -1, "D211: the toggle button CSS is gone from styles.css");
   })
   .then(function () {
     // 13. HiDPI canvas backing store (E20b / D48 / D69 / D70) — RPG.Render.CanvasScale
@@ -2093,8 +2179,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     // Overworld model: 1 player marker + one exit per authored portal, no NPCs/buildings.
     var owModel = MapUI.buildModel(OW, { tx: 13, ty: 8 }, { overworldName: OW.name });
-    assert.strictEqual(owModel.cols, 28, "E23: the overworld map is 28 tiles wide");
-    assert.strictEqual(owModel.rows, 16, "E23: the overworld map is 16 tiles tall");
+    assert.strictEqual(owModel.cols, 36, "E23: the overworld map is 36 tiles wide (bigger island)");
+    assert.strictEqual(owModel.rows, 28, "E23: the overworld map is 28 tiles tall (bigger island)");
     assert.strictEqual(owModel.counts.player, 1, "E23: exactly one you-are-here marker");
     assert.strictEqual(owModel.counts.exit, OW.portals.length, "E23: one exit marker per authored portal");
     // E3 layer B (D16): the north Phenomenon Gate joins the portal list as a 4th exit.
@@ -2139,7 +2225,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(rendered, "E23: render returns the model it drew");
     var bodyHtml = String(fakeBody.innerHTML || "");
     assert.ok(bodyHtml.indexOf("map-canvas") > 0, "E23: the modal body gets a map canvas");
-    assert.ok(bodyHtml.indexOf('width="336"') > 0 && bodyHtml.indexOf('height="192"') > 0, "E23: the canvas is cols x rows x 12 px");
+    assert.ok(bodyHtml.indexOf('width="432"') > 0 && bodyHtml.indexOf('height="336"') > 0, "E23: the canvas is cols x rows x 12 px (36 x 28 grid)");
     assert.ok(bodyHtml.indexOf("Tutorial Island") > 0, "E23: the modal names the area");
     assert.ok(bodyHtml.indexOf("Elcid Village") > 0, "E23: the modal lists the exits (D75)");
     assert.ok(bodyHtml.indexOf("fast-travel") === -1, "E23: the old placeholder text is gone (D76)");
@@ -6711,7 +6797,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var gates6 = desc6.props.filter(function (p) { return p.kind === "gate"; });
     assert.strictEqual(gates6.length, 3, "the 3 overworld gates become cutout props");
     var v6 = gates6.filter(function (g) { return g.glyph === "V"; })[0];
-    assert.ok(Math.abs(v6.x) < 1e-9 && Math.abs(v6.z - 1.65) < 1e-9, "the Elcid gate anchor matches the 2D portal anchor (0, 1.65)");
+    // bigger island: worldX/worldZ centre on cols/rows, so the anchors shifted by
+    // -4 in x and -6 in z (the tile coordinates are unchanged) — V sits at -4, -4.35
+    assert.ok(Math.abs(v6.x + 4) < 1e-9 && Math.abs(v6.z + 4.35) < 1e-9,
+      "the Elcid gate anchor matches the 2D portal anchor on the 36 x 28 grid (-4, -4.35), got " + v6.x + ", " + v6.z);
     assert.strictEqual(v6.texture, "gate_village_0", "the gate cutout reads the packed gate_village_0 picture");
     assert.strictEqual(desc6.props.filter(function (p) { return p.kind === "rift"; }).length, 1, "the Phenomenon Gate is an anchor prop");
     assert.strictEqual(desc6.lights.length, 6, "V x2 + D x2 + G x1 + the rift pool = 6 lights");
@@ -6760,8 +6849,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(Object.getPrototypeOf(WR6.Renderer.prototype), sb6r.RPG.Render.TileWorldCanvasRenderer.prototype,
       "E35-L4 layer B: the 3D world renderer must inherit RPG.Render.TileWorldCanvasRenderer (drop-in, D130)");
     assert.strictEqual(WR6.layout.GL_SCALE, 2, "D142 / D145: the world 3D pass renders at GL_SCALE 2 (1920 x 920)");
-    assert.ok(WR6.layout.unitPos(0, 0, 32, 28, 16).x < 0 && WR6.layout.unitTile(-13.5, -7.5, 28, 16).tx === 0,
-      "world3dRenderer: unitPos / unitTile must round-trip a tile centre through the 1 tile = 1 unit grid");
+    assert.ok(WR6.layout.unitPos(0, 0, 32, 36, 28).x < 0 && WR6.layout.unitTile(-17.5, -13.5, 36, 28).tx === 0,
+      "world3dRenderer: unitPos / unitTile must round-trip a tile centre through the 1 tile = 1 unit grid (36 x 28)");
     var w3rSrc6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
     assert.ok(w3rSrc6.indexOf("var Base = RPG.Render.TileWorldCanvasRenderer;") !== -1 &&
       w3rSrc6.indexOf("World3DRenderer.prototype = Object.create(Base.prototype);") !== -1,
@@ -6774,6 +6863,40 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(wpg6.indexOf("src/render3d/sceneWorld.js") !== -1 && wpg6.indexOf("W3.buildScene") !== -1,
       "the E35-L4 style sheet page must call the real world modules");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E35-L4 layer B: SAVE_SCHEMA stays 3 (no save shape changed)");
+
+    // D210 — the "Open Sea" pass: the open-sea apron, the haze backdrop, the pulled-back
+    // world lens (20 -> 26) and the crisp frame (the 3D pass follows the real backing store).
+    var SWs6 = sb6r.RPG.Render3D.SceneWorld, Ws6 = sb6r.RPG.Render3D.World3D, Pjs6 = sb6r.RPG.Render3D.Projection;
+    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.distance, 26, "D210: the world lens pulls back 20 -> 26");
+    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.pitchDeg, 45, "D210: the world pitch stays 45");
+    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.yawDeg, 0, "D210: the world yaw stays 0");
+    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.fovDeg, 30, "D210: the world fov stays 30");
+    var owDesc6 = { areaType: "overworld", cols: 36, rows: 28 };
+    var bands6 = SWs6.seaBands(owDesc6);
+    assert.strictEqual(bands6.length, 4, "D210: the open-sea apron has 4 stepped bands");
+    assert.ok(bands6.every(function (b) { return b.y < -0.35; }), "D210: every apron band sits under the water tiles");
+    assert.ok(bands6[0].size < bands6[1].size && bands6[1].size < bands6[2].size && bands6[2].size < bands6[3].size,
+      "D210: the apron bands are nested, inner -> outer");
+    assert.ok(bands6[0].size >= 36 + 12, "D210: the first band clears the island by the 6-tile margin, got " + bands6[0].size);
+    assert.ok(bands6[3].size >= 240, "D210: the outer band reaches past the far plane, got " + bands6[3].size);
+    assert.notStrictEqual(bands6[0].color, bands6[3].color, "D210: the bands step a palette mix toward the horizon tone");
+    assert.ok(/^#[0-9a-f]{6}$/.test(SWs6.skyColor(owDesc6)), "D210: the backdrop sky is a palette hex, got " + SWs6.skyColor(owDesc6));
+    assert.notStrictEqual(SWs6.skyColor(owDesc6), SWs6.skyColor({ areaType: "instance", cols: 10, rows: 10 }),
+      "D210: an instance gets its own dark fog, not the open sea");
+    assert.ok(Ws6.farFor(Pjs6.CAMERAS.worldDiorama) >= 96, "D210: farFor clears the 26 u lens + the apron");
+    var w3src6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3src6.indexOf("SW.seaBands(desc).forEach") !== -1 && w3src6.indexOf("SW.skyColor(desc)") !== -1 &&
+      w3src6.indexOf("Pal.COLORS.slate") === -1,
+      "D210: buildScene must mount the sea apron and take the backdrop from the sky haze (never the slate void)");
+    assert.strictEqual(WR6.layout.GL_SCALE_MAX, 3, "D210: the GL pass scale ceiling is CanvasScale.MAX_SCALE (3)");
+    assert.strictEqual(WR6.layout.glScaleFor({ _stageScale: 2 }), 2, "D210: glScaleFor reads the canvas _stageScale");
+    assert.strictEqual(WR6.layout.glScaleFor({ _stageScale: 9 }), 3, "D210: glScaleFor clamps to 3");
+    assert.strictEqual(WR6.layout.glScaleFor({}), 1, "D210: a canvas without _stageScale falls back to 1 (headless)");
+    assert.ok(w3rSrc6.indexOf("_syncGlScale") !== -1 && w3rSrc6.indexOf("_reinit3D") !== -1,
+      "D210: the renderer must re-init the GL pass when the backing scale changes");
+    assert.ok(mainSrc6.indexOf("this.mode === \"battle\" && typeof this.canvas.getBoundingClientRect") === -1 &&
+      /_syncStageScale = function[\s\S]{0,600}getBoundingClientRect/.test(mainSrc6),
+      "D210: _syncStageScale must measure the canvas on the world screen too (the crisp frame)");
   })
 
   .then(function () {

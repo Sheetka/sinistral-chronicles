@@ -45,7 +45,7 @@
 - Never read or manually edit files in `dist/`.
 - After code changes, run `node scripts/smoke-test.js` and ensure all tests pass.
 - Only run `node scripts/build-standalone.js` when the user explicitly asks for a release build.
-- **F5 hand-off checklist (D72):** whenever work is left for the user's `F5` check, attach a short bullet list of what changed, written as *what to look at* and grouped by screen (**World · Battle · Modals · Top bar**), one line per change, ending with a "should look unchanged" line. No prose paragraphs, no file paths — the list must match the actual diff so the user can tick items off one by one.
+- **F5 hand-off checklist (D72):** whenever work is left for the user's `F5` check, attach a short bullet list of what changed, written as *what to look at* and grouped by screen (**World · Battle · Modals · Top bar**), one line per change, ending with a "should look unchanged" line. No prose paragraphs, no file paths — the list must match the actual diff so the user can tick items off one by one. **Also save that same list into `docs/F5_CHECKS.md`** (newest build on top, one `## vX` section per build) — that file is the running record of every F5 check.
 - Roadmap & backlog live in `docs/ROADMAP.md`. When the user asks "what's next" / "what can I work on", read that file and propose epics whose **Depends on** is shipped (plus the open decisions that block them) instead of re-deriving the plan from the repo.
 
 ## Token-Efficiency Rules (DeepSeek API)

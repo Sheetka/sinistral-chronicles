@@ -47,7 +47,8 @@
 
   var Base = RPG.Render.TileWorldCanvasRenderer;
 
-  var GL_SCALE = 2;                          // D142 / D145: 2x the logical stage -> 1920 x 920
+  var GL_SCALE = 2;                          // D142 / D145: the 2x style-sheet default (1920 x 920)
+  var GL_SCALE_MAX = 3;                      // D210: the ceiling = CanvasScale.MAX_SCALE
   var SHADOW_MAP = 2048;                     // the layer-A style sheet's shadow map
   var TARGET_LIFT = 0.4;                     // the locked worldDiorama target height
 
@@ -67,6 +68,17 @@
 
   // facing -> rig rotation.y: the rig faces +Z (battle3d's atan2(dx, dz) rule)
   var FACE_ROT = Object.freeze({ down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 });
+
+  // D210 ("crisp frame"): the 3D pass renders at the stage's REAL backing-store
+  // scale (the canvas's own _stageScale, set by CanvasScale.apply) instead of a fixed
+  // 2x — so the blit lands 1 : 1 on the device pixels on a big screen. 1 .. 3.
+  function glScaleFor(canvas) {
+    var cs = RPG.Render.CanvasScale;
+    var s = (canvas && typeof canvas._stageScale === "number") ? canvas._stageScale :
+      (cs && typeof cs.getScale === "function" ? cs.getScale() : 1);
+    if (typeof s !== "number" || !isFinite(s) || s < 1) s = 1;
+    return Math.max(1, Math.min(GL_SCALE_MAX, Math.round(s)));
+  }
 
   // --- pure helpers (exported through layout for the smoke block) -----------
   // world px -> the 3D unit grid (1 tile = 1 unit, centred on the origin, the
@@ -166,6 +178,7 @@
     this._warned = false;
     this._partyState = null;
     this._bo = null;            // the lens's blob offset (W3.blobOffsetFor)
+    this._glScaleNow = 0;       // D210: the scale the GL pass is built at
 
     // the 3D pass owns its own lens; while a 3D frame is on screen the Base
     // overlays (tap ring, toasts, name plates) read 3D positions through the
@@ -207,17 +220,49 @@
     if (!T || !Mat || !Pj || !W3 || !SW || !R3.Billboards || !R3.Units || !R3.ModelRegistry || !R3.TextureStore) {
       throw new Error("world3dRenderer needs window.THREE + the render3d modules");
     }
-    var width = Pj.STAGE.width * GL_SCALE, height = Pj.STAGE.height * GL_SCALE;
+    var scale = glScaleFor(this.canvas);       // D210: the stage's real backing-store scale
+    var width = Pj.STAGE.width * scale, height = Pj.STAGE.height * scale;
     var glCanvas = document.createElement("canvas");
     glCanvas.width = width;
     glCanvas.height = height;
     var renderer = Mat.createRenderer(glCanvas, { width: width, height: height, preserveDrawingBuffer: true });
-    var oo = W3.outlineOptions({ width: width, height: height });
-    oo.sampleScale = GL_SCALE;                 // D145: the ink ring stays 1 LOGICAL px
+    var oo = W3.outlineOptions({ width: width, height: height, far: W3.farFor(W3.lens()) });
+    oo.sampleScale = scale;                    // D145: the ink ring stays 1 LOGICAL px
     var outline = Mat.createOutlinePass(oo);
-    this._gl = { canvas: glCanvas };
+    this._gl = { canvas: glCanvas, scale: scale };
     this._player = { renderer: renderer, outline: outline };
+    this._glScaleNow = scale;
     this.ready = true;
+  };
+
+  // D210: the backing-store scale changed (window resized onto a bigger buffer) —
+  // rebuild the render target + the ink pass at the new scale, then the scene once.
+  World3DRenderer.prototype._syncGlScale = function () {
+    if (!this.ready) return;
+    var want = glScaleFor(this.canvas);
+    if (!this._glScaleNow || want === this._glScaleNow) return;
+    this._reinit3D();
+  };
+
+  World3DRenderer.prototype._reinit3D = function () {
+    var pl = this._player;
+    if (pl) {
+      try { if (pl.outline && typeof pl.outline.dispose === "function") pl.outline.dispose(); } catch (e) { /* ignore */ }
+      try { if (pl.renderer && typeof pl.renderer.dispose === "function") pl.renderer.dispose(); } catch (e2) { /* ignore */ }
+    }
+    this._player = null;
+    this._gl = null;
+    if (this._built) this._disposeBuilt(this._built);
+    this._built = null;
+    this._desc = null;
+    this._map = null;
+    this._mapKey = "";
+    this._pendingKey = "";
+    this._camPreset = null;
+    this._actors = {};
+    this._actorGroup = null;
+    this._gen++;
+    try { this._init3D(); } catch (err) { this.ready = false; warnOnce(this, err); }
   };
 
   // D130: each screen flips to 3D once. The old Dev Tools switches stay as
@@ -746,8 +791,9 @@
     if (!this.ready || !world || !world.currentMap) {
       return Base.prototype.render.call(this, world, transitionProgress);
     }
+    this._syncGlScale();
     var key = mapKeyFor(world);
-    if (!this._built || this._mapKey !== key) {
+    if (!this.ready || !this._built || this._mapKey !== key) {
       this._3dLive = false;
       this._ensureBuilt(world, key);
       return Base.prototype.render.call(this, world, transitionProgress);
@@ -789,7 +835,8 @@
     create: function (canvas) { return new World3DRenderer(canvas); },
     // the pure layout, exposed for the smoke test (D88): no THREE, no DOM
     layout: {
-      GL_SCALE: GL_SCALE, SHADOW_MAP: SHADOW_MAP, TARGET_LIFT: TARGET_LIFT,
+      GL_SCALE: GL_SCALE, GL_SCALE_MAX: GL_SCALE_MAX, SHADOW_MAP: SHADOW_MAP, TARGET_LIFT: TARGET_LIFT,
+      glScaleFor: glScaleFor,
       SIZE: SIZE, BOSS_KEY: BOSS_KEY, BOSS_LIGHT: BOSS_LIGHT,
       COMPANION_LIGHT: COMPANION_LIGHT, FACE_ROT: FACE_ROT,
       unitPos: unitPos, unitTile: unitTile, facingRot: facingRot, levelAt: levelAt,

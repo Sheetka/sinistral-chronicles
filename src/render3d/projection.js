@@ -58,11 +58,14 @@
   // slots (battle3d.js, STAGE
   // 960 x 460): heroes ~91 px tall with feet at y 342, centroid x ~370; foes
   // 44-50 px tall at y 170-190; every hero view-forward dot 0.89-0.96.
+  // D210 ("Open Sea", 2026-12-18): the world lens pulls back 20 -> **26** so the
+  // island sits in open sea with room around the party (fov 30, pitch 45 and yaw 0
+  // unchanged).
   var CAMERAS = Object.freeze({
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
     battleDiorama: Object.freeze({ yawDeg: -18, pitchDeg: 17, fovDeg: 38, distance: 16, target: Object.freeze([1.8, 0.19, 0.68]) }),
-    worldDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 45, fovDeg: 30, distance: 20, target: Object.freeze([0, 0.4, 0]) })
+    worldDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 45, fovDeg: 30, distance: 26, target: Object.freeze([0, 0.4, 0]) })
   });
 
   // Is this preset a perspective lens? (a `fovDeg` field makes it one)
