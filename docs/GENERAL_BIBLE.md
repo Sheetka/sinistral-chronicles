@@ -1,12 +1,12 @@
 # THE GENERAL BIBLE: Sinistral Chronicles
 
-Canonical reference for world-building, philosophy, factions, characters, monsters, mechanics-as-lore, UI palette tokens, the style guide (§11, merged from `STYLE_GUIDE.md`), companion SOP, and 3D visual grammar. Reconciled from the live codebase (`v0.8.1-alpha.001` "Talents of Alefia", `SAVE_SCHEMA` 3), the Design Feedback review, and code-grounded systems analysis.
+Canonical reference for world-building, philosophy, factions, characters, monsters, mechanics-as-lore, UI palette tokens, the style guide (§11, merged from `STYLE_GUIDE.md`), companion SOP, and 3D visual grammar. Reconciled from the live codebase (`v0.8.5-alpha.001` "Read the Tell", `SAVE_SCHEMA` 3), the Design Feedback review, the Gemini design handoff (`docs/IMPROVEMENTS_GEMINI.md`, 2026-12-18 — routed into `docs/ROADMAP.md` E62–E66 and §1 · §3.6 · §3.9 · §5.11 · §5.12 · §12 below), and code-grounded systems analysis.
 
 ---
 
 ## 1. High Concept, Identity & Creative Charter
 
-- **Title & Build:** Sinistral Chronicles (`v0.8.1-alpha.001`, `SAVE_SCHEMA` 3).
+- **Title & Build:** Sinistral Chronicles (`v0.8.5-alpha.001`, `SAVE_SCHEMA` 3).
 - **Platform:** Windows PC desktop first (zero-dependency vanilla HTML/CSS/JS plus vendored Three.js r147, double-click `index.html` over `file://`). Smartphone mode (**E33**) is deferred until the PC version is solid.
 - **Genre:** Pixelated-3D gothic JRPG with a seeded roguelite endgame (*The Phenomena / Sheol*) and *Melvor Idle* / *Old School RuneScape*-style Life Skills.
 - **Core Inspirations:** *Lufia II: Rise of the Sinistrals* (Ancient Cave, IP gear skills, Red vs. Blue chests), *Octopath Traveler* (2.5D diorama), *Darkest Dungeon* (bleak tone, torchlight risk), *RIFT Online* (Guardians vs. Defiant faction split), *Melvor Idle* / *Old School RuneScape* (slow idle gathering, active cues, right-click *Examine*).
@@ -25,6 +25,20 @@ Canonical reference for world-building, philosophy, factions, characters, monste
 - **Execution rule:** keep main-plot revelations, Phenomena and villain threats **grave and uncanny**; weave recurring dry / absurdist humour, bumbling thief or rival subplots, and sharp party banter into **optional side stories, NPCs and town encounters**.
 - **Halvard (`torin`) — the comic archetype:** the lovable bulky-strongman, bombastically overconfident powerhouse (the *Dekar* type). His tragic Foundry debt-writ backstory gets the comedy: he is too proudly thick-headed to read the fine print on his own chest-writ (which is how Master Tubal hid the anonymous payoff for two years), brags loudly about being the strongest man alive, is baffled by Mirabel's Choir terminology, and charges headfirst into traps flexing his glacier greatsword.
 - **Roadmap:** backlog epic **E59 — "Laughter Between the Graves"**.
+
+### Technological Flair — the AI-Mirror Directive (Gemini handoff 2026-12-18, locked by Patrick)
+
+- **Directive:** wherever Sinistral Chronicles is developed, expanded or routed, add a **technological flair that mirrors real-world AI development** — LLMs and training data, hallucinations, model collapse, alignment / guardrails / jailbreaking, and automated labour displacement.
+- **Strict tone rule:** never break the dark gothic register with modern buzzwords, smartphones or internet slang. Translate every modern AI concept into **Foundry / Kabbalistic industrial machinery** — brass punch-cards, crystal-powder neural lattices, hollowed-out *Phenomena* echoes trained on dead Wardens' ledgers, Choir redaction chimes (§2.1, §3.3).
+- **Where it lives:** the Loom of Voices arc (**§5.11**, roadmap **E62**) · faction Ideological Weight (**§3.9**, **E64**) · the two-layer Resonances (**§5.12**, **E63**) · the Deep Circles (**E65**) and Elcid's Seams (**E66**) · the diegetic soundscape (`docs/SFX_BIBLE.md` **§14**, **E67**).
+- **The player's core skill — don't trust the output:** scrutinise what the game and its institutions tell you with *Examine*, audio tells (`G-18`) and the 1 px outline grammar (§7.1).
+
+### Mature Themes, Perspectives & the Protagonist's Ideological Arc (Gemini handoff 2026-12-18, locked by Patrick)
+
+- **Adult ≠ NSFW:** the mature rating covers **thematically adult, controversial real-world subject matter** — institutional rot, labour displacement, censorship, complicity, economic coercion, moral ambiguity — never explicit or shock-value content.
+- **Complexity made accessible through a forced perspective:** no topic is ever flattened into a preachy good-versus-evil binary. The game makes a position *understood* by putting the player inside a compromised perspective — showing why rational people endorse ugly systems.
+- **The protagonist's ideological arc:** the campaign protagonist starts from an ordinary, conventional baseline and passes through distinct ideological phases tied to the four factions (§3.3), pulled by the cast acting as **ideological prisms** rather than quest-givers — Kael, Mirabel, Halvard, Vesper, Gideon, Astrid and the named NPCs of §4.2.
+- **Where it is specced:** Ideological Weight (§3.9, **E64**), the faction collisions `G-17` (**E64**), the Mirror-Tax drift `L-15` (§3.6), the Madness of Alifia (§3.8, `L-16`).
 
 ---
 
@@ -140,13 +154,16 @@ Whichever faction currently holds the player's highest standing alters the UI, `
 - **"The Seed is a Receipt" Twist (Circle 7 of Sheol):** The Choir calls the Cipher Seed fixed fate; the Wardens call your choices inside it free will. Deep in the 7th circle of Sheol, the party uncovers a Foundry Ledger bearing the **exact Cipher Seed of their current run** printed on a shipping manifest dated three weeks in the future. Someone is instantiating seeds on purpose to farm Blue Chest True Forms.
 - **Redacted vs. Unredacted Lore (`lore.js`):** Give 6 to 8 lore entries two states: the **Public Entry** (what Elcid believes) and the **Unredacted Entry**, unlocked by catching Cassia's hidden ledgers, reeling up expedition dog-tags at Old Jonah's pier, or surviving a 0%-oil floor. Unlocks render as handwritten marginalia contradicting the printed record.
 
-### 3.6 Five More Approved Lore Ideas (`L-10` … `L-14`)
+### 3.6 Approved Lore Ideas (`L-10` … `L-17`)
 
 - **The Choir's Tuning Forks (`L-10`) — Chapel Resonance:** Sister Cassia keeps seven silver tuning forks locked in the Chapel sacristy, each filed to match the crystal pitch of one of Sheol's deeper circles. Her Novices think they are hymnal pitch pipes; Mirabel realised they are used to tune dead Wardens' vocal cords until they obey Foundry Ledger commands.
 - **The Uncounted Twelfths (`L-11`) — Elcid's shrinking map:** Behind Elcid's main square sit several boarded-up stone cottages with no doors facing the street. Years ago the Council shrank the Beacon's outer oil radius to cut costs, abandoning the outermost houses to *The Phenomena*. Official Elcid maps omit that street entirely; Astrid still patrols past those bricked doors every dusk.
 - **The Mirror-Tax on Death (`L-12`) — the subtle Husk drift:** Every time the party wipes inside Sheol and snaps back to Elcid's Beacon, one minor detail in NPC `Examine` text shifts slightly (Sera calls a regular customer by the wrong name; Old Jonah insists there were always four boats instead of three) — implying the Brass Lamp rebuilds Husks imperfectly from the Astral Ether.
 - **Gaia Beasts vs. Phenomena Husks (`L-13`) — the ecological split:** World and combat teach the player to tell a living beast from a *Phenomena* abomination. Gaia's beasts (*Thornback*, *Mire Croaker*) bleed red, flee at 15 % HP unless cornered, and never drop Fake Intents; *Phenomena* husks never bleed, stop animating smoothly (8–12 FPS step), and mimic UI cues.
 - **The Naming Prohibition (`L-14`) — *Alefia*:** No NPC calls the land *Alefia* any more. The name derives from Kabbalah *Alef* — the silent first breath before the world split. The Foundry mocks it as superstition (*Malkuth* = real dirt), the Choir banned it as heresy (*Keteris*), and only Wayay's bestiary echoes and old pre-Rift boundary stones still bear the carved word.
+- **The Mirror-Tax drift, three tiers (`L-15`, Gemini `L-01`) — the `wipes` counter:** the Mirror-Tax (`L-12`) formalises around one integer, **`partyState.stats.wipes`**. **Tier 1 (1–2 wipes)** — tiny continuity errors (Old Jonah counts four boats instead of three; Sera's lantern sits on the opposite side of her scale). **Tier 2 (3–5)** — the Naming Prohibition (`L-14`) cracks: a villager accidentally says *Alefia*, pauses, stares for two seconds, resets to *Malkuth* / *Olam*. **Tier 3 (6+)** — one minor Elcid NPC switches to **8–12 FPS** stepping (the *Phenomena* husk tell, `L-13`), implying the Beacon rebuilds husks imperfectly. *Code note: **no `wipes` counter exists in `src/` yet** — it lands as a defensive `partyState.stats` default (`D205`).*
+- **The tuning forks crack (`L-16`, Gemini `L-02`) — how E61 begins:** when the **Noumenal Seal** atop Babel's Spine (`E60`, §3.7) cracks, Sister Cassia's seven silver forks (`L-10`) ring on their own and broadcast Sheol's acoustic frequency across Elcid — citizens hear Unredacted truths and *Phenomena* echoes at once. **Tonal contrast:** Halvard first hears a rumour that he owes a *second* Foundry debt to "a giant crab in the harbour" and marches to Old Jonah's pier to fight it (comic relief, `E59`) — then the event bends that appetite into unsettling extremism.
+- **The archaeological contradiction (`L-17`, Gemini `L-03`) — one maker's mark:** the Foundry claim (*Malkuth*) is that human quarrymen cut the mines after the Rift opened; the Choir claim (*Keteris*) is that the Chapel was raised first, to contain the Rift. The hidden *Examine* contradiction: the foundation stones beneath **Babel's Spine, The Covenant Chapel and The Misty Pier** all carry the same carved maker's mark — dated ~300 years before Elcid's founding, etched in the same monospace serif as the Circle 7 Cipher Seed receipt (`L-04`).
 
 ### 3.7 Featured Dungeon Pillar — Babel's Spine Watchtower Dungeon (Part 7 inbox, `[APPROVED]`)
 
@@ -161,6 +178,20 @@ Whichever faction currently holds the player's highest standing alters the UI, `
 - **Lore & philosophical integration:** ties into the *Phenomena* / *Noumena* divide, the conflicting faction names for the world (§3.1), and soul-engineering perception control (the Beacon, Choir chimes, or a Sinistral veil fracture). When consensus reality breaks, citizens mistake neighbours for husks, carry out desperate purges or self-destructive rituals to prove they are real, treat fabricated rumours as literal orders, or chase phantom apparitions into Sheol.
 - **Gameplay & tonal hooks:** contradictory NPC testimony and subtly unreliable *Examine* lore lines; uncomfortable moral dilemmas where stopping extremists means confronting people who genuinely believe they are saving Alifia. Contrasts sharply with the humorous side-story layer (§1) as early eccentricities curve into unsettling extremism.
 - **Roadmap:** backlog epic **E61 — "The Madness of Alifia"**.
+
+### 3.9 Ideological Weight — Faction Conviction Ladders (`G-26` · `E64`)
+
+Every major faction choice, quest resolution and campfire debate shifts the protagonist's **Ideological Weight** — one 0–100 meter per faction (§3.3), with opposing axes creating friction. High conviction **mutates standard abilities**, unlocks a faction passive and locks out the opposing philosophy. The core tradeoff: raw combat synergy against narrative access, vendor availability and side-character trust.
+
+| Faction (ideological core) | Tier 1 (25+) | Tier 2 (50+) | Tier 3 (75+) | Friction & locks |
+|---|---|---|---|---|
+| **Lantern Wardens** — pragmatic preservation, human cost | healing / guard skills gain flat mitigation against ambient Sheol hazards | **Lantern-Bearer's Toll** — Guard redirects ally damage onto the user and generates a little Brass Lamp Oil on block | single-target heals become **Triage Ward** (HP + clears `tether_fray`, −speed next turn) | cheaper field gear / charts; Foundry automation costs more and Tubal's high-tier ballistics quests lock out |
+| **Ashbound Foundry** — extraction, industrial optimisation | ballistic / machine-tag skills cost less and act earlier in the order | **Punch-Card Calibration** — repeating the same skill on consecutive turns stacks damage / accuracy | raw attacks become **Audited Strike** (applies `audited`, bonus follow-up damage; long runs risk Model Collapse variance — §5.11) | unlocks Loom map automation + cheaper Bolt Carbines; Warden / Wildgrove trust drops, Warden journals and Wildgrove rites lock out |
+| **Covenant Choir** — orthodoxy, righteous censorship | resistance to `tether_fray`, fear and mental debuffs; *Examine* reveals fewer Unredacted anomalies | **Sanctioned Silence** — debuff / control skills may inflict SILENCE or strip enemy buffs (bypasses `Phased`) | support buffs become **Redacted Decree** (party-wide defence / MP boost, but Alefia speech and Prompt Injection are locked for that battle) | Purified Ash seals + Choir sanctuary; Wildgrove rites and Mirabel / Vesper contraband lock out |
+| **Wildgrove** — adaptive autonomy, raw pulse | DoT / terrain-linked skills scale higher the lower the wearer's HP | **Feral Resonance** — elemental attacks leave lingering status / terrain ticks instead of pure burst | **Unchained Instinct** — stance shifts (crit / evasion up, immunity to `audited` lock) with periodic self-drain; no Choir safe-channel buffs | back-alley / wilderness shrines + sabotage questlines; the Choir redacts vendor stock and the Foundry marks the party hostile |
+
+- **Open (`D204`):** confirm the 25 / 50 / 75 thresholds, whether opposing meters are **zero-sum pairs** (Wardens ↔ Foundry, Choir ↔ Wildgrove) or independent scores with cross-penalties, and the UI presentation (diegetic compass / scales vs. numeric bars).
+- **Persisted shape:** `meta.factionWeight` as four defensive zeros — **`SAVE_SCHEMA` stays 3** unless the build needs more.
 
 ---
 
@@ -262,6 +293,7 @@ One brass lantern tethers at most 4 living heroes plus 1 Companion (`lantern_tet
 - **Mimetic Intents:** Uncanny *Phenomena* enemies display false E40 intent icons (e.g., showing a normal "Defend" icon marked only by a subtle 1px tremor, slight hue shift, or extra joint twitch on the 3D mesh).
 - **Counterplay:** Spending **Brass Lamp Oil**, using Wayay's passive scan, or using Right-Click **Examine** in combat strips the illusion and exposes the true **Noumenal Intent** (e.g., "Defend" cracks open into "Counter-Drain"). No tutorial: players learn by getting bitten when they trust appearances on Floor 3.
 - **Progressive Bestiary Discovery (`S-03` · `E56`):** enemy weaknesses read `???` in both the Monster Info popup and the Bestiary until earned — by hitting them with that element, using `Examine`, or Wayay's passive scan. `Examine` becomes a real combat scouting tool instead of pure flavour.
+- **Gemini handoff (2026-12-18):** `G-11` restates this section — **no change**; the mechanical siblings of the same idea (`G-07` hallucination, `G-21` prompt injection) are specced in **§5.11** (E62).
 
 ### 5.3 Lantern Fuel & The Tether Dial (Sheol Risk/Reward Loop)
 
@@ -271,6 +303,7 @@ Turns *The Brass Lamp Beacon* into an active resource inside Sheol:
 - **Dim Tether (25–74% Oil):** The Four-Soul Tether frays. `Phased` triggers more often on both sides, IP charges 30% faster from Ether friction, and Blue Chest drop rate rises.
 - **Snuffed (0% Oil):** Enemy HP bars and intents vanish, *Unlit Sentinels* hunt the floor, and a fallen hero does not snap back to Elcid's beacon. Their husk stays on that floor as a mini-boss you must defeat on a future seed to recover their Blue Chest gear.
 - **Code note (`D181`):** no lantern-fuel field exists in `src/` yet — the Tether Dial is design-only until the `E52` lantern-fuel work lands, and Tether Pull revival therefore ships **without** its `−10%` Oil drain (§5.8, `M-01`).
+- **Gemini handoff (2026-12-18):** `G-12` restates this section — **no change**; the Deep Circles' fuel pressure (`G-19`: Circles 7–9 burn Brass Lamp Oil **2× faster**) is **E65**.
 
 ### 5.4 Smuggling vs. Stamping & *Contrapasso* Relics
 
@@ -281,7 +314,11 @@ Turns *The Brass Lamp Beacon* into an active resource inside Sheol:
   - *Usurer's Ledger (Accessory):* Doubles gold drops and halves Salvage Tax, but every 100G carried reduces wearer's Max HP by 1%.
   - *Tongue of Babel (Staff):* Casts two elements simultaneously for solo Resonance combos, but scrambles party combat tooltips into untranslated glyphs while equipped.
   - *Censor's Signet (Ring):* Grants immunity to False Intent (always reveals true telegraphs), but permanently blinds the wearer's minimap/fog-of-war in Sheol.
-  - *Oren's Cracked Wick (Accessory, `E58`):* Oren's charred, half-melted brass wick-holder on a faded crimson watch-ribbon — a *Contrapasso* relic whose mechanical effect is still open; proposed at build time, never guessed.
+  - *The Scribe's Loupe (Accessory, `G-25` · `E65`):* reveals enemy False Intents and weaknesses on turn 1, but adds **+10 % Salvage Tax** to that floor's haul per secret revealed.
+  - *Punch-Card Rosary (Accessory — Choir / Foundry hybrid, `G-25` · `E65`):* **−25 % MP cost** on all spells; every 3rd cast forces the wearer to repeat the previous turn's skill verbatim (`D202` — MP only, not IP).
+  - *Lead-Foil Blindfold (Accessory, `G-25` · `E65`):* immunity to `audited` and `tether_fray`, but the wearer's HP bar is hidden until below 25 % HP — you read posture and breathing instead.
+  - *Oren's Cracked Wick (Accessory, `E58` · effect `G-04`, `D206`):* Oren's charred, half-melted brass wick-holder on a faded crimson watch-ribbon. **Boon — *Memory of the Watch*:** +20 IP at the start of every Sheol battle and one hidden enemy weakness revealed on turn 1. **Contrapasso — *The Cold Lamp*:** the wearer cannot be revived by Tether Pull / Brass Lamp Oil, and on Kael his `phantom` weakness sharpens from 1.5× to **1.75×**.
+  - **Gemini handoff (2026-12-18) — `G-13` / `G-14` restate the three base relics above: no change.** The three newer relics (`G-25`) are filed under **E65**, the *Oren's Cracked Wick* effect (`G-04`) under **E66**; *Sera's 50 % Salvage Tax* and the smuggling routes above are the §5.11 `G-13` echo.
 - **`blueLoot` cleanup (`F-08` · `E58`):** `caveTables.js:68-79` still lists `knights_plate`, `glacier_blade`, `glacial_mail`, `storm_staff`, `volt_ring`, `lion_crest` and `sunlit_spear` — all seven are already equipped at game start. Replace them (floors 2 / 5 / 8 first) with Sheol-exclusive permanent *True Forms* and the four *Contrapasso* relics above.
 
 ### 5.5 The "Smuggled Provision" Bridge (Idle Life Skills -> Sheol)
@@ -362,6 +399,8 @@ Replaces the initial 7-element stub (`physical`, `fire`, `ice`, `lightning`, `ho
 | Rot *(Blighted)* | `rot` | **data only (`E57` ✅)** — healing received reduced by 50 % (engine consumer with `E53` / `E40`) |
 | Audited *(Foundry Target-Lock)* | `audited` | **data only (`E57` ✅)** — +25 % `ballistic` / `physical` damage taken (engine consumer with `E53` / `E40`) |
 
+- **Resonance (Layer 2, `E63`):** the Soul-vs-Husk combos built on these statuses + the elements, the three statuses' *active consumers* (`G-01`) and the boss signatures (`G-15`) are specced in **§5.12**.
+
 ### 5.8 Sheol Field-Kit, Tether Pull & Campfire Interludes (`E52`)
 
 - **In-battle Field-Kit command (`F-04`):** `items.js:7-34` limits `healing_herb` and `mana_tonic` to outside battle, and `poison` / `stun` can only be cured in combat by 30–35 IP skills (`ip_soothing_aria`, `ip_aether_elixir`, `tree_aether_font`). Add a combat **Field-Kit / Item** command — `Antidote`, `Smelling Salts`, `Brass Lamp Oil`, `Silver-Tipped Cartridges`, `Crystal-Powder Charges` — so Alchemy, Cooking and Foundry ordnance matter live in tactical combat.
@@ -384,6 +423,7 @@ Display names only — every internal JS id and save key stays exactly as it is 
 | Currency | trophy point | **`Mark`** — 1 Mark per unlocked milestone etches 1 Scar |
 
 - **Layout fix (`src/ui/skillsUI.js` + `index.html`):** split the `K` modal into two tabs (**Labors** | **Scars**) instead of one long scrolling window, and replace the 3-line instruction paragraph with a compact 1-line live status bar (`Active: Idle` / `Node: Oak Tree`) so the cards are visible immediately (no hand-holding).
+- **Respec name (`G-16`, Gemini handoff 2026-12-18):** the 250-gold respec at Sister Cassia's chapel is the service **Lethean Absolution** — the *Lethe Draught* (`L-03`, §2.4) is the reagent it is made from. `G-16`'s "Scar Trophies over grind Trophies" rework is **not** part of E54 (it would change the 30 shipped goal ids) — parked for a future `achievements.js` pass under E36.
 
 ### 5.10 Battle UI Ergonomics (`U-01` … `U-05` · `E56`)
 
@@ -392,6 +432,53 @@ Display names only — every internal JS id and save key stays exactly as it is 
 - **Classless hero-card subtitle (`U-03`):** `battleUI.js:683` still prints legacy classes (`Lv 1 · Vanguard`, `Arcanist`, `Bruiser`, `Tactician`). Replace `u.role` on hero cards with the equipped weapon family or weapon name (`Lv 1 · Flame Brand` / `Sword & Shield`); `role` stays for monsters (`Phantom`, `Reaver`).
 - **Status turn counts (`U-04`):** `battleUI.js:674` prints `PSN`, `ATK+`, `DEF+`, `PHZ` with no remaining turns — render compact `short + turns` (`PSN 2`, `ATK+ 3`, `PHZ 1`).
 - **Round boundary & active-unit chevron (`U-05`):** `getUpcomingTurnOrder` (`battleEngine.js:208-230`) stitches next round's preview straight onto this round's queue. Insert a crisp vertical hairline / `R+1` pill between the two in `#turn-strip` (`battleUI.js:603-613`), and float a small brass chevron above the acting unit on the 3D field so `… CHOOSE COMMAND` draws the eye to the right rig.
+
+### 5.11 The Loom of Voices — the Foundry Engine (Gemini `G-06` … `G-10`, `G-21` … `G-24` · `E62`)
+
+**The one rule:** the engine does not think — it predicts. Everything it writes sounds calm, polite and authoritative, which is exactly what makes it dangerous.
+
+| Id | Mechanic | The tell / counterplay |
+|---|---|---|
+| `G-06` | **The Loom of Voices (Lorentz Engine)** — Master Tubal's brass-and-crystal calculating engine, fed by crushed Sinistral Crystal and the Choir's confiscated expedition ledgers: it predicts the next most likely word, route or action from thousands of dead Wardens' journals. Origin of the Task Board bounties, the Cipher Seed routes and the battle predictions. | always calm, always sure — even when it invents a bridge that is not there |
+| `G-07` | **Hallucination** — deeper floors grow a pixel-perfect **phantom Blue Chest** or fake exit stair (`E`); interacting triggers a Crystal Crawler ambush or drains **10 % Brass Lamp Oil**. A Foundry-stamped Ledger Scroll can print a confident **wrong** weakness. | the E55 outline tell (1 px flicker / misregistration) or *Examine* before committing — never pure RNG griefing |
+| `G-08` | **Model Collapse** — every extracted Blue Chest removes an "original" from the training data (`meta.phenomenon.blueFound`, `src/engine/runState.js:215`); past the thresholds (3+ · 6+ · 9+ — `D194`) floors warp, enemy silhouettes repeat with fused limbs and lore degrades into garbled half-sentences. | visible in the floor itself — the world gets more monochrome and repetitive the deeper you extract |
+| `G-09` | **Alignment & Guardrails** — the Choir's brass chimes and redaction bars make the engine refuse queries about lost expeditions, dead Wardens and *Alefia* (`L-14`). | **Jailbreak** (Paracels · Mirabel): raw Blight distillations (`D195`) or paradoxical *Examine* queries → Unredacted lore + forbidden Runecrafting recipes, at the cost of `tether_fray` or an Unlit Sentinel hunt |
+| `G-10` | **The Obsolete Warden** — Foundry Striders and Brass Automata replace living Lantern Wardens in Sheol (no oil tether, no families); the Council cuts the Wardens' oil budget because "the Striders map Sheol faster". | the Striders only haul back soulless Mimetic junk — Astrid (`bram`) and Kael's friction with Tubal; a docked automaton outside the Foundry at standing rank 2 (`D196`) |
+| `G-21` | **Prompt Injection** — *Examine* (or a Forged Cipher Slip, `L-04`) injects a Contradictory Statement — speaking *Alefia*, citing Halvard's paid-off debt-writ — into Inquisitorial / Foundry enemies. | STUN (skip turn), redirect an `audited` target-lock onto an ally, or expose a `Phased` vulnerability; dedicated button vs. contextual trigger is `D198` |
+| `G-22` | **Synthetic Witnesses** — at Mirror-Tax Tier 2+ (`L-15`) or high Foundry standing, one 2-line campfire interlude on floors 3 / 6 / 9 is eerily polite, frictionless and wrong ("the next floor has no traps" · "Ice heals Wayay"). | it *agrees* with you (sycophancy) — the flag source is `D199` |
+| `G-23` | **The Dead Author's Fee** — the Loom scrapes Vesper's stolen trail maps and Oren's missing expedition journal without credit or consent. Side with Tubal (cheaper Bolt Carbines, auto-marked Crystal Veins, −Vesper / Kael trust) or poison the punch-card hopper with Mirabel / Vesper (Model Collapse output, extra Crystal Crawlers, Old Jonah's back-alley smuggling discount). | trust deltas + rewards are `D200` |
+| `G-24` | **The Echoing Mirror** — a rare room (Circles 4–8): a motionless replica of the party around a dead brass lamp, outlines flickering, weapons mismatched. | *Examine* a mirror-hero for a warped memory · take the lamp oil (+30 % fuel, `tether_fray` for 2 battles) · challenge the Echo (8–12 FPS mirror fight → Anchor Seal or a *Contrapasso* relic); spawn weight `D201` |
+
+- **Already specced elsewhere — pointers only, no duplicate entry:** `G-11` False Intent / Noumenal Sight = **§5.2** · `G-12` Lantern Fuel & the Tether Dial = **§5.3** · `G-13` Smuggling vs. Stamping and `G-14` the first three *Contrapasso* relics = **§5.4** · `G-18` audio-as-gameplay = `docs/SFX_BIBLE.md` **§14** (roadmap **E67**) · the §4 visual-polish reminders = **§7.1 / §7.2** and **E55**.
+- **`G-16` — partly parked:** the respec ships as **Lethean Absolution** (§5.9) · "Scar Trophies over grind Trophies" is **parked** for a future `achievements.js` pass under E36 (E54 keeps the 30 shipped goal ids) · the **Hardcore Revenant Echo** (Virgil crosses the dead hero off the watch-roll; the next descent spawns their Severed Husk wearing the Blue Chest gear they died with) and **Over-Awakening IP** (standard IP skill at 50 % gauge, True Form *Anamnesis* IP at 100 % cracking the weapon's resonance for the rest of the floor) wait on **E6** and an **E13** follow-up.
+- **Lore upgrades from the same handoff:** `L-15` Mirror-Tax drift · `L-16` the tuning forks crack · `L-17` the archaeological contradiction (all three in §3.6).
+
+### 5.12 Resonance — the Two-Layer Elemental Model (Gemini §2 · `G-01` · `G-15` · `E63`)
+
+**Layer 1** is the shipped 10-element weakness chart (§5.7, E57) — kept intact so players lean on JRPG muscle memory, no tutorial. **Layer 2** is Soul-vs-Husk **Resonance**: a Status / State the target already carries plus the matching element.
+
+| Setup (Status / State) | Trigger (Element) | Resonance | Payoff | Party combo (Gemini's example — verify skill ids at build time) |
+|---|---|---|---|---|
+| Blight / Poison | Ice | **Calcification** | delays the enemy's turn order; the next physical hit shatters it for self-damage | Vesper (`toxic_mist`) → Mirabel (`frost_lance`) or Gideon (`blizzard`) |
+| `Phased` state | Fire | **Kindling** | Brass Flame anchors the husk back into the Noumena — strips physical immunity + instant Stagger | an enemy phase → Mirabel (`flame_wave`) or Kael's *Flame Brand* IP |
+| Armour cracked / Staggered | Lightning | **Severance** | strips armour for the rest of the fight; magic deals 1.5×–2× | Halvard (Heavy Strike) → Kael (`spark_bolt`) or Mirabel (`volt_arc`) |
+| Wet / Drenched (Water) | Lightning | **Conduction** (classic) | arcs bonus damage to adjacent enemies in the same row | Wayay (Water) → Gideon (`volt_arc`) |
+
+**`G-01` — "The Witnessed": active consumers for the three E57 statuses**
+
+- **`tether_fray`** (+25 % phantom / holy taken, +30 % IP gain): a hero can be made to take it **voluntarily** (Wayay or a Choir hymn) as a risk / reward stance to farm IP in boss fights.
+- **`audited`** (+25 % ballistic / physical taken): when an Ashbound Fusilier stamps a hero, draw a Foundry ledger-stamp marker; **break or kill the Fusilier before the next turn** and `audited` flips onto the nearest enemy.
+- **`rot`** (−50 % healing received): a Choir / Alchemy cleanse (**Purified Ash**, Field-Kit) applied on the same round the `rot` lands converts it into a 1-turn REGEN.
+
+**`G-15` — boss signatures & companion rule-breakers**
+
+- **The False Demiurge** (Babel's Spine): every 3 turns issues an **Edict** banning one UI command (Defend · Items · Skills); breaking its Stagger gauge shatters the Edict and reflects the penalty onto the boss.
+- **Pale Boatman** (Circle 3): demands an **Obol** (gold) toll each round — paying keeps him passive past a wave of adds; refusing makes him hunt whoever holds the most gold or the highest-value Blue Chest relic.
+- **Ashbound Cerberus** (Circle 6): three heads tracking **Quota** (most turns taken), **Debt** (lowest HP) and **Furnace** (highest IP); killing one head permanently buffs the other two.
+- **Seraph of Ash** (Circle 9): **inverted healing** — while its wings are open, Mend and Sanctuary damage the party while Blight / Toxic Mist heals them.
+- **Companion rule-breakers:** Wayay slips into `Phased` to whiff single-target strikes · the Weeping Sapling converts 10 % incoming Blight / Poison into party MP regen · the Mire Croaker swallows one enemy buff per turn.
+
+- **Note:** **Purified Ash** is still only a §6.2 planned item (not in `src/data/items.js`) — its recipe, gold price and Field-Kit slot belong to E38 / E58 (`F-07`).
 
 ---
 
@@ -480,7 +567,7 @@ Display names only — every internal JS id and save key stays exactly as it is 
 ## 8. Open Brainstorming Prompts for Gemini
 
 1. **Redacted Lore Pairs:** Draft Public vs. Unredacted handwritten marginalia for 6–8 `lore.js` entries (*The Lantern Wardens*, *The Hollow Sovereign*, *Elcid Village*, *The Companion Rift*, *Sinistral Crystal*, *The Brass Lamp Beacon*).
-2. **Hero Institutional Friction Banter:** Write 2-3 line Elcid Inn / Campfire Ration exchanges where Kael, Mirabel, Halvard, Vesper, Gideon, and Oswin clash over Cassia's ledgers, Tubal's debt-charms, and Oswin's literal Warden orders.
+2. **Hero Institutional Friction Banter:** Write 2-3 line Elcid Inn / Campfire Ration exchanges where Kael, Mirabel, Halvard, Vesper, Gideon, and Astrid clash over Cassia's ledgers, Tubal's debt-charms, and Astrid's literal Warden orders.
 3. **Uncanny *Examine* & Fishing/Mining Dread Lines:** Short 1-line observations for nodes, Blue/Red chests, *knock-knock-knock* pier pulls, bleeding copper veins, and False Intent monster tells.
 4. **Faction Questlines & Betrayals:** Multi-step missions in *The Vestibule* and *Sheol* culminating in *"The Seed is a Receipt"* in Circle 7.
 
@@ -738,3 +825,35 @@ Blocked-glyph lists: `worldEngine.js:131` (overworld) and `:136` (instances). No
 | World glyph semantics | `src/engine/worldEngine.js:131-153` |
 | Battle canvas / diorama | `src/render/battleCanvas.js` (3D: `src/render3d/battle3d.js` — §7) |
 | Lore / world vocabulary | `src/data/lore.js` (mirrored in §2 above) |
+
+---
+
+## 12. Idle Synchronizer Contract & Parked — Far Horizon (Gemini handoff §10–§12, 2026-12-18)
+
+### 12.1 Adopted locally — the Canonical Clock & Idle State Contract (the handoff's **`[VERY IMPORTANT — DO THIS FIRST]`** trio → **E68**)
+
+Three of the handoff's chapters are tagged **`[VERY IMPORTANT — DO THIS FIRST]`** (`docs/IMPROVEMENTS_GEMINI.md` §10 line 293 · §12 lines 313–321): *Decouple core game rules via abstract interfaces* · *Idle State Synchronizer Data Contract* · *Canonical Clock Rules & Server Validation*. The **server** half cannot exist on `file://`, but the **contract** half needs nothing but pure functions — so it is adopted, not parked → **E68 "The Canonical Clock"**:
+
+- **The canonical clock (local rule).** One module owns "how much time passed while the tab was closed": `awayMs = clamp(now − lastVerifiedAt, 0, cap)` on the shipped `offlineRules()` numbers (25 % rate · 8 h cap, `src/engine/lifeSkills.js`). A **negative delta** (system clock rolled back) accrues **0** and re-anchors the clock; a forward jump is clamped at the cap; every payout writes a new `lastVerifiedAt` and bumps `seq`. Touching the system clock can no longer farm oil, gold or XP — the honest local form of the handoff's "authoritative clock".
+- **The idle synchronizer payload (§12.1), persisted as `meta.idleSync`:**
+  - *Timestamped header* — `lastVerifiedAt` (last verified clock) · `submittedAt` · `seq` (the nonce; a `seq` that does not increase = a replayed payload → rejected).
+  - *Bit-masked resource deltas* — one bit per pool (Brass Lamp Oil · Sinistral Crystal · Gold · Purified Ash · Blight Distillation · the Sheol salvage pools) plus the exact delta per pool; `0` = unchanged, no full inventories.
+  - *Faction Ideological Weight deltas* — the four meters (§3.9) plus the crossed **25 / 50 / 75** threshold flags, so a narrative checkpoint can fire on return.
+  - *Validation flow* — `validate()` checks the header against the clock and clamps every delta to the offline bound; `apply()` commits (reject or clamp before commit).
+- **Rules stay pure (the decoupling ask).** The rule functions take the state in and return the next state — no `localStorage`, no DOM, no `Date.now()` inside the rule (the caller passes `now`) — so a future transport or server wraps the same rules unchanged. New pure module `src/engine/idleSync.js` (smoke-test traced, `coreScripts`); `SAVE_SCHEMA` stays **3** (`meta.idleSync` with defensive zeros).
+- **Open:** `D207` (rollback behaviour) · `D208` (module / persisted shape) · `D209` (which pools own a bit).
+
+### 12.2 Parked — far horizon (server-only, **not an epic**)
+
+The rest of the handoff's §10–§12 is **parked in full** — the text is preserved verbatim in `docs/IMPROVEMENTS_GEMINI.md`, and none of it can be built on this stack:
+
+| Gemini asks for | Why it is parked here |
+|---|---|
+| A **cloud backend**, server-side validation, a centralized anti-cheat layer | the game ships as a **double-click `index.html` over `file://`** — no server, no `fetch()`, one save in `localStorage` (`sinistral.save.v1`). There is no runtime to validate against. *(The local clock rules + the contract are adopted — §12.1.)* |
+| **Asynchronous world-streaming** + radial trigger volumes | the world is one authored **tile-grid island** (`src/data/worldMaps.js`) plus instanced areas — no monolithic terrain to stream, no memory ceiling that needs chunking. |
+| **Delta-state bit-mask binary cloud saves** | the save is a small JSON envelope (`SaveManager`, `SAVE_SCHEMA` 3) — exactly what `localStorage` already handles. *(The bit-mask **delta contract** is adopted locally — §12.1.)* |
+| **PvP arenas (2v2–4v4)**, matchmaking handoff, instance isolation | needs the backend above; the campaign is single-player. |
+| **Bounded-counter shared world** / Play Store release | smartphone mode is **E33** — deferred until the PC build is solid (§1). |
+
+- **What would unblock it:** a shipped PC release, a server runtime, and a decision to leave `file://` — none of which is on the roadmap.
+- **What is *not* parked:** the **contract** half of the technical chapters (**§12.1**, **E68**) and the **design** half of the same handoff — the Loom arc (§5.11, **E62**), Resonance (§5.12, **E63**), Ideological Weight (§3.9, **E64**), the Deep Circles (**E65**), Elcid's Seams (**E66**) and the Diegetic Soundscape (**E67**) — all `file://`-compatible and filed as epics.

@@ -1274,3 +1274,23 @@ E19 S2.
 - [ ] **Long micro-jingles rendered** (§12.6) → `assets/audio/jingle/` (after E19 S2 defines the keys).
 - [ ] **Sampled playback wired** — a delivered file found under its key replaces the synth
   (§0.1 step 5).
+
+## 14. AUDIO-AS-GAMEPLAY — DIEGETIC SOUNDSCAPE DESIGN (Gemini `G-18`, planned only)
+
+> Source: `docs/IMPROVEMENTS_GEMINI.md` `G-18` (2026-12-18), roadmap **E67**. **Design note only — no keys are claimed here, nothing is added to §1 and nothing changes the 69-file total**; the per-sound sheets are written when E67 is picked up (D153: spec'd, never asked).
+
+### 14.1 Dynamic BGM stems (reads §12's loops)
+
+- The three faction themes bleed **faintly** under a Sheol floor to signal whose salvage, traps and monsters dominate it: **pipe organ = Covenant Choir** · **harpsichord / metallic anvil percussion = Ashbound Foundry** · **low bowed cello / double-bass drone = Wildgrove**.
+- Rule: the stem never replaces the floor loop — it is a quiet bed mixed under it (§13.2 rules), changing only at a floor boundary (clean loop points, no fade-out — §12.5).
+
+### 14.2 Uncanny foley tells (the audio twin of E55's outline flicker)
+
+- ~200 ms after the intent sound of a **False Intent** enemy, play a subtle **reversed breath** or a **dry bone-click**.
+- **Phased** melee hits run through a **high-pass filter + a hollow reverb tail** — they sound like they happen somewhere else.
+
+### 14.3 Silence as a hazard warning
+
+- On a Sheol floor with an active **Unlit Sentinel** or a **Mimic Vein**, cut the BGM entirely: only footsteps, lantern hiss and distant irregular knocking remain. The silence is the tell — no UI banner.
+- Delivery: §14.3 needs **no new files** (it is a mix rule — mute the music bus); §14.1 / §14.2 name their stems / one-shots when E67's sheet is written.
+
