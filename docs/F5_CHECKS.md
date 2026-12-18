@@ -2,6 +2,24 @@
 
 Open `index.html` in the browser and press **F5**. Tick the lines.
 
+## v0.8.14-alpha.003 — The Carved Word (the bundled gothic lettering)
+**World · Top bar**
+- Everything with a carved-inscription heading now uses the bundled gothic face — the nav buttons (Tutorial Island · Bag · Party · Monsters · Disciplines · Map · Marks · Dev) read in spaced gothic capitals, no font install needed.
+- The "Sinistral Chronicles" brand title and every hover tooltip now use the same bundled face (before this build they only did if you happened to have the font installed).
+- The area title card that fades in when you change area (name + small region line) is in the gothic face.
+- The world picture and its labels on the map are unchanged.
+**Battle**
+- The turn pill, round badge, the enemy info name and the victory / defeat card headings are in the gothic face.
+- Everything else in battle (HP numbers, damage numbers, nameplates drawn on the canvas) should look unchanged.
+**Modals**
+- Modal titles ("Dev Tools", "Party", …), hero names in the Party list, the campfire speaker name and the discipline tabs (Blade / Ember / Ward) are in the gothic face.
+- Body text, descriptions, numbers and the little key chips keep the normal sans face — if any paragraph looks gothic, say so.
+- Note: the face's lowercase letters are **small capitals**, so a name like "Kael" reads as **K**AEL — that is the font's own design, not a bug.
+**Top bar**
+- The version tag reads `v0.8.14-alpha.003`.
+- The Dev Tools → **Save Now / Copy Save Code / Import Code** tooltips are unchanged (boxless gothic text).
+
+
 ## v0.8.14-alpha.002 — Gothic Inscriptions (tooltip hotfix: gothic font, no square box)
 **Top bar**
 - Hover Bag / Party / Monsters / Disciplines / Map / Marks / Dev → the tooltip is now in the gothic serif (the same face as the "Sinistral Chronicles" title), small spaced capitals, parchment gold with a dark ink shadow.

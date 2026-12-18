@@ -637,6 +637,23 @@ if (fs.existsSync(path.join(ROOT, "vendor/three.min.js"))) {
   ok(gltfSrc.indexOf("GLTFLoader") >= 0 && gltfSrc.length > 60000, "vendor: GLTFLoader.js looks truncated (" + gltfSrc.length + " bytes)");
 }
 
+// D228 / D229: the vendored display face — Cinzel (one variable woff2, latin, 400–700) + its OFL licence,
+// and the embedded @font-face block it feeds inside styles.css.
+["vendor/fonts/Cinzel-latin.woff2", "vendor/fonts/OFL.txt"].forEach(function (f) {
+  ok(fs.existsSync(path.join(ROOT, f)), "vendor: " + f + " is missing (D228 / D229)");
+});
+if (fs.existsSync(path.join(ROOT, "vendor/fonts/Cinzel-latin.woff2"))) {
+  var fontBuf = fs.readFileSync(path.join(ROOT, "vendor/fonts/Cinzel-latin.woff2"));
+  ok(fontBuf.length > 4000 && fontBuf.toString("latin1", 0, 4) === "wOF2",
+    "vendor: Cinzel-latin.woff2 is not a woff2 (header / size " + fontBuf.length + " bytes)");
+  var oflSrc = fs.readFileSync(path.join(ROOT, "vendor/fonts/OFL.txt"), "utf8");
+  ok(oflSrc.indexOf("SIL Open Font License") >= 0 && oflSrc.indexOf("Cinzel") >= 0,
+    "vendor: OFL.txt is not the Cinzel font licence text");
+  var EF = require("./embed-font.js");
+  ok(EF.check().upToDate,
+    "styles.css: the embedded Cinzel @font-face block is missing or stale — run node scripts/embed-font.js (D229)");
+}
+
 // ---- E35-L1 spike page: docs/samples/e35-style-sample.html -----------------
 var e35 = fs.readFileSync(path.join(ROOT, "docs", "samples", "e35-style-sample.html"), "utf8");
 ["../../vendor/three.min.js", "../../vendor/GLTFLoader.js", "../../src/render3d/palette.js",

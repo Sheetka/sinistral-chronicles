@@ -2830,10 +2830,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(T19.isRunning(), false, "E28/D52: nothing runs under reduced motion");
     if (realMatchMedia === undefined) delete sandbox.matchMedia; else sandbox.matchMedia = realMatchMedia;
 
-    // D87 — one display-font token for headings.
+    // D87 — one display-font token for headings. D230 (2026-12-18): the token IS the bundled gothic face.
     var css19 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
-    assert.ok(/:root\s*\{[^}]*--font-display:\s*Georgia,\s*"Times New Roman",\s*serif;/.test(css19),
-      "D87: styles.css defines --font-display: Georgia serif in :root");
+    assert.ok(/:root\s*\{[^}]*--font-display:\s*var\(--font-gothic\);/.test(css19),
+      "D230: styles.css sets --font-display: var(--font-gothic) in :root (the bundled Cinzel face)");
+    assert.ok(/:root\s*\{[^}]*--font-gothic:\s*"Cinzel",\s*"Palatino Linotype",/.test(css19),
+      "D230: --font-gothic still leads with Cinzel and keeps the Palatino fallback");
+    assert.strictEqual((css19.match(/--font-display:\s*Georgia/g) || []).length, 0,
+      "D230: the old Georgia --font-display value is gone");
     assert.strictEqual((css19.match(/font-family:\s*Georgia/g) || []).length, 0,
       "D87: no literal serif stack is left outside the token (the brand stack has Cinzel first)");
     assert.ok(css19.indexOf("var(--font-display)") !== -1, "D87: the display font token is in use");
@@ -7399,6 +7403,24 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(!/\.game-tip\s*\{[^}]*border/.test(css9),
       "G9: the tooltip has NO border box");
     assert.ok(/\.game-tip\.is-on\s*\{[^}]*opacity:\s*1/.test(css9), "G9: .game-tip.is-on shows the tip");
+
+    // D228 / D229 — the vendored gothic face: Cinzel rides as an embedded data-URL @font-face in styles.css
+    // (a plain url() is blocked over file://), between the two embed-font.js markers; licence text shipped.
+    var fsStart9 = "/* ==== EMBEDDED FONT start";
+    var fsEnd9 = "/* ==== EMBEDDED FONT end ==== */";
+    assert.ok(css9.indexOf(fsStart9) !== -1 && css9.indexOf(fsEnd9) > css9.indexOf(fsStart9),
+      "D229: styles.css carries the marked embedded-font block (scripts/embed-font.js markers)");
+    var fontBlock9 = css9.slice(css9.indexOf(fsStart9), css9.indexOf(fsEnd9));
+    assert.ok(/@font-face\s*\{[^}]*font-family:\s*"Cinzel"/.test(fontBlock9),
+      "D229: the embedded block declares the Cinzel family");
+    assert.ok(/font-weight:\s*400 700/.test(fontBlock9), "D229: the embedded face is the 400-700 variable weight range");
+    assert.ok(/src:\s*url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)\s*format\("woff2"\)/.test(fontBlock9),
+      "D229: the face rides as a data URL (a plain url() is blocked over file://)");
+    assert.ok(fs.existsSync(path.join(rootDir, "vendor", "fonts", "Cinzel-latin.woff2")) &&
+      fs.existsSync(path.join(rootDir, "vendor", "fonts", "OFL.txt")),
+      "D228: a vendored piece ships with its licence text (vendor/fonts/ + OFL.txt)");
+    assert.ok(html9.indexOf("vendor/fonts/") === -1,
+      "D229: the face is embedded in styles.css — no <link>/<script> tag points at vendor/fonts/");
   })
 
   .then(function () {

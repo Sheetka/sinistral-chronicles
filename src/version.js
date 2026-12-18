@@ -6,9 +6,9 @@
     minor: 8,
     patch: 14,
     stage: "alpha",
-    build: "002",
-    codename: "Grounded Stone",
-    tag: "v0.8.14-alpha.002",
-    label: "v0.8.14-alpha.002 (Alpha)"
+    build: "003",
+    codename: "The Carved Word",
+    tag: "v0.8.14-alpha.003",
+    label: "v0.8.14-alpha.003 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

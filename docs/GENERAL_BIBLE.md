@@ -7,7 +7,7 @@ Canonical reference for world-building, philosophy, factions, characters, monste
 ## 1. High Concept, Identity & Creative Charter
 
 - **Title & Build:** Sinistral Chronicles (`v0.8.6-alpha.001`, `SAVE_SCHEMA` 3).
-- **Platform:** Windows PC desktop first (zero-dependency vanilla HTML/CSS/JS plus vendored Three.js r147, double-click `index.html` over `file://`). Smartphone mode (**E33**) is deferred until the PC version is solid.
+- **Platform:** Windows PC desktop first (no-build vanilla HTML/CSS/JS plus vendored Three.js r147 and the bundled Cinzel face (D228 · D229), double-click `index.html` over `file://`). Smartphone mode (**E33**) is deferred until the PC version is solid.
 - **Genre:** Pixelated-3D gothic JRPG with a seeded roguelite endgame (*The Phenomena / Sheol*) and *Melvor Idle* / *Old School RuneScape*-style Life Skills.
 - **Core Inspirations:** *Lufia II: Rise of the Sinistrals* (Ancient Cave, IP gear skills, Red vs. Blue chests), *Octopath Traveler* (2.5D diorama), *Darkest Dungeon* (bleak tone, torchlight risk), *RIFT Online* (Guardians vs. Defiant faction split), *Melvor Idle* / *Old School RuneScape* (slow idle gathering, active cues, right-click *Examine*).
 - **Classless Weapon-Driven Roles:** There are **no fixed character classes**, only **equipped weapon families**. Combat roles come from equipped gear (`sword`, `greatsword`, `dagger`, `rod`, `bow`, `spear`, `halberd`, `censer`, `katana`, plus future Foundry ballistic weapon families).

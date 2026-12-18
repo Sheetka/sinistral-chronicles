@@ -15,7 +15,7 @@
   //      blade · grip · guard · shield). D126: one universal body, identity by
   //      palette tint — skin, blade and grip are shared by every hero.
   //  - cloneRig(source)  a bone-by-bone glTF skin clone (SkeletonUtils is not
-  //      vendored — D131 keeps the vendor at two files): the hierarchy is
+  //      vendored — the vendor holds the three.js pair + the Cinzel face, D228): the hierarchy is
   //      cloned, then every cloned SkinnedMesh is rebound to a fresh Skeleton
   //      over the CLONED bones, so each hero animates on its own mixer while
   //      geometry + clips stay shared.
