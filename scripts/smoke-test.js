@@ -3517,7 +3517,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       assert.ok(Object.prototype.hasOwnProperty.call(P3, fn), "battle3d.js must override " + fn);
     });
     var L = B3.layout;
-    assert.strictEqual(L.SLAB.cols, 24, "D145: the battle slab is 24 tiles wide (1 tile = 1 unit, bible 14.1)");
+    assert.strictEqual(L.SLAB.cols, 40, "Wide Floor: the battle slab is 40 tiles wide so its far edge runs past BOTH stage edges (D145's 24 only spanned x 119..841; 1 tile = 1 unit, bible 14.1)");
     assert.strictEqual(L.SLAB.rows, 20, "D148: the battle slab is 20 tiles deep (the D145 16 + 4 forward, so the ground runs past the bottom of the frame)");
     assert.strictEqual(L.SLAB.centerZ, 2, "D148: the slab centre sits at z +2 (world z -8..12 — the far edge stays put)");
     assert.strictEqual(L.HERO_SLOTS.length, 5, "5 hero slots (4 party members + the companion monster)");
@@ -3582,9 +3582,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(Math.abs(farL3.y - farR3.y) < 0.01,
       "D212: the slab's far edge (z -8) must be dead level — both corners at the same screen y, got " +
       farL3.y.toFixed(2) + " vs " + farR3.y.toFixed(2));
-    assert.ok(Math.abs(farL3.y - 148.46) < 0.05 && farL3.x > 118 && farL3.x < 120 && farR3.x > 840 && farR3.x < 842,
-      "D212: the far edge sits at y 148.46, x 119.15…840.85, got y " + farL3.y.toFixed(2) +
-      ", x " + farL3.x.toFixed(2) + "…" + farR3.x.toFixed(2));
+    assert.ok(Math.abs(farL3.y - 148.46) < 0.05,
+      "D212: the far edge sits at y 148.46, got y " + farL3.y.toFixed(2));
+    // Wide Floor (v0.8.15-alpha.009): the slab is 40 tiles wide (half-width 20), so
+    // the far edge runs off BOTH sides of the 960 stage — one straight horizon line
+    // edge to edge, no slab-side edge or apron step corner in frame.
+    assert.ok(farL3.x < 0 && farR3.x > 960,
+      "Wide Floor: the far edge runs past BOTH stage edges (x " + farL3.x.toFixed(1) + "…" + farR3.x.toFixed(1) +
+      "), got y " + farL3.y.toFixed(2));
     assert.strictEqual(Pj3.CAMERAS.worldDiorama.yawDeg, 0, "D158 amended: the world diorama lens stands straight on (yaw 0)");
     var farDepth3 = -Infinity;
     [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (cn3) {
@@ -3599,36 +3604,31 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(L.PLATE_BACK > 9 && farDepth3 < L.PLATE_BACK,
       "D145: the backdrop plate (back " + L.PLATE_BACK + ") must sit behind the far slab corner (" + farDepth3.toFixed(2) + ")");
 
-    // D213 — past the straight edge: a hazy STEPPED apron around the slab and a far
-    // wall that carries the arena backdrop picture. Nothing may show black above
-    // the line: the wall rises past the frame's top row and the clear tone is the
-    // moss -> slate haze mix, never the flat slate.
+    // D213 amended (v0.8.15-alpha.009 "Wide Floor"): the stepped haze apron is
+    // PARKED (`HORIZON.bands` 0) and the far wall — carrying the arena backdrop
+    // picture — comes down BELOW the floor's far edge, so the horizon reads as ONE
+    // straight line across the stage. Nothing may show black above that line: the
+    // wall rises past the frame's top row and the clear tone is the moss -> slate
+    // haze mix, never the flat slate.
     var Pal3 = RPG.Render3D.Palette, hz3 = L.HORIZON;
     function lum3(h3) {
       var n3 = parseInt(String(h3).replace("#", ""), 16);
       return ((n3 >> 16) & 255) + ((n3 >> 8) & 255) + (n3 & 255);
     }
-    assert.ok(hz3 && hz3.bands === 4 && hz3.steps.length === 4,
-      "D213: the horizon is a four-band stepped apron (HORIZON.bands / .steps)");
+    assert.ok(hz3 && hz3.bands === 0 && hz3.steps.length === 4,
+      "Wide Floor: no stepped apron bands (HORIZON.bands 0) — the picture meets the floor edge in ONE line");
     var bands3 = L.horizonBands();
-    assert.strictEqual(bands3.length, 4, "D213: horizonBands() returns the four apron bands");
-    for (var bi3 = 0; bi3 < bands3.length; bi3++) {
-      var bd3 = bands3[bi3];
-      assert.ok(bd3.x1 - bd3.x0 > L.SLAB.cols && bd3.z1 - bd3.z0 > L.SLAB.rows,
-        "D213: band " + (bi3 + 1) + " must surround the slab (its far ground)");
-      assert.ok(bd3.y < L.SLAB.top, "D213: band " + (bi3 + 1) + " sits below the slab top — it is the ground past the edge");
-      if (bi3 > 0) {
-        var prv3 = bands3[bi3 - 1];
-        assert.ok(bd3.x0 < prv3.x0 && bd3.x1 > prv3.x1 && bd3.z0 < prv3.z0 && bd3.z1 > prv3.z1,
-          "D213: band " + (bi3 + 1) + " wraps band " + bi3 + " (each band is one stepOut wider + deeper)");
-        assert.ok(bd3.y < prv3.y, "D213: band " + (bi3 + 1) + " steps a hair lower than band " + bi3 + " (stepDown — no z-fight)");
-        assert.ok(lum3(bd3.color) < lum3(prv3.color),
-          "D213: band " + (bi3 + 1) + " hazes further toward the haze tone than band " + bi3 + " (" + bd3.color + " vs " + prv3.color + ")");
-      }
+    assert.strictEqual(bands3.length, 0, "Wide Floor: horizonBands() returns no apron bands");
+    function swayBeam3(sx3, sy3) {
+      return {
+        yawDeg: cam3.yawDeg, pitchDeg: cam3.pitchDeg, fovDeg: cam3.fovDeg, distance: cam3.distance,
+        target: [
+          cam3.target[0] + bs3.right[0] * sx3 + bs3.up[0] * sy3,
+          cam3.target[1] + bs3.right[1] * sx3 + bs3.up[1] * sy3,
+          cam3.target[2] + bs3.right[2] * sx3 + bs3.up[2] * sy3
+        ]
+      };
     }
-    var outer3 = bands3[bands3.length - 1];
-    assert.ok(outer3.z1 >= (L.SLAB.centerZ + L.SLAB.rows * 0.5) && Math.abs(outer3.x0) >= L.SLAB.cols * 0.5,
-      "D213: the outer band wraps the slab's front + sides too, so no bare slab edge shows against the clear tone");
     var w3 = L.horizonWall(cam3), fr3 = L.frameAtZ(cam3, w3.z);
     assert.ok(w3.z < -15.5 && w3.z > -16.6,
       "D213: the far wall stands ~16.1 u out (PLATE_BACK 15 along the view ray at ground level), got z " + w3.z.toFixed(2));
@@ -3640,9 +3640,20 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "D213: the wall rises past the frame's top row — no sky gap, nothing black above the line — got wall top " +
       w3.topY.toFixed(2) + " vs frame top " + fr3.topY.toFixed(2));
     assert.ok(w3.bottomY < 0 && w3.height === w3.topY - w3.bottomY,
-      "D213: the wall's foot sinks below the ground plane so the apron meets it with no gap");
-    assert.ok(Math.abs(w3.repeatY - w3.height / (w3.width / hz3.picAspect)) < 1e-9 && w3.repeatY > 0.15 && w3.repeatY < 0.3,
-      "D213: the wall shows only the picture's TOP slice (repeat.y ~0.24 of the 576 x 294 backdrop), got " + w3.repeatY.toFixed(3));
+      "D213: the wall's foot sinks below the ground plane so the picture meets the floor with no gap");
+    // Wide Floor: the wall's bottom edge projects BELOW the floor's far edge (screen
+    // y) at rest AND at the widest camera sway, so the picture runs right down to
+    // the horizon line — no sky band, no apron step, ONE line.
+    [[0, 0], [0.47, 0.17], [-0.47, 0.17], [0.47, -0.17], [-0.47, -0.17]].forEach(function (sw3b) {
+      var c3b = swayBeam3(sw3b[0], sw3b[1]);
+      var edgeB3 = Pj3.project([0, L.SLAB.top, -8], c3b, Pj3.STAGE).y;
+      var footB3 = Pj3.project([w3.x, w3.bottomY, w3.z], c3b, Pj3.STAGE).y;
+      assert.ok(footB3 > edgeB3 + 1,
+        "Wide Floor: at sway " + sw3b[0] + "," + sw3b[1] + " the wall's foot projects BELOW the floor's far edge (foot " +
+        footB3.toFixed(1) + " vs edge " + edgeB3.toFixed(1) + ") — one line, no gap");
+    });
+    assert.ok(Math.abs(w3.repeatY - w3.height / (w3.width / hz3.picAspect)) < 1e-9 && w3.repeatY > 0.3 && w3.repeatY < 0.4,
+      "Wide Floor: the wall shows the picture's top slice (repeat.y ~0.34 of the 576 x 294 backdrop, was 0.24 — the deeper foot shows a little more of it), got " + w3.repeatY.toFixed(3));
     var sky3 = L.horizonSky();
     assert.strictEqual(sky3, Pal3.mix(Pal3.COLORS[hz3.base], Pal3.COLORS[hz3.haze], hz3.sky),
       "D213: the clear tone is the moss -> slate haze mix at HORIZON.sky, got " + sky3);
@@ -3741,6 +3752,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       assert.ok(frontEdgeYAtScreenX(swayCam3, 959) > 500,
         "D148: even at sway " + sw3[0] + "," + sw3[1] + " the front edge stays off the bottom of the stage (y " +
         frontEdgeYAtScreenX(swayCam3, 959).toFixed(0) + " > 500)");
+      // Wide Floor: the 40-wide slab's far edge stays off BOTH stage edges at the
+      // widest sway too — the horizon is one straight line edge to edge.
+      var swL3 = Pj3.project([-slabHalfW3, 0, slabBack3], swayCam3), swR3 = Pj3.project([slabHalfW3, 0, slabBack3], swayCam3);
+      assert.ok(swL3.x < 0 && swR3.x > 960,
+        "Wide Floor: the far edge stays past BOTH stage edges at sway " + sw3[0] + "," + sw3[1] + " (x " +
+        swL3.x.toFixed(1) + "…" + swR3.x.toFixed(1) + ")");
     });
     // the checker is world-anchored: the old 16-row tiles keep their colour, i.e.
     // the row index at the old z -8..8 span is unchanged by the centreZ shift

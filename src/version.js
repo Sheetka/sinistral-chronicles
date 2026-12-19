@@ -6,9 +6,9 @@
     minor: 8,
     patch: 15,
     stage: "alpha",
-    build: "008",
-    codename: "Stage Left",
-    tag: "v0.8.15-alpha.008",
-    label: "v0.8.15-alpha.008 (Alpha)"
+    build: "009",
+    codename: "Wide Floor",
+    tag: "v0.8.15-alpha.009",
+    label: "v0.8.15-alpha.009 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

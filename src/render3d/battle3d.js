@@ -52,17 +52,22 @@
   var DEG = Math.PI / 180;
 
   // ---- the stage layout (pure — asserted headless) -------------------------
-  // 1 tile = 1 unit (bible §14.1). The slab is a 24 x 20 tile table (D145: 24
+  // 1 tile = 1 unit (bible §14.1). The slab is a 40 x 20 tile table (D145: 24
   // wide; D148: grown 4 tiles forward so the ground runs past the bottom of the
-  // frame — world x -12..12, z -8..12, centre z +2). The bottom row unprojects to
-  // z 7.02 (inside the slab at every camera sway), so the near edge is off-screen.
-  // The far edge stays z -8: under the D212 front-on lens it projects to y 148.46
-  // at BOTH corners (x 119..841) — a straight horizontal line (D213's horizon
-  // starts there). The hero line sits in the near foreground (5 slots, one per
-  // party member incl. the companion monster), the enemy line in the far (5
-  // slots), and a boss takes its own spot in front of that line. D212 flattens
-  // both lines into straight ranks across the frame, symmetric about x 0.
-  var SLAB = { cols: 24, rows: 20, thickness: 0.2, top: 0.004, centerZ: 2 };
+  // frame; v0.8.15-alpha.009 "Wide Floor": 24 -> 40 wide so the far edge runs
+  // off BOTH sides of the stage — world x -20..20, z -8..12, centre z +2). The
+  // bottom row unprojects to z 7.02 (inside the slab at every camera sway), so
+  // the near edge is off-screen. The far edge stays z -8: under the D212 front-on
+  // lens it projects to y 148.46 at BOTH corners (x -121..1081 at rest, still
+  // off-screen at the widest sway) — one dead-straight horizon line edge to edge,
+  // no apron step corner in frame (D213's horizon starts there). The hero line
+  // sits in the near foreground (5 slots, one per party member incl. the
+  // companion monster), the enemy line in the far (5 slots), and a boss takes its
+  // own spot in front of that line. D212 flattens both lines into straight ranks
+  // across the frame, symmetric about x 0.
+  // (half-width 12 -> 20 is an EVEN shift, so the world-anchored checker parity
+  //  in _buildSlab is unchanged: every pre-existing tile keeps its colour.)
+  var SLAB = { cols: 40, rows: 20, thickness: 0.2, top: 0.004, centerZ: 2 };
   // v0.8.16-alpha.001 "Stage Left" (user, 2026-12-19): the classic JRPG diagonal
   // is back — the hero rank stands in the BOTTOM-LEFT of the stage and the foe
   // rank in the TOP-RIGHT, mirroring the 2D fallback's own anchor (battleCanvas
@@ -95,14 +100,22 @@
   var BODY = { hero: 1.55, companion: 1.5, enemy: 1.55, recruitable: 1.66, boss: 1.9 };
 
   // ---- D213: the horizon past the straight far edge --------------------------
-  // The slab's far edge (z -8) is a dead-straight line under the D212 lens, so
-  // behind it the table needs a world: a strip of hazy distant ground (unlit
-  // palette bands, the D210 sea-band convention) and then a far WALL carrying the
-  // arena backdrop picture (D134 / D156). Nothing may show black above that line:
-  // the wall is wider and taller than the frame at its own plane, and the scene
-  // background takes the same horizon tone as the wall's base colour.
+  // The slab's far edge (z -8) is a dead-straight line under the D212 lens, and
+  // with the slab 40 wide it runs past BOTH stage edges (x -121..1081 at rest;
+  // still off-screen at the widest sway) — the horizon is ONE straight line
+  // across the whole stage. Behind it stands the far WALL carrying the arena
+  // backdrop picture (D134 / D156). Nothing may show black above that line: the
+  // wall is wider and taller than the frame at its own plane, the scene
+  // background takes the same horizon tone as the wall's base colour, and the
+  // wall's foot sinks well below the ground so its bottom edge projects BELOW
+  // the floor's far edge at every sway — the picture meets the checker in one
+  // line, with no haze step between them.
+  //
+  // v0.8.15-alpha.009 "Wide Floor" (user, 2026-12-19): the D213 stepped apron
+  // (`bands` / stepOut / stepDown / steps) is PARKED at 0 — its haze steps read
+  // as extra background lines above the floor. `bands: 4` restores them.
   var HORIZON = {
-    bands: 4,                          // stepped haze bands around the slab (D122: no smooth fog)
+    bands: 0,                          // 0 = no stepped apron: the picture meets the floor edge in ONE line (D213's 4 bands parked)
     stepOut: 3,                        // each band grows this much in every direction, in tiles
     stepDown: 0.02,                    // each band a hair lower than the one inside it (no z-fight)
     steps: [0.20, 0.40, 0.58, 0.72],   // Palette.mix(base -> haze) per band
@@ -110,7 +123,7 @@
     haze: "slate",
     sky: 0.80,                         // the tone above the wall (moss -> haze)
     wallMargin: 1.04,                  // the wall is this much wider than the frame at its plane
-    wallFoot: 0.5,                     // sunk below the ground so no gap shows at the strip's far edge
+    wallFoot: 2.6,                     // sunk well below the ground so the wall's bottom edge projects BELOW the floor's far edge (>= 3 px at the widest sway)
     wallHead: 0.5,                     // rises this far above the frame's top row — never a sky gap
     picAspect: 576 / 294               // every arena backdrop PNG is 576 x 294 (D134)
   };
@@ -359,9 +372,12 @@
     return cam;
   };
 
-  // The slab: one 24 x 20 tile checker of the meadow palette (D138/D143, D145,
+  // The slab: one 40 x 20 tile checker of the meadow palette (D138/D143, D145,
   // D148) as a per-tile vertex tint over the moss toon material, on a short box
-  // skirt so the table has a visible edge against the slate backdrop. D148: the
+  // skirt so the table has a visible edge against the slate backdrop. The 24 ->
+  // 40 widening (v0.8.15-alpha.009) shifts the index by an even half-width
+  // (12 -> 20), so every pre-existing tile keeps its colour — the checker stays
+  // world-anchored, the extra columns simply run off both sides of the stage. D148: the
   // plane is shifted forward by SLAB.centerZ (world z -8..12) and the checker is
   // indexed from WORLD coordinates, so every pre-existing tile keeps its colour
   // (tile index = floor(z + 8), exactly the old z + 8 parity at the old depth).

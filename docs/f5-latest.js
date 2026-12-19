@@ -38,6 +38,11 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.15-alpha.009', name: 'Wide Floor', items: [
+      ['wf03', 'Battle', 'Everything else unchanged: ?v= 75 (74 scripts + styles.css), SAVE_SCHEMA stays 3, no new achievement; smoke PASS with the Wide Floor asserts (far edge past both stage edges at rest + sway, wall foot below the floor line, no apron bands).', 'battle'],
+      ['wf02', 'Battle', 'The horizon is now <b>one straight line</b>: the arena backdrop picture comes all the way down to the far edge of the checker floor — the stepped haze bands (D213 4-band apron) are parked, so no extra horizontal seams sit between the picture and the floor.', 'battle'],
+      ['wf01', 'Battle', 'The battle floor runs <b>off both sides of the screen</b>: the checker slab is 40 tiles wide (was 24), so its far edge spans the full stage width and the stepped apron corners at the far-left / far-right are gone — no visible slab side edges.', 'battle']
+    ] },
     { tag: 'v0.8.15-alpha.008', name: 'Stage Left', items: [
       ['sl03', 'Battle', 'The command panel is two rows of smaller buttons (Attack · Magic · ★ CATCH / Defend · IP Skill · FLEE) and <b>Field-Kit</b> now sits as a small chip on the command title row (e.g. <b>Kael — Choose Command [Field-Kit 6]</b>); key 6 still opens the Field-Kit menu.', 'battle'],
       ['sl02', 'Battle', 'The hero unit frames (#party-strip) now sit in the <b>top-left</b> under the turn-order strip, and a two-row action dock sits bottom-centre — no cards left at the bottom-left.', 'battle'],

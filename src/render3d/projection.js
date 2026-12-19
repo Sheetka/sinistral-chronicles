@@ -63,10 +63,13 @@
   // unchanged).
   // D212 ("Straight Horizon", 2026-12-18 — supersedes the D146 -18 shoulder yaw):
   // the BATTLE lens goes FRONT-ON — yaw **0**, pitch **23**, fov **36**, distance
-  // 16, target **[0, 0.45, 0]** — so the slab's far edge (z -8, x +-12) reads as a
-  // straight horizontal line: y 148.46 at BOTH corners (x 119..841), pixel-identical
-  // left and right. Measured on STAGE 960 x 460: heroes ~84-90 px tall at y 371-418,
-  // foes ~49-52 px at y 165-182, hero / foe ratio ~1.6, every slot still on the slab.
+  // 16, target **[0, 0.45, 0]** — so the slab's far edge (z -8) reads as a straight
+  // horizontal line: y 148.46 at BOTH corners, pixel-identical left and right. The
+  // slab is 40 tiles wide since v0.8.15-alpha.009 ("Wide Floor", battle3d.js
+  // SLAB.cols), so those corners sit at x -121..1081 — off both stage edges at rest
+  // and at the widest sway, i.e. one straight horizon line edge to edge. Measured
+  // on STAGE 960 x 460: heroes ~84-90 px tall at y 371-418, foes ~49-52 px at
+  // y 165-182, hero / foe ratio ~1.6, every slot still on the slab.
   var CAMERAS = Object.freeze({
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
