@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E79 · "Breathing Room" — the overworld camera lens: today's 45° · 26 · 30° beside the D253 pick 40° · 32 · 30° (D89)</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 1100px; }
+  .sub code, footer code, .note code, table.cmp td code { background: #10151d; padding: 1px 5px; border-radius: 3px; color: var(--text); }
+  .locks {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 18px; padding: 0; list-style: none;
+    color: var(--dim); font-size: 12px;
+  }
+  .locks li { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+  .locks b { color: var(--brass); font-weight: 600; }
+  .status { color: var(--brass); font-size: 13px; margin: 0 0 18px; }
+  .status.err { color: #f87171; }
+  section.band {
+    margin: 0 0 30px; padding: 14px 16px 18px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  section.band h2 { margin: 0 0 2px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; }
+  section.band .note { margin: 0 0 12px; color: var(--dim); font-size: 12px; max-width: 1100px; }
+  section.band .note b { color: var(--brass); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+  figure.item { margin: 0; }
+  figure.item .art {
+    display: inline-block; padding: 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: repeating-conic-gradient(#161c26 0% 25%, #10151d 0% 50%) 50% / 16px 16px; line-height: 0;
+  }
+  figure.item canvas { display: block; image-rendering: pixelated; }
+  figure.item figcaption { margin-top: 5px; color: var(--dim); font-size: 11px; letter-spacing: 0.02em; max-width: 960px; }
+  figure.item.old figcaption { color: #9a7b5c; }
+  figure.item.new figcaption { color: var(--brass); }
+  pre.nums {
+    margin: 0 0 12px; padding: 10px 12px; background: #10151d; border: 1px solid var(--line); border-radius: 3px;
+    color: var(--text); font: 12px/1.55 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; max-width: 1100px;
+  }
+  table.cmp { border-collapse: collapse; margin: 0 0 14px; font-size: 12px; }
+  table.cmp th, table.cmp td { border: 1px solid var(--line); padding: 4px 9px; text-align: left; vertical-align: top; }
+  table.cmp th { color: var(--brass); font-weight: 600; background: #10151d; }
+  table.cmp td code { font-size: 11px; }
+  table.cmp tr.sel td { color: var(--brass); }
+  footer { color: var(--dim); font-size: 12px; margin-top: 24px; max-width: 1100px; }
+</style>
+</head>
+<body>
+<h1>E79 · "Breathing Room" — the overworld camera lens: today's 45° · 26 · 30° beside the D253 pick 40° · 32 · 30° (D89)</h1>
+<p class="sub">
+  The <b>D89 style-sheet gate for E79</b> (the overworld camera pull-back — Gemini Doc "(4)", 2026-12-19). Every frame is rendered
+  <b>live</b> by the real modules — <code>src/render3d/sceneWorld.js</code> (map → scene description), <code>src/render3d/world3d.js</code>
+  (<code>buildScene(desc, { polish: true })</code> — the shipped E69 look) on <code>palette.js</code> · <code>projection.js</code> ·
+  <code>materials.js</code> · <code>textures.js</code> · <code>billboards.js</code> · <code>units.js</code> · <code>waterMesh.js</code> — from
+  the real <code>OVERWORLD_MAP</code> (36 × 28). The hero is the real Blender rig (<code>assets/models/hero_rig.js</code> — Kael, the walk
+  clip) at the world scale <b>×1.3</b> (D136). The frames use the renderer's own numbers: extent <b>23</b>, shadow map <b>2048</b>, the target
+  on the lead hero (<code>ty + 0.74</code>, lift <b>0.4</b>), pixel-snapped (D227), the far plane <code>farFor()</code> (D210), the D159
+  tilt-shift and the D227 grade in the ink pass. <b>Nothing on this page is wired:</b> the game still runs the shipped <b>45° · distance 26
+  · fov 30°</b> lens (D158 · D210) — this page is the sign-off record for <b>D253</b>. Refreshing the page is the whole test — no server needed.
+</p>
+<ul class="locks">
+  <li><b>D158 · D210 · shipped</b> world lens pitch <b>45°</b> · yaw <b>0°</b> · fov <b>30°</b> · distance <b>26</b> · target [0, 0.4, 0] (follows the lead hero)</li>
+  <li><b>D210</b> the far plane follows the lens — <code>farFor()</code> = max(FAR, distance + 70)</li>
+  <li><b>D227</b> the lens target is snapped to whole stage pixels while the polish pass is on (E69)</li>
+  <li><b>D159 · D161 · D122 · D142</b> tilt-shift top / bottom 12 % · height-stepped ground · 1 px ink ring · 960 × 460 at 1:1</li>
+  <li><b>D253 · OPEN (this sheet)</b> pitch <b>40°</b> · distance <b>32</b> (+23 %) · fov stays <b>30°</b> · hero lower-centre (1.5 u north look-ahead) · soft ocean-edge clamp</li>
+  <li><b>D254 · D258 · OPEN</b> the island expansion is its own epic after E74; E78 / E79 both wait for the 3 × 3 block grid</li>
+  <li><b>D89</b> style sheet first — no lens value changes until this sheet is signed off</li>
+</ul>
+<p id="status" class="status">Building the frames…</p>
+<main id="bands"></main>
+<footer>
+  Sign-off sheet for E79 "Breathing Room" (D89) — nothing is applied until you sign off; the build then edits only
+  <code>src/render3d/projection.js</code> (<code>CAMERAS.worldDiorama</code>), <code>src/render3d/world3d.js</code> (<code>PITCH_DEG</code>) and the
+  world-lens asserts in <code>scripts/smoke-test.js</code>. The island expansion (D254) is its own epic after E74. The headless twin is
+  <code>node scripts/validate-art.js</code> + <code>node scripts/smoke-test.js</code> (block G20).
+  <p class="note">spike only – style-sheet page (D89)</p>
+</footer>
+<script src="../../vendor/three.min.js"></script>
+<script src="../../vendor/GLTFLoader.js"></script>
+<script src="../../src/version.js"></script>
+<script src="../../src/render3d/palette.js"></script>
+<script src="../../src/render3d/projection.js"></script>
+<script src="../../src/render3d/materials.js"></script>
+<script src="../../src/render3d/textures.js"></script>
+<script src="../../src/render3d/billboards.js"></script>
+<script src="../../src/render3d/modelRegistry.js"></script>
+<script src="../../src/render3d/units.js"></script>
+<script src="../../src/render3d/monsterPlaceholders.js"></script>
+<script src="../../src/render3d/propPlaceholders.js"></script>
+<script src="../../src/render3d/sceneWorld.js"></script>
+<script src="../../src/render3d/waterMesh.js"></script>
+<script src="../../src/render3d/world3d.js"></script>
+<script src="../../src/render/spriteAssets.js"></script>
+<script src="../../src/data/heroes.js"></script>
+<script src="../../src/data/worldMaps.js"></script>
+<script src="../../assets/models/hero_rig.js"></script>
+<script src="../../assets/models/tree_oak.js"></script>
+<script src="../../assets/models/rock_boulder.js"></script>
+<script src="../../assets/models/pillar_stone.js"></script>
+<script src="../../assets/models/town_elcid.js"></script>
+<script src="../../assets/models/grove_woods.js"></script>
+<script src="../../assets/models/dungeon_peak.js"></script>
+<script src="../../assets/models/rift_gate.js"></script>
+<script src="../../assets/models/bridge_span.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R3 = window.RPG && window.RPG.Render3D;
+  var host = document.getElementById("bands");
+  var status = document.getElementById("status");
+  if (!window.THREE || !R3 || !R3.Palette || !R3.Projection || !R3.Materials || !R3.Billboards ||
+      !R3.ModelRegistry || !R3.Units || !R3.SceneWorld || !R3.WaterMesh || !R3.World3D ||
+      !window.RPG.Data || !window.RPG.Data.OVERWORLD_MAP) {
+    host.innerHTML = "<p style='color:#f87171'>three.js r147 or the render3d modules failed to load — check the vendor/, src/render3d/ and assets/ script paths.</p>";
+    return;
+  }
+  var T = window.THREE, Pal = R3.Palette, Pj = R3.Projection, Mat = R3.Materials, BB = R3.Billboards;
+  var SW = R3.SceneWorld, W3 = R3.World3D, SA = window.RPG.Render.SpriteAssets;
+  var MAP = window.RPG.Data.OVERWORLD_MAP;
+  var STAGE = Pj.STAGE;
+
+  // ---- the two lenses (numbers only — nothing here is wired) -----------------
+  // SHIPPED (D158 · D210) = Projection.CAMERAS.worldDiorama: pitch 45 · yaw 0 ·
+  // fov 30 · distance 26 · target [0, 0.4, 0]. World3D.lens() clones it and the
+  // renderer moves the target onto the lead hero every frame.
+  var TODAY = { pitch: 45, distance: 26, fov: 30 };
+  // D253 pick (👉 recommended on the roadmap): pitch 40 · distance 32 (+23 %) ·
+  // fov stays 30 · the target sits HERO_AHEAD north (ahead) of the hero so the
+  // leader drops to the lower-centre of the frame.
+  var PICK = { pitch: 40, distance: 32, fov: 30 };
+  var HERO_AHEAD = 1.5;         // tiles north (ahead) of the leader the lens aims at (−z is north)
+  var FOV_ROW = [30, 42, 50];   // the doc's "fov 42–50°" row, applied on top of the pull-back
+  // the soft ocean-edge clamp — a D253 proposal, page-local, NOT wired:
+  var SHORE_REACH = 6;          // tiles of sea the frame may reach past the island's land bounds
+  var SHORE_GIVE = 0.35;        // beyond the hold the hero only drags the camera 35 % of the overflow
+  // the renderer's own numbers (src/render3d/world3dRenderer.js)
+  var TARGET_LIFT = 0.4, SHADOW_MAP = 2048, POLISH = true;
+  var SPAWN = MAP.spawn || { tx: 13, ty: 8 };
+  var SHORE = [4, 8];           // a `.` plain on the west shore, beside the northwestern ridge
+
+  // ---- page helpers ---------------------------------------------------------
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function figure(kind, caption, canvas) {
+    var fig = el("figure", "item " + kind);
+    var art = el("span", "art");
+    art.appendChild(canvas);
+    fig.appendChild(art);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  }
+  var secs = [];
+  function bandOf(title, note) {
+    var s = el("section", "band");
+    s.appendChild(el("h2", "", title));
+    var p = el("p", "note");
+    p.innerHTML = note;
+    s.appendChild(p);
+    var row = el("div", "row");
+    s.appendChild(row);
+    host.appendChild(s);
+    secs.push(s);
+    return row;
+  }
+  function copy(src, sx, sy, sw, sh, k) {
+    var c = document.createElement("canvas");
+    c.width = Math.round(sw * k);
+    c.height = Math.round(sh * k);
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+  // a k x crop of the 960x460 frame centred on a world point, projected with STAGE
+  function crop(src, preset, centre, k, cw, ch) {
+    cw = cw || 220; ch = ch || 168;
+    var p = Pj.project(centre || [0, 0.8, 0], preset, STAGE);
+    var sx = Math.max(0, Math.min(STAGE.width - cw, Math.round(p.x - cw / 2)));
+    var sy = Math.max(0, Math.min(STAGE.height - ch, Math.round(p.y - ch / 2)));
+    return copy(src, sx, sy, cw, ch, k);
+  }
+  function series(steps) {
+    return steps.reduce(function (p, fn) { return p.then(fn); }, Promise.resolve());
+  }
+  function dup(src) { return copy(src, 0, 0, STAGE.width, STAGE.height, 1); }
+  function heroSpec(id, rest) {
+    var o = { id: id || "kael", clip: "walk", at: 0.16, rotY: 0.35 };
+    for (var k in (rest || {})) o[k] = rest[k];
+    return o;
+  }
+  function pct(x) { return Math.round(x * 100) + " %"; }
+
+  // ---- the studio: ONE WebGL context for the whole page ----------------------
+  var glCanvas = document.createElement("canvas");
+  var renderer = Mat.createRenderer(glCanvas, { width: STAGE.width, height: STAGE.height, preserveDrawingBuffer: true });
+
+  // ---- the shipped pictures, through the real TextureStore + billboards path -
+  // (the page lives in docs/samples/, so IT injects the data files with the right
+  // relative path; the store itself then serves them to billboards.loadTexture)
+  function injectTextureFile(name) {
+    return new Promise(function (resolve, reject) {
+      var tag = window.RPG.VERSION && window.RPG.VERSION.tag ? String(window.RPG.VERSION.tag).replace(/^v/, "") : "";
+      var s = document.createElement("script");
+      s.src = "../../assets/textures/" + name + ".js" + (tag ? "?v=" + tag : "");
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("could not load " + s.src)); };
+      (document.head || document.body || document.documentElement).appendChild(s);
+    });
+  }
+  var textures = {};
+  function loadWorldTextures() {
+    var list = (SA && SA.worldTextures ? SA.worldTextures() : []);
+    return series(list.map(function (e) {
+      return function () {
+        return injectTextureFile(e.name)
+          .then(function () { return BB.loadTexture(e.png); })
+          .then(function (tex) { textures[e.name] = tex; },
+                function () { textures[e.name] = null; });
+      };
+    }));
+  }
+
+  // ---- the renderer's own pure helpers (src/render3d/world3dRenderer.js) ------
+  // world px -> the 3D unit grid (1 tile = 1 unit, centred on the origin)
+  function unitPos(wx, wy, ts, cols, rows) {
+    return {
+      x: wx / ts - 0.5 - (cols - 1) * 0.5,
+      z: wy / ts - 0.5 - (rows - 1) * 0.5
+    };
+  }
+  function levelAt(desc, tx, ty) {
+    if (!desc || !desc.tiles) return 0;
+    var t = desc.tiles[ty * desc.cols + tx];
+    return t ? t.height : 0;
+  }
+  // _focusPoint: the leader's lens point (ty + 0.74 — the feet sit a hair south
+  // of the tile centre) + TARGET_LIFT 0.4; `ahead` pushes it north (D253)
+  function focusTarget(desc, tx, ty, ahead) {
+    var ts = MAP.tileSize;
+    var u = unitPos((tx + 0.5) * ts, (ty + 0.74) * ts, ts, desc.cols, desc.rows);
+    return [u.x, levelAt(desc, tx, ty) + TARGET_LIFT, u.z - (ahead || 0)];
+  }
+  // _syncCamera3D: the target moves onto the leader (whole-pixel snapped when the
+  // polish pass is on — D227) and the camera re-seats on it
+  function focusCamera(built, preset, tgt) {
+    var t = POLISH ? Pj.snapTarget(tgt, preset) : tgt;
+    preset.target = t;
+    var pos = Pj.cameraPosition(preset);
+    var cam = built.camera;
+    cam.position.set(pos[0], pos[1], pos[2]);
+    cam.lookAt(t[0], t[1], t[2]);
+    cam.updateMatrixWorld();
+    return t;
+  }
+  function lensFor(spec) { return W3.lens(spec.pitch, { distance: spec.distance, fovDeg: spec.fov }); }
+
+  // ---- one frame: desc -> scene (E69 polish) -> ink pass (+ D159 tilt-shift,
+  // + D227 grade) -> 960x460, exactly the game's own build numbers ---------------
+  function shoot(opts) {
+    opts = opts || {};
+    var tile = opts.tile || [SPAWN.tx, SPAWN.ty];
+    var desc = SW.build(MAP, { bridges: true, steps: true, hero: { tx: tile[0], ty: tile[1] } });
+    var preset = opts.preset || lensFor(TODAY);
+    var tgt = focusTarget(desc, tile[0], tile[1], opts.ahead || 0);
+    if (opts.clamp) tgt = softClampTarget(tgt, preset, desc);
+    var extent = Math.max(18, Math.max(desc.cols, desc.rows) * 0.5 + 5);
+    return W3.buildScene(desc, {
+      preset: preset, hero: opts.hero, textures: textures,
+      extent: extent, shadowMapSize: SHADOW_MAP, polish: true
+    }).then(function (built) {
+      var snapped = focusCamera(built, preset, tgt);
+      built.update(0.24);   // one walk beat + the water ripple, then the still
+      var oo = W3.outlineOptions({ far: built.far });
+      if (built.grade) oo.grade = built.grade;
+      var pass = Mat.createOutlinePass(oo);
+      pass.render(renderer, built.scene, built.camera);
+      var snap = copy(glCanvas, 0, 0, STAGE.width, STAGE.height, 1);
+      pass.dispose();
+      if (opts.labels !== false) drawLabels(snap, desc.labels, built.preset);
+      return { canvas: snap, preset: preset, desc: desc, target: snapped, tile: tile };
+    });
+  }
+
+  // the 2D label post-pass (E21 / D54 look) — page-local, as the E35 sheet
+  function drawLabels(canvas, labels, preset) {
+    if (!labels || !labels.length) return canvas;
+    var ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    labels.forEach(function (l) {
+      if (!l.text) return;
+      var p = Pj.project([l.x, l.top, l.z], preset, STAGE);
+      ctx.font = "700 12px Georgia, 'Times New Roman', serif";
+      var tw = Math.ceil(ctx.measureText(l.text).width) + 14;
+      var bh = 17, gap = 5;
+      var bx = Math.round(p.x - tw / 2), by = Math.round(p.y - gap - bh);
+      ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
+      ctx.fillRect(bx, by, tw, bh);
+      ctx.strokeStyle = "#8a6d3b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 0.5, by + 0.5, tw - 1, bh - 1);
+      ctx.fillStyle = "#e7dcc5";
+      ctx.fillText(l.text, p.x, by + 12);
+    });
+    ctx.restore();
+    return canvas;
+  }
+
+  // ---- the soft ocean-edge clamp (D253 proposal — page-local, NOT wired) ------
+  // The frame's world half-width at its target row: the ground the 960-px stage
+  // sees left-to-right at the target's depth.
+  function frameHalf(preset) {
+    var l = Pj.unprojectGround(0, STAGE.height * 0.5, preset, STAGE, 0);
+    var r = Pj.unprojectGround(STAGE.width, STAGE.height * 0.5, preset, STAGE, 0);
+    if (!l || !r) return 0;
+    return Math.abs(r[0] - l[0]) / 2;
+  }
+  // how far the frame's top / bottom edge reaches past the target along z (yaw 0)
+  function frameDepth(preset) {
+    var top = Pj.unprojectGround(STAGE.width * 0.5, 0, preset, STAGE, 0);
+    var bot = Pj.unprojectGround(STAGE.width * 0.5, STAGE.height, preset, STAGE, 0);
+    var tz = preset.target[2];
+    return { far: top ? Math.abs(top[2] - tz) : 0, near: bot ? Math.abs(bot[2] - tz) : 0 };
+  }
+  // the island's land bounds in unit coords (every non-water tile)
+  function landBounds(desc) {
+    var minTx = 1e9, maxTx = -1e9, minTy = 1e9, maxTy = -1e9;
+    desc.tiles.forEach(function (t) {
+      if (t.kind === "water") return;
+      if (t.tx < minTx) minTx = t.tx;
+      if (t.tx > maxTx) maxTx = t.tx;
+      if (t.ty < minTy) minTy = t.ty;
+      if (t.ty > maxTy) maxTy = t.ty;
+    });
+    var a = Pj.tileCenter(minTx, minTy, desc.cols, desc.rows);
+    var b = Pj.tileCenter(maxTx, maxTy, desc.cols, desc.rows);
+    return { minX: a[0], maxX: b[0], minZ: a[2], maxZ: b[2] };
+  }
+  function softClampTarget(tgt, preset, desc) {
+    var L = landBounds(desc), hw = frameHalf(preset), fd = frameDepth(preset);
+    function hold(v, lo, hi) {
+      if (lo > hi) return (lo + hi) / 2;          // the frame is wider than map + reach
+      if (v < lo) return lo + (v - lo) * SHORE_GIVE;
+      if (v > hi) return hi + (v - hi) * SHORE_GIVE;
+      return v;
+    }
+    var x = hold(tgt[0], (L.minX - SHORE_REACH) + hw, (L.maxX + SHORE_REACH) - hw);
+    var z = hold(tgt[2], (L.minZ - SHORE_REACH) + fd.far, (L.maxZ + SHORE_REACH) - fd.near);
+    return [x, tgt[1], z];
+  }
+
+  // ---- the numbers: a 25 x 13 sample of the stage unprojected to the ground ----
+  // water = a `~` tile of the map, or a point outside the 36 x 28 grid (open sea)
+  function waterShare(preset) {
+    var pts = 0, wet = 0, cols = MAP.cols, rows = MAP.rows, grid = MAP.grid;
+    for (var gy = 0; gy < 13; gy++) {
+      for (var gx = 0; gx < 25; gx++) {
+        var px = (gx + 0.5) / 25 * STAGE.width, py = (gy + 0.5) / 13 * STAGE.height;
+        var w = Pj.unprojectGround(px, py, preset, STAGE, 0);
+        pts++;
+        if (!w) { wet++; continue; }
+        var tx = Math.floor(w[0] + cols * 0.5), ty = Math.floor(w[2] + rows * 0.5);
+        if (tx < 0 || ty < 0 || tx >= cols || ty >= rows) { wet++; continue; }
+        if (grid[ty].charAt(tx) === "~") wet++;
+      }
+    }
+    return wet / pts;
+  }
+
+  // every column band 4 prints, read off the real modules (no WebGL needed)
+  function statsFor(spec, ahead, desc) {
+    var preset = lensFor(spec);
+    var tgt = focusTarget(desc, SPAWN.tx, SPAWN.ty, ahead);
+    if (POLISH) tgt = Pj.snapTarget(tgt, preset);
+    preset.target = tgt;
+    var cam = Pj.cameraPosition(preset);
+    var feet = Pj.project([desc.hero.x, desc.hero.y, desc.hero.z], preset, STAGE);
+    var head = Pj.project([desc.hero.x, desc.hero.y + 1.55 * Pj.WORLD_HERO_SCALE, desc.hero.z], preset, STAGE);
+    var c = [[0, 0], [STAGE.width, 0], [0, STAGE.height], [STAGE.width, STAGE.height]]
+      .map(function (p) { return Pj.unprojectGround(p[0], p[1], preset, STAGE, 0); })
+      .filter(Boolean);
+    var xs = c.map(function (p) { return p[0]; }), zs = c.map(function (p) { return p[2]; });
+    var inFrame = 0;
+    desc.tiles.forEach(function (t) {
+      var p = Pj.project([t.x, t.height, t.z], preset, STAGE);
+      if (p.x >= 0 && p.x <= STAGE.width && p.y >= 0 && p.y <= STAGE.height) inFrame++;
+    });
+    return {
+      preset: preset, target: tgt, cam: cam,
+      heroPx: Math.abs(feet.y - head.y), heroY: feet.y,
+      spanX: Math.max.apply(null, xs) - Math.min.apply(null, xs),
+      spanZ: Math.max.apply(null, zs) - Math.min.apply(null, zs),
+      inFrame: inFrame, water: waterShare(preset)
+    };
+  }
+
+  var KAEL = heroSpec("kael", { rotY: 0.35 });
+  var row1, row2, row3, row4, row5;
+  var todaySpawn = null, pickSpawn = null;
+  function lastSec() { return secs[secs.length - 1]; }
+
+  // ---- the bands -------------------------------------------------------------
+  function bands() {
+    row1 = bandOf("1 · Today — the shipped lens, the way the game draws it (D158 · D210 · D227)",
+      "<b>What this is:</b> the real 36 × 28 <code>OVERWORLD_MAP</code> through the shipped lens — pitch <b>45°</b> · distance <b>26</b> · fov <b>30°</b> · yaw 0°, " +
+      "the camera target following the lead hero on the spawn tile (13, 8) and snapped to whole stage pixels (D227), the far plane <code>farFor()</code> = " +
+      "distance + 70 (D210), the E69 polish on (merged water mesh · 4-band haze · luma grade) and the D159 tilt-shift. This frame is what " +
+      "<code>world3dRenderer</code> draws in the game today. The ×3 crops show the leader on the spawn road and the Elcid Village gate.");
+    row2 = bandOf("2 · The D253 pick — pitch 40° · distance 32 (+23 %) · fov 30° · the target 1.5 u north of the leader",
+      "Only the lens moves: same scene, same light rig, same spawn tile. <b>Left</b>: today (45° · 26 · 30°). <b>Right</b>: the D253 pick — pitch " +
+      "<b>40°</b> (a hair more horizon), distance <b>32</b> (+23 % on 26 — inside the doc's 15–30 % band), fov stays <b>30°</b>, and the target sits " +
+      "<b>1.5 u north</b> (ahead) of the leader so the leader drops to the <b>lower-centre</b> of the frame and the road north opens up. Nothing else " +
+      "changes: the target still follows the leader, snapped (D227), and the far plane follows the new distance (D210).");
+    row3 = bandOf("3 · The fov row — 30° (the pick) · 42° · 50° at pitch 40° · distance 32",
+      "The doc also asks for fov <b>42–50°</b> (or a wider ortho frustum) <i>on top of</i> the pull-back. This row applies it at the pick's pitch + " +
+      "distance, same target: <b>30°</b> = the pick · <b>42°</b> · <b>50°</b>. Widening the fov adds far more map than the 15–30 % the doc names — " +
+      "band 4 has the numbers — so the pick leaves the fov at 30° and takes its breathing room from the distance alone.");
+    row4 = bandOf("4 · The numbers — what each lens sees on the 36 × 28 island",
+      "Every column read off the real modules (<code>Projection.project</code> · <code>unprojectGround</code> · <code>World3D.lens</code> · " +
+      "<code>farFor</code>) with the leader on the spawn tile (13, 8) and the target snapped as the game snaps it. <b>ground span</b> = the four stage " +
+      "corners unprojected to the floor; <b>island tiles in frame</b> = tile centres (of 1008) inside the 960 × 460 stage; <b>water share</b> = a 25 × 13 " +
+      "sample of the stage on the ground that lands on a <code>~</code> tile or outside the map. The pick row is the D253 recommendation.");
+    row5 = bandOf("5 · The shoreline — the soft ocean-edge clamp (D253)",
+      "The doc asks for <b>soft camera bounds at the ocean perimeter</b>. Today the target follows the leader everywhere, so standing near the shore " +
+      "swings the frame out over open sea. This band parks the leader on the west shore tile (4, 8) — a <code>.</code> plain beside the northwestern " +
+      "ridge. <b>A</b>: today, no clamp · <b>B</b>: the pick, no clamp (it sees more sea) · <b>C</b>: the pick + the page's clamp — the frame may reach " +
+      "at most <b>6 tiles</b> of sea past the island's land bounds, and beyond the hold the leader only drags the camera <b>35 %</b> of the overflow. " +
+      "The water share is measured under each frame.");
+  }
+
+  // ---- band 1 · today's frame -------------------------------------------------
+  function step1() {
+    return shoot({ hero: KAEL }).then(function (f) {
+      todaySpawn = f;
+      var st = statsFor(TODAY, 0, f.desc);
+      row1.appendChild(figure("new", "TODAY · pitch 45° · distance 26 · fov 30° — the game's own frame on the spawn tile (13, 8): the leader stands at y " +
+        st.heroY.toFixed(0) + " of 460 (the stage centre is 230, so the leader sits at the centre) and " + st.heroPx.toFixed(0) + " px tall; the frame spans " + st.spanX.toFixed(0) + " × " +
+        st.spanZ.toFixed(0) + " tiles — " + st.inFrame + " of 1008 island tiles in view, " + pct(st.water) + " water.", f.canvas));
+      row1.appendChild(figure("new", "×3 crop — the leader on the spawn road: the walk clip at ×1.3 (D136), the D161 ground steps, the 1 px ink ring",
+        crop(f.canvas, f.preset, [f.desc.hero.x, 0.9, f.desc.hero.z], 3, 240, 190)));
+      row1.appendChild(figure("new", "×3 crop — the Elcid Village gate and the road north: the cutout, its two warm pools, the blob shadow, the ink ring",
+        crop(f.canvas, f.preset, [-4, 0.9, -4.35], 3, 250, 190)));
+    });
+  }
+
+  // ---- band 2 · today beside the D253 pick ------------------------------------
+  function step2() {
+    return shoot({ preset: lensFor(PICK), ahead: HERO_AHEAD, hero: KAEL }).then(function (f) {
+      pickSpawn = f;
+      var stT = statsFor(TODAY, 0, f.desc), stP = statsFor(PICK, HERO_AHEAD, f.desc);
+      row2.appendChild(figure("old", "TODAY · 45° · distance 26 · fov 30° — the leader sits at y " + stT.heroY.toFixed(0) + " of 460, " +
+        stT.heroPx.toFixed(0) + " px tall, " + pct(stT.water) + " of the frame is water", dup(todaySpawn.canvas)));
+      row2.appendChild(figure("new", "D253 PICK · 40° · distance 32 (+23 %) · fov 30° · target 1.5 u north — the leader sits at y " +
+        stP.heroY.toFixed(0) + " of 460, " + stP.heroPx.toFixed(0) + " px tall, " + stP.inFrame + " of 1008 island tiles in view, " +
+        pct(stP.water) + " water", f.canvas));
+      row2.appendChild(figure("old", "×2 crop — today on the leader",
+        crop(todaySpawn.canvas, todaySpawn.preset, [todaySpawn.desc.hero.x, 0.85, todaySpawn.desc.hero.z], 2, 260, 200)));
+      row2.appendChild(figure("new", "×2 crop — the pick on the leader (lower-centre, beside the road north)",
+        crop(f.canvas, f.preset, [f.desc.hero.x, 0.85, f.desc.hero.z], 2, 260, 200)));
+    });
+  }
+
+  // ---- band 3 · the fov row ---------------------------------------------------
+  function step3() {
+    var s42 = { pitch: PICK.pitch, distance: PICK.distance, fov: 42 };
+    var s50 = { pitch: PICK.pitch, distance: PICK.distance, fov: 50 };
+    row3.appendChild(figure("new", "fov 30° — the D253 pick (the same frame as band 2's right)", dup(pickSpawn.canvas)));
+    return shoot({ preset: lensFor(s42), ahead: HERO_AHEAD, hero: KAEL }).then(function (a) {
+      var s = statsFor(s42, HERO_AHEAD, a.desc);
+      row3.appendChild(figure("new", "fov 42° · pitch 40° · distance 32 — the leader " + s.heroPx.toFixed(0) + " px tall, " + s.inFrame +
+        " of 1008 island tiles in view, " + pct(s.water) + " water", a.canvas));
+      return shoot({ preset: lensFor(s50), ahead: HERO_AHEAD, hero: KAEL });
+    }).then(function (b) {
+      var s = statsFor(s50, HERO_AHEAD, b.desc);
+      row3.appendChild(figure("new", "fov 50° · pitch 40° · distance 32 — the leader " + s.heroPx.toFixed(0) + " px tall, " + s.inFrame +
+        " of 1008 island tiles in view, " + pct(s.water) + " water — far past the doc's 15–30 % pull-back", b.canvas));
+    });
+  }
+
+  // ---- band 4 · the numbers ----------------------------------------------------
+  function step4() {
+    var desc = SW.build(MAP, { bridges: true, steps: true });
+    var rows = [
+      { label: "TODAY — D158 · D210 (shipped)", spec: TODAY, ahead: 0 },
+      { label: "D253 pick 👉", spec: PICK, ahead: HERO_AHEAD },
+      { label: "pick + fov 42°", spec: { pitch: PICK.pitch, distance: PICK.distance, fov: 42 }, ahead: HERO_AHEAD },
+      { label: "pick + fov 50°", spec: { pitch: PICK.pitch, distance: PICK.distance, fov: 50 }, ahead: HERO_AHEAD }
+    ];
+    rows.forEach(function (r) { r.st = statsFor(r.spec, r.ahead, desc); });
+    var html = "<table class=\"cmp\"><tr><th>lens</th><th>pitch</th><th>distance</th><th>fov</th><th>camera y (u)</th>" +
+      "<th>hero px tall</th><th>hero at y (of 460)</th><th>ground span (tiles)</th><th>island tiles in frame</th>" +
+      "<th>water share</th><th>far plane</th></tr>";
+    rows.forEach(function (r, i) {
+      html += "<tr" + (i === 1 ? " class=\"sel\"" : "") + "><td>" + r.label + "</td><td>" + r.spec.pitch + "°</td><td>" +
+        r.spec.distance + "</td><td>" + r.spec.fov + "°</td><td>" + r.st.cam[1].toFixed(1) + "</td><td>" +
+        r.st.heroPx.toFixed(0) + " px</td><td>" + r.st.heroY.toFixed(0) + "</td><td>" +
+        r.st.spanX.toFixed(0) + " × " + r.st.spanZ.toFixed(0) + "</td><td>" + r.st.inFrame + " / 1008</td><td>" +
+        pct(r.st.water) + "</td><td>" + W3.farFor(r.st.preset).toFixed(0) + " u</td></tr>";
+    });
+    html += "</table>";
+    var tbl = el("div", "");
+    tbl.innerHTML = html;
+    lastSec().appendChild(tbl);
+    var nums = rows.map(function (r) {
+      return r.label + "\n" +
+        "  preset = World3D.lens(" + r.spec.pitch + ", { distance: " + r.spec.distance + ", fovDeg: " + r.spec.fov + " })\n" +
+        "  target = [" + r.st.target.map(function (v) { return v.toFixed(2); }).join(", ") + "]\n" +
+        "  camera = [" + r.st.cam.map(function (v) { return v.toFixed(2); }).join(", ") + "]  ·  farFor = " +
+        W3.farFor(r.st.preset).toFixed(1) + " u";
+    }).join("\n\n");
+    lastSec().appendChild(el("pre", "nums", nums));
+  }
+
+  // ---- band 5 · the shoreline — the soft ocean-edge clamp ----------------------
+  function step5() {
+    var stA = 0, stB = 0, stC = 0, tgA = null, tgC = null;
+    return shoot({ tile: SHORE, hero: KAEL }).then(function (a) {
+      stA = waterShare(a.preset); tgA = a.target;
+      row5.appendChild(figure("old", "A · TODAY, no clamp — the target follows the leader onto the shore tile (4, 8); the frame runs out over open sea (" +
+        pct(stA) + " water)", a.canvas));
+      return shoot({ tile: SHORE, preset: lensFor(PICK), ahead: HERO_AHEAD, hero: KAEL });
+    }).then(function (b) {
+      stB = waterShare(b.preset);
+      row5.appendChild(figure("new", "B · the D253 PICK, no clamp — " + pct(stB) + " water: the deeper lens sees even more sea", b.canvas));
+      return shoot({ tile: SHORE, preset: lensFor(PICK), ahead: HERO_AHEAD, clamp: true, hero: KAEL });
+    }).then(function (c) {
+      stC = waterShare(c.preset); tgC = c.target;
+      row5.appendChild(figure("new", "C · the D253 PICK + the soft ocean-edge clamp — the target is held inside the island's land bounds (± " +
+        SHORE_REACH + " tiles of reach, " + Math.round(SHORE_GIVE * 100) + " % give); " + pct(stC) + " water", c.canvas));
+      var t = "water share of the frame — A TODAY " + pct(stA) + "  ·  B PICK " + pct(stB) + "  ·  C PICK + clamp " + pct(stC) + "\n" +
+        "camera target — A [" + tgA.map(function (v) { return v.toFixed(2); }).join(", ") + "]  ·  C [" +
+        tgC.map(function (v) { return v.toFixed(2); }).join(", ") + "]";
+      lastSec().appendChild(el("pre", "nums", t));
+    });
+  }
+
+  // ---- load every picture first, then build the bands in order ----------------
+  // (scratch helper: `?only=3` builds just that band — its prerequisites first)
+  var ONLY = (function () {
+    var m = /[?&]only=(\d+)/.exec(window.location.search || "");
+    var all = { "1": [step1], "2": [step1, step2], "3": [step1, step2, step3], "4": [step4], "5": [step5] };
+    return m && all[m[1]] ? all[m[1]] : null;
+  })();
+  loadWorldTextures().then(function () {
+    bands();
+    return series(ONLY || [step1, step2, step3, step4, step5]);
+  }).then(function () {
+    if (status) status.textContent = "All frames built live with three.js r147 — refresh the page to re-render.";
+  }).catch(function (err) {
+    if (status) { status.className = "status err"; status.textContent = "Failed: " + (err && err.message ? err.message : err); }
+    if (window.console) console.error(err);
+  });
+})();
+</script>
+</body>
+</html>

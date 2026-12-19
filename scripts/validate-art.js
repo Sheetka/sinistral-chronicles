@@ -1105,6 +1105,60 @@ if (e74Inline) {
     "e74 page: the seam socket record must render");
   ok(e74Text.indexOf("failed to load") === -1, "e74 page: the real run must not show the fallback");
 }
+
+// ---- E79 "Breathing Room" camera-lens sheet (D89 · D253 · D158 · D210):
+//      docs/samples/e79-breathing-room.html — the page loads the real render3d
+//      modules and draws today's 45° · 26 · 30° lens beside the 40° · 32 · 30°
+//      pick on the real 36 × 28 island; nothing is wired.
+var e79pg = fs.readFileSync(path.join(ROOT, "docs", "samples", "e79-breathing-room.html"), "utf8");
+["../../vendor/three.min.js", "../../src/render3d/palette.js", "../../src/render3d/projection.js",
+  "../../src/render3d/materials.js", "../../src/render3d/textures.js", "../../src/render3d/billboards.js",
+  "../../src/render3d/modelRegistry.js", "../../src/render3d/units.js", "../../src/render3d/sceneWorld.js",
+  "../../src/render3d/waterMesh.js", "../../src/render3d/world3d.js", "../../src/data/worldMaps.js",
+  "../../assets/models/hero_rig.js"].forEach(function (s) {
+  ok(e79pg.indexOf('src="' + s + '"') >= 0, "e79 page: missing script tag " + s);
+});
+ok(e79pg.indexOf("spike only") >= 0 && e79pg.indexOf("style-sheet page (D89)") >= 0,
+  "e79 page: missing the spike-only (D89) note");
+ok(e79pg.indexOf("fetch(") === -1 && e79pg.indexOf("TextureLoader") === -1,
+  "e79 page: no fetch() / TextureLoader usage (file:// safe)");
+["SW.build", "W3.buildScene", "BB.loadTexture", "W3.lens", "Pj.snapTarget", "W3.farFor"].forEach(function (t) {
+  ok(e79pg.indexOf(t) >= 0, "e79 page: must call the real modules (" + t + ")");
+});
+["D158", "D210", "D227", "D253", "D254", "D258", "D89", "TODAY", "PICK", "FOV_ROW",
+  "softClampTarget", "waterShare"].forEach(function (t) {
+  ok(e79pg.indexOf(t) >= 0, "e79 page: must name " + t);
+});
+ok(e79pg.indexOf("{ pitch: 45, distance: 26, fov: 30 }") >= 0 && e79pg.indexOf("{ pitch: 40, distance: 32, fov: 30 }") >= 0,
+  "e79 page: the TODAY / PICK lens numbers must be the shipped 45/26/30 and the D253 pick 40/32/30");
+ok(e79pg.indexOf("[30, 42, 50]") >= 0, "e79 page: the fov row must be 30 / 42 / 50");
+ok(e79pg.indexOf("SHORE_REACH = 6") >= 0 && e79pg.indexOf("SHORE_GIVE = 0.35") >= 0,
+  "e79 page: the soft ocean-edge clamp must be 6 tiles of reach + 35 % give");
+if (RDProj) {
+  var wd79 = RDProj.CAMERAS.worldDiorama;
+  ok(wd79.pitchDeg === 45 && wd79.distance === 26 && wd79.fovDeg === 30 && wd79.yawDeg === 0,
+    "e79 page: the sheet's TODAY column must still equal the shipped worldDiorama (45 / 26 / 30 / yaw 0)");
+  ok(RDProj.WORLD_HERO_SCALE === 1.3, "e79 page: the world hero scale is still 1.3 (D136)");
+}
+var e79Inline = e79pg.match(/<script>([\s\S]*?)<\/script>/);
+ok(!!e79Inline, "e79 page: inline script not found");
+if (e79Inline) {
+  var e79Host = { innerHTML: "", children: [], appendChild: function (c) { this.children.push(c); return c; } };
+  var e79Doc = {
+    createElement: function (tag) {
+      return { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+        appendChild: function (c) { return c; } };
+    },
+    getElementById: function () { return e79Host; }
+  };
+  var e79Threw = null;
+  try {
+    vm.runInNewContext(e79Inline[1], { window: {}, document: e79Doc, console: console },
+      { filename: "e79-breathing-room.html (no modules)" });
+  } catch (e) { e79Threw = e; }
+  ok(!e79Threw, "e79 page threw without THREE: " + (e79Threw && e79Threw.message));
+  ok(e79Host.innerHTML.indexOf("failed to load") >= 0, "e79 page: the no-three fallback message did not render");
+}
 console.log("Art samples (" + samples.length + "):");
 console.log(rows.join("\n"));
 console.log("Ink-outline passes: " + ink + "   canvases created: " + ALL.length);

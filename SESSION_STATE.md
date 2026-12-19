@@ -1,6 +1,7 @@
 # Session State — AFK run 2026-12-19
 
 ## Latest shipped (this session)
+- **E79 "Breathing Room" D89 lens sheet — built 2026-12-19 (docs/tooling only, no bump, awaiting sign-off):** `docs/samples/e79-breathing-room.html` — today's shipped 45° · 26 · 30° lens beside the D253 pick 40° · 32 · 30° (target 1.5 u north → leader lower-centre) on the real 36 × 28 island, the fov row 30 / 42 / 50°, a live numbers table and the soft ocean-edge clamp band (west shore: today 62 % water · pick 71 % · pick + clamp 59 %). `?only=N`; `scripts/validate-art.js` + smoke **G20** assert it. Nothing wired.
 - **F5 checklist picture rules (2026-12-19, docs/tooling only, no bump):** new `docs/f5-rules.js` (non-visual skip, no duplicate thumbnail per build, primary line keeps it, no generic fallback), `docs/f5-checklist.html` renders from `plan(b, shots)`, `docs/f5-latest.js` cleaned, `node scripts/f5-shots.js --audit` PASS, smoke **G19**.
 - **E76 Part C band-8 style sheet — built 2026-12-19 (docs/tooling only, no bump, awaiting sign-off):** `docs/samples/e35-world-style-sample.html` band 8 — the six monster placeholders beside the shipped PNG cutouts at the locked world camera (`?only=8`); `src/render3d/monsterPlaceholders.js` loaded in the page; validate-art asserts it. Nothing wired for Part B.
 - **E76 Part A "The Roaming Shapes" → `v0.8.15-alpha.010` "Roaming Shapes"** (2026-12-19, autopilot, smoke PASS incl. new block **G18**, not yet `F5`-tested — tick list `docs/f5-checklist.html` block `rs01`–`rs03`). `world3dRenderer._spawnMonsterActor`: the companion Wayay + the roaming monsters spawn through the battle order — real `mon_*` mesh → D215 placeholder shape → PNG cutout; face true, blob shadow + boss crimson pool kept. `?v=` 75, `SAVE_SCHEMA` stays 3.
@@ -23,8 +24,8 @@
 - **E76 "The Roaming Shapes"** filed: 3D monster models in the world / instances. Part A = wire the signed D215 placeholders into `world3dRenderer` (companion + roamers, spawn order mesh → placeholder → PNG cutout — no sign-off needed); Part B = the six `mon_*` meshes (D135 · D216, spec `docs/ASSET_BIBLE.md` §14.12); Part C = D89 style sheet band 8 on `docs/samples/e35-world-style-sample.html`. Patrick Review list item 23 (never unattended).
 
 ## Next item — Phase 1.8 (autopilot, in order)
-- **E79 D89 sheet** — `docs/samples/e79-breathing-room.html` (today's lens beside pitch 40° / distance 32 / fov 30°, build only; D253 open).
-- **E77 palette notes** — `docs/ASSET_BIBLE.md` faction looks + unclaimed guardrail (D252 open).
+- **E77 palette notes** — `docs/ASSET_BIBLE.md` faction looks + unclaimed guardrail (D252 open). ⬅ next
+- **E79 D89 sheet** — ✅ built 2026-12-19: `docs/samples/e79-breathing-room.html` (awaiting sign-off, D253 open; nothing wired).
 - **E58 "Phenomenon Pools & Sinks"** — still BLOCKED (AFK hard stop) — see below.
 
 ## Earlier blocked note — E58 "Phenomenon Pools & Sinks" — BLOCKED (AFK hard stop)
