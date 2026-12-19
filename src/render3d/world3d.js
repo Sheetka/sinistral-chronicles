@@ -121,7 +121,15 @@
     noFogGates: true,        // true = the landmark gate meshes skip the distance haze (userData.noFog)
     bridgeEdges: true,       // true = a span keeps only its outer rails + corner posts (sceneWorld's `rails` mask)
     trimShadows: true,       // false = the bridge trims cast no shadow (receiving stays) — kept ON (D237)
-    shadowBias: -0.0008, shadowNormalBias: 0.03   // the key light's shadow bias (D143 values, unchanged)
+    shadowBias: -0.0008, shadowNormalBias: 0.03,  // the key light's shadow bias (D143 values, unchanged)
+    // E69 Pass 2 (D221 · D224, 2026-12-19): OFF by default — the branches flip
+    // on only after the pass-2 D89 sheet (docs/samples/e69-pass2-sample.html)
+    // is signed off. `mergedGround` = ONE merged BufferGeometry per ground
+    // colour (top quads + cliff sides, baked AO/grain, ~10 draws instead of
+    // ~600 boxes); `stepRead` = the ground toon material's dot(normal, up)
+    // step (top faces lit, side faces snapped a band darker).
+    mergedGround: false,
+    stepRead: false
   });
   function polishOf(o) {
     if (!o.polish) return null;
@@ -292,9 +300,21 @@
     var camera = makeCamera(preset, width, height, far);
     var textures = o.textures || {};
     var mats = {};
-    function surf(hex) {
-      if (!mats[hex]) mats[hex] = Mat.makeToonMaterial({ color: hex });
-      return mats[hex];
+    // groundMode: vertex colours (AO/grain multipliers, ~1.0) × a toon material
+    // that steps on dot(normal, up) — one material per ground tone instead of one
+    // per-tile box, so the whole merged ground draws in ≈10 calls.
+    function surf(hex, groundMode) {
+      var key = hex + (groundMode ? ":g" : "");
+      if (!mats[key]) {
+        mats[key] = groundMode
+          ? Mat.makeToonMaterial({
+              color: hex, vertexColors: true,
+              stepRead: !!(polish && polish.stepRead),   // D224
+              stepReadStrength: 0.6
+            })
+          : Mat.makeToonMaterial({ color: hex });
+      }
+      return mats[key];
     }
 
     // the 3-light rig (D143): the key stays screen-top-left whatever the yaw (D145).
@@ -317,20 +337,53 @@
     // 1) the ground — one shared unit box per tile, a column from baseY to the
     // tile's own height (D161: water sunk, plateaus stepped, cliffs get a face).
     // E69 (D222): a polished scene leaves the `~` tiles to the merged water mesh.
+    // E69 Pass 2 (D221): `mergedGround` swaps the per-tile boxes for ONE merged
+    // BufferGeometry per ground colour — top quads + cliff side quads only
+    // where a neighbour is lower, baked AO/grain in per-vertex colour
     var ground = new T.Group();
     ground.name = "Ground";
     var box = new T.BoxGeometry(1, 1, 1);
     var baseY = desc.baseY === undefined ? SW.BASE_Y : desc.baseY;
-    desc.tiles.forEach(function (t) {
-      if (polish && polish.water && t.kind === "water") return;
-      var span = Math.max(0.01, t.height - baseY);
-      var m = new T.Mesh(box, surf(t.color));
-      m.scale.set(1, span, 1);
-      m.position.set(t.x, baseY + span * 0.5, t.z);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      ground.add(m);
-    });
+    var GMr = RPG.Render3D.GroundMesh;
+    if (polish && polish.mergedGround && GMr && GMr.groundMesh) {
+      // E69 Pass 2 (D221): group the non-water tiles by tone, one merged
+      // geometry per colour (≈10 draws instead of ≈600 boxes)
+      var byColor = {};
+      desc.tiles.forEach(function (t) {
+        if (polish && polish.water && t.kind === "water") return;
+        if (!t.color) return;
+        (byColor[t.color] = byColor[t.color] || []).push(t);
+      });
+      Object.keys(byColor).forEach(function (hex) {
+        var gm = GMr.groundMesh({
+          cols: desc.cols, rows: desc.rows,
+          tiles: byColor[hex].filter(function (t) { return !(polish && polish.water && t.kind === "water"); })
+        });
+        if (!gm.tileCount) return;
+        var gg = new T.BufferGeometry();
+        gg.setAttribute("position", new T.BufferAttribute(gm.positions, 3));
+        gg.setAttribute("color", new T.BufferAttribute(gm.colors, 3));
+        gg.setAttribute("normal", new T.BufferAttribute(gm.normals, 3));
+        gg.setIndex(new T.BufferAttribute(gm.index, 1));
+        var gmesh = new T.Mesh(gg, surf(hex, true));
+        gmesh.name = "GroundMesh";
+        gmesh.castShadow = true;
+        gmesh.receiveShadow = true;
+        gmesh.userData.polish = "ground";
+        ground.add(gmesh);
+      });
+    } else {
+      desc.tiles.forEach(function (t) {
+        if (polish && polish.water && t.kind === "water") return;
+        var span = Math.max(0.01, t.height - baseY);
+        var m = new T.Mesh(box, surf(t.color));
+        m.scale.set(1, span, 1);
+        m.position.set(t.x, baseY + span * 0.5, t.z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        ground.add(m);
+      });
+    }
     scene.add(ground);
 
     // 1a) E69 (D222): the merged water mesh — ONE mesh for every `~` tile with a

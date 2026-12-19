@@ -161,19 +161,66 @@
     return tex;
   }
 
+  // E69 (D224): dot(normal, up) step read — the ground material shades a top
+  // face (normal near +Y) by stepping toward a lighter band, while side faces
+  // keep their stepped tone. This keeps edge readability on flat tops without
+  // smoothing any slope.
+  function toonGradientStepRead(hex) {
+    var T = three();
+    var stops = toonRamp(hex);
+    var top = lumOf(stops[stops.length - 1]) || 1;
+    var data = new Uint8Array(TOON_STEPS * 4);
+    for (var i = 0; i < TOON_STEPS; i++) {
+      var m = Math.round(Math.min(1, lumOf(stops[i]) / top) * 255);
+      data[i * 4] = m; data[i * 4 + 1] = m; data[i * 4 + 2] = m; data[i * 4 + 3] = 255;
+    }
+    var tex = new T.DataTexture(data, TOON_STEPS, 1, T.RGBAFormat);
+    tex.magFilter = T.NearestFilter;
+    tex.minFilter = T.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   function makeToonMaterial(opts) {
     var T = three();
     var o = opts || {};
     var hex = o.color || Pal.COLORS.clay;
-    return new T.MeshToonMaterial({
+    var useStepRead = !!o.stepRead;         // E69 D224: dot(normal, up) step
+    var stepReadStrength = o.stepReadStrength !== undefined ? o.stepReadStrength : 0.6;
+    var mat = new T.MeshToonMaterial({
       color: new T.Color(Pal.ramp(hex).hi),  // the top band = the palette hi
-      gradientMap: o.gradientMap || toonGradient(hex),
+      gradientMap: o.gradientMap || (useStepRead ? toonGradientStepRead(hex) : toonGradient(hex)),
       // a per-tile tint baked into a colour attribute (the battle slab checker,
       // L3): vertex colours MULTIPLY the hi colour, so the gradient (built from
       // `color`) still steps the shading
       vertexColors: !!o.vertexColors,
       side: o.doubleSided ? T.DoubleSide : T.FrontSide
     });
+    // E69 D224: inject the dot(normal, up) step read into the fragment shader
+    // so top faces read lighter while side faces keep the stepped tone.
+    if (useStepRead) {
+      mat.onBeforeCompile = function (shader) {
+        if (!shader.fragmentShader || shader.userData.stepReadInjected) return;
+        shader.uniforms.uStepReadStrength = { value: stepReadStrength };
+        // Vertex: pass world-space normal.y (dot with up) as varying
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <beginnormal_vertex>",
+          "#include <beginnormal_vertex>\n  vec3 worldNormal = normalize(mat3(modelMatrix) * objectNormal);\n  float vUpDot = worldNormal.y;"
+        );
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <normal_pars_fragment>",
+          "#include <normal_pars_fragment>\n  varying float vUpDot;"
+        );
+        // Fragment: after standard toon output, apply side-face step
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <output_fragment>",
+          "#include <output_fragment>\n  float upStep = step(0.85, vUpDot);\n  gl_FragColor.rgb *= mix(0.86, 1.0, upStep) * uStepReadStrength + (1.0 - uStepReadStrength);"
+        );
+        shader.userData.stepReadInjected = true;
+      };
+    }
+    return mat;
   }
 
   // --- the light rig (D143) --------------------------------------------------
@@ -331,7 +378,11 @@
       var list = Array.isArray(o.material) ? o.material : [o.material];
       list.forEach(function (m) {
         if (!m.isMeshToonMaterial || m.userData.fogInjected) return;
+        // E69 pass 2 (D224): chain any existing onBeforeCompile (the ground
+        // material's step-read hook) so the fog injection never clobbers it
+        var prevHook = m.onBeforeCompile || null;
         m.onBeforeCompile = function (shader) {
+          if (prevHook) prevHook(shader);
           if (shader.vertexShader.indexOf("#include <project_vertex>") < 0 ||
               shader.fragmentShader.indexOf("#include <output_fragment>") < 0) return;
           shader.uniforms.uFogColor = uniforms.uFogColor;
