@@ -38,8 +38,19 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.15-alpha.003', name: 'Conviction Ladders', items: [
+      ['ze01', 'Modals', "Two new Trophies of Alefia: <b>Zealot's Mark</b> (reach Tier 3 in any faction conviction: Wardens / Foundry / Choir / Wildgrove) and <b>Equilibrium</b> (all four faction meters at the same tier, Tier 1 or higher).", 'trophies'],
+      ['ze02', 'Modals', 'New <code>valueFor</code> stat keys <code>factionTierMax</code> / <code>factionTiersEqual</code> read <code>meta.factionWeight</code>: max tier across the four meters (Zealot\'s Mark target 3) and 1 only when all four share a tier above Tier 0 (Equilibrium target 1).', 'trophies'],
+      ['ze03', 'Top bar', 'Everything else unchanged: 33 total goals (31 + Zealot\'s Mark + Equilibrium), ?v= 73 (72 scripts + styles.css), SAVE_SCHEMA stays 3; smoke PASS with the new valueFor/collect asserts.', 'world']
+    ] },
+    { tag: 'v0.8.15-alpha.001', name: 'Ideological Weight', items: [
+      ['iw02', 'Modals', 'Open Dev Tools (F2) → Engine tab: <b>RPG.Engine.FactionWeight</b> exists with <code>adjustWeight</code>, <code>getTier</code>, <code>getAllTiers</code>, <code>normalize</code>. Four independent 0–100 meters (Wardens / Foundry / Choir / Wildgrove) start at <b>0</b> with Tier thresholds at <b>10 / 25 / 50</b>.', 'dev@350,52,580,200'],
+      ['iw03', 'Modals', 'Old saves load with defensive zeros for <code>meta.factionWeight</code> — no save reset (SAVE_SCHEMA stays 3).', 'party@250,50,780,110'],
+      ['iw04', 'Top bar', 'The Layer 2 <code>factionUI.js</code> script tag is removed from <code>index.html</code> (Patrick Review gated). All 73 <code>?v=</code> cache-busters match <b>v0.8.15-alpha.001</b> (72 scripts + <code>styles.css</code>).', 'world@800,0,160,42'],
+      ['iw05', 'Modals', 'Everything else should look unchanged: the world, battle, UI, and your existing saves.', 'world']
+    ] },
     { tag: 'v0.8.14-alpha.006', name: 'Clear Sight', items: [
-      ['cl01', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.006</b> — tick this one first.', 'world@800,0,160,42'],
+
       ['cl02', 'World', 'The far north is no longer milky: the haze now starts further out (32 / 38 / 44 / 50 u) and uses a deep indigo tone, so the northern ridges, the Whispering Woods arch and the upper-left forest keep their green / stone colour.', 'world'],
       ['cl03', 'World', 'The three landmark doorways — Elcid Village, Whispering Woods, Sinistral Peak — stand crisp out of the distance haze (they no longer wash out).', 'world@100,40,760,372'],
       ['cl04', 'World', 'The shoreline foam is a muted cool grey-blue instead of bright white, and the white speckle dots over deep water (and on the road south of the bridge) are gone.', 'elcid'],
@@ -51,7 +62,7 @@ window.F5_LATEST = {
     ] },
 
     { tag: 'v0.8.14-alpha.005', name: 'Shoreline', items: [
-      ['sh01', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.005</b> — tick this one first.', 'world@800,0,160,42'],
+
       ['sh02', 'Battle', 'Enemy name plates now show a small <b>Lv 3</b> chip just left of the name (e.g. “Lv 3  Skeletal Revenant”): grey when the foe is at or below your party’s average level, amber when it is one level higher, red when two or more higher.', 'battle@200,150,1040,150'],
       ['sh03', 'Battle', 'Right-click (or long-press) a monster → the Monster Info window’s <b>Lv</b> number wears the same colour.', 'battle'],
       ['sh04', 'World', 'Elcid Village: the two fishing spots now sit IN the river — a ripple on water, not on the grass. Stand on the bank beside it (the tile to the left of the ripple) and press E / tap the ripple to fish.', 'elcid'],
@@ -62,7 +73,7 @@ window.F5_LATEST = {
 
     { tag: 'v0.8.14-alpha.004', name: 'Rough Forms', items: [
       ['s05', 'Style sheet', 'Open <a href="samples/d215-placeholder-sample.html" target="_blank" rel="noopener">samples/d215-placeholder-sample.html</a> → every placeholder in the real battle and world views, each beside the shipped picture it replaces — sign this sheet off if the shapes and colours read right.'],
-      ['tb08', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.004</b> — tick this one first.', 'world@800,0,160,42'],
+
       ['w16', 'World', 'The oak tree in Elcid Village is now a small choppable tree: cooler teal-green leaves, a warmer brown trunk, and a pale axe-cut notch on one side of the trunk.', 'world'],
       ['w17', 'World', 'The copper vein is a grey rock lump with copper-brown facets; the crystal vein is a dark rock with a cluster of cold teal crystal spikes.', 'world'],
       ['w18', 'World', 'The fishing spot is a set of flat ripple rings on the water (no dark shadow under it); a chest is a banded wooden box — lid flat when closed, hinged open when already looted.', 'world'],
@@ -87,7 +98,7 @@ window.F5_LATEST = {
       ['m20', 'Modals', 'With the Dev Tools panel open on the world screen a thin dark line sits bottom-left over the stage: <code>cam · fog · foamDither · steps · bias · tris · calls</code> (counters refresh about 4 times a second); it stays hidden on a normal boot.', 'world@0,410,520,50']
     ] },
     { tag: 'v0.8.14-alpha.003', name: 'The Carved Word', items: [
-      ['tb01', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.003</b> — tick this one first.', 'world@800,0,160,42'],
+
       ['tb02', 'Top bar', 'The nav buttons (Tutorial Island · Bag · Party · Monsters · Disciplines · Map · Marks · Dev) read in spaced gothic capitals — no font install needed.', 'world@158,0,478,42'],
       ['tb03', 'Top bar', 'The “Sinistral Chronicles” brand title and every hover tooltip use the same bundled face.', 'world@0,0,270,42'],
       ['tb04', 'Top bar', 'Dev Tools → Save Now / Copy Save Code / Import Code tooltips: boxless gothic text, unchanged.', 'dev@355,620,575,130'],
