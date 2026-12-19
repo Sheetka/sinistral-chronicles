@@ -6,6 +6,7 @@
 - **Plan vs. Act mode:**
   - **Plan mode:** Only inspect the repo, clarify open decisions first with single recommended options, and propose a concise bullet-point plan before editing.
   - **Act mode:** Make minimal, surgical diffs, avoid unnecessary console logs, and run `node scripts/smoke-test.js` after changes.
+  - **Commit your own work (user instruction 2026-12-19, D260):** end every verified change with the assistant's own `git commit` — stage only the files it touched (explicit paths, never `git add -A`, never the user's untracked files); never leave a finished change sitting uncommitted. If a commit fails, fix it or say so plainly — do not skip it silently.
 
 ## Tech Constraints
 - **No build step:** vanilla HTML/CSS/JavaScript (classic `<script>` tags attaching to `window.RPG`) + vendored pieces only. No npm packages, no bundler, no install step.

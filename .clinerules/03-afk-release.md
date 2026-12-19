@@ -1,28 +1,31 @@
 # .clinerules/03-afk-release.md — Toggle ON for AFK / night-shift / release sessions
 
-## AFK / Night-shift Protocol (D155, D162)
-When the user says they are going **AFK / night-shift** (or switches autopilot on for the night), the assistant works the roadmap's **`## Autopilot list`** unattended — no new chat, no waiting for a fresh plan between items.
+## Roadmap-autonomous protocol (D155 → D259)
 
-### Two lists
-- **`## Autopilot list`** (signed off — runs alone).
-- **`## Patrick Review list`** (bucket 1 — everything that waits for the user: sign-off, `F5` check, at-the-keyboard pick, open decision). **Never run a Patrick Review item unattended.**
+When the user says they are going **AFK / night-shift** (or switches autopilot on for the night), the assistant walks the roadmap's **`## Run order`** top-down and takes every **▶** row unattended — no new chat, no waiting for a fresh plan between items. There is no separate autopilot list: readiness lives on the roadmap items themselves (**D259**, 2026-12-19 — D162 / D163 superseded).
 
-### Loop per Autopilot item
+### Readiness marks (D259)
+- **▶ runs unattended** — every decision answered, `Depends on` ✅, no style-sheet / sign-off / keyboard gate.
+- **✋ needs the user** — an open decision, a style-sheet sign-off, an at-the-keyboard pick, an `F5` check. **Never run a ✋ item unattended.**
+- **⛔ waits on a dependency** — skip it and note it in the hand-off.
+
+### Loop per ▶ item
 1. Implement the epic.
 2. `node scripts/smoke-test.js` PASS.
 3. `node scripts/bump-version.js <tag> ["Codename"]`.
 4. `README.md` log line + roadmap header / ✅ / session-log entry ending in **Next:**.
 5. `git commit`.
-6. Next item.
+6. Next ▶ row.
 
-### Order parked 2026-12-17 (D163)
-E36 achievements → E3 layer B → E4 → E5 → E13 skill trees → E10b → E12 → E6 → E7.
+### Filing rule (D259)
+Every filing pass keeps **at least 2 ▶ rows standing ahead of the first ✋ gate** — split a new epic's no-decision layers (data → engine → UI) into ▶ rows ahead of its style-sheet / sign-off part (✋); if no ▶ row exists, the pass names the next no-decision slice instead.
 
 ### Hard stops (end the run + write hand-off)
 - Missing / ambiguous decision that blocks the item (never guess saves, balance, or architecture).
 - Smoke test fails twice on the same block.
 - Chat close to length / token limit.
 - Item needs something on the never-touch list.
+- The next row is ✋ or ⛔ and nothing ▶ stands above it.
 
 ### Never touch unattended
 - PNG assets under `assets/sprites/**` (Comfy art).

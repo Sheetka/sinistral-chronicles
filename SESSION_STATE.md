@@ -25,11 +25,11 @@
 ## Planned (docs only, 2026-12-19 — no bump)
 - **E76 "The Roaming Shapes"** filed: 3D monster models in the world / instances. Part A = wire the signed D215 placeholders into `world3dRenderer` (companion + roamers, spawn order mesh → placeholder → PNG cutout — no sign-off needed); Part B = the six `mon_*` meshes (D135 · D216, spec `docs/ASSET_BIBLE.md` §14.12); Part C = D89 style sheet band 8 on `docs/samples/e35-world-style-sample.html`. Patrick Review list item 23 (never unattended).
 
-## Next item — Phase 1.8 (autopilot, in order)
+## Next in the run order (D259 — ▶)
 - ✅ **E77** — palette notes (`docs/ASSET_BIBLE.md` §14.13) + the shared D89 sheet (`docs/samples/e77-faction-looks-sample.html`, D252 ✅ one shared sheet) — both built 2026-12-19, awaiting sign-off.
 - ✅ **E79 D89 sheet** — built 2026-12-19: `docs/samples/e79-breathing-room.html` (awaiting sign-off, D253 open; nothing wired).
-- **Phase 1.8 autopilot is clear** — only **E58** remains, blocked (see below). Next autopilot work needs the user: **D252** (E77 sheet shape) · **D253** sign-off (E79 sheet) · `F5` of `v0.8.15-alpha.010`.
-- **E58 "Phenomenon Pools & Sinks"** — still BLOCKED (AFK hard stop) — see below.
+- **▶ Run order (D259, 2026-12-19):** the unattended stretch is **E38 → E39 → E40 → E41 → E42 → E43 → E70 → E72 → E74 (grid · gate · Watchtower) → E79 (lens wiring) → E6 → E7**, then the **E58 slice** once E38 lands. **D253–D258 ✅ answered 2026-12-19** (E79 pull-back lens 40° · 32 · 30° · E79 expansion its own epic after E74 · E80 replaces the 2D weather on 3D · weather not saved · density Medium · E78 + E79 after E74); **E74 picks locked** (gate tile B + Watchtower east). ⛔ E71 · E62 / E63 / E65 / E66 · E64 engine · E75 · E34. ✋ still owed: E77 shared sheet sign-off · E76 Part C band 8 sign-off · `F5` of `v0.8.15-alpha.010`.
+- **E58 "Phenomenon Pools & Sinks"** — ⛔ waits on E38 (crafting); the F-08 / F-09 / F-12 slice is ▶ once E38 lands (D259) — see below.
 
 ## Earlier blocked note — E58 "Phenomenon Pools & Sinks" — BLOCKED (AFK hard stop)
 - **F-07** needs a recipe / crafting system (`Smuggled Provision Bridge` recipes) — no recipe or crafting code exists in `src/`; the roadmap itself says "Depends on: E38 / E46 for the recipe sink".
