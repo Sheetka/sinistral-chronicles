@@ -432,7 +432,7 @@
       });
     }
 
-    // --- the instances: nodes (PNG cutouts), chests, pillars, the village inn
+    // --- the instances: nodes (PNG cutouts), chests, pillars (buildings: every map, below)
     if (areaType !== "overworld") {
       var size = propSize(), k2 = propK();
       var pw = size.w / k2 / tilePx, ph = size.h / k2 / tilePx;
@@ -477,20 +477,28 @@
           rotY: hash(obj.tx, obj.ty, 62) * Math.PI * 2   // D219: the placeholder's hashed face
         });
       });
-      (map.buildings || []).forEach(function (b) {
-        var bw = b.w || 1, bh = b.h || 1;
-        var bx = worldX((b.tx | 0) + (bw - 1) * 0.5, cols);
-        var bz = worldZ((b.ty | 0) + (bh - 1) * 0.5, rows);
-        props.push({ kind: "building", x: bx, z: bz, y: STEP.PLAIN, width: bw, depth: bh,
-          height: 1.5, color: "stoneDark", roof: "crimson", sign: b.sign || null, building: b });
-        var doorX = worldX((b.doorTx === undefined ? b.tx : b.doorTx) + 0.5, cols);
-        var doorZ = worldZ((b.doorTy === undefined ? (b.ty | 0) + bh : b.doorTy) + 0.5, rows);
-        [-28, 28].forEach(function (dx) {
-          lights.push({ x: doorX + dx / tilePx, z: doorZ, y: STEP.PLAIN, radius: 110 / tilePx,
-            color: [245, 175, 72], intensity: 0.42 });
-        });
-      });
     }
+    // --- buildings: every map (E74: the overworld's Watchtower beside the Phenomenon Gate;
+    // Elcid's inn is an instance building) — a placeholder box + roof with the optional
+    // per-building look keys `height` / `color` / `roof`; the defaults (1.5 u · stoneDark ·
+    // crimson) keep the village inn exactly as it was. The door pools stay the same.
+    (map.buildings || []).forEach(function (b) {
+      var bw = b.w || 1, bh = b.h || 1;
+      var bx = worldX((b.tx | 0) + (bw - 1) * 0.5, cols);
+      var bz = worldZ((b.ty | 0) + (bh - 1) * 0.5, rows);
+      props.push({ kind: "building", tx: b.tx, ty: b.ty, x: bx, z: bz, y: STEP.PLAIN,
+        width: bw, depth: bh,
+        height: typeof b.height === "number" ? b.height : 1.5,
+        color: b.color || "stoneDark",
+        roof: b.roof || "crimson",
+        sign: b.sign || null, building: b });
+      var doorX = worldX((b.doorTx === undefined ? b.tx : b.doorTx) + 0.5, cols);
+      var doorZ = worldZ((b.doorTy === undefined ? (b.ty | 0) + bh : b.doorTy) + 0.5, rows);
+      [-28, 28].forEach(function (dx) {
+        lights.push({ x: doorX + dx / tilePx, z: doorZ, y: STEP.PLAIN, radius: 110 / tilePx,
+          color: [245, 175, 72], intensity: 0.42 });
+      });
+    });
 
     // --- the hero's spawn spot (the level the rig stands on)
     var sp = o.hero || map.spawn || { tx: 0, ty: 0 };

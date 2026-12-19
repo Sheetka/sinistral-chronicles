@@ -37,12 +37,20 @@ window.F5_LATEST = {
     elcid:       { src: 'f5shots/elcid.png',        w: 960,  h: 460 },
     elcidmap:    { src: 'f5shots/elcidmap.png',     w: 1280, h: 860 },
     woods:       { src: 'f5shots/woods.png',        w: 960,  h: 460 },
+    northgate:   { src: 'f5shots/northgate.png',    w: 960,  h: 460 },
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.21-alpha.001', name: 'The Nine Blocks', items: [
+      ['nb05', 'World', 'Everything else unchanged: ?v= 83 (82 scripts + styles.css — the new src/data/worldBlocks.js), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G27 asserts (the 3 × 3 block grid, the north ridge socket, the two-step walk to the gate, the Watchtower walls) and the older gate asserts (E3-B · G6 · G13 · G15 · G26 · E23) re-cut to the moved gate.'],
+      ['nb04', 'World', 'The 3 × 3 world-block grid is data now: the shipped island is the centre block (<b>The Vestibule</b>), the <b>Ashbound Foundry</b> block sits top-left, and the seam contract sits on the highland pair the gate freed — the north <b>ridge socket</b> <code>vestibule_north</code> (socket types road · river · ridge; its target fills when that north block is authored).'],
+      ['nb03', 'World', 'The road north of the gate is a short stub: the two road tiles above the gate revert to plain grass, so the road runs rows 6–8 only and the walk from the spawn to the gate is two safe road steps.'],
+      ['nb02', 'World', 'A new <b>Watchtower</b> stands on the east flank beside the gate (tiles 15–16, row 6): a tall stone tower with a slate roof and two warm door lights — its tiles are solid, and the Map modal now shows a Watchtower building marker.'],
+      ['nb01', 'World', 'The <b>Phenomenon Gate</b> has moved off the far north edge down to Elcid’s northern edge: it now stands on the road pair (13–14, 6), two steps north of the spawn — the broken stone ring and its cold glow sit right beside the village door, with the Watchtower beside it and the old highland walk north now open ridge.', 'northgate']
+    ] },
     { tag: 'v0.8.20-alpha.002', name: 'Front Rank', items: [
       ['fr04', 'Battle', 'Everything else unchanged: ?v= 82 (81 scripts + styles.css), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; the battle lens (pitch 20° · fov 40° · distance 12.5), the Wide Floor slab, the camera sway, the party cards (top-left), the command dock + log (right), the turn bar and the 2D fallback are untouched; smoke PASS with the revised D263 asserts.'],
       ['fr03', 'Battle', 'The <b>foe rank sits a step to the right</b> and <b>turns toward the party</b>: three enemies stand L · C · R about their own centre at x 429 / 539 / 654 (111-115 px apart — nameplates never overlap), pulled a little forward off the far horizon line, the right-hand foes turning left at the party (up to ~32°) — and the <b>boss stands centre-back</b> on that line (x 536), its head clear of the turn strip.'],

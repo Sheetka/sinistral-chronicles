@@ -19,7 +19,12 @@
   //   'G' 2-tile Overworld Instance portal -> Whispering Woods
   //   'D' 2-tile Dungeon Mountain/Tower portal -> Sinistral Tower
   //   E3 layer B (D16): the overworld `portals` array also carries the Phenomenon Gate —
-  //   { tx: 13, ty: 0, w: 2, h: 1, kind: "rift" }, NO targetInstanceId, grid glyphs stay 's'.
+  //   { tx: 13, ty: 6, w: 2, h: 1, kind: "rift" }, NO targetInstanceId.
+  //   E74 "The Nine Blocks" (D242, 2026-12-19): the gate moved from the north edge (13, 0)
+  //   down against Elcid's northern edge — on the road pair (13-14, 6), gate tile B of the
+  //   D89 sheet; the road above it (row 5) reverted to plain, so the road north is a short
+  //   stub (rows 6-8); the Watchtower stands on the east flank (cols 15-16, row 6). The freed
+  //   highland pair (13-14, 0) is the north ridge socket (src/data/worldBlocks.js).
   //   Instances also carry E8 gathering nodes (blocked tiles, interact to gather):
   //   'O' Oak Tree (Woodcutting) · 'C' Copper Vein (Mining) · 'X' Sinistral Crystal Vein (Mining) · 'F' Fishing Spot (Fishing)
   //   And E24 objects (not glyphs — each instance lists them in `objects[]`):
@@ -60,7 +65,7 @@
       "~~^^^^..^^..ssss..^^..^^^^~~~~~~~~~~",
       "~~^^^...~~..ssss..~~...^^^~~~~~~~~~~",
       "~^^^....~~~..==..~~~....^^^~~~~~..~~",
-      "~^^^....~~~..dd..~~~..GG^^^~~~~.ss.~",
+      "~^^^....~~~......~~~..GG^^^~~~~.ss.~", // E74: cols 13-14 reverted dd -> .. (the road north is a short stub, rows 6-8)
       "~^^^...~~~~..dd..gg...^^^^^~~~.sss.~",
       "~^^^..wwwww..dd..gggg..^^^^~~~.sss.~",
       "~^^^.wwwwww..dd..ggggg..^^^~~~..ss.~",
@@ -116,17 +121,37 @@
         typeLabel: "Dungeon Instance"
       },
       {
-        // E3 layer B (D16) — the north Phenomenon Gate: a `kind: "rift"` portal on the
-        // `ss` highland pair at the top edge. It has NO targetInstanceId (the generated
-        // floors are E4/E5) and no tileChar (no landmark art yet, so worldCanvas draws
-        // nothing on it and registers no name plate); the grid glyphs stay `s`.
+        // E3 layer B (D16) — the Phenomenon Gate: a `kind: "rift"` portal. It has NO
+        // targetInstanceId (the generated floors are E4/E5) and no tileChar (its art is the
+        // D217 `rift_gate` mesh in 3D; the 2D fallback draws nothing on it and registers no
+        // name plate). E74 (D242 — gate tile B of the D89 sheet): the gate left the north
+        // edge `ss` pair (13, 0) and now stands on the road pair (13-14, 6) against Elcid's
+        // northern edge — the grid glyphs under it stay road (`d`).
         tx: 13,
-        ty: 0,
+        ty: 6,
         w: 2,
         h: 1,
         kind: "rift",
         label: "Phenomenon Gate",
         typeLabel: "Rift Gate"
+      }
+    ],
+    // E74 (D242 · the D89 sheet's Watchtower east flank pick): the Watchtower POI stands on
+    // the east flank beside the gate — cols 15-16, row 6. The grid tiles stay plain: the
+    // building footprint is the tower (a 3D building prop via sceneWorld.build, a drawn
+    // stone tower in the 2D fallback) and it blocks walking in worldEngine.isTileWalkable.
+    // `height` / `color` / `roof` are the optional per-building look keys sceneWorld reads
+    // (the defaults — 1.5 u, stoneDark, crimson — keep Elcid's inn exactly as it was).
+    buildings: [
+      {
+        tx: 15,
+        ty: 6,
+        w: 2,
+        h: 1,
+        sign: "Watchtower",
+        height: 2.4,
+        color: "stone",
+        roof: "slate"
       }
     ],
     objects: []

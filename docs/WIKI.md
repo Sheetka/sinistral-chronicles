@@ -206,7 +206,7 @@ The 10-element affinity chart (E57).
 | V | Elcid Village | Village Instance | instance_elcid | (13,9) | 2×1 |
 | G | Whispering Woods | Overworld Instance | instance_woods | (22,5) | 2×1 |
 | D | Sinistral Peak | Dungeon Instance | instance_tower | (6,1) | 2×1 |
-| rift | Phenomenon Gate | Rift Gate | generated | (13,0) | 2×1 |
+| rift | Phenomenon Gate | Rift Gate | generated | (13,6) | 2×1 |
 
 
 ### Instances

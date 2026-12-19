@@ -49,7 +49,9 @@ var STATES = [
   // v0.8.14-alpha.005 (Bug #2): the fishing spots in the river
   ["elcid", 960, 460, 4500],
   ["elcidmap", 1280, 860, 4500],
-  ["woods", 960, 460, 4500]
+  ["woods", 960, 460, 4500],
+  // E74: the Phenomenon Gate at Elcid's northern edge (13-14, 6) + the Watchtower east flank
+  ["northgate", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -94,6 +96,10 @@ var DRIVER = [
   "      else if (s === \"woods\") {",
   "        app.world.enterInstance(\"instance_woods\");",
   "        app.world._initPartyChain(10, 4, \"up\");    // on the bridge facing the fishing spot (10,3)",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"northgate\") {",
+  "        app.world._initPartyChain(13, 7, \"up\");   // the road stub, one tile south of the gate (E74)",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
   "      }",
   "      else if (s === \"run\") {",

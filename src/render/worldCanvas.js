@@ -861,6 +861,25 @@
           }
         })(portals[pIdx]);
       }
+
+      // 2b) E74 — the overworld's authored buildings (`buildings[]`, the Watchtower beside the
+      // Phenomenon Gate): a stone tower in the 2D fallback. The 3D pass mounts the scene's
+      // building prop instead (sceneWorld.build → world3d placeholder box + roof).
+      var owBlds = m.buildings || [];
+      for (var owBIdx = 0; owBIdx < owBlds.length; owBIdx++) {
+        (function (bld) {
+          var bWx = (bld.tx + (bld.w || 1) * 0.5) * ts;
+          var bWy = (bld.ty + (bld.h || 1)) * ts;
+          drawables.push({
+            sortY: bWy - 4,
+            layer: 2,
+            draw: function (ctx) {
+              self._drawOverworldWatchtower(ctx, bld, ts);
+            }
+          });
+          lights.push({ wx: bWx - 8, wy: bWy - 6, wz: 14, radius: 70, color: "245, 172, 72", intensity: 0.34 });
+        })(owBlds[owBIdx]);
+      }
     } else {
       // INSTANCE 3D STRUCTURES: Walls, Trees, Dungeon Pillars + Braziers, Gothic Buildings, Foreground Arches
       for (var ity = 0; ity < m.rows; ity++) {
@@ -1437,6 +1456,88 @@
     // the post-pass after every prop — so a later-sorting prop (the mountain row)
     // can no longer clip the banner.
     ctx.restore();
+  };
+
+  // E74 — the overworld's authored buildings (`buildings[]`): the Watchtower on the east
+  // flank of the Phenomenon Gate (cols 15-16, row 6). A squat stone tower — a narrowing
+  // shaft with stone courses, one lamp slit, a slate cap with a brass crenellated crown —
+  // drawn in the 2D fallback from the map's own px footprint through the same 2.5D camera
+  // as the landmarks. (The 3D pass mounts the scene's building prop instead.)
+  TileWorldCanvasRenderer.prototype._drawOverworldWatchtower = function (ctx, bld, ts) {
+    var x0 = bld.tx * ts;
+    var x1 = (bld.tx + (bld.w || 1)) * ts;
+    var y0 = bld.ty * ts;
+    var y1 = (bld.ty + (bld.h || 1)) * ts;
+    var wallH = 78;
+    var crownH = 104;
+
+    var gL = this.camera.project(x0, y1, 0);
+    var gR = this.camera.project(x1, y1, 0);
+    // the shaft narrows a little toward the top
+    var eL = this.camera.project(x0 + (x1 - x0) * 0.16, y1, wallH);
+    var eR = this.camera.project(x1 - (x1 - x0) * 0.16, y1, wallH);
+    var rBL = this.camera.project(x0, y0, wallH);
+    var rBR = this.camera.project(x1, y0, wallH);
+    var cL = this.camera.project(x0 + (x1 - x0) * 0.16, y1, crownH);
+    var cR = this.camera.project(x1 - (x1 - x0) * 0.16, y1, crownH);
+    var sc = gL.scale;
+    var flicker = 0.86 + Math.sin(this.time * 6.4) * 0.14;
+
+    // ground shadow
+    ctx.fillStyle = "rgba(6, 9, 14, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse((gL.x + gR.x) * 0.5 + 3 * sc, gL.y + 1 * sc, (gR.x - gL.x) * 0.5 + 4 * sc, 5 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // front stone face
+    ctx.fillStyle = "#3c4554";
+    ctx.beginPath();
+    ctx.moveTo(eL.x, eL.y);
+    ctx.lineTo(eR.x, eR.y);
+    ctx.lineTo(gR.x, gR.y);
+    ctx.lineTo(gL.x, gL.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#10141c";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // stone courses
+    ctx.strokeStyle = "rgba(16, 20, 28, 0.5)";
+    ctx.lineWidth = 1;
+    for (var c = 1; c <= 3; c++) {
+      var f = c / 4;
+      ctx.beginPath();
+      ctx.moveTo(gL.x + (eL.x - gL.x) * f, gL.y + (eL.y - gL.y) * f);
+      ctx.lineTo(gR.x + (eR.x - gR.x) * f, gR.y + (eR.y - gR.y) * f);
+      ctx.stroke();
+    }
+
+    // the lit lamp slit (one narrow lancet window, warm flicker)
+    var lx = (eL.x + eR.x) * 0.5;
+    var ly = eL.y + (gL.y - eL.y) * 0.36;
+    ctx.fillStyle = "#12161e";
+    ctx.fillRect(lx - 4 * sc, ly - 3 * sc, 8 * sc, 16 * sc);
+    ctx.fillStyle = "rgba(248, 184, 72, " + flicker.toFixed(2) + ")";
+    ctx.fillRect(lx - 2.5 * sc, ly - 1 * sc, 5 * sc, 12 * sc);
+
+    // slate cap + brass crenellated crown
+    ctx.fillStyle = "#1d2736";
+    ctx.beginPath();
+    ctx.moveTo(rBL.x - 3 * sc, rBL.y);
+    ctx.lineTo(rBR.x + 3 * sc, rBR.y);
+    ctx.lineTo(cR.x + 2 * sc, cR.y);
+    ctx.lineTo(cL.x - 2 * sc, cL.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#0e131b";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    var mw = (cR.x - cL.x) / 3;   // three merlons
+    ctx.fillStyle = "#c9a25e";
+    for (var mi = 0; mi < 3; mi++) {
+      ctx.fillRect(cL.x + mw * mi + mw * 0.18, cL.y - 5 * sc, mw * 0.64, 5 * sc);
+    }
   };
 
   // =========================================================================

@@ -1000,7 +1000,12 @@ if (RDSW && RDW) {
   ok(vGate.texture === "gate_village_0" && vGate.altTexture === "gate_village_1" && /gate_village_0\.png$/.test(vGate.url),
     "sceneWorld: the gate cutout must carry both packed frames (D156), got " + vGate.texture + " / " + vGate.url);
   ok(ow.props.filter(function (p) { return p.kind === "rift"; }).length === 1, "sceneWorld: the Phenomenon Gate (rift) is an anchor prop");
-  ok(ow.lights.length === 6, "sceneWorld: V x2 + D x2 + G x1 + the rift pool = 6 lights, got " + ow.lights.length);
+  // E74: the Watchtower building prop (cols 15-16, row 6) joins the overworld scene + its 2 door pools
+  var watchtower = ow.props.filter(function (p) { return p.kind === "building"; });
+  ok(watchtower.length === 1 && watchtower[0].sign === "Watchtower" && watchtower[0].height === 2.4 &&
+    watchtower[0].color === "stone" && watchtower[0].roof === "slate",
+    "sceneWorld/E74: the Watchtower building prop (2.4 u · stone · slate roof) stands on the overworld, got " + JSON.stringify(watchtower[0] && { h: watchtower[0].height, c: watchtower[0].color, r: watchtower[0].roof }));
+  ok(ow.lights.length === 8, "sceneWorld: V x2 + D x2 + G x1 + the rift pool + the Watchtower's 2 door pools = 8 lights, got " + ow.lights.length);
   ok(ow.labels.length === 4 && ow.labels[0].text === "Elcid Village", "sceneWorld: the 4 labels (3 gates + the rift) ride the props");
   ok(ow.hero.tx === 13 && ow.hero.ty === 8 && ow.hero.y === 0,
     "sceneWorld: the hero spawns at (13, 8) on the road, got " + JSON.stringify(ow.hero));

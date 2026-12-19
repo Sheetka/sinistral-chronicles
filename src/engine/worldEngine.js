@@ -155,6 +155,13 @@
     if (this.areaType === "overworld") {
       // Blocked on overworld: ocean (~), dense canopy (T), mountain peak (^)
       if (ch === "~" || ch === "T" || ch === "^") return false;
+      // E74 — an authored overworld building (the Watchtower beside the Gate) blocks its
+      // footprint tiles: the grid glyphs stay plain, the building rect is the wall.
+      var owBlds = m.buildings || [];
+      for (var bi = 0; bi < owBlds.length; bi++) {
+        var bld = owBlds[bi];
+        if (tx >= bld.tx && tx < bld.tx + (bld.w || 1) && ty >= bld.ty && ty < bld.ty + (bld.h || 1)) return false;
+      }
       return true;
     }
 
