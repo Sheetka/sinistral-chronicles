@@ -133,11 +133,11 @@ function genMaps(data) {
   lines.push("### Instances", "");
   Object.values(data.INSTANCES||{}).forEach(function (inst) {
     lines.push("#### "+inst.name+" ("+inst.id+")", "");
-    lines.push("- **Kind**: "+inst.kind+" ("+inst.typeLabel+")", "");
+    lines.push("- **Kind**: "+inst.kind+" ("+(inst.typeLabel||"-")+")", "");
     lines.push("- **Theme**: "+inst.theme, "");
     lines.push("- **Size**: "+inst.cols+"×"+inst.rows+" @ "+inst.tileSize+"px", "");
     lines.push("- **Spawn**: ("+inst.spawn.tx+", "+inst.spawn.ty+")", "");
-    lines.push("- **Return**: ("+inst.returnOverworldPos.tx+", "+inst.returnOverworldPos.ty+")", "");
+    lines.push("- **Return**: "+(inst.returnOverworldPos?"("+inst.returnOverworldPos.tx+", "+inst.returnOverworldPos.ty+")":"-"), "");
     lines.push("- **NPCs**: "+(inst.npcs||[]).map(function (n) { return n.name+" ("+n.kind+")"; }).join(", "), "");
     lines.push("- **Monsters**: "+(inst.monsters||[]).map(function (m) { return m.label; }).join(", "), "");
     lines.push("- **Objects**: "+(inst.objects||[]).map(function (o) { return o.kind+" @("+o.tx+","+o.ty+")"; }).join(", "), "");
@@ -157,53 +157,40 @@ function genLore(data) {
   var lore = data.LORE||{};
   Object.keys(lore).forEach(function (id) {
     var e = lore[id];
-    lines.push("### "+e.title+" ("+id+")", "");
-    lines.push(e.body||"", "");
-    if (e.parent) lines.push("*Parent: "+e.parent+"*", "");
-  });
-  return lines.join("\n");
-}
-
-function genLore(data) {
-  var lines = ["## Lore Glossary", ""];
-  var lore = data.LORE||{};
-  Object.keys(lore).forEach(function (id) {
-    var e = lore[id];
-    lines.push("### "+e.title+" ("+id+")", "");
-    lines.push(e.body||"", "");
+    lines.push("### "+(e.name||id)+" ("+id+")", "");
+    if (e.kind) lines.push("*"+e.kind+"*", "");
+    lines.push(esc(e.blurb||""), "");
     if (e.parent) lines.push("*Parent: "+e.parent+"*", "");
   });
   return lines.join("\n");
 }
 
 function genTalents(data) {
-  var lines = ["## Talent Tree", ""];
+  var lines = ["## Talent Tree (Scars)", ""];
   var tt = data.TALENT_TREE||{};
-  if (tt.NODE_COST !== undefined) lines.push("- **Node Cost**: "+tt.NODE_COST+" pts");
-  if (tt.RESPEC_COST !== undefined) lines.push("- **Respec Cost**: "+tt.RESPEC_COST+" gold");
-  lines.push("- **Currency**: Achievement points (1 per trophy)");
-  lines.push("- **Branches**: Fighter (Iron), Mystic (Ether), Gatherer (Hand)", "");
+  if (tt.NODE_COST !== undefined) lines.push("- **Node Cost**: "+tt.NODE_COST+" Mark per node (Tier 5 deep Scars cost 6)");
+  if (tt.RESPEC_COST !== undefined) lines.push("- **Respec Cost**: "+tt.RESPEC_COST+" gold (Lethean Absolution)");
+  lines.push("- **Currency**: Achievement Marks (1 per unlocked Trophy of Alefia)", "");
   if (tt.BRANCHES) {
-    Object.keys(tt.BRANCHES).forEach(function (branch) {
-      var nodes = tt.BRANCHES[branch];
-      lines.push("#### "+branch.charAt(0).toUpperCase()+branch.slice(1), "");
-      lines.push(mdTable(["ID","Name","Cost","Effect"], nodes.map(function (n) { return [n.id,n.name,n.cost,esc(n.description||"")]; })));
+    var branches = Array.isArray(tt.BRANCHES) ? tt.BRANCHES : Object.values(tt.BRANCHES);
+    branches.forEach(function (branch) {
+      lines.push("#### "+branch.name+" ("+branch.id+")", "");
+      if (branch.blurb) lines.push(esc(branch.blurb), "");
+      lines.push(mdTable(["ID","Name","Tier","Kind","Cost","Effect"], (branch.nodes||[]).map(function (n) {
+        var cost = n.cost !== undefined ? n.cost : (tt.NODE_COST !== undefined ? tt.NODE_COST : 1);
+        return [n.id, n.name, n.tier !== undefined ? n.tier : "-", n.kind||"-", cost, esc(n.description||"")];
+      })));
     });
   }
   return lines.join("\n");
 }
 
 function genAchievements(data) {
-  var lines = ["## Achievements (Marks of Alefia)", ""];
-  var ach = data.ACHIEVEMENTS||{};
-  if (ach.MARKS) {
-    lines.push("### Visible Marks", "");
-    lines.push(mdTable(["ID","Name","Target","Secret"], ach.MARKS.map(function (m) { return [m.id,m.name,m.target,m.secret?"Yes":"No"]; })));
-  }
-  if (ach.SECRET) {
-    lines.push("### Secret Marks", "");
-    lines.push(mdTable(["ID","Name","Target"], ach.SECRET.map(function (m) { return [m.id,m.name,m.target]; })));
-  }
+  var lines = ["## Achievements (Trophies of Alefia)", ""];
+  var list = Array.isArray(data.ACHIEVEMENTS) ? data.ACHIEVEMENTS : Object.values(data.ACHIEVEMENTS||{});
+  lines.push(mdTable(["ID","Name","Stat","Target","Secret","Description"], list.map(function (m) {
+    return [m.id, m.name, m.statKey||"-", m.target!==undefined?m.target:"-", m.secret?"Yes":"No", esc(m.description||"")];
+  })));
   return lines.join("\n");
 }
 
@@ -212,29 +199,33 @@ function genVendors(data) {
   Object.keys(data.VENDORS||{}).forEach(function (id) {
     var v = data.VENDORS[id];
     lines.push("### "+v.name+" ("+id+")", "");
-    lines.push("- **Location**: "+(v.location||"-"), "");
+    if (v.title) lines.push("- **Title**: "+esc(v.title), "");
+    lines.push("- **Location**: "+(v.areaId||"-")+(v.npcId?" · NPC `"+v.npcId+"`":""), "");
     lines.push("- **Stock**: "+(v.stock||[]).join(", "), "");
-    lines.push("- **Sell Floor**: "+(v.sellFloor||50)+"%", "");
-    lines.push("- **First Visit Greeting**: "+esc(v.firstVisit||"-"), "");
+    lines.push("- **Sell Price**: floor(price / 2)", "");
+    lines.push("- **Greeting**: "+esc(v.greeting||"-"), "");
   });
   return lines.join("\n");
 }
 
 function genLifeSkills(data) {
   var lines = ["## Life Skills", ""];
-  Object.keys(data.LIFE_SKILLS||{}).forEach(function (id) {
-    var ls = data.LIFE_SKILLS[id];
-    lines.push("### "+ls.name+" ("+id+")", "");
-    lines.push("- **Node**: "+ls.nodeChar+" ("+(ls.nodeName||id)+")", "");
-    lines.push("- **Tool**: "+(ls.tool||"-"), "");
-    lines.push("- **Base XP**: "+(ls.baseXp||0), "");
-    lines.push("- **Cycle Time**: "+(ls.cycleSec||0)+"s", "");
-    var yieldParts = [];
-    if (ls.yield) { Object.keys(ls.yield).forEach(function (k) { yieldParts.push(ls.yield[k]+"×"+k); }); }
-    lines.push("- **Yield**: "+(yieldParts.join(", ")||"-"), "");
-    lines.push("- **Rare**: "+(ls.rare||"-"), "");
-    lines.push("- **Description**: "+esc(ls.description||""), "");
-  });
+  var ls = data.LIFE_SKILLS||{};
+  if (ls.MAX_LEVEL !== undefined) lines.push("- **Max Level**: "+ls.MAX_LEVEL, "");
+  if (ls.OFFLINE) {
+    lines.push("- **Offline Rate**: "+Math.round((ls.OFFLINE.rate||0)*100)+"% of live accrual", "");
+    lines.push("- **Offline Cap**: "+Math.round((ls.OFFLINE.capSeconds||0)/3600)+" hours", "");
+  }
+  lines.push("");
+  lines.push("### Skills", "");
+  lines.push(mdTable(["ID","Name","Where","Primary Item","Rare Item","Lore"], Object.values(ls.SKILLS||{}).map(function (s) {
+    return [s.id, s.name, esc(s.where||"-"), s.itemId||"-", s.rareItemId||"-", s.lore||"-"];
+  })));
+  lines.push("### Nodes", "");
+  lines.push(mdTable(["Glyph","Node","Skill","Action","Cycle (s)","XP","Rare %","Item","Rare Item"], Object.keys(ls.NODES||{}).map(function (g) {
+    var n = ls.NODES[g];
+    return [g, n.name, n.skillId||"-", n.action||"-", n.cycle, n.xp, Math.round((n.rareChance||0)*100), n.itemId||"-", n.rareItemId||"-"];
+  })));
   return lines.join("\n");
 }
 
@@ -242,23 +233,39 @@ function genCampfire(data) {
   var lines = ["## Campfire", ""];
   var cf = data.CAMPFIRE||{};
   lines.push("- **Floors**: "+(cf.FLOORS||[]).join(", "), "");
-  lines.push("- **Rations**: "+JSON.stringify(cf.RATIONS||{}), "");
-  lines.push("- **Banter Lines**: "+(cf.BANTER||[]).join(" | "), "");
+  var r = cf.RATIONS||{};
+  lines.push("- **Ration**: `"+(r.itemId||"camp_ration")+"` — restores "+Math.round((r.hpPct||0)*100)+"% HP / "+Math.round((r.mpPct||0)*100)+"% MP", "");
+  if (cf.rationNote) lines.push("- **Note**: "+esc(cf.rationNote), "");
+  lines.push("");
+  lines.push("### Banter", "");
+  (cf.BANTER||[]).forEach(function (b) {
+    lines.push("#### Floor "+b.floor, "");
+    (b.lines||[]).forEach(function (l) { lines.push("- **"+l.speaker+":** "+esc(l.text)); });
+    lines.push("");
+  });
   return lines.join("\n");
 }
 
 function genCaveTables(data) {
   var lines = ["## Phenomenon Cave Tables", ""];
   var ct = data.CAVE_TABLES||{};
-  Object.keys(ct).forEach(function (id) {
-    var table = ct[id];
-    lines.push("### "+id, "");
-    if (table.lootPool) lines.push("- **Loot Pool**: "+table.lootPool.join(", "), "");
-    if (table.encounters) {
-      lines.push("- **Encounters**:", "");
-      table.encounters.forEach(function (e) { lines.push("  - "+e.id+" (weight "+e.weight+")", ""); });
-    }
-  });
+  lines.push("- **Depth**: "+(ct.depthName||"The Phenomenon")+" — "+(ct.blockFloors||0)+" floors", "");
+  if (ct.cols !== undefined) lines.push("- **Grid**: "+ct.cols+"×"+ct.rows+" tiles @ "+ct.tileSize+" px"+(ct.roomCount?" · "+ct.roomCount.min+"–"+ct.roomCount.max+" rooms":""), "");
+  if (ct.floorNames) lines.push("- **Floor Names**: "+ct.floorNames.join(", "), "");
+  if (ct.score) lines.push("- **Score**: floor "+ct.score.floor+" · chest "+ct.score.chest+" · battle "+ct.score.battle, "");
+  if (ct.redChests !== undefined) lines.push("- **Red Chests**: "+ct.redChests+" · **Blue Chest Floors**: "+(ct.blueChestFloors||[]).join(", "), "");
+  if (ct.redLootPool) lines.push("- **Red Loot Pool**: "+ct.redLootPool.join(", "), "");
+  if (ct.blueLoot) lines.push("- **Blue Loot**: "+ct.blueLoot.join(", "), "");
+  lines.push("");
+  var enc = ct.encounters||{};
+  var floors = Object.keys(enc);
+  if (floors.length) {
+    lines.push("### Encounters", "");
+    lines.push(mdTable(["Floor","Encounter","Monsters","Boss"], floors.map(function (f) {
+      var e = enc[f];
+      return [f, e.encounterId||"-", e.monsters!==undefined?e.monsters:"-", e.boss||"-"];
+    })));
+  }
   return lines.join("\n");
 }
 
@@ -301,7 +308,6 @@ function generateWiki() {
   return sections.join("\n");
 }
 
-// __M4__ replace generateUserManual part 1
 function generateUserManual() {
   var data = loadData();
   var lines = [
@@ -352,7 +358,7 @@ function generateUserManual() {
     "### Life Skills", "",
     "Woodcutting (Oak Log / Amber Resin), Mining (Copper Ore / Rough Gem / Sinistral Crystal), Fishing (River Trout / Pale Carp). Gather at instance nodes → resources flow to Global Bag.", "",
     "### Talent Tree (Disciplines)", "",
-    "3 branches: Fighter (Iron), Mystic (Ether), Gatherer (Hand). 4 nodes each. Cost = 1 pt (achievement). Respec = 250 gold. Capstones grant IP skills: Sunder (Fighter) / Aether Font (Mystic) / Harvest Feast (Gatherer).", "",
+    "3 branches: Iron (Fighter), Ether (Mystic), Hand (Gatherer). 5 nodes each — the Tier 5 deep Scar costs 6 Marks. Node cost = 1 Mark (a Trophy of Alefia). Respec (Lethean Absolution) = 250 gold. Abilities: Sunder (Iron) / Aether Font (Ether) / Harvest Feast (Hand).", "",
     "### Companion Monster", "",
     "5th slot, auto-battle. Stances: Aggressive (attack), Guard (heal/defend), Support (heal/buff party). Caught in battle (weakened + status = higher rate). 12-slot stable. Separate XP stream.", "",
     "### Field-Kit (Battle Items)", "",
@@ -360,7 +366,13 @@ function generateUserManual() {
     "### Campfire", "",
     "Floors 3, 6, 9 of Phenomenon. Eat Ration (HP+MP), banter, save. Carries IP to next floor (50%, floor 25).", "",
     "---", "",
-    "## Quick Reference Tables", ""
+    "## Quick Reference Tables", "",
+    "### Elements", "",
+    mdTable(["ID","Name","Short","Color"],
+      Object.values(data.ELEMENTS).map(function (e) { return [e.id,e.name,e.short,e.color]; })),
+    "### Status Effects", "",
+    mdTable(["ID","Name","Short","Type","Turns","Description"],
+      Object.values(data.STATUSES).map(function (s) { return [s.id,s.name,s.short,s.type,s.defaultTurns,esc(s.description)]; }))
   ];
   return lines.join("\n") + "\n";
 }

@@ -1,0 +1,714 @@
+# WIKI — Sinistral Chronicles
+
+*Auto-generated from source data. Do not edit by hand (run `node scripts/generate-wiki.js`).*
+
+---
+
+## Elements
+
+The 10-element affinity chart (E57).
+
+| ID | Name | Short | Color | BG |
+|---|---|---|---|---|
+| physical | Physical | PHY | #cbd5e1 | #334155 |
+| fire | Fire | FIR | #fb923c | #7c2d12 |
+| ballistic | Ballistic | BAL | #e7c26b | #4a3416 |
+| ice | Ice | ICE | #38bdf8 | #0c4a6e |
+| lightning | Lightning | LTN | #facc15 | #713f12 |
+| holy | Holy | HLY | #fde68a | #422006 |
+| water | Water | WTR | #60a5fa | #1e3a8a |
+| earth | Earth | ERT | #b08968 | #3e2723 |
+| blight | Blight | BLT | #a3e635 | #365314 |
+| phantom | Phantom | PHN | #c084fc | #4c1d95 |
+
+---
+
+## Status Effects
+
+| ID | Name | Short | Type | Turns | Color | BG | Description |
+|---|---|---|---|---|---|---|---|
+| poison | Poison | PSN | debuff | 3 | #c084fc | #3b0764 | Takes 10% max HP damage at the end of each turn. |
+| stun | Stun | STN | debuff | 1 | #fde047 | #713f12 | Unable to act on the next turn. |
+| atk_up | ATK Up | ATK+ | buff | 3 | #f87171 | #7f1d1d | Attack and Magic damage increased by 35%. |
+| def_up | DEF Up | DEF+ | buff | 3 | #60a5fa | #1e3a8a | Incoming damage reduced by 30%. |
+| phased | Phased | PHZ | buff | 2 | #c084fc | #4c1d95 | Half-shifted into the noumenal: direct damage taken is reduced by 50%. |
+| tether_fray | Tether Fray | FRY | debuff | 3 | #c084fc | #4c1d95 | Unanchored: takes 25% more phantom and holy damage and gains 30% more IP. |
+| rot | Rot | ROT | debuff | 3 | #a3e635 | #365314 | Blighted: healing received is reduced by 50%. |
+| audited | Audited | AUD | debuff | 3 | #e7c26b | #4a3416 | Foundry target-lock: takes 25% more ballistic and physical damage. |
+
+---
+
+## Skills
+
+| ID | Name | Kind | MP | IP | Element | Category | Stat | Power | Target | Description |
+|---|---|---|---|---|---|---|---|---|---|---|
+| spark_bolt | Spark | magic | 6 | 0 | fire | attack | mag | 1.4 | enemy_single | Hurls a bolt of fire at one enemy. |
+| flame_wave | Flame Wave | magic | 13 | 0 | fire | attack | mag | 1.15 | enemy_all | Scorches all enemies with sweeping fire. |
+| frost_lance | Frost Lance | magic | 6 | 0 | ice | attack | mag | 1.4 | enemy_single | Pierces one enemy with a lance of ice. |
+| blizzard | Blizzard | magic | 13 | 0 | ice | attack | mag | 1.15 | enemy_all | Engulfs all enemies in freezing wind. |
+| volt_arc | Volt Arc | magic | 7 | 0 | lightning | attack | mag | 1.32 | enemy_single | Strikes one enemy with lightning. 30% chance to Stun. |
+| toxic_mist | Toxic Mist | magic | 6 | 0 | blight | attack | mag | 0.85 | enemy_single | Deals light damage and has an 80% chance to Poison. |
+| mend | Mend | magic | 6 | 0 | holy | heal | mag | 1.6 | ally_single | Restores HP to one ally. |
+| sanctuary | Sanctuary | magic | 14 | 0 | holy | heal | mag | 1.15 | ally_all | Restores HP to the entire active party. |
+| valor_hymn | Valor | magic | 7 | 0 | holy | buff | - | - | ally_single | Grants ATK Up (+35% damage) to one ally for 3 turns. |
+| iron_chant | Barrier | magic | 10 | 0 | holy | buff | - | - | ally_all | Grants DEF Up (-30% damage taken) to all allies for 3 turns. |
+| ip_blaze_cleave | Blaze Cleave | ip | 0 | 35 | fire | attack | atk | 1.95 | enemy_single | Unleashes a flaming sword strike for heavy Fire damage. |
+| ip_frostbite_edge | Frostbite Edge | ip | 0 | 35 | ice | attack | atk | 1.8 | enemy_single | Freezing slash for heavy Ice damage with a 40% Stun chance. |
+| ip_venom_fang | Venom Fang | ip | 0 | 25 | blight | attack | atk | 1.5 | enemy_single | Swift envenomed strike with a 90% chance to Poison. |
+| ip_thunder_judgment | Thunder Judgment | ip | 0 | 50 | lightning | attack | mag | 1.6 | enemy_all | Calls lightning upon all enemies. 40% chance to Stun each. |
+| ip_radiant_lance | Radiant Thrust | ip | 0 | 40 | holy | attack | atk | 1.85 | enemy_single | Holy lance strike that heals the user for 30% of damage dealt. |
+| ip_twin_shot | Twin Volley | ip | 0 | 30 | physical | attack | atk | 1 | enemy_single | Fires two rapid arrows at a single target. |
+| ip_aegis_wall | Aegis Wall | ip | 0 | 35 | holy | buff | - | - | ally_all | Raises a protective aura granting DEF Up to the whole party. |
+| ip_ember_cloak | Ember Nova | ip | 0 | 40 | fire | attack | mag | 1.4 | enemy_all | Releases a wave of stored fire energy across all foes. |
+| ip_wind_step | Battle Cadence | ip | 0 | 35 | holy | buff | - | - | ally_all | Inspires the whole party with ATK Up for 3 turns. |
+| ip_frost_ward | Glacial Ward | ip | 0 | 40 | ice | heal | mag | 1 | ally_all | Restores party HP and grants DEF Up for 3 turns. |
+| ip_soothing_aria | Soothing Aria | ip | 0 | 30 | holy | heal | mag | 1.15 | ally_all | Heals the party and cures Poison and Stun. |
+| ip_spark_surge | Volt Surge | ip | 0 | 40 | lightning | attack | mag | 1.9 | enemy_single | Concentrated thunder strike with a 55% Stun chance. |
+| ip_berserk_roar | Lion's Resolve | ip | 0 | 30 | holy | heal | atk | 1.25 | self | Heals the user and grants ATK Up for 3 turns. |
+| ip_sinistral_breaker | Sinistral Breaker | ip | 0 | 65 | lightning | attack | hybrid | 2.05 | enemy_all | Channels ancient energy to devastate all foes. |
+| ip_aether_elixir | Aether Elixir | ip | 0 | 35 | holy | heal | mag | 1.2 | ally_all | Alchemical tonic that heals, cures debuffs, and boosts ATK. |
+| ip_glacial_dive | Valkyrie Dive | ip | 0 | 40 | ice | attack | hybrid | 2 | enemy_single | Soaring frost-halberd strike with a 45% Stun chance. |
+| ip_phantom_flurry | Phantom Flurry | ip | 0 | 45 | physical | attack | atk | 0.78 | enemy_single | Three lightning-fast shadow slashes against one foe. |
+| wayay_splash | Splash | magic | 4 | 0 | water | attack | mag | 1.25 | enemy_single | A curling ribbon of water strikes one foe. |
+| wayay_phase | Phase Shift | magic | 8 | 0 | phantom | buff | - | - | self | Wayay half-shifts into the noumenal: direct damage taken is reduced by 50% for 2 turns. |
+| wayay_echo | Noumenal Echo | magic | 7 | 0 | phantom | attack | mag | 1.5 | enemy_single | An afterimage strikes from the reality behind reality. |
+| wayay_mending_rain | Mending Rain | magic | 12 | 0 | water | heal | mag | 1 | ally_all | A soft rain of living water restores HP to the whole party. |
+| wayay_tide | Phenomenal Tide | magic | 14 | 0 | water | attack | mag | 1.05 | enemy_all | A swelling tide washes over every foe. |
+| monster_acid_spit | Acid Spit | magic | 4 | 0 | blight | attack | atk | 1.05 | enemy_single | Corrosive spit that can Poison. |
+| monster_rot_bite | Rot Bite | magic | 3 | 0 | physical | attack | atk | 1.2 | enemy_single | A gnawing bite of rotten teeth. |
+| monster_plague_burst | Plague Burst | magic | 11 | 0 | blight | attack | mag | 0.95 | enemy_all | Bursts a cloud of blight over all foes. May Poison. |
+| monster_bone_slash | Bone Slash | magic | 3 | 0 | physical | attack | atk | 1.25 | enemy_single | A ragged claw swipe with splintered bone. |
+| monster_war_howl | War Howl | magic | 6 | 0 | physical | buff | - | - | self | A hollow howl that grants ATK Up to the user for 3 turns. |
+| monster_grave_dash | Grave Dash | magic | 9 | 0 | physical | attack | atk | 0.8 | enemy_single | Two blinding slashes from beyond the grave. |
+| monster_static_claw | Static Claw | magic | 4 | 0 | lightning | attack | atk | 1.2 | enemy_single | An electrified talon strike. May Stun. |
+| monster_wing_gale | Wing Gale | magic | 10 | 0 | physical | attack | mag | 1 | enemy_all | A bone-rattling beat of spectral wings hits all foes. |
+| monster_overcharge | Overcharge | magic | 12 | 0 | lightning | attack | mag | 1.5 | enemy_single | A concentrated arc of lightning. May Stun. |
+| monster_frost_breath | Frost Breath | magic | 9 | 0 | ice | attack | mag | 0.95 | enemy_all | Sweeps all foes with freezing air. |
+| monster_bone_crush | Bone Crush | magic | 4 | 0 | physical | attack | atk | 1.3 | enemy_single | A crushing blow from a massive ossified arm. |
+| monster_dread_flare | Dread Flare | magic | 12 | 0 | fire | attack | mag | 1.15 | enemy_all | Blasts all foes with crimson Sinistral fire. |
+| monster_sinister_claw | Sinistral Claw | magic | 6 | 0 | lightning | attack | atk | 1.35 | enemy_single | A claw wreathed in hollow lightning. May Stun. |
+| enemy_acid_spit | Acid Spit | enemy | 0 | 0 | blight | attack | atk | 1.05 | enemy_single | Corrosive spit that can Poison. |
+| enemy_frost_breath | Frost Breath | enemy | 0 | 0 | ice | attack | mag | 0.95 | enemy_all | Sweeps the party with freezing air. |
+| enemy_thunder_claw | Shock Claw | enemy | 0 | 0 | lightning | attack | atk | 1.25 | enemy_single | Electrified strike that can Stun. |
+| enemy_dark_flare | Crimson Flare | enemy | 0 | 0 | blight | attack | mag | 1.15 | enemy_all | Blasts the entire party with Sinistral fire. |
+| enemy_warcry | Battle Cry | enemy | 0 | 0 | physical | buff | - | - | self | Raises attack power. |
+| enemy_gather_tether | Gather Tether | enemy | 0 | 0 | phantom | buff | - | - | enemy_all | Pulls at every hero's tether — all foes gain Tether Fray (takes 25% more phantom and holy, gains 30% more IP). |
+| enemy_false_intent_strike | False Intent Strike | enemy | 0 | 0 | lightning | attack | atk | 1.75 | enemy_single | A telegraphed heavy blow. A weakness hit before it lands breaks the tell. |
+| enemy_rot_edict | Rot Edict | enemy | 0 | 0 | blight | attack | mag | 1.05 | enemy_single | A blighted writ that can Rot its target (healing received -50%). |
+| tree_sunder | Sunder | ip | 0 | 35 | physical | attack | atk | 1.45 | enemy_all | Scar ability: a sweeping blow that strikes every enemy. |
+| tree_aether_font | Aether Font | ip | 0 | 35 | holy | heal | mag | 0.85 | ally_all | Scar ability: mends the whole party and washes away Poison and Stun. |
+
+---
+
+## Items
+
+| ID | Name | Price | Category | Color | Details | Description |
+|---|---|---|---|---|---|---|
+| healing_herb | Healing Herb | 40 | consumable | #4ade80 | HP +55 | Restores 55 HP to all active party members outside battle. |
+| mana_tonic | Mana Tonic | 45 | consumable | #38bdf8 | MP +20 | Restores 20 MP to all active party members outside battle. |
+| camp_ration | Traveler's Ration | 55 | consumable | #fbbf24 | HP +35; MP +10 | Hearty provisions for crossing wild overworld routes. |
+| viper_gall_antidote | Viper-Gall Antidote | 30 | consumable | #a7f3d0 | Field-Kit; Cures poison | Field-Kit: cures Poison on one ally in battle. |
+| smelling_salts | Smelling Salts | 35 | consumable | #fde68a | Field-Kit; Cures stun | Field-Kit: clears Stun on one ally in battle. |
+| brass_lamp_oil | Brass Lamp Oil | 120 | consumable | #f59e0b | Field-Kit; Revive 25% | Field-Kit: Tether Pull — revives one fallen hero at 25 % HP in battle. |
+| silver_tipped_cartridge | Silver-Tipped Cartridge | 60 | consumable | #e2e8f0 | Field-Kit; Dmg 60; Ignores Phased | Field-Kit: fixed 60 damage to one foe — Phased cannot slip it. |
+| crystal_powder_charge | Crystal-Powder Charge | 90 | consumable | #fb923c | Field-Kit; AoE 45 | Field-Kit: fixed 45 damage to every foe. |
+| oak_log | Oak Log | 12 | resource | #a16207 | - | Sturdy oak timber cut from the trees of Whispering Woods. |
+| amber_resin | Amber Resin | 60 | resource | #f59e0b | - | A rare bead of golden resin — oak trees give it up only now and then. |
+| copper_ore | Copper Ore | 18 | resource | #c2703d | - | Raw copper chipped from a vein inside the instances. |
+| rough_gem | Rough Gem | 75 | resource | #a78bfa | - | An uncut gemstone hiding inside a copper vein. |
+| sinistral_crystal | Sinistral Crystal | 150 | resource | #38bdf8 | - | A humming pale-blue shard from the veins of Sinistral Peak. |
+| river_trout | River Trout | 15 | resource | #60a5fa | - | A plump trout pulled from Elcid's cold river. |
+| pale_carp | Pale Carp | 90 | resource | #e2e8f0 | - | A rare ghost-pale carp that only bites in quiet water. |
+
+---
+
+## Gear
+
+| ID | Name | Price | Slot | Stats | IP Skill | Description | Lore |
+|---|---|---|---|---|---|---|---|
+| flame_brand | Flame Brand | 380 | weapon | ATK 12, MAG 4 | ip_blaze_cleave | Forged in volcanic embers. Grants Blaze Cleave. | sinistral_peak |
+| glacier_blade | Glacier Blade | 420 | weapon | ATK 13, DEF 2 | ip_frostbite_edge | Cold-tempered greatsword. Grants Frostbite Edge. | highland_pass |
+| viper_dagger | Viper Dagger | 280 | weapon | ATK 9, AGI 6 | ip_venom_fang | Quick curved blade coated in toxin. Grants Venom Fang. | whispering_woods |
+| storm_staff | Storm Rod | 460 | weapon | ATK 5, MAG 14 | ip_thunder_judgment | Crackles with static charge. Grants Thunder Judgment. | sinistral_blight |
+| hunters_bow | Gale Bow | 320 | weapon | ATK 11, AGI 5 | ip_twin_shot | Balanced recurve bow. Grants Twin Volley. | whispering_woods |
+| sunlit_spear | Sunlit Spear | 520 | weapon | ATK 14, MAXHP 15 | ip_radiant_lance | Blessed pike that restores vigor. Grants Radiant Thrust. | lantern_wardens |
+| alchemist_flask | Aether Censer | 440 | weapon | ATK 7, MAG 13, MAXMP 10 | ip_aether_elixir | Distills glowing mana mist. Grants Aether Elixir. | elcid_village |
+| valkyrie_halberd | Frost Halberd | 640 | weapon | ATK 14, MAG 7, DEF 3 | ip_glacial_dive | Northern polearm etched in rime. Grants Valkyrie Dive. | highland_pass |
+| eclipse_katana | Eclipse Blade | 760 | weapon | ATK 15, AGI 7 | ip_phantom_flurry | Dark-forged katana of blinding speed. Grants Phantom Flurry. | companion_rift |
+| knights_plate | Aegis Plate | 560 | armor | DEF 11, MAXHP 18 | ip_aegis_wall | Heavy steel cuirass. Grants Aegis Wall. | lantern_wardens |
+| crimson_robe | Ember Vestment | 340 | armor | DEF 6, MAG 8, MAXMP 10 | ip_ember_cloak | Woven with fire threads. Grants Ember Nova. | sinistral_peak |
+| ranger_vest | Scout Brigandine | 300 | armor | DEF 7, AGI 5, ATK 3 | ip_wind_step | Light armored coat. Grants Battle Cadence. | whispering_woods |
+| glacial_mail | Glacial Mail | 460 | armor | DEF 10, MAXHP 12, MAG 4 | ip_frost_ward | Frost-engraved chainmail. Grants Glacial Ward. | highland_pass |
+| silver_charm | Silver Harp | 220 | accessory | MAG 5, MAXMP 8 | ip_soothing_aria | Resonates with restorative chimes. Grants Soothing Aria. | elcid_village |
+| volt_ring | Volt Ring | 260 | accessory | MAG 6, AGI 4 | ip_spark_surge | Stores high-voltage arcs. Grants Volt Surge. | sinistral_blight |
+| lion_crest | Lion Crest | 360 | accessory | ATK 5, DEF 4, MAXHP 12 | ip_berserk_roar | Emblem of steadfast warriors. Grants Lion's Resolve. | lantern_wardens |
+| sinistral_sigil | Sinistral Sigil | 900 | accessory | ATK 8, MAG 8, AGI 5 | ip_sinistral_breaker | Rare boss relic. Grants Sinistral Breaker. | hollow_sovereign |
+
+---
+
+## Heroes
+
+| ID | Name | Role | Archetype | BaseBody | Weaknesses | Resistances | Default Gear | Learnset |
+|---|---|---|---|---|---|---|---|---|
+| kael | Kael | Vanguard | sword_shield | a | phantom | fire | flame_brand / knights_plate / lion_crest | Lv1 spark_bolt, Lv1 mend, Lv3 valor_hymn |
+| lyra | Lyra | Arcanist | staff_mage | b | ballistic | ice, phantom | storm_staff / crimson_robe / silver_charm | Lv1 frost_lance, Lv1 volt_arc, Lv1 mend, Lv2 flame_wave, Lv4 sanctuary |
+| torin | Torin | Bruiser | heavy_blade | a | lightning | physical, earth | glacier_blade / glacial_mail / - | Lv1 valor_hymn, Lv3 iron_chant |
+| vesper | Vesper | Tactician | dual_dagger | b | fire | lightning, blight | viper_dagger / ranger_vest / volt_ring | Lv1 toxic_mist, Lv1 mend, Lv1 iron_chant, Lv3 blizzard |
+| soren | Soren | Sage Archer | archer | a | blight | ice, earth | hunters_bow / - / - | Lv1 blizzard, Lv1 sanctuary, Lv2 volt_arc |
+| bram | Bram | Sentinel | spear_knight | a | water | fire, ballistic | sunlit_spear / - / - | Lv1 valor_hymn |
+
+---
+
+## Monsters (Companion Species)
+
+| ID | Name | Role | Title | Element(s) | Weaknesses | Resistances | Immunities | Absorbs | Catchable | Catch Rate | Learnset | Ability | Lore |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| wayay | Wayay | Phantom | Phantom of the Threshold | water/phantom | lightning | physical, ice | - | - | No | 0 | Lv1 wayay_splash, Lv1 wayay_phase, Lv3 wayay_echo, Lv4 wayay_mending_rain, Lv5 wayay_tide | Phase Shift: While not Phased, a direct hit has a 12% chance to pass straight through Wayay. | A blue spirit caught between the world as it appears (phenomena) and the world as it is (noumena). Wayay drifts through both at once, and blows that should land sometimes find nothing at all. |
+| blighted_carrion | Blighted Carrion | Blight | Rotting Mire-Slime | blight | fire, holy | blight, water | - | - | Yes | 0.25 | Lv1 monster_acid_spit, Lv1 monster_rot_bite, Lv4 monster_plague_burst | - | A sodden mass of blighted remains. Slow, patient, and endlessly hungry. |
+| skeletal_revenant | Skeletal Revenant | Reaver | Restless Bone-Bound | physical/blight | holy, lightning | ballistic | - | - | Yes | 0.22 | Lv1 monster_bone_slash, Lv1 monster_war_howl, Lv4 monster_grave_dash | - | A marauder's skeleton that never learned it was dead. It still howls the old war cries. |
+| blightwing_wraith | Blightwing Wraith | Wraith | Stormsick Shade | lightning/phantom | ice, ballistic | lightning, earth | - | - | Yes | 0.18 | Lv1 monster_static_claw, Lv1 monster_wing_gale, Lv4 monster_overcharge | - | A drake that died mid-flight and forgot to fall. Lightning still crawls along its bones. |
+| ossuary_behemoth | Ossuary Behemoth | Colossus | Walking Ossuary | ice/earth | fire, lightning | physical, ice | blight | - | No | 0 | Lv1 monster_bone_crush, Lv1 monster_frost_breath | - | A crypt's worth of bones fused into one frame. It does not pursue; it simply arrives. |
+| hollow_sovereign | Hollow Sovereign | Sovereign | Dread-Lord of the Peak | blight/lightning | holy, ice | fire, physical | - | blight | No | 0 | Lv1 monster_sinister_claw, Lv1 monster_dread_flare | - | The hollow throne's occupant. It wears the Peak's silence like a mantle. |
+
+---
+
+## Maps
+
+### Overworld (Tutorial Island)
+
+- **Size**: 36×28 tiles
+
+- **Spawn**: (13, 8)
+
+- **Region**: Alefia (Tutorial Island)
+
+- **Tile Legend**: `.` plains · `d` road · `g` tall grass (wild) · `w` dark woods (wild)
+
+  · `s` highland (wild) · `^` ridge (blocked) · `=` bridge · `~` water
+
+  · `V` Elcid · `G` Whispering Woods · `D` Sinistral Peak
+
+  · `O` Oak · `C` Copper · `X` Crystal · `F` Fishing
+
+
+### Portals
+
+| Glyph | Label | Type | Target | Position | Size |
+|---|---|---|---|---|---|
+| V | Elcid Village | Village Instance | instance_elcid | (13,9) | 2×1 |
+| G | Whispering Woods | Overworld Instance | instance_woods | (22,5) | 2×1 |
+| D | Sinistral Peak | Dungeon Instance | instance_tower | (6,1) | 2×1 |
+| rift | Phenomenon Gate | Rift Gate | generated | (13,0) | 2×1 |
+
+
+### Instances
+
+#### Elcid Village (instance_elcid)
+
+- **Kind**: village (Village Instance)
+
+- **Theme**: village
+
+- **Size**: 20×12 @ 40px
+
+- **Spawn**: (10, 10)
+
+- **Return**: (13, 8)
+
+- **NPCs**: Selina (dialog), Shop & Innkeeper (inn), Maren the Provisioner (vendor), Town Scout (dialog)
+
+- **Monsters**: 
+
+- **Objects**: 
+
+- **Buildings**: Shop 6×3
+
+#### Whispering Woods (instance_woods)
+
+- **Kind**: overworld_instance (Overworld Instance)
+
+- **Theme**: woods
+
+- **Size**: 20×12 @ 40px
+
+- **Spawn**: (10, 10)
+
+- **Return**: (21, 5)
+
+- **NPCs**: Woods Ranger (dialog)
+
+- **Monsters**: Blighted Carrion, Skeletal Revenants, Blightwing Wraith
+
+- **Objects**: chest @(2,2), chest @(17,4), trap @(9,5), trap @(8,9)
+
+- **Buildings**: 
+
+#### Sinistral Peak (1F) (instance_tower)
+
+- **Kind**: dungeon (Dungeon Instance)
+
+- **Theme**: dungeon
+
+- **Size**: 20×12 @ 40px
+
+- **Spawn**: (10, 10)
+
+- **Return**: (6, 2)
+
+- **NPCs**: 
+
+- **Monsters**: Ossuary Behemoth, Blightwing Wraith, Hollow Sovereign (Boss)
+
+- **Objects**: chest @(17,6), trap @(10,8), trap @(7,5)
+
+- **Buildings**: 
+
+
+### Objects Shared Tables
+
+- **Chest Loot Table**: healing_herb, mana_tonic, camp_ration, copper_ore, oak_log, river_trout
+- **Trap Damage**: 10% max HP (min 1)
+- **Trap Reveal Range**: 2 tiles
+---
+
+## Lore Glossary
+
+### Alefia (alefia)
+
+*world*
+
+The world. Coral coasts, dark woods and highland passes, all under the long shadow of Sinistral Peak.
+
+### Tutorial Island (tutorial_island)
+
+*subcontinent*
+
+The subcontinent of Alefia where every journey begins — a fixed, hand-built land that teaches the rules before the world stops obeying them.
+
+*Parent: alefia*
+
+### The Noumena (noumena)
+
+*cosmology*
+
+Reality as it is: the authored campaign and the shared combat rules beneath it. Fixed, reliable, the same for every traveller.
+
+### The Phenomena (phenomena)
+
+*cosmology*
+
+Reality as it appears: runs instantiated from a seed. Endlessly recombined, never twice the same, and measured only by what you carry out.
+
+### Gaia (gaia)
+
+*cosmology*
+
+The living world-soul beneath Alefia: the soil, waters, and beasts as one breathing organism. Both the Sinistral Blight and reckless crystal extraction wound her; the Nature circle tends her recovery.
+
+*Parent: alefia*
+
+### The Astral Ether (astral_ether)
+
+*cosmology*
+
+The permanent spiritual plane beneath The Noumena. Bodies rot and minds forget, but the soul endures in the Ether — carrying its true scars and recollections across every descent.
+
+*Parent: noumena*
+
+### The Husk (the_husk)
+
+*cosmology*
+
+The temporary vessel that anchors a soul to the waking world. When a husk is severed from its soul — or bound to another's will — it walks the Blight as an uncanny, hollow thing.
+
+*Parent: phenomena*
+
+### Soul-Engineering (soul_engineering)
+
+*canon*
+
+The unspoken craft shared by priests and brokers alike: using symbols, hymns, and contracts as rituals to bend, tether, or harvest the souls of the willing and the desperate.
+
+*Parent: astral_ether*
+
+### The Ledger's Tether (the_ledger_tether)
+
+*canon*
+
+A modern ritual disguised as commerce. Through quotas, debt-charms, and endless shift-work, the Foundry binds the living to the Rift far more tightly than any iron chain.
+
+*Parent: soul_engineering*
+
+### The Cipher Seed (the_cipher_seed)
+
+*cosmology*
+
+Every descent into The Phenomena is stamped by a Cipher etched into the north gate. The Choir calls it proof of fixed fate; the Wardens say your choices inside the seed are the only free will left.
+
+*Parent: phenomena*
+
+### The Brass Lamp Beacon (brass_beacon)
+
+*canon*
+
+Elcid's brass street lamps act as a tether in the Astral Ether, pulling defeated Wardens back into mended husks before they drift into Revenants. When the lantern goes out, the tether snaps.
+
+*Parent: lantern_wardens*
+
+### Gaia's Scar Tissue (crystal_scar)
+
+*canon*
+
+Where the Rift tore into Gaia, raw Astral Ether bled into stone and hardened into Sinistral Crystals — ground into powder by the Foundry, carved into runes by the Choir, and mourned by the Wildgrove.
+
+*Parent: gaia*
+
+### The Phased State (phased_state)
+
+*cosmology*
+
+When a husk slips halfway out of The Noumena into the Astral Ether. Steel passes harmlessly through an unanchored shell, though the mind risks forgetting how to return.
+
+*Parent: astral_ether*
+
+### Intrinsic Power (Anamnesis) (intrinsic_power)
+
+*canon*
+
+The bound memory sleeping inside forged gear. Friction in battle awakens the weapon's True Form for a single strike, ignoring mortal limits.
+
+*Parent: soul_engineering*
+
+### The Four-Soul Tether (lantern_tether_cap)
+
+*canon*
+
+One brass lantern can anchor at most four living souls and a single stray astral fragment beyond Elcid's walls. Anyone left behind must remain inside the Beacon's reach.
+
+*Parent: lantern_wardens*
+
+### The Salvage Tax (salvage_tax)
+
+*canon*
+
+The Ashbound Foundry's half-price buyback law: anything dragged out of The Phenomena is classed as unverified salvage until the Foundry skims fifty percent to stamp it legal.
+
+*Parent: the_ledger_tether*
+
+### Elcid Village (elcid_village)
+
+*settlement*
+
+The last walled village before the wilds. Lantern-lit, frugal and stubborn — its inn keeps a hearth burning for anyone who walks back in alive.
+
+*Parent: tutorial_island*
+
+### Whispering Woods (whispering_woods)
+
+*site*
+
+Old growth split by a stone bridge and a slow river. Travellers say the canopy repeats what you say — but a half-breath late, and in a voice not quite yours.
+
+*Parent: tutorial_island*
+
+### Sinistral Peak (sinistral_peak)
+
+*site*
+
+The crooked tower at the island's high point. Its braziers burn without fuel, its floor hums with pale blue crystal, and the dead inside never stay down for long.
+
+*Parent: tutorial_island*
+
+### Highland Pass (highland_pass)
+
+*site*
+
+A cold rock corridor between the peaks. Frost takes the grass by noon, and storms gather over the ridges as if called.
+
+*Parent: tutorial_island*
+
+### The Ancient Cave (ancient_cave)
+
+*site*
+
+A rift in the northern rock that the Wardens sealed and never mapped. The old texts call it the place where Alefia stops agreeing with itself.
+
+*Parent: tutorial_island*
+
+### The Lantern Wardens (lantern_wardens)
+
+*faction*
+
+The watch that keeps the lamps of Elcid lit and walks the passes with them. Their one rule: never carry an unlit lantern past the walls.
+
+*Parent: tutorial_island*
+
+### Sinistral Crystal (sinistral_crystal)
+
+*relic*
+
+Pale blue shards that grow in the Peak's veins. They hum when something is about to happen, and they are the only stone that does not go dark at night.
+
+*Parent: sinistral_peak*
+
+### The Sinistral Blight (sinistral_blight)
+
+*blight*
+
+A pale creeping rot that seeps out of Sinistral Peak and lifts the dead where it pools. Fire scatters it; nothing yet has cured it.
+
+*Parent: sinistral_peak*
+
+### The Hollow Sovereign (hollow_sovereign)
+
+*figure*
+
+The crowned thing on the Peak's throne. No chronicle records it arriving — only that the tower was found already kneeling to it.
+
+*Parent: sinistral_peak*
+
+### The Companion Rift (companion_rift)
+
+*cosmology*
+
+Where a caught wild thing stops being an enemy of the Phenomena and becomes a Companion of the Noumena. Whatever steps through fights beside you — as itself, and as it appears.
+
+*Parent: phenomena*
+
+### Kael (hero_kael)
+
+*hero*
+
+The first name on Elcid's watch-roll. Kael took the Lantern Wardens' oath the year the Peak's braziers lit themselves, and has been walking toward them ever since — fire holds no fear for him.
+
+*Parent: elcid_village*
+
+### Lyra (hero_lyra)
+
+*hero*
+
+An Arcanist who studied the noumena in Elcid's back room until the books stopped being enough. She reads the hum of Sinistral Crystal the way other people read weather.
+
+*Parent: elcid_village*
+
+### Torin (hero_torin)
+
+*hero*
+
+Raised on the passes, where you learn that a heavy blade and a patient arm outlast any storm. Torin came down from the ridges carrying a glacier-forged greatsword and very little else.
+
+*Parent: highland_pass*
+
+### Vesper (hero_vesper)
+
+*hero*
+
+A tactician who mapped the woods' trails before anyone called it a job. Vesper counts the seconds between a foe's footing and its fall — lightning leaves her unbothered.
+
+*Parent: whispering_woods*
+
+### Soren (hero_soren)
+
+*hero*
+
+A sage archer who learns a beast before he looses at it. His arrows carry the cold of the highlands and a blessing older than the Wardens' lanterns.
+
+*Parent: whispering_woods*
+
+### Bram (hero_bram)
+
+*hero*
+
+The last of the village's standing guard. Bram holds the line where the map ends, spear planted, and has never once stepped back from a fire.
+
+*Parent: elcid_village*
+
+---
+
+## Talent Tree (Scars)
+
+- **Node Cost**: 1 Mark per node (Tier 5 deep Scars cost 6)
+- **Respec Cost**: 250 gold (Lethean Absolution)
+- **Currency**: Achievement Marks (1 per unlocked Trophy of Alefia)
+
+#### Iron (fighter)
+
+The body remembers every blow — the whole party stands longer and hits harder.
+
+| ID | Name | Tier | Kind | Cost | Effect |
+|---|---|---|---|---|---|
+| f_iron_skin | Iron Skin | 1 | stat | 1 | Every hero gains +10 % maximum HP. |
+| f_keen_edge | Keen Edge | 2 | stat | 1 | Every hero gains +8 % ATK. |
+| f_bulwark | Bulwark | 3 | stat | 1 | Every hero gains +12 % DEF. |
+| f_sunder | Sunder | 4 | ability | 1 | Ability — Sunder (35 IP): a sweeping blow that strikes every enemy. |
+| f_iron_blood | Iron Blood | 5 | stat | 6 | Deep Scar — every hero gains +20 % maximum HP. Stacks with Iron Skin. |
+
+#### Ether (mystic)
+
+What the mind keeps — mana, spells and speed for the whole party.
+
+| ID | Name | Tier | Kind | Cost | Effect |
+|---|---|---|---|---|---|
+| m_deep_well | Deep Well | 1 | stat | 1 | Every hero gains +15 % maximum MP. |
+| m_arcane_focus | Arcane Focus | 2 | stat | 1 | Every hero gains +8 % MAG. |
+| m_swift_mind | Swift Mind | 3 | stat | 1 | Every hero gains +8 % AGI. |
+| m_aether_font | Aether Font | 4 | ability | 1 | Ability — Aether Font (35 IP): mends the whole party and cures Poison and Stun. |
+| m_still_well | Still Well | 5 | stat | 6 | Deep Scar — every hero gains +20 % maximum MP. Stacks with Deep Well. |
+
+#### Hand (gatherer)
+
+What the hands forget — patience at the node, faster cycles and richer harvests.
+
+| ID | Name | Tier | Kind | Cost | Effect |
+|---|---|---|---|---|---|
+| g_steady_hands | Steady Hands | 1 | gather | 1 | Gathering awards +20 % XP. |
+| g_swift_rhythm | Swift Rhythm | 2 | gather | 1 | Gather cycles run 15 % faster (live and offline). |
+| g_lucky_find | Lucky Find | 3 | gather | 1 | Rare drops from nodes are 5 % more likely. |
+| g_harvest_feast | Harvest Feast | 4 | ability | 1 | Ability — every harvest yields +1 extra item. |
+| g_old_roots | Old Roots | 5 | gather | 6 | Deep Scar — gather cycles run another 15 % faster. Stacks with Swift Rhythm (live and offline). |
+
+---
+
+## Achievements (Trophies of Alefia)
+
+| ID | Name | Stat | Target | Secret | Description |
+|---|---|---|---|---|---|
+| first_blood | First Blood | kills | 1 | No | Defeat your first monster. |
+| slayers_oath | Slayer's Oath | kills | 50 | No | Defeat 50 monsters. |
+| wanderer | Wanderer | steps | 1000 | No | Take 1,000 steps across Alefia. |
+| pathfinder | Pathfinder | steps | 5000 | No | Take 5,000 steps across Alefia. |
+| new_friend | New Friend | catches | 1 | No | Catch your first monster. |
+| stable_keeper | Stable Keeper | catches | 5 | No | Catch 5 monsters. |
+| coin_purse | Coin Purse | goldEarned | 1000 | No | Earn 1,000 gold. |
+| merchants_favourite | Merchant's Favourite | goldEarned | 10000 | No | Earn 10,000 gold. |
+| curious_fingers | Curious Fingers | chestsOpened | 1 | No | Open your first chest. |
+| treasure_hunter | Treasure Hunter | chestsOpened | 10 | No | Open 10 chests. |
+| seasoned | Seasoned | heroLevel | 10 | No | Raise a hero to level 10. |
+| well_equipped | Well Equipped | gearOwned | 25 | No | Own 25 pieces of gear. |
+| alefia_explorer | Alefia Explorer | areas | 4 | No | Visit every area of Alefia. |
+| master_gatherer | Master Gatherer | skillMax | 5 | No | Reach level 5 in any life skill. |
+| bestiary_keeper | Bestiary Keeper | species | 5 | Yes | Win battles against 5 different monster species. |
+| dedicated | Dedicated | playtime | 3600 | Yes | Play for one hour in total. |
+| rift_walker | Rift Walker | phenomenonFloors | 1 | No | Clear your first Phenomenon floor. |
+| deep_descent | Deep Descent | phenomenonFloor | 10 | No | Reach floor 10 of the Phenomenon. |
+| azure_hoard | Azure Hoard | phenomenonBlue | 1 | Yes | Carry a Blue-chest treasure out of the Phenomenon. |
+| phenomenon_champion | Phenomenon Champion | phenomenonBest | 1000 | Yes | Bank a Phenomenon run score of 1,000. |
+| forged_hero | Forge a Hero | heroesCreated | 1 | No | Create your own hero in the Character Creator. |
+| hero_maker | Hero Maker | heroesCreated | 6 | No | Create 6 heroes of your own. |
+| tether_mended | Tether Mended | revives | 1 | No | Revive a fallen hero with Brass Lamp Oil. |
+| campfire_embers | Embers in the Dark | campfires | 1 | Yes | Rest at a campfire inside the Phenomenon. |
+| unbroken_floor | Not One Down | flawlessFloors | 3 | No | Clear 3 Phenomenon floors without losing a hero. |
+| weak_point | Weak Point | weakHits | 1 | No | Strike an enemy's elemental weakness in battle. |
+| the_devourer | The Devourer | absorbSeen | 1 | Yes | Watch an enemy absorb an element it was fed. |
+| off_balance | Off Balance | staggers | 1 | No | Knock an enemy back in the turn order with a weakness hit. |
+| broke_the_tell | Broke the Tell | heaviesBroken | 1 | Yes | Break a boss's telegraphed heavy attack before it lands. |
+| wayays_angle | Wayay's Angle | companionWeakHits | 1 | No | Have your Companion strike an enemy's elemental weakness. |
+| steady_hand | Steady Hand | idlePayouts | 1 | No | Claim your first verified idle payout. |
+| zealot_mark | Zealot's Mark | factionTierMax | 3 | No | Reach Tier 3 in any faction conviction. |
+| equilibrium | Equilibrium | factionTiersEqual | 1 | No | All four faction conviction meters at the same tier. |
+
+---
+
+## Vendors
+
+### Maren the Provisioner (elcid_merchant)
+
+- **Title**: Elcid Provisioner
+
+- **Location**: instance_elcid · NPC `npc_merchant`
+
+- **Stock**: healing_herb, mana_tonic, camp_ration, viper_gall_antidote, smelling_salts, brass_lamp_oil, silver_tipped_cartridge, crystal_powder_charge, viper_dagger, hunters_bow, flame_brand, ranger_vest, crimson_robe, silver_charm, volt_ring
+
+- **Sell Price**: floor(price / 2)
+
+- **Greeting**: Everything on the shelf has a price, and none of it is charity. I buy what you drag out of the dark — if it still has a shape. Coin first.
+
+---
+
+## Life Skills
+
+- **Max Level**: 10
+
+- **Offline Rate**: 25% of live accrual
+
+- **Offline Cap**: 8 hours
+
+
+### Skills
+
+| ID | Name | Where | Primary Item | Rare Item | Lore |
+|---|---|---|---|---|---|
+| woodcutting | Woodcutting | Oak Trees (O) — Whispering Woods & Elcid Village | oak_log | amber_resin | whispering_woods |
+| mining | Mining | Copper Veins (C) — Whispering Woods & Sinistral Peak · Crystal Veins (X) — Sinistral Peak | copper_ore | rough_gem | sinistral_peak |
+| fishing | Fishing | Fishing Spots (F) — Elcid Village river & Whispering Woods bridge | river_trout | pale_carp | elcid_village |
+
+### Nodes
+
+| Glyph | Node | Skill | Action | Cycle (s) | XP | Rare % | Item | Rare Item |
+|---|---|---|---|---|---|---|---|---|
+| O | Oak Tree | woodcutting | Chopping | 3 | 10 | 10 | oak_log | amber_resin |
+| C | Copper Vein | mining | Mining | 3.5 | 14 | 10 | copper_ore | rough_gem |
+| X | Sinistral Crystal Vein | mining | Mining | 3.5 | 25 | 0 | sinistral_crystal | - |
+| F | Fishing Spot | fishing | Fishing | 4 | 12 | 12 | river_trout | pale_carp |
+
+---
+
+## Campfire
+
+- **Floors**: 3, 6, 9
+
+- **Ration**: `camp_ration` — restores 35% HP / 35% MP
+
+- **Note**: One Traveler's Ration feeds the whole party (+35 % HP / MP). Resting is free — Continue never costs anything.
+
+
+### Banter
+
+#### Floor 3
+
+- **Kael:** Three floors down and the lamp is still half full. Either Maren waters her oil, or the Phenomenon drinks slower than we do.
+- **Torin:** Spare me the accounting. Hand me a ration and tell me the fire is real before I start believing in it.
+
+#### Floor 6
+
+- **Lyra:** The Choir's ledgers never record a floor below six. Strange how the oil runs cheapest exactly where the records stop.
+- **Vesper:** The Foundry prints blight alerts the way it prints coin. Sit closer to the flame — you will want the warmth when the price goes up.
+
+#### Floor 9
+
+- **Torin:** Old Jonah's rations taste like the bottom of a well. I would complain, but the well is listening.
+- **Kael:** Then eat quiet. Whatever waits below has been counting our footsteps since the Threshold — let it count us fed.
+
+---
+
+## Phenomenon Cave Tables
+
+- **Depth**: The Phenomenon — 10 floors
+
+- **Grid**: 24×14 tiles @ 40 px · 6–8 rooms
+
+- **Floor Names**: The Threshold, Fractured Gallery, Whispering Dark, Cistern of Echoes, The Broken Stair, Hall of Mirrors, Ember Vault, Hollow Choir, The Long Descent, Heart of the Phenomenon
+
+- **Score**: floor 100 · chest 25 · battle 10
+
+- **Red Chests**: 2 · **Blue Chest Floors**: 2, 5, 8
+
+- **Red Loot Pool**: healing_herb, mana_tonic, camp_ration, viper_dagger, ranger_vest, silver_charm, crimson_robe, hunters_bow, flame_brand, viper_gall_antidote, smelling_salts, brass_lamp_oil, silver_tipped_cartridge, crystal_powder_charge
+
+- **Blue Loot**: knights_plate, glacier_blade, glacial_mail, storm_staff, volt_ring, lion_crest, sunlit_spear, alchemist_flask, valkyrie_halberd, sinistral_sigil
+
+
+### Encounters
+
+| Floor | Encounter | Monsters | Boss |
+|---|---|---|---|
+| 1 | meadow_patrol | 2 | - |
+| 2 | meadow_patrol | 2 | - |
+| 3 | meadow_patrol | 3 | - |
+| 4 | frost_cavern | 3 | - |
+| 5 | frost_cavern | 3 | - |
+| 6 | frost_cavern | 3 | - |
+| 7 | frost_cavern | 4 | - |
+| 8 | frost_cavern | 4 | - |
+| 9 | frost_cavern | 4 | - |
+| 10 | sinistral_throne | 2 | sinistral_warden |
