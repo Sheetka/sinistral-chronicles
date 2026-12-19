@@ -6909,14 +6909,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "src/render3d/sceneWorld.js", "src/render3d/world3d.js"].forEach(function (f) { loadScript(sb6, f); });
     var R6 = sb6.RPG.Render3D, SW6 = R6.SceneWorld, W6 = R6.World3D, Pj6 = R6.Projection;
     assert.ok(SW6 && W6, "E35-L4: Render3D.SceneWorld + Render3D.World3D must load headless");
-    assert.strictEqual(Pj6.CAMERAS.worldDiorama.pitchDeg, 45, "D158: worldDiorama moved from 52 to 45");
-    assert.strictEqual(W6.PITCH_DEG, 45, "D158: the world layer pins the pitch at 45");
+    assert.strictEqual(Pj6.CAMERAS.worldDiorama.pitchDeg, 40, "D253: worldDiorama pitch is the E79 pick (40; was D158's 45)");
+    assert.strictEqual(W6.PITCH_DEG, 40, "D253: the world layer pins the pitch at 40 (E79 lens pass)");
     var lens6 = W6.lens();
-    assert.strictEqual(lens6.pitchDeg, 45, "D158: lens() defaults to 45");
+    assert.strictEqual(lens6.pitchDeg, 40, "D253: lens() defaults to 40");
     assert.strictEqual(lens6.yawDeg, 0, "D158 amended: the world lens stands straight on (yaw 0)");
     assert.strictEqual(W6.lens(52).pitchDeg, 52, "the style sheet A/B can ask for the old 52 pitch");
     assert.strictEqual(W6.lens(45, { yawDeg: 30 }).yawDeg, 30, "the style sheet A/B can ask for the old +30 yaw");
-    assert.strictEqual(Pj6.CAMERAS.worldDiorama.pitchDeg, 45, "lens() never mutates the locked preset");
+    assert.strictEqual(Pj6.CAMERAS.worldDiorama.pitchDeg, 40, "lens() never mutates the locked preset");
     assert.strictEqual(Pj6.CAMERAS.worldDiorama.yawDeg, 0, "lens() never mutates the locked yaw");
     assert.strictEqual(W6.TILT.top, 0.12, "D159: the tilt-shift top band is 12 %");
     assert.strictEqual(W6.TILT.bottom, 0.12, "D159: the tilt-shift bottom band is 12 %");
@@ -7013,8 +7013,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // D210 — the "Open Sea" pass: the open-sea apron, the haze backdrop, the pulled-back
     // world lens (20 -> 26) and the crisp frame (the 3D pass follows the real backing store).
     var SWs6 = sb6r.RPG.Render3D.SceneWorld, Ws6 = sb6r.RPG.Render3D.World3D, Pjs6 = sb6r.RPG.Render3D.Projection;
-    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.distance, 26, "D210: the world lens pulls back 20 -> 26");
-    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.pitchDeg, 45, "D210: the world pitch stays 45");
+    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.distance, 32, "D253: the world lens pulls back 26 -> 32 (was D210's 26)");
+    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.pitchDeg, 40, "D253: the world pitch is the E79 pick (40; was D210's 45)");
     assert.strictEqual(Pjs6.CAMERAS.worldDiorama.yawDeg, 0, "D210: the world yaw stays 0");
     assert.strictEqual(Pjs6.CAMERAS.worldDiorama.fovDeg, 30, "D210: the world fov stays 30");
     var owDesc6 = { areaType: "overworld", cols: 36, rows: 28 };
@@ -7029,7 +7029,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(/^#[0-9a-f]{6}$/.test(SWs6.skyColor(owDesc6)), "D210: the backdrop sky is a palette hex, got " + SWs6.skyColor(owDesc6));
     assert.notStrictEqual(SWs6.skyColor(owDesc6), SWs6.skyColor({ areaType: "instance", cols: 10, rows: 10 }),
       "D210: an instance gets its own dark fog, not the open sea");
-    assert.ok(Ws6.farFor(Pjs6.CAMERAS.worldDiorama) >= 96, "D210: farFor clears the 26 u lens + the apron");
+    assert.ok(Ws6.farFor(Pjs6.CAMERAS.worldDiorama) >= 102, "D253: farFor clears the pulled-back 32 u lens + the apron (was >= 96 at D210's 26)");
     var w3src6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
     assert.ok(w3src6.indexOf("SW.seaBands(desc).forEach") !== -1 && w3src6.indexOf("SW.skyColor(desc)") !== -1 &&
       w3src6.indexOf("Pal.COLORS.slate") === -1,
@@ -7360,7 +7360,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // --- D227 · the pixel-snapped camera target ------------------------------
     var cam8 = Pj8.CAMERAS.worldDiorama;
     var upp8 = Pj8.worldPerPx(cam8);
-    assert.ok(Math.abs(upp8 - 0.0303) < 0.0002, "E69/D227: one logical STAGE px is ~0.0303 u at the target plane, got " + upp8);
+    assert.ok(Math.abs(upp8 - 0.0373) < 0.0002, "E69/D227 + D253: one logical STAGE px is ~0.0373 u at the target plane (2 * 32 * tan15 / 460), got " + upp8);
     assert.ok(Pj8.worldPerPx(cam8, Pj8.BUFFER) > upp8, "E69/D227: the half-res BUFFER doubles the world size of a pixel");
     var bs8 = Pj8.basis(cam8);
     function dot8(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
@@ -8560,10 +8560,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
 
   .then(function () {
-    // G20. E79 "Breathing Room" D89 lens sheet (D253 · D158 · D210) — today's
+    // G20. E79 "Breathing Room" D89 lens sheet (D253 · D158 · D210) — the old
     // 45° · 26 · 30° lens beside the 40° · 32 · 30° pick, built live on the real
-    // 36 x 28 island. Docs/tooling only: nothing is wired (the shipped lens and
-    // PITCH_DEG stay 45 / 26 / 30), SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
+    // 36 x 28 island. The page stays the sign-off record; the pick is now the
+    // shipped lens (wired in the E79 lens pass, see G24). SAVE_SCHEMA is 4.
     var e79src = fs.readFileSync(path.join(rootDir, "docs", "samples", "e79-breathing-room.html"), "utf8");
     ["D158", "D210", "D227", "D253", "D254", "D258", "D89", "spike only", "style-sheet page (D89)"].forEach(function (t) {
       assert.ok(e79src.indexOf(t) !== -1, "G20: the e79 sheet must name " + t);
@@ -8584,18 +8584,20 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(e79src.indexOf("fetch(") === -1 && e79src.indexOf("TextureLoader") === -1, "G20: the e79 sheet stays file:// safe");
     assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e79-breathing-room.html") !== -1,
       "G20: validate-art.js must cover the e79 sheet");
-    // the sheet's TODAY numbers still equal the shipped lens, and the pick really pulls back
+    // the sheet's TODAY numbers still equal the OLD lens, and the pick really pulls back
     var sb20 = createSandbox();
     ["src/version.js", "src/render3d/palette.js", "src/render3d/projection.js",
       "src/render3d/sceneWorld.js", "src/render3d/world3d.js", "src/data/worldMaps.js"].forEach(function (f) { loadScript(sb20, f); });
     var P20 = sb20.RPG.Render3D.Projection, W20 = sb20.RPG.Render3D.World3D;
     var wd20 = P20.CAMERAS.worldDiorama;
-    assert.ok(wd20.pitchDeg === 45 && wd20.distance === 26 && wd20.fovDeg === 30 && wd20.yawDeg === 0,
-      "G20: the shipped worldDiorama is still pitch 45 · distance 26 · fov 30 · yaw 0 (the sheet wires nothing)");
-    assert.strictEqual(W20.PITCH_DEG, 45, "G20: world3d PITCH_DEG stays 45 (the sheet is not wired)");
-    var t20 = W20.lens(), p20 = W20.lens(40, { distance: 32, fovDeg: 30 });
+    assert.ok(wd20.pitchDeg === 40 && wd20.distance === 32 && wd20.fovDeg === 30 && wd20.yawDeg === 0,
+      "G20/D253: the shipped worldDiorama is the pick — pitch 40 · distance 32 · fov 30 · yaw 0 (the E79 lens pass wired it)");
+    assert.strictEqual(W20.PITCH_DEG, 40, "G20/D253: world3d PITCH_DEG is 40 (the E79 lens pass)");
+    var t20 = W20.lens(45, { distance: 26 }), p20 = W20.lens();
     assert.ok(p20.pitchDeg === 40 && p20.distance === 32 && p20.fovDeg === 30 && p20.yawDeg === 0,
-      "G20: World3D.lens(40, { distance: 32, fovDeg: 30 }) must give the D253 pick lens");
+      "G20: World3D.lens() must give the D253 pick lens (40 · 32 · 30 · yaw 0)");
+    assert.ok(t20.pitchDeg === 45 && t20.distance === 26,
+      "G20: the sheet's TODAY lens is still reachable as lens(45, { distance: 26 }) for the A/B");
     assert.ok(P20.cameraPosition(p20)[1] > P20.cameraPosition(t20)[1] + 1.5,
       "G20: the pick lens sits higher — camera y " + P20.cameraPosition(p20)[1].toFixed(1) + " vs " + P20.cameraPosition(t20)[1].toFixed(1));
     var heroH20 = 1.55 * P20.WORLD_HERO_SCALE;
@@ -9151,7 +9153,88 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
+    // G24. E79 "Breathing Room" — the lens wiring (D253, visual upgrade #1, D261).
+    // The world lens is the picked 40° · 32 · 30° · yaw 0; the camera target aims
+    // 1.5 u north of the leader (lower-centre) and the soft ocean-edge clamp
+    // (6 tiles of reach, 35 % give) holds the frame's ground edges near the shore.
+    var sb24 = createSandbox();
+    ["src/version.js", "src/render/spriteAssets.js", "src/data/heroes.js", "src/data/worldMaps.js",
+      "src/render3d/palette.js", "src/render3d/projection.js", "src/render3d/textures.js",
+      "src/render3d/sceneWorld.js", "src/render3d/world3d.js"].forEach(function (f) { loadScript(sb24, f); });
+    var P24 = sb24.RPG.Render3D.Projection, W24 = sb24.RPG.Render3D.World3D, SW24 = sb24.RPG.Render3D.SceneWorld;
+    var MAP24 = sb24.RPG.Data.OVERWORLD_MAP;
+    var wd24 = P24.CAMERAS.worldDiorama;
+    assert.ok(wd24.pitchDeg === 40 && wd24.distance === 32 && wd24.fovDeg === 30 && wd24.yawDeg === 0,
+      "G24/D253: worldDiorama = pitch 40 · distance 32 · fov 30 · yaw 0");
+    assert.strictEqual(W24.PITCH_DEG, 40, "G24/D253: World3D.PITCH_DEG is 40");
+    assert.strictEqual(W24.AHEAD, 1.5, "G24/D253: AHEAD is 1.5 u north of the leader");
+    assert.ok(W24.SHORE && W24.SHORE.reach === 6 && W24.SHORE.give === 0.35,
+      "G24/D253: SHORE is 6 tiles of reach + 35 % give");
+    assert.ok(typeof W24.softClampTarget === "function" && typeof W24.frameHalf === "function" &&
+      typeof W24.frameDepth === "function" && typeof W24.landBounds === "function",
+      "G24: the clamp helpers are exported off World3D");
+    assert.ok(W24.farFor(W24.lens()) >= 102, "G24/D253: farFor follows the pulled-back lens (32 + 70)");
+    var bd24 = P24.CAMERAS.battleDiorama;
+    assert.ok(bd24.pitchDeg === 23 && bd24.fovDeg === 36 && bd24.distance === 16 && bd24.yawDeg === 0,
+      "G24: the battle lens is untouched (D212 — pitch 23 · fov 36 · distance 16 · yaw 0)");
+    // the real island: land bounds + the clamp, driven through the shipped lens
+    var desc24 = SW24.build(MAP24, { bridges: true, steps: true });
+    var L24 = W24.landBounds(desc24);
+    assert.ok(L24 && L24.maxX - L24.minX > 20 && L24.maxZ - L24.minZ > 18,
+      "G24: landBounds finds the island, got " + JSON.stringify(L24));
+    assert.ok(L24.minX > -MAP24.cols * 0.5 && L24.maxX < MAP24.cols * 0.5 &&
+      L24.minZ > -MAP24.rows * 0.5 && L24.maxZ < MAP24.rows * 0.5,
+      "G24: the land bounds sit inside the 36 x 28 grid (land, not the water rim)");
+    function unit24(tx, ty) {
+      return {
+        x: (tx + 0.5) - 0.5 - (desc24.cols - 1) * 0.5,
+        z: (ty + 0.74) - 0.5 - (desc24.rows - 1) * 0.5
+      };
+    }
+    function shot24(tx, ty, clampOn, o) {
+      var p = W24.lens();
+      var u = unit24(tx, ty);
+      var t = [u.x, 0.4, u.z - W24.AHEAD];
+      p.target = t;
+      if (clampOn) t = W24.softClampTarget(t, p, desc24, o);
+      p.target = P24.snapTarget(t, p);
+      var feet = P24.project([u.x, 0, u.z], p, P24.STAGE);
+      return { target: t, y: feet.y };
+    }
+    // the leader sits lower-centre at spawn (y > the 230 stage centre) — clamped too
+    var sRaw24 = shot24(13, 8, false), sCl24 = shot24(13, 8, true);
+    assert.ok(sRaw24.y > 250 && sCl24.y > 250,
+      "G24/D253: the 1.5 u look-ahead keeps the leader lower-centre at spawn (y " + sRaw24.y.toFixed(0) + " / " + sCl24.y.toFixed(0) + " of 460)");
+    assert.ok(Math.abs(sCl24.y - sRaw24.y) < 3,
+      "G24/D253: the clamp leaves the spawn frame alone (the far edge is the horizon, not the shore)");
+    // the north gate: still lower-centre — the far edge is NOT held
+    var nCl24 = shot24(13, 1, true), nFar24 = shot24(13, 1, true, { far: true });
+    assert.ok(nCl24.y > 250, "G24/D253: at the north gate the leader still sits lower-centre (y " + nCl24.y.toFixed(0) + ")");
+    assert.ok(nFar24.target[2] > nCl24.target[2],
+      "G24: { far: true } is the sheet's page-local reading (the top edge held too — the camera pinned south)");
+    // the west shore (4, 8): the clamp pulls the frame back east, inside 6 tiles of reach
+    var wRaw24 = shot24(4, 8, false), wCl24 = shot24(4, 8, true);
+    var pW24 = W24.lens(); pW24.target = [wRaw24.target[0], 0.4, wRaw24.target[2]];
+    var hw24 = W24.frameHalf(pW24);
+    var lo24 = (L24.minX - W24.SHORE.reach) + hw24;
+    assert.ok(wCl24.target[0] > wRaw24.target[0] + 3,
+      "G24/D253: the west-shore clamp drags the camera back east (" + wRaw24.target[0].toFixed(1) + " -> " + wCl24.target[0].toFixed(1) + ")");
+    assert.ok(Math.abs(wCl24.target[0] - (lo24 + (wRaw24.target[0] - lo24) * W24.SHORE.give)) < 0.05,
+      "G24/D253: beyond the 6-tile hold the leader only drags the camera 35 % of the overflow");
+    // inside the hold nothing moves
+    var c24 = shot24(17, 14, true);
+    assert.ok(Math.abs(c24.target[0] - unit24(17, 14).x) < 0.05, "G24: an inland target is left where the leader is");
+    // the renderer path: AHEAD + the clamp before the D227 snap
+    var w3r24 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3r24.indexOf("W3.AHEAD") !== -1 && w3r24.indexOf("tgt = W3.softClampTarget(tgt, preset, this._desc);") !== -1,
+      "G24: _syncCamera3D aims AHEAD and runs the soft clamp");
+    assert.ok(w3r24.indexOf("tgt = W3.softClampTarget(tgt, preset, this._desc);") < w3r24.indexOf("if (WORLD_POLISH) tgt = Pj.snapTarget(tgt, preset);"),
+      "G24: the clamp runs before the D227 whole-pixel snap (the target lands on the snapped, held position)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G24: SAVE_SCHEMA stays 4 (E79 is visual only — no save field)");
+  })
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

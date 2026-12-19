@@ -32,9 +32,12 @@
   //                    else the packed PNG cutout (D129 / D139) — E76 Part A —
   //                    + blob shadow (D138). Every actor carries a blob shadow
   //                    and the boss (and the phantom companion) its own pool.
-  //  - the lens        `World3D.lens()` (D158: pitch 45 · yaw 0 straight on),
-  //                    the target follows the lead hero so the land pulls past
-  //                    the frame like the 2D camera did. Never an orbit (D141).
+  //  - the lens        `World3D.lens()` (D253 / E79: pitch 40 · distance 32 ·
+  //                    fov 30 · yaw 0 straight on — was pitch 45 · distance 26),
+  //                    the target follows the lead hero AHEAD (1.5 u) north so the
+  //                    land pulls past the frame and the leader sits lower-centre,
+  //                    and the soft ocean-edge clamp holds the frame near the
+  //                    shore (`World3D.softClampTarget`). Never an orbit (D141).
   //  - hit-testing     `getTileAtPoint(cx, cy, world)` unprojects through the
   //                    same lens + map centring (`Projection.unprojectGround`),
   //                    so tap-to-walk lands on the tile the player tapped. While
@@ -498,7 +501,7 @@
     var desc = SW.build(m, { areaType: world.areaType, openedChests: openedChestsFor(world), bridges: WORLD_POLISH, steps: this._dev.steps !== false });
     var gen = ++this._gen;
     this._pendingKey = key;
-    var preset = W3.lens();                              // D158: pitch 45 · yaw 0
+    var preset = W3.lens();                              // D253: pitch 40 · distance 32 · yaw 0
     // one static key-light rig over the whole map (the shadow box has to hold
     // the furthest corner, so it grows with the map; the style sheet's 2048 map)
     var extent = Math.max(18, Math.max(desc.cols, desc.rows) * 0.5 + 5);
@@ -552,9 +555,16 @@
   World3DRenderer.prototype._syncCamera3D = function (world) {
     if (!this._built || !world || !world.currentMap) return;
     var Pj = RPG.Render3D.Projection;
+    var W3 = RPG.Render3D.World3D;
     var preset = this._camPreset || (this._camPreset = clonePreset(this._built.preset));
     var f = this._focusPoint(world);
-    var tgt = [f.x, f.y + TARGET_LIFT, f.z];
+    // E79 (D253): the target aims AHEAD (1.5 u) north of the leader — the leader
+    // reads lower-centre and the road north opens up
+    var tgt = [f.x, f.y + TARGET_LIFT, f.z - ((W3 && typeof W3.AHEAD === "number") ? W3.AHEAD : 0)];
+    preset.target = tgt;                                  // the clamp measures the frame at this target
+    if (W3 && typeof W3.softClampTarget === "function") {
+      tgt = W3.softClampTarget(tgt, preset, this._desc);  // E79 (D253): the soft ocean-edge clamp
+    }
     if (WORLD_POLISH) tgt = Pj.snapTarget(tgt, preset);   // E69 (D227): whole-pixel steps
     preset.target = tgt;
     var pos = Pj.cameraPosition(preset);

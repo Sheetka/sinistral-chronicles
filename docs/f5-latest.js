@@ -43,6 +43,11 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.18-alpha.001', name: 'Breathing Room', items: [
+      ['br03', 'World', 'Everything else unchanged: ?v= 81 (80 scripts + styles.css), SAVE_SCHEMA stays 4, the battle lens is untouched (pitch 23 · fov 36 · distance 16, D212), no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G24 asserts (the 40 / 32 / 30 lens, the 1.5 u look-ahead, the 6-tile reach + 35 % give shore clamp).'],
+      ['br02', 'World', 'Near the shoreline the frame no longer swings far out over open sea: standing on a shore tile holds the camera inside the island’s land bounds (± 6 tiles of reach, beyond which the leader only drags it 35 %) — the west shore keeps the island in view instead of running out over water.'],
+      ['br01', 'World', 'The overworld reads wider: the world camera pulls back and tips down a little (pitch 40°, distance 32, fov 30° unchanged) and aims 1.5 u north of the leader, so the leader sits <b>lower-centre</b> with more of the road ahead in view instead of the island edges crowding the frame.']
+    ] },
     { tag: 'v0.8.17-alpha.001', name: 'The Lantern Ledger', items: [
       ['lw03', 'Modals', 'Everything else unchanged: ?v= 81 (80 scripts + styles.css), SAVE_SCHEMA stays 4 (the Ledger adds no save field), no new sound; smoke PASS with the new G23 asserts.'],
       ['lw02', 'Modals', 'The Ledger closes <b>in order</b> — entry I starts active and the rest read <b>Sealed — close entry … first</b>; a closed entry reads <b>✓ Closed</b> and the open one shows its progress bar (e.g. <b>Steps walked 0/100</b>). The header line reads <b>North Phenomenon Gate: sealed</b> and turns <b>open</b> when the closing entry (<b>VIII. The Ledger Closed ★</b> — defeat The False Demiurge at Sinistral Peak) closes.'],

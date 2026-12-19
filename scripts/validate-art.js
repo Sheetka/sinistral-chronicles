@@ -500,8 +500,9 @@ if (RDProj) {
   ok(!RDProj.isPerspective(cb) && !RDProj.isPerspective(cw), "projection: the shipped battle / world presets must stay orthographic (D137)");
   // D212 (2026-12-18, "Straight Horizon"): the battle diorama stands straight on
   // (yaw 0 · pitch 23 · fov 36 · target [0, 0.45, 0]) so the slab's far edge is a
-  // dead-straight horizontal line. D158: the world pitch is 45, the world yaw 0.
-  [["battleDiorama", 0, 23, 36], ["worldDiorama", 0, 45, 30]].forEach(function (row) {
+  // dead-straight horizontal line. D253 (E79 "Breathing Room", 2026-12-19): the
+  // world pitch is 40, the world yaw 0.
+  [["battleDiorama", 0, 23, 36], ["worldDiorama", 0, 40, 30]].forEach(function (row) {
     var name = row[0], cam = RDProj.CAMERAS[name];
     ok(!!cam, "projection: the diorama preset " + name + " is missing (D141)");
     if (!cam) return;
@@ -903,18 +904,39 @@ if (RDSW && RDW) {
   // the same in the page); load them here for the headless run
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/data/heroes.js"), "utf8"), { filename: "src/data/heroes.js" });
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/data/worldMaps.js"), "utf8"), { filename: "src/data/worldMaps.js" });
-  // D158 / D159: the world lens is 45° and the tilt-shift band is 12 %
-  ok(RDW.PITCH_DEG === 45, "world3d: D158 pins the world pitch at 45, got " + RDW.PITCH_DEG);
-  ok(RDProj.CAMERAS.worldDiorama.pitchDeg === 45, "projection: D158 moved worldDiorama from 52 to 45, got " + RDProj.CAMERAS.worldDiorama.pitchDeg);
+  // D253 / D159: the world lens is 40° · 32 · 30° (E79 "Breathing Room") and the tilt-shift band is 12 %
+  ok(RDW.PITCH_DEG === 40, "world3d: D253 pins the world pitch at 40 (was D158's 45), got " + RDW.PITCH_DEG);
+  ok(RDProj.CAMERAS.worldDiorama.pitchDeg === 40, "projection: D253 pulls worldDiorama to pitch 40 (was 45), got " + RDProj.CAMERAS.worldDiorama.pitchDeg);
   var wl = RDW.lens();
-  ok(wl.pitchDeg === 45 && wl.yawDeg === 0 && wl.fovDeg === 30 && wl.distance === 26,
-    "world3d/D210: lens() must clone the locked worldDiorama (45 / 0 / 30 / 26), got " + JSON.stringify(wl));
-  ok(RDW.farFor && RDW.farFor(RDProj.CAMERAS.worldDiorama) >= 96,
-    "world3d/D210: farFor clears the 26 u lens + the sea apron, got " + (RDW.farFor ? RDW.farFor(RDProj.CAMERAS.worldDiorama) : "n/a"));
+  ok(wl.pitchDeg === 40 && wl.yawDeg === 0 && wl.fovDeg === 30 && wl.distance === 32,
+    "world3d/D253: lens() must clone the locked worldDiorama (40 / 0 / 30 / 32), got " + JSON.stringify(wl));
+  ok(RDW.farFor && RDW.farFor(RDProj.CAMERAS.worldDiorama) >= 102,
+    "world3d/D253: farFor clears the 32 u lens + the sea apron, got " + (RDW.farFor ? RDW.farFor(RDProj.CAMERAS.worldDiorama) : "n/a"));
   ok(RDW.lens(52).pitchDeg === 52 && RDW.lens(45, { yawDeg: 30 }).yawDeg === 30 && RDW.lens(45, { distance: 44 }).distance === 44,
     "world3d: lens() overrides the pitch / yaw / distance for the A/B and the overview");
-  ok(RDProj.CAMERAS.worldDiorama.pitchDeg === 45 && RDProj.CAMERAS.worldDiorama.yawDeg === 0,
+  ok(RDProj.CAMERAS.worldDiorama.pitchDeg === 40 && RDProj.CAMERAS.worldDiorama.yawDeg === 0,
     "world3d: lens() must never mutate the locked preset");
+  // E79 (D253): the look-ahead + the soft ocean-edge clamp, exported pure helpers
+  ok(RDW.AHEAD === 1.5 && RDW.SHORE && RDW.SHORE.reach === 6 && RDW.SHORE.give === 0.35,
+    "world3d/D253: AHEAD 1.5 + SHORE { reach 6, give 0.35 } (the E79 lens wiring), got " + RDW.AHEAD + " / " + JSON.stringify(RDW.SHORE));
+  ok(typeof RDW.softClampTarget === "function" && typeof RDW.frameHalf === "function" &&
+    typeof RDW.frameDepth === "function" && typeof RDW.landBounds === "function",
+    "world3d/D253: the clamp helpers must be exported (softClampTarget / frameHalf / frameDepth / landBounds)");
+  var descSmoke = { cols: 4, rows: 4, tiles: [
+    { tx: 0, ty: 0, kind: "water" }, { tx: 1, ty: 1, kind: "land" }, { tx: 3, ty: 3, kind: "land" }
+  ] };
+  var lbSmoke = RDW.landBounds(descSmoke);
+  ok(lbSmoke && lbSmoke.minX === RDProj.tileCenter(1, 1, 4, 4)[0] && lbSmoke.maxX === RDProj.tileCenter(3, 3, 4, 4)[0],
+    "world3d/D253: landBounds must read the non-water tile extremes, got " + JSON.stringify(lbSmoke));
+  var clSmoke = RDW.lens(); clSmoke.target = [0, 0.4, 0];
+  ok(RDW.frameHalf(clSmoke) > 5 && RDW.frameDepth(clSmoke).far > RDW.frameDepth(clSmoke).near,
+    "world3d/D253: frameHalf / frameDepth must measure the real frame (" + RDW.frameHalf(clSmoke).toFixed(2) + " u half-width)");
+  var clFar = RDW.softClampTarget([-999, 0.4, -999], clSmoke, descSmoke);
+  ok(clFar[0] > -999, "world3d/D253: softClampTarget must pull a far-west target back toward the island");
+  var clSouth = RDW.softClampTarget([0, 0.4, 999], clSmoke, descSmoke);
+  ok(clSouth[2] < 999, "world3d/D253: softClampTarget must pull a far-south target back (the near edge is ground)");
+  var clFarSheet = RDW.softClampTarget([-999, 0.4, -999], clSmoke, descSmoke, { far: true });
+  ok(clFarSheet[2] > clFar[2], "world3d/D253: { far: true } restores the sheet's page-local reading (the top edge held too)");
   ok(RDW.TILT.top === 0.12 && RDW.TILT.bottom === 0.12 && RDW.TILT.radius > 0,
     "world3d: D159 tilt-shift must be top / bottom 12 %, got " + JSON.stringify(RDW.TILT));
   var oo = RDW.outlineOptions();
@@ -1136,8 +1158,12 @@ ok(e79pg.indexOf("SHORE_REACH = 6") >= 0 && e79pg.indexOf("SHORE_GIVE = 0.35") >
   "e79 page: the soft ocean-edge clamp must be 6 tiles of reach + 35 % give");
 if (RDProj) {
   var wd79 = RDProj.CAMERAS.worldDiorama;
-  ok(wd79.pitchDeg === 45 && wd79.distance === 26 && wd79.fovDeg === 30 && wd79.yawDeg === 0,
-    "e79 page: the sheet's TODAY column must still equal the shipped worldDiorama (45 / 26 / 30 / yaw 0)");
+  // the sheet is the sign-off record: its TODAY column is the OLD lens (45 / 26 / 30),
+  // and the shipped worldDiorama is now the D253 pick it recommended (40 / 32 / 30)
+  ok(e79pg.indexOf("var TODAY = { pitch: 45, distance: 26, fov: 30 }") >= 0,
+    "e79 page: the sheet's TODAY column stays the old lens (45 / 26 / 30) as the record");
+  ok(wd79.pitchDeg === 40 && wd79.distance === 32 && wd79.fovDeg === 30 && wd79.yawDeg === 0,
+    "e79 page: the shipped worldDiorama is the D253 pick (40 / 32 / 30 / yaw 0) — the E79 lens wiring");
   ok(RDProj.WORLD_HERO_SCALE === 1.3, "e79 page: the world hero scale is still 1.3 (D136)");
 }
 var e79Inline = e79pg.match(/<script>([\s\S]*?)<\/script>/);

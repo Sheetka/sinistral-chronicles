@@ -12,9 +12,13 @@
   // style-sheet rig so the renderer can spawn every party / NPC / monster rig.
   //
   //  - lens(pitchDeg, { yawDeg, distance, target, fovDeg })  a clone of the
-  //    locked `worldDiorama` preset (yaw 0 straight on · fov 30 · distance 20 ·
-  //    target [0, 0.4, 0]); D158 pins the pitch at **45°** and the yaw at
-  //    **0°** (amended 2026-12-18). The lens never orbits (D141).
+  //    locked `worldDiorama` preset (yaw 0 straight on · fov 30 · distance 32 ·
+  //    target [0, 0.4, 0]); D158 pinned the pitch at 45° / the yaw at 0°, and
+  //    **D253** (E79 "Breathing Room", 2026-12-19) pulls the lens back and tips
+  //    it: pitch **40°** · distance **32** · fov 30° · yaw 0° — the lens never
+  //    orbits (D141). `AHEAD` (1.5 u north) + `softClampTarget` (the soft
+  //    ocean-edge clamp, SHORE.reach 6 / give 0.35) frame the leader lower-centre
+  //    and hold the camera near the shore — pure, headless-safe.
   //  - outlineOptions({ width, height, tilt })  the ink-pass options the world
   //    frame uses: perspective depth (the lens is perspective), the world NEAR /
   //    FAR, plus the D159 tilt-shift (top / bottom 12 %, radius 4 texels). Pass
@@ -42,10 +46,18 @@
   // require this file (smoke-test / validate-art) without a browser.
   // =========================================================================
 
-  var PITCH_DEG = 45;                       // D158 (2026-12-18)
+  var PITCH_DEG = 40;                       // D253 (2026-12-19 — E79 lens pass; was D158 45)
   var TILT = Object.freeze({ top: 0.12, bottom: 0.12, radius: 4 });   // D159
   var LIGHT_BASE_YAW = 0;                   // the rig is authored for a yaw-0 camera
   var BLOB_FALLBACK = { x: 0.16, z: 0.11 }; // Materials.BLOB_OFFSET
+  // E79 "Breathing Room" (D253, picked on the docs/samples/e79-breathing-room.html sheet):
+  //  - AHEAD  the camera target sits this many units NORTH (-z) of the leader, so the
+  //           leader reads lower-centre and the road north opens up
+  //  - SHORE  the soft ocean-edge clamp: the frame may reach REACH tiles of sea past
+  //           the island's land bounds; beyond that hold the leader only drags the
+  //           camera GIVE of the overflow
+  var AHEAD = 1.5;
+  var SHORE = Object.freeze({ reach: 6, give: 0.35 });
 
   // the Blender prop meshes' tint slots (D140 · bible §14.5): slot name in the
   // GLB -> Palette.COLORS key. The mesh scripts ship neutral grey materials;
@@ -156,9 +168,10 @@
     return o;
   }
 
-  // the world lens: the locked worldDiorama preset, pitch 45 · yaw 0 (D158),
-  // with an optional distance / target override (the style sheet's wide island
-  // view) and an optional yaw override (the sheet's side A/B)
+  // the world lens: the locked worldDiorama preset, pitch 40 · distance 32 ·
+  // yaw 0 (D253 — was pitch 45 · distance 26, D158 / D210), with an optional
+  // distance / target override (the style sheet's wide island view) and an
+  // optional yaw override (the sheet's side A/B)
   function lens(pitchDeg, o) {
     var Pj = RPG.Render3D.Projection;
     var p = clonePreset(Pj.CAMERAS.worldDiorama);
@@ -194,6 +207,65 @@
     var Pj = RPG.Render3D.Projection;
     var d = (preset && typeof preset.distance === "number") ? preset.distance : 20;
     return Math.max(Pj.FAR, d + 70);
+  }
+
+  // E79 (D253) — the soft ocean-edge clamp, pure numbers (headless-safe). Same maths
+  // the sign-off sheet ships page-local; `softClampTarget` is now the real camera path.
+  //  - frameHalf: the ground half-width the stage sees left-to-right at the target's row
+  //  - frameDepth: how far the frame's top / bottom edge reaches past the target along z
+  //  - landBounds: the island's land tiles (every non-water tile) in unit coords
+  function frameHalf(preset, buffer) {
+    var Pj = RPG.Render3D.Projection, b = buffer || Pj.STAGE;
+    var l = Pj.unprojectGround(0, b.height * 0.5, preset, b, 0);
+    var r = Pj.unprojectGround(b.width, b.height * 0.5, preset, b, 0);
+    if (!l || !r) return 0;
+    return Math.abs(r[0] - l[0]) / 2;
+  }
+  function frameDepth(preset, buffer) {
+    var Pj = RPG.Render3D.Projection, b = buffer || Pj.STAGE;
+    var top = Pj.unprojectGround(b.width * 0.5, 0, preset, b, 0);
+    var bot = Pj.unprojectGround(b.width * 0.5, b.height, preset, b, 0);
+    var tz = (preset && preset.target) ? preset.target[2] : 0;
+    return { far: top ? Math.abs(top[2] - tz) : 0, near: bot ? Math.abs(bot[2] - tz) : 0 };
+  }
+  function landBounds(desc) {
+    var Pj = RPG.Render3D.Projection;
+    var minTx = 1e9, maxTx = -1e9, minTy = 1e9, maxTy = -1e9;
+    ((desc && desc.tiles) || []).forEach(function (t) {
+      if (t.kind === "water") return;
+      if (t.tx < minTx) minTx = t.tx;
+      if (t.tx > maxTx) maxTx = t.tx;
+      if (t.ty < minTy) minTy = t.ty;
+      if (t.ty > maxTy) maxTy = t.ty;
+    });
+    if (minTx > maxTx) return null;
+    var a = Pj.tileCenter(minTx, minTy, desc.cols, desc.rows);
+    var b = Pj.tileCenter(maxTx, maxTy, desc.cols, desc.rows);
+    return { minX: a[0], maxX: b[0], minZ: a[2], maxZ: b[2] };
+  }
+  function softClampTarget(tgt, preset, desc, o) {
+    var L = landBounds(desc);
+    if (!L) return tgt;
+    var reach = (o && typeof o.reach === "number") ? o.reach : SHORE.reach;
+    var give = (o && typeof o.give === "number") ? o.give : SHORE.give;
+    var hw = frameHalf(preset), fd = frameDepth(preset);
+    function hold(v, lo, hi) {
+      if (lo > hi) return (lo + hi) / 2;          // the frame is wider than map + reach
+      if (v < lo) return lo + (v - lo) * give;
+      if (v > hi) return hi + (v - hi) * give;
+      return v;
+    }
+    // the frame's GROUND edges are held: both x (west / east) sides and the near
+    // (bottom) z edge. The far (top) edge is not a shoreline — at the D253 pitch it
+    // runs out to the horizon haze, so holding it would pin the camera to the south
+    // half of the island and undo the lower-centre framing (at spawn the leader would
+    // sit ABOVE centre, at the north gate almost at the top). The sign-off sheet's
+    // page-local clamp (docs/samples/e79-breathing-room.html) held it too; pass
+    // `{ far: true }` to restore that exact reading.
+    var x = hold(tgt[0], (L.minX - reach) + hw, (L.maxX + reach) - hw);
+    var zLo = (o && o.far) ? ((L.minZ - reach) + fd.far) : -Infinity;
+    var z = hold(tgt[2], zLo, (L.maxZ + reach) - fd.near);
+    return [x, tgt[1], z];
   }
 
   // the ink pass the world frame uses: perspective + the D159 tilt-shift bands
@@ -691,6 +763,12 @@
     propTintFor: propTintFor,
     lens: lens,
     farFor: farFor,
+    AHEAD: AHEAD,
+    SHORE: SHORE,
+    frameHalf: frameHalf,
+    frameDepth: frameDepth,
+    landBounds: landBounds,
+    softClampTarget: softClampTarget,
     outlineOptions: outlineOptions,
     blobOffsetFor: blobOffsetFor,
     heroIdentity: heroIdentity,

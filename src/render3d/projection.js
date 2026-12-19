@@ -61,6 +61,11 @@
   // D210 ("Open Sea", 2026-12-18): the world lens pulls back 20 -> **26** so the
   // island sits in open sea with room around the party (fov 30, pitch 45 and yaw 0
   // unchanged).
+  // D253 ("Breathing Room", 2026-12-19 — picked on the docs/samples/e79-breathing-room.html
+  // sheet, wired in the E79 lens pass): the world takes its breathing room from the
+  // distance — pitch 45 -> **40**, distance 26 -> **32** (+23 %), fov stays **30** and
+  // yaw **0**. The renderer aims World3D.AHEAD (1.5 u) north of the leader so the
+  // leader reads lower-centre, and World3D.softClampTarget holds the frame near the shore.
   // D212 ("Straight Horizon", 2026-12-18 — supersedes the D146 -18 shoulder yaw):
   // the BATTLE lens goes FRONT-ON — yaw **0**, pitch **23**, fov **36**, distance
   // 16, target **[0, 0.45, 0]** — so the slab's far edge (z -8) reads as a straight
@@ -74,7 +79,7 @@
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
     battleDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 23, fovDeg: 36, distance: 16, target: Object.freeze([0, 0.45, 0]) }),
-    worldDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 45, fovDeg: 30, distance: 26, target: Object.freeze([0, 0.4, 0]) })
+    worldDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 40, fovDeg: 30, distance: 32, target: Object.freeze([0, 0.4, 0]) })
   });
 
   // Is this preset a perspective lens? (a `fovDeg` field makes it one)
@@ -196,7 +201,7 @@
 
   // E69 (D227) — the pixel-snap step for the moving world camera. At a
   // perspective preset one logical STAGE px is `worldPerPx` world units at the
-  // target plane (worldDiorama: 2 * 26 * tan(15 deg) / 460 = 0.0303 u / px).
+  // target plane (worldDiorama: 2 * 32 * tan(15 deg) / 460 = 0.0373 u / px — D253).
   // Snapping the target in camera-right / camera-up space to a whole number of
   // pixels keeps tile edges and the 1 px ink ring from shimmering while the
   // camera follows the party; the depth (forward) component is left untouched,
