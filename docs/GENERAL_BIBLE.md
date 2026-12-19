@@ -1,12 +1,12 @@
 # THE GENERAL BIBLE: Sinistral Chronicles
 
-Canonical reference for world-building, philosophy, factions, characters, monsters, mechanics-as-lore, UI palette tokens, the style guide (§11, merged from `STYLE_GUIDE.md`), companion SOP, and 3D visual grammar. Reconciled from the live codebase (`v0.8.5-alpha.001` "Read the Tell", `SAVE_SCHEMA` 3), the Design Feedback review, the Gemini design handoff (`docs/IMPROVEMENTS_GEMINI.md`, 2026-12-18 — routed into `docs/ROADMAP.md` E62–E66 and §1 · §3.6 · §3.9 · §5.11 · §5.12 · §12 below), the live Doc's Cycle "Patch #2 (Fresh Start)" (2026-12-18 — **§3.10** below, plus `docs/ROADMAP.md` E70–E72 and D231–D236, mirrored in `docs/IMPROVEMENTS_GEMINI.md` `## Current sync`), and code-grounded systems analysis.
+Canonical reference for world-building, philosophy, factions, characters, monsters, mechanics-as-lore, UI palette tokens, the style guide (§11, merged from `STYLE_GUIDE.md`), companion SOP, and 3D visual grammar. Reconciled from the live codebase (`v0.8.15-alpha.005` "Names of Malkuth", `SAVE_SCHEMA` 3), the Design Feedback review, the Gemini design handoff (`docs/IMPROVEMENTS_GEMINI.md`, 2026-12-18 — routed into `docs/ROADMAP.md` E62–E66 and §1 · §3.6 · §3.9 · §5.11 · §5.12 · §12 below), the live Doc's Cycle "Patch #2 (Fresh Start)" (2026-12-18 — **§3.10** below, plus `docs/ROADMAP.md` E70–E72 and D231–D236, mirrored in `docs/IMPROVEMENTS_GEMINI.md` `## Current sync`), and code-grounded systems analysis.
 
 ---
 
 ## 1. High Concept, Identity & Creative Charter
 
-- **Title & Build:** Sinistral Chronicles (`v0.8.6-alpha.001`, `SAVE_SCHEMA` 3).
+- **Title & Build:** Sinistral Chronicles (`v0.8.15-alpha.005`, `SAVE_SCHEMA` 3).
 - **Platform:** Windows PC desktop first (no-build vanilla HTML/CSS/JS plus vendored Three.js r147 and the bundled Cinzel face (D228 · D229), double-click `index.html` over `file://`). Smartphone mode (**E33**) is deferred until the PC version is solid.
 - **Genre:** Pixelated-3D gothic JRPG with a seeded roguelite endgame (*The Phenomena / Sheol*) and *Melvor Idle* / *Old School RuneScape*-style Life Skills.
 - **Core Inspirations:** *Lufia II: Rise of the Sinistrals* (Ancient Cave, IP gear skills, Red vs. Blue chests), *Octopath Traveler* (2.5D diorama), *Darkest Dungeon* (bleak tone, torchlight risk), *RIFT Online* (Guardians vs. Defiant faction split), *Melvor Idle* / *Old School RuneScape* (slow idle gathering, active cues, right-click *Examine*).
