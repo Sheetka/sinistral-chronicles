@@ -43,6 +43,12 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.20-alpha.001', name: 'Front Rank', items: [
+      ['fr04', 'Battle', 'Everything else unchanged: ?v= 82 (81 scripts + styles.css), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; the Wide Floor slab, the camera sway, the party cards (top-left), the command dock + log (right) and the turn bar are untouched, and the 2D fallback battle view keeps its own layout; smoke PASS with the new D263 asserts.'],
+      ['fr03', 'Battle', 'The <b>foe rank is centred</b> in the mid-upper arena and faces you: three enemies stand L · C · R at 113 px apart (nameplates never overlap), pulled a little forward off the far horizon line with a slight depth stagger — and the <b>boss stands centre-back</b> between its two flankers, its head clear of the turn strip.'],
+      ['fr02', 'Battle', 'The <b>party stands in one horizontal row</b> across the lower foreground with their <b>backs to the camera</b> — the even slots are the melee front row (nearer the foes), the odd slots a step further back so the silhouettes read apart; the row clears the left party cards and the right command dock.'],
+      ['fr01', 'Battle', 'The battle camera is now <b>straight on, from behind the party</b> (yaw 0°): it sits lower and closer (pitch 20° · fov 40° · distance 12.5), so the horizon line sits in the upper third, the enemies read taller facing you, and the party reads large in the foreground.', 'battle']
+    ] },
     { tag: 'v0.8.19-alpha.001', name: 'Small Motions', items: [
       ['dm04', 'World', 'Everything else unchanged: ?v= 82 (81 scripts + styles.css), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G25 asserts (the beacon / smoke / lantern / mote / boat anchors and the wave clock).'],
       ['dm03', 'World', 'A tiny <b>lantern</b> now hangs from each surviving bridge post — four on the north bridge, four on the south bridge, four on the east causeway — and sways gently like a pendulum, each at its own rhythm.'],

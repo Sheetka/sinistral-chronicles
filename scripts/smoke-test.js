@@ -3552,22 +3552,28 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(L.bodyHeight({ side: "enemy", isRecruitable: true }), 1.66, "recruitable champion 1.66 u");
     assert.strictEqual(L.bodyHeight({ side: "enemy", isBoss: true }), 1.9, "boss 1.9 u");
 
-    // facingFor — D145 / D146 / D212: the front-on lens (yaw 0) looks straight
-    // down the foe direction, so each hero mesh turns to FOE_FOCUS [3.0, -5.4];
-    // the rank fans evenly and every hero still faces AWAY from the lens
+    // facingFor — D145 / D146 / D212 / D263: the front-on lens stands behind the
+    // party row and the foe rank is centred, so every hero mesh turns straight
+    // away from the camera toward FOE_FOCUS [0, -5.2] — backs to the lens, the
+    // outer slots fanning a few degrees inward (symmetric about x 0).
     var Pj3 = RPG.Render3D.Projection, cam3 = Pj3.CAMERAS.battleDiorama;
     var bs3 = Pj3.basis(cam3);
     var facing0 = L.facingFor({ side: "hero", slotIndex: 0 });
     assert.ok(Math.abs(facing0 - Math.atan2(L.FOE_FOCUS[0] - L.HERO_SLOTS[0][0], L.FOE_FOCUS[1] - L.HERO_SLOTS[0][1])) < 1e-9,
       "D145: hero slot 0 turns toward the foe focus, got " + facing0.toFixed(3));
     function offAway3(f3) { return Math.PI - Math.abs(f3); }   // radians off straight-away (-z)
-    var off0 = offAway3(facing0), off2 = offAway3(L.facingFor({ side: "hero", slotIndex: 2 })),
+    var off0 = offAway3(facing0), off1 = offAway3(L.facingFor({ side: "hero", slotIndex: 1 })),
+      off2 = offAway3(L.facingFor({ side: "hero", slotIndex: 2 })),
+      off3 = offAway3(L.facingFor({ side: "hero", slotIndex: 3 })),
       off4 = offAway3(L.facingFor({ side: "hero", slotIndex: 4 }));
-    assert.ok(off0 > off2 && off2 > off4,
-      "Stage Left: the diagonal hero rank fans monotonically toward the foe focus (1.00 > 0.83 > 0.67 rad off straight-away), got " +
-      off0.toFixed(3) + " / " + off2.toFixed(3) + " / " + off4.toFixed(3));
-    assert.ok(off0 < 1.05,
-      "Stage Left: no hero turns more than ~60 deg off straight-away (a bottom-left rank facing a top-right foe line), got " + off0.toFixed(3));
+    assert.ok(off2 < 1e-9, "D263: the centre hero faces dead straight away from the camera, got " + off2.toFixed(3));
+    assert.ok(off0 > 0.15 && off0 < 0.35,
+      "D263: the outer hero turns only ~15 deg inward toward the centred foe rank, got " + off0.toFixed(3));
+    assert.ok(Math.abs(off0 - off4) < 1e-9 && Math.abs(off1 - off3) < 1e-9,
+      "D263: the hero fan is symmetric about the centre slot, got " + off0.toFixed(3) + " / " + off1.toFixed(3) + " / " + off2.toFixed(3) +
+      " / " + off3.toFixed(3) + " / " + off4.toFixed(3));
+    assert.ok(off0 > off1 && off1 > off2,
+      "D263: the fan narrows toward the centre (outer > inner > centre), got " + off0.toFixed(3) + " / " + off1.toFixed(3) + " / " + off2.toFixed(3));
     [0, 1, 2, 3, 4].forEach(function (si3) {
       var f3 = L.facingFor({ side: "hero", slotIndex: si3 });
       var faceDot = Math.sin(f3) * bs3.forward[0] + Math.cos(f3) * bs3.forward[2];
@@ -3576,22 +3582,26 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(L.facingFor({ side: "hero", slotIndex: 2, isMonster: true }), 0, "a companion cutout faces the lens squarely");
     assert.strictEqual(L.facingFor({ side: "enemy", slotIndex: 1 }), 0, "foes face the lens");
 
-    // D212 — "Straight Horizon": the battle diorama stands FRONT-ON (yaw 0) so the
-    // slab's far edge is one dead-straight horizontal line; supersedes D146's
-    // -18 deg shoulder yaw (D144 stays: the tilted lens was signed off, this one
-    // replaces it)
-    assert.strictEqual(cam3.yawDeg, 0, "D212: the battle diorama stands straight on (yaw 0) — the far edge is a straight horizontal line");
-    assert.strictEqual(cam3.pitchDeg, 23, "D212: a 23 deg down-tilt (was 17)");
-    assert.strictEqual(cam3.fovDeg, 36, "D212: fov 36 (was 38)");
-    assert.strictEqual(cam3.distance, 16, "D212: the lens stands 16 u off the target");
-    assert.ok(sameAx(cam3.target, [0, 0.45, 0]),
-      "D212: target [0, 0.45, 0] centres the field, got " + JSON.stringify(cam3.target));
+    // D212 "Straight Horizon" + D263 "Front Rank": the battle diorama stands
+    // FRONT-ON (yaw 0) so the slab's far edge is one dead-straight horizontal
+    // line, and D263 sits the lens lower / closer to the party row — pitch 23 ->
+    // 20, fov 36 -> 40, distance 16 -> 12.5, target [0, 0.45, 0] -> [0, 0.5, 1.5]
+    // (the user's straight-on rear-facing JRPG view, Lufia II style).
+    assert.strictEqual(cam3.yawDeg, 0, "D263/D212: the battle diorama stands straight on (yaw 0) — the far edge is a straight horizontal line");
+    assert.strictEqual(cam3.pitchDeg, 20, "D263: a 20 deg down-tilt (D212 was 23; inside the 18-25 deg pick)");
+    assert.strictEqual(cam3.fovDeg, 40, "D263: fov 40 (D212 was 36; inside the 38-45 deg pick)");
+    assert.strictEqual(cam3.distance, 12.5, "D263: the lens stands 12.5 u off the target (D212 was 16 — closer to the party row)");
+    assert.ok(sameAx(cam3.target, [0, 0.5, 1.5]),
+      "D263: target [0, 0.5, 1.5] aims the lens at the party row, got " + JSON.stringify(cam3.target));
+    var camPos3 = Pj3.cameraPosition(cam3);
+    assert.ok(camPos3[1] < 5.2 && camPos3[1] > 4.4,
+      "D263: the camera sits lower than D212's y 6.70 (now ~4.78), got y " + camPos3[1].toFixed(2));
     var farL3 = Pj3.project([-L.SLAB.cols * 0.5, 0, -8], cam3), farR3 = Pj3.project([L.SLAB.cols * 0.5, 0, -8], cam3);
     assert.ok(Math.abs(farL3.y - farR3.y) < 0.01,
       "D212: the slab's far edge (z -8) must be dead level — both corners at the same screen y, got " +
       farL3.y.toFixed(2) + " vs " + farR3.y.toFixed(2));
-    assert.ok(Math.abs(farL3.y - 148.46) < 0.05,
-      "D212: the far edge sits at y 148.46, got y " + farL3.y.toFixed(2));
+    assert.ok(Math.abs(farL3.y - 148.68) < 0.05,
+      "D263: the far edge still sits in the upper third at y 148.68, got y " + farL3.y.toFixed(2));
     // Wide Floor (v0.8.15-alpha.009): the slab is 40 tiles wide (half-width 20), so
     // the far edge runs off BOTH sides of the 960 stage — one straight horizon line
     // edge to edge, no slab-side edge or apron step corner in frame.
@@ -3638,8 +3648,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       };
     }
     var w3 = L.horizonWall(cam3), fr3 = L.frameAtZ(cam3, w3.z);
-    assert.ok(w3.z < -15.5 && w3.z > -16.6,
-      "D213: the far wall stands ~16.1 u out (PLATE_BACK 15 along the view ray at ground level), got z " + w3.z.toFixed(2));
+    assert.ok(w3.z < -13.8 && w3.z > -15.0,
+      "D213/D263: the far wall stands ~14.3 u out (PLATE_BACK 15 along the view ray at ground level from the D263 target), got z " + w3.z.toFixed(2));
     assert.ok(Math.abs(w3.x - (fr3.x0 + fr3.x1) * 0.5) < 1e-6, "D213: the wall is centred on the frame at its own depth");
     assert.ok(w3.width > (fr3.x1 - fr3.x0) && Math.abs(w3.width - (fr3.x1 - fr3.x0) * hz3.wallMargin) < 1e-6,
       "D213: the wall is wallMargin wider than the frame at its plane, got " + w3.width.toFixed(2) +
@@ -3687,33 +3697,45 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(rightDot > 0.14 && rightDot < 0.18, "D212: the blob shadow stays 0.16 u to screen-RIGHT under the front-on lens, got " + rightDot.toFixed(3));
     assert.ok(downDot > 0.09 && downDot < 0.13, "D212: and 0.11 u screen-DOWN, got " + downDot.toFixed(3));
 
-    // Stage Left (v0.8.15-alpha.008) — the classic JRPG diagonal: the hero rank
-    // stands BOTTOM-LEFT and the foe rank TOP-RIGHT (the D212 front-on lens stays),
-    // so heroes read low/big and foes high/far on opposite corners of the stage.
-    assert.ok(sameAx(L.FOE_FOCUS, [6.1, -5.25]), "Stage Left: the foe focus is the mean of the top-right enemy line, got " + JSON.stringify(L.FOE_FOCUS));
-    assert.ok(sameAx(L.BOSS_SLOT, [5.64, -6.51]), "Stage Left: the boss slot follows the top-right foe line, got " + JSON.stringify(L.BOSS_SLOT));
+    // D263 "Front Rank" (user request 2026-12-19) — the straight-on rear-facing
+    // JRPG view (Lufia II style): the party stands in ONE HORIZONTAL ROW across
+    // the lower foreground (backs to the lens, a front / back Z stagger) and the
+    // foe rank faces the camera, centred in the mid-upper arena, pulled forward
+    // off the far horizon seam.
+    assert.ok(sameAx(L.FOE_FOCUS, [0, -5.2]), "D263: the foe focus is the centre of the centred foe rank, got " + JSON.stringify(L.FOE_FOCUS));
+    assert.ok(sameAx(L.BOSS_SLOT, [0, -6.6]), "D263: the boss stands centre-back, got " + JSON.stringify(L.BOSS_SLOT));
     var gh0 = L.stageGeo({ side: "hero", slotIndex: 0 });
+    var gh2 = L.stageGeo({ side: "hero", slotIndex: 2 });
     var gh4 = L.stageGeo({ side: "hero", slotIndex: 4 });
     var ge0 = L.stageGeo({ side: "enemy", slotIndex: 0 });
+    var ge1 = L.stageGeo({ side: "enemy", slotIndex: 1 });
+    var ge2 = L.stageGeo({ side: "enemy", slotIndex: 2 });
     var ge4 = L.stageGeo({ side: "enemy", slotIndex: 4 });
-    assert.ok(gh0.x > 60 && gh0.x < 480, "Stage Left: hero slot 0 stands in the bottom-LEFT quadrant (x ~100), got x " + gh0.x.toFixed(0));
-    assert.ok(gh4.x > gh0.x && gh4.x < 480, "Stage Left: the hero line runs left -> right inside the left half and stops short of the command dock, got " + gh0.x.toFixed(0) + ".." + gh4.x.toFixed(0));
-    assert.ok(gh0.y > 300 && gh4.y < 460, "Stage Left: hero feet sit low in the frame (y 322..412), got " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
-    var heroSteps3 = [], prevHeroY3 = gh0.y;
-    for (var hi3 = 1; hi3 < 5; hi3++) {
-      var hy3 = L.stageGeo({ side: "hero", slotIndex: hi3 }).y;
-      heroSteps3.push(hy3 - prevHeroY3);
-      prevHeroY3 = hy3;
-    }
-    assert.ok(Math.max.apply(null, heroSteps3) - Math.min.apply(null, heroSteps3) < 4,
-      "Stage Left: the hero rank is ONE even diagonal — the per-slot screen-y step barely varies, got " +
-      heroSteps3.map(function (s) { return s.toFixed(1); }).join(", "));
-    assert.ok(ge0.x > 480 && ge4.x < 900,
-      "Stage Left: the foe line sits in the TOP-RIGHT quadrant (logical x 560..824), got " + ge0.x.toFixed(0) + ".." + ge4.x.toFixed(0));
-    assert.ok(Math.max(ge0.y, ge4.y) < Math.min(gh0.y, gh4.y),
-      "Stage Left: every foe sits ABOVE every hero on screen (the depth stack), got foe y " + ge0.y.toFixed(0) + ".." + ge4.y.toFixed(0) +
+    assert.ok(gh0.x > 250 && gh4.x < 700,
+      "D263: the party row spans the centre of the lower foreground (x 313..647), got " + gh0.x.toFixed(0) + ".." + gh4.x.toFixed(0));
+    assert.ok(Math.abs((gh0.x + gh4.x) / 2 - 480) < 1 && Math.abs(gh2.x - 480) < 1,
+      "D263: the party row is centred on the stage (x 480), got " + ((gh0.x + gh4.x) / 2).toFixed(1) + " / mid " + gh2.x.toFixed(1));
+    assert.ok(gh0.y > 300 && gh4.y < 400,
+      "D263: hero feet sit in the lower foreground (y 326..344), got " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
+    assert.ok(gh0.h > 85 && gh0.h < 110, "D263: the heroes read large in the foreground (~93-98 px), got " + gh0.h.toFixed(0));
+    var heroZ3 = L.HERO_SLOTS.map(function (s) { return s[1]; });
+    assert.ok(heroZ3[0] < heroZ3[1] && heroZ3[1] > heroZ3[2] && heroZ3[2] < heroZ3[3] && heroZ3[3] > heroZ3[4],
+      "D263: the party row carries a front / back Z stagger (even slots near, odd slots a step back), got " + JSON.stringify(heroZ3));
+    assert.ok(Math.abs(ge1.x - 480) < 1,
+      "D263: the centre foe slot (index 1) sits on the stage centre, got x " + ge1.x.toFixed(0));
+    assert.ok(Math.abs((ge0.x + ge2.x) / 2 - 480) < 1,
+      "D263: a three-foe row reads symmetric about the centre, got x " + ge0.x.toFixed(0) + " / " + ge1.x.toFixed(0) + " / " + ge2.x.toFixed(0));
+    assert.ok(ge2.x - ge1.x > 100 && ge1.x - ge0.x > 100,
+      "D263: foe slots sit > 100 px apart so the 96 px nameplates never overlap, got " + (ge1.x - ge0.x).toFixed(0) + " / " + (ge2.x - ge1.x).toFixed(0));
+    assert.ok(ge0.y > 148.68 + 10 && ge4.y > 148.68 + 10,
+      "D263: the foe rank is pulled forward of the far horizon seam (feet y 166..174), got " + ge0.y.toFixed(0) + " / " + ge4.y.toFixed(0));
+    assert.ok(Math.max(ge0.y, ge1.y, ge2.y, ge4.y) < Math.min(gh0.y, gh4.y) - 100,
+      "D263: the whole foe rank sits clear above the party row, got foe y " + ge0.y.toFixed(0) + ".." + ge4.y.toFixed(0) +
       " vs hero y " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
-    assert.ok(gh0.h > 1.5 * ge0.h, "Stage Left: heroes read much bigger than foes, got " + gh0.h.toFixed(0) + " vs " + ge0.h.toFixed(0));
+    assert.ok(gh0.h > 1.5 * ge0.h, "D263: the foreground heroes read bigger than the mid-ground foes, got " + gh0.h.toFixed(0) + " vs " + ge0.h.toFixed(0));
+    var bossGe3 = L.stageGeo({ side: "enemy", slotIndex: 1, isBoss: true });
+    assert.ok(Math.abs(bossGe3.x - 480) < 1 && bossGe3.y - bossGe3.h > 80 && bossGe3.y - bossGe3.h < 115,
+      "D263: the boss stands centre-back, its head clear of the top strip (head y " + (bossGe3.y - bossGe3.h).toFixed(0) + ", x " + bossGe3.x.toFixed(0) + ")");
 
     // D148 — the ground is ATTACHED to the bottom of the frame: at the shoulder
     // lens the old z +8 front edge crossed the stage bottom-right (x 242 ->
@@ -8397,21 +8419,26 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
   .then(function () {
     // G17. v0.8.15-alpha.008 "Stage Left" (user request 2026-12-19) — the battle-frame
-    // layout pass: heroes bottom-left / foes top-right (battle3d slot tables), the unit
-    // frames top-left, a 3 x 2 command grid with smaller buttons and the Field-Kit as a
-    // chip on the command-title row. No save/data change — SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
+    // layout pass: the unit frames top-left, a 3 x 2 command grid with smaller buttons
+    // and the Field-Kit as a chip on the command-title row. The formation itself is
+    // re-cut by D263 "Front Rank" (see the battle3d layout asserts): heroes in one
+    // horizontal row across the lower foreground, foes centred in the mid-upper arena.
+    // No save/data change — SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
     var L17 = RPG.Render3D.Battle3D.layout;
     var Pj17 = RPG.Render3D.Projection;
     var H17 = L17.stageGeo({ side: "hero", slotIndex: 0 }, Pj17.CAMERAS.battleDiorama);
     var h17b = L17.stageGeo({ side: "hero", slotIndex: 4 }, Pj17.CAMERAS.battleDiorama);
     var e17 = L17.stageGeo({ side: "enemy", slotIndex: 0 }, Pj17.CAMERAS.battleDiorama);
     var e17b = L17.stageGeo({ side: "enemy", slotIndex: 4 }, Pj17.CAMERAS.battleDiorama);
-    assert.ok(H17.x < 480 && h17b.x < 480, "Stage Left: the whole hero rank stands in the left half (x " + H17.x.toFixed(0) + ".." + h17b.x.toFixed(0) + ")");
-    assert.ok(H17.y > 300 && h17b.y < 460, "Stage Left: the hero rank stands low (feet y " + H17.y.toFixed(0) + ".." + h17b.y.toFixed(0) + ")");
-    assert.ok(e17.x > 480 && e17b.x > e17.x, "Stage Left: the foe rank stands in the right half (x " + e17.x.toFixed(0) + ".." + e17b.x.toFixed(0) + ")");
-    assert.ok(e17.y < H17.y && e17b.y < h17b.y, "Stage Left: the foes stand above the heroes (y " + e17.y.toFixed(0) + ".." + e17b.y.toFixed(0) + ")");
-    assert.ok(L17.HERO_SLOTS[0][0] < L17.ENEMY_SLOTS[0][0] && L17.HERO_SLOTS[4][1] > L17.ENEMY_SLOTS[4][1],
-      "Stage Left: hero slots sit left/near, enemy slots right/far");
+    assert.ok(H17.x > 250 && h17b.x < 700 && Math.abs((H17.x + h17b.x) / 2 - 480) < 2,
+      "Front Rank (D263): the hero row spans the centre of the lower foreground (x " + H17.x.toFixed(0) + ".." + h17b.x.toFixed(0) + ")");
+    assert.ok(H17.y > 300 && h17b.y < 400, "Front Rank: the hero row stands low in the frame (feet y " + H17.y.toFixed(0) + ".." + h17b.y.toFixed(0) + ")");
+    assert.ok(e17.x < 480 && e17b.x > 480, "Front Rank: the foe flankers straddle the centre (x " + e17.x.toFixed(0) + ".." + e17b.x.toFixed(0) + ")");
+    assert.ok(e17.y < H17.y && e17b.y < h17b.y, "Front Rank: the foes stand above the heroes (y " + e17.y.toFixed(0) + ".." + e17b.y.toFixed(0) + ")");
+    assert.ok(L17.HERO_SLOTS[2][0] === 0 && L17.ENEMY_SLOTS[1][0] === 0 && L17.BOSS_SLOT[0] === 0,
+      "Front Rank: the hero centre slot, the foe centre slot (index 1) and the boss all sit on x 0");
+    assert.ok(L17.HERO_SLOTS[0][1] > 0 && L17.ENEMY_SLOTS[0][1] < 0 && L17.BOSS_SLOT[1] < L17.ENEMY_SLOTS[1][1],
+      "Front Rank: heroes near, foes far, the boss furthest back");
 
     var css17 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
     assert.ok(css17.indexOf('"STAGE LEFT"') !== -1, "Stage Left: styles.css carries the append-only layout block");
@@ -9177,8 +9204,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G24: the clamp helpers are exported off World3D");
     assert.ok(W24.farFor(W24.lens()) >= 102, "G24/D253: farFor follows the pulled-back lens (32 + 70)");
     var bd24 = P24.CAMERAS.battleDiorama;
-    assert.ok(bd24.pitchDeg === 23 && bd24.fovDeg === 36 && bd24.distance === 16 && bd24.yawDeg === 0,
-      "G24: the battle lens is untouched (D212 — pitch 23 · fov 36 · distance 16 · yaw 0)");
+    assert.ok(bd24.pitchDeg === 20 && bd24.fovDeg === 40 && bd24.distance === 12.5 && bd24.yawDeg === 0 &&
+      bd24.target[0] === 0 && bd24.target[1] === 0.5 && bd24.target[2] === 1.5,
+      "G24/G26: the battle lens is the D263 Front Rank pick (pitch 20 · fov 40 · distance 12.5 · yaw 0 · target [0, 0.5, 1.5])");
     // the real island: land bounds + the clamp, driven through the shipped lens
     var desc24 = SW24.build(MAP24, { bridges: true, steps: true });
     var L24 = W24.landBounds(desc24);

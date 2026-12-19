@@ -67,18 +67,30 @@
   // yaw **0**. The renderer aims World3D.AHEAD (1.5 u) north of the leader so the
   // leader reads lower-centre, and World3D.softClampTarget holds the frame near the shore.
   // D212 ("Straight Horizon", 2026-12-18 — supersedes the D146 -18 shoulder yaw):
-  // the BATTLE lens goes FRONT-ON — yaw **0**, pitch **23**, fov **36**, distance
-  // 16, target **[0, 0.45, 0]** — so the slab's far edge (z -8) reads as a straight
-  // horizontal line: y 148.46 at BOTH corners, pixel-identical left and right. The
-  // slab is 40 tiles wide since v0.8.15-alpha.009 ("Wide Floor", battle3d.js
-  // SLAB.cols), so those corners sit at x -121..1081 — off both stage edges at rest
-  // and at the widest sway, i.e. one straight horizon line edge to edge. Measured
-  // on STAGE 960 x 460: heroes ~84-90 px tall at y 371-418, foes ~49-52 px at
-  // y 165-182, hero / foe ratio ~1.6, every slot still on the slab.
+  // the BATTLE lens goes FRONT-ON — yaw 0 — so the slab's far edge (z -8) reads
+  // as a straight horizontal line at BOTH corners, pixel-identical left and
+  // right. The slab is 40 tiles wide since v0.8.15-alpha.009 ("Wide Floor",
+  // battle3d.js SLAB.cols), so those corners run off both stage edges at rest
+  // and at the widest sway, i.e. one straight horizon line edge to edge.
+  // D263 ("Front Rank", 2026-12-19 — the user's straight-on rear-facing JRPG
+  // view, Lufia II style; supersedes the "Stage Left" diagonal formation and
+  // retunes D212's numbers): the battle lens sits LOWER and CLOSER to the party
+  // row and opens up a touch — yaw **0**, pitch **23 -> 20**, fov **36 -> 40**,
+  // distance **16 -> 12.5**, target **[0, 0.45, 0] -> [0, 0.5, 1.5]** (the
+  // camera drops from y 6.70 to 4.78 and the target moves 1.5 u toward the
+  // party). Measured on STAGE 960 x 460: the far edge (z -8) still sits in the
+  // upper third at y **148.68**, x -105..1065 (still past both stage edges at
+  // the widest sway); the party row (battle3d.js HERO_SLOTS) stands across the
+  // lower foreground at x **313..647**, feet y **326 (even slots) / 344 (odd)**,
+  // ~93-98 px tall with straight-away backs (facing off-straight 0.26 rad at the
+  // outer slots, 0 at the centre); the foe rank (ENEMY_SLOTS, index 1 = centre)
+  // is centred at x **367 / 480 / 593** (113 px apart — clear of the 96 px
+  // nameplates), feet y 166..174, ~51-53 px tall; the boss (BOSS_SLOT) stands
+  // centre-back at x 480, head y 98.
   var CAMERAS = Object.freeze({
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
-    battleDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 23, fovDeg: 36, distance: 16, target: Object.freeze([0, 0.45, 0]) }),
+    battleDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 20, fovDeg: 40, distance: 12.5, target: Object.freeze([0, 0.5, 1.5]) }),
     worldDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 40, fovDeg: 30, distance: 32, target: Object.freeze([0, 0.4, 0]) })
   });
 

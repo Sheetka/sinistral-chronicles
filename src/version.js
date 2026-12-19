@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 19,
+    patch: 20,
     stage: "alpha",
     build: "001",
-    codename: "Small Motions",
-    tag: "v0.8.19-alpha.001",
-    label: "v0.8.19-alpha.001 (Alpha)"
+    codename: "Front Rank",
+    tag: "v0.8.20-alpha.001",
+    label: "v0.8.20-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

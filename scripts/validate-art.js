@@ -499,10 +499,12 @@ if (RDProj) {
     "projection: isPerspective / focalPx missing (D141)");
   ok(!RDProj.isPerspective(cb) && !RDProj.isPerspective(cw), "projection: the shipped battle / world presets must stay orthographic (D137)");
   // D212 (2026-12-18, "Straight Horizon"): the battle diorama stands straight on
-  // (yaw 0 · pitch 23 · fov 36 · target [0, 0.45, 0]) so the slab's far edge is a
-  // dead-straight horizontal line. D253 (E79 "Breathing Room", 2026-12-19): the
-  // world pitch is 40, the world yaw 0.
-  [["battleDiorama", 0, 23, 36], ["worldDiorama", 0, 40, 30]].forEach(function (row) {
+  // (yaw 0) so the slab's far edge is a dead-straight horizontal line. D263
+  // ("Front Rank", 2026-12-19 — the user's straight-on rear-facing JRPG view):
+  // the battle lens sits lower / closer to the party row — pitch 20 · fov 40 ·
+  // distance 12.5 · target [0, 0.5, 1.5]. D253 (E79 "Breathing Room",
+  // 2026-12-19): the world pitch is 40, the world yaw 0.
+  [["battleDiorama", 0, 20, 40], ["worldDiorama", 0, 40, 30]].forEach(function (row) {
     var name = row[0], cam = RDProj.CAMERAS[name];
     ok(!!cam, "projection: the diorama preset " + name + " is missing (D141)");
     if (!cam) return;

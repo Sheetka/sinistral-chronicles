@@ -16,8 +16,9 @@
   //   1. a 1920 x 920 WebGL canvas (D145: GL_SCALE x the 960 x 460 logical
   //      stage — pixel ratio 1, no antialias) — the slab, the backdrop plate
   //      (D134), the units, the ink outline pass (D122, sampled at 2 device
-  //      px = the shipped 1 logical px ring) — through the locked 3/4 diorama
-  //      lens (D141), now from BEHIND the hero line (yaw -18, D146);
+  //      px = the shipped 1 logical px ring) — through the locked front-on
+  //      diorama lens (D141 · D212 · D263: yaw 0, pitch 20, fov 40 — the view
+  //      from BEHIND the party row, straight at the foe rank);
   //   2. blitted into the game's own 2D canvas (`#battle-canvas`) over the
   //      logical 960 x 460 rect, then the 2D HUD is drawn ON TOP in logical
   //      960 x 460 units: nameplates, HP bars, weaknesses, status pills,
@@ -56,32 +57,44 @@
   // wide; D148: grown 4 tiles forward so the ground runs past the bottom of the
   // frame; v0.8.15-alpha.009 "Wide Floor": 24 -> 40 wide so the far edge runs
   // off BOTH sides of the stage — world x -20..20, z -8..12, centre z +2). The
-  // bottom row unprojects to z 7.02 (inside the slab at every camera sway), so
-  // the near edge is off-screen. The far edge stays z -8: under the D212 front-on
-  // lens it projects to y 148.46 at BOTH corners (x -121..1081 at rest, still
+  // bottom row unprojects to z 7.56 (inside the slab at every camera sway), so
+  // the near edge is off-screen. The far edge stays z -8: under the D263 front-on
+  // lens it projects to y 148.68 at BOTH corners (x -105..1065 at rest, still
   // off-screen at the widest sway) — one dead-straight horizon line edge to edge,
-  // no apron step corner in frame (D213's horizon starts there). The hero line
-  // sits in the near foreground (5 slots, one per party member incl. the
-  // companion monster), the enemy line in the far (5 slots), and a boss takes its
-  // own spot in front of that line. D212 flattens both lines into straight ranks
-  // across the frame, symmetric about x 0.
+  // no apron step corner in frame (D213's horizon starts there).
   // (half-width 12 -> 20 is an EVEN shift, so the world-anchored checker parity
   //  in _buildSlab is unchanged: every pre-existing tile keeps its colour.)
   var SLAB = { cols: 40, rows: 20, thickness: 0.2, top: 0.004, centerZ: 2 };
-  // v0.8.16-alpha.001 "Stage Left" (user, 2026-12-19): the classic JRPG diagonal
-  // is back — the hero rank stands in the BOTTOM-LEFT of the stage and the foe
-  // rank in the TOP-RIGHT, mirroring the 2D fallback's own anchor (battleCanvas
-  // getUnitPosition). The D212 front-on lens (yaw 0) stays, so the ranks read as
-  // two diagonal lines. Hero feet land at stage x 100..300, y 320..412 (first
-  // hero x 100, clear of the top-left hero-card column; last at x 300, clear of
-  // the bottom-centre command dock); the unit frames now live TOP-LEFT.
-  var HERO_SLOTS = [[-7.09, 3.23], [-5.81, 4.03], [-4.67, 4.75], [-3.64, 5.39], [-2.72, 5.97]];
-  // the foe rank: mirrored diagonal in the top-right — stage x 560..824,
-  // y 152..200 (out of the way of the right-hand log column).
-  var ENEMY_SLOTS = [[2.62, -7.59], [4.53, -6.3], [6.26, -5.14], [7.83, -4.09], [9.26, -3.13]];
-  var BOSS_SLOT = [5.64, -6.51];
-  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS)
-  var FOE_FOCUS = [6.1, -5.25];
+  // D263 "Front Rank" (user, 2026-12-19 — the straight-on rear-facing JRPG view,
+  // Lufia II style; supersedes v0.8.16-alpha.008 "Stage Left"'s opposite diagonals):
+  // the party stands in ONE HORIZONTAL ROW across the lower foreground with its
+  // BACKS to the camera, and the foe rank faces the camera, centred in the
+  // mid-upper arena.
+  //
+  //   · hero row — 5 slots left -> right, symmetric about x 0 (dx 1.3 u):
+  //     stage x 313..647, feet y 326 (even slots) / 344 (odd), ~93-98 px tall.
+  //     The z stagger (4.5 front row / 5.05 back row) keeps neighbouring
+  //     silhouettes apart: the melee front row sits nearer the foe, the odd
+  //     slots stand a step further back. facingFor() turns every hero toward
+  //     FOE_FOCUS, i.e. straight away from the lens (0.26 rad off-straight on
+  //     the outer slots, 0 on the centre slot) — backs to the camera.
+  //     x 313..647 clears the left hero-card column (x < ~215) and the right
+  //     command dock (x > ~715) at the D145 desktop frame.
+  var HERO_SLOTS = [[-2.6, 4.5], [-1.3, 5.05], [0, 4.5], [1.3, 5.05], [2.6, 4.5]];
+  //   · foe rank — index 1 is the CENTRE slot ([0, -5.4]): the three-enemy
+  //     encounters (every ENCOUNTERS row) read L · C · R symmetric, stage x
+  //     367 / 480 / 593 at 113 px apart (the compact plate is 96 px wide, so
+  //     nameplates never overlap), and the boss (index 1 of the throne row)
+  //     steps back to BOSS_SLOT between the two flankers. Slots 3 / 4 are the
+  //     far flankers for a 4-5 foe battle. Feet y 166..174 — pulled forward off
+  //     the far horizon seam (y 148.68) with a slight z stagger.
+  var ENEMY_SLOTS = [[-3.3, -4.7], [0, -5.4], [3.3, -4.7], [-6.6, -5.6], [6.6, -5.6]];
+  // the boss: centre-back between the flankers — stage x 480, feet y 158,
+  // head y 98 (the 1.9 u rig reads 60 px tall; clear of the turn strip above).
+  var BOSS_SLOT = [0, -6.6];
+  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS) — dead
+  // centre, so every hero's back is square to the lens
+  var FOE_FOCUS = [0, -5.2];
   // D145: the WebGL canvas + its ink target render at this multiple of the
   // 960 x 460 logical stage (1920 x 920) — a TRUE double-resolution render,
   // not an upscaled blit; the blit maps it onto the logical stage rect.
@@ -203,10 +216,12 @@
     return unit.side === "enemy" ? BODY.enemy : BODY.hero;
   }
 
-  // D145 / D146: the lens stands behind the hero line, so each hero mesh turns to
-  // face the foe line (the rig's forward is +Z; rotation.y = atan2(dx, dz)).
-  // Cutouts always face the camera through the billboard quad (D139) and foes
-  // have no mesh of their own, so both keep facing 0.
+  // D145 / D146 / D263: the lens stands behind the party row, so each hero mesh
+  // turns to face the foe line — with the centred D263 ranks that is straight
+  // away from the camera, backs to the lens (the rig's forward is +Z;
+  // rotation.y = atan2(dx, dz)). Cutouts always face the camera through the
+  // billboard quad (D139) and foes have no mesh of their own, so both keep
+  // facing 0.
   function facingFor(unit) {
     if (!unit || unit.side !== "hero" || unit.isMonster) return 0;
     var s = slotFor(unit);
