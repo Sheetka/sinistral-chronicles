@@ -85,6 +85,7 @@ var coreScripts = [
   "src/render/canvasScale.js",
   "src/ui/victoryReveal.js",
   "src/ui/viewMode.js",
+  "src/ui/audioUI.js",
   "src/ui/commandIcons.js",
   "src/ui/mapUI.js",
   "src/ui/achievementsUI.js",
@@ -3364,9 +3365,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 82,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74: index.html carries 82 <script src> tags (71 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 83, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74: index.html carries 82 <script src> tags + styles.css = 83 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 83,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control: index.html carries 83 <script src> tags (72 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 84, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control: index.html carries 83 <script src> tags + styles.css = 84 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -6646,7 +6647,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 83, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74: ?v= is 83 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 84, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control: ?v= is 84 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js + audioUI.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -9592,6 +9593,114 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       h27.indexOf("src/data/worldBlocks.js") < h27.indexOf("src/engine/worldEngine.js"),
       "G27: index.html loads worldBlocks.js after worldMaps.js and before the engine");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G27: SAVE_SCHEMA stays 4 (E74 adds no save field)");
+  })
+
+  .then(function () {
+    // G28. The top-bar volume control (user request 2026-12-19: "add a volume slider").
+    // RPG.UI.AudioUI: the mute glyph (#btn-sfx-mute) + the range slider (#sfx-volume) beside
+    // the Dev cluster, both writing the RPG.Engine.Sfx volume / enabled the Dev Tools ->
+    // Audio section edits (sinistral.settings.v1 — no new save field, no new key).
+    var AU28 = RPG.UI.AudioUI;
+    assert.ok(AU28 && typeof AU28.init === "function" && typeof AU28.sync === "function",
+      "G28: RPG.UI.AudioUI loads headless (init / sync)");
+    assert.strictEqual(AU28.SLIDER_ID, "sfx-volume", "G28: the top-bar slider id is sfx-volume");
+    assert.strictEqual(AU28.MUTE_ID, "btn-sfx-mute", "G28: the top-bar mute glyph id is btn-sfx-mute");
+    assert.strictEqual(AU28.MUTED_CLASS, "is-muted", "G28: the muted glyph class is is-muted");
+    // the markup: the cluster, the glyph (both paths) + the range slider, before the Dev cluster
+    var h28 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(h28.indexOf('id="sfx-cluster"') !== -1 && h28.indexOf('class="sfx-cluster"') !== -1,
+      "G28: index.html carries the top-bar audio cluster (#sfx-cluster)");
+    assert.ok(h28.indexOf('id="btn-sfx-mute"') !== -1 && h28.indexOf('class="sfx-mute-btn"') !== -1,
+      "G28: index.html carries the mute glyph button (#btn-sfx-mute)");
+    assert.ok(/<input id="sfx-volume" class="sfx-volume-slider" type="range" min="0" max="100" step="5"/.test(h28),
+      "G28: index.html carries the volume range slider (0..100, step 5)");
+    assert.ok(h28.indexOf("sfx-wave") !== -1 && h28.indexOf("sfx-x") !== -1,
+      "G28: the mute glyph carries both the wave and the X path (CSS swaps them on .is-muted)");
+    assert.ok(h28.indexOf('id="world-status-bar"') < h28.indexOf('id="sfx-cluster"') &&
+      h28.indexOf('id="sfx-cluster"') < h28.indexOf("</footer>") &&
+      h28.indexOf('id="sfx-cluster"') > h28.indexOf("</header>"),
+      "G28: the audio cluster sits inside the world status strip (the top bar is at its width limit)");
+    assert.ok(h28.indexOf('<script src="src/ui/audioUI.js?v=') !== -1 &&
+      h28.indexOf('<script src="src/ui/audioUI.js') > h28.indexOf('<script src="src/ui/viewMode.js') &&
+      h28.indexOf('<script src="src/ui/audioUI.js') < h28.indexOf('<script src="src/main.js'),
+      "G28: index.html loads audioUI.js after viewMode.js and before main.js");
+    var m28 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(m28.indexOf("RPG.UI.AudioUI.init()") !== -1, "G28: main.js boots RPG.UI.AudioUI.init()");
+    var css28 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(css28.indexOf(".sfx-cluster {") !== -1 && css28.indexOf(".sfx-mute-btn {") !== -1 &&
+      css28.indexOf(".sfx-volume-slider {") !== -1 && css28.indexOf(".sfx-mute-btn.is-muted .sfx-x") !== -1,
+      "G28: styles.css carries the .sfx-* block (cluster · mute glyph · slider · the muted swap)");
+    var b28 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(b28.indexOf("RPG.UI.AudioUI.sync()") !== -1 && b28.indexOf('id="dev-sfx-volume"') !== -1,
+      "G28: the Dev Tools Audio row calls AudioUI.sync() so the top-bar control follows it");
+    // a headless DOM trace on a fresh sandbox: the slider drives Sfx, the glyph flips mute,
+    // the settings land in the shared sinistral.settings.v1 blob (D67 — no new save field)
+    var sb28 = createSandbox();
+    var store28 = {};
+    sb28.localStorage = {
+      getItem: function (k) { return store28[k] === undefined ? null : store28[k]; },
+      setItem: function (k, v) { store28[k] = String(v); },
+      removeItem: function (k) { delete store28[k]; }
+    };
+    var listeners28 = {};
+    var els28 = {};
+    function el28(id) {
+      var e = {
+        id: id, value: "", textContent: "", attrs: {}, classes: [],
+        setAttribute: function (k, v) { this.attrs[k] = v; },
+        addEventListener: function (ev, fn) {
+          (listeners28[id + ":" + ev] = listeners28[id + ":" + ev] || []).push(fn);
+        }
+      };
+      e.classList = {
+        add: function (c) { if (e.classes.indexOf(c) === -1) e.classes.push(c); },
+        remove: function (c) { var i = e.classes.indexOf(c); if (i >= 0) e.classes.splice(i, 1); }
+      };
+      return e;
+    }
+    ["sfx-volume", "btn-sfx-mute", "dev-sfx-volume", "dev-toggle-sfx"].forEach(function (id) {
+      els28[id] = el28(id);
+    });
+    els28["sfx-volume"].value = "70";
+    sb28.document = { getElementById: function (id) { return els28[id] || null; } };
+    ["src/engine/sfx.js", "src/ui/audioUI.js"].forEach(function (f) { loadScript(sb28, f); });
+    var sfx28 = sb28.RPG.Engine.Sfx, AU28b = sb28.RPG.UI.AudioUI;
+    assert.ok(sfx28 && AU28b, "G28: sfx.js + audioUI.js load headless in the sandbox");
+    assert.strictEqual(AU28b.init(), true, "G28: init() binds the top-bar control once");
+    assert.strictEqual(AU28b.init(), false, "G28: a second init() is a no-op (listeners bound once)");
+    assert.strictEqual(AU28b.volumePct(), 70, "G28: volumePct() reads the Sfx default (0.7 -> 70)");
+    assert.strictEqual(AU28b.isMuted(), false, "G28: a fresh Sfx is not muted");
+    // drag the slider to 35 -> Sfx volume 0.35, persisted; the Dev Tools row follows
+    els28["sfx-volume"].value = "35";
+    (listeners28["sfx-volume:input"] || []).forEach(function (fn) { fn(); });
+    assert.ok(Math.abs(sfx28.getVolume() - 0.35) < 1e-9, "G28: dragging the slider sets Sfx volume (35 % -> 0.35)");
+    assert.strictEqual(JSON.parse(store28["sinistral.settings.v1"]).volume, 0.35,
+      "G28/D67: the volume persists in sinistral.settings.v1");
+    assert.strictEqual(els28["dev-sfx-volume"].value, "35", "G28: the Dev Tools slider follows the top-bar slider");
+    // setVolumePct clamps and sync() pushes the clamped value back
+    assert.strictEqual(AU28b.setVolumePct(250), 1, "G28: setVolumePct clamps > 100 to 1");
+    assert.strictEqual(els28["sfx-volume"].value, "100", "G28: sync() pushes the clamped value back into the slider");
+    AU28b.setVolumePct(60);
+    // the mute glyph
+    (listeners28["btn-sfx-mute:click"] || []).forEach(function (fn) { fn(); });
+    assert.strictEqual(sfx28.isEnabled(), false, "G28: clicking the glyph mutes Sfx");
+    assert.ok(els28["btn-sfx-mute"].classes.indexOf("is-muted") !== -1 &&
+      els28["btn-sfx-mute"].attrs["aria-pressed"] === "true",
+      "G28: the muted glyph carries .is-muted + aria-pressed=true");
+    assert.strictEqual(els28["dev-toggle-sfx"].textContent, "Sound: MUTED",
+      "G28: the Dev Tools sound toggle label follows the glyph");
+    assert.strictEqual(JSON.parse(store28["sinistral.settings.v1"]).enabled, false,
+      "G28/D67: the mute persists in sinistral.settings.v1");
+    (listeners28["btn-sfx-mute:click"] || []).forEach(function (fn) { fn(); });
+    assert.strictEqual(sfx28.isEnabled(), true, "G28: a second click unmutes");
+    assert.strictEqual(els28["btn-sfx-mute"].classes.indexOf("is-muted"), -1, "G28: the glyph drops .is-muted again");
+    assert.strictEqual(els28["dev-toggle-sfx"].textContent, "Sound: ON", "G28: the Dev label reads Sound: ON again");
+    // a mute keeps the volume value (muted is a separate flag)
+    assert.strictEqual(AU28b.volumePct(), 60, "G28: muting never rewrites the volume (still 60 %)");
+    // headless no-DOM: sync is a silent false, no throw
+    assert.strictEqual(AU28.sync(), false, "G28: sync() with no DOM is a silent false (headless)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4,
+      "G28: SAVE_SCHEMA stays 4 (the volume lives in settings, not the save)");
   })
 
   .then(function () {

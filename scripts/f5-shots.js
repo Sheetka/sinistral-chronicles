@@ -51,7 +51,9 @@ var STATES = [
   ["elcidmap", 1280, 860, 4500],
   ["woods", 960, 460, 4500],
   // E74: the Phenomenon Gate at Elcid's northern edge (13-14, 6) + the Watchtower east flank
-  ["northgate", 960, 460, 4500]
+  ["northgate", 960, 460, 4500],
+  // the volume control (mute glyph + slider) on the world status strip — the plain world screen
+  ["volume", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.

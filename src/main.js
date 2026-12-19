@@ -106,6 +106,9 @@
     this._bindAudioUnlock();
     this._bindGatherPill();
     this._bindViewMode();
+    // Volume: the top-bar mute glyph + slider (src/ui/audioUI.js) — binds the Sfx settings
+    // (the same volume / enabled Dev Tools -> Audio edits; sinistral.settings.v1, no save field)
+    if (RPG.UI && RPG.UI.AudioUI && typeof RPG.UI.AudioUI.init === "function") RPG.UI.AudioUI.init();
     this.ui.renderAll();
     this._startLoop();
     this._initPersistence();

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 21,
+    patch: 22,
     stage: "alpha",
     build: "001",
-    codename: "The Nine Blocks",
-    tag: "v0.8.21-alpha.001",
-    label: "v0.8.21-alpha.001 (Alpha)"
+    codename: "The Brass Dial",
+    tag: "v0.8.22-alpha.001",
+    label: "v0.8.22-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

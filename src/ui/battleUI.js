@@ -2344,6 +2344,8 @@
     if (sfxCtl && sfxToggleBtn) {
       sfxToggleBtn.addEventListener("click", function () {
         sfxCtl.setEnabled(!sfxCtl.isEnabled());
+        // keep the top-bar mute glyph / slider in step with the Dev Tools row
+        if (RPG.UI && RPG.UI.AudioUI && typeof RPG.UI.AudioUI.sync === "function") RPG.UI.AudioUI.sync();
         self._renderDevModal();
       });
     }
@@ -2351,6 +2353,7 @@
     if (sfxCtl && sfxVolSlider) {
       sfxVolSlider.addEventListener("input", function () {
         sfxCtl.setVolume(parseInt(sfxVolSlider.value, 10) / 100);
+        if (RPG.UI && RPG.UI.AudioUI && typeof RPG.UI.AudioUI.sync === "function") RPG.UI.AudioUI.sync();
       });
     }
     var sfxTestBtn = document.getElementById("dev-sfx-test");

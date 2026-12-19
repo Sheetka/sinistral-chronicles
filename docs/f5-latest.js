@@ -38,12 +38,18 @@ window.F5_LATEST = {
     elcidmap:    { src: 'f5shots/elcidmap.png',     w: 1280, h: 860 },
     woods:       { src: 'f5shots/woods.png',        w: 960,  h: 460 },
     northgate:   { src: 'f5shots/northgate.png',    w: 960,  h: 460 },
+    volume:      { src: 'f5shots/volume.png',       w: 960,  h: 460 },
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.22-alpha.001', name: 'The Brass Dial', items: [
+      ['vd03', 'World', 'Everything else unchanged: ?v= 84 (83 scripts + styles.css — the new src/ui/audioUI.js), SAVE_SCHEMA stays 4 (the volume lives in sinistral.settings.v1, not the save), no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G28 asserts (the glyph + slider markup, the slider → Sfx volume trace, the mute flip, the settings blob, the Dev Tools sync).'],
+      ['vd02', 'World', 'The <b>speaker glyph</b> beside the slider is the mute toggle: click it and the sound waves turn into an X — click again to unmute. Muting never changes the volume setting, and Dev Tools → Audio shows the same ON / MUTED state.'],
+      ['vd01', 'World', 'A <b>volume slider</b> now sits at the right end of the bottom status strip on the world / village screens (beside the terrain badge line): drag it to set the sound volume in 5 % steps (0–100 %), and the setting is remembered between sessions — it is the same Sfx volume Dev Tools → Audio edits. In battle the Dev Tools slider is still the one.', 'volume']
+    ] },
     { tag: 'v0.8.21-alpha.001', name: 'The Nine Blocks', items: [
       ['nb05', 'World', 'Everything else unchanged: ?v= 83 (82 scripts + styles.css — the new src/data/worldBlocks.js), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G27 asserts (the 3 × 3 block grid, the north ridge socket, the two-step walk to the gate, the Watchtower walls) and the older gate asserts (E3-B · G6 · G13 · G15 · G26 · E23) re-cut to the moved gate.'],
       ['nb04', 'World', 'The 3 × 3 world-block grid is data now: the shipped island is the centre block (<b>The Vestibule</b>), the <b>Ashbound Foundry</b> block sits top-left, and the seam contract sits on the highland pair the gate freed — the north <b>ridge socket</b> <code>vestibule_north</code> (socket types road · river · ridge; its target fills when that north block is authored).'],
