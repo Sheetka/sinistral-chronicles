@@ -2835,7 +2835,7 @@ accepted.
 
 ### 14.4 Monsters (D135)
 
-- **One rigged mesh per species** — **6 species** in `monsters.js` (`wayay` + the five enemies — **D215** corrects the old “7” roster count): `mon_carrion` · `mon_revenant` · `mon_wraith` · `mon_behemoth` · `mon_wayay` · `mon_sovereign` (D216, two Blender batches); clips `idle` · `attack` · `cast` · `hit`; ≤ 2 k tris. Until a mesh lands the
+- **One rigged mesh per species** — **6 species** in `monsters.js` (`wayay` + the five enemies — **D215** corrects the old “7” roster count): `mon_carrion` · `mon_revenant` · `mon_wraith` · `mon_behemoth` · `mon_wayay` · `mon_sovereign` (D216, two Blender batches); clips `idle` · `attack` · `cast` · `hit`; ≤ 2 k tris. The same six meshes stand in the **world / instances** as the roaming-monster actors and the companion (**E76 — spec §14.12**). Until a mesh lands the
   **code-built placeholder** stands in the scene (`src/render3d/monsterPlaceholders.js` — six unique
   shapes: ooze · bone soldier · winged wraith · quadruped brute · floating spirit · crowned boss,
   D215), the shipped PNG cutout stays the last-resort fallback (D129). Spawn order: **hero mesh →
@@ -3112,3 +3112,47 @@ a kit ships as **one building mesh per faction plus prop models** (recommended) 
 (3) Whether the six material slots stay fixed or gain `brass` / `parchment` variants per kit — the palette map
 reads `PROP_TINT_KEYS`, so a new slot needs a token there first. (4) Whether any of this is 2D-paused under
 D121 — no: meshes are the live path, the busts are the paused part.
+
+### 14.12 The roaming monster meshes in the world (E76 — filed 2026-12-19)
+
+**Status: planned (no mesh yet).** The world / instance pass still draws every roaming monster
+and the companion as a flat PNG cutout billboard (`world3dRenderer.js` `_spawnBillboard`, D129);
+this sheet is what the six `mon_*` scripts are authored against (D135 · D216, two batches) and
+what the world renderer spawns once they land — the same **real mesh → D215 placeholder → PNG
+cutout** order battle already uses (`battle3d.js` `_spawnMonster`). The D215 shapes
+(`src/render3d/monsterPlaceholders.js` — `BY_SPECIES` · `SPRITE` · `speciesOf` · `make` ·
+`makeMesh`) already map every sprite key to a species; Part A (placeholders in the world) needs
+no new art and no style sheet.
+
+**Shared conventions (all six — §14.1 / §14.2 apply):** 1 tile = 1.0 u · origin at the feet,
+front = +Z · flat-shaded chunky parts · **flat-shaded slot materials** (no UV textures) named
+`bone` · `blight` · `spectre` · `body` · `dark` · `crown` — the map `MonsterPlaceholders.meshTint()`
+already applies (`bone → bone` · `blight → blight` · `spectre → spectre` · `body → bone` ·
+`dark → night` · `crown → brass`); a blob shadow (D138) is added in code, never baked; clips
+`idle` · `walk` · `attack` · `cast` · `hit` (D128 names — `walk` optional for the roaming glide,
+the world uses `idle`); **≤ 2 k tris** per mesh (world-scale budgets: aim 300–600).
+
+| mesh (D216) | species · display name | batch | silhouette (D215 shape) | world height (`SIZE`) | where it roams |
+|---|---|---|---|---|---|
+| `mon_carrion` | `blighted_carrion` · Severed Husk | 1 | **ooze** — a low sagging heap: stacked blobs sunk into a puddle base, one bone shard poking out; `blight` + `bone` + `dark` | 1.4 u (`monster`) | Whispering Woods (`woods_slime_1`) |
+| `mon_revenant` | `skeletal_revenant` · Unclaimed Frame | 1 | **soldier** — a gaunt upright bone-frame: ribcage slab, thin limb boxes, a ragged shoulder plate; `bone` + `dark` | 1.4 u (`monster`) | Whispering Woods (`woods_goblin_1`) |
+| `mon_wraith` | `blightwing_wraith` · Torn Cherub | 1 | **wraith** — a floating torso with two ragged wing planes, no legs, tail taper; `spectre` + `dark` | 1.4 u (`monster`) | Woods + Sinistral Peak (`woods_drake_1` · `tower_drake_1`) |
+| `mon_behemoth` | `ossuary_behemoth` · Calcified Choir | 2 | **brute** — a wide quadruped/hunch of stacked ossuary slabs, heavy shoulders, short legs; `bone` + `blight` | 1.4 u (`monster`) | Sinistral Peak (`tower_golem_1`) |
+| `mon_wayay` | `wayay` · Wayay | 2 | **spirit** — the floating crescent spirit: core orb, two trailing fins, a halo ring; the `wayay` palette tones already in `monsters.js` (`body` · `bodyHi` · `bodyShade` · `core` · `aura` · `eye`) | 1.05 u (`companion`, the player's side) | the companion — every area |
+| `mon_sovereign` | `hollow_sovereign` · The False Demiurge | 2 | **sovereign** — the tall crowned dread-lord: long cloak block, crown spikes, one raised arm; `dark` + `crown` + `blight` | 2.35 u (`boss`; crimson `BOSS_LIGHT` pool in code) | Sinistral Peak boss (`tower_boss_1`) |
+
+**Per-model checklist (every script, D140):** `scripts/blender/mon_<name>.py` → headless Blender
+5.3 → `assets/models/mon_<name>.glb` → `node scripts/convert-3d-model.js` →
+`assets/models/mon_<name>.js` (lazily injected, D125 — no `?v=` change) · origin at the ground
+contact, scale applied, no cameras / lights / Draco · recalculate normals outside · material slot
+names exactly the six above · clips present under the D128 names · a failed load falls back to the
+D215 placeholder, then the PNG cutout (D129) · a world actor keeps its face from `mon.facing`
+(`_placeActor`), the blob shadow, and the boss keeps its crimson pool.
+
+**Open questions for development.** (1) Whether the roaming glide needs a real `walk` clip on the
+six (recommended: yes for the three batch-1 walkers — the carrion, revenant and wraith slide/step
+across `stepInterval` 0.65–0.72 s — and `idle` only for the others). (2) Whether the placeholder
+Part A ships alone first (recommended — it needs no style sheet, D215 is signed). (3) Whether
+`mon_wayay`'s `companion` size (1.05 u) is also right for the wild Wayay cutout never seen in
+the world (yes — only the companion shows). (4) The 12 planned species (Round 3.2, §5A) reuse
+this sheet's rows when their art lands (E58 F-09) — no new sheet needed.
