@@ -23,3 +23,4 @@
 
 ## F5 checklist rule
 - Prepend build block to top of `builds` in `docs/f5-latest.js` (newest row first, never renumber IDs, never rewrite `docs/f5-checklist.html`).
+- **Picture rules (`docs/f5-rules.js`, user instruction 2026-12-19):** a screenshot rides ONLY the line where the change is visible — never on code-only / schema / `?v=` / "Everything else unchanged" lines, never the same thumbnail twice in one build (the primary visual line keeps it), no generic fallback for a missing shot (leave the picture field out). `node scripts/f5-shots.js --audit` must PASS after editing `docs/f5-latest.js`.

@@ -5,9 +5,15 @@
 //
 //   node scripts/f5-shots.js            # every state
 //   node scripts/f5-shots.js battle     # one (or more: battle party map)
+//   node scripts/f5-shots.js --audit    # check docs/f5-latest.js against the picture rules (docs/f5-rules.js)
 //
-// One real screenshot per screen state into docs/f5shots/<state>.png so every
-// line of the F5 checklist can show the screen it talks about. The game runs
+// One real screenshot per screen state into docs/f5shots/<state>.png — and the
+// picture rules (docs/f5-rules.js, user instruction 2026-12-19) say a screenshot
+// rides ONLY the line where the change is visible: never on code-only / schema /
+// ?v= / "Everything else unchanged" lines, never the same thumbnail twice in a
+// build (the primary visual line keeps it), no generic fallback for a missing
+// shot. `--audit` prints every line that breaks those rules (exit 1 on any).
+// The game runs
 // through the same headless capture as scripts/capture-shot.js (D214): this
 // script writes a temporary copy of index.html with a small driver script
 // injected before </body> (the game never learns about it), drives it to the
@@ -16,11 +22,13 @@
 
 var fs = require("fs");
 var path = require("path");
+var vm = require("vm");
 var shot = require("./capture-shot.js");
 
 var root = path.resolve(__dirname, "..");
 var OUT_DIR = "docs/f5shots";
 var TEMP_NAME = "_f5shot.html";
+var RULES = require(path.join(root, "docs", "f5-rules.js"));
 
 // [key, browser width, browser height, virtual-time budget in ms, (optional) act at virtual ms]
 var STATES = [
@@ -133,7 +141,60 @@ function parseKeys(argv) {
   return want;
 }
 
+// ---- the picture-rules audit (docs/f5-rules.js) -------------------------------
+// Reads docs/f5-latest.js and reports every line that breaks the rules: a
+// non-visual line carrying a screenshot, the same thumbnail twice in a build,
+// or a picture whose shot key has no entry in the shots table (no generic
+// fallback). Exit code 1 on any problem.
+function loadLatest() {
+  var code = fs.readFileSync(path.join(root, "docs", "f5-latest.js"), "utf8");
+  var box = { window: {} };
+  vm.runInNewContext(code, box, { filename: "docs/f5-latest.js" });
+  return box.window.F5_LATEST || null;
+}
+
+function audit(data) {
+  var problems = [];
+  var shots = (data && data.shots) || {};
+  ((data && data.builds) || []).forEach(function (b) {
+    var used = {};
+    (b.items || []).forEach(function (row) {
+      var spec = row[3];
+      if (!spec) return;
+      var label = (b.tag || "?") + " · " + row[0];
+      var id = String(spec);
+      var key = id.split("@")[0];
+      if (!shots[key]) {
+        problems.push(label + ": picture \"" + spec + "\" has no entry in the shots table — leave it null, never fall back to a generic capture (rule 5)");
+      }
+      if (RULES.isNonVisual(row[2])) {
+        problems.push(label + ": non-visual line carries a picture \"" + spec + "\" — remove it (rule 1: code-only / schema / ?v= / everything-else-unchanged)");
+      }
+      if (used[id]) {
+        problems.push(label + ": duplicate thumbnail \"" + spec + "\" — already shown on " + used[id] + " in the same build; keep it on the primary line only (rules 2 / 3)");
+      } else {
+        used[id] = row[0];
+      }
+    });
+  });
+  return problems;
+}
+
 function main(argv) {
+  var args = argv || [];
+  if (args.indexOf("--audit") !== -1) {
+    var data = loadLatest();
+    if (!data) { console.error("[f5-shots] --audit: docs/f5-latest.js did not load"); process.exitCode = 1; return; }
+    var problems = audit(data);
+    if (problems.length) {
+      problems.forEach(function (p) { console.error("[f5-shots] " + p); });
+      console.error("[f5-shots] AUDIT FAILED: " + problems.length + " picture-rule problem(s)");
+      process.exitCode = 1;
+    } else {
+      console.log("[f5-shots] AUDIT PASS — " + data.builds.length + " builds, every picture follows docs/f5-rules.js");
+    }
+    return;
+  }
   var html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   var tempPath = path.join(root, TEMP_NAME);
   var dir = path.join(root, OUT_DIR);
@@ -160,6 +221,6 @@ function main(argv) {
   cleanup();
 }
 
-module.exports = { STATES: STATES, DRIVER: DRIVER, withDriver: withDriver, parseKeys: parseKeys, OUT_DIR: OUT_DIR };
+module.exports = { STATES: STATES, DRIVER: DRIVER, withDriver: withDriver, parseKeys: parseKeys, OUT_DIR: OUT_DIR, audit: audit, loadLatest: loadLatest };
 
 if (require.main === module) main(process.argv.slice(2));

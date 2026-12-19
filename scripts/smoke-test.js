@@ -8497,6 +8497,65 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
 
   .then(function () {
+    // G19. F5 checklist picture rules (user instruction 2026-12-19) — a screenshot
+    // rides ONLY the line where the change is visible (docs/f5-rules.js): no picture
+    // on non-visual lines, no duplicate thumbnail in one build (the primary line
+    // keeps it), no generic fallback for a missing shot. Docs/tooling only.
+    var vm19 = require("vm");
+    var F5R = require(path.join(rootDir, "docs", "f5-rules.js"));
+    var F5S = require(path.join(rootDir, "scripts", "f5-shots.js"));
+    assert.strictEqual(typeof F5R.plan, "function", "G19: docs/f5-rules.js must export plan()");
+    assert.strictEqual(typeof F5R.isNonVisual, "function", "G19: docs/f5-rules.js must export isNonVisual()");
+    var box19 = { window: {} };
+    vm19.runInNewContext(fs.readFileSync(path.join(rootDir, "docs", "f5-latest.js"), "utf8"), box19, { filename: "f5-latest.js" });
+    var D19 = box19.window.F5_LATEST;
+    assert.ok(D19 && D19.builds && D19.builds.length >= 30, "G19: f5-latest.js must load its builds");
+    // the shipped list passes the audit — no non-visual picture, no duplicate thumbnail, every shot exists
+    var probs19 = F5S.audit(D19);
+    assert.strictEqual(probs19.length, 0, "G19: f5-latest.js must pass the picture audit — " + probs19.slice(0, 3).join(" ; "));
+    // the audit really catches the three breaks (proves the effect, not just that the function exists)
+    var bad19 = { shots: { world: { src: "f5shots/world.png", w: 960, h: 460 } }, builds: [{ tag: "t", name: "t", items: [
+      ["t01", "World", "Everything else unchanged: ?v= 1, SAVE_SCHEMA stays 3.", "world"],
+      ["t02", "World", "The bridge is rebuilt.", "world"],
+      ["t03", "World", "The shore got a new rim.", "world"],
+      ["t04", "World", "A hover state opens a new tooltip.", "nope"]
+    ] }] };
+    var bp19 = F5S.audit(bad19);
+    assert.strictEqual(bp19.length, 4, "G19: audit must catch non-visual + duplicate + missing-shot pictures (got " + bp19.length + ")");
+    assert.ok(bp19.some(function (p) { return p.indexOf("t01") !== -1 && p.indexOf("rule 1") !== -1; }), "G19: audit flags the non-visual line (rule 1)");
+    assert.ok(bp19.some(function (p) { return p.indexOf("t03") !== -1 && p.indexOf("duplicate") !== -1; }), "G19: audit flags the duplicate thumbnail (rules 2/3)");
+    assert.ok(bp19.some(function (p) { return p.indexOf("t04") !== -1 && p.indexOf("rule 5") !== -1; }), "G19: audit flags the missing shot (rule 5 — no fallback)");
+    // the per-line plan: skip non-visual, keep the primary only, no fallback
+    var pl19 = F5R.plan(bad19.builds[0], bad19.shots);
+    assert.deepStrictEqual(pl19, [null, "world", null, null], "G19: plan = [null, world, null, null]");
+    // the shipped builds: one thumbnail per view, none on the "everything else unchanged" line
+    function b19(tag) { for (var i = 0; i < D19.builds.length; i++) if (D19.builds[i].tag === tag) return D19.builds[i]; return null; }
+    function picsOf(b) { var p = F5R.plan(b, D19.shots); return b.items.map(function (r, i) { return r[0] + ":" + (p[i] || "-"); }).join(" "); }
+    assert.strictEqual(picsOf(b19("v0.8.15-alpha.009")), "wf03:- wf02:battle wf01:-", "G19: Wide Floor — the battle picture rides the primary line only");
+    assert.strictEqual(picsOf(b19("v0.8.15-alpha.008")), "sl03:battle sl02:- sl01:-", "G19: Stage Left — one battle picture, not three");
+    assert.strictEqual(picsOf(b19("v0.8.15-alpha.010")), "rs03:- rs02:world rs01:woods", "G19: Roaming Shapes — no picture on the regression line");
+    // every build: no thumbnail is shown twice, and no picture sits on a non-visual line
+    D19.builds.forEach(function (b) {
+      var p = F5R.plan(b, D19.shots);
+      var seen = {};
+      p.forEach(function (spec, i) {
+        if (!spec) return;
+        assert.ok(!seen[spec], "G19: " + b.tag + " shows " + spec + " twice");
+        seen[spec] = true;
+        assert.ok(!F5R.isNonVisual(b.items[i][2]), "G19: " + b.tag + " " + b.items[i][0] + " is non-visual but carries a picture");
+      });
+    });
+    // the UI honours the plan (page source + no fallback)
+    var pg19 = fs.readFileSync(path.join(rootDir, "docs", "f5-checklist.html"), "utf8");
+    assert.ok(pg19.indexOf('src="f5-rules.js"') !== -1, "G19: the checklist page must load docs/f5-rules.js");
+    assert.ok(pg19.indexOf("RULES.plan(b, SHOTS)") !== -1 && pg19.indexOf("makeItem(row, plan ? plan[ri] : undefined)") !== -1,
+      "G19: the checklist page must pass the picture plan into makeItem");
+    assert.ok(pg19.indexOf("if (!s) return null;") !== -1, "G19: makeThumb still returns null for a missing shot (no fallback)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G19: SAVE_SCHEMA stays 3 (docs/tooling only)");
+  })
+
+
+  .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA stays 3).");
   })
   .catch(function (err) {

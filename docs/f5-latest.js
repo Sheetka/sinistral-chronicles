@@ -8,6 +8,11 @@
 //            This file's order is the page's "newest first" order (its Order picker can re-sort a block: screen order · A–Z).
 //            items = [[id, screen, text, picture], ...]; ids are stable, never renumber: a tick must survive new lines.
 //            picture = "shot" or "shot@x,y,w,h" (a crop in the picture's own pixels; clicking it opens the full PNG).
+//            PICTURE RULES (docs/f5-rules.js, user instruction 2026-12-19): a picture rides ONLY the line where the
+//            change is visible. Never on code-only / schema / ?v= / "Everything else unchanged" lines. Never the same
+//            thumbnail twice in one build — the primary (first listed) visual line keeps it. A distinct state (hover,
+//            a specific menu, a close-up) needs its own capture, else no picture. No shot entry = no picture (never a
+//            generic fallback). `node scripts/f5-shots.js --audit` checks this file against the rules.
 //
 // HOW TO ADD A BUILD'S CHECKS: add a NEW build section at the TOP of `builds` in THIS file (its tag + codename, then the rows — newest row first).
 // A line added later to a build goes at the TOP of that build's `items`; ids stay as they are, never renumber.
@@ -39,54 +44,54 @@ window.F5_LATEST = {
   },
   builds: [
     { tag: 'v0.8.15-alpha.010', name: 'Roaming Shapes', items: [
-      ['rs03', 'World', 'Regression: the Wayay companion still bobs beside the party with its blue pool, the boss (Sinistral Peak) keeps its crimson pool, and a species without a placeholder still falls back to the PNG cutout. ?v= 75, SAVE_SCHEMA stays 3, no new achievement.', 'woods'],
+      ['rs03', 'World', 'Regression: the Wayay companion still bobs beside the party with its blue pool, the boss (Sinistral Peak) keeps its crimson pool, and a species without a placeholder still falls back to the PNG cutout. ?v= 75, SAVE_SCHEMA stays 3, no new achievement.'],
       ['rs02', 'World', 'The <b>companion Wayay</b> is a floating spirit shape (no longer a flat back-view PNG) and the <b>Sinistral Peak boss</b> is the tall crowned figure — still with its crimson ground pool.', 'world'],
       ['rs01', 'World', 'The <b>roaming monsters in Whispering Woods / Sinistral Peak</b> are now 3D placeholder shapes — Severed Husk = green ooze, Unclaimed Frames = bone soldier, Torn Cherub = winged wraith, Calcified Choir = quadruped brute — lit, blob-shadowed and turning to face the way they walk, instead of flat PNG cutouts.', 'woods']
     ] },
     { tag: 'v0.8.15-alpha.009', name: 'Wide Floor', items: [
-      ['wf03', 'Battle', 'Everything else unchanged: ?v= 75 (74 scripts + styles.css), SAVE_SCHEMA stays 3, no new achievement; smoke PASS with the Wide Floor asserts (far edge past both stage edges at rest + sway, wall foot below the floor line, no apron bands).', 'battle'],
+      ['wf03', 'Battle', 'Everything else unchanged: ?v= 75 (74 scripts + styles.css), SAVE_SCHEMA stays 3, no new achievement; smoke PASS with the Wide Floor asserts (far edge past both stage edges at rest + sway, wall foot below the floor line, no apron bands).'],
       ['wf02', 'Battle', 'The horizon is now <b>one straight line</b>: the arena backdrop picture comes all the way down to the far edge of the checker floor — the stepped haze bands (D213 4-band apron) are parked, so no extra horizontal seams sit between the picture and the floor.', 'battle'],
-      ['wf01', 'Battle', 'The battle floor runs <b>off both sides of the screen</b>: the checker slab is 40 tiles wide (was 24), so its far edge spans the full stage width and the stepped apron corners at the far-left / far-right are gone — no visible slab side edges.', 'battle']
+      ['wf01', 'Battle', 'The battle floor runs <b>off both sides of the screen</b>: the checker slab is 40 tiles wide (was 24), so its far edge spans the full stage width and the stepped apron corners at the far-left / far-right are gone — no visible slab side edges.']
     ] },
     { tag: 'v0.8.15-alpha.008', name: 'Stage Left', items: [
       ['sl03', 'Battle', 'The command panel is two rows of smaller buttons (Attack · Magic · ★ CATCH / Defend · IP Skill · FLEE) and <b>Field-Kit</b> now sits as a small chip on the command title row (e.g. <b>Kael — Choose Command [Field-Kit 6]</b>); key 6 still opens the Field-Kit menu.', 'battle'],
-      ['sl02', 'Battle', 'The hero unit frames (#party-strip) now sit in the <b>top-left</b> under the turn-order strip, and a two-row action dock sits bottom-centre — no cards left at the bottom-left.', 'battle'],
-      ['sl01', 'Battle', 'The heroes stand in the <b>bottom-left</b> of the battle field (all 4 heroes + the companion visible), the enemies stand in the <b>top-right</b> — a classic diagonal formation under the same front-on lens. Bosses stand in the enemy line at the top-right.', 'battle']
+      ['sl02', 'Battle', 'The hero unit frames (#party-strip) now sit in the <b>top-left</b> under the turn-order strip, and a two-row action dock sits bottom-centre — no cards left at the bottom-left.'],
+      ['sl01', 'Battle', 'The heroes stand in the <b>bottom-left</b> of the battle field (all 4 heroes + the companion visible), the enemies stand in the <b>top-right</b> — a classic diagonal formation under the same front-on lens. Bosses stand in the enemy line at the top-right.']
     ] },
     { tag: 'v0.8.15-alpha.007', name: 'Old Places', items: [
-      ['on02', 'Modals', 'Lore, item and life-skill text names <b>Whispering Woods</b> / <b>Sinistral Peak</b> / <b>Highland Pass</b> again; the rest of the E51 rename stays (world Malkuth, The Vestibule, Sera of the Scales, the monster names, Marks of Malkuth). ?v= 75, SAVE_SCHEMA stays 3; smoke G14 re-asserts the reverted names.', 'world'],
+      ['on02', 'Modals', 'Lore, item and life-skill text names <b>Whispering Woods</b> / <b>Sinistral Peak</b> / <b>Highland Pass</b> again; the rest of the E51 rename stays (world Malkuth, The Vestibule, Sera of the Scales, the monster names, Marks of Malkuth). ?v= 75, SAVE_SCHEMA stays 3; smoke G14 re-asserts the reverted names.'],
       ['on01', 'World', 'The three landmark name plates read their old names again — <b>Whispering Woods</b> (was Selva Oscura), <b>Sinistral Peak</b> (was Babel\'s Spine) and the highland wild zone <b>Highland Pass (Wild)</b>; the Map modal exits, the instance title cards and the Dev Tools jump buttons follow.', 'world']
     ] },
     { tag: 'v0.8.15-alpha.006', name: 'Earned Clarity', items: [
-      ['ec05', 'Modals', 'Open Dev Tools (F2) → Engine tab: <b>RPG.Engine.Bestiary</b> exists with <code>recordHit</code> / <code>reveal</code> / <code>listLabel</code> / <code>plateMarks</code>; <code>partyState.bestiary</code> fills in as you fight (Wayay\'s passive scan learns one weakness per enemy species at battle start, the rest comes from hitting or Examine).', 'dev'],
+      ['ec05', 'Modals', 'Open Dev Tools (F2) → Engine tab: <b>RPG.Engine.Bestiary</b> exists with <code>recordHit</code> / <code>reveal</code> / <code>listLabel</code> / <code>plateMarks</code>; <code>partyState.bestiary</code> fills in as you fight (Wayay\'s passive scan learns one weakness per enemy species at battle start, the rest comes from hitting or Examine).'],
       ['ec04', 'Battle', 'The turn strip shows a <b>R+1</b> pill between this round\'s queue and next round\'s preview, and a small brass chevron floats above the hero whose command you are choosing; the hero card subtitle reads <b>Lv 1 · Flame Brand</b> (the equipped weapon, not Vanguard) and status badges show turns (<b>PSN 2</b>, <b>ATK+ 3</b>).', 'battle'],
-      ['ec03', 'Battle', 'Enemy plates show tiny <b>W</b> (orange) / <b>R</b> (slate) marks under the HP bar only for affinities you have earned — hit a foe with its weakness to add W, resist one of its resistances to add R, right-click it (Examine) to reveal them all.', 'battle'],
-      ['ec02', 'Battle', 'Right-click (or long-press) a <b>hero card</b> in the party strip: its info card opens with its spells + gear IP skills, and the combat footer carries the <b>[RMB: Inspect]</b> hint. Right-click an enemy: its Monster Info card reads <b>???</b> for unearned weaknesses and the real short labels after Examine; the Bestiary (N) carries the same Weak-to line.', 'battle'],
-      ['ec01', 'Top bar', 'Everything else unchanged: ?v= 75 (74 scripts + styles.css), SAVE_SCHEMA stays 3, 35 Marks of Malkuth (two new: Field Notes, Sharp Eye); smoke PASS with the new G16 asserts.', 'world']
+      ['ec03', 'Battle', 'Enemy plates show tiny <b>W</b> (orange) / <b>R</b> (slate) marks under the HP bar only for affinities you have earned — hit a foe with its weakness to add W, resist one of its resistances to add R, right-click it (Examine) to reveal them all.'],
+      ['ec02', 'Battle', 'Right-click (or long-press) a <b>hero card</b> in the party strip: its info card opens with its spells + gear IP skills, and the combat footer carries the <b>[RMB: Inspect]</b> hint. Right-click an enemy: its Monster Info card reads <b>???</b> for unearned weaknesses and the real short labels after Examine; the Bestiary (N) carries the same Weak-to line.'],
+      ['ec01', 'Top bar', 'Everything else unchanged: ?v= 75 (74 scripts + styles.css), SAVE_SCHEMA stays 3, 35 Marks of Malkuth (two new: Field Notes, Sharp Eye); smoke PASS with the new G16 asserts.']
     ] },
     { tag: 'v0.8.15-alpha.005', name: 'Names of Malkuth', items: [
-      ['mk01', 'Top bar', 'Everything else unchanged: this is a text-only display rename pass (E51 / D249) — no internal id or save key moved, ?v= 74 (73 scripts + styles.css), SAVE_SCHEMA stays 3, no new achievement; smoke PASS with the new G14 asserts.', 'world'],
+      ['mk01', 'Top bar', 'Everything else unchanged: this is a text-only display rename pass (E51 / D249) — no internal id or save key moved, ?v= 74 (73 scripts + styles.css), SAVE_SCHEMA stays 3, no new achievement; smoke PASS with the new G14 asserts.'],
       ['mk02', 'World', 'The top-bar location pill reads <b>The Vestibule</b> and the world is <b>Malkuth</b>; the landmark name plates read <b>Elcid Village</b>, <b>Selva Oscura</b> and <b>Babel\'s Spine</b>; the rocky highland wild zone reads <b>Purgatory Ridge (Wild)</b>.', 'world'],
       ['mk03', 'Battle', 'Enemy plates carry the new monster names — <b>Severed Husk</b>, <b>Unclaimed Frame</b>, <b>Torn Cherub</b>, <b>Calcified Choir</b> and the boss <b>The False Demiurge</b> (also the floor-10 Phenomena boss); Wayay is unchanged.', 'battle'],
       ['mk04', 'Modals', 'The T window heading and its top-bar tip read <b>Marks of Malkuth</b>; the Elcid vendor / merchant NPC read <b>Sera of the Scales</b>; the trophy formerly Alefia Explorer reads <b>Malkuth Explorer</b>; the lore, life-skill, item and campfire text uses the new place names (The Vestibule · Selva Oscura · Babel\'s Spine · Purgatory Ridge · Sheol (The Ninefold Pit)).', 'trophies'],
-      ['mk05', 'Modals', 'Faction-specific world names (locked 2026-12-17): the Ashbound Foundry says <b>Malkuth</b>, the Covenant Choir says <b>Keteris</b>, the Lantern Wardens / Wildgrove say <b>Olam</b> — open Dev Tools (F2) → Engine tab: <code>RPG.Data.getWorldName(factionId)</code> and <code>RPG.Data.WORLD_NAMES</code> exist.', 'dev']
+      ['mk05', 'Modals', 'Faction-specific world names (locked 2026-12-17): the Ashbound Foundry says <b>Malkuth</b>, the Covenant Choir says <b>Keteris</b>, the Lantern Wardens / Wildgrove say <b>Olam</b> — open Dev Tools (F2) → Engine tab: <code>RPG.Data.getWorldName(factionId)</code> and <code>RPG.Data.WORLD_NAMES</code> exist.']
     ] },
     { tag: 'v0.8.15-alpha.004', name: 'Outward Pressure', items: [
-      ['op01', 'Top bar', 'Everything else unchanged: no map glyph moved (Phenomenon Gate still at the north edge (13,0), Elcid portal (13,9), spawn (13,8)), ?v= 74 (73 scripts + styles.css), SAVE_SCHEMA stays 3; smoke PASS with the G13 / G13b asserts.', 'world'],
+      ['op01', 'Top bar', 'Everything else unchanged: no map glyph moved (Phenomenon Gate still at the north edge (13,0), Elcid portal (13,9), spawn (13,8)), ?v= 74 (73 scripts + styles.css), SAVE_SCHEMA stays 3; smoke PASS with the G13 / G13b asserts.'],
       ['op02', 'World', 'The open plains outside Elcid are dangerous now: stepping onto plain grass can roll a wild encounter (0.12 per step). The dirt roads, the stone bridge and the portal tiles stay safe.', 'world'],
       ['op03', 'World', 'Walk 4+ tiles out from Elcid into the plains / grass and a wild encounter rolls: the enemy plate shows its <b>Lv n</b> raised by the distance bonus (+1 level at 4 tiles, +2 at 8, up to +6), its HP / stats are a little higher and the exp row is larger.', 'battle'],
-      ['op04', 'Modals', 'Open Dev Tools (F2) → Engine tab: <b>RPG.Engine.EncounterScaling</b> exists with <code>levelBonus(tx, ty)</code> (+1 per 4 tiles from Elcid (13, 9), capped at +6), <code>statScale</code> (1.36 at +6) and <code>expScale</code> (1.48 at +6).', 'dev']
+      ['op04', 'Modals', 'Open Dev Tools (F2) → Engine tab: <b>RPG.Engine.EncounterScaling</b> exists with <code>levelBonus(tx, ty)</code> (+1 per 4 tiles from Elcid (13, 9), capped at +6), <code>statScale</code> (1.36 at +6) and <code>expScale</code> (1.48 at +6).']
     ] },
     { tag: 'v0.8.15-alpha.003', name: 'Conviction Ladders', items: [
       ['ze01', 'Modals', "Two new Trophies of Alefia: <b>Zealot's Mark</b> (reach Tier 3 in any faction conviction: Wardens / Foundry / Choir / Wildgrove) and <b>Equilibrium</b> (all four faction meters at the same tier, Tier 1 or higher).", 'trophies'],
-      ['ze02', 'Modals', 'New <code>valueFor</code> stat keys <code>factionTierMax</code> / <code>factionTiersEqual</code> read <code>meta.factionWeight</code>: max tier across the four meters (Zealot\'s Mark target 3) and 1 only when all four share a tier above Tier 0 (Equilibrium target 1).', 'trophies'],
-      ['ze03', 'Top bar', 'Everything else unchanged: 33 total goals (31 + Zealot\'s Mark + Equilibrium), ?v= 73 (72 scripts + styles.css), SAVE_SCHEMA stays 3; smoke PASS with the new valueFor/collect asserts.', 'world']
+      ['ze02', 'Modals', 'New <code>valueFor</code> stat keys <code>factionTierMax</code> / <code>factionTiersEqual</code> read <code>meta.factionWeight</code>: max tier across the four meters (Zealot\'s Mark target 3) and 1 only when all four share a tier above Tier 0 (Equilibrium target 1).'],
+      ['ze03', 'Top bar', 'Everything else unchanged: 33 total goals (31 + Zealot\'s Mark + Equilibrium), ?v= 73 (72 scripts + styles.css), SAVE_SCHEMA stays 3; smoke PASS with the new valueFor/collect asserts.']
     ] },
     { tag: 'v0.8.15-alpha.001', name: 'Ideological Weight', items: [
-      ['iw02', 'Modals', 'Open Dev Tools (F2) → Engine tab: <b>RPG.Engine.FactionWeight</b> exists with <code>adjustWeight</code>, <code>getTier</code>, <code>getAllTiers</code>, <code>normalize</code>. Four independent 0–100 meters (Wardens / Foundry / Choir / Wildgrove) start at <b>0</b> with Tier thresholds at <b>10 / 25 / 50</b>.', 'dev@350,52,580,200'],
-      ['iw03', 'Modals', 'Old saves load with defensive zeros for <code>meta.factionWeight</code> — no save reset (SAVE_SCHEMA stays 3).', 'party@250,50,780,110'],
-      ['iw04', 'Top bar', 'The Layer 2 <code>factionUI.js</code> script tag is removed from <code>index.html</code> (Patrick Review gated). All 73 <code>?v=</code> cache-busters match <b>v0.8.15-alpha.001</b> (72 scripts + <code>styles.css</code>).', 'world@800,0,160,42'],
-      ['iw05', 'Modals', 'Everything else should look unchanged: the world, battle, UI, and your existing saves.', 'world']
+      ['iw02', 'Modals', 'Open Dev Tools (F2) → Engine tab: <b>RPG.Engine.FactionWeight</b> exists with <code>adjustWeight</code>, <code>getTier</code>, <code>getAllTiers</code>, <code>normalize</code>. Four independent 0–100 meters (Wardens / Foundry / Choir / Wildgrove) start at <b>0</b> with Tier thresholds at <b>10 / 25 / 50</b>.'],
+      ['iw03', 'Modals', 'Old saves load with defensive zeros for <code>meta.factionWeight</code> — no save reset (SAVE_SCHEMA stays 3).'],
+      ['iw04', 'Top bar', 'The Layer 2 <code>factionUI.js</code> script tag is removed from <code>index.html</code> (Patrick Review gated). All 73 <code>?v=</code> cache-busters match <b>v0.8.15-alpha.001</b> (72 scripts + <code>styles.css</code>).'],
+      ['iw05', 'Modals', 'Everything else should look unchanged: the world, battle, UI, and your existing saves.']
     ] },
     { tag: 'v0.8.14-alpha.006', name: 'Clear Sight', items: [
 
@@ -94,31 +99,31 @@ window.F5_LATEST = {
       ['cl03', 'World', 'The three landmark doorways — Elcid Village, Whispering Woods, Sinistral Peak — stand crisp out of the distance haze (they no longer wash out).', 'world@100,40,760,372'],
       ['cl04', 'World', 'The shoreline foam is a muted cool grey-blue instead of bright white, and the white speckle dots over deep water (and on the road south of the bridge) are gone.', 'elcid'],
       ['cl05', 'World', 'The west bridge is clean: the 2 × 2 stone bridge keeps only its outer rails and four corner posts — no rails or posts through the middle of the crossing.', 'woods'],
-      ['cl06', 'World', 'The east causeway keeps one rail pair along its sides with posts only at the two ends (no repeated posts every tile).', 'woods'],
-      ['cl07', 'World', 'The sea beyond the island is unchanged (same pale horizon band — far fogged land is meant to read a shade darker than the water).', 'world@100,40,760,372'],
+      ['cl06', 'World', 'The east causeway keeps one rail pair along its sides with posts only at the two ends (no repeated posts every tile).'],
+      ['cl07', 'World', 'The sea beyond the island is unchanged (same pale horizon band — far fogged land is meant to read a shade darker than the water).'],
       ['cl08', 'Style sheet', 'Open <a href="samples/e69-patch2-sample.html" target="_blank" rel="noopener">samples/e69-patch2-sample.html</a> — the sign-off sheet the tune came from (four bands: the northern fog, the water rim, the bridge, the old → new constants table).'],
-      ['cl09', 'World', 'Everything else should look unchanged: the water depth tint, the ripple, the terrain steps, the lighting, the landmarks’ shapes, and your saves (no save reset).', 'world']
+      ['cl09', 'World', 'Everything else should look unchanged: the water depth tint, the ripple, the terrain steps, the lighting, the landmarks’ shapes, and your saves (no save reset).']
     ] },
 
     { tag: 'v0.8.14-alpha.005', name: 'Shoreline', items: [
 
       ['sh02', 'Battle', 'Enemy name plates now show a small <b>Lv 3</b> chip just left of the name (e.g. “Lv 3  Skeletal Revenant”): grey when the foe is at or below your party’s average level, amber when it is one level higher, red when two or more higher.', 'battle@200,150,1040,150'],
-      ['sh03', 'Battle', 'Right-click (or long-press) a monster → the Monster Info window’s <b>Lv</b> number wears the same colour.', 'battle'],
+      ['sh03', 'Battle', 'Right-click (or long-press) a monster → the Monster Info window’s <b>Lv</b> number wears the same colour.'],
       ['sh04', 'World', 'Elcid Village: the two fishing spots now sit IN the river — a ripple on water, not on the grass. Stand on the bank beside it (the tile to the left of the ripple) and press E / tap the ripple to fish.', 'elcid'],
       ['sh05', 'World', 'The fishing spots beside the Whispering Woods bridge ride the water the same way (water under the ripple, no green square).', 'woods'],
       ['sh06', 'Modals', 'Map (M) in Elcid Village: the fishing spots show as blue river cells with the green node dot on top — no longer as land squares.', 'elcidmap'],
-      ['sh07', 'World', 'Everything else should look unchanged: the other resources, the buildings, the river, the fishing start / yield timings and your existing saves (no save reset).', 'elcid@160,60,640,340']
+      ['sh07', 'World', 'Everything else should look unchanged: the other resources, the buildings, the river, the fishing start / yield timings and your existing saves (no save reset).']
     ] },
 
     { tag: 'v0.8.14-alpha.004', name: 'Rough Forms', items: [
       ['s05', 'Style sheet', 'Open <a href="samples/d215-placeholder-sample.html" target="_blank" rel="noopener">samples/d215-placeholder-sample.html</a> → every placeholder in the real battle and world views, each beside the shipped picture it replaces — sign this sheet off if the shapes and colours read right.'],
 
       ['w16', 'World', 'The oak tree in Elcid Village is now a small choppable tree: cooler teal-green leaves, a warmer brown trunk, and a pale axe-cut notch on one side of the trunk.', 'world'],
-      ['w17', 'World', 'The copper vein is a grey rock lump with copper-brown facets; the crystal vein is a dark rock with a cluster of cold teal crystal spikes.', 'world'],
-      ['w18', 'World', 'The fishing spot is a set of flat ripple rings on the water (no dark shadow under it); a chest is a banded wooden box — lid flat when closed, hinged open when already looted.', 'world'],
-      ['w19', 'World', 'Everywhere else on the overworld looks exactly as before: the regular forest trees, the three landmarks, the bridges, the fog and the lighting are unchanged.', 'world@100,40,760,372'],
+      ['w17', 'World', 'The copper vein is a grey rock lump with copper-brown facets; the crystal vein is a dark rock with a cluster of cold teal crystal spikes.'],
+      ['w18', 'World', 'The fishing spot is a set of flat ripple rings on the water (no dark shadow under it); a chest is a banded wooden box — lid flat when closed, hinged open when already looted.'],
+      ['w19', 'World', 'Everywhere else on the overworld looks exactly as before: the regular forest trees, the three landmarks, the bridges, the fog and the lighting are unchanged.'],
       ['b03', 'Battle', 'Monsters are no longer flat pictures: the Blighted Carrion is a squat green ooze, the Skeletal Revenant a pale bone soldier with a blade, the Blightwing Wraith a hovering hooded wraith with spread wings.', 'battle'],
-      ['b04', 'Battle', 'The Ossuary Behemoth is a hunched bone quadruped with horns and green growths; the Hollow Sovereign is a tall robed figure with a brass crown; Wayay (your companion in the fifth slot) is a small hovering blue spirit with a ring.', 'battle'],
+      ['b04', 'Battle', 'The Ossuary Behemoth is a hunched bone quadruped with horns and green growths; the Hollow Sovereign is a tall robed figure with a brass crown; Wayay (your companion in the fifth slot) is a small hovering blue spirit with a ring.'],
       ['b05', 'Battle', 'Names, health bars, target rings and shadows sit where they did before, and the heroes, slab, backdrop and lighting are unchanged.', 'battle@200,150,1040,150'],
     ] },
     { tag: 'docs sync', name: 'Paperwork only — Gemini handoff filed (no bump)', items: [
@@ -130,10 +135,10 @@ window.F5_LATEST = {
     ] },
     { tag: 'dev tools', name: 'World Look helpers (dev-only, no bump)', items: [
       ['m15', 'Modals', 'Dev Tools (Dev button, <code>`</code> or F2) has a new <b>World Look (F5 checks)</b> section at the top; on a desktop screen the panel now docks to the right edge so the world stage stays visible while you tune.', 'dev@350,52,580,200'],
-      ['m16', 'Modals', 'The four camera snap buttons: Locked default · West bridge (2x2) · East causeway · Northern ridges — click one and the world lens parks on that spot; Locked default makes it follow your hero again.', 'dev@350,52,580,200'],
+      ['m16', 'Modals', 'The four camera snap buttons: Locked default · West bridge (2x2) · East causeway · Northern ridges — click one and the world lens parks on that spot; Locked default makes it follow your hero again.'],
       ['m17', 'Modals', 'The <b>Fog</b> · <b>Foam / dither</b> · <b>Terrain steps</b> toggles switch the look off and back on in one click: fog off → no haze bands; foam / dither off → no foam rim; terrain steps off → the flat map (the style sheet’s steps:false).', 'world@100,40,760,372'],
-      ['m18', 'Modals', 'The sliders (4 fog band edges · 4 fog band amounts · fog edge dither · foam dither · shadow bias) change the picture live while you drag; <b>Copy JSON</b> copies the tuned values (paste them in chat); <b>Reset look</b> returns to the shipped look.', 'dev@350,52,580,200'],
-      ['m19', 'Modals', 'Bookmarkable links work on load: <code>index.html?cam=westbridge&amp;fog=off&amp;steps=false</code> (also <code>?foam=off</code> · <code>?stamp=1</code> · <code>?fogEdges=24,28.5,32.5,36.5</code> · <code>?fogAmt=0.3,0.5,0.66,0.8</code> · <code>?fogDither=2.5</code> · <code>?foamDither=0.05</code> · <code>?shadowBias=-0.0008</code>) — open them in several tabs and F5 them together.', 'world@100,40,760,372'],
+      ['m18', 'Modals', 'The sliders (4 fog band edges · 4 fog band amounts · fog edge dither · foam dither · shadow bias) change the picture live while you drag; <b>Copy JSON</b> copies the tuned values (paste them in chat); <b>Reset look</b> returns to the shipped look.'],
+      ['m19', 'Modals', 'Bookmarkable links work on load: <code>index.html?cam=westbridge&amp;fog=off&amp;steps=false</code> (also <code>?foam=off</code> · <code>?stamp=1</code> · <code>?fogEdges=24,28.5,32.5,36.5</code> · <code>?fogAmt=0.3,0.5,0.66,0.8</code> · <code>?fogDither=2.5</code> · <code>?foamDither=0.05</code> · <code>?shadowBias=-0.0008</code>) — open them in several tabs and F5 them together.'],
       ['m20', 'Modals', 'With the Dev Tools panel open on the world screen a thin dark line sits bottom-left over the stage: <code>cam · fog · foamDither · steps · bias · tris · calls</code> (counters refresh about 4 times a second); it stays hidden on a normal boot.', 'world@0,410,520,50']
     ] },
     { tag: 'v0.8.14-alpha.003', name: 'The Carved Word', items: [
@@ -149,7 +154,7 @@ window.F5_LATEST = {
     ] },
     { tag: 'v0.8.14-alpha.002', name: 'Gothic Inscriptions', items: [
       ['tb05', 'Top bar', 'Hover Bag / Party / Monsters / Disciplines / Map / Marks / Dev → the tooltip is gothic serif, parchment gold with a dark ink shadow, no grey browser box.', 'tooltip@90,0,220,80'],
-      ['tb06', 'Top bar', 'The tooltip sits just under the button and stays in the window (flips above near the bottom edge, slides inward at the sides); mouse away or click → gone at once; no native browser tooltip anywhere.', 'tooltip@90,0,220,80'],
+      ['tb06', 'Top bar', 'The tooltip sits just under the button and stays in the window (flips above near the bottom edge, slides inward at the sides); mouse away or click → gone at once; no native browser tooltip anywhere.'],
       ['tb07', 'Top bar', 'The “…” gathering pill and the run HUD Escape button use the same gothic tooltip.', 'run@10,40,260,140'],
       ['m03', 'Modals', 'Party modal → hover the ★ Leader badge and ★ Make Leader → the same gothic tooltip, no box.', 'party@360,150,160,90'],
       ['m04', 'Modals', 'Monsters modal → Active Companion → hover the three stance buttons → the same gothic tooltip (the stance description in spaced capitals).', 'monsters@226,420,270,64'],
@@ -161,8 +166,8 @@ window.F5_LATEST = {
       ['w04', 'World', 'Every stone bridge span (the east causeway out of the tall grass and the crossings on the south land) is a carved stone slab bridge with a low rail, sitting on the water.', 'world@380,300,260,130'],
       ['w05', 'World', 'Shadows across the overworld are cooler and a touch bluer; the battle screen keeps its own lighting.', 'world@130,50,700,360'],
       ['w06', 'World', 'Far land and water fade into a soft blue-grey haze in a few soft bands, lifting slightly with height — no hard cut.', 'world@100,40,760,372'],
-      ['w07', 'World', 'A faint cool-shadow / warm-highlight grade over the picture: dark areas lean blue, the brightest bits lean parchment; no visible film grain.', 'world@100,40,760,372'],
-      ['w08', 'World', 'Walk a few seconds and stop → the ground and tree edges no longer shimmer / crawl; the picture sits still.', 'world@100,40,760,372'],
+      ['w07', 'World', 'A faint cool-shadow / warm-highlight grade over the picture: dark areas lean blue, the brightest bits lean parchment; no visible film grain.'],
+      ['w08', 'World', 'Walk a few seconds and stop → the ground and tree edges no longer shimmer / crawl; the picture sits still.'],
       ['w09', 'World', 'Walk onto each landmark → it still opens its area as before (Elcid Village castle, Whispering Woods grove, Sinistral Peak mouth, the Phenomenon Gate ring).', 'world@150,50,640,340'],
       ['w10', 'World', 'Tall grass and roads trigger the same things as before; the camera is the same lens (nothing zoomed or turned).', 'world@470,170,330,150'],
       ['s01', 'Style sheet', 'Open <a href="samples/e69-world-polish.html" target="_blank" rel="noopener">samples/e69-world-polish.html</a> → the before / after bands at 1× and ×3 (water, apron, bridges, haze bands, grade, camera snap).', 'sheetE69@60,320,1040,700']
@@ -235,7 +240,7 @@ window.F5_LATEST = {
       ['b11', 'Battle', 'Win a battle → the <b>First Blood</b> banner + log line + the jingle play, and the Trophies button gets flagged.', 'trophies@350,130,578,110'],
       ['m12', 'Modals', 'The Trophies window: 16 rows with progress bars; the secret rows read <b>???</b> + <i>Progress hidden</i>.', 'trophies@350,130,578,330'],
       ['m13', 'Modals', 'Visit a new area / open a chest / buy gear at Maren → the matching row climbs and unlocks on the spot.', 'trophies@355,150,575,90'],
-      ['m14', 'Modals', 'The Trophies list survives a reload; an old save wipes once (SAVE_SCHEMA 3).', 'trophies@350,52,578,140']
+      ['m14', 'Modals', 'The Trophies list survives a reload; an old save wipes once (SAVE_SCHEMA 3).']
     ] },
     { tag: 'v0.7.16-alpha.001', name: 'Painted Diorama', items: [
       ['b12', 'Battle', 'Over file:// the monster / Wayay cutouts and the 3 battle backdrops draw (not blank).', 'battle@600,230,440,150'],

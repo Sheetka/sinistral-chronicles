@@ -1,6 +1,7 @@
 # Session State — AFK run 2026-12-19
 
 ## Latest shipped (this session)
+- **F5 checklist picture rules (2026-12-19, docs/tooling only, no bump):** new `docs/f5-rules.js` (non-visual skip, no duplicate thumbnail per build, primary line keeps it, no generic fallback), `docs/f5-checklist.html` renders from `plan(b, shots)`, `docs/f5-latest.js` cleaned, `node scripts/f5-shots.js --audit` PASS, smoke **G19**.
 - **E76 Part C band-8 style sheet — built 2026-12-19 (docs/tooling only, no bump, awaiting sign-off):** `docs/samples/e35-world-style-sample.html` band 8 — the six monster placeholders beside the shipped PNG cutouts at the locked world camera (`?only=8`); `src/render3d/monsterPlaceholders.js` loaded in the page; validate-art asserts it. Nothing wired for Part B.
 - **E76 Part A "The Roaming Shapes" → `v0.8.15-alpha.010` "Roaming Shapes"** (2026-12-19, autopilot, smoke PASS incl. new block **G18**, not yet `F5`-tested — tick list `docs/f5-checklist.html` block `rs01`–`rs03`). `world3dRenderer._spawnMonsterActor`: the companion Wayay + the roaming monsters spawn through the battle order — real `mon_*` mesh → D215 placeholder shape → PNG cutout; face true, blob shadow + boss crimson pool kept. `?v=` 75, `SAVE_SCHEMA` stays 3.
 - **Docs routing (no bump — tag stays `v0.8.15-alpha.009`)**: Gemini Doc "(4)" filed → **E77 "Faction Looks"** · **E78 "Stepped Ridge"** · **E79 "Breathing Room"** · **E80 "Skies of Alefia"** (Patrick Review items 24–27, D252–D258); **D243 Sinistral Peak = northwest, FINAL** (southwest wording removed).

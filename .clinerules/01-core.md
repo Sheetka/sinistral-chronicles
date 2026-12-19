@@ -33,10 +33,11 @@
 - `src/render3d/battle3d.js`
 
 ## New-chat kick-off
-1. Ask: "Should I check the improvements file this session?" (read-only mirror `docs/IMPROVEMENTS_GEMINI.md` only on yes).
+1. Ask: "Should I check the improvements file this session?"
 2. Verify `docs/ROADMAP.md` header against reality (`git log -1 --oneline`, `src/version.js`, `git status --short`).
 3. Ask open decisions in plain language.
 4. End every question/proposal with a one-line `👉 Recommended:` pick (plain language, no jargon, no file paths).
 
 ## F5 checklist rule
-- Prepend a new build block to the top of `builds` in `docs/f5-latest.js` (newest row first, never renumber IDs, never rewrite `docs/f5-checklist.html`).
+- Prepend a new build block to the top of `builds` in `docs/f5-latest.js` (newest row first, never renumber IDs, never rewrite `docs/f5-checklist.html` for new lines — the page renders the data; UI/logic fixes go in `docs/f5-rules.js` + `docs/f5-checklist.html` only on explicit request).
+- **Picture rules (user instruction 2026-12-19, `docs/f5-rules.js`):** a screenshot rides ONLY the line where the change is visible. Never attach a picture to code-only, schema, `?v=` cache-bust or "Everything else unchanged" lines. Never the same thumbnail (`shot` or `shot@crop`) twice in one build — the primary (first listed) visual line keeps it, the others get none. A distinct state (hover, a specific menu, a close-up) needs its own capture or stays blank. If no relevant shot exists, leave the picture field out (null) — never fall back to a generic screen capture. `node scripts/f5-shots.js --audit` must PASS after editing `docs/f5-latest.js`.
