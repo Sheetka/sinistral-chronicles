@@ -546,8 +546,12 @@
     var node = world.getLeader ? world.getLeader() : null;
     if (!node) return { x: 0, y: 0, z: 0 };
     var p = world.stepProgress === undefined ? 1 : world.stepProgress;
+    // the leader stands on the CENTRE of its own tile: (tx + 0.5, ty + 0.5) in tile units.
+    // The 2D canvas's 0.74 feet anchor is a 2.5D projection trick; in the 3D pass it put
+    // every actor 0.24 tile south of the tile it was on (user fix 2026-12-19 "standing on
+    // the tile").
     var wx = (node.prevTx + (node.tx - node.prevTx) * p + 0.5) * ts;
-    var wy = (node.prevTy + (node.ty - node.prevTy) * p + 0.74) * ts;
+    var wy = (node.prevTy + (node.ty - node.prevTy) * p + 0.5) * ts;
     var u = unitPos(wx, wy, ts, desc.cols, desc.rows);
     return { x: u.x, y: levelAt(desc, node.tx, node.ty), z: u.z };
   };
@@ -1015,6 +1019,10 @@
     var moving = p < 1;
 
     // 1) the party: the lead hero, plus the village caterpillar followers
+    //    Every actor below stands on the CENTRE of its own tile — (tx + 0.5, ty + 0.5) in
+    //    tile units, the same convention as the scene's tiles / props / DEV_CAMS. (The 2D
+    //    canvas's 0.74 feet anchor is a 2.5D projection trick; carried into the 3D pass it
+    //    shifted every actor 0.24 tile south of the tile it was on — user fix 2026-12-19.)
     var ps = world.partyState || {};
     this._partyState = ps;
     var activeIds = ps.activeIds || [];
@@ -1028,7 +1036,7 @@
       if (!node || !hero) continue;
       var rec = take("hero:" + slot);
       var wx = (node.prevTx + (node.tx - node.prevTx) * p + 0.5) * ts;
-      var wy = (node.prevTy + (node.ty - node.prevTy) * p + 0.74) * ts;
+      var wy = (node.prevTy + (node.ty - node.prevTy) * p + 0.5) * ts;
       this._placeActor(rec, wx, wy, moving, node.facing);
       if (rec.kind === "none") {
         this._spawnHero(rec, hero);
@@ -1047,7 +1055,7 @@
       if (cnode) {
         var crec = take("companion");
         var cwx = (cnode.prevTx + (cnode.tx - cnode.prevTx) * p + 0.5) * ts;
-        var cwy = (cnode.prevTy + (cnode.ty - cnode.prevTy) * p + 0.74) * ts;
+        var cwy = (cnode.prevTy + (cnode.ty - cnode.prevTy) * p + 0.5) * ts;
         crec.bob = true;
         this._placeActor(crec, cwx, cwy, moving, cnode.facing);
         if (crec.kind === "none") {
@@ -1064,7 +1072,7 @@
     for (var n = 0; n < npcs.length; n++) {
       var npc = npcs[n];
       var nrec = take("npc:" + (npc.id || n));
-      this._placeActor(nrec, (npc.tx + 0.5) * ts, (npc.ty + 0.72) * ts, false, npc.facing);
+      this._placeActor(nrec, (npc.tx + 0.5) * ts, (npc.ty + 0.5) * ts, false, npc.facing);
       if (nrec.kind === "none") {
         this._spawnNpc(nrec, npc);
         this._addBlob(nrec.anchor, 0.4, bo);
@@ -1080,7 +1088,7 @@
       var mrec = take("mon:" + (mon.id || k));
       var mp = mon.moveProgress === undefined ? 1 : mon.moveProgress;
       var mwx = (mon.prevTx + (mon.tx - mon.prevTx) * mp + 0.5) * ts;
-      var mwy = (mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.74) * ts;
+      var mwy = (mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.5) * ts;
       var isBoss = mon.spriteKey === BOSS_KEY;
       this._placeActor(mrec, mwx, mwy, false, mon.facing);
       if (mrec.kind === "none") {
@@ -1176,7 +1184,7 @@
     for (var n = 0; n < npcs.length; n++) {
       var npc = npcs[n];
       if (!npc.name) continue;
-      this._drawActorTag(ctx, npc.name, (npc.tx + 0.5) * ts, (npc.ty + 0.72) * ts, SIZE.npc, false);
+      this._drawActorTag(ctx, npc.name, (npc.tx + 0.5) * ts, (npc.ty + 0.5) * ts, SIZE.npc, false);
     }
     var mons = world.monsters || [];
     for (var k = 0; k < mons.length; k++) {
@@ -1184,7 +1192,7 @@
       if (mon.defeated || mon.spriteKey !== BOSS_KEY || !mon.label) continue;
       var mp = mon.moveProgress === undefined ? 1 : mon.moveProgress;
       var mwx = (mon.prevTx + (mon.tx - mon.prevTx) * mp + 0.5) * ts;
-      var mwy = (mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.74) * ts;
+      var mwy = (mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.5) * ts;
       this._drawActorTag(ctx, mon.label, mwx, mwy, SIZE.boss, true);
     }
   };

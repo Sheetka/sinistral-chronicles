@@ -55,7 +55,10 @@ var STATES = [
   // the volume control (mute glyph + slider) on the world status strip — the plain world screen
   ["volume", 960, 460, 4500],
   // Dev Tools -> Encounters (the two no-fight toggles, v0.8.23-alpha.001)
-  ["encounters", 1280, 860, 4500]
+  ["encounters", 1280, 860, 4500],
+  // the leader standing on his own tile in the 3D world (v0.8.24-alpha.001 "True Footing") — a
+  // big frame so the tiles + the hero's feet read clearly
+  ["footing", 1400, 900, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -116,6 +119,10 @@ var DRIVER = [
   "      }",
   "      else if (s === \"northgate\") {",
   "        app.world._initPartyChain(13, 7, \"up\");   // the road stub, one tile south of the gate (E74)",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"footing\") {",
+  "        app.world._initPartyChain(14, 17, \"down\");   // a dirt-road tile on the south land, open ground",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
   "      }",
   "      else if (s === \"run\") {",

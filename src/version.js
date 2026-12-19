@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 23,
+    patch: 24,
     stage: "alpha",
     build: "001",
-    codename: "Quiet Roads",
-    tag: "v0.8.23-alpha.001",
-    label: "v0.8.23-alpha.001 (Alpha)"
+    codename: "True Footing",
+    tag: "v0.8.24-alpha.001",
+    label: "v0.8.24-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

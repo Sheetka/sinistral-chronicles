@@ -9263,9 +9263,11 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       L24.minZ > -MAP24.rows * 0.5 && L24.maxZ < MAP24.rows * 0.5,
       "G24: the land bounds sit inside the 36 x 28 grid (land, not the water rim)");
     function unit24(tx, ty) {
+      // the tile centre (tx + 0.5, ty + 0.5) in unit space — the 3D pass's actor + focus
+      // anchor since the "standing on the tile" fix (v0.8.24-alpha.001; was ty + 0.74)
       return {
         x: (tx + 0.5) - 0.5 - (desc24.cols - 1) * 0.5,
-        z: (ty + 0.74) - 0.5 - (desc24.rows - 1) * 0.5
+        z: (ty + 0.5) - 0.5 - (desc24.rows - 1) * 0.5
       };
     }
     function shot24(tx, ty, clampOn, o) {
@@ -9799,6 +9801,57 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(DF29.noWildEncounters, false, "G29: noWildEncounters ends the block OFF");
     assert.strictEqual(DF29.noMonsterBattles, false, "G29: noMonsterBattles ends the block OFF");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G29: SAVE_SCHEMA stays 4 (session-only dev flags)");
+  })
+
+  .then(function () {
+    // G30. The overworld actor stands on the CENTRE of its own tile (user fix 2026-12-19:
+    // "make sure the character in overworld is correctly visibly standing on the tile he's on").
+    // The 3D pass carried the 2D canvas's 0.74 feet anchor into unitPos, which put every
+    // actor 0.24 tile south of the tile it was on. Now every actor + the camera focus + the
+    // actor tags use (tx + 0.5, ty + 0.5) — the same centre the scene's tiles use.
+    var w3r30 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    function fn30(name) {
+      var i = w3r30.indexOf("World3DRenderer.prototype." + name + " = function");
+      if (i === -1) return "";
+      var j = w3r30.indexOf("\n  };", i);
+      return w3r30.slice(i, j === -1 ? i + 1800 : j + 5);
+    }
+    assert.strictEqual(w3r30.indexOf("+ 0.74) * ts"), -1, "G30: no 0.74 feet anchor is left in the 3D actor placement");
+    assert.strictEqual(w3r30.indexOf("+ 0.72) * ts"), -1, "G30: no 0.72 NPC anchor is left in the 3D actor placement");
+    var sync30 = fn30("_syncActors");
+    assert.ok(sync30.length > 400, "G30: world3dRenderer must define _syncActors");
+    ["(node.prevTy + (node.ty - node.prevTy) * p + 0.5) * ts",
+      "(cnode.prevTy + (cnode.ty - cnode.prevTy) * p + 0.5) * ts",
+      "(mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.5) * ts",
+      "(npc.tx + 0.5) * ts, (npc.ty + 0.5) * ts"].forEach(function (t) {
+      assert.ok(sync30.indexOf(t) !== -1, "G30: _syncActors places on the tile centre — " + t);
+    });
+    var focus30 = fn30("_focusPoint");
+    assert.ok(focus30.indexOf("(node.prevTy + (node.ty - node.prevTy) * p + 0.5) * ts") !== -1,
+      "G30: _focusPoint aims at the leader's tile centre (the framing stays relative to the hero)");
+    var tags30 = fn30("_drawActorTags");
+    assert.ok(tags30.indexOf("(npc.ty + 0.5) * ts") !== -1 &&
+      tags30.indexOf("(mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.5) * ts") !== -1,
+      "G30: the NPC plaque and boss banner ride the same tile centre");
+    // the maths: the actor lands exactly on sceneWorld's tile centre
+    var ts30 = 32, cols30 = 36, rows30 = 28;
+    function unitPos30(wx, wy) {
+      return { x: wx / ts30 - 0.5 - (cols30 - 1) * 0.5, z: wy / ts30 - 0.5 - (rows30 - 1) * 0.5 };
+    }
+    var hero30 = unitPos30((13 + 0.5) * ts30, (8 + 0.5) * ts30);
+    assert.ok(Math.abs(hero30.x - (13 - 17.5)) < 1e-9 && Math.abs(hero30.z - (8 - 13.5)) < 1e-9,
+      "G30: a hero on (13, 8) lands on the tile centre (-4.5, -5.5), got " + hero30.x + ", " + hero30.z);
+    assert.ok(Math.abs(hero30.z - (8 + 0.74 - 0.5 - 13.5)) > 0.2,
+      "G30: the old 0.74 anchor sat 0.24 tile south of that centre (the bug)");
+    var sb30 = createSandbox();
+    ["src/version.js", "src/render/spriteAssets.js", "src/data/heroes.js", "src/data/worldMaps.js",
+      "src/render3d/palette.js", "src/render3d/projection.js", "src/render3d/textures.js",
+      "src/render3d/sceneWorld.js"].forEach(function (f) { loadScript(sb30, f); });
+    var d30 = sb30.RPG.Render3D.SceneWorld.build(sb30.RPG.Data.OVERWORLD_MAP);
+    var tile30 = d30.tiles[8 * d30.cols + 13];
+    assert.ok(Math.abs(tile30.x - hero30.x) < 1e-9 && Math.abs(tile30.z - hero30.z) < 1e-9,
+      "G30: sceneWorld's tile at (13, 8) is centred exactly under the hero (" + tile30.x + ", " + tile30.z + ")");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G30: SAVE_SCHEMA stays 4 (renderer fix only)");
   })
 
   .then(function () {

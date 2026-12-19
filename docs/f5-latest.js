@@ -40,12 +40,18 @@ window.F5_LATEST = {
     northgate:   { src: 'f5shots/northgate.png',    w: 960,  h: 460 },
     volume:      { src: 'f5shots/volume.png',       w: 960,  h: 460 },
     encounters:  { src: 'f5shots/encounters.png',   w: 1280, h: 860 },
+    footing:     { src: 'f5shots/footing.png',      w: 1400, h: 900 },
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.24-alpha.001', name: 'True Footing', items: [
+      ['tf03', 'World', 'Everything else unchanged: ?v= 84 (83 scripts + styles.css — no new script tag), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G30 asserts (every 3D actor + the camera focus + the actor tags read (tx + 0.5, ty + 0.5), the hero on (13, 8) lands on the scene tile centre (-4.5, -5.5), no 0.74 / 0.72 anchor left in the 3D pass, the framing stays the same). The 2D fallback keeps its old feet anchor.'],
+      ['tf02', 'World', 'The same centre now carries every 3D actor: the village party followers, the companion Wayay, the villagers (incl. Master Tubal), and the roaming monsters + the boss (with its name tag) all stand on the middle of their own tile instead of a quarter-tile south.'],
+      ['tf01', 'World', 'The hero now stands <b>dead-centre on the tile he is actually on</b> in the 3D overworld / village view: the 2D canvas’s 0.74 feet anchor (a 2.5D trick) was carried into the 3D pass and put him about a quarter-tile south of his tile — his feet and the gold ring under them now sit on the tile’s centre (and clicking him picks the tile he stands on).', 'footing@590,350,225,150']
+    ] },
     { tag: 'v0.8.23-alpha.001', name: 'Quiet Roads', items: [
       ['qr03', 'Modals', 'Everything else unchanged: ?v= 84 (83 scripts + styles.css — no new script tag), SAVE_SCHEMA stays 4 (both switches are session-only dev flags, never saved), no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G29 asserts (both flags default OFF, the overworld wild roll stays quiet, the monster bump / contact / E all pass through, the manual test battles still launch).'],
       ['qr02', 'Modals', 'The same section has <b>Instance monsters: OFF</b> — the roaming monsters in Whispering Woods, Sinistral Peak and the Phenomenon floors never start a battle: you walk straight past them, they never step onto you, and pressing E beside one does nothing (they stay visible and keep roaming).'],
