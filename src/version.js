@@ -6,9 +6,9 @@
     minor: 8,
     patch: 15,
     stage: "alpha",
-    build: "009",
-    codename: "Wide Floor",
-    tag: "v0.8.15-alpha.009",
-    label: "v0.8.15-alpha.009 (Alpha)"
+    build: "010",
+    codename: "Roaming Shapes",
+    tag: "v0.8.15-alpha.010",
+    label: "v0.8.15-alpha.010 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

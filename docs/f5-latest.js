@@ -38,6 +38,11 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.15-alpha.010', name: 'Roaming Shapes', items: [
+      ['rs03', 'World', 'Regression: the Wayay companion still bobs beside the party with its blue pool, the boss (Sinistral Peak) keeps its crimson pool, and a species without a placeholder still falls back to the PNG cutout. ?v= 75, SAVE_SCHEMA stays 3, no new achievement.', 'woods'],
+      ['rs02', 'World', 'The <b>companion Wayay</b> is a floating spirit shape (no longer a flat back-view PNG) and the <b>Sinistral Peak boss</b> is the tall crowned figure — still with its crimson ground pool.', 'world'],
+      ['rs01', 'World', 'The <b>roaming monsters in Whispering Woods / Sinistral Peak</b> are now 3D placeholder shapes — Severed Husk = green ooze, Unclaimed Frames = bone soldier, Torn Cherub = winged wraith, Calcified Choir = quadruped brute — lit, blob-shadowed and turning to face the way they walk, instead of flat PNG cutouts.', 'woods']
+    ] },
     { tag: 'v0.8.15-alpha.009', name: 'Wide Floor', items: [
       ['wf03', 'Battle', 'Everything else unchanged: ?v= 75 (74 scripts + styles.css), SAVE_SCHEMA stays 3, no new achievement; smoke PASS with the Wide Floor asserts (far edge past both stage edges at rest + sway, wall foot below the floor line, no apron bands).', 'battle'],
       ['wf02', 'Battle', 'The horizon is now <b>one straight line</b>: the arena backdrop picture comes all the way down to the far edge of the checker floor — the stepped haze bands (D213 4-band apron) are parked, so no extra horizontal seams sit between the picture and the floor.', 'battle'],

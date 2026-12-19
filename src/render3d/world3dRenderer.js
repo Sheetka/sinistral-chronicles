@@ -28,9 +28,10 @@
   //                    (+ the village caterpillar followers) as `Units.makeHero`
   //                    rigs at the D136 / D137 world scale x1.3, NPCs as the
   //                    procedural canvas cutout, monsters / the companion as the
-  //                    packed PNG cutout (D129 / D139) + blob shadow (D138).
-  //                    Every actor carries a blob shadow and the boss (and the
-  //                    phantom companion) its own additive pool.
+  //                    D215 placeholder shape / `mon_*` mesh when one exists,
+  //                    else the packed PNG cutout (D129 / D139) — E76 Part A —
+  //                    + blob shadow (D138). Every actor carries a blob shadow
+  //                    and the boss (and the phantom companion) its own pool.
   //  - the lens        `World3D.lens()` (D158: pitch 45 · yaw 0 straight on),
   //                    the target follows the lead hero so the land pulls past
   //                    the frame like the 2D camera did. Never an orbit (D141).
@@ -829,6 +830,49 @@
     }, function () { useCanvas(); });
   };
 
+  // E76 Part A (D215 · D216) — the monster spawn order battle already uses
+  // (battle3d.js `_spawnMonster`), now in the world pass: the real `mon_*` mesh
+  // when ModelRegistry has it, else the signed code-built placeholder shape
+  // (MonsterPlaceholders), else the shipped PNG cutout (D129). The placeholder
+  // stands in at once so an actor is never missing; a `mon_*` mesh that resolves
+  // later upgrades it (the world shows its `idle` clip). The companion (Wayay)
+  // goes through the same path.
+  World3DRenderer.prototype._spawnMonsterActor = function (rec, spriteKey, height, palette, facing) {
+    var self = this;
+    var MP = RPG.Render3D.MonsterPlaceholders;
+    var SAm = RPG.Render.SpriteAssets;
+    var species = (MP && typeof MP.speciesOf === "function") ? MP.speciesOf({ spriteKey: spriteKey }) : "";
+    var ph = (species && typeof MP.make === "function") ? MP.make(species, { castShadow: true }) : null;
+    if (!ph) {
+      rec.kind = "none";
+      this._spawnBillboard(rec, SAm && SAm.monsterUrl ? SAm.monsterUrl(spriteKey) : null,
+        height, spriteKey, palette, facing);
+      return;
+    }
+    var gen = this._gen;
+    rec.kind = "mesh";
+    rec.placeholder = true;
+    rec.body = ph;
+    rec.body.rotation.order = "YXZ";
+    rec.body.rotation.y = facingRot(rec.facing || facing || "down");
+    rec.anchor.add(ph);
+    if (typeof MP.makeMesh !== "function") return;
+    MP.makeMesh(species, { castShadow: true }).then(function (mon) {
+      if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;
+      if (rec.body && rec.body !== ph) return;
+      if (rec.body) rec.anchor.remove(rec.body);
+      rec.body = mon.root;
+      rec.body.rotation.order = "YXZ";
+      rec.body.rotation.y = facingRot(rec.facing || facing || "down");
+      rec.anchor.add(rec.body);
+      rec.hero = mon;
+      rec.clip = "";
+      mon.play("idle");
+      rec.clip = "idle";
+      rec.placeholder = false;
+    }, function () { /* no mon_* mesh yet (D216): the placeholder stays */ });
+  };
+
   // a hero rig: Units.makeHero at the D136 / D137 world scale x1.3; a missing
   // model falls back to the shipped PNG cutout (D129)
   World3DRenderer.prototype._spawnHero = function (rec, hero) {
@@ -940,6 +984,8 @@
       if (rec.body) rec.body.rotation.y = facingRot(rec.facing);
       var want = moving ? "walk" : "idle";
       if (rec.clip !== want) { rec.hero.play(want); rec.clip = want; }
+    } else if (rec.kind === "mesh" && rec.body) {
+      rec.body.rotation.y = facingRot(rec.facing);   // E76: placeholders / mon_* meshes face true
     }
   };
 
@@ -995,9 +1041,8 @@
         crec.bob = true;
         this._placeActor(crec, cwx, cwy, moving, cnode.facing);
         if (crec.kind === "none") {
-          var SA = RPG.Render.SpriteAssets;
-          var curl = SA && SA.monsterUrl ? SA.monsterUrl(compKey, "back") : null;
-          this._spawnBillboard(crec, curl, SIZE.companion, compKey, null, cnode.facing);
+          // E76 Part A: the D215 placeholder / mon_* mesh first, the PNG cutout as fallback
+          this._spawnMonsterActor(crec, compKey, SIZE.companion, null, cnode.facing);
           this._addBlob(crec.anchor, 0.3, bo);
           crec.pool = this._addPool(crec.anchor, COMPANION_LIGHT);
         }
@@ -1029,10 +1074,9 @@
       var isBoss = mon.spriteKey === BOSS_KEY;
       this._placeActor(mrec, mwx, mwy, false, mon.facing);
       if (mrec.kind === "none") {
-        var SAm = RPG.Render.SpriteAssets;
         var mh = isBoss ? SIZE.boss : SIZE.monster;
-        this._spawnBillboard(mrec, SAm && SAm.monsterUrl ? SAm.monsterUrl(mon.spriteKey) : null,
-          mh, mon.spriteKey, null, mon.facing);
+        // E76 Part A: spawn order mesh -> D215 placeholder -> PNG cutout
+        this._spawnMonsterActor(mrec, mon.spriteKey, mh, null, mon.facing);
         this._addBlob(mrec.anchor, mh * 0.32, bo);
         if (isBoss) mrec.pool = this._addPool(mrec.anchor, BOSS_LIGHT);
       }
