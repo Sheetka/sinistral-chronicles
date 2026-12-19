@@ -33,7 +33,7 @@
     "O": "#2b3a2b", // Oak Tree node        (marker on top)
     "C": "#2b3a2b", // Copper Vein node     (marker on top)
     "X": "#2b3a2b", // Sinistral Crystal    (marker on top)
-    "F": "#2b3a2b", // Fishing Spot node    (marker on top)
+    "F": "#17293f", // Fishing Spot node    (in the river — marker on top)
     "V": "#2b3a2b", // overworld portal     (marker on top)
     "G": "#2b3a2b",
     "D": "#2b3a2b"

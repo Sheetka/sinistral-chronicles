@@ -28,6 +28,17 @@
   }
   button:hover { color: var(--text); border-color: var(--brass); }
   button.primary { color: var(--brass); border-color: var(--brass); }
+  /* the filter + order row under the progress bar */
+  select, input[type="search"] {
+    font: inherit; font-size: 12px; color: var(--text); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; max-width: 100%;
+  }
+  select:focus-visible, input[type="search"]:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+  .filters { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; }
+  .fld { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--dim); }
+  .fld.grow { flex: 1 1 240px; }
+  .fld.grow input { width: 100%; }
+  label.item.hidden, section.group.hidden { display: none; }
   .warn { color: #f87171; font-size: 12px; }
   section.group { margin: 0 0 22px; padding: 12px 16px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
   section.group h2 { margin: 0 0 8px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; display: flex; align-items: baseline; gap: 10px; }
@@ -78,10 +89,13 @@
 <body>
 <h1>F5 Checklist — one pass, every build</h1>
 <p class="sub">
-  Open <code>index.html</code> in the browser → press <b>F5</b> → the version tag (top right) must read <b>v0.8.14-alpha.003</b>.
+  Open <code>index.html</code> in the browser → press <b>F5</b> → the version tag (top right) must read <b id="newest-tag">v0.8.14-alpha.004</b>.
   Then walk the list top to bottom: every line has its picture next to it (click the picture for the full-size
-  screenshot) and a <b>✓</b> circle on the left to tick. <b>Newest build on top, oldest at the bottom</b> — each build
-  is one block, and inside a block the lines run Top bar → World → Battle → Modals → Style sheets. Your ticks are remembered in this browser; <b>Mark all checked</b> ticks the whole list in one click and <b>Reset ticks</b> clears it.
+  screenshot) and a <b>✓</b> circle on the left to tick. <b>The last change made is the top item</b> — newest build on top,
+  oldest at the bottom, and inside a build the newest lines come first (the older lines follow below in Top bar → World →
+  Battle → Modals → Style sheets order). Use the pickers under the bar to narrow the list — build · screen · ticked / unticked
+  · a search box — and to choose the order (newest first is the default). Your ticks are remembered in this browser;
+  <b>Mark all checked</b> ticks the whole list (or just the lines the filters show) in one click and <b>Reset ticks</b> clears it.
 </p>
 <div class="bar" id="bar">
   <div class="track"><div class="fill" id="fill"></div></div>
@@ -90,6 +104,22 @@
   <button id="markall" type="button" class="primary">Mark all checked</button>
   <button id="reset" type="button">Reset ticks</button>
   <span class="warn" id="warn"></span>
+  <div class="filters" id="filters">
+    <label class="fld"><span>Build</span><select id="f-build" aria-label="Filter by build"></select></label>
+    <label class="fld"><span>Screen</span><select id="f-screen" aria-label="Filter by screen"></select></label>
+    <label class="fld"><span>Status</span><select id="f-status" aria-label="Filter by tick status">
+      <option value="">All lines</option>
+      <option value="todo">Unticked only</option>
+      <option value="done">Ticked only</option>
+    </select></label>
+    <label class="fld"><span>Order</span><select id="f-sort" aria-label="Order the lines">
+      <option value="newest">Newest first (as listed)</option>
+      <option value="screen">Screen order</option>
+      <option value="az">A–Z</option>
+    </select></label>
+    <label class="fld grow"><span>Search</span><input id="f-q" type="search" placeholder="a word, a build name or a line id (e.g. s05)" autocomplete="off" /></label>
+    <button id="f-clear" type="button">Clear filters</button>
+  </div>
 </div>
 <main id="groups"></main>
 <details class="older" id="older">
@@ -97,14 +127,15 @@
   <div class="inner" id="older-body"></div>
 </details>
 <footer>
-  This page is the one F5 record — every build from <b>v0.7.15-alpha.005</b> up to <b>v0.8.14-alpha.003</b> that is
+  This page is the one F5 record — every build from <b>v0.7.15-alpha.005</b> up to <b id="newest-tag-foot">v0.8.14-alpha.004</b> that is
   still owed a check, and the older builds folded below. Every line shows a picture of the screen it talks about
   (the live <code>f5shots/*.png</code> screens are taken by <code>node scripts/f5-shots.js</code>: the overworld,
   the area title card, the tooltip, a battle, every window; the style-sheet pictures are the <code>timelapse/</code>
-  shots) — click a picture for the full-size screenshot. Each new build puts its block at the top of the list
-  (want one build only? add <code>?only=v0.8.14-a.003</code> to the address — any part of the build tag, e.g. <code>?only=dev</code>)
-  (your ticks are kept); ticks live only in this browser (<code>sinistral.f5checklist.v1</code>). Docs-only page — no
-  server needed, no game code.
+  shots) — click a picture for the full-size screenshot. Each new build puts its block at the top of the list, and the
+  newest line it added goes first inside that block. Want one build only? Add <code>?only=v0.8.14-a.004</code> to the
+  address — any part of the build tag, e.g. <code>?only=dev</code> — or use the Build picker; the filters and the order you
+  pick are remembered in this browser (<code>sinistral.f5checklist.view.v1</code>) and your ticks are kept
+  (<code>sinistral.f5checklist.v1</code>). Docs-only page — no server needed, no game code.
 </footer>
 <script src="f5-latest.js"></script>
 <script>
@@ -132,6 +163,23 @@
   var olderCount = document.getElementById('older-count');
   var mainBoxes = [];
   var olderBoxes = [];
+
+  // The view (filter + order) has its own localStorage key — ticks stay in sinistral.f5checklist.v1.
+  var VIEW_KEY = 'sinistral.f5checklist.view.v1';
+  var view = { build: '', screen: '', status: '', sort: 'newest', q: '' };
+  try {
+    var sv = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
+    if (sv && typeof sv === 'object') {
+      if (typeof sv.build === 'string') view.build = sv.build;
+      if (typeof sv.screen === 'string') view.screen = sv.screen;
+      if (sv.status === 'todo' || sv.status === 'done') view.status = sv.status;
+      if (sv.sort === 'screen' || sv.sort === 'az') view.sort = sv.sort;
+      if (typeof sv.q === 'string') view.q = sv.q;
+    }
+  } catch (e) { /* a fresh view is fine */ }
+  function saveView() {
+    try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch (e) { /* the view just is not remembered */ }
+  }
 
   // the picture beside a line: "shot" = the whole screenshot, "shot@x,y,w,h" = that crop of it
   function makeThumb(spec) {
@@ -181,6 +229,7 @@
     var txt = document.createElement('span');
     txt.className = 'txt';
     txt.innerHTML = html;
+    var plain = txt.textContent || '';
     // a link inside the row opens the sheet — it must not also tick the box
     txt.addEventListener('click', function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
@@ -200,9 +249,9 @@
     paint();
     box.addEventListener('change', function () {
       if (box.checked) store[id] = 1; else delete store[id];
-      paint(); save(); refresh();
+      paint(); save(); applyView();
     });
-    return { box: box, el: label };
+    return { box: box, el: label, id: id, screen: tag, plain: plain };
   }
 
   // ?only=<build> — show just that build (any part of the tag, e.g. ?only=v0.8.14-a.003 or ?only=dev); empty = all.
@@ -212,12 +261,18 @@
     var m = /[?&]only=([^&]+)/.exec(location.search || '');
     return m ? normTag(decodeURIComponent(m[1])) : '';
   })();
-  if (ONLY) document.getElementById('older').classList.add('hidden');
+  if (ONLY) {
+    view.build = ONLY;   // ?only= presets the Build picker (the picker option snaps to the matching build below)
+    document.getElementById('older').classList.add('hidden');
+  }
   // ?top=K — with ?only=<build>, start that build at line K (screenshot aid, no effect without ?only)
   var TOP = (function () {
     var m = /[?&]top=(\d+)/.exec(location.search || '');
     return m ? parseInt(m[1], 10) : 0;
   })();
+  var SCREEN_RANK = { 'Top bar': 0, 'World': 1, 'Battle': 2, 'Modals': 3, 'Style sheet': 4 };
+  function rankOf(s) { return SCREEN_RANK.hasOwnProperty(s) ? SCREEN_RANK[s] : 99; }
+  var screenOrder = [];
   BUILDS.forEach(function (b) {
     if (ONLY && normTag(b.tag).indexOf(ONLY) < 0) return;
     var sec = document.createElement('section');
@@ -228,17 +283,83 @@
     cnt.className = 'cnt';
     h.appendChild(cnt);
     sec.appendChild(h);
+    // the search box reads the build tag + codename as well, so "rough forms" or "alpha.004" finds the whole block
+    var bName = b.name || '';
+    b._hay = (b.tag + ' ' + bName).toLowerCase() + ' ' + normTag(b.tag + ' ' + bName);
     var boxes = [];
+    var recs = [];
     b.items.forEach(function (row, ri) {
       if (ONLY && ri < TOP) return;
       var it = makeItem(row);
+      it.i = ri;
+      it.hay = ((it.plain + ' ' + it.id + ' ' + (it.screen || '')) + ' ' + b._hay).toLowerCase();
+      recs.push(it);
       sec.appendChild(it.el);
       boxes.push(it.box);
       mainBoxes.push(it.box);
+      if (it.screen && screenOrder.indexOf(it.screen) < 0) screenOrder.push(it.screen);
     });
     groupsEl.appendChild(sec);
+    b._sec = sec;
     b._cnt = cnt;
     b._boxes = boxes;
+    b._recs = recs;
+  });
+
+  // The filter + order pickers: the options come from the data (the builds that rendered, the screens they use).
+  var selBuild = document.getElementById('f-build');
+  var selScreen = document.getElementById('f-screen');
+  var selStatus = document.getElementById('f-status');
+  var selSort = document.getElementById('f-sort');
+  var qEl = document.getElementById('f-q');
+  function addOpt(sel, value, text) {
+    var o = document.createElement('option');
+    o.value = value; o.textContent = text;
+    sel.appendChild(o);
+  }
+  function hasOpt(sel, v) {
+    for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === v) return true;
+    return false;
+  }
+  addOpt(selBuild, '', 'All builds');
+  BUILDS.forEach(function (b) {
+    if (!b._recs) return;
+    addOpt(selBuild, normTag(b.tag), b.name ? (b.tag + ' · ' + b.name) : b.tag);
+  });
+  addOpt(selScreen, '', 'All screens');
+  screenOrder.sort(function (a, c) { return rankOf(a) - rankOf(c); });   // Top bar · World · Battle · Modals · Style sheet
+  screenOrder.forEach(function (s) { addOpt(selScreen, s, s); });
+  // a saved or ?only= build filter snaps to the build it matches; one that matches no build on the page clears the picker
+  if (view.build) {
+    var snapped = '';
+    for (var bo = 0; bo < selBuild.options.length; bo++) {
+      var ov = selBuild.options[bo].value;
+      if (ov && normTag(ov).indexOf(view.build) >= 0) { snapped = ov; break; }
+    }
+    view.build = snapped || (ONLY ? view.build : '');   // ?only=zzz keeps showing nothing, as before
+  }
+  if (view.screen && !hasOpt(selScreen, view.screen)) view.screen = '';
+  selBuild.value = hasOpt(selBuild, view.build) ? view.build : '';
+  selScreen.value = view.screen;
+  selStatus.value = view.status;
+  selSort.value = view.sort;
+  qEl.value = view.q;
+  function onViewChange() {
+    view.build = selBuild.value;
+    view.screen = selScreen.value;
+    view.status = selStatus.value;
+    view.sort = selSort.value;
+    view.q = qEl.value;
+    saveView();
+    applyView();
+  }
+  [selBuild, selScreen, selStatus, selSort].forEach(function (s) { s.addEventListener('change', onViewChange); });
+  qEl.addEventListener('input', onViewChange);
+  document.getElementById('f-clear').addEventListener('click', function () {
+    view.build = ''; view.screen = ''; view.status = ''; view.sort = 'newest'; view.q = '';
+    selBuild.value = ''; selScreen.value = ''; selStatus.value = ''; selSort.value = 'newest'; qEl.value = '';
+    saveView();
+    applyView();
   });
 
   // Older builds: docs/f5-archive.js is loaded the first time the *Older builds* block is opened.
@@ -264,16 +385,63 @@
     if (this.open) loadOlder();
   });
 
-  function refresh() {
-    var done = 0;
-    mainBoxes.forEach(function (b) { if (b.checked) done++; });
-    countEl.textContent = done + ' / ' + mainBoxes.length + ' checked';
-    fillEl.style.width = (mainBoxes.length ? (done / mainBoxes.length) * 100 : 0) + '%';
+  var FILTERED = false;
+
+  // Hide the rows that do not match the pickers, put the rest in the chosen order, then recount.
+  // "Newest first" is the file order — docs/f5-latest.js lists the last change made first inside a build.
+  function applyView() {
+    var q = String(view.q || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+    FILTERED = !!(view.build || view.screen || view.status || q);
     BUILDS.forEach(function (b) {
-      if (!b._boxes) return;
-      var d = 0;
-      b._boxes.forEach(function (x) { if (x.checked) d++; });
-      b._cnt.textContent = d + ' / ' + b._boxes.length;
+      if (!b._recs) return;
+      var recs = b._recs.slice();
+      if (view.sort === 'screen') {
+        recs.sort(function (a, c) { return (rankOf(a.screen) - rankOf(c.screen)) || (a.i - c.i); });
+      } else if (view.sort === 'az') {
+        recs.sort(function (a, c) { return a.plain.localeCompare(c.plain) || (a.i - c.i); });
+      }
+      var vis = 0;
+      recs.forEach(function (r) {
+        var ok = true;
+        if (FILTERED) {
+          if (view.build && b._hay.indexOf(view.build) < 0) ok = false;
+          if (ok && view.screen && r.screen !== view.screen) ok = false;
+          if (ok && view.status === 'todo' && r.box.checked) ok = false;
+          if (ok && view.status === 'done' && !r.box.checked) ok = false;
+          if (ok && q && r.hay.indexOf(q) < 0) ok = false;
+        }
+        r.el.classList.toggle('hidden', !ok);
+        b._sec.appendChild(r.el);   // re-append in the chosen order (hidden lines keep their place in the DOM)
+        if (ok) vis++;
+      });
+      b._sec.classList.toggle('hidden', vis === 0);
+    });
+    refresh();
+  }
+
+  function refresh() {
+    var allDone = 0, visDone = 0, visTotal = 0;
+    mainBoxes.forEach(function (b) {
+      var hidden = b.parentNode.classList.contains('hidden');
+      if (b.checked) allDone++;
+      if (hidden) return;
+      visTotal++;
+      if (b.checked) visDone++;
+    });
+    var done = FILTERED ? visDone : allDone;
+    var total = FILTERED ? visTotal : mainBoxes.length;
+    countEl.textContent = done + ' / ' + total + ' checked' + (FILTERED ? ' · ' + mainBoxes.length + ' lines in all' : '');
+    fillEl.style.width = (total ? (done / total) * 100 : 0) + '%';
+    BUILDS.forEach(function (b) {
+      if (!b._recs) return;
+      var bd = 0, bv = 0, bvd = 0;
+      b._recs.forEach(function (r) {
+        if (r.box.checked) bd++;
+        if (r.el.classList.contains('hidden')) return;
+        bv++;
+        if (r.box.checked) bvd++;
+      });
+      b._cnt.textContent = FILTERED ? (bvd + ' / ' + bv + ' shown') : (bd + ' / ' + b._recs.length);
     });
     if (olderLoaded) {
       var od = 0;
@@ -284,14 +452,28 @@
       : (!DATA ? 'f5-latest.js not found next to this page.' : '');
   }
 
-  // jump to the next line that is still unticked — one pass from the top down
+  // the lines the filters show, in the order they sit on the page (newest build first, top to bottom)
+  function visibleBoxes() {
+    var labels = document.querySelectorAll('label.item');
+    var out = [];
+    for (var i = 0; i < labels.length; i++) {
+      if (labels[i].classList.contains('hidden')) continue;
+      var box = labels[i].querySelector('input');
+      if (box) out.push(box);
+    }
+    return out;
+  }
+
+  // jump to the next line that is still unticked — one pass from the top down, over what the filters show
   document.getElementById('next').addEventListener('click', function () {
-    var all = mainBoxes.concat(olderBoxes);
+    var all = visibleBoxes();
+    var bar = document.getElementById('bar');
+    var barBottom = bar ? bar.getBoundingClientRect().bottom + 8 : 80;
     var target = null;
     for (var i = 0; i < all.length; i++) {
       if (all[i].checked) continue;
       var r = all[i].parentNode.getBoundingClientRect();
-      if (r.top > 80) { target = all[i]; break; }
+      if (r.top > barBottom) { target = all[i]; break; }
     }
     if (!target) {
       for (var j = 0; j < all.length; j++) { if (!all[j].checked) { target = all[j]; break; } }
@@ -302,16 +484,16 @@
     target.parentNode.scrollIntoView({ block: 'center' });
   });
 
-  // one click: tick every line that is on screen (respects ?only= and the older builds once loaded)
+  // one click: tick every line the filters show (respects ?only=, the filters and the older builds once loaded)
   document.getElementById('markall').addEventListener('click', function () {
-    mainBoxes.concat(olderBoxes).forEach(function (b) {
+    visibleBoxes().forEach(function (b) {
       if (b.checked) return;
       b.checked = true;
       store[b.getAttribute('data-id')] = 1;
       b.parentNode.classList.add('done');
     });
     save();
-    refresh();
+    applyView();
   });
 
   document.getElementById('reset').addEventListener('click', function () {
@@ -322,10 +504,21 @@
       b.checked = false;
       b.parentNode.classList.remove('done');
     });
-    refresh();
+    applyView();
   });
 
-  refresh();
+  // the intro + footer name the newest version tag read from the data, so they never go stale when a build ships
+  (function () {
+    for (var i = 0; i < BUILDS.length; i++) {
+      if (/^v\d/.test(BUILDS[i].tag) && BUILDS[i]._recs) {
+        document.getElementById('newest-tag').textContent = BUILDS[i].tag;
+        document.getElementById('newest-tag-foot').textContent = BUILDS[i].tag;
+        break;
+      }
+    }
+  })();
+
+  applyView();
 })();
 </script>
 </body>

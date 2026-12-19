@@ -129,6 +129,10 @@
     }
     if (glyph === "~") return "water";
     if (theme === "dungeon") return glyph === "#" ? "dungeonWall" : "dungeonFloor";
+    // Bug #2 (v0.8.14-alpha.005): a fishing spot `F` sits IN the water — the tile
+    // is water (water shader quad, shore field, STEP.WATER height) and the node
+    // prop (ripple placeholder / PNG) rides on top of it.
+    if (glyph === "F") return "water";
     if (glyph === "#") return "wall";
     if (glyph === "," || glyph === "E") return "lane";
     if (glyph === "=") return "timberBridge";
@@ -149,11 +153,13 @@
   // the plains get the 2D's 3-tone speckle: meadowLight / meadow / meadowDark)
   function colorKeyOf(tile, tileAt) {
     if (tile.kind === "water") {
-      var near4 = tileAt(tile.tx - 1, tile.ty) !== "~" || tileAt(tile.tx + 1, tile.ty) !== "~" ||
-        tileAt(tile.tx, tile.ty - 1) !== "~" || tileAt(tile.tx, tile.ty + 1) !== "~";
+      // Bug #2 (v0.8.14-alpha.005): a fishing spot `F` counts as water for depth.
+      function wet(g) { return g === "~" || g === "F"; }
+      var near4 = !wet(tileAt(tile.tx - 1, tile.ty)) || !wet(tileAt(tile.tx + 1, tile.ty)) ||
+        !wet(tileAt(tile.tx, tile.ty - 1)) || !wet(tileAt(tile.tx, tile.ty + 1));
       if (near4) return "waterShallow";
-      var nearDiag = tileAt(tile.tx - 1, tile.ty - 1) !== "~" || tileAt(tile.tx + 1, tile.ty - 1) !== "~" ||
-        tileAt(tile.tx - 1, tile.ty + 1) !== "~" || tileAt(tile.tx + 1, tile.ty + 1) !== "~";
+      var nearDiag = !wet(tileAt(tile.tx - 1, tile.ty - 1)) || !wet(tileAt(tile.tx + 1, tile.ty - 1)) ||
+        !wet(tileAt(tile.tx - 1, tile.ty + 1)) || !wet(tileAt(tile.tx + 1, tile.ty + 1));
       return nearDiag ? "water" : "waterDeep";
     }
     if (tile.kind === "meadow") {

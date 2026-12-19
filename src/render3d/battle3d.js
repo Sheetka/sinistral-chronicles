@@ -954,20 +954,32 @@
     var barW = plate ? plate.barW : (Base3 && Base3.enemyPlateWidth ? Base3.enemyPlateWidth(unit) : (unit.isBoss ? 112 : 96));
     var barY = basePos.y + drawH * 0.49;
     var nameFont = (Base3 && Base3.ENEMY_NAME_FONT) || "700 11px 'Segoe UI', system-ui, sans-serif";
-
-    ctx.font = nameFont;
-    ctx.textAlign = "center";
     var nameX = plate ? plate.nameX : basePos.x;
-    if (!plate) {
-      var nameW = ctx.measureText(unit.name).width;
-      nameX = Math.max(nameW / 2 + 8, Math.min(this.width - nameW / 2 - 8, basePos.x));
+    var barX;
+    if (typeof this._drawEnemyNameRow === "function" && typeof this._enemyNameRowWidth === "function") {
+      // Bug #3 (v0.8.14-alpha.005): the level chip rides the name row, mirrored from the 2D Base.
+      if (!plate) {
+        var nameRowW = this._enemyNameRowWidth(ctx, unit);
+        nameX = Math.max(nameRowW / 2 + 8, Math.min(this.width - nameRowW / 2 - 8, basePos.x));
+      }
+      barX = plate ? plate.barX : Math.round(nameX - barW / 2);
+      this._drawEnemyNameRow(ctx, unit, nameX, barY,
+        (Base3 && Base3.enemyPartyLevel) ? Base3.enemyPartyLevel(engine) : 0);
+    } else {
+      // no Base loaded: keep the old centred name
+      ctx.font = nameFont;
+      ctx.textAlign = "center";
+      if (!plate) {
+        var nameW = ctx.measureText(unit.name).width;
+        nameX = Math.max(nameW / 2 + 8, Math.min(this.width - nameW / 2 - 8, basePos.x));
+      }
+      barX = plate ? plate.barX : Math.round(nameX - barW / 2);
+      ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
+      ctx.lineWidth = 3;
+      ctx.strokeText(unit.name, nameX, barY);
+      ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#e8dfd0";
+      ctx.fillText(unit.name, nameX, barY);
     }
-    var barX = plate ? plate.barX : Math.round(nameX - barW / 2);
-    ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
-    ctx.lineWidth = 3;
-    ctx.strokeText(unit.name, nameX, barY);
-    ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#e8dfd0";
-    ctx.fillText(unit.name, nameX, barY);
 
     ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
     ctx.fillRect(barX, barY + 5, barW, 8);

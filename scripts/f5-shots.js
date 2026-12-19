@@ -37,7 +37,11 @@ var STATES = [
   ["dev", 1280, 860, 4500],
   ["devlook", 1280, 860, 5200],
   ["shop", 1280, 860, 4500],
-  ["run", 960, 460, 8000]
+  ["run", 960, 460, 8000],
+  // v0.8.14-alpha.005 (Bug #2): the fishing spots in the river
+  ["elcid", 960, 460, 4500],
+  ["elcidmap", 1280, 860, 4500],
+  ["woods", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -73,6 +77,17 @@ var DRIVER = [
   "        if (camBtn) camBtn.click();",
   "      }",
   "      else if (s === \"shop\") u.openShopModal(\"elcid_merchant\", \"\");",
+  "      else if (s === \"elcid\" || s === \"elcidmap\") {",
+  "        app.world.enterInstance(\"instance_elcid\");",
+  "        app.world._initPartyChain(3, 2, \"right\");   // the shore beside the north fishing spot (4,2)",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "        if (s === \"elcidmap\") setTimeout(function () { u.openMapModal(); }, 300);",
+  "      }",
+  "      else if (s === \"woods\") {",
+  "        app.world.enterInstance(\"instance_woods\");",
+  "        app.world._initPartyChain(10, 4, \"up\");    // on the bridge facing the fishing spot (10,3)",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
   "      else if (s === \"run\") {",
   "        app.startRun();",
   "        // the veil never finishes under a headless virtual clock — lift it so the floor shows",

@@ -309,7 +309,9 @@
         var px = tx * bts;
         var py = ty * bts;
 
-        if (ch === "~") {
+        // Bug #2 (v0.8.14-alpha.005): a fishing spot `F` sits in the water, so the
+        // 2D ground under it is painted as water (the ripple prop draws on top).
+        if (ch === "~" || (ch === "F" && !isOverworld)) {
           this._paintWaterTile(g, m, tx, ty, px, py, bts, tileAt);
         } else if (isOverworld) {
           this._paintOverworldGroundTile(g, m, tx, ty, ch, px, py, bts, tileAt);
@@ -384,12 +386,14 @@
 
   TileWorldCanvasRenderer.prototype._paintWaterTile = function (g, m, tx, ty, px, py, bts, tileAt) {
     // Check proximity to land for shallow slate-teal shelf vs deep moonlit abyssal blue
+    // (Bug #2, v0.8.14-alpha.005: a fishing spot `F` is water too, not land).
+    var wet = function (gx) { return gx === "~" || gx === "F"; };
     var nearLand =
-      tileAt(tx - 1, ty) !== "~" || tileAt(tx + 1, ty) !== "~" ||
-      tileAt(tx, ty - 1) !== "~" || tileAt(tx, ty + 1) !== "~";
+      !wet(tileAt(tx - 1, ty)) || !wet(tileAt(tx + 1, ty)) ||
+      !wet(tileAt(tx, ty - 1)) || !wet(tileAt(tx, ty + 1));
     var nearDiag =
-      tileAt(tx - 1, ty - 1) !== "~" || tileAt(tx + 1, ty - 1) !== "~" ||
-      tileAt(tx - 1, ty + 1) !== "~" || tileAt(tx + 1, ty + 1) !== "~";
+      !wet(tileAt(tx - 1, ty - 1)) || !wet(tileAt(tx + 1, ty - 1)) ||
+      !wet(tileAt(tx - 1, ty + 1)) || !wet(tileAt(tx + 1, ty + 1));
 
     var base = nearLand ? "#1e374b" : nearDiag ? "#162b40" : "#102035";
     g.fillStyle = base;
@@ -754,7 +758,8 @@
     ctx.save();
     for (var ty = 0; ty < m.rows; ty++) {
       for (var tx = 0; tx < m.cols; tx++) {
-        if (m.grid[ty][tx] !== "~") continue;
+        var wch = m.grid[ty][tx];
+        if (wch !== "~" && wch !== "F") continue;   // Bug #2: the fishing spot tile shimmers too
         var phase = this.time * 2.0 + tx * 0.9 + ty * 1.3;
         var alpha = 0.08 + Math.sin(phase) * 0.07;
         if (alpha <= 0.04) continue;

@@ -1303,19 +1303,14 @@
     var barW = plate ? plate.barW : enemyPlateWidth(unit);
     var barY = basePos.y + drawH * 0.49;
 
-    ctx.font = ENEMY_NAME_FONT;
-    ctx.textAlign = "center";
     var nameX = plate ? plate.nameX : basePos.x;
     if (!plate) {
-      var nameW = ctx.measureText(unit.name).width;
-      nameX = Math.max(nameW / 2 + 8, Math.min(this.width - nameW / 2 - 8, basePos.x));
+      var nameRowW = this._enemyNameRowWidth(ctx, unit);
+      nameX = Math.max(nameRowW / 2 + 8, Math.min(this.width - nameRowW / 2 - 8, basePos.x));
     }
     var barX = plate ? plate.barX : Math.round(nameX - barW / 2);
-    ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
-    ctx.lineWidth = 3;
-    ctx.strokeText(unit.name, nameX, barY);
-    ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#e8dfd0";
-    ctx.fillText(unit.name, nameX, barY);
+    // Bug #3 (v0.8.14-alpha.005): the level chip rides the name row ("Lv 3  Carrion").
+    this._drawEnemyNameRow(ctx, unit, nameX, barY, enemyPartyLevel(engine));
 
     ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
     ctx.fillRect(barX, barY + 5, barW, 8);
@@ -1879,6 +1874,84 @@
   var ENEMY_PLATE_PAD = 2;   // 1 px breathing room each side of the widest part of the plate
   var ENEMY_PLATE_GAP = 6;   // minimum clear gap between two plates in one row
 
+  // Bug #3 (v0.8.14-alpha.005) — the foe's level rides its nameplate as a small chip
+  // left of the name ("Lv 3  Skeletal Revenant"): muted while the foe is at or below
+  // the party's average level, amber one level above it, crimson two or more above.
+  var ENEMY_LEVEL_FONT = "600 10px 'Segoe UI', system-ui, sans-serif";
+  var ENEMY_LEVEL_GAP = 5;
+  var ENEMY_LEVEL_COLORS = { muted: "#a8a394", warn: "#fbbf24", high: "#f87171" };
+
+  function enemyLevelOf(unit) {
+    var lv = unit && unit.level != null ? Number(unit.level) : 0;
+    return lv > 0 && isFinite(lv) ? Math.round(lv) : 0;
+  }
+  // "Lv 3", or "" when the unit carries no level (odd fixtures, unscaled spawns).
+  function enemyLevelLabel(unit) {
+    var lv = enemyLevelOf(unit);
+    return lv ? "Lv " + lv : "";
+  }
+  // The party yardstick: the mean level of the living heroes (0 = unknown).
+  function enemyPartyLevel(engine) {
+    var hs = (engine && typeof engine.getHeroes === "function") ? engine.getHeroes() : [];
+    var sum = 0, n = 0;
+    (hs || []).forEach(function (u) {
+      if (!u || u.isMonster || u.alive === false) return;
+      var lv = enemyLevelOf(u);
+      if (lv) { sum += lv; n++; }
+    });
+    return n ? Math.round(sum / n) : 0;
+  }
+  // Threat tint for the level chip: muted (<= party), amber (+1), crimson (+2 or more).
+  function enemyLevelTint(unit, partyLevel) {
+    var lv = enemyLevelOf(unit);
+    var p = Math.round(Number(partyLevel) || 0);
+    if (!lv || !p || lv <= p) return ENEMY_LEVEL_COLORS.muted;
+    return lv >= p + 2 ? ENEMY_LEVEL_COLORS.high : ENEMY_LEVEL_COLORS.warn;
+  }
+
+  // Width of the whole enemy name row (chip + gap + name) in the plate's own fonts,
+  // so enemyPlateLayout() spreads plates from the REAL text extent (Bug #3).
+  BattleCanvasRenderer.prototype._enemyNameRowWidth = function (ctx, unit) {
+    if (!ctx || typeof ctx.measureText !== "function") return 0;
+    ctx.font = ENEMY_NAME_FONT;
+    var w = ctx.measureText(unit && unit.name ? unit.name : "").width;
+    var lvText = enemyLevelLabel(unit);
+    if (lvText) {
+      ctx.font = ENEMY_LEVEL_FONT;
+      w += ctx.measureText(lvText).width + ENEMY_LEVEL_GAP;
+    }
+    return w;
+  };
+
+  // Draws the enemy name row centred on nameX: the small level chip, then the name.
+  // Both runs get the 3 px ink outline the old centred name had.
+  BattleCanvasRenderer.prototype._drawEnemyNameRow = function (ctx, unit, nameX, barY, partyLevel) {
+    var lvText = enemyLevelLabel(unit);
+    ctx.textAlign = "left";
+    ctx.font = ENEMY_NAME_FONT;
+    var nameW = ctx.measureText(unit.name).width;
+    var lvW = 0;
+    if (lvText) {
+      ctx.font = ENEMY_LEVEL_FONT;
+      lvW = ctx.measureText(lvText).width;
+    }
+    var x = nameX - (nameW + (lvText ? lvW + ENEMY_LEVEL_GAP : 0)) / 2;
+    ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
+    ctx.lineWidth = 3;
+    if (lvText) {
+      ctx.font = ENEMY_LEVEL_FONT;
+      ctx.strokeText(lvText, x, barY);
+      ctx.fillStyle = enemyLevelTint(unit, partyLevel);
+      ctx.fillText(lvText, x, barY);
+      x += lvW + ENEMY_LEVEL_GAP;
+    }
+    ctx.font = ENEMY_NAME_FONT;
+    ctx.strokeText(unit.name, x, barY);
+    ctx.fillStyle = unit.isRecruitable ? "#fef08a" : "#e8dfd0";
+    ctx.fillText(unit.name, x, barY);
+    ctx.textAlign = "center";
+  };
+
   // narrower HP bar than the pre-HUD-pass 140 / 114 (item 7)
   function enemyPlateWidth(unit) {
     return unit && unit.isBoss ? 112 : 96;
@@ -1974,7 +2047,8 @@
     var width = this.width || 960;
     var key = width + "|" + Math.round(this.camX || 0) + "|" + Math.round(this.camY || 0) + "|" +
       enemies.map(function (u) {
-        return u.id + (u.alive ? "+" : "-") + (u.isBoss ? "B" : "") + ":" + u.name;
+        return u.id + (u.alive ? "+" : "-") + (u.isBoss ? "B" : "") + ":" + u.name + ":L" +
+          (u.level != null ? u.level : "");
       }).join(",");
     if (this._plateCache && this._plateCache.key === key) return this._plateCache.map;
 
@@ -1990,7 +2064,7 @@
           index: idx,
           x: pos.x,
           y: pos.y,
-          nameW: ctx.measureText(u.name).width,
+          nameW: self._enemyNameRowWidth(ctx, u),
           barW: enemyPlateWidth(u)
         });
       });
@@ -2006,6 +2080,12 @@
   BattleCanvasRenderer.enemyPlateLayout = enemyPlateLayout;
   BattleCanvasRenderer.enemyPlateWidth = enemyPlateWidth;
   BattleCanvasRenderer.ENEMY_NAME_FONT = ENEMY_NAME_FONT;
+  BattleCanvasRenderer.enemyLevelLabel = enemyLevelLabel;
+  BattleCanvasRenderer.enemyLevelTint = enemyLevelTint;
+  BattleCanvasRenderer.enemyPartyLevel = enemyPartyLevel;
+  BattleCanvasRenderer.ENEMY_LEVEL_FONT = ENEMY_LEVEL_FONT;
+  BattleCanvasRenderer.ENEMY_LEVEL_GAP = ENEMY_LEVEL_GAP;
+  BattleCanvasRenderer.ENEMY_LEVEL_COLORS = ENEMY_LEVEL_COLORS;
 
   RPG.Render.BattleCanvasRenderer = BattleCanvasRenderer;
 })((window.RPG = window.RPG || {}));

@@ -332,9 +332,14 @@
 
   // Card for one battle unit: name / level / HP, element(s), weaknesses, strengths
   // and abilities (its moves + the species passive ability, when it has one).
-  BattleUI.prototype._unitInfoHtml = function (unit) {
+  BattleUI.prototype._unitInfoHtml = function (unit, partyLevel) {
     if (!unit) return "";
     var species = (unit.monsterId && RPG.Data.MONSTERS) ? RPG.Data.MONSTERS[unit.monsterId] : null;
+    // Bug #3 (v0.8.14-alpha.005): the Lv span gets the same threat tint as the nameplate chip.
+    var BC = RPG.Render && RPG.Render.BattleCanvasRenderer;
+    var lvHex = (BC && typeof BC.enemyLevelTint === "function")
+      ? BC.enemyLevelTint(unit, partyLevel) : null;
+    var lvStyle = lvHex ? ' style="color:' + lvHex + '"' : "";
     var hpPct = Math.max(0, Math.min(100, Math.round((unit.hp / Math.max(1, unit.maxHp)) * 100)));
     var moves = (unit.skills || []).map(function (id) { return (RPG.Data.SKILLS || {})[id]; }).filter(Boolean);
     var movesHtml = moves.map(function (sk) {
@@ -353,7 +358,7 @@
       '<div class="unit-info-card">' +
         '<div class="unit-info-head">' +
           '<div class="unit-info-name">' + escapeHtml(unit.name) +
-            ' <span class="roster-sub">Lv ' + (unit.level != null ? unit.level : 1) + "</span></div>" +
+            ' <span class="roster-sub"' + lvStyle + ">Lv " + (unit.level != null ? unit.level : 1) + "</span></div>" +
           (species ? '<div class="monster-detail-title">' + escapeHtml(species.title || species.role || "") + "</div>" : "") +
           (species ? '<div class="monster-row-els">' + elementChipsHtml(species) + "</div>" : "") +
         "</div>" +
@@ -383,7 +388,9 @@
     var title = el.querySelector("#unit-info-title");
     var body = el.querySelector("#unit-info-body");
     if (title) title.textContent = unit.name || "Monster";
-    if (body) body.innerHTML = this._unitInfoHtml(unit);
+    var BCu = RPG.Render && RPG.Render.BattleCanvasRenderer;
+    var partyLv = (BCu && typeof BCu.enemyPartyLevel === "function") ? BCu.enemyPartyLevel(engine) : 0;
+    if (body) body.innerHTML = this._unitInfoHtml(unit, partyLv);
     el.classList.remove("hidden");
     return true;
   };

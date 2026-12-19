@@ -3,11 +3,14 @@
 //   shots  — one real screenshot per screen state: { src, w, h } (f5shots/*.png from `node scripts/f5-shots.js`,
 //            the style-sheet ones from the timelapse/ folder).
 //   builds — one section per build, NEWEST FIRST: the page reads top to bottom — newest build on top, oldest at the bottom.
-//            Inside a build the lines run in screen order: Top bar · World · Battle · Modals · Style sheet.
+//            Inside a build THE LAST CHANGE MADE IS THE TOP ITEM (user instruction 2026-12-19): the lines added last for that
+//            build go FIRST; the older lines follow below in screen order — Top bar · World · Battle · Modals · Style sheet.
+//            This file's order is the page's "newest first" order (its Order picker can re-sort a block: screen order · A–Z).
 //            items = [[id, screen, text, picture], ...]; ids are stable, never renumber: a tick must survive new lines.
 //            picture = "shot" or "shot@x,y,w,h" (a crop in the picture's own pixels; clicking it opens the full PNG).
 //
-// HOW TO ADD A BUILD'S CHECKS: add a NEW build section at the TOP of `builds` in THIS file (its tag + codename, then the rows).
+// HOW TO ADD A BUILD'S CHECKS: add a NEW build section at the TOP of `builds` in THIS file (its tag + codename, then the rows — newest row first).
+// A line added later to a build goes at the TOP of that build's `items`; ids stay as they are, never renumber.
 // A build that shipped nothing visible (a dev-only change) still gets its own section, tag like 'dev tools'.
 // Never edit docs/f5-checklist.html for new lines — it only renders whatever this file holds.
 // A build whose lines are all ticked and retired moves to docs/f5-archive.js (keep the row ids, so ticks survive).
@@ -26,13 +29,27 @@ window.F5_LATEST = {
     dev:         { src: 'f5shots/dev.png',          w: 1280,  h: 860 },
     shop:        { src: 'f5shots/shop.png',         w: 1280,  h: 860 },
     run:         { src: 'f5shots/run.png',          w: 960,  h: 460 },
+    elcid:       { src: 'f5shots/elcid.png',        w: 960,  h: 460 },
+    elcidmap:    { src: 'f5shots/elcidmap.png',     w: 1280, h: 860 },
+    woods:       { src: 'f5shots/woods.png',        w: 960,  h: 460 },
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.14-alpha.005', name: 'Shoreline', items: [
+      ['sh01', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.005</b> — tick this one first.', 'world@800,0,160,42'],
+      ['sh02', 'Battle', 'Enemy name plates now show a small <b>Lv 3</b> chip just left of the name (e.g. “Lv 3  Skeletal Revenant”): grey when the foe is at or below your party’s average level, amber when it is one level higher, red when two or more higher.', 'battle@200,150,1040,150'],
+      ['sh03', 'Battle', 'Right-click (or long-press) a monster → the Monster Info window’s <b>Lv</b> number wears the same colour.', 'battle'],
+      ['sh04', 'World', 'Elcid Village: the two fishing spots now sit IN the river — a ripple on water, not on the grass. Stand on the bank beside it (the tile to the left of the ripple) and press E / tap the ripple to fish.', 'elcid'],
+      ['sh05', 'World', 'The fishing spots beside the Whispering Woods bridge ride the water the same way (water under the ripple, no green square).', 'woods'],
+      ['sh06', 'Modals', 'Map (M) in Elcid Village: the fishing spots show as blue river cells with the green node dot on top — no longer as land squares.', 'elcidmap'],
+      ['sh07', 'World', 'Everything else should look unchanged: the other resources, the buildings, the river, the fishing start / yield timings and your existing saves (no save reset).', 'elcid@160,60,640,340']
+    ] },
+
     { tag: 'v0.8.14-alpha.004', name: 'Rough Forms', items: [
+      ['s05', 'Style sheet', 'Open <a href="samples/d215-placeholder-sample.html" target="_blank" rel="noopener">samples/d215-placeholder-sample.html</a> → every placeholder in the real battle and world views, each beside the shipped picture it replaces — sign this sheet off if the shapes and colours read right.'],
       ['tb08', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.004</b> — tick this one first.', 'world@800,0,160,42'],
       ['w16', 'World', 'The oak tree in Elcid Village is now a small choppable tree: cooler teal-green leaves, a warmer brown trunk, and a pale axe-cut notch on one side of the trunk.', 'world'],
       ['w17', 'World', 'The copper vein is a grey rock lump with copper-brown facets; the crystal vein is a dark rock with a cluster of cold teal crystal spikes.', 'world'],
@@ -41,7 +58,6 @@ window.F5_LATEST = {
       ['b03', 'Battle', 'Monsters are no longer flat pictures: the Blighted Carrion is a squat green ooze, the Skeletal Revenant a pale bone soldier with a blade, the Blightwing Wraith a hovering hooded wraith with spread wings.', 'battle'],
       ['b04', 'Battle', 'The Ossuary Behemoth is a hunched bone quadruped with horns and green growths; the Hollow Sovereign is a tall robed figure with a brass crown; Wayay (your companion in the fifth slot) is a small hovering blue spirit with a ring.', 'battle'],
       ['b05', 'Battle', 'Names, health bars, target rings and shadows sit where they did before, and the heroes, slab, backdrop and lighting are unchanged.', 'battle@200,150,1040,150'],
-      ['s05', 'Style sheet', 'Open <a href="samples/d215-placeholder-sample.html" target="_blank" rel="noopener">samples/d215-placeholder-sample.html</a> → every placeholder in the real battle and world views, each beside the shipped picture it replaces — sign this sheet off if the shapes and colours read right.']
     ] },
     { tag: 'docs sync', name: 'Paperwork only — Gemini handoff filed (no bump)', items: [
       ['ds01', 'Modals', 'Nothing on screen changed in this build — it was paperwork only; the game looks exactly the same as <b>v0.8.14-alpha.003</b>.'],

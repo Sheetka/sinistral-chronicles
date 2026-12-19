@@ -1665,7 +1665,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var stW = LSData.createInitial(pW);
     w.lifeSkillsState = stW;
     w.enterInstance("instance_elcid");
-    w._initPartyChain(2, 2, "right"); // right next to the river Fishing Spot at (3,2)
+    w._initPartyChain(3, 2, "right"); // Bug #2: on the shore beside the river Fishing Spot at (4,2)
     global.__smokeE8 = { w: w, pW: pW, stW: stW, nowMs: nowMs };
     assert.ok(global.__smokeE8, "E8: world fixtures ready");
   })
@@ -1678,8 +1678,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var pW = fix.pW;
     var stW = fix.stW;
     var nowMs = fix.nowMs;
-    assert.strictEqual(w.getTileChar(3, 2), "F", "E8: Elcid Village has the fishing spot at (3,2)");
-    assert.strictEqual(w.isTileWalkable(3, 2), false, "E8: nodes are blocked tiles");
+    assert.strictEqual(w.getTileChar(4, 2), "F", "E8: Elcid Village has the fishing spot at (4,2) in the river");
+    assert.strictEqual(w.getTileChar(3, 2), ".", "E8: the shore tile beside the fishing spot (3,2) is walkable ground");
+    assert.strictEqual(w.isTileWalkable(4, 2), false, "E8: nodes are blocked tiles");
     var startEv = w.interact();
     assert.ok(startEv && startEv.type === "gather_start", "E8: interacting with a node starts a gathering session");
     assert.strictEqual(w.gathering.skillId, "fishing", "E8: the F node trains fishing");
@@ -1694,11 +1695,11 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(w.update(9.0, null, { modalOpen: true }), null, "E8: a modal pauses the timer");
     assert.strictEqual(w.gatherProgress, beforePause, "E8: the paused timer does not advance");
     assert.ok(w.gathering, "E8: a modal never cancels the session");
-    assert.strictEqual(w._tryStartStep("down"), null, "E8: walking away is allowed");
+    assert.strictEqual(w._tryStartStep("left"), null, "E8: walking away (back off the shore) is allowed");
     assert.strictEqual(w.gathering, null, "E8: moving cancels the session");
     assert.strictEqual(pW.bag.river_trout, 1, "E8: cancelling awards no partial yield");
-    assert.strictEqual(w.canGatherAt(3, 2), false, "E8: no longer adjacent to the node");
-    assert.strictEqual(w.startGathering("O", 3, 2), false, "E8: nodes only exist where their glyph is");
+    assert.strictEqual(w.canGatherAt(4, 2), false, "E8: no longer adjacent to the node");
+    assert.strictEqual(w.startGathering("O", 4, 2), false, "E8: nodes only exist where their glyph is");
 
     // Node placement + rectangular grids.
     function countGlyph(iid, ch) {
@@ -1729,7 +1730,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
             mode: "campaign",
             campaignParty: null,
             lifeSkills: stW,
-            gathering: { glyph: "F", skillId: "fishing", tx: 3, ty: 2, instanceId: "instance_elcid", startedAt: nowMs, lastTickAt: nowMs }
+            gathering: { glyph: "F", skillId: "fishing", tx: 4, ty: 2, instanceId: "instance_elcid", startedAt: nowMs, lastTickAt: nowMs }
           }
         });
       })
@@ -2967,19 +2968,19 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     }), null, "E32: a payout with 0 cycles shows nothing");
     assert.strictEqual(LS20.buildWelcomeBack(null), null, "E32: the builder tolerates junk");
 
-    // Boot trace (D88): the real payout path, 10 min away at the Elcid fishing spot (3,2).
+    // Boot trace (D88): the real payout path, 10 min away at the Elcid fishing spot (4,2).
     function bootFixture32() {
       var party = RPG.Engine.Party.createInitialPartyState();
       var world = new RPG.Engine.TileWorldEngine(party);
       var state = LSData20.createInitial(party);
       world.lifeSkillsState = state;
       world.enterInstance("instance_elcid");
-      world._initPartyChain(2, 2, "right"); // right next to the river Fishing Spot at (3,2)
+      world._initPartyChain(3, 2, "right"); // Bug #2: on the shore beside the river Fishing Spot at (4,2)
       return { party: party, world: world, state: state };
     }
     function savedGather32(msAgo) {
       return {
-        glyph: "F", skillId: "fishing", tx: 3, ty: 2, instanceId: "instance_elcid",
+        glyph: "F", skillId: "fishing", tx: 4, ty: 2, instanceId: "instance_elcid",
         startedAt: now20 - msAgo, lastTickAt: now20 - msAgo
       };
     }
@@ -5357,7 +5358,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var w26 = new RPG.Engine.TileWorldEngine(pW26);
     w26.lifeSkillsState = LSData26.createInitial(pW26);
     w26.enterInstance("instance_elcid");
-    w26._initPartyChain(2, 2, "right"); // next to the F node at (3,2)
+    w26._initPartyChain(3, 2, "right"); // next to the F node at (4,2) (Bug #2)
     var startEv26 = w26.interact();
     assert.ok(startEv26 && startEv26.type === "gather_start" && w26.gathering, "E13: the fishing spot starts gathering");
     assert.strictEqual(w26.update(3.0), null, "E13: 3.0 s is still short of the 3.4 s Swift Rhythm cycle");
@@ -6744,10 +6745,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       var skills = LSData32.createInitial(party);
       world.lifeSkillsState = skills;
       world.enterInstance("instance_elcid");
-      world._initPartyChain(2, 2, "right");
+      world._initPartyChain(3, 2, "right");
       return {
         party: party, world: world, skills: skills,
-        gathering: { glyph: glyph, skillId: "fishing", tx: 3, ty: 2, instanceId: "instance_elcid",
+        gathering: { glyph: glyph, skillId: "fishing", tx: 4, ty: 2, instanceId: "instance_elcid",
           startedAt: lastTickAt, lastTickAt: lastTickAt }
       };
     }
@@ -7683,6 +7684,162 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(RPG.Data.ACHIEVEMENTS && Object.keys(RPG.Data.ACHIEVEMENTS).length > 0 &&
       !Object.keys(RPG.Data.ACHIEVEMENTS).some(function (k) { return /placeholder/i.test(k); }),
       "G11/D151: no achievement was added — the placeholder pass is visual only");
+  })
+
+  .then(function () {
+    // G12. v0.8.14-alpha.005 (Bug #3) — enemy levels on the battle nameplates: the
+    // `Lv n` chip beside the name, tinted by threat vs. the party's average level
+    // (muted <= party, amber +1, crimson +2 or more). Pure helpers + the row trace.
+    var BC12 = RPG.Render && RPG.Render.BattleCanvasRenderer;
+    assert.ok(BC12 && typeof BC12.enemyLevelLabel === "function", "G12: battleCanvas exports the level helpers");
+    assert.strictEqual(BC12.enemyLevelLabel({ level: 3 }), "Lv 3", "G12: a level 3 foe reads 'Lv 3'");
+    assert.strictEqual(BC12.enemyLevelLabel({ level: 10 }), "Lv 10", "G12: two-digit levels read 'Lv 10'");
+    assert.strictEqual(BC12.enemyLevelLabel({}), "", "G12: no level -> no chip");
+    assert.strictEqual(BC12.enemyLevelLabel(null), "", "G12: a null unit -> no chip");
+    assert.strictEqual(BC12.enemyLevelTint({ level: 3 }, 3), BC12.ENEMY_LEVEL_COLORS.muted,
+      "G12: a foe at party level keeps the muted chip");
+    assert.strictEqual(BC12.enemyLevelTint({ level: 2 }, 4), BC12.ENEMY_LEVEL_COLORS.muted,
+      "G12: a foe below party level keeps the muted chip");
+    assert.strictEqual(BC12.enemyLevelTint({ level: 4 }, 3), BC12.ENEMY_LEVEL_COLORS.warn,
+      "G12: one level above the party -> amber");
+    assert.strictEqual(BC12.enemyLevelTint({ level: 5 }, 3), BC12.ENEMY_LEVEL_COLORS.high,
+      "G12: two or more above the party -> crimson");
+    assert.strictEqual(BC12.enemyLevelTint({ level: 5 }, 0), BC12.ENEMY_LEVEL_COLORS.muted,
+      "G12: an unknown party level -> muted");
+    assert.strictEqual(BC12.enemyPartyLevel({ getHeroes: function () { return [
+      { level: 2, alive: true }, { level: 4, alive: true }, { level: 4, alive: false },
+      { level: 99, alive: true, isMonster: true }
+    ]; } }), 3, "G12: the yardstick is the mean of the living heroes (downed + companion ignored)");
+    assert.strictEqual(BC12.enemyPartyLevel({}), 0, "G12: no getHeroes -> 0");
+    assert.ok(/^600 10px /.test(BC12.ENEMY_LEVEL_FONT) && BC12.ENEMY_LEVEL_GAP > 0,
+      "G12: the chip has its own 10 px font and a clear gap");
+    // the plate layout measures the WHOLE row (chip + gap + name), so nothing clips
+    var fakeCtx12 = { font: "", measureText: function (s) { return { width: String(s).length * 6 }; } };
+    var row12 = Object.create(BC12.prototype);
+    assert.strictEqual(row12._enemyNameRowWidth(fakeCtx12, { name: "Revenant", level: 5 }),
+      8 * 6 + 4 * 6 + BC12.ENEMY_LEVEL_GAP, "G12: the plate name width = chip + gap + name");
+    assert.strictEqual(row12._enemyNameRowWidth(fakeCtx12, { name: "Revenant" }), 8 * 6,
+      "G12: a levelless unit keeps the old name-only width");
+    var ops12 = { fill: [], stroke: 0 };
+    var drawCtx12 = {
+      font: "", textAlign: "", strokeStyle: "", fillStyle: "", lineWidth: 0,
+      measureText: function (s) { return { width: String(s).length * 6 }; },
+      strokeText: function () { ops12.stroke++; },
+      fillText: function (t, x) { ops12.fill.push({ text: t, color: this.fillStyle, x: x }); }
+    };
+    row12._drawEnemyNameRow(drawCtx12, { name: "Revenant", level: 5 }, 400, 100, 3);
+    assert.strictEqual(ops12.fill.map(function (o) { return o.text; }).join("|"), "Lv 5|Revenant",
+      "G12: the name row draws the level chip then the name");
+    assert.strictEqual(ops12.fill[0].color, BC12.ENEMY_LEVEL_COLORS.high,
+      "G12: a Lv 5 chip vs a Lv 3 party draws crimson");
+    assert.strictEqual(ops12.fill[1].color, "#e8dfd0", "G12: the enemy name keeps its bone fill");
+    assert.strictEqual(ops12.stroke, 2, "G12: both runs get the 3 px ink outline");
+    assert.ok(ops12.fill[1].x > ops12.fill[0].x, "G12: the name sits right of the chip");
+    assert.strictEqual(drawCtx12.textAlign, "center", "G12: textAlign is restored to centre");
+  })
+
+  .then(function () {
+    // G12b. The chip's wiring — 2D plate, 3D plate, Monster Info window — and the
+    // visual-only guarantee (no save shape, no achievement).
+    var BC12b = RPG.Render.BattleCanvasRenderer;
+    var bcSrc12 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    assert.ok(bcSrc12.indexOf("this._drawEnemyNameRow(ctx, unit, nameX, barY, enemyPartyLevel(engine))") !== -1 &&
+      bcSrc12.indexOf("_enemyNameRowWidth = function") !== -1,
+      "G12: the 2D enemy plate draws the level chip row");
+    var b3Src12 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
+    assert.ok(b3Src12.indexOf("this._drawEnemyNameRow(ctx, unit, nameX, barY,") !== -1 &&
+      b3Src12.indexOf("Base3.enemyPartyLevel(engine)") !== -1,
+      "G12: the 3D enemy plate mirrors the level chip row");
+    var buiSrc12 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(buiSrc12.indexOf("this._unitInfoHtml(unit, partyLv)") !== -1 &&
+      buiSrc12.indexOf("BC.enemyLevelTint(unit, partyLevel)") !== -1,
+      "G12: the Monster Info window tints its Lv span with the same threat helper");
+    if (RPG.UI && RPG.UI.BattleUI) {
+      var ui12 = Object.create(RPG.UI.BattleUI.prototype);
+      var card12 = ui12._unitInfoHtml({
+        name: "Blighted Carrion", level: 5, hp: 40, maxHp: 95, weaknesses: ["fire"],
+        resistances: ["ice"], skills: [], monsterId: "blighted_carrion"
+      }, 3);
+      assert.ok(card12.indexOf('style="color:' + BC12b.ENEMY_LEVEL_COLORS.high + '"') !== -1 &&
+        card12.indexOf("Lv 5") !== -1,
+        "G12: the info card tints a Lv 5 foe crimson against a Lv 3 party");
+      var card12b = ui12._unitInfoHtml({ name: "Slime", level: 2, hp: 5, maxHp: 10 }, 3);
+      assert.ok(card12b.indexOf('style="color:' + BC12b.ENEMY_LEVEL_COLORS.muted + '"') !== -1,
+        "G12: a foe below party level keeps the muted span");
+    }
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G12: SAVE_SCHEMA stays 3 (no save shape changed)");
+    assert.ok(!Object.keys(RPG.Data.ACHIEVEMENTS).some(function (k) { return /levelchip|fishingripple|shore/i.test(k); }),
+      "G12/D151: no achievement was added — the level chip is visual only");
+  })
+
+  .then(function () {
+    // G12c. v0.8.14-alpha.005 (Bug #2) — the fishing spots sit IN the water: every
+    // `F` tile is blocked, touches water and has a walkable neighbour; the 3D scene
+    // treats it as water (kind, height, water-mesh quad) with the ripple prop on it,
+    // and the 2D canvas + map modal paint it as river water.
+    var sb12 = createSandbox();
+    ["src/version.js", "src/render3d/palette.js", "src/render3d/projection.js", "src/render3d/materials.js",
+      "src/render3d/billboards.js", "src/render3d/modelRegistry.js", "src/render3d/units.js",
+      "src/render3d/sceneWorld.js", "src/render3d/waterMesh.js", "src/render/spriteAssets.js",
+      "src/data/worldMaps.js"].forEach(function (f) { loadScript(sb12, f); });
+    var SW12 = sb12.RPG.Render3D.SceneWorld, WM12 = sb12.RPG.Render3D.WaterMesh;
+    var INST12 = sb12.RPG.Data.INSTANCES;
+    assert.ok(SW12 && WM12, "G12: SceneWorld + WaterMesh load headless");
+    function tileAt12(m, tx, ty) {
+      return (ty >= 0 && ty < m.rows && tx >= 0 && tx < m.cols) ? (m.grid[ty].charAt(tx) || "#") : "#";
+    }
+    var fCount12 = 0;
+    Object.keys(INST12).forEach(function (iid) {
+      var m = INST12[iid];
+      for (var ty = 0; ty < m.rows; ty++) {
+        for (var tx = 0; tx < m.cols; tx++) {
+          if (tileAt12(m, tx, ty) !== "F") continue;
+          fCount12++;
+          var nb12 = [tileAt12(m, tx + 1, ty), tileAt12(m, tx - 1, ty), tileAt12(m, tx, ty + 1), tileAt12(m, tx, ty - 1)];
+          assert.ok(nb12.indexOf("~") !== -1,
+            "G12: the fishing spot " + iid + " (" + tx + "," + ty + ") sits in the water");
+          assert.ok(nb12.some(function (ch) { return ch === "." || ch === "," || ch === "E" || ch === "="; }),
+            "G12: the fishing spot " + iid + " (" + tx + "," + ty + ") has a walkable neighbour");
+        }
+      }
+    });
+    assert.strictEqual(fCount12, 4, "G12: all four fishing spots (2 Elcid + 2 Woods) sit in the water");
+    var elcid12 = INST12.instance_elcid;
+    assert.strictEqual(tileAt12(elcid12, 4, 2), "F", "G12: Elcid's north fishing spot moved into the river at (4,2)");
+    assert.strictEqual(tileAt12(elcid12, 4, 9), "F", "G12: Elcid's south fishing spot moved into the river at (4,9)");
+    assert.strictEqual(tileAt12(elcid12, 3, 2), ".", "G12: the old dry-shore tile (3,2) is walkable ground now");
+    // 3D: the F tile is water (kind + height + a water mesh quad) and the ripple rides it
+    var ed12 = SW12.build(elcid12);
+    var cell12 = {};
+    ed12.tiles.forEach(function (t) { cell12[t.tx + "," + t.ty] = t; });
+    var fTile12 = cell12["4,2"];
+    assert.ok(fTile12 && fTile12.kind === "water", "G12: sceneWorld classifies the Elcid F tile as water");
+    assert.strictEqual(fTile12.height, cell12["5,2"].height, "G12: the F tile sits at the river's water height");
+    var wm12 = WM12.waterMesh(ed12);
+    assert.strictEqual(wm12.tileCount, ed12.tiles.filter(function (t) { return t.kind === "water"; }).length,
+      "G12: the water mesh covers every water tile, the F tiles included");
+    var fQuad12 = false;
+    for (var qi12 = 0; qi12 < wm12.tileCount; qi12++) {
+      var qmx12 = wm12.positions[qi12 * 12] + 0.5, qmz12 = wm12.positions[qi12 * 12 + 2] + 0.5;
+      if (Math.abs(qmx12 - fTile12.x) < 1e-6 && Math.abs(qmz12 - fTile12.z) < 1e-6) fQuad12 = true;
+    }
+    assert.ok(fQuad12, "G12: the water shader gets a quad for the F tile (4,2)");
+    var fish12 = ed12.props.filter(function (p) { return p.kind === "node" && p.glyph === "F"; });
+    assert.strictEqual(fish12.length, 2, "G12: both Elcid fishing nodes still build as props");
+    assert.ok(fish12.every(function (p) { return p.y === fTile12.height; }),
+      "G12: the fishing ripple prop rides the water height");
+    // map modal + 2D canvas treat F as water
+    assert.strictEqual(RPG.UI.MapUI.paletteFor("F"), RPG.UI.MapUI.paletteFor("~"),
+      "G12: the map modal paints the fishing spot on river water");
+    var wcSrc12 = fs.readFileSync(path.join(rootDir, "src", "render", "worldCanvas.js"), "utf8");
+    assert.ok(wcSrc12.indexOf('ch === "F" && !isOverworld') !== -1 &&
+      wcSrc12.indexOf('wch !== "~" && wch !== "F"') !== -1,
+      "G12: the 2D canvas paints water under F and shimmers it");
+    var swSrc12 = fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8");
+    assert.ok(swSrc12.indexOf('if (glyph === "F") return "water";') !== -1,
+      "G12: sceneWorld kindOf maps F -> water");
+    assert.ok(!Object.keys(RPG.Data.ACHIEVEMENTS).some(function (k) { return /ripple|shoreline/i.test(k); }),
+      "G12/D151: no achievement was added — the fishing-spot fix is visual only");
   })
 
   .then(function () {
