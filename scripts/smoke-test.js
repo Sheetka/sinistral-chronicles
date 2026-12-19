@@ -66,6 +66,7 @@ var coreScripts = [
   "src/engine/factionWeight.js",
   "src/engine/achievements.js",
   "src/engine/talentTree.js",
+  "src/engine/encounterScaling.js",
   "src/engine/battleEngine.js",
   "src/engine/worldEngine.js",
   "src/engine/saveManager.js",
@@ -3349,9 +3350,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 72,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + D215/D219: index.html carries 72 <script src> tags (67 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 73, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + D215/D219: index.html carries 72 <script src> tags + styles.css = 73 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 73,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219: index.html carries 73 <script src> tags (68 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 74, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219: index.html carries 73 <script src> tags + styles.css = 74 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4641,7 +4642,11 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     wGate23._tryStartStep("right"); // 14,0 — the second tile of the same gate
     assert.strictEqual(wGate23._onStepComplete(), null, "E3-B: moving across the gate does not repeat the answer");
     wGate23._tryStartStep("right"); // 15,0 — off the gate onto plains
-    assert.strictEqual(wGate23._onStepComplete(), null, "E3-B: a plain tile beside the gate answers nothing");
+    // E73 (D239): plains are wild now — the plain tile answers nothing gate-related
+    // (null, or at most an ordinary wild battle).
+    var plainEv23 = wGate23._onStepComplete();
+    assert.ok(plainEv23 === null || (plainEv23.type === "battle" && plainEv23.source === "wild"),
+      "E3-B/E73: a plain tile beside the gate answers nothing gate-related");
     wGate23._tryStartStep("left"); // back onto 14,0
     var sealedAgain23 = wGate23._onStepComplete();
     assert.ok(sealedAgain23 && sealedAgain23.type === "rift_sealed", "E3-B: stepping off and back on answers the gate again");
@@ -6555,7 +6560,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 73, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219: ?v= is 73 (idleSync.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + factionWeight.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 74, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73: ?v= is 74 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + factionWeight.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -7956,6 +7961,97 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G12: sceneWorld kindOf maps F -> water");
     assert.ok(!Object.keys(RPG.Data.ACHIEVEMENTS).some(function (k) { return /ripple|shoreline/i.test(k); }),
       "G12/D151: no achievement was added — the fishing-spot fix is visual only");
+  })
+
+  .then(function () {
+    // G13. E73 "Outward Pressure" (D239–D242, D250) — the open plains are wild now (`.` at
+    // rate 0.12), roads / bridge / portal tiles stay safe, the distance level gradient is
+    // +1 per 4 tiles from Elcid (cap +6) with a stat / exp scalar. No glyph moved (D242).
+    var ES = RPG.Engine.EncounterScaling;
+    assert.ok(ES && typeof ES.levelBonus === "function", "G13: RPG.Engine.EncounterScaling loads headless");
+    var ow13 = RPG.Data.OVERWORLD_MAP;
+    assert.ok(ow13.wildTiles["."] &&
+      ow13.wildTiles["."].rate === 0.12 &&
+      ow13.wildTiles["."].encounterId === "meadow_patrol",
+      "G13/D239+D241: the `.` plains roll meadow_patrol at 0.12 per step");
+    ["d", "=", "V", "G", "D"].forEach(function (ch) {
+      assert.ok(!ow13.wildTiles[ch], "G13/D239: `" + ch + "` stays a safe tile (no wildTiles row)");
+    });
+    assert.strictEqual(ow13.wildTiles.g.rate, 0.16, "G13: the tall grass rate is unchanged");
+    assert.strictEqual(ow13.wildTiles.w.rate, 0.18, "G13: the dark woods rate is unchanged");
+    assert.strictEqual(ow13.wildTiles.s.rate, 0.18, "G13: the highland rate is unchanged");
+    // D242 — no glyph / portal / spawn moved by E73
+    var rift13 = ow13.portals.filter(function (p) { return p.kind === "rift"; })[0];
+    assert.ok(rift13 && rift13.tx === 13 && rift13.ty === 0, "G13/D242: the Phenomenon Gate stays at (13,0)");
+    var v13 = ow13.portals.filter(function (p) { return p.targetInstanceId === "instance_elcid"; })[0];
+    assert.ok(v13 && v13.tx === 13 && v13.ty === 9, "G13: Elcid's V portal sits at (13,9) — the scaling anchor");
+    assert.ok(ow13.spawn.tx === 13 && ow13.spawn.ty === 8, "G13/D242: the spawn stays at (13,8)");
+    assert.ok(ES.ANCHOR.tx === 13 && ES.ANCHOR.ty === 9, "G13/D240: the anchor is Elcid's door (13, 9)");
+    // D240 — Manhattan tile distance: +1 level per 4 tiles, cap +6
+    assert.strictEqual(ES.distance(13, 9), 0, "G13: distance 0 at the door");
+    assert.strictEqual(ES.levelBonus(13, 9), 0, "G13/D240: no bonus at Elcid's door");
+    assert.strictEqual(ES.levelBonus(16, 9), 0, "G13/D240: 3 tiles out is still +0");
+    assert.strictEqual(ES.levelBonus(17, 9), 1, "G13/D240: 4 tiles out is +1 level");
+    assert.strictEqual(ES.levelBonus(21, 9), 2, "G13/D240: 8 tiles out is +2 levels");
+    assert.strictEqual(ES.levelBonus(9, 9), 1, "G13/D240: 4 tiles west is +1 level");
+    assert.strictEqual(ES.levelBonus(13, 27), 4, "G13/D240: 18 tiles south is +4 levels");
+    assert.strictEqual(ES.levelBonus(35, 27), 6, "G13/D240: 40 tiles out is capped at +6");
+    // the small per-block stat / exp scalar
+    assert.strictEqual(ES.statScale(0), 1, "G13: no bonus = no stat scale");
+    assert.ok(Math.abs(ES.statScale(6) - 1.36) < 1e-9, "G13: +6 is a 1.36x stat scalar");
+    assert.ok(Math.abs(ES.expScale(6) - 1.48) < 1e-9, "G13: +6 is a 1.48x exp scalar");
+    var baseStats13 = RPG.Data.ENEMIES.emerald_slime.stats;
+    var scaled13 = ES.scaleStats(baseStats13, 6);
+    assert.strictEqual(scaled13.maxHp, Math.round(baseStats13.maxHp * 1.36), "G13: maxHp scales by the stat scalar");
+    assert.strictEqual(scaled13.atk, Math.round(baseStats13.atk * 1.36), "G13: atk scales by the stat scalar");
+    assert.strictEqual(scaled13.agi, Math.round(baseStats13.agi * 1.36), "G13: agi scales by the stat scalar");
+  })
+
+  .then(function () {
+    // G13b. E73 (D239 · D240) — the world engine tags the wild battle event, main.js hands
+    // the bonus to BattleEngine, and the engine scales level / stats / exp off it.
+    var ESb = RPG.Engine.EncounterScaling;
+    var originalChance13 = RPG.Rand.chance;
+    var w13 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+    w13.enterOverworld({ tx: 15, ty: 16 });   // '.' plain, 9 tiles from (13,9) -> +2
+    w13.stepProgress = 1;
+    w13.safeSteps = 0;
+    RPG.Rand.chance = function () { return true; };
+    var wildEv13 = w13._onStepComplete();
+    assert.ok(wildEv13 && wildEv13.type === "battle" && wildEv13.source === "wild",
+      "G13: stepping on a `.` plain rolls a wild battle");
+    assert.strictEqual(wildEv13.encounterId, "meadow_patrol", "G13: the plains encounter is meadow_patrol");
+    assert.strictEqual(wildEv13.levelBonus, 2, "G13/D240: the battle event carries the distance bonus (+2 at 9 tiles)");
+    assert.strictEqual(w13.safeSteps, 4, "G13: the 4-step cooldown after a fight is unchanged");
+    w13.getLeader().tx = 13;
+    w13.getLeader().ty = 16;
+    w13.safeSteps = 0;
+    var roadEv13 = w13._onStepComplete();
+    RPG.Rand.chance = originalChance13;
+    assert.strictEqual(roadEv13, null, "G13/D239: the dirt road never rolls a wild encounter");
+    var weSrc13 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
+    assert.ok(weSrc13.indexOf("levelBonus: levelBonus") !== -1,
+      "G13: worldEngine tags the wild battle event with levelBonus");
+    var mainSrc13 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(mainSrc13.indexOf("carryOpts.encounterBonus = battleMeta.levelBonus") !== -1,
+      "G13: main.js passes the wild bonus into BattleEngine opts");
+    var enc13 = RPG.Data.ENCOUNTERS.filter(function (e) { return e.id === "meadow_patrol"; })[0];
+    var plainB13 = new RPG.Engine.BattleEngine(RPG.Engine.Party.createInitialPartyState(), enc13);
+    var scaledB13 = new RPG.Engine.BattleEngine(RPG.Engine.Party.createInitialPartyState(), enc13, { encounterBonus: 2 });
+    assert.strictEqual(plainB13.encounterBonus, 0, "G13: an unscaled fight keeps bonus 0");
+    assert.strictEqual(scaledB13.encounterBonus, 2, "G13: the opts bonus lands on the engine");
+    var enPlain13 = plainB13.units.filter(function (u) { return u.side === "enemy"; });
+    var enScaled13 = scaledB13.units.filter(function (u) { return u.side === "enemy"; });
+    assert.strictEqual(enScaled13.length, enPlain13.length, "G13/D241: group size is unchanged by the scaling");
+    assert.strictEqual(enScaled13[0].level, enPlain13[0].level + 2, "G13/D240: the bonus adds to every enemy level");
+    var tmpl13 = RPG.Data.ENEMIES[enc13.enemies[0]];
+    assert.strictEqual(enScaled13[0].stats.maxHp, Math.round(tmpl13.stats.maxHp * ESb.statScale(2)),
+      "G13: the scaled enemy's maxHp follows the stat scalar");
+    assert.strictEqual(enScaled13[0].hp, enScaled13[0].maxHp, "G13: a scaled enemy starts on full scaled HP");
+    assert.ok(scaledB13.totalExp > plainB13.totalExp, "G13: the exp payout scales with the bonus");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G13: SAVE_SCHEMA stays 3 (no save field)");
+    assert.ok(!RPG.Data.ACHIEVEMENTS.some(function (a) { return /outward|pressure|plain/i.test((a && a.id) || ""); }),
+      "G13/D151: no achievement was added — E73 is a difficulty tune");
   })
 
   .then(function () {

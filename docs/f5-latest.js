@@ -38,6 +38,12 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.15-alpha.004', name: 'Outward Pressure', items: [
+      ['op01', 'Top bar', 'Everything else unchanged: no map glyph moved (Phenomenon Gate still at the north edge (13,0), Elcid portal (13,9), spawn (13,8)), ?v= 74 (73 scripts + styles.css), SAVE_SCHEMA stays 3; smoke PASS with the G13 / G13b asserts.', 'world'],
+      ['op02', 'World', 'The open plains outside Elcid are dangerous now: stepping onto plain grass can roll a wild encounter (0.12 per step). The dirt roads, the stone bridge and the portal tiles stay safe.', 'world'],
+      ['op03', 'World', 'Walk 4+ tiles out from Elcid into the plains / grass and a wild encounter rolls: the enemy plate shows its <b>Lv n</b> raised by the distance bonus (+1 level at 4 tiles, +2 at 8, up to +6), its HP / stats are a little higher and the exp row is larger.', 'battle'],
+      ['op04', 'Modals', 'Open Dev Tools (F2) → Engine tab: <b>RPG.Engine.EncounterScaling</b> exists with <code>levelBonus(tx, ty)</code> (+1 per 4 tiles from Elcid (13, 9), capped at +6), <code>statScale</code> (1.36 at +6) and <code>expScale</code> (1.48 at +6).', 'dev']
+    ] },
     { tag: 'v0.8.15-alpha.003', name: 'Conviction Ladders', items: [
       ['ze01', 'Modals', "Two new Trophies of Alefia: <b>Zealot's Mark</b> (reach Tier 3 in any faction conviction: Wardens / Foundry / Choir / Wildgrove) and <b>Equilibrium</b> (all four faction meters at the same tier, Tier 1 or higher).", 'trophies'],
       ['ze02', 'Modals', 'New <code>valueFor</code> stat keys <code>factionTierMax</code> / <code>factionTiersEqual</code> read <code>meta.factionWeight</code>: max tier across the four meters (Zealot\'s Mark target 3) and 1 only when all four share a tier above Tier 0 (Equilibrium target 1).', 'trophies'],

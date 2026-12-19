@@ -8,7 +8,7 @@
   //
   // Overworld tile legend:
   //   '~' Deep ocean / inland bay water (blocked)
-  //   '.' Safe grass plains (walkable, safe)
+  //   '.' Open grass plains (walkable, WILD since E73 / D239 — meadow_patrol at rate 0.12)
   //   'd' Dirt clearing / road (walkable, safe)
   //   'g' Tall light-green wild grass (walkable, WILD random battle zone: meadow_patrol)
   //   'w' Dense dark-green wild woods (walkable, WILD random battle zone: meadow_patrol)
@@ -45,6 +45,10 @@
     rows: 28,
     spawn: { tx: 13, ty: 8 },
     wildTiles: {
+      // E73 "Outward Pressure" (D239 · D241) — the open plains outside Elcid are no longer a
+      // safe buffer: every '.' tile rolls at 0.12 per step. Only 'd' roads, the '=' stone
+      // bridge and the portal tiles (V / G / D) stay safe. Data only — no glyph changed (D242).
+      ".": { encounterId: "meadow_patrol", rate: 0.12, zoneName: "Open Plain (Wild)" },
       g: { encounterId: "meadow_patrol", rate: 0.16, zoneName: "Tall Grass (Wild)" },
       w: { encounterId: "meadow_patrol", rate: 0.18, zoneName: "Dark Woods (Wild)" },
       s: { encounterId: "frost_cavern", rate: 0.18, zoneName: "Highland Pass (Wild)" }

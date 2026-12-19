@@ -6,9 +6,9 @@
     minor: 8,
     patch: 15,
     stage: "alpha",
-    build: "003",
-    codename: "Conviction Ladders",
-    tag: "v0.8.15-alpha.003",
-    label: "v0.8.15-alpha.003 (Alpha)"
+    build: "004",
+    codename: "Outward Pressure",
+    tag: "v0.8.15-alpha.004",
+    label: "v0.8.15-alpha.004 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

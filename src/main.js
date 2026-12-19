@@ -982,6 +982,12 @@
     if (runForCarry && runForCarry.carryIp && RPG.Engine.BattleEngine.carryIpFrom) {
       carryOpts = { startIp: RPG.Engine.BattleEngine.carryIpFrom(runForCarry.carryIp) };
     }
+    // E73 (D240) — Outward Pressure: a wild overworld encounter hands its distance bonus
+    // (levels) to the engine on the same opts bag; instance fights never carry one.
+    if (battleMeta && battleMeta.source === "wild" && typeof battleMeta.levelBonus === "number" && battleMeta.levelBonus > 0) {
+      carryOpts = carryOpts || {};
+      carryOpts.encounterBonus = battleMeta.levelBonus;
+    }
     this.engine = new RPG.Engine.BattleEngine(this.partyState, encounter, carryOpts);
     this.ui.setCombatBarPinned(false);
     this.ui.resetForTurn();

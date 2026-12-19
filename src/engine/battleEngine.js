@@ -9,6 +9,12 @@
     this.partyState = partyState;
     this.encounter = encounter;
     this.startIp = (opts && opts.startIp && typeof opts.startIp === "object") ? opts.startIp : null;
+    // E73 (D240) — Outward Pressure: the overworld wild-encounter distance bonus (levels),
+    // handed in by main.js from the battle event. 0 = unscaled (instances, roaming monsters).
+    this.encounterBonus = 0;
+    if (opts && typeof opts.encounterBonus === "number" && isFinite(opts.encounterBonus)) {
+      this.encounterBonus = Math.max(0, Math.floor(opts.encounterBonus));
+    }
     this.round = 0;
     // "player_input" | "companion_turn" | "enemy_turn" | "victory" | "defeat"
     this.phase = "player_input";
@@ -121,6 +127,12 @@
       return enemyId;
     });
 
+    // E73 (D240) — the distance bonus: level + stat / exp scalar (0 on every unscaled fight)
+    var e73Bonus = self.encounterBonus || 0;
+    var e73Scale = (e73Bonus && RPG.Engine.EncounterScaling) ? RPG.Engine.EncounterScaling : null;
+    var e73StatMul = e73Scale ? e73Scale.statScale(e73Bonus) : 1;
+    var e73ExpMul = e73Scale ? e73Scale.expScale(e73Bonus) : 1;
+
     var counts = {};
     resolvedEnemies.forEach(function (enemyId, index) {
       var tmpl = RPG.Data.ENEMIES[enemyId];
@@ -132,7 +144,10 @@
       counts[enemyId] = (counts[enemyId] || 0) + 1;
       var sameTotal = resolvedEnemies.filter(function (id) { return id === enemyId; }).length;
       var suffix = sameTotal > 1 ? " " + String.fromCharCode(64 + counts[enemyId]) : "";
-      self.totalExp += tmpl.exp;
+      self.totalExp += Math.round(tmpl.exp * e73ExpMul);
+      var e73Stats = (e73Scale && e73Bonus)
+        ? e73Scale.scaleStats(tmpl.stats, e73Bonus)
+        : tmpl.stats;
 
       self.units.push({
         id: "enemy_" + index + "_" + enemyId,
@@ -140,7 +155,7 @@
         side: "enemy",
         slotIndex: index,
         name: tmpl.name + suffix,
-        level: tmpl.level,
+        level: tmpl.level + e73Bonus,
         isBoss: !!tmpl.isBoss,
         isRecruitable: !!tmpl.isRecruitable,
         recruitHeroId: tmpl.recruitHeroId || null,
@@ -153,18 +168,18 @@
         monsterId: tmpl.monsterId || null,
         catchable: catchableInfo.catchable,
         catchRate: catchableInfo.catchRate,
-        hp: tmpl.stats.maxHp,
-        maxHp: tmpl.stats.maxHp,
+        hp: e73Stats.maxHp,
+        maxHp: e73Stats.maxHp,
         mp: 0,
         maxMp: 0,
         ip: 0,
         maxIp: 100,
         stats: {
-          maxHp: tmpl.stats.maxHp,
-          atk: tmpl.stats.atk,
-          def: tmpl.stats.def,
-          mag: tmpl.stats.mag,
-          agi: tmpl.stats.agi
+          maxHp: e73Stats.maxHp,
+          atk: e73Stats.atk,
+          def: e73Stats.def,
+          mag: e73Stats.mag,
+          agi: e73Stats.agi
         },
         weaknesses: tmpl.weaknesses.slice(),
         resistances: tmpl.resistances.slice(),

@@ -1019,11 +1019,17 @@
           this.safeSteps = 4;
           this.autoPath = [];
           this._addLog("Wild encounter in " + wild.zoneName + "!", "weak");
+          // E73 (D240) — Outward Pressure: +1 enemy level per 4 tiles from Elcid, cap +6.
+          // Pure helper, so a missing module simply means no bonus.
+          var levelBonus = RPG.Engine.EncounterScaling
+            ? RPG.Engine.EncounterScaling.levelBonus(leader.tx, leader.ty)
+            : 0;
           return {
             type: "battle",
             encounterId: wild.encounterId,
             source: "wild",
-            zoneName: wild.zoneName
+            zoneName: wild.zoneName,
+            levelBonus: levelBonus
           };
         }
       }
