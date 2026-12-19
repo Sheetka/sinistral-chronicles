@@ -1002,6 +1002,88 @@ if (RDSW && RDW) {
       "models: scripts/blender/" + n + ".py is missing (D140 — every mesh comes from a Blender script)");
   });
 }
+
+// ---- E74 "The Nine Blocks" style sheet (D89 · D238 · D242 · D243 · D249):
+//      docs/samples/e74-nine-blocks-sample.html — the page loads the real
+//      worldMaps.js + mapUI.js + encounterScaling.js; the dry run below builds all
+//      six bands from the shipped grid (nothing is wired — the gate is still at (13, 0)).
+var e74pg = fs.readFileSync(path.join(ROOT, "docs", "samples", "e74-nine-blocks-sample.html"), "utf8");
+["../../src/data/worldMaps.js", "../../src/ui/mapUI.js", "../../src/engine/encounterScaling.js"].forEach(function (s) {
+  ok(e74pg.indexOf('src="' + s + '"') >= 0, "e74 page: missing script tag " + s);
+});
+ok(e74pg.indexOf("spike only") >= 0 && e74pg.indexOf("style-sheet page (D89)") >= 0,
+  "e74 page: missing the spike-only (D89) note");
+ok(e74pg.indexOf("fetch(") === -1 && e74pg.indexOf("TextureLoader") === -1,
+  "e74 page: no fetch() / TextureLoader usage (file:// safe)");
+["MapUI.buildModel", "MapUI.drawMap", "MapUI.paletteFor"].forEach(function (t) {
+  ok(e74pg.indexOf(t) >= 0, "e74 page: must call the real map module (" + t + ")");
+});
+["D238", "D242", "D243", "D249", "socketType", "targetRef", "nodeId", "GATE_OPTIONS", "TOWER_FLANKS"].forEach(function (t) {
+  ok(e74pg.indexOf(t) >= 0, "e74 page: must name " + t);
+});
+var e74Inline = e74pg.match(/<script>([\s\S]*?)<\/script>/);
+ok(!!e74Inline, "e74 page: inline script not found");
+if (e74Inline) {
+  // 1) no modules -> the friendly fallback (never a throw, never a blank page)
+  var e74Host0 = { innerHTML: "", children: [], appendChild: function (c) { this.children.push(c); return c; } };
+  var e74Doc0 = {
+    createElement: function (tag) {
+      return { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+        appendChild: function (c) { return c; } };
+    },
+    getElementById: function () { return e74Host0; }
+  };
+  var e74Threw0 = null;
+  try {
+    vm.runInNewContext(e74Inline[1], { window: {}, document: e74Doc0, console: console },
+      { filename: "e74-nine-blocks-sample.html (no modules)" });
+  } catch (e) { e74Threw0 = e; }
+  ok(!e74Threw0, "e74 page threw without the map modules: " + (e74Threw0 && e74Threw0.message));
+  ok(e74Host0.innerHTML.indexOf("failed to load") >= 0, "e74 page: the no-modules fallback message did not render");
+  // 2) the real modules + a stub canvas -> all six bands build from the shipped grid
+  vm.runInThisContext(fs.readFileSync(path.join(ROOT, "src/ui/mapUI.js"), "utf8"), { filename: "src/ui/mapUI.js" });
+  var e74Ctx = function () {
+    return {
+      fillStyle: "#000", strokeStyle: "#000", lineWidth: 1, font: "", textAlign: "left", textBaseline: "alphabetic",
+      fillRect: function () {}, strokeRect: function () {}, beginPath: function () {}, moveTo: function () {},
+      lineTo: function () {}, closePath: function () {}, fill: function () {}, stroke: function () {},
+      save: function () {}, restore: function () {}, fillText: function () {},
+      measureText: function (t) { return { width: String(t).length * 6 }; }, setLineDash: function () {}
+    };
+  };
+  var e74El = function (tag) {
+    return { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+      appendChild: function (c) { this.children.push(c); return c; },
+      addEventListener: function () {}, setAttribute: function () {} };
+  };
+  var e74Hosts = {};
+  ["bands", "status", "controls", "qstring"].forEach(function (id) { e74Hosts[id] = e74El("div"); });
+  var e74Doc = {
+    createElement: function (tag) {
+      if (tag === "canvas") {
+        var c = e74El("canvas"); c.width = 0; c.height = 0;
+        var ctx = e74Ctx();
+        c.getContext = function () { return ctx; };
+        return c;
+      }
+      return e74El(tag);
+    },
+    getElementById: function (id) { return e74Hosts[id] || null; }
+  };
+  var e74Threw = null;
+  try {
+    vm.runInNewContext(e74Inline[1], { window: global.window, document: e74Doc, console: console },
+      { filename: "e74-nine-blocks-sample.html" });
+  } catch (e) { e74Threw = e; }
+  ok(!e74Threw, "e74 page threw with the real map modules: " + (e74Threw && e74Threw.message));
+  ok(e74Hosts.bands.children.length === 6, "e74 page: all six bands must build, got " + e74Hosts.bands.children.length);
+  var e74Text = JSON.stringify(e74Hosts.bands.children) + e74Hosts.status.textContent;
+  ok(e74Text.indexOf("Two tiles up") >= 0 && e74Text.indexOf("13–14, 6") >= 0,
+    "e74 page: the default pick is option B on the road row 6");
+  ok(e74Text.indexOf("socketType") >= 0 && e74Text.indexOf("vestibule_north") >= 0,
+    "e74 page: the seam socket record must render");
+  ok(e74Text.indexOf("failed to load") === -1, "e74 page: the real run must not show the fallback");
+}
 console.log("Art samples (" + samples.length + "):");
 console.log(rows.join("\n"));
 console.log("Ink-outline passes: " + ink + "   canvases created: " + ALL.length);

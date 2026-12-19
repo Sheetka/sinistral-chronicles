@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E74 · "The Nine Blocks" — the 3×3 world-block grid, gate re-layout &amp; block seams (D89)</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 1100px; }
+  .sub code, footer code, .note code, td code { background: #10151d; padding: 1px 5px; border-radius: 3px; color: var(--text); }
+  .locks {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 18px; padding: 0; list-style: none;
+    color: var(--dim); font-size: 12px;
+  }
+  .locks li { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+  .locks b { color: var(--brass); font-weight: 600; }
+  .status { color: var(--brass); font-size: 13px; margin: 0 0 14px; }
+  .status.err { color: #f87171; }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 0 0 10px; padding: 10px 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+  }
+  .ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
+  .ctl-name { color: var(--brass); font-weight: 600; }
+  .ctl button {
+    background: #10151d; color: var(--text); border: 1px solid var(--line); border-radius: 3px;
+    padding: 3px 9px; font: 600 12px/1.3 "Segoe UI", system-ui, sans-serif; cursor: pointer;
+  }
+  .ctl button:hover { border-color: var(--brass); }
+  .ctl button.on { background: #3a2c1f; border-color: var(--brass); color: var(--brass); }
+  .qstring { color: var(--dim); font: 12px/1.5 Consolas, "Cascadia Mono", monospace; margin: 0 0 18px; word-break: break-all; }
+  section.band {
+    margin: 0 0 30px; padding: 14px 16px 18px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  section.band h2 { margin: 0 0 2px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; }
+  section.band .note { margin: 0 0 12px; color: var(--dim); font-size: 12px; max-width: 1100px; }
+  section.band .note b { color: var(--brass); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+  figure.item { margin: 0; }
+  figure.item .art {
+    display: inline-block; padding: 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: repeating-conic-gradient(#161c26 0% 25%, #10151d 0% 50%) 50% / 16px 16px; line-height: 0;
+  }
+  figure.item canvas { display: block; image-rendering: pixelated; }
+  figure.item figcaption { margin-top: 5px; color: var(--dim); font-size: 11px; letter-spacing: 0.02em; max-width: 460px; }
+  figure.item.old figcaption { color: #9a7b5c; }
+  figure.item.new figcaption { color: var(--brass); }
+  figure.item.sel .art { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass); }
+  pre.nums {
+    margin: 0 0 12px; padding: 10px 12px; background: #10151d; border: 1px solid var(--line); border-radius: 3px;
+    color: var(--text); font: 12px/1.55 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; max-width: 1100px;
+  }
+  table.cmp { border-collapse: collapse; margin: 0 0 14px; font-size: 12px; }
+  table.cmp th, table.cmp td { border: 1px solid var(--line); padding: 4px 9px; text-align: left; vertical-align: top; }
+  table.cmp th { color: var(--brass); font-weight: 600; background: #10151d; }
+  table.cmp td code { font-size: 11px; }
+  table.cmp tr.sel td { color: var(--brass); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
+  .swatch {
+    display: inline-flex; align-items: center; gap: 8px; background: #10151d; border: 1px solid var(--line);
+    border-radius: 3px; padding: 4px 8px; font-size: 12px;
+  }
+  .swatch .chip { display: inline-block; width: 34px; height: 22px; border: 1px solid var(--line); border-radius: 2px; }
+  .swatch b { color: var(--text); font: 600 12px/1.2 Consolas, monospace; }
+  .swatch i { color: var(--dim); font-style: normal; }
+  .side { flex: 1 1 420px; min-width: 320px; }
+  footer { color: var(--dim); font-size: 12px; margin-top: 24px; max-width: 1100px; }
+</style>
+</head>
+<body>
+<h1>E74 · "The Nine Blocks" — the 3×3 world-block grid, gate re-layout &amp; block seams (D89)</h1>
+<p class="sub">
+  The <b>D89 style-sheet gate for E74</b>. <b>Nothing on this page is wired:</b> every tile drawn is the shipped
+  <code>OVERWORLD_MAP</code> (<code>src/data/worldMaps.js</code>) through the real <code>RPG.UI.MapUI</code> module — the same code
+  the game's <b>Map</b> modal runs — and every PROPOSED frame is a candidate drawn on top of that same grid by this page's own
+  script. Pick the gate tile and the Watchtower flank in the bar below; the address bar carries the picks as a bookmark
+  (<code>?gate=B&amp;tower=e</code>). Refreshing this page is the whole test — no server needed.
+</p>
+<ul class="locks">
+  <li><b>D238 · new</b> 3 × 3 world-block grid — centre block = today's 36 × 28 island (The Vestibule) · top-left = the Ashbound Foundry block · 7 blocks later</li>
+  <li><b>D242 · new</b> the Phenomenon Gate moves against Elcid's northern edge — the exact tile is <b>picked on this sheet</b> (A · B · C) · the Watchtower sits beside it · the road north becomes a short stub</li>
+  <li><b>D243</b> Sinistral Peak stays northwest (D at (6, 1)) — the doc's "far southwest" dropped</li>
+  <li><b>D249</b> the E51 names — The Vestibule · Selva Oscura · Babel's Spine · Purgatory Ridge · Virgil the Unlit</li>
+  <li><b>D52</b> the block swap reuses the fade-to-black (250 ms out · 200 ms in)</li>
+  <li><b>D239–D241 (E73, shipped)</b> d road · = bridge · portals = safe · . plains wild 0.12 · s highland wild 0.18</li>
+  <li><b>D89</b> style sheet first — no glyph moves until you sign this sheet off</li>
+</ul>
+<p id="status" class="status">Building the sheet…</p>
+<div id="controls" class="controls"></div>
+<p id="qstring" class="qstring"></p>
+<main id="bands"></main>
+<footer>
+  Sign-off sheet for E74 "The Nine Blocks" (D89) — nothing is applied until you sign off; the build then edits only
+  <code>src/data/worldMaps.js</code> (the rift portal's tile, the reverted road rows, the Watchtower POI) and nothing else on the
+  map. The gate art is the shipped <code>rift_gate</code> Blender mesh (D217). The headless twin is
+  <code>node scripts/validate-art.js</code> + <code>node scripts/smoke-test.js</code> (block G15).
+  <p class="note">spike only – style-sheet page (D89)</p>
+</footer>
+<script src="../../src/data/worldMaps.js"></script>
+<script src="../../src/ui/mapUI.js"></script>
+<script src="../../src/engine/encounterScaling.js"></script>
+<script>
+(function () {
+  "use strict";
+  var RPG = window.RPG || {};
+  var MapUI = RPG.UI && RPG.UI.MapUI;
+  var MAP = RPG.Data && RPG.Data.OVERWORLD_MAP;
+  var ES = RPG.Engine && RPG.Engine.EncounterScaling;
+  var host = document.getElementById("bands");
+  var statusEl = document.getElementById("status");
+  var controlsEl = document.getElementById("controls");
+  var qEl = document.getElementById("qstring");
+
+  function fail(msg) {
+    if (statusEl) { statusEl.className = "status err"; statusEl.textContent = msg; }
+    if (host) host.innerHTML = "<p style='color:#f87171'>" + msg + "</p>";
+  }
+  if (!MapUI || !MAP || !MAP.grid || !MAP.grid.length || typeof MapUI.drawMap !== "function" ||
+      typeof MapUI.buildModel !== "function" || typeof MapUI.paletteFor !== "function") {
+    fail("the map modules failed to load — check the src/data/worldMaps.js and src/ui/mapUI.js script paths.");
+    return;
+  }
+
+  var COLS = MAP.cols || MAP.grid[0].length;
+  var ROWS = MAP.rows || MAP.grid.length;
+  var SPAWN = MAP.spawn || { tx: 13, ty: 8 };
+  var TILE = MapUI.MAP_TILE;
+  var FONT = "'Segoe UI', system-ui, sans-serif";
+  var MONO = "Consolas, 'Cascadia Mono', monospace";
+
+  // ---- E74 proposal constants (checked against the shipped grid every render) --
+  // The shipped north road runs at cols 13-14: road ('d') rows 5..8, bridge ('=') row 4,
+  // highland ('s') rows 0..3; the rift portal sits at (13, 0) today (D242).
+  var ROAD_TOP = 5;
+  var GATE_OPTIONS = [
+    { id: "A", row: 7, name: "At the door", note: "one step north of the spawn" },
+    { id: "B", row: 6, name: "Two tiles up", note: "the middle of the north road" },
+    { id: "C", row: 5, name: "The road's head", note: "the last road row before the bridge" }
+  ];
+  var TOWER_FLANKS = {
+    w: { id: "w", name: "West flank", cols: [11, 12] },
+    e: { id: "e", name: "East flank", cols: [15, 16] }
+  };
+  // the adopted seam record (D238) — the proposed north socket on the tile pair the gate frees
+  var SEAM_SOCKET = {
+    nodeId: "vestibule_north",
+    position: { tx: 13, ty: 0 },
+    socketType: "ridge",
+    targetRef: { blockId: "<north block>", nodeId: "<paired south node>" }
+  };
+  var SOCKET_TYPES = [
+    { id: "road", glyph: "d", tone: "#b08a5a", means: "a road crosses the seam — a direct safe route" },
+    { id: "river", glyph: "~", tone: "#5f9bd0", means: "a river crosses — it needs a bridge or a ford" },
+    { id: "ridge", glyph: "s / ^", tone: "#a8b2c4", means: "a highland / mountain pass crosses" }
+  ];
+
+  var state = { gate: "B", tower: "e" };
+  (function readQuery() {
+    var s = "";
+    try { s = String((window.location && window.location.search) || ""); } catch (e) { s = ""; }
+    if (!s) return;
+    s.replace(/^\?/, "").split("&").forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf("=");
+      var k = (i < 0 ? kv : kv.slice(0, i)).toLowerCase();
+      var v = i < 0 ? "" : kv.slice(i + 1);
+      try { v = decodeURIComponent(v); } catch (e) {}
+      if (k === "gate" && /^[abc]$/i.test(v)) state.gate = v.toUpperCase();
+      if (k === "tower" && /^[we]$/i.test(v)) state.tower = v.toLowerCase();
+    });
+  })();
+
+  function option() {
+    for (var i = 0; i < GATE_OPTIONS.length; i++) if (GATE_OPTIONS[i].id === state.gate) return GATE_OPTIONS[i];
+    return GATE_OPTIONS[1];
+  }
+  function flank() { return TOWER_FLANKS[state.tower] || TOWER_FLANKS.e; }
+  function glyph(tx, ty) { var r = MAP.grid[ty] || ""; return r.charAt(tx); }
+  function shippedRoad(row) { return glyph(13, row) === "d" && glyph(14, row) === "d"; }
+  // the road rows kept between the gate and the spawn (the stub)
+  function stubRows(o) { var out = []; for (var r = o.row + 1; r <= SPAWN.ty; r++) out.push(r); return out; }
+  // the road rows north of the gate that revert to plain ('.')
+  function revertRows(o) { var out = []; for (var r = ROAD_TOP; r < o.row; r++) out.push(r); return out; }
+  function proposedGrid(o) {
+    var g = MAP.grid.slice();
+    revertRows(o).forEach(function (r) {
+      var row = g[r].split("");
+      row[13] = "."; row[14] = ".";
+      g[r] = row.join("");
+    });
+    return g;
+  }
+  function walkSteps(o) { return SPAWN.ty - o.row; }          // spawn -> the gate tile, all road (safe)
+  // today: spawn (row 8) -> gate (row 0); the wild roll runs on the 3 highland tiles at rows 3, 2, 1
+  // (row 0 answers the rift portal first — the portal check runs before the wild roll).
+  function wildChanceToday() {
+    var rate = (MAP.wildTiles && MAP.wildTiles.s && MAP.wildTiles.s.rate) || 0.18;
+    return (1 - Math.pow(1 - rate, 3)) * 100;
+  }
+  // ---- page helpers ---------------------------------------------------------
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function newCanvas(w, h) {
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    return c;
+  }
+  function ctxOf(c) {
+    if (!c || typeof c.getContext !== "function") return null;
+    try { return c.getContext("2d"); } catch (e) { return null; }
+  }
+  function figure(kind, caption, canvas, extra) {
+    var fig = el("figure", "item " + kind + (extra ? " " + extra : ""));
+    var art = el("span", "art");
+    art.appendChild(canvas);
+    fig.appendChild(art);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  }
+  function bandOf(title, noteHtml) {
+    var s = el("section", "band");
+    s.appendChild(el("h2", "", title));
+    var p = el("p", "note");
+    p.innerHTML = noteHtml;
+    s.appendChild(p);
+    var row = el("div", "row");
+    s.appendChild(row);
+    host.appendChild(s);
+    return { band: s, row: row };
+  }
+
+  // ---- canvas helpers -------------------------------------------------------
+  var INK = "rgba(8, 10, 13, 0.92)";
+  function drawTiles(g, grid, px, ox, oy, c0, r0, c1, r1) {
+    for (var ty = r0; ty <= r1; ty++) {
+      var row = grid[ty] || "";
+      for (var tx = c0; tx <= c1; tx++) {
+        g.fillStyle = MapUI.paletteFor(row.charAt(tx));
+        g.fillRect(ox + (tx - c0) * px, oy + (ty - r0) * px, px, px);
+      }
+    }
+  }
+  function gridLines(g, px, ox, oy, c0, r0, c1, r1) {
+    g.save();
+    g.strokeStyle = "rgba(8, 10, 13, 0.30)";
+    g.lineWidth = 1;
+    for (var ty = r0; ty <= r1 + 1; ty++) {
+      g.beginPath();
+      g.moveTo(ox, oy + (ty - r0) * px + 0.5);
+      g.lineTo(ox + (c1 - c0 + 1) * px, oy + (ty - r0) * px + 0.5);
+      g.stroke();
+    }
+    for (var tx = c0; tx <= c1 + 1; tx++) {
+      g.beginPath();
+      g.moveTo(ox + (tx - c0) * px + 0.5, oy);
+      g.lineTo(ox + (tx - c0) * px + 0.5, oy + (r1 - r0 + 1) * px);
+      g.stroke();
+    }
+    g.restore();
+  }
+  function tag(g, text, x, y, fg, bg) {
+    g.save();
+    g.font = "600 11px " + FONT;
+    g.textBaseline = "alphabetic";
+    var w = g.measureText ? g.measureText(text).width : text.length * 6;
+    g.fillStyle = bg || "rgba(13, 16, 22, 0.88)";
+    g.fillRect(x - 3, y - 12, w + 6, 16);
+    g.fillStyle = fg || "#f0deb2";
+    g.fillText(text, x, y);
+    g.restore();
+  }
+  function frame(g, x, y, w, h, color, lw) {
+    g.save();
+    g.strokeStyle = color; g.lineWidth = lw || 2;
+    g.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    g.restore();
+  }
+  function dashLine(g, x1, y1, x2, y2, color) {
+    g.save();
+    g.strokeStyle = color || "#f2d27a";
+    g.lineWidth = 2;
+    if (g.setLineDash) g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    if (g.setLineDash) g.setLineDash([]);
+    g.restore();
+  }
+  function diamond(g, cx, cy, r, color, filled) {
+    g.save();
+    g.beginPath();
+    g.moveTo(cx, cy - r); g.lineTo(cx + r, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r, cy);
+    g.closePath();
+    if (filled) { g.fillStyle = color; g.fill(); }
+    g.strokeStyle = color; g.lineWidth = 2; g.stroke();
+    g.restore();
+  }
+  function dot(g, cx, cy, color, half) {
+    half = half || 5;
+    g.save();
+    g.fillStyle = color; g.fillRect(cx - half, cy - half, half * 2, half * 2);
+    g.strokeStyle = INK; g.lineWidth = 1;
+    g.strokeRect(cx - half + 0.5, cy - half + 0.5, half * 2 - 1, half * 2 - 1);
+    g.restore();
+  }
+  function tower(g, x, y, w, h) {
+    g.save();
+    g.fillStyle = "#241d14";
+    g.fillRect(x, y, w, h);
+    g.strokeStyle = "#c9a25e"; g.lineWidth = 2;
+    g.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    var bw = Math.max(10, Math.round(w * 0.34)), bh = Math.round(h * 0.52);
+    var cx = Math.round(x + w / 2), top = Math.round(y + h - bh - h * 0.16);
+    g.fillStyle = "#c9a25e";
+    g.fillRect(cx - bw / 2, top, bw, bh);
+    var cw = Math.round(bw / 3);
+    g.fillRect(cx - bw / 2, top - cw, cw, cw);
+    g.fillRect(cx - cw / 2, top - cw, cw, cw);
+    g.fillRect(cx + bw / 2 - cw, top - cw, cw, cw);
+    g.restore();
+  }
+  // ---- band 1: the 3 x 3 world-block grid (D238) ----------------------------
+  function bandGrid() {
+    var b = bandOf("1 · The 3 × 3 world-block grid (D238)",
+      "The world becomes <b>nine blocks</b>. Only the <b>centre block</b> exists today — the shipped 36 × 28 island " +
+      "(<code>OVERWORLD_MAP</code>), drawn here at 3 px per tile. The <b>Ashbound Foundry</b> block is the <b>top-left</b> " +
+      "neighbour (the first one to be built); the other seven come later. Blocks are separate maps joined by " +
+      "<b>anchor-node seams</b> (band 5).");
+    var c = newCanvas(860, 486);
+    var g = ctxOf(c);
+    if (!g) return;
+    g.fillStyle = "#0d1016"; g.fillRect(0, 0, c.width, c.height);
+    var CW = 264, CH = 132, GX = 14, GY = 12, OX = 12, OY = 28;
+    var cells = [
+      { col: 0, row: 0, kind: "foundry" },
+      { col: 1, row: 0, title: "N block", sub: "later" },
+      { col: 2, row: 0, title: "NE block", sub: "later" },
+      { col: 0, row: 1, title: "W block", sub: "later" },
+      { col: 1, row: 1, kind: "centre" },
+      { col: 2, row: 1, title: "E block", sub: "later" },
+      { col: 0, row: 2, title: "SW block", sub: "later" },
+      { col: 1, row: 2, title: "S block", sub: "later" },
+      { col: 2, row: 2, title: "SE block", sub: "later" }
+    ];
+    cells.forEach(function (cd) {
+      var x = OX + cd.col * (CW + GX), y = OY + cd.row * (CH + GY);
+      if (cd.kind === "centre") {
+        g.fillStyle = "#141a23"; g.fillRect(x, y, CW, CH);
+        frame(g, x, y, CW, CH, "#2a323f", 1);
+        var px = 3, mw = COLS * px, mh = ROWS * px;
+        var mx = Math.round(x + (CW - mw) / 2), my = y + 8;
+        drawTiles(g, MAP.grid, px, mx, my, 0, 0, COLS - 1, ROWS - 1);
+        frame(g, mx, my, mw, mh, "#c9a25e", 1);
+        diamond(g, mx + 14 * px, my, 5, "#a8b2c4", true);
+        g.fillStyle = "#f0deb2"; g.font = "600 12px " + FONT; g.textAlign = "center";
+        g.fillText("THE VESTIBULE — centre block", x + CW / 2, y + CH - 20);
+        g.font = "11px " + FONT; g.fillStyle = "#93a0b4";
+        g.fillText("36 × 28 · the island in the game today", x + CW / 2, y + CH - 6);
+        g.textAlign = "left";
+      } else if (cd.kind === "foundry") {
+        g.fillStyle = "#1e1712"; g.fillRect(x, y, CW, CH);
+        g.save();
+        g.strokeStyle = "#3a2c1f"; g.lineWidth = 2;
+        for (var hx = x - CH; hx < x + CW; hx += 14) {
+          g.beginPath(); g.moveTo(hx, y + CH); g.lineTo(hx + CH, y); g.stroke();
+        }
+        g.restore();
+        frame(g, x, y, CW, CH, "#c9a25e", 2);
+        g.fillStyle = "#f0deb2"; g.font = "600 13px " + FONT; g.textAlign = "center";
+        g.fillText("NW · ASHBOUND FOUNDRY", x + CW / 2, y + CH / 2 - 8);
+        g.font = "11px " + FONT; g.fillStyle = "#c9a25e";
+        g.fillText("top-left block (D238) — the first neighbour", x + CW / 2, y + CH / 2 + 10);
+        g.fillStyle = "#93a0b4";
+        g.fillText("— built later —", x + CW / 2, y + CH / 2 + 28);
+        g.textAlign = "left";
+      } else {
+        g.fillStyle = "#10151d"; g.fillRect(x, y, CW, CH);
+        frame(g, x, y, CW, CH, "#2a323f", 1);
+        if (g.setLineDash) g.setLineDash([6, 6]);
+        frame(g, x + 8, y + 8, CW - 16, CH - 16, "#2a323f", 1);
+        if (g.setLineDash) g.setLineDash([]);
+        g.fillStyle = "#93a0b4"; g.font = "600 13px " + FONT; g.textAlign = "center";
+        g.fillText(cd.title, x + CW / 2, y + CH / 2 - 2);
+        g.font = "11px " + FONT;
+        g.fillText(cd.sub, x + CW / 2, y + CH / 2 + 16);
+        g.textAlign = "left";
+      }
+    });
+    // the other three edges of the centre block — seams picked when those blocks land
+    var ccx = OX + (CW + GX), ccy = OY + (CH + GY);
+    diamond(g, ccx + CW / 2, ccy + CH, 5, "#b08a5a", false);   // south edge — road tone
+    diamond(g, ccx, ccy + CH / 2, 5, "#5f9bd0", false);        // west edge — river tone
+    diamond(g, ccx + CW, ccy + CH / 2, 5, "#b08a5a", false);   // east edge — road tone
+    // legend
+    var ly = OY + 3 * CH + 2 * GY + 22;
+    diamond(g, OX + 10, ly - 4, 6, "#a8b2c4", true);
+    g.fillStyle = "#f0deb2"; g.font = "600 11px " + FONT; g.textAlign = "left";
+    g.fillText("ridge socket — PROPOSED on (13–14, 0): the tile pair the gate frees (band 5)", OX + 24, ly);
+    diamond(g, OX + 470, ly - 4, 6, "#b08a5a", false);
+    g.fillStyle = "#93a0b4"; g.font = "11px " + FONT;
+    g.fillText("a seam picked when that block lands (road · river · ridge)", OX + 484, ly);
+    g.fillStyle = "#93a0b4"; g.font = "600 12px " + FONT; g.textAlign = "right";
+    g.fillText("N ↑", 860 - 16, 20);
+    g.textAlign = "left";
+    b.row.appendChild(figure("new",
+      "The 3 × 3 block grid — centre = The Vestibule (the shipped island), top-left = the Ashbound Foundry block. " +
+      "The filled diamond is the proposed north seam socket at (13–14, 0).", c));
+  }
+  // ---- band 2: today — the shipped 36 x 28 starting block -------------------
+  function bandToday() {
+    var b = bandOf("2 · Today — The Vestibule, the shipped 36 × 28 starting block (the centre block)",
+      "Drawn <b>live</b> by the real <code>RPG.UI.MapUI</code> on the real <code>OVERWORLD_MAP</code> — " +
+      "<code>MapUI.buildModel(map, { tx: " + SPAWN.tx + ", ty: " + SPAWN.ty + " })</code> → <code>MapUI.drawMap</code>, the same " +
+      "code the game's <b>Map</b> modal runs. <b>Shipped grid, glyph for glyph:</b> the Phenomenon Gate is still the " +
+      "<code>kind: \"rift\"</code> portal at <code>(13, 0)</code> (D242 — moving it is E74).");
+
+    // 1x — the real MapUI render, untouched
+    var c1 = newCanvas(COLS * TILE, ROWS * TILE);
+    var g1 = ctxOf(c1);
+    if (g1) {
+      var model = MapUI.buildModel(MAP, { tx: SPAWN.tx, ty: SPAWN.ty });
+      MapUI.drawMap(g1, model);
+      b.row.appendChild(figure("old",
+        "TODAY · 1× — MapUI.buildModel + MapUI.drawMap (" + TILE + " px per tile, " + (COLS * TILE) + " × " + (ROWS * TILE) +
+        "). Brass diamond = the player at the spawn (" + SPAWN.tx + ", " + SPAWN.ty + "); cyan squares = the " +
+        (MAP.portals || []).length + " portals (V · G · D + the rift).", c1));
+    }
+
+    // 2x with the names (the E51 display names)
+    var px = 24;
+    var c2 = newCanvas(COLS * px, ROWS * px);
+    var g2 = ctxOf(c2);
+    if (g2) {
+      drawTiles(g2, MAP.grid, px, 0, 0, 0, 0, COLS - 1, ROWS - 1);
+      frame(g2, 13 * px, 0, 2 * px, px, "#60b9d2", 3);
+      (MAP.portals || []).forEach(function (p) {
+        dot(g2, p.tx * px + px / 2, p.ty * px + px / 2, "#6fd4e8", 5);
+      });
+      diamond(g2, SPAWN.tx * px + px / 2, SPAWN.ty * px + px / 2, 8, "#f2d27a", true);
+      var L = [
+        [16.0, 0.6, "Phenomenon Gate — rift (13–14, 0) · TODAY", "#60b9d2"],
+        [17.2, 2.1, "Purgatory Ridge — highland s (wild 0.18)", "#f0deb2"],
+        [9.4, 1.4, "Babel's Spine — D (6–7, 1)", "#6fd4e8"],
+        [15.2, 4.9, "bridge = (13–14, 4)", "#f0deb2"],
+        [15.2, 6.6, "road north d — rows 5–8 (safe)", "#f0deb2"],
+        [15.2, 8.3, "spawn (13, 8)", "#f2d27a"],
+        [15.4, 9.6, "Elcid Village — V (13–14, 9)", "#6fd4e8"],
+        [23.2, 5.2, "Selva Oscura — G (22–23, 5)", "#6fd4e8"]
+      ];
+      L.forEach(function (l) { tag(g2, l[2], l[0] * px, l[1] * px + 15, l[3]); });
+      b.row.appendChild(figure("old",
+        "TODAY · 2× (" + px + " px per tile) with the E51 names. The gate still sits on the top edge at (13–14, 0); " +
+        "the road runs north rows 5–8, the stone bridge row 4, the highland rows 0–3.", c2));
+    }
+
+    // the palette chips (the real MapUI.PALETTE hexes)
+    var sw = el("div", "swatches");
+    [[".", "plains — wild 0.12"], ["d", "road — safe"], ["=", "bridge — safe"],
+      ["s", "highland — wild 0.18 · Purgatory Ridge"], ["g", "tall grass — wild 0.16"],
+      ["w", "wild grass / woods — wild 0.18"], ["^", "mountain — blocked"], ["~", "water — blocked"]
+    ].forEach(function (it) {
+      var w = el("span", "swatch");
+      var chip = el("span", "chip");
+      chip.style.background = MapUI.paletteFor(it[0]);
+      w.appendChild(chip);
+      w.appendChild(el("b", "", it[0]));
+      w.appendChild(el("i", "", it[1]));
+      sw.appendChild(w);
+    });
+    b.band.appendChild(sw);
+  }
+  // ---- band 3: the north pass — NOW vs the three gate options ----------------
+  var Z = { c0: 7, r0: 0, c1: 21, r1: 12, px: 28, top: 24 };
+  function zX(tx) { return (tx - Z.c0) * Z.px; }
+  function zY(ty) { return Z.top + (ty - Z.r0) * Z.px; }
+  function zCanvas() { return newCanvas((Z.c1 - Z.c0 + 1) * Z.px, Z.top + (Z.r1 - Z.r0 + 1) * Z.px); }
+  function zBase(g, grid) {
+    drawTiles(g, grid, Z.px, 0, Z.top, Z.c0, Z.r0, Z.c1, Z.r1);
+    gridLines(g, Z.px, 0, Z.top, Z.c0, Z.r0, Z.c1, Z.r1);
+  }
+
+  function nowCanvas() {
+    var c = zCanvas();
+    var g = ctxOf(c);
+    if (!g) return c;
+    zBase(g, MAP.grid);
+    // the shipped gate on the top edge
+    frame(g, zX(13), zY(0), Z.px * 2, Z.px, "#60b9d2", 3);
+    tag(g, "Phenomenon Gate (13–14, 0) — TODAY", zX(13) - 2, 16, "#60b9d2");
+    // the walk: spawn (13, 8) -> gate (13, 0)
+    var xw = zX(13) + Z.px / 2;
+    dashLine(g, xw, zY(8) + Z.px / 2, xw, zY(1) + Z.px / 2, "#f2d27a");
+    tag(g, "8 steps: 3 road · 1 bridge · 3 highland s (0.18 → ≈ " + wildChanceToday().toFixed(0) + " % a fight)",
+      6, zY(6) + 8, "#f2d27a");
+    tag(g, "highland s — wild 0.18", zX(7) + 2, zY(2) + 17, "#f0deb2");
+    tag(g, "bridge = (row 4)", zX(15) + 2, zY(4) + 18, "#f0deb2");
+    tag(g, "spawn (13, 8)", zX(14) + 4, zY(8) + 17, "#f2d27a");
+    tag(g, "Elcid V (13–14, 9)", zX(14) + 4, zY(9) + 17, "#6fd4e8");
+    return c;
+  }
+
+  function optionCanvas(o) {
+    var c = zCanvas();
+    var g = ctxOf(c);
+    if (!g) return c;
+    var grid = proposedGrid(o);
+    var fl = flank();
+    zBase(g, grid);
+    // the road rows north of the gate revert to plain — mark them
+    revertRows(o).forEach(function (r) {
+      if (g.setLineDash) g.setLineDash([4, 3]);
+      frame(g, zX(13) + 2, zY(r) + 2, Z.px * 2 - 4, Z.px - 4, "rgba(201, 162, 94, 0.6)", 2);
+      if (g.setLineDash) g.setLineDash([]);
+    });
+    // the gate
+    frame(g, zX(13), zY(o.row), Z.px * 2, Z.px, "#60b9d2", 3);
+    tag(g, "Gate (13–14, " + o.row + ")", zX(13) - 2, Math.max(16, zY(o.row) - 6), "#60b9d2");
+    // the Watchtower beside it
+    tower(g, zX(fl.cols[0]), zY(o.row), Z.px * 2, Z.px);
+    tag(g, "Watchtower", zX(fl.cols[0]) - 2, zY(o.row) + Z.px + 15, "#c9a25e");
+    // the stub (kept road) + the revert note
+    var st = stubRows(o);
+    tag(g, "stub: row" + (st.length > 1 ? "s " + st[0] + "–" + st[st.length - 1] : " " + st[0]) + " (road, safe)",
+      zX(15), zY(st[0]) + 17, "#f0deb2");
+    var rv = revertRows(o);
+    if (rv.length) {
+      tag(g, "old road → plain (wild 0.12)", zX(7) + 2, zY(rv[0]) + 17, "#93a0b4");
+    }
+    // the walk: spawn -> gate
+    var xw = zX(13) + Z.px / 2;
+    dashLine(g, xw, zY(8) + Z.px / 2, xw, zY(o.row + 1) + Z.px / 2, "#f2d27a");
+    tag(g, "spawn (13, 8)", zX(14) + 4, zY(8) + 17, "#f2d27a");
+    return c;
+  }
+  function bandPass() {
+    var b = bandOf("3 · The north pass — the gate's new tile (D242 · pick A · B · C)",
+      "Zoomed on cols " + Z.c0 + "–" + Z.c1 + " × rows " + Z.r0 + "–" + Z.r1 + " at " + Z.px + " px per tile — the shipped " +
+      "glyphs through <code>MapUI.paletteFor</code>. <b>NOW</b>: the gate sits on the top edge at <code>(13–14, 0)</code>; the " +
+      "walk from the spawn is 8 steps (3 road · the bridge · 3 wild highland tiles at 0.18). Each <b>PROPOSED</b> frame moves the " +
+      "same 2-tile rift portal onto the north road beside Elcid, puts the <b>Watchtower</b> beside it and cuts the road north " +
+      "to a <b>short stub</b>. The brass-ringed frame is the current pick.");
+    b.row.appendChild(figure("old",
+      "NOW — the shipped gate on the top edge (13–14, 0). The dotted line is the walk: 8 steps from the spawn.", nowCanvas()));
+    GATE_OPTIONS.forEach(function (o) {
+      var sel = o.id === option().id, st = stubRows(o), rv = revertRows(o);
+      var cap = o.id + " · " + o.name + " — gate (13–14, " + o.row + ") · " + walkSteps(o) + " step" +
+        (walkSteps(o) === 1 ? "" : "s") + " from the spawn · stub = " +
+        (st.length > 1 ? "rows " + st[0] + "–" + st[st.length - 1] : "row " + st[0]) + " · " +
+        (rv.length ? "reverts " + (rv.length > 1 ? "rows " + rv.join(", ") : "row " + rv[0]) + " d → ." : "no road reverts");
+      b.row.appendChild(figure(sel ? "new" : "old", cap, optionCanvas(o), sel ? "sel" : ""));
+    });
+    var t = el("table", "cmp");
+    t.innerHTML = "<tr><th>Option</th><th>Gate tile</th><th>Steps from the spawn</th><th>Road stub (safe)</th>" +
+      "<th>Road reverted (d → .)</th><th>Wild tiles on the walk</th></tr>" +
+      GATE_OPTIONS.map(function (o) {
+        var st = stubRows(o), rv = revertRows(o);
+        return "<tr" + (o.id === option().id ? ' class="sel"' : "") + "><td><b>" + o.id + "</b> · " + o.name + "</td>" +
+          "<td><code>13–14, " + o.row + "</code></td><td>" + walkSteps(o) + "</td>" +
+          "<td>" + st.length + " row" + (st.length > 1 ? "s" : "") + " · " + (st.length * 2) + " tiles</td>" +
+          "<td>" + (rv.length ? rv.length + " row" + (rv.length > 1 ? "s" : "") + " · " + (rv.length * 2) + " tiles" : "none") + "</td>" +
+          "<td>0 — the whole way is road (safe)</td></tr>";
+      }).join("");
+    b.band.appendChild(t);
+    // a guard: the shipped grid really is what the table assumes
+    var bad = [];
+    GATE_OPTIONS.forEach(function (o) { if (!shippedRoad(o.row)) bad.push("row " + o.row); });
+    if (bad.length) {
+      var warn = el("p", "note");
+      warn.innerHTML = "<b>grid changed:</b> cols 13–14 at " + bad.join(", ") +
+        " are no longer <code>dd</code> — re-check the options against src/data/worldMaps.js.";
+      b.band.appendChild(warn);
+    }
+  }
+  // ---- band 4: the pick in close-up + the (unapplied) data edits -------------
+  function bandCloseUp() {
+    var o = option(), fl = flank(), rv = revertRows(o), st = stubRows(o);
+    var b = bandOf("4 · The pick in close-up — the gate row, the Watchtower and the exact edits (nothing applied)",
+      "The selected option <b>" + o.id + " · " + o.name + "</b> at 44 px per tile (cols 9–18 × rows 3–10). The right-hand " +
+      "table is the whole <code>worldMaps.js</code> edit the build would make after sign-off — today the file is untouched.");
+    var c0 = 9, r0 = 3, c1 = 18, r1 = 10, px = 44, top = 22;
+    var c = newCanvas((c1 - c0 + 1) * px, top + (r1 - r0 + 1) * px);
+    var g = ctxOf(c);
+    if (g) {
+      var X = function (tx) { return (tx - c0) * px; };
+      var Y = function (ty) { return top + (ty - r0) * px; };
+      var grid = proposedGrid(o);
+      drawTiles(g, grid, px, 0, top, c0, r0, c1, r1);
+      gridLines(g, px, 0, top, c0, r0, c1, r1);
+      rv.forEach(function (r) {
+        if (g.setLineDash) g.setLineDash([5, 4]);
+        frame(g, X(13) + 2, Y(r) + 2, px * 2 - 4, px - 4, "rgba(201, 162, 94, 0.6)", 2);
+        if (g.setLineDash) g.setLineDash([]);
+      });
+      // the gate + the Watchtower beside it
+      frame(g, X(13), Y(o.row), px * 2, px, "#60b9d2", 3);
+      tower(g, X(fl.cols[0]), Y(o.row), px * 2, px);
+      // spawn + Elcid V markers
+      diamond(g, X(SPAWN.tx) + px / 2, Y(SPAWN.ty) + px / 2, 9, "#f2d27a", true);
+      dot(g, X(13) + px / 2, Y(9) + px / 2, "#6fd4e8", 6);
+      dot(g, X(14) + px / 2, Y(9) + px / 2, "#6fd4e8", 6);
+      // labels
+      tag(g, "Purgatory Ridge — s (wild 0.18)", X(12) + 2, Y(3) + 16, "#f0deb2");
+      tag(g, "bridge = (row 4)", X(9) + 2, Y(4) + 16, "#f0deb2");
+      tag(g, "gate — rift portal (13–14, " + o.row + ")", X(13) - 2, Y(o.row) - 6, "#60b9d2");
+      tag(g, "Watchtower — Virgil the Unlit", X(fl.cols[0]) - 2, Y(o.row) + px + 15, "#c9a25e");
+      tag(g, "Elcid V (13–14, 9) → spawn (13, 8)", X(9) + 2, Y(10) + 16, "#6fd4e8");
+      b.row.appendChild(figure("new",
+        "Option " + o.id + " in close-up — gate (13–14, " + o.row + "), Watchtower " + fl.name.toLowerCase() + " (cols " +
+        fl.cols[0] + "–" + fl.cols[1] + ", " + o.row + "), stub " +
+        (st.length > 1 ? "rows " + st[0] + "–" + st[st.length - 1] : "row " + st[0]) + ".", c));
+    }
+
+    // the edits table + the proposed patch text
+    var side = el("div", "side");
+    var t = el("table", "cmp");
+    var rows = [
+      ["<code>portals[]</code> · the <code>kind: \"rift\"</code> entry",
+        "<code>{ tx: 13, ty: 0, w: 2, h: 1, kind: \"rift\" }</code>",
+        "<code>{ tx: 13, ty: " + o.row + ", w: 2, h: 1, kind: \"rift\" }</code> — label + typeLabel unchanged"],
+      ["<code>grid[" + o.row + "]</code> · cols 13–14 (under the gate)", "<code>dd</code>",
+        "<code>dd</code> — unchanged: the portal has no <code>tileChar</code>, the road glyph stays under the <code>rift_gate</code> mesh"]
+    ];
+    rv.forEach(function (r) {
+      rows.push(["<code>grid[" + r + "]</code> · cols 13–14", "<code>dd</code>",
+        "<code>..</code> — the road reverts to plain (wild 0.12 since E73); the stub keeps the walk to the gate safe"]);
+    });
+    rows.push(["Watchtower — new POI", "—",
+      "a <code>buildings[]</code> entry <code>{ tx: " + fl.cols[0] + ", ty: " + o.row + ", w: 2, h: 1, sign: \"Watchtower\" }</code> " +
+      "+ the NPC <b>Virgil the Unlit</b> beside it (the tiles stay plain on the grid)"]);
+    rows.push(["spawn", "<code>(13, 8)</code>", "unchanged"]);
+    rows.push(["V · Elcid Village", "<code>(13–14, 9)</code>", "unchanged"]);
+    rows.push(["bridge <code>=</code>", "row 4, cols 13–14", "unchanged — still the crossing to Purgatory Ridge"]);
+    rows.push(["highland <code>s</code>", "rows 0–3, cols 12–15",
+      "unchanged — the freed tile pair <code>(13–14, 0)</code> is the proposed north <b>ridge socket</b> (band 5)"]);
+    if (o.id === "C") rows.push(["gate row", "—", "row 5 sits directly south of the bridge (row 4)"]);
+    t.innerHTML = "<tr><th>Where</th><th>Shipped today</th><th>After sign-off — option " + o.id + "</th></tr>" +
+      rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; }).join("");
+    side.appendChild(t);
+
+    var lines = ["// proposed edits in src/data/worldMaps.js — NOT applied (this sheet is the gate)",
+      "portals[]  { tx: 13, ty: 0, w: 2, h: 1, kind: \"rift\", label: \"Phenomenon Gate\", typeLabel: \"Rift Gate\" }",
+      "        -> { tx: 13, ty: " + o.row + ", w: 2, h: 1, kind: \"rift\", label: \"Phenomenon Gate\", typeLabel: \"Rift Gate\" }"];
+    if (rv.length) {
+      rv.forEach(function (r) {
+        lines.push("grid[" + r + "]   \"" + MAP.grid[r] + "\"");
+        lines.push("        -> \"" + proposedGrid(o)[r] + "\"    // cols 13-14: dd -> ..");
+      });
+    } else {
+      lines.push("grid rows  none — option C puts the gate on the road's own top row (no revert)");
+    }
+    lines.push("buildings[]  + { tx: " + fl.cols[0] + ", ty: " + o.row + ", w: 2, h: 1, sign: \"Watchtower\" }   // proposed POI");
+    lines.push("npcs[]       + Virgil the Unlit (the Watchtower door)          // E51 / D249 name");
+    var pre = el("pre", "nums", lines.join("\n"));
+    side.appendChild(pre);
+    b.row.appendChild(side);
+  }
+  // ---- band 5: the block seams — anchor nodes, sockets, the fade -------------
+  function bandSeams() {
+    var b = bandOf("5 · The block seams — anchor nodes, sockets and the fade (D238 · D52)",
+      "Blocks are <b>separate maps</b>, not one streamed world: each shared crossing is a pair of <b>anchor nodes</b> " +
+      "(doorway tiles) joined by a <b>socket record</b>. Stepping on the anchor runs the shipped fade-to-black transition " +
+      "(D52 — 250 ms out · 200 ms in), the neighbour block loads and you arrive on its <b>paired</b> anchor. Matching " +
+      "<code>socketType</code>s keep roads and rivers continuous across the seam. <b>Proposed first socket:</b> the tile pair " +
+      "the gate frees at <code>(13–14, 0)</code> — a <b>ridge</b> socket into the north block.");
+    var c = newCanvas(780, 260);
+    var g = ctxOf(c);
+    if (g) {
+      g.fillStyle = "#0d1016"; g.fillRect(0, 0, c.width, c.height);
+      var bx = 20, bw = 430, topY = 20, topH = 92, botY = 132, botH = 112;
+      // the north block (later)
+      g.fillStyle = "#10151d"; g.fillRect(bx, topY, bw, topH);
+      frame(g, bx, topY, bw, topH, "#2a323f", 1);
+      if (g.setLineDash) g.setLineDash([6, 6]);
+      frame(g, bx + 8, topY + 8, bw - 16, topH - 16, "#2a323f", 1);
+      if (g.setLineDash) g.setLineDash([]);
+      g.fillStyle = "#93a0b4"; g.font = "600 12px " + FONT;
+      g.fillText("the north block — later (top-middle of the 3 × 3 grid)", bx + 14, topY + 28);
+      // the centre block (today)
+      g.fillStyle = "#141a23"; g.fillRect(bx, botY, bw, botH);
+      frame(g, bx, botY, bw, botH, "#2a323f", 1);
+      g.fillStyle = "#f0deb2"; g.font = "600 12px " + FONT;
+      g.fillText("THE VESTIBULE — centre block (the shipped island)", bx + 14, botY + 30);
+      // the anchor tiles on the centre block's top edge — the real row-0 glyphs at cols 10-17
+      var tileW = bw / COLS, ay = botY + 40, th = 18;
+      for (var tx = 10; tx <= 17; tx++) {
+        g.fillStyle = MapUI.paletteFor(glyph(tx, 0));
+        g.fillRect(Math.round(bx + tx * tileW), ay, Math.ceil(tileW), th);
+      }
+      frame(g, Math.round(bx + 13 * tileW), ay, Math.ceil(tileW * 2), th, "#c9a25e", 2);
+      // the paired node on the north block's bottom edge
+      diamond(g, bx + 14 * tileW, topY + topH - 14, 6, "#a8b2c4", true);
+      // arrow between them
+      dashLine(g, bx + 14 * tileW, ay - 2, bx + 14 * tileW, topY + topH - 16, "#c9a25e");
+      tag(g, "anchor node — ridge socket on (13–14, 0)", bx + 120, botY + 76, "#c9a25e");
+      g.fillStyle = "#93a0b4"; g.font = "12px " + FONT;
+      g.fillText("step on the anchor → fade to black (D52) → the north block loads →", bx + 14, botY + 96);
+      g.fillText("arrive on the paired node (the hollow diamond on the north block)", bx + 14, botY + 112 - 2);
+      // the record, monospace, on the right
+      g.fillStyle = "#f0deb2"; g.font = "600 12px " + FONT;
+      g.fillText("socket record (D238) — the seam's contract", 478, 40);
+      g.font = "12px " + MONO;
+      g.fillStyle = "#e7dcc5";
+      ["{",
+        "  nodeId: \"vestibule_north\",      // doorway tile",
+        "  position: { tx: 13, ty: 0 },    // local tile",
+        "  socketType: \"ridge\",           // road|river|ridge",
+        "  targetRef: { blockId: \"<north block>\",",
+        "               nodeId: \"<paired south node>\" }",
+        "}"
+      ].forEach(function (ln, i) { g.fillText(ln, 478, 62 + i * 17); });
+      g.fillStyle = "#93a0b4"; g.font = "11px " + FONT;
+      g.fillText("socketType road = d · river = ~ · ridge = s / ^", 478, 206);
+      g.fillText("the same record is written on the paired node,", 478, 222);
+      g.fillText("so both sides agree before the block loads.", 478, 238);
+      b.row.appendChild(figure("new",
+        "A seam between two blocks: the anchor node sits on the centre block's top edge on the real row-0 glyphs " +
+        "(cols 10–17: ...ss...), the paired node is on the neighbour. The record names both sides.", c));
+    }
+
+    var pre = el("pre", "nums", [
+      "// the anchor-node socket record (D238) — one per doorway tile pair, mirrored on the neighbour",
+      "SEAM_SOCKET = {",
+      "  nodeId:     \"vestibule_north\",          // the doorway tile on the centre block",
+      "  position:   { tx: 13, ty: 0 },           // local tile — the pair the Phenomenon Gate frees",
+      "  socketType: \"ridge\",                     // road | river | ridge",
+      "  targetRef:  { blockId: \"<north block>\", nodeId: \"<paired south node>\" }",
+      "};",
+      "",
+      "// the swap: step on the anchor → TransitionUI fade (D52: fadeOutMs 250 · fadeInMs 200)",
+      "//         → the neighbour block loads → the leader arrives on its paired anchor node"
+    ].join("\n"));
+    b.band.appendChild(pre);
+
+    var sw = el("div", "swatches");
+    SOCKET_TYPES.forEach(function (s) {
+      var w = el("span", "swatch");
+      var chip = el("span", "chip");
+      chip.style.background = s.tone;
+      w.appendChild(chip);
+      w.appendChild(el("b", "", s.id));
+      w.appendChild(el("i", "", "tile " + s.glyph + " — " + s.means));
+      sw.appendChild(w);
+    });
+    b.band.appendChild(sw);
+  }
+  // ---- band 6: the numbers, read from the real modules ------------------------
+  function roadRowsNorth() {
+    var out = [];
+    for (var r = 0; r <= SPAWN.ty; r++) if (shippedRoad(r)) out.push(r);
+    return out;
+  }
+  function bandNumbers() {
+    var o = option(), fl = flank(), rv = revertRows(o), st = stubRows(o);
+    var rr = roadRowsNorth();
+    var lines = [];
+    lines.push("OVERWORLD_MAP   id " + MAP.id + " · name \"" + MAP.name + "\" · region \"" + MAP.region + "\" · " +
+      COLS + " × " + ROWS + " · tileSize " + MAP.tileSize + " · spawn (" + SPAWN.tx + ", " + SPAWN.ty + ")");
+    lines.push("portals (" + (MAP.portals || []).length + ")   " + (MAP.portals || []).map(function (p) {
+      return (p.tileChar || p.kind || "portal") + " (" + p.tx + ", " + p.ty + ") " + (p.label || "");
+    }).join(" · "));
+    lines.push("north road      cols 13–14 · road rows " + rr.join(", ") + " · bridge (=) row 4 · highland (s) rows 0–3 (cols 12–15)");
+    lines.push("today's walk    spawn (13, " + SPAWN.ty + ") → gate (13, 0): 8 steps = 3 road + 1 bridge + 4 s (wild rolls on 3 of them, 0.18) → ≈ " +
+      wildChanceToday().toFixed(0) + " % a fight");
+    lines.push("wildTiles       " + Object.keys(MAP.wildTiles || {}).map(function (k) {
+      return k + " " + MAP.wildTiles[k].rate;
+    }).join(" · "));
+    lines.push("PICK · gate     " + o.id + " · " + o.name + " — (13–14, " + o.row + ") · " + walkSteps(o) +
+      " steps from the spawn, all road (0 wild)");
+    lines.push("PICK · tower    " + fl.name + " — cols " + fl.cols[0] + "–" + fl.cols[1] + ", row " + o.row +
+      " · buildings[] { tx: " + fl.cols[0] + ", ty: " + o.row + ", w: 2, h: 1, sign: \"Watchtower\" } + NPC Virgil the Unlit");
+    lines.push("stub            " + (st.length > 1 ? "rows " + st[0] + "–" + st[st.length - 1] : "row " + st[0]) + " (" +
+      (st.length * 2) + " road tiles, safe) · reverts " +
+      (rv.length ? (rv.length > 1 ? "rows " + rv.join(", ") : "row " + rv[0]) + " (" + (rv.length * 2) + " tiles d → .)" : "none"));
+    lines.push("E73 anchor      " + (ES
+      ? "EncounterScaling.ANCHOR (" + ES.ANCHOR.tx + ", " + ES.ANCHOR.ty + ") · distance(13, " + o.row + ") = " +
+        ES.distance(13, o.row) + " → levelBonus = " + ES.levelBonus(13, o.row) +
+        " → the gate move does not touch the distance gradient (D240)"
+      : "EncounterScaling not loaded — anchor (13, 9)"));
+    var b = bandOf("6 · The numbers — read off the real module, for the current pick",
+      "Every value below is read at render time from <code>OVERWORLD_MAP</code> / <code>RPG.Engine.EncounterScaling</code> — " +
+      "change a pick above and the figures follow.");
+    var pre = el("pre", "nums", lines.join("\n"));
+    b.row.appendChild(pre);
+  }
+  // ---- the control bar, the bookmark query and the render loop ----------------
+  function pickButton(label, on, fn) {
+    var btn = el("button", on ? "on" : "", label);
+    if (btn.setAttribute) btn.setAttribute("type", "button");
+    if (btn.addEventListener) btn.addEventListener("click", fn); else btn.onclick = fn;
+    return btn;
+  }
+  function buildControls() {
+    if (!controlsEl) return;
+    controlsEl.innerHTML = "";
+    var g1 = el("span", "ctl");
+    g1.appendChild(el("span", "ctl-name", "Gate tile:"));
+    GATE_OPTIONS.forEach(function (o) {
+      g1.appendChild(pickButton(o.id + " · " + o.name, o.id === state.gate, function () {
+        if (state.gate !== o.id) { state.gate = o.id; render(); }
+      }));
+    });
+    controlsEl.appendChild(g1);
+    var g2 = el("span", "ctl");
+    g2.appendChild(el("span", "ctl-name", "Watchtower:"));
+    Object.keys(TOWER_FLANKS).forEach(function (k) {
+      var f = TOWER_FLANKS[k];
+      g2.appendChild(pickButton(f.name + " (cols " + f.cols[0] + "–" + f.cols[1] + ")", state.tower === k, function () {
+        if (state.tower !== k) { state.tower = k; render(); }
+      }));
+    });
+    controlsEl.appendChild(g2);
+  }
+  function showQuery() {
+    var q = "?gate=" + state.gate + "&tower=" + state.tower;
+    if (qEl) {
+      qEl.textContent = "Bookmark: " + q + "  —  option " + option().id + " (" + option().name + ") · gate (13–14, " +
+        option().row + ") · Watchtower " + flank().name.toLowerCase() + " — nothing is wired until you sign this off.";
+    }
+    try {
+      if (window.history && window.history.replaceState) window.history.replaceState(null, "", q);
+    } catch (e) {}
+  }
+
+  function render() {
+    if (host) host.innerHTML = "";
+    buildControls();
+    showQuery();
+    bandGrid();
+    bandToday();
+    bandPass();
+    bandCloseUp();
+    bandSeams();
+    bandNumbers();
+    if (statusEl) {
+      statusEl.className = "status";
+      statusEl.textContent = "All bands built live from OVERWORLD_MAP — pick a gate tile and a Watchtower flank above; nothing is wired.";
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

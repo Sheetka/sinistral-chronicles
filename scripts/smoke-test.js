@@ -8143,6 +8143,65 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+    // G15. E74 "The Nine Blocks" (D89 · D238 · D242 · D243 · D249) — the style-sheet gate.
+    // Nothing is wired: the shipped map is untouched (the rift gate is still at (13, 0),
+    // spawn (13, 8), Elcid V (13, 9), road rows 5-8, bridge row 4, highland rows 0-3). The
+    // sheet docs/samples/e74-nine-blocks-sample.html draws that grid through the real
+    // MapUI module and proposes the gate move (options A (13,7) / B (13,6) / C (13,5)),
+    // the Watchtower flank (cols 11-12 west / 15-16 east) and the north ridge socket.
+    var OW15 = RPG.Data.OVERWORLD_MAP;
+    var rift15 = OW15.portals.filter(function (p) { return p.kind === "rift"; })[0];
+    assert.ok(!!rift15, "E74: the shipped map still carries the kind: rift Phenomenon Gate portal");
+    assert.strictEqual(rift15.tx, 13, "E74: the gate portal is still at tx 13 until the sheet is signed off (D242)");
+    assert.strictEqual(rift15.ty, 0, "E74: the gate portal is still on row 0 until the sheet is signed off");
+    assert.strictEqual(rift15.w, 2, "E74: the rift portal is the 2-tile pair (cols 13-14)");
+    assert.strictEqual(OW15.cols, 36, "E74: the centre block is still the 36 x 28 island");
+    assert.strictEqual(OW15.rows, 28, "E74: the centre block is still the 36 x 28 island (rows)");
+    assert.ok(OW15.spawn.tx === 13 && OW15.spawn.ty === 8, "E74: the spawn is still (13, 8)");
+    assert.strictEqual(OW15.grid[8].substr(13, 2), "dd", "E74: the spawn row at cols 13-14 is still road (dd)");
+    assert.strictEqual(OW15.grid[9].substr(13, 2), "VV", "E74: Elcid's door V is still at (13-14, 9)");
+    [5, 6, 7].forEach(function (r) {
+      assert.strictEqual(OW15.grid[r].substr(13, 2), "dd",
+        "E74: the candidate gate row " + r + " at cols 13-14 is still road (dd) — the sheet's options A/B/C");
+    });
+    assert.strictEqual(OW15.grid[4].substr(13, 2), "==", "E74: the stone bridge at row 4 is still ==");
+    [0, 1, 2, 3].forEach(function (r) {
+      assert.strictEqual(OW15.grid[r].substr(13, 2), "ss",
+        "E74: the highland pair at row " + r + " is still ss (the sheet's north ridge socket sits on the freed (13-14, 0))");
+    });
+    // the Watchtower flanks the sheet offers are plain tiles today
+    [11, 12, 15, 16].forEach(function (c) {
+      [5, 6, 7].forEach(function (r) {
+        assert.strictEqual(OW15.grid[r].charAt(c), ".",
+          "E74: the Watchtower flank (" + c + ", " + r + ") is plain today (the sheet's west / east flank options)");
+      });
+    });
+    // the MapUI model the sheet draws reads the 4 portals as exits
+    var m15 = RPG.UI.MapUI.buildModel(OW15, { tx: 13, ty: 8 });
+    assert.strictEqual(m15.exits.length, 4, "E74/D89: MapUI.buildModel reads the 4 shipped portals (V, G, D + the rift)");
+    assert.strictEqual(m15.counts.player, 1, "E74/D89: the sheet's map draws one player marker (the spawn)");
+    // the sheet page itself
+    var sh15 = fs.readFileSync(path.join(rootDir, "docs", "samples", "e74-nine-blocks-sample.html"), "utf8");
+    ["../../src/data/worldMaps.js", "../../src/ui/mapUI.js", "../../src/engine/encounterScaling.js"].forEach(function (s) {
+      assert.ok(sh15.indexOf('src="' + s + '"') !== -1, "E74/D89: the sheet must load " + s);
+    });
+    assert.ok(sh15.indexOf("MapUI.buildModel") !== -1 && sh15.indexOf("MapUI.drawMap") !== -1 &&
+      sh15.indexOf("MapUI.paletteFor") !== -1,
+      "E74/D89: the sheet draws the shipped grid through the real MapUI module");
+    assert.ok(sh15.indexOf("spike only") !== -1 && sh15.indexOf("style-sheet page (D89)") !== -1 &&
+      sh15.indexOf("fetch(") === -1,
+      "E74/D89: the sheet keeps the spike note and makes no fetch()");
+    ["D238", "D242", "D243", "D249", "socketType", "targetRef", "nodeId"].forEach(function (t) {
+      assert.ok(sh15.indexOf(t) !== -1, "E74/D89: the sheet must name " + t);
+    });
+    assert.ok(sh15.indexOf("gate=") !== -1 && sh15.indexOf("tower=") !== -1,
+      "E74/D89: the sheet's bookmark query carries both picks (?gate=..&tower=..)");
+    assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e74-nine-blocks-sample.html") !== -1,
+      "E74: scripts/validate-art.js must check the E74 style sheet page");
+  })
+
+
+  .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA stays 3).");
   })
   .catch(function (err) {
