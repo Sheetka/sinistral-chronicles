@@ -1159,6 +1159,68 @@ if (e79Inline) {
   ok(!e79Threw, "e79 page threw without THREE: " + (e79Threw && e79Threw.message));
   ok(e79Host.innerHTML.indexOf("failed to load") >= 0, "e79 page: the no-three fallback message did not render");
 }
+
+// ---- E77 "Faction Looks" shared sheet (D89 · D252 answered 2026-12-19):
+//      docs/samples/e77-faction-looks-sample.html — the four faction palettes
+//      (docs/ASSET_BIBLE.md §14.13) as swatch pads at the locked 45° world
+//      camera; nothing wired.
+var e77pg = fs.readFileSync(path.join(ROOT, "docs", "samples", "e77-faction-looks-sample.html"), "utf8");
+["../../vendor/three.min.js", "../../src/render3d/palette.js", "../../src/render3d/projection.js",
+  "../../src/render3d/materials.js", "../../src/render3d/sceneWorld.js",
+  "../../src/render3d/waterMesh.js", "../../src/render3d/world3d.js"].forEach(function (s) {
+  ok(e77pg.indexOf('src="' + s + '"') >= 0, "e77 page: missing script tag " + s);
+});
+ok(e77pg.indexOf("spike only") >= 0 && e77pg.indexOf("style-sheet page (D89)") >= 0,
+  "e77 page: missing the spike-only (D89) note");
+ok(e77pg.indexOf("fetch(") === -1 && e77pg.indexOf("TextureLoader") === -1,
+  "e77 page: no fetch() / TextureLoader usage (file:// safe)");
+["padDesc", "shootPad", "W3.buildScene", "W3.lens", "Pj.tileCenter", "FACTIONS", "GUARDRAIL"].forEach(function (t) {
+  ok(e77pg.indexOf(t) >= 0, "e77 page: must use " + t);
+});
+["D252", "D89", "D158", "D210", "D244", "§14.13", "§14.11"].forEach(function (t) {
+  ok(e77pg.indexOf(t) >= 0, "e77 page: must name " + t);
+});
+["choir", "foundry", "warden", "wildgrove"].forEach(function (id) {
+  ok(e77pg.indexOf('id: "' + id + '"') >= 0, "e77 page: must carry the faction " + id);
+});
+// every faction hex on the page must also be in the Asset Bible §14.13 (same colours)
+var abb77 = fs.readFileSync(path.join(ROOT, "docs", "ASSET_BIBLE.md"), "utf8");
+["#E5DAC3", "#C6B79B", "#C9A24B", "#D4AF37", "#4A1F5C", "#321542", "#FFB84D", "#160E1F",
+  "#2A2623", "#3E3834", "#1E2022", "#B08D57", "#D8D0BE", "#E5A93B", "#121417",
+  "#3A4147", "#535C63", "#231F1D", "#9E824C", "#C2BCA8", "#F29F3D", "#2A3F47", "#4D666E",
+  "#D4C3A3", "#B89F7D", "#3B7A6F", "#28544D", "#7A5238", "#C8D94E", "#E09F3E", "#261B18"
+].forEach(function (h) {
+  ok(e77pg.indexOf(h) >= 0, "e77 page: missing the faction hex " + h);
+  ok(abb77.indexOf(h) >= 0, "e77 page: the Asset Bible §14.13 must carry the same hex " + h);
+});
+ok(abb77.indexOf("14.13 Faction Looks") >= 0, "e77 page: docs/ASSET_BIBLE.md must carry §14.13");
+["crimson", "lacquer", "obsidian", "alabaster", "cobalt", "sun-scorched", "primal timber", "void-chalk"].forEach(function (t) {
+  ok(e77pg.indexOf(t) >= 0 && abb77.indexOf(t) >= 0, "e77 page + bible: the guardrail must name " + t);
+});
+// nothing wired: no faction hex lives in the shipped palette
+var pal77 = fs.readFileSync(path.join(ROOT, "src", "render3d", "palette.js"), "utf8");
+["#E5DAC3", "#C9A24B", "#3B7A6F", "#F29F3D", "#E5A93B"].forEach(function (h) {
+  ok(pal77.toUpperCase().indexOf(h) === -1, "e77 page: the faction hex " + h + " must NOT be in palette.js yet (nothing wired)");
+});
+var e77Inline = e77pg.match(/<script>([\s\S]*?)<\/script>/);
+ok(!!e77Inline, "e77 page: inline script not found");
+if (e77Inline) {
+  var e77Host = { innerHTML: "", children: [], appendChild: function (c) { this.children.push(c); return c; } };
+  var e77Doc = {
+    createElement: function (tag) {
+      return { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+        appendChild: function (c) { return c; } };
+    },
+    getElementById: function () { return e77Host; }
+  };
+  var e77Threw = null;
+  try {
+    vm.runInNewContext(e77Inline[1], { window: {}, document: e77Doc, console: console },
+      { filename: "e77-faction-looks-sample.html (no modules)" });
+  } catch (e) { e77Threw = e; }
+  ok(!e77Threw, "e77 page threw without THREE: " + (e77Threw && e77Threw.message));
+  ok(e77Host.innerHTML.indexOf("failed to load") >= 0, "e77 page: the no-three fallback message did not render");
+}
 console.log("Art samples (" + samples.length + "):");
 console.log(rows.join("\n"));
 console.log("Ink-outline passes: " + ink + "   canvases created: " + ALL.length);

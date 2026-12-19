@@ -3159,13 +3159,13 @@ this sheet's rows when their art lands (E58 F-09) — no new sheet needed.
 
 ### 14.13 Faction Looks — the four palettes and the unclaimed guardrail (E77 — notes filed 2026-12-19, sheet waits on D252)
 
-**Status: notes only (no sheet, nothing wired).** Gemini Doc "(4)" (2026-12-19, 18:04–18:09 CET) filed four faction
+**Status: notes + the shared D89 sheet built 2026-12-19 (D252 answered — one shared sheet; `docs/samples/e77-faction-looks-sample.html`), awaiting sign-off; nothing wired.** Gemini Doc "(4)" (2026-12-19, 18:04–18:09 CET) filed four faction
 art-direction specs for **E77 "Faction Looks"** (Patrick Review list item 24) — each a narrow material + architectural
 era, deliberately avoiding the generic trope of its kind — plus one **guardrail** note listing the palettes left
 unclaimed for future factions. They are the colour / prop-cue half of the §14.11 faction kits: §14.11 says **how**
 a faction's kit is modelled (box modelling, flat shading, slot → palette), this section says **what it looks
-like**. The D89 style sheet that swatches them side by side waits on **D252** (👉 Recommended: one shared sheet for
-all four); nothing is built or wired before that sheet is signed.
+like**. The shared D89 sheet that swatches them side by side is **`docs/samples/e77-faction-looks-sample.html`**
+(built 2026-12-19 — D252 answered: one shared sheet); nothing is built or wired before that sheet is signed.
 
 **Shared rules (all four — §14.1 / §14.11 apply):**
 - **Palette → tokens first.** A faction tone only becomes a mesh/sprite colour once it has a token in
@@ -3197,8 +3197,8 @@ rules) · E74 (the 3 × 3 block grid — the Foundry block top-left) · E45 Fact
 D249) · D112 (a new style is written into this bible before it is built) · D244 (mobile budgets) · D89 (style sheet
 first).
 
-**Open questions for development.** (1) **D252** — one shared sheet for all four (👉 Recommended) or four separate
-sheets; the sheet is the next step and never runs unattended. (2) Whether the four palettes land as new
+**Open questions for development.** (1) **D252 ✅ answered 2026-12-19** — one shared sheet for all four; the sheet is
+built (`docs/samples/e77-faction-looks-sample.html`) and awaits its sign-off. (2) Whether the four palettes land as new
 `Pal.COLORS` tokens now or only when each kit is built (recommended: at build time, so the palette does not carry
 unused tones). (3) Whether a faction's kit reuses the §14.11 material slots or adds a per-faction tone set
 (recommended: reuse the slots; the faction colour comes from the swatch, not a new slot). (4) Whether the four

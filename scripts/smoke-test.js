@@ -8615,6 +8615,63 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
 
   .then(function () {
+    // G21. E77 "Faction Looks" shared D89 sheet (D252 answered 2026-12-19 — one
+    // shared sheet for the four faction looks). Docs/tooling only: the four
+    // palettes live in docs/ASSET_BIBLE.md §14.13 + the sheet's swatch pads —
+    // nothing is wired (no faction hex in palette.js), SAVE_SCHEMA stays 3.
+    var e77src = fs.readFileSync(path.join(rootDir, "docs", "samples", "e77-faction-looks-sample.html"), "utf8");
+    var abb21 = fs.readFileSync(path.join(rootDir, "docs", "ASSET_BIBLE.md"), "utf8");
+    assert.ok(abb21.indexOf("14.13 Faction Looks") !== -1, "G21: docs/ASSET_BIBLE.md must carry §14.13 (the palette notes)");
+    ["D252", "D89", "D158", "D210", "D244", "spike only", "style-sheet page (D89)", "§14.13"].forEach(function (t) {
+      assert.ok(e77src.indexOf(t) !== -1, "G21: the e77 sheet must name " + t);
+    });
+    ["src/render3d/world3d.js", "src/render3d/sceneWorld.js", "src/render3d/waterMesh.js", "src/render3d/palette.js"].forEach(function (t) {
+      assert.ok(e77src.indexOf('src="../../' + t + '"') !== -1, "G21: the e77 sheet must load " + t);
+    });
+    ["padDesc", "shootPad", "W3.buildScene", "W3.lens", "Pj.tileCenter", "FACTIONS", "GUARDRAIL"].forEach(function (t) {
+      assert.ok(e77src.indexOf(t) !== -1, "G21: the e77 sheet must use " + t);
+    });
+    // the four factions, their palette hexes and the guardrail — page and bible agree
+    var F21 = [
+      ["choir", "Covenant Choir", ["#E5DAC3", "#C6B79B", "#C9A24B", "#D4AF37", "#4A1F5C", "#321542", "#FFB84D", "#160E1F"]],
+      ["foundry", "Ashbound Foundry", ["#2A2623", "#3E3834", "#1E2022", "#B08D57", "#D8D0BE", "#E5A93B", "#121417"]],
+      ["warden", "Lantern Wardens", ["#3A4147", "#535C63", "#231F1D", "#9E824C", "#C2BCA8", "#F29F3D", "#2A3F47", "#4D666E"]],
+      ["wildgrove", "Verdant Canopy", ["#D4C3A3", "#B89F7D", "#3B7A6F", "#28544D", "#7A5238", "#C8D94E", "#E09F3E", "#261B18"]]
+    ];
+    F21.forEach(function (f) {
+      assert.ok(e77src.indexOf('id: "' + f[0] + '"') !== -1 && e77src.indexOf(f[1]) !== -1,
+        "G21: the e77 sheet must carry " + f[1] + " (" + f[0] + ")");
+      assert.ok(abb21.indexOf(f[1]) !== -1, "G21: the Asset Bible must name " + f[1]);
+      f[2].forEach(function (h) {
+        assert.ok(e77src.indexOf(h) !== -1, "G21: the e77 sheet is missing the " + f[0] + " hex " + h);
+        assert.ok(abb21.indexOf(h) !== -1, "G21: ASSET_BIBLE §14.13 is missing the " + f[0] + " hex " + h);
+      });
+    });
+    ["crimson", "lacquer", "obsidian", "alabaster", "cobalt", "sun-scorched", "primal timber", "void-chalk"].forEach(function (t) {
+      assert.ok(e77src.indexOf(t) !== -1, "G21: the e77 sheet's guardrail must name " + t);
+      assert.ok(abb21.indexOf(t) !== -1, "G21: the Asset Bible's guardrail must name " + t);
+    });
+    // nothing wired: the shipped palette carries none of the faction hexes, and the sheet is file:// safe
+    var pal21 = fs.readFileSync(path.join(rootDir, "src", "render3d", "palette.js"), "utf8").toUpperCase();
+    F21.forEach(function (f) {
+      f[2].forEach(function (h) {
+        assert.ok(pal21.indexOf(h) === -1, "G21: the faction hex " + h + " must not be in palette.js yet (nothing wired)");
+      });
+    });
+    assert.ok(e77src.indexOf("fetch(") === -1 && e77src.indexOf("TextureLoader") === -1, "G21: the e77 sheet stays file:// safe");
+    // the sheet can hide bands: `?only=N`
+    assert.ok(e77src.indexOf("only=") !== -1, "G21: the e77 sheet carries the ?only=N scratch helper");
+    // the pads sit at the locked world lens pitch (45° — D158) and D244 keeps the glow sprite, no bloom
+    assert.ok(e77src.indexOf("W3.lens(45,") !== -1, "G21: the e77 pads must use the locked 45° world lens");
+    assert.ok(e77src.indexOf("shadowMapSize: 1024") !== -1, "G21: the e77 pads are swatch close-ups (1024 shadow map)");
+    assert.ok(e77src.indexOf("bloom") !== -1, "G21: the sheet must state the D244 no-bloom rule");
+    assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e77-faction-looks-sample.html") !== -1,
+      "G21: validate-art.js must cover the e77 sheet");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G21: SAVE_SCHEMA stays 3 (docs/tooling only)");
+  })
+
+
+  .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA stays 3).");
   })
   .catch(function (err) {

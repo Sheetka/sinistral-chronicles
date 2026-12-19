@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E77 · "Faction Looks" — the four faction palettes side by side (D89 · D252)</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 1100px; }
+  .sub code, footer code, .note code, td code, .swatch b { background: #10151d; padding: 1px 5px; border-radius: 3px; color: var(--text); }
+  .locks {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 18px; padding: 0; list-style: none;
+    color: var(--dim); font-size: 12px;
+  }
+  .locks li { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+  .locks b { color: var(--brass); font-weight: 600; }
+  .status { color: var(--brass); font-size: 13px; margin: 0 0 18px; }
+  .status.err { color: #f87171; }
+  section.band {
+    margin: 0 0 30px; padding: 14px 16px 18px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  section.band h2 { margin: 0 0 2px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; }
+  section.band .note { margin: 0 0 12px; color: var(--dim); font-size: 12px; max-width: 1100px; }
+  section.band .note b { color: var(--brass); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+  figure.item { margin: 0; }
+  figure.item .art {
+    display: inline-block; padding: 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: repeating-conic-gradient(#161c26 0% 25%, #10151d 0% 50%) 50% / 16px 16px; line-height: 0;
+  }
+  figure.item canvas { display: block; image-rendering: pixelated; }
+  figure.item figcaption { margin-top: 5px; color: var(--dim); font-size: 11px; letter-spacing: 0.02em; max-width: 960px; }
+  figure.item.new figcaption { color: var(--brass); }
+  .fcard {
+    background: #10151d; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 0 0 12px;
+    max-width: 1100px;
+  }
+  .fcard h3 { margin: 0 0 2px; font: 700 15px/1.3 Georgia, "Times New Roman", serif; }
+  .fcard .era { color: var(--dim); font-size: 12px; margin: 0 0 8px; }
+  .fcard .line { font-size: 12px; color: var(--dim); margin: 4px 0 0; }
+  .fcard .line b { color: var(--brass); font-weight: 600; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 8px; }
+  .swatch {
+    display: inline-flex; align-items: center; gap: 7px; background: #141a23; border: 1px solid var(--line);
+    border-radius: 3px; padding: 3px 7px; font-size: 11px; color: var(--dim);
+  }
+  .swatch .chip { display: inline-block; width: 30px; height: 20px; border: 1px solid var(--line); border-radius: 2px; }
+  .swatch b { font: 600 11px/1.2 Consolas, "Cascadia Mono", monospace; }
+  footer { color: var(--dim); font-size: 12px; margin-top: 24px; max-width: 1100px; }
+</style>
+</head>
+<body>
+<h1>E77 · "Faction Looks" — the four faction palettes side by side (D89 · D252)</h1>
+<p class="sub">
+  The <b>D89 style-sheet gate for E77</b> (Gemini Doc "(4)", 2026-12-19; <b>D252 answered: one shared sheet</b>). Every 3D frame on this page is
+  rendered <b>live</b> by the real modules — <code>src/render3d/world3d.js</code> (<code>buildScene(desc, { polish: … })</code>) on
+  <code>palette.js</code> · <code>projection.js</code> · <code>materials.js</code> · <code>sceneWorld.js</code> · <code>waterMesh.js</code> —
+  at the <b>locked world camera</b> (pitch 45° · yaw 0° · fov 30°, D158 · D210), pulled in to the swatch pad. Each faction is a <b>swatch
+  pad</b> — a wall slab, a wall face, a trim threshold, a floor checker and three prop-cue blocks — built from the exact hexes in
+  <code>docs/ASSET_BIBLE.md</code> §14.13, with its own <b>light pool</b> and its own <b>shadow tint</b> (the polish ambient). <b>This is
+  not the kit:</b> the faction meshes come from the §14.11 Blender scripts once this sheet is signed and the faction's block exists (the
+  E74 Foundry block, E45 Factions, E50 POIs). <b>Nothing on this page is wired</b> — no faction tone lives in <code>palette.js</code> yet
+  (tokens land at build time). Refreshing the page is the whole test — no server needed.
+</p>
+<ul class="locks">
+  <li><b>D252 · answered 2026-12-19</b> one shared sheet for the four faction looks (Covenant Choir · Ashbound Foundry · Lantern Wardens · Verdant Canopy)</li>
+  <li><b>D158 · D210</b> the locked world lens: pitch 45° · yaw 0° · fov 30° (distance 26 in game — pulled in to 11 / 25 for the pads)</li>
+  <li><b>D89</b> style sheet first — no faction kit is built or wired until you sign this sheet</li>
+  <li><b>D244</b> mobile budgets — vertex-coloured stone · one instanced kit per faction · glow sprites, no bloom · no particle systems</li>
+  <li><b>§14.13</b> the palettes + prop cues (this sheet swatches them) · <b>§14.11</b> how a kit is modelled · <b>D112</b> a style is written into the bible before it is built</li>
+  <li><b>Anti-trope</b> is part of the spec — each faction names what it must <i>not</i> look like</li>
+</ul>
+<p id="status" class="status">Building the frames…</p>
+<main id="bands"></main>
+<footer>
+  Sign-off sheet for E77 "Faction Looks" (D89) — nothing is applied until you sign off. <b>Not the kit:</b> the pads are box swatches at
+  1 tile = 1 u; the kits are authored later from the §14.11 Blender guides and wired when their block or interior lands. The palettes are
+  written down in <code>docs/ASSET_BIBLE.md</code> §14.13; the unclaimed design territories stay reserved for future factions. The headless
+  twin is <code>node scripts/validate-art.js</code> + <code>node scripts/smoke-test.js</code> (block G21).
+  <p class="note">spike only – style-sheet page (D89)</p>
+</footer>
+<script src="../../vendor/three.min.js"></script>
+<script src="../../vendor/GLTFLoader.js"></script>
+<script src="../../src/version.js"></script>
+<script src="../../src/render3d/palette.js"></script>
+<script src="../../src/render3d/projection.js"></script>
+<script src="../../src/render3d/materials.js"></script>
+<script src="../../src/render3d/textures.js"></script>
+<script src="../../src/render3d/billboards.js"></script>
+<script src="../../src/render3d/modelRegistry.js"></script>
+<script src="../../src/render3d/units.js"></script>
+<script src="../../src/render3d/sceneWorld.js"></script>
+<script src="../../src/render3d/waterMesh.js"></script>
+<script src="../../src/render3d/world3d.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R3 = window.RPG && window.RPG.Render3D;
+  var host = document.getElementById("bands");
+  var status = document.getElementById("status");
+  if (!window.THREE || !R3 || !R3.Palette || !R3.Projection || !R3.Materials || !R3.Billboards ||
+      !R3.SceneWorld || !R3.WaterMesh || !R3.World3D) {
+    host.innerHTML = "<p style='color:#f87171'>three.js r147 or the render3d modules failed to load — check the vendor/ and src/render3d/ script paths.</p>";
+    return;
+  }
+  var T = window.THREE, Pj = R3.Projection, Mat = R3.Materials, SW = R3.SceneWorld, W3 = R3.World3D;
+  var STAGE = Pj.STAGE;
+
+  // ---- the four faction looks — docs/ASSET_BIBLE.md §14.13 (E77 · D252) ------
+  // The exact hexes from the Asset Bible notes. Nothing here is in palette.js
+  // yet: the pads carry the swatch tones as raw tile colours.
+  var FACTIONS = [
+    { id: "choir", name: "Covenant Choir", era: "gold & Byzantine purple architecture",
+      wallLight: "#E5DAC3", wallDeep: "#C6B79B", accentA: "#C9A24B", accentB: "#D4AF37",
+      trim: "#4A1F5C", trimDeep: "#321542", lightHex: "#FFB84D", shadowHex: "#160E1F", lightI: 0.95,
+      cues: "processional gilded staircases · gilded arches · floor candelabras",
+      landmarks: "Covenant Chapel (Elcid) · Cloister of the Seven Forks · Redaction Scriptorium",
+      mobile: "candle-halo sprites (no bloom) · vertex AO pulled to purple · one instanced kit (arch · pillar · stair block · candelabra)",
+      not: "— (no anti-trope named in the doc)" },
+    { id: "foundry", name: "Ashbound Foundry", era: "soot-clinker, stamped brass & sodium gaslight (Hanseatic / Ruhr industrial bureaucracy)",
+      wallLight: "#3E3834", wallDeep: "#2A2623", accentA: "#B08D57", accentB: "#D8D0BE",
+      trim: "#1E2022", trimDeep: "#121417", lightHex: "#E5A93B", shadowHex: "#121417", lightI: 0.85,
+      cues: "stepped-gable facades · iron tie-rods · hanging scales · punched-card sorters",
+      landmarks: "Klockhaven · Quota Viaduct (Weigh-Gate) · Punched-Card Vault · Debt-Writ Foundry · Elcid Foundry Annex",
+      mobile: "soot baked into vertex colours · instanced grating, gable caps, gas-lamp cages",
+      not: "molten lava · red-and-black factory tropes" },
+    { id: "warden", name: "Lantern Wardens", era: "salt-crusted basalt, tarred timber & sea-fret teal (North Sea beacon architecture)",
+      wallLight: "#535C63", wallDeep: "#3A4147", accentA: "#9E824C", accentB: "#C2BCA8",
+      trim: "#231F1D", trimDeep: "#4D666E", lightHex: "#F29F3D", shadowHex: "#2A3F47", lightI: 0.9,
+      cues: "batter-walled towers · iron storm-shutters · gimbaled lanterns",
+      landmarks: "The Uncounted Lighthouse (Beacon Zero) · Maren's Cistern Outpost · Torg's Wick · The Deprecation Bell",
+      mobile: "AO toward muted sea-teal (not black) · instanced batter-wall wedges, bracing, lantern rigs",
+      not: "bright-blue ice / frost tropes" },
+    { id: "wildgrove", name: "Verdant Canopy", era: "sun-baked limestone, glazed verdigris & amber resin (Levantine / Mediterranean apothecary terraces)",
+      wallLight: "#D4C3A3", wallDeep: "#B89F7D", accentA: "#3B7A6F", accentB: "#C8D94E",
+      trim: "#7A5238", trimDeep: "#28544D", lightHex: "#E09F3E", shadowHex: "#261B18", lightI: 0.9,
+      cues: "stepped stone cisterns · cedar louvre screens · glass distillation flasks",
+      landmarks: "Salt-Cask Reach · The Fermenting Cellars · The Moss-Trapped Dyke · Paracels' Apothecary Cellar (Elcid)",
+      mobile: "vertex-coloured limestone + one shared glaze trim sheet · unlit liquid planes · spore-mote billboards",
+      not: "bright emerald druid-forest tropes" }
+  ];
+  // the unclaimed design territories — reserved for future factions (§14.13 guardrail)
+  var GUARDRAIL = [
+    "crimson / lacquer / obsidian",
+    "alabaster / cobalt / silver",
+    "bleached bone / terracotta / sun-scorched sand",
+    "lush deep emerald / primal timber",
+    "iridescent / monochrome / void-chalk"
+  ];
+  // the neutral slate the pads sit on (not a faction tone)
+  var SLATE = "#262c34";
+
+  // ---- page helpers ---------------------------------------------------------
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function figure(kind, caption, canvas) {
+    var fig = el("figure", "item " + kind);
+    var art = el("span", "art");
+    art.appendChild(canvas);
+    fig.appendChild(art);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  }
+  var secs = [];
+  function bandOf(title, note) {
+    var s = el("section", "band");
+    s.appendChild(el("h2", "", title));
+    var p = el("p", "note");
+    p.innerHTML = note;
+    s.appendChild(p);
+    var row = el("div", "row");
+    s.appendChild(row);
+    host.appendChild(s);
+    secs.push(s);
+    return row;
+  }
+  function lastSec() { return secs[secs.length - 1]; }
+  function copy(src, sx, sy, sw, sh, k) {
+    var c = document.createElement("canvas");
+    c.width = Math.round(sw * k);
+    c.height = Math.round(sh * k);
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+  function crop(src, preset, centre, k, cw, ch) {
+    cw = cw || 220; ch = ch || 168;
+    var p = Pj.project(centre || [0, 0.8, 0], preset, STAGE);
+    var sx = Math.max(0, Math.min(STAGE.width - cw, Math.round(p.x - cw / 2)));
+    var sy = Math.max(0, Math.min(STAGE.height - ch, Math.round(p.y - ch / 2)));
+    return copy(src, sx, sy, cw, ch, k);
+  }
+  function series(steps) {
+    return steps.reduce(function (p, fn) { return p.then(fn); }, Promise.resolve());
+  }
+  function hexToRgb(hex) {
+    var h = String(hex).replace("#", "");
+    return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+  }
+  // blend a toward b (t 0..1) — the pad's checker floor is the wall tone's deep
+  // end blended toward the faction's shadow tone
+  function mix(a, b, t) {
+    var A = hexToRgb(a), B = hexToRgb(b), o = "#";
+    for (var i = 0; i < 3; i++) {
+      var v = Math.round(A[i] + (B[i] - A[i]) * t);
+      o += (v < 16 ? "0" : "") + v.toString(16);
+    }
+    return o;
+  }
+
+  // ---- the studio: ONE WebGL context for the whole page ----------------------
+  var glCanvas = document.createElement("canvas");
+  var renderer = Mat.createRenderer(glCanvas, { width: STAGE.width, height: STAGE.height, preserveDrawingBuffer: true });
+
+  // ---- a swatch pad: 6 x 6 tiles per faction, on a neutral slate plinth ------
+  //   row 0  the wall slab   (wallDeep, 1.00 u — the whole pad stands on boxes)
+  //   row 1  the wall face   (wallLight, 0.58 u)
+  //   row 2  the trim line   (accentA, 0.16 u — the threshold / stair edge)
+  //   rows 3-5  the floor checker (wallDeep / wallDeep blended 38 % to the shadow)
+  //   three prop-cue columns (accentA 0.55 u · accentB 1.25 u · trim 0.30 u)
+  //   one light pool in front of the pad (the faction's light tone)
+  function padDesc(game) {
+    var cols = game.cols, rows = game.rows;
+    var tiles = [], lights = [];
+    function tile(tx, ty, hex, height) {
+      var c = Pj.tileCenter(tx, ty, cols, rows);
+      tiles.push({ tx: tx, ty: ty, x: c[0], z: c[2], glyph: ".", kind: "meadow",
+        height: height || 0, color: hex });
+    }
+    for (var ty = 0; ty < rows; ty++) for (var tx = 0; tx < cols; tx++) tile(tx, ty, game.slate || SLATE, 0);
+    game.pads.forEach(function (pad) {
+      var s = pad.spec, ox = pad.ox, oy = pad.oy, w = 6;
+      var floorA = s.wallDeep, floorB = mix(s.wallDeep, s.shadowHex, 0.38);
+      var i, rx, ry;
+      for (i = 0; i < w; i++) {
+        tile(ox + i, oy + 0, s.wallDeep, 1.00);
+        tile(ox + i, oy + 1, s.wallLight, 0.58);
+        tile(ox + i, oy + 2, s.accentA, 0.16);
+      }
+      for (ry = 3; ry <= 5; ry++) for (rx = 0; rx < w; rx++) {
+        tile(ox + rx, oy + ry, ((rx + ry) % 2) ? floorA : floorB, 0);
+      }
+      tile(ox + 1, oy + 4, s.accentA, 0.55);
+      tile(ox + 4, oy + 4, s.accentB, 1.25);
+      tile(ox + 3, oy + 3, s.trim, 0.30);
+      var lc = Pj.tileCenter(ox + 2, oy + 5, cols, rows);
+      lights.push({ x: lc[0], z: lc[2], y: 0, radius: 2.6, color: hexToRgb(s.lightHex), intensity: s.lightI });
+    });
+    return {
+      id: game.id, name: game.id, areaType: "overworld", theme: "overworld",
+      cols: cols, rows: rows, tile: 1, tilePx: 32, baseY: SW.BASE_Y, stepped: true,
+      bounds: {
+        minX: -(cols - 1) * 0.5 - 0.5, maxX: (cols - 1) * 0.5 + 0.5,
+        minZ: -(rows - 1) * 0.5 - 0.5, maxZ: (rows - 1) * 0.5 + 0.5
+      },
+      tiles: tiles, props: [], lights: lights, labels: [],
+      hero: { tx: 0, ty: 0, x: 0, y: 0, z: 0 }
+    };
+  }
+
+  // ---- one frame: the pad -> buildScene (E69 polish) -> ink pass -> 960x460 ---
+  // opts.neutral = the shipped polish (the cool ambient + the luma grade) — the
+  // four judged together; otherwise the faction's own shadow tint is the polish
+  // ambient and the grade is OFF so the swatch tones read true.
+  function shootPad(desc, opts) {
+    opts = opts || {};
+    var preset = W3.lens(45, { distance: opts.distance || 11, target: opts.target || [0, 0.3, 0] });
+    var polish = true;
+    if (!opts.neutral) {
+      polish = {
+        ambientColor: opts.shadow || "#0d1016",
+        ambientIntensity: opts.ambient === undefined ? 0.30 : opts.ambient,
+        grade: { amount: 0 }
+      };
+    }
+    return W3.buildScene(desc, {
+      preset: preset, hero: false, textures: {}, extent: opts.extent || 7,
+      shadowMapSize: 1024, polish: polish
+    }).then(function (built) {
+      built.update(0.24);   // one pool flicker beat, then the still
+      var oo = W3.outlineOptions({ far: built.far });
+      if (built.grade) oo.grade = built.grade;
+      var pass = Mat.createOutlinePass(oo);
+      pass.render(renderer, built.scene, built.camera);
+      var snap = copy(glCanvas, 0, 0, STAGE.width, STAGE.height, 1);
+      pass.dispose();
+      return { canvas: snap, preset: preset, desc: desc };
+    });
+  }
+  function tc(tx, ty, cols, rows, y) {
+    var c = Pj.tileCenter(tx, ty, cols, rows);
+    return [c[0], y === undefined ? 0.7 : y, c[2]];
+  }
+
+  var row1, row2, row3, row4;
+
+  // ---- the bands -------------------------------------------------------------
+  function bands() {
+    row1 = bandOf("1 · The four looks side by side — one frame, the locked 45° world camera",
+      "<b>What this is:</b> the <b>D252</b> shared sheet — the four faction looks (Covenant Choir · Ashbound Foundry · Lantern Wardens · Verdant " +
+      "Canopy) as four swatch pads in one frame, left to right, on the shipped polish (cool <code>shadowIndigo</code> ambient, luma grade on — the " +
+      "neutral rig, so the four are judged together for contrast). Each pad: wall slab (1.0 u) + wall face (0.58 u) + trim line (0.16 u) + floor " +
+      "checker + three prop-cue blocks + its own light pool. The lens is the locked world camera (pitch 45° · yaw 0° · fov 30° — <b>D158 · D210</b>), " +
+      "pulled in to distance 30 so the ribbon fills the 960 × 460 stage. <b>Not the kit</b> — box swatches at 1 tile = 1 u.");
+    row2 = bandOf("2 · One look at a time — the swatch pad: the faction's own light over its own shadow",
+      "Each pad alone at distance 11, with the polish ambient set to the faction's <b>shadow tone</b> and the luma grade OFF (the shipped grade pulls " +
+      "shadows cool, which would hide the faction tint). <b>Wall slab</b> 1.0 u (<code>wallDeep</code>) · <b>wall face</b> 0.58 u " +
+      "(<code>wallLight</code>) · <b>trim line</b> 0.16 u (<code>accentA</code>) · <b>floor checker</b> <code>wallDeep</code> / " +
+      "<code>wallDeep</code> blended 38 % toward the shadow · <b>prop cues</b>: a low column (<code>accentA</code> 0.55 u), a tall column " +
+      "(<code>accentB</code> 1.25 u) and a trim block (<code>trim</code> 0.30 u) · <b>light pool</b> in front (<code>lightHex</code>, radius 2.6 · " +
+      "the existing glow sprite, no bloom — D244). The ×3 crop zooms the wall face + the cues.");
+    row3 = bandOf("3 · The swatches — walls &amp; floors · accents · light over shadow",
+      "Every tone as chips, exactly the hexes from <code>docs/ASSET_BIBLE.md</code> §14.13, beside what each faction must <b>not</b> look like " +
+      "(the anti-trope is part of the spec). The checker's deep tile is this sheet's own derivation (<code>wallDeep</code> blended 38 % to the " +
+      "shadow tone) — no doc hex. A faction tone becomes a real colour only through a <code>palette.js</code> token at build time — nothing here " +
+      "is in the shipped palette.");
+    row4 = bandOf("4 · The guardrail — the design territories left unclaimed",
+      "Five palettes reserved for <b>future</b> factions: none of the four looks above uses them. A future faction picks only from here, so the " +
+      "four shipped looks keep their own territory (Gemini Doc \"(4)\" [REFERENCE] guardrail, §14.13).");
+  }
+
+  // ---- band 1 · the four looks in one frame -----------------------------------
+  function step1() {
+    var game = { id: "e77_four", cols: 27, rows: 7, slate: SLATE,
+      pads: FACTIONS.map(function (s, i) { return { spec: s, ox: i * 7, oy: 0 }; }) };
+    return shootPad(padDesc(game), { neutral: true, distance: 30, target: [0, 0.35, 0], extent: 16 }).then(function (f) {
+      row1.appendChild(figure("new", "the four looks in one frame — Covenant Choir · Ashbound Foundry · Lantern Wardens · Verdant Canopy, left to " +
+        "right; the shipped polish (neutral cool ambient + luma grade), 45° · yaw 0° · fov 30° · distance 30, 960 × 460 at 1×", f.canvas));
+      row1.appendChild(figure("new", "×2 crop — the seam: Covenant Choir (marble + gold) beside Ashbound Foundry (charcoal brick + brass) — the " +
+        "contrast the shared sheet is for", crop(f.canvas, f.preset, tc(6, 3, 27, 7, 0.6), 2, 260, 190)));
+    });
+  }
+
+  // ---- band 2 · one look at a time (the faction's shadow ambient) -------------
+  function step2() {
+    return series(FACTIONS.map(function (s) {
+      return function () {
+        var game = { id: "e77_" + s.id, cols: 8, rows: 7, slate: SLATE, pads: [{ spec: s, ox: 1, oy: 0 }] };
+        return shootPad(padDesc(game), { shadow: s.shadowHex, distance: 11, target: [0, 0.3, 0], extent: 7 }).then(function (f) {
+          var floorB = mix(s.wallDeep, s.shadowHex, 0.38);
+          row2.appendChild(figure("new", s.name + " (" + s.id + ") — wall " + s.wallDeep + " / " + s.wallLight + " · trim line " + s.accentA +
+            " · floor checker " + s.wallDeep + " → " + floorB + " · prop cues " + s.accentA + " · " + s.accentB + " · " + s.trim +
+            " · light " + s.lightHex + " over a " + s.shadowHex + " shadow ambient", f.canvas));
+          row2.appendChild(figure("new", "×3 crop — " + s.name + ": the wall face, the trim line, the three prop cues, the light pool",
+            crop(f.canvas, f.preset, tc(4, 2, 8, 7, 0.75), 3, 240, 190)));
+        });
+      };
+    }));
+  }
+
+  // ---- band 3 · the swatches (chips, no WebGL) --------------------------------
+  function step3() {
+    var sec = lastSec();
+    FACTIONS.forEach(function (s) {
+      var card = el("div", "fcard");
+      card.appendChild(el("h3", "", s.name + " — " + s.era));
+      var sw = el("div", "swatches");
+      function chip(label, hex) {
+        var c = el("span", "swatch");
+        var ch = el("span", "chip");
+        ch.style.background = hex;
+        c.appendChild(ch);
+        c.appendChild(el("b", "", hex));
+        c.appendChild(document.createTextNode(label));
+        return c;
+      }
+      sw.appendChild(chip("wall (light)", s.wallLight));
+      sw.appendChild(chip("wall (deep)", s.wallDeep));
+      sw.appendChild(chip("accent A", s.accentA));
+      sw.appendChild(chip("accent B", s.accentB));
+      sw.appendChild(chip("trim", s.trim));
+      sw.appendChild(chip("trim deep", s.trimDeep));
+      sw.appendChild(chip("light", s.lightHex));
+      sw.appendChild(chip("shadow", s.shadowHex));
+      card.appendChild(sw);
+      function line(k, v) {
+        var p = el("p", "line");
+        p.innerHTML = "<b>" + k + "</b> " + v;
+        card.appendChild(p);
+      }
+      line("Prop cues:", s.cues);
+      line("Landmarks:", s.landmarks);
+      line("Mobile:", s.mobile);
+      line("Not:", s.not);
+      sec.appendChild(card);
+    });
+  }
+
+  // ---- band 4 · the guardrail --------------------------------------------------
+  function step4() {
+    var sec = lastSec();
+    var card = el("div", "fcard");
+    card.appendChild(el("h3", "", "Unclaimed design territories — reserved for future factions"));
+    var sw = el("div", "swatches");
+    GUARDRAIL.forEach(function (g) {
+      var c = el("span", "swatch");
+      c.appendChild(el("b", "", g));
+      c.appendChild(document.createTextNode("reserved — no shipped faction uses it"));
+      sw.appendChild(c);
+    });
+    card.appendChild(sw);
+    var p = el("p", "line");
+    p.innerHTML = "<b>Guardrail:</b> a future faction picks from these five only — crimson / lacquer / obsidian · alabaster / cobalt / silver · " +
+      "bleached bone / terracotta / sun-scorched sand · lush deep emerald / primal timber · iridescent / monochrome / void-chalk. " +
+      "Nothing in the four looks above touches them.";
+    card.appendChild(p);
+    sec.appendChild(card);
+  }
+
+  // ---- build the bands in order (no pictures to load — the pads use no PNGs) ---
+  // (scratch helper: `?only=2` builds just that band)
+  var ONLY = (function () {
+    var m = /[?&]only=(\d+)/.exec(window.location.search || "");
+    var all = { "1": [step1], "2": [step2], "3": [step3], "4": [step4] };
+    return m && all[m[1]] ? all[m[1]] : null;
+  })();
+  bands();
+  series(ONLY || [step1, step2, step3, step4]).then(function () {
+    if (status) status.textContent = "All frames built live with three.js r147 — refresh the page to re-render.";
+  }).catch(function (err) {
+    if (status) { status.className = "status err"; status.textContent = "Failed: " + (err && err.message ? err.message : err); }
+    if (window.console) console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
