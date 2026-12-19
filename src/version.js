@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 25,
+    patch: 26,
     stage: "alpha",
     build: "001",
-    codename: "Ridgeline",
-    tag: "v0.8.25-alpha.001",
-    label: "v0.8.25-alpha.001 (Alpha)"
+    codename: "Verdant Ledger",
+    tag: "v0.8.26-alpha.001",
+    label: "v0.8.26-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

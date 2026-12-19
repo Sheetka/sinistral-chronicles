@@ -30,10 +30,19 @@
     "oak_log", "amber_resin", "copper_ore", "rough_gem", "river_trout", "pale_carp"
   ];
   // §3.9 — the four Ideological Weight meters. E64 fills meta.factionWeight; zeros until then.
+  // The fourth faction is Verdant Canopy — id `verdant` (renamed from `wildgrove`, D265, 2026-12-19).
   // Thresholds per D204 (2026-12-19): 10 / 25 / 50 — independent meters, not zero-sum pairs.
-  var FACTIONS = ["warden", "foundry", "choir", "wildgrove"];
+  var FACTIONS = ["warden", "foundry", "choir", "verdant"];
   var THRESHOLDS = [10, 25, 50];
   var FLAGS = ["t10", "t25", "t50"];
+  // D265 — the pre-rename save key still rehydrates (no SAVE_SCHEMA bump, no wipe)
+  var LEGACY = { wildgrove: "verdant" };
+  function legacyOf(obj, id) {
+    for (var k in LEGACY) {
+      if (LEGACY[k] === id && obj && obj[k] !== undefined) return obj[k];
+    }
+    return undefined;
+  }
   var DEFAULT_CAP_MS = 8 * 3600 * 1000;
 
   function count(value) {
@@ -60,8 +69,13 @@
   }
 
   function zeroFlags() {
+    // fix 2026-12-19: built off FLAGS — the old literal still said t25 / t50 / t75, so
+    // the t10 flag was never initialised and a stray t75 existed (D204 canon is 10 / 25 / 50)
     var out = {};
-    FACTIONS.forEach(function (id) { out[id] = { t25: false, t50: false, t75: false }; });
+    FACTIONS.forEach(function (id) {
+      out[id] = {};
+      FLAGS.forEach(function (f) { out[id][f] = false; });
+    });
     return out;
   }
 
@@ -80,11 +94,14 @@
     var res = (raw.resources && typeof raw.resources === "object") ? raw.resources : {};
     POOLS.forEach(function (id) { out.resources[id] = count(res[id]); });
     var fac = (raw.faction && typeof raw.faction === "object") ? raw.faction : {};
-    FACTIONS.forEach(function (id) { out.faction[id] = count(fac[id]); });
+    FACTIONS.forEach(function (id) {
+      var v = (fac[id] !== undefined) ? fac[id] : legacyOf(fac, id);   // D265 legacy alias
+      out.faction[id] = count(v);
+    });
     var thr = (raw.thresholds && typeof raw.thresholds === "object") ? raw.thresholds : {};
     FACTIONS.forEach(function (id) {
-      var row = thr[id];
-      FLAGS.forEach(function (k) { out.thresholds[id][k] = !!(row && row[k]); });
+      var row = thr[id] || legacyOf(thr, id);
+      FLAGS.forEach(function (f) { out.thresholds[id][f] = !!(row && row[f]); });
     });
     return out;
   }

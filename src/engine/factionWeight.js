@@ -2,9 +2,18 @@
 
   RPG.Engine = RPG.Engine || {};
 
-  // §3.9 Ideological Weight — four independent 0–100 meters: Wardens, Foundry, Choir, Wildgrove.
+  // §3.9 Ideological Weight — four independent 0–100 meters: Wardens, Foundry, Choir,
+  // Verdant Canopy (id `verdant` — renamed from `wildgrove`, D265, 2026-12-19).
   // Thresholds per D204 (2026-12-19): 10 / 25 / 50 — independent meters, NOT zero-sum pairs.
-  var FACTIONS = ["warden", "foundry", "choir", "wildgrove"];
+  var FACTIONS = ["warden", "foundry", "choir", "verdant"];
+  // D265 — the pre-rename save key still rehydrates (no SAVE_SCHEMA bump, no wipe)
+  var LEGACY = { wildgrove: "verdant" };
+  function legacyOf(obj, id) {
+    for (var k in LEGACY) {
+      if (LEGACY[k] === id && obj && obj[k] !== undefined) return obj[k];
+    }
+    return undefined;
+  }
   var THRESHOLDS = [10, 25, 50];
   var FLAGS = ["t10", "t25", "t50"];
 
@@ -51,17 +60,23 @@
     Object.keys(res).forEach(function (id) { resOut[id] = count(res[id]); });
     out.resources = resOut;
     var fac = (raw.faction && typeof raw.faction === "object") ? raw.faction : {};
-    FACTIONS.forEach(function (id) { fac[id] = count(fac[id]); });
+    FACTIONS.forEach(function (id) {
+      // fix 2026-12-19: the saved meters rehydrate into out.faction (they were being
+      // dropped to 0); the legacy `wildgrove` key is read as an alias (D265)
+      var v = (fac[id] !== undefined) ? fac[id] : legacyOf(fac, id);
+      out.faction[id] = meter(v);
+    });
     var thr = (raw.thresholds && typeof raw.thresholds === "object") ? raw.thresholds : {};
     FACTIONS.forEach(function (id) {
-      var row = thr[id];
-      FLAGS.forEach(function (k) { out.thresholds[id][k] = !!(row && row[k]); });
+      var row = thr[id] || legacyOf(thr, id);
+      FLAGS.forEach(function (f) { out.thresholds[id][f] = !!(row && row[f]); });
     });
     return out;
   }
 
   function adjustWeight(state, factionId, delta) {
-    var cur = (state && typeof state === "object") ? state.faction[factionId] || 0 : 0;
+    if (LEGACY[factionId]) factionId = LEGACY[factionId];   // D265: a legacy id still works
+    var cur = (state && typeof state === "object" && state.faction) ? state.faction[factionId] || 0 : 0;
     var after = Math.max(0, Math.min(100, cur + delta));
     var tierCrossed = [];
     // a tier is newly crossed when the move crosses its threshold upward (Option C repeats fire)
@@ -157,6 +172,7 @@
 
   RPG.Engine.FactionWeight = {
     FACTIONS: FACTIONS,
+    LEGACY: LEGACY,
     THRESHOLDS: THRESHOLDS,
     FLAGS: FLAGS,
     normalize: normalize,

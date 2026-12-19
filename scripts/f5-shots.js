@@ -63,7 +63,10 @@ var STATES = [
   // north (the ridge band + dead pines, the Elcid tower anchor, the door cap + shoulders, the
   // streak drift) · the south T signpost (14, 20) from the road tile below it
   ["diegetic", 960, 460, 4500],
-  ["signpost", 960, 460, 4500]
+  ["signpost", 960, 460, 4500],
+  // E64 faction bars slice (v0.8.26-alpha.001, D248 · D204 · D265): Dev Tools → Ideological
+  // Weight → Faction bars ON, modal closed — the four meters over the world screen
+  ["factionbars", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -137,6 +140,14 @@ var DRIVER = [
   "      else if (s === \"signpost\") {",
   "        app.world._initPartyChain(14, 19, \"up\");    // the road tile below the south T signpost (14, 20)",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"factionbars\") {",
+  "        u.openDevModal();                            // E64 (v0.8.26-alpha.001): turn the bars on",
+  "        setTimeout(function () {",
+  "          var b = document.getElementById(\"dev-toggle-faction-bars\");",
+  "          if (b) b.click();",
+  "          u.closeAllModals();",
+  "        }, 500);",
   "      }",
   "      else if (s === \"run\") {",
   "        app.startRun();",

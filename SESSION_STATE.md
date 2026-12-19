@@ -1,6 +1,7 @@
 # Session State — AFK run 2026-12-19
 
 ## Latest shipped
+- **v0.8.26-alpha.001 "Verdant Ledger"** (2026-12-19, autopilot) — E64 faction bars slice (D248 ✅ · D204 canon · D265): `factionUI.js` wired behind the Dev Tools toggle (off by default), the fourth faction **Verdant Canopy** (`verdant` id + legacy `wildgrove` alias, no schema bump), the `factionWeight.normalize` rehydrate fix + `idleSync.zeroFlags` fix; smoke **G32**, F5 block `fb01`–`fb05`; new shot `docs/f5shots/factionbars.png`; not yet `F5`-tested.
 - **v0.8.25-alpha.001 "Ridgeline"** (2026-12-19, autopilot) — E72 "Diegetic Motion" batch 2 framing & drift wired (D264 ✅): silhouette ridge band (48 columns) + 8 dead pines · road caps (5) + worn shoulders (67) + 2 signposts · Elcid tower + Woods arch anchors · 26-dash streak drift; smoke **G31**, F5 block `dg01`–`dg05`; new shots `docs/f5shots/diegetic.png` / `signpost.png`; not yet `F5`-tested.
 - **v0.8.24-alpha.001 "True Footing"** (2026-12-19) — 3D world actors stand on the centre of their own tile `(tx + 0.5, ty + 0.5)` (was the 2D 0.74 feet anchor); smoke **G30**, F5 block `tf01`–`tf03`; **the user F5s this one** (`docs/f5-checklist.html`).
 - **v0.8.23-alpha.001 "Quiet Roads"** — Dev Tools → Encounters (dev): overworld wild encounters OFF · instance monsters OFF (session-only flags); smoke **G29**.
@@ -22,11 +23,11 @@
 - **Housekeeping** — the two new `.clinerules` files + the deleted local improvements mirror (`docs/IMPROVEMENTS_GEMINI.md`; the cloud Doc is the only record) committed; the user's scratch files (`impdoc.txt`, `docs/DELETE_IMPROVEMENTS_GEMINI.text`, `.tmp.driveupload/*`) untouched.
 
 ## Next in the run order (D259 — ▶)
-- **▶ Next:** **E64 faction bars slice** (`v0.8.26` — D248 · D265 · D204 canon; smoke **G32**) → **E70 "Counterplay" D89 sheet** → **E69 pass 2 D89 sheet** → **E37 D89 sheet** → **E55 D89 sheet** → **E78 D89 sheet** (north ridge socket landed with E74) → **E80 D89 sheet** (check the zone-table precondition — the POI table waits on E50) → **E40 → E41 → E42 → E43 → E6 → E7**, with the **E58 slice** (F-08 · F-09 · F-12) available. (E72 batch-2 wiring ✅ shipped as `v0.8.25-alpha.001`.)
+- **▶ Next:** **E70 "Counterplay" D89 sheet** → **E69 pass 2 D89 sheet** → **E37 D89 sheet** → **E55 D89 sheet** → **E78 D89 sheet** (north ridge socket landed with E74) → **E80 D89 sheet** (check the zone-table precondition — the POI table waits on E50) → **E40 → E41 → E42 → E43 → E6 → E7**, with the **E58 slice** (F-08 · F-09 · F-12) available. (E72 batch-2 wiring ✅ `v0.8.25-alpha.001` · E64 bars slice ✅ `v0.8.26-alpha.001`.)
 - ⛔ E71 · E62 / E63 / E65 / E66 · E64 engine · E75 · E34. ⏸ E76 Part B + E35 mesh batch (D262).
 
 ## Needs Patrick
+- `F5` of `v0.8.26-alpha.001` "Verdant Ledger" — `docs/f5-checklist.html` block `fb01`–`fb05`.
 - `F5` of `v0.8.25-alpha.001` "Ridgeline" — `docs/f5-checklist.html` block `dg01`–`dg05`.
 - `F5` of `v0.8.24-alpha.001` "True Footing" — `docs/f5-checklist.html` block `tf01`–`tf03`.
-- `F5` of the E64 bars build (`v0.8.26-alpha.001`) once it ships.
 - The D89 sheets built in the run (E70 · E69 pass 2 · E37 · E55 · E78 · E80) await sign-off before their wiring.

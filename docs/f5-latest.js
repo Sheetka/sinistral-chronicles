@@ -43,12 +43,20 @@ window.F5_LATEST = {
     footing:     { src: 'f5shots/footing.png',      w: 1400, h: 900 },
     diegetic:    { src: 'f5shots/diegetic.png',     w: 960,  h: 460 },
     signpost:    { src: 'f5shots/signpost.png',     w: 960,  h: 460 },
+    factionbars: { src: 'f5shots/factionbars.png',  w: 960,  h: 460 },
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.26-alpha.001', name: 'Verdant Ledger', items: [
+      ['fb05', 'Modals', 'Everything else unchanged: ?v= 85 (84 scripts + styles.css — the new src/ui/factionUI.js), SAVE_SCHEMA stays 4 (the meter rename reads the old key as an alias — no wipe), no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G32 asserts (thresholds 10 / 25 / 50 in both modules, the verdant id + legacy wildgrove alias, the zeroFlags fix, meters rehydrating, the dev toggle) and the older E68 / E64 asserts re-cut to the canon; the wiki regenerated.'],
+      ['fb04', 'Modals', 'The fourth meter now reads <b>Verdant Canopy</b> everywhere — the bars, the world names and the wiki — and the old Wildgrove name is gone. An old save that still carries the old key loads its meter into Verdant Canopy unchanged (no reset).'],
+      ['fb03', 'Modals', 'Two fixes ride along: a reloaded save now <b>keeps its four faction meters</b> (they used to come back as 0s), and the idle-sync tier flags are now exactly <b>10 / 25 / 50</b> (the old flag set still read 25 / 50 / 75).'],
+      ['fb02', 'Modals', 'Dev Tools (F2) now has an <b>Ideological Weight (dev) — session only</b> section: <b>Faction bars: ON / OFF</b> — off by default, resets on reload (like Easy Catch), and switching it logs a <code>[Dev]</code> line.'],
+      ['fb01', 'Modals', 'The four <b>Ideological Weight bars</b> (Lantern Wardens · Ashbound Foundry · Covenant Choir · Verdant Canopy) now draw for real: numeric 0–100 meters along the bottom of the screen with tier marks at <b>10 / 25 / 50</b>, fed by your play — a wild fight weighs Wardens +1, a trade weighs Foundry +2, a blue treasure weighs Verdant Canopy +2.', 'factionbars']
+    ] },
     { tag: 'v0.8.25-alpha.001', name: 'Ridgeline', items: [
       ['dg05', 'World', 'Everything else unchanged: ?v= 84 (83 scripts + styles.css — no new script file), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; everything is code-built under the D220 budget (no new PNG, no new light, no shadow caster); smoke PASS with the new G31 asserts (the signed knobs, the 48 ridge columns · 8 pines · 5 caps · 67 shoulders · 4 anchor props, the clean desc untouched without the flag, the land bounds unchanged).'],
       ['dg04', 'World', 'A thin <b>streak drift</b> crosses the overworld: 26 pale dashes sliding on a 9 s loop, drawn on the 2D overlay pass — it never fogs and costs nothing in WebGL (the fog-tint alternative was not taken).'],

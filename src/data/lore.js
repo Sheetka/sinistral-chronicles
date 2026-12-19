@@ -28,9 +28,10 @@
       name: "Malkuth",
       kind: "world",
       // E51 (D249) — faction-specific world names (locked 2026-12-17, user): the Foundry says
-      // Malkuth, the Covenant Choir says Keteris, the Lantern Wardens / Wildgrove say Olam.
+      // Malkuth, the Covenant Choir says Keteris, the Lantern Wardens / Verdant Canopy say Olam
+      // (D265, 2026-12-19: the fourth faction's id is `verdant`).
       // Common / map name = Malkuth (RPG.Data.getWorldName below). The id `alefia` stays.
-      knownAs: { foundry: "Malkuth", choir: "Keteris", warden: "Olam", wildgrove: "Olam" },
+      knownAs: { foundry: "Malkuth", choir: "Keteris", warden: "Olam", verdant: "Olam" },
       blurb: "The world. Coral coasts, dark woods and highland passes, all under the long shadow of Sinistral Peak."
     },
     tutorial_island: {
@@ -106,7 +107,7 @@
       name: "Gaia's Scar Tissue",
       kind: "canon",
       parent: "gaia",
-      blurb: "Where the Rift tore into Gaia, raw Astral Ether bled into stone and hardened into Sinistral Crystals — ground into powder by the Foundry, carved into runes by the Choir, and mourned by the Wildgrove."
+      blurb: "Where the Rift tore into Gaia, raw Astral Ether bled into stone and hardened into Sinistral Crystals — ground into powder by the Foundry, carved into runes by the Choir, and mourned by the Verdant Canopy."
     },
     phased_state: {
       id: "phased_state",
@@ -264,8 +265,10 @@
   // E51 (D249) — faction-specific world names (locked 2026-12-17, user): to keep the player
   // unsure of where they really are, each faction names the world by its own creed — the
   // Ashbound Foundry says Malkuth, the Covenant Choir says Keteris, and the Lantern Wardens /
-  // Wildgrove say Olam. The common / map name is Malkuth; an unknown faction falls back to it.
-  var FACTION_WORLD_NAMES = { foundry: "Malkuth", choir: "Keteris", warden: "Olam", wildgrove: "Olam" };
+  // Verdant Canopy say Olam. The common / map name is Malkuth; an unknown faction falls back to it.
+  // D265 (2026-12-19): the fourth faction is Verdant Canopy — id `verdant` (was `wildgrove`);
+  // the legacy key still resolves so an old id never silently reads as Malkuth.
+  var FACTION_WORLD_NAMES = { foundry: "Malkuth", choir: "Keteris", warden: "Olam", verdant: "Olam", wildgrove: "Olam" };
   RPG.Data.WORLD_NAMES = { common: "Malkuth", byFaction: FACTION_WORLD_NAMES };
   RPG.Data.getWorldName = function (factionId) {
     return Object.prototype.hasOwnProperty.call(FACTION_WORLD_NAMES, factionId) ? FACTION_WORLD_NAMES[factionId] : "Malkuth";

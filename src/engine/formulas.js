@@ -6,9 +6,13 @@
   //   noWildEncounters   the overworld wild tiles never roll a random fight (worldEngine)
   //   noMonsterBattles   the instance roaming monsters never start a battle (worldEngine:
   //                      bump, contact or E — they stay harmless and you walk past them)
+  //   showFactionBars    the E64 Ideological Weight bars panel is showing (factionUI.js —
+  //                      user decision 2026-12-19: wired behind this Dev Tools toggle, off
+  //                      by default, session-only, never saved)
   RPG.DebugFlags = RPG.DebugFlags || { easyCatch: false };
   if (RPG.DebugFlags.noWildEncounters === undefined) RPG.DebugFlags.noWildEncounters = false;
   if (RPG.DebugFlags.noMonsterBattles === undefined) RPG.DebugFlags.noMonsterBattles = false;
+  if (RPG.DebugFlags.showFactionBars === undefined) RPG.DebugFlags.showFactionBars = false;
 
   // E53 (M-03 · D188) — the battle consumers of the three E57 statuses (data in statuses.js).
   // One tuning table, read by calculateDamage / calculateIpGainOnHit / adjustHealingReceived.

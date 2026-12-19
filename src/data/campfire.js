@@ -21,7 +21,7 @@
     mpPct: 0.35
   };
 
-  // Party Institutional Friction — the Foundry, the Choir and the Wildgrove arguing through
+  // Party Institutional Friction — the Foundry, the Choir and the Verdant Canopy arguing through
   // four tired people around one small fire. Two lines each, no more.
   var BANTER = [
     {

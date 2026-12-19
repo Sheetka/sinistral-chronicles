@@ -2105,6 +2105,7 @@
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
     var noWild = !!(RPG.DebugFlags && RPG.DebugFlags.noWildEncounters);
     var noInstFights = !!(RPG.DebugFlags && RPG.DebugFlags.noMonsterBattles);
+    var showBars = !!(RPG.DebugFlags && RPG.DebugFlags.showFactionBars);   // E64 (D248 · D204 canon)
     var sfxOn = RPG.Engine.Sfx ? RPG.Engine.Sfx.isEnabled() : false;
     var sfxVolPct = RPG.Engine.Sfx ? Math.round(RPG.Engine.Sfx.getVolume() * 100) : 0;
     // E19 S1: the Test Sound button walks Sfx.DEMO_SEQUENCE so every new foley family can be
@@ -2199,6 +2200,13 @@
           '<button class="secondary-btn" id="dev-toggle-instance-fights">Instance monsters: ' + (noInstFights ? "OFF — they leave you alone" : "ON — normal monster battles") + "</button>" +
         "</div>" +
         '<div class="roster-sub">Off: the wild grass / woods / highland / plains tiles never roll a fight, and the roaming monsters in Whispering Woods, Sinistral Peak and the Phenomenon floors never start one — you simply walk past them (they stay visible and keep roaming). Manual test battles above still launch.</div>' +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Ideological Weight (dev) — session only</div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="secondary-btn" id="dev-toggle-faction-bars">Faction bars: ' + (showBars ? "ON — showing the four meters" : "OFF — hidden") + "</button>" +
+        "</div>" +
+        '<div class="roster-sub">On: the four Ideological Weight bars (Lantern Wardens · Ashbound Foundry · Covenant Choir · Verdant Canopy) show at the bottom of the screen — numeric 0–100 meters, tier marks at 10 / 25 / 50 (D204 canon). Off by default; never saved.</div>' +
       "</div>" +
       '<div class="dev-section">' +
         '<div class="section-label">Teleport to Area</div>' +
@@ -2316,6 +2324,24 @@
         RPG.DebugFlags.noMonsterBattles = !RPG.DebugFlags.noMonsterBattles;
         self.app.world._addLog(
           "[Dev] Instance monster battles " + (RPG.DebugFlags.noMonsterBattles ? "OFF — the roaming monsters leave you alone." : "ON — normal monster battles."),
+          "status"
+        );
+        self._renderDevModal();
+      });
+    }
+    // E64 (D248 ✅ · D204 canon · D265) — the Ideological Weight bars toggle. Off by default,
+    // session-only; the panel itself is src/ui/factionUI.js (hidden until this switch is on).
+    var barsBtn = document.getElementById("dev-toggle-faction-bars");
+    if (barsBtn) {
+      barsBtn.addEventListener("click", function () {
+        RPG.DebugFlags.showFactionBars = !RPG.DebugFlags.showFactionBars;
+        var fui = self.app.factionUI;
+        if (fui) {
+          if (RPG.DebugFlags.showFactionBars) fui.show(); else fui.hide();
+        }
+        if (self.app._updateFactionBars) self.app._updateFactionBars();
+        self.app.world._addLog(
+          "[Dev] Faction bars " + (RPG.DebugFlags.showFactionBars ? "ON — the four meters are showing." : "OFF — hidden."),
           "status"
         );
         self._renderDevModal();

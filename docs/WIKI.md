@@ -367,7 +367,7 @@ Elcid's brass street lamps act as a tether in the Astral Ether, pulling defeated
 
 *canon*
 
-Where the Rift tore into Gaia, raw Astral Ether bled into stone and hardened into Sinistral Crystals — ground into powder by the Foundry, carved into runes by the Choir, and mourned by the Wildgrove.
+Where the Rift tore into Gaia, raw Astral Ether bled into stone and hardened into Sinistral Crystals — ground into powder by the Foundry, carved into runes by the Choir, and mourned by the Verdant Canopy.
 
 *Parent: gaia*
 

@@ -97,6 +97,10 @@
     if (RPG.UI && RPG.UI.FactionUI) {
       this.factionUI = new RPG.UI.FactionUI();
       this.factionUI.init(document.getElementById("dev-cluster"));
+      // E64 (D248 · D204 canon 2026-12-19): wired behind the Dev Tools toggle — hidden by
+      // default, session-only (RPG.DebugFlags.showFactionBars, never saved)
+      if (RPG.DebugFlags && RPG.DebugFlags.showFactionBars) this.factionUI.show();
+      this._updateFactionBars();
     }
     // E28 (D52) — area-transition overlay (fade to black + location name card).
     this.transitionUI = RPG.UI.TransitionUI;
@@ -847,8 +851,8 @@
       RPG.Engine.RunState.addScore(this.gameMeta, (runTablesEv && runTablesEv.score && runTablesEv.score.chest) || 0);
       if (worldEvent.blueKey && this.gameMeta.phenomenon) this.gameMeta.phenomenon.blueFound[worldEvent.blueKey] = true;
       this._syncRunHud();
-      // E64 (D204) — blue-treasure claims weigh Wildgrove (restoration finds).
-      this._adjustFaction("wildgrove", 2);
+      // E64 (D204) — blue-treasure claims weigh Verdant Canopy (restoration finds; id `verdant`, D265).
+      this._adjustFaction("verdant", 2);
     }
     if (worldEvent.type === "vendor") {
       // E26 (D45): a vendor NPC opens the shop modal.

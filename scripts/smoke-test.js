@@ -86,6 +86,7 @@ var coreScripts = [
   "src/ui/victoryReveal.js",
   "src/ui/viewMode.js",
   "src/ui/audioUI.js",
+  "src/ui/factionUI.js",
   "src/ui/commandIcons.js",
   "src/ui/mapUI.js",
   "src/ui/achievementsUI.js",
@@ -3365,9 +3366,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 83,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control: index.html carries 83 <script src> tags (72 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 84, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control: index.html carries 83 <script src> tags + styles.css = 84 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 84,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): index.html carries 84 <script src> tags (73 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control, the E64 factionUI.js bars and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 85, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars: index.html carries 84 <script src> tags + styles.css = 85 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -6647,7 +6648,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 84, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control: ?v= is 84 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js + audioUI.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 85, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): ?v= is 85 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js + audioUI.js + factionUI.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -6767,14 +6768,16 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(payload32.faction.warden, 0, "E68: faction deltas are zeros until E64");
     assert.strictEqual(payload32.thresholds.warden.t25, false, "E68: no crossed flag at meter 0");
 
-    // faction flags (§3.9: 25 / 50 / 75) — E64 fills the meters, the contract only flags them.
-    var flags32 = IS32.factionFlags({ warden: 60, foundry: 100, choir: 24, wildgrove: 25 });
-    assert.strictEqual(flags32.warden.t25, true, "E68: meter 60 crosses 25");
-    assert.strictEqual(flags32.warden.t50, true, "E68: meter 60 crosses 50");
-    assert.strictEqual(flags32.warden.t75, false, "E68: meter 60 does not cross 75");
-    assert.strictEqual(flags32.choir.t25, false, "E68: meter 24 crosses nothing");
-    assert.strictEqual(flags32.wildgrove.t25, true, "E68: meter 25 crosses exactly 25");
-    assert.strictEqual(flags32.foundry.t50, true, "E68: meter 100 crosses 50");
+    // faction flags (§3.9 — D204 canon, amended 2026-12-19: 10 / 25 / 50, verdant id)
+    var flags32 = IS32.factionFlags({ warden: 60, foundry: 100, choir: 12, verdant: 25 });
+    assert.strictEqual(flags32.warden.t10, true, "E68/D204: meter 60 crosses 10");
+    assert.strictEqual(flags32.warden.t25, true, "E68/D204: meter 60 crosses 25");
+    assert.strictEqual(flags32.warden.t50, true, "E68/D204: meter 60 crosses 50");
+    assert.strictEqual(flags32.choir.t10, true, "E68/D204: meter 12 crosses 10");
+    assert.strictEqual(flags32.choir.t25, false, "E68/D204: meter 12 does not cross 25");
+    assert.strictEqual(flags32.verdant.t25, true, "E68/D204: verdant 25 crosses exactly 25");
+    assert.strictEqual(flags32.verdant.t50, false, "E68/D204: verdant 25 does not cross 50");
+    assert.strictEqual(flags32.foundry.t50, true, "E68/D204: meter 100 crosses 50");
 
     // (d) validate: clean accept, clamp to the offline bound, replay, stale, rollback.
     var ok32 = IS32.validate(payload32, open32, { capMs: cap32, bounds: { river_trout: 37, pale_carp: 2 } });
@@ -6798,8 +6801,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(fPayload32.thresholds.warden.t25, true, "E68: a +30 warden delta flags the 25 threshold");
     var fClamp32 = IS32.validate(fPayload32, open32, { capMs: cap32, factionBounds: { warden: 10 }, factionWeight: { warden: 40 } });
     assert.strictEqual(fClamp32.faction.warden, 10, "E68: the faction delta clamps to its bound (30 -> 10)");
-    assert.strictEqual(fClamp32.thresholds.warden.t50, true, "E68: the flag is recomputed from 40 + 10 (crosses 50)");
-    assert.strictEqual(fClamp32.thresholds.warden.t75, false, "E68: 50 does not cross 75");
+    assert.strictEqual(fClamp32.thresholds.warden.t50, true, "E68/D204: the flag is recomputed from 40 + 10 (crosses 50)");
+    assert.strictEqual(fClamp32.thresholds.warden.t10, true, "E68/D204: 50 is above the 10 threshold too");
 
     // the committed state, then replay the same payload -> rejected, state untouched.
     var applied32 = IS32.apply(open32, payload32, { capMs: cap32, bounds: { river_trout: 37, pale_carp: 2 } });
@@ -6867,22 +6870,23 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "steady_hand", "E68/D151: the first verified payout unlocks steady_hand");
 
     // E64/D151: the conviction ladder trophies — valueFor reads meta.factionWeight
-    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTierMax", {}, { factionWeight: { faction: { warden: 60, foundry: 12, choir: 0, wildgrove: 0 } } }), 3, "E64/D151: factionTierMax returns max tier across the four meters");
-    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTierMax", {}, { factionWeight: { faction: { warden: 9, foundry: 9, choir: 9, wildgrove: 9 } } }), 0, "E64/D151: factionTierMax is 0 when all four tiers are Tier0");
-    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 0, foundry: 0, choir: 0, wildgrove: 0 } } }), 0, "E64/D151: factionTiersEqual returns 0 at Tier0 (no free unlock)");
-    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 25, foundry: 25, choir: 25, wildgrove: 25 } } }), 1, "E64/D151: factionTiersEqual returns 1 when all four share Tier1");
-    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 50, foundry: 50, choir: 10, wildgrove: 10 } } }), 0, "E64/D151: factionTiersEqual returns 0 when the tiers differ");
+    // D204 canon (amended 2026-12-19): tiers at 10 / 25 / 50; the fourth id is verdant (D265)
+    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTierMax", {}, { factionWeight: { faction: { warden: 60, foundry: 12, choir: 0, verdant: 0 } } }), 3, "E64/D151: factionTierMax returns max tier across the four meters");
+    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTierMax", {}, { factionWeight: { faction: { warden: 9, foundry: 9, choir: 9, verdant: 9 } } }), 0, "E64/D151: factionTierMax is 0 when all four tiers are Tier0");
+    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 0, foundry: 0, choir: 0, verdant: 0 } } }), 0, "E64/D151: factionTiersEqual returns 0 at Tier0 (no free unlock)");
+    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 25, foundry: 25, choir: 25, verdant: 25 } } }), 1, "E64/D204: factionTiersEqual returns 1 when all four share Tier 2 (25)");
+    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 50, foundry: 50, choir: 10, verdant: 10 } } }), 0, "E64/D151: factionTiersEqual returns 0 when the tiers differ");
 
     var zParty = { inventory: [], stats: {}, achievements: [] };
-    RPG.Engine.Achievements.collect(zParty, { factionWeight: { faction: { warden: 60, foundry: 0, choir: 0, wildgrove: 0 } } });
-    assert.strictEqual(zParty.achievements[0], "zealot_mark", "E64/D151: zealot_mark unlocks when a faction reaches Tier 3");
+    RPG.Engine.Achievements.collect(zParty, { factionWeight: { faction: { warden: 60, foundry: 0, choir: 0, verdant: 0 } } });
+    assert.strictEqual(zParty.achievements[0], "zealot_mark", "E64/D151: zealot_mark unlocks when a faction reaches Tier 3 (50+)");
 
     var eParty = { inventory: [], stats: {}, achievements: [] };
-    RPG.Engine.Achievements.collect(eParty, { factionWeight: { faction: { warden: 25, foundry: 25, choir: 25, wildgrove: 25 } } });
-    assert.strictEqual(eParty.achievements[0], "equilibrium", "E64/D151: equilibrium unlocks when all four share Tier 1");
+    RPG.Engine.Achievements.collect(eParty, { factionWeight: { faction: { warden: 25, foundry: 25, choir: 25, verdant: 25 } } });
+    assert.strictEqual(eParty.achievements[0], "equilibrium", "E64/D151: equilibrium unlocks when all four share Tier 2 (25)");
 
     var uParty = { inventory: [], stats: {}, achievements: [] };
-    RPG.Engine.Achievements.collect(uParty, { factionWeight: { faction: { warden: 30, foundry: 25, choir: 15, wildgrove: 10 } } });
+    RPG.Engine.Achievements.collect(uParty, { factionWeight: { faction: { warden: 30, foundry: 25, choir: 15, verdant: 10 } } });
     assert.strictEqual(uParty.achievements.length, 0, "E64/D151: no conviction trophy unlocks with mixed tiers / no Tier 3");
 
     // the same ledger after a clock rollback: 0 payout, re-anchor, the session still resumes.
@@ -9971,8 +9975,76 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(w3r31.indexOf("fetch(") === -1 && w3r31.indexOf("TextureLoader") === -1,
       "G31: the overlays add no fetch / texture loader");
     var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 84, "G31: no new script tag — ?v= stays 84");
+    // v0.8.25 added no script tag (84); the E64 slice (v0.8.26) adds src/ui/factionUI.js -> 85
+    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 85, "G31: ?v= is 85 after the E64 factionUI.js script tag (was 84 at v0.8.25)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G31: SAVE_SCHEMA stays 4 (presentation only)");
+  })
+
+  .then(function () {
+    // G32. E64 "Ideological Weight" — the faction bars slice (D248 ✅ · D204 canon · D265
+    // rename, v0.8.26-alpha.001). D204 canon: 10 / 25 / 50 thresholds, four independent
+    // 0–100 meters, numeric bars behind a Dev Tools toggle (off by default). D265: the
+    // fourth faction is Verdant Canopy — id `verdant`, legacy `wildgrove` read as an alias
+    // (no SAVE_SCHEMA bump, no wipe). Also fixes the idleSync.zeroFlags key bug.
+    var FW32 = RPG.Engine.FactionWeight, IS32 = RPG.Engine.IdleSync;
+    assert.strictEqual(JSON.stringify(FW32.FACTIONS), JSON.stringify(["warden", "foundry", "choir", "verdant"]),
+      "G32/D265: FactionWeight.FACTIONS = warden · foundry · choir · verdant");
+    assert.strictEqual(FW32.FACTIONS.indexOf("wildgrove"), -1, "G32/D265: the old id is gone from FactionWeight.FACTIONS");
+    assert.strictEqual(JSON.stringify(FW32.THRESHOLDS), JSON.stringify([10, 25, 50]), "G32/D204: FactionWeight thresholds are 10 / 25 / 50");
+    assert.strictEqual(JSON.stringify(IS32.THRESHOLDS), JSON.stringify([10, 25, 50]), "G32/D204: IdleSync thresholds are 10 / 25 / 50");
+    assert.strictEqual(IS32.FACTIONS.indexOf("verdant") !== -1 && IS32.FACTIONS.indexOf("wildgrove") === -1, true,
+      "G32/D265: IdleSync.FACTIONS carries verdant, not wildgrove");
+    assert.strictEqual(FW32.LEGACY.wildgrove, "verdant", "G32/D265: the legacy alias maps wildgrove -> verdant");
+    assert.strictEqual(FW32.getTier(9), "Tier0", "G32/D204: 9 is Tier 0");
+    assert.strictEqual(FW32.getTier(10), "Tier1", "G32/D204: 10 is Tier 1");
+    assert.strictEqual(FW32.getTier(25), "Tier2", "G32/D204: 25 is Tier 2");
+    assert.strictEqual(FW32.getTier(50), "Tier3", "G32/D204: 50 is Tier 3");
+    // the idleSync.zeroFlags fix — exactly t10 / t25 / t50, no stray t75
+    var zf32 = IS32.normalize({}).thresholds;
+    IS32.FACTIONS.forEach(function (id) {
+      assert.strictEqual(JSON.stringify(Object.keys(zf32[id]).sort()), JSON.stringify(["t10", "t25", "t50"]),
+        "G32: idleSync zeroFlags is exactly t10 / t25 / t50 for " + id);
+    });
+    // the meters rehydrate (factionWeight.normalize used to drop them to 0)
+    var nw32 = FW32.normalize({ faction: { warden: 33, verdant: 61 }, thresholds: { verdant: { t10: true, t25: true, t50: false } } });
+    assert.strictEqual(nw32.faction.warden, 33, "G32: a saved meter rehydrates (warden 33)");
+    assert.strictEqual(nw32.faction.verdant, 61, "G32: a saved verdant meter rehydrates (61)");
+    assert.ok(nw32.thresholds.verdant.t10 === true && nw32.thresholds.verdant.t25 === true && nw32.thresholds.verdant.t50 === false,
+      "G32: the saved verdant threshold flags rehydrate");
+    // the legacy `wildgrove` save key reads as verdant (no wipe, no throw)
+    var lw32 = FW32.normalize({ faction: { wildgrove: 42 }, thresholds: { wildgrove: { t10: true, t25: false, t50: false } } });
+    assert.strictEqual(lw32.faction.verdant, 42, "G32/D265: a legacy wildgrove meter rehydrates as verdant (42)");
+    assert.strictEqual(lw32.thresholds.verdant.t10, true, "G32/D265: a legacy wildgrove flag row rehydrates");
+    var li32 = IS32.normalize({ faction: { wildgrove: 17 }, thresholds: { wildgrove: { t25: true } } });
+    assert.strictEqual(li32.faction.verdant, 17, "G32/D265: idleSync reads the legacy wildgrove key as verdant (17)");
+    assert.strictEqual(li32.thresholds.verdant.t25, true, "G32/D265: idleSync reads a legacy wildgrove flag row");
+    var aw32 = FW32.adjustWeight({ faction: { verdant: 40 } }, "wildgrove", 5);
+    assert.ok(aw32.before === 40 && aw32.after === 45, "G32/D265: adjustWeight accepts the legacy id (40 -> 45)");
+    // the flags + the UI wiring
+    assert.strictEqual(RPG.DebugFlags.showFactionBars, false, "G32/D248: the faction bars dev flag defaults OFF (session-only, never saved)");
+    assert.strictEqual(typeof RPG.UI.FactionUI, "function", "G32/D248: RPG.UI.FactionUI loads (headless)");
+    var fui32 = fs.readFileSync(path.join(rootDir, "src", "ui", "factionUI.js"), "utf8");
+    assert.ok(fui32.indexOf('id: "verdant", name: "Verdant Canopy"') !== -1 && fui32.indexOf("Wildgrove") === -1,
+      "G32/D265: the bars read Verdant Canopy (no Wildgrove left)");
+    assert.ok(fui32.indexOf("THRESHOLDS = [10, 25, 50]") !== -1, "G32/D204: the bars mark tiers at 10 / 25 / 50");
+    var b32 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(b32.indexOf('id="dev-toggle-faction-bars"') !== -1 &&
+      b32.indexOf("RPG.DebugFlags.showFactionBars = !RPG.DebugFlags.showFactionBars") !== -1,
+      "G32/D248: the Dev Tools modal carries the #dev-toggle-faction-bars switch");
+    assert.ok(b32.indexOf("if (RPG.DebugFlags.showFactionBars) fui.show(); else fui.hide();") !== -1,
+      "G32/D248: the switch shows / hides the bars panel");
+    var m32 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(m32.indexOf('this._adjustFaction("verdant", 2);') !== -1 && m32.indexOf('this._adjustFaction("wildgrove"') === -1,
+      "G32/D265: main.js weighs verdant (the blue-treasure claim) — no old id call left");
+    assert.ok(m32.indexOf("if (RPG.DebugFlags && RPG.DebugFlags.showFactionBars) this.factionUI.show();") !== -1,
+      "G32/D248: main.js boots the bars hidden unless the dev flag is on");
+    var h32 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(h32.indexOf('src="src/ui/factionUI.js') !== -1 && h32.indexOf("src/ui/factionUI.js") < h32.indexOf("src/main.js"),
+      "G32/D248: index.html loads src/ui/factionUI.js before main.js");
+    assert.strictEqual((h32.match(/\?v=/g) || []).length, 85, "G32: ?v= is 85 (the new factionUI.js script tag)");
+    assert.strictEqual(RPG.Data.WORLD_NAMES.byFaction.verdant, "Olam", "G32/D265: WORLD_NAMES keys verdant (Olam)");
+    assert.strictEqual(RPG.Data.getWorldName("wildgrove"), "Olam", "G32/D265: the legacy world-name key still resolves");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G32/D265: SAVE_SCHEMA stays 4 (legacy alias — no wipe)");
   })
 
   .then(function () {
