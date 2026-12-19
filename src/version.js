@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 22,
+    patch: 23,
     stage: "alpha",
     build: "001",
-    codename: "The Brass Dial",
-    tag: "v0.8.22-alpha.001",
-    label: "v0.8.22-alpha.001 (Alpha)"
+    codename: "Quiet Roads",
+    tag: "v0.8.23-alpha.001",
+    label: "v0.8.23-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

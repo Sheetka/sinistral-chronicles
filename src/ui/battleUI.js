@@ -2103,6 +2103,8 @@
     var gameMode = this.app.getGameMode ? this.app.getGameMode() : "campaign";
     var riftOpen = this.app.getRiftOpen ? this.app.getRiftOpen() : false; // E3 layer B (D16)
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
+    var noWild = !!(RPG.DebugFlags && RPG.DebugFlags.noWildEncounters);
+    var noInstFights = !!(RPG.DebugFlags && RPG.DebugFlags.noMonsterBattles);
     var sfxOn = RPG.Engine.Sfx ? RPG.Engine.Sfx.isEnabled() : false;
     var sfxVolPct = RPG.Engine.Sfx ? Math.round(RPG.Engine.Sfx.getVolume() * 100) : 0;
     // E19 S1: the Test Sound button walks Sfx.DEMO_SEQUENCE so every new foley family can be
@@ -2189,6 +2191,14 @@
           '<button class="primary-btn" id="dev-toggle-mode">Current: ' + (gameMode === "endgame" ? "Endgame (Switch to Campaign)" : "Campaign (Switch to Endgame)") + "</button>" +
           '<button class="secondary-btn" id="dev-toggle-rift">Rift: ' + (riftOpen ? "Open (Seal the Rift)" : "Sealed (Open the Rift)") + "</button>" +
         "</div>" +
+      "</div>" +
+      '<div class="dev-section">' +
+        '<div class="section-label">Encounters (dev) — session only</div>' +
+        '<div class="dev-btn-grid">' +
+          '<button class="secondary-btn" id="dev-toggle-wild">Overworld wild encounters: ' + (noWild ? "OFF — no ambush battles" : "ON — normal wild rolls") + "</button>" +
+          '<button class="secondary-btn" id="dev-toggle-instance-fights">Instance monsters: ' + (noInstFights ? "OFF — they leave you alone" : "ON — normal monster battles") + "</button>" +
+        "</div>" +
+        '<div class="roster-sub">Off: the wild grass / woods / highland / plains tiles never roll a fight, and the roaming monsters in Whispering Woods, Sinistral Peak and the Phenomenon floors never start one — you simply walk past them (they stay visible and keep roaming). Manual test battles above still launch.</div>' +
       "</div>" +
       '<div class="dev-section">' +
         '<div class="section-label">Teleport to Area</div>' +
@@ -2283,6 +2293,31 @@
           "status"
         );
         self.renderAll();
+        self._renderDevModal();
+      });
+    }
+
+    // User request 2026-12-19 — dev-only encounter switches (session-only, like Easy Catch):
+    // stop the overworld wild rolls / the instance roaming-monster battles while testing.
+    var wildBtn = document.getElementById("dev-toggle-wild");
+    if (wildBtn) {
+      wildBtn.addEventListener("click", function () {
+        RPG.DebugFlags.noWildEncounters = !RPG.DebugFlags.noWildEncounters;
+        self.app.world._addLog(
+          "[Dev] Overworld wild encounters " + (RPG.DebugFlags.noWildEncounters ? "OFF — no ambush battles." : "ON — normal wild rolls."),
+          "status"
+        );
+        self._renderDevModal();
+      });
+    }
+    var monFightBtn = document.getElementById("dev-toggle-instance-fights");
+    if (monFightBtn) {
+      monFightBtn.addEventListener("click", function () {
+        RPG.DebugFlags.noMonsterBattles = !RPG.DebugFlags.noMonsterBattles;
+        self.app.world._addLog(
+          "[Dev] Instance monster battles " + (RPG.DebugFlags.noMonsterBattles ? "OFF — the roaming monsters leave you alone." : "ON — normal monster battles."),
+          "status"
+        );
         self._renderDevModal();
       });
     }

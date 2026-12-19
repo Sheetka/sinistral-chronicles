@@ -147,6 +147,19 @@
     return m.grid[ty][tx];
   };
 
+  // Dev Tools "Encounters" toggles (RPG.DebugFlags — session-only, never saved):
+  //   noWildEncounters  the overworld wild tiles never roll a random fight
+  //   noMonsterBattles  the instance roaming monsters never start a battle — a bump, a
+  //                     monster stepping onto the leader or E facing one all pass through
+  //                     (the monsters stay visible and keep roaming; you simply walk past)
+  TileWorldEngine.prototype._wildEncountersOff = function () {
+    return !!(RPG.DebugFlags && RPG.DebugFlags.noWildEncounters);
+  };
+
+  TileWorldEngine.prototype._monsterBattlesOff = function () {
+    return !!(RPG.DebugFlags && RPG.DebugFlags.noMonsterBattles);
+  };
+
   TileWorldEngine.prototype.isTileWalkable = function (tx, ty, ignoreMonsterId) {
     var m = this.currentMap;
     if (tx < 0 || tx >= m.cols || ty < 0 || ty >= m.rows) return false;
@@ -797,17 +810,20 @@
     }
 
     // 4. Check facing a monster directly -> engage manual battle
-    for (var m = 0; m < this.monsters.length; m++) {
-      var mon = this.monsters[m];
-      if (!mon.defeated && mon.tx === frontTx && mon.ty === frontTy) {
-        this.cancelGathering("battle");
-        return {
-          type: "battle",
-          encounterId: mon.encounterId,
-          source: "instance_monster",
-          monsterId: mon.id,
-          label: mon.label
-        };
+    // (Dev Tools "Instance monsters: OFF" — RPG.DebugFlags.noMonsterBattles — skips this)
+    if (!this._monsterBattlesOff()) {
+      for (var m = 0; m < this.monsters.length; m++) {
+        var mon = this.monsters[m];
+        if (!mon.defeated && mon.tx === frontTx && mon.ty === frontTy) {
+          this.cancelGathering("battle");
+          return {
+            type: "battle",
+            encounterId: mon.encounterId,
+            source: "instance_monster",
+            monsterId: mon.id,
+            label: mon.label
+          };
+        }
       }
     }
 
@@ -961,7 +977,9 @@
     var nty = leader.ty + delta.dy;
 
     // In instances, stepping directly into a roaming monster initiates a manual battle
-    if (this.areaType === "instance") {
+    // (Dev Tools "Instance monsters: OFF" — RPG.DebugFlags.noMonsterBattles — the monsters
+    // are harmless: the bump just walks on through the tile)
+    if (this.areaType === "instance" && !this._monsterBattlesOff()) {
       for (var m = 0; m < this.monsters.length; m++) {
         var mon = this.monsters[m];
         if (!mon.defeated && mon.tx === ntx && mon.ty === nty) {
@@ -1036,8 +1054,9 @@
 
 
       // Check Pokémon-style Wild Area random encounter roll
+      // (Dev Tools "Overworld wild encounters: OFF" — RPG.DebugFlags.noWildEncounters — skips it)
       var wild = this.currentMap.wildTiles && this.currentMap.wildTiles[ch];
-      if (wild) {
+      if (wild && !this._wildEncountersOff()) {
         if (this.safeSteps > 0) {
           this.safeSteps -= 1;
         } else if (RPG.Rand.chance(wild.rate)) {
@@ -1115,6 +1134,9 @@
           if (Math.abs(nx - mon.homeTx) + Math.abs(ny - mon.homeTy) > 3) continue;
           // Allow stepping onto player tile to trigger manual battle!
           if (nx === leader.tx && ny === leader.ty) {
+            // Dev Tools "Instance monsters: OFF" — the monster never walks onto the leader
+            // (its leader-tile option is skipped, so it picks another step or stays put)
+            if (this._monsterBattlesOff()) continue;
             mon.facing = dirs[d].dir;
             return {
               type: "battle",

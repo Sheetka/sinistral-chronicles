@@ -1,8 +1,14 @@
 (function (RPG) {
   RPG.Engine = RPG.Engine || {};
 
-  // Global dev/test flags (toggled from the Dev Tools modal).
+  // Global dev/test flags (toggled from the Dev Tools modal — session-only, never saved).
+  //   easyCatch          every Catch succeeds (Formulas.calculateCaptureChance)
+  //   noWildEncounters   the overworld wild tiles never roll a random fight (worldEngine)
+  //   noMonsterBattles   the instance roaming monsters never start a battle (worldEngine:
+  //                      bump, contact or E — they stay harmless and you walk past them)
   RPG.DebugFlags = RPG.DebugFlags || { easyCatch: false };
+  if (RPG.DebugFlags.noWildEncounters === undefined) RPG.DebugFlags.noWildEncounters = false;
+  if (RPG.DebugFlags.noMonsterBattles === undefined) RPG.DebugFlags.noMonsterBattles = false;
 
   // E53 (M-03 · D188) — the battle consumers of the three E57 statuses (data in statuses.js).
   // One tuning table, read by calculateDamage / calculateIpGainOnHit / adjustHealingReceived.

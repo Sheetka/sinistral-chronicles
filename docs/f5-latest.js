@@ -39,12 +39,18 @@ window.F5_LATEST = {
     woods:       { src: 'f5shots/woods.png',        w: 960,  h: 460 },
     northgate:   { src: 'f5shots/northgate.png',    w: 960,  h: 460 },
     volume:      { src: 'f5shots/volume.png',       w: 960,  h: 460 },
+    encounters:  { src: 'f5shots/encounters.png',   w: 1280, h: 860 },
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.23-alpha.001', name: 'Quiet Roads', items: [
+      ['qr03', 'Modals', 'Everything else unchanged: ?v= 84 (83 scripts + styles.css — no new script tag), SAVE_SCHEMA stays 4 (both switches are session-only dev flags, never saved), no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G29 asserts (both flags default OFF, the overworld wild roll stays quiet, the monster bump / contact / E all pass through, the manual test battles still launch).'],
+      ['qr02', 'Modals', 'The same section has <b>Instance monsters: OFF</b> — the roaming monsters in Whispering Woods, Sinistral Peak and the Phenomenon floors never start a battle: you walk straight past them, they never step onto you, and pressing E beside one does nothing (they stay visible and keep roaming).'],
+      ['qr01', 'Modals', 'Dev Tools now has an <b>Encounters (dev) — session only</b> section: <b>Overworld wild encounters: OFF</b> stops the wild grass / woods / highland / plains tiles from rolling a random fight — walk the whole island in peace. Both switches reset on reload (like Easy Catch) and the menu’s manual test battles still launch.', 'encounters']
+    ] },
     { tag: 'v0.8.22-alpha.001', name: 'The Brass Dial', items: [
       ['vd03', 'World', 'Everything else unchanged: ?v= 84 (83 scripts + styles.css — the new src/ui/audioUI.js), SAVE_SCHEMA stays 4 (the volume lives in sinistral.settings.v1, not the save), no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G28 asserts (the glyph + slider markup, the slider → Sfx volume trace, the mute flip, the settings blob, the Dev Tools sync).'],
       ['vd02', 'World', 'The <b>speaker glyph</b> beside the slider is the mute toggle: click it and the sound waves turn into an X — click again to unmute. Muting never changes the volume setting, and Dev Tools → Audio shows the same ON / MUTED state.'],

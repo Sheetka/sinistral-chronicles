@@ -53,7 +53,9 @@ var STATES = [
   // E74: the Phenomenon Gate at Elcid's northern edge (13-14, 6) + the Watchtower east flank
   ["northgate", 960, 460, 4500],
   // the volume control (mute glyph + slider) on the world status strip — the plain world screen
-  ["volume", 960, 460, 4500]
+  ["volume", 960, 460, 4500],
+  // Dev Tools -> Encounters (the two no-fight toggles, v0.8.23-alpha.001)
+  ["encounters", 1280, 860, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -83,6 +85,18 @@ var DRIVER = [
   "      else if (s === \"map\") u.openMapModal();",
   "      else if (s === \"trophies\") u.openAchievementsModal();",
   "      else if (s === \"dev\") u.openDevModal();",
+  "      else if (s === \"encounters\") {",
+  "        u.openDevModal();",
+  "        // scroll the modal body down to the Encounters section (v0.8.23-alpha.001)",
+  "        setTimeout(function () {",
+  "          var b = document.getElementById(\"dev-modal-body\");",
+  "          var t = document.getElementById(\"dev-toggle-wild\");",
+  "          if (b && t) {",
+  "            var y = t.getBoundingClientRect().top - b.getBoundingClientRect().top;",
+  "            b.scrollTop = Math.max(0, b.scrollTop + y - 70);",
+  "          }",
+  "        }, 500);",
+  "      }",
   "      else if (s === \"devlook\") {",
   "        u.openDevModal();",
   "        var camBtn = document.querySelector('[data-dev-cam=\"eastcauseway\"]');",

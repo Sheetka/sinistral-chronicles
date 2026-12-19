@@ -9704,6 +9704,104 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+    // G29. Dev Tools encounter switches (user request 2026-12-19: "also add in dev mode a
+    // toggle option for me to not having to fight monsters in overworld or in instance").
+    // RPG.DebugFlags.noWildEncounters — the overworld wild tiles never roll a fight;
+    // RPG.DebugFlags.noMonsterBattles — the instance roaming monsters never start a battle
+    // (bump, contact or E). Both session-only, both default OFF, both Dev Tools buttons.
+    var DF29 = RPG.DebugFlags;
+    assert.ok(DF29 && DF29.noWildEncounters === false && DF29.noMonsterBattles === false,
+      "G29: both encounter flags exist and default OFF (normal fights)");
+    assert.strictEqual(DF29.easyCatch, false, "G29: Easy Catch is untouched");
+    // the Dev Tools buttons + their bindings
+    var b29 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(b29.indexOf('id="dev-toggle-wild"') !== -1 && b29.indexOf('id="dev-toggle-instance-fights"') !== -1,
+      "G29: the Dev Tools modal carries the two encounter toggles (#dev-toggle-wild · #dev-toggle-instance-fights)");
+    assert.ok(b29.indexOf("Overworld wild encounters: ") !== -1 && b29.indexOf("Instance monsters: ") !== -1,
+      "G29: the two toggles carry their ON / OFF labels");
+    assert.ok(b29.indexOf("RPG.DebugFlags.noWildEncounters = !RPG.DebugFlags.noWildEncounters") !== -1 &&
+      b29.indexOf("RPG.DebugFlags.noMonsterBattles = !RPG.DebugFlags.noMonsterBattles") !== -1,
+      "G29: the two buttons flip the DebugFlags through battleUI");
+    var we29 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
+    assert.ok(we29.indexOf("_wildEncountersOff") !== -1 && we29.indexOf("_monsterBattlesOff") !== -1,
+      "G29: worldEngine carries the two flag readers");
+    var f29 = fs.readFileSync(path.join(rootDir, "src", "engine", "formulas.js"), "utf8");
+    assert.ok(f29.indexOf("noWildEncounters") !== -1 && f29.indexOf("noMonsterBattles") !== -1,
+      "G29: RPG.DebugFlags declares both flags with false defaults (formulas.js)");
+    // (a) the overworld wild roll — forced 100 % chance, still no battle while the flag is on
+    var w29 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+    w29.enterOverworld({ tx: 15, ty: 16 });   // a '.' plain (wildTiles "." 0.12)
+    w29.stepProgress = 1;
+    var origChance29 = RPG.Rand.chance;
+    RPG.Rand.chance = function () { return true; };
+    w29.safeSteps = 0;
+    var wildOn29 = w29._onStepComplete();
+    assert.ok(wildOn29 && wildOn29.type === "battle" && wildOn29.source === "wild",
+      "G29: with the toggle OFF a wild plain still rolls its battle (control)");
+    RPG.DebugFlags.noWildEncounters = true;
+    w29.safeSteps = 0;
+    w29.stepProgress = 1;
+    var wildOff29 = w29._onStepComplete();
+    assert.strictEqual(wildOff29, null,
+      "G29: with Overworld wild encounters OFF the same wild tile never rolls a battle");
+    // ... and the highland / woods / tall-grass tiles are equally quiet
+    [[13, 3, "highland"], [7, 8, "woods"], [23, 9, "tall grass"]].forEach(function (c) {
+      w29._initPartyChain(c[0], c[1], "down");
+      w29.safeSteps = 0;
+      assert.strictEqual(w29._onStepComplete(), null,
+        "G29: with the flag ON the overworld " + c[2] + " tile (" + c[0] + ", " + c[1] + ") never rolls a battle");
+    });
+    RPG.DebugFlags.noWildEncounters = false;
+    // (b) the instance roaming monsters — a bump, a contact step and E facing one
+    var w29i = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+    w29i.enterInstance("instance_woods");
+    assert.strictEqual(w29i.monsters.length, 3, "G29: Whispering Woods still carries its 3 roaming monsters");
+    var mon29 = w29i.monsters[0];
+    w29i._initPartyChain(10, 10, "up");
+    mon29.tx = 10; mon29.ty = 9; mon29.stationary = true;   // directly in front of the leader
+    var bumpOn29 = w29i._tryStartStep("up");
+    assert.ok(bumpOn29 && bumpOn29.type === "battle" && bumpOn29.source === "instance_monster",
+      "G29: with the toggle OFF bumping a monster starts its battle (control)");
+    RPG.DebugFlags.noMonsterBattles = true;
+    w29i._initPartyChain(10, 10, "up");
+    var bumpOff29 = w29i._tryStartStep("up");
+    assert.strictEqual(bumpOff29, null, "G29: with Instance monsters OFF the bump is a normal step (no battle)");
+    assert.ok(w29i.getLeader().tx === 10 && w29i.getLeader().ty === 9,
+      "G29: the leader simply walks onto the monster's tile");
+    // E facing a monster
+    w29i._initPartyChain(10, 10, "up");
+    mon29.tx = 10; mon29.ty = 9;
+    var faceOff29 = w29i.interact();
+    RPG.DebugFlags.noMonsterBattles = false;
+    assert.strictEqual(faceOff29, null, "G29: with Instance monsters OFF pressing E at a monster does nothing");
+    var faceOn29 = w29i.interact();
+    assert.ok(faceOn29 && faceOn29.type === "battle" && faceOn29.source === "instance_monster",
+      "G29: with the toggle OFF pressing E at the same monster starts its battle (control)");
+    // a monster stepping onto the leader (the roam step)
+    var mon29b = w29i.monsters[1];
+    w29i._initPartyChain(10, 10, "down");
+    mon29b.tx = 10; mon29b.ty = 9; mon29b.homeTx = 10; mon29b.homeTy = 9;
+    mon29b.stationary = false; mon29b.moveProgress = 1; mon29b.stepTimer = 0;
+    var roamOn29 = w29i._updateInstanceMonsters(0.01);
+    assert.ok(roamOn29 && roamOn29.type === "battle" && roamOn29.source === "instance_monster",
+      "G29: with the toggle OFF a monster stepping onto the leader starts its battle (control)");
+    RPG.DebugFlags.noMonsterBattles = true;
+    mon29b.tx = 10; mon29b.ty = 9; mon29b.homeTx = 10; mon29b.homeTy = 9;
+    mon29b.stationary = false; mon29b.moveProgress = 1; mon29b.stepTimer = 0;
+    var roamOff29 = w29i._updateInstanceMonsters(0.01);
+    RPG.DebugFlags.noMonsterBattles = false;
+    assert.strictEqual(roamOff29, null, "G29: with Instance monsters OFF a roaming step never starts a battle");
+    assert.ok(!(mon29b.tx === 10 && mon29b.ty === 10), "G29: the monster never steps onto the leader's tile while OFF");
+    RPG.Rand.chance = origChance29;
+    // the manual Dev Tools test battles are untouched (they call app.startEncounter directly)
+    assert.ok(b29.indexOf('data-dev-enc=') !== -1 && b29.indexOf('self.app.startEncounter(encId, false, { source: "dev" })') !== -1,
+      "G29: the manual test battles above still launch while the toggles are off");
+    assert.strictEqual(DF29.noWildEncounters, false, "G29: noWildEncounters ends the block OFF");
+    assert.strictEqual(DF29.noMonsterBattles, false, "G29: noMonsterBattles ends the block OFF");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G29: SAVE_SCHEMA stays 4 (session-only dev flags)");
+  })
+
+  .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   })
   .catch(function (err) {
