@@ -725,7 +725,7 @@ the 7 named NPCs of `GENERAL_BIBLE.md` §4.2.
 | `npc_virgil_bust.png` | Virgil the Unlit | Watchtower Warden (Task Board) |
 | `npc_cassia_bust.png` | Sister Cassia | Covenant Choir (Runecrafting) |
 | `npc_tubal_bust.png` | Master Tubal | Ashbound Foundry (Smithing, ballistics) |
-| `npc_yael_bust.png` | Yael of the Briar | Wildgrove Keepers (Beast Mastery, Farming) |
+| `npc_yael_bust.png` | Yael of the Briar | Verdant Canopy Keepers (Beast Mastery, Farming) |
 | `npc_paracels_bust.png` | Paracels | Apothecary Cellar (Alchemy) |
 | `npc_jonah_bust.png` | Old Jonah | Misty Pier (Fishing, Cooking) |
 
@@ -3185,7 +3185,7 @@ like**. The shared D89 sheet that swatches them side by side is **`docs/samples/
 | **Covenant Choir** (`choir`) | gold & Byzantine purple | polished marble `#E5DAC3`–`#C6B79B` | burnished gold `#C9A24B` / `#D4AF37` · Byzantine purple `#4A1F5C` / `#321542` | amber candle pools `#FFB84D` over plum-indigo shadows `#160E1F` | processional gilded staircases · gilded arches · floor candelabras | Covenant Chapel (Elcid) · Cloister of the Seven Forks · Redaction Scriptorium | candle-halo **sprites** (no bloom) · vertex AO pulled to purple · one instanced kit (arch · pillar · stair block · candelabra) | — |
 | **Ashbound Foundry** (`foundry`) | soot-clinker, stamped brass & sodium gaslight — Hanseatic / Ruhr industrial bureaucracy | umber-charcoal brick `#2A2623`–`#3E3834` · iron grating `#1E2022` | muted brass `#B08D57` · ledger-parchment `#D8D0BE` | sodium yellow-ochre `#E5A93B` over soot-grey `#121417` | stepped-gable facades · iron tie-rods · hanging scales · punched-card sorters | Klockhaven · Quota Viaduct (Weigh-Gate) · Punched-Card Vault · Debt-Writ Foundry · Elcid Foundry Annex | soot **baked into vertex colours** · instanced grating, gable caps, gas-lamp cages | molten lava · red-and-black factory tropes |
 | **Lantern Wardens** (`warden`) | salt-crusted basalt, tarred timber & sea-fret teal — North Sea beacon architecture | wet basalt `#3A4147`–`#535C63` · tarred driftwood `#231F1D` | worn brass `#9E824C` · raw hemp `#C2BCA8` | tallow / oil amber `#F29F3D` against sea-fret teal fog `#2A3F47` / `#4D666E` | batter-walled towers · iron storm-shutters · gimbaled lanterns | The Uncounted Lighthouse (Beacon Zero) · Maren's Cistern Outpost · Torg's Wick · The Deprecation Bell | AO toward muted **sea-teal** (not black) · instanced batter-wall wedges, bracing, lantern rigs | bright-blue ice / frost tropes |
-| **Verdant Canopy** (`wildgrove`) | sun-baked limestone, glazed verdigris & amber resin — Levantine / Mediterranean apothecary terraces | travertine `#D4C3A3`–`#B89F7D` · aged cedar `#7A5238` | glazed verdigris `#3B7A6F` / `#28544D` · spore-chartreuse `#C8D94E` · amber `#E09F3E` | over terracotta-umber `#261B18` | stepped stone cisterns · cedar louvre screens · glass distillation flasks | Salt-Cask Reach · The Fermenting Cellars · The Moss-Trapped Dyke · Paracels' Apothecary Cellar (Elcid) | vertex-coloured limestone + **one shared glaze trim sheet** · unlit liquid planes · spore-mote **billboards** | bright emerald druid-forest tropes |
+| **Verdant Canopy** (`verdant` — id renamed from `wildgrove` 2026-12-19, D265) | sun-baked limestone, glazed verdigris & amber resin — Levantine / Mediterranean apothecary terraces | travertine `#D4C3A3`–`#B89F7D` · aged cedar `#7A5238` | glazed verdigris `#3B7A6F` / `#28544D` · spore-chartreuse `#C8D94E` · amber `#E09F3E` | over terracotta-umber `#261B18` | stepped stone cisterns · cedar louvre screens · glass distillation flasks | Salt-Cask Reach · The Fermenting Cellars · The Moss-Trapped Dyke · Paracels' Apothecary Cellar (Elcid) | vertex-coloured limestone + **one shared glaze trim sheet** · unlit liquid planes · spore-mote **billboards** | bright emerald druid-forest tropes |
 
 **Unclaimed design territories (the guardrail — [REFERENCE], reserved for future factions; none of the four above
 uses them):** crimson / lacquer / obsidian · alabaster / cobalt / silver · bleached bone / terracotta / sun-scorched
@@ -3193,7 +3193,7 @@ sand · lush deep emerald / primal timber · iridescent / monochrome / void-chal
 
 **System / lore links.** `GENERAL_BIBLE.md` §3.3 (the faction list) · §14.11 (the shared box-modelling + slot
 rules) · E74 (the 3 × 3 block grid — the Foundry block top-left) · E45 Factions · E50 POIs · `src/data/worldMaps.js`
-(`RPG.Data.WORLD_NAMES` keys `foundry` · `choir` · `warden` · `wildgrove` — the faction-specific world names, E51 /
+(`RPG.Data.WORLD_NAMES` keys `foundry` · `choir` · `warden` · `verdant` — the faction-specific world names, E51 /
 D249) · D112 (a new style is written into this bible before it is built) · D244 (mobile budgets) · D89 (style sheet
 first).
 
@@ -3225,14 +3225,14 @@ D141 (the lens never orbits, so the camera-facing quads are faced once at build)
 with no anchors (the dungeon frame costs nothing). **Not in batch 1 (batch 2):** silhouette ridges / dead pines, road
 caps + signposts, the Elcid anchor + Whispering Woods skyline, the scrolling weather overlay — a D89 sheet first (D236).
 
-### 14.15 Diegetic Motion — batch 2: framing & drift (E72, D236 · D264 open · sheet built 2026-12-19)
+### 14.15 Diegetic Motion — batch 2: framing & drift (E72, D236 · D264 ✅ signed off 2026-12-19 · sheet built 2026-12-19)
 
 E72 "Diegetic Motion" batch 2 (the **framing + drift** half of D236 — batch 1 shipped `v0.8.19-alpha.001`) ships **no new art
 files** either: like batch 1 everything is code-built under the D220 budget (a time value, a handful of quads, no particle
 systems, no new lights, no extra shadow casters, no PNG). **The D89 gate for this batch is
 `docs/samples/e72-diegetic-motion-sample.html`** — every frame rendered live from the real `OVERWORLD_MAP` through
 `sceneWorld.js` + `world3d.js` at the shipped D253 lens (pitch 40° · distance 32 · fov 30° · AHEAD 1.5 u · the soft
-ocean-edge clamp). **Nothing is wired — D264 is open** (the sheet's 👉 recommendation: take all four as drawn).
+ocean-edge clamp). **D264 ✅ signed off 2026-12-19 — all four as drawn** (silhouette ridges + dead pines · road caps/shoulders/signposts · skyline anchors · the streak overlay). **The wiring is the next ▶ build.**
 
 | item | where (the shipped 36 × 28 grid) | what it is | parameters |
 |---|---|---|---|
@@ -3253,8 +3253,8 @@ silhouette mesh comes from a `scripts/blender/*.py` script); D129 (a missing pic
 `world3d.js` adds nothing for a map with no anchors. **Not in batch 2:** the full five-state weather — **E80 "Skies of
 Alefia"** (its own D89 sheet, D255–D257 ✅) · the stepped mountain kit — **E78 "Stepped Ridge"** · the island expansion /
 further lens change — **E79** (D254) · the E74 Watchtower is a separate building, the Elcid anchor here is the far
-backdrop only. **Open decision D264** lives on the roadmap; **on sign-off** the wiring lands as one patch on
+backdrop only. **D264 ✅ signed off 2026-12-19** — the wiring lands as one patch on
 `worldMotion.js` (or a small new sibling module) + `sceneWorld.js` / `world3d.js` + the 2D overlay pass, with smoke block
-**G26** + a new F5 block.
+**G31** + a new F5 block.
 
 
