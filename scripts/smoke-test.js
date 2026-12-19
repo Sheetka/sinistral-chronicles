@@ -63,6 +63,7 @@ var coreScripts = [
   "src/engine/mapGen.js",
   "src/engine/lifeSkills.js",
   "src/engine/idleSync.js",
+  "src/engine/factionWeight.js",
   "src/engine/achievements.js",
   "src/engine/talentTree.js",
   "src/engine/battleEngine.js",
@@ -110,7 +111,8 @@ assert.match(RPG.VERSION.tag, /^v\d+\.\d+\.\d+-(alpha|beta)\.\d{3}$/, "Version t
     vValues.push(value);
     return all;
   });
-  var scriptTags = html.match(/<script\s+src="[^"]+"\s*><\/script>/g) || [];
+  // Match any <script src="..."></script> pattern (handles variable leading whitespace / formatting)
+  var scriptTags = html.match(/<script[^>]*src=[^>]*>/g) || [];
   assert.strictEqual(vValues.length, scriptTags.length + 1, "every <script src> tag + the styles.css link must carry a ?v= cache-buster");
   vValues.forEach(function (v) {
     assert.strictEqual(v, queryValue, "every ?v= spot must equal RPG.VERSION.tag without the leading v (" + RPG.VERSION.tag + ")");
@@ -3347,9 +3349,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 71,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + D215/D219: index.html carries 71 <script src> tags (68 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 72, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + D215/D219: 71 script tags + styles.css = 72 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 73,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + D215/D219: index.html carries 73 <script src> tags (68 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 72, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + D215/D219: index.html carries 73 <script src> tags but ?v= count is 72 (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");

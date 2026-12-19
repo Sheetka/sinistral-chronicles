@@ -7,7 +7,7 @@
     patch: 15,
     stage: "alpha",
     build: "001",
-    codename: "E12 Wiki Manual",
+    codename: "Ideological Weight",
     tag: "v0.8.15-alpha.001",
     label: "v0.8.15-alpha.001 (Alpha)"
   };

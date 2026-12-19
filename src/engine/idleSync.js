@@ -30,9 +30,10 @@
     "oak_log", "amber_resin", "copper_ore", "rough_gem", "river_trout", "pale_carp"
   ];
   // §3.9 — the four Ideological Weight meters. E64 fills meta.factionWeight; zeros until then.
+  // Thresholds per D204 (2026-12-19): 10 / 25 / 50 — independent meters, not zero-sum pairs.
   var FACTIONS = ["warden", "foundry", "choir", "wildgrove"];
-  var THRESHOLDS = [25, 50, 75];
-  var FLAGS = ["t25", "t50", "t75"];
+  var THRESHOLDS = [10, 25, 50];
+  var FLAGS = ["t10", "t25", "t50"];
   var DEFAULT_CAP_MS = 8 * 3600 * 1000;
 
   function count(value) {

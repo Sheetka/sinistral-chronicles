@@ -13,7 +13,7 @@
     // and campaignComplete (the durable "the north rift opens" flag — Dev Tools flips it today).
     // E5 adds phenomenon (the durable run records: best score, personal bests per seed and
     // the blue treasure claims — RunState.defaultPhenomenon()).
-    this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false, phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.defaultPhenomenon) ? RPG.Engine.RunState.defaultPhenomenon() : null, idleSync: null };
+    this.gameMeta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false, phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.defaultPhenomenon) ? RPG.Engine.RunState.defaultPhenomenon() : null, idleSync: null, factionWeight: (RPG.Engine.FactionWeight && RPG.Engine.FactionWeight.normalize) ? RPG.Engine.FactionWeight.normalize(null) : null };
 
     this.mode = "world"; // "world" (Overworld + Instances) | "battle" (Manual Combat)
     // E35-L4 (D130): each screen flips to 3D ONCE — there is no in-game 2D/3D render-mode
@@ -93,6 +93,11 @@
     }
 
     this.ui = new RPG.UI.BattleUI(this);
+    // E64 (D204) — Ideological Weight faction bars (Dev Tools / Party modal integration)
+    if (RPG.UI && RPG.UI.FactionUI) {
+      this.factionUI = new RPG.UI.FactionUI();
+      this.factionUI.init(document.getElementById("dev-cluster"));
+    }
     // E28 (D52) — area-transition overlay (fade to black + location name card).
     this.transitionUI = RPG.UI.TransitionUI;
 
@@ -795,6 +800,25 @@
     this._timeouts.push(id);
   };
 
+  // E64 (D204) — apply a faction weight delta to the live state (adjustWeight is pure; this
+  // writes the clamped result back) and refresh the faction bars.
+  GameApp.prototype._adjustFaction = function (factionId, delta) {
+    if (!this.gameMeta || !this.gameMeta.factionWeight || !this.gameMeta.factionWeight.faction) return null;
+    if (!RPG.Engine.FactionWeight || !RPG.Engine.FactionWeight.adjustWeight) return null;
+    var res = RPG.Engine.FactionWeight.adjustWeight(this.gameMeta.factionWeight, factionId, delta);
+    if (res && res.after !== res.before) {
+      this.gameMeta.factionWeight.faction[factionId] = res.after;
+    }
+    this._updateFactionBars();
+    return res;
+  };
+
+  GameApp.prototype._updateFactionBars = function () {
+    if (this.factionUI && this.gameMeta && this.gameMeta.factionWeight && this.gameMeta.factionWeight.faction) {
+      this.factionUI.update(this.gameMeta.factionWeight.faction);
+    }
+  };
+
   // E28 (revised) / D88 — the one sink every world event goes through: the frame loop, the
   // canvas tap handler and the E / Space / Enter key all end up here, so no path can log a
   // greeting without opening its window. Non-events (true / false / null) are ignored.
@@ -802,6 +826,8 @@
     if (!worldEvent || typeof worldEvent !== "object" || !worldEvent.type) return;
     if (RPG.Engine.Sfx) RPG.Engine.Sfx.worldEvent(worldEvent);
     if (worldEvent.type === "battle") {
+      // E64 (D204) — stepping into a Warden-guarded fight weighs Wardens.
+      this._adjustFaction("warden", 1);
       this.triggerWorldBattle(worldEvent);
       return;
     }
@@ -817,9 +843,13 @@
       RPG.Engine.RunState.addScore(this.gameMeta, (runTablesEv && runTablesEv.score && runTablesEv.score.chest) || 0);
       if (worldEvent.blueKey && this.gameMeta.phenomenon) this.gameMeta.phenomenon.blueFound[worldEvent.blueKey] = true;
       this._syncRunHud();
+      // E64 (D204) — blue-treasure claims weigh Wildgrove (restoration finds).
+      this._adjustFaction("wildgrove", 2);
     }
     if (worldEvent.type === "vendor") {
       // E26 (D45): a vendor NPC opens the shop modal.
+      // E64 (D204) — trading brass weighs Foundry.
+      this._adjustFaction("foundry", 2);
       this.ui.renderAll();
       this.ui.openShopModal(worldEvent.vendorId, worldEvent.greeting);
       return;
@@ -1086,7 +1116,10 @@
       phenomenon: (RPG.Engine.RunState && RPG.Engine.RunState.normalizePhenomenon) ? RPG.Engine.RunState.normalizePhenomenon(meta ? meta.phenomenon : null) : null,
       // E68 (D207–D209) — the canonical-clock ledger: an old or junk save comes back as
       // defensive zeros (SAVE_SCHEMA stays 3).
-      idleSync: (RPG.Engine.IdleSync && RPG.Engine.IdleSync.normalize) ? RPG.Engine.IdleSync.normalize(meta ? meta.idleSync : null) : null
+      idleSync: (RPG.Engine.IdleSync && RPG.Engine.IdleSync.normalize) ? RPG.Engine.IdleSync.normalize(meta ? meta.idleSync : null) : null,
+      // E64 (D204) — the four Ideological Weight meters: an old or junk save comes back as
+      // defensive zeros (SAVE_SCHEMA stays 3).
+      factionWeight: (RPG.Engine.FactionWeight && RPG.Engine.FactionWeight.normalize) ? RPG.Engine.FactionWeight.normalize(meta ? meta.factionWeight : null) : null
     };
     this.world.lifeSkillsState = this.gameMeta.lifeSkills;
     this.world.campaignState = this.gameMeta;
