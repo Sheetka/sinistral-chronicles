@@ -112,11 +112,11 @@ The 10-element affinity chart (E57).
 | brass_lamp_oil | Brass Lamp Oil | 120 | consumable | #f59e0b | Field-Kit; Revive 25% | Field-Kit: Tether Pull — revives one fallen hero at 25 % HP in battle. |
 | silver_tipped_cartridge | Silver-Tipped Cartridge | 60 | consumable | #e2e8f0 | Field-Kit; Dmg 60; Ignores Phased | Field-Kit: fixed 60 damage to one foe — Phased cannot slip it. |
 | crystal_powder_charge | Crystal-Powder Charge | 90 | consumable | #fb923c | Field-Kit; AoE 45 | Field-Kit: fixed 45 damage to every foe. |
-| oak_log | Oak Log | 12 | resource | #a16207 | - | Sturdy oak timber cut from the trees of Selva Oscura. |
+| oak_log | Oak Log | 12 | resource | #a16207 | - | Sturdy oak timber cut from the trees of Whispering Woods. |
 | amber_resin | Amber Resin | 60 | resource | #f59e0b | - | A rare bead of golden resin — oak trees give it up only now and then. |
 | copper_ore | Copper Ore | 18 | resource | #c2703d | - | Raw copper chipped from a vein inside the instances. |
 | rough_gem | Rough Gem | 75 | resource | #a78bfa | - | An uncut gemstone hiding inside a copper vein. |
-| sinistral_crystal | Sinistral Crystal | 150 | resource | #38bdf8 | - | A humming pale-blue shard from the veins of Babel's Spine. |
+| sinistral_crystal | Sinistral Crystal | 150 | resource | #38bdf8 | - | A humming pale-blue shard from the veins of Sinistral Peak. |
 | river_trout | River Trout | 15 | resource | #60a5fa | - | A plump trout pulled from Elcid's cold river. |
 | pale_carp | Pale Carp | 90 | resource | #e2e8f0 | - | A rare ghost-pale carp that only bites in quiet water. |
 
@@ -186,7 +186,7 @@ The 10-element affinity chart (E57).
 
   · `s` highland (wild) · `^` ridge (blocked) · `=` bridge · `~` water
 
-  · `V` Elcid · `G` Selva Oscura · `D` Babel's Spine
+  · `V` Elcid · `G` Whispering Woods · `D` Sinistral Peak
 
   · `O` Oak · `C` Copper · `X` Crystal · `F` Fishing
 
@@ -196,8 +196,8 @@ The 10-element affinity chart (E57).
 | Glyph | Label | Type | Target | Position | Size |
 |---|---|---|---|---|---|
 | V | Elcid Village | Village Instance | instance_elcid | (13,9) | 2×1 |
-| G | Selva Oscura | Overworld Instance | instance_woods | (22,5) | 2×1 |
-| D | Babel's Spine | Dungeon Instance | instance_tower | (6,1) | 2×1 |
+| G | Whispering Woods | Overworld Instance | instance_woods | (22,5) | 2×1 |
+| D | Sinistral Peak | Dungeon Instance | instance_tower | (6,1) | 2×1 |
 | rift | Phenomenon Gate | Rift Gate | generated | (13,0) | 2×1 |
 
 
@@ -223,7 +223,7 @@ The 10-element affinity chart (E57).
 
 - **Buildings**: Shop 6×3
 
-#### Selva Oscura (instance_woods)
+#### Whispering Woods (instance_woods)
 
 - **Kind**: overworld_instance (Overworld Instance)
 
@@ -243,7 +243,7 @@ The 10-element affinity chart (E57).
 
 - **Buildings**: 
 
-#### Babel's Spine (1F) (instance_tower)
+#### Sinistral Peak (1F) (instance_tower)
 
 - **Kind**: dungeon (Dungeon Instance)
 
@@ -277,7 +277,7 @@ The 10-element affinity chart (E57).
 
 *world*
 
-The world. Coral coasts, dark woods and highland passes, all under the long shadow of Babel's Spine.
+The world. Coral coasts, dark woods and highland passes, all under the long shadow of Sinistral Peak.
 
 ### The Vestibule (tutorial_island)
 
@@ -403,7 +403,7 @@ The last walled village before the wilds. Lantern-lit, frugal and stubborn — i
 
 *Parent: tutorial_island*
 
-### Selva Oscura (whispering_woods)
+### Whispering Woods (whispering_woods)
 
 *site*
 
@@ -411,7 +411,7 @@ Old growth split by a stone bridge and a slow river. Travellers say the canopy r
 
 *Parent: tutorial_island*
 
-### Babel's Spine (sinistral_peak)
+### Sinistral Peak (sinistral_peak)
 
 *site*
 
@@ -419,7 +419,7 @@ The crooked tower at the island's high point. Its braziers burn without fuel, it
 
 *Parent: tutorial_island*
 
-### Purgatory Ridge (highland_pass)
+### Highland Pass (highland_pass)
 
 *site*
 
@@ -455,7 +455,7 @@ Pale blue shards that grow in the Peak's veins. They hum when something is about
 
 *blight*
 
-A pale creeping rot that seeps out of Babel's Spine and lifts the dead where it pools. Fire scatters it; nothing yet has cured it.
+A pale creeping rot that seeps out of Sinistral Peak and lifts the dead where it pools. Fire scatters it; nothing yet has cured it.
 
 *Parent: sinistral_peak*
 
@@ -606,6 +606,8 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 | steady_hand | Steady Hand | idlePayouts | 1 | No | Claim your first verified idle payout. |
 | zealot_mark | Zealot's Mark | factionTierMax | 3 | No | Reach Tier 3 in any faction conviction. |
 | equilibrium | Equilibrium | factionTiersEqual | 1 | No | All four faction conviction meters at the same tier. |
+| field_notes | Field Notes | weakDiscovered | 1 | No | Learn an enemy's weakness by striking it in battle. |
+| sharp_eye | Sharp Eye | weakRevealed | 1 | No | Examine a foe to reveal its elemental affinities. |
 
 ---
 
@@ -638,9 +640,9 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 
 | ID | Name | Where | Primary Item | Rare Item | Lore |
 |---|---|---|---|---|---|
-| woodcutting | Woodcutting | Oak Trees (O) — Selva Oscura & Elcid Village | oak_log | amber_resin | whispering_woods |
-| mining | Mining | Copper Veins (C) — Selva Oscura & Babel's Spine · Crystal Veins (X) — Babel's Spine | copper_ore | rough_gem | sinistral_peak |
-| fishing | Fishing | Fishing Spots (F) — Elcid Village river & Selva Oscura bridge | river_trout | pale_carp | elcid_village |
+| woodcutting | Woodcutting | Oak Trees (O) — Whispering Woods & Elcid Village | oak_log | amber_resin | whispering_woods |
+| mining | Mining | Copper Veins (C) — Whispering Woods & Sinistral Peak · Crystal Veins (X) — Sinistral Peak | copper_ore | rough_gem | sinistral_peak |
+| fishing | Fishing | Fishing Spots (F) — Elcid Village river & Whispering Woods bridge | river_trout | pale_carp | elcid_village |
 
 ### Nodes
 

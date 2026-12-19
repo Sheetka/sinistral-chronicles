@@ -6,9 +6,9 @@
     minor: 8,
     patch: 15,
     stage: "alpha",
-    build: "006",
-    codename: "Earned Clarity",
-    tag: "v0.8.15-alpha.006",
-    label: "v0.8.15-alpha.006 (Alpha)"
+    build: "007",
+    codename: "Old Places",
+    tag: "v0.8.15-alpha.007",
+    label: "v0.8.15-alpha.007 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

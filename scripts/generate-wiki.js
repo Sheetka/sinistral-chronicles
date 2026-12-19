@@ -123,7 +123,7 @@ function genMaps(data) {
     lines.push("- **Region**: "+ow.region+" ("+ow.name+")", "");
     lines.push("- **Tile Legend**: `.` plains · `d` road · `g` tall grass (wild) · `w` dark woods (wild)", "");
     lines.push("  · `s` highland (wild) · `^` ridge (blocked) · `=` bridge · `~` water", "");
-    lines.push("  · `V` Elcid · `G` Selva Oscura · `D` Babel's Spine", "");
+    lines.push("  · `V` Elcid · `G` Whispering Woods · `D` Sinistral Peak", "");
     lines.push("  · `O` Oak · `C` Copper · `X` Crystal · `F` Fishing", "");
     lines.push("");
     lines.push("### Portals", "");
@@ -318,7 +318,7 @@ function generateUserManual() {
     "Sinistral Chronicles is a Lufia II-inspired roguelite RPG. You lead a party of 4 heroes (+ 1 companion monster) across The Vestibule, delving into instances, gathering resources, and descending through the Phenomenon (procedural floors).", "",
     "### Core Loop", "",
     "1. **Overworld**: Walk the 36×28 tile grid (WASD / arrows / click). Tall grass (`g`), dark woods (`w`), and highland passes (`s`) trigger wild battles. Step onto portals (`V`, `G`, `D`) to enter instances.", "",
-    "2. **Instances**: Village (Elcid), Overworld Instance (Selva Oscura), Dungeon (Babel's Spine). Visible monsters walk the grid — bump to fight. Gather at nodes (`O`, `C`, `X`, `F`). Open chests, avoid traps.", "",
+    "2. **Instances**: Village (Elcid), Overworld Instance (Whispering Woods), Dungeon (Sinistral Peak). Visible monsters walk the grid — bump to fight. Gather at nodes (`O`, `C`, `X`, `F`). Open chests, avoid traps.", "",
     "3. **Battle**: Turn-based. Heroes act on their turn (Attack / Skill / Item / Flee). The Companion monster auto-fights per its stance (Aggressive / Guard / Support). Win for XP, gold, and catch chances.", "",
     "4. **Progression**: Heroes level up (learn spells). Talent Tree (K) spends achievement points for permanent stat boosts and Scar abilities. Gear grants IP skills (equip to swap). Companion monsters gain XP separately.", "",
     "5. **Phenomenon (E4/E5)**: Enter the north Phenomenon Gate (rift) for a 10-floor run. Seed = `phenomenon-<8 hex>`. Score = floors × enemies + gold. Personal bests tracked per seed.", "",

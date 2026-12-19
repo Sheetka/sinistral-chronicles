@@ -52,7 +52,7 @@
       ".": { encounterId: "meadow_patrol", rate: 0.12, zoneName: "Open Plain (Wild)" },
       g: { encounterId: "meadow_patrol", rate: 0.16, zoneName: "Tall Grass (Wild)" },
       w: { encounterId: "meadow_patrol", rate: 0.18, zoneName: "Dark Woods (Wild)" },
-      s: { encounterId: "frost_cavern", rate: 0.18, zoneName: "Purgatory Ridge (Wild)" }
+      s: { encounterId: "frost_cavern", rate: 0.18, zoneName: "Highland Pass (Wild)" }
     },
     grid: [
       "~~~~^^^^^^...ss...^^^^^^~~~~~~~~~~~~",
@@ -102,7 +102,7 @@
         h: 1,
         tileChar: "G",
         targetInstanceId: "instance_woods",
-        label: "Selva Oscura",
+        label: "Whispering Woods",
         typeLabel: "Overworld Instance"
       },
       {
@@ -112,7 +112,7 @@
         h: 1,
         tileChar: "D",
         targetInstanceId: "instance_tower",
-        label: "Babel's Spine",
+        label: "Sinistral Peak",
         typeLabel: "Dungeon Instance"
       },
       {
@@ -171,7 +171,7 @@
           facing: "down",
           palette: { hair: "#8b6d4b", cloak: "#3f4d3b", armor: "#78716c", accent: "#c9a25e" },
           kind: "dialog",
-          dialogue: "Keep your lanterns lit past the walls. The dead stir in the Dark Woods and along Purgatory Ridge — and they do not care how tired you are."
+          dialogue: "Keep your lanterns lit past the walls. The dead stir in the Dark Woods and along Highland Pass — and they do not care how tired you are."
         },
         {
           id: "npc_innkeeper",
@@ -202,7 +202,7 @@
           facing: "down",
           palette: { hair: "#475569", cloak: "#3b2c4a", armor: "#78828e", accent: "#b89052" },
           kind: "dialog",
-          dialogue: "Stone bridge north — Selva Oscura, or the crypts under Babel's Spine. Watch the shadows. The ones that move are the honest ones."
+          dialogue: "Stone bridge north — Whispering Woods, or the crypts under Sinistral Peak. Watch the shadows. The ones that move are the honest ones."
         }
       ],
       monsters: [],
@@ -211,7 +211,7 @@
 
     instance_woods: {
       id: "instance_woods",
-      name: "Selva Oscura",
+      name: "Whispering Woods",
       kind: "overworld_instance",
       typeLabel: "Overworld Instance",
       theme: "woods",
@@ -291,7 +291,7 @@
 
     instance_tower: {
       id: "instance_tower",
-      name: "Babel's Spine (1F)",
+      name: "Sinistral Peak (1F)",
       kind: "dungeon",
       typeLabel: "Dungeon Instance",
       theme: "dungeon",

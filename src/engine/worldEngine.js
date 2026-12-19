@@ -81,7 +81,7 @@
 
     this._initPartyChain(this.currentMap.spawn.tx, this.currentMap.spawn.ty, "down");
     this._addLog("Arrived on " + this.currentMap.name + (this.currentMap.region ? " — a subcontinent of " + this.currentMap.region : "") + ". Tap/click any tile or use WASD/Arrows to travel.", "round");
-    this._addLog("Step onto Elcid Village, Selva Oscura, or Babel's Spine — or walk wild terrain for random battles.", "normal");
+    this._addLog("Step onto Elcid Village, Whispering Woods, or Sinistral Peak — or walk wild terrain for random battles.", "normal");
   }
 
   TileWorldEngine.prototype._initPartyChain = function (tx, ty, facing) {

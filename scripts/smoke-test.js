@@ -394,8 +394,8 @@ assert.strictEqual(LabelCtor.LABEL_TOPS.D, 34, "D54: Sinistral Peak (D) art top 
 var owLabels = LabelCtor.prototype._collectWorldLabels(RPG.Data.OVERWORLD_MAP, RPG.Data.OVERWORLD_MAP.tileSize);
 assert.strictEqual(owLabels.length, 3, "Overworld must register 3 landmark labels (one per labelled portal)");
 assert.strictEqual(owLabels[0].label, "Elcid Village", "Overworld label 0 must be Elcid Village");
-assert.strictEqual(owLabels[1].label, "Selva Oscura", "E51: overworld label 1 is Selva Oscura");
-assert.strictEqual(owLabels[2].label, "Babel's Spine", "E51: overworld label 2 is Babel's Spine");
+assert.strictEqual(owLabels[1].label, "Whispering Woods", "POI revert: overworld label 1 is Whispering Woods");
+assert.strictEqual(owLabels[2].label, "Sinistral Peak", "POI revert: overworld label 2 is Sinistral Peak");
 assert.strictEqual(owLabels[0].topSc, 43, "Elcid Village label must anchor above the village art (43 sc)");
 assert.strictEqual(owLabels[0].wx, (13 + 1) * 32, "Label anchor wx must match the landmark's own projection point");
 assert.strictEqual(owLabels[0].wy, (9 + 0.65) * 32, "Label anchor wy must match the landmark's own projection point");
@@ -2194,7 +2194,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(owModel.counts.exit, OW.portals.length, "E23: one exit marker per authored portal");
     // E3 layer B (D16): the north Phenomenon Gate joins the portal list as a 4th exit.
     assert.strictEqual(owModel.exits.length, 4, "E23: the overworld lists its four exits (three instances + the Phenomenon Gate)");
-    assert.strictEqual(owModel.exits.map(function (e) { return e.label; }).join(", "), "Elcid Village, Selva Oscura, Babel's Spine, Phenomenon Gate", "E23: exit labels come straight from the portal data (D75)");
+    assert.strictEqual(owModel.exits.map(function (e) { return e.label; }).join(", "), "Elcid Village, Whispering Woods, Sinistral Peak, Phenomenon Gate", "E23: exit labels come straight from the portal data (D75)");
     assert.strictEqual(owModel.counts.npc, 0, "E23: the overworld has no NPC markers");
     assert.strictEqual(owModel.counts.building, 0, "E23: the overworld has no building markers");
     assert.strictEqual(owModel.area.sub.indexOf("Malkuth") === 0, true, "E23/E51: the overworld names its region (D7)");
@@ -2819,10 +2819,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // An explicit region is kept; begin() mid-flight restarts cleanly; cancel() drops it.
     assert.strictEqual(T19.begin({ name: "The Vestibule", region: "Malkuth" }), true, "E28/E51: the overworld title starts");
     T19.tick(0.05);
-    assert.strictEqual(T19.begin({ name: "Selva Oscura" }), true, "E28/E51: a second begin() restarts the transition");
+    assert.strictEqual(T19.begin({ name: "Whispering Woods" }), true, "E28/E51: a second begin() restarts the transition");
     assert.strictEqual(T19.getPhase(), "fade_out", "E28: a restart rewinds to the fade-out");
     assert.strictEqual(T19.isBlocking(), true, "E28: a restart blocks again");
-    assert.strictEqual(T19.getLabel().name, "Selva Oscura", "E28/E51: a restart swaps the title text");
+    assert.strictEqual(T19.getLabel().name, "Whispering Woods", "E28/E51: a restart swaps the title text");
     T19.cancel();
     assert.strictEqual(T19.isRunning(), false, "E28: cancel() drops a running transition");
     assert.strictEqual(T19.isBlocking(), false, "E28: cancel() lifts the curtain");
@@ -8066,24 +8066,24 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(OW14.id, "overworld_main", "E51: the overworld id is untouched");
     var inst14 = RPG.Data.INSTANCES;
     assert.strictEqual(inst14.instance_elcid.name, "Elcid Village", "E51: Elcid keeps its name");
-    assert.strictEqual(inst14.instance_woods.name, "Selva Oscura", "E51: the woods instance is Selva Oscura");
-    assert.strictEqual(inst14.instance_tower.name, "Babel's Spine (1F)", "E51: the dungeon instance is Babel's Spine (1F)");
+    assert.strictEqual(inst14.instance_woods.name, "Whispering Woods", "POI revert: the woods instance is Whispering Woods");
+    assert.strictEqual(inst14.instance_tower.name, "Sinistral Peak (1F)", "POI revert: the dungeon instance is Sinistral Peak (1F)");
     assert.strictEqual(inst14.instance_woods.id, "instance_woods", "E51: the woods instance id is untouched");
     assert.strictEqual(inst14.instance_tower.id, "instance_tower", "E51: the tower instance id is untouched");
     function portal14(id) {
       return OW14.portals.filter(function (p) { return p.targetInstanceId === id; })[0];
     }
     assert.strictEqual(portal14("instance_elcid").label, "Elcid Village", "E51: the V portal label stays Elcid Village");
-    assert.strictEqual(portal14("instance_woods").label, "Selva Oscura", "E51: the G portal label is Selva Oscura");
-    assert.strictEqual(portal14("instance_tower").label, "Babel's Spine", "E51: the D portal label is Babel's Spine");
-    assert.strictEqual(OW14.wildTiles.s.zoneName, "Purgatory Ridge (Wild)", "E51: the highland wild zone is Purgatory Ridge");
+    assert.strictEqual(portal14("instance_woods").label, "Whispering Woods", "POI revert: the G portal label is Whispering Woods");
+    assert.strictEqual(portal14("instance_tower").label, "Sinistral Peak", "POI revert: the D portal label is Sinistral Peak");
+    assert.strictEqual(OW14.wildTiles.s.zoneName, "Highland Pass (Wild)", "POI revert: the highland wild zone is Highland Pass");
     // LORE display names + the internal ids / parent chains stay put.
     var LORE14 = RPG.Data.LORE;
     assert.strictEqual(LORE14.alefia.name, "Malkuth", "E51: lore alefia displays Malkuth");
     assert.strictEqual(LORE14.tutorial_island.name, "The Vestibule", "E51: lore tutorial_island displays The Vestibule");
-    assert.strictEqual(LORE14.whispering_woods.name, "Selva Oscura", "E51: lore whispering_woods displays Selva Oscura");
-    assert.strictEqual(LORE14.sinistral_peak.name, "Babel's Spine", "E51: lore sinistral_peak displays Babel's Spine");
-    assert.strictEqual(LORE14.highland_pass.name, "Purgatory Ridge", "E51: lore highland_pass displays Purgatory Ridge");
+    assert.strictEqual(LORE14.whispering_woods.name, "Whispering Woods", "POI revert: lore whispering_woods displays Whispering Woods");
+    assert.strictEqual(LORE14.sinistral_peak.name, "Sinistral Peak", "POI revert: lore sinistral_peak displays Sinistral Peak");
+    assert.strictEqual(LORE14.highland_pass.name, "Highland Pass", "POI revert: lore highland_pass displays Highland Pass");
     assert.strictEqual(LORE14.ancient_cave.name, "Sheol (The Ninefold Pit)", "E51: lore ancient_cave displays Sheol (The Ninefold Pit)");
     assert.strictEqual(LORE14.elcid_village.name, "Elcid Village", "E51: Elcid Village keeps its lore name");
     assert.strictEqual(LORE14.tutorial_island.parent, "alefia", "E51: the lore id chain is untouched");
@@ -8140,7 +8140,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(achData14.id, "alefia_explorer", "E51: the achievement id is untouched (save key)");
     var weSrc14 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
     assert.ok(weSrc14.indexOf("across Malkuth have respawned") !== -1, "E51: the respawn log names Malkuth");
-    assert.ok(weSrc14.indexOf("Selva Oscura, or Babel's Spine") !== -1, "E51: the arrival hint names the new landmarks");
+    assert.ok(weSrc14.indexOf("Whispering Woods, or Sinistral Peak") !== -1, "POI revert: the arrival hint names the reverted landmarks");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E51: SAVE_SCHEMA stays 3 (display-only rename)");
   })
 

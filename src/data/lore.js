@@ -31,7 +31,7 @@
       // Malkuth, the Covenant Choir says Keteris, the Lantern Wardens / Wildgrove say Olam.
       // Common / map name = Malkuth (RPG.Data.getWorldName below). The id `alefia` stays.
       knownAs: { foundry: "Malkuth", choir: "Keteris", warden: "Olam", wildgrove: "Olam" },
-      blurb: "The world. Coral coasts, dark woods and highland passes, all under the long shadow of Babel's Spine."
+      blurb: "The world. Coral coasts, dark woods and highland passes, all under the long shadow of Sinistral Peak."
     },
     tutorial_island: {
       id: "tutorial_island",
@@ -147,21 +147,21 @@
     },
     whispering_woods: {
       id: "whispering_woods",
-      name: "Selva Oscura",
+      name: "Whispering Woods",
       kind: "site",
       parent: "tutorial_island",
       blurb: "Old growth split by a stone bridge and a slow river. Travellers say the canopy repeats what you say — but a half-breath late, and in a voice not quite yours."
     },
     sinistral_peak: {
       id: "sinistral_peak",
-      name: "Babel's Spine",
+      name: "Sinistral Peak",
       kind: "site",
       parent: "tutorial_island",
       blurb: "The crooked tower at the island's high point. Its braziers burn without fuel, its floor hums with pale blue crystal, and the dead inside never stay down for long."
     },
     highland_pass: {
       id: "highland_pass",
-      name: "Purgatory Ridge",
+      name: "Highland Pass",
       kind: "site",
       parent: "tutorial_island",
       blurb: "A cold rock corridor between the peaks. Frost takes the grass by noon, and storms gather over the ridges as if called."
@@ -194,7 +194,7 @@
       name: "The Sinistral Blight",
       kind: "blight",
       parent: "sinistral_peak",
-      blurb: "A pale creeping rot that seeps out of Babel's Spine and lifts the dead where it pools. Fire scatters it; nothing yet has cured it."
+      blurb: "A pale creeping rot that seeps out of Sinistral Peak and lifts the dead where it pools. Fire scatters it; nothing yet has cured it."
     },
     hollow_sovereign: {
       id: "hollow_sovereign",

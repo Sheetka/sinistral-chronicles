@@ -2118,8 +2118,8 @@
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" data-dev-jump="overworld">The Vestibule Overworld</button>' +
           '<button class="secondary-btn" data-dev-jump="instance_elcid">Elcid Village</button>' +
-          '<button class="secondary-btn" data-dev-jump="instance_woods">Selva Oscura</button>' +
-          '<button class="secondary-btn" data-dev-jump="instance_tower">Babel\'s Spine (1F)</button>' +
+          '<button class="secondary-btn" data-dev-jump="instance_woods">Whispering Woods</button>' +
+          '<button class="secondary-btn" data-dev-jump="instance_tower">Sinistral Peak (1F)</button>' +
         "</div>" +
       "</div>" +
       '<div class="dev-section">' +
