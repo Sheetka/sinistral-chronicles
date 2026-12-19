@@ -38,6 +38,11 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.15-alpha.008', name: 'Stage Left', items: [
+      ['sl03', 'Battle', 'The command panel is two rows of smaller buttons (Attack · Magic · ★ CATCH / Defend · IP Skill · FLEE) and <b>Field-Kit</b> now sits as a small chip on the command title row (e.g. <b>Kael — Choose Command [Field-Kit 6]</b>); key 6 still opens the Field-Kit menu.', 'battle'],
+      ['sl02', 'Battle', 'The hero unit frames (#party-strip) now sit in the <b>top-left</b> under the turn-order strip, and a two-row action dock sits bottom-centre — no cards left at the bottom-left.', 'battle'],
+      ['sl01', 'Battle', 'The heroes stand in the <b>bottom-left</b> of the battle field (all 4 heroes + the companion visible), the enemies stand in the <b>top-right</b> — a classic diagonal formation under the same front-on lens. Bosses stand in the enemy line at the top-right.', 'battle']
+    ] },
     { tag: 'v0.8.15-alpha.007', name: 'Old Places', items: [
       ['on02', 'Modals', 'Lore, item and life-skill text names <b>Whispering Woods</b> / <b>Sinistral Peak</b> / <b>Highland Pass</b> again; the rest of the E51 rename stays (world Malkuth, The Vestibule, Sera of the Scales, the monster names, Marks of Malkuth). ?v= 75, SAVE_SCHEMA stays 3; smoke G14 re-asserts the reverted names.', 'world'],
       ['on01', 'World', 'The three landmark name plates read their old names again — <b>Whispering Woods</b> (was Selva Oscura), <b>Sinistral Peak</b> (was Babel\'s Spine) and the highland wild zone <b>Highland Pass (Wild)</b>; the Map modal exits, the instance title cards and the Dev Tools jump buttons follow.', 'world']

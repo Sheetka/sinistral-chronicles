@@ -6,9 +6,9 @@
     minor: 8,
     patch: 15,
     stage: "alpha",
-    build: "007",
-    codename: "Old Places",
-    tag: "v0.8.15-alpha.007",
-    label: "v0.8.15-alpha.007 (Alpha)"
+    build: "008",
+    codename: "Stage Left",
+    tag: "v0.8.15-alpha.008",
+    label: "v0.8.15-alpha.008 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

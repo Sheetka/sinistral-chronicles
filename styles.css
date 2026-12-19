@@ -4339,3 +4339,135 @@ button.gather-pill:hover {
   margin: 2px 0 3px;
 }
 
+/* ==========================================================================
+   v0.8.15-alpha.008 "STAGE LEFT" (2026-12-19, user request) — the battle-frame
+   layout pass. Desktop frame only (the 821 x 620 gate of D145 / D146 / the HUD
+   pass); phones keep the stacked layout.
+     · #party-strip -> the TOP-LEFT column, tucked under the turn-order strip
+                       (the bottom-left of the stage now belongs to the hero
+                       rank — battle3d.js HERO_SLOTS);
+     · .cmd-grid    -> 3 x 2 only (Attack · Magic · Catch / Defend · IP · Flee);
+                       the Field-Kit leaves the grid for a small chip on the
+                       command-title row (.cmd-kit-chip, battleUI.js);
+     · .cmd-btn     -> smaller buttons (tighter padding + type), a narrower
+                       command panel so the hero rank stays clear.
+   ========================================================================== */
+@media (min-width: 821px) and (min-height: 620px) {
+  #app-shell.mode-battle .party-strip {
+    top: calc(var(--b-tab) + 46px);
+    bottom: auto;
+  }
+
+  #app-shell.mode-battle .bottom-dock > .panel:first-child {
+    width: min(470px, 44%);
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-grid {
+    grid-template-areas:
+      "attack magic catch"
+      "defend ip    flee";
+    gap: 4px;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn {
+    padding: 3px 12px 3px 24px;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn strong {
+    font-size: 11px;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn small {
+    font-size: 8px;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn .cmd-icon {
+    left: 5px;
+    width: 16px;
+    height: 16px;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn .kbd {
+    top: 3px;
+    right: 4px;
+    width: 15px;
+    height: 15px;
+    line-height: 13px;
+    font-size: 9px;
+  }
+
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="catch"],
+  #app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="flee"] {
+    padding: 3px 22px 3px 22px;
+  }
+}
+
+/* the Field-Kit chip on the command-title row (battleUI.js .cmd-kit-chip) */
+#command-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cmd-title-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-kit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 2px 7px 2px 5px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  color: #e6d4b0;
+  background: linear-gradient(180deg, #242933 0%, #161920 100%);
+  border: 1px solid #544530;
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cmd-kit-chip:hover {
+  border-color: var(--brass, #c9a25e);
+}
+
+.cmd-kit-chip .cmd-icon {
+  position: static;
+  transform: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.cmd-kit-chip .kit-key {
+  display: inline-block;
+  min-width: 13px;
+  height: 15px;
+  line-height: 13px;
+  padding: 0 2px;
+  text-align: center;
+  font-size: 9px;
+  border-radius: 3px;
+  background: #0f172a;
+  border: 1px solid var(--border-hi, #3a3a3a);
+  color: var(--muted, #94a3b8);
+}
+
+.cmd-kit-chip small {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted, #94a3b8);
+}
+

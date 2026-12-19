@@ -63,19 +63,20 @@
   // slots), and a boss takes its own spot in front of that line. D212 flattens
   // both lines into straight ranks across the frame, symmetric about x 0.
   var SLAB = { cols: 24, rows: 20, thickness: 0.2, top: 0.004, centerZ: 2 };
-  // D212 ("Straight Horizon", 2026-12-18): the lens is FRONT-ON (yaw 0), so the
-  // two lines become two straight horizontal ranks, symmetric about x 0 — no
-  // more bottom-left -> top-right diagonal. The hero rank is slightly wider than
-  // the slab's half-width budget with its feet at y 371..418 (first hero x 189,
-  // clear of the left hero-card column ending at x ~148; last at x 748, clear of
-  // the right log column at x ~760).
-  var HERO_SLOTS = [[-4.8, 4.9], [-2.6, 5.2], [-0.4, 5.5], [1.8, 5.8], [4.0, 6.1]];
-  // the foe rank: 1.3 / 0.4 steps, centred on the same x 0 axis, y 165..182 on
-  // the stage (x 408..569)
-  var ENEMY_SLOTS = [[0.4, -4.6], [1.7, -5.0], [3.0, -5.4], [4.3, -5.8], [5.6, -6.2]];
-  var BOSS_SLOT = [2.4, -4.2];
-  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS, D212)
-  var FOE_FOCUS = [3.0, -5.4];
+  // v0.8.16-alpha.001 "Stage Left" (user, 2026-12-19): the classic JRPG diagonal
+  // is back — the hero rank stands in the BOTTOM-LEFT of the stage and the foe
+  // rank in the TOP-RIGHT, mirroring the 2D fallback's own anchor (battleCanvas
+  // getUnitPosition). The D212 front-on lens (yaw 0) stays, so the ranks read as
+  // two diagonal lines. Hero feet land at stage x 100..300, y 320..412 (first
+  // hero x 100, clear of the top-left hero-card column; last at x 300, clear of
+  // the bottom-centre command dock); the unit frames now live TOP-LEFT.
+  var HERO_SLOTS = [[-7.09, 3.23], [-5.81, 4.03], [-4.67, 4.75], [-3.64, 5.39], [-2.72, 5.97]];
+  // the foe rank: mirrored diagonal in the top-right — stage x 560..824,
+  // y 152..200 (out of the way of the right-hand log column).
+  var ENEMY_SLOTS = [[2.62, -7.59], [4.53, -6.3], [6.26, -5.14], [7.83, -4.09], [9.26, -3.13]];
+  var BOSS_SLOT = [5.64, -6.51];
+  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS)
+  var FOE_FOCUS = [6.1, -5.25];
   // D145: the WebGL canvas + its ink target render at this multiple of the
   // 960 x 460 logical stage (1920 x 920) — a TRUE double-resolution render,
   // not an upscaled blit; the blit maps it onto the logical stage rect.

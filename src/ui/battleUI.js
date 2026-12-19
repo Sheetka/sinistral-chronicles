@@ -852,20 +852,28 @@
       : RPG.Engine.Party.getHeroMagicSkills(hero);
 
     if (this.menuMode === "root") {
-      this.els.commandTitle.textContent = active.name + " — Choose Command" + (isMonsterTurn ? " (Companion)" : "");
       var hasReadyIp = ipSkills.some(function (entry) { return active.ip >= entry.skill.ipCost; });
       var fleeCheck = engine.canFlee();
       var catchBtnHtml = this._buildCatchCommandButton(engine);
       // E52 (F-04): the Field-Kit command — the battle-only consumables in the Global Bag.
       var kitEntries = isMonsterTurn ? [] : engine.getFieldKitEntries(active);
       var kitUsable = kitEntries.filter(function (entry) { return entry.usable; }).length;
+      // Stage Left (v0.8.15-alpha.008): the grid is 3 x 2 only (Attack · Magic · Catch /
+      // Defend · IP · Flee). The Field-Kit leaves the grid and becomes a small chip on
+      // the command-title row; the 6 key still opens it.
+      var kitChipHtml = isMonsterTurn ? "" :
+        '<button class="cmd-kit-chip" data-cmd="item" type="button" data-tip="Field-Kit — battle items in the Global Bag (6)">' +
+          cmdIcon("item") + '<span class="kit-key">6</span><strong>Field-Kit</strong>' +
+          "<small>" + (kitEntries.length ? kitEntries.length + " · " + kitUsable + " ready" : "empty") + "</small>" +
+        "</button>";
+      this.els.commandTitle.innerHTML =
+        '<span class="cmd-title-text">' + escapeHtml(active.name + " — Choose Command" + (isMonsterTurn ? " (Companion)" : "")) + "</span>" + kitChipHtml;
       this.els.commandBody.innerHTML =
         '<div class="cmd-grid' + (catchBtnHtml ? " has-catch" : "") + '">' +
           '<button class="cmd-btn" data-cmd="attack">' + cmdIcon("attack") + '<span class="kbd">1</span><strong>Attack</strong><small>' + (isMonsterTurn ? "Physical strike" : "Physical strike (+8 IP)") + "</small></button>" +
           '<button class="cmd-btn" data-cmd="magic">' + cmdIcon("magic") + '<span class="kbd">2</span><strong>' + (isMonsterTurn ? "Moves" : "Magic") + '</strong><small>' + magicSkills.length + (isMonsterTurn ? " monster moves (MP)" : " spells (MP)") + "</small></button>" +
           (isMonsterTurn ? "" : '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip">' + cmdIcon("ip") + '<span class="kbd">3</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>") +
           '<button class="cmd-btn" data-cmd="defend">' + cmdIcon("defend") + '<span class="kbd">4</span><strong>Defend</strong><small>' + (isMonsterTurn ? "-45% dmg taken" : "-45% dmg taken, +12 IP") + "</small></button>" +
-          (isMonsterTurn ? "" : '<button class="cmd-btn is-kit-btn" data-cmd="item">' + cmdIcon("item") + '<span class="kbd">6</span><strong>Field-Kit</strong><small>' + (kitEntries.length ? kitEntries.length + " items · " + kitUsable + " ready" : "no items in bag") + "</small></button>") +
           catchBtnHtml +
           '<button class="cmd-btn is-flee-btn" data-cmd="flee"' + (fleeCheck.allowed ? "" : " disabled") + '>' + cmdIcon("flee") + '<span class="kbd">5</span><strong>FLEE</strong><small>' + (fleeCheck.allowed ? "Instantly escape back to map" : escapeHtml(fleeCheck.reason || "Cannot flee")) + "</small></button>" +
         "</div>";
@@ -875,6 +883,12 @@
           self._selectRootCommand(btn.getAttribute("data-cmd"));
         });
       });
+      var kitChip = this.els.commandTitle.querySelector(".cmd-kit-chip");
+      if (kitChip) {
+        kitChip.addEventListener("click", function () {
+          self._selectRootCommand("item");
+        });
+      }
     } else if (this.menuMode === "magic") {
       this.els.commandTitle.textContent = active.name + (isMonsterTurn ? " — Moves" : " — Magic Spells");
       var mHtml = '<div class="skill-list">';

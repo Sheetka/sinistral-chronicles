@@ -3556,10 +3556,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var off0 = offAway3(facing0), off2 = offAway3(L.facingFor({ side: "hero", slotIndex: 2 })),
       off4 = offAway3(L.facingFor({ side: "hero", slotIndex: 4 }));
     assert.ok(off0 > off2 && off2 > off4,
-      "D212: under the front-on lens the hero line fans monotonically toward the foe focus (0.65 > 0.30 > 0.09 rad off straight-away), got " +
+      "Stage Left: the diagonal hero rank fans monotonically toward the foe focus (1.00 > 0.83 > 0.67 rad off straight-away), got " +
       off0.toFixed(3) + " / " + off2.toFixed(3) + " / " + off4.toFixed(3));
-    assert.ok(off0 < 0.8,
-      "D212: no hero turns more than ~45 deg off straight-away (the rank reads as a facing line), got " + off0.toFixed(3));
+    assert.ok(off0 < 1.05,
+      "Stage Left: no hero turns more than ~60 deg off straight-away (a bottom-left rank facing a top-right foe line), got " + off0.toFixed(3));
     [0, 1, 2, 3, 4].forEach(function (si3) {
       var f3 = L.facingFor({ side: "hero", slotIndex: si3 });
       var faceDot = Math.sin(f3) * bs3.forward[0] + Math.cos(f3) * bs3.forward[2];
@@ -3668,17 +3668,18 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(rightDot > 0.14 && rightDot < 0.18, "D212: the blob shadow stays 0.16 u to screen-RIGHT under the front-on lens, got " + rightDot.toFixed(3));
     assert.ok(downDot > 0.09 && downDot < 0.13, "D212: and 0.11 u screen-DOWN, got " + downDot.toFixed(3));
 
-    // D212 — the re-flattened slot tables: under the front-on lens the two ranks
-    // read as straight rows, heroes low (big, near) and foes above them (far)
-    assert.ok(sameAx(L.FOE_FOCUS, [3, -5.4]), "D212: the foe focus is the mean of the re-flattened enemy line, got " + JSON.stringify(L.FOE_FOCUS));
-    assert.ok(sameAx(L.BOSS_SLOT, [2.4, -4.2]), "D212: the boss slot follows the re-flattened foe line, got " + JSON.stringify(L.BOSS_SLOT));
+    // Stage Left (v0.8.15-alpha.008) — the classic JRPG diagonal: the hero rank
+    // stands BOTTOM-LEFT and the foe rank TOP-RIGHT (the D212 front-on lens stays),
+    // so heroes read low/big and foes high/far on opposite corners of the stage.
+    assert.ok(sameAx(L.FOE_FOCUS, [6.1, -5.25]), "Stage Left: the foe focus is the mean of the top-right enemy line, got " + JSON.stringify(L.FOE_FOCUS));
+    assert.ok(sameAx(L.BOSS_SLOT, [5.64, -6.51]), "Stage Left: the boss slot follows the top-right foe line, got " + JSON.stringify(L.BOSS_SLOT));
     var gh0 = L.stageGeo({ side: "hero", slotIndex: 0 });
     var gh4 = L.stageGeo({ side: "hero", slotIndex: 4 });
     var ge0 = L.stageGeo({ side: "enemy", slotIndex: 0 });
     var ge4 = L.stageGeo({ side: "enemy", slotIndex: 4 });
-    assert.ok(gh0.x > 148, "D212: hero slot 0 clears the left hero-card column (ends ~x 148), got x " + gh0.x.toFixed(0));
-    assert.ok(gh4.x > gh0.x && gh4.x < 760, "D212: the hero line runs left -> right and stops short of the right-hand dock, got " + gh0.x.toFixed(0) + ".." + gh4.x.toFixed(0));
-    assert.ok(gh0.y > 320 && gh4.y < 460, "D212: hero feet sit low in the frame (y 371..418), got " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
+    assert.ok(gh0.x > 60 && gh0.x < 480, "Stage Left: hero slot 0 stands in the bottom-LEFT quadrant (x ~100), got x " + gh0.x.toFixed(0));
+    assert.ok(gh4.x > gh0.x && gh4.x < 480, "Stage Left: the hero line runs left -> right inside the left half and stops short of the command dock, got " + gh0.x.toFixed(0) + ".." + gh4.x.toFixed(0));
+    assert.ok(gh0.y > 300 && gh4.y < 460, "Stage Left: hero feet sit low in the frame (y 322..412), got " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
     var heroSteps3 = [], prevHeroY3 = gh0.y;
     for (var hi3 = 1; hi3 < 5; hi3++) {
       var hy3 = L.stageGeo({ side: "hero", slotIndex: hi3 }).y;
@@ -3686,14 +3687,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       prevHeroY3 = hy3;
     }
     assert.ok(Math.max.apply(null, heroSteps3) - Math.min.apply(null, heroSteps3) < 4,
-      "D212: the hero rank stays ONE even row under the front-on lens — the per-slot screen-y step barely varies, got " +
+      "Stage Left: the hero rank is ONE even diagonal — the per-slot screen-y step barely varies, got " +
       heroSteps3.map(function (s) { return s.toFixed(1); }).join(", "));
-    assert.ok(ge0.x > 343 && ge4.x < 674,
-      "D212: the foe line sits inside the D145 cast band (logical x 343..674), got " + ge0.x.toFixed(0) + ".." + ge4.x.toFixed(0));
+    assert.ok(ge0.x > 480 && ge4.x < 900,
+      "Stage Left: the foe line sits in the TOP-RIGHT quadrant (logical x 560..824), got " + ge0.x.toFixed(0) + ".." + ge4.x.toFixed(0));
     assert.ok(Math.max(ge0.y, ge4.y) < Math.min(gh0.y, gh4.y),
-      "D212: every foe sits ABOVE every hero on screen (the front-on depth stack), got foe y " + ge0.y.toFixed(0) + ".." + ge4.y.toFixed(0) +
+      "Stage Left: every foe sits ABOVE every hero on screen (the depth stack), got foe y " + ge0.y.toFixed(0) + ".." + ge4.y.toFixed(0) +
       " vs hero y " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
-    assert.ok(gh0.h > 1.5 * ge0.h, "D212: heroes read much bigger than foes, got " + gh0.h.toFixed(0) + " vs " + ge0.h.toFixed(0));
+    assert.ok(gh0.h > 1.5 * ge0.h, "Stage Left: heroes read much bigger than foes, got " + gh0.h.toFixed(0) + " vs " + ge0.h.toFixed(0));
 
     // D148 — the ground is ATTACHED to the bottom of the frame: at the shoulder
     // lens the old z +8 front edge crossed the stage bottom-right (x 242 ->
@@ -8369,6 +8370,44 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var old16 = P16.rehydrate({ roster: {}, activeIds: [], bestiary: "junk" });
     assert.strictEqual(Object.keys(old16.bestiary).length, 0, "E56: an old / junk save rehydrates to an empty bestiary (SAVE_SCHEMA stays 3)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E56: SAVE_SCHEMA stays 3 (the bestiary key defaults defensively)");
+  })
+
+  .then(function () {
+    // G17. v0.8.15-alpha.008 "Stage Left" (user request 2026-12-19) — the battle-frame
+    // layout pass: heroes bottom-left / foes top-right (battle3d slot tables), the unit
+    // frames top-left, a 3 x 2 command grid with smaller buttons and the Field-Kit as a
+    // chip on the command-title row. No save/data change — SAVE_SCHEMA stays 3.
+    var L17 = RPG.Render3D.Battle3D.layout;
+    var Pj17 = RPG.Render3D.Projection;
+    var H17 = L17.stageGeo({ side: "hero", slotIndex: 0 }, Pj17.CAMERAS.battleDiorama);
+    var h17b = L17.stageGeo({ side: "hero", slotIndex: 4 }, Pj17.CAMERAS.battleDiorama);
+    var e17 = L17.stageGeo({ side: "enemy", slotIndex: 0 }, Pj17.CAMERAS.battleDiorama);
+    var e17b = L17.stageGeo({ side: "enemy", slotIndex: 4 }, Pj17.CAMERAS.battleDiorama);
+    assert.ok(H17.x < 480 && h17b.x < 480, "Stage Left: the whole hero rank stands in the left half (x " + H17.x.toFixed(0) + ".." + h17b.x.toFixed(0) + ")");
+    assert.ok(H17.y > 300 && h17b.y < 460, "Stage Left: the hero rank stands low (feet y " + H17.y.toFixed(0) + ".." + h17b.y.toFixed(0) + ")");
+    assert.ok(e17.x > 480 && e17b.x > e17.x, "Stage Left: the foe rank stands in the right half (x " + e17.x.toFixed(0) + ".." + e17b.x.toFixed(0) + ")");
+    assert.ok(e17.y < H17.y && e17b.y < h17b.y, "Stage Left: the foes stand above the heroes (y " + e17.y.toFixed(0) + ".." + e17b.y.toFixed(0) + ")");
+    assert.ok(L17.HERO_SLOTS[0][0] < L17.ENEMY_SLOTS[0][0] && L17.HERO_SLOTS[4][1] > L17.ENEMY_SLOTS[4][1],
+      "Stage Left: hero slots sit left/near, enemy slots right/far");
+
+    var css17 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(css17.indexOf('"STAGE LEFT"') !== -1, "Stage Left: styles.css carries the append-only layout block");
+    var st17 = css17.slice(css17.indexOf('"STAGE LEFT"'));
+    assert.ok(/\.party-strip\s*\{\s*top:\s*calc\(var\(--b-tab\) \+ 46px\);\s*bottom:\s*auto;/.test(st17),
+      "Stage Left: the unit frames move to the TOP-LEFT (top under the turn bar, bottom auto)");
+    assert.ok(st17.indexOf('"attack magic catch"') !== -1 && st17.indexOf('"defend ip    flee"') !== -1 &&
+      st17.indexOf('"item   item  item"') === -1 && st17.indexOf("grid-area: item") === -1,
+      "Stage Left: the command grid is 3 x 2 only — no Field-Kit row");
+    assert.ok(st17.indexOf(".cmd-kit-chip") !== -1 && st17.indexOf("font-size: 8px") !== -1,
+      "Stage Left: the Field-Kit chip + smaller command-button type ship");
+    var ui17 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(ui17.indexOf("cmd-kit-chip") !== -1 && ui17.indexOf("kitChip") !== -1,
+      "Stage Left: battleUI builds the Field-Kit chip on the command title row");
+    assert.ok(ui17.indexOf('data-cmd="item"') !== -1 && ui17.indexOf("Field-Kit</strong>") !== -1,
+      "Stage Left: the Field-Kit chip still carries the item command + label");
+    assert.ok(ui17.indexOf('self._selectRootCommand("item")') !== -1,
+      "Stage Left: the chip click opens the Field-Kit submenu");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "Stage Left: SAVE_SCHEMA stays 3 (layout only)");
   })
 
 
