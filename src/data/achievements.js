@@ -325,6 +325,24 @@
       statKey: "idlePayouts",
       target: 1,
       label: "Verified idle payouts"
+    },
+    {
+      id: "zealot_mark",
+      name: "Zealot's Mark",
+      description: "Reach Tier 3 in any faction conviction.",
+      glyph: "⚔",
+      statKey: "factionTierMax",
+      target: 3,
+      label: "Max faction tier"
+    },
+    {
+      id: "equilibrium",
+      name: "Equilibrium",
+      description: "All four faction conviction meters at the same tier.",
+      glyph: "⚖",
+      statKey: "factionTiersEqual",
+      target: 1,
+      label: "Faction tiers"
     }
   ];
 

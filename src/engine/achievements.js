@@ -192,6 +192,27 @@
       case "phenomenonFloor": return phenomenonOf(meta).bestFloor;
       case "phenomenonBlue": return Object.keys(phenomenonOf(meta).blueFound).length;
       case "phenomenonBest": return phenomenonOf(meta).bestScore;
+      case "factionTierMax": {
+        var metaFaction = (meta && meta.factionWeight && meta.factionWeight.faction) || {};
+        var maxTier = 0;
+        RPG.Engine.FactionWeight.FACTIONS.forEach(function (id) {
+          var tier = RPG.Engine.FactionWeight.getTier(metaFaction[id] || 0);
+          var tierNum = (tier === "Tier0") ? 0 : (tier === "Tier1") ? 1 : (tier === "Tier2") ? 2 : 3;
+          if (tierNum > maxTier) maxTier = tierNum;
+        });
+        return maxTier;
+      }
+      case "factionTiersEqual": {
+        var metaFaction = (meta && meta.factionWeight && meta.factionWeight.faction) || {};
+        var tiers = RPG.Engine.FactionWeight.FACTIONS.map(function (id) {
+          return RPG.Engine.FactionWeight.getTier(metaFaction[id] || 0);
+        });
+        var first = tiers[0];
+        var allEqual = tiers.every(function (t) { return t === first; });
+        if (!allEqual) return 0;
+        var tierNum = (first === "Tier0") ? 0 : (first === "Tier1") ? 1 : (first === "Tier2") ? 2 : 3;
+        return (tierNum > 0) ? 1 : 0;
+      }
       default: return 0;
     }
   }

@@ -6,9 +6,9 @@
     minor: 8,
     patch: 15,
     stage: "alpha",
-    build: "002",
-    codename: "Ideological Weight Patch #2",
-    tag: "v0.8.15-alpha.002",
-    label: "v0.8.15-alpha.002 (Alpha)"
+    build: "003",
+    codename: "Conviction Ladders",
+    tag: "v0.8.15-alpha.003",
+    label: "v0.8.15-alpha.003 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
