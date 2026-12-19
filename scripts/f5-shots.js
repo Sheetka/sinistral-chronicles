@@ -58,7 +58,12 @@ var STATES = [
   ["encounters", 1280, 860, 4500],
   // the leader standing on his own tile in the 3D world (v0.8.24-alpha.001 "True Footing") — a
   // big frame so the tiles + the hero's feet read clearly
-  ["footing", 1400, 900, 4500]
+  ["footing", 1400, 900, 4500],
+  // E72 batch 2 "Diegetic Motion" framing & drift (v0.8.25-alpha.001, D264 ✅): the spawn view
+  // north (the ridge band + dead pines, the Elcid tower anchor, the door cap + shoulders, the
+  // streak drift) · the south T signpost (14, 20) from the road tile below it
+  ["diegetic", 960, 460, 4500],
+  ["signpost", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -123,6 +128,14 @@ var DRIVER = [
   "      }",
   "      else if (s === \"footing\") {",
   "        app.world._initPartyChain(14, 17, \"down\");   // a dirt-road tile on the south land, open ground",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"diegetic\") {",
+  "        app.world._initPartyChain(13, 8, \"up\");     // the spawn, facing the Elcid gate + the north ridge (E72 b2)",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"signpost\") {",
+  "        app.world._initPartyChain(14, 19, \"up\");    // the road tile below the south T signpost (14, 20)",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
   "      }",
   "      else if (s === \"run\") {",

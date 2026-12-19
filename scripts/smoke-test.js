@@ -9478,11 +9478,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "**8** (`RIDGE.pines`)"].forEach(function (t) {
       assert.ok(abb26.indexOf(t) !== -1, "G26: ASSET_BIBLE §14.15 must carry " + t);
     });
-    // nothing wired: worldMotion carries none of the batch-2 code; the schema is untouched
+    // E72 batch 2 was wired in v0.8.25-alpha.001 after the user signed D264 off (2026-12-19):
+    // the constants + transforms now live in worldMotion.js (block G31 proves them); the
+    // fog-tint alternative (FOG_DRIFT) was NOT taken — the streak overlay ships instead
     var wm26 = fs.readFileSync(path.join(rootDir, "src", "render3d", "worldMotion.js"), "utf8");
-    ["SIGNPOSTS", "applyRidge", "drawPines", "drawDrift", "FOG_DRIFT", "RIDGE."].forEach(function (t) {
-      assert.ok(wm26.indexOf(t) === -1, "G26: " + t + " must NOT be in worldMotion.js yet (nothing wired)");
+    ["RIDGE", "CAPS", "SIGNPOSTS", "ANCHORS", "DRIFT", "applyRidge", "applyCaps", "applyAnchors", "dress", "pineModels"].forEach(function (t) {
+      assert.ok(wm26.indexOf(t) !== -1, "G26/D264: " + t + " is in worldMotion.js (batch 2 wired)");
     });
+    assert.ok(wm26.indexOf("FOG_DRIFT") === -1, "G26/D264: the fog-tint alternative (FOG_DRIFT) was not taken");
     assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e72-diegetic-motion-sample.html") !== -1,
       "G26: validate-art.js must cover the e72 sheet");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G26: SAVE_SCHEMA stays 4 (E72 batch 2 is docs/tooling only)");
@@ -9852,6 +9855,124 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(Math.abs(tile30.x - hero30.x) < 1e-9 && Math.abs(tile30.z - hero30.z) < 1e-9,
       "G30: sceneWorld's tile at (13, 8) is centred exactly under the hero (" + tile30.x + ", " + tile30.z + ")");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G30: SAVE_SCHEMA stays 4 (renderer fix only)");
+  })
+
+  .then(function () {
+    // G31. E72 "Diegetic Motion" batch 2 — framing & drift WIRED (D236 · D264 ✅ signed
+    // off 2026-12-19, v0.8.25-alpha.001). The four signed-off families: the silhouette
+    // ridge band + 8 dead pines, the road caps + 67 worn shoulders + 2 signposts, the
+    // Elcid tower + Whispering Woods arch skyline anchors, and the streak drift overlay.
+    var sb31 = createSandbox();
+    ["src/version.js", "src/data/worldMaps.js", "src/render3d/palette.js", "src/render3d/projection.js",
+      "src/render3d/sceneWorld.js", "src/render3d/waterMesh.js", "src/render3d/worldMotion.js",
+      "src/render3d/world3d.js"].forEach(function (f) { loadScript(sb31, f); });
+    var WM31 = sb31.RPG.Render3D.WorldMotion, SW31 = sb31.RPG.Render3D.SceneWorld;
+    var W31 = sb31.RPG.Render3D.World3D, Pal31 = sb31.RPG.Render3D.Palette;
+    var MAP31 = sb31.RPG.Data.OVERWORLD_MAP, C31 = Pal31.COLORS;
+    // the signed-off knobs
+    assert.strictEqual(JSON.stringify(WM31.RIDGE),
+      JSON.stringify({ depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 }),
+      "G31/D264: RIDGE carries the signed numbers");
+    assert.ok(WM31.CAPS.mix === 0.5 && WM31.CAPS.shoulder === 0.30, "G31/D264: CAPS = mix 0.5 · shoulder 0.30");
+    assert.strictEqual(JSON.stringify(WM31.SIGNPOSTS), JSON.stringify([[29, 10], [14, 20]]),
+      "G31/D264: SIGNPOSTS = the east elbow (29, 10) + the south T (14, 20)");
+    assert.ok(WM31.ANCHORS.tower.w === 0.62 && WM31.ANCHORS.tower.h === 3.5 && WM31.ANCHORS.tower.back === 0.85 &&
+      WM31.ANCHORS.tower.color === "night", "G31/D264: the Elcid tower anchor (0.62 x 3.5 u, 0.85 u back, night)");
+    assert.ok(WM31.ANCHORS.arch.w === 0.34 && WM31.ANCHORS.arch.h === 2.6 && WM31.ANCHORS.arch.gap === 1.22 &&
+      WM31.ANCHORS.arch.back === 0.35 && WM31.ANCHORS.arch.color === "hazeDeep" &&
+      WM31.ANCHORS.arch.crown.w === 0.95 && WM31.ANCHORS.arch.crown.h === 0.5,
+      "G31/D264: the Woods arch anchor (2 posts 0.34 x 2.6 u at +-1.22 u + a 0.95 x 0.5 crown)");
+    assert.ok(WM31.DRIFT.count === 26 && WM31.DRIFT.len === 46 && Math.abs(WM31.DRIFT.slant - 0.30) < 1e-9 &&
+      WM31.DRIFT.alpha === 0.12 && WM31.DRIFT.period === 9 && WM31.DRIFT.rgb === "200, 214, 224",
+      "G31/D264: DRIFT = 26 dashes, 46 px, alpha 0.12, 9 s loop");
+    // the grid read off the real 36 x 28 map (the same numbers G26 asserts on the sheet)
+    var rim31 = WM31.rimColumns(MAP31);
+    assert.strictEqual(rim31.length, 24, "G31: 24 north-rim columns");
+    var by31 = { "^": 0, ".": 0, "s": 0 };
+    rim31.forEach(function (r) { by31[r.glyph] = (by31[r.glyph] || 0) + 1; });
+    assert.ok(by31["^"] === 16 && by31["s"] === 2 && by31["."] === 6, "G31: 16 mountain · 2 highland · 6 plain rim columns");
+    assert.strictEqual(WM31.roadTiles(MAP31).length, 42, "G31/E74: 42 road tiles");
+    assert.strictEqual(WM31.roadCaps(MAP31).length, 5, "G31/E74: 5 road caps (the north-bridge pair went with row 5)");
+    assert.strictEqual(WM31.roadShoulders(MAP31).length, 67, "G31: 67 worn shoulder tiles");
+    var pines31 = WM31.pineModels(MAP31);
+    assert.strictEqual(pines31.length, 8, "G31: 8 dead-pine models (RIDGE.pines)");
+    assert.ok(pines31.every(function (p) { return p.h >= 16 && p.h < 34 && Math.abs(p.w - p.h * 0.36) < 1e-9; }),
+      "G31: every pine is 16-34 px tall, 0.36 wide");
+    assert.strictEqual(JSON.stringify(WM31.pineModels(MAP31)), JSON.stringify(pines31),
+      "G31: the pine layout is deterministic (hash)");
+    // the scene transform is OPT-IN: the clean desc (the style sheets, the A/B) is untouched
+    var clean31 = SW31.build(MAP31, { bridges: true, steps: true });
+    assert.strictEqual(clean31.tiles.length, MAP31.cols * MAP31.rows, "G31: without `diegetic` the desc is the clean 36 x 28 grid");
+    assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
+    var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
+    assert.ok(d31.diegetic && d31.diegetic.ridge === 48 && d31.diegetic.caps === 5 &&
+      d31.diegetic.shoulders === 67 && d31.diegetic.anchors === 4,
+      "G31: dress() reports 48 ridge columns · 5 caps · 67 shoulders · 4 anchor props, got " + JSON.stringify(d31.diegetic));
+    assert.strictEqual(d31.tiles.length, clean31.tiles.length + 48, "G31: 48 ridge ground columns added (24 x depth 2)");
+    var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
+    assert.ok(ridge31.length === 48 && ridge31.every(function (t) { return t.glyph === "^" && t.height > 0.28 && t.height < 1.42; }),
+      "G31: 48 ridge tiles, kind `ridge`, 0.28-1.42 u tall behind the north rim (mountain 1.30 · highland 1.10 · plain 0.82, minus the 0.42 step)");
+    // the height steps off the rim tile's own kind: a mountain rim column's near tile ~1.30, its far tile ~0.88
+    var mRim31 = rim31.filter(function (r) { return r.glyph === "^"; })[0];
+    var mNear31 = ridge31.filter(function (t) { return t.tx === mRim31.tx && t.ty === mRim31.ty - 1; })[0];
+    var mFar31 = ridge31.filter(function (t) { return t.tx === mRim31.tx && t.ty === mRim31.ty - 2; })[0];
+    assert.ok(mNear31 && Math.abs(mNear31.height - 1.30) <= 0.12 && mFar31 && Math.abs(mFar31.height - 0.88) <= 0.12,
+      "G31: a mountain rim column carries a ~1.30 u near column and a ~0.88 u far column");
+    var near31 = ridge31.filter(function (t) { return t.color === Pal31.mix(C31.mountain, C31.night, 0.40); });
+    var far31 = ridge31.filter(function (t) { return t.color === Pal31.mix(C31.mountain, C31.night, 0.68); });
+    assert.ok(near31.length === 24 && far31.length === 24, "G31: the near band is 40 % toward night, the far band 68 % (24 + 24)");
+    // the caps + shoulders recolour existing tiles only (no new mesh, position kept)
+    function cell31(desc, tx, ty) {
+      return desc.tiles.filter(function (t) { return t.kind !== "ridge" && t.tx === tx && t.ty === ty; })[0];
+    }
+    assert.strictEqual(cell31(d31, 13, 8).color, Pal31.mix(C31.road, C31.meadow, 0.5),
+      "G31: the Elcid door cap blends 50 % road -> meadow");
+    assert.strictEqual(cell31(d31, 28, 10).color, Pal31.mix(C31.road, C31.bridge, 0.5),
+      "G31: the east causeway elbow cap blends 50 % road -> bridge");
+    var sh31 = WM31.roadShoulders(MAP31)[0];
+    var shClean31 = cell31(clean31, sh31[0], sh31[1]);
+    assert.strictEqual(cell31(d31, sh31[0], sh31[1]).color, Pal31.mix(shClean31.color, C31.road, 0.30),
+      "G31: a worn shoulder blends 30 % toward road");
+    assert.strictEqual(cell31(d31, sh31[0], sh31[1]).x, shClean31.x, "G31: a shoulder keeps its tile position (colour only)");
+    // the anchor props — the Elcid tower + the Woods arch behind the two gate meshes
+    assert.strictEqual(d31.props.length, clean31.props.length + 4, "G31: 4 anchor props added (1 tower + 2 posts + 1 crown)");
+    var gv31 = d31.props.filter(function (p) { return p.kind === "gate" && p.glyph === "V"; })[0];
+    var gc31 = d31.props.filter(function (p) { return p.kind === "gate" && p.glyph === "G"; })[0];
+    var tower31 = d31.props.filter(function (p) { return p.kind === "tuft" && p.color === "night" && p.height === 3.5; })[0];
+    assert.ok(tower31 && Math.abs(tower31.z - (gv31.z - 0.85)) < 1e-9 && tower31.size === 0.62,
+      "G31: the tower stands 0.85 u behind the Elcid gate");
+    var arch31 = d31.props.filter(function (p) { return p.kind === "tuft" && p.color === "hazeDeep"; });
+    assert.strictEqual(arch31.length, 3, "G31: the Woods arch = 2 posts + 1 crown");
+    var crown31 = arch31.filter(function (p) { return p.height === 0.5; })[0];
+    var posts31 = arch31.filter(function (p) { return p.height === 2.6; });
+    assert.ok(crown31 && posts31.length === 2 && Math.abs(crown31.y - (gc31.y + 2.6)) < 1e-9 &&
+      Math.abs(Math.abs(posts31[0].x - gc31.x) - 1.22) < 1e-9 && Math.abs(posts31[1].x - gc31.x - 1.22) < 1e-9,
+      "G31: the arch posts sit at +-1.22 u behind the Woods gate and the crown rides the post tops");
+    // the camera clamp reads the clean land bounds (the ridge band is scenery past the shore)
+    assert.strictEqual(JSON.stringify(W31.landBounds(d31)), JSON.stringify(W31.landBounds(clean31)),
+      "G31: landBounds ignores the ridge band (the E79 clamp is unchanged)");
+    // the instances are untouched by the overworld-only transforms
+    var in31 = SW31.build(sb31.RPG.Data.INSTANCES.instance_elcid, { diegetic: true });
+    assert.strictEqual(in31.diegetic, undefined, "G31: an instance build skips dress() (overworld only)");
+    // the wiring: sceneWorld + renderer source
+    var sw31src = fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8");
+    assert.ok(sw31src.indexOf("if (o.diegetic && areaType === \"overworld\" && WM && typeof WM.dress === \"function\")") !== -1 &&
+      sw31src.indexOf("desc.diegetic = WM.dress(desc, map);") !== -1,
+      "G31: sceneWorld.build calls WorldMotion.dress when `diegetic`");
+    var w3r31 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3r31.indexOf("diegetic: true") !== -1, "G31: the world renderer builds the overworld with `diegetic: true`");
+    assert.ok(w3r31.indexOf("World3DRenderer.prototype._drawMotionFraming = function") !== -1 &&
+      w3r31.indexOf("World3DRenderer.prototype._drawDrift = function") !== -1,
+      "G31: the 2D pass carries the framing + drift overlays");
+    var iF31 = w3r31.indexOf("this._drawMotionFraming(ctx, world, ts);");
+    assert.ok(iF31 !== -1 && iF31 > w3r31.indexOf("this._drawGateIcons(ctx, wlabels, this.time);") &&
+      w3r31.indexOf("this._drawDrift(ctx, this.time);") > w3r31.indexOf("this._drawWeatherAndAtmosphere(ctx, world);"),
+      "G31: the pines + signposts draw after the gate icons, the drift after the weather pass");
+    assert.ok(w3r31.indexOf("fetch(") === -1 && w3r31.indexOf("TextureLoader") === -1,
+      "G31: the overlays add no fetch / texture loader");
+    var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 84, "G31: no new script tag — ?v= stays 84");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G31: SAVE_SCHEMA stays 4 (presentation only)");
   })
 
   .then(function () {

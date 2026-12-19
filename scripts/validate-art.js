@@ -1295,11 +1295,14 @@ ok(abb72.indexOf("14.15 Diegetic Motion — batch 2") >= 0, "e72 page: docs/ASSE
   "RIDGE { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22 }", "FOG_DRIFT"].forEach(function (t) {
   ok(abb72.indexOf(t) >= 0, "e72 page: ASSET_BIBLE §14.15 must carry " + t);
 });
-// nothing wired: the shipped motion module carries none of the batch-2 code
+// E72 batch 2 was wired in v0.8.25-alpha.001 after D264 was signed off (2026-12-19):
+// the constants + transforms now live in worldMotion.js (smoke block G31 proves them);
+// the fog-tint alternative (FOG_DRIFT) was NOT taken — the streak overlay ships instead
 var wm72 = fs.readFileSync(path.join(ROOT, "src", "render3d", "worldMotion.js"), "utf8");
-["SIGNPOSTS", "applyRidge", "drawPines", "drawDrift", "FOG_DRIFT", "RIDGE."].forEach(function (t) {
-  ok(wm72.indexOf(t) === -1, "e72 page: " + t + " must NOT be in worldMotion.js yet (nothing wired)");
+["RIDGE", "CAPS", "SIGNPOSTS", "ANCHORS", "DRIFT", "applyRidge", "applyCaps", "applyAnchors", "dress", "pineModels"].forEach(function (t) {
+  ok(wm72.indexOf(t) !== -1, "e72 page: " + t + " is in worldMotion.js (batch 2 wired)");
 });
+ok(wm72.indexOf("FOG_DRIFT") === -1, "e72 page: the fog-tint alternative (FOG_DRIFT) was not taken");
 var e72Inline = e72pg.match(/<script>([\s\S]*?)<\/script>/);
 ok(!!e72Inline, "e72 page: inline script not found");
 if (e72Inline) {

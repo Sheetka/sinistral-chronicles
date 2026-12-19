@@ -498,7 +498,9 @@
     var Pj = RPG.Render3D.Projection, W3 = RPG.Render3D.World3D;
     var SW = RPG.Render3D.SceneWorld, self = this;
     var m = world.currentMap;
-    var desc = SW.build(m, { areaType: world.areaType, openedChests: openedChestsFor(world), bridges: WORLD_POLISH, steps: this._dev.steps !== false });
+    // E72 batch 2 (D264 ✅, 2026-12-19): `diegetic: true` dresses the overworld desc —
+    // the silhouette ridge band, the road caps + worn shoulders, the skyline anchors
+    var desc = SW.build(m, { areaType: world.areaType, openedChests: openedChestsFor(world), bridges: WORLD_POLISH, steps: this._dev.steps !== false, diegetic: true });
     var gen = ++this._gen;
     this._pendingKey = key;
     var preset = W3.lens();                              // D253: pitch 40 · distance 32 · yaw 0
@@ -1154,6 +1156,79 @@
     return drew;
   };
 
+  // --- E72 batch 2 (D264 ✅, signed off 2026-12-19): the 2D framing + drift -----
+  // The dead-pine silhouettes on the near ridge column, the two roadside
+  // signposts and the streak drift — drawn on the 2D pass beside the name plates
+  // (D218 — never fogged, zero WebGL cost, no PNG; the ridge band itself + the
+  // caps + the anchors are scene data, dressed by worldMotion.dress).
+  World3DRenderer.prototype._drawMotionFraming = function (ctx, world, ts) {
+    if (!this._map || !this._camPreset) return;
+    var R3 = RPG.Render3D, Pj = R3.Projection, Pal = R3.Palette, WM = R3.WorldMotion;
+    if (!Pj || !Pal || !WM || typeof WM.pineModels !== "function") return;
+    var preset = this._camPreset;
+    var pines = WM.pineModels(this._map);
+    ctx.save();
+    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";     // Palette.INK — the silhouette tone
+    for (var i = 0; i < pines.length; i++) {
+      var m = pines[i];
+      var p = Pj.project([m.x, m.base, m.z], preset, Pj.STAGE);
+      var hgt = m.h, wdt = m.w;
+      ctx.fillRect(Math.round(p.x - 1), Math.round(p.y - hgt * 0.34), 2, Math.round(hgt * 0.6));
+      [0.42, 0.95].forEach(function (k) {
+        ctx.beginPath();
+        ctx.moveTo(p.x + m.lean * k, p.y - hgt * k);
+        ctx.lineTo(p.x - wdt * (1 - k * 0.35), p.y - hgt * (k - 0.42));
+        ctx.lineTo(p.x + wdt * (1 - k * 0.35), p.y - hgt * (k - 0.42));
+        ctx.closePath();
+        ctx.fill();
+      });
+    }
+    // the two roadside signposts — a dark post + an ochre board with a 2 px ink arrow
+    var C = Pal.COLORS, cols = this._map.cols, rows = this._map.rows;
+    for (var s = 0; s < WM.SIGNPOSTS.length; s++) {
+      var sp = WM.SIGNPOSTS[s];
+      var c = Pj.tileCenter(sp[0], sp[1], cols, rows);
+      var q = Pj.project([c[0], 0.78, c[2]], preset, Pj.STAGE);
+      var x = Math.round(q.x), y = Math.round(q.y);
+      ctx.fillStyle = C.grip;                     // #4a3423 — the post
+      ctx.fillRect(x - 1, y - 6, 3, 18);
+      ctx.fillStyle = C.ochre;                    // #8a6a3c — the board
+      ctx.fillRect(x - 8, y - 12, 17, 8);
+      ctx.strokeStyle = Pal.INK;                  // D122 — 1 px ink
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 7.5, y - 11.5, 16, 7);
+      ctx.fillStyle = Pal.INK;
+      ctx.fillRect(x - 4, y - 9, 8, 2);
+    }
+    ctx.restore();
+  };
+
+  // the streak drift — DRIFT.count pale dashes scrolling on a DRIFT.period loop,
+  // drawn ON the 2D pass over the live frame (no WebGL cost, never fogged — D218)
+  World3DRenderer.prototype._drawDrift = function (ctx, time) {
+    var R3 = RPG.Render3D, WM = R3.WorldMotion;
+    if (!WM || !WM.DRIFT || typeof WM.hash !== "function") return;
+    var D = WM.DRIFT, W = this.width || 960, H = this.height || 460;
+    var tt = typeof time === "number" ? time : 0;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (var i = 0; i < D.count; i++) {
+      var hx = WM.hash(i, 1, 7), hy = WM.hash(i, 2, 11);
+      var u = (hx + tt / D.period) % 1;
+      var x = u * (W + D.travel) - D.travel * 0.5;
+      var y = hy * (H + 70) - 35 + x * D.slant;
+      var a = D.alpha * Math.sin(Math.PI * u);
+      if (a <= 0.01) continue;
+      ctx.strokeStyle = "rgba(" + D.rgb + ", " + a.toFixed(3) + ")";
+      ctx.lineWidth = D.width;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + D.len, y + D.len * D.slant);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
   // --- the 2D name tags that stay over the 3D actors ------------------------
   // (the NPC plaque and the boss banner, worldCanvas.js:2021 / 2098: the 3D
   //  pass draws the bodies, these two overlays still ride the patched lens)
@@ -1248,10 +1323,14 @@
       this._drawNamePlate(ctx, wlabels);
       // D218: the landmark PNG floats as a small icon ABOVE the plate
       this._drawGateIcons(ctx, wlabels, this.time);
+      // E72 batch 2 (D264 ✅): the dead pines + the two signposts
+      this._drawMotionFraming(ctx, world, ts);
     }
     this._drawActorTags(ctx, world, ts);
     this._drawToasts(ctx, world, ts);
     this._drawWeatherAndAtmosphere(ctx, world);
+    // E72 batch 2 (D264 ✅): the streak drift, over the frame, under any dialog
+    if (world.areaType === "overworld") this._drawDrift(ctx, this.time);
     if (world.activeDialog) this._drawDialogBox(ctx, world.activeDialog);
     if (this.renderMode === "debug") this._drawDebugHud(ctx, world);
     if (transitionProgress > 0) this._drawBattleTransition(ctx, transitionProgress);

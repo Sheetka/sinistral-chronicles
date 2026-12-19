@@ -507,7 +507,7 @@
       tx: htx, ty: hty, x: worldX(htx, cols), y: heightAtTile(htx, hty), z: worldZ(hty, rows)
     };
 
-    return {
+    var desc = {
       id: map.id || "", name: map.name || "",
       areaType: areaType, theme: theme,
       cols: cols, rows: rows, tile: TILE, tilePx: tilePx,
@@ -522,6 +522,16 @@
       labels: labels,
       hero: hero
     };
+    // E72 batch 2 (D264 ✅ signed off 2026-12-19): the framing transforms — the
+    // silhouette ridge band behind the north rim, the road caps + worn shoulders
+    // and the two skyline anchor props. The numbers live in worldMotion.js;
+    // opt-in with `diegetic: true` (the shipped world renderer passes it), so the
+    // style sheets and the clean A/B still describe the bare map.
+    var WM = RPG.Render3D.WorldMotion;
+    if (o.diegetic && areaType === "overworld" && WM && typeof WM.dress === "function") {
+      desc.diegetic = WM.dress(desc, map);
+    }
+    return desc;
   }
 
   // the gates + rift anchors on their own (layer B's label plates / portal hit

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 24,
+    patch: 25,
     stage: "alpha",
     build: "001",
-    codename: "True Footing",
-    tag: "v0.8.24-alpha.001",
-    label: "v0.8.24-alpha.001 (Alpha)"
+    codename: "Ridgeline",
+    tag: "v0.8.25-alpha.001",
+    label: "v0.8.25-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

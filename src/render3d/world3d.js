@@ -232,7 +232,7 @@
     var Pj = RPG.Render3D.Projection;
     var minTx = 1e9, maxTx = -1e9, minTy = 1e9, maxTy = -1e9;
     ((desc && desc.tiles) || []).forEach(function (t) {
-      if (t.kind === "water") return;
+      if (t.kind === "water" || t.kind === "ridge") return;   // E72 b2: the ridge band is scenery past the shore
       if (t.tx < minTx) minTx = t.tx;
       if (t.tx > maxTx) maxTx = t.tx;
       if (t.ty < minTy) minTy = t.ty;

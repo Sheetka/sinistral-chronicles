@@ -256,6 +256,183 @@
     return out;
   }
 
+  // =========================================================================
+  // E72 batch 2 — FRAMING & DRIFT (D236 · D264 ✅ signed off 2026-12-19)
+  // The four signed-off families, all code-built under the D220 budget (no micro
+  // art files, no new light, no shadow caster, no PNG):
+  //   6. the silhouette ridge band + dead pines   7. the road caps + shoulders
+  //   8. the two roadside signposts               9. the skyline anchors
+  //  10. the streak drift (drawn on the 2D pass)
+  // sceneWorld.build calls dress() when `diegetic: true` (the shipped world
+  // renderer passes it; the style sheets keep the clean desc); the renderer's 2D
+  // pass projects pineModels() + SIGNPOSTS and draws DRIFT.
+  // =========================================================================
+  var RIDGE = Object.freeze({ depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 });
+  var CAPS = Object.freeze({ mix: 0.5, shoulder: 0.30 });
+  var SIGNPOSTS = Object.freeze([Object.freeze([29, 10]), Object.freeze([14, 20])]);
+  var ANCHORS = Object.freeze({
+    tower: Object.freeze({ w: 0.62, h: 3.5, back: 0.85, color: "night" }),
+    arch: Object.freeze({ w: 0.34, h: 2.6, gap: 1.22, back: 0.35, color: "hazeDeep", crown: Object.freeze({ w: 0.95, h: 0.5 }) })
+  });
+  var DRIFT = Object.freeze({ count: 26, len: 46, slant: 0.30, width: 1.4, alpha: 0.12, travel: 140, period: 9, rgb: "200, 214, 224" });
+  var N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+  function glyphAt(map, tx, ty) {
+    if (!map || !map.grid) return "~";
+    if (ty < 0 || ty >= map.rows || tx < 0 || tx >= map.cols) return "~";
+    return String(map.grid[ty]).charAt(tx);
+  }
+  // every column's FIRST land row — the north rim. Columns whose rim sits within
+  // RIDGE.rimRow rows of the edge carry the silhouette band behind them.
+  function rimColumns(map) {
+    var out = [];
+    if (!map || !map.grid) return out;
+    for (var tx = 0; tx < map.cols; tx++) {
+      for (var ty = 0; ty < map.rows; ty++) {
+        var g = glyphAt(map, tx, ty);
+        if (g === "~") continue;
+        if (ty <= RIDGE.rimRow) out.push({ tx: tx, ty: ty, glyph: g });
+        break;
+      }
+    }
+    return out;
+  }
+  function roadTiles(map) {
+    var out = [];
+    if (!map || !map.grid) return out;
+    for (var ty = 0; ty < map.rows; ty++) for (var tx = 0; tx < map.cols; tx++) {
+      if (glyphAt(map, tx, ty) === "d") out.push([tx, ty]);
+    }
+    return out;
+  }
+  function roadNeighbours(map, tx, ty) {
+    var n = 0;
+    for (var i = 0; i < N4.length; i++) {
+      if (glyphAt(map, tx + N4[i][0], ty + N4[i][1]) === "d") n++;
+    }
+    return n;
+  }
+  // the interface caps — road tiles that meet a bridge `=` or a gate V / G / D
+  function roadCaps(map) {
+    return roadTiles(map).filter(function (t) {
+      for (var i = 0; i < N4.length; i++) {
+        var g = glyphAt(map, t[0] + N4[i][0], t[1] + N4[i][1]);
+        if (g === "=" || g === "V" || g === "G" || g === "D") return true;
+      }
+      return false;
+    });
+  }
+  // the worn shoulders — ground tiles (not road / water / mountain / bridge /
+  // gate) that touch a road tile
+  function roadShoulders(map) {
+    var out = [];
+    if (!map || !map.grid) return out;
+    for (var ty = 0; ty < map.rows; ty++) for (var tx = 0; tx < map.cols; tx++) {
+      var g = glyphAt(map, tx, ty);
+      if ("d~^=VGD".indexOf(g) >= 0) continue;
+      for (var i = 0; i < N4.length; i++) {
+        if (glyphAt(map, tx + N4[i][0], ty + N4[i][1]) === "d") { out.push([tx, ty, g]); break; }
+      }
+    }
+    return out;
+  }
+
+  // the ridge band: extra dark ground columns BEHIND the north rim (outside the
+  // playable grid — presentation only, no glyph or flood fill moves)
+  function applyRidge(desc, map) {
+    var R3 = RPG.Render3D, Pal = R3.Palette, SW = R3.SceneWorld;
+    if (!desc || !map || !Pal || !SW || typeof Pal.mix !== "function") return 0;
+    var C = Pal.COLORS, rim = rimColumns(map), add = [];
+    rim.forEach(function (r) {
+      var base = r.glyph === "^" ? 1.30 : r.glyph === "s" ? 1.10 : 0.82;
+      for (var k = 1; k <= RIDGE.depth; k++) {
+        var h = base - (k - 1) * RIDGE.step + (hash(r.tx, k, 31) - 0.5) * RIDGE.lift;
+        add.push({
+          tx: r.tx, ty: r.ty - k, glyph: "^", kind: "ridge",
+          x: SW.worldX(r.tx, desc.cols), z: SW.worldZ(r.ty - k, desc.rows),
+          height: Math.round(h * 100) / 100,
+          color: Pal.mix(C.mountain, C.night, k === 1 ? RIDGE.near : RIDGE.far)
+        });
+      }
+    });
+    add.forEach(function (t) { desc.tiles.push(t); });
+    return add.length;
+  }
+  // the road caps + worn shoulders — recoloured ground tiles (baked vertex tones,
+  // no mesh): the cap blends toward the neighbour it meets (the bridge, or the
+  // village door's own turf), the shoulder toward the road
+  function applyCaps(desc, map) {
+    var R3 = RPG.Render3D, Pal = R3.Palette;
+    if (!desc || !map || !Pal || typeof Pal.mix !== "function") return { caps: 0, shoulders: 0 };
+    var C = Pal.COLORS, cells = tileIndex(desc), caps = roadCaps(map), sh = roadShoulders(map);
+    caps.forEach(function (c) {
+      var t = cells[c[0] + "," + c[1]];
+      if (!t) return;
+      var toward = C.bridge;                       // a dirt cap meeting stone by default
+      for (var i = 0; i < N4.length; i++) {
+        var g = glyphAt(map, c[0] + N4[i][0], c[1] + N4[i][1]);
+        if ("VGD".indexOf(g) >= 0) { toward = C.meadow; break; }   // the village door: the gate tile's own turf
+        if (g === "=") toward = C.bridge;
+      }
+      t.color = Pal.mix(C.road, toward, CAPS.mix);
+    });
+    sh.forEach(function (s) {
+      var t = cells[s[0] + "," + s[1]];
+      if (!t) return;
+      t.color = Pal.mix(t.color, C.road, CAPS.shoulder);
+    });
+    return { caps: caps.length, shoulders: sh.length };
+  }
+  // the skyline anchors — placeholder boxes behind the two gate meshes (the real
+  // silhouettes are a Blender mesh later, D140 — box stand-ins as signed on D264)
+  function applyAnchors(desc) {
+    var add = [], gates = (desc.props || []).filter(function (p) { return p.kind === "gate"; });
+    gates.forEach(function (g) {
+      if (g.glyph === "V") {
+        add.push({ kind: "tuft", x: g.x, y: g.y, z: g.z - ANCHORS.tower.back,
+          size: ANCHORS.tower.w, height: ANCHORS.tower.h, color: ANCHORS.tower.color });
+      } else if (g.glyph === "G") {
+        var A = ANCHORS.arch;
+        [-A.gap, A.gap].forEach(function (dx) {
+          add.push({ kind: "tuft", x: g.x + dx, y: g.y, z: g.z - A.back,
+            size: A.w, height: A.h, color: A.color });
+        });
+        add.push({ kind: "tuft", x: g.x, y: g.y + A.h, z: g.z - A.back,
+          size: A.crown.w, height: A.crown.h, color: A.color });
+      }
+    });
+    add.forEach(function (p) { desc.props.push(p); });
+    return add.length;
+  }
+  // one call from sceneWorld.build (o.diegetic): the overworld's framing transforms
+  function dress(desc, map) {
+    if (!desc || desc.areaType !== "overworld") return null;
+    var info = { ridge: applyRidge(desc, map), caps: 0, shoulders: 0, anchors: applyAnchors(desc) };
+    var c = applyCaps(desc, map);
+    info.caps = c.caps; info.shoulders = c.shoulders;
+    return info;
+  }
+  // the dead-pine silhouettes: one per third north-rim column (RIDGE.pines at
+  // most) on the near ridge column — unit coords + the pixel height / width the
+  // 2D pass draws at (the sheet's drawPines numbers, D264)
+  function pineModels(map) {
+    if (!map || !map.grid) return [];
+    var rim = rimColumns(map), out = [];
+    for (var i = 0; i < rim.length && out.length < RIDGE.pines; i++) {
+      if (i % 3 !== 1) continue;               // a broken line, not a fence
+      var r = rim[i], hgt = 16 + hash(r.tx, 5, 21) * 18, wdt = hgt * 0.36;
+      out.push({
+        tx: r.tx, ty: r.ty - 1,
+        x: r.tx - (map.cols - 1) * 0.5,
+        z: (r.ty - 1) - (map.rows - 1) * 0.5,
+        base: r.glyph === "^" ? 1.30 : r.glyph === "s" ? 1.10 : 0.82,
+        h: hgt, w: wdt,
+        lean: (hash(r.tx, 6, 23) - 0.5) * wdt * 0.5
+      });
+    }
+    return out;
+  }
+
   // --- the THREE half ---------------------------------------------------------
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
@@ -465,6 +642,12 @@
     breath: breath, sway: sway, bob: bob, smokeOf: smokeOf, hash: hash,
     beaconOf: beaconOf, smokeAnchors: smokeAnchors, lanternAnchors: lanternAnchors,
     moteTiles: moteTiles, motesOf: motesOf, boatsOf: boatsOf,
+    // E72 batch 2 (D264 ✅, 2026-12-19) — framing & drift
+    RIDGE: RIDGE, CAPS: CAPS, SIGNPOSTS: SIGNPOSTS, ANCHORS: ANCHORS, DRIFT: DRIFT,
+    glyphAt: glyphAt, rimColumns: rimColumns, roadTiles: roadTiles, roadNeighbours: roadNeighbours,
+    roadCaps: roadCaps, roadShoulders: roadShoulders,
+    applyRidge: applyRidge, applyCaps: applyCaps, applyAnchors: applyAnchors,
+    dress: dress, pineModels: pineModels,
     build: build
   };
 })((window.RPG = window.RPG || {}));

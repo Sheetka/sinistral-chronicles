@@ -41,12 +41,21 @@ window.F5_LATEST = {
     volume:      { src: 'f5shots/volume.png',       w: 960,  h: 460 },
     encounters:  { src: 'f5shots/encounters.png',   w: 1280, h: 860 },
     footing:     { src: 'f5shots/footing.png',      w: 1400, h: 900 },
+    diegetic:    { src: 'f5shots/diegetic.png',     w: 960,  h: 460 },
+    signpost:    { src: 'f5shots/signpost.png',     w: 960,  h: 460 },
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.25-alpha.001', name: 'Ridgeline', items: [
+      ['dg05', 'World', 'Everything else unchanged: ?v= 84 (83 scripts + styles.css — no new script file), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; everything is code-built under the D220 budget (no new PNG, no new light, no shadow caster); smoke PASS with the new G31 asserts (the signed knobs, the 48 ridge columns · 8 pines · 5 caps · 67 shoulders · 4 anchor props, the clean desc untouched without the flag, the land bounds unchanged).'],
+      ['dg04', 'World', 'A thin <b>streak drift</b> crosses the overworld: 26 pale dashes sliding on a 9 s loop, drawn on the 2D overlay pass — it never fogs and costs nothing in WebGL (the fog-tint alternative was not taken).'],
+      ['dg03', 'World', '<b>Skyline anchors</b>: a faint dark tower now rises behind the Elcid gate, and a two-post arch with a crown stands behind the Whispering Woods gate — box stand-ins that lift the skyline a storey at the two landmark gates.'],
+      ['dg02', 'World', 'The <b>road</b> reads into the ground now: every road tile that meets a bridge or a gate gets a <b>cap</b> (blended 50 % toward the bridge stone or the village turf), every ground tile touching a road gets a <b>worn shoulder</b> (30 % toward the road), and <b>two signposts</b> stand at the road forks — the east causeway elbow (29, 10) and the south T (14, 20).', 'signpost'],
+      ['dg01', 'World', 'A <b>dark silhouette ridge band</b> now frames the island’s north edge: 48 extra dark ground columns (2 deep behind the 24 north-rim columns — 40 % toward night near and 68 % far, taller behind mountains) with <b>8 dead-pine silhouettes</b> along the near column, closing the plain gaps in the north skyline.', 'diegetic']
+    ] },
     { tag: 'v0.8.24-alpha.001', name: 'True Footing', items: [
       ['tf03', 'World', 'Everything else unchanged: ?v= 84 (83 scripts + styles.css — no new script tag), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G30 asserts (every 3D actor + the camera focus + the actor tags read (tx + 0.5, ty + 0.5), the hero on (13, 8) lands on the scene tile centre (-4.5, -5.5), no 0.74 / 0.72 anchor left in the 3D pass, the framing stays the same). The 2D fallback keeps its old feet anchor.'],
       ['tf02', 'World', 'The same centre now carries every 3D actor: the village party followers, the companion Wayay, the villagers (incl. Master Tubal), and the roaming monsters + the boss (with its name tag) all stand on the middle of their own tile instead of a quarter-tile south.'],
