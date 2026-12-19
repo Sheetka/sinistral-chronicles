@@ -43,6 +43,11 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.16-alpha.001', name: 'Forge & Hearth', items: [
+      ['fh03', 'Modals', 'Everything else unchanged: ?v= 78 (77 scripts + styles.css), SAVE_SCHEMA 3 → 4 (D169 — the gear temper level rides on the gear instance), no new sound, no new key.'],
+      ['fh02', 'Modals', 'The same window <b>tempers gear</b>: every piece you own is listed with its stats now → next, a <b>Temper +1</b> / <b>Temper +2</b> button (disabled until you hold the Bronze Ingot / Crucible Steel Bar and the gold fee) and MAX at +2 — a tempered piece raises the hero\'s real stats.'],
+      ['fh01', 'World', '<b>Master Tubal, the smith</b>, stands on the east side of Elcid Village (beside the road, tile 16,5) — talk to him (E / tap) and <b>The Forge — Craft &amp; Temper</b> opens: 8 recipes (Charcoal · Bronze Ingot · Wrought Iron Bar · Crucible Steel Bar · Smoked Trout · Salted Ration · Bitter Draught · Ether Tincture) with their inputs, gold fee and a Forge button.']
+    ] },
     { tag: 'v0.8.15-alpha.010', name: 'Roaming Shapes', items: [
       ['rs03', 'World', 'Regression: the Wayay companion still bobs beside the party with its blue pool, the boss (Sinistral Peak) keeps its crimson pool, and a species without a placeholder still falls back to the PNG cutout. ?v= 75, SAVE_SCHEMA stays 3, no new achievement.'],
       ['rs02', 'World', 'The <b>companion Wayay</b> is a floating spirit shape (no longer a flat back-view PNG) and the <b>Sinistral Peak boss</b> is the tall crowned figure — still with its crimson ground pool.', 'world'],

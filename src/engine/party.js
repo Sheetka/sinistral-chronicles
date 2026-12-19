@@ -8,7 +8,9 @@
     return {
       uid: "g_" + gearUidCounter++,
       gearId: gearId,
-      equippedBy: equippedBy || null
+      equippedBy: equippedBy || null,
+      // E38 (D169, SAVE_SCHEMA 4): the temper level — 0 = untempered, 1 = +1, 2 = +2.
+      level: 0
     };
   }
 
@@ -43,8 +45,12 @@
       if (!inst) return;
       var gear = RPG.Data.GEAR[inst.gearId];
       if (!gear || !gear.stats) return;
-      Object.keys(gear.stats).forEach(function (key) {
-        stats[key] = (stats[key] || 0) + gear.stats[key];
+      // E38 (D169): a tempered instance (+1 / +2) adds its UPGRADE_PCT to every base stat.
+      var C = RPG.Engine.Crafting;
+      var temperLevel = (C && C.levelOf) ? C.levelOf(inst) : 0;
+      var gearStats = (temperLevel > 0 && C && C.gearStats) ? C.gearStats(gear, temperLevel) : gear.stats;
+      Object.keys(gearStats).forEach(function (key) {
+        stats[key] = (stats[key] || 0) + gearStats[key];
       });
     });
 
@@ -286,7 +292,10 @@
     return {
       kills: 0, catches: 0, steps: 0, playtime: 0, goldEarned: 0, chestsOpened: 0,
       heroesCreated: 0, revives: 0, campfires: 0, flawlessFloors: 0, weakHits: 0, absorbSeen: 0,
-      staggers: 0, heaviesBroken: 0, companionWeakHits: 0, idlePayouts: 0, speciesKilled: {}, areasVisited: []
+      staggers: 0, heaviesBroken: 0, companionWeakHits: 0, idlePayouts: 0,
+      // E38 (D151 scan): the forge counters — items crafted, tempers paid, recipe ids cooked.
+      crafted: 0, gearUpgrades: 0, recipesCrafted: [],
+      speciesKilled: {}, areasVisited: []
     };
   }
 
@@ -866,6 +875,13 @@
     state.leaderId = state.activeIds[0] || state.leaderId || null;
     state.inventory = (Array.isArray(state.inventory) ? state.inventory : []).filter(function (g) {
       return g && RPG.Data.GEAR[g.gearId];
+    }).map(function (g) {
+      // E38 (D169, SAVE_SCHEMA 4): the temper level rides on the gear instance. Junk or a
+      // missing key (a snapshot made before the bump) rehydrates to 0 — never throws.
+      var maxLvl = (RPG.Engine.Crafting && RPG.Engine.Crafting.maxUpgrade) ? RPG.Engine.Crafting.maxUpgrade() : 2;
+      var lvl = Math.floor(Number(g.level));
+      g.level = (isFinite(lvl) && lvl > 0) ? Math.min(maxLvl, lvl) : 0;
+      return g;
     });
     if (!state.bag || typeof state.bag !== "object") state.bag = {};
     // E26 (D41): gold is new since v0.7.11 — an old save has no key, so it defaults to 0.

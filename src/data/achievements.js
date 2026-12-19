@@ -4,15 +4,17 @@
   // E36 (D151–D154) — "Trophies of Alefia": the goal table (16 shipped with E36, +4 with
   // E4/E5's Phenomenon, +2 with E10b's character creator, +3 with E52's Field-Kit/campfire,
   // +2 with E57's affinity chart, +3 with E53's Read the Tell, +1 with E68's canonical
-  // clock, +2 with E64's conviction ladders, +2 with E56's Earned Clarity → 35 goals).
+  // clock, +2 with E64's conviction ladders, +2 with E56's Earned Clarity, +4 with E38's
+  // Forge & Hearth → 39 goals).
   // Pure data: no DOM, no canvas, no timers.
   //
   // Durable state (party snapshot, SAVE_SCHEMA 3):
   //   partyState.stats        { kills, catches, steps, playtime, goldEarned, chestsOpened,
   //                             heroesCreated, revives, campfires, flawlessFloors,
   //                             weakHits, absorbSeen, staggers, heaviesBroken, companionWeakHits,
-  //                             weakDiscovered, weakRevealed,
-  //                             speciesKilled: { [monsterId]: true }, areasVisited: [areaKey] }
+  //                             weakDiscovered, weakRevealed, crafted, gearUpgrades,
+  //                             speciesKilled: { [monsterId]: true }, areasVisited: [areaKey],
+  //                             recipesCrafted: [recipeId] }
   //   partyState.achievements [achievementId]  — one entry per unlocked trophy
   //
   // Row shape:
@@ -365,6 +367,45 @@
       statKey: "weakRevealed",
       target: 1,
       label: "Affinities read with Examine"
+    },
+    // E38 (D151 scan) — Forge & Hearth: the first craft, the first temper, a piece taken
+    // to +2, and the whole recipe book (every recipe crafted at least once).
+    {
+      id: "first_spark",
+      name: "First Spark",
+      description: "Craft your first item at the forge.",
+      glyph: "⚒",
+      statKey: "crafted",
+      target: 1,
+      label: "Items crafted"
+    },
+    {
+      id: "tempered",
+      name: "Tempered",
+      description: "Temper a piece of gear to +1.",
+      glyph: "⛭",
+      statKey: "gearUpgrades",
+      target: 1,
+      label: "Gear temperings"
+    },
+    {
+      id: "whetted_twice",
+      name: "Whetted Twice",
+      description: "Temper a piece of gear to +2.",
+      glyph: "⟡",
+      statKey: "gearMaxLevel",
+      target: 2,
+      label: "Highest gear temper"
+    },
+    {
+      id: "hearthkeeper",
+      name: "Hearthkeeper",
+      description: "Craft every recipe at the forge.",
+      glyph: "⚗",
+      statKey: "recipesCrafted",
+      target: 1,
+      targetKey: "recipesTotal",
+      label: "Recipes crafted"
     }
   ];
 

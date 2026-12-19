@@ -19,6 +19,7 @@ var DATA_SCRIPTS = [
   "src/data/statuses.js",
   "src/data/skills.js",
   "src/data/items.js",
+  "src/data/recipes.js",
   "src/data/gear.js",
   "src/data/heroes.js",
   "src/data/monsters.js",
@@ -208,6 +209,31 @@ function genVendors(data) {
   return lines.join("\n");
 }
 
+function genRecipes(data) {
+  var lines = ["## The Forge — Recipes (E38)", ""];
+  var all = data.RECIPES || {};
+  var tiers = data.RECIPE_TIERS || {};
+  lines.push(mdTable(["ID", "Name", "Tier", "Inputs", "Output", "Gold Fee", "Description"],
+    Object.keys(all).map(function (id) {
+      var r = all[id];
+      var ins = (r.inputs || []).map(function (i) {
+        var def = (data.ITEMS || {})[i.id];
+        return (def ? def.name : i.id) + " ×" + i.qty;
+      }).join(" + ");
+      var out = (r.output && r.output.id) ? ((data.ITEMS || {})[r.output.id] ? data.ITEMS[r.output.id].name : r.output.id) + " ×" + r.output.qty : "-";
+      return [id, r.name, (r.tier || 1) + (tiers[r.tier] ? " " + tiers[r.tier] : ""), ins, out, r.gold || 0, esc(r.description || "")];
+    })));
+  var rules = data.CRAFT_RULES || {};
+  var cost = (rules.UPGRADE_TIERS || []).map(function (t, i) {
+    if (!t) return null;
+    var ins2 = (t.inputs || []).map(function (x) { return x.id + " ×" + x.qty; }).join(" + ");
+    return "+" + i + " = " + ins2 + " + " + Math.round((t.goldPct || 0) * 100) + " % of the piece's price";
+  }).filter(Boolean).join(" · ");
+  lines.push("- **Temper (D169)**: max +" + (rules.MAX_UPGRADE || 2) + " · +" +
+    Math.round((rules.UPGRADE_PCT || 0.2) * 100) + " % of each base stat per level (rounded, min +1) · " + cost, "");
+  return lines.join("\n");
+}
+
 function genLifeSkills(data) {
   var lines = ["## Life Skills", ""];
   var ls = data.LIFE_SKILLS||{};
@@ -299,6 +325,8 @@ function generateWiki() {
     "---", "",
     genVendors(data),
     "---", "",
+    genRecipes(data),
+    "---", "",
     genLifeSkills(data),
     "---", "",
     genCampfire(data),
@@ -365,6 +393,8 @@ function generateUserManual() {
     "Viper-Gall Antidote (cure Poison), Smelling Salts (cure Stun), Brass Lamp Oil (Tether Pull: revive 25%), Silver-Tipped Cartridge (60 fixed dmg, ignores Phased), Crystal-Powder Charge (45 AoE fire).", "",
     "### Campfire", "",
     "Floors 3, 6, 9 of Phenomenon. Eat Ration (HP+MP), banter, save. Carries IP to next floor (50%, floor 25).", "",
+    "### The Forge (E38)", "",
+    "Master Tubal in Elcid Village opens **The Forge — Craft & Temper**: 8 recipes — the metal path Charcoal → Bronze Ingot → Wrought Iron Bar → Crucible Steel Bar and the hearth kitchen Smoked Trout · Salted Ration · Bitter Draught · Ether Tincture — plus the +1 / +2 temper on any gear piece (+20 % of each base stat per level; +1 = Bronze Ingot + 25 % of the piece's price, +2 = Crucible Steel Bar + 50 %). Crafting spends gold and bag resources; it never pays gold out.", "",
     "---", "",
     "## Quick Reference Tables", "",
     "### Elements", "",

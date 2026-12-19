@@ -19,10 +19,13 @@
   // E68 — idlePayouts (an idle payout the Canonical Clock contract accepted).
   // E56 — weakDiscovered (a weakness learned by hitting a foe), weakRevealed (a foe's
   // affinities read with Examine).
+  // E38 — crafted (items forged), gearUpgrades (tempers paid), plus the two derived keys
+  // gearMaxLevel (best temper level in the inventory) and recipesCrafted (the recipe ids
+  // crafted at least once — targetKey: "recipesTotal").
   var COUNTERS = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "heroesCreated",
     "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen",
     "staggers", "heaviesBroken", "companionWeakHits", "idlePayouts",
-    "weakDiscovered", "weakRevealed"];
+    "weakDiscovered", "weakRevealed", "crafted", "gearUpgrades"];
 
   function rows() {
     var t = RPG.Data && RPG.Data.ACHIEVEMENTS;
@@ -64,8 +67,11 @@
       idlePayouts: 0,
       weakDiscovered: 0,
       weakRevealed: 0,
+      crafted: 0,
+      gearUpgrades: 0,
       speciesKilled: {},
-      areasVisited: []
+      areasVisited: [],
+      recipesCrafted: []
     };
   }
 
@@ -82,6 +88,14 @@
     if (Array.isArray(raw.areasVisited)) {
       raw.areasVisited.forEach(function (key) {
         if (typeof key === "string" && key && out.areasVisited.indexOf(key) === -1) out.areasVisited.push(key);
+      });
+    }
+    // E38 — the forge's recipe book: only ids that exist in the table survive, no duplicates.
+    if (Array.isArray(raw.recipesCrafted)) {
+      var known = (RPG.Data && RPG.Data.RECIPES) || {};
+      raw.recipesCrafted.forEach(function (id) {
+        if (typeof id === "string" && id && Object.prototype.hasOwnProperty.call(known, id) &&
+            out.recipesCrafted.indexOf(id) === -1) out.recipesCrafted.push(id);
       });
     }
     return out;
@@ -142,6 +156,17 @@
     return max;
   }
 
+  // E38 — the highest temper level (+1 / +2) among the party's gear instances.
+  function maxGearLevel(partyState) {
+    var inv = (partyState && Array.isArray(partyState.inventory)) ? partyState.inventory : [];
+    var max = 0;
+    inv.forEach(function (inst) {
+      var lvl = Number(inst && inst.level);
+      if (isFinite(lvl) && lvl > max) max = Math.floor(lvl);
+    });
+    return max;
+  }
+
   // Highest level across every hero for one gather skill — or for all of them when skillId is null
   // (meta.lifeSkills: heroId -> skillId -> { level, xp }).
   function maxSkillLevel(lifeSkills, skillId) {
@@ -189,9 +214,14 @@
       case "idlePayouts": return stats.idlePayouts;
       case "weakDiscovered": return stats.weakDiscovered;
       case "weakRevealed": return stats.weakRevealed;
+      case "crafted": return stats.crafted;
+      case "gearUpgrades": return stats.gearUpgrades;
       case "species": return Object.keys(stats.speciesKilled).length;
       case "areas": return stats.areasVisited.length;
       case "gearOwned": return (partyState && Array.isArray(partyState.inventory)) ? partyState.inventory.length : 0;
+      // E38 — the best temper level (+1 / +2) on any gear instance the party owns.
+      case "gearMaxLevel": return maxGearLevel(partyState);
+      case "recipesCrafted": return stats.recipesCrafted.length;
       case "heroLevel": return maxHeroLevel(partyState);
       case "skillMax": return maxSkillLevel(meta && meta.lifeSkills, null);
       // E4/E5 — the Phenomenon (meta.phenomenon)
@@ -224,12 +254,16 @@
     }
   }
 
-  // The target that unlocks a row — areas is data-driven (overworld + every instance).
+  // The target that unlocks a row — areas and recipes are data-driven.
   function targetFor(row) {
     if (!row) return 0;
     if (row.targetKey === "areasTotal") {
       var instances = (RPG.Data && RPG.Data.INSTANCES) || {};
       return 1 + Object.keys(instances).length;
+    }
+    if (row.targetKey === "recipesTotal") {
+      var recipes = (RPG.Data && RPG.Data.RECIPES) || {};
+      return Object.keys(recipes).length;
     }
     return nonNeg(row.target);
   }

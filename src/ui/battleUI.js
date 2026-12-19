@@ -107,6 +107,9 @@
       monstersModalBody: document.getElementById("monsters-modal-body"),
       shopModal: document.getElementById("shop-modal"),
       shopModalBody: document.getElementById("shop-modal-body"),
+      // E38 — the Forge (crafting + tempering)
+      forgeModal: document.getElementById("forge-modal"),
+      forgeModalBody: document.getElementById("forge-modal-body"),
       // E5 — the Phenomenon end-of-run summary card
       runSummaryModal: document.getElementById("run-summary-modal"),
       runSummaryBody: document.getElementById("run-summary-body"),
@@ -132,6 +135,7 @@
       !this.els.devModal.classList.contains("hidden") ||
       !!(this.els.monstersModal && !this.els.monstersModal.classList.contains("hidden")) ||
       !!(this.els.shopModal && !this.els.shopModal.classList.contains("hidden")) ||
+      !!(this.els.forgeModal && !this.els.forgeModal.classList.contains("hidden")) ||
       !!(this.els.runSummaryModal && !this.els.runSummaryModal.classList.contains("hidden")) ||
       !!(this.els.campfireModal && !this.els.campfireModal.classList.contains("hidden")) ||
       this.isUnitInfoOpen() ||
@@ -280,6 +284,7 @@
     this.els.devModal.classList.add("hidden");
     if (this.els.monstersModal) this.els.monstersModal.classList.add("hidden");
     if (this.els.shopModal) this.els.shopModal.classList.add("hidden");
+    if (this.els.forgeModal) this.els.forgeModal.classList.add("hidden");
     if (this.els.runSummaryModal) this.els.runSummaryModal.classList.add("hidden");
     if (this._unitInfoEl) this._unitInfoEl.classList.add("hidden");
     this.setNavDrawerOpen(false);
@@ -515,7 +520,7 @@
     });
 
     // Click backdrop to close centered modals
-    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal, this.els.achievementsModal, this.els.creatorModal, this.els.runSummaryModal].filter(Boolean).forEach(function (backdrop) {
+    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal, this.els.forgeModal, this.els.achievementsModal, this.els.creatorModal, this.els.runSummaryModal].filter(Boolean).forEach(function (backdrop) {
       backdrop.addEventListener("click", function (ev) {
         if (ev.target === backdrop) {
           backdrop.classList.add("hidden");
@@ -2023,6 +2028,36 @@
       greeting: greeting,
       rerender: function () {
         self._renderShopModal(vendorId);
+        self.renderAll();
+      }
+    });
+  };
+
+  // --- CENTERED MODAL 4c: THE FORGE (E38 / D168) ---
+  // The body lives in src/ui/craftUI.js (the shop pattern). The forge NPC answers with a
+  // `forge` world event → main.js handleWorldEvent() → openForgeModal().
+  BattleUI.prototype.openForgeModal = function (npcName, greeting) {
+    this.closeAllModals();
+    if (!this.els.forgeModal) return;
+    this.els.forgeModal.classList.remove("hidden");
+    this._renderForgeModal(npcName, greeting);
+  };
+
+  // The greeting is passed in on the first visit only (the D60 shop rule) — a re-render
+  // after a craft / temper drops it, so the forge opens straight to the recipe book.
+  BattleUI.prototype._renderForgeModal = function (npcName, greeting) {
+    if (!(RPG.UI && RPG.UI.CraftUI)) return;
+    var self = this;
+    RPG.UI.CraftUI.render(this.els.forgeModalBody, {
+      app: this.app,
+      npcName: npcName,
+      greeting: greeting,
+      rerender: function () {
+        self._renderForgeModal(npcName);
+        // E38 / D151 — a craft or temper can complete a Mark on the spot; autosave the
+        // durable change (D169: the temper level rides on the gear instance).
+        if (self.app._checkAchievements) self.app._checkAchievements();
+        if (self.app._autosave) self.app._autosave("forge");
         self.renderAll();
       }
     });

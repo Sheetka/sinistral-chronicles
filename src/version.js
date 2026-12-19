@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 15,
+    patch: 16,
     stage: "alpha",
-    build: "010",
-    codename: "Roaming Shapes",
-    tag: "v0.8.15-alpha.010",
-    label: "v0.8.15-alpha.010 (Alpha)"
+    build: "001",
+    codename: "Forge & Hearth",
+    tag: "v0.8.16-alpha.001",
+    label: "v0.8.16-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

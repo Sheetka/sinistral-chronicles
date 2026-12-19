@@ -42,6 +42,7 @@ var coreScripts = [
   "src/data/skills.js",
   "src/data/gear.js",
   "src/data/items.js",
+  "src/data/recipes.js",
   "src/data/vendors.js",
   "src/data/lifeSkills.js",
   "src/data/achievements.js",
@@ -59,6 +60,7 @@ var coreScripts = [
   "src/engine/formulas.js",
   "src/engine/avatar.js",
   "src/engine/party.js",
+  "src/engine/crafting.js",
   "src/engine/runState.js",
   "src/engine/mapGen.js",
   "src/engine/lifeSkills.js",
@@ -84,6 +86,7 @@ var coreScripts = [
   "src/ui/mapUI.js",
   "src/ui/achievementsUI.js",
   "src/ui/shopUI.js",
+  "src/ui/craftUI.js",
   "src/ui/transitionUI.js",
   "src/ui/runUI.js",
   "src/ui/tipUI.js",
@@ -1723,7 +1726,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     });
 
     // Save policy (D6) + meta.lifeSkills / meta.gathering round-trip.
-    assert.strictEqual(saves.SCHEMA, 3, "E8 (D6) + E36 (D151): SAVE_SCHEMA is 3 (stats + achievements joined at E36)");
+    assert.strictEqual(saves.SCHEMA, 4, "E8 (D6) + E36 (D151): SAVE_SCHEMA is 4 (E38/D169: temper level; stats + achievements joined at E36)");
     assert.strictEqual(saves.SAVE_POLICY, "reset-on-schema-change", "E8 (D6): the save policy is schema-based");
     return saves.clear()
       .then(function () {
@@ -2585,7 +2588,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var oldSave18 = Party18.serialize(p18);
     delete oldSave18.gold;
     assert.strictEqual(Party18.rehydrate(oldSave18).gold, 0, "E26/D41: an old save without gold rehydrates at 0");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E26: gold was additive (no bump then); E36 (D151) set the schema to 3");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E26: gold was additive (no bump then); E36 (D151) set the schema to 3; E38/D169 raised it to 4");
     // D45/D60/D62 — the vendor NPC answers with a shop event; greeting on the first visit only.
     var vWorld18 = new RPG.Engine.TileWorldEngine(p18);
     vWorld18.enterInstance("instance_elcid");
@@ -3067,7 +3070,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(main20.indexOf("this._welcomeBack") !== -1, "E32: the summary is session-only on GameApp");
     assert.ok(!/_welcomeBack\s*:/.test(main20),
       "E32/D101: the summary is never written into gameMeta / the save snapshot");
-    assert.strictEqual(saves.SCHEMA, 3, "E32: no new persisted field (E36/D151 later set the live schema to 3)");
+    assert.strictEqual(saves.SCHEMA, 4, "E32: no new persisted field (E36/D151 set it to 3, then E38/D169 raised it to 4)");
   })
   .then(function () {
     // 21. Battle hit-test under the action camera (v0.7.13-alpha.004 hotfix, D88 trace)
@@ -3248,7 +3251,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "hotfix: the touch tap-assist probe uses the same camera inverse");
     assert.ok(/var rect = \{\s*x: x - drawW \/ 2 - 12,/.test(bcSrc21),
       "hotfix: unit hit rects are built from the animated x (both draw paths)");
-    assert.strictEqual(saves.SCHEMA, 3, "hotfix: no persisted field changes then (E36/D151 later set the live schema to 3)");
+    assert.strictEqual(saves.SCHEMA, 4, "hotfix: no persisted field changes then (E36/D151 set it to 3, then E38/D169 raised it to 4)");
 
     RPG.Render.Sprites = realSprites21;
   })
@@ -3334,7 +3337,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
           rel + " is " + w + "x" + h + " (expected " + want[0] + "x" + want[1] + ")");
       });
     });
-    assert.strictEqual(saves.SCHEMA, 3, "S2 tooling: no persisted field changes then (E36/D151 later set the live schema to 3)");
+    assert.strictEqual(saves.SCHEMA, 4, "S2 tooling: no persisted field changes then (E36/D151 set it to 3, then E38/D169 raised it to 4)");
   })
   .then(function () {
     // G1. E35-L2 renderer core on disk (D123 / D125 / D131 / D140) — the two
@@ -3351,9 +3354,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 74,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56: index.html carries 74 <script src> tags (69 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 75, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56: index.html carries 74 <script src> tags + styles.css = 75 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 77,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38: index.html carries 77 <script src> tags (69 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 78, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38: index.html carries 77 <script src> tags + styles.css = 78 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4252,22 +4255,22 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // (tether_mended, campfire_embers, unbroken_floor); E57 added two more on the
     // affinity chart (weak_point, the_devourer); E53 added three more (off_balance,
     // broke_the_tell, wayays_angle); E68 added one more (steady_hand, idlePayouts).
-    assert.ok(Array.isArray(Data22) && Data22.length === 35, "E36/D151 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: the list is 35 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity + 3 Read the Tell + 1 Canonical Clock + 2 conviction ladders + 2 Earned Clarity), got " + (Data22 && Data22.length));
+    assert.ok(Array.isArray(Data22) && Data22.length === 39, "E36/D151 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: the list is 39 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity + 3 Read the Tell + 1 Canonical Clock + 2 conviction ladders + 2 Earned Clarity + 4 Forge & Hearth), got " + (Data22 && Data22.length));
     var ids22 = Data22.map(function (r) { return r.id; });
-    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 35, "E36: every achievement id is unique");
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 39, "E36: every achievement id is unique");
     var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax",
       "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest", "heroesCreated",
       "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen",
       "staggers", "heaviesBroken", "companionWeakHits", "idlePayouts", "factionTierMax", "factionTiersEqual",
-      "weakDiscovered", "weakRevealed"];
+      "weakDiscovered", "weakRevealed", "crafted", "gearUpgrades", "gearMaxLevel", "recipesCrafted"];
     Data22.forEach(function (r) {
       assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
       assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
       assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
     });
     assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 7, "E36/D152 + E4/E5 + E52 + E57 + E53: 7 secret goals (2 original + azure_hoard + phenomenon_champion + campfire_embers + the_devourer + broke_the_tell)");
-    assert.strictEqual(Achv22.total(), 35, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: total() reports 35 rows");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E36/D151: SAVE_SCHEMA is 3 (stats + achievements joined the envelope)");
+    assert.strictEqual(Achv22.total(), 39, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: total() reports 39 rows");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E36/D151: SAVE_SCHEMA is 4 (E38/D169: temper level; stats + achievements joined the envelope)");
     var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
     assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
       "E36: Alefia Explorer is data-driven — overworld + every shipped instance");
@@ -4333,7 +4336,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // snapshot + secret masking: the Trophies window's view model (D152).
     goldParty22.stats.playtime = 125;
     var snap22 = Achv22.snapshot(goldParty22, meta22);
-    assert.strictEqual(snap22.rows.length, 35, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: snapshot lists every row (35)");
+    assert.strictEqual(snap22.rows.length, 39, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: snapshot lists every row (39)");
     assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
     var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
     assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
@@ -4479,9 +4482,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
-    assert.strictEqual(model22.total, 35, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: the Trophies window renders a 35 row view model");
+    assert.strictEqual(model22.total, 39, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: the Trophies window renders a 39 row view model");
     assert.ok(body22.innerHTML.indexOf("Marks of Malkuth") !== -1, "E36/E54/E51: the body carries the window title (renamed Marks of Malkuth, D179 + D249)");
-    assert.ok(body22.innerHTML.indexOf(" of 35 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: the header shows the earned count (of 35)");
+    assert.ok(body22.innerHTML.indexOf(" of 39 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: the header shows the earned count (of 39)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -4723,7 +4726,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     // Wiring (D88): main.js routes both rift events through the one handleWorldEvent
     // sink, carries runState + campaignComplete with defensive defaults, and re-points
-    // world.campaignState at the live meta. SAVE_SCHEMA stays 3 (D16: additive fields).
+    // world.campaignState at the live meta. SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (D16: additive fields).
     var mainSrc23 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
     assert.ok(mainSrc23.indexOf('worldEvent.type === "rift_sealed"') !== -1 && mainSrc23.indexOf('worldEvent.type === "rift_gate"') !== -1,
       "E3-B: main.js handles both rift events in the one handleWorldEvent sink");
@@ -4737,7 +4740,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E3-B: _applySave normalizes meta.runState (defensive default)");
     assert.match(mainSrc23, /campaignComplete: !!\(meta && meta\.campaignComplete === true\)/,
       "E3-B: _applySave defaults campaignComplete to false");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E3-B: SAVE_SCHEMA stays 3 — runState / campaignComplete are additive (D16)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E3-B: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) — runState / campaignComplete are additive (D16)");
 
     var uiSrc23 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
     assert.ok(uiSrc23.indexOf('id="dev-toggle-rift"') !== -1, "E3-B: the Dev Tools modal carries the rift toggle row");
@@ -4992,7 +4995,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   .then(function () {
     // 25. E4/E5 — the first playable Phenomenon: run-loop rules, Red vs Blue chests, the
     // score + per-seed personal bests, the share code, the run UI, the 4 new trophies and
-    // the defensive save defaults (SAVE_SCHEMA stays 3).
+    // the defensive save defaults (SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).
     var RS25 = RPG.Engine.RunState;
     var MG25 = RPG.Engine.MapGen;
     var CAVE25 = RPG.Data.CAVE_TABLES;
@@ -5023,7 +5026,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(phMix25.personalBests["phenomenon-aa"], 300, "E5: a real personal best survives");
     assert.strictEqual(phMix25.personalBests["phenomenon-bb"], undefined, "E5: a negative personal best is dropped");
     assert.strictEqual(phMix25.personalBests["phenomenon-cc"], undefined, "E5: a junk personal best is dropped");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E5: SAVE_SCHEMA stays 3 — meta.phenomenon is additive with defensive defaults");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E5: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) — meta.phenomenon is additive with defensive defaults");
 
     // A full simulated run driven the way main.js drives it: enter -> floor 1 -> chest ->
     // stairs -> floor 2 -> Blue chest -> escape. Score, personal bests, Blue kept, Red wiped,
@@ -5222,7 +5225,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   .then(function () {
     // 26. E13 (D149 / D150) — the party-wide talent tree: the 3 x 4 table, purchase rules
     // ("achievement points only"), respec for gold, the stat / gathering boosts and the two
-    // IP ability skills, the save round-trip (SAVE_SCHEMA stays 3) and the UI wiring.
+    // IP ability skills, the save round-trip (SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)) and the UI wiring.
     var TT26 = RPG.Engine.TalentTree;
     var TTD26 = RPG.Data.TALENT_TREE;
     var P26 = RPG.Engine.Party;
@@ -5271,7 +5274,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TT26.nodeCost(), 1, "E54: no argument = the base NODE_COST");
     var totalCost26 = TT26.allNodes().reduce(function (sum, nd) { return sum + TT26.nodeCost(nd); }, 0);
     assert.strictEqual(totalCost26, 30, "E54/D180: the whole tree costs 30 Marks (12 x 1 + 3 x 6)");
-    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 35, "E54/D180 + E68 + E64 + E56: 35 Marks exist = the tree can still be fully paid");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 39, "E54/D180 + E68 + E64 + E56 + E38: 39 Marks exist = the tree can still be fully paid");
 
     // Purchase rules: achievement points only (D150), linear prerequisites, 1 point each.
     var p26 = P26.createInitialPartyState();
@@ -5391,7 +5394,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(w26.update(3.0), null, "E13: 3.0 s is still short of the 3.4 s Swift Rhythm cycle");
     var fast26 = w26.update(0.5);
     assert.ok(fast26 && fast26.type === "gather_yield", "E13: Swift Rhythm yields at 3.4 s instead of 4.0 s");
-    // Respec for gold (D149) + the save round-trip (defensive default, SAVE_SCHEMA stays 3).
+    // Respec for gold (D149) + the save round-trip (defensive default, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).
     var pR26 = P26.createInitialPartyState();
     pR26.achievements = [achv26[0], achv26[1], achv26[2]];
     pR26.talents = ["f_iron_skin", "f_keen_edge"];
@@ -5415,7 +5418,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var oldSnap26 = JSON.parse(JSON.stringify(snap26));
     delete oldSnap26.talents;
     assert.strictEqual(JSON.stringify(P26.rehydrate(oldSnap26).talents), "[]", "E13: an old save without the key comes back with an empty tree");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E13: SAVE_SCHEMA stays 3 (defensive default only)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E13: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (defensive default only)");
 
     // E54 (D180) — the 6-Mark Tier 5 Scar: refused with 1 Mark free, bought once 6 are free,
     // its boost stacks with the tier below, the whole 30-Mark tree can be paid and refunded.
@@ -5711,7 +5714,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       css27.indexOf(".creator-arch.is-on {") !== -1, "E10b: the append-only .creator-* CSS block ships");
     assert.ok(css27.indexOf(".make-leader-btn {") !== -1 && css27.indexOf(".roster-actions {") !== -1,
       "E10b: the ★ Make Leader roster CSS ships");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E10b: SAVE_SCHEMA stays 3 (the new counter defaults defensively)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E10b: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (the new counter defaults defensively)");
   })
 
   // 28. E52 — "Tether & Campfire" (F-04 · M-01 · M-04 · S-02 · D182–D186): the Field-Kit
@@ -5846,7 +5849,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(koVictim28.alive, false, "E52: the heavy hit downs the hero");
     assert.strictEqual(battleKo28.heroKos, 1, "E52/D151 scan: a downed hero bumps heroKos (voids the flawless floor)");
 
-    // (d) the run-state carry (defensive default, junk-proof) — SAVE_SCHEMA stays 3.
+    // (d) the run-state carry (defensive default, junk-proof) — SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
     var meta28 = {};
     var runP28 = RS28.enter(P28.createInitialPartyState(), meta28, "phenomenon-e52test");
     assert.ok(runP28, "E52: a test run enters");
@@ -5969,8 +5972,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var sfb28 = fs.readFileSync(path.join(rootDir, "docs", "SFX_BIBLE.md"), "utf8");
     assert.ok(sfb28.indexOf("revive_chime") !== -1 && sfb28.indexOf("campfire_ignite") !== -1,
       "E52/D153: both new sounds are spec'd in the SFX bible as planned keys");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3,
-      "E52: SAVE_SCHEMA stays 3 (the three new counters default defensively)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4,
+      "E52: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (the three new counters default defensively)");
   })
 
   .then(function () {
@@ -5978,7 +5981,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // the 3 new elements, the immune / absorb tiers, the six hero backstory weaknesses
     // (both hero files), the blight reclassification, the monster matrix + the 3 new
     // statuses, wired through battleEngine and the 2 new Trophies (D151 scan). Data +
-    // formulas only; SAVE_SCHEMA stays 3.
+    // formulas only; SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
     var P29 = RPG.Engine.Party;
     var B29 = RPG.Engine.BattleEngine;
     var Achv29 = RPG.Engine.Achievements;
@@ -6172,14 +6175,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var dev29 = RPG.Data.getAchievement("the_devourer");
     assert.strictEqual(dev29.secret, true, "E57/D152: The Devourer is a secret row");
     var snap29 = Achv29.snapshot(pAch29, {});
-    assert.strictEqual(snap29.total, 35, "E57 + E53 + E68 + E64 + E56: the snapshot now reports 35 goals (27 + E53's 3 + E68's 1 + E64's 2 + E56's 2)");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E57: SAVE_SCHEMA stays 3 (the two new counters default defensively)");
+    assert.strictEqual(snap29.total, 39, "E57 + E53 + E68 + E64 + E56 + E38: the snapshot now reports 39 goals (35 + E38's 4)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E57: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (the two new counters default defensively)");
   })
 
   .then(function () {
     // 30. E53 "Read the Tell" — enemy AI archetypes + the boss posture cycle (M-02), Stagger
     // turn pushback (M-03), the three E57 status consumers (D188), the affinity-aware
-    // Companion AI (M-05 · D190) and 3 new Trophies (D151 scan). SAVE_SCHEMA stays 3.
+    // Companion AI (M-05 · D190) and 3 new Trophies (D151 scan). SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
     var P30 = RPG.Engine.Party;
     var B30 = RPG.Engine.BattleEngine;
     var F30 = RPG.Engine.Formulas;
@@ -6521,8 +6524,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(Achv30.valueFor("staggers", stgParty30, {}), 2, "E53: valueFor reads the live staggers counter (the weak hit + the crit stagger = 2)");
     assert.strictEqual(Achv30.valueFor("heaviesBroken", brkParty30, {}), 1, "E53: valueFor reads the live heaviesBroken counter");
     assert.strictEqual(Achv30.valueFor("companionWeakHits", ccParty30, {}), 1, "E53: valueFor reads the live companionWeakHits counter");
-    assert.strictEqual(Achv30.snapshot(fresh30, {}).total, 35, "E53 + E68 + E64 + E56: the snapshot reports 35 goals");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E53: SAVE_SCHEMA stays 3 (the 3 new counters default defensively)");
+    assert.strictEqual(Achv30.snapshot(fresh30, {}).total, 39, "E53 + E68 + E64 + E56 + E38: the snapshot reports 39 goals");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E53: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (the 3 new counters default defensively)");
 
     // (i) the wiring (D88): engine hooks, the canvas tell, the 3D mirror, the turn strip, the SFX bible.
     var engineSrc30 = fs.readFileSync(path.join(rootDir, "src", "engine", "battleEngine.js"), "utf8");
@@ -6580,7 +6583,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 75, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56: ?v= is 75 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + factionWeight.js + bestiary.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 78, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38: ?v= is 78 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -6626,7 +6629,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E54: the two tree skill descriptions read Scar ability");
     assert.ok(party31.indexOf('gearName: "Scar"') !== -1 && party31.indexOf('gearName: "Talent"') === -1,
       "E54: the tree abilities join the IP list as a Scar (slot stays \"talent\")");
-    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 35, "E54 + E68 + E64 + E56: 35 goal ids (the 30 E54 ones + steady_hand + zealot_mark + equilibrium + field_notes + sharp_eye)");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 39, "E54 + E68 + E64 + E56 + E38: 39 goal ids (the 30 E54 ones + steady_hand + zealot_mark + equilibrium + field_notes + sharp_eye + first_spark + tempered + whetted_twice + hearthkeeper)");
 
     // (d) F-11 — the bleak NPC voice pass (data strings only, no new NPCs or vendors).
     assert.strictEqual(vend31.indexOf("Coin and candle"), -1, "E54/F-11: Maren's old cheerful greeting is gone");
@@ -6636,7 +6639,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(maps31.indexOf("The ones that move are the honest ones") !== -1, "E54/F-11: the Gate Scout's line is rewritten");
     assert.ok(maps31.indexOf("or not at all") !== -1, "E54/F-11: the Woods Ranger's line is rewritten");
     assert.strictEqual(maps31.indexOf("Warm yourselves by the hearth at Elcid Inn"), -1, "E54/F-11: the old Innkeeper line is gone");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E54: SAVE_SCHEMA stays 3 (display-only rename)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E54: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (display-only rename)");
   })
 
   // 32. E68 — "The Canonical Clock" (D207–D209): the idle-synchronizer contract — the pure
@@ -6869,7 +6872,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(IS32.POOLS.slice().sort().join(","), Object.keys(junk32.resources).sort().join(","),
       "E68/D208: only the known pools survive normalize");
     assert.strictEqual(junk32.faction.warden, 0, "E68: a junk faction block defaults to the four zeros");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E68/D208: SAVE_SCHEMA stays 3 (meta.idleSync defaults defensively)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E68/D208: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (meta.idleSync defaults defensively)");
 
     // wiring: main.js hands the record in / writes the advanced one back; the engine bumps the counter.
     var main32 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
@@ -7004,7 +7007,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var wpg6 = fs.readFileSync(path.join(rootDir, "docs", "samples", "e35-world-style-sample.html"), "utf8");
     assert.ok(wpg6.indexOf("src/render3d/sceneWorld.js") !== -1 && wpg6.indexOf("W3.buildScene") !== -1,
       "the E35-L4 style sheet page must call the real world modules");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E35-L4 layer B: SAVE_SCHEMA stays 3 (no save shape changed)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E35-L4 layer B: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (no save shape changed)");
 
     // D210 — the "Open Sea" pass: the open-sea apron, the haze backdrop, the pulled-back
     // world lens (20 -> 26) and the crisp frame (the 3D pass follows the real backing store).
@@ -7821,7 +7824,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(bible11.indexOf("6 species") !== -1 && bible11.indexOf("monsterPlaceholders.js") !== -1 &&
       bible11.indexOf("propPlaceholders.js") !== -1,
       "G11: ASSET_BIBLE §14.4 / §14.5 record the 6-species roster + the placeholder modules");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G11: SAVE_SCHEMA stays 3 (no save shape changed)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G11: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (no save shape changed)");
     assert.ok(RPG.Data.ACHIEVEMENTS && Object.keys(RPG.Data.ACHIEVEMENTS).length > 0 &&
       !Object.keys(RPG.Data.ACHIEVEMENTS).some(function (k) { return /placeholder/i.test(k); }),
       "G11/D151: no achievement was added — the placeholder pass is visual only");
@@ -7908,7 +7911,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       assert.ok(card12b.indexOf('style="color:' + BC12b.ENEMY_LEVEL_COLORS.muted + '"') !== -1,
         "G12: a foe below party level keeps the muted span");
     }
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G12: SAVE_SCHEMA stays 3 (no save shape changed)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G12: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (no save shape changed)");
     assert.ok(!Object.keys(RPG.Data.ACHIEVEMENTS).some(function (k) { return /levelchip|fishingripple|shore/i.test(k); }),
       "G12/D151: no achievement was added — the level chip is visual only");
   })
@@ -8069,7 +8072,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G13: the scaled enemy's maxHp follows the stat scalar");
     assert.strictEqual(enScaled13[0].hp, enScaled13[0].maxHp, "G13: a scaled enemy starts on full scaled HP");
     assert.ok(scaledB13.totalExp > plainB13.totalExp, "G13: the exp payout scales with the bonus");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G13: SAVE_SCHEMA stays 3 (no save field)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G13: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (no save field)");
     assert.ok(!RPG.Data.ACHIEVEMENTS.some(function (a) { return /outward|pressure|plain/i.test((a && a.id) || ""); }),
       "G13/D151: no achievement was added — E73 is a difficulty tune");
   })
@@ -8077,7 +8080,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   .then(function () {
     // G14. E51 "Names of Malkuth" (D249, Autopilot list Phase 1.75 item 2) — the text-only
     // display rename pass. Display strings carry the new Kabbalah / Dante / Biblical names;
-    // every internal id / save key is unchanged, so old saves still load (SAVE_SCHEMA stays 3).
+    // every internal id / save key is unchanged, so old saves still load (SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).
     var OW14 = RPG.Data.OVERWORLD_MAP;
     assert.strictEqual(OW14.name, "The Vestibule", "E51: the overworld display name is The Vestibule");
     assert.strictEqual(OW14.region, "Malkuth", "E51: the world / region display name is Malkuth");
@@ -8159,7 +8162,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var weSrc14 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
     assert.ok(weSrc14.indexOf("across Malkuth have respawned") !== -1, "E51: the respawn log names Malkuth");
     assert.ok(weSrc14.indexOf("Whispering Woods, or Sinistral Peak") !== -1, "POI revert: the arrival hint names the reverted landmarks");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E51: SAVE_SCHEMA stays 3 (display-only rename)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E51: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (display-only rename)");
   })
 
   .then(function () {
@@ -8385,15 +8388,15 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(Best16.isKnown({ bestiary: junkBook16 }, "blighted_carrion", "weak", "fire"), true, "E56: a truthy fact survives normalization");
     assert.strictEqual(Best16.isKnown({ bestiary: junkBook16 }, "blighted_carrion", "weak", "ice"), false, "E56: a falsy fact is dropped");
     var old16 = P16.rehydrate({ roster: {}, activeIds: [], bestiary: "junk" });
-    assert.strictEqual(Object.keys(old16.bestiary).length, 0, "E56: an old / junk save rehydrates to an empty bestiary (SAVE_SCHEMA stays 3)");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E56: SAVE_SCHEMA stays 3 (the bestiary key defaults defensively)");
+    assert.strictEqual(Object.keys(old16.bestiary).length, 0, "E56: an old / junk save rehydrates to an empty bestiary (SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4))");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E56: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (the bestiary key defaults defensively)");
   })
 
   .then(function () {
     // G17. v0.8.15-alpha.008 "Stage Left" (user request 2026-12-19) — the battle-frame
     // layout pass: heroes bottom-left / foes top-right (battle3d slot tables), the unit
     // frames top-left, a 3 x 2 command grid with smaller buttons and the Field-Kit as a
-    // chip on the command-title row. No save/data change — SAVE_SCHEMA stays 3.
+    // chip on the command-title row. No save/data change — SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
     var L17 = RPG.Render3D.Battle3D.layout;
     var Pj17 = RPG.Render3D.Projection;
     var H17 = L17.stageGeo({ side: "hero", slotIndex: 0 }, Pj17.CAMERAS.battleDiorama);
@@ -8424,7 +8427,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "Stage Left: the Field-Kit chip still carries the item command + label");
     assert.ok(ui17.indexOf('self._selectRootCommand("item")') !== -1,
       "Stage Left: the chip click opens the Field-Kit submenu");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "Stage Left: SAVE_SCHEMA stays 3 (layout only)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "Stage Left: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (layout only)");
   })
 
 
@@ -8432,7 +8435,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // G18. E76 Part A "The Roaming Shapes" (D215 · D216 · D129) — the world pass
     // spawns the companion + roaming monsters through the battle spawn order:
     // real `mon_*` mesh -> D215 placeholder shape -> PNG cutout. No save/data
-    // change, no new script tag — SAVE_SCHEMA stays 3.
+    // change, no new script tag — SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
     var MP18 = RPG.Render3D.MonsterPlaceholders;
     var W18 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
     function fn18(name) {
@@ -8492,7 +8495,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var comp18 = RPG.Data.MONSTERS && RPG.Data.MONSTERS.wayay;
     assert.ok(comp18 && MP18.speciesOf({ spriteKey: comp18.spriteKey }) === "wayay",
       "E76/A: the Wayay companion maps to the spirit placeholder");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E76/A: SAVE_SCHEMA stays 3 (visual only)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E76/A: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (visual only)");
   })
 
 
@@ -8515,7 +8518,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(probs19.length, 0, "G19: f5-latest.js must pass the picture audit — " + probs19.slice(0, 3).join(" ; "));
     // the audit really catches the three breaks (proves the effect, not just that the function exists)
     var bad19 = { shots: { world: { src: "f5shots/world.png", w: 960, h: 460 } }, builds: [{ tag: "t", name: "t", items: [
-      ["t01", "World", "Everything else unchanged: ?v= 1, SAVE_SCHEMA stays 3.", "world"],
+      ["t01", "World", "Everything else unchanged: ?v= 1, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).", "world"],
       ["t02", "World", "The bridge is rebuilt.", "world"],
       ["t03", "World", "The shore got a new rim.", "world"],
       ["t04", "World", "A hover state opens a new tooltip.", "nope"]
@@ -8551,7 +8554,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(pg19.indexOf("RULES.plan(b, SHOTS)") !== -1 && pg19.indexOf("makeItem(row, plan ? plan[ri] : undefined)") !== -1,
       "G19: the checklist page must pass the picture plan into makeItem");
     assert.ok(pg19.indexOf("if (!s) return null;") !== -1, "G19: makeThumb still returns null for a missing shot (no fallback)");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G19: SAVE_SCHEMA stays 3 (docs/tooling only)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G19: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (docs/tooling only)");
   })
 
 
@@ -8559,7 +8562,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // G20. E79 "Breathing Room" D89 lens sheet (D253 · D158 · D210) — today's
     // 45° · 26 · 30° lens beside the 40° · 32 · 30° pick, built live on the real
     // 36 x 28 island. Docs/tooling only: nothing is wired (the shipped lens and
-    // PITCH_DEG stay 45 / 26 / 30), SAVE_SCHEMA stays 3.
+    // PITCH_DEG stay 45 / 26 / 30), SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
     var e79src = fs.readFileSync(path.join(rootDir, "docs", "samples", "e79-breathing-room.html"), "utf8");
     ["D158", "D210", "D227", "D253", "D254", "D258", "D89", "spike only", "style-sheet page (D89)"].forEach(function (t) {
       assert.ok(e79src.indexOf(t) !== -1, "G20: the e79 sheet must name " + t);
@@ -8610,7 +8613,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var grid20 = map20.grid.join("");
     assert.ok(grid20.indexOf("~") !== -1, "G20: the grid carries water tiles for the share metric");
     assert.ok(e79src.indexOf("desc.tiles.forEach") !== -1, "G20: the sheet counts the island tiles in frame off SW.build's desc.tiles");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G20: SAVE_SCHEMA stays 3 (docs/tooling only)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G20: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (docs/tooling only)");
   })
 
 
@@ -8618,7 +8621,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // G21. E77 "Faction Looks" shared D89 sheet (D252 answered 2026-12-19 — one
     // shared sheet for the four faction looks). Docs/tooling only: the four
     // palettes live in docs/ASSET_BIBLE.md §14.13 + the sheet's swatch pads —
-    // nothing is wired (no faction hex in palette.js), SAVE_SCHEMA stays 3.
+    // nothing is wired (no faction hex in palette.js), SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
     var e77src = fs.readFileSync(path.join(rootDir, "docs", "samples", "e77-faction-looks-sample.html"), "utf8");
     var abb21 = fs.readFileSync(path.join(rootDir, "docs", "ASSET_BIBLE.md"), "utf8");
     assert.ok(abb21.indexOf("14.13 Faction Looks") !== -1, "G21: docs/ASSET_BIBLE.md must carry §14.13 (the palette notes)");
@@ -8667,12 +8670,324 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(e77src.indexOf("bloom") !== -1, "G21: the sheet must state the D244 no-bloom rule");
     assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e77-faction-looks-sample.html") !== -1,
       "G21: validate-art.js must cover the e77 sheet");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G21: SAVE_SCHEMA stays 3 (docs/tooling only)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G21: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (docs/tooling only)");
   })
 
 
   .then(function () {
-    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA stays 3), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA stays 3), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA stays 3), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA stays 3), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA stays 3), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA stays 3), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA stays 3), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA stays 3), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA stays 3, ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA stays 3).");
+    // G22. E38 "Forge & Hearth" (D167–D169, autopilot 2026-12-19) — crafting + tempering.
+    // The recipe book (src/data/recipes.js) + the pure engine (src/engine/crafting.js): the
+    // metal path Bronze -> Wrought Iron -> Crucible Steel + the hearth kitchen; the Elcid
+    // forge NPC (D168); the +1 / +2 temper on the gear instance (D169 -> SAVE_SCHEMA 4) and
+    // the four new Marks (D151 scan).
+    var Cr22 = RPG.Engine.Crafting;
+    var P22 = RPG.Engine.Party;
+    var Achv22 = RPG.Engine.Achievements;
+    assert.ok(Cr22 && typeof Cr22.craft === "function" && typeof Cr22.upgrade === "function",
+      "E38: RPG.Engine.Crafting is loaded (craft / upgrade)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E38/D169: SAVE_SCHEMA is 4 (the temper level rides on the gear instance)");
+    assert.strictEqual(RPG.Engine.SaveManager.isCompatible({ schema: 3, gameVersion: RPG.VERSION.tag }), false,
+      "E38/D169: a schema-3 envelope is stale now (reset-on-schema-change)");
+    assert.strictEqual(RPG.Engine.SaveManager.SAVE_POLICY, "reset-on-schema-change", "E38: the save policy is untouched");
+
+    // (a) the recipe book — 8 rows, every input + output resolves in ITEMS, D167 shapes.
+    var recipes22 = Cr22.recipes();
+    assert.strictEqual(recipes22.length, 8, "E38/D167: the forge carries 8 recipes (the metal path + the hearth kitchen)");
+    ["charcoal", "smoked_trout", "bitter_draught", "bronze_ingot", "salted_ration", "ether_tincture",
+      "wrought_iron_bar", "crucible_steel_bar"].forEach(function (rid) {
+      assert.ok(Cr22.recipeById(rid), "E38: recipe '" + rid + "' exists");
+    });
+    var metalIds22 = ["charcoal", "bronze_ingot", "wrought_iron_bar", "crucible_steel_bar"];
+    recipes22.forEach(function (r) {
+      assert.ok(RPG.Data.ITEMS[r.output.id], "E38: recipe '" + r.id + "' output resolves in ITEMS");
+      assert.ok(r.tierName, "E38: recipe '" + r.id + "' carries a tier name (" + r.tier + ")");
+      assert.ok(r.inputs.length > 0, "E38: recipe '" + r.id + "' has inputs");
+      r.inputs.forEach(function (inp) {
+        assert.ok(RPG.Data.ITEMS[inp.id], "E38: recipe '" + r.id + "' input '" + inp.id + "' resolves in ITEMS");
+        assert.ok(inp.qty >= 1, "E38: recipe '" + r.id + "' input qty is positive");
+      });
+      // D43 50 % sell floor — never a money loop: the outputs sell for LESS than the inputs cost.
+      var inCost = r.gold;
+      r.inputs.forEach(function (inp) { inCost += (RPG.Data.ITEMS[inp.id].price || 0) * inp.qty; });
+      var outSell = P22.sellValue(RPG.Data.ITEMS[r.output.id].price || 0) * r.output.qty;
+      assert.ok(outSell < inCost, "E38: recipe '" + r.id + "' cannot be crafted to sell for a profit (" + outSell + " < " + inCost + ")");
+    });
+    // the metal path (D167): charcoal -> bronze -> wrought iron -> crucible steel
+    assert.strictEqual(Cr22.recipeById("charcoal").inputs.map(function (i) { return i.id + "x" + i.qty; }).join("|"), "oak_logx2",
+      "E38: Charcoal is 2 Oak Logs");
+    assert.strictEqual(Cr22.recipeById("charcoal").output.qty, 2, "E38: Charcoal yields 2");
+    assert.strictEqual(Cr22.recipeById("bronze_ingot").inputs.map(function (i) { return i.id + "x" + i.qty; }).join("|"),
+      "copper_orex3|charcoalx1", "E38: Bronze Ingot is 3 Copper Ore + 1 Charcoal");
+    assert.ok(Cr22.recipeById("wrought_iron_bar").inputs.some(function (i) { return i.id === "bronze_ingot"; }) &&
+      Cr22.recipeById("wrought_iron_bar").inputs.some(function (i) { return i.id === "sinistral_crystal"; }),
+      "E38: Wrought Iron Bar needs the Bronze Ingot + a Sinistral Crystal");
+    assert.strictEqual(Cr22.recipeById("crucible_steel_bar").inputs.map(function (i) { return i.id + "x" + i.qty; }).join("|"),
+      "wrought_iron_barx2|charcoalx2", "E38: Crucible Steel Bar is 2 Wrought Iron Bars + 2 Charcoal");
+    metalIds22.forEach(function (mid) {
+      assert.strictEqual(RPG.Data.ITEMS[mid].category, "material", "E38: '" + mid + "' is a forged material");
+    });
+    ["smoked_trout", "salted_ration", "bitter_draught", "ether_tincture"].forEach(function (cid) {
+      assert.strictEqual(RPG.Data.ITEMS[cid].category, "consumable", "E38: '" + cid + "' is a hearth consumable");
+      assert.ok(RPG.Data.ITEMS[cid].healHp || RPG.Data.ITEMS[cid].healMp, "E38: '" + cid + "' heals from the Bag");
+    });
+    assert.strictEqual(Cr22.recipeById("nope"), null, "E38: an unknown recipe id resolves to null");
+    assert.strictEqual(Cr22.canCraft(P22.createInitialPartyState(), "nope").reason, "unknown_recipe",
+      "E38: crafting an unknown recipe is refused");
+
+    // (b) the craft trace — inputs + gold in, the output in the bag, the D151 counters bumped.
+    var ps22 = P22.createInitialPartyState();
+    var miss22 = Cr22.canCraft(ps22, "smoked_trout");
+    assert.strictEqual(miss22.ok, false, "E38: a fresh party cannot smoke trout (no fish, no oak)");
+    assert.strictEqual(miss22.reason, "missing_items", "E38: the refusal names the missing materials");
+    assert.strictEqual(miss22.missing.length, 2, "E38: both inputs are listed as short");
+    assert.strictEqual(miss22.missing[0].short, 1, "E38: the shortfall count is reported");
+    P22.addBagItem(ps22, "river_trout", 1);
+    P22.addBagItem(ps22, "oak_log", 1);
+    var poor22 = Cr22.canCraft(ps22, "smoked_trout");
+    assert.strictEqual(poor22.ok, false, "E38/D41: crafting without the gold fee is refused");
+    assert.strictEqual(poor22.reason, "no_gold", "E38: the refusal names the missing gold");
+    P22.addGold(ps22, 100);
+    assert.strictEqual(Cr22.canCraft(ps22, "smoked_trout").ok, true, "E38: with fish, oak and gold the recipe is ready");
+    var made22 = Cr22.craft(ps22, "smoked_trout");
+    assert.strictEqual(made22.ok, true, "E38: the craft succeeds");
+    assert.strictEqual(made22.name, "Smoked Trout", "E38: the result names the output");
+    assert.strictEqual(Cr22.have(ps22, "smoked_trout"), 1, "E38: the smoked trout landed in the bag");
+    assert.strictEqual(Cr22.have(ps22, "river_trout"), 0, "E38: the trout was consumed");
+    assert.strictEqual(Object.prototype.hasOwnProperty.call(ps22.bag, "river_trout"), false, "E38: an emptied stack is deleted");
+    assert.strictEqual(P22.getGold(ps22), 92, "E38: the 8 G forge fee was paid");
+    assert.strictEqual(ps22.stats.crafted, 1, "E38/D151: crafted counts the item");
+    assert.strictEqual(ps22.stats.recipesCrafted.join("|"), "smoked_trout", "E38/D151: the recipe id is recorded once");
+    assert.strictEqual(Cr22.craft(ps22, "smoked_trout").reason, "missing_items", "E38: a second craft is refused (materials spent)");
+    // the full metal chain: oak -> charcoal -> bronze -> wrought iron -> crucible steel
+    var ps22b = P22.createInitialPartyState();
+    ps22b.gold = 0;
+    P22.addBagItem(ps22b, "oak_log", 8);
+    P22.addBagItem(ps22b, "copper_ore", 6);
+    P22.addBagItem(ps22b, "sinistral_crystal", 2);
+    P22.addGold(ps22b, 1000);
+    assert.strictEqual(Cr22.craft(ps22b, "charcoal").ok, true, "E38: charcoal smelts from 2 oak logs");
+    assert.strictEqual(Cr22.craft(ps22b, "charcoal").ok, true, "E38: a second charcoal burn");
+    assert.strictEqual(Cr22.craft(ps22b, "charcoal").ok, true, "E38: a third charcoal burn");
+    assert.strictEqual(Cr22.craft(ps22b, "charcoal").ok, true, "E38: a fourth charcoal burn");
+    assert.strictEqual(Cr22.have(ps22b, "charcoal"), 8, "E38: four burns yield 8 charcoal");
+    assert.strictEqual(Cr22.have(ps22b, "oak_log"), 0, "E38: all 8 oak logs were used");
+    assert.strictEqual(Cr22.craft(ps22b, "bronze_ingot").ok, true, "E38: 3 copper + 1 charcoal -> a bronze ingot");
+    assert.strictEqual(Cr22.craft(ps22b, "bronze_ingot").ok, true, "E38: a second bronze ingot");
+    assert.strictEqual(Cr22.have(ps22b, "bronze_ingot"), 2, "E38: two bronze ingots are in the bag");
+    assert.strictEqual(Cr22.have(ps22b, "charcoal"), 6, "E38: two charcoal were spent");
+    assert.strictEqual(Cr22.craft(ps22b, "wrought_iron_bar").ok, true, "E38: bronze + crystal + charcoal -> wrought iron");
+    assert.strictEqual(Cr22.have(ps22b, "wrought_iron_bar"), 1, "E38: the wrought iron bar is in the bag");
+    assert.strictEqual(Cr22.have(ps22b, "bronze_ingot"), 1, "E38: one bronze ingot was spent");
+    assert.strictEqual(Cr22.craft(ps22b, "crucible_steel_bar").reason, "missing_items",
+      "E38: crucible steel needs TWO wrought iron bars — one is not enough");
+    assert.strictEqual(Cr22.craft(ps22b, "wrought_iron_bar").ok, true, "E38: a second wrought iron bar");
+    assert.strictEqual(Cr22.craft(ps22b, "crucible_steel_bar").ok, true, "E38: 2 wrought iron + 2 charcoal -> crucible steel");
+    assert.strictEqual(Cr22.have(ps22b, "crucible_steel_bar"), 1, "E38: the crucible steel bar is in the bag");
+    assert.strictEqual(Cr22.have(ps22b, "wrought_iron_bar"), 0, "E38: both wrought iron bars were spent");
+
+    // (c) the temper (D169) — +1 / +2 rides on the gear instance; +20 % of each stat per level.
+    assert.strictEqual(Cr22.maxUpgrade(), 2, "E38/D169: the temper caps at +2");
+    assert.strictEqual(Cr22.statAt(12, 0), 12, "E38: an untempered stat is unchanged");
+    assert.strictEqual(Cr22.statAt(12, 1), 14, "E38: +1 adds 20 % of 12 (rounded) -> 14");
+    assert.strictEqual(Cr22.statAt(12, 2), 17, "E38: +2 adds 40 % of 12 (rounded) -> 17");
+    assert.strictEqual(Cr22.statAt(4, 1), 5, "E38: a small stat still gains at least +1");
+    assert.strictEqual(Cr22.statAt(0, 2), 0, "E38: a stat the piece does not grant stays 0");
+    var fb22 = RPG.Data.GEAR.flame_brand;
+    assert.strictEqual(JSON.stringify(Cr22.gearStats(fb22, 0)), JSON.stringify(fb22.stats), "E38: temper 0 is the plain gear stats");
+    assert.strictEqual(JSON.stringify(Cr22.gearStats(fb22, 1)), JSON.stringify({ atk: 14, mag: 5 }), "E38: Flame Brand +1 -> ATK 14 · MAG 5");
+    assert.strictEqual(JSON.stringify(Cr22.gearStats(fb22, 2)), JSON.stringify({ atk: 17, mag: 6 }), "E38: Flame Brand +2 -> ATK 17 · MAG 6");
+    var cost22 = Cr22.upgradeCost(fb22, 0);
+    assert.strictEqual(cost22.nextLevel, 1, "E38: the first temper goes to +1");
+    assert.strictEqual(cost22.gold, 95, "E38: the +1 fee is 25 % of the 380 G price");
+    assert.strictEqual(cost22.inputs.map(function (i) { return i.id + "x" + i.qty; }).join("|"), "bronze_ingotx1",
+      "E38: the +1 temper needs a Bronze Ingot");
+    var cost22b = Cr22.upgradeCost(fb22, 1);
+    assert.strictEqual(cost22b.nextLevel, 2, "E38: the second temper goes to +2");
+    assert.strictEqual(cost22b.gold, 190, "E38: the +2 fee is 50 % of the 380 G price");
+    assert.strictEqual(cost22b.inputs.map(function (i) { return i.id + "x" + i.qty; }).join("|"), "crucible_steel_barx1",
+      "E38: the +2 temper needs a Crucible Steel Bar");
+    assert.strictEqual(Cr22.upgradeCost(fb22, 2), null, "E38: a +2 piece has no further temper");
+
+    var ps22c = P22.createInitialPartyState();
+    var kaelW22 = ps22c.roster.kael.equipment.weapon;
+    var inst22 = ps22c.inventory.filter(function (g) { return g.uid === kaelW22; })[0];
+    assert.ok(inst22, "E38: the leader's weapon instance is in the inventory");
+    assert.strictEqual(inst22.level, 0, "E38/D169: a fresh gear instance carries level 0");
+    assert.strictEqual(Cr22.levelOf(inst22), 0, "E38: levelOf reads the instance level");
+    assert.strictEqual(Cr22.canUpgrade(ps22c, kaelW22).reason, "missing_items", "E38: no ingot -> no temper");
+    P22.addBagItem(ps22c, "bronze_ingot", 1);
+    assert.strictEqual(Cr22.canUpgrade(ps22c, kaelW22).reason, "no_gold", "E38: no gold -> no temper");
+    P22.addGold(ps22c, 3000);
+    var before22 = P22.computeHeroStats(ps22c.roster.kael, ps22c).atk;
+    var up22 = Cr22.upgrade(ps22c, kaelW22);
+    assert.strictEqual(up22.ok, true, "E38: the +1 temper succeeds");
+    assert.strictEqual(inst22.level, 1, "E38/D169: the level is stored on the gear instance");
+    assert.strictEqual(Cr22.have(ps22c, "bronze_ingot"), 0, "E38: the Bronze Ingot was spent");
+    assert.strictEqual(ps22c.stats.gearUpgrades, 1, "E38/D151: gearUpgrades counts the temper");
+    var wdef22 = RPG.Data.GEAR[inst22.gearId];
+    var delta22 = Cr22.statAt(wdef22.stats.atk, 1) - wdef22.stats.atk;
+    assert.strictEqual(P22.computeHeroStats(ps22c.roster.kael, ps22c).atk, before22 + delta22,
+      "E38: the hero's ATK rises by the tempered weapon's bonus (+" + delta22 + ")");
+    P22.addBagItem(ps22c, "crucible_steel_bar", 1);
+    var up22b = Cr22.upgrade(ps22c, kaelW22);
+    assert.strictEqual(up22b.ok, true, "E38: the +2 temper succeeds");
+    assert.strictEqual(inst22.level, 2, "E38: the instance now sits at +2");
+    assert.strictEqual(Cr22.canUpgrade(ps22c, kaelW22).reason, "max_level", "E38: a +2 piece cannot be tempered again");
+    assert.strictEqual(Cr22.upgrade(ps22c, kaelW22).ok, false, "E38: the third temper is refused");
+    var rows22 = Cr22.temperEntries(ps22c);
+    assert.strictEqual(rows22.length, ps22c.inventory.length, "E38: the Forge lists every gear instance");
+    var row22 = rows22.filter(function (r) { return r.uid === kaelW22; })[0];
+    assert.strictEqual(row22.level, 2, "E38: the row reads +2");
+    assert.strictEqual(row22.maxed, true, "E38: the row reads MAX at +2");
+    assert.strictEqual(row22.statsNext, null, "E38: no next tier at MAX");
+    assert.strictEqual(row22.heldBy, "Kael", "E38: the row names the hero wearing it");
+
+    // (d) the save shape (D169) — the temper level survives a snapshot; junk defaults to 0.
+    var snap22 = P22.serialize(ps22c);
+    var back22 = P22.rehydrate(JSON.parse(JSON.stringify(snap22)));
+    var backW22 = back22.inventory.filter(function (g) { return g.uid === kaelW22; })[0];
+    assert.strictEqual(backW22.level, 2, "E38/D169: the +2 level survives serialize -> rehydrate");
+    var legacy22 = JSON.parse(JSON.stringify(snap22));
+    legacy22.inventory.forEach(function (g) { delete g.level; });
+    var legacyBack22 = P22.rehydrate(legacy22);
+    assert.ok(legacyBack22.inventory.every(function (g) { return g.level === 0; }),
+      "E38/D169: a snapshot with no level rehydrates every piece at 0");
+    var junk22 = JSON.parse(JSON.stringify(snap22));
+    junk22.inventory[0].level = "junk";
+    junk22.inventory[1].level = 99;
+    junk22.inventory[2].level = -3;
+    var junkBack22 = P22.rehydrate(junk22);
+    assert.strictEqual(junkBack22.inventory[0].level, 0, "E38: a junk level rehydrates to 0");
+    assert.strictEqual(junkBack22.inventory[1].level, 2, "E38: an oversized level clamps to +2");
+    assert.strictEqual(junkBack22.inventory[2].level, 0, "E38: a negative level rehydrates to 0");
+
+    // (e) the four new Marks (D151 scan) — first craft, first temper, a piece to +2, every recipe.
+    var ach22 = P22.createInitialPartyState();
+    assert.strictEqual(Achv22.valueFor("crafted", ach22, {}), 0, "E38: a fresh party has crafted nothing");
+    assert.strictEqual(Achv22.valueFor("gearMaxLevel", ach22, {}), 0, "E38: a fresh party owns no tempered gear");
+    assert.strictEqual(Achv22.valueFor("recipesCrafted", ach22, {}), 0, "E38: a fresh party knows no recipes");
+    assert.strictEqual(Achv22.targetFor(RPG.Data.getAchievement("hearthkeeper")), 8,
+      "E38: the Hearthkeeper target is every recipe (8)");
+    ach22.gold = 100000;
+    P22.addBagItem(ach22, "river_trout", 1);
+    P22.addBagItem(ach22, "oak_log", 1);
+    Cr22.craft(ach22, "smoked_trout");
+    P22.addBagItem(ach22, "bronze_ingot", 1);
+    var k22 = ach22.roster.kael.equipment.weapon;
+    Cr22.upgrade(ach22, k22);
+    var fresh22 = Achv22.collect(ach22, {});
+    var freshIds22 = fresh22.map(function (r) { return r.id; });
+    assert.ok(freshIds22.indexOf("first_spark") !== -1, "E38/D151: the first craft unlocks First Spark");
+    assert.ok(freshIds22.indexOf("tempered") !== -1, "E38/D151: the first temper unlocks Tempered");
+    assert.ok(freshIds22.indexOf("whetted_twice") === -1, "E38: +1 is not yet Whetted Twice");
+    P22.addBagItem(ach22, "crucible_steel_bar", 1);
+    Cr22.upgrade(ach22, k22);
+    var fresh22b = Achv22.collect(ach22, {});
+    assert.ok(fresh22b.map(function (r) { return r.id; }).indexOf("whetted_twice") !== -1,
+      "E38/D151: a piece at +2 unlocks Whetted Twice");
+    assert.strictEqual(Achv22.valueFor("gearMaxLevel", ach22, {}), 2, "E38: gearMaxLevel reads 2 at +2");
+    // the whole recipe book -> Hearthkeeper
+    var all22 = P22.createInitialPartyState();
+    all22.gold = 0;
+    P22.addGold(all22, 100000);
+    [["oak_log", 10], ["copper_ore", 6], ["sinistral_crystal", 3], ["river_trout", 4], ["pale_carp", 1], ["amber_resin", 1]]
+      .forEach(function (pair) { P22.addBagItem(all22, pair[0], pair[1]); });
+    Cr22.craft(all22, "charcoal"); Cr22.craft(all22, "charcoal"); Cr22.craft(all22, "charcoal"); Cr22.craft(all22, "charcoal");
+    Cr22.craft(all22, "bronze_ingot"); Cr22.craft(all22, "bronze_ingot");
+    Cr22.craft(all22, "wrought_iron_bar"); Cr22.craft(all22, "wrought_iron_bar");
+    Cr22.craft(all22, "crucible_steel_bar");
+    Cr22.craft(all22, "smoked_trout"); Cr22.craft(all22, "salted_ration");
+    Cr22.craft(all22, "bitter_draught"); Cr22.craft(all22, "ether_tincture");
+    assert.strictEqual(all22.stats.recipesCrafted.length, 8, "E38/D151: all 8 recipe ids were recorded");
+    assert.strictEqual(Achv22.valueFor("recipesCrafted", all22, {}), 8, "E38: recipesCrafted reads 8");
+    assert.ok(Achv22.collect(all22, {}).map(function (r) { return r.id; }).indexOf("hearthkeeper") !== -1,
+      "E38/D151: crafting every recipe unlocks Hearthkeeper");
+    assert.strictEqual(Achv22.collect(all22, {}).length, 0, "E38: the collect is idempotent");
+
+    // (f) the forge NPC (D168) — Master Tubal in Elcid Village answers with a forge event.
+    var elcid22 = RPG.Data.INSTANCES.instance_elcid;
+    var smith22 = elcid22.npcs.filter(function (n) { return n.id === "npc_smith"; })[0];
+    assert.ok(smith22, "E38/D168: Elcid Village carries the forge NPC");
+    assert.strictEqual(smith22.kind, "forge", "E38/D168: the smith's kind is forge");
+    assert.strictEqual(smith22.name, "Master Tubal", "E38/D168: the smith is Master Tubal");
+    assert.strictEqual(elcid22.grid[smith22.ty].charAt(smith22.tx), ".", "E38: the smith stands on a plain tile");
+    var vw22 = new RPG.Engine.TileWorldEngine(P22.createInitialPartyState());
+    vw22.enterInstance("instance_elcid");
+    var liveSmith22 = vw22.npcs.filter(function (n) { return n.id === "npc_smith"; })[0];
+    assert.ok(liveSmith22, "E38/D168: the forge NPC spawns in Elcid Village");
+    assert.strictEqual(vw22.isTileWalkable(liveSmith22.tx - 1, liveSmith22.ty), true,
+      "E38: the tile west of the smith is walkable (the player can stand there)");
+    var lead22 = vw22.getLeader();
+    function standAtForge22() {
+      lead22.tx = liveSmith22.tx - 1;
+      lead22.ty = liveSmith22.ty;
+      lead22.facing = "right";
+    }
+    standAtForge22();
+    var forgeEv22 = vw22.interact();
+    assert.ok(forgeEv22 && forgeEv22.type === "forge", "E38/D168: interacting with the smith returns a forge event");
+    assert.strictEqual(forgeEv22.npcId, "npc_smith", "E38/D168: the event names the NPC");
+    assert.strictEqual(forgeEv22.npcName, "Master Tubal", "E38/D168: the event names the smith");
+    assert.ok(typeof forgeEv22.greeting === "string" && forgeEv22.greeting.length > 0,
+      "E38/D60: the first visit carries the greeting line");
+    assert.strictEqual(vw22.activeDialog, null, "E38/D168: a forge interaction leaves no dialog to swallow the next press");
+    standAtForge22();
+    var forgeEv22b = vw22.interact();
+    assert.ok(forgeEv22b && forgeEv22b.type === "forge", "E38: the smith answers every time");
+    assert.strictEqual(forgeEv22b.greeting, null, "E38/D60: the greeting shows on the first visit only");
+    vw22.enterInstance("instance_woods");
+    assert.strictEqual(Object.keys(vw22.vendorGreeted).length, 0, "E38/D62: leaving the village clears the greeting flag");
+
+    // (g) the wiring — main.js sink, battleUI modal, index.html markup + the craftUI render.
+    var main22 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main22.indexOf('worldEvent.type === "forge"') !== -1 && main22.indexOf("openForgeModal") !== -1,
+      "E38/D168: main.js routes the forge world event into the forge modal");
+    var bui22 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(bui22.indexOf("openForgeModal") !== -1 &&
+      bui22.indexOf('forgeModal: document.getElementById("forge-modal")') !== -1,
+      "E38: battleUI owns openForgeModal + the forge modal elements");
+    assert.ok(bui22.indexOf('!!(this.els.forgeModal && !this.els.forgeModal.classList.contains("hidden"))') !== -1,
+      "E38: isAnyModalOpen counts the forge modal (the world pauses while it is up)");
+    assert.ok(bui22.indexOf('if (this.els.forgeModal) this.els.forgeModal.classList.add("hidden");') !== -1,
+      "E38: closeAllModals closes the forge modal too");
+    var html22 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html22.indexOf('id="forge-modal"') !== -1 && html22.indexOf('id="forge-modal-body"') !== -1,
+      "E38: index.html carries the #forge-modal markup");
+    assert.ok(html22.indexOf("The Forge — Craft &amp; Temper") !== -1,
+      "E38: the forge modal heading is The Forge — Craft & Temper");
+    assert.ok(html22.indexOf("src/data/items.js") < html22.indexOf("src/data/recipes.js") &&
+      html22.indexOf("src/data/recipes.js") < html22.indexOf("src/engine/party.js"),
+      "E38: recipes.js loads after items.js (data) and before the engine");
+    assert.ok(html22.indexOf("src/engine/party.js") < html22.indexOf("src/engine/crafting.js") &&
+      html22.indexOf("src/engine/crafting.js") < html22.indexOf("src/engine/runState.js"),
+      "E38: crafting.js loads right after party.js");
+    assert.ok(html22.indexOf("src/ui/shopUI.js") < html22.indexOf("src/ui/craftUI.js") &&
+      html22.indexOf("src/ui/craftUI.js") < html22.indexOf("src/ui/viewMode.js"),
+      "E38: craftUI.js loads after shopUI.js");
+    assert.ok(fs.readFileSync(path.join(rootDir, "styles.css"), "utf8").indexOf(".forge-short") !== -1,
+      "E38: the append-only E38 CSS block carries the forge tints");
+    // the Forge window's pure render (headless: no querySelectorAll -> returns the model)
+    var body22 = { innerHTML: "" };
+    var model22 = RPG.UI.CraftUI.render(body22, {
+      app: { partyState: ps22c }, npcName: "Master Tubal", greeting: "Bring me ore."
+    });
+    assert.ok(model22 && model22.recipes.length === 8 && model22.gold === Cr22.goldOf(ps22c),
+      "E38: CraftUI.render builds the recipe model from the party");
+    assert.strictEqual(model22.gear.length, ps22c.inventory.length, "E38: CraftUI.render lists every gear instance");
+    assert.ok(body22.innerHTML.indexOf("Craft — Master Tubal") !== -1,
+      "E38: the recipe section is headed Craft — <smith>");
+    assert.ok(body22.innerHTML.indexOf("Smoked Trout") !== -1 && body22.innerHTML.indexOf("Crucible Steel Bar") !== -1,
+      "E38: the Forge window lists the recipes by name");
+    assert.ok(body22.innerHTML.indexOf("+2") !== -1 && body22.innerHTML.indexOf("MAX") !== -1,
+      "E38: a +2 piece reads MAX in the temper list");
+    assert.ok(body22.innerHTML.indexOf("Bring me ore.") !== -1, "E38: the first-visit greeting renders");
+    assert.strictEqual(RPG.UI.CraftUI.statsLine({ atk: 14, mag: 5 }), "ATK 14 · MAG 5",
+      "E38: the stats helper prints the tempered line");
+  })
+
+
+  .then(function () {
+    console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   })
   .catch(function (err) {
     console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));

@@ -149,6 +149,80 @@
       category: "resource",
       color: "#e2e8f0",
       description: "A rare ghost-pale carp that only bites in quiet water."
+    },
+
+    // --- E38 "Forge & Hearth" (D167–D169) — forged materials + hearth consumables ----
+    // Made at the Elcid forge (src/data/recipes.js). Materials feed the +1 / +2 temper;
+    // the consumables heal like the E26 ones (Party.useBagItem) — outside battle only.
+    charcoal: {
+      id: "charcoal",
+      name: "Charcoal",
+      price: 16,
+      category: "material",
+      color: "#334155",
+      description: "Kiln-burnt oak. The forge burns hotter for it."
+    },
+    bronze_ingot: {
+      id: "bronze_ingot",
+      name: "Bronze Ingot",
+      price: 70,
+      category: "material",
+      color: "#c2703d",
+      description: "Copper smelted down over charcoal. Feeds the +1 temper."
+    },
+    wrought_iron_bar: {
+      id: "wrought_iron_bar",
+      name: "Wrought Iron Bar",
+      price: 150,
+      category: "material",
+      color: "#94a3b8",
+      description: "Bronze re-smelted around a Sinistral shard — it hums when struck."
+    },
+    crucible_steel_bar: {
+      id: "crucible_steel_bar",
+      name: "Crucible Steel Bar",
+      price: 320,
+      category: "material",
+      color: "#e2e8f0",
+      description: "Wrought iron folded with charcoal until it rings. Feeds the +2 temper."
+    },
+    smoked_trout: {
+      id: "smoked_trout",
+      name: "Smoked Trout",
+      price: 60,
+      category: "consumable",
+      color: "#60a5fa",
+      healHp: 30,
+      healMp: 10,
+      description: "Restores 30 HP and 10 MP to all active party members outside battle."
+    },
+    salted_ration: {
+      id: "salted_ration",
+      name: "Salted Ration",
+      price: 110,
+      category: "consumable",
+      color: "#fbbf24",
+      healHp: 60,
+      healMp: 20,
+      description: "Restores 60 HP and 20 MP to all active party members outside battle."
+    },
+    bitter_draught: {
+      id: "bitter_draught",
+      name: "Bitter Draught",
+      price: 130,
+      category: "consumable",
+      color: "#fde68a",
+      healMp: 45,
+      description: "Restores 45 MP to all active party members outside battle."
+    },
+    ether_tincture: {
+      id: "ether_tincture",
+      name: "Ether Tincture",
+      price: 190,
+      category: "consumable",
+      color: "#38bdf8",
+      healMp: 60,
+      description: "Restores 60 MP to all active party members outside battle."
     }
   };
 })((window.RPG = window.RPG || {}));

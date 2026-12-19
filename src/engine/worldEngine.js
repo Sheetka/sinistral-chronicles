@@ -741,6 +741,24 @@
           greeting: greeting
         };
       }
+      // E38 (D168) — the forge (the Maren pattern, D88): the smith logs his line (first
+      // visit only, the same transient flag as the vendor — never saved) and answers with
+      // a `forge` event that main.js routes into the crafting modal.
+      if (targetNpc.kind === "forge") {
+        var fGreeting = null;
+        if (!this.vendorGreeted[targetNpc.id]) {
+          this.vendorGreeted[targetNpc.id] = true;
+          fGreeting = targetNpc.dialogue || "";
+        }
+        this._addLog(targetNpc.name + ": " + (fGreeting || "The coals are hot. What are we making?"), "normal");
+        this.activeDialog = null; // the modal is the surface; no dialog swallow next press
+        return {
+          type: "forge",
+          npcId: targetNpc.id,
+          npcName: targetNpc.name,
+          greeting: fGreeting
+        };
+      }
       if (targetNpc.kind === "inn") {
         RPG.Engine.Party.restParty(this.partyState);
         this.pushToast(leader.tx, leader.ty, "HP & MP RESTORED!", "#4ade80");

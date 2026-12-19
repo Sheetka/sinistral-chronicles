@@ -5,11 +5,11 @@
   // - Fixed storage key across releases; the envelope carries schema + gameVersion + revision.
   // - SAVE_POLICY decides when an old save is treated as stale:
   //     "reset-on-any-version"   -> full RPG.VERSION.tag must match
-  //     "reset-on-schema-change" -> only the envelope schema must match (current since v0.7.0, schema 3)
+  //     "reset-on-schema-change" -> only the envelope schema must match (current since v0.7.0, schema 4)
   // - STALE_SAVE_POLICY decides what happens to a stale save: "delete" (current) | "keep".
   var SAVE_KEY = "sinistral.save.v1";
   var SAVE_BACKUP_KEY = "sinistral.save.v1.backup";
-  var SAVE_SCHEMA = 3; // E36 (D151): partyState.stats + partyState.achievements joined the envelope
+  var SAVE_SCHEMA = 4; // E38 (D169): the gear temper level rides on the gear instance (+ the forge counters)
   var SAVE_POLICY = "reset-on-schema-change";
   var STALE_SAVE_POLICY = "delete";
 

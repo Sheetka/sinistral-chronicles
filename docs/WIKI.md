@@ -119,6 +119,14 @@ The 10-element affinity chart (E57).
 | sinistral_crystal | Sinistral Crystal | 150 | resource | #38bdf8 | - | A humming pale-blue shard from the veins of Sinistral Peak. |
 | river_trout | River Trout | 15 | resource | #60a5fa | - | A plump trout pulled from Elcid's cold river. |
 | pale_carp | Pale Carp | 90 | resource | #e2e8f0 | - | A rare ghost-pale carp that only bites in quiet water. |
+| charcoal | Charcoal | 16 | material | #334155 | - | Kiln-burnt oak. The forge burns hotter for it. |
+| bronze_ingot | Bronze Ingot | 70 | material | #c2703d | - | Copper smelted down over charcoal. Feeds the +1 temper. |
+| wrought_iron_bar | Wrought Iron Bar | 150 | material | #94a3b8 | - | Bronze re-smelted around a Sinistral shard — it hums when struck. |
+| crucible_steel_bar | Crucible Steel Bar | 320 | material | #e2e8f0 | - | Wrought iron folded with charcoal until it rings. Feeds the +2 temper. |
+| smoked_trout | Smoked Trout | 60 | consumable | #60a5fa | HP +30; MP +10 | Restores 30 HP and 10 MP to all active party members outside battle. |
+| salted_ration | Salted Ration | 110 | consumable | #fbbf24 | HP +60; MP +20 | Restores 60 HP and 20 MP to all active party members outside battle. |
+| bitter_draught | Bitter Draught | 130 | consumable | #fde68a | MP +45 | Restores 45 MP to all active party members outside battle. |
+| ether_tincture | Ether Tincture | 190 | consumable | #38bdf8 | MP +60 | Restores 60 MP to all active party members outside battle. |
 
 ---
 
@@ -215,7 +223,7 @@ The 10-element affinity chart (E57).
 
 - **Return**: (13, 8)
 
-- **NPCs**: Selina (dialog), Shop & Innkeeper (inn), Sera of the Scales (vendor), Town Scout (dialog)
+- **NPCs**: Selina (dialog), Shop & Innkeeper (inn), Sera of the Scales (vendor), Town Scout (dialog), Master Tubal (forge)
 
 - **Monsters**: 
 
@@ -608,6 +616,10 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 | equilibrium | Equilibrium | factionTiersEqual | 1 | No | All four faction conviction meters at the same tier. |
 | field_notes | Field Notes | weakDiscovered | 1 | No | Learn an enemy's weakness by striking it in battle. |
 | sharp_eye | Sharp Eye | weakRevealed | 1 | No | Examine a foe to reveal its elemental affinities. |
+| first_spark | First Spark | crafted | 1 | No | Craft your first item at the forge. |
+| tempered | Tempered | gearUpgrades | 1 | No | Temper a piece of gear to +1. |
+| whetted_twice | Whetted Twice | gearMaxLevel | 2 | No | Temper a piece of gear to +2. |
+| hearthkeeper | Hearthkeeper | recipesCrafted | 1 | No | Craft every recipe at the forge. |
 
 ---
 
@@ -624,6 +636,23 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 - **Sell Price**: floor(price / 2)
 
 - **Greeting**: Everything on the shelf has a price, and none of it is charity. I buy what you drag out of the dark — if it still has a shape. Coin first.
+
+---
+
+## The Forge — Recipes (E38)
+
+| ID | Name | Tier | Inputs | Output | Gold Fee | Description |
+|---|---|---|---|---|---|---|
+| charcoal | Charcoal | 1 Hearth | Oak Log ×2 | Charcoal ×2 | 4 | Kiln-burnt oak — the forge's fuel for the hotter smelts. |
+| smoked_trout | Smoked Trout | 1 Hearth | River Trout ×1 + Oak Log ×1 | Smoked Trout ×1 | 8 | River trout smoked over oak. A cheap meal that mends the whole party. |
+| bitter_draught | Bitter Draught | 1 Hearth | Pale Carp ×1 + Oak Log ×1 | Bitter Draught ×1 | 15 | A pale carp boiled down to a tonic the tongue hates and the mind thanks. |
+| bronze_ingot | Bronze Ingot | 2 Bronze | Copper Ore ×3 + Charcoal ×1 | Bronze Ingot ×1 | 18 | Copper smelted down over charcoal. Feeds the +1 temper. |
+| salted_ration | Salted Ration | 2 Bronze | River Trout ×2 + Amber Resin ×1 | Salted Ration ×1 | 18 | Trout packed in amber resin-salt — it keeps, and it mends deep. |
+| ether_tincture | Ether Tincture | 2 Bronze | Sinistral Crystal ×1 + River Trout ×1 | Ether Tincture ×1 | 20 | A Sinistral shard steeped in trout broth. Restores a deep well of MP. |
+| wrought_iron_bar | Wrought Iron Bar | 3 Steel | Bronze Ingot ×1 + Sinistral Crystal ×1 + Charcoal ×1 | Wrought Iron Bar ×1 | 35 | Bronze re-smelted around a Sinistral shard — it hums when struck. |
+| crucible_steel_bar | Crucible Steel Bar | 3 Steel | Wrought Iron Bar ×2 + Charcoal ×2 | Crucible Steel Bar ×1 | 60 | Wrought iron folded with charcoal until it rings. Feeds the +2 temper. |
+
+- **Temper (D169)**: max +2 · +20 % of each base stat per level (rounded, min +1) · +1 = bronze_ingot ×1 + 25 % of the piece's price · +2 = crucible_steel_bar ×1 + 50 % of the piece's price
 
 ---
 

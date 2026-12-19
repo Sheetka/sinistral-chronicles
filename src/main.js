@@ -854,6 +854,12 @@
       this.ui.openShopModal(worldEvent.vendorId, worldEvent.greeting);
       return;
     }
+    if (worldEvent.type === "forge") {
+      // E38 (D168): the Elcid forge NPC opens the crafting window (the Maren pattern).
+      this.ui.renderAll();
+      this.ui.openForgeModal(worldEvent.npcName, worldEvent.greeting);
+      return;
+    }
     if ((worldEvent.type === "enter_instance" || worldEvent.type === "exit_instance") && this.transitionUI) {
       // E28 (D52): an area change starts the veil (no-op when reduced motion is set).
       this.transitionUI.begin({ name: this.world.currentMap.name, region: this.world.currentMap.region });

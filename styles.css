@@ -4471,3 +4471,24 @@ button.gather-pill:hover {
   color: var(--muted, #94a3b8);
 }
 
+/* ==========================================================================
+   E38 — Forge & Hearth (D167–D169).
+   The Forge modal body (src/ui/craftUI.js) reuses the E26 .shop-* rows; these
+   four tints are the only new rules: a met input (soft green), a missing one
+   (red), the row separators and the MAX note on a +2 piece.
+   ========================================================================== */
+.forge-have {
+  color: #86efac;
+}
+.forge-short {
+  color: #f87171;
+}
+.forge-sep {
+  color: #64748b;
+}
+.forge-max {
+  color: var(--brass, #c9a25e);
+  font-weight: 700;
+}
+
+

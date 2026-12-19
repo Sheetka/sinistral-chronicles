@@ -203,6 +203,18 @@
           palette: { hair: "#475569", cloak: "#3b2c4a", armor: "#78828e", accent: "#b89052" },
           kind: "dialog",
           dialogue: "Stone bridge north — Whispering Woods, or the crypts under Sinistral Peak. Watch the shadows. The ones that move are the honest ones."
+        },
+        {
+          // E38 (D168) — the forge: Master Tubal works the village hearth east of the market
+          // rows. Tapping him (or pressing E beside him) opens The Forge — Craft & Temper.
+          id: "npc_smith",
+          name: "Master Tubal",
+          tx: 16,
+          ty: 5,
+          facing: "left",
+          palette: { hair: "#2f2a26", cloak: "#3b2f26", armor: "#57534e", accent: "#f59e0b" },
+          kind: "forge",
+          dialogue: "Bring me ore and a steady hand. I don't warm a fire for free — and I don't forge anything I'd be ashamed to be buried with."
         }
       ],
       monsters: [],
