@@ -18,7 +18,7 @@
       id: "woodcutting",
       name: "Woodcutting",
       lore: "whispering_woods",
-      where: "Oak Trees (O) — Whispering Woods & Elcid Village",
+      where: "Oak Trees (O) — Selva Oscura & Elcid Village",
       itemId: "oak_log",
       rareItemId: "amber_resin"
     },
@@ -26,7 +26,7 @@
       id: "mining",
       name: "Mining",
       lore: "sinistral_peak",
-      where: "Copper Veins (C) — Whispering Woods & Sinistral Peak · Crystal Veins (X) — Sinistral Peak",
+      where: "Copper Veins (C) — Selva Oscura & Babel's Spine · Crystal Veins (X) — Babel's Spine",
       itemId: "copper_ore",
       rareItemId: "rough_gem"
     },
@@ -34,7 +34,7 @@
       id: "fishing",
       name: "Fishing",
       lore: "elcid_village",
-      where: "Fishing Spots (F) — Elcid Village river & Whispering Woods bridge",
+      where: "Fishing Spots (F) — Elcid Village river & Selva Oscura bridge",
       itemId: "river_trout",
       rareItemId: "pale_carp"
     }

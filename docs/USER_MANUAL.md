@@ -6,13 +6,13 @@
 
 ## How to Play
 
-Sinistral Chronicles is a Lufia II-inspired roguelite RPG. You lead a party of 4 heroes (+ 1 companion monster) across Tutorial Island, delving into instances, gathering resources, and descending through the Phenomenon (procedural floors).
+Sinistral Chronicles is a Lufia II-inspired roguelite RPG. You lead a party of 4 heroes (+ 1 companion monster) across The Vestibule, delving into instances, gathering resources, and descending through the Phenomenon (procedural floors).
 
 ### Core Loop
 
 1. **Overworld**: Walk the 36×28 tile grid (WASD / arrows / click). Tall grass (`g`), dark woods (`w`), and highland passes (`s`) trigger wild battles. Step onto portals (`V`, `G`, `D`) to enter instances.
 
-2. **Instances**: Village (Elcid), Overworld Instance (Whispering Woods), Dungeon (Sinistral Peak). Visible monsters walk the grid — bump to fight. Gather at nodes (`O`, `C`, `X`, `F`). Open chests, avoid traps.
+2. **Instances**: Village (Elcid), Overworld Instance (Selva Oscura), Dungeon (Babel's Spine). Visible monsters walk the grid — bump to fight. Gather at nodes (`O`, `C`, `X`, `F`). Open chests, avoid traps.
 
 3. **Battle**: Turn-based. Heroes act on their turn (Attack / Skill / Item / Flee). The Companion monster auto-fights per its stance (Aggressive / Guard / Support). Win for XP, gold, and catch chances.
 
@@ -65,7 +65,7 @@ Woodcutting (Oak Log / Amber Resin), Mining (Copper Ore / Rough Gem / Sinistral 
 
 ### Talent Tree (Disciplines)
 
-3 branches: Iron (Fighter), Ether (Mystic), Hand (Gatherer). 5 nodes each — the Tier 5 deep Scar costs 6 Marks. Node cost = 1 Mark (a Trophy of Alefia). Respec (Lethean Absolution) = 250 gold. Abilities: Sunder (Iron) / Aether Font (Ether) / Harvest Feast (Hand).
+3 branches: Iron (Fighter), Ether (Mystic), Hand (Gatherer). 5 nodes each — the Tier 5 deep Scar costs 6 Marks. Node cost = 1 Mark (a Mark of Malkuth). Respec (Lethean Absolution) = 250 gold. Abilities: Sunder (Iron) / Aether Font (Ether) / Harvest Feast (Hand).
 
 ### Companion Monster
 

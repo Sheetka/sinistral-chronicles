@@ -47,7 +47,7 @@
     {
       id: "wanderer",
       name: "Wanderer",
-      description: "Take 1,000 steps across Alefia.",
+      description: "Take 1,000 steps across Malkuth.",
       glyph: "➤",
       statKey: "steps",
       target: 1000,
@@ -56,7 +56,7 @@
     {
       id: "pathfinder",
       name: "Pathfinder",
-      description: "Take 5,000 steps across Alefia.",
+      description: "Take 5,000 steps across Malkuth.",
       glyph: "✦",
       statKey: "steps",
       target: 5000,
@@ -138,8 +138,9 @@
     },
     {
       id: "alefia_explorer",
-      name: "Alefia Explorer",
-      description: "Visit every area of Alefia.",
+      // E51 (D249) — display name only: the id `alefia_explorer` is the save key and stays.
+      name: "Malkuth Explorer",
+      description: "Visit every area of Malkuth.",
       glyph: "❖",
       statKey: "areas",
       target: 4,

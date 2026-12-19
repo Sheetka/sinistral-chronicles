@@ -100,7 +100,7 @@
       price: 12,
       category: "resource",
       color: "#a16207",
-      description: "Sturdy oak timber cut from the trees of Whispering Woods."
+      description: "Sturdy oak timber cut from the trees of Selva Oscura."
     },
     amber_resin: {
       id: "amber_resin",
@@ -132,7 +132,7 @@
       price: 150,
       category: "resource",
       color: "#38bdf8",
-      description: "A humming pale-blue shard from the veins of Sinistral Peak."
+      description: "A humming pale-blue shard from the veins of Babel's Spine."
     },
     river_trout: {
       id: "river_trout",

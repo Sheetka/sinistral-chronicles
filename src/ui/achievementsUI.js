@@ -1,9 +1,9 @@
 (function (RPG) {
   RPG.UI = RPG.UI || {};
 
-  // E36 (D152) — "Marks of Alefia" modal body (rendered into #achievements-modal-body; the
-  // E54 / D179 rename is display copy only — ids, save keys and the read-only "Trophies of
-  // Alefia" left in engine code are unchanged) + the unlock banner. battleUI.openAchievementsModal() only opens the modal and delegates
+  // E36 (D152) — "Marks of Malkuth" modal body (rendered into #achievements-modal-body; the
+  // E54 / D179 rename and the E51 / D249 world rename are display copy only — ids, save keys
+  // and the read-only "Trophies of Alefia" left in engine code are unchanged) + the unlock banner. battleUI.openAchievementsModal() only opens the modal and delegates
   // here; main.js._checkAchievements() calls showBanner() and writes the activity-log line.
   // Reuses the existing classes (.planned-card / .bar-row / .bar-label / .bar-track /
   // .bar-fill / .roster-sub) plus the small .achv-* block at the end of styles.css.
@@ -49,7 +49,7 @@
     var app = ctx.app;
     var model = A.snapshot(app.partyState, app.gameMeta);
     var html = '<div class="achv-head">' +
-        "<strong>Marks of Alefia</strong>" +
+        "<strong>Marks of Malkuth</strong>" +
         '<span class="roster-sub">' + model.points + " of " + model.total + " earned · " +
           model.points + " Mark" + (model.points === 1 ? "" : "s") + "</span>" +
       "</div>" +

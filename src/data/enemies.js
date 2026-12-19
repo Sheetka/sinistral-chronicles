@@ -8,7 +8,7 @@
   RPG.Data.ENEMIES = {
     emerald_slime: {
       id: "emerald_slime",
-      name: "Blighted Carrion",
+      name: "Severed Husk",
       spriteKey: "enemy_slime",
       monsterId: "blighted_carrion",
       ai: "instinctive",
@@ -23,7 +23,7 @@
     },
     goblin_raider: {
       id: "goblin_raider",
-      name: "Skeletal Revenant",
+      name: "Unclaimed Frame",
       spriteKey: "enemy_goblin",
       monsterId: "skeletal_revenant",
       ai: "inquisitorial",
@@ -38,7 +38,7 @@
     },
     frost_golem: {
       id: "frost_golem",
-      name: "Ossuary Behemoth",
+      name: "Calcified Choir",
       spriteKey: "enemy_golem",
       monsterId: "ossuary_behemoth",
       ai: "instinctive",
@@ -54,7 +54,7 @@
     },
     volt_drake: {
       id: "volt_drake",
-      name: "Blightwing Wraith",
+      name: "Torn Cherub",
       spriteKey: "enemy_drake",
       monsterId: "blightwing_wraith",
       ai: "predatory",
@@ -69,7 +69,7 @@
     },
     sinistral_warden: {
       id: "sinistral_warden",
-      name: "Hollow Sovereign",
+      name: "The False Demiurge",
       spriteKey: "enemy_sinistral",
       monsterId: "hollow_sovereign",
       ai: "boss_cycle",
@@ -106,7 +106,7 @@
     },
     {
       id: "sinistral_throne",
-      name: "3. Hollow Sovereign (Boss)",
+      name: "3. The False Demiurge (Boss)",
       subtitle: "Sinistral dread-lord — coordinate IP strikes, wards & healing",
       theme: "shrine",
       enemies: ["emerald_slime", "sinistral_warden", "volt_drake"],

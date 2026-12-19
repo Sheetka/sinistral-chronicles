@@ -6,9 +6,9 @@
     minor: 8,
     patch: 15,
     stage: "alpha",
-    build: "004",
-    codename: "Outward Pressure",
-    tag: "v0.8.15-alpha.004",
-    label: "v0.8.15-alpha.004 (Alpha)"
+    build: "005",
+    codename: "Names of Malkuth",
+    tag: "v0.8.15-alpha.005",
+    label: "v0.8.15-alpha.005 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

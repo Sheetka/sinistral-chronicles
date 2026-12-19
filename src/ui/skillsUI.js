@@ -112,7 +112,7 @@
     var free = snap.available;
     var html = '<div class="section-label">Scars — ' + free + " of " + snap.points +
       " Mark" + (snap.points === 1 ? "" : "s") + " free</div>";
-    html += '<div class="roster-sub">Each goal in Marks of Alefia pays 1 Mark (open T) — one Mark etches ' +
+    html += '<div class="roster-sub">Each goal in Marks of Malkuth pays 1 Mark (open T) — one Mark etches ' +
       "one Scar. Scars apply to the whole party. Lethean Absolution clears the tree and returns every Mark for " +
       snap.respecCost + " gold.</div>";
     html += '<div class="talent-branches">';

@@ -28,8 +28,9 @@
 
   RPG.Data.OVERWORLD_MAP = {
     id: "overworld_main",
-    name: "Tutorial Island",
-    region: "Alefia",
+    // E51 (D249) — display names only: The Vestibule (id/region ids unchanged); the world is Malkuth.
+    name: "The Vestibule",
+    region: "Malkuth",
     lore: "tutorial_island", // E25 — site canon lives in RPG.Data.LORE
     kind: "overworld",
     tileSize: 32,
@@ -51,7 +52,7 @@
       ".": { encounterId: "meadow_patrol", rate: 0.12, zoneName: "Open Plain (Wild)" },
       g: { encounterId: "meadow_patrol", rate: 0.16, zoneName: "Tall Grass (Wild)" },
       w: { encounterId: "meadow_patrol", rate: 0.18, zoneName: "Dark Woods (Wild)" },
-      s: { encounterId: "frost_cavern", rate: 0.18, zoneName: "Highland Pass (Wild)" }
+      s: { encounterId: "frost_cavern", rate: 0.18, zoneName: "Purgatory Ridge (Wild)" }
     },
     grid: [
       "~~~~^^^^^^...ss...^^^^^^~~~~~~~~~~~~",
@@ -101,7 +102,7 @@
         h: 1,
         tileChar: "G",
         targetInstanceId: "instance_woods",
-        label: "Whispering Woods",
+        label: "Selva Oscura",
         typeLabel: "Overworld Instance"
       },
       {
@@ -111,7 +112,7 @@
         h: 1,
         tileChar: "D",
         targetInstanceId: "instance_tower",
-        label: "Sinistral Peak",
+        label: "Babel's Spine",
         typeLabel: "Dungeon Instance"
       },
       {
@@ -170,7 +171,7 @@
           facing: "down",
           palette: { hair: "#8b6d4b", cloak: "#3f4d3b", armor: "#78716c", accent: "#c9a25e" },
           kind: "dialog",
-          dialogue: "Keep your lanterns lit past the walls. The dead stir in the Dark Woods and along Highland Pass — and they do not care how tired you are."
+          dialogue: "Keep your lanterns lit past the walls. The dead stir in the Dark Woods and along Purgatory Ridge — and they do not care how tired you are."
         },
         {
           id: "npc_innkeeper",
@@ -185,7 +186,7 @@
         {
           // E26 (D45/D47) — the one and only vendor: stands beside the Elcid shop door.
           id: "npc_merchant",
-          name: "Maren the Provisioner",
+          name: "Sera of the Scales",
           tx: 12,
           ty: 4,
           facing: "down",
@@ -201,7 +202,7 @@
           facing: "down",
           palette: { hair: "#475569", cloak: "#3b2c4a", armor: "#78828e", accent: "#b89052" },
           kind: "dialog",
-          dialogue: "Stone bridge north — Whispering Woods, or the crypts under Sinistral Peak. Watch the shadows. The ones that move are the honest ones."
+          dialogue: "Stone bridge north — Selva Oscura, or the crypts under Babel's Spine. Watch the shadows. The ones that move are the honest ones."
         }
       ],
       monsters: [],
@@ -210,7 +211,7 @@
 
     instance_woods: {
       id: "instance_woods",
-      name: "Whispering Woods",
+      name: "Selva Oscura",
       kind: "overworld_instance",
       typeLabel: "Overworld Instance",
       theme: "woods",
@@ -251,7 +252,7 @@
         {
           id: "woods_slime_1",
           encounterId: "meadow_patrol",
-          label: "Blighted Carrion",
+          label: "Severed Husk",
           spriteKey: "enemy_slime",
           tx: 14,
           ty: 7,
@@ -261,7 +262,7 @@
         {
           id: "woods_goblin_1",
           encounterId: "meadow_patrol",
-          label: "Skeletal Revenants",
+          label: "Unclaimed Frames",
           spriteKey: "enemy_goblin",
           tx: 4,
           ty: 5,
@@ -271,7 +272,7 @@
         {
           id: "woods_drake_1",
           encounterId: "frost_cavern",
-          label: "Blightwing Wraith",
+          label: "Torn Cherub",
           spriteKey: "enemy_drake",
           tx: 15,
           ty: 2,
@@ -290,7 +291,7 @@
 
     instance_tower: {
       id: "instance_tower",
-      name: "Sinistral Peak (1F)",
+      name: "Babel's Spine (1F)",
       kind: "dungeon",
       typeLabel: "Dungeon Instance",
       theme: "dungeon",
@@ -320,7 +321,7 @@
         {
           id: "tower_golem_1",
           encounterId: "frost_cavern",
-          label: "Ossuary Behemoth",
+          label: "Calcified Choir",
           spriteKey: "enemy_golem",
           tx: 7,
           ty: 6,
@@ -330,7 +331,7 @@
         {
           id: "tower_drake_1",
           encounterId: "frost_cavern",
-          label: "Blightwing Wraith",
+          label: "Torn Cherub",
           spriteKey: "enemy_drake",
           tx: 13,
           ty: 6,
@@ -340,7 +341,7 @@
         {
           id: "tower_boss_1",
           encounterId: "sinistral_throne",
-          label: "Hollow Sovereign (Boss)",
+          label: "The False Demiurge (Boss)",
           spriteKey: "enemy_sinistral",
           tx: 10,
           ty: 2,

@@ -132,7 +132,7 @@
   function begin(opts) {
     var o = opts || {};
     label.name = typeof o.name === "string" ? o.name : "";
-    label.region = (typeof o.region === "string" && o.region) ? o.region : "Alefia";
+    label.region = (typeof o.region === "string" && o.region) ? o.region : "Malkuth";
     if (prefersReducedMotion()) {
       cancel();
       return false;

@@ -837,7 +837,7 @@
       var kitList = engine.getFieldKitEntries(active);
       var kHtml = '<div class="skill-list">';
       if (kitList.length === 0) {
-        kHtml += '<div class="empty-hint">No Field-Kit items in the bag — Maren the Provisioner in Elcid sells Antidote, Smelling Salts, Brass Lamp Oil and Foundry ordnance.</div>';
+        kHtml += '<div class="empty-hint">No Field-Kit items in the bag — Sera of the Scales in Elcid sells Antidote, Smelling Salts, Brass Lamp Oil and Foundry ordnance.</div>';
       } else {
         kitList.forEach(function (entry) {
           kHtml +=
@@ -2020,10 +2020,10 @@
       '<div class="dev-section">' +
         '<div class="section-label">Teleport to Area</div>' +
         '<div class="dev-btn-grid">' +
-          '<button class="secondary-btn" data-dev-jump="overworld">Tutorial Island Overworld</button>' +
+          '<button class="secondary-btn" data-dev-jump="overworld">The Vestibule Overworld</button>' +
           '<button class="secondary-btn" data-dev-jump="instance_elcid">Elcid Village</button>' +
-          '<button class="secondary-btn" data-dev-jump="instance_woods">Whispering Woods</button>' +
-          '<button class="secondary-btn" data-dev-jump="instance_tower">Sinistral Peak (1F)</button>' +
+          '<button class="secondary-btn" data-dev-jump="instance_woods">Selva Oscura</button>' +
+          '<button class="secondary-btn" data-dev-jump="instance_tower">Babel\'s Spine (1F)</button>' +
         "</div>" +
       "</div>" +
       '<div class="dev-section">' +

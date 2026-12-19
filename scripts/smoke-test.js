@@ -257,9 +257,9 @@ Object.keys(RPG.Data.INSTANCES).forEach(function (id) {
   });
 });
 
-// 4b. World vocabulary: Tutorial Island is the subcontinent we play on, Alefia is the world
-assert.strictEqual(RPG.Data.OVERWORLD_MAP.name, "Tutorial Island", "Overworld should be named Tutorial Island");
-assert.strictEqual(RPG.Data.OVERWORLD_MAP.region, "Alefia", "Tutorial Island's parent world should be Alefia");
+// 4b. World vocabulary: The Vestibule (id tutorial_island) is the subcontinent we play on, Malkuth (id alefia) is the world (E51/D249 display renames)
+assert.strictEqual(RPG.Data.OVERWORLD_MAP.name, "The Vestibule", "E51: the overworld is named The Vestibule");
+assert.strictEqual(RPG.Data.OVERWORLD_MAP.region, "Malkuth", "E51: The Vestibule's parent world is Malkuth");
 assert.ok(RPG.Data.LORE && RPG.Data.getLoreEntry("tutorial_island"), "Lore glossary should define tutorial_island");
 assert.strictEqual(RPG.Data.getLoreEntry("tutorial_island").parent, "alefia", "Tutorial Island lore should point at Alefia");
 assert.strictEqual(RPG.Data.getLoreEntry("nope"), null, "Unknown lore ids should return null");
@@ -393,8 +393,8 @@ assert.strictEqual(LabelCtor.LABEL_TOPS.D, 34, "D54: Sinistral Peak (D) art top 
 var owLabels = LabelCtor.prototype._collectWorldLabels(RPG.Data.OVERWORLD_MAP, RPG.Data.OVERWORLD_MAP.tileSize);
 assert.strictEqual(owLabels.length, 3, "Overworld must register 3 landmark labels (one per labelled portal)");
 assert.strictEqual(owLabels[0].label, "Elcid Village", "Overworld label 0 must be Elcid Village");
-assert.strictEqual(owLabels[1].label, "Whispering Woods", "Overworld label 1 must be Whispering Woods");
-assert.strictEqual(owLabels[2].label, "Sinistral Peak", "Overworld label 2 must be Sinistral Peak");
+assert.strictEqual(owLabels[1].label, "Selva Oscura", "E51: overworld label 1 is Selva Oscura");
+assert.strictEqual(owLabels[2].label, "Babel's Spine", "E51: overworld label 2 is Babel's Spine");
 assert.strictEqual(owLabels[0].topSc, 43, "Elcid Village label must anchor above the village art (43 sc)");
 assert.strictEqual(owLabels[0].wx, (13 + 1) * 32, "Label anchor wx must match the landmark's own projection point");
 assert.strictEqual(owLabels[0].wy, (9 + 0.65) * 32, "Label anchor wy must match the landmark's own projection point");
@@ -2193,10 +2193,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(owModel.counts.exit, OW.portals.length, "E23: one exit marker per authored portal");
     // E3 layer B (D16): the north Phenomenon Gate joins the portal list as a 4th exit.
     assert.strictEqual(owModel.exits.length, 4, "E23: the overworld lists its four exits (three instances + the Phenomenon Gate)");
-    assert.strictEqual(owModel.exits.map(function (e) { return e.label; }).join(", "), "Elcid Village, Whispering Woods, Sinistral Peak, Phenomenon Gate", "E23: exit labels come straight from the portal data (D75)");
+    assert.strictEqual(owModel.exits.map(function (e) { return e.label; }).join(", "), "Elcid Village, Selva Oscura, Babel's Spine, Phenomenon Gate", "E23: exit labels come straight from the portal data (D75)");
     assert.strictEqual(owModel.counts.npc, 0, "E23: the overworld has no NPC markers");
     assert.strictEqual(owModel.counts.building, 0, "E23: the overworld has no building markers");
-    assert.strictEqual(owModel.area.sub.indexOf("Alefia") === 0, true, "E23: the overworld names its region (D7)");
+    assert.strictEqual(owModel.area.sub.indexOf("Malkuth") === 0, true, "E23/E51: the overworld names its region (D7)");
     assert.strictEqual(owModel.legend[0].kind, "player", "E23: the legend leads with you-are-here");
 
     // Village model: NPCs, the shop sign, gathering nodes and the `E` exit tiles.
@@ -2207,7 +2207,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(vModel.counts.building, village.buildings.length, "E23: one marker per building sign");
     assert.ok(vModel.counts.node >= 1, "E23: the village shows its gathering node(s)");
     assert.ok(vModel.counts.exit >= 1, "E23: the village shows its exit tile(s)");
-    assert.strictEqual(vModel.exits[0].label, "Exit to Tutorial Island", "E23: an instance exit names the overworld");
+    assert.strictEqual(vModel.exits[0].label, "Exit to The Vestibule", "E23/E51: an instance exit names the overworld");
     var vExits = MapUI.exitRows(vModel);
     assert.strictEqual(vExits.length, 1, "E23: identical exit tiles collapse into one row");
     assert.strictEqual(vExits[0].count, vModel.exits.length, "E23: the collapsed row keeps the tile count");
@@ -2234,7 +2234,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var bodyHtml = String(fakeBody.innerHTML || "");
     assert.ok(bodyHtml.indexOf("map-canvas") > 0, "E23: the modal body gets a map canvas");
     assert.ok(bodyHtml.indexOf('width="432"') > 0 && bodyHtml.indexOf('height="336"') > 0, "E23: the canvas is cols x rows x 12 px (36 x 28 grid)");
-    assert.ok(bodyHtml.indexOf("Tutorial Island") > 0, "E23: the modal names the area");
+    assert.ok(bodyHtml.indexOf("The Vestibule") > 0, "E23/E51: the modal names the area");
     assert.ok(bodyHtml.indexOf("Elcid Village") > 0, "E23: the modal lists the exits (D75)");
     assert.ok(bodyHtml.indexOf("fast-travel") === -1, "E23: the old placeholder text is gone (D76)");
     assert.ok(bodyHtml.indexOf("<button") === -1 && bodyHtml.indexOf("data-") === -1, "E23: the map body is display-only (D76)");
@@ -2803,7 +2803,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(T19.isBlocking(), true, "E28: the curtain is up during the fade-out");
     assert.strictEqual(T19.getPhase(), "fade_out", "E28: a transition begins on the fade-out");
     assert.strictEqual(T19.getLabel().name, "Elcid Village", "E28: the title carries the map name");
-    assert.strictEqual(T19.getLabel().region, "Alefia", "E28: a map without a region falls back to Alefia");
+    assert.strictEqual(T19.getLabel().region, "Malkuth", "E28/E51: a map without a region falls back to Malkuth");
     assert.strictEqual(T19.tick(0.1), "fade_out", "E28: 100 ms in, still fading to black");
     assert.strictEqual(T19.tick(0.15), "fade_in", "E28/D52 revised: at 250 ms the picture comes back");
     assert.strictEqual(T19.isBlocking(), true, "E28: still blocking through the fade-in");
@@ -2816,12 +2816,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(T19.isRunning(), false, "E28: done disarms the transition");
     assert.strictEqual(T19.isBlocking(), false, "E28: a finished transition never blocks");
     // An explicit region is kept; begin() mid-flight restarts cleanly; cancel() drops it.
-    assert.strictEqual(T19.begin({ name: "Tutorial Island", region: "Alefia" }), true, "E28: the overworld title starts");
+    assert.strictEqual(T19.begin({ name: "The Vestibule", region: "Malkuth" }), true, "E28/E51: the overworld title starts");
     T19.tick(0.05);
-    assert.strictEqual(T19.begin({ name: "Whispering Woods" }), true, "E28: a second begin() restarts the transition");
+    assert.strictEqual(T19.begin({ name: "Selva Oscura" }), true, "E28/E51: a second begin() restarts the transition");
     assert.strictEqual(T19.getPhase(), "fade_out", "E28: a restart rewinds to the fade-out");
     assert.strictEqual(T19.isBlocking(), true, "E28: a restart blocks again");
-    assert.strictEqual(T19.getLabel().name, "Whispering Woods", "E28: a restart swaps the title text");
+    assert.strictEqual(T19.getLabel().name, "Selva Oscura", "E28/E51: a restart swaps the title text");
     T19.cancel();
     assert.strictEqual(T19.isRunning(), false, "E28: cancel() drops a running transition");
     assert.strictEqual(T19.isBlocking(), false, "E28: cancel() lifts the curtain");
@@ -4460,7 +4460,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
     assert.strictEqual(model22.total, 33, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64: the Trophies window renders a 33 row view model");
-    assert.ok(body22.innerHTML.indexOf("Marks of Alefia") !== -1, "E36/E54: the body carries the window title (renamed Marks of Alefia, D179)");
+    assert.ok(body22.innerHTML.indexOf("Marks of Malkuth") !== -1, "E36/E54/E51: the body carries the window title (renamed Marks of Malkuth, D179 + D249)");
     assert.ok(body22.innerHTML.indexOf(" of 33 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64: the header shows the earned count (of 33)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
@@ -4818,7 +4818,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var bossMap24 = MG24.buildMap({ seed: "phenomenon-abc12345", depth: 1, floor: 10 });
     var bosses24 = bossMap24.monsters.filter(function (m) { return m.stationary; });
     assert.strictEqual(bosses24.length, 1, "E5: floor 10 carries exactly one stationary boss");
-    assert.strictEqual(bosses24[0].label, "Hollow Sovereign", "E5: the floor-10 boss is the Hollow Sovereign");
+    assert.strictEqual(bosses24[0].label, "The False Demiurge", "E5/E51: the floor-10 boss is The False Demiurge");
     assert.strictEqual(bosses24[0].encounterId, "sinistral_throne", "E5: the boss fights in the sinistral_throne encounter");
 
     // Seed determinism: same seed -> identical map; a different seed -> a different map.
@@ -6552,10 +6552,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // (a) the display renames — top bar + both modal headings (index.html).
     assert.ok(html31.indexOf('data-tip="Disciplines — Labors &amp; Scars (K)">Disciplines <span class="nav-kbd">K</span>') !== -1,
       "E54/D179: the top bar reads Disciplines (K)");
-    assert.ok(html31.indexOf('data-tip="Marks of Alefia — earned marks (T)">Marks <span class="nav-kbd">T</span>') !== -1,
-      "E54/D179: the top bar reads Marks (T)");
+    assert.ok(html31.indexOf('data-tip="Marks of Malkuth — earned marks (T)">Marks <span class="nav-kbd">T</span>') !== -1,
+      "E54/D179 + E51: the top bar reads Marks (T) with the Marks of Malkuth tip");
     assert.ok(html31.indexOf("<h2>Disciplines</h2>") !== -1, "E54/D179: the K modal heading reads Disciplines");
-    assert.ok(html31.indexOf("<h2>Marks of Alefia</h2>") !== -1, "E54/D179: the T modal heading reads Marks of Alefia");
+    assert.ok(html31.indexOf("<h2>Marks of Malkuth</h2>") !== -1, "E54/D179 + E51: the T modal heading reads Marks of Malkuth");
     assert.strictEqual(html31.indexOf("Life Skills, Gathering &amp; Talents"), -1, "E54/D179: the old K modal heading is gone");
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
@@ -6591,7 +6591,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(stGather31.active, "Gathering", "E54: the status bar reads Gathering during a session");
     assert.strictEqual(stGather31.node, "Oak Tree", "E54: the status bar names the node (Oak Tree)");
     // (c) the Marks window copy + the "Scar" label on the tree abilities.
-    assert.ok(achUi31.indexOf("Marks of Alefia") !== -1, "E54/D179: the Marks window body uses the new name");
+    assert.ok(achUi31.indexOf("Marks of Malkuth") !== -1, "E54/D179 + E51: the Marks window body uses the new name");
     assert.ok(achUi31.indexOf(" earned · ") !== -1 && achUi31.indexOf('" Mark" + (model.points === 1') !== -1,
       "E54/D179: the header counts earned Marks");
     assert.ok(achUi31.indexOf("Every Mark etches one Scar. A new game starts with an empty list.") !== -1,
@@ -8052,6 +8052,94 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "G13: SAVE_SCHEMA stays 3 (no save field)");
     assert.ok(!RPG.Data.ACHIEVEMENTS.some(function (a) { return /outward|pressure|plain/i.test((a && a.id) || ""); }),
       "G13/D151: no achievement was added — E73 is a difficulty tune");
+  })
+
+  .then(function () {
+    // G14. E51 "Names of Malkuth" (D249, Autopilot list Phase 1.75 item 2) — the text-only
+    // display rename pass. Display strings carry the new Kabbalah / Dante / Biblical names;
+    // every internal id / save key is unchanged, so old saves still load (SAVE_SCHEMA stays 3).
+    var OW14 = RPG.Data.OVERWORLD_MAP;
+    assert.strictEqual(OW14.name, "The Vestibule", "E51: the overworld display name is The Vestibule");
+    assert.strictEqual(OW14.region, "Malkuth", "E51: the world / region display name is Malkuth");
+    assert.strictEqual(OW14.id, "overworld_main", "E51: the overworld id is untouched");
+    var inst14 = RPG.Data.INSTANCES;
+    assert.strictEqual(inst14.instance_elcid.name, "Elcid Village", "E51: Elcid keeps its name");
+    assert.strictEqual(inst14.instance_woods.name, "Selva Oscura", "E51: the woods instance is Selva Oscura");
+    assert.strictEqual(inst14.instance_tower.name, "Babel's Spine (1F)", "E51: the dungeon instance is Babel's Spine (1F)");
+    assert.strictEqual(inst14.instance_woods.id, "instance_woods", "E51: the woods instance id is untouched");
+    assert.strictEqual(inst14.instance_tower.id, "instance_tower", "E51: the tower instance id is untouched");
+    function portal14(id) {
+      return OW14.portals.filter(function (p) { return p.targetInstanceId === id; })[0];
+    }
+    assert.strictEqual(portal14("instance_elcid").label, "Elcid Village", "E51: the V portal label stays Elcid Village");
+    assert.strictEqual(portal14("instance_woods").label, "Selva Oscura", "E51: the G portal label is Selva Oscura");
+    assert.strictEqual(portal14("instance_tower").label, "Babel's Spine", "E51: the D portal label is Babel's Spine");
+    assert.strictEqual(OW14.wildTiles.s.zoneName, "Purgatory Ridge (Wild)", "E51: the highland wild zone is Purgatory Ridge");
+    // LORE display names + the internal ids / parent chains stay put.
+    var LORE14 = RPG.Data.LORE;
+    assert.strictEqual(LORE14.alefia.name, "Malkuth", "E51: lore alefia displays Malkuth");
+    assert.strictEqual(LORE14.tutorial_island.name, "The Vestibule", "E51: lore tutorial_island displays The Vestibule");
+    assert.strictEqual(LORE14.whispering_woods.name, "Selva Oscura", "E51: lore whispering_woods displays Selva Oscura");
+    assert.strictEqual(LORE14.sinistral_peak.name, "Babel's Spine", "E51: lore sinistral_peak displays Babel's Spine");
+    assert.strictEqual(LORE14.highland_pass.name, "Purgatory Ridge", "E51: lore highland_pass displays Purgatory Ridge");
+    assert.strictEqual(LORE14.ancient_cave.name, "Sheol (The Ninefold Pit)", "E51: lore ancient_cave displays Sheol (The Ninefold Pit)");
+    assert.strictEqual(LORE14.elcid_village.name, "Elcid Village", "E51: Elcid Village keeps its lore name");
+    assert.strictEqual(LORE14.tutorial_island.parent, "alefia", "E51: the lore id chain is untouched");
+    assert.strictEqual(RPG.Data.getLoreEntry("alefia"), LORE14.alefia, "E51: the world is still looked up by its id");
+    // Faction-specific world names (locked 2026-12-17, user).
+    assert.strictEqual(RPG.Data.WORLD_NAMES.common, "Malkuth", "E51: the common world name is Malkuth");
+    assert.strictEqual(RPG.Data.getWorldName("foundry"), "Malkuth", "E51: the Ashbound Foundry calls the world Malkuth");
+    assert.strictEqual(RPG.Data.getWorldName("choir"), "Keteris", "E51: the Covenant Choir calls the world Keteris");
+    assert.strictEqual(RPG.Data.getWorldName("warden"), "Olam", "E51: the Lantern Wardens call the world Olam");
+    assert.strictEqual(RPG.Data.getWorldName("wildgrove"), "Olam", "E51: the Wildgrove calls the world Olam");
+    assert.strictEqual(RPG.Data.getWorldName("nope"), "Malkuth", "E51: an unknown faction falls back to Malkuth");
+    // NPCs + vendor (display only — the vendor id stays elcid_merchant).
+    var V14 = RPG.Data.VENDORS.elcid_merchant;
+    assert.strictEqual(V14.name, "Sera of the Scales", "E51: the Elcid vendor is Sera of the Scales");
+    assert.strictEqual(V14.id, "elcid_merchant", "E51: the vendor id is untouched");
+    var npc14 = inst14.instance_elcid.npcs.filter(function (n) { return n.id === "npc_merchant"; })[0];
+    assert.ok(npc14, "E51: the village still carries the merchant NPC");
+    assert.strictEqual(npc14.name, "Sera of the Scales", "E51: the merchant NPC displays Sera of the Scales");
+    assert.strictEqual(npc14.vendorId, "elcid_merchant", "E51: the merchant NPC still points at the same vendor id");
+    // Monsters + enemies (ids stay; mapGen reads the enemy display name for the floor-10 boss).
+    var MON14 = RPG.Data.MONSTERS, EN14 = RPG.Data.ENEMIES;
+    assert.strictEqual(MON14.blighted_carrion.name, "Severed Husk", "E51: Blighted Carrion -> Severed Husk");
+    assert.strictEqual(MON14.skeletal_revenant.name, "Unclaimed Frame", "E51: Skeletal Revenant -> Unclaimed Frame");
+    assert.strictEqual(MON14.blightwing_wraith.name, "Torn Cherub", "E51: Blightwing Wraith -> Torn Cherub");
+    assert.strictEqual(MON14.ossuary_behemoth.name, "Calcified Choir", "E51: Ossuary Behemoth -> Calcified Choir");
+    assert.strictEqual(MON14.hollow_sovereign.name, "The False Demiurge", "E51: Hollow Sovereign -> The False Demiurge");
+    assert.strictEqual(MON14.wayay.name, "Wayay", "E51: Wayay is unchanged");
+    assert.strictEqual(EN14.emerald_slime.name, "Severed Husk", "E51: the slime enemy is the Severed Husk");
+    assert.strictEqual(EN14.goblin_raider.name, "Unclaimed Frame", "E51: the goblin enemy is the Unclaimed Frame");
+    assert.strictEqual(EN14.frost_golem.name, "Calcified Choir", "E51: the golem enemy is the Calcified Choir");
+    assert.strictEqual(EN14.volt_drake.name, "Torn Cherub", "E51: the drake enemy is the Torn Cherub");
+    assert.strictEqual(EN14.sinistral_warden.name, "The False Demiurge", "E51: the boss enemy is The False Demiurge");
+    assert.strictEqual(EN14.emerald_slime.monsterId, "blighted_carrion", "E51: the enemy -> species id link is untouched");
+    assert.strictEqual(EN14.sinistral_warden.id, "sinistral_warden", "E51: the boss enemy id is untouched");
+    assert.strictEqual(RPG.Data.ENCOUNTERS[2].name, "3. The False Demiurge (Boss)", "E51: the throne encounter names The False Demiurge");
+    // The living world: roaming labels, the source strings and the screen copy follow the new names.
+    var maps14 = fs.readFileSync(path.join(rootDir, "src", "data", "worldMaps.js"), "utf8");
+    assert.ok(maps14.indexOf('label: "The False Demiurge (Boss)"') !== -1, "E51: the tower boss roam label is The False Demiurge (Boss)");
+    assert.ok(maps14.indexOf('label: "Severed Husk"') !== -1 && maps14.indexOf('label: "Calcified Choir"') !== -1 &&
+      maps14.indexOf('label: "Unclaimed Frames"') !== -1 && maps14.indexOf('label: "Torn Cherub"') !== -1,
+      "E51: the roaming monster labels carry the new names");
+    assert.strictEqual(maps14.indexOf('label: "Skeletal Revenants"'), -1, "E51: the old roaming label Skeletal Revenants is gone");
+    assert.strictEqual(maps14.indexOf('label: "Blightwing Wraith"'), -1, "E51: the old roaming label Blightwing Wraith is gone");
+    assert.strictEqual(maps14.indexOf("Maren"), -1, "E51: the old vendor name Maren is gone from worldMaps.js");
+    var html14 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html14.indexOf('<span id="location-pill" class="location-pill">The Vestibule</span>') !== -1,
+      "E51: the top-bar pill reads The Vestibule");
+    assert.ok(html14.indexOf("<h2>Marks of Malkuth</h2>") !== -1, "E51: the T modal heading reads Marks of Malkuth");
+    assert.strictEqual(html14.indexOf("Marks of Alefia"), -1, "E51: the old Marks of Alefia title is gone");
+    var achvSrc14 = fs.readFileSync(path.join(rootDir, "src", "ui", "achievementsUI.js"), "utf8");
+    assert.ok(achvSrc14.indexOf("<strong>Marks of Malkuth</strong>") !== -1, "E51: the Marks window body carries the new title");
+    var achData14 = RPG.Data.ACHIEVEMENTS.filter(function (a) { return a.id === "alefia_explorer"; })[0];
+    assert.strictEqual(achData14.name, "Malkuth Explorer", "E51: Alefia Explorer now displays Malkuth Explorer");
+    assert.strictEqual(achData14.id, "alefia_explorer", "E51: the achievement id is untouched (save key)");
+    var weSrc14 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
+    assert.ok(weSrc14.indexOf("across Malkuth have respawned") !== -1, "E51: the respawn log names Malkuth");
+    assert.ok(weSrc14.indexOf("Selva Oscura, or Babel's Spine") !== -1, "E51: the arrival hint names the new landmarks");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E51: SAVE_SCHEMA stays 3 (display-only rename)");
   })
 
   .then(function () {

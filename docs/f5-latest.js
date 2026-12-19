@@ -38,6 +38,13 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.15-alpha.005', name: 'Names of Malkuth', items: [
+      ['mk01', 'Top bar', 'Everything else unchanged: this is a text-only display rename pass (E51 / D249) — no internal id or save key moved, ?v= 74 (73 scripts + styles.css), SAVE_SCHEMA stays 3, no new achievement; smoke PASS with the new G14 asserts.', 'world'],
+      ['mk02', 'World', 'The top-bar location pill reads <b>The Vestibule</b> and the world is <b>Malkuth</b>; the landmark name plates read <b>Elcid Village</b>, <b>Selva Oscura</b> and <b>Babel\'s Spine</b>; the rocky highland wild zone reads <b>Purgatory Ridge (Wild)</b>.', 'world'],
+      ['mk03', 'Battle', 'Enemy plates carry the new monster names — <b>Severed Husk</b>, <b>Unclaimed Frame</b>, <b>Torn Cherub</b>, <b>Calcified Choir</b> and the boss <b>The False Demiurge</b> (also the floor-10 Phenomena boss); Wayay is unchanged.', 'battle'],
+      ['mk04', 'Modals', 'The T window heading and its top-bar tip read <b>Marks of Malkuth</b>; the Elcid vendor / merchant NPC read <b>Sera of the Scales</b>; the trophy formerly Alefia Explorer reads <b>Malkuth Explorer</b>; the lore, life-skill, item and campfire text uses the new place names (The Vestibule · Selva Oscura · Babel\'s Spine · Purgatory Ridge · Sheol (The Ninefold Pit)).', 'trophies'],
+      ['mk05', 'Modals', 'Faction-specific world names (locked 2026-12-17): the Ashbound Foundry says <b>Malkuth</b>, the Covenant Choir says <b>Keteris</b>, the Lantern Wardens / Wildgrove say <b>Olam</b> — open Dev Tools (F2) → Engine tab: <code>RPG.Data.getWorldName(factionId)</code> and <code>RPG.Data.WORLD_NAMES</code> exist.', 'dev']
+    ] },
     { tag: 'v0.8.15-alpha.004', name: 'Outward Pressure', items: [
       ['op01', 'Top bar', 'Everything else unchanged: no map glyph moved (Phenomenon Gate still at the north edge (13,0), Elcid portal (13,9), spawn (13,8)), ?v= 74 (73 scripts + styles.css), SAVE_SCHEMA stays 3; smoke PASS with the G13 / G13b asserts.', 'world'],
       ['op02', 'World', 'The open plains outside Elcid are dangerous now: stepping onto plain grass can roll a wild encounter (0.12 per step). The dirt roads, the stone bridge and the portal tiles stay safe.', 'world'],

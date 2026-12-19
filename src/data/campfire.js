@@ -27,7 +27,7 @@
     {
       floor: 3,
       lines: [
-        { speaker: "Kael", text: "Three floors down and the lamp is still half full. Either Maren waters her oil, or the Phenomenon drinks slower than we do." },
+        { speaker: "Kael", text: "Three floors down and the lamp is still half full. Either Sera waters her oil, or the Phenomenon drinks slower than we do." },
         { speaker: "Torin", text: "Spare me the accounting. Hand me a ration and tell me the fire is real before I start believing in it." }
       ]
     },

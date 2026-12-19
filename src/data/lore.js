@@ -25,16 +25,20 @@
   RPG.Data.LORE = {
     alefia: {
       id: "alefia",
-      name: "Alefia",
+      name: "Malkuth",
       kind: "world",
-      blurb: "The world. Coral coasts, dark woods and highland passes, all under the long shadow of Sinistral Peak."
+      // E51 (D249) — faction-specific world names (locked 2026-12-17, user): the Foundry says
+      // Malkuth, the Covenant Choir says Keteris, the Lantern Wardens / Wildgrove say Olam.
+      // Common / map name = Malkuth (RPG.Data.getWorldName below). The id `alefia` stays.
+      knownAs: { foundry: "Malkuth", choir: "Keteris", warden: "Olam", wildgrove: "Olam" },
+      blurb: "The world. Coral coasts, dark woods and highland passes, all under the long shadow of Babel's Spine."
     },
     tutorial_island: {
       id: "tutorial_island",
-      name: "Tutorial Island",
+      name: "The Vestibule",
       kind: "subcontinent",
       parent: "alefia",
-      blurb: "The subcontinent of Alefia where every journey begins — a fixed, hand-built land that teaches the rules before the world stops obeying them."
+      blurb: "The subcontinent of Malkuth where every journey begins — a fixed, hand-built land that teaches the rules before the world stops obeying them."
     },
     noumena: {
       id: "noumena",
@@ -53,7 +57,7 @@
       name: "Gaia",
       kind: "cosmology",
       parent: "alefia",
-      blurb: "The living world-soul beneath Alefia: the soil, waters, and beasts as one breathing organism. Both the Sinistral Blight and reckless crystal extraction wound her; the Nature circle tends her recovery."
+      blurb: "The living world-soul beneath Malkuth: the soil, waters, and beasts as one breathing organism. Both the Sinistral Blight and reckless crystal extraction wound her; the Nature circle tends her recovery."
     },
     astral_ether: {
       id: "astral_ether",
@@ -133,7 +137,7 @@
       blurb: "The Ashbound Foundry's half-price buyback law: anything dragged out of The Phenomena is classed as unverified salvage until the Foundry skims fifty percent to stamp it legal."
     },
 
-    // --- Sites of Tutorial Island (E25) ---
+    // --- Sites of The Vestibule (E25) ---
     elcid_village: {
       id: "elcid_village",
       name: "Elcid Village",
@@ -143,31 +147,31 @@
     },
     whispering_woods: {
       id: "whispering_woods",
-      name: "Whispering Woods",
+      name: "Selva Oscura",
       kind: "site",
       parent: "tutorial_island",
       blurb: "Old growth split by a stone bridge and a slow river. Travellers say the canopy repeats what you say — but a half-breath late, and in a voice not quite yours."
     },
     sinistral_peak: {
       id: "sinistral_peak",
-      name: "Sinistral Peak",
+      name: "Babel's Spine",
       kind: "site",
       parent: "tutorial_island",
       blurb: "The crooked tower at the island's high point. Its braziers burn without fuel, its floor hums with pale blue crystal, and the dead inside never stay down for long."
     },
     highland_pass: {
       id: "highland_pass",
-      name: "Highland Pass",
+      name: "Purgatory Ridge",
       kind: "site",
       parent: "tutorial_island",
       blurb: "A cold rock corridor between the peaks. Frost takes the grass by noon, and storms gather over the ridges as if called."
     },
     ancient_cave: {
       id: "ancient_cave",
-      name: "The Ancient Cave",
+      name: "Sheol (The Ninefold Pit)",
       kind: "site",
       parent: "tutorial_island",
-      blurb: "A rift in the northern rock that the Wardens sealed and never mapped. The old texts call it the place where Alefia stops agreeing with itself."
+      blurb: "A rift in the northern rock that the Wardens sealed and never mapped. The old texts call it the place where Malkuth stops agreeing with itself."
     },
 
     // --- Factions, relics & the Peak's shadow ---
@@ -190,11 +194,11 @@
       name: "The Sinistral Blight",
       kind: "blight",
       parent: "sinistral_peak",
-      blurb: "A pale creeping rot that seeps out of Sinistral Peak and lifts the dead where it pools. Fire scatters it; nothing yet has cured it."
+      blurb: "A pale creeping rot that seeps out of Babel's Spine and lifts the dead where it pools. Fire scatters it; nothing yet has cured it."
     },
     hollow_sovereign: {
       id: "hollow_sovereign",
-      name: "The Hollow Sovereign",
+      name: "The False Demiurge",
       kind: "figure",
       parent: "sinistral_peak",
       blurb: "The crowned thing on the Peak's throne. No chronicle records it arriving — only that the tower was found already kneeling to it."
@@ -255,5 +259,15 @@
   // Glossary lookup by id (returns null when unknown so callers can fall back).
   RPG.Data.getLoreEntry = function (id) {
     return RPG.Data.LORE[id] || null;
+  };
+
+  // E51 (D249) — faction-specific world names (locked 2026-12-17, user): to keep the player
+  // unsure of where they really are, each faction names the world by its own creed — the
+  // Ashbound Foundry says Malkuth, the Covenant Choir says Keteris, and the Lantern Wardens /
+  // Wildgrove say Olam. The common / map name is Malkuth; an unknown faction falls back to it.
+  var FACTION_WORLD_NAMES = { foundry: "Malkuth", choir: "Keteris", warden: "Olam", wildgrove: "Olam" };
+  RPG.Data.WORLD_NAMES = { common: "Malkuth", byFaction: FACTION_WORLD_NAMES };
+  RPG.Data.getWorldName = function (factionId) {
+    return Object.prototype.hasOwnProperty.call(FACTION_WORLD_NAMES, factionId) ? FACTION_WORLD_NAMES[factionId] : "Malkuth";
   };
 })((window.RPG = window.RPG || {}));

@@ -9,7 +9,7 @@
   RPG.Data.VENDORS = {
     elcid_merchant: {
       id: "elcid_merchant",
-      name: "Maren the Provisioner",
+      name: "Sera of the Scales",
       title: "Elcid Provisioner",
       areaId: "instance_elcid",
       npcId: "npc_merchant",

@@ -117,13 +117,13 @@ function genMaps(data) {
   var lines = ["## Maps", ""];
   var ow = data.OVERWORLD_MAP;
   if (ow) {
-    lines.push("### Overworld (Tutorial Island)", "");
+    lines.push("### Overworld (" + ow.name + ")", "");
     lines.push("- **Size**: "+ow.cols+"×"+ow.rows+" tiles", "");
     lines.push("- **Spawn**: ("+ow.spawn.tx+", "+ow.spawn.ty+")", "");
     lines.push("- **Region**: "+ow.region+" ("+ow.name+")", "");
     lines.push("- **Tile Legend**: `.` plains · `d` road · `g` tall grass (wild) · `w` dark woods (wild)", "");
     lines.push("  · `s` highland (wild) · `^` ridge (blocked) · `=` bridge · `~` water", "");
-    lines.push("  · `V` Elcid · `G` Whispering Woods · `D` Sinistral Peak", "");
+    lines.push("  · `V` Elcid · `G` Selva Oscura · `D` Babel's Spine", "");
     lines.push("  · `O` Oak · `C` Copper · `X` Crystal · `F` Fishing", "");
     lines.push("");
     lines.push("### Portals", "");
@@ -170,7 +170,7 @@ function genTalents(data) {
   var tt = data.TALENT_TREE||{};
   if (tt.NODE_COST !== undefined) lines.push("- **Node Cost**: "+tt.NODE_COST+" Mark per node (Tier 5 deep Scars cost 6)");
   if (tt.RESPEC_COST !== undefined) lines.push("- **Respec Cost**: "+tt.RESPEC_COST+" gold (Lethean Absolution)");
-  lines.push("- **Currency**: Achievement Marks (1 per unlocked Trophy of Alefia)", "");
+  lines.push("- **Currency**: Achievement Marks (1 per unlocked Mark of Malkuth)", "");
   if (tt.BRANCHES) {
     var branches = Array.isArray(tt.BRANCHES) ? tt.BRANCHES : Object.values(tt.BRANCHES);
     branches.forEach(function (branch) {
@@ -186,7 +186,7 @@ function genTalents(data) {
 }
 
 function genAchievements(data) {
-  var lines = ["## Achievements (Trophies of Alefia)", ""];
+  var lines = ["## Achievements (Marks of Malkuth)", ""];
   var list = Array.isArray(data.ACHIEVEMENTS) ? data.ACHIEVEMENTS : Object.values(data.ACHIEVEMENTS||{});
   lines.push(mdTable(["ID","Name","Stat","Target","Secret","Description"], list.map(function (m) {
     return [m.id, m.name, m.statKey||"-", m.target!==undefined?m.target:"-", m.secret?"Yes":"No", esc(m.description||"")];
@@ -315,10 +315,10 @@ function generateUserManual() {
     "*Auto-generated from source data. Do not edit by hand (run `node scripts/generate-wiki.js`).*", "",
     "---", "",
     "## How to Play", "",
-    "Sinistral Chronicles is a Lufia II-inspired roguelite RPG. You lead a party of 4 heroes (+ 1 companion monster) across Tutorial Island, delving into instances, gathering resources, and descending through the Phenomenon (procedural floors).", "",
+    "Sinistral Chronicles is a Lufia II-inspired roguelite RPG. You lead a party of 4 heroes (+ 1 companion monster) across The Vestibule, delving into instances, gathering resources, and descending through the Phenomenon (procedural floors).", "",
     "### Core Loop", "",
     "1. **Overworld**: Walk the 36×28 tile grid (WASD / arrows / click). Tall grass (`g`), dark woods (`w`), and highland passes (`s`) trigger wild battles. Step onto portals (`V`, `G`, `D`) to enter instances.", "",
-    "2. **Instances**: Village (Elcid), Overworld Instance (Whispering Woods), Dungeon (Sinistral Peak). Visible monsters walk the grid — bump to fight. Gather at nodes (`O`, `C`, `X`, `F`). Open chests, avoid traps.", "",
+    "2. **Instances**: Village (Elcid), Overworld Instance (Selva Oscura), Dungeon (Babel's Spine). Visible monsters walk the grid — bump to fight. Gather at nodes (`O`, `C`, `X`, `F`). Open chests, avoid traps.", "",
     "3. **Battle**: Turn-based. Heroes act on their turn (Attack / Skill / Item / Flee). The Companion monster auto-fights per its stance (Aggressive / Guard / Support). Win for XP, gold, and catch chances.", "",
     "4. **Progression**: Heroes level up (learn spells). Talent Tree (K) spends achievement points for permanent stat boosts and Scar abilities. Gear grants IP skills (equip to swap). Companion monsters gain XP separately.", "",
     "5. **Phenomenon (E4/E5)**: Enter the north Phenomenon Gate (rift) for a 10-floor run. Seed = `phenomenon-<8 hex>`. Score = floors × enemies + gold. Personal bests tracked per seed.", "",
@@ -358,7 +358,7 @@ function generateUserManual() {
     "### Life Skills", "",
     "Woodcutting (Oak Log / Amber Resin), Mining (Copper Ore / Rough Gem / Sinistral Crystal), Fishing (River Trout / Pale Carp). Gather at instance nodes → resources flow to Global Bag.", "",
     "### Talent Tree (Disciplines)", "",
-    "3 branches: Iron (Fighter), Ether (Mystic), Hand (Gatherer). 5 nodes each — the Tier 5 deep Scar costs 6 Marks. Node cost = 1 Mark (a Trophy of Alefia). Respec (Lethean Absolution) = 250 gold. Abilities: Sunder (Iron) / Aether Font (Ether) / Harvest Feast (Hand).", "",
+    "3 branches: Iron (Fighter), Ether (Mystic), Hand (Gatherer). 5 nodes each — the Tier 5 deep Scar costs 6 Marks. Node cost = 1 Mark (a Mark of Malkuth). Respec (Lethean Absolution) = 250 gold. Abilities: Sunder (Iron) / Aether Font (Ether) / Harvest Feast (Hand).", "",
     "### Companion Monster", "",
     "5th slot, auto-battle. Stances: Aggressive (attack), Guard (heal/defend), Support (heal/buff party). Caught in battle (weakened + status = higher rate). 12-slot stable. Separate XP stream.", "",
     "### Field-Kit (Battle Items)", "",

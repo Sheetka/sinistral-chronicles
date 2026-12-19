@@ -86,7 +86,7 @@
     blighted_carrion: {
       id: "blighted_carrion",
       loreId: "sinistral_blight",
-      name: "Blighted Carrion",
+      name: "Severed Husk",
       role: "Blight",
       title: "Rotting Mire-Slime",
       spriteKey: "enemy_slime",
@@ -109,7 +109,7 @@
     skeletal_revenant: {
       id: "skeletal_revenant",
       loreId: "sinistral_blight",
-      name: "Skeletal Revenant",
+      name: "Unclaimed Frame",
       role: "Reaver",
       title: "Restless Bone-Bound",
       spriteKey: "enemy_goblin",
@@ -132,7 +132,7 @@
     blightwing_wraith: {
       id: "blightwing_wraith",
       loreId: "sinistral_blight",
-      name: "Blightwing Wraith",
+      name: "Torn Cherub",
       role: "Wraith",
       title: "Stormsick Shade",
       spriteKey: "enemy_drake",
@@ -155,7 +155,7 @@
     ossuary_behemoth: {
       id: "ossuary_behemoth",
       loreId: "ancient_cave",
-      name: "Ossuary Behemoth",
+      name: "Calcified Choir",
       role: "Colossus",
       title: "Walking Ossuary",
       spriteKey: "enemy_golem",
@@ -179,7 +179,7 @@
     hollow_sovereign: {
       id: "hollow_sovereign",
       loreId: "hollow_sovereign",
-      name: "Hollow Sovereign",
+      name: "The False Demiurge",
       role: "Sovereign",
       title: "Dread-Lord of the Peak",
       spriteKey: "enemy_sinistral",

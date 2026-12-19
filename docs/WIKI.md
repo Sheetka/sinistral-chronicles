@@ -112,11 +112,11 @@ The 10-element affinity chart (E57).
 | brass_lamp_oil | Brass Lamp Oil | 120 | consumable | #f59e0b | Field-Kit; Revive 25% | Field-Kit: Tether Pull — revives one fallen hero at 25 % HP in battle. |
 | silver_tipped_cartridge | Silver-Tipped Cartridge | 60 | consumable | #e2e8f0 | Field-Kit; Dmg 60; Ignores Phased | Field-Kit: fixed 60 damage to one foe — Phased cannot slip it. |
 | crystal_powder_charge | Crystal-Powder Charge | 90 | consumable | #fb923c | Field-Kit; AoE 45 | Field-Kit: fixed 45 damage to every foe. |
-| oak_log | Oak Log | 12 | resource | #a16207 | - | Sturdy oak timber cut from the trees of Whispering Woods. |
+| oak_log | Oak Log | 12 | resource | #a16207 | - | Sturdy oak timber cut from the trees of Selva Oscura. |
 | amber_resin | Amber Resin | 60 | resource | #f59e0b | - | A rare bead of golden resin — oak trees give it up only now and then. |
 | copper_ore | Copper Ore | 18 | resource | #c2703d | - | Raw copper chipped from a vein inside the instances. |
 | rough_gem | Rough Gem | 75 | resource | #a78bfa | - | An uncut gemstone hiding inside a copper vein. |
-| sinistral_crystal | Sinistral Crystal | 150 | resource | #38bdf8 | - | A humming pale-blue shard from the veins of Sinistral Peak. |
+| sinistral_crystal | Sinistral Crystal | 150 | resource | #38bdf8 | - | A humming pale-blue shard from the veins of Babel's Spine. |
 | river_trout | River Trout | 15 | resource | #60a5fa | - | A plump trout pulled from Elcid's cold river. |
 | pale_carp | Pale Carp | 90 | resource | #e2e8f0 | - | A rare ghost-pale carp that only bites in quiet water. |
 
@@ -164,29 +164,29 @@ The 10-element affinity chart (E57).
 | ID | Name | Role | Title | Element(s) | Weaknesses | Resistances | Immunities | Absorbs | Catchable | Catch Rate | Learnset | Ability | Lore |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | wayay | Wayay | Phantom | Phantom of the Threshold | water/phantom | lightning | physical, ice | - | - | No | 0 | Lv1 wayay_splash, Lv1 wayay_phase, Lv3 wayay_echo, Lv4 wayay_mending_rain, Lv5 wayay_tide | Phase Shift: While not Phased, a direct hit has a 12% chance to pass straight through Wayay. | A blue spirit caught between the world as it appears (phenomena) and the world as it is (noumena). Wayay drifts through both at once, and blows that should land sometimes find nothing at all. |
-| blighted_carrion | Blighted Carrion | Blight | Rotting Mire-Slime | blight | fire, holy | blight, water | - | - | Yes | 0.25 | Lv1 monster_acid_spit, Lv1 monster_rot_bite, Lv4 monster_plague_burst | - | A sodden mass of blighted remains. Slow, patient, and endlessly hungry. |
-| skeletal_revenant | Skeletal Revenant | Reaver | Restless Bone-Bound | physical/blight | holy, lightning | ballistic | - | - | Yes | 0.22 | Lv1 monster_bone_slash, Lv1 monster_war_howl, Lv4 monster_grave_dash | - | A marauder's skeleton that never learned it was dead. It still howls the old war cries. |
-| blightwing_wraith | Blightwing Wraith | Wraith | Stormsick Shade | lightning/phantom | ice, ballistic | lightning, earth | - | - | Yes | 0.18 | Lv1 monster_static_claw, Lv1 monster_wing_gale, Lv4 monster_overcharge | - | A drake that died mid-flight and forgot to fall. Lightning still crawls along its bones. |
-| ossuary_behemoth | Ossuary Behemoth | Colossus | Walking Ossuary | ice/earth | fire, lightning | physical, ice | blight | - | No | 0 | Lv1 monster_bone_crush, Lv1 monster_frost_breath | - | A crypt's worth of bones fused into one frame. It does not pursue; it simply arrives. |
-| hollow_sovereign | Hollow Sovereign | Sovereign | Dread-Lord of the Peak | blight/lightning | holy, ice | fire, physical | - | blight | No | 0 | Lv1 monster_sinister_claw, Lv1 monster_dread_flare | - | The hollow throne's occupant. It wears the Peak's silence like a mantle. |
+| blighted_carrion | Severed Husk | Blight | Rotting Mire-Slime | blight | fire, holy | blight, water | - | - | Yes | 0.25 | Lv1 monster_acid_spit, Lv1 monster_rot_bite, Lv4 monster_plague_burst | - | A sodden mass of blighted remains. Slow, patient, and endlessly hungry. |
+| skeletal_revenant | Unclaimed Frame | Reaver | Restless Bone-Bound | physical/blight | holy, lightning | ballistic | - | - | Yes | 0.22 | Lv1 monster_bone_slash, Lv1 monster_war_howl, Lv4 monster_grave_dash | - | A marauder's skeleton that never learned it was dead. It still howls the old war cries. |
+| blightwing_wraith | Torn Cherub | Wraith | Stormsick Shade | lightning/phantom | ice, ballistic | lightning, earth | - | - | Yes | 0.18 | Lv1 monster_static_claw, Lv1 monster_wing_gale, Lv4 monster_overcharge | - | A drake that died mid-flight and forgot to fall. Lightning still crawls along its bones. |
+| ossuary_behemoth | Calcified Choir | Colossus | Walking Ossuary | ice/earth | fire, lightning | physical, ice | blight | - | No | 0 | Lv1 monster_bone_crush, Lv1 monster_frost_breath | - | A crypt's worth of bones fused into one frame. It does not pursue; it simply arrives. |
+| hollow_sovereign | The False Demiurge | Sovereign | Dread-Lord of the Peak | blight/lightning | holy, ice | fire, physical | - | blight | No | 0 | Lv1 monster_sinister_claw, Lv1 monster_dread_flare | - | The hollow throne's occupant. It wears the Peak's silence like a mantle. |
 
 ---
 
 ## Maps
 
-### Overworld (Tutorial Island)
+### Overworld (The Vestibule)
 
 - **Size**: 36×28 tiles
 
 - **Spawn**: (13, 8)
 
-- **Region**: Alefia (Tutorial Island)
+- **Region**: Malkuth (The Vestibule)
 
 - **Tile Legend**: `.` plains · `d` road · `g` tall grass (wild) · `w` dark woods (wild)
 
   · `s` highland (wild) · `^` ridge (blocked) · `=` bridge · `~` water
 
-  · `V` Elcid · `G` Whispering Woods · `D` Sinistral Peak
+  · `V` Elcid · `G` Selva Oscura · `D` Babel's Spine
 
   · `O` Oak · `C` Copper · `X` Crystal · `F` Fishing
 
@@ -196,8 +196,8 @@ The 10-element affinity chart (E57).
 | Glyph | Label | Type | Target | Position | Size |
 |---|---|---|---|---|---|
 | V | Elcid Village | Village Instance | instance_elcid | (13,9) | 2×1 |
-| G | Whispering Woods | Overworld Instance | instance_woods | (22,5) | 2×1 |
-| D | Sinistral Peak | Dungeon Instance | instance_tower | (6,1) | 2×1 |
+| G | Selva Oscura | Overworld Instance | instance_woods | (22,5) | 2×1 |
+| D | Babel's Spine | Dungeon Instance | instance_tower | (6,1) | 2×1 |
 | rift | Phenomenon Gate | Rift Gate | generated | (13,0) | 2×1 |
 
 
@@ -215,7 +215,7 @@ The 10-element affinity chart (E57).
 
 - **Return**: (13, 8)
 
-- **NPCs**: Selina (dialog), Shop & Innkeeper (inn), Maren the Provisioner (vendor), Town Scout (dialog)
+- **NPCs**: Selina (dialog), Shop & Innkeeper (inn), Sera of the Scales (vendor), Town Scout (dialog)
 
 - **Monsters**: 
 
@@ -223,7 +223,7 @@ The 10-element affinity chart (E57).
 
 - **Buildings**: Shop 6×3
 
-#### Whispering Woods (instance_woods)
+#### Selva Oscura (instance_woods)
 
 - **Kind**: overworld_instance (Overworld Instance)
 
@@ -237,13 +237,13 @@ The 10-element affinity chart (E57).
 
 - **NPCs**: Woods Ranger (dialog)
 
-- **Monsters**: Blighted Carrion, Skeletal Revenants, Blightwing Wraith
+- **Monsters**: Severed Husk, Unclaimed Frames, Torn Cherub
 
 - **Objects**: chest @(2,2), chest @(17,4), trap @(9,5), trap @(8,9)
 
 - **Buildings**: 
 
-#### Sinistral Peak (1F) (instance_tower)
+#### Babel's Spine (1F) (instance_tower)
 
 - **Kind**: dungeon (Dungeon Instance)
 
@@ -257,7 +257,7 @@ The 10-element affinity chart (E57).
 
 - **NPCs**: 
 
-- **Monsters**: Ossuary Behemoth, Blightwing Wraith, Hollow Sovereign (Boss)
+- **Monsters**: Calcified Choir, Torn Cherub, The False Demiurge (Boss)
 
 - **Objects**: chest @(17,6), trap @(10,8), trap @(7,5)
 
@@ -273,17 +273,17 @@ The 10-element affinity chart (E57).
 
 ## Lore Glossary
 
-### Alefia (alefia)
+### Malkuth (alefia)
 
 *world*
 
-The world. Coral coasts, dark woods and highland passes, all under the long shadow of Sinistral Peak.
+The world. Coral coasts, dark woods and highland passes, all under the long shadow of Babel's Spine.
 
-### Tutorial Island (tutorial_island)
+### The Vestibule (tutorial_island)
 
 *subcontinent*
 
-The subcontinent of Alefia where every journey begins — a fixed, hand-built land that teaches the rules before the world stops obeying them.
+The subcontinent of Malkuth where every journey begins — a fixed, hand-built land that teaches the rules before the world stops obeying them.
 
 *Parent: alefia*
 
@@ -303,7 +303,7 @@ Reality as it appears: runs instantiated from a seed. Endlessly recombined, neve
 
 *cosmology*
 
-The living world-soul beneath Alefia: the soil, waters, and beasts as one breathing organism. Both the Sinistral Blight and reckless crystal extraction wound her; the Nature circle tends her recovery.
+The living world-soul beneath Malkuth: the soil, waters, and beasts as one breathing organism. Both the Sinistral Blight and reckless crystal extraction wound her; the Nature circle tends her recovery.
 
 *Parent: alefia*
 
@@ -403,7 +403,7 @@ The last walled village before the wilds. Lantern-lit, frugal and stubborn — i
 
 *Parent: tutorial_island*
 
-### Whispering Woods (whispering_woods)
+### Selva Oscura (whispering_woods)
 
 *site*
 
@@ -411,7 +411,7 @@ Old growth split by a stone bridge and a slow river. Travellers say the canopy r
 
 *Parent: tutorial_island*
 
-### Sinistral Peak (sinistral_peak)
+### Babel's Spine (sinistral_peak)
 
 *site*
 
@@ -419,7 +419,7 @@ The crooked tower at the island's high point. Its braziers burn without fuel, it
 
 *Parent: tutorial_island*
 
-### Highland Pass (highland_pass)
+### Purgatory Ridge (highland_pass)
 
 *site*
 
@@ -427,11 +427,11 @@ A cold rock corridor between the peaks. Frost takes the grass by noon, and storm
 
 *Parent: tutorial_island*
 
-### The Ancient Cave (ancient_cave)
+### Sheol (The Ninefold Pit) (ancient_cave)
 
 *site*
 
-A rift in the northern rock that the Wardens sealed and never mapped. The old texts call it the place where Alefia stops agreeing with itself.
+A rift in the northern rock that the Wardens sealed and never mapped. The old texts call it the place where Malkuth stops agreeing with itself.
 
 *Parent: tutorial_island*
 
@@ -455,11 +455,11 @@ Pale blue shards that grow in the Peak's veins. They hum when something is about
 
 *blight*
 
-A pale creeping rot that seeps out of Sinistral Peak and lifts the dead where it pools. Fire scatters it; nothing yet has cured it.
+A pale creeping rot that seeps out of Babel's Spine and lifts the dead where it pools. Fire scatters it; nothing yet has cured it.
 
 *Parent: sinistral_peak*
 
-### The Hollow Sovereign (hollow_sovereign)
+### The False Demiurge (hollow_sovereign)
 
 *figure*
 
@@ -529,7 +529,7 @@ The last of the village's standing guard. Bram holds the line where the map ends
 
 - **Node Cost**: 1 Mark per node (Tier 5 deep Scars cost 6)
 - **Respec Cost**: 250 gold (Lethean Absolution)
-- **Currency**: Achievement Marks (1 per unlocked Trophy of Alefia)
+- **Currency**: Achievement Marks (1 per unlocked Mark of Malkuth)
 
 #### Iron (fighter)
 
@@ -569,14 +569,14 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 
 ---
 
-## Achievements (Trophies of Alefia)
+## Achievements (Marks of Malkuth)
 
 | ID | Name | Stat | Target | Secret | Description |
 |---|---|---|---|---|---|
 | first_blood | First Blood | kills | 1 | No | Defeat your first monster. |
 | slayers_oath | Slayer's Oath | kills | 50 | No | Defeat 50 monsters. |
-| wanderer | Wanderer | steps | 1000 | No | Take 1,000 steps across Alefia. |
-| pathfinder | Pathfinder | steps | 5000 | No | Take 5,000 steps across Alefia. |
+| wanderer | Wanderer | steps | 1000 | No | Take 1,000 steps across Malkuth. |
+| pathfinder | Pathfinder | steps | 5000 | No | Take 5,000 steps across Malkuth. |
 | new_friend | New Friend | catches | 1 | No | Catch your first monster. |
 | stable_keeper | Stable Keeper | catches | 5 | No | Catch 5 monsters. |
 | coin_purse | Coin Purse | goldEarned | 1000 | No | Earn 1,000 gold. |
@@ -585,7 +585,7 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 | treasure_hunter | Treasure Hunter | chestsOpened | 10 | No | Open 10 chests. |
 | seasoned | Seasoned | heroLevel | 10 | No | Raise a hero to level 10. |
 | well_equipped | Well Equipped | gearOwned | 25 | No | Own 25 pieces of gear. |
-| alefia_explorer | Alefia Explorer | areas | 4 | No | Visit every area of Alefia. |
+| alefia_explorer | Malkuth Explorer | areas | 4 | No | Visit every area of Malkuth. |
 | master_gatherer | Master Gatherer | skillMax | 5 | No | Reach level 5 in any life skill. |
 | bestiary_keeper | Bestiary Keeper | species | 5 | Yes | Win battles against 5 different monster species. |
 | dedicated | Dedicated | playtime | 3600 | Yes | Play for one hour in total. |
@@ -611,7 +611,7 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 
 ## Vendors
 
-### Maren the Provisioner (elcid_merchant)
+### Sera of the Scales (elcid_merchant)
 
 - **Title**: Elcid Provisioner
 
@@ -638,9 +638,9 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 
 | ID | Name | Where | Primary Item | Rare Item | Lore |
 |---|---|---|---|---|---|
-| woodcutting | Woodcutting | Oak Trees (O) — Whispering Woods & Elcid Village | oak_log | amber_resin | whispering_woods |
-| mining | Mining | Copper Veins (C) — Whispering Woods & Sinistral Peak · Crystal Veins (X) — Sinistral Peak | copper_ore | rough_gem | sinistral_peak |
-| fishing | Fishing | Fishing Spots (F) — Elcid Village river & Whispering Woods bridge | river_trout | pale_carp | elcid_village |
+| woodcutting | Woodcutting | Oak Trees (O) — Selva Oscura & Elcid Village | oak_log | amber_resin | whispering_woods |
+| mining | Mining | Copper Veins (C) — Selva Oscura & Babel's Spine · Crystal Veins (X) — Babel's Spine | copper_ore | rough_gem | sinistral_peak |
+| fishing | Fishing | Fishing Spots (F) — Elcid Village river & Selva Oscura bridge | river_trout | pale_carp | elcid_village |
 
 ### Nodes
 
@@ -666,7 +666,7 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 
 #### Floor 3
 
-- **Kael:** Three floors down and the lamp is still half full. Either Maren waters her oil, or the Phenomenon drinks slower than we do.
+- **Kael:** Three floors down and the lamp is still half full. Either Sera waters her oil, or the Phenomenon drinks slower than we do.
 - **Torin:** Spare me the accounting. Hand me a ration and tell me the fire is real before I start believing in it.
 
 #### Floor 6
