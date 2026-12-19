@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 14,
+    patch: 15,
     stage: "alpha",
-    build: "006",
-    codename: "Clear Sight",
-    tag: "v0.8.14-alpha.006",
-    label: "v0.8.14-alpha.006 (Alpha)"
+    build: "001",
+    codename: "E12 Wiki Manual",
+    tag: "v0.8.15-alpha.001",
+    label: "v0.8.15-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
