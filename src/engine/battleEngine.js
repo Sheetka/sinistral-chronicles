@@ -1,6 +1,19 @@
 (function (RPG) {
   RPG.Engine = RPG.Engine || {};
 
+  // E56 (U-03) — the weapon-family label a hero card falls back to when the weapon slot is
+  // empty: a created avatar's template IS its archetype record (label "Archer"), a lore hero
+  // carries an `archetype` id that resolves against CHARACTER_PARTS.archetypes.
+  function heroFamilyLabel(tmpl) {
+    if (!tmpl) return null;
+    if (typeof tmpl.label === "string" && tmpl.label) return tmpl.label;
+    var archs = (RPG.Data.CHARACTER_PARTS && RPG.Data.CHARACTER_PARTS.archetypes) || [];
+    for (var i = 0; i < archs.length; i++) {
+      if (archs[i].id === tmpl.archetype && archs[i].label) return archs[i].label;
+    }
+    return null;
+  }
+
   // Pure state-machine turn-based battle engine.
   // Produces structured presentation events so any renderer (Canvas, Godot, etc.) can animate them.
   // E52 (M-04): the optional third argument `opts.startIp` = { [heroId]: ip } carries hero IP
@@ -30,8 +43,36 @@
     this.heroKos = 0;            // E52 (D151 scan): hero-side units that fell this battle
 
     this._initUnits();
+    // E56 (S-03): Wayay's passive scan reads one weakness of every enemy species up front.
+    this._wayayPassiveScan();
     this._startNextRound();
   }
+
+  // E56 (S-03) — Wayay's passive scan: while Wayay is the active companion, the first
+  // weakness of every enemy species in the fight is learned the moment the battle opens.
+  // (One fact per species — the rest still has to be earned by hitting or Examine.)
+  BattleEngine.prototype._wayayPassiveScan = function () {
+    var Bestiary = RPG.Engine.Bestiary;
+    if (!Bestiary) return;
+    var hasWayay = false;
+    for (var i = 0; i < this.units.length; i++) {
+      var u = this.units[i];
+      if (u.side === "hero" && u.isMonster && u.monsterId === "wayay") { hasWayay = true; break; }
+    }
+    if (!hasWayay) return;
+    var seen = {};
+    for (var j = 0; j < this.units.length; j++) {
+      var e = this.units[j];
+      if (e.side !== "enemy" || !e.monsterId || seen[e.monsterId]) continue;
+      seen[e.monsterId] = true;
+      if (Bestiary.reveal(this.partyState, e.monsterId, true) > 0) {
+        var species = (RPG.Data.MONSTERS || {})[e.monsterId];
+        var weak = (species && species.weaknesses && species.weaknesses[0]) || null;
+        var el = weak && RPG.Data.ELEMENTS && RPG.Data.ELEMENTS[weak];
+        if (el) this._addLog("Wayay's passive scan — " + (species.name || e.monsterId) + " frays around " + el.name + ".", "status");
+      }
+    }
+  };
 
   BattleEngine.prototype._initUnits = function () {
     var self = this;
@@ -54,6 +95,7 @@
         slotIndex: index,
         name: hero.name,
         role: hero.role,
+        familyLabel: heroFamilyLabel(tmpl),
         level: hero.level,
         spriteKey: visual.spriteKey,
         palette: visual.palette,
@@ -258,6 +300,20 @@
       if (list.length < 8) list.push(u);
     });
     return list.slice(0, 8);
+  };
+
+  // E56 (U-05) — where next round's preview starts inside getUpcomingTurnOrder()
+  // (0 = the whole strip belongs to this round, so no R+1 pill is drawn).
+  BattleEngine.prototype.getTurnPreviewBoundary = function () {
+    var current = 0;
+    var active = this.getActiveUnit();
+    if (active && active.alive) current += 1;
+    for (var i = 0; i < this.turnQueue.length; i++) {
+      var u = this.getUnit(this.turnQueue[i]);
+      if (u && u.alive) current += 1;
+    }
+    var total = this.getUpcomingTurnOrder().length;
+    return (current > 0 && current < total) ? current : 0;
   };
 
   // E53 (M-03 · D188) — the round's turn order: fastest AGI first (heroes win ties, then
@@ -818,6 +874,12 @@
     var hitEl = opts.element || "physical";
     var hitElDef = RPG.Data.ELEMENTS && RPG.Data.ELEMENTS[hitEl];
     var hitElName = (hitElDef && hitElDef.name) || hitEl;
+
+    // E56 (S-03): the hit just taught the party whatever affinity it exposed.
+    if (target.side === "enemy" && target.monsterId && RPG.Engine.Bestiary) {
+      var learnedAffinity = RPG.Engine.Bestiary.recordHit(this.partyState, target.monsterId, hitEl, result.affinity);
+      if (learnedAffinity === "weak" && AchvAff) AchvAff.bump(this.partyState, "weakDiscovered", 1);
+    }
 
     // E57 — the immune tier (0.0x): the element simply does nothing to this target.
     if (result.affinity === "immune") {

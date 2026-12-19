@@ -4,13 +4,14 @@
   // E36 (D151–D154) — "Trophies of Alefia": the goal table (16 shipped with E36, +4 with
   // E4/E5's Phenomenon, +2 with E10b's character creator, +3 with E52's Field-Kit/campfire,
   // +2 with E57's affinity chart, +3 with E53's Read the Tell, +1 with E68's canonical
-  // clock → 31 goals).
+  // clock, +2 with E64's conviction ladders, +2 with E56's Earned Clarity → 35 goals).
   // Pure data: no DOM, no canvas, no timers.
   //
   // Durable state (party snapshot, SAVE_SCHEMA 3):
   //   partyState.stats        { kills, catches, steps, playtime, goldEarned, chestsOpened,
   //                             heroesCreated, revives, campfires, flawlessFloors,
   //                             weakHits, absorbSeen, staggers, heaviesBroken, companionWeakHits,
+  //                             weakDiscovered, weakRevealed,
   //                             speciesKilled: { [monsterId]: true }, areasVisited: [areaKey] }
   //   partyState.achievements [achievementId]  — one entry per unlocked trophy
   //
@@ -344,6 +345,26 @@
       statKey: "factionTiersEqual",
       target: 1,
       label: "Faction tiers"
+    },
+    // E56 (D151 scan) — Earned Clarity: the first weakness learned by hitting a foe, and
+    // the first time Examine (the Monster Info window) reads a foe's affinities.
+    {
+      id: "field_notes",
+      name: "Field Notes",
+      description: "Learn an enemy's weakness by striking it in battle.",
+      glyph: "✎",
+      statKey: "weakDiscovered",
+      target: 1,
+      label: "Weaknesses learned by hitting"
+    },
+    {
+      id: "sharp_eye",
+      name: "Sharp Eye",
+      description: "Examine a foe to reveal its elemental affinities.",
+      glyph: "◎",
+      statKey: "weakRevealed",
+      target: 1,
+      label: "Affinities read with Examine"
     }
   ];
 

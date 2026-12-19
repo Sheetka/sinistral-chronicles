@@ -67,6 +67,7 @@ var coreScripts = [
   "src/engine/achievements.js",
   "src/engine/talentTree.js",
   "src/engine/encounterScaling.js",
+  "src/engine/bestiary.js",
   "src/engine/battleEngine.js",
   "src/engine/worldEngine.js",
   "src/engine/saveManager.js",
@@ -3350,9 +3351,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 73,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219: index.html carries 73 <script src> tags (68 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 74, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219: index.html carries 73 <script src> tags + styles.css = 74 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 74,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56: index.html carries 74 <script src> tags (69 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 75, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56: index.html carries 74 <script src> tags + styles.css = 75 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4233,20 +4234,21 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // (tether_mended, campfire_embers, unbroken_floor); E57 added two more on the
     // affinity chart (weak_point, the_devourer); E53 added three more (off_balance,
     // broke_the_tell, wayays_angle); E68 added one more (steady_hand, idlePayouts).
-    assert.ok(Array.isArray(Data22) && Data22.length === 33, "E36/D151 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64: the list is 33 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity + 3 Read the Tell + 1 Canonical Clock + 2 conviction ladders), got " + (Data22 && Data22.length));
+    assert.ok(Array.isArray(Data22) && Data22.length === 35, "E36/D151 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: the list is 35 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity + 3 Read the Tell + 1 Canonical Clock + 2 conviction ladders + 2 Earned Clarity), got " + (Data22 && Data22.length));
     var ids22 = Data22.map(function (r) { return r.id; });
-    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 33, "E36: every achievement id is unique");
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 35, "E36: every achievement id is unique");
     var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax",
       "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest", "heroesCreated",
       "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen",
-      "staggers", "heaviesBroken", "companionWeakHits", "idlePayouts", "factionTierMax", "factionTiersEqual"];
+      "staggers", "heaviesBroken", "companionWeakHits", "idlePayouts", "factionTierMax", "factionTiersEqual",
+      "weakDiscovered", "weakRevealed"];
     Data22.forEach(function (r) {
       assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
       assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
       assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
     });
     assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 7, "E36/D152 + E4/E5 + E52 + E57 + E53: 7 secret goals (2 original + azure_hoard + phenomenon_champion + campfire_embers + the_devourer + broke_the_tell)");
-    assert.strictEqual(Achv22.total(), 33, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64: total() reports 33 rows");
+    assert.strictEqual(Achv22.total(), 35, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: total() reports 35 rows");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E36/D151: SAVE_SCHEMA is 3 (stats + achievements joined the envelope)");
     var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
     assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
@@ -4313,7 +4315,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // snapshot + secret masking: the Trophies window's view model (D152).
     goldParty22.stats.playtime = 125;
     var snap22 = Achv22.snapshot(goldParty22, meta22);
-    assert.strictEqual(snap22.rows.length, 33, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64: snapshot lists every row (33)");
+    assert.strictEqual(snap22.rows.length, 35, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: snapshot lists every row (35)");
     assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
     var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
     assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
@@ -4459,9 +4461,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
-    assert.strictEqual(model22.total, 33, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64: the Trophies window renders a 33 row view model");
+    assert.strictEqual(model22.total, 35, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: the Trophies window renders a 35 row view model");
     assert.ok(body22.innerHTML.indexOf("Marks of Malkuth") !== -1, "E36/E54/E51: the body carries the window title (renamed Marks of Malkuth, D179 + D249)");
-    assert.ok(body22.innerHTML.indexOf(" of 33 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64: the header shows the earned count (of 33)");
+    assert.ok(body22.innerHTML.indexOf(" of 35 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56: the header shows the earned count (of 35)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -5251,7 +5253,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TT26.nodeCost(), 1, "E54: no argument = the base NODE_COST");
     var totalCost26 = TT26.allNodes().reduce(function (sum, nd) { return sum + TT26.nodeCost(nd); }, 0);
     assert.strictEqual(totalCost26, 30, "E54/D180: the whole tree costs 30 Marks (12 x 1 + 3 x 6)");
-    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 33, "E54/D180 + E68 + E64: 33 Marks exist = the tree can still be fully paid");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 35, "E54/D180 + E68 + E64 + E56: 35 Marks exist = the tree can still be fully paid");
 
     // Purchase rules: achievement points only (D150), linear prerequisites, 1 point each.
     var p26 = P26.createInitialPartyState();
@@ -6152,7 +6154,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var dev29 = RPG.Data.getAchievement("the_devourer");
     assert.strictEqual(dev29.secret, true, "E57/D152: The Devourer is a secret row");
     var snap29 = Achv29.snapshot(pAch29, {});
-    assert.strictEqual(snap29.total, 33, "E57 + E53 + E68 + E64: the snapshot now reports 33 goals (27 + E53's 3 + E68's 1 + E64's 2)");
+    assert.strictEqual(snap29.total, 35, "E57 + E53 + E68 + E64 + E56: the snapshot now reports 35 goals (27 + E53's 3 + E68's 1 + E64's 2 + E56's 2)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E57: SAVE_SCHEMA stays 3 (the two new counters default defensively)");
   })
 
@@ -6501,7 +6503,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(Achv30.valueFor("staggers", stgParty30, {}), 2, "E53: valueFor reads the live staggers counter (the weak hit + the crit stagger = 2)");
     assert.strictEqual(Achv30.valueFor("heaviesBroken", brkParty30, {}), 1, "E53: valueFor reads the live heaviesBroken counter");
     assert.strictEqual(Achv30.valueFor("companionWeakHits", ccParty30, {}), 1, "E53: valueFor reads the live companionWeakHits counter");
-    assert.strictEqual(Achv30.snapshot(fresh30, {}).total, 33, "E53 + E68 + E64: the snapshot reports 33 goals");
+    assert.strictEqual(Achv30.snapshot(fresh30, {}).total, 35, "E53 + E68 + E64 + E56: the snapshot reports 35 goals");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E53: SAVE_SCHEMA stays 3 (the 3 new counters default defensively)");
 
     // (i) the wiring (D88): engine hooks, the canvas tell, the 3D mirror, the turn strip, the SFX bible.
@@ -6560,7 +6562,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 74, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73: ?v= is 74 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + factionWeight.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 75, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56: ?v= is 75 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + factionWeight.js + bestiary.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -6606,7 +6608,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E54: the two tree skill descriptions read Scar ability");
     assert.ok(party31.indexOf('gearName: "Scar"') !== -1 && party31.indexOf('gearName: "Talent"') === -1,
       "E54: the tree abilities join the IP list as a Scar (slot stays \"talent\")");
-    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 33, "E54 + E68 + E64: 33 goal ids (the 30 E54 ones + steady_hand + zealot_mark + equilibrium)");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 35, "E54 + E68 + E64 + E56: 35 goal ids (the 30 E54 ones + steady_hand + zealot_mark + equilibrium + field_notes + sharp_eye)");
 
     // (d) F-11 — the bleak NPC voice pass (data strings only, no new NPCs or vendors).
     assert.strictEqual(vend31.indexOf("Coin and candle"), -1, "E54/F-11: Maren's old cheerful greeting is gone");
@@ -8198,6 +8200,175 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E74/D89: the sheet's bookmark query carries both picks (?gate=..&tower=..)");
     assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e74-nine-blocks-sample.html") !== -1,
       "E74: scripts/validate-art.js must check the E74 style sheet page");
+  })
+
+  .then(function () {
+    // G16. E56 "Earned Clarity" — battle UI ergonomics (U-01 … U-05) + the progressive
+    // bestiary (S-03). S-01 (the 1x / 2x speed button) stays dropped by D173.
+    var Best16 = RPG.Engine.Bestiary;
+    var P16 = RPG.Engine.Party;
+    var B16 = RPG.Engine.BattleEngine;
+    assert.ok(Best16 && typeof Best16.recordHit === "function" && typeof Best16.reveal === "function",
+      "E56/S-03: RPG.Engine.Bestiary is loaded (recordHit / reveal)");
+
+    // (a) the store: nothing earned -> nothing known; a hit teaches weak / resist once each.
+    var ps16 = P16.createInitialPartyState();
+    assert.strictEqual(Object.keys(ps16.bestiary).length, 0, "E56: a fresh party knows no affinity facts yet");
+    assert.strictEqual(Object.keys(Best16.normalize(null)).length, 0, "E56: a missing / junk bestiary normalizes to {}");
+    assert.strictEqual(Best16.listLabel(ps16, "blighted_carrion", "weak", false), "??? · ???",
+      "E56/S-03: an unearned weakness list reads ??? · ??? (fire · holy)");
+    assert.strictEqual(Best16.listLabel(ps16, "blighted_carrion", "resist", false), "??? · ???",
+      "E56/S-03: an unearned resistance list reads ??? · ??? (blight · water)");
+    assert.strictEqual(Best16.recordHit(ps16, "blighted_carrion", "fire", "weak"), "weak",
+      "E56/S-03: the first fire weak hit teaches fire");
+    assert.strictEqual(Best16.recordHit(ps16, "blighted_carrion", "fire", "weak"), null,
+      "E56: the same fact is never learned twice");
+    assert.strictEqual(Best16.recordHit(ps16, "blighted_carrion", "ice", "weak"), null,
+      "E56: a bogus fact (ice is not a Carrion weakness) is refused");
+    assert.strictEqual(Best16.listLabel(ps16, "blighted_carrion", "weak", false), "FIR · ???",
+      "E56/S-03: after the fire hit the weakness list reads FIR · ???");
+    assert.strictEqual(Best16.recordHit(ps16, "blighted_carrion", "blight", "resist"), "resist",
+      "E56/S-03: a resisted blight hit teaches the resistance");
+    assert.strictEqual(Best16.listLabel(ps16, "blighted_carrion", "resist", false), "BLT · ???",
+      "E56/S-03: after the resisted hit the resistance list reads BLT · ???");
+
+    // (b) Examine: reveals every weak + resist at once and marks the species scanned.
+    assert.strictEqual(Best16.isScanned(ps16, "blighted_carrion"), false, "E56: not scanned before Examine");
+    assert.strictEqual(Best16.reveal(ps16, "blighted_carrion", false), 2,
+      "E56/S-03: Examine learns the 2 facts still unknown (holy weak + water resist)");
+    assert.strictEqual(Best16.isScanned(ps16, "blighted_carrion"), true, "E56: Examine marks the species scanned");
+    assert.strictEqual(Best16.listLabel(ps16, "blighted_carrion", "weak", false), "FIR · HLY",
+      "E56/S-03: after Examine the weakness list reads FIR · HLY");
+    assert.strictEqual(Best16.listLabel(ps16, "blighted_carrion", "resist", false), "BLT · WTR",
+      "E56/S-03: after Examine the resistance list reads BLT · WTR");
+    assert.strictEqual(Best16.reveal(ps16, "blighted_carrion", false), 0, "E56: a second Examine learns nothing new");
+    var marks16 = Best16.plateMarks(ps16, "blighted_carrion");
+    assert.strictEqual(marks16.weak.length, 2, "E56/U-02: plateMarks lists the 2 earned weaknesses");
+    assert.strictEqual(marks16.resist.length, 2, "E56/U-02: plateMarks lists the 2 earned resistances");
+
+    // Wayay's scan: only the species' FIRST weakness, never the resistances.
+    var ps16b = P16.createInitialPartyState();
+    assert.strictEqual(Best16.reveal(ps16b, "skeletal_revenant", true), 1, "E56: Wayay's scan learns one weakness (holy)");
+    assert.strictEqual(Best16.listLabel(ps16b, "skeletal_revenant", "weak", false), "HLY · ???",
+      "E56: Wayay's scan leaves the second weakness ???");
+    assert.strictEqual(Best16.listLabel(ps16b, "skeletal_revenant", "resist", false), "???",
+      "E56: Wayay's scan never reveals resistances");
+    assert.strictEqual(Best16.reveal(ps16b, "skeletal_revenant", true), 0, "E56: Wayay's scan is idempotent");
+    // (c) the engine: Wayay's passive scan fires at battle start, a hero hit records the affinity.
+    var ps16c = P16.createInitialPartyState();
+    var eng16 = new B16(ps16c, RPG.Data.ENCOUNTERS[0]);
+    var slime16 = eng16.getEnemies().filter(function (u) { return u.enemyId === "emerald_slime"; })[0];
+    assert.ok(slime16 && slime16.monsterId === "blighted_carrion", "E56: encounter 0 carries the Severed Husk");
+    assert.strictEqual(Best16.isKnown(ps16c, "blighted_carrion", "weak", "fire"), true,
+      "E56/S-03: with Wayay in the party her passive scan learns the first weakness (fire) at battle start");
+    assert.ok(eng16.log.some(function (l) { return /passive scan/i.test(typeof l === "string" ? l : (l && l.text) || ""); }),
+      "E56: the battle log names Wayay's passive scan");
+    assert.strictEqual(Best16.isKnown(ps16c, "blighted_carrion", "weak", "holy"), false,
+      "E56: the scan stops at one weakness — holy is still unearned");
+    var weakBefore16 = ps16c.stats.weakDiscovered;
+    eng16._applyAttackHit(eng16.getHeroes()[0], slime16, { stat: "mag", power: 1.0, element: "holy" }, []);
+    assert.strictEqual(Best16.isKnown(ps16c, "blighted_carrion", "weak", "holy"), true,
+      "E56/S-03: the holy hit teaches holy");
+    assert.strictEqual(ps16c.stats.weakDiscovered, weakBefore16 + 1,
+      "E56/D151 scan: a newly learned weakness bumps weakDiscovered");
+    eng16._applyAttackHit(eng16.getHeroes()[0], slime16, { stat: "mag", power: 1.0, element: "holy" }, []);
+    assert.strictEqual(ps16c.stats.weakDiscovered, weakBefore16 + 1,
+      "E56: the same weakness never counts twice");
+
+    // (d) U-05: the round-boundary index for the R+1 pill.
+    var boundary16 = eng16.getTurnPreviewBoundary();
+    assert.ok(boundary16 > 0 && boundary16 < eng16.getUpcomingTurnOrder().length,
+      "E56/U-05: the turn strip knows where next round's preview starts (" + boundary16 + ")");
+
+    // (e) U-03: the classless hero-card subtitle.
+    var ui16 = Object.create(RPG.UI.BattleUI.prototype);
+    ui16.app = { partyState: ps16c };
+    var kaelUnit16 = eng16.getHeroes()[0];
+    assert.strictEqual(ui16._heroCardMeta(kaelUnit16, eng16), "Flame Brand",
+      "E56/U-03: an equipped weapon names the hero card (Flame Brand, not Vanguard)");
+    assert.strictEqual(kaelUnit16.role, "Vanguard", "E56/U-03: the legacy role field is untouched");
+    assert.strictEqual(kaelUnit16.familyLabel, "Sword & Shield", "E56/U-03: the hero unit carries its archetype's family label");
+    var bare16 = { id: "hero_bare", side: "hero", heroId: "none_such", role: "Vanguard", familyLabel: "Sword & Shield", level: 1 };
+    assert.strictEqual(ui16._heroCardMeta(bare16, eng16), "Sword & Shield",
+      "E56/U-03: an empty weapon slot falls back to the weapon-family label");
+    var beast16 = { id: "monster_m_9", isMonster: true, side: "hero", role: "Phantom", monsterId: "wayay" };
+    assert.strictEqual(ui16._heroCardMeta(beast16, eng16), "Phantom", "E56/U-03: monsters keep their species role");
+
+    // (f) S-03 in the Monster Info card: ??? until earned, the real label after Examine.
+    var ps16d = P16.createInitialPartyState();
+    var ui16b = Object.create(RPG.UI.BattleUI.prototype);
+    ui16b.app = { partyState: ps16d };
+    var foe16 = { id: "enemy_0_emerald_slime", side: "enemy", name: "Severed Husk", level: 1, hp: 10, maxHp: 20,
+      weaknesses: ["fire", "holy"], resistances: ["blight", "water"], skills: [], monsterId: "blighted_carrion" };
+    var card16 = ui16b._unitInfoHtml(foe16, 1);
+    assert.ok(card16.indexOf("??? · ???") !== -1, "E56/S-03: the Monster Info card hides unearned affinities as ???");
+    Best16.reveal(ps16d, "blighted_carrion", false);
+    var card16b = ui16b._unitInfoHtml(foe16, 1);
+    assert.strictEqual(card16b.indexOf("???"), -1, "E56/S-03: after Examine the card reads the real weaknesses");
+    assert.ok(card16b.indexOf("FIR · HLY") !== -1 && card16b.indexOf("BLT · WTR") !== -1,
+      "E56/S-03: the examined card lists FIR · HLY weak and BLT · WTR strong vs");
+    var ui16c = Object.create(RPG.UI.BattleUI.prototype);
+    ui16c.app = { partyState: ps16c };
+    var heroCard16 = ui16c._unitInfoHtml(kaelUnit16, 1);
+    assert.ok(heroCard16.indexOf("No abilities.") === -1, "E56/U-01: a hero's inspect card lists real abilities");
+    var html16 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html16.indexOf("[RMB: Inspect]") !== -1, "E56/U-01: the combat footer carries the [RMB: Inspect] hint");
+    assert.ok(html16.indexOf('src="src/engine/bestiary.js?v=') !== -1 &&
+      html16.indexOf("src/engine/bestiary.js?v=") < html16.indexOf("src/engine/battleEngine.js?v="),
+      "E56: bestiary.js loads before battleEngine.js");
+
+    // (g) the source wires: renderers, DOM tokens, CSS.
+    var bcSrc16 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    assert.ok(bcSrc16.indexOf("_drawAffinityMarks = function") !== -1 && bcSrc16.indexOf("_drawActiveUnitChevron = function") !== -1,
+      "E56/U-02 + U-05: the 2D Base carries the affinity dots and the acting-unit chevron");
+    assert.ok(bcSrc16.indexOf("this._drawAffinityMarks(ctx, engine, unit, nameX, barY + 22)") !== -1,
+      "E56/U-02: the 2D enemy plate draws the earned-affinity dots");
+    assert.ok(bcSrc16.indexOf("_drawActiveUnitChevron(ctx, basePos.x, y - drawH / 2 - 44)") !== -1,
+      "E56/U-05: the 2D hero pass floats the chevron");
+    var b3Src16 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
+    assert.ok(b3Src16.indexOf("this._drawAffinityMarks(ctx, engine, unit, nameX, barY + 22)") !== -1,
+      "E56/U-02: the 3D enemy plate mirrors the dots");
+    assert.ok(b3Src16.indexOf("_drawActiveUnitChevron(ctx, basePos.x, y - drawH / 2 - 44)") !== -1,
+      "E56/U-05: the 3D field floats the brass chevron over the acting hero");
+    var uiSrc16 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    ["turn-round-break", "HERO_CARD_LONG_PRESS_MS", "contextmenu", "_heroCardMeta", "_equippedWeaponName", "bestiary-weak"].forEach(function (tok) {
+      assert.ok(uiSrc16.indexOf(tok) !== -1, "E56: battleUI.js carries " + tok);
+    });
+    assert.ok(uiSrc16.indexOf("def.short + (stTurns > 0") !== -1, "E56/U-04: the status badges render short + turns");
+    assert.ok(uiSrc16.indexOf("BestEx.reveal(this.app.partyState, unit.monsterId, false)") !== -1,
+      "E56/S-03: openUnitInfo is the Examine scout (reveals on inspect)");
+    var css16 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(css16.indexOf(".turn-round-break") !== -1 && css16.indexOf(".bestiary-weak") !== -1,
+      "E56: the R+1 pill + bestiary Weak-to styles exist");
+
+    // (h) the two E56 Trophies (D151 scan).
+    assert.ok(RPG.Data.getAchievement("field_notes") && RPG.Data.getAchievement("field_notes").statKey === "weakDiscovered",
+      "E56/D151 scan: Field Notes reads weakDiscovered");
+    assert.ok(RPG.Data.getAchievement("sharp_eye") && RPG.Data.getAchievement("sharp_eye").statKey === "weakRevealed",
+      "E56/D151 scan: Sharp Eye reads weakRevealed");
+    var ps16e = P16.createInitialPartyState();
+    Best16.recordHit(ps16e, "blighted_carrion", "fire", "weak");
+    RPG.Engine.Achievements.bump(ps16e, "weakDiscovered", 1);
+    RPG.Engine.Achievements.bump(ps16e, "weakRevealed", 1);
+    var fresh16 = RPG.Engine.Achievements.collect(ps16e, {});
+    assert.ok(fresh16.some(function (r) { return r.id === "field_notes"; }),
+      "E56: the first learned weakness unlocks Field Notes");
+    assert.ok(fresh16.some(function (r) { return r.id === "sharp_eye"; }),
+      "E56: the first Examine read unlocks Sharp Eye");
+
+    // (i) the save round-trip: earned facts ride party.serialize / rehydrate; junk is dropped.
+    var snap16 = P16.serialize(ps16);
+    var back16 = P16.rehydrate(JSON.parse(JSON.stringify(snap16)));
+    assert.ok(back16 && back16.bestiary && back16.bestiary.blighted_carrion, "E56/S-03: the bestiary survives a save round-trip");
+    assert.strictEqual(Best16.isKnown(back16, "blighted_carrion", "weak", "holy"), true, "E56: an earned weakness is still known after reload");
+    assert.strictEqual(Best16.isScanned(back16, "blighted_carrion"), true, "E56: the scanned flag survives a reload");
+    var junkBook16 = Best16.normalize({ blighted_carrion: { weak: { fire: 1, ice: 0 }, resist: "junk" }, __junk: 5, hollow_sovereign: "nope" });
+    assert.strictEqual(Object.keys(junkBook16).join(","), "blighted_carrion", "E56: junk bestiary entries are dropped");
+    assert.strictEqual(Best16.isKnown({ bestiary: junkBook16 }, "blighted_carrion", "weak", "fire"), true, "E56: a truthy fact survives normalization");
+    assert.strictEqual(Best16.isKnown({ bestiary: junkBook16 }, "blighted_carrion", "weak", "ice"), false, "E56: a falsy fact is dropped");
+    var old16 = P16.rehydrate({ roster: {}, activeIds: [], bestiary: "junk" });
+    assert.strictEqual(Object.keys(old16.bestiary).length, 0, "E56: an old / junk save rehydrates to an empty bestiary (SAVE_SCHEMA stays 3)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 3, "E56: SAVE_SCHEMA stays 3 (the bestiary key defaults defensively)");
   })
 
 

@@ -6,9 +6,9 @@
     minor: 8,
     patch: 15,
     stage: "alpha",
-    build: "005",
-    codename: "Names of Malkuth",
-    tag: "v0.8.15-alpha.005",
-    label: "v0.8.15-alpha.005 (Alpha)"
+    build: "006",
+    codename: "Earned Clarity",
+    tag: "v0.8.15-alpha.006",
+    label: "v0.8.15-alpha.006 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

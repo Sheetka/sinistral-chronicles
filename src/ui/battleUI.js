@@ -1,6 +1,10 @@
 (function (RPG) {
   RPG.UI = RPG.UI || {};
 
+  // E56 (U-01): touch long-press on a hero card opens the inspect window (same gesture
+  // family as the battle-field long-press in main.js).
+  var HERO_CARD_LONG_PRESS_MS = 550;
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -342,6 +346,19 @@
     var lvStyle = lvHex ? ' style="color:' + lvHex + '"' : "";
     var hpPct = Math.max(0, Math.min(100, Math.round((unit.hp / Math.max(1, unit.maxHp)) * 100)));
     var moves = (unit.skills || []).map(function (id) { return (RPG.Data.SKILLS || {})[id]; }).filter(Boolean);
+    // E56 (U-01): a hero's own card lists its spells + gear IP skills instead of "No abilities."
+    if (!moves.length && unit.side === "hero" && !unit.isMonster && unit.heroId && this.app && this.app.partyState && RPG.Engine.Party) {
+      var PartyU = RPG.Engine.Party;
+      var infoHero = (this.app.partyState.roster || {})[unit.heroId] || null;
+      if (infoHero && PartyU.getHeroMagicSkills) moves = (PartyU.getHeroMagicSkills(infoHero) || []).slice();
+      if (infoHero && PartyU.getHeroIpSkills) {
+        (PartyU.getHeroIpSkills(infoHero, this.app.partyState) || []).forEach(function (entry) {
+          if (!entry || !entry.skill) return;
+          var ipSk = entry.skill;
+          moves.push({ name: ipSk.name + " (IP " + ipSk.ipCost + ")", description: ipSk.description, element: ipSk.element });
+        });
+      }
+    }
     var movesHtml = moves.map(function (sk) {
       var el = (RPG.Data.ELEMENTS || {})[sk.element] || (RPG.Data.ELEMENTS || {}).physical;
       return (
@@ -354,6 +371,15 @@
     var abilityHtml = species && species.ability
       ? '<div class="monster-ability"><strong>' + escapeHtml(species.ability.name) + "</strong> — " + escapeHtml(species.ability.description) + "</div>"
       : "";
+    // E56 (S-03): enemy affinities read ??? until earned (a hit, Examine, or Wayay's scan).
+    var weakLabel = elementListLabel(unit.weaknesses);
+    var resistLabel = elementListLabel(unit.resistances);
+    var BestU = RPG.Engine.Bestiary;
+    var psU = this.app && this.app.partyState;
+    if (BestU && psU && unit.side === "enemy" && unit.monsterId && RPG.Data.MONSTERS && RPG.Data.MONSTERS[unit.monsterId]) {
+      weakLabel = BestU.listLabel(psU, unit.monsterId, "weak", false);
+      resistLabel = BestU.listLabel(psU, unit.monsterId, "resist", false);
+    }
     return (
       '<div class="unit-info-card">' +
         '<div class="unit-info-head">' +
@@ -369,8 +395,8 @@
         "</div>" +
         '<div class="unit-info-line"><span class="unit-info-k">Elements</span> ' +
           (species ? elementListLabel(species.elements || [species.element]) : "—") + "</div>" +
-        '<div class="unit-info-line"><span class="unit-info-k">Weak to</span> ' + elementListLabel(unit.weaknesses) + "</div>" +
-        '<div class="unit-info-line"><span class="unit-info-k">Strong vs</span> ' + elementListLabel(unit.resistances) + "</div>" +
+        '<div class="unit-info-line"><span class="unit-info-k">Weak to</span> ' + weakLabel + "</div>" +
+        '<div class="unit-info-line"><span class="unit-info-k">Strong vs</span> ' + resistLabel + "</div>" +
         abilityHtml +
         '<div class="section-label">Abilities</div>' +
         (movesHtml || '<div class="empty-hint">No abilities.</div>') +
@@ -388,6 +414,12 @@
     var title = el.querySelector("#unit-info-title");
     var body = el.querySelector("#unit-info-body");
     if (title) title.textContent = unit.name || "Monster";
+    // E56 (S-03): examining a foe in battle is the Examine scout — it earns its affinities.
+    var BestEx = RPG.Engine.Bestiary;
+    if (BestEx && unit.side === "enemy" && unit.monsterId && this.app && this.app.partyState) {
+      var learnedFacts = BestEx.reveal(this.app.partyState, unit.monsterId, false);
+      if (learnedFacts > 0 && RPG.Engine.Achievements) RPG.Engine.Achievements.bump(this.app.partyState, "weakRevealed", 1);
+    }
     var BCu = RPG.Render && RPG.Render.BattleCanvasRenderer;
     var partyLv = (BCu && typeof BCu.enemyPartyLevel === "function") ? BCu.enemyPartyLevel(engine) : 0;
     if (body) body.innerHTML = this._unitInfoHtml(unit, partyLv);
@@ -617,13 +649,43 @@
   BattleUI.prototype._renderTurnStrip = function (engine) {
     this.els.roundBadge.textContent = "ROUND " + engine.round;
     var order = engine.getUpcomingTurnOrder();
+    // E56 (U-05): a crisp R+1 pill marks where next round's preview begins.
+    var boundary = (typeof engine.getTurnPreviewBoundary === "function") ? engine.getTurnPreviewBoundary() : 0;
     var html = "";
     order.forEach(function (u, idx) {
+      if (boundary > 0 && idx === boundary) html += '<span class="turn-round-break" aria-hidden="true">R+1</span>';
       var cls = "turn-pill " + (u.side === "hero" ? "is-hero" : "is-enemy") + (idx === 0 ? " is-active" : "");
       var stunMark = u.statuses && u.statuses.stun ? " [STN]" : "";
       html += '<span class="' + cls + '">' + escapeHtml(u.name) + stunMark + "</span>";
     });
     this.els.turnStrip.innerHTML = html;
+  };
+
+  // E56 (U-03) — classless hero cards: the equipped weapon's name ("Flame Brand"), or the
+  // archetype's weapon-family label ("Sword & Shield") when the slot is empty. Monsters
+  // (the Companion, caught beasts) keep their species role ("Phantom").
+  BattleUI.prototype._heroCardMeta = function (unit, engine) {
+    if (!unit) return "";
+    if (unit.isMonster) return unit.role || "";
+    var ps = (engine && engine.partyState) || (this.app && this.app.partyState) || null;
+    var hero = (ps && unit.heroId) ? (ps.roster || {})[unit.heroId] : null;
+    var weaponName = this._equippedWeaponName(hero, ps);
+    if (weaponName) return weaponName;
+    if (unit.familyLabel) return unit.familyLabel;
+    return unit.role || "";
+  };
+
+  BattleUI.prototype._equippedWeaponName = function (hero, ps) {
+    if (!hero || !ps || !hero.equipment || !hero.equipment.weapon) return null;
+    var uid = hero.equipment.weapon;
+    var inv = ps.inventory || [];
+    for (var i = 0; i < inv.length; i++) {
+      if (inv[i] && inv[i].uid === uid) {
+        var def = RPG.Data.GEAR && RPG.Data.GEAR[inv[i].gearId];
+        return def ? def.name : null;
+      }
+    }
+    return null;
   };
 
   // E15 (D22): one read-only pill that tells the player what the Companion will do.
@@ -685,7 +747,12 @@
       Object.keys(u.statuses || {}).forEach(function (stId) {
         var def = RPG.Data.STATUSES[stId];
         if (!def) return;
-        badges += '<span class="status-tag" style="color:' + def.color + ";border-color:" + def.color + ";background:" + def.bg + '">' + def.short + "</span>";
+        var stRaw = u.statuses[stId];
+        if (!stRaw) return;
+        // E56 (U-04): the engine stores plain turns; older fixtures use { turns: n }.
+        var stTurns = (typeof stRaw === "number") ? stRaw : (typeof stRaw.turns === "number" ? stRaw.turns : 0);
+        var stLabel = def.short + (stTurns > 0 ? " " + stTurns : "");
+        badges += '<span class="status-tag" style="color:' + def.color + ";border-color:" + def.color + ";background:" + def.bg + '">' + stLabel + "</span>";
       });
       // E15 (D22): the Companion's planned action, telegraphed on its own unit card.
       if (u.isMonster) badges += self._companionIntentPill(engine, u);
@@ -694,7 +761,7 @@
         '<div class="' + cls + '" data-unit-id="' + u.id + '">' +
           '<div class="hero-card-head">' +
             '<span class="hero-name">' + escapeHtml(u.name) + "</span>" +
-            '<span class="hero-meta">Lv ' + u.level + " · " + escapeHtml(u.role) + "</span>" +
+            '<span class="hero-meta">Lv ' + u.level + " · " + escapeHtml(self._heroCardMeta(u, engine)) + "</span>" +
           "</div>" +
           '<div class="bar-row">' +
             '<span class="bar-label">HP</span>' +
@@ -723,8 +790,30 @@
     this.els.partyStrip.innerHTML = html;
 
     this.els.partyStrip.querySelectorAll(".hero-card").forEach(function (card) {
+      var lpFired = false;
+      var lpTimer = null;
       card.addEventListener("click", function () {
+        if (lpFired) { lpFired = false; return; }
         self.handleUnitClick(card.getAttribute("data-unit-id"));
+      });
+      // E56 (U-01): right-click (desktop) or long-press (touch) on a hero card inspects it.
+      card.addEventListener("contextmenu", function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        self.openUnitInfo(card.getAttribute("data-unit-id"));
+      });
+      card.addEventListener("pointerdown", function (ev) {
+        if (!ev || ev.pointerType === "mouse") return;
+        var uid = card.getAttribute("data-unit-id");
+        lpFired = false;
+        lpTimer = setTimeout(function () {
+          lpFired = true;
+          self.openUnitInfo(uid);
+        }, HERO_CARD_LONG_PRESS_MS);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (evName) {
+        card.addEventListener(evName, function () {
+          if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+        });
       });
     });
   };
@@ -1673,16 +1762,23 @@
   BattleUI.prototype._monstersBestiaryHtml = function (discovered) {
     var order = RPG.Data.MONSTER_ORDER || Object.keys(RPG.Data.MONSTERS || {});
     var html = '<div class="bestiary-grid">';
+    // E56 (S-03): the bestiary's Weak-to line reads ??? until the party earns each element.
+    var BestB = RPG.Engine.Bestiary;
+    var bestPs = this.app && this.app.partyState;
     order.forEach(function (speciesId) {
       var species = RPG.Data.MONSTERS[speciesId];
       if (!species) return;
       if (discovered[speciesId]) {
+        var weakLine = (BestB && bestPs)
+          ? BestB.listLabel(bestPs, speciesId, "weak", false)
+          : elementListLabel(species.weaknesses);
         html +=
           '<div class="bestiary-card is-known">' +
             '<div class="bestiary-portrait">' + monsterPortraitHtml(species, "front") + "</div>" +
             '<div class="bestiary-name">' + escapeHtml(species.name) + "</div>" +
             '<div class="bestiary-sub">' + escapeHtml(species.title || species.role || "") + "</div>" +
             '<div class="monster-row-els">' + elementChipsHtml(species) + "</div>" +
+            '<div class="bestiary-weak">Weak to ' + escapeHtml(weakLine) + "</div>" +
             '<div class="bestiary-lore">' + escapeHtml(species.lore || "") + "</div>" +
           "</div>";
       } else {

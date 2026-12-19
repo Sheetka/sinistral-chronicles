@@ -307,6 +307,8 @@
       stats: defaultPartyStats(),
       achievements: [],       // E36 (D152): unlocked trophy ids — 1 skill-tree point each
       talents: [],            // E13 (D149): owned talent-tree node ids — party-wide
+      // E56 (S-03): earned enemy-affinity facts (engine/bestiary.js owns the shape).
+      bestiary: {},
       bag: {
         healing_herb: 3,
         mana_tonic: 2,
@@ -444,6 +446,7 @@
       stats: defaultPartyStats(),
       achievements: [],
       talents: [],
+      bestiary: {},           // E56 (S-03): earned enemy-affinity facts
       bag: {
         healing_herb: 3,
         mana_tonic: 2,
@@ -475,6 +478,7 @@
       stats: defaultPartyStats(),
       achievements: [],
       talents: [],
+      bestiary: {},           // E56 (S-03): a run starts with nothing earned
       bag: {}
     };
 
@@ -811,7 +815,7 @@
 
   // --- Save/Load helpers: durable-only party snapshot -------------------------
   // Everything the player would lose on refresh; nothing transient.
-  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag", "gold", "stats", "achievements", "talents"];
+  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag", "gold", "stats", "achievements", "talents", "bestiary"];
 
   function serializeParty(partyState) {
     var out = {};
@@ -879,6 +883,10 @@
     // back empty and junk ids are dropped (defensive default only, SAVE_SCHEMA stays 3).
     if (RPG.Engine.TalentTree) state.talents = RPG.Engine.TalentTree.normalize(state.talents);
     else if (!Array.isArray(state.talents)) state.talents = [];
+    // E56 (S-03): the earned bestiary is new since v0.8.16 — a snapshot without the key
+    // comes back empty and junk facts are dropped (defensive default only, SAVE_SCHEMA stays 3).
+    if (RPG.Engine.Bestiary) state.bestiary = RPG.Engine.Bestiary.normalize(state.bestiary);
+    else if (!state.bestiary || typeof state.bestiary !== "object" || Array.isArray(state.bestiary)) state.bestiary = {};
 
     var monsters = [];
     if (state.companionMonster) monsters.push(state.companionMonster);

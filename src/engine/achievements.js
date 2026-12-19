@@ -17,9 +17,12 @@
   // telegraphed boss heavy was broken before it landed), companionWeakHits (Wayay / a caught
   // beast struck an elemental weakness).
   // E68 — idlePayouts (an idle payout the Canonical Clock contract accepted).
+  // E56 — weakDiscovered (a weakness learned by hitting a foe), weakRevealed (a foe's
+  // affinities read with Examine).
   var COUNTERS = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "heroesCreated",
     "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen",
-    "staggers", "heaviesBroken", "companionWeakHits", "idlePayouts"];
+    "staggers", "heaviesBroken", "companionWeakHits", "idlePayouts",
+    "weakDiscovered", "weakRevealed"];
 
   function rows() {
     var t = RPG.Data && RPG.Data.ACHIEVEMENTS;
@@ -59,6 +62,8 @@
       heaviesBroken: 0,
       companionWeakHits: 0,
       idlePayouts: 0,
+      weakDiscovered: 0,
+      weakRevealed: 0,
       speciesKilled: {},
       areasVisited: []
     };
@@ -182,6 +187,8 @@
       case "heaviesBroken": return stats.heaviesBroken;
       case "companionWeakHits": return stats.companionWeakHits;
       case "idlePayouts": return stats.idlePayouts;
+      case "weakDiscovered": return stats.weakDiscovered;
+      case "weakRevealed": return stats.weakRevealed;
       case "species": return Object.keys(stats.speciesKilled).length;
       case "areas": return stats.areasVisited.length;
       case "gearOwned": return (partyState && Array.isArray(partyState.inventory)) ? partyState.inventory.length : 0;

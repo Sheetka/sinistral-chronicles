@@ -1321,6 +1321,8 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(barX, barY + 5, barW, 8);
 
+    // E56 (U-02): the earned-affinity micro-dots sit between the HP bar and the status pills.
+    this._drawAffinityMarks(ctx, engine, unit, nameX, barY + 22);
     this._drawStatusPills(ctx, unit, nameX, barY + 24);
     // E53 (M-02 · D189): the boss's next posture, telegraphed on its own nameplate.
     this._drawEnemyIntentPill(ctx, engine, unit, nameX, barY + 45);
@@ -1444,6 +1446,11 @@
       ctx.fill();
     }
 
+    // E56 (U-05): the brass chevron marks the hero whose command is being chosen.
+    if (engine && engine.activeUnitId === unit.id && engine.phase === "player_input") {
+      this._drawActiveUnitChevron(ctx, basePos.x, y - drawH / 2 - 44);
+    }
+
     this._drawStatusPills(ctx, unit, basePos.x, y - drawH / 2 - 10);
   };
 
@@ -1471,6 +1478,55 @@
       ctx.fillStyle = def.color;
       ctx.fillText(def.short, px + pillW / 2, y + 12);
     }
+  };
+
+  // E56 (U-02) — earned-affinity micro-dots under an enemy's HP bar: a tiny "W" (orange)
+  // for every weakness the party has learned and an "R" (slate) for every resistance.
+  // The knowledge itself lives in RPG.Engine.Bestiary (S-03) — nothing earned, nothing drawn.
+  BattleCanvasRenderer.prototype._drawAffinityMarks = function (ctx, engine, unit, cx, y) {
+    var Bes = RPG.Engine && RPG.Engine.Bestiary;
+    var ps = engine && engine.partyState;
+    if (!Bes || !ps || !unit || !unit.monsterId) return;
+    var plate = Bes.plateMarks(ps, unit.monsterId);
+    var marks = [];
+    (plate.weak || []).forEach(function () { marks.push({ ch: "W", color: "#fb923c" }); });
+    (plate.resist || []).forEach(function () { marks.push({ ch: "R", color: "#94a3b8" }); });
+    if (!marks.length) return;
+    var step = 11;
+    var startX = cx - ((marks.length - 1) * step) / 2;
+    ctx.save();
+    ctx.font = AFFINITY_MARK_FONT;
+    ctx.textAlign = "center";
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
+    marks.forEach(function (m, i) {
+      var x = startX + i * step;
+      ctx.strokeText(m.ch, x, y);
+      ctx.fillStyle = m.color;
+      ctx.fillText(m.ch, x, y);
+    });
+    ctx.restore();
+  };
+
+  // E56 (U-05) — the small brass chevron floating over the hero whose command is being chosen.
+  BattleCanvasRenderer.prototype._drawActiveUnitChevron = function (ctx, cx, topY) {
+    var bob = Math.sin(this.time * 4.2) * 2.5;
+    var y = topY + bob;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, y);
+    ctx.lineTo(cx, y + 8);
+    ctx.lineTo(cx + 9, y);
+    ctx.lineTo(cx + 9, y + 4.5);
+    ctx.lineTo(cx, y + 12.5);
+    ctx.lineTo(cx - 9, y + 4.5);
+    ctx.closePath();
+    ctx.fillStyle = "#d4af63";
+    ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
+    ctx.lineWidth = 1.5;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   };
 
   // E53 (M-02 · D189) — the amber "NEXT · <skill>" tell for a boss with a posture cycle,
@@ -1880,6 +1936,8 @@
   var ENEMY_LEVEL_FONT = "600 10px 'Segoe UI', system-ui, sans-serif";
   var ENEMY_LEVEL_GAP = 5;
   var ENEMY_LEVEL_COLORS = { muted: "#a8a394", warn: "#fbbf24", high: "#f87171" };
+  // E56 (U-02) — the tiny W / R affinity micro-dots under an enemy plate's HP bar.
+  var AFFINITY_MARK_FONT = "700 9px 'Segoe UI', system-ui, sans-serif";
 
   function enemyLevelOf(unit) {
     var lv = unit && unit.level != null ? Number(unit.level) : 0;
@@ -2086,6 +2144,7 @@
   BattleCanvasRenderer.ENEMY_LEVEL_FONT = ENEMY_LEVEL_FONT;
   BattleCanvasRenderer.ENEMY_LEVEL_GAP = ENEMY_LEVEL_GAP;
   BattleCanvasRenderer.ENEMY_LEVEL_COLORS = ENEMY_LEVEL_COLORS;
+  BattleCanvasRenderer.AFFINITY_MARK_FONT = AFFINITY_MARK_FONT;
 
   RPG.Render.BattleCanvasRenderer = BattleCanvasRenderer;
 })((window.RPG = window.RPG || {}));

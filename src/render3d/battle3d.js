@@ -990,6 +990,8 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(barX, barY + 5, barW, 8);
 
+    // E56 (U-02): the earned-affinity micro-dots, mirrored from the 2D Base.
+    this._drawAffinityMarks(ctx, engine, unit, nameX, barY + 22);
     this._drawStatusPills(ctx, unit, nameX, barY + 24);
     // E53 (M-02 · D189): the boss posture tell, mirrored from the 2D Base under the pills.
     this._drawEnemyIntentPill(ctx, engine, unit, nameX, barY + 45);
@@ -1048,6 +1050,11 @@
       ctx.lineTo(basePos.x + 7, arrowY);
       ctx.closePath();
       ctx.fill();
+    }
+
+    // E56 (U-05): the brass chevron floats over the acting hero while the command is chosen.
+    if (engine && engine.activeUnitId === unit.id && engine.phase === "player_input") {
+      this._drawActiveUnitChevron(ctx, basePos.x, y - drawH / 2 - 44);
     }
 
     this._drawStatusPills(ctx, unit, basePos.x, y - drawH / 2 - 10);

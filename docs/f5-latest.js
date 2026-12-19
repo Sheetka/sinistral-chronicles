@@ -38,6 +38,13 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.15-alpha.006', name: 'Earned Clarity', items: [
+      ['ec05', 'Modals', 'Open Dev Tools (F2) → Engine tab: <b>RPG.Engine.Bestiary</b> exists with <code>recordHit</code> / <code>reveal</code> / <code>listLabel</code> / <code>plateMarks</code>; <code>partyState.bestiary</code> fills in as you fight (Wayay\\\'s passive scan learns one weakness per enemy species at battle start, the rest comes from hitting or Examine).', 'dev'],
+      ['ec04', 'Battle', 'The turn strip shows a <b>R+1</b> pill between this round\\\'s queue and next round\\\'s preview, and a small brass chevron floats above the hero whose command you are choosing; the hero card subtitle reads <b>Lv 1 · Flame Brand</b> (the equipped weapon, not Vanguard) and status badges show turns (<b>PSN 2</b>, <b>ATK+ 3</b>).', 'battle'],
+      ['ec03', 'Battle', 'Enemy plates show tiny <b>W</b> (orange) / <b>R</b> (slate) marks under the HP bar only for affinities you have earned — hit a foe with its weakness to add W, resist one of its resistances to add R, right-click it (Examine) to reveal them all.', 'battle'],
+      ['ec02', 'Battle', 'Right-click (or long-press) a <b>hero card</b> in the party strip: its info card opens with its spells + gear IP skills, and the combat footer carries the <b>[RMB: Inspect]</b> hint. Right-click an enemy: its Monster Info card reads <b>???</b> for unearned weaknesses and the real short labels after Examine; the Bestiary (N) carries the same Weak-to line.', 'battle'],
+      ['ec01', 'Top bar', 'Everything else unchanged: ?v= 75 (74 scripts + styles.css), SAVE_SCHEMA stays 3, 35 Marks of Malkuth (two new: Field Notes, Sharp Eye); smoke PASS with the new G16 asserts.', 'world']
+    ] },
     { tag: 'v0.8.15-alpha.005', name: 'Names of Malkuth', items: [
       ['mk01', 'Top bar', 'Everything else unchanged: this is a text-only display rename pass (E51 / D249) — no internal id or save key moved, ?v= 74 (73 scripts + styles.css), SAVE_SCHEMA stays 3, no new achievement; smoke PASS with the new G14 asserts.', 'world'],
       ['mk02', 'World', 'The top-bar location pill reads <b>The Vestibule</b> and the world is <b>Malkuth</b>; the landmark name plates read <b>Elcid Village</b>, <b>Selva Oscura</b> and <b>Babel\'s Spine</b>; the rocky highland wild zone reads <b>Purgatory Ridge (Wild)</b>.', 'world'],
