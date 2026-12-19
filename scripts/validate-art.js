@@ -806,6 +806,27 @@ ok(wpg.indexOf("BB.loadTexture") >= 0 && wpg.indexOf("SW.build") >= 0 && wpg.ind
 ["D158", "D159", "D161"].forEach(function (d) {
   ok(wpg.indexOf(d) >= 0, "world page: must name the answered decision " + d);
 });
+// E76 Part C — band 8: the six monster placeholders beside the shipped cutouts
+ok(wpg.indexOf('src="../../src/render3d/monsterPlaceholders.js"') >= 0,
+  "world page: band 8 must load MonsterPlaceholders (E76 Part C)");
+["E76", "D215", "D216", "monsterShowcase", "_spawnMonsterActor", "meshTint"].forEach(function (t) {
+  ok(wpg.indexOf(t) >= 0, "world page: band 8 must name " + t);
+});
+var MON8 = [["blighted_carrion", "enemy_slime", "ooze", "mon_carrion"],
+  ["skeletal_revenant", "enemy_goblin", "soldier", "mon_revenant"],
+  ["blightwing_wraith", "enemy_drake", "wraith", "mon_wraith"],
+  ["ossuary_behemoth", "enemy_golem", "brute", "mon_behemoth"],
+  ["hollow_sovereign", "enemy_sinistral", "sovereign", "mon_sovereign"],
+  ["wayay", "mon_wayay", "spirit", "mon_wayay"]];
+MON8.forEach(function (r) {
+  ok(wpg.indexOf('species: "' + r[0] + '", spriteKey: "' + r[1] + '"') >= 0,
+    "world page: band 8 must list " + r[0] + " (" + r[1] + ")");
+  ok(wpg.indexOf(r[2]) >= 0 && wpg.indexOf(r[3]) >= 0,
+    "world page: band 8 must carry the " + r[0] + " shape / mesh names (" + r[2] + " · " + r[3] + ")");
+});
+["1.4", "2.35", "1.05"].forEach(function (h) {
+  ok(wpg.indexOf("height: " + h) >= 0, "world page: band 8 must use the SIZE height " + h + " u");
+});
 var wInline = wpg.match(/<script>([\s\S]*?)<\/script>/);
 ok(!!wInline, "world page: inline script not found");
 if (wInline) {

@@ -63,6 +63,7 @@
   <li><b>D140 · new</b> canopy / pillars / boulders are now Blender meshes (<code>tree_oak</code> · <code>pillar_stone</code> · <code>rock_boulder</code>); tufts + inn remain placeholders</li>
   <li><b>D217 · new</b> the 4 landmark meshes — <code>town_elcid</code> (the village citadel) · <code>grove_woods</code> (the Whispering Woods grove) · <code>dungeon_peak</code> (the Sinistral Peak dungeon) · <code>rift_gate</code> (the broken ring) (band 7)</li>
   <li><b>D218 · new</b> the 2D landmark PNG as a small always-visible icon (36 px, bob 3 px / 2.4 s) ABOVE the model, the name plate stays underneath</li>
+  <li><b>D215 · D216 · E76 Part C · new</b> the six <b>monster shapes in the world</b> — the signed placeholder shape stands beside the PNG cutout at the locked world lens (band 8); spawn order mesh → placeholder → cutout, mesh budget ≤ 2 k tris</li>
 </ul>
 <p id="status" class="status">Building the frames…</p>
 <main id="bands"></main>
@@ -70,7 +71,8 @@
   Layer B is wired: the world renderer (<code>src/render3d/world3dRenderer.js</code>) draws this scene behind the 2D world canvas contract.
   The frames here stay the <b>D89 style sheet</b> — the spike-only page (sign-off for new art happens on this page first); band 6 is
   the first prop-mesh batch, built by <code>scripts/blender/tree_oak.py</code> · <code>rock_boulder.py</code> · <code>pillar_stone.py</code>
-  (headless Blender 5.3 → <code>assets/models/*.glb</code> → <code>*.js</code>, D140 / D125).
+  (headless Blender 5.3 → <code>assets/models/*.glb</code> → <code>*.js</code>, D140 / D125), band 7 the four landmark meshes (D217 / D218),
+  and band 8 the six monster shapes in the world (E76 Part C — the D215 placeholders beside the shipped PNG cutouts).
   Headless twin: <code>node scripts/validate-art.js</code> + <code>node scripts/smoke-test.js</code>.
   <p class="note">spike only – style-sheet page (D89)</p>
 </footer>
@@ -84,6 +86,7 @@
 <script src="../../src/render3d/billboards.js"></script>
 <script src="../../src/render3d/modelRegistry.js"></script>
 <script src="../../src/render3d/units.js"></script>
+<script src="../../src/render3d/monsterPlaceholders.js"></script>
 <script src="../../src/render3d/sceneWorld.js"></script>
 <script src="../../src/render3d/world3d.js"></script>
 <script src="../../src/render/spriteAssets.js"></script>
@@ -104,8 +107,8 @@
   var host = document.getElementById("bands");
   var status = document.getElementById("status");
   if (!window.THREE || !R3 || !R3.Palette || !R3.Projection || !R3.Materials || !R3.Billboards ||
-      !R3.ModelRegistry || !R3.Units || !R3.SceneWorld || !R3.World3D || !window.RPG.Data ||
-      !window.RPG.Data.OVERWORLD_MAP) {
+      !R3.ModelRegistry || !R3.Units || !R3.MonsterPlaceholders || !R3.SceneWorld || !R3.World3D ||
+      !window.RPG.Data || !window.RPG.Data.OVERWORLD_MAP) {
     host.innerHTML = "<p style='color:#f87171'>three.js r147 or the render3d modules failed to load — check the vendor/, src/render3d/ and assets/ script paths.</p>";
     return;
   }
@@ -201,6 +204,7 @@
       preset: opts.preset, lens: opts.lens, hero: opts.hero,
       textures: textures, extent: opts.extent, shadowMapSize: opts.shadowMapSize
     }).then(function (built) {
+      if (typeof opts.attach === "function") opts.attach(built);   // band 8: the monster placeholder
       built.update(0.24);   // one walk beat + the pool flicker, then the still
       var pass = Mat.createOutlinePass(W3.outlineOptions({ tilt: opts.tilt, far: built.far }));
       pass.render(renderer, built.scene, built.camera);
@@ -245,7 +249,7 @@
   }
   function dup(src) { return copy(src, 0, 0, STAGE.width, STAGE.height, 1); }
 
-  var row1, row2, row3, row4, row5, row6, row7;
+  var row1, row2, row3, row4, row5, row6, row7, row8;
   var main = null;   // the band-1 frame — its canvas feeds every ×3 crop below
 
   // ---- band 6 · the first Blender prop batch (E35-L4 layer B, D140) ---------
@@ -369,6 +373,85 @@
     return canvas;
   }
 
+  // ---- band 8 · monster shapes in the world (E76 Part C · D215 · D216) -------
+  // The E76 Part C D89 gate: the six monster species the world pass spawns
+  // since E76 Part A (`world3dRenderer._spawnMonsterActor`) — real `mon_*`
+  // mesh (D216, ≤ 2 k tris) -> the D215 placeholder shape -> the PNG cutout
+  // (D129). Left: the placeholder the world shows today (its authored shape at
+  // 1x, facing +Z like the down-facing world actor). Right: the shipped
+  // enemies/<key>.png cutout at the renderer's SIZE height (monster 1.4 ·
+  // boss 2.35 · companion 1.05 u — world3dRenderer.js). Locked world lens
+  // (45° pitch · yaw 0°, D158). Palette slots the mon_* scripts use (mapped
+  // by MonsterPlaceholders.meshTint): bone · blight · spectre · body → bone ·
+  // dark → night · crown → brass.
+  //
+  //   species            spriteKey        shape      mesh (D216)     SIZE
+  //   blighted_carrion   enemy_slime      ooze       mon_carrion     monster 1.4 u
+  //   skeletal_revenant  enemy_goblin     soldier    mon_revenant    monster 1.4 u
+  //   blightwing_wraith  enemy_drake      wraith     mon_wraith      monster 1.4 u
+  //   ossuary_behemoth   enemy_golem      brute      mon_behemoth    monster 1.4 u
+  //   hollow_sovereign   enemy_sinistral  sovereign  mon_sovereign   boss 2.35 u
+  //   wayay              mon_wayay        spirit     mon_wayay       companion 1.05 u
+  var MONSTER_MODELS = [
+    { species: "blighted_carrion", spriteKey: "enemy_slime", size: "monster", height: 1.4 },
+    { species: "skeletal_revenant", spriteKey: "enemy_goblin", size: "monster", height: 1.4 },
+    { species: "blightwing_wraith", spriteKey: "enemy_drake", size: "monster", height: 1.4 },
+    { species: "ossuary_behemoth", spriteKey: "enemy_golem", size: "monster", height: 1.4 },
+    { species: "hollow_sovereign", spriteKey: "enemy_sinistral", size: "boss", height: 2.35 },
+    { species: "wayay", spriteKey: "mon_wayay", size: "companion", height: 1.05 }
+  ];
+  // an 8 x 5 meadow pad: the placeholder at x -1.00 (added by `attach`), its PNG
+  // cutout at +1.20 (sized by the SIZE height, aspect from the real image)
+  function monsterShowcase(spec) {
+    var cols = 8, rows = 5, tiles = [], tones = [Pal.COLORS.meadow, Pal.COLORS.meadowLight, Pal.COLORS.meadowDark];
+    for (var ty = 0; ty < rows; ty++) {
+      for (var tx = 0; tx < cols; tx++) {
+        tiles.push({
+          tx: tx, ty: ty, x: tx - (cols - 1) * 0.5, z: ty - (rows - 1) * 0.5,
+          glyph: ".", kind: "meadow", height: 0, color: tones[(tx * 3 + ty * 5) % 3]
+        });
+      }
+    }
+    var tex = textures[spec.spriteKey];
+    var img = tex && tex.image ? tex.image : {};
+    var aspect = (img.width && img.height) ? img.width / img.height : 0.93;
+    return {
+      id: "monster_" + spec.species, name: spec.species, areaType: "overworld", theme: "overworld",
+      cols: cols, rows: rows, tile: 1, tilePx: 32, baseY: 0, stepped: false,
+      bounds: { minX: -4, maxX: 4, minZ: -2.5, maxZ: 2.5 },
+      tiles: tiles,
+      props: [
+        { kind: "gate", x: 1.20, y: 0, z: 0, width: spec.height * aspect, height: spec.height, texture: spec.spriteKey }
+      ],
+      lights: [], labels: [], hero: { tx: 4, ty: 2, x: 0, y: 0, z: 0 }
+    };
+  }
+  function triCountOf(group) {
+    var tris = 0;
+    group.traverse(function (n) {
+      if (!n.isMesh || !n.geometry) return;
+      var g = n.geometry;
+      if (g.index && g.index.count) tris += g.index.count / 3;
+      else if (g.attributes && g.attributes.position) tris += g.attributes.position.count / 3;
+    });
+    return Math.round(tris);
+  }
+  function attachPlaceholder(spec) {
+    return function (built) {
+      var MP = R3.MonsterPlaceholders;
+      var ph = MP.make(spec.species, { castShadow: true });
+      if (!ph) return;
+      var bo = W3.blobOffsetFor(built.preset);
+      ph.rotation.order = "YXZ";
+      ph.position.set(-1.0, 0, 0);
+      built.scene.add(ph);
+      built.scene.add(Mat.makeBlobShadow({
+        radius: spec.height * 0.32, x: -1.0, y: 0.012, z: 0,
+        offsetX: bo.offsetX, offsetZ: bo.offsetZ
+      }));
+    };
+  }
+
   function bands() {
     row1 = bandOf("1 · The overworld island — the locked 45° lens (D158 · D161 · D159)",
       "<b>What this is:</b> the real <code>OVERWORLD_MAP</code> (36 × 28 — the bigger island, 2026-12-18; was 28 × 16) built by <code>sceneWorld.js</code> and rendered by " +
@@ -423,6 +506,17 @@
       "<b>Left</b>: the mesh at 1×, with the <b>D218</b> preview — the shipped 2D PNG as a small always-visible icon " +
       "(36 logical px, gentle bob 3 px / 2.4 s) floating ABOVE the name plate; the plate stays underneath. <b>Right</b>: the shipped PNG cutout it " +
       "replaces — the D129 fallback when a mesh fails to load.");
+    row8 = bandOf("8 · Monster shapes in the world — the D215 placeholders beside the shipped PNG cutouts (E76 Part C · D216)",
+      "<b>What this is:</b> the E76 Part C <b>D89 gate</b> — the six monster species as the world pass spawns them since E76 Part A " +
+      "(<code>world3dRenderer._spawnMonsterActor</code>): the real <code>mon_*</code> mesh when ModelRegistry has it (D216 — the six " +
+      "<code>scripts/blender/mon_*.py</code> meshes, ≤ 2 k tris each), else the signed D215 <b>placeholder shape</b> " +
+      "(<code>src/render3d/monsterPlaceholders.js</code>), else the shipped PNG cutout (D129). <b>Left</b>: the placeholder the world " +
+      "shows today, at its authored shape (facing +Z, the world's down-facing yaw), with its blob shadow (D138). <b>Right</b>: the " +
+      "shipped <code>assets/sprites/monsters/&lt;key&gt;.png</code> cutout sized by the renderer's <code>SIZE</code> table — monster " +
+      "<b>1.4 u</b> · boss <b>2.35 u</b> · companion <b>1.05 u</b> — at the locked world lens (<b>45° pitch · yaw 0°</b>, D158) with " +
+      "the 1 px ink pass and the D159 tilt-shift. The palette slots the <code>mon_*</code> scripts use (<code>MonsterPlaceholders.meshTint</code>): " +
+      "<code>bone</code> · <code>blight</code> · <code>spectre</code> · <code>body → bone</code> · <code>dark → night</code> · " +
+      "<code>crown → brass</code>. <b>Sign-off picks the six silhouettes</b>; nothing is wired for Part B until this band is signed.");
   }
   var KAEL = heroSpec("kael", { rotY: 0.35 });
 
@@ -526,17 +620,53 @@
     }));
   }
 
+  // ---- band 8 · the monster shapes in the world (E76 Part C) -------------------
+  function step8() {
+    return series(MONSTER_MODELS.map(function (spec) {
+      return function () {
+        var MP = R3.MonsterPlaceholders;
+        var info = MP.forSpecies(spec.species);
+        var probe = MP.make(spec.species, { castShadow: true });
+        var tris = probe ? triCountOf(probe) : 0;
+        return shoot(null, {
+          desc: monsterShowcase(spec),
+          lens: { distance: 9, target: [0, 0.85, 0] },
+          extent: 4, shadowMapSize: 1024, hero: false, labels: false,
+          attach: attachPlaceholder(spec)
+        }).then(function (f) {
+          row8.appendChild(figure("new", spec.species + " — left: the D215 placeholder \"" + info.shape + "\" at 1× (" + tris +
+            " tris) · right: the shipped " + spec.spriteKey + ".png cutout at SIZE." + spec.size + " = " + spec.height +
+            " u · when its mesh lands: " + info.model + " (D216, ≤ 2 k tris)", f.canvas));
+          row8.appendChild(figure("new", "×3 crop — " + info.shape + ": the placeholder the world pass spawns today, feet on the tile, blob shadow lower-right",
+            crop(f.canvas, f.preset, [-1.0, 0.75, 0], 3, 168, 136)));
+        });
+      };
+    }));
+  }
+
+  // ---- load the monster PNGs for band 8 (packed battle-format cutouts, D156) ---
+  function loadMonsterTextures() {
+    return series(MONSTER_MODELS.map(function (spec) {
+      return function () {
+        return injectTextureFile(spec.spriteKey)
+          .then(function () { return BB.loadTexture(SA.monsterUrl(spec.spriteKey)); })
+          .then(function (tex) { textures[spec.spriteKey] = tex; },
+                function () { textures[spec.spriteKey] = null; });
+      };
+    }));
+  }
+
   // ---- load every picture first, then build the bands in order ----------------
   // (scratch helper: `?only=7` builds just that one band — a quick screenshot
   //  of a single row without waiting for the six above it)
   var ONLY = (function () {
     var m = /[?&]only=(\d+)/.exec(window.location.search || "");
-    var all = { "1": step1, "2": step2, "3": step3, "4": step4, "5": step5, "6": step6, "7": step7 };
+    var all = { "1": step1, "2": step2, "3": step3, "4": step4, "5": step5, "6": step6, "7": step7, "8": step8 };
     return m && all[m[1]] ? [all[m[1]]] : null;
   })();
-  loadWorldTextures().then(function () {
+  loadWorldTextures().then(loadMonsterTextures).then(function () {
     bands();
-    return series(ONLY || [step1, step2, step3, step4, step5, step6, step7]);
+    return series(ONLY || [step1, step2, step3, step4, step5, step6, step7, step8]);
   }).then(function () {
     if (status) status.textContent = "All frames built live with three.js r147 — refresh the page to re-render.";
   }).catch(function (err) {

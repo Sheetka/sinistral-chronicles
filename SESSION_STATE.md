@@ -1,6 +1,7 @@
 # Session State — AFK run 2026-12-19
 
 ## Latest shipped (this session)
+- **E76 Part C band-8 style sheet — built 2026-12-19 (docs/tooling only, no bump, awaiting sign-off):** `docs/samples/e35-world-style-sample.html` band 8 — the six monster placeholders beside the shipped PNG cutouts at the locked world camera (`?only=8`); `src/render3d/monsterPlaceholders.js` loaded in the page; validate-art asserts it. Nothing wired for Part B.
 - **E76 Part A "The Roaming Shapes" → `v0.8.15-alpha.010` "Roaming Shapes"** (2026-12-19, autopilot, smoke PASS incl. new block **G18**, not yet `F5`-tested — tick list `docs/f5-checklist.html` block `rs01`–`rs03`). `world3dRenderer._spawnMonsterActor`: the companion Wayay + the roaming monsters spawn through the battle order — real `mon_*` mesh → D215 placeholder shape → PNG cutout; face true, blob shadow + boss crimson pool kept. `?v=` 75, `SAVE_SCHEMA` stays 3.
 - **Docs routing (no bump — tag stays `v0.8.15-alpha.009`)**: Gemini Doc "(4)" filed → **E77 "Faction Looks"** · **E78 "Stepped Ridge"** · **E79 "Breathing Room"** · **E80 "Skies of Alefia"** (Patrick Review items 24–27, D252–D258); **D243 Sinistral Peak = northwest, FINAL** (southwest wording removed).
 
@@ -21,7 +22,6 @@
 - **E76 "The Roaming Shapes"** filed: 3D monster models in the world / instances. Part A = wire the signed D215 placeholders into `world3dRenderer` (companion + roamers, spawn order mesh → placeholder → PNG cutout — no sign-off needed); Part B = the six `mon_*` meshes (D135 · D216, spec `docs/ASSET_BIBLE.md` §14.12); Part C = D89 style sheet band 8 on `docs/samples/e35-world-style-sample.html`. Patrick Review list item 23 (never unattended).
 
 ## Next item — Phase 1.8 (autopilot, in order)
-- **E76 Part C** — band-8 D89 sheet on `docs/samples/e35-world-style-sample.html` (six monster silhouettes beside the cutouts at the world camera; build only, then stop for sign-off).
 - **E79 D89 sheet** — `docs/samples/e79-breathing-room.html` (today's lens beside pitch 40° / distance 32 / fov 30°, build only; D253 open).
 - **E77 palette notes** — `docs/ASSET_BIBLE.md` faction looks + unclaimed guardrail (D252 open).
 - **E58 "Phenomenon Pools & Sinks"** — still BLOCKED (AFK hard stop) — see below.
