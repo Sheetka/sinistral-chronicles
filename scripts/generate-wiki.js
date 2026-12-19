@@ -365,23 +365,6 @@ function generateUserManual() {
   return lines.join("\n") + "\n";
 }
 
-// __M5__
-  var lines2 = [
-    "### Heroes", "",
-    mdTable(["Name","Role","Archetype","Weakness","Resistance","Starter Kit"], Object.values(data.HEROES||{}).map(function (h) { var g = h.defaultGear || {}; return [h.name,h.role,h.archetype,(h.weaknesses||[]).join(","),(h.resistances||[]).join(","),[g.weapon,g.armor,g.accessory].filter(Boolean).join(" / ")]; })),
-    "",
-    "### Gear (IP Skills)", "",
-    mdTable(["Name","Slot","Stats","IP Skill"], Object.values(data.GEAR||{}).map(function (g) { var stats = Object.entries(g.stats).map(function (kv) { return kv[0].toUpperCase() + " " + kv[1]; }).join(", "); return [g.name,g.slot,stats,g.ipSkillId]; })),
-    "",
-    "### Monsters (Catchable)", "",
-    mdTable(["Name","Role","Element","Catch Rate","Ability"], (data.MONSTER_ORDER||Object.keys(data.MONSTERS||{})).map(function (id) { var m = data.MONSTERS[id]; if (!m) return []; return [m.name,m.role,(m.elements||[m.element]).join("/"),m.catchable?m.catchRate:"-",m.ability?m.ability.name:"-"]; }).filter(function (r) { return r.length > 0; })),
-    "",
-    "### Items", "",
-    mdTable(["Name","Category","Price","Effect"], Object.values(data.ITEMS||{}).map(function (it) { var eff = []; if (it.healHp) eff.push("HP +"+it.healHp); if (it.healMp) eff.push("MP +"+it.healMp); if (it.cures) eff.push("Cures "+it.cures); return [it.name,it.category,it.price,eff.join("; ")||"-"]; })),
-    ""
-  ];
-  return lines.join("\n") + "\n" + lines2.join("\n");
-}
 
 function checkOutputs() {
   var wikiPath = path.join(DOCS_DIR, "WIKI.md");

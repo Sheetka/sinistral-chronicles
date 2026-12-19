@@ -6,9 +6,9 @@
     minor: 8,
     patch: 15,
     stage: "alpha",
-    build: "001",
-    codename: "Ideological Weight",
-    tag: "v0.8.15-alpha.001",
-    label: "v0.8.15-alpha.001 (Alpha)"
+    build: "002",
+    codename: "Ideological Weight Patch #2",
+    tag: "v0.8.15-alpha.002",
+    label: "v0.8.15-alpha.002 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
