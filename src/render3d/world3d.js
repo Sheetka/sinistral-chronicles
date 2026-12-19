@@ -80,6 +80,27 @@
   // the blob-shadow radius per prop kind, at meshScale 1 (D138) — node / chest
   // added with D219 (the resource placeholders + the choppable oak's 0.46)
   var PROP_BLOB = Object.freeze({ canopy: 0.52, boulder: 0.34, pillar: 0.30, gate: 0.80, rift: 0.62, bridge: 0.30, node: 0.46, chest: 0.38 });
+  // E69 Patch #2 (D237): the bridge span ships as 7 nodes — the deck
+  // (`bridge_span`) + six trim pieces — so a multi-tile crossing can keep only
+  // its OUTER rails and corner posts. Each trim names the sides of sceneWorld's
+  // `rails` mask it needs: w / e = the rail sides (mesh local -X / +X), n / s =
+  // the walk ends (mesh local -Z / +Z).
+  var BRIDGE_TRIMS = Object.freeze({
+    rail_w: Object.freeze(["w"]),
+    rail_e: Object.freeze(["e"]),
+    post_wn: Object.freeze(["w", "n"]),
+    post_ws: Object.freeze(["w", "s"]),
+    post_en: Object.freeze(["e", "n"]),
+    post_es: Object.freeze(["e", "s"])
+  });
+  // null = not a bridge trim; true / false = the piece's visibility off the mask
+  function bridgeTrimVisible(name, rails) {
+    var sides = BRIDGE_TRIMS[name];
+    if (!sides) return null;
+    if (!rails) return true;
+    for (var i = 0; i < sides.length; i++) if (rails[sides[i]] === false) return false;
+    return true;
+  }
 
   // E69 "Grounded Stone" — the polish block (D221–D227). One opt-in flag on
   // buildScene: `polish: true` (or an object of overrides). Until the ship turns
@@ -89,9 +110,18 @@
     apron: true,          // D210: the 4 sea bands merged into one vertex-coloured draw
     bridges: true,        // D226: bridge props are Blender spans
     ambientColor: "shadowIndigo", ambientIntensity: 0.34,   // D225/D227: cool ambient
-    fog: { color: "haze", amt: [0.30, 0.50, 0.66, 0.80], edges: [24, 28.5, 32.5, 36.5], dither: 2.5, height: 8 },
+    // E69 Patch #2 (D237, signed off 2026-12-19 — "Clear Sight"): the deep
+    // haze starts past the world lens (32 / 38 / 44 / 50 u) at a deep indigo
+    // tone with a gentle height term, so the northern ridges keep their colour.
+    fog: { color: "hazeDeep", amt: [0.08, 0.16, 0.28, 0.42], edges: [32, 38, 44, 50], dither: 2.5, height: 2 },
     grade: { amount: 1, shadow: [0.84, 0.90, 1.12], hi: "parchment" },   // D227: luma-split grade
-    ripple: 0.18, foamWidth: 0.09, foamAmt: 0.55, foamDither: 0.05
+    ripple: 0.18, foamWidth: 0.09, foamAmt: 0.55, foamDither: 0,
+    // E69 Patch #2 (D237) — the overworld tune knobs (signed off 2026-12-19):
+    foamTone: "foamMuted",   // Palette key of the foam rim tone (foamMuted shipped · foamSlate alt)
+    noFogGates: true,        // true = the landmark gate meshes skip the distance haze (userData.noFog)
+    bridgeEdges: true,       // true = a span keeps only its outer rails + corner posts (sceneWorld's `rails` mask)
+    trimShadows: true,       // false = the bridge trims cast no shadow (receiving stays) — kept ON (D237)
+    shadowBias: -0.0008, shadowNormalBias: 0.03   // the key light's shadow bias (D143 values, unchanged)
   });
   function polishOf(o) {
     if (!o.polish) return null;
@@ -278,6 +308,9 @@
     if (polish) {
       rigOpts.ambientColor = Pal.COLORS[polish.ambientColor] || polish.ambientColor;
       rigOpts.ambientIntensity = polish.ambientIntensity;
+      // E69 Patch #2 (D237): the shadow bias knobs (default = the D143 values)
+      rigOpts.shadowBias = polish.shadowBias;
+      rigOpts.shadowNormalBias = polish.shadowNormalBias;
     }
     scene.add(Mat.makeLightRig(rigOpts));
 
@@ -313,7 +346,8 @@
         wg.setIndex(new T.BufferAttribute(wm.index, 1));
         waterMat = Mat.makeWaterMaterial({
           ripple: polish.ripple, foamWidth: polish.foamWidth,
-          foamAmt: polish.foamAmt, foamDither: polish.foamDither
+          foamAmt: polish.foamAmt, foamDither: polish.foamDither,
+          foam: Pal.COLORS[polish.foamTone] || polish.foamTone   // D237: the rim tone (shipped `foamMuted`)
         });
         if (fogU) Mat.fogWater(waterMat, fogU);
         var wmesh = new T.Mesh(wg, waterMat);
@@ -488,6 +522,22 @@
           });
           Units.applyTint(root, p.tintVariant ? propTintFor(Pal, p.tintVariant) : propTint,
             { castShadow: true, receiveShadow: true });
+          // E69 Patch #2 (D237, signed off 2026-12-19): the bridge tune —
+          // `bridgeEdges` hides the span's interior trims off its `rails` mask
+          // (shipped ON), `trimShadows: false` stops the trims casting (kept ON)
+          if (polish && p.kind === "bridge") {
+            root.traverse(function (o) {
+              var vis = bridgeTrimVisible(o.name, p.rails);
+              if (vis === null) return;
+              if (polish.bridgeEdges) o.visible = vis;
+              if (polish.trimShadows === false && o.isMesh) o.castShadow = false;
+            });
+          }
+          // E69 Patch #2 (D237): `noFogGates` — the landmark gate meshes keep
+          // their own colour in the haze (applyFog skips a mesh with userData.noFog)
+          if (polish && polish.noFogGates && p.kind === "gate") {
+            root.traverse(function (o) { if (o.isMesh) o.userData.noFog = true; });
+          }
           var s = typeof p.meshScale === "number" ? p.meshScale : 1;
           root.scale.setScalar(s);
           root.rotation.y = typeof p.rotY === "number" ? p.rotY : 0;
@@ -581,6 +631,8 @@
     PROP_TINT_KEYS: PROP_TINT_KEYS,
     PROP_TINT_VARIANTS: PROP_TINT_VARIANTS,
     PROP_BLOB: PROP_BLOB,
+    BRIDGE_TRIMS: BRIDGE_TRIMS,
+    bridgeTrimVisible: bridgeTrimVisible,
     POLISH: POLISH,
     polishOf: polishOf,
     propTintFor: propTintFor,

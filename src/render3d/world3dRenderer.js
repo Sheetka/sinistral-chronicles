@@ -123,10 +123,10 @@
   // the shipped values — the starting point of every tune slider (the copy
   // JSON compares against these: all equal = the shipped look, no overrides)
   var DEV_TUNE_DEFAULTS = Object.freeze({
-    fogEdges: Object.freeze([24, 28.5, 32.5, 36.5]),
-    fogAmt: Object.freeze([0.30, 0.50, 0.66, 0.80]),
+    fogEdges: Object.freeze([32, 38, 44, 50]),
+    fogAmt: Object.freeze([0.08, 0.16, 0.28, 0.42]),
     fogDither: 2.5,
-    foamDither: 0.05,
+    foamDither: 0,
     shadowBias: -0.0008
   });
   // read the live POLISH block when world3d.js is loaded (index.html order),
@@ -178,7 +178,7 @@
     return "";
   }
   // `?cam=westbridge&fog=off&foam=off&steps=false&stamp=1` (+ the numeric tune
-  // params `fogEdges=24,28.5,32.5,36.5` · `fogAmt=…` · `fogDither=…` ·
+  // params `fogEdges=32,38,44,50` · `fogAmt=…` · `fogDither=…` ·
   // `foamDither=…` · `shadowBias=…`) -> the dev-state keys the URL sets;
   // unknown or malformed params are ignored (never a throw).
   function parseDevQuery(search) {

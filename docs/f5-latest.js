@@ -38,6 +38,18 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.14-alpha.006', name: 'Clear Sight', items: [
+      ['cl01', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.006</b> — tick this one first.', 'world@800,0,160,42'],
+      ['cl02', 'World', 'The far north is no longer milky: the haze now starts further out (32 / 38 / 44 / 50 u) and uses a deep indigo tone, so the northern ridges, the Whispering Woods arch and the upper-left forest keep their green / stone colour.', 'world'],
+      ['cl03', 'World', 'The three landmark doorways — Elcid Village, Whispering Woods, Sinistral Peak — stand crisp out of the distance haze (they no longer wash out).', 'world@100,40,760,372'],
+      ['cl04', 'World', 'The shoreline foam is a muted cool grey-blue instead of bright white, and the white speckle dots over deep water (and on the road south of the bridge) are gone.', 'elcid'],
+      ['cl05', 'World', 'The west bridge is clean: the 2 × 2 stone bridge keeps only its outer rails and four corner posts — no rails or posts through the middle of the crossing.', 'woods'],
+      ['cl06', 'World', 'The east causeway keeps one rail pair along its sides with posts only at the two ends (no repeated posts every tile).', 'woods'],
+      ['cl07', 'World', 'The sea beyond the island is unchanged (same pale horizon band — far fogged land is meant to read a shade darker than the water).', 'world@100,40,760,372'],
+      ['cl08', 'Style sheet', 'Open <a href="samples/e69-patch2-sample.html" target="_blank" rel="noopener">samples/e69-patch2-sample.html</a> — the sign-off sheet the tune came from (four bands: the northern fog, the water rim, the bridge, the old → new constants table).'],
+      ['cl09', 'World', 'Everything else should look unchanged: the water depth tint, the ripple, the terrain steps, the lighting, the landmarks’ shapes, and your saves (no save reset).', 'world']
+    ] },
+
     { tag: 'v0.8.14-alpha.005', name: 'Shoreline', items: [
       ['sh01', 'Top bar', 'The version tag (top right) reads <b>v0.8.14-alpha.005</b> — tick this one first.', 'world@800,0,160,42'],
       ['sh02', 'Battle', 'Enemy name plates now show a small <b>Lv 3</b> chip just left of the name (e.g. “Lv 3  Skeletal Revenant”): grey when the foe is at or below your party’s average level, amber when it is one level higher, red when two or more higher.', 'battle@200,150,1040,150'],

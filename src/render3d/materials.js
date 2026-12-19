@@ -219,6 +219,11 @@
     key.shadow.camera.updateProjectionMatrix();
     key.shadow.bias = -0.0008;
     key.shadow.normalBias = 0.03;
+    // E69 Patch #2 (D237): optional bias overrides — the world polish block passes
+    // its own (POLISH.shadowBias / shadowNormalBias); omitted = the D143 values
+    // above, so the battle rig is unchanged
+    if (typeof o.shadowBias === "number") key.shadow.bias = o.shadowBias;
+    if (typeof o.shadowNormalBias === "number") key.shadow.normalBias = o.shadowNormalBias;
     g.add(key);
     g.add(key.target);
 
@@ -301,15 +306,15 @@
   function makeFogUniforms(opts) {
     var T = three();
     var o = opts || {};
-    var hex = Pal.COLORS[o.color || "haze"] || o.color || Pal.COLORS.haze;
-    var amt = o.amt || [0.30, 0.50, 0.66, 0.80];
-    var edge = o.edges || [24, 28.5, 32.5, 36.5];
+    var hex = Pal.COLORS[o.color || "hazeDeep"] || o.color || Pal.COLORS.hazeDeep;
+    var amt = o.amt || [0.08, 0.16, 0.28, 0.42];
+    var edge = o.edges || [32, 38, 44, 50];
     return {
       uFogColor: { value: new T.Color(hex) },
       uFogAmt: { value: new T.Vector4(amt[0], amt[1], amt[2], amt[3]) },
       uFogEdge: { value: new T.Vector4(edge[0], edge[1], edge[2], edge[3]) },
       uFogDither: { value: o.dither === undefined ? 2.5 : o.dither },
-      uFogHeight: { value: o.height === undefined ? 8 : o.height }
+      uFogHeight: { value: o.height === undefined ? 2 : o.height }
     };
   }
 
@@ -320,6 +325,9 @@
     if (!root || !uniforms || typeof root.traverse !== "function") return root;
     root.traverse(function (o) {
       if (!o.isMesh || !o.material) return;
+      // E69 Patch #2 (D237): a mesh flagged noFog (a landmark gate under
+      // POLISH.noFogGates) stays crisp in the haze — its material is skipped
+      if (o.userData && o.userData.noFog) return;
       var list = Array.isArray(o.material) ? o.material : [o.material];
       list.forEach(function (m) {
         if (!m.isMeshToonMaterial || m.userData.fogInjected) return;
@@ -353,7 +361,7 @@
   //   · depth tint   aShore 0 → 0.35 waterShore→water, 0.45 → 0.85 →waterDeep
   //   · ripple       sin(x·1.7 + z·2.3 + t·1.1) quantised to 3 steps, each
   //                  step a small mix toward the shore / deep tone (D122)
-  //   · foam rim     1 − smoothstep(0, uFoamWidth, dithered aShore) → foam
+  //   · foam rim     1 − smoothstep(0, uFoamWidth, dithered aShore) → foam (shipped `foamMuted`)
   var WATER_VERT = [
     "attribute float aShore;",
     "varying float vShore;",
@@ -407,15 +415,15 @@
         uShoreTone: { value: new T.Color(o.shoreTone || C.waterShore) },
         uWater: { value: new T.Color(o.water || C.water) },
         uDeep: { value: new T.Color(o.deep || C.waterDeep) },
-        uFoam: { value: new T.Color(o.foam || C.foam) },
+        uFoam: { value: new T.Color(o.foam || C.foamMuted) },
         uTime: { value: 0 },
         uRipple: { value: o.ripple === undefined ? 0.18 : o.ripple },
         uFoamWidth: { value: o.foamWidth === undefined ? 0.09 : o.foamWidth },
         uFoamAmt: { value: o.foamAmt === undefined ? 0.55 : o.foamAmt },
-        uFoamDither: { value: o.foamDither === undefined ? 0.05 : o.foamDither },
-        uFogColor: { value: new T.Color(C.haze) },
+        uFoamDither: { value: o.foamDither === undefined ? 0 : o.foamDither },
+        uFogColor: { value: new T.Color(C.hazeDeep) },
         uFogAmt: { value: new T.Vector4(0, 0, 0, 0) },
-        uFogEdge: { value: new T.Vector4(24, 28.5, 32.5, 36.5) },
+        uFogEdge: { value: new T.Vector4(32, 38, 44, 50) },
         uFogDither: { value: 0 },
         uFogHeight: { value: 0 }
       },

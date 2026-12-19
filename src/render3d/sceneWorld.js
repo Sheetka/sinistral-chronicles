@@ -304,6 +304,12 @@
       var t = byCell[tx + "," + ty];
       return !!t && t.kind === "water";
     }
+    // E69 Patch #2 (D237): a `=` tile — the bridge rail mask below looks across
+    // each side to see whether a neighbouring span continues the crossing
+    function isBridgeCell(tx, ty) {
+      var t = byCell[tx + "," + ty];
+      return !!t && t.kind === "bridge";
+    }
     function groundOf(portal) {
       var h = STEP.PLAIN;
       for (var dy = 0; dy < (portal.h || 1); dy++) {
@@ -401,11 +407,26 @@
           // north / south means the east / west causeway (rotY π/2)
           var wEW = isWaterCell(t.tx - 1, t.ty) || isWaterCell(t.tx + 1, t.ty);
           var wNS = isWaterCell(t.tx, t.ty - 1) || isWaterCell(t.tx, t.ty + 1);
+          var rotY = (!wEW && wNS) ? Math.PI / 2 : 0;
+          // E69 Patch #2 (D237): which trim pieces of the span stay. The mask is
+          // in the MESH's own frame — w / e = the two rail sides (local -X / +X),
+          // n / s = the walk ends (local -Z / +Z): false where the neighbour across
+          // that side is a bridge tile too (a 2 x 2 crossing keeps its outer rails
+          // + 4 corner posts, a 4-tile causeway 2 rails + 4 end posts). rotY 0 ->
+          // local +X = +tx (east), local -Z = -ty (north); rotY pi/2 -> local +X =
+          // -ty (north), local -Z = -tx (west).
+          var ax = rotY ? [0, -1] : [1, 0];     // the world step to the local +X side
+          var az = rotY ? [-1, 0] : [0, -1];    // the world step to the local -Z end
           props.push({
             kind: "bridge", tx: t.tx, ty: t.ty, x: t.x, y: t.height, z: t.z,
             size: 1, height: 0.40, color: "bridge",
-            model: "bridge_span", meshScale: 1,
-            rotY: (!wEW && wNS) ? Math.PI / 2 : 0
+            model: "bridge_span", meshScale: 1, rotY: rotY,
+            rails: {
+              w: !isBridgeCell(t.tx - ax[0], t.ty - ax[1]),
+              e: !isBridgeCell(t.tx + ax[0], t.ty + ax[1]),
+              n: !isBridgeCell(t.tx + az[0], t.ty + az[1]),
+              s: !isBridgeCell(t.tx - az[0], t.ty - az[1])
+            }
           });
         }
       });

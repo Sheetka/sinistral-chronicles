@@ -71,6 +71,12 @@
     // shallow water into the foam line, plus the cool foam itself
     waterShore: "#24425a",
     foam: "#c9d6e2",
+    // E69 Patch #2 (D237, signed off 2026-12-19) — the muted foam rim tones:
+    // `foamMuted` ≈ +28 % on waterShore in the same hue is the shipped rim
+    // (`POLISH.foamTone`), `foamSlate` the greyer, desaturated alt the sheet
+    // swatches (same luma, ~9 pp less chroma)
+    foamMuted: "#2f5570",
+    foamSlate: "#35546c",
     // E69 (D221) — the worn sepia road tone (biome tint, pass 2)
     ochre: "#8a6a3c",
     // E69 (D225 · D227) — the cool indigo shadow tint (blobs + the world light
@@ -78,6 +84,13 @@
     // haze sits near the apron's sky tone so terrain melts into the horizon.
     shadowIndigo: "#141a2b",
     haze: "#63768a",
+    // E69 Patch #2 (D237, signed off 2026-12-19) — the deep haze tones: a cool
+    // near-indigo that lets the far bands read as fogged LAND (not the pale
+    // apron sky) — `hazeDeep` is the shipped fog colour (`POLISH.fog.color`) —
+    // and `hazeNight`, a near-night variant one step darker still (the sheet's
+    // alt candidate; the pass-1 `haze` above stays in the palette for history)
+    hazeDeep: "#101520",
+    hazeNight: "#0b0e17",
     dungeonFloor: "#2b3441",
     dungeonWall: "#171c24",
     // the gate light pools' own colours (worldCanvas gates — brazier / lantern

@@ -6,9 +6,9 @@
     minor: 8,
     patch: 14,
     stage: "alpha",
-    build: "005",
-    codename: "Shoreline",
-    tag: "v0.8.14-alpha.005",
-    label: "v0.8.14-alpha.005 (Alpha)"
+    build: "006",
+    codename: "Clear Sight",
+    tag: "v0.8.14-alpha.006",
+    label: "v0.8.14-alpha.006 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

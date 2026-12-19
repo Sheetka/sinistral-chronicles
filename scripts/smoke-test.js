@@ -7231,8 +7231,17 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(P8.grade.hi, "parchment", "E69/D227: the top 5 % of luma lifts toward parchment");
     assert.strictEqual(P8.fog.amt.length, 4, "E69/D227: the distance haze has 4 bands");
     assert.ok(P8.fog.edges.length === 4 && P8.fog.edges[0] < P8.fog.edges[3], "E69/D227: the 4 haze edges step outward");
-    assert.ok(P8.foamWidth === 0.09 && P8.foamDither === 0.05 && P8.ripple === 0.18,
-      "E69/D222: the foam rim (0.09 u, dithered 0.05) + the ripple depth (0.18) are in the polish block");
+    assert.ok(P8.foamWidth === 0.09 && P8.foamDither === 0 && P8.ripple === 0.18,
+      "E69/D222: the foam rim (0.09 u, undithered since D237) + the ripple depth (0.18) are in the polish block");
+    // D237 · E69 Patch #2 (signed off 2026-12-19 — "Clear Sight"): the wired tune
+    assert.strictEqual(P8.fog.color, "hazeDeep", "D237/Clear Sight: the fog tone is the deep hazeDeep");
+    assert.strictEqual(P8.fog.amt.join(","), "0.08,0.16,0.28,0.42", "D237/Clear Sight: the fog amounts are the tuned 4 bands");
+    assert.strictEqual(P8.fog.edges.join(","), "32,38,44,50", "D237/Clear Sight: the fog edges start past the world lens");
+    assert.strictEqual(P8.fog.height, 2, "D237/Clear Sight: the fog height term is dialled down to 2");
+    assert.strictEqual(P8.foamDither, 0, "D237/Clear Sight: the foam dither is off (the white dots are gone)");
+    assert.strictEqual(P8.foamTone, "foamMuted", "D237/Clear Sight: the foam rim tone is the muted tone");
+    assert.strictEqual(P8.noFogGates, true, "D237/Clear Sight: the landmark gates are exempt from the haze");
+    assert.strictEqual(P8.bridgeEdges, true, "D237/Clear Sight: the bridge edge cull is on");
     assert.strictEqual(W8.polishOf({}), null, "E69: buildScene takes the shipped look when no polish flag is passed");
     assert.strictEqual(W8.polishOf({ polish: false }), null, "E69: polish: false keeps the shipped look");
     assert.strictEqual(W8.polishOf({ polish: true }), P8, "E69: polish: true is the full Grounded Stone block");
@@ -7240,7 +7249,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(pm8.water === true && pm8.grade.amount === 0 && pm8.grade.hi === "parchment",
       "E69: a partial polish object merges over the block (grade.amount 0, the rest of grade kept)");
     var pf8 = W8.polishOf({ polish: { fog: { amt: [0, 0, 0, 0] } } });
-    assert.ok(pf8.fog.amt.join(",") === "0,0,0,0" && pf8.fog.color === "haze" && pf8.fog.dither === 2.5,
+    assert.ok(pf8.fog.amt.join(",") === "0,0,0,0" && pf8.fog.color === "hazeDeep" && pf8.fog.dither === 2.5,
       "E69: a partial fog override keeps the block's other fog keys");
     // --- D226 · the bridge spans: 1 mesh per `=` tile, turned to the walk axis -
     assert.strictEqual(d8.props.filter(function (p) { return p.kind === "bridge"; }).length, 0,
@@ -7356,6 +7365,89 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E69/D89: the style sheet page keeps the spike note");
     assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e69-world-polish.html") !== -1,
       "E69: scripts/validate-art.js must check the E69 style sheet page");
+    // --- D237 · E69 Patch #2: the tune knobs (signed off 2026-12-19 — the wired look) ---
+    assert.strictEqual(P8.foamTone, "foamMuted", "D237: the foam rim tone is the signed-off foamMuted");
+    assert.strictEqual(P8.noFogGates, true, "D237: the landmark gates are exempt from the haze (signed off)");
+    assert.strictEqual(P8.bridgeEdges, true, "D237: the bridge edge cull is on (signed off)");
+    assert.strictEqual(P8.trimShadows, true, "D237: the bridge trims cast shadows (kept ON)");
+    assert.strictEqual(P8.shadowBias, -0.0008, "D237: the shadow bias stays the D143 value");
+    assert.strictEqual(P8.shadowNormalBias, 0.03, "D237: the shadow normalBias stays the D143 value");
+    // the sign-off candidates live in the palette, never as ad-hoc hexes
+    assert.ok(Pal8.COLORS.hazeDeep && Pal8.COLORS.hazeNight, "D237: the palette carries the two deep haze candidates");
+    assert.ok(lum8(Pal8.COLORS.hazeNight) < lum8(Pal8.COLORS.hazeDeep) && lum8(Pal8.COLORS.hazeDeep) < lum8(Pal8.COLORS.haze),
+      "D237: hazeNight < hazeDeep < haze in luma");
+    assert.ok(Pal8.COLORS.foamMuted && Pal8.COLORS.foamSlate, "D237: the palette carries the two muted foam candidates");
+    assert.ok(lum8(Pal8.COLORS.foamMuted) > lum8(Pal8.COLORS.waterShore) && lum8(Pal8.COLORS.foamMuted) < lum8(Pal8.COLORS.foam) &&
+      lum8(Pal8.COLORS.foamSlate) > lum8(Pal8.COLORS.waterShore) && lum8(Pal8.COLORS.foamSlate) < lum8(Pal8.COLORS.foam),
+      "D237: the muted foam tones sit between waterShore and foam in luma");
+    // the rails mask sceneWorld gives every bridge prop (mesh-local frame: w/e = -X/+X, n/s = -Z/+Z)
+    var masks8 = {};
+    br8.forEach(function (b) { masks8[b.tx + "," + b.ty] = b.rails; });
+    function mask8(k) {
+      var r = masks8[k];
+      return r ? [r.w, r.e, r.n, r.s].map(function (v) { return v ? 1 : 0; }).join("") : "none";
+    }
+    assert.strictEqual(mask8("13,14"), "1010", "D237: the west bridge NW span keeps the west rail + the north end, got " + mask8("13,14"));
+    assert.strictEqual(mask8("14,14"), "0110", "D237: the west bridge NE span, got " + mask8("14,14"));
+    assert.strictEqual(mask8("13,15"), "1001", "D237: the west bridge SW span, got " + mask8("13,15"));
+    assert.strictEqual(mask8("14,15"), "0101", "D237: the west bridge SE span, got " + mask8("14,15"));
+    assert.strictEqual(mask8("13,4"), "1011", "D237: the north span at col 13 (rotY 0), got " + mask8("13,4"));
+    assert.strictEqual(mask8("14,4"), "0111", "D237: the north span at col 14, got " + mask8("14,4"));
+    assert.strictEqual(mask8("24,10"), "1110", "D237: the causeway's west end span (rotY pi/2), got " + mask8("24,10"));
+    assert.strictEqual(mask8("25,10"), "1100", "D237: a causeway middle span keeps both rails, no posts, got " + mask8("25,10"));
+    assert.strictEqual(mask8("26,10"), "1100", "D237: the other causeway middle span, got " + mask8("26,10"));
+    assert.strictEqual(mask8("27,10"), "1101", "D237: the causeway's east end span, got " + mask8("27,10"));
+    function keep8(tx, ty) {
+      var b = br8.filter(function (p) { return p.tx === tx && p.ty === ty; })[0];
+      return Object.keys(W8.BRIDGE_TRIMS).filter(function (n) { return W8.bridgeTrimVisible(n, b.rails); }).join(",");
+    }
+    assert.strictEqual(keep8(13, 14), "rail_w,post_wn", "D237: the 2 x 2 corner span keeps its outer rail + one corner post, got " + keep8(13, 14));
+    assert.strictEqual(keep8(14, 15), "rail_e,post_es", "D237: the opposite corner, got " + keep8(14, 15));
+    assert.strictEqual(keep8(24, 10), "rail_w,rail_e,post_wn,post_en", "D237: a causeway end span = 2 rails + its 2 end posts, got " + keep8(24, 10));
+    assert.strictEqual(keep8(25, 10), "rail_w,rail_e", "D237: a causeway middle span = 2 rails only, got " + keep8(25, 10));
+    assert.strictEqual(keep8(13, 4), "rail_w,post_wn,post_ws", "D237: a north span keeps its outer rail + both end posts, got " + keep8(13, 4));
+    assert.strictEqual(W8.bridgeTrimVisible("bridge_span", { w: false, e: false, n: false, s: false }), null,
+      "D237: the deck is never a trim (bridgeTrimVisible returns null)");
+    assert.strictEqual(Object.keys(W8.BRIDGE_TRIMS).length, 6, "D237: BRIDGE_TRIMS names the six trim nodes");
+    // the rebuilt mesh: 7 nodes in one GLB (D237)
+    assert.strictEqual(bstats8.meshes.slice().sort().join(","), "bridge_span,post_en,post_es,post_wn,post_ws,rail_e,rail_w",
+      "D237: bridge_span.glb ships the deck + the six trim nodes, got " + bstats8.meshes.join(","));
+    ["rail_w", "rail_e", "post_wn", "post_ws", "post_en", "post_es"].forEach(function (n) {
+      assert.ok(bpySrc8.indexOf('"' + n + '"') !== -1, "D237: bridge_span.py must name the trim node " + n);
+    });
+    assert.ok(bpySrc8.indexOf("def build_parts(") !== -1, "D237: bridge_span.py builds the 7 parts (build_parts)");
+    // the module hooks the tune rides on
+    assert.ok(mat8.indexOf("if (o.userData && o.userData.noFog) return;") !== -1,
+      "D237: applyFog must skip a mesh flagged userData.noFog");
+    assert.ok(mat8.indexOf("o.shadowBias") !== -1 && mat8.indexOf("o.shadowNormalBias") !== -1,
+      "D237: makeLightRig must accept the shadowBias / shadowNormalBias overrides");
+    var w38p = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    ["foamTone: \"foamMuted\"", "noFogGates: true,", "bridgeEdges: true,", "trimShadows: true,",
+      "rigOpts.shadowNormalBias = polish.shadowNormalBias;",
+      "var vis = bridgeTrimVisible(o.name, p.rails);",
+      "if (polish && polish.noFogGates && p.kind === \"gate\") {"].forEach(function (needle) {
+      assert.ok(w38p.indexOf(needle) !== -1, "D237: world3d.js must carry: " + needle);
+    });
+    var sw8 = fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8");
+    assert.ok(sw8.indexOf("rails: {") !== -1 && sw8.indexOf("function isBridgeCell(") !== -1,
+      "D237: sceneWorld.js carries the bridge rails mask");
+    // --- D237 / D89 · the Patch #2 style sheet page ------------------------------
+    var p2 = fs.readFileSync(path.join(rootDir, "docs", "samples", "e69-patch2-sample.html"), "utf8");
+    ["../../vendor/three.min.js", "../../src/render3d/palette.js", "../../src/render3d/materials.js",
+      "../../src/render3d/sceneWorld.js", "../../src/render3d/waterMesh.js", "../../src/render3d/world3d.js",
+      "../../src/data/worldMaps.js", "../../assets/models/bridge_span.js"].forEach(function (s) {
+      assert.ok(p2.indexOf('src="' + s + '"') !== -1, "D237/D89: the Patch #2 sheet must load " + s);
+    });
+    assert.ok(p2.indexOf("scripts/blender/bridge_span.py") !== -1 && p2.indexOf("SW.build") !== -1 &&
+      p2.indexOf("W3.buildScene") !== -1 && p2.indexOf("polish:") !== -1,
+      "D237/D89: the Patch #2 sheet must render through sceneWorld.build + world3d.buildScene with the polish flag");
+    assert.ok(p2.indexOf("spike only") !== -1 && p2.indexOf("style-sheet page (D89)") !== -1 && p2.indexOf("TextureLoader") === -1,
+      "D237/D89: the Patch #2 sheet keeps the spike note and stays file:// safe");
+    ["hazeDeep", "hazeNight", "foamMuted", "foamSlate", "noFogGates", "bridgeEdges", "trimShadows", "shadowNormalBias"].forEach(function (k) {
+      assert.ok(p2.indexOf(k) !== -1, "D237/D89: the Patch #2 sheet must show the knob " + k);
+    });
+    assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e69-patch2-sample.html") !== -1,
+      "D237: scripts/validate-art.js must check the Patch #2 style sheet page");
   })
 
   .then(function () {
@@ -7477,11 +7569,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var d10 = L10.devStateDefault();
     assert.ok(d10.cam === "default" && d10.fog === true && d10.foam === true && d10.steps === true && d10.stamp === false,
       "G10: a normal boot starts on the shipped look (every toggle ON)");
-    assert.strictEqual(d10.fogEdges.join(","), "24,28.5,32.5,36.5", "G10: the default fog edges are the POLISH block's");
-    assert.strictEqual(d10.fogAmt.join(","), "0.3,0.5,0.66,0.8", "G10: the default fog amounts are the POLISH block's");
+    assert.strictEqual(d10.fogEdges.join(","), "32,38,44,50", "G10: the default fog edges are the POLISH block's");
+    assert.strictEqual(d10.fogAmt.join(","), "0.08,0.16,0.28,0.42", "G10: the default fog amounts are the POLISH block's");
     assert.strictEqual(d10.fogDither, 2.5, "G10: the default fog dither is the POLISH block's 2.5");
-    assert.strictEqual(d10.foamDither, 0.05, "G10: the default foamDither is the POLISH block's 0.05");
+    assert.strictEqual(d10.foamDither, 0, "G10: the default foamDither is the POLISH block's 0");
     assert.strictEqual(d10.shadowBias, -0.0008, "G10: the default shadow bias is the key light's -0.0008");
+    assert.strictEqual(L10.DEV_TUNE_DEFAULTS.fogEdges.join(","), "32,38,44,50", "G10: the DEV_TUNE_DEFAULTS fallback matches POLISH.fog.edges");
+    assert.strictEqual(L10.DEV_TUNE_DEFAULTS.fogAmt.join(","), "0.08,0.16,0.28,0.42", "G10: the DEV_TUNE_DEFAULTS fallback matches POLISH.fog.amt");
+    assert.strictEqual(L10.DEV_TUNE_DEFAULTS.foamDither, 0, "G10: the DEV_TUNE_DEFAULTS fallback matches POLISH.foamDither");
     assert.strictEqual(L10.devActive(d10), false, "G10: the shipped look is not active (the corner stamp stays hidden)");
     var d10b = L10.devStateDefault(); d10b.fog = false;
     assert.strictEqual(L10.devActive(d10b), true, "G10: any dev override marks the look active (stamp on)");
@@ -7491,7 +7586,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(json10.foam === true && json10.tune.foamDither === 0.2 && json10.tune.fogEdges.length === 4,
       "G10: Copy JSON carries the toggles + the 4-edge / 4-amount fog bands + foamDither + shadowBias");
     var sum10 = L10.devSummary(d10b, { tris: 1234, calls: 56 });
-    ["cam default", "fog off", "foamDither 0.05", "steps on", "bias -0.0008", "1234 tris", "56 calls"]
+    ["cam default", "fog off", "foamDither 0", "steps on", "bias -0.0008", "1234 tris", "56 calls"]
       .forEach(function (bit) {
         assert.ok(sum10.indexOf(bit) !== -1, "G10: the corner stamp must carry '" + bit + "', got: " + sum10);
       });
@@ -7518,7 +7613,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G10: devStats is a safe zeros read with no GL player");
     fake10.resetDev();
     assert.ok(fake10.devState().cam === "default" && fake10.devState().fog === true &&
-      fake10.devState().steps === true && Math.abs(fake10.devState().foamDither - 0.05) < 1e-9,
+      fake10.devState().steps === true && Math.abs(fake10.devState().foamDither - 0) < 1e-9,
       "G10: resetDev returns to the shipped look");
     // --- the wiring --------------------------------------------------------------
     var w3r10 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");

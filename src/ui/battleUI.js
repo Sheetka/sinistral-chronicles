@@ -2001,8 +2001,8 @@
             '<textarea id="dev-look-json" rows="3" readonly placeholder="Tuned look JSON — Copy JSON fills this box and the clipboard" ' +
               'style="width:100%;min-height:52px;margin-top:6px;font-family:monospace;font-size:11px;"></textarea>' +
             '<div class="roster-sub">Bookmarkable: <code>?cam=westbridge&amp;fog=off&amp;foam=off&amp;steps=false&amp;stamp=1</code> ' +
-              '· <code>fogEdges=24,28.5,32.5,36.5</code> · <code>fogAmt=0.3,0.5,0.66,0.8</code> · ' +
-              '<code>fogDither=2.5</code> · <code>foamDither=0.05</code> · <code>shadowBias=-0.0008</code>. ' +
+              '· <code>fogEdges=32,38,44,50</code> · <code>fogAmt=0.08,0.16,0.28,0.42</code> · ' +
+              '<code>fogDither=2.5</code> · <code>foamDither=0</code> · <code>shadowBias=-0.0008</code>. ' +
               "The corner status line shows the active states + tris / calls.</div>"
           : '<div class="roster-sub">3D world renderer not active — the world look helpers need the 3D pass.</div>') +
       "</div>";

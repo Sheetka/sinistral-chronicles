@@ -744,6 +744,47 @@ if (e69Inline) {
   ok(e69Host.innerHTML.indexOf("failed to load") >= 0, "e69 page: the no-THREE fallback message did not render");
 }
 
+// ---- E69 Patch #2 world-tune sheet (D237): docs/samples/e69-patch2-sample.html
+var e69p2 = fs.readFileSync(path.join(ROOT, "docs", "samples", "e69-patch2-sample.html"), "utf8");
+["../../vendor/three.min.js", "../../src/render3d/palette.js", "../../src/render3d/projection.js",
+  "../../src/render3d/materials.js", "../../src/render3d/textures.js", "../../src/render3d/billboards.js",
+  "../../src/render3d/modelRegistry.js", "../../src/render3d/units.js", "../../src/render3d/sceneWorld.js",
+  "../../src/render3d/waterMesh.js", "../../src/render3d/world3d.js", "../../src/data/worldMaps.js",
+  "../../assets/models/bridge_span.js"].forEach(function (s) {
+  ok(e69p2.indexOf('src="' + s + '"') >= 0, "e69 patch2 page: missing script tag " + s);
+});
+ok(e69p2.indexOf("spike only") >= 0 && e69p2.indexOf("style-sheet page (D89)") >= 0,
+  "e69 patch2 page: missing the spike-only (D89) note");
+ok(e69p2.indexOf("scripts/blender/bridge_span.py") >= 0,
+  "e69 patch2 page: band 3 must name the Blender mesh script scripts/blender/bridge_span.py (D140)");
+ok(e69p2.indexOf("TextureLoader") === -1, "e69 patch2 page: no TextureLoader usage (file:// safe)");
+ok(e69p2.indexOf("SW.build") >= 0 && e69p2.indexOf("W3.buildScene") >= 0 && e69p2.indexOf("polish:") >= 0,
+  "e69 patch2 page: the frames must call the real modules (sceneWorld.build / world3d.buildScene) with the polish flag");
+["hazeDeep", "hazeNight", "foamMuted", "foamSlate", "noFogGates", "bridgeEdges", "trimShadows",
+  "shadowNormalBias", "BRIDGE_TRIMS"].forEach(function (k) {
+  ok(e69p2.indexOf(k) >= 0, "e69 patch2 page: must show the Patch #2 knob " + k);
+});
+var e69p2Inline = e69p2.match(/<script>([\s\S]*?)<\/script>/);
+ok(!!e69p2Inline, "e69 patch2 page: inline script not found");
+if (e69p2Inline) {
+  var p2Host = { innerHTML: "", children: [], appendChild: function (c) { this.children.push(c); return c; } };
+  var p2Doc = {
+    createElement: function (tag) {
+      var e = { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+        appendChild: function (c) { e.children.push(c); return c; } };
+      return e;
+    },
+    getElementById: function () { return p2Host; }
+  };
+  var p2Threw = null;
+  try {
+    vm.runInNewContext(e69p2Inline[1], { window: global.window, document: p2Doc, console: console },
+      { filename: "e69-patch2-sample.html" });
+  } catch (e) { p2Threw = e; }
+  ok(!p2Threw, "e69 patch2 page threw without THREE: " + (p2Threw && p2Threw.message));
+  ok(p2Host.innerHTML.indexOf("failed to load") >= 0, "e69 patch2 page: the no-THREE fallback message did not render");
+}
+
 // ---- E35-L4 world style sheet: docs/samples/e35-world-style-sample.html ------
 var wpg = fs.readFileSync(path.join(ROOT, "docs", "samples", "e35-world-style-sample.html"), "utf8");
 ["../../vendor/three.min.js", "../../src/render3d/palette.js", "../../src/render3d/projection.js",
