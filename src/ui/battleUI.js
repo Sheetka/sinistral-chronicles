@@ -66,6 +66,8 @@
       skillsBtn: document.getElementById("btn-skills"),
       mapBtn: document.getElementById("btn-map"),
       achievementsBtn: document.getElementById("btn-achievements"),
+      // E39 — the Lantern Warden Ledger (the Journal)
+      journalBtn: document.getElementById("btn-journal"),
       fleeBtn: document.getElementById("btn-flee"),
       devBtn: document.getElementById("btn-dev"),
 
@@ -98,6 +100,9 @@
       mapModalBody: document.getElementById("map-modal-body"),
       achievementsModal: document.getElementById("achievements-modal"),
       achievementsModalBody: document.getElementById("achievements-modal-body"),
+      // E39 — the Lantern Warden Ledger (Journal) modal
+      journalModal: document.getElementById("journal-modal"),
+      journalModalBody: document.getElementById("journal-modal-body"),
       // E10b — the Character Creator (endgame hero creation)
       creatorModal: document.getElementById("creator-modal"),
       creatorModalBody: document.getElementById("creator-modal-body"),
@@ -131,6 +136,7 @@
       !this.els.skillsModal.classList.contains("hidden") ||
       !this.els.mapModal.classList.contains("hidden") ||
       !!(this.els.achievementsModal && !this.els.achievementsModal.classList.contains("hidden")) ||
+      !!(this.els.journalModal && !this.els.journalModal.classList.contains("hidden")) ||
       !!(this.els.creatorModal && !this.els.creatorModal.classList.contains("hidden")) ||
       !this.els.devModal.classList.contains("hidden") ||
       !!(this.els.monstersModal && !this.els.monstersModal.classList.contains("hidden")) ||
@@ -280,6 +286,7 @@
     this.els.skillsModal.classList.add("hidden");
     this.els.mapModal.classList.add("hidden");
     if (this.els.achievementsModal) this.els.achievementsModal.classList.add("hidden");
+    if (this.els.journalModal) this.els.journalModal.classList.add("hidden");
     if (this.els.creatorModal) this.els.creatorModal.classList.add("hidden");
     this.els.devModal.classList.add("hidden");
     if (this.els.monstersModal) this.els.monstersModal.classList.add("hidden");
@@ -474,6 +481,9 @@
     if (this.els.achievementsBtn) {
       this.els.achievementsBtn.addEventListener("click", function () { self.openAchievementsModal(); });
     }
+    if (this.els.journalBtn) {
+      this.els.journalBtn.addEventListener("click", function () { self.openJournalModal(); });
+    }
     this.els.devBtn.addEventListener("click", function () { self.openDevModal(); });
 
     // ---- Touch nav drawer ----
@@ -520,7 +530,7 @@
     });
 
     // Click backdrop to close centered modals
-    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal, this.els.forgeModal, this.els.achievementsModal, this.els.creatorModal, this.els.runSummaryModal].filter(Boolean).forEach(function (backdrop) {
+    [this.els.partyModal, this.els.bagModal, this.els.skillsModal, this.els.mapModal, this.els.devModal, this.els.monstersModal, this.els.shopModal, this.els.forgeModal, this.els.achievementsModal, this.els.journalModal, this.els.creatorModal, this.els.runSummaryModal].filter(Boolean).forEach(function (backdrop) {
       backdrop.addEventListener("click", function (ev) {
         if (ev.target === backdrop) {
           backdrop.classList.add("hidden");
@@ -582,6 +592,12 @@
       if (e.key === "t" || e.key === "T") {
         e.preventDefault();
         self.openAchievementsModal();
+        return;
+      }
+      // E39 (D172): J opens the Lantern Warden Ledger (the Journal).
+      if (e.key === "j" || e.key === "J") {
+        e.preventDefault();
+        self.openJournalModal();
         return;
       }
       if (e.key === "`" || e.key === "F2") {
@@ -1975,6 +1991,18 @@
     this.els.achievementsModal.classList.remove("hidden");
     if (RPG.UI && RPG.UI.AchievementsUI) {
       RPG.UI.AchievementsUI.render(this.els.achievementsModalBody, { app: this.app });
+    }
+  };
+
+  // --- CENTERED MODAL 4b2: LANTERN WARDEN LEDGER (E39, D170–D172) ---
+  // The body lives in src/ui/journalUI.js (the Trophies pattern): the 8 authored entries,
+  // their progress off the durable counters, and the north Phenomenon Gate's state.
+  BattleUI.prototype.openJournalModal = function () {
+    this.closeAllModals();
+    if (!this.els.journalModal) return;
+    this.els.journalModal.classList.remove("hidden");
+    if (RPG.UI && RPG.UI.JournalUI) {
+      RPG.UI.JournalUI.render(this.els.journalModalBody, { app: this.app });
     }
   };
 

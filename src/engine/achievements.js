@@ -222,6 +222,9 @@
       // E38 — the best temper level (+1 / +2) on any gear instance the party owns.
       case "gearMaxLevel": return maxGearLevel(partyState);
       case "recipesCrafted": return stats.recipesCrafted.length;
+      // E39 — the Lantern Warden Ledger: the closed entries are derived from the durable
+      // counters (src/engine/quests.js) — no new save field.
+      case "questsDone": return (RPG.Engine.Quests && RPG.Engine.Quests.doneCount) ? RPG.Engine.Quests.doneCount(partyState, meta) : 0;
       case "heroLevel": return maxHeroLevel(partyState);
       case "skillMax": return maxSkillLevel(meta && meta.lifeSkills, null);
       // E4/E5 — the Phenomenon (meta.phenomenon)
@@ -264,6 +267,11 @@
     if (row.targetKey === "recipesTotal") {
       var recipes = (RPG.Data && RPG.Data.RECIPES) || {};
       return Object.keys(recipes).length;
+    }
+    // E39 — the Lantern Warden Ledger is data-driven too (every authored entry).
+    if (row.targetKey === "questsTotal") {
+      var quests = (RPG.Data && RPG.Data.QUESTS) || [];
+      return quests.length;
     }
     return nonNeg(row.target);
   }

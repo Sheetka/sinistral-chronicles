@@ -4491,4 +4491,64 @@ button.gather-pill:hover {
   font-weight: 700;
 }
 
+/* ==========================================================================
+   E39 — Lantern Warden Ledger (D170–D172).
+   The Journal modal body (src/ui/journalUI.js) reuses the E36 .achv-* rows; these
+   are the only new rules: the chapter numeral, the closing-entry star, the sealed
+   tint, the gate line and the completion banner.
+   ========================================================================== */
+.quest-chapter {
+  color: var(--brass, #c9a25e);
+  letter-spacing: 0.08em;
+  margin-right: 2px;
+}
+
+.quest-main {
+  color: var(--brass, #c9a25e);
+  font-size: 11px;
+  vertical-align: 1px;
+}
+
+.quest-row.is-active {
+  border-color: rgba(214, 178, 94, 0.8);
+}
+
+.quest-row.is-locked {
+  opacity: 0.72;
+}
+
+.quest-row.is-locked .achv-glyph {
+  color: #8a8172;
+  border-color: rgba(138, 129, 114, 0.4);
+}
+
+.quest-row.is-done strong {
+  color: #f3d58a;
+}
+
+.quest-sealed {
+  font-style: italic;
+  opacity: 0.75;
+}
+
+.quest-gate {
+  margin: 6px 0 10px;
+  padding: 6px 10px;
+  border: 1px solid rgba(138, 129, 114, 0.45);
+  border-radius: 6px;
+  background: rgba(20, 16, 12, 0.55);
+  font-size: 12px;
+  color: #cbbf9f;
+}
+
+.quest-gate.is-open {
+  border-color: rgba(214, 178, 94, 0.75);
+  color: #f3d58a;
+}
+
+.quest-banner {
+  border-color: rgba(126, 200, 160, 0.7);
+}
+
+
 

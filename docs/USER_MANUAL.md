@@ -83,6 +83,10 @@ Floors 3, 6, 9 of Phenomenon. Eat Ration (HP+MP), banter, save. Carries IP to ne
 
 Master Tubal in Elcid Village opens **The Forge — Craft & Temper**: 8 recipes — the metal path Charcoal → Bronze Ingot → Wrought Iron Bar → Crucible Steel Bar and the hearth kitchen Smoked Trout · Salted Ration · Bitter Draught · Ether Tincture — plus the +1 / +2 temper on any gear piece (+20 % of each base stat per level; +1 = Bronze Ingot + 25 % of the piece's price, +2 = Crucible Steel Bar + 50 %). Crafting spends gold and bag resources; it never pays gold out.
 
+### The Lantern Warden Ledger (E39)
+
+The Journal (J) lists the 8 authored Lantern Warden entries — walk 100 steps, enter Elcid Village and Whispering Woods, defeat 5 monsters, open 2 chests, forge your first item, enter Sinistral Peak, then defeat The False Demiurge. Entries close in order, every one reads a counter the save already keeps, and closing the last entry opens the north Phenomenon Gate.
+
 ---
 
 ## Quick Reference Tables

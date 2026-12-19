@@ -28,6 +28,7 @@ var DATA_SCRIPTS = [
   "src/data/characterParts.js",
   "src/data/talentTree.js",
   "src/data/achievements.js",
+  "src/data/quests.js",
   "src/data/vendors.js",
   "src/data/lifeSkills.js",
   "src/data/campfire.js",
@@ -195,6 +196,20 @@ function genAchievements(data) {
   return lines.join("\n");
 }
 
+// E39 "Lantern Warden Ledger" — the 8 authored quest entries (every one reads a durable counter).
+function genQuests(data) {
+  var lines = ["## Quests — The Lantern Warden Ledger (E39)", ""];
+  var list = Array.isArray(data.QUESTS) ? data.QUESTS : Object.values(data.QUESTS || {});
+  lines.push(mdTable(["#", "ID", "Name", "Giver", "Counter", "Target", "Main", "Description"], list.map(function (q) {
+    var counter = q.statKey === "areaVisited" ? "visit " + q.areaKey
+      : q.statKey === "speciesSlain" ? "slay " + q.speciesId
+      : (q.statKey || "-");
+    return [q.chapter, q.id, q.name, q.giver || "-", counter, q.target !== undefined ? q.target : "-",
+      q.main ? "Yes" : "No", esc(q.description || "")];
+  })));
+  return lines.join("\n");
+}
+
 function genVendors(data) {
   var lines = ["## Vendors", ""];
   Object.keys(data.VENDORS||{}).forEach(function (id) {
@@ -323,6 +338,8 @@ function generateWiki() {
     "---", "",
     genAchievements(data),
     "---", "",
+    genQuests(data),
+    "---", "",
     genVendors(data),
     "---", "",
     genRecipes(data),
@@ -395,6 +412,8 @@ function generateUserManual() {
     "Floors 3, 6, 9 of Phenomenon. Eat Ration (HP+MP), banter, save. Carries IP to next floor (50%, floor 25).", "",
     "### The Forge (E38)", "",
     "Master Tubal in Elcid Village opens **The Forge — Craft & Temper**: 8 recipes — the metal path Charcoal → Bronze Ingot → Wrought Iron Bar → Crucible Steel Bar and the hearth kitchen Smoked Trout · Salted Ration · Bitter Draught · Ether Tincture — plus the +1 / +2 temper on any gear piece (+20 % of each base stat per level; +1 = Bronze Ingot + 25 % of the piece's price, +2 = Crucible Steel Bar + 50 %). Crafting spends gold and bag resources; it never pays gold out.", "",
+    "### The Lantern Warden Ledger (E39)", "",
+    "The Journal (J) lists the 8 authored Lantern Warden entries — walk 100 steps, enter Elcid Village and Whispering Woods, defeat 5 monsters, open 2 chests, forge your first item, enter Sinistral Peak, then defeat The False Demiurge. Entries close in order, every one reads a counter the save already keeps, and closing the last entry opens the north Phenomenon Gate.", "",
     "---", "",
     "## Quick Reference Tables", "",
     "### Elements", "",

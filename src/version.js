@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 16,
+    patch: 17,
     stage: "alpha",
     build: "001",
-    codename: "Forge & Hearth",
-    tag: "v0.8.16-alpha.001",
-    label: "v0.8.16-alpha.001 (Alpha)"
+    codename: "The Lantern Ledger",
+    tag: "v0.8.17-alpha.001",
+    label: "v0.8.17-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

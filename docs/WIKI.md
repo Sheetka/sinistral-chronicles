@@ -620,6 +620,23 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 | tempered | Tempered | gearUpgrades | 1 | No | Temper a piece of gear to +1. |
 | whetted_twice | Whetted Twice | gearMaxLevel | 2 | No | Temper a piece of gear to +2. |
 | hearthkeeper | Hearthkeeper | recipesCrafted | 1 | No | Craft every recipe at the forge. |
+| ledger_opened | The Ledger Opens | questsDone | 1 | No | Close your first entry of the Lantern Warden Ledger. |
+| ledger_closed | The Ledger Closed | questsDone | 1 | No | Close every entry of the Lantern Warden Ledger. |
+
+---
+
+## Quests — The Lantern Warden Ledger (E39)
+
+| # | ID | Name | Giver | Counter | Target | Main | Description |
+|---|---|---|---|---|---|---|---|
+| I | q01 | The Unlit Road | The Lantern Wardens | steps | 100 | No | Walk a hundred steps under Malkuth's sky. A lantern that never leaves the shelf never learns to gutter. |
+| II | q02 | The Walled Lamp | Selina, the Elcid watch | visit instance:instance_elcid | 1 | No | Enter Elcid Village. Keep your lanterns lit past the walls — the watch wants to see who is carrying one. |
+| III | q03 | Where the Boughs Whisper | The Woods Ranger | visit instance:instance_woods | 1 | No | Walk into Whispering Woods. Something beneath those boughs has learned to walk back — engage it carefully, or not at all. |
+| IV | q04 | Bones That Refuse | The Lantern Wardens | kills | 5 | No | Defeat 5 monsters of the Phenomena. They do not stay down on their own — that is the whole trouble. |
+| V | q05 | What the Dead Left Behind | The Lantern Wardens | chestsOpened | 2 | No | Open 2 chests. What earlier Wardens carried, they carried no further. |
+| VI | q06 | A Steady Hand | Master Tubal | crafted | 1 | No | Forge your first item at the Elcid hearth. Bring your own ore — the fire is not free, and neither is my patience. |
+| VII | q07 | The Peak's Shadow | The Lantern Wardens | visit instance:instance_tower | 1 | No | Enter Sinistral Peak. The tower was found kneeling; whatever it kneels to is still inside. |
+| VIII | q08 | The Ledger Closed | The Lantern Wardens | slay hollow_sovereign | 1 | Yes | Defeat The False Demiurge at Sinistral Peak. Close the Ledger, and the north Phenomenon Gate answers. |
 
 ---
 

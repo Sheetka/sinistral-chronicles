@@ -43,6 +43,11 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.17-alpha.001', name: 'The Lantern Ledger', items: [
+      ['lw03', 'Modals', 'Everything else unchanged: ?v= 81 (80 scripts + styles.css), SAVE_SCHEMA stays 4 (the Ledger adds no save field), no new sound; smoke PASS with the new G23 asserts.'],
+      ['lw02', 'Modals', 'The Ledger closes <b>in order</b> — entry I starts active and the rest read <b>Sealed — close entry … first</b>; a closed entry reads <b>✓ Closed</b> and the open one shows its progress bar (e.g. <b>Steps walked 0/100</b>). The header line reads <b>North Phenomenon Gate: sealed</b> and turns <b>open</b> when the closing entry (<b>VIII. The Ledger Closed ★</b> — defeat The False Demiurge at Sinistral Peak) closes.'],
+      ['lw01', 'Top bar', 'A new <b>Journal</b> button sits beside <b>Marks</b> in the top bar (key <b>J</b>): it opens <b>Lantern Warden Ledger</b> — the 8 authored Warden entries (I. The Unlit Road · II. The Walled Lamp · III. Where the Boughs Whisper · IV. Bones That Refuse · V. What the Dead Left Behind · VI. A Steady Hand · VII. The Peak\'s Shadow · VIII. The Ledger Closed), each with its giver, charge and progress; closing an entry raises a banner + log line, and two new Marks (The Ledger Opens · The Ledger Closed) join Marks of Malkuth (41 goals).']
+    ] },
     { tag: 'v0.8.16-alpha.001', name: 'Forge & Hearth', items: [
       ['fh03', 'Modals', 'Everything else unchanged: ?v= 78 (77 scripts + styles.css), SAVE_SCHEMA 3 → 4 (D169 — the gear temper level rides on the gear instance), no new sound, no new key.'],
       ['fh02', 'Modals', 'The same window <b>tempers gear</b>: every piece you own is listed with its stats now → next, a <b>Temper +1</b> / <b>Temper +2</b> button (disabled until you hold the Bronze Ingot / Crucible Steel Bar and the gold fee) and MAX at +2 — a tempered piece raises the hero\'s real stats.'],

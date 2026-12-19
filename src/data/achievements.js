@@ -5,7 +5,7 @@
   // E4/E5's Phenomenon, +2 with E10b's character creator, +3 with E52's Field-Kit/campfire,
   // +2 with E57's affinity chart, +3 with E53's Read the Tell, +1 with E68's canonical
   // clock, +2 with E64's conviction ladders, +2 with E56's Earned Clarity, +4 with E38's
-  // Forge & Hearth → 39 goals).
+  // Forge & Hearth, +2 with E39's Lantern Warden Ledger → 41 goals).
   // Pure data: no DOM, no canvas, no timers.
   //
   // Durable state (party snapshot, SAVE_SCHEMA 3):
@@ -406,6 +406,28 @@
       target: 1,
       targetKey: "recipesTotal",
       label: "Recipes crafted"
+    },
+    // E39 (D151 scan) — the Lantern Warden Ledger: the first entry closed and the whole
+    // Ledger (all 8 authored entries — targetKey: "questsTotal"). questsDone is derived
+    // from the durable counters (src/engine/quests.js) — no new save field.
+    {
+      id: "ledger_opened",
+      name: "The Ledger Opens",
+      description: "Close your first entry of the Lantern Warden Ledger.",
+      glyph: "▤",
+      statKey: "questsDone",
+      target: 1,
+      label: "Ledger entries closed"
+    },
+    {
+      id: "ledger_closed",
+      name: "The Ledger Closed",
+      description: "Close every entry of the Lantern Warden Ledger.",
+      glyph: "✒",
+      statKey: "questsDone",
+      target: 1,
+      targetKey: "questsTotal",
+      label: "Ledger entries closed"
     }
   ];
 

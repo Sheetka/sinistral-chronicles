@@ -220,8 +220,9 @@
 
   // --- The Phenomenon Gate (E3 layer B, D16) -----------------------------------
   // meta.campaignComplete is the durable "the campaign is finished -> the north rift
-  // opens" flag. The world engine only READS it (world.campaignState); nothing in the
-  // campaign writes it yet (E39 questline, D171), so Dev Tools flips it for testing.
+  // opens" flag. The world engine only READS it (world.campaignState); E39's Ledger
+  // flips it through _checkQuests() → setRiftOpen(true) when the closing entry closes
+  // (D171), and the Dev Tools Rift switch stays for testing.
   GameApp.prototype.getRiftOpen = function () {
     return !!(this.gameMeta && this.gameMeta.campaignComplete);
   };
@@ -1010,7 +1011,11 @@
   // new row (world-log line + banner + the level_up jingle as the `achievement` fallback).
   // Returns the rows that just unlocked (empty = nothing new).
   GameApp.prototype._checkAchievements = function () {
-    if (!RPG.Engine.Achievements || !this.partyState) return [];
+    if (!this.partyState) return [];
+    // E39: the Ledger is checked first so a freshly closed entry's Mark (ledger_opened /
+    // ledger_closed) lands in the same pass.
+    this._checkQuests();
+    if (!RPG.Engine.Achievements) return [];
     var fresh = RPG.Engine.Achievements.collect(this.partyState, this.gameMeta);
     if (!fresh.length) return fresh;
     var self = this;
@@ -1026,6 +1031,50 @@
     if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("level_up");
     if (RPG.UI && RPG.UI.AchievementsUI && RPG.UI.AchievementsUI.showBanner) {
       RPG.UI.AchievementsUI.showBanner(fresh);
+    }
+    this.ui.renderAll();
+    return fresh;
+  };
+
+  // E39 (D170–D172) — the Lantern Warden Ledger: the E36 poll (0.75 s + every world event)
+  // reads the 8 entries off the durable counters (src/engine/quests.js is pure — no new save
+  // field, SAVE_SCHEMA stays 4). A freshly closed entry gets a log line, a banner and the
+  // level_up jingle; the closing entry (main) flips meta.campaignComplete through
+  // setRiftOpen(true) (D171 — the Dev Tools Rift switch stays). `_questsSeen` is transient:
+  // it is seeded from the live state on the first check / after a save load, so an old
+  // completion never re-announces and the Dev Tools toggle is never fought.
+  GameApp.prototype._checkQuests = function () {
+    var Q = RPG.Engine && RPG.Engine.Quests;
+    if (!Q || !this.partyState) return [];
+    var model = Q.snapshot(this.partyState, this.gameMeta);
+    if (!this._questsSeen) {
+      this._questsSeen = model.doneIds.slice();
+      return [];
+    }
+    var self = this;
+    var fresh = model.entries.filter(function (e) {
+      return e.done && self._questsSeen.indexOf(e.id) === -1;
+    });
+    if (!fresh.length) return fresh;
+    fresh.forEach(function (e) {
+      self._questsSeen.push(e.id);
+      if (self.world && self.world._addLog) {
+        self.world._addLog(
+          "Ledger entry closed — " + e.chapter + ". " + e.name + " (" + model.done + "/" + model.total + ").",
+          "victory"
+        );
+      }
+    });
+    if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("level_up");
+    if (RPG.UI && RPG.UI.JournalUI && RPG.UI.JournalUI.showBanner) {
+      RPG.UI.JournalUI.showBanner(fresh);
+    }
+    var mainClosed = fresh.filter(function (e) { return e.main; })[0];
+    if (mainClosed && !this.getRiftOpen()) {
+      this.setRiftOpen(true); // persists meta.campaignComplete + autosaves ("rift")
+      if (this.world && this.world._addLog) {
+        this.world._addLog("The Ledger is closed — the north Phenomenon Gate answers. The descent is open.", "round");
+      }
     }
     this.ui.renderAll();
     return fresh;
@@ -1141,6 +1190,8 @@
     if (RPG.Engine.RunState && RPG.Engine.RunState.isRunActive(this.gameMeta)) this._resumeRun();
     this.mode = "world";
     this._lastAreaKey = this._areaKey();
+    // E39 — a loaded save re-seeds the Ledger's seen list (no re-announce of old entries).
+    this._questsSeen = null;
     this._applyOfflineGathering(); // E8 — idle accrual for the time the tab was closed
     this.ui.renderAll();
     this._syncStageScale();   // D145: a loaded save always starts on the world screen

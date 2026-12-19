@@ -46,6 +46,7 @@ var coreScripts = [
   "src/data/vendors.js",
   "src/data/lifeSkills.js",
   "src/data/achievements.js",
+  "src/data/quests.js",
   "src/data/talentTree.js",
   "src/data/itemCatalog.js",
   "src/data/heroes.js",
@@ -67,6 +68,7 @@ var coreScripts = [
   "src/engine/idleSync.js",
   "src/engine/factionWeight.js",
   "src/engine/achievements.js",
+  "src/engine/quests.js",
   "src/engine/talentTree.js",
   "src/engine/encounterScaling.js",
   "src/engine/bestiary.js",
@@ -85,6 +87,7 @@ var coreScripts = [
   "src/ui/commandIcons.js",
   "src/ui/mapUI.js",
   "src/ui/achievementsUI.js",
+  "src/ui/journalUI.js",
   "src/ui/shopUI.js",
   "src/ui/craftUI.js",
   "src/ui/transitionUI.js",
@@ -3354,9 +3357,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 77,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38: index.html carries 77 <script src> tags (69 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 78, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38: index.html carries 77 <script src> tags + styles.css = 78 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 80,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39: index.html carries 80 <script src> tags (69 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 81, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39: index.html carries 80 <script src> tags + styles.css = 81 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -4251,25 +4254,23 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var Party22 = RPG.Engine.Party;
     // E4/E5 (D151 scan): the table grew from 16 to 20 with the four Phenomenon goals
     // (rift_walker, deep_descent, azure_hoard, phenomenon_champion); E10b added two more
-    // (forged_hero, hero_maker) on the new heroesCreated counter; E52 added three more
-    // (tether_mended, campfire_embers, unbroken_floor); E57 added two more on the
-    // affinity chart (weak_point, the_devourer); E53 added three more (off_balance,
-    // broke_the_tell, wayays_angle); E68 added one more (steady_hand, idlePayouts).
-    assert.ok(Array.isArray(Data22) && Data22.length === 39, "E36/D151 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: the list is 39 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity + 3 Read the Tell + 1 Canonical Clock + 2 conviction ladders + 2 Earned Clarity + 4 Forge & Hearth), got " + (Data22 && Data22.length));
+    // (field_notes, sharp_eye) on the new counters; E38 added four more (first_spark, tempered,
+    // whetted_twice, hearthkeeper); E39 added two more (ledger_opened, ledger_closed).
+    assert.ok(Array.isArray(Data22) && Data22.length === 41, "E36/D151 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38 + E39: the list is 41 goals (16 + 4 Phenomenon + 2 Creator + 3 Field-Kit/campfire + 2 affinity + 3 Read the Tell + 1 Canonical Clock + 2 conviction ladders + 2 Earned Clarity + 4 Forge & Hearth + 2 Lantern Warden Ledger), got " + (Data22 && Data22.length));
     var ids22 = Data22.map(function (r) { return r.id; });
-    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 39, "E36: every achievement id is unique");
+    assert.strictEqual(ids22.filter(function (id, i) { return ids22.indexOf(id) === i; }).length, 41, "E36: every achievement id is unique");
     var knownStats22 = ["kills", "catches", "steps", "playtime", "goldEarned", "chestsOpened", "species", "areas", "gearOwned", "heroLevel", "skillMax",
       "phenomenonFloors", "phenomenonFloor", "phenomenonBlue", "phenomenonBest", "heroesCreated",
       "revives", "campfires", "flawlessFloors", "weakHits", "absorbSeen",
       "staggers", "heaviesBroken", "companionWeakHits", "idlePayouts", "factionTierMax", "factionTiersEqual",
-      "weakDiscovered", "weakRevealed", "crafted", "gearUpgrades", "gearMaxLevel", "recipesCrafted"];
+      "weakDiscovered", "weakRevealed", "crafted", "gearUpgrades", "gearMaxLevel", "recipesCrafted", "questsDone"];
     Data22.forEach(function (r) {
       assert.ok(r.id && r.name && r.description && r.glyph, "E36: row " + r.id + " has an id, name, description and text glyph");
       assert.ok(knownStats22.indexOf(r.statKey) !== -1, "E36: row " + r.id + " reads a known stat key (" + r.statKey + ")");
       assert.ok(Achv22.targetFor(r) > 0, "E36: row " + r.id + " has a positive target");
     });
     assert.strictEqual(Data22.filter(function (r) { return r.secret; }).length, 7, "E36/D152 + E4/E5 + E52 + E57 + E53: 7 secret goals (2 original + azure_hoard + phenomenon_champion + campfire_embers + the_devourer + broke_the_tell)");
-    assert.strictEqual(Achv22.total(), 39, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: total() reports 39 rows");
+    assert.strictEqual(Achv22.total(), 41, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38 + E39: total() reports 41 rows");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E36/D151: SAVE_SCHEMA is 4 (E38/D169: temper level; stats + achievements joined the envelope)");
     var explorerRow22 = Data22.filter(function (r) { return r.id === "alefia_explorer"; })[0];
     assert.strictEqual(Achv22.targetFor(explorerRow22), 1 + Object.keys(RPG.Data.INSTANCES).length,
@@ -4336,7 +4337,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // snapshot + secret masking: the Trophies window's view model (D152).
     goldParty22.stats.playtime = 125;
     var snap22 = Achv22.snapshot(goldParty22, meta22);
-    assert.strictEqual(snap22.rows.length, 39, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: snapshot lists every row (39)");
+    assert.strictEqual(snap22.rows.length, 41, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38 + E39: snapshot lists every row (41)");
     assert.strictEqual(snap22.points, Achv22.points(goldParty22), "E36: snapshot points = unlocked count");
     var coinRow22 = snap22.rows.filter(function (r) { return r.id === "coin_purse"; })[0];
     assert.strictEqual(coinRow22.unlocked, true, "E36: an unlocked row is flagged");
@@ -4482,9 +4483,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     var body22 = { innerHTML: "" };
     var model22 = RPG.UI.AchievementsUI.render(body22, { app: { partyState: pB22, gameMeta: null } });
-    assert.strictEqual(model22.total, 39, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: the Trophies window renders a 39 row view model");
+    assert.strictEqual(model22.total, 41, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38 + E39: the Trophies window renders a 41 row view model");
     assert.ok(body22.innerHTML.indexOf("Marks of Malkuth") !== -1, "E36/E54/E51: the body carries the window title (renamed Marks of Malkuth, D179 + D249)");
-    assert.ok(body22.innerHTML.indexOf(" of 39 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38: the header shows the earned count (of 39)");
+    assert.ok(body22.innerHTML.indexOf(" of 41 earned") !== -1, "E36 + E4/E5 + E10b + E52 + E57 + E53 + E68 + E64 + E56 + E38 + E39: the header shows the earned count (of 41)");
     assert.ok(body22.innerHTML.indexOf("Progress hidden") !== -1, "E36/D152: a locked secret row shows a hidden progress line");
     assert.ok(body22.innerHTML.indexOf("Dedicated") === -1, "E36/D152: a locked secret row never leaks its name");
     assert.ok(body22.innerHTML.indexOf("First Blood") !== -1, "E36: an unlocked row shows its name");
@@ -5274,7 +5275,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TT26.nodeCost(), 1, "E54: no argument = the base NODE_COST");
     var totalCost26 = TT26.allNodes().reduce(function (sum, nd) { return sum + TT26.nodeCost(nd); }, 0);
     assert.strictEqual(totalCost26, 30, "E54/D180: the whole tree costs 30 Marks (12 x 1 + 3 x 6)");
-    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 39, "E54/D180 + E68 + E64 + E56 + E38: 39 Marks exist = the tree can still be fully paid");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 41, "E54/D180 + E68 + E64 + E56 + E38 + E39: 41 Marks exist = the tree can still be fully paid");
 
     // Purchase rules: achievement points only (D150), linear prerequisites, 1 point each.
     var p26 = P26.createInitialPartyState();
@@ -5680,8 +5681,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E10b: the creator modal pauses the world (isAnyModalOpen)");
     assert.ok(bu27.indexOf('if (this.els.creatorModal) this.els.creatorModal.classList.add("hidden");') !== -1,
       "E10b: closeAllModals closes the creator modal");
-    assert.ok(bu27.indexOf("this.els.achievementsModal, this.els.creatorModal") !== -1,
-      "E10b: the creator joins the Esc / backdrop-close list");
+    assert.ok(bu27.indexOf("this.els.achievementsModal, this.els.journalModal, this.els.creatorModal") !== -1,
+      "E10b + E39: the creator joins the Esc / backdrop-close list (beside the journal modal)");
     assert.ok(bu27.indexOf("data-open-creator") !== -1, "E10b: the Party modal carries the Create Hero button");
     assert.ok(bu27.indexOf("self.app.createEndgameHero(selection)") !== -1,
       "E10b: the modal body commits through the ONE app entry point");
@@ -6175,7 +6176,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var dev29 = RPG.Data.getAchievement("the_devourer");
     assert.strictEqual(dev29.secret, true, "E57/D152: The Devourer is a secret row");
     var snap29 = Achv29.snapshot(pAch29, {});
-    assert.strictEqual(snap29.total, 39, "E57 + E53 + E68 + E64 + E56 + E38: the snapshot now reports 39 goals (35 + E38's 4)");
+    assert.strictEqual(snap29.total, 41, "E57 + E53 + E68 + E64 + E56 + E38 + E39: the snapshot now reports 41 goals (39 + E39's 2)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E57: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (the two new counters default defensively)");
   })
 
@@ -6524,7 +6525,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(Achv30.valueFor("staggers", stgParty30, {}), 2, "E53: valueFor reads the live staggers counter (the weak hit + the crit stagger = 2)");
     assert.strictEqual(Achv30.valueFor("heaviesBroken", brkParty30, {}), 1, "E53: valueFor reads the live heaviesBroken counter");
     assert.strictEqual(Achv30.valueFor("companionWeakHits", ccParty30, {}), 1, "E53: valueFor reads the live companionWeakHits counter");
-    assert.strictEqual(Achv30.snapshot(fresh30, {}).total, 39, "E53 + E68 + E64 + E56 + E38: the snapshot reports 39 goals");
+    assert.strictEqual(Achv30.snapshot(fresh30, {}).total, 41, "E53 + E68 + E64 + E56 + E38 + E39: the snapshot reports 41 goals");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E53: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (the 3 new counters default defensively)");
 
     // (i) the wiring (D88): engine hooks, the canvas tell, the 3D mirror, the turn strip, the SFX bible.
@@ -6583,7 +6584,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 78, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38: ?v= is 78 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 81, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39: ?v= is 81 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -6629,7 +6630,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E54: the two tree skill descriptions read Scar ability");
     assert.ok(party31.indexOf('gearName: "Scar"') !== -1 && party31.indexOf('gearName: "Talent"') === -1,
       "E54: the tree abilities join the IP list as a Scar (slot stays \"talent\")");
-    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 39, "E54 + E68 + E64 + E56 + E38: 39 goal ids (the 30 E54 ones + steady_hand + zealot_mark + equilibrium + field_notes + sharp_eye + first_spark + tempered + whetted_twice + hearthkeeper)");
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 41, "E54 + E68 + E64 + E56 + E38 + E39: 41 goal ids (the 30 E54 ones + steady_hand + zealot_mark + equilibrium + field_notes + sharp_eye + first_spark + tempered + whetted_twice + hearthkeeper + ledger_opened + ledger_closed)");
 
     // (d) F-11 — the bleak NPC voice pass (data strings only, no new NPCs or vendors).
     assert.strictEqual(vend31.indexOf("Coin and candle"), -1, "E54/F-11: Maren's old cheerful greeting is gone");
@@ -8985,6 +8986,169 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E38: the stats helper prints the tempered line");
   })
 
+  .then(function () {
+    // G23. E39 "Lantern Warden Ledger" (D170–D172, autopilot 2026-12-19) — quests + Journal.
+    // The 8 authored entries (src/data/quests.js) + the pure engine (src/engine/quests.js):
+    // every entry reads a durable counter the save already keeps (derived — no new save
+    // field, SAVE_SCHEMA stays 4), the chain closes in order, and the closing entry flips
+    // meta.campaignComplete (D171). Journal UI + its own top-bar button + the J key (D172).
+    var Q23 = RPG.Engine.Quests;
+    var Party23 = RPG.Engine.Party;
+    var Achv23 = RPG.Engine.Achievements;
+    var quests23 = RPG.Data.QUESTS;
+    assert.ok(Array.isArray(quests23) && quests23.length === 8, "E39/D170: the Lantern Warden Ledger carries the full 8 entries");
+    var qIds23 = quests23.map(function (q) { return q.id; });
+    assert.strictEqual(qIds23.filter(function (id, i) { return qIds23.indexOf(id) === i; }).length, 8, "E39: every quest id is unique");
+    assert.strictEqual(quests23.filter(function (q) { return q.main; }).length, 1, "E39: exactly one closing entry (main)");
+    assert.strictEqual(quests23.filter(function (q) { return q.main; })[0].id, "q08", "E39/D171: The Ledger Closed is the closing entry");
+    ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"].forEach(function (ch, i) {
+      assert.strictEqual(quests23[i].order, i + 1, "E39: entry " + (i + 1) + " sits at order " + (i + 1));
+      assert.strictEqual(quests23[i].chapter, ch, "E39: entry " + (i + 1) + " carries chapter " + ch);
+    });
+    quests23.forEach(function (q) {
+      assert.ok(q.id && q.name && q.description && q.glyph && q.label, "E39: row " + q.id + " has an id, name, description, glyph and label");
+      assert.ok(Q23.targetFor(q) > 0, "E39: row " + q.id + " has a positive target");
+    });
+    quests23.filter(function (q) { return q.statKey === "areaVisited"; }).forEach(function (q) {
+      var instId = String(q.areaKey || "").replace(/^instance:/, "");
+      assert.ok(RPG.Data.INSTANCES[instId], "E39: " + q.id + " names a real instance (" + q.areaKey + ")");
+    });
+    var qMain23 = RPG.Data.getQuest("q08");
+    assert.strictEqual(qMain23.speciesId, "hollow_sovereign", "E39: the closing entry names The False Demiurge's species");
+    assert.strictEqual(RPG.Data.ENEMIES.sinistral_warden.monsterId, qMain23.speciesId, "E39: that species is the boss's monsterId (markSpecies writes it on a win)");
+    // fresh party: nothing closed, entry I active, the rest sealed.
+    var fresh23 = Party23.createInitialPartyState();
+    var snap23 = Q23.snapshot(fresh23, {});
+    assert.strictEqual(snap23.total, 8, "E39: the snapshot reports 8 entries");
+    assert.strictEqual(snap23.done, 0, "E39: a fresh party has closed nothing");
+    assert.strictEqual(snap23.activeId, "q01", "E39: entry I is the active entry");
+    assert.strictEqual(snap23.mainDone, false, "E39: the campaign is not finished");
+    assert.strictEqual(snap23.campaignComplete, false, "E39: the north gate is sealed on a fresh save");
+    assert.strictEqual(snap23.entries[0].state, "active", "E39: entry I reads active");
+    assert.ok(snap23.entries.slice(1).every(function (e) { return e.state === "locked"; }), "E39: entries II–VIII read sealed");
+    assert.strictEqual(Q23.doneCount(fresh23, {}), 0, "E39: doneCount is 0");
+    assert.strictEqual(Achv23.valueFor("questsDone", fresh23, {}), 0, "E39/D151: valueFor(questsDone) reads the derived count");
+    assert.strictEqual(Achv23.targetFor(RPG.Data.getAchievement("ledger_closed")), 8, "E39/D151: The Ledger Closed targets all 8 entries (questsTotal)");
+    assert.strictEqual(Achv23.targetFor(RPG.Data.getAchievement("ledger_opened")), 1, "E39/D151: The Ledger Opens targets 1 entry");
+
+    // progress off the counters + the chain order.
+    Achv23.bump(fresh23, "steps", 99);
+    assert.strictEqual(Q23.snapshot(fresh23, {}).activeId, "q01", "E39: 99 steps is not yet 100");
+    assert.strictEqual(Q23.progressFor(RPG.Data.getQuest("q01"), fresh23, {}).pct, 99, "E39: the progress bar reads 99 %");
+    Achv23.bump(fresh23, "steps", 1);
+    var snap23b = Q23.snapshot(fresh23, {});
+    assert.strictEqual(snap23b.done, 1, "E39: 100 steps closes entry I");
+    assert.strictEqual(JSON.stringify(snap23b.doneIds), JSON.stringify(["q01"]), "E39: only entry I is closed");
+    assert.strictEqual(snap23b.activeId, "q02", "E39: entry II opens next");
+
+    // a later counter met early stays sealed until the chain reaches it.
+    Achv23.bump(fresh23, "kills", 5);
+    var snap23c = Q23.snapshot(fresh23, {});
+    assert.strictEqual(snap23c.entries[3].state, "locked", "E39: entry IV stays sealed although its counter is met");
+    assert.strictEqual(snap23c.entries[3].met, true, "E39: the entry's counter itself reads met");
+    Achv23.markArea(fresh23, "instance:instance_elcid");
+    Achv23.markArea(fresh23, "instance:instance_woods");
+    var snap23d = Q23.snapshot(fresh23, {});
+    assert.strictEqual(JSON.stringify(snap23d.doneIds), JSON.stringify(["q01", "q02", "q03", "q04"]), "E39: the chain cascades in order once the counters are met");
+    assert.strictEqual(snap23d.activeId, "q05", "E39: entry V is the active entry");
+    assert.strictEqual(Q23.valueFor(RPG.Data.getQuest("q02"), fresh23, {}), 1, "E39: areaVisited reads Elcid Village");
+    assert.strictEqual(Q23.valueFor(RPG.Data.getQuest("q03"), fresh23, {}), 1, "E39: areaVisited reads Whispering Woods");
+    assert.strictEqual(Q23.valueFor(RPG.Data.getQuest("q07"), fresh23, {}), 0, "E39: Sinistral Peak is not visited yet");
+
+    // the rest of the Ledger: 2 chests, 1 craft, Sinistral Peak, the boss slain.
+    Achv23.bump(fresh23, "chestsOpened", 2);
+    Achv23.bump(fresh23, "crafted", 1);
+    Achv23.markArea(fresh23, "instance:instance_tower");
+    var snap23e = Q23.snapshot(fresh23, {});
+    assert.strictEqual(snap23e.done, 7, "E39: seven entries closed");
+    assert.strictEqual(snap23e.activeId, "q08", "E39: the closing entry is open");
+    assert.strictEqual(snap23e.mainDone, false, "E39: the campaign waits on The False Demiurge");
+    Achv23.markSpecies(fresh23, "hollow_sovereign");
+    var snap23f = Q23.snapshot(fresh23, {});
+    assert.strictEqual(snap23f.done, 8, "E39/D171: slaying The False Demiurge closes the Ledger");
+    assert.strictEqual(snap23f.mainDone, true, "E39/D171: mainDone is true");
+    assert.strictEqual(snap23f.activeId, null, "E39: no entry is active once the Ledger is closed");
+    assert.strictEqual(snap23f.campaignComplete, true, "E39/D171: campaignComplete reads true through the main entry");
+    assert.strictEqual(Q23.valueFor(RPG.Data.getQuest("q08"), fresh23, {}), 1, "E39: speciesSlain reads the boss species");
+    assert.strictEqual(Q23.doneCount(fresh23, {}), 8, "E39: doneCount reads 8");
+    assert.strictEqual(Q23.snapshot(fresh23, { campaignComplete: true }).campaignComplete, true, "E39/D171: meta.campaignComplete is honoured on its own (the Dev Tools switch stays)");
+    // D151 scan: two Marks — the first entry closed and the full Ledger (41 goals).
+    assert.strictEqual(RPG.Data.ACHIEVEMENTS.length, 41, "E39/D151: the Ledger adds 2 Marks -> 41 goals");
+    var ledParty23 = Party23.createInitialPartyState();
+    assert.strictEqual(Achv23.collect(ledParty23, {}).length, 0, "E39/D151: the two Ledger Marks never unlock for free");
+    Achv23.bump(ledParty23, "steps", 100);
+    var ledFresh23 = Achv23.collect(ledParty23, {}).map(function (r) { return r.id; });
+    assert.ok(ledFresh23.indexOf("ledger_opened") !== -1, "E39/D151: the first closed entry unlocks The Ledger Opens");
+    assert.ok(ledFresh23.indexOf("ledger_closed") === -1, "E39/D151: one entry is not yet The Ledger Closed");
+    Achv23.markArea(ledParty23, "instance:instance_elcid");
+    Achv23.markArea(ledParty23, "instance:instance_woods");
+    Achv23.bump(ledParty23, "kills", 5);
+    Achv23.bump(ledParty23, "chestsOpened", 2);
+    Achv23.bump(ledParty23, "crafted", 1);
+    Achv23.markArea(ledParty23, "instance:instance_tower");
+    Achv23.markSpecies(ledParty23, "hollow_sovereign");
+    var ledFresh23b = Achv23.collect(ledParty23, {}).map(function (r) { return r.id; });
+    assert.ok(ledFresh23b.indexOf("ledger_closed") !== -1, "E39/D151: all 8 entries unlock The Ledger Closed");
+    assert.strictEqual(Achv23.valueFor("questsDone", ledParty23, {}), 8, "E39: questsDone reads 8 after the full Ledger");
+    assert.strictEqual(Achv23.collect(ledParty23, {}).length, 0, "E39: the collect is idempotent");
+    // the derived state needs no save field: a snapshot round-trip keeps the counters, so the Ledger re-derives.
+    var round23 = Party23.rehydrate(JSON.parse(JSON.stringify(Party23.serialize(fresh23))));
+    assert.strictEqual(Q23.snapshot(round23, {}).done, 8, "E39: the Ledger re-derives from the saved counters (no new save field)");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "E39: SAVE_SCHEMA stays 4 (the Ledger adds no save shape)");
+
+    // the wiring — main.js (the check + the campaign flip), battleUI (modal + button + J key),
+    // index.html (#btn-journal, #journal-modal, script order), styles.css, JournalUI render.
+    var main23 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main23.indexOf("GameApp.prototype._checkQuests = function") !== -1, "E39: main.js owns _checkQuests");
+    assert.ok(main23.indexOf("this._checkQuests();") !== -1, "E39: the E36 poll runs the Ledger check too");
+    assert.ok(main23.indexOf("this.setRiftOpen(true); // persists meta.campaignComplete") !== -1,
+      "E39/D171: the closing entry flips meta.campaignComplete through setRiftOpen(true)");
+    assert.ok(main23.indexOf("Ledger entry closed — ") !== -1, "E39: a closed entry writes a world-log line");
+    var bui23 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(bui23.indexOf("BattleUI.prototype.openJournalModal") !== -1 &&
+      bui23.indexOf('journalModal: document.getElementById("journal-modal")') !== -1,
+      "E39/D172: battleUI owns openJournalModal + the journal modal elements");
+    assert.ok(bui23.indexOf('journalBtn: document.getElementById("btn-journal")') !== -1 &&
+      bui23.indexOf('e.key === "j" || e.key === "J"') !== -1,
+      "E39/D172: the Journal button + the J shortcut are wired");
+    assert.ok(bui23.indexOf('!!(this.els.journalModal && !this.els.journalModal.classList.contains("hidden"))') !== -1,
+      "E39: isAnyModalOpen counts the journal modal (the world pauses while it is up)");
+    assert.ok(bui23.indexOf('if (this.els.journalModal) this.els.journalModal.classList.add("hidden");') !== -1,
+      "E39: closeAllModals closes the journal modal too");
+    var html23 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(html23.indexOf('id="btn-journal"') !== -1, "E39/D172: the top bar carries the Journal button");
+    assert.ok(html23.indexOf('id="journal-modal"') !== -1 && html23.indexOf('id="journal-modal-body"') !== -1 &&
+      html23.indexOf("<h2>Lantern Warden Ledger</h2>") !== -1,
+      "E39: index.html hosts the Lantern Warden Ledger window");
+    assert.ok(html23.indexOf("src/data/achievements.js") < html23.indexOf("src/data/quests.js") &&
+      html23.indexOf("src/data/quests.js") < html23.indexOf("src/data/talentTree.js"),
+      "E39: quests.js loads right after the achievements data");
+    assert.ok(html23.indexOf("src/engine/achievements.js") < html23.indexOf("src/engine/quests.js") &&
+      html23.indexOf("src/engine/quests.js") < html23.indexOf("src/engine/talentTree.js"),
+      "E39: the quests engine loads right after the achievements engine");
+    assert.ok(html23.indexOf("src/ui/achievementsUI.js") < html23.indexOf("src/ui/journalUI.js") &&
+      html23.indexOf("src/ui/journalUI.js") < html23.indexOf("src/ui/creatorUI.js"),
+      "E39: journalUI.js loads after achievementsUI.js");
+    assert.ok(fs.readFileSync(path.join(rootDir, "styles.css"), "utf8").indexOf(".quest-row.is-active") !== -1,
+      "E39: the append-only E39 CSS block carries the ledger tints");
+    // the Journal window's pure render (headless: no querySelectorAll needed)
+    var body23 = { innerHTML: "" };
+    var model23 = RPG.UI.JournalUI.render(body23, { app: { partyState: fresh23, gameMeta: {} } });
+    assert.ok(model23 && model23.total === 8 && model23.done === 8, "E39: JournalUI.render builds the ledger model from the party");
+    assert.ok(body23.innerHTML.indexOf("Lantern Warden Ledger") !== -1, "E39: the Journal window is headed Lantern Warden Ledger");
+    assert.ok(body23.innerHTML.indexOf("The Ledger Closed") !== -1 && body23.innerHTML.indexOf("The Unlit Road") !== -1,
+      "E39: the Journal window lists the entries by name");
+    assert.ok(body23.innerHTML.indexOf("✓ Closed") !== -1 && body23.innerHTML.indexOf("8 of 8 entries closed") !== -1,
+      "E39: closed entries read Closed and the header counts them");
+    assert.ok(body23.innerHTML.indexOf("North Phenomenon Gate: <strong>open</strong>") !== -1,
+      "E39/D171: the Journal header names the gate as open once the Ledger is closed");
+    var freshBody23 = { innerHTML: "" };
+    RPG.UI.JournalUI.render(freshBody23, { app: { partyState: Party23.createInitialPartyState(), gameMeta: {} } });
+    assert.ok(freshBody23.innerHTML.indexOf("quest-row is-active") !== -1 && freshBody23.innerHTML.indexOf("Sealed — close entry") !== -1,
+      "E39: a fresh party shows entry I active and the rest sealed");
+    assert.ok(freshBody23.innerHTML.indexOf("North Phenomenon Gate: <strong>sealed</strong>") !== -1,
+      "E39/D171: the Journal header names the gate as sealed on a fresh save");
+  })
 
   .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 45 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
