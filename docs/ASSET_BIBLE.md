@@ -3225,4 +3225,36 @@ D141 (the lens never orbits, so the camera-facing quads are faced once at build)
 with no anchors (the dungeon frame costs nothing). **Not in batch 1 (batch 2):** silhouette ridges / dead pines, road
 caps + signposts, the Elcid anchor + Whispering Woods skyline, the scrolling weather overlay — a D89 sheet first (D236).
 
+### 14.15 Diegetic Motion — batch 2: framing & drift (E72, D236 · D264 open · sheet built 2026-12-19)
+
+E72 "Diegetic Motion" batch 2 (the **framing + drift** half of D236 — batch 1 shipped `v0.8.19-alpha.001`) ships **no new art
+files** either: like batch 1 everything is code-built under the D220 budget (a time value, a handful of quads, no particle
+systems, no new lights, no extra shadow casters, no PNG). **The D89 gate for this batch is
+`docs/samples/e72-diegetic-motion-sample.html`** — every frame rendered live from the real `OVERWORLD_MAP` through
+`sceneWorld.js` + `world3d.js` at the shipped D253 lens (pitch 40° · distance 32 · fov 30° · AHEAD 1.5 u · the soft
+ocean-edge clamp). **Nothing is wired — D264 is open** (the sheet's 👉 recommendation: take all four as drawn).
+
+| item | where (the shipped 36 × 28 grid) | what it is | parameters |
+|---|---|---|---|
+| **Silhouette ridges** | just OUTSIDE the north border — the **24** north-rim columns (first land row ≤ 3): 16 mountain · 2 highland · 6 plain | extra dark ground columns behind the rim, **2** deep: the near band `mountain` → `night` **40 %**, the far band **68 %**; the height steps off the rim tile's own kind — `1.30 u` behind `^` · `1.10 u` behind `s` · `0.82 u` behind a plain gap, `−0.42 u` per step, ± `0.11 u` hash (`WorldMotion.hash`) — **48** columns | `RIDGE { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22 }` |
+| **Dead pines** | one per third rim column on the near ridge column — **8** (`RIDGE.pines`) | a camera-facing silhouette quad (code-drawn canvas, `Palette.INK` `#090b10` at 0.88 — no PNG), 16–34 px tall at the frame's own scale, leans by hash | `RIDGE.pines` |
+| **Road caps** | the **7** road tiles that meet a bridge `=` or a gate `V` / `G` / `D` — the Elcid door `(13–14, 8)` · the north bridge `(13–14, 5)` · the east causeway elbow `(28, 10)` · the south bridge `(13–14, 16)` | the tile's own vertex colour blended **50 %** toward the neighbour it meets (`Palette.bridge` `#4d5561` at a bridge, `Palette.meadow` `#2d3b2d` at the village door) — no mesh, the existing ground boxes | `CAPS.mix = 0.5` |
+| **Worn shoulders** | the **67** ground tiles touching a road (35 plain · 19 tall grass · 9 woods · 4 highland) | each tile's colour blended **30 %** toward `Palette.road` (`#4b4946`) — the taper that reads the road into the grass | `CAPS.shoulder = 0.30` |
+| **Signposts** | the two forks on the shipped road — the east road's elbow **`(29, 10)`** and the south T **`(14, 20)`** | a dark post (`grip` `#4a3423`) + an `ochre` (`#8a6a3c`) board with a 2 px ink arrow — two tiny toon props, no shadow caster | `SIGNPOSTS = [[29, 10], [14, 20]]` |
+| **Elcid anchor** | behind the village gate `(13–14, 9)` | a faint vertical tower silhouette — the sheet's box stand-in `0.62 × 3.5 u` in `night` `#0d1016`, `0.85 u` back; the real silhouette would be a mesh (D140) or a vertex-coloured shape | `ANCHORS.tower` |
+| **Whispering Woods arch** | behind the grove gate `(22–23, 5)` | two `0.34 × 2.6 u` posts at ± `1.22 u` + a `0.95 × 0.5 u` crown in `hazeDeep` `#101520`, `0.35 u` back — the skyline rises a storey at the grove | `ANCHORS.arch` |
+| **Streak overlay (👉)** | the 2D overlay pass over the whole 960 × 460 frame | **26** pale dashes (`rgb 200,214,224` · α `0.12` · `46 px` · `10.6°` lean · `9 s` loop) scrolling on one code-drawn canvas texture — **0 WebGL cost, never fogged (D218)** | `DRIFT` |
+| **Fog tint drift (alt)** | the E69 fog uniforms (per zone — Elcid vs the Woods) | the far bands one step deeper: fog colour `hazeNight` `#0b0e17` · amt `0.10 / 0.20 / 0.34 / 0.50` · edges `32 / 38 / 44 / 50 u` · height `2` (the shipped E69 values: `hazeDeep` `#101520` · `0.08 / 0.16 / 0.28 / 0.42`) | `FOG_DRIFT` |
+
+**Rules kept:** D220 (budget — the ridges are toon ground boxes, the pines / overlay are additive-free 2D or `noInk` quads,
+no new light, no shadow caster); D218 (a floating overlay is drawn on the 2D pass, never fogged); D122 (stepped palette /
+1 px ink — every tone is a `Palette.COLORS` entry, the signpost board carries the 1 px ink ring); D140 (a ship-able
+silhouette mesh comes from a `scripts/blender/*.py` script); D129 (a missing picture never blanks the frame);
+`world3d.js` adds nothing for a map with no anchors. **Not in batch 2:** the full five-state weather — **E80 "Skies of
+Alefia"** (its own D89 sheet, D255–D257 ✅) · the stepped mountain kit — **E78 "Stepped Ridge"** · the island expansion /
+further lens change — **E79** (D254) · the E74 Watchtower is a separate building, the Elcid anchor here is the far
+backdrop only. **Open decision D264** lives on the roadmap; **on sign-off** the wiring lands as one patch on
+`worldMotion.js` (or a small new sibling module) + `sceneWorld.js` / `world3d.js` + the 2D overlay pass, with smoke block
+**G26** + a new F5 block.
+
 

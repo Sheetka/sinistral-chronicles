@@ -9367,6 +9367,106 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+    // G26. E72 "Diegetic Motion" — batch 2 D89 style sheet (D236 · D89 · D220 · D264 open,
+    // 2026-12-19, docs/tooling only). The sheet docs/samples/e72-diegetic-motion-sample.html
+    // draws the framing + drift proposals live from the real OVERWORLD_MAP + render3d
+    // modules at the shipped D253 lens; nothing is wired.
+    var e72src = fs.readFileSync(path.join(rootDir, "docs", "samples", "e72-diegetic-motion-sample.html"), "utf8");
+    var abb26 = fs.readFileSync(path.join(rootDir, "docs", "ASSET_BIBLE.md"), "utf8");
+    assert.ok(abb26.indexOf("14.15 Diegetic Motion — batch 2") !== -1, "G26: docs/ASSET_BIBLE.md must carry §14.15 (the batch-2 spec)");
+    ["D236", "D89", "D220", "D218", "D122", "D140", "D253", "D264", "§14.15", "spike only", "style-sheet page (D89)"].forEach(function (t) {
+      assert.ok(e72src.indexOf(t) !== -1, "G26: the e72 sheet must name " + t);
+    });
+    ["src/render3d/world3d.js", "src/render3d/worldMotion.js", "src/render3d/sceneWorld.js",
+      "src/render3d/waterMesh.js", "src/data/worldMaps.js"].forEach(function (t) {
+      assert.ok(e72src.indexOf('src="../../' + t + '"') !== -1, "G26: the e72 sheet must load " + t);
+    });
+    ["SW.build", "W3.buildScene", "W3.lens", "W3.softClampTarget", "rimColumns", "roadCaps", "roadShoulders",
+      "applyRidge", "applyCaps", "applyAnchors", "drawPines", "drawSignposts", "drawDrift"].forEach(function (t) {
+      assert.ok(e72src.indexOf(t) !== -1, "G26: the e72 sheet must use " + t);
+    });
+    assert.ok(e72src.indexOf("fetch(") === -1 && e72src.indexOf("TextureLoader") === -1, "G26: the e72 sheet stays file:// safe");
+    assert.ok(e72src.indexOf("only=") !== -1, "G26: the e72 sheet carries the ?only=N scratch helper");
+    assert.ok(e72src.indexOf("SHIPPED = { pitch: 40, distance: 32, fov: 30 }") !== -1,
+      "G26: every frame uses the shipped D253 lens (40 / 32 / 30)");
+    ["RIDGE = { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 }",
+      "CAPS = { mix: 0.5, shoulder: 0.30 }", "SIGNPOSTS = [[29, 10], [14, 20]]"].forEach(function (t) {
+      assert.ok(e72src.indexOf(t) !== -1, "G26: the e72 sheet must carry " + t);
+    });
+    // the sheet's numbers, re-read off the real map (the same rules the page uses)
+    var sb26 = createSandbox();
+    ["src/version.js", "src/data/worldMaps.js", "src/render3d/palette.js", "src/render3d/sceneWorld.js",
+      "src/render3d/waterMesh.js", "src/render3d/worldMotion.js"].forEach(function (f) { loadScript(sb26, f); });
+    var MAP26 = sb26.RPG.Data.OVERWORLD_MAP, SW26 = sb26.RPG.Render3D.SceneWorld;
+    function g26(tx, ty) {
+      if (ty < 0 || ty >= MAP26.rows || tx < 0 || tx >= MAP26.cols) return "~";
+      return MAP26.grid[ty].charAt(tx);
+    }
+    var N426 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    var rim26 = [], i26, j26;
+    for (i26 = 0; i26 < MAP26.cols; i26++) {
+      for (j26 = 0; j26 < MAP26.rows; j26++) {
+        if (g26(i26, j26) === "~") continue;
+        if (j26 <= 3) rim26.push({ tx: i26, ty: j26, glyph: g26(i26, j26) });
+        break;
+      }
+    }
+    assert.strictEqual(rim26.length, 24, "G26: the ridge band covers 24 north-rim columns (first land row <= 3)");
+    var by26 = { "^": 0, ".": 0, "s": 0 };
+    rim26.forEach(function (r) { by26[r.glyph] = (by26[r.glyph] || 0) + 1; });
+    assert.ok(by26["^"] === 16 && by26["s"] === 2 && by26["."] === 6,
+      "G26: 16 mountain · 2 highland · 6 plain rim columns, got " + JSON.stringify(by26));
+    assert.strictEqual(rim26.length * 2, 48, "G26: the ridge band is 48 columns (24 x depth 2)");
+    var road26 = [];
+    for (j26 = 0; j26 < MAP26.rows; j26++) for (i26 = 0; i26 < MAP26.cols; i26++) if (g26(i26, j26) === "d") road26.push([i26, j26]);
+    assert.strictEqual(road26.length, 44, "G26: 44 road tiles on the shipped overworld");
+    var caps26 = road26.filter(function (t) {
+      return N426.some(function (d) { var g = g26(t[0] + d[0], t[1] + d[1]); return g === "=" || "VGD".indexOf(g) >= 0; });
+    });
+    assert.strictEqual(caps26.length, 7, "G26: 7 road caps (the Elcid door 2 · the north bridge 2 · the east elbow 1 · the south bridge 2)");
+    var sh26 = [];
+    for (j26 = 0; j26 < MAP26.rows; j26++) for (i26 = 0; i26 < MAP26.cols; i26++) {
+      var gg26 = g26(i26, j26);
+      if ("d~^=VGD".indexOf(gg26) >= 0) continue;
+      if (N426.some(function (d) { return g26(i26 + d[0], j26 + d[1]) === "d"; })) sh26.push([i26, j26]);
+    }
+    assert.strictEqual(sh26.length, 67, "G26: 67 worn-shoulder tiles touch the road");
+    var dead26 = road26.filter(function (t) {
+      var n = 0;
+      N426.forEach(function (d) { if (g26(t[0] + d[0], t[1] + d[1]) === "d") n++; });
+      return n <= 1;
+    });
+    assert.strictEqual(dead26.length, 1, "G26: one dead-end road tile");
+    assert.ok(dead26[0][0] === 28 && dead26[0][1] === 10, "G26: the dead end is the east causeway elbow (28, 10)");
+    [[29, 10], [14, 20]].forEach(function (sp) {
+      var h = g26(sp[0] - 1, sp[1]) === "d" || g26(sp[0] + 1, sp[1]) === "d";
+      var v = g26(sp[0], sp[1] - 1) === "d" || g26(sp[0], sp[1] + 1) === "d";
+      assert.ok(g26(sp[0], sp[1]) === "d" && h && v,
+        "G26: signpost fork (" + sp[0] + ", " + sp[1] + ") must be a road tile with a horizontal and a vertical road neighbour");
+    });
+    // the two gate anchors the sheet hangs its boxes on
+    var dw26 = SW26.build(MAP26, { bridges: true, steps: true });
+    var gates26 = dw26.props.filter(function (p) { return p.kind === "gate"; });
+    var gv26 = gates26.filter(function (p) { return p.glyph === "V"; })[0];
+    var gc26 = gates26.filter(function (p) { return p.glyph === "G"; })[0];
+    assert.ok(gv26 && Math.abs(gv26.x - (13.5 - 17.5)) < 1e-9, "G26: the Elcid gate stands at the (13-14, 9) portal (x -4)");
+    assert.ok(gc26 && Math.abs(gc26.x - (22.5 - 17.5)) < 1e-9, "G26: the Whispering Woods gate stands at the (22-23, 5) portal (x 5)");
+    // the sheet's constants agree with the Asset Bible §14.15
+    ["**24** north-rim columns", "**7** road tiles", "**67** ground tiles", "**26** pale dashes",
+      "**8** (`RIDGE.pines`)"].forEach(function (t) {
+      assert.ok(abb26.indexOf(t) !== -1, "G26: ASSET_BIBLE §14.15 must carry " + t);
+    });
+    // nothing wired: worldMotion carries none of the batch-2 code; the schema is untouched
+    var wm26 = fs.readFileSync(path.join(rootDir, "src", "render3d", "worldMotion.js"), "utf8");
+    ["SIGNPOSTS", "applyRidge", "drawPines", "drawDrift", "FOG_DRIFT", "RIDGE."].forEach(function (t) {
+      assert.ok(wm26.indexOf(t) === -1, "G26: " + t + " must NOT be in worldMotion.js yet (nothing wired)");
+    });
+    assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e72-diegetic-motion-sample.html") !== -1,
+      "G26: validate-art.js must cover the e72 sheet");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G26: SAVE_SCHEMA stays 4 (E72 batch 2 is docs/tooling only)");
+  })
+
+  .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   })
   .catch(function (err) {

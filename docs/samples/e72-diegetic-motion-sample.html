@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>E72 · "Diegetic Motion" batch 2 — framing &amp; drift: the D89 style sheet (D236 · D89 · D220)</title>
+<style>
+  :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 32px 64px; background: var(--bg); color: var(--text);
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 4px; font: 700 26px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.02em; }
+  .sub { color: var(--dim); margin: 0 0 14px; max-width: 1100px; }
+  .sub code, footer code, .note code, table.cmp td code, .fcard code { background: #10151d; padding: 1px 5px; border-radius: 3px; color: var(--text); }
+  .locks {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 18px; padding: 0; list-style: none;
+    color: var(--dim); font-size: 12px;
+  }
+  .locks li { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; }
+  .locks b { color: var(--brass); font-weight: 600; }
+  .status { color: var(--brass); font-size: 13px; margin: 0 0 18px; }
+  .status.err { color: #f87171; }
+  section.band {
+    margin: 0 0 30px; padding: 14px 16px 18px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  section.band h2 { margin: 0 0 2px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; }
+  section.band .note { margin: 0 0 12px; color: var(--dim); font-size: 12px; max-width: 1100px; }
+  section.band .note b { color: var(--brass); font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+  figure.item { margin: 0; }
+  figure.item .art {
+    display: inline-block; padding: 6px; border: 1px solid var(--line); border-radius: 3px;
+    background: repeating-conic-gradient(#161c26 0% 25%, #10151d 0% 50%) 50% / 16px 16px; line-height: 0;
+  }
+  figure.item canvas { display: block; image-rendering: pixelated; }
+  figure.item figcaption { margin-top: 5px; color: var(--dim); font-size: 11px; letter-spacing: 0.02em; max-width: 960px; }
+  figure.item.old figcaption { color: #9a7b5c; }
+  figure.item.new figcaption { color: var(--brass); }
+  pre.nums {
+    margin: 0 0 12px; padding: 10px 12px; background: #10151d; border: 1px solid var(--line); border-radius: 3px;
+    color: var(--text); font: 12px/1.55 Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; max-width: 1100px;
+  }
+  table.cmp { border-collapse: collapse; margin: 0 0 14px; font-size: 12px; }
+  table.cmp th, table.cmp td { border: 1px solid var(--line); padding: 4px 9px; text-align: left; vertical-align: top; }
+  table.cmp th { color: var(--brass); font-weight: 600; background: #10151d; }
+  table.cmp td code { font-size: 11px; }
+  table.cmp tr.sel td { color: var(--brass); }
+  .fcard {
+    background: #10151d; border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; margin: 0 0 12px;
+    max-width: 1100px;
+  }
+  .fcard h3 { margin: 0 0 2px; font: 700 15px/1.3 Georgia, "Times New Roman", serif; }
+  .fcard .line { font-size: 12px; color: var(--dim); margin: 4px 0 0; }
+  .fcard .line b { color: var(--brass); font-weight: 600; }
+  footer { color: var(--dim); font-size: 12px; margin-top: 24px; max-width: 1100px; }
+</style>
+</head>
+<body>
+<h1>E72 · "Diegetic Motion" — batch 2: framing &amp; drift (D89 · D236)</h1>
+<p class="sub">
+  The <b>D89 style-sheet gate for E72 batch 2</b> (Gemini Doc "IMPROVEMENTS_GEMINI — Redraft", Cycle Patch #2 item 9; <b>D236</b> split E72
+  into batch 1 = motion · batch 2 = framing + drift — batch 1 shipped <code>v0.8.19-alpha.001</code> "Small Motions"). Every frame on this page is
+  rendered <b>live</b> by the real modules — <code>src/render3d/sceneWorld.js</code> (map → scene description), <code>src/render3d/world3d.js</code>
+  (<code>buildScene(desc, { polish: true })</code>, the shipped E69 look) on <code>palette.js</code> · <code>projection.js</code> ·
+  <code>materials.js</code> · <code>textures.js</code> · <code>billboards.js</code> · <code>units.js</code> · <code>waterMesh.js</code> ·
+  <code>worldMotion.js</code> — from the real <code>OVERWORLD_MAP</code> (36 × 28), at the <b>shipped D253 world lens</b> (pitch 40° · distance 32 ·
+  fov 30° · the target 1.5 u north of the leader, the soft ocean-edge clamp). <b>Nothing on this page is wired</b> — the proposals live on this
+  page only: the ridge band is extra page-local tiles, the road caps recolour the page's own copy of the desc, the anchors are placeholder
+  boxes, the drift is a 2D pass drawn over a frame. Refreshing the page is the whole test — no server needed.
+</p>
+<ul class="locks">
+  <li><b>D236 · answered</b> two batches — batch 1 the motion (shipped) · batch 2 framing + drift (this sheet)</li>
+  <li><b>D89</b> style sheet first — nothing is wired until you sign this sheet</li>
+  <li><b>D253 · shipped</b> the world lens this page renders: pitch 40° · distance 32 · fov 30° · AHEAD 1.5 u · soft ocean-edge clamp</li>
+  <li><b>D220</b> budget — a time value, a handful of quads, no particle systems, no new lights, no extra shadow casters, no PNG</li>
+  <li><b>D218</b> a floating overlay is drawn on the 2D pass, never fogged</li>
+  <li><b>D122 · D140</b> stepped palette / 1 px ink · any ship-able mesh comes from a <code>scripts/blender/*.py</code> script</li>
+  <li><b>D264 · OPEN (this sheet)</b> the batch-2 picks — see band 6</li>
+</ul>
+<p id="status" class="status">Building the frames…</p>
+<main id="bands"></main>
+<footer>
+  Sign-off sheet for E72 "Diegetic Motion" <b>batch 2</b> (D89) — nothing is applied until you sign off; the wiring then edits
+  <code>src/render3d/worldMotion.js</code> (or a small new sibling module), <code>src/render3d/world3d.js</code> / <code>sceneWorld.js</code> for the
+  ridge band + caps and the 2D overlay pass for the drift, plus the batch-2 smoke asserts. Batch 1's numbers sit in
+  <code>docs/ASSET_BIBLE.md</code> §14.14; the batch-2 spec sits beside it in <b>§14.15</b>. The headless twin is
+  <code>node scripts/validate-art.js</code> + <code>node scripts/smoke-test.js</code> (block G26).
+  <p class="note">spike only – style-sheet page (D89)</p>
+</footer>
+<script src="../../vendor/three.min.js"></script>
+<script src="../../vendor/GLTFLoader.js"></script>
+<script src="../../src/version.js"></script>
+<script src="../../src/render3d/palette.js"></script>
+<script src="../../src/render3d/projection.js"></script>
+<script src="../../src/render3d/materials.js"></script>
+<script src="../../src/render3d/textures.js"></script>
+<script src="../../src/render3d/billboards.js"></script>
+<script src="../../src/render3d/modelRegistry.js"></script>
+<script src="../../src/render3d/units.js"></script>
+<script src="../../src/render3d/monsterPlaceholders.js"></script>
+<script src="../../src/render3d/propPlaceholders.js"></script>
+<script src="../../src/render3d/sceneWorld.js"></script>
+<script src="../../src/render3d/waterMesh.js"></script>
+<script src="../../src/render3d/worldMotion.js"></script>
+<script src="../../src/render3d/world3d.js"></script>
+<script src="../../src/render/spriteAssets.js"></script>
+<script src="../../src/data/heroes.js"></script>
+<script src="../../src/data/worldMaps.js"></script>
+<script src="../../assets/models/hero_rig.js"></script>
+<script src="../../assets/models/tree_oak.js"></script>
+<script src="../../assets/models/rock_boulder.js"></script>
+<script src="../../assets/models/pillar_stone.js"></script>
+<script src="../../assets/models/town_elcid.js"></script>
+<script src="../../assets/models/grove_woods.js"></script>
+<script src="../../assets/models/dungeon_peak.js"></script>
+<script src="../../assets/models/rift_gate.js"></script>
+<script src="../../assets/models/bridge_span.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R3 = window.RPG && window.RPG.Render3D;
+  var host = document.getElementById("bands");
+  var status = document.getElementById("status");
+  if (!window.THREE || !R3 || !R3.Palette || !R3.Projection || !R3.Materials || !R3.Billboards ||
+      !R3.ModelRegistry || !R3.Units || !R3.SceneWorld || !R3.WaterMesh || !R3.World3D || !R3.WorldMotion ||
+      !window.RPG.Data || !window.RPG.Data.OVERWORLD_MAP) {
+    host.innerHTML = "<p style='color:#f87171'>three.js r147 or the render3d modules failed to load — check the vendor/, src/render3d/ and assets/ script paths.</p>";
+    return;
+  }
+  var T = window.THREE, Pal = R3.Palette, Pj = R3.Projection, Mat = R3.Materials, BB = R3.Billboards;
+  var SW = R3.SceneWorld, W3 = R3.World3D, WM = R3.WorldMotion, SA = window.RPG.Render.SpriteAssets;
+  var MAP = window.RPG.Data.OVERWORLD_MAP;
+  var STAGE = Pj.STAGE;
+
+  // ---- the shipped world lens (D253, wired v0.8.18-alpha.001) — every frame ---
+  // uses it: pitch 40° (World3D.PITCH_DEG) · distance 32 · fov 30° · yaw 0°, the
+  // target 1.5 u north of the leader (World3D.AHEAD) + the soft ocean-edge clamp.
+  var SHIPPED = { pitch: 40, distance: 32, fov: 30 };
+  var TARGET_LIFT = 0.4, SHADOW_MAP = 2048;
+  var SPAWN = MAP.spawn || { tx: 13, ty: 8 };
+
+  // ---- D264 — the batch-2 look, PAGE-LOCAL (nothing here is wired) -----------
+  // 2 · silhouette ridges + dead pines: a dark band OUTSIDE the north border.
+  var RIDGE = { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 };
+  // 3 · road caps + shoulder decals + the two signposts.
+  var CAPS = { mix: 0.5, shoulder: 0.30 };
+  var SIGNPOSTS = [[29, 10], [14, 20]];   // the east road's elbow · the south T (both forks on the shipped grid)
+  // 4 · skyline anchors — a faint tower over Elcid, an arch frame at Whispering Woods.
+  var ANCHORS = {
+    tower: { w: 0.62, h: 3.5, back: 0.85, color: "night" },
+    arch: { w: 0.34, h: 2.6, gap: 1.22, back: 0.35, color: "hazeDeep", crown: { w: 0.95, h: 0.5 } }
+  };
+  // 5 · cheap atmospheric drift — ONE code-drawn streak overlay on the 2D pass.
+  var DRIFT = { count: 26, len: 46, slant: 0.30, width: 1.4, alpha: 0.12, travel: 140, period: 9, rgb: "200, 214, 224" };
+  // the alternative: the fog tint drift (a per-zone fog colour / amount — no overlay).
+  var FOG_DRIFT = { color: "hazeNight", amt: [0.10, 0.20, 0.34, 0.50], edges: [32, 38, 44, 50], height: 2 };
+
+  // ---- the page's own reading of the shipped grid (pure, no WebGL) -----------
+  var N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  function glyphAt(tx, ty) {
+    if (ty < 0 || ty >= MAP.rows || tx < 0 || tx >= MAP.cols) return "~";
+    return MAP.grid[ty].charAt(tx);
+  }
+  // every column's FIRST land row — the north rim. Columns whose rim sits within
+  // RIDGE.rimRow rows of the edge carry the silhouette band behind them.
+  function rimColumns() {
+    var out = [];
+    for (var tx = 0; tx < MAP.cols; tx++) {
+      for (var ty = 0; ty < MAP.rows; ty++) {
+        var g = glyphAt(tx, ty);
+        if (g === "~") continue;
+        if (ty <= RIDGE.rimRow) out.push({ tx: tx, ty: ty, glyph: g });
+        break;
+      }
+    }
+    return out;
+  }
+  function roadTiles() {
+    var out = [];
+    for (var ty = 0; ty < MAP.rows; ty++) for (var tx = 0; tx < MAP.cols; tx++) {
+      if (glyphAt(tx, ty) === "d") out.push([tx, ty]);
+    }
+    return out;
+  }
+  function roadNeighbours(tx, ty) {
+    var n = 0;
+    for (var i = 0; i < N4.length; i++) if (glyphAt(tx + N4[i][0], ty + N4[i][1]) === "d") n++;
+    return n;
+  }
+  // the interface caps — road tiles that meet a bridge `=` or a gate V / G / D
+  function roadCaps() {
+    return roadTiles().filter(function (t) {
+      for (var i = 0; i < N4.length; i++) {
+        var g = glyphAt(t[0] + N4[i][0], t[1] + N4[i][1]);
+        if (g === "=" || g === "V" || g === "G" || g === "D") return true;
+      }
+      return false;
+    });
+  }
+  // the worn shoulders — ground tiles (not road / water / mountain / bridge / gate)
+  // that touch a road tile
+  function roadShoulders() {
+    var out = [];
+    for (var ty = 0; ty < MAP.rows; ty++) for (var tx = 0; tx < MAP.cols; tx++) {
+      var g = glyphAt(tx, ty);
+      if ("d~^=VGD".indexOf(g) >= 0) continue;
+      for (var i = 0; i < N4.length; i++) {
+        if (glyphAt(tx + N4[i][0], ty + N4[i][1]) === "d") { out.push([tx, ty, g]); break; }
+      }
+    }
+    return out;
+  }
+  function cellsOf(desc) {
+    var m = {};
+    desc.tiles.forEach(function (t) { m[t.tx + "," + t.ty] = t; });
+    return m;
+  }
+
+  // ---- the three transforms the sheet applies to its OWN copy of the desc ----
+  // (a wired build would do the same in sceneWorld.js — the ridge band as tiles,
+  // the caps as tile colours — or in worldMotion.js. Nothing here runs in the game.)
+  function applyRidge(desc) {
+    var C = Pal.COLORS, rim = rimColumns(), add = [];
+    rim.forEach(function (r) {
+      var base = r.glyph === "^" ? 1.30 : r.glyph === "s" ? 1.10 : 0.82;
+      for (var k = 1; k <= RIDGE.depth; k++) {
+        var h = base - (k - 1) * RIDGE.step + (WM.hash(r.tx, k, 31) - 0.5) * RIDGE.lift;
+        add.push({
+          tx: r.tx, ty: r.ty - k, glyph: "^", kind: "ridge",
+          x: SW.worldX(r.tx, desc.cols), z: SW.worldZ(r.ty - k, desc.rows),
+          height: Math.round(h * 100) / 100,
+          color: Pal.mix(C.mountain, C.night, k === 1 ? RIDGE.near : RIDGE.far)
+        });
+      }
+    });
+    add.forEach(function (t) { desc.tiles.push(t); });
+    return add.length;
+  }
+  function applyCaps(desc) {
+    var C = Pal.COLORS, cells = cellsOf(desc), caps = roadCaps(), sh = roadShoulders();
+    caps.forEach(function (c) {
+      var t = cells[c[0] + "," + c[1]];
+      if (!t) return;
+      var toward = C.bridge;                       // a dirt cap meeting stone by default
+      for (var i = 0; i < N4.length; i++) {
+        var g = glyphAt(c[0] + N4[i][0], c[1] + N4[i][1]);
+        if ("VGD".indexOf(g) >= 0) { toward = C.meadow; break; }   // the village door: the gate tile's own turf
+        if (g === "=") toward = C.bridge;
+      }
+      t.color = Pal.mix(C.road, toward, CAPS.mix);
+    });
+    sh.forEach(function (s) {
+      var t = cells[s[0] + "," + s[1]];
+      if (!t) return;
+      t.color = Pal.mix(t.color, C.road, CAPS.shoulder);
+    });
+    return { caps: caps.length, shoulders: sh.length };
+  }
+  function applyAnchors(desc) {
+    var add = [], gates = (desc.props || []).filter(function (p) { return p.kind === "gate"; });
+    gates.forEach(function (g) {
+      if (g.glyph === "V") {
+        add.push({ kind: "tuft", x: g.x, y: g.y, z: g.z - ANCHORS.tower.back,
+          size: ANCHORS.tower.w, height: ANCHORS.tower.h, color: ANCHORS.tower.color });
+      } else if (g.glyph === "G") {
+        var A = ANCHORS.arch;
+        [-A.gap, A.gap].forEach(function (dx) {
+          add.push({ kind: "tuft", x: g.x + dx, y: g.y, z: g.z - A.back,
+            size: A.w, height: A.h, color: A.color });
+        });
+        add.push({ kind: "tuft", x: g.x, y: g.y + A.h, z: g.z - A.back,
+          size: A.crown.w, height: A.crown.h, color: A.color });
+      }
+    });
+    add.forEach(function (p) { desc.props.push(p); });
+    return add.length;
+  }
+
+  // ---- page helpers ----------------------------------------------------------
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function figure(kind, caption, canvas) {
+    var fig = el("figure", "item " + kind);
+    var art = el("span", "art");
+    art.appendChild(canvas);
+    fig.appendChild(art);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  }
+  var secs = [];
+  function bandOf(title, note) {
+    var s = el("section", "band");
+    s.appendChild(el("h2", "", title));
+    var p = el("p", "note");
+    p.innerHTML = note;
+    s.appendChild(p);
+    var row = el("div", "row");
+    s.appendChild(row);
+    host.appendChild(s);
+    secs.push(s);
+    return row;
+  }
+  function lastSec() { return secs[secs.length - 1]; }
+  function copy(src, sx, sy, sw, sh, k) {
+    var c = document.createElement("canvas");
+    c.width = Math.round(sw * k);
+    c.height = Math.round(sh * k);
+    var ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+  function dup(src) { return copy(src, 0, 0, STAGE.width, STAGE.height, 1); }
+  // a k x crop of the 960x460 frame centred on a world point, projected with STAGE
+  function crop(src, preset, centre, k, cw, ch) {
+    cw = cw || 220; ch = ch || 168;
+    var p = Pj.project(centre || [0, 0.8, 0], preset, STAGE);
+    var sx = Math.max(0, Math.min(STAGE.width - cw, Math.round(p.x - cw / 2)));
+    var sy = Math.max(0, Math.min(STAGE.height - ch, Math.round(p.y - ch / 2)));
+    return copy(src, sx, sy, cw, ch, k);
+  }
+  function series(steps) {
+    return steps.reduce(function (p, fn) { return p.then(fn); }, Promise.resolve());
+  }
+  function pct(x) { return Math.round(x * 100) + " %"; }
+
+  // ---- the studio: ONE WebGL context for the whole page ----------------------
+  var glCanvas = document.createElement("canvas");
+  var renderer = Mat.createRenderer(glCanvas, { width: STAGE.width, height: STAGE.height, preserveDrawingBuffer: true });
+
+  // ---- the shipped pictures, through the real TextureStore + billboards path -
+  // (the page lives in docs/samples/, so IT injects the data files with the right
+  // relative path; the store itself then serves them to billboards.loadTexture)
+  function injectTextureFile(name) {
+    return new Promise(function (resolve, reject) {
+      var tag = window.RPG.VERSION && window.RPG.VERSION.tag ? String(window.RPG.VERSION.tag).replace(/^v/, "") : "";
+      var s = document.createElement("script");
+      s.src = "../../assets/textures/" + name + ".js" + (tag ? "?v=" + tag : "");
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error("could not load " + s.src)); };
+      (document.head || document.body || document.documentElement).appendChild(s);
+    });
+  }
+  var textures = {};
+  function loadWorldTextures() {
+    var list = (SA && SA.worldTextures ? SA.worldTextures() : []);
+    return series(list.map(function (e) {
+      return function () {
+        return injectTextureFile(e.name)
+          .then(function () { return BB.loadTexture(e.png); })
+          .then(function (tex) { textures[e.name] = tex; },
+                function () { textures[e.name] = null; });
+      };
+    }));
+  }
+
+  // ---- the renderer's own pure helpers (src/render3d/world3dRenderer.js) ------
+  function unitPos(wx, wy, ts, cols, rows) {
+    return {
+      x: wx / ts - 0.5 - (cols - 1) * 0.5,
+      z: wy / ts - 0.5 - (rows - 1) * 0.5
+    };
+  }
+  function levelAt(desc, tx, ty) {
+    if (!desc || !desc.tiles) return 0;
+    var t = desc.tiles[ty * desc.cols + tx];
+    return t ? t.height : 0;
+  }
+  // _focusPoint: the leader's lens point (ty + 0.74) + TARGET_LIFT 0.4; `ahead`
+  // pushes it north (World3D.AHEAD 1.5, D253)
+  function focusTarget(desc, tx, ty, ahead) {
+    var ts = MAP.tileSize;
+    var u = unitPos((tx + 0.5) * ts, (ty + 0.74) * ts, ts, desc.cols, desc.rows);
+    return [u.x, levelAt(desc, tx, ty) + TARGET_LIFT, u.z - (ahead || 0)];
+  }
+  // _syncCamera3D: the candidate target is snapped to whole stage pixels (D227)
+  // and the camera re-seats on it
+  function focusCamera(built, preset, tgt) {
+    var t = Pj.snapTarget(tgt, preset);
+    preset.target = t;
+    var pos = Pj.cameraPosition(preset);
+    var cam = built.camera;
+    cam.position.set(pos[0], pos[1], pos[2]);
+    cam.lookAt(t[0], t[1], t[2]);
+    cam.updateMatrixWorld();
+    return t;
+  }
+  function lensFor(spec) { return W3.lens(spec.pitch, { distance: spec.distance, fovDeg: spec.fov }); }
+
+  var KAEL = { id: "kael", clip: "walk", at: 0.16, rotY: 0.35 };
+
+  // ---- one frame: clean desc -> target (clamped, snapped) -> the sheet's own
+  // transform -> buildScene (E69 polish) -> ink pass -> 960x460 -> the 2D pass --
+  function shoot(opts) {
+    opts = opts || {};
+    var tile = opts.tile || [SPAWN.tx, SPAWN.ty];
+    var desc = SW.build(MAP, { bridges: true, steps: true, hero: { tx: tile[0], ty: tile[1] } });
+    var preset = opts.preset || lensFor(SHIPPED);
+    // the shipped framing: the clamp runs against the CLEAN desc (the ridge band is
+    // scenery beyond the shore, not land the camera holds itself inside of)
+    var tgt = W3.softClampTarget(focusTarget(desc, tile[0], tile[1], W3.AHEAD), preset, desc);
+    var extent = Math.max(18, Math.max(desc.cols, desc.rows) * 0.5 + 5);
+    var info = {};
+    if (opts.ridge) info.ridgeTiles = applyRidge(desc);
+    if (opts.caps) info.caps = applyCaps(desc);
+    if (opts.anchors) info.anchors = applyAnchors(desc);
+    return W3.buildScene(desc, {
+      preset: preset, hero: opts.hero === undefined ? KAEL : opts.hero, textures: textures,
+      extent: extent, shadowMapSize: SHADOW_MAP, polish: opts.polish || true
+    }).then(function (built) {
+      focusCamera(built, preset, tgt);
+      built.update(0.24);   // one walk beat + the water ripple + the batch-1 motion, then the still
+      var oo = W3.outlineOptions({ far: built.far });
+      if (built.grade) oo.grade = built.grade;
+      var pass = Mat.createOutlinePass(oo);
+      pass.render(renderer, built.scene, built.camera);
+      var snap = copy(glCanvas, 0, 0, STAGE.width, STAGE.height, 1);
+      pass.dispose();
+      // the 2D pass: the label plates (the E21 look), then the page-local overlays
+      drawLabels(snap, desc.labels, built.preset);
+      if (opts.ridge) drawPines(snap, built.preset);
+      if (opts.signposts) drawSignposts(snap, built.preset);
+      if (typeof opts.driftT === "number") drawDrift(snap, opts.driftT);
+      return { canvas: snap, preset: preset, desc: desc, target: tgt, tile: tile, info: info };
+    });
+  }
+
+  // the 2D label post-pass (E21 / D54 look) — page-local, as the E35 sheet
+  function drawLabels(canvas, labels, preset) {
+    if (!labels || !labels.length) return canvas;
+    var ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    labels.forEach(function (l) {
+      if (!l.text) return;
+      var p = Pj.project([l.x, l.top, l.z], preset, STAGE);
+      ctx.font = "700 12px Georgia, 'Times New Roman', serif";
+      var tw = Math.ceil(ctx.measureText(l.text).width) + 14;
+      var bh = 17, gap = 5;
+      var bx = Math.round(p.x - tw / 2), by = Math.round(p.y - gap - bh);
+      ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
+      ctx.fillRect(bx, by, tw, bh);
+      ctx.strokeStyle = "#8a6d3b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 0.5, by + 0.5, tw - 1, bh - 1);
+      ctx.fillStyle = "#e7dcc5";
+      ctx.fillText(l.text, p.x, by + 12);
+    });
+    ctx.restore();
+    return canvas;
+  }
+
+  // ---- the page-local overlays (the 2D pass; a wired build draws the pines as
+  // camera-facing silhouette quads and the signposts as code-built toon posts) --
+  // the dead pines: every third north-rim column, a tattered silhouette on the
+  // near ridge column (RIDGE.pines at most)
+  function drawPines(canvas, preset) {
+    var ctx = canvas.getContext("2d"), rim = rimColumns(), drawn = 0;
+    ctx.save();
+    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";   // Palette.INK — the silhouette tone
+    for (var i = 0; i < rim.length && drawn < RIDGE.pines; i++) {
+      if (i % 3 !== 1) continue;               // a broken line, not a fence
+      var r = rim[i], hgt = 16 + WM.hash(r.tx, 5, 21) * 18, wdt = hgt * 0.36;
+      var x = SW.worldX(r.tx, MAP.cols), z = SW.worldZ(r.ty - 1, MAP.rows);
+      var base = r.glyph === "^" ? 1.30 : r.glyph === "s" ? 1.10 : 0.82;
+      var p = Pj.project([x, base, z], preset, STAGE);
+      var lean = (WM.hash(r.tx, 6, 23) - 0.5) * wdt * 0.5;
+      ctx.fillRect(Math.round(p.x - 1), Math.round(p.y - hgt * 0.34), 2, Math.round(hgt * 0.6));
+      [0.42, 0.95].forEach(function (k) {
+        ctx.beginPath();
+        ctx.moveTo(p.x + lean * k, p.y - hgt * k);
+        ctx.lineTo(p.x - wdt * (1 - k * 0.35), p.y - hgt * (k - 0.42));
+        ctx.lineTo(p.x + wdt * (1 - k * 0.35), p.y - hgt * (k - 0.42));
+        ctx.closePath();
+        ctx.fill();
+      });
+      drawn++;
+    }
+    ctx.restore();
+    return drawn;
+  }
+  // the two roadside signposts — a dark post + an ochre board with a 2 px arrow
+  function drawSignposts(canvas, preset) {
+    var ctx = canvas.getContext("2d");
+    ctx.save();
+    SIGNPOSTS.forEach(function (sp) {
+      var c = Pj.tileCenter(sp[0], sp[1], MAP.cols, MAP.rows);
+      var p = Pj.project([c[0], 0.78, c[2]], preset, STAGE);
+      var x = Math.round(p.x), y = Math.round(p.y);
+      ctx.fillStyle = Pal.COLORS.grip;                 // #4a3423 — the post
+      ctx.fillRect(x - 1, y - 6, 3, 18);
+      ctx.fillStyle = Pal.COLORS.ochre;                // #8a6a3c — the board
+      ctx.fillRect(x - 8, y - 12, 17, 8);
+      ctx.strokeStyle = Pal.INK;                       // D122 — 1 px ink
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - 7.5, y - 11.5, 16, 7);
+      ctx.fillStyle = Pal.INK;
+      ctx.fillRect(x - 4, y - 9, 8, 2);
+    });
+    ctx.restore();
+    return SIGNPOSTS.length;
+  }
+  // the streak overlay — DRIFT.count pale dashes scrolling on a DRIFT.period loop,
+  // drawn ON the 2D pass over the live frame (no WebGL cost, never fogged — D218)
+  function drawDrift(canvas, t) {
+    var ctx = canvas.getContext("2d");
+    var W = STAGE.width, H = STAGE.height, tt = t || 0;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (var i = 0; i < DRIFT.count; i++) {
+      var hx = WM.hash(i, 1, 7), hy = WM.hash(i, 2, 11);
+      var u = (hx + tt / DRIFT.period) % 1;
+      var x = u * (W + DRIFT.travel) - DRIFT.travel * 0.5;
+      var y = hy * (H + 70) - 35 + x * DRIFT.slant;
+      var a = DRIFT.alpha * Math.sin(Math.PI * u);
+      if (a <= 0.01) continue;
+      ctx.strokeStyle = "rgba(" + DRIFT.rgb + ", " + a.toFixed(3) + ")";
+      ctx.lineWidth = DRIFT.width;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + DRIFT.len, y + DRIFT.len * DRIFT.slant);
+      ctx.stroke();
+    }
+    ctx.restore();
+    return canvas;
+  }
+
+  var row1, row2, row3, row4, row5, row6, today = null;
+
+  // ---- the bands -------------------------------------------------------------
+  function bands() {
+    row1 = bandOf("1 · Today — the shipped frame at the D253 lens (E69 polish · E72 batch 1 on)",
+      "<b>What this is:</b> the real 36 × 28 <code>OVERWORLD_MAP</code> at the shipped world lens — pitch <b>40°</b> · distance <b>32</b> · fov <b>30°</b> · yaw 0°, the "
+      + "target 1.5 u north of the leader (<code>World3D.AHEAD</code>) inside the soft ocean-edge clamp, the E69 polish on (merged water mesh · the 4-band fog · the luma "
+      + "grade), the D159 tilt-shift, 960 × 460 at 1:1, the leader on the spawn tile (13, 8). E72 <b>batch 1</b> is on in every frame here (beacon breath · smoke · lantern "
+      + "sway · motes · boats — <code>v0.8.19-alpha.001</code>). Every proposal below rides THIS frame.");
+    row2 = bandOf("2 · Silhouette ridges &amp; dead pines — a dark band just OUTSIDE the north border",
+      "The doc asks for dark desaturated <b>silhouette ridges / dead pines just outside the playable border to frame the island</b>. The page-local transform pushes "
+      + "<b>extra ground columns</b> behind every north-rim column whose first land row sits within <b>" + RIDGE.rimRow + "</b> rows of the edge (the rim's own kind sets "
+      + "the height: 1.30 u behind mountains · 1.10 u behind highland · 0.82 u behind a plain gap), <b>" + RIDGE.depth + "</b> deep, the near band " + Math.round(RIDGE.near * 100)
+      + " % toward night and the far band " + Math.round(RIDGE.far * 100) + " %. <b>Dead pines:</b> one silhouette per third rim column ("
+      + RIDGE.pines + " at most) — a camera-facing quad in a wired build, drawn 2D on this sheet. Presentation only: no playable tile, no glyph, no flood fill moves.");
+    row3 = bandOf("3 · Road caps &amp; signposts — a worn shoulder, a cap at every bridge / gate, two posts",
+      "The doc asks for <b>tapered road corner caps / worn dirt decals leading into Elcid and Whispering Woods</b> plus <b>1–2 tiny roadside signposts</b>. The transform "
+      + "recolours the page's own tile colours (baked vertex tones — no mesh): the <b>caps</b> are the road tiles that meet a bridge <code>=</code> or a gate "
+      + "<code>V</code> / <code>G</code> / <code>D</code>, blended " + Math.round(CAPS.mix * 100) + " % toward the neighbour they meet; the <b>shoulders</b> are the ground "
+      + "tiles touching a road, blended " + Math.round(CAPS.shoulder * 100) + " % toward the road; the <b>signposts</b> stand on the two forks of the shipped road — the east "
+      + "road's elbow at <b>(29, 10)</b> and the south T at <b>(14, 20)</b>.");
+    row4 = bandOf("4 · Skyline anchors — a faint tower over Elcid, an arch frame at Whispering Woods",
+      "The doc asks for <b>a faint vertical anchor silhouette over Elcid (watchtower / beacon)</b> and a <b>slightly higher arch / canopy frame at Whispering Woods</b> for "
+      + "skyline hierarchy. The page-local transform adds four placeholder boxes behind the two gate meshes — a <b>" + ANCHORS.tower.w + " × " + ANCHORS.tower.h + " u</b> tower "
+      + "behind the Elcid gate (night <code>#0d1016</code>, " + ANCHORS.tower.back + " u back), and at the Woods gate two <b>" + ANCHORS.arch.w + " × " + ANCHORS.arch.h
+      + " u</b> posts at ± " + ANCHORS.arch.gap + " u with a <b>" + ANCHORS.arch.crown.w + " × " + ANCHORS.arch.crown.h + " u</b> crown (hazeDeep <code>#101520</code>). "
+      + "Box stand-ins only — the real silhouettes are a Blender mesh (D140) or a vertex-coloured shape; the E74 Watchtower is a separate building, this is the far backdrop.");
+    row5 = bandOf("5 · Cheap atmospheric drift — one code-drawn streak overlay (and the fog-tint alternative)",
+      "The doc offers <b>a single-texture scrolling weather / streak overlay</b> or <b>a subtle drift in fog density / tint between Elcid and the adjacent zones</b>. "
+      + "<b>A / B:</b> the overlay — " + DRIFT.count + " pale dashes (" + DRIFT.rgb + " · α " + DRIFT.alpha + " · " + DRIFT.len + " px · "
+      + Math.round(DRIFT.slant * 180 / Math.PI) + "° lean · " + DRIFT.period + " s loop) drawn ON the 2D pass over the live frame (D218 — never fogged, zero WebGL cost; a "
+      + "wired build scrolls one code-drawn canvas texture, no PNG). <b>C:</b> the alternative — the E69 fog uniforms nudged one step deeper (hazeNight <code>#0b0e17</code> · "
+      + "amt 0.10 / 0.20 / 0.34 / 0.50): a per-zone tint, no overlay at all.");
+    row6 = bandOf("6 · The numbers &amp; the pick — D264 (nothing wired)",
+      "Every number read off the real modules (<code>OVERWORLD_MAP</code> the 36 × 28 grid · <code>SceneWorld.build</code> · <code>World3D.lens</code> · "
+      + "<code>WorldMotion.hash</code>). The page-local transforms are the sheet's own — the shipped code carries none of them yet.");
+  }
+
+  // ---- band 1 · today's frame -------------------------------------------------
+  function step1() {
+    return shoot({}).then(function (f) {
+      today = f;
+      row1.appendChild(figure("new", "TODAY · the shipped world at the D253 lens (pitch 40° · distance 32 · fov 30°) on the spawn tile (13, 8): the real 36 × 28 map, the E69 "
+        + "polish, E72 batch 1 on, the leader lower-centre (AHEAD 1.5 u) — every proposal below rides this same frame", f.canvas));
+      row1.appendChild(figure("new", "×3 crop — the Elcid door + the road north: the road is one flat tone and the plains touch it edge to edge (band 3's caps + shoulders)",
+        crop(f.canvas, f.preset, [-4, 0.9, -4.35], 3, 240, 190)));
+      row1.appendChild(figure("new", "×2 crop — the north skyline: mountains at the rim and the plain gaps at cols 10–12 / 15–17 — the open skyline band 2 closes",
+        crop(f.canvas, f.preset, [0, 1.1, -11.4], 2, 340, 150)));
+    });
+  }
+
+  // ---- band 2 · the ridge band + dead pines -----------------------------------
+  function step2() {
+    return shoot({ ridge: true }).then(function (f) {
+      var rim = rimColumns(), by = { "^": 0, ".": 0, "s": 0 };
+      rim.forEach(function (r) { by[r.glyph] = (by[r.glyph] || 0) + 1; });
+      row2.appendChild(figure("old", "TODAY — the north rim as shipped: the ridge line stops at the mountains and the plain gaps at cols 10–12 / 15–17 leave the skyline open",
+        dup(today.canvas)));
+      row2.appendChild(figure("new", "PROPOSAL — " + f.info.ridgeTiles + " dark ridge columns (" + rim.length + " north-rim columns × " + RIDGE.depth + " deep: "
+        + by["^"] + " behind mountains · " + by["s"] + " behind highland · " + by["."] + " behind the plain gaps) — the near band "
+        + Math.round(RIDGE.near * 100) + " % toward night, the far band " + Math.round(RIDGE.far * 100) + " % — + " + RIDGE.pines + " dead-pine silhouettes",
+        f.canvas));
+      row2.appendChild(figure("new", "×2 crop — the north skyline with the band on: the plain gaps are closed by the far ridge and the dead pines stand on the near column",
+        crop(f.canvas, f.preset, [0, 1.1, -11.4], 2, 340, 150)));
+    });
+  }
+
+  // ---- band 3 · caps + shoulders + signposts ----------------------------------
+  function step3() {
+    return shoot({ caps: true, signposts: true }).then(function (f) {
+      var ci = f.info.caps || { caps: 0, shoulders: 0 };
+      row3.appendChild(figure("old", "TODAY — ×2 the Elcid door: the road is one flat tone right up to the gate tile and the plains touch it edge to edge",
+        crop(today.canvas, today.preset, [-4, 0.9, -4.35], 2, 260, 200)));
+      row3.appendChild(figure("new", "PROPOSAL — " + ci.caps + " caps (" + Math.round(CAPS.mix * 100) + " % road → the neighbour it meets: the bridge "
+        + Pal.COLORS.bridge + " or the village door's turf " + Pal.COLORS.meadow + ") + " + ci.shoulders + " worn shoulder tiles ("
+        + Math.round(CAPS.shoulder * 100) + " % toward the road) + " + SIGNPOSTS.length + " roadside signposts (the east elbow (29, 10) · the south T (14, 20))",
+        f.canvas));
+      row3.appendChild(figure("new", "×2 crop — the Elcid door with the cap, the shoulder and the village signpost",
+        crop(f.canvas, f.preset, [-4, 0.9, -4.35], 2, 260, 200)));
+      return shoot({ tile: [14, 19], caps: true, signposts: true });
+    }).then(function (f) {
+      var c = Pj.tileCenter(14, 20, MAP.cols, MAP.rows);
+      row3.appendChild(figure("new", "×2 crop — the south T at (14, 20) from the leader on tile (14, 19): the shoulder decal wraps the road and the second signpost stands "
+        + "on the fork where the row-20 run meets the north–south road", crop(f.canvas, f.preset, [c[0], 0.9, c[2]], 2, 260, 200)));
+    });
+  }
+
+  // ---- band 4 · the skyline anchors -------------------------------------------
+  function step4() {
+    return shoot({ anchors: true }).then(function (f) {
+      row4.appendChild(figure("old", "TODAY — ×2 the Elcid village gate: the town_elcid mesh is the whole skyline behind the door",
+        crop(today.canvas, today.preset, [-4, 0.9, -4.35], 2, 260, 200)));
+      row4.appendChild(figure("new", "PROPOSAL — ×2: a faint tower silhouette behind the gate (a " + ANCHORS.tower.w + " × " + ANCHORS.tower.h + " u box stand-in, night "
+        + Pal.COLORS.night + ", " + ANCHORS.tower.back + " u back) — the anchor a later Watchtower / beacon sprite or mesh can become",
+        crop(f.canvas, f.preset, [-4, 0.9, -4.35], 2, 260, 200)));
+      row4.appendChild(figure("old", "TODAY — ×2 the Whispering Woods gate: the grove_woods arch against the canopy",
+        crop(today.canvas, today.preset, [5, 0.9, -8.6], 2, 260, 200)));
+      row4.appendChild(figure("new", "PROPOSAL — ×2: the arch frame at the Woods gate — two " + ANCHORS.arch.w + " × " + ANCHORS.arch.h + " u posts at ± "
+        + ANCHORS.arch.gap + " u + a crown (hazeDeep " + Pal.COLORS.hazeDeep + ") — the skyline rises a storey at the grove",
+        crop(f.canvas, f.preset, [5, 0.9, -8.6], 2, 260, 200)));
+    });
+  }
+
+  // ---- band 5 · the drift ------------------------------------------------------
+  function step5() {
+    var a = dup(today.canvas), b = dup(today.canvas);
+    drawDrift(a, 0.6);
+    drawDrift(b, 0.6 + DRIFT.period * 0.5);
+    row5.appendChild(figure("new", "A · the streak overlay at t 0.6 s — " + DRIFT.count + " pale dashes (" + DRIFT.rgb + " · α " + DRIFT.alpha + " · " + DRIFT.len
+      + " px · " + Math.round(DRIFT.slant * 180 / Math.PI) + "° lean) drawn on the 2D pass over the live frame — no WebGL cost, never fogged (D218)", a));
+    row5.appendChild(figure("new", "B · the same overlay half a loop on (t " + (0.6 + DRIFT.period * 0.5).toFixed(1) + " s): the dashes scroll on a " + DRIFT.period
+      + " s loop — the cheap drift", b));
+    return shoot({ polish: { fog: FOG_DRIFT } }).then(function (f) {
+      row5.appendChild(figure("new", "C · the alternative — the fog tint drift: the same spawn frame with the far bands one step deeper (fog hazeNight "
+        + Pal.COLORS.hazeNight + " · amt 0.10 / 0.20 / 0.34 / 0.50) — a per-zone tint (Elcid vs the Woods), no overlay at all", f.canvas));
+      lastSec().appendChild(el("pre", "nums",
+        "the overlay — DRIFT = { count: " + DRIFT.count + ", len: " + DRIFT.len + ", slant: " + DRIFT.slant + ", alpha: " + DRIFT.alpha
+        + ", period: " + DRIFT.period + " s } — drawn on the 2D pass over the 960 × 460 frame\n"
+        + "the alternative — fog colour " + FOG_DRIFT.color + " (" + Pal.COLORS[FOG_DRIFT.color] + ") · amt [" + FOG_DRIFT.amt.join(", ") + "] · edges ["
+        + FOG_DRIFT.edges.join(", ") + "] u · height " + FOG_DRIFT.height + "\n"
+        + "the shipped E69 fog — " + Pal.COLORS[W3.POLISH.fog.color] + " · amt [" + W3.POLISH.fog.amt.join(", ") + "] · edges [" + W3.POLISH.fog.edges.join(", ")
+        + "] u · height " + W3.POLISH.fog.height));
+    });
+  }
+
+  // ---- band 6 · the numbers + the pick ----------------------------------------
+  function step6() {
+    var sec = lastSec();
+    var rim = rimColumns(), roads = roadTiles(), caps = roadCaps(), sh = roadShoulders();
+    var by = { "^": 0, ".": 0, "s": 0 };
+    rim.forEach(function (r) { by[r.glyph] = (by[r.glyph] || 0) + 1; });
+    var dead = roads.filter(function (t) { return roadNeighbours(t[0], t[1]) <= 1; });
+    var html = "<table class=\"cmp\"><tr><th>family</th><th>what changes</th><th>where (the shipped 36 × 28 grid)</th><th>cost</th></tr>";
+    html += "<tr class=\"sel\"><td>2 · ridges + dead pines</td><td>" + (rim.length * RIDGE.depth) + " dark ridge columns (" + rim.length + " columns × "
+      + RIDGE.depth + " deep) + " + RIDGE.pines + " pine billboards</td><td>the " + rim.length + " north-rim columns (first land row ≤ " + RIDGE.rimRow + "): "
+      + by["^"] + " mountain · " + by["s"] + " highland · " + by["."] + " plain</td><td>" + (rim.length * RIDGE.depth)
+      + " toon ground boxes through the existing ground path + " + RIDGE.pines + " silhouette quads (no new light, no shadow caster)</td></tr>";
+    html += "<tr class=\"sel\"><td>3 · road caps + signposts</td><td>" + caps.length + " caps (" + Math.round(CAPS.mix * 100) + " %) + " + sh.length
+      + " shoulders (" + Math.round(CAPS.shoulder * 100) + " %) + " + SIGNPOSTS.length + " signposts</td><td>" + roads.length + " road tiles today; the caps at the "
+      + "Elcid door (13–14, 8) · the north bridge (13–14, 5) · the east causeway elbow (28, 10) · the south bridge (13–14, 16); the one dead end "
+      + JSON.stringify(dead[0] || null) + "</td><td>0 new meshes — baked vertex colours on existing ground boxes + " + SIGNPOSTS.length
+      + " tiny toon props</td></tr>";
+    html += "<tr class=\"sel\"><td>4 · skyline anchors</td><td>1 tower (" + ANCHORS.tower.w + " × " + ANCHORS.tower.h + " u) + 2 arch posts (" + ANCHORS.arch.w
+      + " × " + ANCHORS.arch.h + " u) + 1 crown (" + ANCHORS.arch.crown.w + " × " + ANCHORS.arch.crown.h + " u)</td><td>Elcid gate (13–14, 9) · Whispering Woods "
+      + "gate (22–23, 5)</td><td>4 placeholder boxes on this sheet; the real silhouettes are meshes (D140) or vertex-coloured shapes</td></tr>";
+    html += "<tr class=\"sel\"><td>5 · streak overlay 👉</td><td>" + DRIFT.count + " dashes, α " + DRIFT.alpha + ", " + DRIFT.period + " s loop</td><td>the 2D "
+      + "overlay pass over the whole frame</td><td>0 WebGL — one code-drawn pass per frame, never fogged (D218)</td></tr>";
+    html += "<tr><td>5b · fog tint drift</td><td>" + FOG_DRIFT.color + " · amt " + FOG_DRIFT.amt.join(" / ") + "</td><td>the E69 fog uniforms ("
+      + Pal.COLORS[W3.POLISH.fog.color] + " · amt " + W3.POLISH.fog.amt.join(" / ") + " shipped)</td><td>0 — the uniforms exist; the tint would change per zone</td></tr>";
+    html += "</table>";
+    var tbl = el("div", "");
+    tbl.innerHTML = html;
+    sec.appendChild(tbl);
+    var card = el("div", "fcard");
+    card.appendChild(el("h3", "", "D264 — the E72 batch-2 picks (open — this sheet)"));
+    function line(k, v) {
+      var p = el("p", "line");
+      p.innerHTML = "<b>" + k + "</b> " + v;
+      card.appendChild(p);
+    }
+    line("👉 Recommended:", "take all four as drawn — the ridge band + " + RIDGE.pines + " dead pines behind the north rim · " + caps.length + " road caps + "
+      + sh.length + " shoulders + " + SIGNPOSTS.length + " signposts · the Elcid tower + the Woods arch · the streak overlay (5) rather than the fog tint alone.");
+    line("Alternatives:", "the ridge band only (no pines, no anchors) · the fog tint drift (5b) instead of the overlay · one signpost only.");
+    line("Rejected:", "real particle systems for smoke / weather (D220) · per-frame geometry rebuilds · a second fog system (E69's stays the one fog) · touching "
+      + "the playable grid or the 504-tile flood fill (presentation only).");
+    line("Not in batch 2:", "the full five-state weather — E80 &quot;Skies of Alefia&quot; (its own D89 sheet, D255–D257 ✅) · the stepped mountain kit — E78 "
+      + "&quot;Stepped Ridge&quot; · the island expansion / further lens change — E79 (D254).");
+    line("On sign-off:", "the wiring lands as one patch on worldMotion.js (or a small new sibling module) + sceneWorld.js / world3d.js + the 2D overlay pass, with "
+      + "the batch-2 smoke asserts and an F5 block — the shipped batch-1 motion is untouched.");
+    sec.appendChild(card);
+  }
+
+  // ---- load every picture first, then build the bands in order ----------------
+  // (scratch helper: `?only=N` builds just that band — its prerequisites first)
+  var ONLY = (function () {
+    var m = /[?&]only=(\d+)/.exec(window.location.search || "");
+    var all = { "1": [step1], "2": [step1, step2], "3": [step1, step3], "4": [step1, step4], "5": [step1, step5], "6": [step6] };
+    return m && all[m[1]] ? all[m[1]] : null;
+  })();
+  loadWorldTextures().then(function () {
+    bands();
+    return series(ONLY || [step1, step2, step3, step4, step5, step6]);
+  }).then(function () {
+    if (status) status.textContent = "All frames built live with three.js r147 — refresh the page to re-render.";
+  }).catch(function (err) {
+    if (status) { status.className = "status err"; status.textContent = "Failed: " + (err && err.message ? err.message : err); }
+    if (window.console) console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
+

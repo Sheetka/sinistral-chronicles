@@ -1249,6 +1249,71 @@ if (e77Inline) {
   ok(!e77Threw, "e77 page threw without THREE: " + (e77Threw && e77Threw.message));
   ok(e77Host.innerHTML.indexOf("failed to load") >= 0, "e77 page: the no-three fallback message did not render");
 }
+
+// ---- E72 "Diegetic Motion" batch 2 style sheet (D89 · D236 · D220 · D264 open):
+//      docs/samples/e72-diegetic-motion-sample.html — the page loads the real
+//      render3d modules + the real OVERWORLD_MAP and draws the framing + drift
+//      proposals (the ridge band + dead pines, the road caps + signposts, the
+//      skyline anchors, the streak overlay) at the shipped D253 lens; nothing wired.
+var e72pg = fs.readFileSync(path.join(ROOT, "docs", "samples", "e72-diegetic-motion-sample.html"), "utf8");
+["../../vendor/three.min.js", "../../src/render3d/palette.js", "../../src/render3d/projection.js",
+  "../../src/render3d/materials.js", "../../src/render3d/sceneWorld.js", "../../src/render3d/waterMesh.js",
+  "../../src/render3d/worldMotion.js", "../../src/render3d/world3d.js", "../../src/data/worldMaps.js"].forEach(function (s) {
+  ok(e72pg.indexOf('src="' + s + '"') >= 0, "e72 page: missing script tag " + s);
+});
+ok(e72pg.indexOf("spike only") >= 0 && e72pg.indexOf("style-sheet page (D89)") >= 0,
+  "e72 page: missing the spike-only (D89) note");
+ok(e72pg.indexOf("fetch(") === -1 && e72pg.indexOf("TextureLoader") === -1,
+  "e72 page: no fetch() / TextureLoader usage (file:// safe)");
+["SW.build", "W3.buildScene", "W3.lens", "W3.softClampTarget", "W3.outlineOptions", "Pj.tileCenter",
+  "rimColumns", "roadCaps", "roadShoulders", "applyRidge", "applyCaps", "applyAnchors",
+  "drawPines", "drawSignposts", "drawDrift", "RIDGE", "CAPS", "SIGNPOSTS", "ANCHORS", "DRIFT", "FOG_DRIFT"].forEach(function (t) {
+  ok(e72pg.indexOf(t) >= 0, "e72 page: must use " + t);
+});
+["D236", "D89", "D220", "D218", "D122", "D140", "D253", "D264", "§14.15"].forEach(function (t) {
+  ok(e72pg.indexOf(t) >= 0, "e72 page: must name " + t);
+});
+ok(e72pg.indexOf("RIDGE = { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 }") >= 0,
+  "e72 page: the ridge band constants must be the sheet's own (depth 2 · rimRow 3 · near 0.40 · far 0.68 · 8 pines)");
+ok(e72pg.indexOf("SIGNPOSTS = [[29, 10], [14, 20]]") >= 0,
+  "e72 page: the signposts must stand on the two forks (29, 10) and (14, 20)");
+ok(e72pg.indexOf("SHIPPED = { pitch: 40, distance: 32, fov: 30 }") >= 0 &&
+  e72pg.indexOf("W3.softClampTarget(focusTarget(desc, tile[0], tile[1], W3.AHEAD), preset, desc)") >= 0,
+  "e72 page: every frame uses the shipped D253 lens (40 / 32 / 30) + AHEAD + the soft clamp");
+ok(RDProj && RDProj.CAMERAS.worldDiorama.distance === 32 && RDProj.CAMERAS.worldDiorama.fovDeg === 30 &&
+  RDProj.CAMERAS.worldDiorama.pitchDeg === 40,
+  "e72 page: the shipped worldDiorama is still the D253 lens the sheet renders (40 / 32 / 30)");
+// the batch-2 spec sits in the Asset Bible §14.15, with the same numbers
+var abb72 = fs.readFileSync(path.join(ROOT, "docs", "ASSET_BIBLE.md"), "utf8");
+ok(abb72.indexOf("14.15 Diegetic Motion — batch 2") >= 0, "e72 page: docs/ASSET_BIBLE.md must carry §14.15 (the batch-2 spec)");
+["**24** north-rim columns", "**7** road tiles", "**67** ground tiles", "**26** pale dashes", "`(29, 10)`", "`(14, 20)`",
+  "RIDGE { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22 }", "FOG_DRIFT"].forEach(function (t) {
+  ok(abb72.indexOf(t) >= 0, "e72 page: ASSET_BIBLE §14.15 must carry " + t);
+});
+// nothing wired: the shipped motion module carries none of the batch-2 code
+var wm72 = fs.readFileSync(path.join(ROOT, "src", "render3d", "worldMotion.js"), "utf8");
+["SIGNPOSTS", "applyRidge", "drawPines", "drawDrift", "FOG_DRIFT", "RIDGE."].forEach(function (t) {
+  ok(wm72.indexOf(t) === -1, "e72 page: " + t + " must NOT be in worldMotion.js yet (nothing wired)");
+});
+var e72Inline = e72pg.match(/<script>([\s\S]*?)<\/script>/);
+ok(!!e72Inline, "e72 page: inline script not found");
+if (e72Inline) {
+  var e72Host = { innerHTML: "", children: [], appendChild: function (c) { this.children.push(c); return c; } };
+  var e72Doc = {
+    createElement: function (tag) {
+      return { tagName: tag, className: "", style: {}, textContent: "", innerHTML: "", children: [],
+        appendChild: function (c) { return c; } };
+    },
+    getElementById: function () { return e72Host; }
+  };
+  var e72Threw = null;
+  try {
+    vm.runInNewContext(e72Inline[1], { window: {}, document: e72Doc, console: console },
+      { filename: "e72-diegetic-motion-sample.html (no modules)" });
+  } catch (e) { e72Threw = e; }
+  ok(!e72Threw, "e72 page threw without THREE: " + (e72Threw && e72Threw.message));
+  ok(e72Host.innerHTML.indexOf("failed to load") >= 0, "e72 page: the no-three fallback message did not render");
+}
 console.log("Art samples (" + samples.length + "):");
 console.log(rows.join("\n"));
 console.log("Ink-outline passes: " + ink + "   canvases created: " + ALL.length);
