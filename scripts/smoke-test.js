@@ -95,7 +95,9 @@ var coreScripts = [
   "src/ui/tipUI.js",
   // D215 / D219 (2026-12-18): the headless-safe placeholder modules
   "src/render3d/monsterPlaceholders.js",
-  "src/render3d/propPlaceholders.js"
+  "src/render3d/propPlaceholders.js",
+  // E72 (D236, 2026-12-19): the headless-safe world motion module (batch 1)
+  "src/render3d/worldMotion.js"
 ];
 
 coreScripts.forEach(function (relPath) {
@@ -3357,9 +3359,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 80,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39: index.html carries 80 <script src> tags (69 game scripts incl. the 14 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 81, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39: index.html carries 80 <script src> tags + styles.css = 81 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 81,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72: index.html carries 81 <script src> tags (70 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 82, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72: index.html carries 81 <script src> tags + styles.css = 82 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -6584,7 +6586,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 81, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39: ?v= is 81 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 82, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72: ?v= is 82 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -9231,6 +9233,79 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(w3r24.indexOf("tgt = W3.softClampTarget(tgt, preset, this._desc);") < w3r24.indexOf("if (WORLD_POLISH) tgt = Pj.snapTarget(tgt, preset);"),
       "G24: the clamp runs before the D227 whole-pixel snap (the target lands on the snapped, held position)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G24: SAVE_SCHEMA stays 4 (E79 is visual only — no save field)");
+  })
+
+  .then(function () {
+    // G25. E72 "Diegetic Motion" — batch 1 (D236, visual upgrade #4, D261). The
+    // cheap overworld life: the Elcid beacon breath, the chimney smoke, the
+    // bridge-post lantern sway, the woods spore motes and the three moored boats.
+    var sb25 = createSandbox();
+    ["src/version.js", "src/data/worldMaps.js",
+      "src/render3d/palette.js", "src/render3d/sceneWorld.js",
+      "src/render3d/worldMotion.js"].forEach(function (f) { loadScript(sb25, f); });
+    var WM25 = sb25.RPG.Render3D.WorldMotion, SW25 = sb25.RPG.Render3D.SceneWorld;
+    var INST25 = sb25.RPG.Data.INSTANCES, MAP25 = sb25.RPG.Data.OVERWORLD_MAP;
+    assert.ok(WM25 && typeof WM25.build === "function", "G25: WorldMotion loads headless with build()");
+    assert.ok(WM25.BOATS.count === 3 && WM25.BOATS.max === 4, "G25/D236: the boat count parameter defaults to 3 (max 4)");
+    assert.strictEqual(WM25.BEACON.period, 3.6, "G25: the beacon breathes on a slow 3.6 s sine");
+    // the pure wave functions
+    assert.strictEqual(WM25.breath(0, 3.6, 0.16), 1, "G25: breath(0) = 1");
+    assert.ok(Math.abs(WM25.breath(3.6 / 4, 3.6, 0.16) - 1.16) < 1e-9, "G25: a quarter cycle = 1 + amp");
+    assert.strictEqual(WM25.sway(0, 0, 2.4, 9), 0, "G25: sway(0) = 0");
+    assert.ok(Math.abs(WM25.sway(2.4 / 4, 0, 2.4, 9) - 9 * Math.PI / 180) < 1e-9,
+      "G25: a quarter cycle = the full sway angle");
+    assert.strictEqual(WM25.bob(0, 0, 2.6, 0.03), 0, "G25: bob(0) = 0");
+    var s0 = WM25.smokeOf(0, 0), sMid = WM25.smokeOf(WM25.SMOKE.period * 0.5, 0);
+    assert.ok(s0.u === 0 && s0.alpha === 0, "G25: the smoke puff starts at the chimney mouth, transparent");
+    assert.ok(sMid.y > 1 && sMid.scale > 1.4 && sMid.alpha > 0,
+      "G25: half a cycle up the puff has climbed, grown and is visible");
+    // the Elcid village: beacon + smoke + lanterns + boats
+    var dv25 = SW25.build(INST25.instance_elcid, { steps: true });
+    var bc25 = WM25.beaconOf(dv25);
+    assert.ok(bc25 && bc25.radius === 2.6 &&
+      Math.abs(bc25.x - (12 - 9.5)) < 1e-9 && Math.abs(bc25.z - (6 - 5.5)) < 1e-9,
+      "G25: the Elcid beacon sits on the village square (12, 6) at r 2.6, got " + JSON.stringify(bc25));
+    assert.strictEqual(WM25.beaconOf(dv25, { beaconRadius: 1.4 }).radius, 1.4,
+      "G25/D236: beaconRadius is the radius parameter (the later oil / Mirror-Tax hook)");
+    var dw25 = SW25.build(MAP25, { bridges: true, steps: true });
+    assert.strictEqual(WM25.beaconOf(dw25), null, "G25: no beacon outside Elcid");
+    var sm25 = WM25.smokeAnchors(dv25);
+    assert.ok(sm25.length === 3 && sm25[0].y > 1.4, "G25: 3 chimney smoke columns rise off the Elcid inn roof");
+    assert.strictEqual(WM25.smokeAnchors(dw25).length, 0, "G25: smoke only at Elcid");
+    var ln25 = WM25.lanternAnchors(dv25);
+    assert.strictEqual(ln25.length, 0, "G25: the village crossing is flat tiles in 3D — no post lanterns there");
+    var bo25 = WM25.boatsOf(dv25);
+    assert.strictEqual(bo25.length, 3, "G25/D236: three moored boats by default");
+    assert.strictEqual(WM25.boatsOf(dv25, 4).length, 4, "G25/D236: the count parameter flips 3 -> 4");
+    assert.strictEqual(WM25.boatsOf(dv25, 0).length, 0, "G25: boats 0 = none");
+    var wet25 = {};
+    dv25.tiles.forEach(function (t) { if (t.kind === "water") wet25[t.tx + "," + t.ty] = true; });
+    bo25.forEach(function (b, i) {
+      var sp = WM25.BOATS.spots[i];
+      assert.ok(wet25[sp.tx + "," + sp.ty], "G25: boat " + i + " is moored on a water tile (" + sp.tx + "," + sp.ty + ")");
+    });
+    // the overworld: lanterns on the two crossings + the woods motes
+    var lnw25 = WM25.lanternAnchors(dw25);
+    assert.strictEqual(lnw25.length, 12, "G25: the north bridge + south bridge + east causeway keep 12 end-post lanterns (4 + 4 + 4)");
+    assert.strictEqual(lnw25.length, WM25.LANTERN.max, "G25: the lantern list stops at LANTERN.max");
+    assert.strictEqual(WM25.motesOf(dv25).length, 0, "G25: no motes at Elcid");
+    var mo25 = WM25.motesOf(SW25.build(INST25.instance_woods, { steps: true }));
+    assert.strictEqual(mo25.length, WM25.MOTES.count, "G25: the woods instance carries the full mote scatter");
+    assert.strictEqual(WM25.motesOf(SW25.build(INST25.instance_tower, { steps: true })).length, 0,
+      "G25: no motes in the dungeon");
+    // the wiring: world3d builds + ticks the module, index.html loads it before world3d.js
+    var w3s25 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3s25.indexOf("WMo.build(scene, desc, { camera: camera, opts: o.motion || null })") !== -1 &&
+      w3s25.indexOf("if (motion) motion.update(time);") !== -1, "G25: world3d.js builds + ticks WorldMotion");
+    var h25 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    var q25 = sb25.RPG.VERSION.tag.replace(/^v/, "");
+    assert.ok(h25.indexOf('<script src="src/render3d/worldMotion.js?v=' + q25 + '"></script>') !== -1,
+      "G25: index.html loads worldMotion.js with ?v=");
+    assert.ok(h25.indexOf("src/render3d/worldMotion.js") < h25.indexOf("src/render3d/world3d.js"),
+      "G25: worldMotion.js loads before world3d.js");
+    var m25src = fs.readFileSync(path.join(rootDir, "src", "render3d", "worldMotion.js"), "utf8");
+    assert.ok(m25src.indexOf("m.castShadow = false;") !== -1, "G25/D220: no extra shadow casters");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G25: SAVE_SCHEMA stays 4 (E72 is presentation only)");
   })
 
   .then(function () {

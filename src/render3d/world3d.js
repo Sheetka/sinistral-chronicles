@@ -705,6 +705,17 @@
       scene.add(pool);
     });
 
+    // 3b) E72 "Diegetic Motion" (batch 1, D236, 2026-12-19) — the cheap overworld
+    //     life: the Elcid beacon breath, the chimney smoke, the bridge-post
+    //     lantern sway, the woods spore motes and the moored boats. Its own
+    //     module (src/render3d/worldMotion.js); `o.motion` carries the D236
+    //     parameters { beaconRadius, boats } and nothing is added for a map with
+    //     no anchors (the dungeon), so that frame costs nothing extra.
+    var WMo = RPG.Render3D.WorldMotion;
+    var motion = (WMo && typeof WMo.build === "function")
+      ? WMo.build(scene, desc, { camera: camera, opts: o.motion || null })
+      : null;
+
     // 4) the hero — the scripted rig (units.js) at the world scale (D136 / D137).
     //    `hero: false` (E35-L4 layer B) = the world renderer spawns its own
     //    party rigs on the actor layer, so no static hero is built here.
@@ -735,6 +746,7 @@
       return {
         scene: scene, camera: camera, preset: preset, hero: hero, desc: desc, far: far,
         polish: polish, fog: fogU, grade: polish ? polish.grade : null,
+        motion: motion,
         // the flicker of the 2D pools (worldCanvas.js:2123) + the clip clock
         update: function (dt) {
           time += dt || 0;
@@ -744,6 +756,7 @@
             var flick = 0.92 + Math.sin(time * 7.5 + i * 2.1) * 0.08;
             pools[i].material.opacity = pools[i].userData.baseIntensity * flick;
           }
+          if (motion) motion.update(time);   // E72 batch 1: the diegetic motion clock
         }
       };
     });

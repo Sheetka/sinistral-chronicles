@@ -43,6 +43,12 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
   },
   builds: [
+    { tag: 'v0.8.19-alpha.001', name: 'Small Motions', items: [
+      ['dm04', 'World', 'Everything else unchanged: ?v= 82 (81 scripts + styles.css), SAVE_SCHEMA stays 4, no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G25 asserts (the beacon / smoke / lantern / mote / boat anchors and the wave clock).'],
+      ['dm03', 'World', 'A tiny <b>lantern</b> now hangs from each surviving bridge post — four on the north bridge, four on the south bridge, four on the east causeway — and sways gently like a pendulum, each at its own rhythm.'],
+      ['dm02', 'World', 'In <b>Whispering Woods</b> (and over the dark woods and tall grass of the overworld) pale <b>spore motes</b> drift slowly around and rise, then loop — a soft green dust that never blocks the view.', 'woods'],
+      ['dm01', 'World', 'Elcid Village breathes: a warm <b>beacon glow</b> pulses slowly on the village square (about one breath every 3.6 s), <b>three smoke puffs</b> climb off the inn roof and fade, and <b>three small boats</b> bob and roll on the river beside the two fishing spots.', 'elcid']
+    ] },
     { tag: 'v0.8.18-alpha.001', name: 'Breathing Room', items: [
       ['br03', 'World', 'Everything else unchanged: ?v= 81 (80 scripts + styles.css), SAVE_SCHEMA stays 4, the battle lens is untouched (pitch 23 · fov 36 · distance 16, D212), no new sound, no new key, 41 Marks unchanged; smoke PASS with the new G24 asserts (the 40 / 32 / 30 lens, the 1.5 u look-ahead, the 6-tile reach + 35 % give shore clamp).'],
       ['br02', 'World', 'Near the shoreline the frame no longer swings far out over open sea: standing on a shore tile holds the camera inside the island’s land bounds (± 6 tiles of reach, beyond which the leader only drags it 35 %) — the west shore keeps the island in view instead of running out over water.'],

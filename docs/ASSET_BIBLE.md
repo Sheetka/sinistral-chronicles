@@ -3204,3 +3204,25 @@ unused tones). (3) Whether a faction's kit reuses the §14.11 material slots or 
 (recommended: reuse the slots; the faction colour comes from the swatch, not a new slot). (4) Whether the four
 landmark names above are display names only for now (yes — ids and save keys unchanged).
 
+### 14.14 Diegetic Motion — the batch-1 motion spec (E72, D236 · shipped `v0.8.19-alpha.001`)
+
+E72 "Diegetic Motion" batch 1 (autopilot 2026-12-19) ships **no new art files**: everything is code-built in
+`src/render3d/worldMotion.js` (`RPG.Render3D.WorldMotion`) with the §14.4 / §14.5 budget rule (D220 — a time value, a
+handful of quads, three tiny meshes; no particle systems, no new lights, no extra shadow casters, no PNG). This block is
+the record of what is on screen so a later pass (batch 2 framing · a private mesh batch) has the numbers.
+
+| item | where | what it is | the clock | parameter |
+|---|---|---|---|---|
+| **Beacon breath** | Elcid Village square `(12, 6)` | one additive ground decal — 64 px canvas radial gradient (`rgba(255,255,255,1)` → 0), tinted `[245, 172, 72]` | opacity `0.22 × (1 ± 0.16 · sin(t / 3.6 · 2π))` | `beaconRadius` (default **2.6 u** — the later Brass Lamp Oil / Tether or Mirror-Tax wipe-count hook) |
+| **Chimney smoke** | Elcid inn roof (`building` prop, 3 columns at `±0.31 · w`) | 3 camera-facing quads, canvas puff gradient (`rgba(226,224,218,0.9)` → 0), `noInk`, `depthWrite: false`, `alphaTest` off | 4.6 s loop: rises `2.2 u`, grows ×1.9 from `0.46 u`, fades to 0; `drift` +0.18 u in X | — |
+| **Lantern sway** | every surviving bridge post (the sceneWorld `rails` mask: 4 north bridge · 4 south bridge · 4 east causeway = **12**, `LANTERN.max`) | pivot group at the post top (`y + 0.34`): a `0.075 × 0.10 × 0.075` toon box in `Pal.COLORS.ember` + a `0.42 u` additive halo quad (`[245, 172, 72]`, opacity 0.5); `castShadow: false`, `noInk` | pendulum `rotation.z = ±9°`, period 2.4 s, phase `i · 1.7` | — |
+| **Spore / dust motes** | Whispering Woods (theme `woods`, walkable tiles) + the overworld's `w` / `g` tiles — **18** (`MOTES.count`) | additive quads `0.11 u`, glow gradient tinted `[207, 230, 164]`, opacity 0.42, `noInk` | X / Z sine drift (`0.45` / `0.30 u`), upward loop `0.30 u` over 7.5 s, per-mote speed 0.7–1.3 | — |
+| **Moored boats** | the Elcid river by the two fishing spots — water tiles `(5,2)` · `(5,9)` · `(4,3)` · `(4,8)` (ordered candidates) | low-poly group: hull box `0.24 × 0.10 × 0.50` (`timberBridge`), 4-sided bow cone `r 0.12 × 0.22` at `+Z 0.35`, thwart `0.20 × 0.03 × 0.08` (`ochre`); `castShadow: false`, **no blob** (rides the water — the node_fishing rule) | bob `±0.03 u` (2.6 s) · roll `±4.5°` · yaw ±4° | `boats` (default **3**, `max` 4 — Mirror-Tax Tier 1 flips it to 4) |
+
+**Rules kept:** D122 (stepped palette / 1 px ink — the boats are toon material, the glows are additive and `noInk`);
+D129 / D139 (a missing texture never blanks — a null canvas skips the glow / puff elements, the rest still build);
+D141 (the lens never orbits, so the camera-facing quads are faced once at build); `world3d.js` adds nothing for a map
+with no anchors (the dungeon frame costs nothing). **Not in batch 1 (batch 2):** silhouette ridges / dead pines, road
+caps + signposts, the Elcid anchor + Whispering Woods skyline, the scrolling weather overlay — a D89 sheet first (D236).
+
+
