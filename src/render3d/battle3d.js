@@ -66,35 +66,48 @@
   //  in _buildSlab is unchanged: every pre-existing tile keeps its colour.)
   var SLAB = { cols: 40, rows: 20, thickness: 0.2, top: 0.004, centerZ: 2 };
   // D263 "Front Rank" (user, 2026-12-19 — the straight-on rear-facing JRPG view,
-  // Lufia II style; supersedes v0.8.16-alpha.008 "Stage Left"'s opposite diagonals):
-  // the party stands in ONE HORIZONTAL ROW across the lower foreground with its
-  // BACKS to the camera, and the foe rank faces the camera, centred in the
-  // mid-upper arena.
+  // Lufia II style; supersedes v0.8.16-alpha.008 "Stage Left"'s opposite diagonals;
+  // re-cut v0.8.20-alpha.002 after the user's note: "move the hero party a little
+  // more to the left and the enemy team a little more to the right and let them
+  // face each other a bit more diagonally"):
+  // the party stands in ONE HORIZONTAL ROW across the lower foreground (offset
+  // a step to the LEFT) with its BACKS to the camera, and the foe rank stands in
+  // the mid-upper arena offset a step to the RIGHT — the two ranks face each
+  // other DIAGONALLY: every hero turns toward FOE_FOCUS (the foe rank's centre,
+  // right of stage centre) and every foe mesh turns toward HERO_FOCUS (the
+  // party's centre, left of stage centre).
   //
-  //   · hero row — 5 slots left -> right, symmetric about x 0 (dx 1.3 u):
-  //     stage x 313..647, feet y 326 (even slots) / 344 (odd), ~93-98 px tall.
-  //     The z stagger (4.5 front row / 5.05 back row) keeps neighbouring
-  //     silhouettes apart: the melee front row sits nearer the foe, the odd
-  //     slots stand a step further back. facingFor() turns every hero toward
-  //     FOE_FOCUS, i.e. straight away from the lens (0.26 rad off-straight on
-  //     the outer slots, 0 on the centre slot) — backs to the camera.
-  //     x 313..647 clears the left hero-card column (x < ~215) and the right
-  //     command dock (x > ~715) at the D145 desktop frame.
-  var HERO_SLOTS = [[-2.6, 4.5], [-1.3, 5.05], [0, 4.5], [1.3, 5.05], [2.6, 4.5]];
-  //   · foe rank — index 1 is the CENTRE slot ([0, -5.4]): the three-enemy
-  //     encounters (every ENCOUNTERS row) read L · C · R symmetric, stage x
-  //     367 / 480 / 593 at 113 px apart (the compact plate is 96 px wide, so
-  //     nameplates never overlap), and the boss (index 1 of the throne row)
-  //     steps back to BOSS_SLOT between the two flankers. Slots 3 / 4 are the
-  //     far flankers for a 4-5 foe battle. Feet y 166..174 — pulled forward off
-  //     the far horizon seam (y 148.68) with a slight z stagger.
-  var ENEMY_SLOTS = [[-3.3, -4.7], [0, -5.4], [3.3, -4.7], [-6.6, -5.6], [6.6, -5.6]];
-  // the boss: centre-back between the flankers — stage x 480, feet y 158,
+  //   · hero row — 5 slots left -> right, centre x -0.9 u (dx 1.3 u):
+  //     stage x 256..589 (row mid 422.5 — 57 px left of stage centre), feet
+  //     y 326 (even slots) / 344 (odd), ~93-98 px tall. The z stagger (4.5
+  //     front row / 5.05 back row) keeps neighbouring silhouettes apart: the
+  //     melee front row sits nearer the foe, the odd slots stand a step further
+  //     back. facingFor() turns every hero toward FOE_FOCUS [1.8, -5.2]:
+  //     28.7 deg / 21.3 / 15.6 / 7.8 / 0.6 off straight-away (left -> right) —
+  //     the whole rank leans diagonally at the foe line, backs to the camera.
+  //     x 256..589 clears the right command dock (x > ~715) and stays out of
+  //     the left hero-card column on the 1400 px desktop frame (x < ~150).
+  var HERO_SLOTS = [[-3.5, 4.5], [-2.2, 5.05], [-0.9, 4.5], [0.4, 5.05], [1.7, 4.5]];
+  //   · foe rank — index 1 is the CENTRE slot ([1.8, -5.4]): the three-enemy
+  //     encounters (every ENCOUNTERS row) read L · C · R symmetric about the
+  //     row centre at stage x 429 / 539 / 654 (111-115 px apart — the compact
+  //     plate is 96 px wide, so nameplates never overlap), and the boss (index
+  //     1 of the throne row) steps back to BOSS_SLOT between the two flankers.
+  //     Slots 3 / 4 are the far flankers for a 4-5 foe battle (x 323 / 754).
+  //     Feet y 166..174 — pulled forward off the far horizon seam (y 148.68)
+  //     with a slight z stagger. Each foe mesh turns toward HERO_FOCUS [-0.9,
+  //     4.72]: 3.6 deg / -14.9 / -32.5 (left -> right) — the rank leans back
+  //     at the party.
+  var ENEMY_SLOTS = [[-1.5, -4.7], [1.8, -5.4], [5.1, -4.7], [-4.8, -5.6], [8.4, -5.6]];
+  // the boss: centre-back between the flankers — stage x 536, feet y 158,
   // head y 98 (the 1.9 u rig reads 60 px tall; clear of the turn strip above).
-  var BOSS_SLOT = [0, -6.6];
-  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS) — dead
-  // centre, so every hero's back is square to the lens
-  var FOE_FOCUS = [0, -5.2];
+  var BOSS_SLOT = [1.8, -6.6];
+  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS) — right
+  // of stage centre, so the party leans diagonally at the foes
+  var FOE_FOCUS = [1.8, -5.2];
+  // the party's centre (mean of HERO_SLOTS) — the point every foe mesh turns to,
+  // so the two ranks face each other diagonally across the arena
+  var HERO_FOCUS = [-0.9, 4.72];
   // D145: the WebGL canvas + its ink target render at this multiple of the
   // 960 x 460 logical stage (1920 x 920) — a TRUE double-resolution render,
   // not an upscaled blit; the blit maps it onto the logical stage rect.
@@ -217,15 +230,23 @@
   }
 
   // D145 / D146 / D263: the lens stands behind the party row, so each hero mesh
-  // turns to face the foe line — with the centred D263 ranks that is straight
-  // away from the camera, backs to the lens (the rig's forward is +Z;
-  // rotation.y = atan2(dx, dz)). Cutouts always face the camera through the
-  // billboard quad (D139) and foes have no mesh of their own, so both keep
-  // facing 0.
+  // turns to face the foe line (FOE_FOCUS) and — since the v0.8.20-alpha.002
+  // re-cut — each foe mesh turns to face the party (HERO_FOCUS), so the two
+  // ranks face each other diagonally (the rig's forward is +Z;
+  // rotation.y = atan2(dx, dz)). Hero and monster cutouts always face the camera
+  // through the billboard quad (D139), so they keep facing 0.
   function facingFor(unit) {
-    if (!unit || unit.side !== "hero" || unit.isMonster) return 0;
-    var s = slotFor(unit);
-    return Math.atan2(FOE_FOCUS[0] - s[0], FOE_FOCUS[1] - s[1]);
+    if (!unit) return 0;
+    if (unit.side === "hero") {
+      if (unit.isMonster) return 0;                    // the companion cutout faces the lens
+      var hs = slotFor(unit);
+      return Math.atan2(FOE_FOCUS[0] - hs[0], FOE_FOCUS[1] - hs[1]);
+    }
+    if (unit.side === "enemy") {
+      var es = slotFor(unit);
+      return Math.atan2(HERO_FOCUS[0] - es[0], HERO_FOCUS[1] - es[1]);
+    }
+    return 0;
   }
 
   // D138 / D145: the blob shadow sits lower-right ON SCREEN whatever the lens
@@ -1099,7 +1120,7 @@
     // the pure layout, exposed for the smoke test (D88): no THREE, no DOM
     layout: {
       SLAB: SLAB, HERO_SLOTS: HERO_SLOTS, ENEMY_SLOTS: ENEMY_SLOTS, BOSS_SLOT: BOSS_SLOT,
-      FOE_FOCUS: FOE_FOCUS, GL_SCALE: GL_SCALE, LIGHT_BASE_YAW: LIGHT_BASE_YAW,
+      FOE_FOCUS: FOE_FOCUS, HERO_FOCUS: HERO_FOCUS, GL_SCALE: GL_SCALE, LIGHT_BASE_YAW: LIGHT_BASE_YAW,
       PLATE_BACK: PLATE_BACK,
       BODY: BODY, POSE_CLIP: POSE_CLIP,
       slotFor: slotFor, bodyHeight: bodyHeight, facingFor: facingFor,

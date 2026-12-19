@@ -81,12 +81,14 @@
   // party). Measured on STAGE 960 x 460: the far edge (z -8) still sits in the
   // upper third at y **148.68**, x -105..1065 (still past both stage edges at
   // the widest sway); the party row (battle3d.js HERO_SLOTS) stands across the
-  // lower foreground at x **313..647**, feet y **326 (even slots) / 344 (odd)**,
-  // ~93-98 px tall with straight-away backs (facing off-straight 0.26 rad at the
-  // outer slots, 0 at the centre); the foe rank (ENEMY_SLOTS, index 1 = centre)
-  // is centred at x **367 / 480 / 593** (113 px apart — clear of the 96 px
-  // nameplates), feet y 166..174, ~51-53 px tall; the boss (BOSS_SLOT) stands
-  // centre-back at x 480, head y 98.
+  // lower foreground a step LEFT of centre at x **256..589** (row mid 422.5),
+  // feet y **326 (even slots) / 344 (odd)**, ~93-98 px tall with backs to the
+  // lens, leaning diagonally at the foes (28.7 deg / 21.3 / 15.6 / 7.8 / 0.6 off
+  // straight-away, left -> right); the foe rank (ENEMY_SLOTS, index 1 = centre)
+  // stands a step RIGHT of centre at x **429 / 539 / 654** (111-115 px apart —
+  // clear of the 96 px nameplates), feet y 166..174, ~51-53 px tall, each foe
+  // mesh turned toward the party's centre (3.6 deg / -14.9 / -32.5); the boss
+  // (BOSS_SLOT) stands centre-back at x 536, head y 98.
   var CAMERAS = Object.freeze({
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
