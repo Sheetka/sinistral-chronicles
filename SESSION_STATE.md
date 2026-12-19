@@ -1,6 +1,7 @@
 # Session State — AFK run 2026-12-19
 
 ## Latest shipped (this session)
+- **E77 "Faction Looks" palette notes — built 2026-12-19 (docs/tooling only, no bump):** `docs/ASSET_BIBLE.md` **§14.13** — the four faction swatch table (Covenant Choir · Ashbound Foundry · Lantern Wardens · Verdant Canopy) + the unclaimed-territories guardrail + the shared rules; the shared D89 sheet waits on **D252** (never unattended). Nothing wired.
 - **E79 "Breathing Room" D89 lens sheet — built 2026-12-19 (docs/tooling only, no bump, awaiting sign-off):** `docs/samples/e79-breathing-room.html` — today's shipped 45° · 26 · 30° lens beside the D253 pick 40° · 32 · 30° (target 1.5 u north → leader lower-centre) on the real 36 × 28 island, the fov row 30 / 42 / 50°, a live numbers table and the soft ocean-edge clamp band (west shore: today 62 % water · pick 71 % · pick + clamp 59 %). `?only=N`; `scripts/validate-art.js` + smoke **G20** assert it. Nothing wired.
 - **F5 checklist picture rules (2026-12-19, docs/tooling only, no bump):** new `docs/f5-rules.js` (non-visual skip, no duplicate thumbnail per build, primary line keeps it, no generic fallback), `docs/f5-checklist.html` renders from `plan(b, shots)`, `docs/f5-latest.js` cleaned, `node scripts/f5-shots.js --audit` PASS, smoke **G19**.
 - **E76 Part C band-8 style sheet — built 2026-12-19 (docs/tooling only, no bump, awaiting sign-off):** `docs/samples/e35-world-style-sample.html` band 8 — the six monster placeholders beside the shipped PNG cutouts at the locked world camera (`?only=8`); `src/render3d/monsterPlaceholders.js` loaded in the page; validate-art asserts it. Nothing wired for Part B.
@@ -24,8 +25,9 @@
 - **E76 "The Roaming Shapes"** filed: 3D monster models in the world / instances. Part A = wire the signed D215 placeholders into `world3dRenderer` (companion + roamers, spawn order mesh → placeholder → PNG cutout — no sign-off needed); Part B = the six `mon_*` meshes (D135 · D216, spec `docs/ASSET_BIBLE.md` §14.12); Part C = D89 style sheet band 8 on `docs/samples/e35-world-style-sample.html`. Patrick Review list item 23 (never unattended).
 
 ## Next item — Phase 1.8 (autopilot, in order)
-- **E77 palette notes** — `docs/ASSET_BIBLE.md` faction looks + unclaimed guardrail (D252 open). ⬅ next
-- **E79 D89 sheet** — ✅ built 2026-12-19: `docs/samples/e79-breathing-room.html` (awaiting sign-off, D253 open; nothing wired).
+- ✅ **E77 palette notes** — built 2026-12-19: `docs/ASSET_BIBLE.md` §14.13 (the D89 sheet waits on **D252**).
+- ✅ **E79 D89 sheet** — built 2026-12-19: `docs/samples/e79-breathing-room.html` (awaiting sign-off, D253 open; nothing wired).
+- **Phase 1.8 autopilot is clear** — only **E58** remains, blocked (see below). Next autopilot work needs the user: **D252** (E77 sheet shape) · **D253** sign-off (E79 sheet) · `F5` of `v0.8.15-alpha.010`.
 - **E58 "Phenomenon Pools & Sinks"** — still BLOCKED (AFK hard stop) — see below.
 
 ## Earlier blocked note — E58 "Phenomenon Pools & Sinks" — BLOCKED (AFK hard stop)

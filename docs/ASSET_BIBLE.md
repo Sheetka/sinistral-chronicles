@@ -3156,3 +3156,51 @@ Part A ships alone first (recommended — it needs no style sheet, D215 is signe
 `mon_wayay`'s `companion` size (1.05 u) is also right for the wild Wayay cutout never seen in
 the world (yes — only the companion shows). (4) The 12 planned species (Round 3.2, §5A) reuse
 this sheet's rows when their art lands (E58 F-09) — no new sheet needed.
+
+### 14.13 Faction Looks — the four palettes and the unclaimed guardrail (E77 — notes filed 2026-12-19, sheet waits on D252)
+
+**Status: notes only (no sheet, nothing wired).** Gemini Doc "(4)" (2026-12-19, 18:04–18:09 CET) filed four faction
+art-direction specs for **E77 "Faction Looks"** (Patrick Review list item 24) — each a narrow material + architectural
+era, deliberately avoiding the generic trope of its kind — plus one **guardrail** note listing the palettes left
+unclaimed for future factions. They are the colour / prop-cue half of the §14.11 faction kits: §14.11 says **how**
+a faction's kit is modelled (box modelling, flat shading, slot → palette), this section says **what it looks
+like**. The D89 style sheet that swatches them side by side waits on **D252** (👉 Recommended: one shared sheet for
+all four); nothing is built or wired before that sheet is signed.
+
+**Shared rules (all four — §14.1 / §14.11 apply):**
+- **Palette → tokens first.** A faction tone only becomes a mesh/sprite colour once it has a token in
+  `src/render3d/palette.js` (`Pal.COLORS`) and, for a Blender slot, an entry in `world3d.js` `PROP_TINT_KEYS`
+  (the §14.11 open question 3: a new slot needs a token there first).
+- **Mobile budgets (D244):** vertex-coloured limestone / soot / AO tint beats extra materials; **one instanced kit**
+  per faction (arch · pillar · stair block · candelabra, or the faction's equivalent); light pools and candle halos
+  are **sprites + the existing glow texture** (`world3d.glowTexture`) — **no bloom, no real particle systems**;
+  fog / AO tints pull toward the faction's shadow tone (never flat black).
+- **Anti-trope is part of the spec:** each faction names what it must **not** look like — the trope is the easy read,
+  and the spec is the refusal of it.
+- **Territory only.** A faction's kit is wired when its block or interior lands: the **Foundry block** top-left of
+  the 3 × 3 grid (E74), **E45 Factions** (E45 → E49), the **E50** POIs, the Elcid interiors.
+
+| Faction (data id) | Era / reference | Walls & floors | Accents | Light over shadow | Prop cues | Landmarks | Mobile notes | **Not** |
+|---|---|---|---|---|---|---|---|---|
+| **Covenant Choir** (`choir`) | gold & Byzantine purple | polished marble `#E5DAC3`–`#C6B79B` | burnished gold `#C9A24B` / `#D4AF37` · Byzantine purple `#4A1F5C` / `#321542` | amber candle pools `#FFB84D` over plum-indigo shadows `#160E1F` | processional gilded staircases · gilded arches · floor candelabras | Covenant Chapel (Elcid) · Cloister of the Seven Forks · Redaction Scriptorium | candle-halo **sprites** (no bloom) · vertex AO pulled to purple · one instanced kit (arch · pillar · stair block · candelabra) | — |
+| **Ashbound Foundry** (`foundry`) | soot-clinker, stamped brass & sodium gaslight — Hanseatic / Ruhr industrial bureaucracy | umber-charcoal brick `#2A2623`–`#3E3834` · iron grating `#1E2022` | muted brass `#B08D57` · ledger-parchment `#D8D0BE` | sodium yellow-ochre `#E5A93B` over soot-grey `#121417` | stepped-gable facades · iron tie-rods · hanging scales · punched-card sorters | Klockhaven · Quota Viaduct (Weigh-Gate) · Punched-Card Vault · Debt-Writ Foundry · Elcid Foundry Annex | soot **baked into vertex colours** · instanced grating, gable caps, gas-lamp cages | molten lava · red-and-black factory tropes |
+| **Lantern Wardens** (`warden`) | salt-crusted basalt, tarred timber & sea-fret teal — North Sea beacon architecture | wet basalt `#3A4147`–`#535C63` · tarred driftwood `#231F1D` | worn brass `#9E824C` · raw hemp `#C2BCA8` | tallow / oil amber `#F29F3D` against sea-fret teal fog `#2A3F47` / `#4D666E` | batter-walled towers · iron storm-shutters · gimbaled lanterns | The Uncounted Lighthouse (Beacon Zero) · Maren's Cistern Outpost · Torg's Wick · The Deprecation Bell | AO toward muted **sea-teal** (not black) · instanced batter-wall wedges, bracing, lantern rigs | bright-blue ice / frost tropes |
+| **Verdant Canopy** (`wildgrove`) | sun-baked limestone, glazed verdigris & amber resin — Levantine / Mediterranean apothecary terraces | travertine `#D4C3A3`–`#B89F7D` · aged cedar `#7A5238` | glazed verdigris `#3B7A6F` / `#28544D` · spore-chartreuse `#C8D94E` · amber `#E09F3E` | over terracotta-umber `#261B18` | stepped stone cisterns · cedar louvre screens · glass distillation flasks | Salt-Cask Reach · The Fermenting Cellars · The Moss-Trapped Dyke · Paracels' Apothecary Cellar (Elcid) | vertex-coloured limestone + **one shared glaze trim sheet** · unlit liquid planes · spore-mote **billboards** | bright emerald druid-forest tropes |
+
+**Unclaimed design territories (the guardrail — [REFERENCE], reserved for future factions; none of the four above
+uses them):** crimson / lacquer / obsidian · alabaster / cobalt / silver · bleached bone / terracotta / sun-scorched
+sand · lush deep emerald / primal timber · iridescent / monochrome / void-chalk.
+
+**System / lore links.** `GENERAL_BIBLE.md` §3.3 (the faction list) · §14.11 (the shared box-modelling + slot
+rules) · E74 (the 3 × 3 block grid — the Foundry block top-left) · E45 Factions · E50 POIs · `src/data/worldMaps.js`
+(`RPG.Data.WORLD_NAMES` keys `foundry` · `choir` · `warden` · `wildgrove` — the faction-specific world names, E51 /
+D249) · D112 (a new style is written into this bible before it is built) · D244 (mobile budgets) · D89 (style sheet
+first).
+
+**Open questions for development.** (1) **D252** — one shared sheet for all four (👉 Recommended) or four separate
+sheets; the sheet is the next step and never runs unattended. (2) Whether the four palettes land as new
+`Pal.COLORS` tokens now or only when each kit is built (recommended: at build time, so the palette does not carry
+unused tones). (3) Whether a faction's kit reuses the §14.11 material slots or adds a per-faction tone set
+(recommended: reuse the slots; the faction colour comes from the swatch, not a new slot). (4) Whether the four
+landmark names above are display names only for now (yes — ids and save keys unchanged).
+
