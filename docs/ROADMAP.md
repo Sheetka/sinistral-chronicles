@@ -1314,6 +1314,33 @@ The index of the **✋ items** (D259). Everything that waits for you: a sign-off
 
 ## Autopilot list — ▶ runs unattended (D259, 2026-12-19 — D162 / D163 superseded)
 
+### 🌙 Nightrun queue — 2026-12-20 (Tickets-drive run: canon lock · Tickets 01–17 · E85/E86)
+
+Folded from `G:\My Drive\Tickets\` (read-only; `ticket-2026-12-20-00-master-backlog-index.md` + 17 tickets + `TICKET_KABBALAH_SIDE_FACTION`). **Walk top-down, all slices**; one patch bump per shipped visible ticket (`v0.8.29` → …), one commit per ticket on `main`, then `git pull --rebase origin main` + `git push origin main`. Where a ticket asks for a `docs/samples/` A/B page (D89) it is built for the record **and wired immediately** — the user signs off in game afterwards. Tickets 08 / 09 are ⛔ media rows handed to `media-autopilot/queue.json` (no ComfyUI / Soundbox generation in this run). Decisions taken mid-run are logged in `## Open decisions` as they arise; the run's handoff is the `## Session log` entry.
+
+| # | Ticket | Slices | State |
+|---|---|---|---|
+| 1 | **Pre-1 — Canon 6-hero cast lock** | data pass (6 names, factions, `bram.baseBody` → `b`, Public + Unredacted lore, `PARTY_FRICTION`) · bust filenames + Astrid portrait (asset side) | ✅ data pass in `555e6bb` (verified) · asset half ⛔ (outside this run) |
+| 2 | **Ticket 02 — combat resource drops, anomaly roster, phenomenon pools, quick fixes** | S1 quick fixes (`smoke-test.js` count, `F-06`) · S2 active `resourceDrops` → 12 `POOLS` · S3 Elcid Valley anomaly roster + naming lore · S4 `E58` (`F-08` `blueLoot`, `F-09` floor 4–9 pools, `F-12` catch scaling) | ▶ |
+| 3 | **Ticket 01 — instance street-level camera, DD2 atmosphere, diorama weight & gore** | A camera + crushed toon ramp + lantern fog (sheet `docs/samples/instance-dd2-atmosphere-sample.html`) · B `E37` + `E55` weapon meshes, `downed`, crimson decals, `F-15` · C `E69` pass 2 merged ground/AO + modular 3D NPC props | ▶ |
+| 4 | **Ticket 03 — tactical combat: counterplay, resonance, ballistics** | S1 `E70` passive dodge/parry + numeric resistances · S2 `E40` Steel & Signal + False Intent · S3 `E49` Rift-tech ballistics · S4 `E63` two-layer resonance + `E48` elite affixes | ▶ |
+| 5 | **Ticket 04 — activity mode, 12 life skills, task board** | S1 `E50` right-click/long-press Active / Idle / Examine + offline parity + beacons · S2 `E46` 9 new life skills + `F-07` smuggled provisions · S3 `E44` Warden's Task Board | ▶ |
+| 6 | **Ticket 05 — factions, world lenses, hub specialists, Loom of Voices** | S1 `E45` / `E64` conviction mutations, 3 world lenses, smuggling vs. 50 % tax · S2 `E71` Four Counters + 3 neutral arbiters · S3 `G-17` faction collisions + `E62` Loom of Voices | ▶ |
+| 7 | **Ticket 06 — Sheol three-act descent, tether dial, permadeath, endgame** | S1 lantern fuel + Tether Dial (§5.3, `D181`) · S2 `E47` relics & shrines + `E65` nine circles / tokenized memory · S3 `E6` permadeath + `L-15` mirror-tax drift + `E7` seed leaderboard | ▶ (after 05) |
+| 8 | **Pre-2 — E85 "Yesods" + E86 "Golem-Crafting" (Kabbalah)** | `yesod` zero-rep scaffold ✅ `71408d7` → activation after E45 / E44 · E86 golem-crafting appendix | ▶ after 05 / 06 |
+| 9 | **Ticket 07 — codex, redacted lore, humour, Babel's Spine, weather, continent** | S1 `E41` Codex → `E42` banter & essences → `E43` gamepad / keys · S2 `E66` Elcid's Seams + `E59` Elcid's Fools + `E60` Babel's Spine + `E61` Madness of Alifia · S3 `E78` Stepped Ridge + `E80` weather + `E79` + `E74` / `E75` continent | ▶ |
+| 10 | **Ticket 10 — music engine, diegetic soundscape, Android wrapper** | A `E19 S2` `src/engine/music.js` crossfader + jingle ducking · B `E67` Sheol diegetic stems + uncanny tells · C `E33` smartphone mode + `android/` wrapper | A ▶ · B ▶ · C ⛔ parked (PC lock) |
+| 11 | **Ticket 11 — lore: boss / hero / NPC cross-links** | Mirabel & Cantor · Tubal & Surveyor-Rig Zero & Oren's Cracked Wick · First Watchman & Tether Dial | ▶ |
+| 12 | **Ticket 12 — lore: faction cosmology bridges, golem-crafting, mirror-tax drift** | Three world names ledger · Splint-Mother & Verdant Canopy golem-crafting · Dredge-Bell Sovereign & Mirror-Tax drift | ▶ |
+| 13 | **Ticket 13 — lore: codex marginalia, Wayay's diet, Halvard's humour** | Maker's Mark marginalia · Wayay herb diet & False Intent · Halvard anti-drift anchor | ▶ |
+| 14 | **Ticket 14a — expand the top island of The Vestibule** | `overworld_main` north island expansion | ▶ |
+| 15 | **Ticket 14b — Elcid boats, trees and streetlamp edges** | larger moored boats · larger trees · lamps to road edges | ▶ |
+| 16 | **Ticket 15 — battle turn-order strip visibility + top-bar Flee removal** | `#turn-strip` contrast / opacity · drop the top-bar FLEE (dock `FLEE [5]` stays) | ▶ |
+| 17 | **Ticket 16 — bag slot grid layout hotfix (E84)** | `.slot-grid` / `.slot` / `.slot-icon` / `.slot-qty` CSS | ▶ |
+| 18 | **Ticket 17 — battle status banner gothic font** | `_drawBanner` font → Cinzel (`var(--font-gothic)` family) | ▶ |
+| 19 | **Ticket 08 — ComfyUI dark-fantasy art backlog** | batches A–E (boss cutouts, monster cutouts, 33 icons, 3 backdrops, 11 props) | ⛔ media — `media-autopilot/queue.json`, not this run |
+| 20 | **Ticket 09 — Soundbox audio backlog** | batches A–D (10 BGM loops, 10 biome loops, 9 jingles, 37 foley) | ⛔ media — `media-autopilot/queue.json`, not this run |
+
 
 
 ### ▶ The unattended stretch now — run in this order (visual-first, D261)

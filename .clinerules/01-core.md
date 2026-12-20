@@ -14,6 +14,8 @@
 - Read `docs/AI_CHEATSHEET.md` first for routine tasks.
 - **Never read full giant files** (`docs/ROADMAP.md`, `README.md`, `styles.css`, `docs/*_BIBLE.md`). Always use search or targeted line ranges (and never read the base64 font block at the bottom of `styles.css`).
 - Only open `docs/GENERAL_BIBLE.md` or `docs/ROADMAP.md` when the task involves lore, design, or planning.
+- **One slice per fresh chat (when working from tickets):** Multi-epic tickets are split into Slice A, Slice B, Slice C. Work on **one slice per session** rather than carrying finished slices in chat history, which multiplies input tokens on every subsequent file edit.
+- **Use ticket specs directly & keep Blender MCP off by default:** When a ticket already embeds the exact Bible IDs and file targets, read only `docs/AI_CHEATSHEET.md` and the listed `.js` files instead of re-reading Bibles. Keep `blender-mcp` disabled unless running a dedicated 3D prop conversion session.
 
 ## Never Touch
 - `dist/`, `vendor/`, generated base64 `.js` under `assets/textures/` or `assets/models/`, `assets/sprites/**` PNGs, and untracked asset folders (`assets/sfx/`, `assets/sprites/overlays/`).
@@ -23,7 +25,7 @@
 `styles.css`, `src/render/{battleCanvas,worldCanvas,sprites}.js`, `src/ui/battleUI.js`, `src/render3d/{world3d,battle3d}.js`.
 
 ## New-Chat Kick-Off
-1. Ask: "Should I check the improvements file this session?"
+1. Check the Tickets folder `G:\My Drive\Tickets\` for new tickets (the improvements source) and fold anything new into the `docs/ROADMAP.md` queue.
 2. Verify `docs/ROADMAP.md` header lines against `git log -1 --oneline`, `src/version.js`, and `git status --short`.
 3. Ask open decisions in plain language, ending each with `👉 Recommended:`.
 
