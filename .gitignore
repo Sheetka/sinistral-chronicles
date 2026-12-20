@@ -14,3 +14,7 @@ node_modules/
 # Bundled standalone HTML builds (reproducible via node scripts/build-standalone.js)
 dist/
 
+# Temporary / scratch files
+.tmp.drive*/
+smoke_out.txt
+
