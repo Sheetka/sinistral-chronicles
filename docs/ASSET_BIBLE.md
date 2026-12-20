@@ -3258,3 +3258,32 @@ backdrop only. **D264 ✅ signed off 2026-12-19** — the wiring lands as one pa
 **G31** + a new F5 block.
 
 
+
+
+### 14.16 The 2026-12-20 Elcid redesign & monster inbox (E81 · D266–D275)
+
+**Status: reference concepts — filed, nothing generated.** Eleven artworks the user added on 2026-12-20 live in the **untracked** folder `assets/Sinistral Chronicles — Visual Concepts & Style Sheets/` (leave it untracked — the user's asset drop). They are painted concept art, not the pixel / 1 px-outline cutout style of §1 / §5: treat them as design canon for the Blender meshes (§14.2 · §14.12) and the D129 cutouts, never as shipping sprites. Palette check: every sheet lands on the E77 Faction Looks palettes (§14.13) — Foundry soot/brass, Choir gold/purple, Canopy chartreuse/amber, Wardens sea-teal/amber — no new quadrant claimed.
+
+**The town anchor map (E81).** `Elcid_Village_Expanded_TopDown_Grid.jpg` — the 64 × 60 tile sheet; the anchor table, districts and doorway pairing live in `GENERAL_BIBLE.md` §5.13 (shipped in code as `instance_elcid`). Its companion night-street plate `Elcid_Village_3D_Street_Scene_Concept.jpg` is the village night look (D273): cold slate shadows, warm brass lamps, purple-gold Choir banner, the north gatehouse + the chapel spire — and the user's after-note: **later the nights go darker and more uncomfortable**. `Phenomenon_Gate_Approach_Grimdark_Exploration_Mockup.jpg` (gibbets, hanging cages, ruined arches, floating shards) is **reference art only** (D274) — not a named zone and no battle backdrop.
+
+**Character assets & props — `Sinistral_Chronicles_3D_Asset_Style_Sheet.jpg` (D275).**
+- **Characters (the design look for five canon faces):** *Rugged Swordsman* = **Kael** · *Storm-Rod Mage* = **Mirabel** · *Hooded Dagger Rogue* = **Vesper** · *Lantern Warden* = **Virgil the Unlit** · *Foundry Blacksmith* = **Master Tubal** (bare-headed, leather apron, hammer, ember light).
+- **Environment & props (the E77 faction props, now drawn):** *Covenant Choir Arch* (white marble + gold trim + purple-gold banner — the Chapel precinct) · *Ashbound Foundry Wall* (dark brick + hanging brass scales — the foundry, and a natural Sera shop sign) · *Lantern Warden Beacon Post* (stone post, brass lantern — the **target look** for the E81 brass-lamp streetlamps, D268) · *Verdant Canopy Apothecary Bench* (travertine + verdigris glassware — Selina's Apothecary & Gardens).
+
+**The monster style sheet — `Sinistral_Chronicles_Monster_Boss_Style_Sheet_PoE.jpg` (D275).** Five monsters, all on octagonal plinths against slate:
+- **Severed Husk** — a **re-skin**: a standing flayed husk (exposed ribs, stitches, spikes) instead of the shipped mire-slime. The 3D placeholder shape `ooze` (§14.12 `mon_carrion`) and the title "Rotting Mire-Slime" need the update when the mesh is authored; the sprite key `enemy_slime` stays until then.
+- **Unclaimed Frame** — consistent with `skeletal_revenant`; adds a spiked shoulder plate, chains and a saw-blade arm (`mon_revenant`, the `soldier` shape).
+- **Foundry Riveted Brute** — *new planned species* (Ashbound Foundry): a hulking brute in riveted brass boiler-armour, furnace chimney + smoke, hook left arm, sledge right; suggested `fire` / `ballistic`; mesh id `mon_brute` (batch 3, `brute` shape). Kept beside the planned Slag Behemoth.
+- **Choir Gilded Zealot** — *new planned species* (Covenant Choir): gaunt undead zealot, gilded lantern-cage helm, purple-gold tabard, nails through the torso, spear + kris; suggested `holy` / `physical`; mesh id `mon_zealot` (batch 3, `soldier` shape). The first Choir enemy.
+- **Canopy Spore Abomination** — *new planned species* (Verdant Canopy / blight): bloated spore hulk, chartreuse-gold pustules, roots at the ankles; suggested `blight` / `earth`; mesh id `mon_spore` (batch 3, `brute` / `ooze` hybrid shape). The first Canopy-toned enemy.
+
+**The five canon planned bosses (concepts, D275).** Not cutouts yet — `768x768` boss canvas (§2.5) / D140 meshes when built:
+1. **The Splint-Mother** (*Whispering Woods*) — a colossal stitched corpse-giant: spiked iron crown, wooden splints and beams racked across the back, chest cavity glowing gold, branch-club in hand.
+2. **Surveyor-Rig Zero — "The Uncounted — Boss Anomaly"** (*Ashbound Foundry*) — a brass boiler-automaton, furnace chest, a giant balance scale across its shoulders: one pan of green-glowing ore, one of severed hands; one arm mechanical, one a huge bare hand.
+3. **Cantor of the Redacted Verse — "Boss · Covenant Choir"** — the Gilded Zealot's boss: gilded cage-helm, purple-gold vestments, nails through the ribs, chain-censer + long fork-blade.
+4. **The Dredge-Bell Sovereign** (*Southern Coast / Misty Pier* — fishers' "The Pier-Tide", the Wardens' "Bleed-Hulk") — a bloated, multi-limbed coastal horror tangled in rotting seine nets, a rusty gaff hook, a cracked barnacle-encrusted diving bell over the torso with drowned faces at the viewport around a dim amber lamp.
+5. **The First Watchman** (*corrupted former Lantern Warden* — "The Frayed Zero") — a gaunt hooded figure in a shredded oilskin coat and iron cage-mask, the torso sheared cleanly apart with floating basalt shards in teal mist between exposed ribs, dragging a cracked watchtower oil-beacon flail.
+
+**The battle mock — `Sinistral_Chronicles_3D_Battle_Scene_Mockup.jpg`.** Reference only: a boss-sized Lv. 10 Unclaimed Frame over two Lv. 2 Severed Husks in the ruined-arch graveyard; the party cards use the pre-E51 names (VESPER · KAEL · **LYRA** · **TORIN**) — ignored, canon is Kael · Mirabel · Halvard · Vesper · Gideon (§4.1).
+
+**Wiring rule.** Docs only for the monsters/bosses (D275) — a mesh batch would need its own D89 sheet + D140 Blender scripts (§14.12 rows extend: `mon_brute` · `mon_zealot` · `mon_spore`).

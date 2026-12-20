@@ -308,7 +308,7 @@ assert.ok(world.npcs.length >= 2, "Elcid Village should have NPCs");
 // Test tapping Selina from afar -> walks adjacent and auto-opens dialogue
 var selina = world.npcs[0];
 assert.strictEqual(world.setTileWalkTarget(selina.tx, selina.ty), true, "Tapping NPC should path adjacent");
-for (var k = 0; k < 20 && !world.activeDialog; k++) {
+for (var k = 0; k < 90 && !world.activeDialog; k++) {   // E81: the 64 x 60 town is a longer walk
   world.update(0.01, {});
   world.update(0.2, {});
 }
@@ -361,8 +361,8 @@ assert.strictEqual(world.areaType, "overworld", "Should be back on Overworld");
   }
   assert.ok(exitEvent && exitEvent.type === "exit_instance", "after releasing, a fresh press steps onto the exit and returns to the overworld");
   assert.strictEqual(locked.areaType, "overworld", "the exit tile still returns to the overworld");
-  assert.strictEqual(locked.getLeader().tx, 13, "exit returns to the saved overworld return position (tx)");
-  assert.strictEqual(locked.getLeader().ty, 8, "exit returns to the saved overworld return position (ty)");
+  assert.strictEqual(locked.getLeader().tx, 13, "exit returns to the South Gate's paired overworld door (tx)");
+  assert.strictEqual(locked.getLeader().ty, 10, "E81: the South Gate lands south of the V door (13, 10) — its arriveAt");
   assert.ok(locked.transitionLock > 0, "enterOverworld must re-arm the lock for the next transition");
 })();
 
@@ -1680,7 +1680,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var stW = LSData.createInitial(pW);
     w.lifeSkillsState = stW;
     w.enterInstance("instance_elcid");
-    w._initPartyChain(3, 2, "right"); // Bug #2: on the shore beside the river Fishing Spot at (4,2)
+    w._initPartyChain(9, 41, "right"); // E81: on the grass shore beside the west-canal Fishing Spot at (10,41)
     global.__smokeE8 = { w: w, pW: pW, stW: stW, nowMs: nowMs };
     assert.ok(global.__smokeE8, "E8: world fixtures ready");
   })
@@ -1693,9 +1693,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var pW = fix.pW;
     var stW = fix.stW;
     var nowMs = fix.nowMs;
-    assert.strictEqual(w.getTileChar(4, 2), "F", "E8: Elcid Village has the fishing spot at (4,2) in the river");
-    assert.strictEqual(w.getTileChar(3, 2), ".", "E8: the shore tile beside the fishing spot (3,2) is walkable ground");
-    assert.strictEqual(w.isTileWalkable(4, 2), false, "E8: nodes are blocked tiles");
+    assert.strictEqual(w.getTileChar(10, 41), "F", "E8/E81: Elcid Village has the fishing spot at (10,41) in the west canal");
+    assert.strictEqual(w.getTileChar(9, 41), ".", "E8: the shore tile beside the fishing spot (9,41) is walkable ground");
+    assert.strictEqual(w.isTileWalkable(10, 41), false, "E8: nodes are blocked tiles");
     var startEv = w.interact();
     assert.ok(startEv && startEv.type === "gather_start", "E8: interacting with a node starts a gathering session");
     assert.strictEqual(w.gathering.skillId, "fishing", "E8: the F node trains fishing");
@@ -1713,8 +1713,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(w._tryStartStep("left"), null, "E8: walking away (back off the shore) is allowed");
     assert.strictEqual(w.gathering, null, "E8: moving cancels the session");
     assert.strictEqual(pW.bag.river_trout, 1, "E8: cancelling awards no partial yield");
-    assert.strictEqual(w.canGatherAt(4, 2), false, "E8: no longer adjacent to the node");
-    assert.strictEqual(w.startGathering("O", 4, 2), false, "E8: nodes only exist where their glyph is");
+    assert.strictEqual(w.canGatherAt(10, 41), false, "E8: no longer adjacent to the node");
+    assert.strictEqual(w.startGathering("O", 10, 41), false, "E8: nodes only exist where their glyph is");
 
     // Node placement + rectangular grids.
     function countGlyph(iid, ch) {
@@ -1723,7 +1723,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(countGlyph("instance_woods", "O"), 3, "E8: Whispering Woods keeps 3 oak trees");
     assert.strictEqual(countGlyph("instance_woods", "C"), 2, "E8: Whispering Woods keeps 2 copper veins");
     assert.strictEqual(countGlyph("instance_woods", "F"), 2, "E8: Whispering Woods gets 2 fishing spots");
-    assert.strictEqual(countGlyph("instance_elcid", "F"), 2, "E8: Elcid Village gets 2 fishing spots");
+    assert.strictEqual(countGlyph("instance_elcid", "F"), 4, "E8/E81: Elcid Village gets 4 fishing spots (river dock · west canal · mill race · canal outlet)");
     assert.strictEqual(countGlyph("instance_tower", "X"), 3, "E8: Sinistral Peak gets 3 crystal veins");
     assert.strictEqual(countGlyph("instance_tower", "C"), 2, "E8: Sinistral Peak keeps 2 copper veins");
     ["instance_elcid", "instance_woods", "instance_tower"].forEach(function (iid) {
@@ -1745,7 +1745,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
             mode: "campaign",
             campaignParty: null,
             lifeSkills: stW,
-            gathering: { glyph: "F", skillId: "fishing", tx: 4, ty: 2, instanceId: "instance_elcid", startedAt: nowMs, lastTickAt: nowMs }
+            gathering: { glyph: "F", skillId: "fishing", tx: 10, ty: 41, instanceId: "instance_elcid", startedAt: nowMs, lastTickAt: nowMs }
           }
         });
       })
@@ -2203,9 +2203,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(owModel.rows, 28, "E23: the overworld map is 28 tiles tall (bigger island)");
     assert.strictEqual(owModel.counts.player, 1, "E23: exactly one you-are-here marker");
     assert.strictEqual(owModel.counts.exit, OW.portals.length, "E23: one exit marker per authored portal");
-    // E3 layer B (D16): the north Phenomenon Gate joins the portal list as a 4th exit.
-    assert.strictEqual(owModel.exits.length, 4, "E23: the overworld lists its four exits (three instances + the Phenomenon Gate)");
-    assert.strictEqual(owModel.exits.map(function (e) { return e.label; }).join(", "), "Elcid Village, Whispering Woods, Sinistral Peak, Phenomenon Gate", "E23: exit labels come straight from the portal data (D75)");
+    // E3 layer B (D16): the north Phenomenon Gate joins the portal list; E81 adds the
+    // village's silent north door (the road tile below the gate road) -> five exits.
+    assert.strictEqual(owModel.exits.length, 5, "E23/E81: the overworld lists its five exits (Elcid's two doors + two instances + the Phenomenon Gate)");
+    assert.strictEqual(owModel.exits.map(function (e) { return e.label; }).join(", "), "Elcid Village, Elcid North Gate, Whispering Woods, Sinistral Peak, Phenomenon Gate", "E23/E81: exit labels come straight from the portal data (D75)");
     assert.strictEqual(owModel.counts.npc, 0, "E23: the overworld has no NPC markers");
     // E74: the overworld's one authored building is the Watchtower (cols 15-16, row 6)
     assert.strictEqual(owModel.counts.building, 1, "E23/E74: the overworld shows its one building marker (the Watchtower)");
@@ -2217,16 +2218,19 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     // Village model: NPCs, the shop sign, gathering nodes and the `E` exit tiles.
     var village = INSTANCES.instance_elcid;
-    var vModel = MapUI.buildModel(village, { tx: 10, ty: 6 }, { overworldName: OW.name });
+    var vModel = MapUI.buildModel(village, { tx: 31, ty: 53 }, { overworldName: OW.name });
+    assert.strictEqual(vModel.cols, 64, "E81: the town map is 64 tiles wide");
+    assert.strictEqual(vModel.rows, 60, "E81: the town map is 60 tiles tall");
     assert.strictEqual(vModel.counts.player, 1, "E23: the village shows the player marker");
-    assert.strictEqual(vModel.counts.npc, village.npcs.length, "E23: one marker per village NPC");
-    assert.strictEqual(vModel.counts.building, village.buildings.length, "E23: one marker per building sign");
+    assert.strictEqual(vModel.counts.npc, village.npcs.length, "E23: one marker per village NPC (eight in E81)");
+    assert.strictEqual(vModel.counts.building, village.buildings.length, "E23: one marker per building sign (ten in E81)");
     assert.ok(vModel.counts.node >= 1, "E23: the village shows its gathering node(s)");
-    assert.ok(vModel.counts.exit >= 1, "E23: the village shows its exit tile(s)");
-    assert.strictEqual(vModel.exits[0].label, "Exit to The Vestibule", "E23/E51: an instance exit names the overworld");
+    // E81 — the town's three gates are doorway records: the map modal lists them by name.
+    assert.strictEqual(vModel.exits.length, 3, "E81: the town lists its three gates as exits (South · North · Whispering Woods)");
+    assert.strictEqual(vModel.exits.map(function (e) { return e.label; }).join(", "),
+      "South Gate, North Gate, Whispering Woods Gate", "E81: the gate labels come from the doorway records");
     var vExits = MapUI.exitRows(vModel);
-    assert.strictEqual(vExits.length, 1, "E23: identical exit tiles collapse into one row");
-    assert.strictEqual(vExits[0].count, vModel.exits.length, "E23: the collapsed row keeps the tile count");
+    assert.strictEqual(vExits.length, 3, "E81: the three distinct gate labels give three rows");
     // An area with no exits / NPCs / buildings still builds (no throw, no crash).
     var bare = MapUI.buildModel({ id: "bare", name: "Bare Room", kind: "dungeon", typeLabel: "Dungeon Instance", cols: 3, rows: 2, grid: ["___", "___"] }, null, {});
     assert.strictEqual(bare.counts.player, 0, "E23: no leader and no spawn = no player marker");
@@ -2655,8 +2659,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(farTap18, true, "D88: a tap from afar still queues a walk (returns true)");
     assert.ok(vWorld18.autoPath.length > 0, "D88: the far tap built a path");
     var arrivedEv18 = null;
-    for (var vk18 = 0; vk18 < 30 && !arrivedEv18; vk18++) {
-      arrivedEv18 = vWorld18.update(0.01, {}) || vWorld18.update(0.2, {});
+    for (var vk18 = 0; vk18 < 90 && !arrivedEv18; vk18++) {   // E81: the 64 x 60 town is a longer walk
+      var step18 = vWorld18.update(0.01, {}) || vWorld18.update(0.2, {});
+      if (step18 && step18.type !== "district_enter") arrivedEv18 = step18;   // E81: the quiet district captions are not the arrival
     }
     assert.ok(arrivedEv18 && arrivedEv18.type === "vendor" && arrivedEv18.vendorId === VID18,
       "D88: arriving at the tapped vendor returns the vendor event from world.update()");
@@ -2994,12 +2999,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       var state = LSData20.createInitial(party);
       world.lifeSkillsState = state;
       world.enterInstance("instance_elcid");
-      world._initPartyChain(3, 2, "right"); // Bug #2: on the shore beside the river Fishing Spot at (4,2)
+      world._initPartyChain(9, 41, "right"); // E81: on the grass shore beside the west-canal Fishing Spot at (10,41)
       return { party: party, world: world, state: state };
     }
     function savedGather32(msAgo) {
       return {
-        glyph: "F", skillId: "fishing", tx: 4, ty: 2, instanceId: "instance_elcid",
+        glyph: "F", skillId: "fishing", tx: 10, ty: 41, instanceId: "instance_elcid",
         startedAt: now20 - msAgo, lastTickAt: now20 - msAgo
       };
     }
@@ -5453,7 +5458,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var w26 = new RPG.Engine.TileWorldEngine(pW26);
     w26.lifeSkillsState = LSData26.createInitial(pW26);
     w26.enterInstance("instance_elcid");
-    w26._initPartyChain(3, 2, "right"); // next to the F node at (4,2) (Bug #2)
+    w26._initPartyChain(9, 41, "right"); // E81: next to the F node at (10,41)
     var startEv26 = w26.interact();
     assert.ok(startEv26 && startEv26.type === "gather_start" && w26.gathering, "E13: the fishing spot starts gathering");
     assert.strictEqual(w26.update(3.0), null, "E13: 3.0 s is still short of the 3.4 s Swift Rhythm cycle");
@@ -6842,10 +6847,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       var skills = LSData32.createInitial(party);
       world.lifeSkillsState = skills;
       world.enterInstance("instance_elcid");
-      world._initPartyChain(3, 2, "right");
+      world._initPartyChain(9, 41, "right");
       return {
         party: party, world: world, skills: skills,
-        gathering: { glyph: glyph, skillId: "fishing", tx: 4, ty: 2, instanceId: "instance_elcid",
+        gathering: { glyph: glyph, skillId: "fishing", tx: 10, ty: 41, instanceId: "instance_elcid",
           startedAt: lastTickAt, lastTickAt: lastTickAt }
       };
     }
@@ -7026,9 +7031,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(Object.keys(TS6.packedNames()).length, chk6.count, "the runtime pack set equals the embedded files on disk");
     // the instances build too (the world screen covers them)
     var inn6 = SW6.build(sb6.RPG.Data.INSTANCES.instance_elcid);
-    assert.strictEqual(inn6.props.filter(function (p) { return p.kind === "building"; }).length, 1, "Elcid's inn becomes a placeholder building prop");
-    assert.strictEqual(inn6.props.filter(function (p) { return p.kind === "node"; }).length, 3, "Elcid's 3 gathering nodes become cutout props");
-    assert.strictEqual(inn6.lights.length, 2, "the inn's two warm door pools");
+    assert.strictEqual(inn6.props.filter(function (p) { return p.kind === "building"; }).length, 10, "E81: Elcid's ten landmark buildings become placeholder building props");
+    assert.strictEqual(inn6.props.filter(function (p) { return p.kind === "node"; }).length, 12, "E81: Elcid's 12 gathering nodes (8 oaks + 4 fishing spots) become cutout props");
+    assert.strictEqual(inn6.lights.length, 20, "E81: the ten buildings' two warm door pools each = 20");
 
     // layer B (E35-L4, D130): the world modules are wired into the game —
     // index.html loads sceneWorld.js -> world3d.js -> world3dRenderer.js after
@@ -7824,7 +7829,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // --- sceneWorld: the choppable oak node + hashed rotY (D219) ----------------
     var elcid11 = SW11.build(sb11.RPG.Data.INSTANCES.instance_elcid);
     var nodes11 = elcid11.props.filter(function (p) { return p.kind === "node"; });
-    assert.strictEqual(nodes11.length, 3, "G11: Elcid's 3 gathering nodes still build");
+    assert.strictEqual(nodes11.length, 12, "G11/E81: Elcid's 12 gathering nodes build (8 oaks + 4 fishing spots)");
     var oak11 = nodes11.filter(function (p) { return p.glyph === "O"; })[0];
     assert.ok(oak11, "G11: the Elcid instance carries an oak node");
     assert.strictEqual(oak11.model, "tree_oak", "G11/D219: the oak node mounts the shipped tree_oak mesh");
@@ -8015,18 +8020,18 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
         }
       }
     });
-    assert.strictEqual(fCount12, 4, "G12: all four fishing spots (2 Elcid + 2 Woods) sit in the water");
+    assert.strictEqual(fCount12, 6, "G12/E81: all six fishing spots (4 Elcid + 2 Woods) sit in the water");
     var elcid12 = INST12.instance_elcid;
-    assert.strictEqual(tileAt12(elcid12, 4, 2), "F", "G12: Elcid's north fishing spot moved into the river at (4,2)");
-    assert.strictEqual(tileAt12(elcid12, 4, 9), "F", "G12: Elcid's south fishing spot moved into the river at (4,9)");
-    assert.strictEqual(tileAt12(elcid12, 3, 2), ".", "G12: the old dry-shore tile (3,2) is walkable ground now");
+    assert.strictEqual(tileAt12(elcid12, 10, 41), "F", "G12/E81: Elcid's west-canal fishing spot sits at (10,41)");
+    assert.strictEqual(tileAt12(elcid12, 43, 45), "F", "G12/E81: Elcid's canal-outlet fishing spot sits at (43,45)");
+    assert.strictEqual(tileAt12(elcid12, 9, 41), ".", "G12/E81: the shore tile beside the west-canal spot (9,41) is walkable ground");
     // 3D: the F tile is water (kind + height + a water mesh quad) and the ripple rides it
     var ed12 = SW12.build(elcid12);
     var cell12 = {};
     ed12.tiles.forEach(function (t) { cell12[t.tx + "," + t.ty] = t; });
-    var fTile12 = cell12["4,2"];
+    var fTile12 = cell12["10,41"];
     assert.ok(fTile12 && fTile12.kind === "water", "G12: sceneWorld classifies the Elcid F tile as water");
-    assert.strictEqual(fTile12.height, cell12["5,2"].height, "G12: the F tile sits at the river's water height");
+    assert.strictEqual(fTile12.height, cell12["11,41"].height, "G12: the F tile sits at the canal's water height");
     var wm12 = WM12.waterMesh(ed12);
     assert.strictEqual(wm12.tileCount, ed12.tiles.filter(function (t) { return t.kind === "water"; }).length,
       "G12: the water mesh covers every water tile, the F tiles included");
@@ -8035,9 +8040,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       var qmx12 = wm12.positions[qi12 * 12] + 0.5, qmz12 = wm12.positions[qi12 * 12 + 2] + 0.5;
       if (Math.abs(qmx12 - fTile12.x) < 1e-6 && Math.abs(qmz12 - fTile12.z) < 1e-6) fQuad12 = true;
     }
-    assert.ok(fQuad12, "G12: the water shader gets a quad for the F tile (4,2)");
+    assert.ok(fQuad12, "G12: the water shader gets a quad for the F tile (10,41)");
     var fish12 = ed12.props.filter(function (p) { return p.kind === "node" && p.glyph === "F"; });
-    assert.strictEqual(fish12.length, 2, "G12: both Elcid fishing nodes still build as props");
+    assert.strictEqual(fish12.length, 4, "G12/E81: all four Elcid fishing nodes build as props");
     assert.ok(fish12.every(function (p) { return p.y === fTile12.height; }),
       "G12: the fishing ripple prop rides the water height");
     // map modal + 2D canvas treat F as water
@@ -8276,7 +8281,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     });
     // the MapUI model the sheet draws reads the 4 portals as exits (+ the Watchtower building)
     var m15 = RPG.UI.MapUI.buildModel(OW15, { tx: 13, ty: 8 });
-    assert.strictEqual(m15.exits.length, 4, "E74/D89: MapUI.buildModel reads the 4 shipped portals (V, G, D + the rift)");
+    assert.strictEqual(m15.exits.length, 5, "E74/D89 + E81: MapUI.buildModel reads the 5 portals (V, the silent Elcid north door, G, D + the rift)");
     assert.strictEqual(m15.counts.player, 1, "E74/D89: the sheet's map draws one player marker (the spawn)");
     assert.strictEqual(m15.counts.building, 1, "E74: the overworld model carries the Watchtower building marker");
     // the sheet page itself
@@ -9340,14 +9345,20 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(s0.u === 0 && s0.alpha === 0, "G25: the smoke puff starts at the chimney mouth, transparent");
     assert.ok(sMid.y > 1 && sMid.scale > 1.4 && sMid.alpha > 0,
       "G25: half a cycle up the puff has climbed, grown and is visible");
-    // the Elcid village: beacon + smoke + lanterns + boats
+    // the Elcid town (E81): the brass lamp streetlamps (D266) + smoke + boats
     var dv25 = SW25.build(INST25.instance_elcid, { steps: true });
+    var lamps25 = WM25.lampsOf(dv25);
+    assert.strictEqual(lamps25.length, 10, "G25/E81: the town carries ten brass lamp streetlamps (D266)");
     var bc25 = WM25.beaconOf(dv25);
-    assert.ok(bc25 && bc25.radius === 2.6 &&
-      Math.abs(bc25.x - (12 - 9.5)) < 1e-9 && Math.abs(bc25.z - (6 - 5.5)) < 1e-9,
-      "G25: the Elcid beacon sits on the village square (12, 6) at r 2.6, got " + JSON.stringify(bc25));
+    assert.ok(bc25 && bc25.radius === 1.7 && bc25.tx === 31 && bc25.ty === 32 &&
+      Math.abs(bc25.x - (31 - 31.5)) < 1e-9 && Math.abs(bc25.z - (32 - 29.5)) < 1e-9,
+      "G25/E81: the first streetlamp stands at the Town Well (31, 32) at r 1.7, got " + JSON.stringify(bc25));
     assert.strictEqual(WM25.beaconOf(dv25, { beaconRadius: 1.4 }).radius, 1.4,
       "G25/D236: beaconRadius is the radius parameter (the later oil / Mirror-Tax hook)");
+    assert.ok(lamps25.every(function (l) {
+      var t25 = dv25.tiles.filter(function (t) { return t.tx === l.tx && t.ty === l.ty; })[0];
+      return !!t25 && t25.kind === "lane";
+    }), "G25/E81: every brass lamp stands on a cobbled lane");
     var dw25 = SW25.build(MAP25, { bridges: true, steps: true });
     assert.strictEqual(WM25.beaconOf(dw25), null, "G25: no beacon outside Elcid");
     var sm25 = WM25.smokeAnchors(dv25);
@@ -10046,6 +10057,130 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(RPG.Data.getWorldName("wildgrove"), "Olam", "G32/D265: the legacy world-name key still resolves");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G32/D265: SAVE_SCHEMA stays 4 (legacy alias — no wipe)");
   })
+
+  .then(function () {
+    // G33. E81 "Elcid — The Crossroads" (the 2026-12-20 redesign, D266–D275) — the 64 x 60
+    // town, nine districts, the one doorway rule, the Walled Lamp Inn wake-up, the three
+    // talk-only newcomers and the brass-lamp streetlamps.
+    var INST33 = RPG.Data.INSTANCES;
+    var T33 = INST33.instance_elcid;
+    assert.strictEqual(T33.cols, 64, "G33/E81: the town grid is 64 tiles wide");
+    assert.strictEqual(T33.rows, 60, "G33/E81: the town grid is 60 tiles tall");
+    assert.strictEqual(T33.grid.length, 60, "G33/E81: the town has 60 rows");
+    T33.grid.forEach(function (row) { assert.strictEqual(row.length, 64, "G33/E81: every town row is 64 glyphs"); });
+    assert.strictEqual(T33.spawn.tx, 31, "G33/E81: the town spawn sits inside the South Gate (tx)");
+    assert.strictEqual(T33.spawn.ty, 53, "G33/E81: the town spawn sits inside the South Gate (ty)");
+    // nine non-overlapping named districts
+    assert.strictEqual(T33.districts.length, 9, "G33/E81: nine named districts");
+    T33.districts.forEach(function (d, i) {
+      assert.ok(d.id && d.name, "G33/E81: district " + i + " carries an id + a name");
+      for (var j = i + 1; j < T33.districts.length; j++) {
+        var o = T33.districts[j];
+        var overlap = d.tx < o.tx + o.w && o.tx < d.tx + d.w && d.ty < o.ty + o.h && o.ty < d.ty + d.h;
+        assert.ok(!overlap, "G33/E81: district " + d.id + " never overlaps " + o.id);
+      }
+    });
+    assert.strictEqual(T33.districts.map(function (d) { return d.name; }).join(", "),
+      "Foundry Ward, Watch Row, Scale Row, Lamp Row, The Wellmarket, Chapel Close, Physic Gardens, The Millrace, The Crofts",
+      "G33/E81: the nine district names (D266)");
+    // ten landmark buildings on `H` footprints; the inn first (smoke + door pools read prop 0)
+    assert.strictEqual(T33.buildings.length, 10, "G33/E81: ten landmark buildings");
+    assert.strictEqual(T33.buildings[0].sign, "Walled Lamp Inn", "G33/E81: the inn is the first building prop");
+    T33.buildings.forEach(function (b) {
+      assert.ok(typeof b.doorTx === "number" && typeof b.doorTy === "number", "G33/E81: " + b.sign + " carries a door");
+      var footH = true;
+      for (var yy = b.ty; yy < b.ty + b.h; yy++) for (var xx = b.tx; xx < b.tx + b.w; xx++) {
+        if (T33.grid[yy].charAt(xx) !== "H") footH = false;
+      }
+      assert.ok(footH, "G33/E81: " + b.sign + " stands on `H` footprint glyphs");
+    });
+    // eight townsfolk: Selina first, the three E81 newcomers talk-only
+    assert.strictEqual(T33.npcs.length, 8, "G33/E81: eight townsfolk in the town");
+    assert.strictEqual(T33.npcs[0].id, "npc_selina", "G33/E81: Selina stays the first NPC");
+    ["npc_virgil", "npc_cassia", "npc_paracels"].forEach(function (id) {
+      var n = T33.npcs.filter(function (x) { return x.id === id; })[0];
+      assert.ok(n && n.kind === "dialog" && n.dialogue && n.dialogue.length > 20,
+        "G33/E81: " + id + " talks (the talk-only newcomer)");
+    });
+    assert.strictEqual(T33.npcs.filter(function (n) { return n.kind === "vendor"; }).length, 1,
+      "G33/E81: still one vendor (Sera)");
+    // the one doorway rule: every gate lands on its paired tile, both ways
+    var w33 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+    w33.enterInstance("instance_elcid");
+    w33.getLeader().tx = 31; w33.getLeader().ty = 54;      // the South Gate tiles (30-32, 54)
+    var evS33 = w33._onStepComplete();
+    assert.ok(evS33 && evS33.type === "exit_instance" && evS33.portalId === "elcid_south_gate",
+      "G33/E81: the South Gate doorway returns to the overworld");
+    assert.ok(w33.areaType === "overworld" && w33.getLeader().tx === 13 && w33.getLeader().ty === 10,
+      "G33/E81: the South Gate lands at the paired overworld tile (13, 10)");
+    w33.getLeader().tx = 13; w33.getLeader().ty = 8;       // the overworld's silent north door
+    var evN33 = w33._onStepComplete();
+    assert.ok(evN33 && evN33.type === "enter_instance" && evN33.instanceId === "instance_elcid" &&
+      evN33.portalId === "vestibule_elcid_north", "G33/E81: the overworld's north door steps into the town");
+    assert.ok(w33.areaType === "instance" && w33.getLeader().tx === 31 && w33.getLeader().ty === 5,
+      "G33/E81: the north door arrives inside the town's North Gate (31, 5)");
+    w33.getLeader().tx = 30; w33.getLeader().ty = 4;       // the town's North Gate
+    var evN33b = w33._onStepComplete();
+    assert.ok(evN33b && evN33b.type === "exit_instance" && evN33b.portalId === "elcid_north_gate",
+      "G33/E81: the town's North Gate steps back out");
+    assert.ok(w33.areaType === "overworld" && w33.getLeader().tx === 13 && w33.getLeader().ty === 7,
+      "G33/E81: the North Gate arrives beside the Phenomenon Gate road (13, 7)");
+    w33.enterInstance("instance_elcid");
+    w33.getLeader().tx = 58; w33.getLeader().ty = 29;      // the Whispering Woods Gate (58-59, 29-31)
+    var evW33 = w33._onStepComplete();
+    assert.ok(evW33 && evW33.type === "enter_instance" && evW33.instanceId === "instance_woods" &&
+      evW33.portalId === "elcid_woods_gate", "G33/E81: the Whispering Woods Gate opens straight into the woods");
+    assert.ok(w33.getLeader().tx === 1 && w33.getLeader().ty === 9,
+      "G33/E81: ... arriving inside the woods' west door (1, 9)");
+    w33.getLeader().tx = 0; w33.getLeader().ty = 9;        // the woods' west door
+    var evW33b = w33._onStepComplete();
+    assert.ok(evW33b && evW33b.type === "enter_instance" && evW33b.instanceId === "instance_elcid" &&
+      evW33b.portalId === "woods_west_gate", "G33/E81: the woods' west door returns to the town");
+    assert.ok(w33.getLeader().tx === 57 && w33.getLeader().ty === 30,
+      "G33/E81: ... arriving inside the town's woods gate (57, 30)");
+    // the quiet district caption: answered once per entry, silent while you stay
+    var d33 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+    d33.enterInstance("instance_elcid");
+    d33.getLeader().tx = 31; d33.getLeader().ty = 28;      // the Wellmarket plaza
+    var dev33 = d33._onStepComplete();
+    assert.ok(dev33 && dev33.type === "district_enter" && dev33.districtId === "wellmarket" && dev33.name === "The Wellmarket",
+      "G33/E81: stepping into the market plaza answers one district caption");
+    assert.strictEqual(d33._onStepComplete(), null, "G33/E81: standing in the same district answers nothing more");
+    d33.getLeader().tx = 34; d33.getLeader().ty = 22;      // Lamp Row (the inn front)
+    var dev33b = d33._onStepComplete();
+    assert.ok(dev33b && dev33b.type === "district_enter" && dev33b.districtId === "lamp" && dev33b.name === "Lamp Row",
+      "G33/E81: walking on into Lamp Row answers its caption");
+    // the Walled Lamp Inn wake-up
+    var inn33 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
+    inn33.recoverAtVillageInn();
+    assert.ok(inn33.areaType === "instance" && inn33.getLeader().tx === 36 && inn33.getLeader().ty === 22,
+      "G33/E81: a defeat wakes the party outside the Walled Lamp Inn (36, 22)");
+    assert.strictEqual(inn33.currentMap.grid[22].charAt(36), ",", "G33/E81: ... on the inn's cobbles");
+    // the district caption UI + the wiring
+    var TU33 = RPG.UI.TransitionUI;
+    assert.strictEqual(TU33.DISTRICT_ID, "district-title", "G33/E81: the district caption id");
+    assert.strictEqual(typeof TU33.showDistrict, "function", "G33/E81: TransitionUI.showDistrict exists");
+    assert.strictEqual(TU33.showDistrict("The Wellmarket"), false, "G33/E81: showDistrict is a headless no-op (no DOM)");
+    var h33 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.ok(h33.indexOf('id="district-title"') !== -1, "G33/E81: index.html carries the #district-title node");
+    var css33 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    assert.ok(css33.indexOf("@keyframes district-title") !== -1 && css33.indexOf(".district-title.is-showing") !== -1,
+      "G33/E81: styles.css carries the quiet district caption");
+    var m33 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(m33.indexOf('worldEvent.type === "district_enter"') !== -1 &&
+      m33.indexOf("RPG.UI.TransitionUI.showDistrict(worldEvent.name)") !== -1,
+      "G33/E81: main.js routes district_enter through handleWorldEvent");
+    var we33 = fs.readFileSync(path.join(rootDir, "src", "engine", "worldEngine.js"), "utf8");
+    assert.ok(we33.indexOf("TileWorldEngine.prototype._usePortal") !== -1 &&
+      we33.indexOf("TileWorldEngine.prototype._districtAt") !== -1,
+      "G33/E81: worldEngine carries the doorway rule + the district lookup");
+    var wm33 = fs.readFileSync(path.join(rootDir, "src", "render3d", "worldMotion.js"), "utf8");
+    assert.ok(wm33.indexOf("lampsOf: lampsOf") !== -1 && wm33.indexOf("Streetlamp") !== -1,
+      "G33/E81: worldMotion carries the brass lamp streetlamps");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G33/E81: SAVE_SCHEMA stays 4 (no new persisted field)");
+  })
+
+
 
   .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");

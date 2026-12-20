@@ -42,13 +42,28 @@
   var TAU = Math.PI * 2;
 
   var BEACON = Object.freeze({
-    id: "instance_elcid",       // the village the Brass Lamp Beacon anchors
-    tx: 12, ty: 6,              // the village square, between the bridge and the inn
-    radius: 2.6,                // world units (diameter 5.2) — the later radius hook
+    id: "instance_elcid",       // the town the brass lamp streetlamps belong to
+    tx: 31, ty: 32,             // the first lamp: the Town Well on the market plaza (E81 · D266)
+    radius: 1.7,                // world units — ONE lamp's pool (was the single 2.6 decal)
     period: 3.6,                // seconds per breath (slow — apart from the 7.5 rad/s pool flicker)
     amp: 0.16,                  // +-16 % of intensity
     color: Object.freeze([245, 172, 72]),
-    intensity: 0.22
+    intensity: 0.22,
+    // E81 (D266) — the beacon is no longer one decal: the town's brass lamp streetlamps stand
+    // at these tiles (the Town Well, the market corners, the avenue, the chapel path, the road).
+    // The later Brass Lamp Oil / Mirror-Tax `beaconRadius` hook still scales the pool.
+    lamps: Object.freeze([
+      Object.freeze({ tx: 31, ty: 32 }),   // the Town Well
+      Object.freeze({ tx: 27, ty: 30 }),   // the market, west corner
+      Object.freeze({ tx: 36, ty: 30 }),   // the market, east corner
+      Object.freeze({ tx: 31, ty: 24 }),   // the avenue, by the Scalehouse
+      Object.freeze({ tx: 31, ty: 44 }),   // the avenue, below the canal bridge
+      Object.freeze({ tx: 31, ty: 49 }),   // the avenue, above the South Gate
+      Object.freeze({ tx: 31, ty: 8 }),    // the avenue, below the North Gate
+      Object.freeze({ tx: 49, ty: 26 }),   // the chapel path
+      Object.freeze({ tx: 44, ty: 30 }),   // the east-west road, west end
+      Object.freeze({ tx: 56, ty: 30 })    // the east-west road, by the woods gate
+    ])
   });
 
   var SMOKE = Object.freeze({
@@ -90,12 +105,12 @@
     period: 2.6,
     bob: 0.03,
     rollDeg: 4.5,
-    // the village river by the two fishing spots — water tiles, west of the bridge
+    // E81 — the town canal (rows 40-42, west of the avenue bridge): four moored boats
     spots: Object.freeze([
-      Object.freeze({ tx: 5, ty: 2 }),
-      Object.freeze({ tx: 5, ty: 9 }),
-      Object.freeze({ tx: 4, ty: 3 }),
-      Object.freeze({ tx: 4, ty: 8 })
+      Object.freeze({ tx: 12, ty: 41 }),
+      Object.freeze({ tx: 17, ty: 41 }),
+      Object.freeze({ tx: 24, ty: 41 }),
+      Object.freeze({ tx: 38, ty: 41 })
     ]),
     hull: "timberBridge", thwart: "ochre"
   });
@@ -136,18 +151,30 @@
     (desc.tiles || []).forEach(function (t) { by[t.tx + "," + t.ty] = t; });
     return by;
   }
-  function beaconOf(desc, opts) {
-    if (!desc || desc.id !== BEACON.id) return null;
-    var t = tileIndex(desc)[BEACON.tx + "," + BEACON.ty];
-    if (!t) return null;
+  // E81 (D266) — every brass lamp streetlamp anchor (one per spot in BEACON.lamps). The
+  // `beaconRadius` option still scales each lamp's pool.
+  function lampsOf(desc, opts) {
+    if (!desc || desc.id !== BEACON.id) return [];
     var r = (opts && typeof opts.beaconRadius === "number" && isFinite(opts.beaconRadius))
       ? opts.beaconRadius : BEACON.radius;
-    if (!(r > 0)) return null;
-    return {
-      x: t.x, y: t.height || 0, z: t.z, radius: r,
-      color: BEACON.color, intensity: BEACON.intensity,
-      period: BEACON.period, amp: BEACON.amp
-    };
+    if (!(r > 0)) return [];
+    var by = tileIndex(desc), out = [];
+    BEACON.lamps.forEach(function (sp) {
+      var t = by[sp.tx + "," + sp.ty];
+      if (!t) return;
+      out.push({
+        tx: sp.tx, ty: sp.ty,
+        x: t.x, y: t.height || 0, z: t.z, radius: r,
+        color: BEACON.color, intensity: BEACON.intensity,
+        period: BEACON.period, amp: BEACON.amp
+      });
+    });
+    return out;
+  }
+  // The first streetlamp (the Town Well) — kept so the E72 batch-1 callers still work.
+  function beaconOf(desc, opts) {
+    var all = lampsOf(desc, opts);
+    return all.length ? all[0] : null;
   }
   function smokeAnchors(desc) {
     if (!desc || desc.id !== BEACON.id) return [];
@@ -504,24 +531,65 @@
     var glow = radialTexture(T, "rgba(255,255,255,1)", "rgba(255,255,255,0.35)", "rgba(255,255,255,0)");
     var puff = radialTexture(T, "rgba(226,224,218,0.9)", "rgba(186,184,178,0.40)", "rgba(150,150,148,0)");
 
-    // 1) the Elcid beacon — one breathing additive ground decal
-    var bc = beaconOf(desc, prm);
-    if (bc && glow) {
-      var bmat = new T.MeshBasicMaterial({
-        map: glow, color: rgb(T, bc.color), transparent: true, opacity: bc.intensity,
+    // 1) E81 (D266) — the brass lamp streetlamps: one breathing additive ground pool under
+    //    every lamp, plus a code-built post (stone foot, brass stem, ember head, halo).
+    //    No new art file and no shadow caster (D220 budget).
+    var lamps = lampsOf(desc, prm);
+    if (lamps.length && glow) {
+      var lC = (Pal && Pal.COLORS) || {};
+      var postMat = Mat.makeToonMaterial({ color: lC.stoneDark || "#3a3f47" });
+      var stemMat = Mat.makeToonMaterial({ color: lC.brass || "#c99a45" });
+      var headMat = Mat.makeToonMaterial({ color: lC.ember || "#f97316" });
+      var haloMat = new T.MeshBasicMaterial({
+        map: glow, color: rgb(T, LANTERN.color), transparent: true, opacity: 0.45,
         blending: T.AdditiveBlending, depthWrite: false
       });
-      var bmesh = new T.Mesh(new T.PlaneGeometry(bc.radius * 2, bc.radius * 2), bmat);
-      bmesh.rotation.x = -Math.PI / 2;
-      bmesh.position.set(bc.x, bc.y + 0.026, bc.z);
-      bmesh.userData.noInk = true;
-      bmesh.renderOrder = 2;
-      bmesh.name = "Beacon";
-      group.add(bmesh);
-      ticks.push(function (t) {
-        bmat.opacity = bc.intensity * breath(t, bc.period, bc.amp);
+      var haloT = 0;
+      lamps.forEach(function (bc, i) {
+        var bmat = new T.MeshBasicMaterial({
+          map: glow, color: rgb(T, bc.color), transparent: true, opacity: bc.intensity,
+          blending: T.AdditiveBlending, depthWrite: false
+        });
+        var bmesh = new T.Mesh(new T.PlaneGeometry(bc.radius * 2, bc.radius * 2), bmat);
+        bmesh.rotation.x = -Math.PI / 2;
+        bmesh.position.set(bc.x, bc.y + 0.026, bc.z);
+        bmesh.userData.noInk = true;
+        bmesh.renderOrder = 2;
+        bmesh.name = "Beacon" + i;
+        group.add(bmesh);
+        // the lamp post (code-built from three boxes + a halo quad)
+        var post = new T.Group();
+        post.name = "Streetlamp" + i;
+        post.position.set(bc.x, bc.y, bc.z);
+        var foot = new T.Mesh(new T.BoxGeometry(0.18, 0.10, 0.18), postMat);
+        foot.position.y = 0.05;
+        var stem = new T.Mesh(new T.BoxGeometry(0.06, 0.78, 0.06), stemMat);
+        stem.position.y = 0.49;
+        var head = new T.Mesh(new T.BoxGeometry(0.16, 0.18, 0.16), headMat);
+        head.position.y = 0.96;
+        [foot, stem, head].forEach(function (m) {
+          m.castShadow = false;
+          m.receiveShadow = false;
+          m.userData.noInk = true;
+          post.add(m);
+        });
+        var halo = new T.Mesh(new T.PlaneGeometry(LANTERN.glow, LANTERN.glow), haloMat);
+        halo.position.y = 0.96;
+        if (camera && BB) BB.faceCamera(halo, camera);
+        halo.userData.noInk = true;
+        post.add(halo);
+        group.add(post);
+        ticks.push(function (t) {
+          var b = breath(t, bc.period, bc.amp);
+          bmat.opacity = bc.intensity * b;
+          bmesh.scale.setScalar(0.94 + 0.06 * b);
+          haloT = b;
+        });
+        counts.beacon++;
       });
-      counts.beacon = 1;
+      if (lamps.length) {
+        ticks.push(function () { haloMat.opacity = 0.42 * haloT; });
+      }
     }
 
     // 2) the chimney smoke — one puff quad per column, camera-facing (the lens
@@ -640,7 +708,7 @@
   RPG.Render3D.WorldMotion = {
     BEACON: BEACON, SMOKE: SMOKE, LANTERN: LANTERN, MOTES: MOTES, BOATS: BOATS,
     breath: breath, sway: sway, bob: bob, smokeOf: smokeOf, hash: hash,
-    beaconOf: beaconOf, smokeAnchors: smokeAnchors, lanternAnchors: lanternAnchors,
+    beaconOf: beaconOf, lampsOf: lampsOf, smokeAnchors: smokeAnchors, lanternAnchors: lanternAnchors,
     moteTiles: moteTiles, motesOf: motesOf, boatsOf: boatsOf,
     // E72 batch 2 (D264 ✅, 2026-12-19) — framing & drift
     RIDGE: RIDGE, CAPS: CAPS, SIGNPOSTS: SIGNPOSTS, ANCHORS: ANCHORS, DRIFT: DRIFT,

@@ -868,6 +868,13 @@
       this.ui.openForgeModal(worldEvent.npcName, worldEvent.greeting);
       return;
     }
+    if (worldEvent.type === "district_enter") {
+      // E81 (D266) — the small, quiet district caption as the leader walks into a new quarter.
+      if (RPG.UI.TransitionUI && RPG.UI.TransitionUI.showDistrict) {
+        RPG.UI.TransitionUI.showDistrict(worldEvent.name);
+      }
+      return;
+    }
     if ((worldEvent.type === "enter_instance" || worldEvent.type === "exit_instance") && this.transitionUI) {
       // E28 (D52): an area change starts the veil (no-op when reduced motion is set).
       this.transitionUI.begin({ name: this.world.currentMap.name, region: this.world.currentMap.region });

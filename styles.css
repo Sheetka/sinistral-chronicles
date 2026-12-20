@@ -2946,6 +2946,40 @@ button.gather-pill:hover {
   background: linear-gradient(90deg, transparent, rgba(200, 168, 96, 0.7), transparent);
 }
 
+/* E81 — the district caption (D266): the area title's fade, but smaller, quieter and
+   without the band or the rules — a whisper of a place name as you walk into a quarter. */
+@keyframes district-title {
+  0% { opacity: 0; transform: translateY(-4px); }
+  14% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+
+.district-title {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  font-family: var(--font-display);
+  font-size: clamp(9px, 1.4vw, 12px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(232, 220, 192, 0.68);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.district-title.hidden {
+  display: none;
+}
+
+.district-title.is-showing {
+  animation: district-title 2100ms ease-out both;
+}
+
 /* Modal open: the backdrop fades in and the window fades + scales (140 ms). */
 .modal-backdrop:not(.hidden) {
   animation: modal-backdrop-in 140ms ease-out both;
@@ -2961,6 +2995,8 @@ button.gather-pill:hover {
   .area-transition.is-fading-in,
   .area-title,
   .area-title.is-showing,
+  .district-title,
+  .district-title.is-showing,
   .modal-backdrop:not(.hidden),
   .modal-backdrop:not(.hidden) > .modal-window {
     animation: none;

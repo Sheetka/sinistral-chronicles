@@ -497,6 +497,41 @@ Display names only — every internal JS id and save key stays exactly as it is 
 
 - **Note:** **Purified Ash** is still only a §6.2 planned item (not in `src/data/items.js`) — its recipe, gold price and Field-Kit slot belong to E38 / E58 (`F-07`).
 
+### 5.13 Elcid — the expanded village anchor map (E81, 2026-12-20 redesign sheet · D266–D275)
+
+**Sheet (user, 2026-12-20):** `assets/Sinistral Chronicles — Visual Concepts & Style Sheets/Elcid_Village_Expanded_TopDown_Grid.jpg` — "Elcid Village (Expanded Region)". The label axes run **64 columns × 60 rows** (the footer's "Area: Elcid Valley Crossroads · Grid Resolution: 64 x 40" — 64 × 40 is the tile pixel shape, not the grid). *Elcid* stays the name everywhere (§3.2); the districts are new names the assistant picked (D266). The town is authored from clean rectangles in `src/data/worldMaps.js` (`buildElcidTown` → `finishElcidTown` → `elcidTownRecord`), **no new glyph**, tileSize 40, `instance_elcid` replaced in place (D271).
+
+**Anchor table** (0-based tiles — cols 0–63 west → east, rows 0–59 north → south):
+
+| Sheet landmark | Tile rect | District | In the game |
+|---|---|---|---|
+| Elcid Foundry Annex (sheet "Master Thoal" → **Master Tubal**, D269) | cols 2–16, rows 4–30; hall 3–9 × 6–14; pier (17–18, 12–13) | **Foundry Ward** | `npc_smith` (2, 18) |
+| Lantern Wardens Watchpost | cols 22–33, rows 2–13; building 24–28 × 4–6 | **Watch Row** | `npc_virgil` (26, 8) — D267 |
+| North Gate (To Phenomenon Gate) | gatehouse 29–33 × 2–3; doorway (30–32, 4) | Watch Row | doorway → overworld north door (13, 8) · arrival (31, 5) |
+| Sera's Scalehouse & Market | cols 22–29, rows 17–25; building 23–28 × 17–20 | **Scale Row** | `npc_merchant` (Sera) at (26, 22) |
+| The Walled Lamp Inn | cols 33–40, rows 17–25; building 34–39 × 17–21 | **Lamp Row** | `npc_innkeeper` (36, 23); wake-up tile (36, 22) |
+| Central Market & Town Well | cols 21–39, rows 27–35; the well (35, 31) | **The Wellmarket** | map fixture `well` |
+| Covenant Chapel (sheet "Chater Cassia" → **Sister Cassia**, D269) | precinct 42–55 × 4–22; chapel 47–52 × 9–16 | **Chapel Close** | `npc_cassia` (49, 18) |
+| Whispering Woods Gate | gatehouse 57–59 × 27–28; doorway (58–59, 29–31) | — | doorway → woods west door (0, 9–10) · arrival (1, 9) |
+| Apothecary & Gardens — Selina | cols 44–58, rows 31–46; house 53–57 × 37–41 | **Physic Gardens** | `npc_selina` (55, 43); `npc_paracels` (52, 42) — the cellar |
+| Canal Docks & Watermill | cols 34–43, rows 36–49; mill 35–37 × 36–38; pier (39–40, 40–42) | **The Millrace** | fishing spots (37, 40) · (43, 45) |
+| South Gate (To Grishard & Misty Pier) | gatehouse 29–33 × 55–56; doorway (30–32, 54) | — | doorway → overworld (13, 10) · arrival (31, 53) = the town spawn |
+| River · canal · outlet | river 17–20 × 0–41 · canal 10–40 × 40–42 · outlet 41–43 × 43–59 · avenue bridge (30–32, 40–42) | — | water + `=` bridges; fishing spots (10, 41) · (19, 12) |
+| The Crofts | cols 0–20, rows 43–59 (+ the in-wall field 22–28 × 45–54) | **The Crofts** | oaks (5, 44) · (15, 45) |
+
+Other anchors: 8 oaks on the woods edge (62, 5 / 12 / 30 / 40 / 50 and (61, 20)); the South Gate foreground arch fixture `arch` (30, 56.45); the east-west road rows 29–31 from the river bridge to the woods gate.
+
+**Districts (D266):** Foundry Ward · Watch Row · Scale Row · Lamp Row · The Wellmarket · Chapel Close · Physic Gardens · The Millrace · The Crofts — the rects never overlap; `worldEngine._districtAt` answers `{ type: "district_enter", districtId, name }` once per entry (deferred on a tap-to-interact step) and `TransitionUI.showDistrict` paints `#district-title` — the area title's fade, smaller and quieter (`clamp(9px, 1.4vw, 12px)`, 0.22em, 68 % opacity, 2100 ms; reduced-motion instant).
+
+**The one doorway rule (D272):** every authored doorway is a portal record written on BOTH sides — `{ id, nodeId, tx, ty, w, h, targetInstanceId | targetRef.mapId, targetRef: { mapId, nodeId }, arriveAt: { tx, ty }, label, typeLabel }`. `worldEngine._usePortal` loads the target map and lands the party on `arriveAt` (one tile inside the paired door): the town's **South Gate** ↔ the overworld V door (13–14, 9), **North Gate** ↔ the overworld's silent **north door** (13, 8) (no tileChar — no second gate sprite / name plate / light), **Whispering Woods Gate** ↔ the woods' new **west door** (0, 9–10) — a direct town ↔ woods link. The legacy `E` glyph still exits an instance with no portal record (the tower; generated floors keep `run_stairs`).
+
+**Beacon → brass lamp streetlamps (D268):** `WorldMotion.BEACON.lamps` lists 10 tiles (Town Well, the market corners, the avenue, the chapel path, the east-west road), `lampsOf(desc)` returns one anchor per lamp, each tile gets a breathing ground pool (r 1.7 u) + a code-built post (stone foot, brass stem, ember head, halo); `beaconOf` returns the first lamp. `BOATS.spots` moved onto the canal; the Walled Lamp Inn stays the chimney-smoke building.
+
+**Look & reference (D273 · D274):** `Elcid_Village_3D_Street_Scene_Concept.jpg` is the village night look — later the nights go darker and more uncomfortable (an E80 / E34 look target). `Phenomenon_Gate_Approach_Grimdark_Exploration_Mockup.jpg` is reference art only.
+
+**Monster / boss inbox (D275):** `ASSET_BIBLE.md` §14.16 — 3 new planned faction species and 5 canon planned bosses (also §6.3 below).
+
+
 ---
 
 ## 6. Economy, Gear, Materials & Monster Roster
@@ -532,6 +567,8 @@ Display names only — every internal JS id and save key stays exactly as it is 
 - *Quarry / Catacombs:* **Crystal Crawler** (Vein Mimic), **Unlit Sentinel** (Lantern Shade), **Cinder Gargoyle** (catchable)
 - *Ashbound Foundry:* **Foundry Strider** (Brass Automaton), **Ashbound Fusilier**, **Slag Behemoth**
 - *Sheol / Bosses:* **Pale Boatman** (Ferryman mini-boss), **Ashbound Cerberus** (rare catchable), **Seraph of Ash** (elite/boss)
+- **Faction species (2026-12-20 inbox, D275 · `ASSET_BIBLE.md` §14.16):** **Foundry Riveted Brute** (*Ashbound Foundry* — riveted brass boiler-armour, furnace chimney, hook + sledge; suggested `fire` / `ballistic`; kept beside the Slag Behemoth) · **Choir Gilded Zealot** (*Covenant Choir* — gilded lantern-cage helm, purple-gold tabard, spear; suggested `holy` / `physical`) · **Canopy Spore Abomination** (*Verdant Canopy* / blight — bloated spore hulk, chartreuse pustules, roots; suggested `blight` / `earth`). The **Severed Husk** adopts the standing flayed-husk look (no longer a mire-slime, D275).
+- **Canon planned bosses (concepts, 2026-12-20 inbox, D275):** **The Splint-Mother** (Whispering Woods — a stitched corpse-giant, spiked crown, splint rack) · **Surveyor-Rig Zero — "The Uncounted"** (an Ashbound Foundry boss anomaly — a brass boiler-automaton with a balance scale: one pan of glowing ore, one of hands) · **Cantor of the Redacted Verse** (Covenant Choir — the Gilded Zealot's boss: gilded cage-helm, chain-censer, fork-blade) · **The Dredge-Bell Sovereign** (Southern Coast / Misty Pier — "The Pier-Tide" to fishers, "Bleed-Hulk" to the Wardens: a drowned diving-bell horror with a gaff hook) · **The First Watchman** (corrupted former Lantern Warden — "The Frayed Zero": a sheared-apart torso in teal mist, an oil-beacon flail).
 
 - **Floor pools & mutators (`F-09` · `E58`):** `caveTables.js:42-53` repeats `frost_cavern` on floors 4–9. Split floors 4–9 into distinct circle-specific encounter pools and add floor mutators as the 12 planned monsters arrive.
 - **Catch scaling & stable training (`F-12` · `E58`):** `monsters.js:26,38` holds `catchStartLevel: 1` and `companionExp.stableRate: 0.0`, so a caught beast never catches up to Wayay. Scale the caught level to `max(1, enemy.level − 1)` and grant passive `stableRate: 0.25` (or unlock stable training through Yael's Verdant Canopy perks).

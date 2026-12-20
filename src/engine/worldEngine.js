@@ -73,6 +73,9 @@
 
     // Dialogue & toast state
     this.activeDialog = null; // { speaker, text, timer }
+    // E81 — the district the leader is standing in (null = none). Transient: reset on
+    // every area change and never serialized.
+    this._districtId = null;
     // E26 (D62): which vendors have already greeted the party this visit — transient,
     // reset on every instance / overworld enter and never serialized.
     this.vendorGreeted = {};
@@ -284,6 +287,7 @@
     this.areaType = "overworld";
     this.currentInstanceId = null;
     this.currentMap = RPG.Data.OVERWORLD_MAP;
+    this._districtId = null;
     // E36 (D151): the visited-areas counter for the Alefia Explorer trophy.
     if (RPG.Engine.Achievements) RPG.Engine.Achievements.markArea(this.partyState, "overworld:");
     this.npcs = [];
@@ -313,13 +317,16 @@
     return true;
   };
 
-  TileWorldEngine.prototype.enterInstance = function (instanceId) {
+  // E81 — `arriveAt` (optional { tx, ty }) lands the party on the paired doorway's
+  // inside tile; a missing / malformed arrival falls back to the map's own spawn.
+  TileWorldEngine.prototype.enterInstance = function (instanceId, arriveAt) {
     var inst = this._resolveMap(instanceId);
     if (!inst) return false;
 
     this.areaType = "instance";
     this.currentInstanceId = instanceId;
     this.currentMap = inst;
+    this._districtId = null;
     // E36 (D151): the visited-areas counter for the Alefia Explorer trophy. A generated floor
     // (E4) is not an authored area — it never counts toward "visit every area of Alefia".
     if (RPG.Engine.Achievements && !inst.generated) RPG.Engine.Achievements.markArea(this.partyState, "instance:" + instanceId);
@@ -386,10 +393,52 @@
     });
     this.firedTraps = {};
 
-    this._initPartyChain(inst.spawn.tx, inst.spawn.ty, "up");
+    var arrival = (arriveAt && typeof arriveAt.tx === "number" && typeof arriveAt.ty === "number")
+      ? arriveAt : inst.spawn;
+    this._initPartyChain(arrival.tx, arrival.ty, "up");
     this._armTransitionLock();
     this._addLog("Entered " + inst.name + " (" + inst.typeLabel + ").", "round");
     return true;
+  };
+
+  // =========================================================================
+  // E81 — THE ONE DOORWAY RULE (2026-12-20).
+  // Every authored doorway is a portal record on BOTH sides of the crossing:
+  //   { id, nodeId, tx, ty, w, h, targetInstanceId | targetRef.mapId,
+  //     targetRef: { mapId, nodeId }, arriveAt: { tx, ty }, label, typeLabel }
+  // The overworld portals keep `targetInstanceId` (E1–E74) and an instance's doors
+  // name their target through `targetRef.mapId`. Stepping on the doorway loads the
+  // target map and places the party on `arriveAt` — the tile one step inside the
+  // paired door on the other side.
+  //   - an `overworld_main` target (or no target at all) steps out to the overworld;
+  //   - any other map id resolves through _resolveMap() (authored or generated).
+  // The legacy `E` glyph still exits an instance that carries no portal record (the
+  // tower, the generated floors: `E` = run_stairs is handled before this).
+  // =========================================================================
+  TileWorldEngine.prototype._usePortal = function (prt) {
+    if (!prt) return null;
+    var ref = prt.targetRef || {};
+    var targetMap = prt.targetInstanceId || ref.mapId || null;
+    var arrive = (prt.arriveAt && typeof prt.arriveAt.tx === "number" && typeof prt.arriveAt.ty === "number")
+      ? prt.arriveAt : null;
+    var overId = (RPG.Data.OVERWORLD_MAP && RPG.Data.OVERWORLD_MAP.id) || "overworld_main";
+    if (!targetMap || targetMap === overId) {
+      this.enterOverworld(arrive || this.overworldReturnPos);
+      return { type: "exit_instance", portalId: prt.id || prt.nodeId || null, targetMap: overId };
+    }
+    if (!this._resolveMap(targetMap)) return null;
+    this.enterInstance(targetMap, arrive);
+    return { type: "enter_instance", instanceId: targetMap, portalId: prt.id || prt.nodeId || null };
+  };
+
+  // E81 — the district under a tile (null when the map has none there).
+  TileWorldEngine.prototype._districtAt = function (tx, ty) {
+    var list = (this.currentMap && this.currentMap.districts) || [];
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      if (tx >= d.tx && tx < d.tx + d.w && ty >= d.ty && ty < d.ty + d.h) return d;
+    }
+    return null;
   };
 
   TileWorldEngine.prototype.markMonsterDefeated = function (monsterId) {
@@ -510,9 +559,10 @@
   TileWorldEngine.prototype.recoverAtVillageInn = function () {
     RPG.Engine.Party.restParty(this.partyState);
     this.enterInstance("instance_elcid");
-    this._initPartyChain(10, 4, "down");
+    // E81 — the Walled Lamp Inn door stands at (36, 21); wake on the cobbles outside it.
+    this._initPartyChain(36, 22, "down");
     this._addLog("Awoke safely at Elcid Village Inn with full HP & MP.", "heal");
-    this.pushToast(10, 4, "HP & MP RESTORED!", "#4ade80");
+    this.pushToast(36, 22, "HP & MP RESTORED!", "#4ade80");
   };
 
   TileWorldEngine.prototype.clearDialog = function () {
@@ -1041,15 +1091,17 @@
     // a no-op in headless tests where no AudioContext exists).
     if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("step");
 
+    // E81 — THE ONE DOORWAY RULE: an authored portal record answers on any map (the
+    // overworld's gates + the town's three gates + the woods' west door). The rift gate
+    // still never teleports — sealed / open event only (E3 layer B, D16).
+    var door = this._findPortalAt(leader.tx, leader.ty);
+    if (door) {
+      if (door.kind === "rift") return this._onRiftTile(door);
+      var doorEvent = this._usePortal(door);
+      if (doorEvent) return doorEvent;
+    }
+
     if (this.areaType === "overworld") {
-      // Check multi-tile Instance Portals (e.g., 2-tile Elcid Village)
-      var prt = this._findPortalAt(leader.tx, leader.ty);
-      if (prt) {
-        // E3 layer B (D16): the north rift gate never teleports — sealed / open event only.
-        if (prt.kind === "rift") return this._onRiftTile(prt);
-        this.enterInstance(prt.targetInstanceId);
-        return { type: "enter_instance", instanceId: prt.targetInstanceId };
-      }
       this._riftTileKey = ""; // stepped off the gate -> the next visit answers again
 
 
@@ -1096,6 +1148,15 @@
         this.autoPath = [];
         this.autoPathTiles = [];
         return trapEvent;
+      }
+
+      // E81 — the quiet district label: answer once when the leader walks into a new one.
+      // Deferred while a tap-to-interact completes on this very step (the interact must land).
+      var dist = this._districtAt(leader.tx, leader.ty);
+      var distId = dist ? dist.id : null;
+      if (distId !== this._districtId && !(this.pendingInteract && this.autoPath.length === 0)) {
+        this._districtId = distId;
+        if (dist) return { type: "district_enter", districtId: dist.id, name: dist.name };
       }
     }
 

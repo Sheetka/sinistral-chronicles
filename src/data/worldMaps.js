@@ -91,22 +91,48 @@
     ],
     portals: [
       {
+        // E81 — the village's SOUTH door (the gate sprite). It lands the party at the
+        // town spawn; the town's South Gate doorway leads back out to (13, 10).
+        id: "vestibule_elcid_south",
+        nodeId: "vestibule_elcid_south",
         tx: 13,
         ty: 9,
         w: 2,
         h: 1,
         tileChar: "V",
         targetInstanceId: "instance_elcid",
+        targetRef: { mapId: "instance_elcid", nodeId: "elcid_south_gate" },
+        arriveAt: { tx: 31, ty: 53 },
         label: "Elcid Village",
         typeLabel: "Village Instance"
       },
       {
+        // E81 — the village's NORTH door: the road tile one step south of the road's head
+        // at the Phenomenon Gate. Deliberately silent (no tileChar): no second gate sprite,
+        // no name plate, no light — the V gate below still reads as "Elcid Village".
+        id: "vestibule_elcid_north",
+        nodeId: "vestibule_elcid_north",
+        tx: 13,
+        ty: 8,
+        w: 1,
+        h: 1,
+        targetInstanceId: "instance_elcid",
+        targetRef: { mapId: "instance_elcid", nodeId: "elcid_north_gate" },
+        arriveAt: { tx: 31, ty: 5 },
+        label: "Elcid North Gate",
+        typeLabel: "Village Instance"
+      },
+      {
+        id: "vestibule_woods",
+        nodeId: "vestibule_woods",
         tx: 22,
         ty: 5,
         w: 2,
         h: 1,
         tileChar: "G",
         targetInstanceId: "instance_woods",
+        targetRef: { mapId: "instance_woods", nodeId: "woods_south_door" },
+        arriveAt: { tx: 10, ty: 10 },
         label: "Whispering Woods",
         typeLabel: "Overworld Instance"
       },
@@ -157,43 +183,175 @@
     objects: []
   };
 
-  RPG.Data.INSTANCES = {
-    instance_elcid: {
-      id: "instance_elcid",
-      name: "Elcid Village",
-      kind: "village",
-      typeLabel: "Village Instance",
-      theme: "village",
-      lore: "elcid_village",
-      tileSize: 40,
-      cols: 20,
-      rows: 12,
-      spawn: { tx: 10, ty: 10 },
-      returnOverworldPos: { tx: 13, ty: 8 },
-      grid: [
-        "###~~~~#HHHHHH######",
-        "###~~~~#HHHHHH#..O.#",
-        "#...F~~#HH,HHH#....#",
-        "#..~~~~#,,,,,,#..ff#",
-        "#..~~~~#,,,,,,#....#",
-        "#,,,,,====,,,,,,...#",
-        "#,,,,,====,,,,,,...#",
-        "#..~~~~#,,,,,,,,...#",
-        "#..~~~~##,,,,####..#",
-        "#...F~~#,,,,,,#....#",
-        "#..~~~~#.,,,,,,....#",
-        "########..EE..######"
+  // =========================================================================
+  // E81 "Elcid — The Crossroads" (2026-12-20 redesign sheet — the 64 x 60 town).
+  //
+  // The expanded village is built from clean rectangles: the layout follows the
+  // 64 x 60 sheet (cols 0-63 west -> east, rows 0-59 north -> south), small decor
+  // stays approximate. NO new tile glyph — the existing instance contract only:
+  //   '.'  grass / open ground        ','  cobblestone lane + plaza
+  //   '~'  river / canal              '='  bridge / dock pier
+  //   '#'  town wall (stone)          'H'  building footprint (blocks walking)
+  //   'f'  garden / croft rows        'O'  oak tree (Woodcutting node)
+  //   'F'  fishing spot (in water)    'E'  not used — the three gates are doorway portals
+  //
+  // The districts are the quiet on-screen label when the leader walks in; the
+  // three gates are doorway records paired with the overworld's south / north
+  // village doors and the Whispering Woods' west door (one doorway rule, E81).
+  // =========================================================================
+  function buildElcidTown() {
+    var COLS = 64, ROWS = 60;
+    var cells = [];
+    for (var y0 = 0; y0 < ROWS; y0++) {
+      var line = [];
+      for (var x0 = 0; x0 < COLS; x0++) line.push(".");
+      cells.push(line);
+    }
+    function fill(x0, y0, w, h, ch) {
+      for (var yy = y0; yy < y0 + h; yy++) {
+        for (var xx = x0; xx < x0 + w; xx++) {
+          if (yy < 0 || yy >= ROWS || xx < 0 || xx >= COLS) continue;
+          cells[yy][xx] = ch;
+        }
+      }
+    }
+    function outline(x0, y0, w, h, ch) {
+      fill(x0, y0, w, 1, ch);
+      fill(x0, y0 + h - 1, w, 1, ch);
+      fill(x0, y0, 1, h, ch);
+      fill(x0 + w - 1, y0, 1, h, ch);
+    }
+
+    // --- water: the north river, the canal (west -> east), the south outlet ---
+    fill(17, 0, 4, 42, "~");        // north river: cols 17-20, rows 0-41
+    fill(10, 40, 31, 3, "~");       // canal + west basin: cols 10-40, rows 40-42
+    fill(41, 43, 3, 17, "~");       // outlet: cols 41-43, rows 43-59 (out through the south wall)
+
+    // --- bridges + dock piers ---
+    fill(17, 29, 4, 3, "=");        // the river bridge on the east-west road
+    fill(17, 12, 2, 2, "=");        // the Foundry Annex pier
+    fill(39, 40, 2, 3, "=");        // the Canal Docks pier
+
+    // --- cobbled lanes: the main avenue, the market plaza, the east-west road ---
+    fill(30, 4, 3, 51, ",");        // N-S avenue: cols 30-32, rows 4-54
+    fill(21, 27, 19, 9, ",");       // Central Market plaza: cols 21-39, rows 27-35
+    fill(40, 29, 20, 3, ",");       // E-W road (east of the plaza): cols 40-59, rows 29-31
+    fill(3, 5, 14, 26, ",");        // Foundry Ward yard: cols 3-16, rows 5-30
+    fill(22, 7, 8, 6, ",");         // Watchpost yard: cols 22-29, rows 7-12
+    fill(22, 21, 8, 5, ",");        // Scalehouse market yard: cols 22-29, rows 21-25
+    fill(33, 22, 8, 4, ",");        // Walled Lamp Inn front: cols 33-40, rows 22-25
+    fill(48, 17, 2, 5, ",");        // Chapel Close inner walk: cols 48-49, rows 17-21
+    fill(48, 23, 2, 6, ",");        // chapel gate path: cols 48-49, rows 23-28
+    fill(34, 37, 11, 3, ",");       // Canal Docks walk: cols 34-44, rows 37-39
+    fill(30, 40, 3, 3, "=");        // the avenue's bridge over the canal (cols 30-32, rows 40-42)
+
+    return finishElcidTown(cells, fill, outline);
+  }
+
+  function finishElcidTown(cells, fill, outline) {
+    var COLS = 64, ROWS = 60;
+
+    // --- the town walls (gaps = the three gates + the canal outlet) ---
+    fill(21, 2, 8, 1, "#");         // north wall: cols 21-28
+    fill(34, 2, 30, 1, "#");        // north wall: cols 34-63
+    fill(60, 2, 1, 27, "#");        // east wall: rows 2-28
+    fill(60, 32, 1, 26, "#");       // east wall: rows 32-57
+    fill(21, 57, 20, 1, "#");       // south wall: cols 21-40
+    fill(44, 57, 20, 1, "#");       // south wall: cols 44-63
+    outline(42, 4, 14, 19, "#");    // Covenant Chapel precinct: cols 42-55, rows 4-22
+    fill(48, 22, 2, 1, ",");        // the precinct's south gate
+
+    // --- gardens, crofts, trees ---
+    fill(44, 33, 7, 12, "f");       // Physic Gardens rows: cols 44-50, rows 33-44
+    fill(2, 46, 7, 7, "f");         // The Crofts: west field, cols 2-8, rows 46-52
+    fill(11, 48, 8, 8, "f");        // The Crofts: south field, cols 11-18, rows 48-55
+    fill(22, 45, 7, 10, "f");       // the croft field inside the south wall
+    [[62, 5], [62, 12], [61, 20], [62, 30], [62, 40], [62, 50], [5, 44], [15, 45]].forEach(function (p) {
+      cells[p[1]][p[0]] = "O";      // 8 oak trees: 6 on the woods edge + 2 in the crofts
+    });
+
+    // --- fishing spots (in the water) ---
+    [[19, 12], [10, 41], [37, 40], [43, 45]].forEach(function (p) {
+      cells[p[1]][p[0]] = "F";      // river dock · west canal · mill race · canal outlet
+    });
+
+    // --- the ten landmark buildings (footprints are `H` — they block walking) ---
+    var buildings = [
+      // the inn is FIRST: the chimney smoke + door pools read the first building prop
+      { tx: 34, ty: 17, w: 6, h: 5, doorTx: 36, doorTy: 21, sign: "Walled Lamp Inn" },
+      { tx: 23, ty: 17, w: 6, h: 4, doorTx: 25, doorTy: 20, sign: "Scalehouse" },
+      { tx: 47, ty: 9, w: 6, h: 8, doorTx: 49, doorTy: 16, sign: "Covenant Chapel", height: 2.4, color: "stone", roof: "slate" },
+      { tx: 3, ty: 6, w: 7, h: 9, doorTx: 6, doorTy: 14, sign: "Foundry Annex", height: 1.9, color: "stoneDark", roof: "slate" },
+      { tx: 53, ty: 37, w: 5, h: 5, doorTx: 55, doorTy: 41, sign: "Apothecary" },
+      { tx: 35, ty: 36, w: 3, h: 3, doorTx: 36, doorTy: 38, sign: "Watermill" },
+      { tx: 24, ty: 4, w: 5, h: 3, doorTx: 26, doorTy: 6, sign: "Watchpost", height: 1.9, color: "stone", roof: "slate" },
+      { tx: 29, ty: 2, w: 5, h: 2, doorTx: 31, doorTy: 3, sign: "North Gate", height: 2.2, color: "stone", roof: "slate" },
+      { tx: 29, ty: 55, w: 5, h: 2, doorTx: 31, doorTy: 56, sign: "South Gate", height: 2.2, color: "stone", roof: "slate" },
+      { tx: 57, ty: 27, w: 3, h: 2, doorTx: 58, doorTy: 28, sign: "Whispering Woods Gate", height: 2.2, color: "stone", roof: "slate" }
+    ];
+    buildings.forEach(function (b) { fill(b.tx, b.ty, b.w, b.h, "H"); });
+
+    return elcidTownRecord(cells, buildings, COLS, ROWS);
+  }
+
+  // The town's record: districts, doorway records, the eight townsfolk, the 2D fixtures.
+  function elcidTownRecord(cells, buildings, COLS, ROWS) {
+    return {
+      cols: COLS,
+      rows: ROWS,
+      grid: cells.map(function (row) { return row.join(""); }),
+      // E81 — the quiet district labels (first match wins; the rects never overlap)
+      districts: [
+        { id: "foundry", name: "Foundry Ward", tx: 2, ty: 4, w: 15, h: 27 },
+        { id: "watch", name: "Watch Row", tx: 22, ty: 2, w: 12, h: 12 },
+        { id: "scale", name: "Scale Row", tx: 22, ty: 17, w: 8, h: 9 },
+        { id: "lamp", name: "Lamp Row", tx: 33, ty: 17, w: 8, h: 9 },
+        { id: "wellmarket", name: "The Wellmarket", tx: 21, ty: 26, w: 19, h: 10 },
+        { id: "chapel", name: "Chapel Close", tx: 42, ty: 4, w: 14, h: 19 },
+        { id: "gardens", name: "Physic Gardens", tx: 44, ty: 31, w: 15, h: 16 },
+        { id: "millrace", name: "The Millrace", tx: 34, ty: 37, w: 10, h: 13 },
+        { id: "crofts", name: "The Crofts", tx: 0, ty: 43, w: 21, h: 17 }
       ],
-      buildings: [
-        { tx: 8, ty: 0, w: 6, h: 3, doorTx: 10, doorTy: 2, sign: "Shop" }
+      buildings: buildings,
+      well: { tx: 35, ty: 31 },      // the Town Well (2D fixture)
+      arch: { tx: 30, ty: 56.45 },   // the South Gate foreground arch (2D fixture)
+      // E81 — the three gates: doorway records paired on BOTH sides
+      portals: [
+        {
+          id: "elcid_south_gate",
+          nodeId: "elcid_south_gate",
+          tx: 30, ty: 54, w: 3, h: 1,
+          targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_south" },
+          arriveAt: { tx: 13, ty: 10 },
+          label: "South Gate",
+          typeLabel: "To Grishard & Misty Pier"
+        },
+        {
+          id: "elcid_north_gate",
+          nodeId: "elcid_north_gate",
+          tx: 30, ty: 4, w: 3, h: 1,
+          targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_north" },
+          arriveAt: { tx: 13, ty: 7 },
+          label: "North Gate",
+          typeLabel: "To the Phenomenon Gate"
+        },
+        {
+          id: "elcid_woods_gate",
+          nodeId: "elcid_woods_gate",
+          tx: 58, ty: 29, w: 2, h: 3,
+          targetRef: { mapId: "instance_woods", nodeId: "woods_west_gate" },
+          arriveAt: { tx: 1, ty: 9 },
+          label: "Whispering Woods Gate",
+          typeLabel: "Whispering Woods"
+        }
       ],
       npcs: [
         {
+          // E81 — Selina stays FIRST (world.npcs[0]): she keeps the Apothecary & Gardens.
           id: "npc_selina",
           name: "Selina",
-          tx: 14,
-          ty: 5,
-          facing: "down",
+          tx: 55, ty: 43,
+          facing: "left",
           palette: { hair: "#8b6d4b", cloak: "#3f4d3b", armor: "#78716c", accent: "#c9a25e" },
           kind: "dialog",
           dialogue: "Keep your lanterns lit past the walls. The dead stir in the Dark Woods and along Highland Pass — and they do not care how tired you are."
@@ -201,19 +359,17 @@
         {
           id: "npc_innkeeper",
           name: "Shop & Innkeeper",
-          tx: 10,
-          ty: 3,
+          tx: 36, ty: 23,
           facing: "down",
           palette: { hair: "#6b4c3b", cloak: "#2c3e55", armor: "#94a3b8", accent: "#c9a25e" },
           kind: "inn",
           dialogue: "Warm yourselves, then. Your party's HP and MP have been fully restored. The road will not care how you slept."
         },
         {
-          // E26 (D45/D47) — the one and only vendor: stands beside the Elcid shop door.
+          // E26 (D45/D47) — the one and only vendor: stands outside the Scalehouse.
           id: "npc_merchant",
           name: "Sera of the Scales",
-          tx: 12,
-          ty: 4,
+          tx: 26, ty: 22,
           facing: "down",
           palette: { hair: "#3f3f46", cloak: "#7c2d12", armor: "#a16207", accent: "#fbbf24" },
           kind: "vendor",
@@ -222,29 +378,86 @@
         {
           id: "npc_scout",
           name: "Town Scout",
-          tx: 2,
-          ty: 8,
-          facing: "down",
+          tx: 33, ty: 52,
+          facing: "left",
           palette: { hair: "#475569", cloak: "#3b2c4a", armor: "#78828e", accent: "#b89052" },
           kind: "dialog",
           dialogue: "Stone bridge north — Whispering Woods, or the crypts under Sinistral Peak. Watch the shadows. The ones that move are the honest ones."
         },
         {
-          // E38 (D168) — the forge: Master Tubal works the village hearth east of the market
-          // rows. Tapping him (or pressing E beside him) opens The Forge — Craft & Temper.
+          // E38 (D168) — the forge: Master Tubal works the Foundry Annex yard.
           id: "npc_smith",
           name: "Master Tubal",
-          tx: 16,
-          ty: 5,
-          facing: "left",
+          tx: 2, ty: 18,
+          facing: "right",
           palette: { hair: "#2f2a26", cloak: "#3b2f26", armor: "#57534e", accent: "#f59e0b" },
           kind: "forge",
           dialogue: "Bring me ore and a steady hand. I don't warm a fire for free — and I don't forge anything I'd be ashamed to be buried with."
+        },
+        {
+          // E81 — Virgil the Unlit keeps the in-town Watchpost (D267).
+          id: "npc_virgil",
+          name: "Virgil the Unlit",
+          tx: 26, ty: 8,
+          facing: "down",
+          palette: { hair: "#5b6470", cloak: "#2a3f47", armor: "#535c63", accent: "#f29f3d" },
+          kind: "dialog",
+          dialogue: "The Watchpost keeps the lamp-book for every road out of Elcid. Sign it before you walk north — and never carry an unlit lantern past the walls."
+        },
+        {
+          // E81 — Sister Cassia at the Covenant Chapel (talk-only; Runecrafting later).
+          id: "npc_cassia",
+          name: "Sister Cassia",
+          tx: 49, ty: 18,
+          facing: "down",
+          palette: { hair: "#d8cbb0", cloak: "#4a1f5c", armor: "#c9a24b", accent: "#ffb84d" },
+          kind: "dialog",
+          dialogue: "The Chapel keeps the tuning forks and the ledgers. Some pages are best left closed — the ones you open, you will have to answer for."
+        },
+        {
+          // E81 — Paracels keeps the cellar under Selina's Apothecary (Alchemy later).
+          id: "npc_paracels",
+          name: "Paracels",
+          tx: 52, ty: 42,
+          facing: "right",
+          palette: { hair: "#b0a89c", cloak: "#2b2b2e", armor: "#4a4a4e", accent: "#88b06a" },
+          kind: "dialog",
+          dialogue: "Mind the cellar steps. Selina grows the simples up here; I take them apart down there. Do not ask what the stains are."
         }
-      ],
-      monsters: [],
-      objects: []
-    },
+      ]
+    };
+  }
+
+  RPG.Data.INSTANCES = {
+    // E81 "Elcid — The Crossroads" (the 2026-12-20 redesign, 64 x 60): built by
+    // buildElcidTown() above — the grid, the nine districts, the ten landmark
+    // buildings, the three gates (doorway records) and the eight townsfolk.
+    instance_elcid: (function () {
+      var t = buildElcidTown();
+      return {
+        id: "instance_elcid",
+        name: "Elcid Village",
+        kind: "village",
+        typeLabel: "Village Instance",
+        theme: "village",
+        lore: "elcid_village",
+        town: true,                 // 2D fallback: stone walls + the map's own well / arch
+        tileSize: 40,
+        cols: t.cols,
+        rows: t.rows,
+        spawn: { tx: 31, ty: 53 },  // just inside the South Gate
+        returnOverworldPos: { tx: 13, ty: 10 },
+        grid: t.grid,
+        districts: t.districts,
+        buildings: t.buildings,
+        portals: t.portals,
+        well: t.well,
+        arch: t.arch,
+        npcs: t.npcs,
+        monsters: [],
+        objects: []
+      };
+    })(),
 
     instance_woods: {
       id: "instance_woods",
@@ -268,11 +481,28 @@
         "#...,,,,~F~~#,,,...#",
         "#..f,,,,~~~~#,,,.O.#",
         "#......,,,,,,......#",
-        "#...f..,,,,,,..f...#",
-        "#.......,,,,.......#",
+        ",...f..,,,,,,..f...#",
+        ",.......,,,,.......#",
         "########.EE.########"
       ],
       buildings: [],
+      // E81 — the west door: a 2-tile lane pair on the wood's west edge, paired with the
+      // town's Whispering Woods Gate (the direct town <-> woods link, D272). The south `E`
+      // pair still exits to the overworld (its returnOverworldPos, 21, 5).
+      portals: [
+        {
+          id: "woods_west_gate",
+          nodeId: "woods_west_gate",
+          tx: 0,
+          ty: 9,
+          w: 1,
+          h: 2,
+          targetRef: { mapId: "instance_elcid", nodeId: "elcid_woods_gate" },
+          arriveAt: { tx: 57, ty: 30 },
+          label: "Elcid Village",
+          typeLabel: "Village Instance"
+        }
+      ],
       npcs: [
         {
           id: "npc_ranger",

@@ -27,6 +27,11 @@
 
   var OVERLAY_ID = "area-transition";   // the black curtain (viewport-fixed)
   var TITLE_ID = "area-title";          // the location title (top of the game view)
+  // E81 — the DISTRICT label: the same fade as the area title, but smaller and quieter,
+  // shown when the leader walks into a new quarter of the town (D266).
+  var DISTRICT_ID = "district-title";
+  var DISTRICT_MS = 2100;
+  var districtTimer = null;
   var CLASS_HIDDEN = "hidden";
   var CLASS_FADE_OUT = "is-fading-out";
   var CLASS_FADE_IN = "is-fading-in";
@@ -182,6 +187,25 @@
     setClass(tEl, CLASS_HIDDEN, true);
   }
 
+  // E81 — the quiet district caption. DOM-optional (headless returns false).
+  function showDistrict(name) {
+    var el = byId(DISTRICT_ID);
+    if (!el || !name || typeof name !== "string") return false;
+    if (prefersReducedMotion()) return false;
+    el.textContent = name;
+    setClass(el, CLASS_SHOWING, false);
+    setClass(el, CLASS_HIDDEN, false);
+    if (typeof el.offsetWidth === "number") { void el.offsetWidth; }   // restart the keyframes
+    setClass(el, CLASS_SHOWING, true);
+    if (districtTimer) { clearTimeout(districtTimer); districtTimer = null; }
+    districtTimer = setTimeout(function () {
+      districtTimer = null;
+      setClass(el, CLASS_SHOWING, false);
+      setClass(el, CLASS_HIDDEN, true);
+    }, DISTRICT_MS);
+    return true;
+  }
+
   function isRunning() { return running; }
   // True only while the black curtain is up (the world loop holds its frame then).
   function isBlocking() { return running && blocksAt(phase); }
@@ -193,6 +217,9 @@
     TIMING: TRANSITION,
     OVERLAY_ID: OVERLAY_ID,
     TITLE_ID: TITLE_ID,
+    DISTRICT_ID: DISTRICT_ID,
+    DISTRICT_MS: DISTRICT_MS,
+    showDistrict: showDistrict,
     totalMs: totalMs,
     phaseAt: phaseAt,
     blocksAt: blocksAt,

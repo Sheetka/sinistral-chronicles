@@ -204,6 +204,7 @@ The 10-element affinity chart (E57).
 | Glyph | Label | Type | Target | Position | Size |
 |---|---|---|---|---|---|
 | V | Elcid Village | Village Instance | instance_elcid | (13,9) | 2×1 |
+| rift | Elcid North Gate | Village Instance | instance_elcid | (13,8) | 1×1 |
 | G | Whispering Woods | Overworld Instance | instance_woods | (22,5) | 2×1 |
 | D | Sinistral Peak | Dungeon Instance | instance_tower | (6,1) | 2×1 |
 | rift | Phenomenon Gate | Rift Gate | generated | (13,6) | 2×1 |
@@ -217,19 +218,19 @@ The 10-element affinity chart (E57).
 
 - **Theme**: village
 
-- **Size**: 20×12 @ 40px
+- **Size**: 64×60 @ 40px
 
-- **Spawn**: (10, 10)
+- **Spawn**: (31, 53)
 
-- **Return**: (13, 8)
+- **Return**: (13, 10)
 
-- **NPCs**: Selina (dialog), Shop & Innkeeper (inn), Sera of the Scales (vendor), Town Scout (dialog), Master Tubal (forge)
+- **NPCs**: Selina (dialog), Shop & Innkeeper (inn), Sera of the Scales (vendor), Town Scout (dialog), Master Tubal (forge), Virgil the Unlit (dialog), Sister Cassia (dialog), Paracels (dialog)
 
 - **Monsters**: 
 
 - **Objects**: 
 
-- **Buildings**: Shop 6×3
+- **Buildings**: Walled Lamp Inn 6×5, Scalehouse 6×4, Covenant Chapel 6×8, Foundry Annex 7×9, Apothecary 5×5, Watermill 3×3, Watchpost 5×3, North Gate 5×2, South Gate 5×2, Whispering Woods Gate 3×2
 
 #### Whispering Woods (instance_woods)
 

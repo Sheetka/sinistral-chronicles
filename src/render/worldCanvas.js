@@ -976,17 +976,21 @@
               self._drawGothicBuilding3D(ctx, bld, ts);
             }
           });
-          var doorWx = (bld.doorTx + 0.5) * ts;
+          var doorTxL = (typeof bld.doorTx === "number") ? bld.doorTx : ((bld.tx | 0) + Math.floor((bld.w || 1) / 2));
+          var doorWx = (doorTxL + 0.5) * ts;
           lights.push({ wx: doorWx - 28, wy: bWy, wz: 18, radius: 110, color: "245, 175, 72", intensity: 0.42 });
           lights.push({ wx: doorWx + 28, wy: bWy, wz: 18, radius: 110, color: "245, 175, 72", intensity: 0.42 });
         })(blds[bIdx]);
       }
 
       // Foreground Gothic Stone Entrance Archway (characters walk BEHIND the arch in true 2.5D depth!)
+      // E81 — an instance may carry its own arch anchor (`m.arch`, the town's South Gate);
+      // the old hard-coded Elcid spot stays the fallback.
       if (m.kind === "village" || m.kind === "dungeon") {
         (function () {
-          var archWx = 10.5 * ts;
-          var archWy = 11.45 * ts;
+          var archAt = m.arch || { tx: 10, ty: 11.45 };
+          var archWx = (archAt.tx + 0.5) * ts;
+          var archWy = archAt.ty * ts;
           drawables.push({
             sortY: archWy + 10,
             layer: 5,
@@ -999,11 +1003,14 @@
         })();
       }
 
-      // Village courtyard mossy well & lantern post for Elcid Village atmosphere
+      // Village courtyard mossy well & lantern post for Elcid Village atmosphere.
+      // E81 — the town carries its own well anchor (`m.well`, the Town Well); the old
+      // hard-coded spot stays the fallback for any other village-kind map.
       if (m.kind === "village") {
         (function () {
-          var wellWx = 14.5 * ts;
-          var wellWy = 7.4 * ts;
+          var wellAt = m.well || { tx: 14, ty: 6.6 };
+          var wellWx = (wellAt.tx + 0.5) * ts;
+          var wellWy = (wellAt.ty + 0.8) * ts;
           drawables.push({
             sortY: wellWy,
             layer: 2,
@@ -1011,7 +1018,7 @@
               self._drawMossyWell(ctx, wellWx, wellWy, ts);
             }
           });
-          lights.push({ wx: 8.5 * ts, wy: 5.2 * ts, wz: 22, radius: 86, color: "245, 172, 72", intensity: 0.32 });
+          lights.push({ wx: (wellAt.tx - 5.5) * ts, wy: (wellAt.ty - 1.4) * ts, wz: 22, radius: 86, color: "245, 172, 72", intensity: 0.32 });
         })();
       }
     }
@@ -1580,6 +1587,38 @@
       return;
     }
 
+    // E81 — the town wall: a carved stone block (the town's `#` is masonry, not a tree)
+    if (m.town) {
+      var wTopL = this.camera.project(tx * ts, ty * ts, 34);
+      var wTopR = this.camera.project((tx + 1) * ts, ty * ts, 34);
+      var wBotL = this.camera.project(tx * ts, (ty + 1) * ts, 34);
+      var wBotR = this.camera.project((tx + 1) * ts, (ty + 1) * ts, 34);
+      var wGrdL = this.camera.project(tx * ts, (ty + 1) * ts, 0);
+      var wGrdR = this.camera.project((tx + 1) * ts, (ty + 1) * ts, 0);
+      ctx.fillStyle = "#3b4452";
+      ctx.beginPath();
+      ctx.moveTo(wBotL.x, wBotL.y);
+      ctx.lineTo(wBotR.x, wBotR.y);
+      ctx.lineTo(wGrdR.x, wGrdR.y);
+      ctx.lineTo(wGrdL.x, wGrdL.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#11151d";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#4b5666";
+      ctx.beginPath();
+      ctx.moveTo(wTopL.x, wTopL.y);
+      ctx.lineTo(wTopR.x, wTopR.y);
+      ctx.lineTo(wBotR.x, wBotR.y);
+      ctx.lineTo(wBotL.x, wBotL.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#6d7a8c";
+      ctx.stroke();
+      return;
+    }
+
     // Village wrought-iron fence / gnarled gothic trees around perimeter
     var base = this.camera.project(wx, wy, 0);
     var sc = base.scale;
@@ -1932,8 +1971,9 @@
     }
     ctx.fillRect(eL.x, midY - 2 * sc, eR.x - eL.x, 4 * sc);
 
-    // Arched gothic Inn door
-    var doorP = this.camera.project((bld.doorTx + 0.5) * ts, y1, 0);
+    // Arched gothic Inn door (E81: a building with no doorTx centres its door)
+    var doorTxAt = (typeof bld.doorTx === "number") ? bld.doorTx : ((bld.tx | 0) + Math.floor((bld.w || 1) / 2));
+    var doorP = this.camera.project((doorTxAt + 0.5) * ts, y1, 0);
     ctx.fillStyle = "#2b1d16";
     ctx.beginPath();
     ctx.moveTo(doorP.x - 13 * sc, doorP.y);
@@ -1993,19 +2033,22 @@
       ctx.stroke();
     }
 
-    // Engraved gothic wooden Inn sign mounted high on the slate roof gable above Innkeeper
+    // Engraved gothic wooden Inn sign mounted high on the slate roof gable above Innkeeper.
+    // E81 — the sign reads the building's own `sign` (capped at 22 characters).
     if (bld.sign) {
+      var signText = String(bld.sign).toUpperCase().slice(0, 22);
       var signX = (eL.x + eR.x) * 0.5;
       var signY = (eL.y + ridgeL.y) * 0.5 - 4 * sc;
+      var signW = Math.max(64, signText.length * 6.6 + 16);
       ctx.fillStyle = "#1a1715";
-      ctx.fillRect(signX - 32 * sc, signY - 8 * sc, 64 * sc, 15 * sc);
+      ctx.fillRect(signX - signW * 0.5 * sc, signY - 8 * sc, signW * sc, 15 * sc);
       ctx.strokeStyle = "#a3834a";
       ctx.lineWidth = 1.2;
-      ctx.strokeRect(signX - 32 * sc, signY - 8 * sc, 64 * sc, 15 * sc);
+      ctx.strokeRect(signX - signW * 0.5 * sc, signY - 8 * sc, signW * sc, 15 * sc);
       ctx.font = "700 " + Math.max(9, Math.round(10 * sc)) + "px Georgia, serif";
       ctx.fillStyle = "#e8dcc4";
       ctx.textAlign = "center";
-      ctx.fillText("INN & SHOP", signX, signY + 3 * sc);
+      ctx.fillText(signText, signX, signY + 3 * sc);
     }
   };
 

@@ -116,7 +116,7 @@ var DRIVER = [
   "      else if (s === \"shop\") u.openShopModal(\"elcid_merchant\", \"\");",
   "      else if (s === \"elcid\" || s === \"elcidmap\") {",
   "        app.world.enterInstance(\"instance_elcid\");",
-  "        app.world._initPartyChain(3, 2, \"right\");   // the shore beside the north fishing spot (4,2)",
+  "        app.world._initPartyChain(31, 30, \"up\");   // E81: the Wellmarket plaza, the Town Well ahead",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
   "        if (s === \"elcidmap\") setTimeout(function () { u.openMapModal(); }, 300);",
   "      }",
