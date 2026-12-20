@@ -193,7 +193,6 @@ changes:
   - "Build v0.7.9-alpha.001 detail"
 -->
 <!DOCTYPE html>
-\n<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -203,8 +202,8 @@ changes:
   :root { --bg:#0d1016; --panel:#141a23; --line:#2a323f; --text:#e7dcc5; --dim:#93a0b4; --brass:#c9a25e; }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 0 32px 64px; background: var(--bg); color: var(--text);
-    font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+    margin: 0 auto; max-width: 1120px; padding: 0 28px 64px; background: var(--bg); color: var(--text);
+    font: 15px/1.6 "Segoe UI", system-ui, sans-serif;
   }
   header.masthead {
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
@@ -245,32 +244,54 @@ changes:
   .fld { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--dim); }
   .fld.grow { flex: 1 1 240px; }
   .fld.grow input { width: 100%; }
+  .fld.chk { flex-direction: row; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; user-select: none; }
+  .fld.chk input { accent-color: var(--brass); margin: 0; }
   label.item.hidden, section.group.hidden { display: none; }
   .warn { color: #f87171; font-size: 12px; }
-  section.group { margin: 0 0 22px; padding: 12px 16px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
-  section.group h2 { margin: 0 0 8px; font: 700 17px/1.3 Georgia, "Times New Roman", serif; display: flex; align-items: baseline; gap: 10px; }
-  section.group h2 .cnt { font: 600 12px/1 "Segoe UI", system-ui, sans-serif; color: var(--dim); }
-  label.item { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; cursor: pointer; border-top: 1px solid rgba(42, 50, 63, 0.55); }
+  section.group { margin: 0 0 18px; padding: 14px 18px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  section.group.collapsed { padding-bottom: 14px; opacity: 0.78; }
+  section.group.collapsed:hover { opacity: 1; }
+  section.group.collapsed label.item { display: none; }
+  section.group h2 { margin: 0 0 10px; font: 700 18px/1.3 Georgia, "Times New Roman", serif; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; cursor: pointer; user-select: none; }
+  section.group.collapsed h2 { margin-bottom: 0; }
+  section.group h2 .chev { font: 600 12px/1 "Segoe UI", system-ui, sans-serif; color: var(--brass); width: 12px; display: inline-block; }
+  section.group h2 .code { font: 700 11px/1 "Segoe UI", system-ui, sans-serif; color: var(--brass); background: rgba(201, 162, 94, 0.12); border: 1px solid rgba(201, 162, 94, 0.45); border-radius: 3px; padding: 3px 7px; letter-spacing: 0.04em; }
+  section.group h2 .ver { font: 600 11px/1 "Segoe UI", system-ui, sans-serif; color: var(--dim); background: #10151d; border: 1px solid var(--line); border-radius: 3px; padding: 2px 6px; }
+  section.group h2 .cnt { font: 600 12px/1 "Segoe UI", system-ui, sans-serif; color: var(--dim); margin-left: auto; }
+  section.group.collapsed h2 .cnt { color: var(--brass); }
+  label.item { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 11px 0; cursor: pointer; border-top: 1px solid rgba(42, 50, 63, 0.55); }
   label.item:first-of-type { border-top: 0; }
   /* the real checkbox stays for the keyboard / screen reader; the tick circle is what you click */
-  label.item input { position: absolute; left: 0; top: 8px; width: 1px; height: 1px; margin: 0; opacity: 0; }
+  label.item input { position: absolute; left: 0; top: 11px; width: 1px; height: 1px; margin: 0; opacity: 0; }
   label.item .tick {
-    flex: none; width: 30px; height: 30px; margin-top: 1px; display: flex; align-items: center; justify-content: center;
+    flex: none; width: 28px; height: 28px; margin-top: 2px; display: flex; align-items: center; justify-content: center;
     border: 2px solid #46536a; border-radius: 50%; background: #0f141c; color: transparent;
-    font: 700 18px/1 "Segoe UI", system-ui, sans-serif; user-select: none;
+    font: 700 16px/1 "Segoe UI", system-ui, sans-serif; user-select: none;
   }
   label.item:hover .tick { border-color: var(--brass); }
   label.item input:checked + .tick { background: var(--brass); border-color: var(--brass); color: #12161d; }
   label.item input:focus-visible + .tick { outline: 2px solid var(--brass); outline-offset: 2px; }
   /* the picture next to the line: a crop of the real screenshot, click it for the full one */
   a.thumb {
-    flex: none; display: block; width: 320px; overflow: hidden; background: #0a0e14;
-    border: 1px solid var(--line); border-radius: 4px; line-height: 0;
+    flex: none; display: block; width: 300px; overflow: hidden; background: #0a0e14;
+    border: 1px solid var(--line); border-radius: 5px; line-height: 0;
   }
   a.thumb:hover { border-color: var(--brass); }
   a.thumb img { display: block; width: 100%; height: auto; }
   a.thumb .crop { display: block; background-repeat: no-repeat; }
-  label.item .txt { flex: 1; min-width: 0; }
+  label.item .txt { flex: 1; min-width: 0; max-width: 68ch; }
+  label.item .item-title { display: block; font-weight: 600; color: var(--text); }
+  label.item.done .item-title { color: var(--dim); }
+  label.item .more-btn {
+    display: inline-block; margin-top: 5px; padding: 2px 8px; font-size: 11px; color: var(--brass);
+    background: #10151d; border: 1px solid var(--line); border-radius: 3px; cursor: pointer;
+  }
+  label.item .more-btn:hover { border-color: var(--brass); }
+  label.item .item-detail {
+    display: none; margin-top: 6px; padding: 7px 10px; font-size: 13px; line-height: 1.5; color: var(--dim);
+    background: #10151d; border-left: 2px solid var(--brass); border-radius: 0 4px 4px 0;
+  }
+  label.item .item-detail.open { display: block; }
   label.item .tag {
     flex: none; color: var(--dim); font-size: 11px; background: #10151d; border: 1px solid var(--line);
     border-radius: 3px; padding: 1px 6px; white-space: nowrap; font-variant-numeric: tabular-nums;
@@ -322,7 +343,8 @@ changes:
       <option value="screen">Screen order</option>
       <option value="az">A–Z</option>
     </select></label>
-    <label class="fld grow"><span>Search</span><input id="f-q" type="search" placeholder="a word, a build name or a line id (e.g. s05)" autocomplete="off" /></label>
+    <label class="fld grow"><span>Search</span><input id="f-q" type="search" placeholder="Search updates (e.g. Bag, Elcid, Volume)..." autocomplete="off" /></label>
+    <label class="fld chk"><input id="f-tech" type="checkbox" /><span>Show technical checks</span></label>
     <button id="f-clear" type="button">Clear filters</button>
   </div>
 </div>
@@ -332,17 +354,7 @@ changes:
   <div class="inner" id="older-body"></div>
 </details>
 <footer>
-  This page is the one F5 record — every build from <b>v0.7.15-alpha.005</b> up to <b id="newest-tag-foot">v0.8.14-alpha.004</b> that is
-  still owed a check, and the older builds folded below. A picture appears only on the line where the change is visible
-  (<code>docs/f5-rules.js</code>): never on code-only / schema / <code>?v=</code> / “everything else unchanged” lines,
-  and never the same thumbnail twice in one build — the first visual line keeps it. The live <code>f5shots/*.png</code>
-  screens are taken by <code>node scripts/f5-shots.js</code> (its <code>--audit</code> mode checks the list against the
-  rules): the overworld, the area title card, the tooltip, a battle, every window; the style-sheet pictures are the
-  <code>timelapse/</code> shots — click a picture for the full-size screenshot. Each new build puts its block at the top of the list, and the
-  newest line it added goes first inside that block. Want one build only? Add <code>?only=v0.8.14-a.004</code> to the
-  address — any part of the build tag, e.g. <code>?only=dev</code> — or use the Build picker; the filters and the order you
-  pick are remembered in this browser (<code>sinistral.f5checklist.view.v1</code>) and your ticks are kept
-  (<code>sinistral.f5checklist.v1</code>). Docs-only page — no server needed, no game code.
+  Playtest checklist through <b id="newest-tag-foot">v0.8.28-alpha.001</b>. Click a circle to check off an item, click any build title to expand or collapse it, and click a screenshot to open it full size.
 </footer>
 <script src="f5-rules.js"></script>
 <script src="f5-latest.js"></script>
@@ -375,30 +387,37 @@ changes:
 
   // The view (filter + order) has its own localStorage key — ticks stay in sinistral.f5checklist.v1.
   var VIEW_KEY = 'sinistral.f5checklist.view.v1';
-  var view = { build: '', screen: '', status: '', sort: 'newest', q: '' };
+  var TOP_TAG = (BUILDS[0] && BUILDS[0].tag) || '';
+  var view = { build: '', screen: '', status: '', sort: 'newest', q: '', tech: false, lastTopTag: TOP_TAG };
   try {
     var sv = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
     if (sv && typeof sv === 'object') {
-      if (typeof sv.build === 'string') view.build = sv.build;
+      var hasNewerBuild = !!(TOP_TAG && sv.lastTopTag && sv.lastTopTag !== TOP_TAG);
+      if (typeof sv.build === 'string' && !hasNewerBuild) view.build = sv.build;
       if (typeof sv.screen === 'string') view.screen = sv.screen;
       if (sv.status === 'todo' || sv.status === 'done') view.status = sv.status;
       if (sv.sort === 'screen' || sv.sort === 'az') view.sort = sv.sort;
       if (typeof sv.q === 'string') view.q = sv.q;
+      if (typeof sv.tech === 'boolean') view.tech = sv.tech;
     }
   } catch (e) { /* a fresh view is fine */ }
   function saveView() {
+    view.lastTopTag = TOP_TAG;
     try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch (e) { /* the view just is not remembered */ }
   }
+  saveView();
 
   // the picture beside a line: "shot" = the whole screenshot, "shot@x,y,w,h" = that crop of it
+  var CACHE_BUST = '?t=' + Date.now();
   function makeThumb(spec) {
     if (!spec) return null;
     var parts = String(spec).split('@');
     var s = SHOTS[parts[0]];
     if (!s) return null;
+    var src = s.src + CACHE_BUST;
     var a = document.createElement('a');
     a.className = 'thumb';
-    a.href = s.src;
+    a.href = src;
     a.target = '_blank';
     a.rel = 'noopener';
     a.title = 'Open the full screenshot';
@@ -411,13 +430,13 @@ changes:
       box.className = 'crop';
       box.style.width = THUMB_W + 'px';
       box.style.height = Math.round(Math.min(c[3] * k, THUMB_MAX_H)) + 'px';
-      box.style.backgroundImage = 'url("' + s.src + '")';
+      box.style.backgroundImage = 'url("' + src + '")';
       box.style.backgroundSize = Math.round(s.w * k) + 'px ' + Math.round(s.h * k) + 'px';
       box.style.backgroundPosition = (-Math.round(c[0] * k)) + 'px ' + (-Math.round(c[1] * k)) + 'px';
       a.appendChild(box);
     } else {
       var img = document.createElement('img');
-      img.src = s.src;
+      img.src = src;
       img.alt = '';
       img.loading = 'lazy';
       a.appendChild(img);
@@ -426,9 +445,25 @@ changes:
   }
 
   // shotOverride: the picture planned by docs/f5-rules.js (null = none); undefined = the raw row[3]
+  // Row format: [id, screen, simpleTitleOrHtml, shotOrNull, optionalDetailsHtml]
   function makeItem(row, shotOverride) {
-    var id = row[0], tag = row[1], html = row[2];
+    var id = row[0], tag = row[1], html = row[2], details = row[4] || '';
     var shot = shotOverride === undefined ? row[3] : shotOverride;
+    var titleHtml = html;
+    if (!details && typeof html === 'string') {
+      var m = /^\s*<b>([^<]+)<\/b>\s*[:—–-]?\s*(.+)$/.exec(html);
+      if (m && m[2].length > 20) {
+        titleHtml = m[1].replace(/[:\s]+$/, '');
+        details = m[2];
+      } else if (html.replace(/<[^>]*>/g, '').length > 120) {
+        var plainFull = html.replace(/<[^>]*>/g, '');
+        var cut = plainFull.indexOf(':');
+        if (cut > 8 && cut < 70) {
+          titleHtml = plainFull.slice(0, cut);
+          details = html;
+        }
+      }
+    }
     var label = document.createElement('label');
     label.className = 'item';
     var box = document.createElement('input');
@@ -439,8 +474,34 @@ changes:
     tick.textContent = '✓';
     var txt = document.createElement('span');
     txt.className = 'txt';
-    txt.innerHTML = html;
-    var plain = txt.textContent || '';
+    var titleEl = document.createElement('span');
+    titleEl.className = 'item-title';
+    titleEl.innerHTML = titleHtml;
+    txt.appendChild(titleEl);
+    var detailPlain = '';
+    if (details) {
+      var moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'more-btn';
+      moreBtn.textContent = 'Details ▾';
+      var detailEl = document.createElement('div');
+      detailEl.className = 'item-detail';
+      detailEl.innerHTML = details;
+      detailPlain = detailEl.textContent || '';
+      moreBtn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var open = detailEl.classList.toggle('open');
+        moreBtn.textContent = open ? 'Hide details ▴' : 'Details ▾';
+      });
+      detailEl.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      });
+      txt.appendChild(moreBtn);
+      txt.appendChild(detailEl);
+    }
+    var plain = ((titleEl.textContent || '') + ' ' + detailPlain).trim();
     // a link inside the row opens the sheet — it must not also tick the box
     txt.addEventListener('click', function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
@@ -462,7 +523,8 @@ changes:
       if (box.checked) store[id] = 1; else delete store[id];
       paint(); save(); applyView();
     });
-    return { box: box, el: label, id: id, screen: tag, plain: plain };
+    var isTech = !!(RULES && RULES.isNonVisual && RULES.isNonVisual(html));
+    return { box: box, el: label, id: id, screen: tag, plain: plain, isTech: isTech };
   }
 
   // ?only=<build> — show just that build (any part of the tag, e.g. ?only=v0.8.14-a.003 or ?only=dev); empty = all.
@@ -489,14 +551,39 @@ changes:
     var sec = document.createElement('section');
     sec.className = 'group';
     var h = document.createElement('h2');
-    h.textContent = b.name ? (b.tag + ' · ' + b.name) : b.tag;
+    var chev = document.createElement('span');
+    chev.className = 'chev';
+    chev.textContent = '▾';
+    h.appendChild(chev);
+    if (b.code) {
+      var codeEl = document.createElement('span');
+      codeEl.className = 'code';
+      codeEl.textContent = b.code;
+      h.appendChild(codeEl);
+    }
+    var titleSpan = document.createElement('span');
+    titleSpan.textContent = b.name || b.tag;
+    h.appendChild(titleSpan);
+    if (b.name) {
+      var ver = document.createElement('span');
+      ver.className = 'ver';
+      ver.textContent = b.tag.replace(/-alpha\.001$/, '');
+      ver.title = b.tag;
+      h.appendChild(ver);
+    }
     var cnt = document.createElement('span');
     cnt.className = 'cnt';
     h.appendChild(cnt);
+    h.addEventListener('click', function () {
+      b._manualState = sec.classList.contains('collapsed') ? 'open' : 'closed';
+      sec.classList.toggle('collapsed', b._manualState === 'closed');
+      chev.textContent = sec.classList.contains('collapsed') ? '▸' : '▾';
+    });
     sec.appendChild(h);
-    // the search box reads the build tag + codename as well, so "rough forms" or "alpha.004" finds the whole block
+    // the search box reads the workflow code, build tag and title as well
     var bName = b.name || '';
-    b._hay = (b.tag + ' ' + bName).toLowerCase() + ' ' + normTag(b.tag + ' ' + bName);
+    var bCode = b.code || '';
+    b._hay = (bCode + ' ' + b.tag + ' ' + bName).toLowerCase() + ' ' + normTag(b.tag + ' ' + bName);
     var boxes = [];
     var recs = [];
     // the picture plan (docs/f5-rules.js): a non-visual line gets no picture, and no
@@ -515,6 +602,7 @@ changes:
     });
     groupsEl.appendChild(sec);
     b._sec = sec;
+    b._chev = chev;
     b._cnt = cnt;
     b._boxes = boxes;
     b._recs = recs;
@@ -526,6 +614,7 @@ changes:
   var selStatus = document.getElementById('f-status');
   var selSort = document.getElementById('f-sort');
   var qEl = document.getElementById('f-q');
+  var techEl = document.getElementById('f-tech');
   function addOpt(sel, value, text) {
     var o = document.createElement('option');
     o.value = value; o.textContent = text;
@@ -538,7 +627,8 @@ changes:
   addOpt(selBuild, '', 'All builds');
   BUILDS.forEach(function (b) {
     if (!b._recs) return;
-    addOpt(selBuild, normTag(b.tag), b.name ? (b.tag + ' · ' + b.name) : b.tag);
+    var label = (b.code ? b.code + ' · ' : '') + (b.name || b.tag) + (b.name ? ' (' + b.tag.replace(/-alpha\.001$/, '') + ')' : '');
+    addOpt(selBuild, normTag(b.tag), label);
   });
   addOpt(selScreen, '', 'All screens');
   screenOrder.sort(function (a, c) { return rankOf(a) - rankOf(c); });   // Top bar · World · Battle · Modals · Style sheet
@@ -558,20 +648,22 @@ changes:
   selStatus.value = view.status;
   selSort.value = view.sort;
   qEl.value = view.q;
+  techEl.checked = !!view.tech;
   function onViewChange() {
     view.build = selBuild.value;
     view.screen = selScreen.value;
     view.status = selStatus.value;
     view.sort = selSort.value;
     view.q = qEl.value;
+    view.tech = techEl.checked;
     saveView();
     applyView();
   }
-  [selBuild, selScreen, selStatus, selSort].forEach(function (s) { s.addEventListener('change', onViewChange); });
+  [selBuild, selScreen, selStatus, selSort, techEl].forEach(function (s) { s.addEventListener('change', onViewChange); });
   qEl.addEventListener('input', onViewChange);
   document.getElementById('f-clear').addEventListener('click', function () {
-    view.build = ''; view.screen = ''; view.status = ''; view.sort = 'newest'; view.q = '';
-    selBuild.value = ''; selScreen.value = ''; selStatus.value = ''; selSort.value = 'newest'; qEl.value = '';
+    view.build = ''; view.screen = ''; view.status = ''; view.sort = 'newest'; view.q = ''; view.tech = false;
+    selBuild.value = ''; selScreen.value = ''; selStatus.value = ''; selSort.value = 'newest'; qEl.value = ''; techEl.checked = false;
     saveView();
     applyView();
   });
@@ -609,6 +701,7 @@ changes:
     BUILDS.forEach(function (b) {
       if (!b._recs) return;
       var recs = b._recs.slice();
+      var hasNonTech = recs.some(function (r) { return !r.isTech; });
       if (view.sort === 'screen') {
         recs.sort(function (a, c) { return (rankOf(a.screen) - rankOf(c.screen)) || (a.i - c.i); });
       } else if (view.sort === 'az') {
@@ -617,7 +710,8 @@ changes:
       var vis = 0;
       recs.forEach(function (r) {
         var ok = true;
-        if (FILTERED) {
+        if (!view.tech && hasNonTech && r.isTech && !q) ok = false;
+        if (ok && FILTERED) {
           if (view.build && b._hay.indexOf(view.build) < 0) ok = false;
           if (ok && view.screen && r.screen !== view.screen) ok = false;
           if (ok && view.status === 'todo' && r.box.checked) ok = false;
@@ -634,28 +728,27 @@ changes:
   }
 
   function refresh() {
-    var allDone = 0, visDone = 0, visTotal = 0;
+    var visDone = 0, visTotal = 0;
     mainBoxes.forEach(function (b) {
-      var hidden = b.parentNode.classList.contains('hidden');
-      if (b.checked) allDone++;
-      if (hidden) return;
+      if (b.parentNode.classList.contains('hidden')) return;
       visTotal++;
       if (b.checked) visDone++;
     });
-    var done = FILTERED ? visDone : allDone;
-    var total = FILTERED ? visTotal : mainBoxes.length;
-    countEl.textContent = done + ' / ' + total + ' checked' + (FILTERED ? ' · ' + mainBoxes.length + ' lines in all' : '');
-    fillEl.style.width = (total ? (done / total) * 100 : 0) + '%';
+    countEl.textContent = visDone + ' / ' + visTotal + ' checked';
+    fillEl.style.width = (visTotal ? (visDone / visTotal) * 100 : 0) + '%';
     BUILDS.forEach(function (b) {
       if (!b._recs) return;
-      var bd = 0, bv = 0, bvd = 0;
+      var bv = 0, bvd = 0;
       b._recs.forEach(function (r) {
-        if (r.box.checked) bd++;
         if (r.el.classList.contains('hidden')) return;
         bv++;
         if (r.box.checked) bvd++;
       });
-      b._cnt.textContent = FILTERED ? (bvd + ' / ' + bv + ' shown') : (bd + ' / ' + b._recs.length);
+      var allChecked = bv > 0 && bvd === bv;
+      var collapse = b._manualState === 'closed' || (b._manualState !== 'open' && allChecked && !FILTERED && !ONLY);
+      b._sec.classList.toggle('collapsed', collapse);
+      if (b._chev) b._chev.textContent = collapse ? '▸' : '▾';
+      b._cnt.textContent = allChecked ? ('✓ Done (' + bvd + '/' + bv + ')') : (bvd + ' / ' + bv);
     });
     if (olderLoaded) {
       var od = 0;
@@ -693,6 +786,8 @@ changes:
       for (var j = 0; j < all.length; j++) { if (!all[j].checked) { target = all[j]; break; } }
     }
     if (!target) return;
+    var grp = target.closest ? target.closest('section.group') : null;
+    if (grp && grp.classList.contains('collapsed')) grp.classList.remove('collapsed');
     var det = document.getElementById('older');
     if (det && det.contains(target)) det.open = true;
     target.parentNode.scrollIntoView({ block: 'center' });

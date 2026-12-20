@@ -59,17 +59,41 @@
     return model;
   }
 
+  // Shared fixed toast stack anchored below the top bar so Mark and Ledger banners never
+  // overlap each other or cover navigation buttons.
+  function ensureBannerStack() {
+    var stack = document.getElementById("banner-stack");
+    if (!stack) {
+      stack = document.createElement("div");
+      if (!stack || typeof stack.appendChild !== "function") return document.body;
+      stack.id = "banner-stack";
+      stack.className = "banner-stack";
+      document.body.appendChild(stack);
+    }
+    if (stack.style && typeof document.getElementById === "function") {
+      var bar = document.getElementById("main-bar-shell");
+      if (bar && typeof bar.getBoundingClientRect === "function") {
+        var bottom = Math.ceil(bar.getBoundingClientRect().bottom);
+        stack.style.top = Math.max(16, bottom + 10) + "px";
+      }
+    }
+    return typeof stack.appendChild === "function" ? stack : document.body;
+  }
+
   // D152 — the unlock announcement: a banner for the newest Mark (+ a counter when several
   // land at once). Caller plays the jingle and writes the activity-log line.
   function showBanner(rows) {
     if (typeof document === "undefined" || !document.body || !rows || !rows.length) return null;
+    var host = ensureBannerStack();
     var el = document.getElementById("achv-banner");
     if (!el) {
       el = document.createElement("div");
       el.id = "achv-banner";
       el.className = "achv-banner hidden";
       el.setAttribute("role", "status");
-      document.body.appendChild(el);
+      host.appendChild(el);
+    } else if (el.parentNode !== host) {
+      host.appendChild(el);
     }
     var first = rows[0];
     el.innerHTML =

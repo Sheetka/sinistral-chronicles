@@ -894,8 +894,8 @@ assert.strictEqual(avatarBack.leaderLocked, false, "leaderLocked should round-tr
 var legacyBack = RPG.Engine.Party.rehydrate({
   activeIds: ["lyra", "torin"],
   roster: {
-    lyra: { id: "lyra", name: "Lyra", role: "Arcanist", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 },
-    torin: { id: "torin", name: "Torin", role: "Bruiser", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 }
+    lyra: { id: "lyra", name: "Mirabel", role: "Arcanist", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 },
+    torin: { id: "torin", name: "Halvard", role: "Bruiser", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 }
   }
 });
 assert.strictEqual(legacyBack.leaderId, "lyra", "A snapshot without a leaderId should default to activeIds[0]");
@@ -3280,10 +3280,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // yet (S3/S4 wires the PNGs), so no save field changes.
     // --- hero.baseBody (D113) ---
     var H22 = RPG.Data.HEROES;
-    ["kael", "torin", "soren", "bram"].forEach(function (id) {
+    ["kael", "torin", "soren"].forEach(function (id) {
       assert.strictEqual(H22[id].baseBody, "a", id + " rides base body A (male)");
     });
-    ["lyra", "vesper"].forEach(function (id) {
+    ["lyra", "vesper", "bram"].forEach(function (id) {
       assert.strictEqual(H22[id].baseBody, "b", id + " rides base body B (female)");
     });
     // Avatar.getHeroVisual hands it to the palette (the same object the renderers read).
@@ -3373,9 +3373,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 84,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): index.html carries 84 <script src> tags (73 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control, the E64 factionUI.js bars and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 85, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars: index.html carries 84 <script src> tags + styles.css = 85 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 86,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): index.html carries 86 <script src> tags (73 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control, the E64 factionUI.js bars and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 87, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars: index.html carries 86 <script src> tags + styles.css = 87 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");

@@ -68,17 +68,41 @@
     return model;
   }
 
+  // Shared fixed toast stack anchored below the top bar so Mark and Ledger banners never
+  // overlap each other or cover navigation buttons.
+  function ensureBannerStack() {
+    var stack = document.getElementById("banner-stack");
+    if (!stack) {
+      stack = document.createElement("div");
+      if (!stack || typeof stack.appendChild !== "function") return document.body;
+      stack.id = "banner-stack";
+      stack.className = "banner-stack";
+      document.body.appendChild(stack);
+    }
+    if (stack.style && typeof document.getElementById === "function") {
+      var bar = document.getElementById("main-bar-shell");
+      if (bar && typeof bar.getBoundingClientRect === "function") {
+        var bottom = Math.ceil(bar.getBoundingClientRect().bottom);
+        stack.style.top = Math.max(16, bottom + 10) + "px";
+      }
+    }
+    return typeof stack.appendChild === "function" ? stack : document.body;
+  }
+
   // The banner a freshly closed entry raises (main.js._checkQuests logs the line + calls this —
   // the E36 showBanner pattern, its own node + accent).
   function showBanner(entries) {
     if (typeof document === "undefined" || !document.body || !entries || !entries.length) return null;
+    var host = ensureBannerStack();
     var el = document.getElementById("quest-banner");
     if (!el) {
       el = document.createElement("div");
       el.id = "quest-banner";
       el.className = "achv-banner quest-banner hidden";
       el.setAttribute("role", "status");
-      document.body.appendChild(el);
+      host.appendChild(el);
+    } else if (el.parentNode !== host) {
+      host.appendChild(el);
     }
     var first = entries[0];
     el.innerHTML =

@@ -257,11 +257,18 @@ function main(argv) {
   process.on("exit", cleanup);
   fs.writeFileSync(tempPath, withDriver(html), "utf8");
 
+  var force = args.indexOf("--force") !== -1;
   var keys = parseKeys(argv);
   keys.forEach(function (key) {
     var def = null;
     STATES.forEach(function (s) { if (s[0] === key) def = s; });
     if (!def) { console.error("[f5-shots] unknown state: " + key); process.exitCode = 1; return; }
+    var outFile = path.join(root, OUT_DIR, key + ".png");
+    if (!force && fs.existsSync(outFile)) {
+      console.error("[f5-shots] REFUSED: " + OUT_DIR + "/" + key + ".png already exists — add a new unique key (e.g. e84_" + key + ") instead of overwriting older screenshots.");
+      process.exitCode = 1;
+      return;
+    }
     shot.main([
       TEMP_NAME + "?shot=" + key + (def[4] ? "&at=" + def[4] : ""),
       "f5shots",

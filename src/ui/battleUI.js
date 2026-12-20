@@ -1929,38 +1929,33 @@
       RPG.Engine.Party.getGold(this.app.partyState) + " G</strong></div>";
     if (entries.length === 0) {
       html += '<div class="empty-hint">Your bag is currently empty.</div>';
-    } else {
-      html += '<div class="bag-grid">';
-      entries.forEach(function (entry) {
-        var canUse = !inCombat && (entry.item.healHp || entry.item.healMp);
-        html +=
-          '<div class="bag-row">' +
-            '<div class="bag-item-meta">' +
-              '<div><strong style="color:' + entry.item.color + '">' + escapeHtml(entry.item.name) + '</strong><span class="bag-qty">x' + entry.qty + "</span></div>" +
-              '<div class="bag-desc">' + escapeHtml(entry.item.description) + "</div>" +
-            "</div>" +
-            (canUse
-              ? '<button class="secondary-btn" data-use-item="' + entry.item.id + '">Use on Party</button>'
-              : '<span class="roster-sub">' + (inCombat ? "Out of battle only" : (entry.item.fieldKit ? "In battle — Field-Kit" : entry.item.category)) + "</span>") +
-          "</div>";
-      });
-      html += "</div>";
     }
 
-    this.els.bagModalBody.innerHTML = html;
-
-    this.els.bagModalBody.querySelectorAll("[data-use-item]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var used = RPG.Engine.Party.useBagItem(self.app.partyState, btn.getAttribute("data-use-item"));
-        if (used) {
-          self.app.world._addLog("Used " + used.name + " from Global Bag.", "heal");
-          var l = self.app.world.getLeader();
-          self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
-          self._renderBagModal();
-          self.renderAll();
-        }
-      });
-    });
+    if (entries.length > 0) {
+      var BagUI = RPG.UI.BagUI;
+      if (BagUI && BagUI.renderGrid) {
+        var gridHost = document.createElement('div');
+        gridHost.className = 'bag-grid';
+        var slots = BagUI.bagSlotsFromEntries(entries);
+        BagUI.renderGrid(gridHost, slots, function (idx) {
+          if (idx == null || idx < 0 || idx >= slots.length) return true;
+          var slot = slots[idx];
+          if (slot.usable && !inCombat) {
+            var used = RPG.Engine.Party.useBagItem(self.app.partyState, slot.id);
+            if (used) {
+              self.app.world._addLog("Used " + used.name + " from Global Bag.", "heal");
+              var l = self.app.world.getLeader();
+              self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
+              self._renderBagModal();
+              self.renderAll();
+              return;
+            }
+          }
+          return true;
+        });
+        self.els.bagModalBody.appendChild(gridHost);
+      }
+    }
   };
 
   // --- CENTERED MODAL 3: LIFE SKILLS & IDLE GATHERING (E8) ---
