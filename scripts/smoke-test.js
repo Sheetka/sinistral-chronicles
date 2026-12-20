@@ -96,6 +96,7 @@ var coreScripts = [
   "src/ui/transitionUI.js",
   "src/ui/runUI.js",
   "src/ui/tipUI.js",
+  "src/ui/bagUI.js",
   // D215 / D219 (2026-12-18): the headless-safe placeholder modules
   "src/render3d/monsterPlaceholders.js",
   "src/render3d/propPlaceholders.js",

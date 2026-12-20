@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 27,
+    patch: 28,
     stage: "alpha",
     build: "001",
-    codename: "The Crossroads",
-    tag: "v0.8.27-alpha.001",
-    label: "v0.8.27-alpha.001 (Alpha)"
+    codename: "The Bank",
+    tag: "v0.8.28-alpha.001",
+    label: "v0.8.28-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
