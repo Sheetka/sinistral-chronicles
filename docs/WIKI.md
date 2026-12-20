@@ -159,11 +159,11 @@ The 10-element affinity chart (E57).
 | ID | Name | Role | Archetype | BaseBody | Weaknesses | Resistances | Default Gear | Learnset |
 |---|---|---|---|---|---|---|---|---|
 | kael | Kael | Vanguard | sword_shield | a | phantom | fire | flame_brand / knights_plate / lion_crest | Lv1 spark_bolt, Lv1 mend, Lv3 valor_hymn |
-| lyra | Lyra | Arcanist | staff_mage | b | ballistic | ice, phantom | storm_staff / crimson_robe / silver_charm | Lv1 frost_lance, Lv1 volt_arc, Lv1 mend, Lv2 flame_wave, Lv4 sanctuary |
-| torin | Torin | Bruiser | heavy_blade | a | lightning | physical, earth | glacier_blade / glacial_mail / - | Lv1 valor_hymn, Lv3 iron_chant |
+| lyra | Mirabel | Arcanist | staff_mage | b | ballistic | ice, phantom | storm_staff / crimson_robe / silver_charm | Lv1 frost_lance, Lv1 volt_arc, Lv1 mend, Lv2 flame_wave, Lv4 sanctuary |
+| torin | Halvard | Bruiser | heavy_blade | a | lightning | physical, earth | glacier_blade / glacial_mail / - | Lv1 valor_hymn, Lv3 iron_chant |
 | vesper | Vesper | Tactician | dual_dagger | b | fire | lightning, blight | viper_dagger / ranger_vest / volt_ring | Lv1 toxic_mist, Lv1 mend, Lv1 iron_chant, Lv3 blizzard |
-| soren | Soren | Sage Archer | archer | a | blight | ice, earth | hunters_bow / - / - | Lv1 blizzard, Lv1 sanctuary, Lv2 volt_arc |
-| bram | Bram | Sentinel | spear_knight | a | water | fire, ballistic | sunlit_spear / - / - | Lv1 valor_hymn |
+| soren | Gideon | Sage Archer | archer | a | blight | ice, earth | hunters_bow / - / - | Lv1 blizzard, Lv1 sanctuary, Lv2 volt_arc |
+| bram | Astrid | Sentinel | spear_knight | b | water | fire, ballistic | sunlit_spear / - / - | Lv1 valor_hymn |
 
 ---
 
@@ -492,7 +492,7 @@ The first name on Elcid's watch-roll. Kael took the Lantern Wardens' oath the ye
 
 *Parent: elcid_village*
 
-### Lyra (hero_lyra)
+### Mirabel (hero_lyra)
 
 *hero*
 
@@ -500,11 +500,11 @@ An Arcanist who studied the noumena in Elcid's back room until the books stopped
 
 *Parent: elcid_village*
 
-### Torin (hero_torin)
+### Halvard (hero_torin)
 
 *hero*
 
-Raised on the passes, where you learn that a heavy blade and a patient arm outlast any storm. Torin came down from the ridges carrying a glacier-forged greatsword and very little else.
+Raised on the passes, where you learn that a heavy blade and a patient arm outlast any storm. Halvard came down from Purgatory Ridge hauling a glacier-forged greatsword and very little else.
 
 *Parent: highland_pass*
 
@@ -516,7 +516,7 @@ A tactician who mapped the woods' trails before anyone called it a job. Vesper c
 
 *Parent: whispering_woods*
 
-### Soren (hero_soren)
+### Gideon (hero_soren)
 
 *hero*
 
@@ -524,11 +524,11 @@ A sage archer who learns a beast before he looses at it. His arrows carry the co
 
 *Parent: whispering_woods*
 
-### Bram (hero_bram)
+### Astrid (hero_bram)
 
 *hero*
 
-The last of the village's standing guard. Bram holds the line where the map ends, spear planted, and has never once stepped back from a fire.
+Last veteran of Elcid's standing guard. Astrid holds the line where the map ends, spear planted, and has never stepped back from a fire.
 
 *Parent: elcid_village*
 
@@ -716,16 +716,16 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 #### Floor 3
 
 - **Kael:** Three floors down and the lamp is still half full. Either Sera waters her oil, or the Phenomenon drinks slower than we do.
-- **Torin:** Spare me the accounting. Hand me a ration and tell me the fire is real before I start believing in it.
+- **Halvard:** Spare me the accounting. Hand me a ration and tell me the fire is real before I start believing in it.
 
 #### Floor 6
 
-- **Lyra:** The Choir's ledgers never record a floor below six. Strange how the oil runs cheapest exactly where the records stop.
+- **Mirabel:** The Choir's ledgers never record a floor below six. Strange how the oil runs cheapest exactly where the records stop.
 - **Vesper:** The Foundry prints blight alerts the way it prints coin. Sit closer to the flame — you will want the warmth when the price goes up.
 
 #### Floor 9
 
-- **Torin:** Old Jonah's rations taste like the bottom of a well. I would complain, but the well is listening.
+- **Halvard:** Old Jonah's rations taste like the bottom of a well. I would complain, but the well is listening.
 - **Kael:** Then eat quiet. Whatever waits below has been counting our footsteps since the Threshold — let it count us fed.
 
 ---

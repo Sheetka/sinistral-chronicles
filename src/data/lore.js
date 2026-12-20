@@ -218,45 +218,60 @@
       name: "Kael",
       kind: "hero",
       parent: "elcid_village",
-      blurb: "The first name on Elcid's watch-roll. Kael took the Lantern Wardens' oath the year the Peak's braziers lit themselves, and has been walking toward them ever since — fire holds no fear for him."
+      blurb: "The first name on Elcid's watch-roll. Kael took the Lantern Wardens' oath the year the Peak's braziers lit themselves, and has been walking toward them ever since — fire holds no fear for him.",
+      unredacted: "Virgil never logged Oren as dead. In Sister Cassia's sealed chapel register, Oren's soul-weight is still marked \"drawn, unreturned\" somewhere inside Sheol.",
     },
     hero_lyra: {
       id: "hero_lyra",
-      name: "Lyra",
+      name: "Mirabel",
       kind: "hero",
       parent: "elcid_village",
-      blurb: "An Arcanist who studied the noumena in Elcid's back room until the books stopped being enough. She reads the hum of Sinistral Crystal the way other people read weather."
+      blurb: "An Arcanist who studied the noumena in Elcid's back room until the books stopped being enough. She reads the hum of Sinistral Crystal the way other people read weather.",
+      unredacted: "The night she was barred from the vault, Mirabel tore three pages from Cassia's Blue Chest manifest. One lists a Cipher Seed and a delivery date three weeks in the future.",
     },
     hero_torin: {
       id: "hero_torin",
-      name: "Torin",
+      name: "Halvard",
       kind: "hero",
       parent: "highland_pass",
-      blurb: "Raised on the passes, where you learn that a heavy blade and a patient arm outlast any storm. Torin came down from the ridges carrying a glacier-forged greatsword and very little else."
+      blurb: "Raised on the passes, where you learn that a heavy blade and a patient arm outlast any storm. Halvard came down from Purgatory Ridge hauling a glacier-forged greatsword and very little else.",
+      unredacted: "An anonymous Choir transfer paid off Halvard's debt-charm two years ago. Master Tubal never canceled the writ because Halvard hauls more crystal than any three men.",
     },
     hero_vesper: {
       id: "hero_vesper",
       name: "Vesper",
       kind: "hero",
       parent: "whispering_woods",
-      blurb: "A tactician who mapped the woods' trails before anyone called it a job. Vesper counts the seconds between a foe's footing and its fall — lightning leaves her unbothered."
+      blurb: "A tactician who mapped the woods' trails before anyone called it a job. Vesper counts the seconds between a foe's footing and its fall — lightning leaves her unbothered.",
+      unredacted: "Vesper deliberately misdrew two ravines on the copy she sold Tubal, steering a Foundry survey crew straight into a Thornback nest. She plays both sides and sleeps with her dagger bare.",
     },
     hero_soren: {
       id: "hero_soren",
-      name: "Soren",
+      name: "Gideon",
       kind: "hero",
       parent: "whispering_woods",
-      blurb: "A sage archer who learns a beast before he looses at it. His arrows carry the cold of the highlands and a blessing older than the Wardens' lanterns."
+      blurb: "A sage archer who learns a beast before he looses at it. His arrows carry the cold of the highlands and a blessing older than the Wardens' lanterns.",
+      unredacted: "Years ago, Gideon snuffed an outlying Warden road-lamp on purpose to prove the dead would stay buried without the Beacon. They did not, and he still wears the soot-stained bow-glove from that night.",
     },
     hero_bram: {
       id: "hero_bram",
-      name: "Bram",
+      name: "Astrid",
       kind: "hero",
       parent: "elcid_village",
-      blurb: "The last of the village's standing guard. Bram holds the line where the map ends, spear planted, and has never once stepped back from a fire."
+      blurb: "Last veteran of Elcid's standing guard. Astrid holds the line where the map ends, spear planted, and has never stepped back from a fire.",
+      unredacted: "Astrid keeps eleven bent copper coat-buttons sewn inside her cloak hem from the gate-ditch after the surge, counting them before every descent.",
     }
   };
 
+
+  // E-?? (D-??) — canon 6-hero cast lock: the party friction pairs (from BIBLE §4.1
+  // "Party Friction Hooks"). Keyed by the pair label.
+  RPG.Data.PARTY_FRICTION = {
+    "Astrid vs. Kael": "literal Warden oil duty vs. Kael's refusal to abandon Oren.",
+    "Mirabel vs. Astrid": "twin soul-engineering cages vs. Babel's Spine hubris.",
+    "Gideon vs. Vesper": "betrayed Verdant Canopy trails vs. starving logging camps.",
+    "Halvard vs. everyone": "collarbone Foundry debt vs. romanticized poverty."
+  };
   // Glossary lookup by id (returns null when unknown so callers can fall back).
   RPG.Data.getLoreEntry = function (id) {
     return RPG.Data.LORE[id] || null;

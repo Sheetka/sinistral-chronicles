@@ -28,20 +28,20 @@
       floor: 3,
       lines: [
         { speaker: "Kael", text: "Three floors down and the lamp is still half full. Either Sera waters her oil, or the Phenomenon drinks slower than we do." },
-        { speaker: "Torin", text: "Spare me the accounting. Hand me a ration and tell me the fire is real before I start believing in it." }
+        { speaker: "Halvard", text: "Spare me the accounting. Hand me a ration and tell me the fire is real before I start believing in it." }
       ]
     },
     {
       floor: 6,
       lines: [
-        { speaker: "Lyra", text: "The Choir's ledgers never record a floor below six. Strange how the oil runs cheapest exactly where the records stop." },
+        { speaker: "Mirabel", text: "The Choir's ledgers never record a floor below six. Strange how the oil runs cheapest exactly where the records stop." },
         { speaker: "Vesper", text: "The Foundry prints blight alerts the way it prints coin. Sit closer to the flame — you will want the warmth when the price goes up." }
       ]
     },
     {
       floor: 9,
       lines: [
-        { speaker: "Torin", text: "Old Jonah's rations taste like the bottom of a well. I would complain, but the well is listening." },
+        { speaker: "Halvard", text: "Old Jonah's rations taste like the bottom of a well. I would complain, but the well is listening." },
         { speaker: "Kael", text: "Then eat quiet. Whatever waits below has been counting our footsteps since the Threshold — let it count us fed." }
       ]
     }
