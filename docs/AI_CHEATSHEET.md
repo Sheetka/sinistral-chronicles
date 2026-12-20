@@ -1,0 +1,29 @@
+# Sinistral Chronicles — AI Cheatsheet (Read This First)
+
+Compact project map for routine tasks. **Do not read full `ROADMAP.md` (502 KB), `README.md` (147 KB), `styles.css` (140 KB), or `*_BIBLE.md` (>115 KB)** — search or read targeted line ranges only.
+
+## Core Architecture
+- **Stack:** Vanilla HTML/CSS/JS over `file://`. Classic `<script>` tags attaching to `window.RPG` (`RPG.Data`, `RPG.Engine`, `RPG.Render`, `RPG.Render3D`, `RPG.UI`). No npm, no bundler, no `import`/`export`, no `fetch()`.
+- **Entry & Wiring:** `index.html` loads all `<script src="...?v=<tag>">` in dependency order (`src/version.js` → `vendor/` → `src/data/` → `src/engine/` → `src/render/` → `src/render3d/` → `src/ui/` → `src/main.js`). New modules MUST be added to `index.html` and `scripts/smoke-test.js` (`coreScripts`).
+- **World Events:** All world interactions route through `GameApp.handleWorldEvent()` in `src/main.js`.
+- **Saves:** `src/engine/saveManager.js` — `SAVE_SCHEMA = 4`, `SAVE_POLICY = "reset-on-schema-change"`. Add defensive defaults in `normalize()` for any new persisted field.
+- **State Snapshot:** Check `SESSION_STATE.md` (small, ~5 KB) before touching `docs/ROADMAP.md`.
+
+## Module Map (`src/`)
+- `src/data/`: `achievements`, `campfire`, `caveTables`, `characterParts`, `elements`, `enemies`, `gear`, `heroes`, `itemCatalog`, `items`, `lifeSkills`, `lore`, `monsters`, `quests`, `recipes`, `skills`, `statuses`, `talentTree`, `vendors`, `worldBlocks`, `worldMaps`.
+- `src/engine/`: `achievements`, `avatar`, `battleEngine`, `bestiary`, `crafting`, `encounterScaling`, `factionWeight`, `formulas`, `idleSync`, `lifeSkills`, `mapGen`, `party`, `quests`, `rng`, `runState`, `saveManager`, `sfx`, `talentTree`, `worldEngine`.
+- `src/render/`: `battleCanvas`, `canvasScale`, `gearLayers`, `heroSprites`, `landmarkSprites`, `monsterSprites`, `pixelKit`, `portraits`, `spriteAssets`, `sprites`, `structureSprites`, `worldCanvas`.
+- `src/render3d/`: `battle3d`, `billboards`, `groundMesh`, `materials`, `modelRegistry`, `monsterPlaceholders`, `palette`, `projection`, `propPlaceholders`, `sceneWorld`, `textures`, `units`, `waterMesh`, `world3d`, `world3dRenderer`, `worldMotion`.
+- `src/ui/`: `achievementsUI`, `audioUI`, `bagUI`, `battleUI`, `commandIcons`, `craftUI`, `creatorUI`, `factionUI`, `journalUI`, `mapUI`, `runUI`, `shopUI`, `skillsUI`, `tipUI`, `transitionUI`, `victoryReveal`, `viewMode`.
+
+## Key Commands
+- **Smoke test (required after edits):** `node scripts/smoke-test.js`
+- **Version bump:** `node scripts/bump-version.js <tag> ["Codename"]`
+- **F5 screenshot (new unique key only — never overwrite existing PNGs):** `node scripts/f5-shots.js <newKey>` (e.g., `e84_bank`, `e81_elcid`)
+- **F5 picture-rule audit:** `node scripts/f5-shots.js --audit`
+- **Art validation / Wiki regen:** `node scripts/validate-art.js` · `node scripts/generate-wiki.js`
+- **Asset compilers (when changing 3D/textures/font):** `node scripts/convert-3d-model.js` · `node scripts/embed-textures.js` · `node scripts/embed-font.js`
+
+## Local Media & Git Quick Rules
+- **Mutually exclusive media:** `"start asset creation"` runs ComfyUI (`127.0.0.1:8188`) and pauses Soundbox; `"start audio creation"` runs Soundbox (`127.0.0.1:17494`) and pauses ComfyUI.
+- **Git:** Local `git commit` (explicit paths only) per verified change; `git pull --rebase origin main && git push origin main` once at milestone / AFK / session end (merge branch into `main` first if not on `main`).

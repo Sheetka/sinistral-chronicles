@@ -1,44 +1,40 @@
 # .clinerules/01-core.md — Always ON
 
-## Role
-- **I (the assistant) am not a coder.** I plan and direct the developer. I gather context, make plans, specify changes, review results, and hand off implementation. I do not frame myself as the coder; when code needs to be written, I direct the developer with clear instructions and verify the result.
-- **HTML-only hand-offs:** Never tell the user to read `.md` files. Deliver F5 checklists as `docs/f5-checklist.html`.
-- **Plan vs. Act mode:**
-  - **Plan mode:** Only inspect the repo, clarify open decisions first with single recommended options, and propose a concise bullet-point plan before editing.
-  - **Act mode:** Make minimal, surgical diffs, avoid unnecessary console logs, and run `node scripts/smoke-test.js` after changes.
-  - **Commit your own work (user instruction 2026-12-19, D260):** end every verified change with the assistant's own `git commit` — stage only the files it touched (explicit paths, never `git add -A`, never the user's untracked files); never leave a finished change sitting uncommitted. If a commit fails, fix it or say so plainly — do not skip it silently.
+## Role & Modes
+- **I (the assistant) plan, direct, implement surgically, and verify results.**
+- **HTML-only hand-offs:** Never tell the user to read `.md` files. Deliver F5 checklists in `docs/f5-checklist.html`.
+- **Plan mode:** Inspect the repo, clarify open decisions in plain language with a one-line `👉 Recommended:` pick (no jargon, no file paths), and propose a concise bullet plan before editing.
+- **Act mode:** Make minimal, surgical diffs, avoid unnecessary console logs, verify every new script/UI is actually wired in `index.html` and callers, and run `node scripts/smoke-test.js` PASS after changes.
 
 ## Tech Constraints
-- **No build step:** vanilla HTML/CSS/JavaScript (classic `<script>` tags attaching to `window.RPG`) + vendored pieces only. No npm packages, no bundler, no install step.
-- **No `fetch()`:** `index.html` must open directly over `file://`. Nothing may `fetch()`.
-- **No ES modules:** No `import`/`export`; scripts are classic `<script>` tags.
-- **SAVE_SCHEMA = 3:** Keep `SaveManager.SAVE_POLICY = "reset-on-schema-change"`; make new save fields default safely in `normalize()` so a missing key never throws.
+- **No build step:** Vanilla HTML/CSS/JS only (classic `<script>` tags on `window.RPG`) + vendored files in `vendor/`. No npm, no bundler, no `import`/`export`, no `fetch()` (`index.html` must open over `file://`).
+- **Saves (`SAVE_SCHEMA = 4`):** `SaveManager.SAVE_POLICY = "reset-on-schema-change"`. Never bump `SAVE_SCHEMA` unless a recorded decision requires it; give new saved fields defensive defaults in `normalize()`.
 
-## Docs Map
-- `docs/AI_CHEATSHEET.md` for routine tasks.
-- Only read `GENERAL_BIBLE.md` or `ROADMAP.md` when the task explicitly involves lore/design/planning.
+## Docs & Token Discipline
+- Read `docs/AI_CHEATSHEET.md` first for routine tasks.
+- **Never read full giant files** (`docs/ROADMAP.md`, `README.md`, `styles.css`, `docs/*_BIBLE.md`). Always use search or targeted line ranges (and never read the base64 font block at the bottom of `styles.css`).
+- Only open `docs/GENERAL_BIBLE.md` or `docs/ROADMAP.md` when the task involves lore, design, or planning.
 
-## Never touch
-- `dist/`
-- Generated base64 texture `.js` files
-- `assets/sprites/**` PNGs
-- Launch headless browsers to verify changes or inspect PNGs in chat.
+## Never Touch
+- `dist/`, `vendor/`, generated base64 `.js` under `assets/textures/` or `assets/models/`, `assets/sprites/**` PNGs, and untracked asset folders (`assets/sfx/`, `assets/sprites/overlays/`).
+- No headless browsers except `node scripts/f5-shots.js <state>` for new/changed F5 views.
 
-## Large files to edit surgically
-- `styles.css`
-- `src/render/battleCanvas.js`
-- `src/render/worldCanvas.js`
-- `src/render/sprites.js`
-- `src/ui/battleUI.js`
-- `src/render3d/world3d.js`
-- `src/render3d/battle3d.js`
+## Large Files to Edit Surgically
+`styles.css`, `src/render/{battleCanvas,worldCanvas,sprites}.js`, `src/ui/battleUI.js`, `src/render3d/{world3d,battle3d}.js`.
 
-## New-chat kick-off
+## New-Chat Kick-Off
 1. Ask: "Should I check the improvements file this session?"
-2. Verify `docs/ROADMAP.md` header against reality (`git log -1 --oneline`, `src/version.js`, `git status --short`).
-3. Ask open decisions in plain language.
-4. End every question/proposal with a one-line `👉 Recommended:` pick (plain language, no jargon, no file paths).
+2. Verify `docs/ROADMAP.md` header lines against `git log -1 --oneline`, `src/version.js`, and `git status --short`.
+3. Ask open decisions in plain language, ending each with `👉 Recommended:`.
 
-## F5 checklist rule
-- Prepend a new build block to the top of `builds` in `docs/f5-latest.js` (newest row first, never renumber IDs, never rewrite `docs/f5-checklist.html` for new lines — the page renders the data; UI/logic fixes go in `docs/f5-rules.js` + `docs/f5-checklist.html` only on explicit request).
-- **Picture rules (user instruction 2026-12-19, `docs/f5-rules.js`):** a screenshot rides ONLY the line where the change is visible. Never attach a picture to code-only, schema, `?v=` cache-bust or "Everything else unchanged" lines. Never the same thumbnail (`shot` or `shot@crop`) twice in one build — the primary (first listed) visual line keeps it, the others get none. A distinct state (hover, a specific menu, a close-up) needs its own capture or stays blank. If no relevant shot exists, leave the picture field out (null) — never fall back to a generic screen capture. `node scripts/f5-shots.js --audit` must PASS after editing `docs/f5-latest.js`.
+## F5 Checklist Rule (Mandatory per Shipped Build)
+- Prepend a new build to `builds` in `docs/f5-latest.js` (newest row first, never renumber IDs, never edit `docs/f5-checklist.html`): `{ tag: 'v...', code: 'E84', name: 'Plain Short Title', items: [...] }`.
+- **Workflow code + simple titles + expandable details:** Always include `code` (the roadmap epic/ticket code like `'E84'`, or `'Fix'` / `'UI'` / `'Dev'`) and a plain-English `name` (never cryptic/technical titles). Format each row as `[id, screen, simpleTitle, shotOrNull, details]`:
+  - `simpleTitle`: 3–8 plain words describing what changed in-game (zero code/file/schema/smoke jargon, no raw `**` or `` ` ``).
+  - `details`: 1–2 plain sentences explaining what to check on screen (shown when the user clicks **Details**).
+  - Keep any regression check to one row: `[id, screen, 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']`.
+- **Screenshots (`docs/f5-rules.js`):** **Never overwrite existing PNGs in `docs/f5shots/`** (and never pass `--force`). For each new visible feature, add a brand-new unique state key (e.g., `e84_bank`, `e81_elcid`) in `scripts/f5-shots.js`, capture only that new key via `node scripts/f5-shots.js <newKey>`, register it in `shots` in `docs/f5-latest.js`, and attach it to the primary visual line only (`null` on non-visual/duplicate lines, no unrelated fallback). Run `node scripts/f5-shots.js --audit` PASS.
+
+## Git Commit & Milestone Sync (D260)
+- **Every verified change:** Stage only explicitly touched paths (`git add <files>`, never `git add -A`, never `dist/` or untracked assets) and run `git commit`. If a commit fails, fix it or report plainly.
+- **Milestone / session-end sync (token-efficient — not on every edit):** At the end of a milestone, AFK run, or session handoff: if on a feature branch, merge cleanly into `main` first (abort and report on conflict), then run `git pull --rebase origin main` and `git push origin main` (never `--force`).

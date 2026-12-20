@@ -1,9 +1,29 @@
-# Ignore bundled standalone HTML builds (~9,000 lines each) to avoid burning context tokens
+# Bundled standalone HTML builds (~9,000 lines each)
 dist/
 
-# Dependencies, git & OS artifacts
+# Dependencies, git, Drive sync temp folders & OS artifacts
 .git/
+.tmp.drive*/
 node_modules/
 *.log
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Vendored libraries & fonts (never edited)
+vendor/
+
+# Generated base64 asset bundles & binary media (edit scripts/blender/*.py or ASSET_BIBLE/SFX_BIBLE instead)
+assets/textures/*.js
+assets/models/*.js
+assets/models/*.glb
+assets/sprites/
+assets/sfx/
+
+# Large generated / archived docs & PNG captures (Node scripts still access these normally)
+docs/archive/
+docs/f5-archive.js
+docs/IMPROVEMENTS_GEMINI_ARCHIVE.md
+docs/f5shots/
+docs/timelapse/
+docs/WIKI.md
