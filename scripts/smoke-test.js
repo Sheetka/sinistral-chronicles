@@ -6655,7 +6655,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 85, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): ?v= is 85 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js + audioUI.js + factionUI.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 87, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js + bagUI.js at E84 + npcPlaceholders.js at E85): ?v= is 87 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js + audioUI.js + factionUI.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -9988,8 +9988,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(w3r31.indexOf("fetch(") === -1 && w3r31.indexOf("TextureLoader") === -1,
       "G31: the overlays add no fetch / texture loader");
     var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    // v0.8.25 added no script tag (84); the E64 slice (v0.8.26) adds src/ui/factionUI.js -> 85
-    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 85, "G31: ?v= is 85 after the E64 factionUI.js script tag (was 84 at v0.8.25)");
+    // v0.8.25 added no script tag (84); E84 bagUI.js + E85 npcPlaceholders.js brought it 85 -> 87
+    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 87, "G31: ?v= is 87 after bagUI.js (E84) + npcPlaceholders.js (E85) on top of the E64 slice (86 <script src> tags + styles.css)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G31: SAVE_SCHEMA stays 4 (presentation only)");
   })
 
@@ -10055,7 +10055,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var h32 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     assert.ok(h32.indexOf('src="src/ui/factionUI.js') !== -1 && h32.indexOf("src/ui/factionUI.js") < h32.indexOf("src/main.js"),
       "G32/D248: index.html loads src/ui/factionUI.js before main.js");
-    assert.strictEqual((h32.match(/\?v=/g) || []).length, 85, "G32: ?v= is 85 (the new factionUI.js script tag)");
+    assert.strictEqual((h32.match(/\?v=/g) || []).length, 87, "G32: ?v= is 87 (86 <script src> tags + styles.css — factionUI.js is one of them)");
     assert.strictEqual(RPG.Data.WORLD_NAMES.byFaction.verdant, "Olam", "G32/D265: WORLD_NAMES keys verdant (Olam)");
     assert.strictEqual(RPG.Data.getWorldName("wildgrove"), "Olam", "G32/D265: the legacy world-name key still resolves");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G32/D265: SAVE_SCHEMA stays 4 (legacy alias — no wipe)");
