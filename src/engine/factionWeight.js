@@ -2,10 +2,13 @@
 
   RPG.Engine = RPG.Engine || {};
 
-  // §3.9 Ideological Weight — four independent 0–100 meters: Wardens, Foundry, Choir,
-  // Verdant Canopy (id `verdant` — renamed from `wildgrove`, D265, 2026-12-19).
+  // §3.9 Ideological Weight — five independent 0–100 meters: Wardens, Foundry, Choir,
+  // Verdant Canopy (id `verdant` — renamed from `wildgrove`, D265, 2026-12-19), Yesods (id `yesod`, D281–D283, zero-rep gate until activation).
   // Thresholds per D204 (2026-12-19): 10 / 25 / 50 — independent meters, NOT zero-sum pairs.
-  var FACTIONS = ["warden", "foundry", "choir", "verdant"];
+  var FACTIONS = ["warden", "foundry", "choir", "verdant", "yesod"];
+  // D281–D283 (TICKET_KABBALAH_SIDE_FACTION, 2026-12-20): Yesods are rep-gated at 0 until activation
+  // (E45 factions task board + E44 task board). The flag can be flipped later to enable normal gain.
+  var REP_GAIN = { warden: 1, foundry: 1, choir: 1, verdant: 1, yesod: 0 };
   // D265 — the pre-rename save key still rehydrates (no SAVE_SCHEMA bump, no wipe)
   var LEGACY = { wildgrove: "verdant" };
   function legacyOf(obj, id) {
@@ -76,6 +79,8 @@
 
   function adjustWeight(state, factionId, delta) {
     if (LEGACY[factionId]) factionId = LEGACY[factionId];   // D265: a legacy id still works
+    var gain = (typeof REP_GAIN[factionId] === "number") ? REP_GAIN[factionId] : 1;
+    if (!gain) return { before: state && typeof state === "object" && state.faction ? state.faction[factionId] || 0 : 0, after: state && typeof state === "object" && state.faction ? state.faction[factionId] || 0 : 0, tierCrossed: [] };   // D281–D283: zero-rep gate — yesod never gains reputation while dormant
     var cur = (state && typeof state === "object" && state.faction) ? state.faction[factionId] || 0 : 0;
     var after = Math.max(0, Math.min(100, cur + delta));
     var tierCrossed = [];
@@ -175,6 +180,7 @@
     LEGACY: LEGACY,
     THRESHOLDS: THRESHOLDS,
     FLAGS: FLAGS,
+    REP_GAIN: REP_GAIN,
     normalize: normalize,
     adjustWeight: adjustWeight,
     getTier: getTier,

@@ -29,10 +29,11 @@
     "blight_distillation", "sheol_salvage",
     "oak_log", "amber_resin", "copper_ore", "rough_gem", "river_trout", "pale_carp"
   ];
-  // §3.9 — the four Ideological Weight meters. E64 fills meta.factionWeight; zeros until then.
+  // §3.9 — the five Ideological Weight meters: Wardens, Foundry, Choir, Verdant Canopy,
+  // and Yesods (id `yesod`, D281–D283 — zero-rep gate until activation).
   // The fourth faction is Verdant Canopy — id `verdant` (renamed from `wildgrove`, D265, 2026-12-19).
   // Thresholds per D204 (2026-12-19): 10 / 25 / 50 — independent meters, not zero-sum pairs.
-  var FACTIONS = ["warden", "foundry", "choir", "verdant"];
+  var FACTIONS = ["warden", "foundry", "choir", "verdant", "yesod"];
   var THRESHOLDS = [10, 25, 50];
   var FLAGS = ["t10", "t25", "t50"];
   // D265 — the pre-rename save key still rehydrates (no SAVE_SCHEMA bump, no wipe)

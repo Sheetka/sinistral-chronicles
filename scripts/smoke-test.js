@@ -100,6 +100,7 @@ var coreScripts = [
   // D215 / D219 (2026-12-18): the headless-safe placeholder modules
   "src/render3d/monsterPlaceholders.js",
   "src/render3d/propPlaceholders.js",
+   "src/render3d/npcPlaceholders.js",
   // E72 (D236, 2026-12-19): the headless-safe world motion module (batch 1)
   "src/render3d/worldMotion.js"
 ];
@@ -6880,7 +6881,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTierMax", {}, { factionWeight: { faction: { warden: 60, foundry: 12, choir: 0, verdant: 0 } } }), 3, "E64/D151: factionTierMax returns max tier across the four meters");
     assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTierMax", {}, { factionWeight: { faction: { warden: 9, foundry: 9, choir: 9, verdant: 9 } } }), 0, "E64/D151: factionTierMax is 0 when all four tiers are Tier0");
     assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 0, foundry: 0, choir: 0, verdant: 0 } } }), 0, "E64/D151: factionTiersEqual returns 0 at Tier0 (no free unlock)");
-    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 25, foundry: 25, choir: 25, verdant: 25 } } }), 1, "E64/D204: factionTiersEqual returns 1 when all four share Tier 2 (25)");
+    assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 25, foundry: 25, choir: 25, verdant: 25, yesod: 25 } } }), 1, "E64/D204: factionTiersEqual returns 1 when all five share Tier 2 (25)");
     assert.strictEqual(RPG.Engine.Achievements.valueFor("factionTiersEqual", {}, { factionWeight: { faction: { warden: 50, foundry: 50, choir: 10, verdant: 10 } } }), 0, "E64/D151: factionTiersEqual returns 0 when the tiers differ");
 
     var zParty = { inventory: [], stats: {}, achievements: [] };
@@ -6888,8 +6889,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(zParty.achievements[0], "zealot_mark", "E64/D151: zealot_mark unlocks when a faction reaches Tier 3 (50+)");
 
     var eParty = { inventory: [], stats: {}, achievements: [] };
-    RPG.Engine.Achievements.collect(eParty, { factionWeight: { faction: { warden: 25, foundry: 25, choir: 25, verdant: 25 } } });
-    assert.strictEqual(eParty.achievements[0], "equilibrium", "E64/D151: equilibrium unlocks when all four share Tier 2 (25)");
+    RPG.Engine.Achievements.collect(eParty, { factionWeight: { faction: { warden: 25, foundry: 25, choir: 25, verdant: 25, yesod: 25 } } });
+    assert.strictEqual(eParty.achievements[0], "equilibrium", "E64/D151: equilibrium unlocks when all five share Tier 2 (25)");
 
     var uParty = { inventory: [], stats: {}, achievements: [] };
     RPG.Engine.Achievements.collect(uParty, { factionWeight: { faction: { warden: 30, foundry: 25, choir: 15, verdant: 10 } } });
@@ -9999,9 +10000,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // fourth faction is Verdant Canopy — id `verdant`, legacy `wildgrove` read as an alias
     // (no SAVE_SCHEMA bump, no wipe). Also fixes the idleSync.zeroFlags key bug.
     var FW32 = RPG.Engine.FactionWeight, IS32 = RPG.Engine.IdleSync;
-    assert.strictEqual(JSON.stringify(FW32.FACTIONS), JSON.stringify(["warden", "foundry", "choir", "verdant"]),
-      "G32/D265: FactionWeight.FACTIONS = warden · foundry · choir · verdant");
+    assert.strictEqual(JSON.stringify(FW32.FACTIONS), JSON.stringify(["warden", "foundry", "choir", "verdant", "yesod"]),
+      "G32/D281: FactionWeight.FACTIONS = warden · foundry · choir · verdant · yesod (zero-rep gate)");
     assert.strictEqual(FW32.FACTIONS.indexOf("wildgrove"), -1, "G32/D265: the old id is gone from FactionWeight.FACTIONS");
+    assert.strictEqual(FW32.REP_GAIN && FW32.REP_GAIN.yesod, 0, "G32/D281: yesod is rep-gated at 0 (REP_GAIN yesod: 0)");
     assert.strictEqual(JSON.stringify(FW32.THRESHOLDS), JSON.stringify([10, 25, 50]), "G32/D204: FactionWeight thresholds are 10 / 25 / 50");
     assert.strictEqual(JSON.stringify(IS32.THRESHOLDS), JSON.stringify([10, 25, 50]), "G32/D204: IdleSync thresholds are 10 / 25 / 50");
     assert.strictEqual(IS32.FACTIONS.indexOf("verdant") !== -1 && IS32.FACTIONS.indexOf("wildgrove") === -1, true,
