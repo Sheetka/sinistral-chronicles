@@ -2,7 +2,7 @@
 
 ## Roadmap-autonomous protocol (D155 → D259)
 
-When the user says they are going **AFK / night-shift** (or switches autopilot on for the night), the assistant walks the roadmap's **`## Autopilot list`** top-down and takes every **▶** row unattended — no new chat, no waiting for a fresh plan between items. There is no separate autopilot list: readiness lives on the roadmap items themselves (**D259**, 2026-12-19 — D162 / D163 superseded).
+When the user says they are going **AFK / night-shift** (or switches autopilot on for the night), the assistant walks the roadmap's **`## Autopilot list`** top-down and takes every **▶** row unattended — no new chat, no waiting for a fresh plan between items. The queue lives in two lists only: `## Patrick Review list` (✋ needs you) and `## Autopilot list` (▶ runs alone).
 
 ### Readiness marks (D259)
 - **▶ runs unattended** — every decision answered, `Depends on` ✅, no style-sheet / sign-off / keyboard gate.
