@@ -27,3 +27,8 @@ docs/IMPROVEMENTS_GEMINI_ARCHIVE.md
 docs/f5shots/
 docs/timelapse/
 docs/WIKI.md
+
+# Binary images & Sinistral-prefixed assets — Node scripts still access these normally (search tools never scan these)
+assets/**/*.png
+assets/**/*.jpg
+assets/Sinistral*
