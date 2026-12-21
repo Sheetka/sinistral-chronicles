@@ -14,6 +14,25 @@
     return null;
   }
 
+  // Ticket 02 (D285, 2026-12-20) — the victory resource roll. One enemy template's
+  // `resourceDrops` ([{ id, min, max, chance }]) roll into [{ id, qty }] through RPG.Rand
+  // (chance() per entry, then an inclusive min..max int). Pure apart from the RNG call,
+  // so the smoke test can seed the spine and pin the outcome.
+  function rollResourceDrops(tmpl) {
+    var out = [];
+    if (!tmpl || !tmpl.resourceDrops || !tmpl.resourceDrops.length) return out;
+    for (var i = 0; i < tmpl.resourceDrops.length; i++) {
+      var d = tmpl.resourceDrops[i];
+      if (!d || !d.id) continue;
+      if (!RPG.Rand.chance(typeof d.chance === "number" ? d.chance : 1)) continue;
+      var lo = typeof d.min === "number" ? Math.max(1, Math.floor(d.min)) : 1;
+      var hi = typeof d.max === "number" ? Math.max(lo, Math.floor(d.max)) : lo;
+      var qty = lo + RPG.Rand.int(hi - lo + 1);
+      if (qty > 0) out.push({ id: d.id, qty: qty });
+    }
+    return out;
+  }
+
   // Pure state-machine turn-based battle engine.
   // Produces structured presentation events so any renderer (Canvas, Godot, etc.) can animate them.
   // E52 (M-04): the optional third argument `opts.startIp` = { [heroId]: ip } carries hero IP
@@ -46,7 +65,12 @@
     // E56 (S-03): Wayay's passive scan reads one weakness of every enemy species up front.
     this._wayayPassiveScan();
     this._startNextRound();
+    // Ticket 02 (D285): an optional sink for the victory resource haul — main.js hands a
+    // callback that folds it into the IdleSync pool ledger (gameMeta.idleSync lives there,
+    // not on partyState). Absent (smoke harness, older callers) the haul still hits the bag.
+    this.onResourceDrops = (opts && typeof opts.onResourceDrops === "function") ? opts.onResourceDrops : null;
   }
+  BattleEngine.rollResourceDrops = rollResourceDrops;
 
   // E56 (S-03) — Wayay's passive scan: while Wayay is the active companion, the first
   // weakness of every enemy species in the fight is learned the moment the battle opens.
@@ -523,6 +547,7 @@
     events.push({ type: "vfx", effect: "catch", casterId: unit.id, targetIds: [target.id], isMagic: true });
 
     if (RPG.Rand.chance(calc.chance)) {
+      // F-12 (Ticket 02): caughtLevel is the ENEMY's level — Party.catchMonster joins it at max(1, level - 1).
       var result = RPG.Engine.Party.catchMonster(this.partyState, target.monsterId, { caughtLevel: target.level });
       if (!result.ok) {
         var blockedMsg = target.name + " stayed free — " + result.message;
@@ -1461,6 +1486,31 @@
         : 0.5;
       var gold = this.totalExp > 0 ? Math.max(1, Math.round(this.totalExp * goldRate)) : 0;
       if (gold > 0) RPG.Engine.Party.addGold(this.partyState, gold);
+      // Ticket 02 (D285, 2026-12-20) — the victory resource roll: every enemy that was not
+      // caught rolls its `resourceDrops`; the haul is merged by item id, lands in the bag
+      // (Party.addBagItem) and is handed to the IdleSync pool sink when one is plugged in.
+      var drops = [];
+      for (var di = 0; di < this.units.length; di++) {
+        var du = this.units[di];
+        if (du.side !== "enemy" || du.caught) continue;
+        var rolled = rollResourceDrops(RPG.Data.ENEMIES[du.enemyId]);
+        for (var ri = 0; ri < rolled.length; ri++) {
+          var hit = null;
+          for (var dj = 0; dj < drops.length; dj++) {
+            if (drops[dj].id === rolled[ri].id) { hit = drops[dj]; break; }
+          }
+          if (hit) hit.qty += rolled[ri].qty;
+          else drops.push({ id: rolled[ri].id, qty: rolled[ri].qty });
+        }
+      }
+      for (var dk = 0; dk < drops.length; dk++) {
+        var dropDef = (RPG.Data.ITEMS && RPG.Data.ITEMS[drops[dk].id]) || null;
+        drops[dk].name = dropDef ? dropDef.name : drops[dk].id;
+        if (RPG.Engine.Party && RPG.Engine.Party.addBagItem) {
+          RPG.Engine.Party.addBagItem(this.partyState, drops[dk].id, drops[dk].qty);
+        }
+      }
+      if (drops.length && this.onResourceDrops) this.onResourceDrops(drops);
       // E36 (D151) — durable trophies counters: every enemy that was not caught counts as a
       // kill, and each monster species met in a won battle is remembered for the bestiary goal.
       var Achv = RPG.Engine.Achievements;
@@ -1479,10 +1529,14 @@
         expResults: expResults,
         loot: loot,
         gold: gold,
+        resourceDrops: drops,
         recruitedHeroes: this.recruitedHeroes.slice(),
         caughtMonsters: this.caughtMonsters.slice()
       };
-      this._addLog("Victory! Party earned " + this.totalExp + " EXP" + (gold > 0 ? " and " + gold + " G" : "") + ".", "victory");
+      var dropText = drops.length
+        ? " Materials: " + drops.map(function (d) { return d.qty + " " + d.name; }).join(", ") + "."
+        : "";
+      this._addLog("Victory! Party earned " + this.totalExp + " EXP" + (gold > 0 ? " and " + gold + " G" : "") + "." + dropText, "victory");
       if (events) events.push({ type: "victory" });
       return true;
     }

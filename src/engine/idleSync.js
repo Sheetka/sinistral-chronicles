@@ -270,6 +270,24 @@
     };
   }
 
+  // Ticket 02 (D285, 2026-12-20) — deposit(): the in-battle half of the ledger. Folds a
+  // resource delta ({ poolId: qty }) into the canonical record the way the offline payout
+  // does — state in, next state out, normalize() first so an old save grows the full pool
+  // map. Unlike apply() it touches no clock / seq: a battle win is not a payout.
+  // -> { state, added }  (added carries only the pools that actually moved)
+  function deposit(state, resources) {
+    var next = normalize(state);
+    var added = {};
+    POOLS.forEach(function (id) {
+      var n = count(resources && resources[id]);
+      if (n > 0) {
+        next.resources[id] = count(next.resources[id]) + n;
+        added[id] = n;
+      }
+    });
+    return { state: next, added: added };
+  }
+
   RPG.Engine.IdleSync = {
     POOLS: POOLS,
     FACTIONS: FACTIONS,
@@ -281,6 +299,7 @@
     factionFlags: factionFlags,
     build: build,
     validate: validate,
-    apply: apply
+    apply: apply,
+    deposit: deposit
   };
 })((window.RPG = window.RPG || {}));

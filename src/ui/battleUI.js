@@ -383,6 +383,13 @@
     var abilityHtml = species && species.ability
       ? '<div class="monster-ability"><strong>' + escapeHtml(species.ability.name) + "</strong> — " + escapeHtml(species.ability.description) + "</div>"
       : "";
+    // Ticket 02 (D286, 2026-12-20): the Examine line — the ENEMIES entry's `examine` blurb
+    // (the anomaly roster's field notes), shown in the monster info window for enemy units.
+    var tmplExamine = (unit.side === "enemy" && unit.enemyId && RPG.Data.ENEMIES && RPG.Data.ENEMIES[unit.enemyId])
+      ? (RPG.Data.ENEMIES[unit.enemyId].examine || "") : "";
+    var examineHtml = tmplExamine
+      ? '<div class="unit-info-line unit-info-examine"><span class="unit-info-k">Examine</span> ' + escapeHtml(tmplExamine) + "</div>"
+      : "";
     // E56 (S-03): enemy affinities read ??? until earned (a hit, Examine, or Wayay's scan).
     var weakLabel = elementListLabel(unit.weaknesses);
     var resistLabel = elementListLabel(unit.resistances);
@@ -409,6 +416,7 @@
           (species ? elementListLabel(species.elements || [species.element]) : "—") + "</div>" +
         '<div class="unit-info-line"><span class="unit-info-k">Weak to</span> ' + weakLabel + "</div>" +
         '<div class="unit-info-line"><span class="unit-info-k">Strong vs</span> ' + resistLabel + "</div>" +
+        examineHtml +
         abilityHtml +
         '<div class="section-label">Abilities</div>' +
         (movesHtml || '<div class="empty-hint">No abilities.</div>') +
@@ -1436,6 +1444,19 @@
           "</div>";
       }
 
+      // Ticket 02 (D285, 2026-12-20): the resource haul rides the same staggered reveal as
+      // gold (no count-up — it is a list of materials, not one number).
+      var materialsRow = "";
+      if (r.resourceDrops && r.resourceDrops.length > 0) {
+        materialsRow =
+          '<div class="reward-row materials-row" data-reveal-row>' +
+            "<span>Materials</span>" +
+            "<span>" + r.resourceDrops.map(function (d) {
+              return escapeHtml(d.name || d.id) + " ×" + d.qty;
+            }).join(" · ") + "</span>" +
+          "</div>";
+      }
+
       var lootHtml = "";
       if (r.loot) {
         var ipSk = RPG.Data.SKILLS[r.loot.ipSkillId];
@@ -1449,7 +1470,7 @@
       this.els.overlayContent.innerHTML =
         "<h2>Victory</h2>" +
         '<p class="overlay-sub">Encounter cleared. Active heroes gained ' + r.totalExp + " EXP (Reserve heroes gained 50%).</p>" +
-        '<div class="reward-list">' + expRows + monsterRows + goldRow + "</div>" +
+        '<div class="reward-list">' + expRows + monsterRows + goldRow + materialsRow + "</div>" +
         caughtHtml +
         lootHtml +
         // E27 (D49): sticky footer — the reward list scrolls, the button never leaves the screen.

@@ -213,11 +213,15 @@
       return { ok: false, reason: "stable_full", message: "The monster stable is full (" + getStableCap() + "/" + getStableCap() + ")." };
     }
 
-    // NOTE: caught monsters currently always join at MONSTER_TUNING.catchStartLevel (Lv 1).
-    // Later this becomes the level they were caught at (opts.caughtLevel).
-    var monster = createMonsterInstance(monsterId, getMonsterTuning().catchStartLevel || 1, "caught");
+    // F-12 (Ticket 02, 2026-12-20): a caught monster joins one level under the enemy it was
+    // caught from — max(1, enemy.level - 1) — instead of the old flat Lv 1. `opts.caughtLevel`
+    // is the enemy's level (battleEngine hands target.level in); without it (direct calls,
+    // older tests) the catch still starts at MONSTER_TUNING.catchStartLevel.
+    var hinted = (opts && typeof opts.caughtLevel === "number" && isFinite(opts.caughtLevel)) ? Math.floor(opts.caughtLevel) : null;
+    var joinLevel = hinted !== null ? Math.max(1, hinted - 1) : (getMonsterTuning().catchStartLevel || 1);
+    var monster = createMonsterInstance(monsterId, joinLevel, "caught");
     if (!monster) return { ok: false, reason: "unknown_monster", message: "Unknown monster." };
-    if (opts && opts.caughtLevel) monster.caughtLevel = opts.caughtLevel;
+    if (hinted !== null) monster.caughtLevel = hinted;
 
     var becameCompanion = false;
     if (!partyState.companionMonster) {
@@ -677,6 +681,14 @@
     if (partyState.companionMonster && (compTuning.activeRate || 0) > 0) {
       var companionResult = applyMonsterExp(partyState.companionMonster, Math.round(totalExp * compTuning.activeRate));
       if (companionResult) monsterResults.push(companionResult);
+    }
+    // F-12 (Ticket 02, 2026-12-20): benched stable monsters now train too — each takes
+    // `stableRate` (0.25, monsters.js) of totalExp so a stabled catch no longer freezes.
+    if ((compTuning.stableRate || 0) > 0 && partyState.monsterStable && partyState.monsterStable.length) {
+      partyState.monsterStable.forEach(function (stableMonster) {
+        var stableResult = applyMonsterExp(stableMonster, Math.round(totalExp * compTuning.stableRate));
+        if (stableResult) monsterResults.push(stableResult);
+      });
     }
     results.monsterResults = monsterResults;
     return results;

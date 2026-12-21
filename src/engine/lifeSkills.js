@@ -62,12 +62,17 @@
     return hero;
   }
 
-  // Level of a skill for the party (the first active hero is the reference).
+  // Level of a skill for the party (F-06 fix, Ticket 02 2026-12-20): the highest level
+  // across every active hero, so re-ordering the party never drops gathering yield.
   function getLevel(state, heroIds, skillId) {
     if (!state || !heroIds || !heroIds.length) return 1;
-    var hero = state[heroIds[0]];
-    var s = hero && hero[skillId];
-    return s && typeof s.level === "number" ? s.level : 1;
+    var best = 1;
+    for (var i = 0; i < heroIds.length; i++) {
+      var hero = state[heroIds[i]];
+      var s = hero && hero[skillId];
+      if (s && typeof s.level === "number" && s.level > best) best = s.level;
+    }
+    return best;
   }
 
   // Awards `amount` XP of `skillId` to every hero id given. Mutates `state`.

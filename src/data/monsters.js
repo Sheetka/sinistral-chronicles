@@ -22,8 +22,9 @@
 
   // Balance knobs for the whole companion-monster system (safe to tune later).
   RPG.Data.MONSTER_TUNING = {
-    // Caught monsters currently always join at Lv 1.
-    // Later this becomes "the level they were caught at" — single place to change.
+    // F-12 (Ticket 02, 2026-12-20): a caught monster joins at max(1, enemy.level - 1) —
+    // see Party.catchMonster. catchStartLevel is now only the fallback when no caughtLevel
+    // hint is handed in (direct calls / old tests).
     catchStartLevel: 1,
     stableCap: 12,
     capture: {
@@ -36,7 +37,7 @@
       // The companion levels on its own EXP stream; heroes' EXP share is untouched.
       // NOTE: temporary balance — will be revisited later.
       activeRate: 1.0,   // fraction of battle totalExp granted to the active companion
-      stableRate: 0.0    // stable (non-companion) monsters gain nothing until swapped in
+      stableRate: 0.25   // F-12 (Ticket 02): stable (non-companion) monsters now take a quarter share
     }
   };
 

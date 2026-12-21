@@ -576,6 +576,23 @@
     return res;
   };
 
+  // Ticket 02 (D285, 2026-12-20): fold a won battle's resource haul into the IdleSync pool
+  // ledger (gameMeta.idleSync). The math is IdleSync.deposit() (pure); this only stores the
+  // next record. BattleEngine hands the drops over through its `onResourceDrops` sink
+  // (wired in _startBattle below) because the ledger lives on gameMeta, not on partyState.
+  GameApp.prototype._depositIdleResources = function (drops) {
+    var IS = RPG.Engine && RPG.Engine.IdleSync;
+    if (!IS || typeof IS.deposit !== "function" || !drops || !drops.length) return null;
+    this.gameMeta = this.gameMeta || {};
+    var delta = {};
+    drops.forEach(function (d) {
+      if (d && d.id) delta[d.id] = (delta[d.id] || 0) + (d.qty || 0);
+    });
+    var out = IS.deposit(this.gameMeta.idleSync, delta);
+    this.gameMeta.idleSync = out.state;
+    return out;
+  };
+
   GameApp.prototype._bindWorldKeys = function () {
     var self = this;
     function setKey(e, isDown) {
@@ -1009,6 +1026,10 @@
       carryOpts = carryOpts || {};
       carryOpts.encounterBonus = battleMeta.levelBonus;
     }
+    // Ticket 02 (D285): the victory resource haul folds into the IdleSync pool ledger.
+    var appDrops = this;
+    carryOpts = carryOpts || {};
+    carryOpts.onResourceDrops = function (drops) { appDrops._depositIdleResources(drops); };
     this.engine = new RPG.Engine.BattleEngine(this.partyState, encounter, carryOpts);
     this.ui.setCombatBarPinned(false);
     this.ui.resetForTurn();

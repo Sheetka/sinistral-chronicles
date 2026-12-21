@@ -138,6 +138,30 @@
       blurb: "The Ashbound Foundry's half-price buyback law: anything dragged out of The Phenomena is classed as unverified salvage until the Foundry skims fifty percent to stamp it legal."
     },
 
+    // --- Ticket 02 (D286, 2026-12-20) — the Valley's names for its anomalies -----------
+    // Three factions, three words for the same eight things (RPG.Data.ELCID_ANOMALIES).
+    anomaly_errata: {
+      id: "anomaly_errata",
+      name: "Errata",
+      kind: "canon",
+      parent: "lantern_wardens",
+      blurb: "What the Lantern Wardens call the anomalies of Elcid Valley: entries the ledger has to correct, struck through in red ink and walked out of the world."
+    },
+    anomaly_uncounted: {
+      id: "anomaly_uncounted",
+      name: "The Uncounted",
+      kind: "canon",
+      parent: "elcid_village",
+      blurb: "The Ashbound Foundry's word for anomalies — things that never made it onto the tally. If it cannot be weighed, it is scrapped."
+    },
+    anomaly_frayed: {
+      id: "anomaly_frayed",
+      name: "The Frayed",
+      kind: "canon",
+      parent: "elcid_village",
+      blurb: "The Excommunicated Choir's word for anomalies: threads pulled loose from the weave. The Choir sings them back down into the pattern."
+    },
+
     // --- Sites of The Vestibule (E25) ---
     elcid_village: {
       id: "elcid_village",

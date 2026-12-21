@@ -64,7 +64,10 @@
     redLootPool: [
       "healing_herb", "mana_tonic", "camp_ration",
       "viper_dagger", "ranger_vest", "silver_charm", "crimson_robe", "hunters_bow", "flame_brand",
-      "viper_gall_antidote", "smelling_salts", "brass_lamp_oil", "silver_tipped_cartridge", "crystal_powder_charge"
+      "viper_gall_antidote", "smelling_salts", "brass_lamp_oil", "silver_tipped_cartridge", "crystal_powder_charge",
+      "oak_log", "amber_resin", "copper_ore", "rough_gem",
+      "sinistral_crystal", "purified_ash", "blight_distillation", "sheol_salvage",
+      "river_trout", "pale_carp"
     ],
     // One blue treasure per floor (index = floor - 1, clamped) — permanent campaign loot.
     blueLoot: [

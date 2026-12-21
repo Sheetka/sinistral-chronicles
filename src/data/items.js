@@ -186,6 +186,34 @@
       color: "#e2e8f0",
       description: "Wrought iron folded with charcoal until it rings. Feeds the +2 temper."
     },
+
+    // --- Ticket 02 (D285, 2026-12-20) — combat-drop materials -------------------------
+    // Awarded by enemy `resourceDrops` (src/data/enemies.js) at the victory roll in
+    // BattleEngine._checkBattleEnd and deposited into IdleSync's resource pools.
+    purified_ash: {
+      id: "purified_ash",
+      name: "Purified Ash",
+      price: 65,
+      category: "material",
+      color: "#cbd5e1",
+      description: "Pale ash scrubbed clean of blight — the Wardens burn it in the road-lamps."
+    },
+    blight_distillation: {
+      id: "blight_distillation",
+      name: "Blight Distillation",
+      price: 85,
+      category: "material",
+      color: "#84cc16",
+      description: "A flask of thick, slow-moving blight drawn off a fallen husk."
+    },
+    sheol_salvage: {
+      id: "sheol_salvage",
+      name: "Sheol Salvage",
+      price: 110,
+      category: "material",
+      color: "#a8a29e",
+      description: "Bent brass and set-bone fittings pried from something that walked out of Sheol."
+    },
     smoked_trout: {
       id: "smoked_trout",
       name: "Smoked Trout",

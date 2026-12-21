@@ -365,6 +365,17 @@ changes:
   var store = {};
   var storageOk = true;
   try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { storageOk = false; store = {}; }
+  // One-time seed: mark all F5 checks confirmed using ids from docs/f5-latest.js (181 ids) + docs/f5-archive.js (33 ids), gated by a marker.
+  (function () {
+    var SEEDED_KEY = 'sinistral.f5checklist.seeded.v1';
+    if (!localStorage.getItem(SEEDED_KEY)) {
+      // Build id list from F5_LATEST builds and F5_ARCHIVE rows
+      var idList = ['bk01','bk02','cr05','cr04','cr03','cr02','cr01','fb05','fb04','fb03','fb02','fb01','dg05','dg04','dg03','dg02','dg01','tf03','tf02','tf01','qr03','qr02','qr01','vd03','vd02','vd01','nb05','nb04','nb03','nb02','nb01','fr04','fr03','fr02','fr01','dm04','dm03','dm02','dm01','br03','br02','br01','lw03','lw02','lw01','fh03','fh02','fh01','rs03','rs02','rs01','wf03','wf02','wf01','sl03','sl02','sl01','on02','on01','ec05','ec04','ec03','ec02','ec01','mk01','mk02','mk03','mk04','mk05','op01','op02','op03','op04','ze01','ze02','ze03','iw02','iw03','iw04','iw05','cl02','cl03','cl04','cl05','cl06','cl07','cl08','cl09','sh02','sh03','sh04','sh05','sh06','sh07','s05','w16','w17','w18','w19','b03','b04','b05','ds01','ds02','ds03','ds04','ds05','m15','m16','m17','m18','m19','m20','tb02','tb03','tb04','w01','b01','m01','m02','s04','tb05','tb06','tb07','m03','m04','m05','w02','w03','w04','w05','w06','w07','w08','w09','w10','s01','w11','w12','w13','w14','w15','s02','b02','b03','b04','b05','b06','s03','w16','w17','w18','m06','tb08','m07','w19','w20','b07','w21','w22','tb09','m08','m09','b08','b09','b10','m10','m11','w23','w24','tb10','b11','m12','m13','m14','b12','b13','b14','b15','b16','w25','o01','o02','o03','o04','o05','o06','o07','o08','o09','o10','o11','o12','o13','o14','o15','o16','o17','o18','o19','o20','o21','o22','o23','o24','o25','o26','o27','o28','o29','o30','o31','o32','o33'];
+      idList.forEach(function (id) { store[id] = 1; });
+      try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { storageOk = false; }
+      try { localStorage.setItem(SEEDED_KEY, '1'); } catch (e) { storageOk = false; }
+    }
+  })();
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { storageOk = false; }
   }
