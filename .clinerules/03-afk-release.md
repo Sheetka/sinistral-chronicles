@@ -8,7 +8,7 @@
      - **`C:\Users\patri\sinistral-chronicles` (`dev2-code`) → Developer 2 (Dev Queue 2: Code, UI & Lore).** Read `docs/QUEUE.md` directly for ready `[code]`/`[lore]`/`[bosses]`/`[combat]` rows. Never touch `media-autopilot/`, ComfyUI, Soundbox, `scripts/blender/`, or `assets/models/`.
   2. State your developer identity on line 1 and immediately pick the top ready (`▶`) item in your lane — do **not** run broad repo scans or re-scan `G:\My Drive\Tickets\` during Act mode.
 - **Phase 1 — Sync & Queue (Plan Mode → `sync all tickets`):**
-  - Read new/unsynced `.md` tickets in `G:\My Drive\Tickets\`.
+  - Read new/unsynced `.md` tickets at the top level of `G:\My Drive\Tickets\` (**never look inside `G:\My Drive\Tickets\archive\`**).
   - Ask every needed question upfront (plain language, `👉 Recommended:` pick) so no queued item has open ambiguity.
   - Place approved code/3D/lore tickets into **`docs/QUEUE.md`** marked `▶` (ready) with clear lane tags (`[3d-blender]` for Dev 1; `[code]`/`[lore]` for Dev 2), and place approved backdrop/bust/audio jobs into **`media-autopilot/queue.json`** with `autopilot: "queued"` (identical to `"eligible"`).
   - Never add new queues to `docs/ROADMAP.md` (`ROADMAP.md` is archived historical reference only).
