@@ -379,7 +379,7 @@
             y: t.height, size: 0.58 + hash(t.tx, t.ty, 7) * 0.24,
             height: 0.55 + hash(t.tx, t.ty, 8) * 0.32, color: "mossDark",
             model: "tree_oak",
-            meshScale: 0.78 + hash(t.tx, t.ty, 7) * 0.30,
+            meshScale: 1.32 + hash(t.tx, t.ty, 7) * 0.38,
             rotY: hash(t.tx, t.ty, 9) * Math.PI * 2
           });
         } else if (t.kind === "highland" && hash(t.tx, t.ty, 41) > 0.84) {
@@ -446,12 +446,13 @@
             rotY: hash(t.tx, t.ty, 61) * Math.PI * 2     // D219: the placeholder's hashed face
           };
           // D219 (2026-12-18, user pick): the oak node is the CHOPPABLE variant —
-          // the shipped tree_oak mesh at 0.92 with the grove-green / warm-bark
+          // the shipped tree_oak mesh at 1.45 (Ticket 14b: ~1.8x the 2.0 u hero rig,
+          // was 0.92) with the grove-green / warm-bark
           // tint override + the pale axe-cut notch (world3d.js); its placeholder
           // mirrors the same look as the D129 fallback
           if (t.glyph === "O") {
             node.model = "tree_oak";
-            node.meshScale = 0.92;
+            node.meshScale = 1.45;
             node.tintVariant = "choppable";
           }
           props.push(node);

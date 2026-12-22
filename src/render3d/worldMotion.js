@@ -51,18 +51,21 @@
     intensity: 0.22,
     // E81 (D266) — the beacon is no longer one decal: the town's brass lamp streetlamps stand
     // at these tiles (the Town Well, the market corners, the avenue, the chapel path, the road).
-    // The later Brass Lamp Oil / Mirror-Tax `beaconRadius` hook still scales the pool.
+    // Ticket 14b: each lamp is offset off its tile centre onto the road edge / curb (ox / oz
+    // in tile units — 1 tile = 1 u in the 3D pass) so the posts line the street instead of
+    // standing in the middle of the walkable lane. The later Brass Lamp Oil / Mirror-Tax
+    // `beaconRadius` hook still scales the pool.
     lamps: Object.freeze([
-      Object.freeze({ tx: 31, ty: 32 }),   // the Town Well
-      Object.freeze({ tx: 27, ty: 30 }),   // the market, west corner
-      Object.freeze({ tx: 36, ty: 30 }),   // the market, east corner
-      Object.freeze({ tx: 31, ty: 24 }),   // the avenue, by the Scalehouse
-      Object.freeze({ tx: 31, ty: 44 }),   // the avenue, below the canal bridge
-      Object.freeze({ tx: 31, ty: 49 }),   // the avenue, above the South Gate
-      Object.freeze({ tx: 31, ty: 8 }),    // the avenue, below the North Gate
-      Object.freeze({ tx: 49, ty: 26 }),   // the chapel path
-      Object.freeze({ tx: 44, ty: 30 }),   // the east-west road, west end
-      Object.freeze({ tx: 56, ty: 30 })    // the east-west road, by the woods gate
+      Object.freeze({ tx: 31, ty: 32, ox: -1.15 }),   // the Town Well — west curb of the avenue
+      Object.freeze({ tx: 27, ty: 30, ox: -0.42 }),   // the market, west corner
+      Object.freeze({ tx: 36, ty: 30, ox: 0.42 }),    // the market, east corner
+      Object.freeze({ tx: 31, ty: 24, ox: 1.15 }),    // the avenue, by the Scalehouse — east curb
+      Object.freeze({ tx: 31, ty: 44, ox: -1.15 }),   // the avenue, below the canal bridge — west curb
+      Object.freeze({ tx: 31, ty: 49, ox: 1.15 }),    // the avenue, above the South Gate — east curb
+      Object.freeze({ tx: 31, ty: 8, ox: 1.15 }),     // the avenue, below the North Gate — east curb
+      Object.freeze({ tx: 49, ty: 26, ox: 0.42 }),    // the chapel path — east curb
+      Object.freeze({ tx: 44, ty: 30, oz: -1.15 }),   // the east-west road, west end — north curb
+      Object.freeze({ tx: 56, ty: 30, oz: 1.15 })     // the east-west road, by the woods gate — south curb
     ])
   });
 
@@ -105,6 +108,7 @@
     period: 2.6,
     bob: 0.03,
     rollDeg: 4.5,
+    scale: 2.2,                 // Ticket 14b: hull/bow/thwart footprint scaled 2.2x (reads as a wooden riverboat)
     // E81 — the town canal (rows 40-42, west of the avenue bridge): four moored boats
     spots: Object.freeze([
       Object.freeze({ tx: 12, ty: 41 }),
@@ -164,7 +168,8 @@
       if (!t) return;
       out.push({
         tx: sp.tx, ty: sp.ty,
-        x: t.x, y: t.height || 0, z: t.z, radius: r,
+        x: t.x + (sp.ox || 0), y: t.height || 0, z: t.z + (sp.oz || 0), radius: r,
+        ox: sp.ox || 0, oz: sp.oz || 0,
         color: BEACON.color, intensity: BEACON.intensity,
         period: BEACON.period, amp: BEACON.amp
       });
@@ -498,6 +503,8 @@
     function mat(key, fb) { return Mat.makeToonMaterial({ color: C[key] || fb }); }
     var g = new T.Group();
     g.name = name || "Boat";
+    // Ticket 14b: scale the whole skiff (hull, bow wedge, thwart) off the BOATS.scale knob
+    g.scale.setScalar(BOATS.scale || 1);
     var hull = new T.Mesh(new T.BoxGeometry(0.24, 0.10, 0.50), mat(BOATS.hull, "#4b382a"));
     hull.position.set(0, 0.05, 0);
     var bow = new T.Mesh(new T.ConeGeometry(0.12, 0.22, 4), mat(BOATS.hull, "#4b382a"));

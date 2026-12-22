@@ -48,9 +48,17 @@ window.F5_LATEST = {
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 },
-    t15_t17_battle: { src: 'f5shots/t15_t17_battle.png', w: 1400, h: 900 }
+    t15_t17_battle: { src: 'f5shots/t15_t17_battle.png', w: 1400, h: 900 },
+    t14a_world: { src: 'f5shots/t14a_world.png', w: 960, h: 460 },
+    t14b_elcid: { src: 'f5shots/t14b_elcid.png', w: 960, h: 460 }
   },
   builds: [
+    { tag: 'v0.8.30-alpha.001', name: 'Brass and Timber', items: [
+      ['t14b3', 'World', 'Elcid Village: the <b>ten brass streetlamps</b> now stand on the road curbs/edges instead of the middle of the lane — the Town Well lamp, the market corners, the avenue lamps (by the Scalehouse, the canal bridge, both gates), the chapel path and the east-west road lamps all sit on the edge with their warm ground pools intact.', 't14b_elcid'],
+      ['t14b2', 'World', 'The <b>oak trees</b> stand clearly taller than the party — in Elcid Village, Whispering Woods and across the overworld woods — and the <b>moored riverboats</b> in Elcid’s canal are about 2.2x bigger so they read as wooden skiffs on the water.'],
+      ['t14a1', 'World', 'The top island of <b>The Vestibule</b> is now a roomier <b>48 × 36</b> map: Elcid Village, the Phenomenon Gate, the Watchtower, Whispering Woods and Sinistral Peak have room to breathe, with the roads and bridges stretched out and the landmark plates no longer crowding each other.', 't14a_world'],
+      ['t14c', 'World', 'Everything else unchanged: no new script file, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS and the F5 shot audit PASS.']
+    ] },
     { tag: 'v0.8.29-alpha.001', name: 'Bright Pills', items: [
       ['t17', 'Battle', 'The battle action banner (<b>Vesper attacks Calcified Choir.</b>) now sets in the bundled <b>Cinzel</b> gothic face - weight 600, 0.04em tracking and a soft ink drop shadow - instead of the plain Georgia serif. The D147 12 px type size and 30 px box are unchanged.', 't15_t17_battle'],
       ['t15', 'Battle', 'The top-left <b>turn-order strip</b> reads at a glance over any backdrop: solid slate-charcoal backing, brass hairline frame, bright labels, enemies tinted rose, the R+1 next-round preview turns muted and the acting unit on a bright gold pill.'],

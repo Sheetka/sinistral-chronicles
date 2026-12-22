@@ -7838,7 +7838,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var oak11 = nodes11.filter(function (p) { return p.glyph === "O"; })[0];
     assert.ok(oak11, "G11: the Elcid instance carries an oak node");
     assert.strictEqual(oak11.model, "tree_oak", "G11/D219: the oak node mounts the shipped tree_oak mesh");
-    assert.strictEqual(oak11.meshScale, 0.92, "G11/D219: the choppable oak is 0.92 scale");
+    assert.strictEqual(oak11.meshScale, 1.45, "G11/D219 + Ticket 14b: the choppable oak is 1.45 scale (~1.8x the hero rig)");
     assert.strictEqual(oak11.tintVariant, "choppable", "G11/D219: the choppable oak carries the tint variant");
     assert.strictEqual(oak11.texture, "node_oak", "G11: the oak node keeps its node_oak texture (the cutout fallback)");
     nodes11.forEach(function (p) {
@@ -9334,6 +9334,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var INST25 = sb25.RPG.Data.INSTANCES, MAP25 = sb25.RPG.Data.OVERWORLD_MAP;
     assert.ok(WM25 && typeof WM25.build === "function", "G25: WorldMotion loads headless with build()");
     assert.ok(WM25.BOATS.count === 3 && WM25.BOATS.max === 4, "G25/D236: the boat count parameter defaults to 3 (max 4)");
+    assert.strictEqual(WM25.BOATS.scale, 2.2, "G25/Ticket 14b: the moored boats are scaled 2.2x (readable as riverboats)");
     assert.strictEqual(WM25.BEACON.period, 3.6, "G25: the beacon breathes on a slow 3.6 s sine");
     // the pure wave functions
     assert.strictEqual(WM25.breath(0, 3.6, 0.16), 1, "G25: breath(0) = 1");
@@ -9352,14 +9353,15 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(lamps25.length, 10, "G25/E81: the town carries ten brass lamp streetlamps (D266)");
     var bc25 = WM25.beaconOf(dv25);
     assert.ok(bc25 && bc25.radius === 1.7 && bc25.tx === 31 && bc25.ty === 32 &&
-      Math.abs(bc25.x - (31 - 31.5)) < 1e-9 && Math.abs(bc25.z - (32 - 29.5)) < 1e-9,
-      "G25/E81: the first streetlamp stands at the Town Well (31, 32) at r 1.7, got " + JSON.stringify(bc25));
+      Math.abs(bc25.x - ((31 - 31.5) - 1.15)) < 1e-9 && Math.abs(bc25.z - (32 - 29.5)) < 1e-9,
+      "G25/E81 + Ticket 14b: the first streetlamp stands at the Town Well (31, 32), offset onto the west curb (x -1.65), at r 1.7, got " + JSON.stringify(bc25));
     assert.strictEqual(WM25.beaconOf(dv25, { beaconRadius: 1.4 }).radius, 1.4,
       "G25/D236: beaconRadius is the radius parameter (the later oil / Mirror-Tax hook)");
     assert.ok(lamps25.every(function (l) {
       var t25 = dv25.tiles.filter(function (t) { return t.tx === l.tx && t.ty === l.ty; })[0];
-      return !!t25 && t25.kind === "lane";
-    }), "G25/E81: every brass lamp stands on a cobbled lane");
+      return !!t25 && t25.kind === "lane" && (Math.abs(l.ox) > 0.2 || Math.abs(l.oz) > 0.2) &&
+        Math.abs(l.x - (t25.x + (l.ox || 0))) < 1e-9 && Math.abs(l.z - (t25.z + (l.oz || 0))) < 1e-9;
+    }), "G25/Ticket 14b: every brass lamp stands on a cobbled lane, offset off its tile centre onto the curb");
     var dw25 = SW25.build(MAP25, { bridges: true, steps: true });
     assert.strictEqual(WM25.beaconOf(dw25), null, "G25: no beacon outside Elcid");
     var sm25 = WM25.smokeAnchors(dv25);

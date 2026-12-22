@@ -5,8 +5,8 @@
 |------:|--------|------|-------|------------|--------------------------|
 | 1 | **Ticket 39** | `[code]` | ✅ | — | RUN FIRST. Create this file; retire ROADMAP; fix media scripts. |
 | 2 | **Ticket 21** | `[code]` | ✋ | — | slim ROADMAP/`.clineignore`; retire old F5 `v0.8.13–23`. |
-| 3 | **Ticket 14a** | `[code]` | ▶ | — | Expand top island of OVERWORLD_MAP (~48×36); preserve bridges & worldBlocks E79. |
-| 4 | **Ticket 14b** | `[code]` | ▶ | — | Scale Elcid moored boats/trees; shift streetlamps to road edges. |
+| 3 | **Ticket 14a** | `[code]` | ✅ | — | Expand top island of OVERWORLD_MAP (~48×36); preserve bridges & worldBlocks E79. Shipped: `4be1db6` + smoke/constants fix `05a956c` (in `v0.8.30-alpha.001`). |
+| 4 | **Ticket 14b** | `[code]` | ✅ | — | Scale Elcid moored boats/trees; shift streetlamps to road edges. Shipped: `v0.8.30-alpha.001` "Brass and Timber". |
 | 5 | **Ticket 15** | `[code]` | ✅ | — | Restore `#turn-strip` visibility; remove duplicate top-bar FLEE. |
 | 6 | **Ticket 16** | `[code]` | ✅ | — | **Already shipped** (v0.8.28‑E84 bag & shop slot grid). |
 | 7 | **Ticket 17** | `[code]` | ✅ | — | Upgrade battle status banner font to bundled `Cinzel`. |

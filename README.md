@@ -1,10 +1,11 @@
-# Sinistral Chronicles — Prototype (`v0.8.28-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.8.30-alpha.001`)
 
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
 ## Versioning Convention
 
 Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<minor>.<patch>-<alpha|beta>.<NNN>`):
+- `v0.8.30-alpha.001` — **Brass and Timber — Ticket 14a + 14b**: the top island of **The Vestibule** expands to the **48 × 36** overworld map (roomier Elcid Village / Phenomenon Gate / Watchtower / Whispering Woods / Sinistral Peak spacing; portals, spawn, bridges, the north ridge socket and the encounter anchor all re-paired; smoke + dev-camera / motion constants follow; `4be1db6` + `05a956c`). Elcid Village visual pass: the **moored canal boats** scale **2.2×**, the **oak trees** stand ~1.8× the hero height (choppable oaks 0.92 → 1.45, overworld canopy 1.32–1.70), and the **ten brass streetlamps** shift off their tile centres onto the avenue / east-west road / chapel / market curbs (`BEACON.lamps` `ox`/`oz`). Smoke PASS (v0.8.30-alpha.001), new F5 shots `t14a_world.png` / `t14b_elcid.png`, F5 block `t14a1`, `t14b2`–`t14b3`, `t14c`; no new script tag (`?v=` 87 re-stamped), `SAVE_SCHEMA` stays 4, no new sound / key, 41 Marks unchanged.
 - `v0.1.0-alpha.001` — Battle system baseline, environment setup, and smoke tests
 - `v0.2.0-alpha.001` — 2.5D Diorama depth pass + flat Debug View
 - `v0.3.0-alpha.001` — SNES tile-grid Overworld (multi-tile portals & wild areas), grid-based Instances, 4-directional sprites, clean Main Top Bar, Global Bag, and separated Dev Tools

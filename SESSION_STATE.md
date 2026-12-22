@@ -1,5 +1,10 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Dev 2 lane: Ticket 14a + 14b shipped (`v0.8.30-alpha.001` "Brass and Timber")
+- **Ticket 14a** ✅ — OVERWORLD_MAP 36×28 → 48×36 (worldMaps.js, worldBlocks.js socket, encounterScaling anchor `(17,11)`, mapGen return pos); smoke-test + dev-camera / motion constants updated (`4be1db6`, `05a956c`).
+- **Ticket 14b** ✅ — Elcid visual pass: moored boats 2.2× (`BOATS.scale`), oak trees 1.45 (`meshScale`; overworld canopy 1.32–1.70), the 10 brass streetlamps offset off tile centres onto the road curbs (`BEACON.lamps` `ox`/`oz`); bump `v0.8.30-alpha.001`; F5 shots `docs/f5shots/t14a_world.png` + `docs/f5shots/t14b_elcid.png`; smoke PASS + `f5-shots --audit` PASS (52 builds).
+- **Next ▶ in Dev Queue 2:** Ticket 34 (chrome CSS borders / vignette).
+
 ## Nightrun 2026-12-20 — the queue (docs commit, no bump)
 - **Queue:** `docs/QUEUE.md` → `### 🌙 Nightrun queue — 2026-12-20` — folded from `G:\My Drive\Tickets\` (canon lock + Tickets 01–17 + E85/E86); tickets 08 / 09 are ⛔ media rows handed to `media-autopilot/queue.json`.
 - **Rule change:** `.clinerules/04-ask-questions.md` drops the old Google Doc line (the Tickets folder is the improvements source); `.clinerules/01-core.md` New-Chat Kick-Off step 1 reads the Tickets folder.

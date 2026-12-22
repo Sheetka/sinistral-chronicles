@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 29,
+    patch: 30,
     stage: "alpha",
     build: "001",
-    codename: "Bright Pills",
-    tag: "v0.8.29-alpha.001",
-    label: "v0.8.29-alpha.001 (Alpha)"
+    codename: "Brass and Timber",
+    tag: "v0.8.30-alpha.001",
+    label: "v0.8.30-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

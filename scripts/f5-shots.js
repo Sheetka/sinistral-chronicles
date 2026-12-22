@@ -70,7 +70,13 @@ var STATES = [
   ["signpost", 960, 460, 4500],
   // E64 faction bars slice (v0.8.26-alpha.001, D248 · D204 · D265): Dev Tools → Ideological
   // Weight → Faction bars ON, modal closed — the four meters over the world screen
-  ["factionbars", 960, 460, 4500]
+  ["factionbars", 960, 460, 4500],
+  // Ticket 14a (v0.8.30-alpha.001 "Brass and Timber"): the expanded 48 x 36 overworld
+  // (spawn view at (17, 12), facing the Elcid gate + the Watchtower)
+  ["t14a_world", 960, 460, 4500],
+  // Ticket 14b (v0.8.30-alpha.001): Elcid Village — the moored riverboats, the larger
+  // trees and the brass streetlamps on the road curbs (just south of the canal)
+  ["t14b_elcid", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -143,6 +149,15 @@ var DRIVER = [
   "      }",
   "      else if (s === \"signpost\") {",
   "        app.world._initPartyChain(14, 19, \"up\");    // the road tile below the south T signpost (14, 20)",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"t14a_world\") {",
+  "        app.world._initPartyChain(17, 12, \"up\");    // Ticket 14a: the expanded 48 x 36 spawn, facing the Elcid gate + Watchtower",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"t14b_elcid\") {",
+  "        app.world.enterInstance(\"instance_elcid\");",
+  "        app.world._initPartyChain(24, 44, \"up\");    // Ticket 14b: south of the canal — boats, curb lamps + the croft oaks",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
   "      }",
   "      else if (s === \"factionbars\") {",
