@@ -1,13 +1,13 @@
 # Sinistral Chronicles — AI Cheatsheet (Read This First)
 
-Compact project map for routine tasks. **Do not read full `ROADMAP.md` (502 KB), `README.md` (147 KB), `styles.css` (140 KB), or `*_BIBLE.md` (>115 KB)** — search or read targeted line ranges only.
+Compact project map for routine tasks. **Do not read full `docs/QUEUE.md` (15 KB), `README.md` (147 KB), `styles.css` (140 KB), or `*_BIBLE.md` (>115 KB)** — search or read targeted line ranges only.
 
 ## Core Architecture
 - **Stack:** Vanilla HTML/CSS/JS over `file://`. Classic `<script>` tags attaching to `window.RPG` (`RPG.Data`, `RPG.Engine`, `RPG.Render`, `RPG.Render3D`, `RPG.UI`). No npm, no bundler, no `import`/`export`, no `fetch()`.
 - **Entry & Wiring:** `index.html` loads all `<script src="...?v=<tag>">` in dependency order (`src/version.js` → `vendor/` → `src/data/` → `src/engine/` → `src/render/` → `src/render3d/` → `src/ui/` → `src/main.js`). New modules MUST be added to `index.html` and `scripts/smoke-test.js` (`coreScripts`).
 - **World Events:** All world interactions route through `GameApp.handleWorldEvent()` in `src/main.js`.
 - **Saves:** `src/engine/saveManager.js` — `SAVE_SCHEMA = 4`, `SAVE_POLICY = "reset-on-schema-change"`. Add defensive defaults in `normalize()` for any new persisted field.
-- **State Snapshot:** Check `SESSION_STATE.md` (small, ~5 KB) before touching `docs/ROADMAP.md`.
+- **State Snapshot:** Check `SESSION_STATE.md` (small, ~5 KB) before touching `docs/QUEUE.md`.
 
 ## Module Map (`src/`)
 - `src/data/`: `achievements`, `campfire`, `caveTables`, `characterParts`, `elements`, `enemies`, `gear`, `heroes`, `itemCatalog`, `items`, `lifeSkills`, `lore`, `monsters`, `quests`, `recipes`, `skills`, `statuses`, `talentTree`, `vendors`, `worldBlocks`, `worldMaps`.
