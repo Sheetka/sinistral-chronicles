@@ -32,7 +32,7 @@
 | 27 | **Ticket 33** | `[asset-creation] [code]` | ▶ | — | 3 painted battle backdrops 1344×768 + 4 tileable surface textures 512×512 (`ASSET-BACKDROPS-AND-SURFACES`). |
 | 28 | **Ticket 34** | `[code]` | ▶ | — | Chrome: pure CSS notched/double‑frame borders (Recommended); vignette alpha ≈ 0.22 (Recommended). |
 | 29 | **Ticket 35** | `[code]` | ▶ | alongside/after T07 `E80` | Save schema: persist defensively on `SAVE_SCHEMA = 4` (Recommended) vs. bump. Clock badge in status strip (Recommended). Dev Tools override (Recommended). |
-| 30 | **Ticket 36** | `[3d-blender] [code] [parked]` | ⏸ | — | **Parked** (`D262`) — stay on D215 placeholder shapes until Patrick unparks. Do not queue. |
+| 30 | **Ticket 36** | `[3d-blender] [code]` | ▶ | — | Unparked per Ticket 40 (3D‑only monsters). Batch 1 (`mon_carrion`, `mon_revenant`, `mon_wraith`) + Batch 2 (`mon_behemoth`, `mon_wayay`, `mon_sovereign`) built at ≤2 k tris, 17‑bone rig, clips idle/walk/attack/cast/hit → `assets/models/mon_*.js`. 2D monster cutouts cancelled (`ASSET-ENEMIES-T29/FAUNA-T30/T08B`). |
 | 31 | **Ticket 37** | `[3d-blender] [code]` | ▶ (Slice B), ✋ (Slice A) | — | **Slice B first**: Woods/Peak perimeter silhouettes + actor rim readability. Then Slice A (4 faction kits) alongside Tickets 31/05 (Recommended). |
 | 32 | **Ticket 38** | `[code] [lore]` | ⛔ (Slice A), ⏸ (Slice B) | — | **Yesods discovery gate**: 4 investigative clues, one per major faction (Recommended). **Visual identity**: assign one of 5 unclaimed `E77` palettes (Recommended). **Golem‑crafting scope**: 3 base golem frames + 6 inscribed rune words at hidden cellar/shrine kiln (Recommended) vs. defer Slice B. |
 
