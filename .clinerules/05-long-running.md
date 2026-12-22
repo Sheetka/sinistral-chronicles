@@ -20,5 +20,6 @@
   3. Smoke test fails twice on the same block.
   When a Nightrun ends: finish the current atomic edit cleanly, push your branch (`01-core.md`), update `SESSION_STATE.md`, and output a 3–5 line handoff prompt.
 
-## Post-Task Cleanup
-Before committing each item, delete session temp scripts (`scripts/tmp-*.js`, stray root `_*.js`) and scratch files created during the task.
+## Post-Task Cleanup & Session Wrap-Up (Every Session)
+- Before committing each item, delete session temp scripts (`scripts/tmp-*.js`, stray root `_*.js`) and scratch files created during the task.
+- **Finish properly every session:** Before ending any session, finish your current atomic task cleanly (verify, commit with explicit paths, update `docs/QUEUE.md` and `SESSION_STATE.md` honestly if anything remains partial) so the next session starts clean. Always end by recommending whether now is a good time to start a new chat (and include a compact 3–5 line handoff prompt when recommending one).

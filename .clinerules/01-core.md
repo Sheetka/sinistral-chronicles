@@ -73,4 +73,5 @@ Before scanning files, reading history, or asking questions, **immediately ident
 
 ## Git Commit & Milestone Sync (D260)
 - **Every verified change:** Stage only explicitly touched paths (`git add <files>`, never `git add -A`, never `dist/` or untracked assets) and run `git commit` on your own branch (`main` for Dev 1, `dev2-media` for Dev 2).
+- **Session wrap-up (every session):** Always try to finish your current task properly before wrapping up — verify changes (smoke test / audit where applicable), delete temp scratch files, commit cleanly with explicit paths, and update `docs/QUEUE.md` + `SESSION_STATE.md`. Never leave half-finished edits unmarked; if something must stop partway, mark it honestly in `docs/QUEUE.md` and record the exact next step in `SESSION_STATE.md`. Then clearly tell the user when it is a good time to start a new chat (with a short 3–5 line handoff prompt).
 - **Milestone / session-end sync (token-efficient — not on every edit):** Push your own branch (`git push -u origin <branch>`). Merge `dev2-media` into `main` only when the user asks or at milestone close-out (aborting and reporting on conflict; never `--force`).
