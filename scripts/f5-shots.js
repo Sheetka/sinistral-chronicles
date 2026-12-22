@@ -48,6 +48,8 @@ var STATES = [
   ["run", 960, 460, 8000],
   // v0.8.14-alpha.005 (Bug #2): the fishing spots in the river
   ["elcid", 960, 460, 4500],
+  // Ticket 31: Gothic buildings (Walled Lamp Inn now a Blender mesh; more bld_* coming)
+  ["elcid_buildings", 960, 460, 4500],
   ["elcidmap", 1280, 860, 4500],
   ["woods", 960, 460, 4500],
   // E74: the Phenomenon Gate at Elcid's northern edge (13-14, 6) + the Watchtower east flank
