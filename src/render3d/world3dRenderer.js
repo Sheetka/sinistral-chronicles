@@ -1208,10 +1208,10 @@
   };
 
   // --- E72 batch 2 (D264 ✅, signed off 2026-12-19): the 2D framing + drift -----
-  // The dead-pine silhouettes on the near ridge column, the two roadside
-  // signposts and the streak drift — drawn on the 2D pass beside the name plates
-  // (D218 — never fogged, zero WebGL cost, no PNG; the ridge band itself + the
-  // caps + the anchors are scene data, dressed by worldMotion.dress).
+  // The dead-pine silhouettes on the near ridge column and the streak drift —
+  // drawn on the 2D pass beside the name plates (D218 — never fogged, zero WebGL
+  // cost, no PNG; the ridge band itself + the caps + the anchors are scene data,
+  // dressed by worldMotion.dress). The two roadside signposts are gone (Ticket 45).
   World3DRenderer.prototype._drawMotionFraming = function (ctx, world, ts) {
     if (!this._map || !this._camPreset) return;
     var R3 = RPG.Render3D, Pj = R3.Projection, Pal = R3.Palette, WM = R3.WorldMotion;
@@ -1234,23 +1234,7 @@
         ctx.fill();
       });
     }
-    // the two roadside signposts — a dark post + an ochre board with a 2 px ink arrow
-    var C = Pal.COLORS, cols = this._map.cols, rows = this._map.rows;
-    for (var s = 0; s < WM.SIGNPOSTS.length; s++) {
-      var sp = WM.SIGNPOSTS[s];
-      var c = Pj.tileCenter(sp[0], sp[1], cols, rows);
-      var q = Pj.project([c[0], 0.78, c[2]], preset, Pj.STAGE);
-      var x = Math.round(q.x), y = Math.round(q.y);
-      ctx.fillStyle = C.grip;                     // #4a3423 — the post
-      ctx.fillRect(x - 1, y - 6, 3, 18);
-      ctx.fillStyle = C.ochre;                    // #8a6a3c — the board
-      ctx.fillRect(x - 8, y - 12, 17, 8);
-      ctx.strokeStyle = Pal.INK;                  // D122 — 1 px ink
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x - 7.5, y - 11.5, 16, 7);
-      ctx.fillStyle = Pal.INK;
-      ctx.fillRect(x - 4, y - 9, 8, 2);
-    }
+    // Ticket 45 — the two roadside signposts are removed (no post / board / ink arrow)
     ctx.restore();
   };
 

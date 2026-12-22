@@ -1,5 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Nightrun #4: Ticket 45 shipped (`v0.8.35-alpha.001` "Bare Roads")
+- **Ticket 45** ✅ — removed the 2 overworld wooden signposts (E72 batch 2): `worldMotion.js` drops `SIGNPOSTS` (declaration + export + the family comment); `world3dRenderer._drawMotionFraming` drops the post/board/ink drawing (pines + drift kept). Smoke: G26 forks block removed, G31 `SIGNPOSTS === [[29,15],[57,20]]` → `SIGNPOSTS === undefined`, G26/G31 worldMotion source lists drop "SIGNPOSTS", the draw-order message updated; validate-art wm72 list drops "SIGNPOSTS". Left the historical `docs/samples/e72-diegetic-motion-sample.html` + the `signpost` F5 shot untouched.
+- **Checks:** `node scripts/smoke-test.js` PASS (v0.8.35-alpha.001); `node scripts/f5-shots.js --audit` PASS; F5 block `t45a`–`t45b` (no new shot — a removal; null pictures per the rules).
+- **Docs:** README changelog + QUEUE row 4 → ✅ + this entry. `SAVE_SCHEMA` stays 4, no new script tag / sound.
+- **Next ▶ in Dev Queue 1 (Nightrun order 5):** Ticket 47 — scale overworld trees back toward ~1.0; keep the Whispering Woods `G` portal at `(44,10)` and clear a front-edge canopy gap (don't relocate); update smoke coord/count asserts. (Order 6 = T53 JS crossfade; Order 7 = T54 NPC 3D meshes.)
+
 ## 2026-12-22 — Nightrun #3: Ticket 44 shipped (`v0.8.34-alpha.001` "Old Workings")
 - **Ticket 44** ✅ — surgical restore into `src/render3d/world3dRenderer.js` from `c8eb6c4` (the dev2-media merge dropped the gathering logic): module-level `GATHER_CLIP` (`O` chop · `C`/`X` mine · `F` fish); `_placeActor` takes a `gather` clip that wins over idle/walk (+ the desynced idle phase); `_gatherClip(world)` reads the live `world.gathering` (leader adjacent to the node, same instance); the lead-hero caller faces the active node (`gFace`) and the new `_turnTo` lerps the shortest angle (dt-clamped, `this.time`). `units.js` + `hero_rig` untouched.
 - **Smoke:** PASS (v0.8.34-alpha.001) — new G31b/T44 block asserts `GATHER_CLIP` / `_gatherClip` / `_turnTo` / the node-facing caller are back in the source.

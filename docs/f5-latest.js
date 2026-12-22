@@ -56,6 +56,10 @@ window.F5_LATEST = {
     t43_revert: { src: 'f5shots/t43_revert.png', w: 1400, h: 900 }
   },
   builds: [
+    { tag: 'v0.8.35-alpha.001', name: 'Bare Roads', items: [
+      ['t45a', 'World', 'The two brown <b>wooden signposts</b> are gone from the overworld roads (the E72 batch-2 decor) — their placement data and the 2D framing pass no longer draw them. The road caps, worn shoulders, mountain ridges, dead pines and streak drift stay exactly as they were.', null],
+      ['t45b', 'World', 'Everything else unchanged: no new script file, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS with the T45 signpost-removal asserts and the F5 shot audit PASS.', null]
+    ] },
     { tag: 'v0.8.34-alpha.001', name: 'Old Workings', items: [
       ['t44a', 'World', 'The gathering animations are back in the 3D world view: when the leader chops an oak, swings a pick at a vein or works a fishing spot, the hero plays the matching <b>chop / mine / fish</b> rig clip, faces the node and turns to it with a smooth shortest-angle swing (restored after the merge dropped it).', null],
       ['t44b', 'World', 'Everything else unchanged: no new script file, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS with the new T44 source asserts and the F5 shot audit PASS.', null]

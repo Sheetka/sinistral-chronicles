@@ -293,17 +293,14 @@
   // The four signed-off families, all code-built under the D220 budget (no micro
   // art files, no new light, no shadow caster, no PNG):
   //   6. the silhouette ridge band + dead pines   7. the road caps + shoulders
-  //   8. the two roadside signposts               9. the skyline anchors
-  //  10. the streak drift (drawn on the 2D pass)
+  //   8. the skyline anchors                      9. the streak drift (2D pass)
+  //   (the two roadside signposts — E72 batch 2 — were REMOVED by Ticket 45.)
   // sceneWorld.build calls dress() when `diegetic: true` (the shipped world
   // renderer passes it; the style sheets keep the clean desc); the renderer's 2D
-  // pass projects pineModels() + SIGNPOSTS and draws DRIFT.
+  // pass projects pineModels() and draws DRIFT.
   // =========================================================================
   var RIDGE = Object.freeze({ depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 });
   var CAPS = Object.freeze({ mix: 0.5, shoulder: 0.30 });
-  // Ticket 52: the exact 2x map's two road forks (29, 15) + (57, 20) — the road is 2-wide
-  // after the 2x scale-up, so the signposts stand on the central road + the east causeway leg.
-  var SIGNPOSTS = Object.freeze([Object.freeze([29, 15]), Object.freeze([57, 20])]);
   var ANCHORS = Object.freeze({
     tower: Object.freeze({ w: 0.62, h: 3.5, back: 0.85, color: "night" }),
     arch: Object.freeze({ w: 0.34, h: 2.6, gap: 1.22, back: 0.35, color: "hazeDeep", crown: Object.freeze({ w: 0.95, h: 0.5 }) })
@@ -720,7 +717,7 @@
     beaconOf: beaconOf, lampsOf: lampsOf, smokeAnchors: smokeAnchors, lanternAnchors: lanternAnchors,
     moteTiles: moteTiles, motesOf: motesOf, boatsOf: boatsOf,
     // E72 batch 2 (D264 ✅, 2026-12-19) — framing & drift
-    RIDGE: RIDGE, CAPS: CAPS, SIGNPOSTS: SIGNPOSTS, ANCHORS: ANCHORS, DRIFT: DRIFT,
+    RIDGE: RIDGE, CAPS: CAPS, ANCHORS: ANCHORS, DRIFT: DRIFT,
     glyphAt: glyphAt, rimColumns: rimColumns, roadTiles: roadTiles, roadNeighbours: roadNeighbours,
     roadCaps: roadCaps, roadShoulders: roadShoulders,
     applyRidge: applyRidge, applyCaps: applyCaps, applyAnchors: applyAnchors,

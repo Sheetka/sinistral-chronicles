@@ -1299,8 +1299,8 @@ ok(abb72.indexOf("14.15 Diegetic Motion — batch 2") >= 0, "e72 page: docs/ASSE
 // the constants + transforms now live in worldMotion.js (smoke block G31 proves them);
 // the fog-tint alternative (FOG_DRIFT) was NOT taken — the streak overlay ships instead
 var wm72 = fs.readFileSync(path.join(ROOT, "src", "render3d", "worldMotion.js"), "utf8");
-["RIDGE", "CAPS", "SIGNPOSTS", "ANCHORS", "DRIFT", "applyRidge", "applyCaps", "applyAnchors", "dress", "pineModels"].forEach(function (t) {
-  ok(wm72.indexOf(t) !== -1, "e72 page: " + t + " is in worldMotion.js (batch 2 wired)");
+["RIDGE", "CAPS", "ANCHORS", "DRIFT", "applyRidge", "applyCaps", "applyAnchors", "dress", "pineModels"].forEach(function (t) {
+  ok(wm72.indexOf(t) !== -1, "e72 page: " + t + " is in worldMotion.js (batch 2 wired — SIGNPOSTS removed by T45)");
 });
 ok(wm72.indexOf("FOG_DRIFT") === -1, "e72 page: the fog-tint alternative (FOG_DRIFT) was not taken");
 var e72Inline = e72pg.match(/<script>([\s\S]*?)<\/script>/);

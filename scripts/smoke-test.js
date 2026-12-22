@@ -9486,13 +9486,6 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       return n <= 1;
     });
     assert.strictEqual(dead26.length, 0, "G26/T52: no dead-end road tiles on the exact 2x map (the roads all loop back)");
-    // the two signpost forks (the SIGNPOSTS constant in worldMotion.js — valid 2x road tiles)
-    [[29, 15], [57, 20]].forEach(function (sp) {
-      var h = g26(sp[0] - 1, sp[1]) === "d" || g26(sp[0] + 1, sp[1]) === "d";
-      var v = g26(sp[0], sp[1] - 1) === "d" || g26(sp[0], sp[1] + 1) === "d";
-      assert.ok(g26(sp[0], sp[1]) === "d" && h && v,
-        "G26: signpost fork (" + sp[0] + ", " + sp[1] + ") must be a road tile with a horizontal and a vertical road neighbour");
-    });
     // the two gate anchors the sheet hangs its boxes on
     var dw26 = SW26.build(MAP26, { bridges: true, steps: true });
     var gates26 = dw26.props.filter(function (p) { return p.kind === "gate"; });
@@ -9509,8 +9502,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // the constants + transforms now live in worldMotion.js (block G31 proves them); the
     // fog-tint alternative (FOG_DRIFT) was NOT taken — the streak overlay ships instead
     var wm26 = fs.readFileSync(path.join(rootDir, "src", "render3d", "worldMotion.js"), "utf8");
-    ["RIDGE", "CAPS", "SIGNPOSTS", "ANCHORS", "DRIFT", "applyRidge", "applyCaps", "applyAnchors", "dress", "pineModels"].forEach(function (t) {
-      assert.ok(wm26.indexOf(t) !== -1, "G26/D264: " + t + " is in worldMotion.js (batch 2 wired)");
+    ["RIDGE", "CAPS", "ANCHORS", "DRIFT", "applyRidge", "applyCaps", "applyAnchors", "dress", "pineModels"].forEach(function (t) {
+      assert.ok(wm26.indexOf(t) !== -1, "G26/D264: " + t + " is in worldMotion.js (batch 2 wired — SIGNPOSTS removed by T45)");
     });
     assert.ok(wm26.indexOf("FOG_DRIFT") === -1, "G26/D264: the fog-tint alternative (FOG_DRIFT) was not taken");
     assert.ok(fs.readFileSync(path.join(rootDir, "scripts", "validate-art.js"), "utf8").indexOf("e72-diegetic-motion-sample.html") !== -1,
@@ -9925,8 +9918,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       JSON.stringify({ depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 }),
       "G31/D264: RIDGE carries the signed numbers");
     assert.ok(WM31.CAPS.mix === 0.5 && WM31.CAPS.shoulder === 0.30, "G31/D264: CAPS = mix 0.5 · shoulder 0.30");
-    assert.strictEqual(JSON.stringify(WM31.SIGNPOSTS), JSON.stringify([[29, 15], [57, 20]]),
-      "G31/T52: SIGNPOSTS = two road forks on the exact 2x map (29, 15) + (57, 20)");
+    assert.strictEqual(WM31.SIGNPOSTS, undefined, "G31/T45: the two overworld signposts are removed (no SIGNPOSTS constant)");
     assert.ok(WM31.ANCHORS.tower.w === 0.62 && WM31.ANCHORS.tower.h === 3.5 && WM31.ANCHORS.tower.back === 0.85 &&
       WM31.ANCHORS.tower.color === "night", "G31/D264: the Elcid tower anchor (0.62 x 3.5 u, 0.85 u back, night)");
     assert.ok(WM31.ANCHORS.arch.w === 0.34 && WM31.ANCHORS.arch.h === 2.6 && WM31.ANCHORS.arch.gap === 1.22 &&
@@ -10018,7 +10010,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var iF31 = w3r31.indexOf("this._drawMotionFraming(ctx, world, ts);");
     assert.ok(iF31 !== -1 && iF31 > w3r31.indexOf("this._drawGateIcons(ctx, wlabels, this.time);") &&
       w3r31.indexOf("this._drawDrift(ctx, this.time);") > w3r31.indexOf("this._drawWeatherAndAtmosphere(ctx, world);"),
-      "G31: the pines + signposts draw after the gate icons, the drift after the weather pass");
+      "G31/T45: the dead pines draw after the gate icons, the drift after the weather pass (signposts removed)");
     assert.ok(w3r31.indexOf("fetch(") === -1 && w3r31.indexOf("TextureLoader") === -1,
       "G31: the overlays add no fetch / texture loader");
     var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
