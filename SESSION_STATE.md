@@ -1,5 +1,8 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Sync: lore trio + 7 new-ready tickets queued (`docs/QUEUE.md`)
+- **Added to docs/QUEUE.md (docs-only, no bump):** Ticket **11, 12, 13** lore rows (were indexed in master index as `11-13` but had no QUEUE row; all ▶) and seven new-ready tickets **43** (revert wayay+revenant to procedural 3D), **44** (restore chop/mine/fish in world3dRenderer from `c8eb6c4`), **45** (remove overworld signposts), **47** (shrink trees + expose Whispering Woods portal), **52** (exact 2× `36×28`→`72×56`, zero drift, corrects T42's reported 64.5% drift), **53** (walk hand-flick fix), **54** (world NPCs → 3D `npc_*.js`, Dev 2). HEAD still `f7a36d7` (T42, `v0.8.31-alpha.001`).
+
 ## 2026-12-22 — Dev 1 lane: Ticket 42 shipped (`v0.8.31-alpha.001` "Wild Coast")
 - **Ticket 42** ✅ — `buildOverworld()` in `src/data/worldMaps.js` restores the 72 × 56 organic island (curved coastlines + jagged ridges, inland bay, south stone bridge rows 26-30 cols 26-29 + east causeway rows 20-22 cols 48-55, `ss` socket 26-27/row 0, DD (14-15,2), rift (33-34,14), Watchtower (38-39,14), VV (33-34,22), GG (57-58,12), spawn (34,24)); worldBlocks 72×56 + socket (26,0); `encounterScaling.js` anchor (34,22) +1 per 8 tiles; arriveAt/returnOverworldPos re-paired; DEV_CAMS + smoke constants/tests updated. (5add334 organic 1x → 14a flattened to a box → this is the 2x organic restoration.)
 - **Sync applied (Plan-mode answers):** Ticket 41 ✅ row added; Ticket 02 ✅ (already shipped `8d64453`); Tickets 03/04 flipped ▶; Tickets 20 & 22 queued ▶; Ticket 21 parts 1–3 Dev 1-ready.
