@@ -2,6 +2,11 @@
 
 Compact project map for routine tasks. **Do not read full `docs/QUEUE.md` (15 KB), `README.md` (147 KB), `styles.css` (140 KB), or `*_BIBLE.md` (>115 KB)** — search or read targeted line ranges only.
 
+## Work Queue (the only sources of new work)
+- **All incoming work lives in `G:\My Drive\Tickets\`.** Ask every open question in Plan mode (`sync all tickets`) before placing jobs into the queue.
+- **The active queue is `docs/QUEUE.md`** (code / 3D / lore tickets) — `docs/ROADMAP.md` is archived (historical log only, never modified as an active queue).
+- **Art / audio media jobs live in `media-autopilot/queue.json`** (`node media-autopilot/worker.js --status` · `node media-autopilot/sound-worker.js --status`).
+
 ## Core Architecture
 - **Stack:** Vanilla HTML/CSS/JS over `file://`. Classic `<script>` tags attaching to `window.RPG` (`RPG.Data`, `RPG.Engine`, `RPG.Render`, `RPG.Render3D`, `RPG.UI`). No npm, no bundler, no `import`/`export`, no `fetch()`.
 - **Entry & Wiring:** `index.html` loads all `<script src="...?v=<tag>">` in dependency order (`src/version.js` → `vendor/` → `src/data/` → `src/engine/` → `src/render/` → `src/render3d/` → `src/ui/` → `src/main.js`). New modules MUST be added to `index.html` and `scripts/smoke-test.js` (`coreScripts`).

@@ -1,5 +1,9 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## Work Sources (exclusively — per Ticket 39)
+- All incoming work lives in `G:\My Drive\Tickets\`. The active queue is `docs/QUEUE.md` (code/3D/lore tickets) and `media-autopilot/queue.json` (art/audio jobs).
+- `docs/ROADMAP.md` is the archived historical roadmap/log only — never modified as an active queue.
+
 ## Nightrun 2026-12-20 — the queue (docs commit, no bump)
 - **Queue:** `docs/QUEUE.md` → `### 🌙 Nightrun queue — 2026-12-20` — folded from `G:\My Drive\Tickets\` (canon lock + Tickets 01–17 + E85/E86); tickets 08 / 09 are ⛔ media rows handed to `media-autopilot/queue.json`.
 - **Rule change:** `.clinerules/04-ask-questions.md` drops the old Google Doc line (the Tickets folder is the improvements source); `.clinerules/01-core.md` New-Chat Kick-Off step 1 reads the Tickets folder.
