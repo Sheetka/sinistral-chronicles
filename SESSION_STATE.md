@@ -1,6 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Nightrun PREP (solo): queue reordered + locked decisions (`docs/QUEUE.md`, docs-only, no bump)
+- **Dev 1 SOLO** confirmed. `docs/QUEUE.md` reordered + renumbered: **Order 1 = Ticket 52** (exact 2× map of `5add334`, `spawn (26,16)`, portals ×2, supersedes T42 map wholesale), **Order 2 = Ticket 43** (keep `mon_wayay`/`mon_revenant` files, drop species→model mapping → procedural placeholder, smoke → 4 meshes), then 44 → 45 → 47 (after T52) → 53 → 54 (solo picks up `npc_*.js`) → existing ready rows. Tickets 11/12/13 re-marked `⛔` (blocked until T07 / T05+T06 / T04+T07). T47 locked: trees→1.0, keep Woods `G (44,10)`. T53 locked: JS crossfade first. Nightrun active-scope note added.
+- **Baseline:** smoke PASS (v0.8.31-alpha.001); tracked working tree clean (only pre-existing untracked `Review.bat` / `scripts/f5-review.js` / `docs/samples/e7线-counterplay-sample.html` / visual-concepts folder).
+
 ## 2026-12-22 — Sync: lore trio + 7 new-ready tickets queued (`docs/QUEUE.md`)
+
 - **Added to docs/QUEUE.md (docs-only, no bump):** Ticket **11, 12, 13** lore rows (were indexed in master index as `11-13` but had no QUEUE row; all ▶) and seven new-ready tickets **43** (revert wayay+revenant to procedural 3D), **44** (restore chop/mine/fish in world3dRenderer from `c8eb6c4`), **45** (remove overworld signposts), **47** (shrink trees + expose Whispering Woods portal), **52** (exact 2× `36×28`→`72×56`, zero drift, corrects T42's reported 64.5% drift), **53** (walk hand-flick fix), **54** (world NPCs → 3D `npc_*.js`, Dev 2). HEAD still `f7a36d7` (T42, `v0.8.31-alpha.001`).
 
 ## 2026-12-22 — Dev 1 lane: Ticket 42 shipped (`v0.8.31-alpha.001` "Wild Coast")
