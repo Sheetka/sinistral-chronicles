@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Nightrun #2: Ticket 43 shipped (`v0.8.33-alpha.001` "Old Bones")
+- **Ticket 43** ✅ — `src/render3d/monsterPlaceholders.js`: `wayay` + `skeletal_revenant` now carry `model: null` in `BY_SPECIES` (files `assets/models/mon_wayay.js` / `mon_revenant.js` stay on disk). `makeMesh()` rejects when `info.model` is missing, and both `battle3d.js` and `world3dRenderer.js` already keep the procedural placeholder on rejection (never a 2D cutout). The other 4 Ticket 36 monsters keep their rigged meshes.
+- **Smoke:** PASS (v0.8.33-alpha.001) — G11 pins the 4 kept real mesh names (`mon_carrion · mon_wraith · mon_behemoth · mon_sovereign`) + asserts wayay/skeletal_revenant `model === null`.
+- **F5:** new shot `docs/f5shots/t43_revert.png` (battle vs `goblin_raider` = skeletal_revenant placeholder); `node scripts/f5-shots.js --audit` PASS (55 builds).
+- **Docs:** README changelog + QUEUE row 2 → ✅ + this entry. `SAVE_SCHEMA` stays 4, no new script tag, no new sound.
+- **Next ▶ in Dev Queue 1 (Nightrun order 3):** Ticket 44 — restore `chop`/`mine`/`fish` gathering clip selection + node facing + shortest-angle turn lerp in `world3dRenderer.js` from `c8eb6c4` (only the `world3dRenderer` merge fallout).
+
 ## 2026-12-22 — Nightrun #1: Ticket 52 shipped (`v0.8.32-alpha.001` "True Island")
 - **Ticket 52** ✅ — the overworld is rebuilt as the **exact 2× scale-up** of the 5add334 36 × 28 island: `buildOverworld()` in `src/data/worldMaps.js` embeds the original 28-row grid and expands every tile into an exact 2 × 2 block (verified 0 / 4,032 drift). Spawn `(26,16)`; portals ×2 (V `(26,18,4,2)`, silent north door `(26,16,2,1)` — kept h1 so the spawn→V walk stays free like the original, Woods G `(44,10,4,2)`, Peak D `(12,2,4,2)`, rift `(26,12,4,2)`); Watchtower `(30,12,4,2)`; instance `returnOverworldPos`/`arriveAt` ×2 (26,20 / 26,14 / 42,10 / 12,4); `encounterScaling` anchor `(26,18)`; `mapGen.js` + `main.js` fallback `(26,2)`; `worldMotion.SIGNPOSTS` → valid 2× road forks `[[29,15],[57,20]]`.
 - **Smoke:** PASS (v0.8.32-alpha.001) — G13/G15/G24/G26/G27/G30/G31/G33 + 4a/E3-B/E69/G10 blocks re-pinned to the exact 2× map (2016 walkable tiles all reachable, 44 rim columns, 168 road tiles/10 caps/137 shoulders/0 dead ends, 40 bridge spans with the causeway at rotY π/2, gate anchors x −8/z −8.7, rift z −14.7).

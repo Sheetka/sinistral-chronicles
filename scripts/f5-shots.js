@@ -81,7 +81,10 @@ var STATES = [
   ["t42_island", 960, 460, 4500],
   // Ticket 52 (v0.8.32-alpha.001 "True Island"): the exact 2x scale-up of the original 36 x 28 island
   // (spawn at (26, 16), facing the Elcid Village V door at rows 18-19)
-  ["t52_island", 960, 460, 4500]
+  ["t52_island", 960, 460, 4500],
+  // Ticket 43 (v0.8.33-alpha.001 "Old Bones"): Wayay + the Skeletal Revenant render as the
+  // procedural 3D placeholders again (the battle vs a goblin_raider -> skeletal_revenant)
+  ["t43_revert", 1400, 900, 9000]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -172,6 +175,9 @@ var DRIVER = [
   "      else if (s === \"t52_island\") {",
   "        app.world._initPartyChain(26, 16, \"down\");  // Ticket 52: the exact 2x island spawn, facing the Elcid V door (rows 18-19)",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"t43_revert\") {",
+  "        app.startEncounter(\"goblin_raider\");   // Ticket 43: the goblin_raider is a skeletal_revenant -> procedural bone-soldier placeholder",
   "      }",
   "      else if (s === \"factionbars\") {",
   "        u.openDevModal();                            // E64 (v0.8.26-alpha.001): turn the bars on",

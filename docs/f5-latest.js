@@ -52,9 +52,14 @@ window.F5_LATEST = {
     t14a_world: { src: 'f5shots/t14a_world.png', w: 960, h: 460 },
     t14b_elcid: { src: 'f5shots/t14b_elcid.png', w: 960, h: 460 },
     t42_island: { src: 'f5shots/t42_island.png', w: 960, h: 460 },
-    t52_island: { src: 'f5shots/t52_island.png', w: 960, h: 460 }
+    t52_island: { src: 'f5shots/t52_island.png', w: 960, h: 460 },
+    t43_revert: { src: 'f5shots/t43_revert.png', w: 1400, h: 900 }
   },
   builds: [
+    { tag: 'v0.8.33-alpha.001', name: 'Old Bones', items: [
+      ['t43a', 'Battle', 'Wayay and the Skeletal Revenant (the risen <b>Unclaimed Frame</b>) revert from their Ticket 36 rigged meshes back to the procedural 3D placeholder shapes — the floating water-spirit and the bone soldier with the rusted blade — in both battle and the overworld (never 2D cutouts). The other four monsters (Carrion, Wraith, Behemoth, Sovereign) keep their rigged meshes.', 't43_revert'],
+      ['t43b', 'Battle', 'Everything else unchanged: the mon_wayay / mon_revenant model files stay on disk but are no longer wired; smoke-test PASS with the G11 real-mesh list narrowed to 4; SAVE_SCHEMA stays 4, no new sound.', null]
+    ] },
     { tag: 'v0.8.32-alpha.001', name: 'True Island', items: [
       ['t52a', 'World', 'The starting island (<b>The Vestibule</b>) is the original 36 × 28 island scaled up an <b>exact 2×</b> — every tile doubled, so the coastlines, mountain ridges, roads, stone bridges, Elcid Village, the Phenomenon Gate, the Watchtower, Whispering Woods and Sinistral Peak now sit exactly where the original map put them, with zero drifted tiles. The party spawns back on the north road below the gate at (26, 16).', 't52_island'],
       ['t52b', 'World', 'The map data, spawn, all five portals (Elcid, the north door, Whispering Woods, Sinistral Peak, the Phenomenon Gate) and the Watchtower were re-scaled 2× from the original 5add334 snapshot; the north ridge seam socket sits at (26-27, 0) and the encounter ramp still adds +1 enemy level every 8 tiles out from the village door.', null],

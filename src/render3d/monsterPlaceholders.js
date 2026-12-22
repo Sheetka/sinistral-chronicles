@@ -20,14 +20,20 @@
   //  - makeMesh(id, opts)  Promise<{ root, mixer, actions, play, update }> —
   //                       the real `mon_*` mesh when ModelRegistry has it
   //                       (same contract as Units.makeHero, clips per D128)
+  //
+  // Ticket 43 (2026-12-22): `wayay` and `skeletal_revenant` REVERT from their
+  // Ticket 36 rigged meshes (`mon_wayay` / `mon_revenant`) back to these
+  // procedural placeholders — their `model` is null, so makeMesh() rejects and
+  // both renderers keep the code-built shape (never a 2D cutout). The
+  // `assets/models/mon_wayay.js` / `mon_revenant.js` files stay on disk.
   // =========================================================================
 
   var BY_SPECIES = Object.freeze({
     blighted_carrion: { shape: "ooze", model: "mon_carrion" },
-    skeletal_revenant: { shape: "soldier", model: "mon_revenant" },
+    skeletal_revenant: { shape: "soldier", model: null },   // T43: procedural placeholder
     blightwing_wraith: { shape: "wraith", model: "mon_wraith" },
     ossuary_behemoth: { shape: "brute", model: "mon_behemoth" },
-    wayay: { shape: "spirit", model: "mon_wayay" },
+    wayay: { shape: "spirit", model: null },                // T43: procedural placeholder
     hollow_sovereign: { shape: "sovereign", model: "mon_sovereign" }
   });
   var SPRITE = Object.freeze({
@@ -220,6 +226,11 @@
     var MR = RPG.Render3D.ModelRegistry, Units = RPG.Render3D.Units;
     if (!info || !MR || typeof MR.load !== "function" || !Units) {
       return Promise.reject(new Error("MonsterPlaceholders.makeMesh needs a species + ModelRegistry"));
+    }
+    if (!info.model) {
+      // Ticket 43: wayay + skeletal_revenant have no mon_* mesh mapping — the
+      // procedural placeholder stays (the renderers keep it on rejection).
+      return Promise.reject(new Error("MonsterPlaceholders.makeMesh: no mon_* mesh for " + speciesId));
     }
     var o = opts || {};
     return MR.load(info.model).then(function (gltf) {

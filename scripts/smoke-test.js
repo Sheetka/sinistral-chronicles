@@ -7814,9 +7814,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(MP11.forSpecies("ossuary_behemoth").shape, "brute", "G11: Ossuary Behemoth -> quadruped brute");
     assert.strictEqual(MP11.forSpecies("wayay").shape, "spirit", "G11: Wayay -> floating spirit");
     assert.strictEqual(MP11.forSpecies("hollow_sovereign").shape, "sovereign", "G11: Hollow Sovereign -> crowned boss");
-    assert.strictEqual(species11.map(function (id) { return MP11.forSpecies(id).model; }).sort().join(","),
-      "mon_behemoth,mon_carrion,mon_revenant,mon_sovereign,mon_wayay,mon_wraith",
-      "G11/D216: the real mesh names are mon_carrion · mon_revenant · mon_wraith · mon_behemoth · mon_wayay · mon_sovereign");
+    // Ticket 43: the mesh mapping is the 4 kept Ticket 36 monsters only — wayay and
+    // skeletal_revenant have model null, so makeMesh() rejects and the procedural
+    // placeholder stays (the renderers keep it on rejection, never a 2D cutout).
+    assert.strictEqual(species11.map(function (id) { return MP11.forSpecies(id).model; }).filter(Boolean).sort().join(","),
+      "mon_behemoth,mon_carrion,mon_sovereign,mon_wraith",
+      "G11/D216 + T43: the 4 kept real mesh names are mon_carrion · mon_wraith · mon_behemoth · mon_sovereign (wayay + revenant use placeholders)");
+    assert.strictEqual(MP11.forSpecies("wayay").model, null, "G11/T43: Wayay has no mon_* mesh mapping");
+    assert.strictEqual(MP11.forSpecies("skeletal_revenant").model, null, "G11/T43: Skeletal Revenant has no mon_* mesh mapping");
     // the unit lookup: monsterId first, else the spriteKey map (fixtures)
     assert.strictEqual(MP11.speciesOf({ monsterId: "wayay", spriteKey: "mon_wayay" }), "wayay",
       "G11: speciesOf reads monsterId first");
