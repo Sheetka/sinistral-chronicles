@@ -473,21 +473,37 @@ CLIPS = {
               "root": ([], (0.0, 0.012, 0.0))}),
         (15, {}),
     ],
+    "chop": [
+        (0, {"spine": [(X, -6)], "upperarm_l": [(X, -30)], "upperarm_r": [(X, -30)], "root": ([], (0.0, 0.0, -0.010))}),
+        (8, {"spine": [(X, 14)], "upperarm_l": [(X, 18)], "upperarm_r": [(X, 18)], "root": ([], (0.0, -0.010, 0.012))}),
+        (12, {"spine": [(X, 2)], "root": ([], (0.0, 0.0, 0.006))}),
+        (20, {}),
+    ],
+    "mine": [
+        (0, {"spine": [(X, 0)], "upperarm_l": [(X, -8)], "upperarm_r": [(X, -8)], "root": ([], (0.0, 0.0, 0.0))}),
+        (6, {"spine": [(X, -12)], "upperarm_l": [(X, -60)], "upperarm_r": [(X, -60)], "root": ([], (0.0, -0.015, 0.0))}),
+        (10, {"spine": [(X, 6)], "root": ([], (0.0, 0.008, 0.010))}),
+        (16, {}),
+    ],
+    "fish": [
+        (0, {"spine": [(X, 1)], "upperarm_l": [(X, -2)], "upperarm_r": [(X, -2)], "root": ([], (0.0, 0.0, 0.005))}),
+        (14, {"spine": [(X, 0)], "root": ([], (0.0, 0.0, 0.002))}),
+        (28, {}),
+    ],
 }
-CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit")
+CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish")
 
 
 # --- actions -----------------------------------------------------------------
-def set_constant(act):
-    """STEP samplers.  Blender 5.x slotted actions hide the fcurves behind
-    act.layers[0].strips[0].channelbag(slot) - act.fcurves is gone."""
+def set_smooth(act):
+    """LINEAR/BEZIER samplers so limbs blend naturally between keys."""
     try:
         curves = act.layers[0].strips[0].channelbag(act.slots[0]).fcurves
     except Exception:
         curves = act.fcurves
     for fc in curves:
         for kp in fc.keyframe_points:
-            kp.interpolation = "CONSTANT"
+            kp.interpolation = "BEZIER"
 
 
 def apply_pose(arm, pose):
@@ -527,7 +543,7 @@ def build_actions(arm):
                 arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=frame)
             for name in move_bones:
                 arm.pose.bones[name].keyframe_insert("location", frame=frame)
-        set_constant(act)
+        set_smooth(act)
         print("  clip %-6s %d keys  rot %d  loc %d" %
               (clip, len(keys), len(rot_bones), len(move_bones)))
     arm.animation_data.action = None
