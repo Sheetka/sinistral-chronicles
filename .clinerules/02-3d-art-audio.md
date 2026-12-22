@@ -1,20 +1,34 @@
-# .clinerules/02-3d-art-audio.md — Toggle ON for art / 3D / SFX sessions
+# .clinerules/02-3d-art-audio.md — Always ON (Developer 1 Lane Ownership)
 
-## Local Media APIs & Mutual Exclusion (Hard Rule)
-- **ComfyUI:** `http://127.0.0.1:8188` (`POST /prompt`) — trigger `"start asset creation"` runs ComfyUI and halts/pauses Soundbox.
-- **Soundbox:** `http://127.0.0.1:17494` (`POST /api/generate`) — trigger `"start audio creation"` runs Soundbox and halts/pauses ComfyUI.
-- **Never run ComfyUI and Soundbox simultaneously.** Tag tickets `[asset-creation]` or `[sound-creation]`; mark automated completions `autopilot`.
+## Lane Ownership (Ticket 41)
+- **Developer 1 (`C:\Users\patri\sinistral-chronicles-dev1`, branch `main`) exclusively owns all ComfyUI, Soundbox, and Blender 3D work.** When the user tells Developer 1 it is **working alone** (Dev 2 not running), Developer 1 also picks up all Dev 2 code/UI/lore work from `docs/QUEUE.md`.
+- **Developer 2 (`C:\Users\patri\sinistral-chronicles`, branch `dev2-code`) must NEVER run ComfyUI, Soundbox, or Blender, and must NEVER touch `media-autopilot/`, `scripts/blender/`, `assets/models/`, `assets/sfx/`, `assets/audio/`, or `assets/backdrops/`.**
 
-## Art & Audio Direction
-- **Art (Locked Style):** 3D dark-fantasy/gothic (Darkest Dungeon 2 vibe). **No pixel art** for busts/creatures (`sinistral_pixel_art_w...` is deprecated). Combined style: bold heavy black ink outlines, muted cel-painterly shading, fine gritty ink crosshatching, and weathered charcoal wash shadows, cleanly cut out on pure solid white/transparent backgrounds (zero stray background lines) matching `Bust_Hero_01_Kael.png`–`Bust_Hero_06_Astrid.png` and `Boss_Concept_01`–`05`. Busts/creatures: 1024×1024 PNG; IP-Adapter style transfer (`Bust_Hero_01_Kael.png`) where supported.
-- **Audio:** Loopable, percussion-first metallic/industrial dark gothic Soundbox prompts (115–130 BPM war drums, scraping chains, ominous string drones, dissonant brass stabs).
+## Local Media Worker APIs & Mutual Exclusion (Hard Rule — Dev 1 Only)
+*(3D/Blender tasks live in `docs/QUEUE.md` tagged `[3d-blender]`; ComfyUI/Soundbox tasks live in `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json`.)*
+- **ComfyUI:** `http://127.0.0.1:8188` (`POST /prompt`) — trigger **`start asset creation`** runs ComfyUI (`worker.js`) and halts/pauses Soundbox.
+- **Soundbox:** `http://127.0.0.1:17494` (`POST /api/generate`) — trigger **`start audio creation`** runs Soundbox (`sound-worker.js`) and halts/pauses ComfyUI.
+- **Never run ComfyUI and Soundbox simultaneously.** Tag media tickets `[asset-creation]` or `[sound-creation]`.
+- **Queue readiness (`queued` = `eligible`):** In `media-autopilot/queue.json`, `queued` and `eligible` mean the exact same thing (**ready to run automatically**, including during a Nightrun — both `worker.js` and `sound-worker.js` accept `"eligible"`, `"queue"`, `"queued"`, or `true`). Use `"manual"` or `"paused"` only to hold an item back pending Plan-mode questions. Never leave an approved item waiting on a second promotion step.
 
-## 3D & Texture Pipeline (D126–D156)
-- Blender scripts `scripts/blender/*.py` → `.glb` → embedded `.js` (`node scripts/convert-3d-model.js`). Universal hero rig sockets: `hand_r`, `hand_l`, `spine`, `head`, `hip`; clips: `idle`, `walk`, `attack`, `cast`, `hit`; 1 tile = 1 unit, origin at feet, +Y up.
-- Weapon-family meshes parented to sockets with data-driven armour/accessory tint (D127). Style sheet first (D89) before wiring visuals.
-- Battle textures: embedded base64 classic scripts (`node scripts/embed-textures.js`) under `assets/textures/<name>.js` (never a `<script>` tag in `index.html`, never `fetch()`).
+## Locked Asset & Audio Direction (Updated per Ticket 40)
+- **Monsters are 3D only (Blender — NO 2D ComfyUI monster cutouts):** Do not generate 2D monster/enemy cutout sprites in ComfyUI (`ASSET-ENEMIES-T29`, `ASSET-FAUNA-T30`, `ASSET-ENEMIES-T08B` are cancelled). All monsters (both overworld/instances and battle) are 3D Blender `mon_*` meshes (Ticket 36 unparked).
+- **2D ComfyUI is for Battle Backdrops, Surface Textures & Dialogue Busts only:**
+  - *Battle backdrops & tileable surfaces* (`ASSET-BACKDROPS-AND-SURFACES`, Ticket 33): painted 3D-diorama style (`1344x768` backdrops with a clean lower third for the 3D floor seam + `512x512` tileable surfaces).
+  - *Dialogue busts* (`ASSET-NPC-LARA-BUST`, Ticket 23, matching `Bust_Hero_01_Kael.png`–`Bust_Hero_06_Astrid.png`): 3D dark-fantasy/gothic (*Darkest Dungeon 2* vibe), bold heavy black ink outlines, muted cel-painterly shading, gritty ink crosshatching, weathered charcoal wash shadows, cleanly cut out on pure solid white/transparent backgrounds (1024×1024 PNG; IP-Adapter style transfer from `Bust_Hero_01_Kael.png`). **No pixel art** (`sinistral_pixel_art_w...` and `pixel-art-xl.safetensors` are deprecated).
+- **Audio (`docs/SFX_BIBLE.md` §12.7–12.8 & Ticket 27):**
+  - *Combat (`_alice` style):* loopable, percussion-first metallic/industrial dark gothic prompts (115–130 BPM war drums, scraping chains, ominous string drones, dissonant brass stabs).
+  - *Exploration & melodic themes (`_lufia` style):* modern orchestral dark-fantasy RPG instrumentation inspired by *Lufia II* structure (no 16-bit chiptune).
+  - *Hybrid (`_hybrid` style):* blends both profiles when generating 3-variant audition sets per Ticket 27.
+
+## 3D & Texture Pipeline (D126–D156, Ticket 40)
+- Blender scripts `scripts/blender/*.py` → `.glb` → embedded `.js` (`node scripts/convert-3d-model.js`). Universal hero rig sockets: `hand_r`, `hand_l`, `spine`, `head`, `hip`; 1 tile = 1 unit, origin at feet, +Y up.
+- Monster meshes (`scripts/blender/mon_*.py` → `assets/models/mon_*.js`): ≤2,000 tris each, origin at feet, front `+Z`, clips `idle`, `walk`, `attack`, `cast`, `hit`, material slots `bone`/`blight`/`spectre`/`body`/`dark`/`crown`.
+- NPCs use 3D Blender models in world/town (replacing `npcPlaceholders.js`) and 2D painted busts in dialogue.
+- **No `D89` preview pauses during Nightrun:** Wire 3D models, textures, and visual upgrades directly into the live game during Nightruns so the user reviews them in-game via F5 (build standalone `docs/samples/` comparison pages only when explicitly requested).
+- Battle and surface textures: embedded base64 classic scripts (`node scripts/embed-textures.js`) under `assets/textures/<name>.js` (never a `<script>` tag in `index.html`, never `fetch()`).
 
 ## Ownership & Verification
-- New art specs → `docs/ASSET_BIBLE.md`; new SFX specs → `docs/SFX_BIBLE.md` (keep `sfx.js` synth fallback until files land).
-- **Auto-fill media queue:** Whenever an epic adds new missing visual assets or SFX, append a `queued` ticket/job entry to `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json` (with `autopilot: "eligible"`, `ipadapter: true` for painterly busts/creatures, no pixel art) so the side worker picks it up automatically.
-- UI interactions ship with smoke-test asserts proving the effect; all world events route through `GameApp.handleWorldEvent()` in `main.js`.
+- New art/ComfyUI specs → `docs/ASSET_BIBLE.md`; new Blender/3D specs → `docs/3D_BIBLE.md` (once Ticket 20 ships, else `ASSET_BIBLE.md` §14); new SFX/BGM specs → `docs/SFX_BIBLE.md` (keep `sfx.js` synth fallback until `.ogg` files land).
+- **Auto-fill media queue (Dev 1 only):** Whenever a queued ticket adds missing backdrops, busts, or SFX/BGM (never 2D monster cutouts), append a ready entry to `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json` (`status: "queued"`, `autopilot: "queued"` — equivalent to `"eligible"` — no pixel art).
+- UI interactions ship with smoke-test asserts proving the effect; all world events route through `GameApp.handleWorldEvent()` in `src/main.js`.
