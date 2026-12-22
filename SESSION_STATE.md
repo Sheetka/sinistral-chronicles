@@ -49,3 +49,9 @@
 - **Paused** in `media-autopilot/queue.json` the three ComfyUI tickets that Ticket 40 cancelled: `ASSET-ENEMIES-T29` (15 jobs), `ASSET-FAUNA-T30` (8 jobs), `ASSET-ENEMIES-T08B` (11 jobs) → `autopilot: "paused"` (Ticket 40 lock: monsters are 3D Blender `mon_*` meshes only; no 2D cutout jobs in ComfyUI). Allowed asset jobs stay ready: `ASSET-NPC-LARA-BUST` (1) and `ASSET-BACKDROPS-AND-SURFACES` (7).
 - **Launched the ComfyUI asset worker** (`start asset creation`) detached; Soundbox (17494) was already down, so the one-pipeline rule holds.
 - **Note:** a previous ComfyUI run already completed `ASSET-ENEMIES-T29` (15 outputs) and `ASSET-FAUNA-T30` (8 outputs); they were re-staged as queued/0 outputs, so they are now paused instead.
+
+## Dev 1 Nightrun 2026-12-22 — Ticket 31 blocker log
+- **Blender not installed** on this machine (`blender.exe` not found in PATH or `C:\Program Files`). Cannot run headless Blender 5.3 to build `.glb` → `.js` for Ticket 31 `[3d-blender]` ▶ ("Replace 11 flat grey building boxes with custom gothic low‑poly Blender models"), nor Ticket 32 / Ticket 37 Slice B (Slice B first).
+- **👉 Recommended default taken:** block Ticket 31 on missing Blender tooling; do **not** author unverified `bld_*.py` scripts blind (they require verified headless-Blender runs + `convert-3d-model.js --check` + smoke validation). Ticket remains ▶ pending Blender availability.
+- Smoke test PASS on dev1 workspace (`v0.8.28-alpha.002 "Walk"`). media-autopilot `node worker.js --status` + `node sound-worker.js --status` both show valid, error-free entries.
+- Next executable Dev 1 items: none in `[3d-blender]` lane without Blender; media-autopilot jobs either completed (`ASSET-NPC-LARA-BUST`, `ASSET-BACKDROPS-AND-SURFACES`) or paused per Ticket 40.
