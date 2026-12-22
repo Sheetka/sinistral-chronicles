@@ -74,6 +74,15 @@
     boss: 2.35,
     companion: 1.05
   });
+  // Ticket 54 — the shared hero_rig body as the 3D NPC (the dedicated npc_*.js
+  // silhouette meshes are the queued Blender follow-up): each NPC gets its own
+  // identity piece off the palette so Sera, Virgil, Cassia & co read apart.
+  var NPC_IDENTITY = Object.freeze({
+    npc_merchant: "id_circlet", npc_virgil: "id_hood", npc_cassia: "id_hood",
+    npc_scout: "id_hood", npc_ranger: "id_hood",
+    npc_smith: "id_hair_long", npc_paracels: "id_hair_long"
+  });
+  var NPC_SCALE = 1.15;                         // a touch smaller than the 1.3 party
   var BOSS_KEY = "enemy_sinistral";
   // Walk ticket (restored by Ticket 44 — File 45 / the dev2-media merge fallout):
   // node glyph -> the gathering clip the lead hero plays at the node.
@@ -964,19 +973,45 @@
     return ring;
   };
 
-  // the NPC billboard: the procedural canvas sprite (no packed PNG exists)
+  // the NPC: a low-poly 3D rig first (Ticket 54) — the shared hero_rig body in the
+  // NPC's own palette + role identity (gear off, slightly smaller than the party),
+  // with the 2D canvas billboard kept as the fallback. Dialogue busts stay 2D.
   World3DRenderer.prototype._spawnNpc = function (rec, npc) {
-    var S = RPG.Render.Sprites;
     rec.kind = "pending";
-    var sprite = S && S.getDirectionalSprite
-      ? S.getDirectionalSprite("npc_villager", npc.facing || "down", 0, npc.palette) : null;
-    if (!sprite || !sprite.width) { rec.kind = "none"; return; }
-    var T = window.THREE;
-    var tex = new T.CanvasTexture(sprite);
-    tex.magFilter = T.NearestFilter;
-    tex.minFilter = T.NearestFilter;
-    tex.generateMipmaps = false;
-    this._addCutout(rec, tex, sprite, SIZE.npc);
+    var self = this, gen = this._gen;
+    var S = RPG.Render && RPG.Render.Sprites;
+    function fallback() {
+      if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;
+      var sprite = S && S.getDirectionalSprite
+        ? S.getDirectionalSprite("npc_villager", rec.facing || "down", 0, npc.palette) : null;
+      if (!sprite || !sprite.width) { rec.kind = "none"; return; }
+      var T = window.THREE;
+      var tex = new T.CanvasTexture(sprite);
+      tex.magFilter = T.NearestFilter;
+      tex.minFilter = T.NearestFilter;
+      tex.generateMipmaps = false;
+      self._addCutout(rec, tex, sprite, SIZE.npc);
+    }
+    var Units = RPG.Render3D.Units;
+    if (!Units || typeof Units.makeHero !== "function") { fallback(); return; }
+    var def = { id: npc.id || "npc", name: npc.name || "", palette: npc.palette || {} };
+    Units.makeHero(def, {
+      model: "hero_rig",                       // Ticket 54: the shared rig (npc_*.js meshes queued)
+      identity: (npc.id && NPC_IDENTITY[npc.id]) || "id_hair_short",
+      gear: { weapon: false, shield: false },  // NPCs carry no sword / shield
+      castShadow: true
+    }).then(function (rig) {
+      if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;
+      rec.hero = rig;
+      rec.body = rig.root;
+      rig.root.rotation.order = "YXZ";
+      rig.root.scale.setScalar(NPC_SCALE);
+      rig.root.rotation.y = facingRot(rec.facing || "down");
+      rec.anchor.add(rig.root);
+      rig.play("idle");
+      rec.clip = "idle";
+      rec.kind = "rig";
+    }, fallback);
   };
 
   // one record per actor key on the Actors group; a retired record is reused

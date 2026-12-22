@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Nightrun #7: Ticket 54 code half shipped (`v0.8.38-alpha.001` "Faces of Elcid")
+- **Ticket 54 — code half ✅** — `world3dRenderer._spawnNpc` now mounts the shared `hero_rig` 3D body for every world NPC (Elcid: Sera of the Scales / Innkeeper / Selina / Virgil / Cassia / Tubal / Paracels / Scout; overworld ranger): per-NPC `palette` tint via `Units.makeHero`, role identity (`NPC_IDENTITY`: Sera `id_circlet`, Virgil/Cassia/Scout/Ranger `id_hood`, Smith/Paracels `id_hair_long`, default `id_hair_short`), `gear: { weapon: false, shield: false }`, `NPC_SCALE 1.15`, grounded at `(tx+0.5, ty+0.5)` with `idle`. The 2D canvas billboard stays as the fallback; 2D dialogue busts untouched. Dedicated `npc_*.js` silhouettes (`scripts/blender/npc_*.py`) remain the queued Blender follow-up (row 7 marked ✅-code-half + ▶-mesh-half).
+- **Smoke:** PASS (v0.8.38-alpha.001) — new G31d/T54 block asserts the `_spawnNpc` rig path (Units.makeHero · hero_rig · gear off · idle), `NPC_IDENTITY`/`NPC_SCALE`, the billboard fallback and the intact portraits bust path.
+- **F5:** block `t54a`–`t54b` (null pictures — the visible Elcid NPC change; a capture can be added fresh; audit PASS).
+- **Docs:** README changelog + QUEUE row 7 → ✅(code)/▶(mesh) + this entry. `SAVE_SCHEMA` stays 4, no new script tag / sound.
+- **End of the ordered nightrun scope (52 · 43 · 44 · 45 · 47 · 53 · 54).** Next ready ▶ rows in Dev Queue 1: T20 (5-Bible split) → T22 (smoke split) → T01/T03/T04/T07/T10/T16-Boss/T23/T24/… plus the T54 `npc_*.js` mesh half. Hand-off ready.
+
 ## 2026-12-22 — Nightrun #6: Ticket 53 shipped (`v0.8.37-alpha.001` "Steady Stride")
 - **Ticket 53** ✅ — JS-first (per the locked decision): `src/render3d/units.js` now warm-starts the `walk` ENTRY at the near-rest B keyframe (`WALK_WARM_START = 0.16 s`) — the frame-0 `_WALK_A` pose is the extreme stride (±18–22° arms; the "hand up" flick on a one-tile step) — and the idle↔walk blend softens `0.15 → 0.18 s`. Inspected `hero_rig.py` walk keyframes: normal key-poses + BEZIER, NO extreme tangent / seam mismatches → **no `hero_rig` rebuild taken** (documented in the ticket + this entry). Continuous walking keeps the clip playing (no re-seek per step); gathering clips untouched.
 - **Smoke:** PASS (v0.8.37-alpha.001) — new G31c/T53 block asserts `WALK_WARM_START`, the bare-walk-entry seek, the 0.18 s blend and that hero_rig.py still carries `_WALK_A/_WALK_B`.

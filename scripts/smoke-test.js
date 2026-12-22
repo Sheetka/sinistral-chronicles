@@ -9903,6 +9903,28 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+    // G31d. Ticket 54 (2026-12-22) — world NPCs are 3D rigs now: _spawnNpc mounts the
+    // shared hero_rig body in each NPC's palette + role identity (gear off, smaller
+    // than the party), the 2D canvas billboard stays the fallback, and the dialogue
+    // busts stay 2D (Portraits untouched). The dedicated npc_*.js silhouettes are the
+    // queued Blender follow-up.
+    var w3r54 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    var npc54 = w3r54.indexOf("World3DRenderer.prototype._spawnNpc");
+    assert.ok(npc54 !== -1 && w3r54.indexOf("Units.makeHero(def, {", npc54) !== -1 &&
+      w3r54.indexOf("model: \"hero_rig\"", npc54) !== -1 &&
+      w3r54.indexOf("gear: { weapon: false, shield: false }", npc54) !== -1 &&
+      w3r54.indexOf("rig.play(\"idle\")", npc54) !== -1,
+      "T54: _spawnNpc mounts a 3D rig (Units.makeHero · hero_rig · gear off · idle)");
+    assert.ok(w3r54.indexOf("var NPC_IDENTITY = Object.freeze({") !== -1 &&
+      w3r54.indexOf("npc_merchant: \"id_circlet\"") !== -1 && w3r54.indexOf("var NPC_SCALE = 1.15;") !== -1,
+      "T54: the per-NPC identity map + the NPC scale exist");
+    assert.ok(w3r54.indexOf("getDirectionalSprite") !== -1 && w3r54.indexOf("self._addCutout(rec, tex, sprite, SIZE.npc);") !== -1,
+      "T54: the 2D canvas billboard stays as the fallback (never a bare missing NPC)");
+    assert.ok(fs.readFileSync(path.join(rootDir, "src", "render", "portraits.js"), "utf8").indexOf("monsterPortraitHtml") !== -1,
+      "T54: the dialogue bust path (portraits.js) is untouched");
+  })
+
+  .then(function () {
     // G31b. Ticket 44 (2026-12-22) — the gathering animations are restored to
     // world3dRenderer.js after the dev2-media merge dropped them: the node glyph ->
     // clip map, the live-gather clip chooser, the node facing and the shortest-angle

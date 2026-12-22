@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 37,
+    patch: 38,
     stage: "alpha",
     build: "001",
-    codename: "Steady Stride",
-    tag: "v0.8.37-alpha.001",
-    label: "v0.8.37-alpha.001 (Alpha)"
+    codename: "Faces of Elcid",
+    tag: "v0.8.38-alpha.001",
+    label: "v0.8.38-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

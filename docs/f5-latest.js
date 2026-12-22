@@ -56,6 +56,10 @@ window.F5_LATEST = {
     t43_revert: { src: 'f5shots/t43_revert.png', w: 1400, h: 900 }
   },
   builds: [
+    { tag: 'v0.8.38-alpha.001', name: 'Faces of Elcid', items: [
+      ['t54a', 'World', 'The townsfolk of Elcid Village — <b>Sera of the Scales</b>, the Innkeeper, Selina, Virgil, Sister Cassia, Master Tubal, Paracels and the Scout — are now <b>3D rigs</b> in their own palette and role look (Sera\'s circlet, Virgil\'s hood, the smith\'s long hair) instead of flat 2D cutouts: they stand on their tiles, face you, and breathe through the idle clip. The 2D painted busts still open in dialogue.', null],
+      ['t54b', 'World', 'The world NPC meshes reuse the shared hero rig with per-NPC tint + identity (the dedicated npc_*.js silhouette meshes are the queued Blender follow-up); SAVE_SCHEMA stays 4, no new script tag / sound; smoke-test PASS with the new T54 asserts.', null]
+    ] },
     { tag: 'v0.8.37-alpha.001', name: 'Steady Stride', items: [
       ['t53a', 'World', 'Taking a single step forward no longer makes the hero\'s hand flick up for a split second: the walk clip now <b>warm-starts at its near-rest pose</b> (instead of the extreme stride keyframe) and the idle-to-walk blend is a touch softer, so the arms swing into stride gently. Continuous walking and gathering (chop/mine/fish) are unchanged.', null],
       ['t53b', 'World', 'Everything else unchanged: no script-file change, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS with the new T53 asserts (no hero_rig rebuild taken).', null]
