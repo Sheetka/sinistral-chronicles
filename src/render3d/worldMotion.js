@@ -296,7 +296,7 @@
   // =========================================================================
   var RIDGE = Object.freeze({ depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 });
   var CAPS = Object.freeze({ mix: 0.5, shoulder: 0.30 });
-  var SIGNPOSTS = Object.freeze([Object.freeze([29, 10]), Object.freeze([14, 20])]);
+  var SIGNPOSTS = Object.freeze([Object.freeze([18, 13]), Object.freeze([17, 25])]);
   var ANCHORS = Object.freeze({
     tower: Object.freeze({ w: 0.62, h: 3.5, back: 0.85, color: "night" }),
     arch: Object.freeze({ w: 0.34, h: 2.6, gap: 1.22, back: 0.35, color: "hazeDeep", crown: Object.freeze({ w: 0.95, h: 0.5 }) })
