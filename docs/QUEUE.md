@@ -20,16 +20,16 @@
 | 15 | **Ticket 10** | `[code]` | ▶ | — | Slice A: music.js crossfader+jingle ducking; Slice B: diegetic Sheol stems. Slice C parked (Android wrapper). |
 | 16 | **Ticket 16-Boss** | `[lore] [bosses] [combat]` | ▶ | Ticket 02 | 26 living human bosses & mini-bosses wired into `lore.js` & `enemies.js`. |
 | 17 | **Ticket 18** | `[lore] [design]` | ⏸ | — | Noumena vs. phenomena epistemic lexicon (`Iconoclast`, `Aporia`, `Doxa`, `Velum`, `Skepsis`). Reference seed for Tickets 05‑07, 11‑13, 20. |
-| 18 | **Ticket 23** | `[code] [lore] [asset-creation]` | ▶ | — | Code ready; bust queued `ASSET-NPC-LARA-BUST`. |
+| 18 | **Ticket 23** | `[code] [lore] [asset-creation]` | ▶ | — | Code ready; bust completed via ComfyUI 2026-12-22 (`ASSET-NPC-LARA-BUST`). Media half (painterly cutout) done; Dev 2 code half remains. |
 | 19 | **Ticket 24** | `[code]` | ▶ | — | 11 overworld diorama effects (cloud shadows, Kael lantern glow, mist ribbons, etc.). |
-| 20 | **Ticket 25** | `[3d-blender]` | ▶ | — | Stylized low‑poly 3D orange cat (`cat_orange.py`, 6 clips) → `cat_orange.js`. |
+| 20 | **Ticket 25** | `[3d-blender]` | ✅ | — | **Done 2026‑12‑22**: `scripts/blender/cat_orange.py` → `assets/models/cat_orange.glb` (258 tris, 11‑bone `CatRig`, 5 tint slots fur/muzzle/nose/eyes/collar, 6 STEP clips: idle 2.0 s, walk 0.8 s, run 0.5 s, sit 2.5 s, groom 2.2 s, sleep 3.0 s) → `assets/models/cat_orange.js` via `convert-3d-model.js` (`--check` clean, smoke‑test PASS). |
 | 21 | **Ticket 26** | `[code] [sound-creation]` | ⛔ | Ticket 25 | 5‑spot Elcid routine + Pet/Playful Mode; examine lore `L-15`; SFX queued `SOUND-ELCID-CAT`. |
 | 22 | **Ticket 28** | `[code] [lore]` | ▶ | — | Diegetic Seasonal Cosmic Audit / Forced Redraft wipe cycle preserving soul‑bound Heirlooms & Codex unlocks. |
-| 23 | **Ticket 29** | `[code] [asset-creation]` | ▶ | Ticket 02 | Code after T02; media fixed by this ticket: 10 anomalies + 5 mundane humans (`ASSET-ENEMIES-T29`). |
-| 24 | **Ticket 30** | `[code] [asset-creation]` | ▶ | Ticket 02 | Code after T02; media fixed by this ticket: 8 Elcid Valley fauna, single‑underscore filenames (`ASSET-FAUNA-T30`). |
+| 23 | **Ticket 29** | `[code] [asset-creation]` | ▶ | Ticket 02 | Code after T02; media fixed by this ticket: 10 anomalies + 5 mundane humans (`ASSET-ENEMIES-T29`). 2D monster cutouts cancelled (`ASSET-ENEMIES-T29/FAUNA-T30/T08B`) per Ticket 40; 3D Blender meshes from Ticket 36 used instead. |
+| 24 | **Ticket 30** | `[code] [asset-creation]` | ▶ | Ticket 02 | Code after T02; media fixed by this ticket: 8 Elcid Valley fauna, single‑underscore filenames (`ASSET-FAUNA-T30`). 2D monster cutouts cancelled (`ASSET-ENEMIES-T29/FAUNA-T30/T08B`) per Ticket 40; 3D Blender meshes from Ticket 36 used instead. |
 | 25 | **Ticket 31** | `[3d-blender] [code]` | ▶ | — | Replace 11 flat grey building boxes with custom gothic low‑poly Blender models. |
 | 26 | **Ticket 32** | `[3d-blender] [code]` | ▶ | — | Low‑poly models for Town Well, streetlamps, canal boats, signposts, grass tufts, market stalls, nodes, chests. |
-| 27 | **Ticket 33** | `[asset-creation] [code]` | ▶ | — | 3 painted battle backdrops 1344×768 + 4 tileable surface textures 512×512 (`ASSET-BACKDROPS-AND-SURFACES`). |
+| 27 | **Ticket 33** | `[asset-creation] [code]` | ▶ | — | 3 painted battle backdrops 1344×768 + 4 tileable surface textures 512×512 (`ASSET-BACKDROPS-AND-SURFACES`). Media completed 2026-12-22 via ComfyUI (PNGs in `assets/backdrops/` + `assets/surfaces/`); Dev 2 code half (embed + `materials.js`/`world3d.js`/`battle3d.js` wiring) remains. |
 | 28 | **Ticket 34** | `[code]` | ▶ | — | Chrome: pure CSS notched/double‑frame borders (Recommended); vignette alpha ≈ 0.22 (Recommended). |
 | 29 | **Ticket 35** | `[code]` | ▶ | alongside/after T07 `E80` | Save schema: persist defensively on `SAVE_SCHEMA = 4` (Recommended) vs. bump. Clock badge in status strip (Recommended). Dev Tools override (Recommended). |
 | 30 | **Ticket 36** | `[3d-blender] [code]` | ▶ | — | Unparked per Ticket 40 (3D‑only monsters). Batch 1 (`mon_carrion`, `mon_revenant`, `mon_wraith`) + Batch 2 (`mon_behemoth`, `mon_wayay`, `mon_sovereign`) built at ≤2 k tris, 17‑bone rig, clips idle/walk/attack/cast/hit → `assets/models/mon_*.js`. 2D monster cutouts cancelled (`ASSET-ENEMIES-T29/FAUNA-T30/T08B`). |
