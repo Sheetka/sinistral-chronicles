@@ -364,7 +364,7 @@
     // 8. The map object — the authored instance shape, nothing new for the engine to learn.
     var floorName = (tables.floorNames && tables.floorNames[floor - 1]) || "The Dark";
     var block = intAtLeast(tables.blockFloors, 1);
-    var back = tables.returnOverworldPos || { tx: 14, ty: 2 };
+    var back = tables.returnOverworldPos || { tx: 26, ty: 2 };  // Ticket 52: (13, 1) x2 on the exact 2× map
     return {
       id: "phenomenon_d" + depth + "_f" + floor,
       name: "Floor " + floor + ": " + floorName,

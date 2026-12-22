@@ -32,134 +32,60 @@
   //   { id, kind: "trap", tx, ty }                       hidden walk-on snare, 10 % max HP, re-arms on re-enter (D27)
 
   // =========================================================================
-  // Ticket 42 (2026-12-22) — the 72 × 56 organic island. The 14a rectangular
-  // box is superseded: the island silhouette is now built programmatically
-  // (like the Elcid town builder) from three connected zones — the top island,
-  // the inland bay, and the southern landmass — with jagged ^ ridge rims, an
-  // ss highland opening at the vestibule_north socket (cols 26-27, row 0),
-  // and both = crossings (the south stone bridge + the east causeway).
-  //
-  // Landmark spots (2x of the original 36 × 28 from 5add334):
-  //   DD  Sinistral Peak (NW)    — portal pair around (16, 2)
-  //   rift Phenomenon Gate       — road pair around (33-34, 14)
-  //   Watchtower                 — east flank of the gate, around (38, 14)
-  //   VV  Elcid Village (south)  — portal pair around (33-34, 22)
-  //   GG  Whispering Woods (NE)  — portal pair around (57-58, 12)
-  //   vestibule_north socket     — ss pair at (26-27, 0)
-  // =========================================================================
+  // Ticket 52 (2026-12-22) — the EXACT 2× scale-up of the original 36 × 28
+  // organic island, verbatim from git show 5add334:src/data/worldMaps.js.
+  // Every single original tile becomes an exact 2 × 2 block of the same glyph,
+  // so the 72 × 56 grid replays the 5add334 island tile-for-tile (0 / 4,032
+  // drift). This supersedes Ticket 42's hand-authored 72 × 56 organic island
+  // wholesale. Shared objects keep their geometry:
+  //   spawn  (13, 8)  -> (26, 16)   — the north road south of the Phenomenon Gate
+  //   VV Elcid (13,9) -> portal (26, 18, w4 h2)   · GG Woods (22,5) -> (44, 10, w4 h2)
+  //   DD Peak (6,1)   -> portal (12, 2,  w4 h2)   · rift (13,6) -> (26, 12, w4 h2)
+  //   Watchtower (15,6,2x1) -> building (30, 12, w4 h2)
+  //   vestibule_north ridge socket (13-14, 0) -> ss pair at (26-27, 0)
   function buildOverworld() {
-    var COLS = 72, ROWS = 56;
-    var cells = [];
-    for (var y0 = 0; y0 < ROWS; y0++) {
-      var line = [];
-      for (var x0 = 0; x0 < COLS; x0++) line.push("~");
-
-
-      cells.push(line);
-    }
-    function set(x, y, ch) {
-      if (y >= 0 && y < ROWS && x >= 0 && x < COLS) cells[y][x] = ch;
-    }
-    function fill(x0, y0, w, h, ch) {
-      for (var yy = y0; yy < y0 + h; yy++)
-        for (var xx = x0; xx < x0 + w; xx++) set(xx, yy, ch);
-    }
-    // deterministic organic jitter (sin-based — no Math.random, replays identically)
-    function wob(seed, i) {
-      return Math.round(1.5 * Math.sin(i * 0.7 + seed * 2.1));
-    }
-
-    // --- the top island body (rows 2-27): organic ocean margins + jagged ^ coast ---
-    for (var y = 2; y <= 27; y++) {
-      var wO = 4 + wob(5, y);              // west ocean band (2.5-5.5)
-      var wR = 4 + wob(1, y);              // west ridge
-      var eO = 7 + wob(6, y);              // east ocean band
-      var eR = 5 + wob(2, y);              // east ridge
-      var x0 = wO + wR;
-      var x1 = COLS - 1 - eO - eR;
-      for (var x = x0; x <= x1; x++) set(x, y, ".");
-      for (var x2 = wO; x2 < wO + wR; x2++) set(x2, y, "^");
-      for (var x3 = COLS - eO - eR; x3 < COLS - eO; x3++) set(x3, y, "^");
-    }
-
-    // --- the north rim (rows 0-1): jagged ^ between ocean margins, ss at 26-27 ---
-    for (var nx = 0; nx < COLS; nx++) {
-      if (nx >= 4 && nx < COLS - 7) { set(nx, 0, "^"); set(nx, 1, "^"); }
-    }
-    // the ss highland opening (the vestibule_north ridge socket, cols 26-27)
-    set(26, 0, "s"); set(27, 0, "s");
-    set(26, 1, "s"); set(27, 1, "s");
-    set(25, 1, "s"); set(28, 1, "s");       // soften: 4-wide at row 1
-    set(25, 2, "s"); set(28, 2, "s");      // flare
-
-    // --- Sinistral Peak NW (DD portal): west ridge punctured at cols 14-17, rows 2-3 ---
-    for (var px = 10; px <= 19; px++) set(px, 2, ".");
-    for (var px1 = 10; px1 <= 19; px1++) set(px1, 3, ".");
-    set(14, 2, "D"); set(15, 2, "D");
-    set(14, 3, "D"); set(15, 3, "D");
-
-    // --- west woods pocket (w) around cols 8-15, rows 4-9 ---
-    fill(8, 4, 8, 6, "w");
-    // carve a path through woods to the peak
-    fill(12, 4, 2, 4, "d");
-
-    // --- highland pass (s) + ridge bridge (==) at row 5-6 ---
-    fill(16, 5, 8, 2, "s");
-    set(24, 5, "="); set(25, 5, "="); set(26, 5, "="); set(27, 5, "=");
-    set(24, 6, "="); set(25, 6, "="); set(26, 6, "="); set(27, 6, "=");
-
-    // --- central road spine (d) down to Elcid: col 33-34, rows 6-24 ---
-    fill(33, 6, 2, 19, "d");
-
-    // --- Whispering Woods NE portal (GG at 57-58, 12) ---
-    // woods zone around it (fill first, then stamp the 2x1 GG doorway)
-    fill(54, 10, 10, 6, "w");
-    set(57, 12, "G"); set(58, 12, "G");
-
-    // --- east tall grass (g) between road and woods ---
-    fill(36, 8, 18, 8, "g");
-
-    // --- Elcid Village VV portal (south door, 33-34, 22) ---
-    set(33, 22, "V"); set(34, 22, "V");
-
-    // --- south stone bridge (the south bridge of top island, cols 26-29, rows 26-30) ---
-    fill(26, 26, 4, 5, "=");
-
-    // --- east causeway (the east causeway, row 20, cols 48-55) ---
-    fill(48, 20, 8, 3, "=");
-
-    // --- SOUTHERN LANDMASS (rows 34-55): organic ocean margins + jagged ^ rim ---
-    for (var sy = 34; sy <= 55; sy++) {
-      var wO2 = 4 + wob(7, sy);            // west ocean band
-      var wR2 = 4 + wob(3, sy);            // west ridge
-      var eO2 = 7 + wob(8, sy);            // east ocean band
-      var eR2 = 5 + wob(4, sy);            // east ridge
-      for (var xx = wO2 + wR2; xx <= COLS - 1 - eO2 - eR2; xx++) set(xx, sy, ".");
-      for (var wx = wO2; wx < wO2 + wR2; wx++) set(wx, sy, "^");
-      for (var ex = COLS - eO2 - eR2; ex < COLS - eO2; ex++) set(ex, sy, "^");
-    }
-    // west woods
-    fill(10, 35, 8, 10, "w");
-    // central road south from bridge
-    fill(27, 31, 2, 25, "d");
-    // east woods / grass
-    fill(48, 35, 8, 12, "w");
-    fill(42, 40, 8, 8, "g");
-    // highland pass (s) near east
-    fill(56, 48, 5, 5, "s");
-    // southern rim extras
-    for (var ry = 52; ry <= 55; ry++) {
-      for (var rx = 0; rx < COLS; rx++) {
-        if ((rx % 3 === 0 && ry % 2 === 0) || (rx % 5 === 1 && ry % 3 === 1)) {
-          set(rx, ry, "^");
-        }
-      }
-    }
-
-    // convert to string rows
+    // the original 36 × 28 OVERWORLD_MAP grid, cell-for-cell from 5add334
+    var ORIG = [
+      "~~~~^^^^^^...ss...^^^^^^~~~~~~~~~~~~",
+      "~~~^^^DD^^..ssss..^^^^^^^~~~~~~~~~~~",
+      "~~^^^^..^^..ssss..^^..^^^^~~~~~~~~~~",
+      "~~^^^...~~..ssss..~~...^^^~~~~~~~~~~",
+      "~^^^....~~~..==..~~~....^^^~~~~~..~~",
+      "~^^^....~~~......~~~..GG^^^~~~~.ss.~",
+      "~^^^...~~~~..dd..gg...^^^^^~~~.sss.~",
+      "~^^^..wwwww..dd..gggg..^^^^~~~.sss.~",
+      "~^^^.wwwwww..dd..ggggg..^^^~~~..ss.~",
+      "~^^^.wwwwww..VV..gggg...~~~~~.gggg.~",
+      "~~^^.wwwwww.....~~~~....====dd.ggg.~",
+      "~~^^.wwwwwww...~~~~~~..~~~~~.dgggg.~",
+      "~~~^.wwwwwww...~~~~~~~~~~~~~.dgggg.~",
+      "~~~^^^^^^^^^...~~~~~~~~~~~~~.dwww..~",
+      "~~~~^^^^^^^~~==~~~~~~~~~~~~~.dwwww.~",
+      "~~~~~~~~~~~~~==~~~~~~~~~~~~~.dwwww.~",
+      "~~~~~~.......dd..............d....~~",
+      "~~~~~~~......dd..............d....~~",
+      "~~~~~~~wwwwwwdd.....gggggggggdwwww~~",
+      "~~~~~~~~wwwwwdd.....gggggggggdwwww~~",
+      "~~~~~~~~~wwwwdddddddddddddddddwwww~~",
+      "~~~~~~~~~wwww......gggggggsssss...~~",
+      "~~~~~~~~~~www......gggggggssssss..~~",
+      "~~~~~~~~~~~..........ssssss......~~~",
+      "~~~~~~~~~~~~.........sssssss.....~~~",
+      "~~~~~~~~~~~~~^^^^^^^^^........~~~~~~",
+      "~~~~~~~~~~~~~~~^^^^^^^......~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~^^~~~~~~~~~~~~~~"
+    ];
     var grid = [];
-    for (var gy = 0; gy < ROWS; gy++) grid.push(cells[gy].join(""));
-    return { grid: grid, COLS: COLS, ROWS: ROWS };
+    for (var r = 0; r < ORIG.length; r++) {
+      var row = ORIG[r], a = "", b = "";
+      for (var c = 0; c < row.length; c++) {
+        a += row.charAt(c) + row.charAt(c);
+        b += row.charAt(c) + row.charAt(c);
+      }
+      grid.push(a);
+      grid.push(b);
+    }
+    return { grid: grid, COLS: 72, ROWS: 56 };
   }
 
   var overworld = buildOverworld();
@@ -172,17 +98,14 @@
     lore: "tutorial_island", // E25 — site canon lives in RPG.Data.LORE
     kind: "overworld",
     tileSize: 32,
-    // 2026-12-18 — the bigger island (user: "increase the height of the starting
-    // island", 36 x 28): the original 28 x 16 block is kept cell-for-cell in the
-    // top-left (rows 0-15, cols 0-27); the land is appended east (cols 28-35)
-    // and south (rows 16-27). The two landmasses are joined by the stone
-    // bridge south of the Elcid road (rows 14-15, cols 13-14) and the east
-    // causeway out of the tall grass (row 10, cols 24-27). Spawn, gates and
-    // the rift keep their tile coordinates — only the world-space centre
-    // (worldX / worldZ) shifts.
+    // Ticket 52 (2026-12-22) — the exact 2× scale-up of the original 36 × 28
+    // island shipped at 5add334 (built in buildOverworld above): every original
+    // tile is an exact 2 × 2 block, so spawn / gates / the rift / the Watchtower
+    // keep their tile coordinates scaled ×2 and the world-space centre
+    // (worldX / worldZ) is simply twice the 36 × 28 centre.
     cols: 72,
     rows: 56,
-    spawn: { tx: 34, ty: 24 },
+    spawn: { tx: 26, ty: 16 },
     wildTiles: {
       // E73 "Outward Pressure" (D239 · D241) — the open plains outside Elcid are no longer a
       // safe buffer: every '.' tile rolls at 0.12 per step. Only 'd' roads, the '=' stone
@@ -199,10 +122,10 @@
       {
         id: "vestibule_elcid_south",
         nodeId: "vestibule_elcid_south",
-        tx: 33,
-        ty: 22,
-        w: 2,
-        h: 1,
+        tx: 26,
+        ty: 18,
+        w: 4,
+        h: 2,
         tileChar: "V",
         targetInstanceId: "instance_elcid",
         targetRef: { mapId: "instance_elcid", nodeId: "elcid_south_gate" },
@@ -213,9 +136,12 @@
       {
         id: "vestibule_elcid_north",
         nodeId: "vestibule_elcid_north",
-        tx: 33,
-        ty: 20,
-        w: 1,
+        // the silent north door: the 2-wide road pair at the spawn row only — like the
+        // original 1 x 1 door (which sat ON the spawn tile), the tile below stays free so
+        // the spawn's south walk reaches the V door (Elcid South) without an early entry.
+        tx: 26,
+        ty: 16,
+        w: 2,
         h: 1,
         targetInstanceId: "instance_elcid",
         targetRef: { mapId: "instance_elcid", nodeId: "elcid_north_gate" },
@@ -226,10 +152,10 @@
       {
         id: "vestibule_woods",
         nodeId: "vestibule_woods",
-        tx: 57,
-        ty: 12,
-        w: 2,
-        h: 1,
+        tx: 44,
+        ty: 10,
+        w: 4,
+        h: 2,
         tileChar: "G",
         targetInstanceId: "instance_woods",
         targetRef: { mapId: "instance_woods", nodeId: "woods_south_door" },
@@ -238,37 +164,38 @@
         typeLabel: "Overworld Instance"
       },
       {
-        tx: 16,
+        tx: 12,
         ty: 2,
-        w: 2,
-        h: 1,
+        w: 4,
+        h: 2,
         tileChar: "D",
         targetInstanceId: "instance_tower",
         label: "Sinistral Peak",
         typeLabel: "Dungeon Instance"
       },
       {
-        tx: 33,
-        ty: 14,
-        w: 2,
-        h: 1,
+        tx: 26,
+        ty: 12,
+        w: 4,
+        h: 2,
         kind: "rift",
         label: "Phenomenon Gate",
         typeLabel: "Rift Gate"
       }
     ],
-    // E74 (D242 · the D89 sheet's Watchtower east flank pick): the Watchtower POI stands on
-    // the east flank beside the gate — cols 15-16, row 6. The grid tiles stay plain: the
+    // E74 (D242 · the D89 sheet's Watchtower east flank pick, scaled ×2 by Ticket 52):
+    // the Watchtower POI stands on the east flank beside the gate — the 2× block of the
+    // original (15,6,2x1) is cols 30-33, rows 12-13. The grid tiles stay plain: the
     // building footprint is the tower (a 3D building prop via sceneWorld.build, a drawn
     // stone tower in the 2D fallback) and it blocks walking in worldEngine.isTileWalkable.
     // `height` / `color` / `roof` are the optional per-building look keys sceneWorld reads
     // (the defaults — 1.5 u, stoneDark, crimson — keep Elcid's inn exactly as it was).
     buildings: [
       {
-        tx: 38,
-        ty: 14,
-        w: 2,
-        h: 1,
+        tx: 30,
+        ty: 12,
+        w: 4,
+        h: 2,
         sign: "Watchtower",
         model: "bld_watchtower",
         height: 2.4,
@@ -418,7 +345,7 @@
           nodeId: "elcid_south_gate",
           tx: 30, ty: 54, w: 3, h: 1,
           targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_south" },
-          arriveAt: { tx: 34, ty: 23 },
+          arriveAt: { tx: 26, ty: 20 },
           label: "South Gate",
           typeLabel: "To Grishard & Misty Pier"
         },
@@ -427,7 +354,7 @@
           nodeId: "elcid_north_gate",
           tx: 30, ty: 4, w: 3, h: 1,
           targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_north" },
-          arriveAt: { tx: 33, ty: 19 },
+          arriveAt: { tx: 26, ty: 14 },
           label: "North Gate",
           typeLabel: "To the Phenomenon Gate"
         },
@@ -542,7 +469,7 @@
         cols: t.cols,
         rows: t.rows,
         spawn: { tx: 31, ty: 53 },  // just inside the South Gate
-        returnOverworldPos: { tx: 34, ty: 23 },
+        returnOverworldPos: { tx: 26, ty: 20 },
         grid: t.grid,
         districts: t.districts,
         buildings: t.buildings,
@@ -566,7 +493,7 @@
       cols: 20,
       rows: 12,
       spawn: { tx: 10, ty: 10 },
-      returnOverworldPos: { tx: 57, ty: 13 },
+      returnOverworldPos: { tx: 42, ty: 10 },
       grid: [
         "########~~~~########",
         "#..O...#~~~~#..C...#",
@@ -584,7 +511,7 @@
       buildings: [],
       // E81 — the west door: a 2-tile lane pair on the wood's west edge, paired with the
       // town's Whispering Woods Gate (the direct town <-> woods link, D272). The south `E`
-      // pair still exits to the overworld (its returnOverworldPos, 21, 5).
+      // pair still exits to the overworld (its returnOverworldPos, 42, 10).
       portals: [
         {
           id: "woods_west_gate",
@@ -663,7 +590,7 @@
       cols: 20,
       rows: 12,
       spawn: { tx: 10, ty: 10 },
-      returnOverworldPos: { tx: 16, ty: 3 },
+      returnOverworldPos: { tx: 12, ty: 4 },
       grid: [
         "####################",
         "#__________________#",

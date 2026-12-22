@@ -991,24 +991,24 @@ if (RDSW && RDW) {
   ok(gates.length === 3 && gates.map(function (g) { return g.glyph; }).sort().join("") === "DGV",
     "sceneWorld: the 3 overworld gates (V · G · D) must be cutout props, got " + gates.map(function (g) { return g.glyph; }).join(""));
   var vGate = gates.filter(function (g) { return g.glyph === "V"; })[0];
-  // the bigger island (36 x 28): the grid centres on cols/rows, so the Elcid
-  // gate anchor moved with it — x -4, z -4.35 (same tile, portal anchor 13.5 / 9.15)
-  ok(Math.abs(vGate.x + 4) < 1e-9 && Math.abs(vGate.z + 4.35) < 1e-9,
-    "sceneWorld: the Elcid gate sits at the centred portal anchor (-4, -4.35) on the 36 x 28 grid, got " + vGate.x + ", " + vGate.z);
+  // Ticket 52 (exact 2x map): the grid centres on cols/rows, so the Elcid gate
+  // anchor follows the (26-29, 18-19) portal rect — x -8, z -8.7 (portal centre 27.5 / 18.8)
+  ok(Math.abs(vGate.x + 8) < 1e-9 && Math.abs(vGate.z + 8.7) < 1e-9,
+    "sceneWorld: the Elcid gate sits at the centred portal anchor (-8, -8.7) on the exact 2x grid, got " + vGate.x + ", " + vGate.z);
   ok(Math.abs(vGate.width - 2.0833) < 0.01 && Math.abs(vGate.height - 2) < 0.01,
     "sceneWorld: gate V is 100 x 96 sprite px at K 1.5 / tile 32 = 2.08 x 2.0 u, got " + vGate.width + " x " + vGate.height);
   ok(vGate.texture === "gate_village_0" && vGate.altTexture === "gate_village_1" && /gate_village_0\.png$/.test(vGate.url),
     "sceneWorld: the gate cutout must carry both packed frames (D156), got " + vGate.texture + " / " + vGate.url);
   ok(ow.props.filter(function (p) { return p.kind === "rift"; }).length === 1, "sceneWorld: the Phenomenon Gate (rift) is an anchor prop");
-  // E74: the Watchtower building prop (cols 15-16, row 6) joins the overworld scene + its 2 door pools
+  // E74/T52: the Watchtower building prop (cols 30-33, rows 12-13) joins the overworld scene + its 2 door pools
   var watchtower = ow.props.filter(function (p) { return p.kind === "building"; });
   ok(watchtower.length === 1 && watchtower[0].sign === "Watchtower" && watchtower[0].height === 2.4 &&
     watchtower[0].color === "stone" && watchtower[0].roof === "slate",
     "sceneWorld/E74: the Watchtower building prop (2.4 u · stone · slate roof) stands on the overworld, got " + JSON.stringify(watchtower[0] && { h: watchtower[0].height, c: watchtower[0].color, r: watchtower[0].roof }));
   ok(ow.lights.length === 8, "sceneWorld: V x2 + D x2 + G x1 + the rift pool + the Watchtower's 2 door pools = 8 lights, got " + ow.lights.length);
   ok(ow.labels.length === 4 && ow.labels[0].text === "Elcid Village", "sceneWorld: the 4 labels (3 gates + the rift) ride the props");
-  ok(ow.hero.tx === 13 && ow.hero.ty === 8 && ow.hero.y === 0,
-    "sceneWorld: the hero spawns at (13, 8) on the road, got " + JSON.stringify(ow.hero));
+  ok(ow.hero.tx === 26 && ow.hero.ty === 16 && ow.hero.y === 0,
+    "sceneWorld/T52: the hero spawns at (26, 16) on the road, got " + JSON.stringify(ow.hero));
   // the instances: the inn, its two door pools, the node + chest cutouts
   var elc = RDSW.build(RPG.Data.INSTANCES.instance_elcid);
   var inn = elc.props.filter(function (p) { return p.kind === "building"; })[0];

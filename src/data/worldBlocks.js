@@ -11,8 +11,8 @@
   //   row 1  (later)            THE VESTIBULE (shipped)     (later)
   //   row 2  (later)            (later)                     (later)
   //
-  // The shipped 36 x 28 island (RPG.Data.OVERWORLD_MAP, "The Vestibule") is the CENTRE
-  // block; the Ashbound Foundry block is top-left; the other seven blocks come later.
+  // The shipped island (RPG.Data.OVERWORLD_MAP, "The Vestibule") is the CENTRE block;
+  // the Ashbound Foundry block is top-left; the other seven blocks come later.
   // A block is a map object (one map per block) — blocks are NOT one streamed world.
   //
   // BLOCK SEAMS (the adopted contract, D238): every shared crossing is a pair of ANCHOR
@@ -41,7 +41,7 @@
   var SOCKET_TYPES = ["road", "river", "ridge"];
 
   var BLOCKS = {
-    // the centre block — the shipped 72 x 56 organic island (Ticket 42)
+    // the centre block — the exact 2× scale-up of the 5add334 island (Ticket 52)
     overworld_main: {
       id: "overworld_main",
       name: "The Vestibule",

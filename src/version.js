@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 31,
+    patch: 32,
     stage: "alpha",
     build: "001",
-    codename: "Wild Coast",
-    tag: "v0.8.31-alpha.001",
-    label: "v0.8.31-alpha.001 (Alpha)"
+    codename: "True Island",
+    tag: "v0.8.32-alpha.001",
+    label: "v0.8.32-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

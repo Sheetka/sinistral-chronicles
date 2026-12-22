@@ -418,7 +418,7 @@
     this.world.partyState = this.partyState;
     this.gameMeta.lifeSkills = RPG.Data.LIFE_SKILLS.normalize(this.gameMeta.lifeSkills, this.partyState);
     this.world.lifeSkillsState = this.gameMeta.lifeSkills;
-    var back = (tables && tables.returnOverworldPos) || { tx: 13, ty: 1 };
+    var back = (tables && tables.returnOverworldPos) || { tx: 26, ty: 2 };  // Ticket 52: (13, 1) x2 on the exact 2x map
     this.world.enterOverworld({ tx: back.tx, ty: back.ty });
     var head = outcome === "conquered" ? "The Phenomenon's first block is conquered"
       : outcome === "fell" ? "The Phenomenon claims the party" : "Escaped the Phenomenon";

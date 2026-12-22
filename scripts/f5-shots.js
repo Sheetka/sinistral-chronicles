@@ -78,7 +78,10 @@ var STATES = [
   // trees and the brass streetlamps on the road curbs (just south of the canal)
   ["t14b_elcid", 960, 460, 4500],
   // Ticket 42 (v0.8.31-alpha.001): the restored 72 x 56 organic island (spawn at (34, 24), facing the Elcid gate)
-  ["t42_island", 960, 460, 4500]
+  ["t42_island", 960, 460, 4500],
+  // Ticket 52 (v0.8.32-alpha.001 "True Island"): the exact 2x scale-up of the original 36 x 28 island
+  // (spawn at (26, 16), facing the Elcid Village V door at rows 18-19)
+  ["t52_island", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -164,6 +167,10 @@ var DRIVER = [
   "      }",
   "      else if (s === \"t42_island\") {",
   "        app.world._initPartyChain(34, 24, \"up\");    // Ticket 42: the 72 x 56 organic island spawn, facing the Elcid gate",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"t52_island\") {",
+  "        app.world._initPartyChain(26, 16, \"down\");  // Ticket 52: the exact 2x island spawn, facing the Elcid V door (rows 18-19)",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
   "      }",
   "      else if (s === \"factionbars\") {",

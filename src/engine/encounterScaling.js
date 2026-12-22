@@ -7,12 +7,13 @@
   // bonus to BattleEngine as `opts.encounterBonus`, BattleEngine reads statScale /
   // expScale off the same helper. Instance / roaming-monster fights are never scaled.
   //
-  //   distance  = Manhattan tile steps from Elcid's V portal (34, 22)   [D240]
+  //   distance  = Manhattan tile steps from Elcid's V portal (26, 18)   [D240]
   //   bonus     = +1 enemy level per 8 tiles, capped at +6              [D240, Ticket 42]
   //   statScale = 1 + 0.06 per bonus step (the small per-block scalar)  [D240]
   //   expScale  = 1 + 0.08 per bonus step
   //   plainsRate = 0.12 per step — the `.` wildTiles row                [D241]
-  var ANCHOR = { tx: 34, ty: 22 };  // OVERWORLD_MAP portals[0] — Elcid Village (V)
+  //   (Ticket 52 — the ANCHOR followed the exact 2× map: (13, 9) x2 = (26, 18).)
+  var ANCHOR = { tx: 26, ty: 18 };  // OVERWORLD_MAP portals[0] — Elcid Village (V)
   var STEP_TILES = 8;
   var MAX_BONUS = 6;
   var STAT_PER_STEP = 0.06;

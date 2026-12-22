@@ -301,7 +301,9 @@
   // =========================================================================
   var RIDGE = Object.freeze({ depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 });
   var CAPS = Object.freeze({ mix: 0.5, shoulder: 0.30 });
-  var SIGNPOSTS = Object.freeze([Object.freeze([18, 13]), Object.freeze([17, 25])]);
+  // Ticket 52: the exact 2x map's two road forks (29, 15) + (57, 20) — the road is 2-wide
+  // after the 2x scale-up, so the signposts stand on the central road + the east causeway leg.
+  var SIGNPOSTS = Object.freeze([Object.freeze([29, 15]), Object.freeze([57, 20])]);
   var ANCHORS = Object.freeze({
     tower: Object.freeze({ w: 0.62, h: 3.5, back: 0.85, color: "night" }),
     arch: Object.freeze({ w: 0.34, h: 2.6, gap: 1.22, back: 0.35, color: "hazeDeep", crown: Object.freeze({ w: 0.95, h: 0.5 }) })
