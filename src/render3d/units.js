@@ -27,16 +27,17 @@
   //      weapon_sword / shield_round props.
   //  - makeHero(heroDef, { identity, gear, model, materialFor, castShadow })
   //      Promise<{ id, root, mixer, actions, tint, play(name, { at }),
-  //      update(dt) }> — `play` starts one of the 5 STEP clips (idle · walk ·
-  //      attack · cast · hit); idle / walk loop, the other three hold on their
-  //      last key.
+  //      update(dt) }> — `play` starts one of the 8 smooth clips (idle · walk ·
+  //      attack · cast · hit · chop · mine · fish); idle / walk / gathering
+  //      clips loop, attack / cast / hit hold on their last key. Clip switches
+  //      cross-fade instead of hard-stopping.
   // =========================================================================
 
   var SLOTS = ["skin", "hair", "cloak", "armor", "accent", "blade", "grip", "guard", "shield"];
   var IDENTITY_PIECES = ["id_hood", "id_helm", "id_horned", "id_hair_short", "id_hair_long", "id_circlet"];
   var GEAR_MESHES = ["weapon_sword", "shield_round"];
-  var CLIPS = ["idle", "walk", "attack", "cast", "hit"];
-  var LOOP_CLIPS = { idle: true, walk: true };
+  var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish"];
+  var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true };
 
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
@@ -143,19 +144,55 @@
       (gltf.animations || []).forEach(function (clip) {
         actions[clip.name] = mixer.clipAction(clip);
       });
-      var active = null;
-      function play(name, playOpts) {
-        var a = actions[name];
-        if (!a) return null;
-        if (active && active !== a) active.stop();
-        a.reset();
-        a.setLoop(LOOP_CLIPS[name] ? T.LoopRepeat : T.LoopOnce, Infinity);
-        a.clampWhenFinished = !LOOP_CLIPS[name];
-        a.time = playOpts && playOpts.at !== undefined ? playOpts.at : 0;
-        a.play();
-        active = a;
-        mixer.update(0); // pose immediately (STEP samplers hold their key)
-        return a;
+      var active = null;
+      var activeName = "";
+      // Walk ticket — cross-fade durations (seconds) between clips: combat
+      // clips stay snappy, idle-variation crossfades are gentle, and the
+      // idle <-> walk / gathering switches blend over 0.15 s.
+      function crossFadeFor(from, to) {
+        if (to === "attack" || to === "hit") return 0.06;   // hits start snappy
+        if (from === "attack" || from === "hit") return 0.08; // recover smoothly
+        if (from === "cast" || to === "cast") return 0.1;
+        if (/^idle_/.test(from) || /^idle_/.test(to)) return 0.22; // idle fidgets
+        return 0.15;                                        // idle / walk / gathering
+      }
+      function configureAction(a, name, playOpts) {
+        a.reset();
+        a.setLoop(LOOP_CLIPS[name] ? T.LoopRepeat : T.LoopOnce, Infinity);
+        a.clampWhenFinished = !LOOP_CLIPS[name];
+        a.time = playOpts && playOpts.at !== undefined ? playOpts.at : 0;
+      }
+      function play(name, playOpts) {
+        var a = actions[name];
+        if (!a) return null;
+        if (active === a) {
+          // same clip: an explicit `at` retimes it; a deliberate re-trigger
+          // (non-looping combat clips) restarts it from the beginning.
+          if (playOpts && playOpts.at !== undefined || !LOOP_CLIPS[name]) {
+            configureAction(a, name, playOpts);
+            a.play();
+            mixer.update(0);
+          }
+          return a;
+        }
+        if (active) {
+          // smooth cross-fade: the outgoing action fades out while the
+          // incoming action fades in — no hard frame-0 snap (Walk ticket)
+          var d = crossFadeFor(activeName, name);
+          configureAction(a, name, playOpts);
+          a.crossFadeFrom(active, d);
+          a.play();
+          active = a;
+          activeName = name;
+          mixer.update(0);
+          return a;
+        }
+        configureAction(a, name, playOpts);
+        a.play();
+        active = a;
+        activeName = name;
+        mixer.update(0);
+        return a;
       }
       return {
         id: def.id || o.id || "",

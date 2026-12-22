@@ -10,7 +10,7 @@
 | 5 | **Ticket 15** | `[code]` | ▶ | — | Restore `#turn-strip` visibility; remove duplicate top-bar FLEE. |
 | 6 | **Ticket 16** | `[code]` | ✅ | — | **Already shipped** (v0.8.28‑E84 bag & shop slot grid). |
 | 7 | **Ticket 17** | `[code]` | ▶ | — | Upgrade battle status banner font to bundled `Cinzel`. |
-| 8 | **Walk** | `[3d-blender] [code]` | ▶ | — | Smooth hero_rig.py interpolation; new chop/mine/fish clips. |
+| 8 | **Walk** | `[3d-blender] [code]` | ✅ | — | Smooth hero_rig.py interpolation; new chop/mine/fish clips (T36 unit rig export complete, v0.8.28-alpha.002 "Walk" committed). Units.js + world3dRenderer.js wired: gathering clips crossfade from idle; `_placeActor` reads live gathering state for chop/mine/fish; smoke PASS; F5 audit PASS. |
 | 9 | **Ticket 01** | `[code] [3d-blender]` | ▶ | — | Instance street-level camera + DD2 toon ramp & lantern fog; wire into live game. |
 | 10 | **Ticket 03** | `[code] [3d-blender]` | ⛔ | Ticket 02 | `E70` passive dodge/parry + numeric resistances; `E40`/`E49`/`E63`. |
 | 11 | **Ticket 04** | `[code]` | ⛔ | Ticket 02 | `E50` right-click/long-press Active/Idle/Examine; `E46` 9 new life skills. |

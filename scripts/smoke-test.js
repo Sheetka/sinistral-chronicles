@@ -3394,15 +3394,17 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var chkG = convG.convert("assets/models/hero_rig.glb", { check: true });
     assert.ok(chkG.upToDate, "assets/models/hero_rig.js is STALE — rerun node scripts/convert-3d-model.js assets/models/hero_rig.glb");
     assert.strictEqual(chkG.stats.joints, 17, "hero_rig.glb must carry the 17-bone HeroRig armature (D128), got " + chkG.stats.joints);
-    assert.strictEqual(chkG.stats.clips.map(function (c) { return c.name; }).join(","), "attack,cast,hit,idle,walk",
-      "hero_rig.glb must carry the 5 clips idle · walk · attack · cast · hit (bible 14.5)");
-    assert.ok(chkG.stats.clips.every(function (c) { return c.interpolation === "STEP"; }),
-      "hero_rig.glb clips must be STEP-interpolated (key poses only, bible 14.5)");
+    assert.strictEqual(chkG.stats.clips.map(function (c) { return c.name; }).join(","), "attack,cast,chop,fish,hit,idle,mine,walk",
+      "hero_rig.glb must carry the 8 clips idle · walk · attack · cast · hit · chop · mine · fish (bible 14.5 + Walk ticket)");
+    assert.ok(chkG.stats.clips.every(function (c) { return c.interpolation === "CUBICSPLINE"; }),
+      "hero_rig.glb clips must be CUBICSPLINE-interpolated (smooth, Walk ticket)");
     var durG = {};
     chkG.stats.clips.forEach(function (c) { durG[c.name] = c.duration; });
-    assert.ok(Math.abs(durG.idle - 1.0) < 0.011 && Math.abs(durG.walk - 0.6) < 0.011 && Math.abs(durG.attack - 0.48) < 0.011 &&
-      Math.abs(durG.cast - 0.56) < 0.011 && Math.abs(durG.hit - 0.3) < 0.011,
-      "hero_rig.glb clip durations must be idle 1.00 · walk 0.60 · attack 0.48 · cast 0.56 · hit 0.30 s, got " + JSON.stringify(durG));
+    assert.ok(Math.abs(durG.idle - 1.0) < 0.011 && Math.abs(durG.walk - 0.6) < 0.011 &&
+      Math.abs(durG.attack - 0.48) < 0.011 && Math.abs(durG.cast - 0.56) < 0.011 &&
+      Math.abs(durG.hit - 0.3) < 0.011 && Math.abs(durG.chop - 0.4) < 0.011 &&
+      Math.abs(durG.mine - 0.32) < 0.011 && Math.abs(durG.fish - 0.56) < 0.011,
+      "hero_rig.glb clip durations must be idle 1.00 · walk 0.60 · attack 0.48 · cast 0.56 · hit 0.30 · chop 0.40 · mine 0.32 · fish 0.56 s, got " + JSON.stringify(durG));
     assert.ok(chkG.stats.tris > 0 && chkG.stats.tris <= 3500,
       "hero_rig.glb tri budget: body 1.5k + the bone-parented gear (bible 14.7), got " + chkG.stats.tris);
     ["HeroBody", "weapon_sword", "shield_round"].forEach(function (m) {
@@ -3435,9 +3437,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(mi, "info('hero_rig') must return the registration stats");
     assert.strictEqual(mi.bytes, glbSizeG, "the registration must carry the exact .glb byte length");
     assert.strictEqual(mi.joints, 17, "the registration must carry the 17-bone rig (D128)");
-    assert.strictEqual(mi.clips.map(function (c) { return c.name; }).join(","), "attack,cast,hit,idle,walk",
-      "the registration must carry the 5 clips (bible 14.5)");
-    assert.ok(mi.clips.every(function (c) { return c.interpolation === "STEP"; }), "the registration clips must be STEP");
+    assert.strictEqual(mi.clips.map(function (c) { return c.name; }).join(","), "attack,cast,chop,fish,hit,idle,mine,walk",
+      "the registration must carry the 8 clips (bible 14.5 + Walk ticket)");
+    assert.ok(mi.clips.every(function (c) { return c.interpolation === "CUBICSPLINE"; }), "the registration clips must be CUBICSPLINE");
     var decG = MR.decode(mi.data);
     var glbBufG2 = fs.readFileSync(glbPathG);
     assert.strictEqual(decG.length, glbSizeG, "decode() must return one byte per .glb byte, got " + decG.length);

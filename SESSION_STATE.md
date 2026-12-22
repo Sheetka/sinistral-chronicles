@@ -38,6 +38,8 @@
 - **▶ Next:** **E70 "Counterplay" wiring** (sheet signed off 2026-12-21; deps D233 · D234 ✅) → **E69 pass 2 wiring** (sheet signed off 2026-12-21) → **E40 → E41 → E42 → E43 → E6 → E7**, with the **E58 slice** (F-08 · F-09 · F-12) available. ✋ **E37 · E55 · E78 · E80 D89 sheets** still await creation + sign-off — E80 also checks its zone-table precondition (the POI table waits on E50). (E72 batch-2 wiring ✅ `v0.8.25-alpha.001` · E64 bars slice ✅ `v0.8.26-alpha.001`.)
 - ⛔ E71 · E62 / E63 / E65 / E66 · E64 engine · E75 · E34. ⏸ E76 Part B + E35 mesh batch (D262).
 
+## Walk & Gathering animations (2026-12-22) - Nightrun continuation
+- **v0.8.28-alpha.002 "Walk"** — hero_rig.glb / .js now carry 8 clips (idle · walk · attack · cast · hit · chop · mine · fish) with CUBICSPLINE interpolation; units.js CLIPS/LOOP_CLIPS extended and play() now crossfades between clips (no hard stop); world3dRenderer.js `_placeActor` selects chop/mine/fish from the live gathering state, faces the node, and turns with a shortest-angle lerp; smoke test PASS, F5 audit PASS.
 ## Needs Patrick
 - D89 style sheets **signed off as drawn** on 2026-12-21 (wiring unblocked where dependencies are met): **E70 "Counterplay"** (`docs/samples/e7线-counterplay-sample.html`, D233 · D234 ✅) · **E69 pass 2** (`docs/samples/e69-patch2-sample.html` + `docs/samples/e69-world-polish.html`).
 - D89 style sheets **still pending** (no sample in `docs/samples/` yet): **E37 · E55 · E78 · E80** — E80 also still checks its POI/zone-table precondition (the POI table waits on E50).

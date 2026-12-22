@@ -6,9 +6,9 @@
     minor: 8,
     patch: 28,
     stage: "alpha",
-    build: "001",
-    codename: "The Bank",
-    tag: "v0.8.28-alpha.001",
-    label: "v0.8.28-alpha.001 (Alpha)"
+    build: "002",
+    codename: "Walk",
+    tag: "v0.8.28-alpha.002",
+    label: "v0.8.28-alpha.002 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
