@@ -266,8 +266,8 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
       seen[k] = true; q.push([nx, ny]);
     });
   }
-  assert.strictEqual(total, 2016, "Ticket 52: 2016 walkable tiles, got " + total);
-  assert.strictEqual(reached, 2016, "Ticket 52: all 2016 walkable tiles reachable from spawn (the exact 2x island is connected)");
+  assert.strictEqual(total, 2024, "Ticket 47: 2024 walkable tiles (the exact 2x island + the 8-tile Whispering Woods front-edge clearing), got " + total);
+  assert.strictEqual(reached, 2024, "Ticket 47: all 2024 walkable tiles reachable from spawn (the exact 2x island is connected)");
 })();
 
 Object.keys(RPG.Data.INSTANCES).forEach(function (id) {
@@ -7849,7 +7849,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var oak11 = nodes11.filter(function (p) { return p.glyph === "O"; })[0];
     assert.ok(oak11, "G11: the Elcid instance carries an oak node");
     assert.strictEqual(oak11.model, "tree_oak", "G11/D219: the oak node mounts the shipped tree_oak mesh");
-    assert.strictEqual(oak11.meshScale, 1.45, "G11/D219 + Ticket 14b: the choppable oak is 1.45 scale (~1.8x the hero rig)");
+    assert.strictEqual(oak11.meshScale, 0.92, "G11/D219 + Ticket 47: the choppable oak is back to 0.92 scale (~1.0 — Ticket 14b's 1.45 reverted)");
     assert.strictEqual(oak11.tintVariant, "choppable", "G11/D219: the choppable oak carries the tint variant");
     assert.strictEqual(oak11.texture, "node_oak", "G11: the oak node keeps its node_oak texture (the cutout fallback)");
     nodes11.forEach(function (p) {

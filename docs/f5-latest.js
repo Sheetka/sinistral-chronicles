@@ -56,6 +56,10 @@ window.F5_LATEST = {
     t43_revert: { src: 'f5shots/t43_revert.png', w: 1400, h: 900 }
   },
   builds: [
+    { tag: 'v0.8.36-alpha.001', name: 'Understory', items: [
+      ['t47a', 'World', 'The overworld trees are scaled back down to crisp diorama proportion (canopy ~0.8–1.1, the choppable oaks ~0.9 — Ticket 14b\'s oversized canopies reverted) and the <b>Whispering Woods</b> gate at (44, 10) got a small front-edge clearing at its south approach, so the archway and its label read clearly over open ground. Boats + streetlamps (14b) stay as they were.', null],
+      ['t47b', 'World', 'Everything else unchanged: the gate still enters the Whispering Woods instance, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS with the new 2024-walkable-tile asserts.', null]
+    ] },
     { tag: 'v0.8.35-alpha.001', name: 'Bare Roads', items: [
       ['t45a', 'World', 'The two brown <b>wooden signposts</b> are gone from the overworld roads (the E72 batch-2 decor) — their placement data and the 2D framing pass no longer draw them. The road caps, worn shoulders, mountain ridges, dead pines and streak drift stay exactly as they were.', null],
       ['t45b', 'World', 'Everything else unchanged: no new script file, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS with the T45 signpost-removal asserts and the F5 shot audit PASS.', null]

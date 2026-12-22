@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Nightrun #5: Ticket 47 shipped (`v0.8.36-alpha.001` "Understory")
+- **Ticket 47** ✅ — overworld trees back toward ~1.0: `sceneWorld.js` canopy `1.32 + hash*0.38` → `0.78 + hash*0.30` (~0.8–1.1, the pre-14b diorama scale) and the choppable oak node `1.45` → `0.92`. Whispering Woods gate KEPT at (44, 10): opened the 8 ridge tiles south of it (rows 12-13, cols 44-47) to plain grass in `worldMaps.js` `ORIG[6]` (cols 22-23 `^^`→`..`) — a front-edge gap so the arch + label read over open ground; the gate still enters the instance. Boats + streetlamps (14b) untouched.
+- **Smoke:** PASS (v0.8.36-alpha.001) — walkable/reachable totals 2016 → 2024 (all new tiles reachable); G11 oak `meshScale` assert → 0.92.
+- **F5:** block `t47a`–`t47b` (no new shot — scale/closing adjust; null pictures per the rules). Audit PASS.
+- **Docs:** README changelog + QUEUE row 5 → ✅ + this entry. `SAVE_SCHEMA` stays 4, no new script tag / sound.
+- **Next ▶ in Dev Queue 1 (Nightrun order 6):** Ticket 53 — fix the single-step walk hand/arm flick: JS crossfade/clip-transition fix in `units.js`/`world3dRenderer.js` first; rebuild `hero_rig.py`→`.glb`→`.js` only if the walk clip's frame-0/last tangent is proven bad. (Order 7 = T54 world NPCs → 3D `npc_*.js`.)
+
 ## 2026-12-22 — Nightrun #4: Ticket 45 shipped (`v0.8.35-alpha.001` "Bare Roads")
 - **Ticket 45** ✅ — removed the 2 overworld wooden signposts (E72 batch 2): `worldMotion.js` drops `SIGNPOSTS` (declaration + export + the family comment); `world3dRenderer._drawMotionFraming` drops the post/board/ink drawing (pines + drift kept). Smoke: G26 forks block removed, G31 `SIGNPOSTS === [[29,15],[57,20]]` → `SIGNPOSTS === undefined`, G26/G31 worldMotion source lists drop "SIGNPOSTS", the draw-order message updated; validate-art wm72 list drops "SIGNPOSTS". Left the historical `docs/samples/e72-diegetic-motion-sample.html` + the `signpost` F5 shot untouched.
 - **Checks:** `node scripts/smoke-test.js` PASS (v0.8.35-alpha.001); `node scripts/f5-shots.js --audit` PASS; F5 block `t45a`–`t45b` (no new shot — a removal; null pictures per the rules).

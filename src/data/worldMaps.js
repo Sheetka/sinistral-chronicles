@@ -43,6 +43,10 @@
   //   DD Peak (6,1)   -> portal (12, 2,  w4 h2)   · rift (13,6) -> (26, 12, w4 h2)
   //   Watchtower (15,6,2x1) -> building (30, 12, w4 h2)
   //   vestibule_north ridge socket (13-14, 0) -> ss pair at (26-27, 0)
+  //   Ticket 47 (2026-12-22): the 8 ridge tiles directly in FRONT of the
+  //   Whispering Woods gate (rows 6, cols 22-23 -> rows 12-13, cols 44-47) were
+  //   opened to plain grass — the gate stays at (44, 10) and its south approach
+  //   is now a clear front-edge gap (the arch + label read against open ground).
   function buildOverworld() {
     // the original 36 × 28 OVERWORLD_MAP grid, cell-for-cell from 5add334
     var ORIG = [
@@ -52,7 +56,7 @@
       "~~^^^...~~..ssss..~~...^^^~~~~~~~~~~",
       "~^^^....~~~..==..~~~....^^^~~~~~..~~",
       "~^^^....~~~......~~~..GG^^^~~~~.ss.~",
-      "~^^^...~~~~..dd..gg...^^^^^~~~.sss.~",
+      "~^^^...~~~~..dd..gg.....^^^~~~.sss.~",   // T47: (22-23, 6) ^^ -> .. — the Whispering Woods front-edge gap
       "~^^^..wwwww..dd..gggg..^^^^~~~.sss.~",
       "~^^^.wwwwww..dd..ggggg..^^^~~~..ss.~",
       "~^^^.wwwwww..VV..gggg...~~~~~.gggg.~",
