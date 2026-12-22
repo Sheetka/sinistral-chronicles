@@ -487,12 +487,19 @@
       var bw = b.w || 1, bh = b.h || 1;
       var bx = worldX((b.tx | 0) + (bw - 1) * 0.5, cols);
       var bz = worldZ((b.ty | 0) + (bh - 1) * 0.5, rows);
-      props.push({ kind: "building", tx: b.tx, ty: b.ty, x: bx, z: bz, y: STEP.PLAIN,
+      var building = { kind: "building", tx: b.tx, ty: b.ty, x: bx, z: bz, y: STEP.PLAIN,
         width: bw, depth: bh,
         height: typeof b.height === "number" ? b.height : 1.5,
         color: b.color || "stoneDark",
         roof: b.roof || "crimson",
-        sign: b.sign || null, building: b });
+        sign: b.sign || null, building: b };
+      props.push(building);
+      if (b.model) {
+        building.model = b.model;
+        building.meshScale = typeof b.meshScale === "number" ? b.meshScale : 1;
+        building.rotY = typeof b.rotY === "number" ? b.rotY : 0;
+        building.tintVariant = b.tintVariant;
+      }
       var doorX = worldX((b.doorTx === undefined ? b.tx : b.doorTx) + 0.5, cols);
       var doorZ = worldZ((b.doorTy === undefined ? (b.ty | 0) + bh : b.doorTy) + 0.5, rows);
       [-28, 28].forEach(function (dx) {
