@@ -76,7 +76,9 @@ var STATES = [
   ["t14a_world", 960, 460, 4500],
   // Ticket 14b (v0.8.30-alpha.001): Elcid Village — the moored riverboats, the larger
   // trees and the brass streetlamps on the road curbs (just south of the canal)
-  ["t14b_elcid", 960, 460, 4500]
+  ["t14b_elcid", 960, 460, 4500],
+  // Ticket 42 (v0.8.31-alpha.001): the restored 72 x 56 organic island (spawn at (34, 24), facing the Elcid gate)
+  ["t42_island", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -158,6 +160,10 @@ var DRIVER = [
   "      else if (s === \"t14b_elcid\") {",
   "        app.world.enterInstance(\"instance_elcid\");",
   "        app.world._initPartyChain(24, 44, \"up\");    // Ticket 14b: south of the canal — boats, curb lamps + the croft oaks",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"t42_island\") {",
+  "        app.world._initPartyChain(34, 24, \"up\");    // Ticket 42: the 72 x 56 organic island spawn, facing the Elcid gate",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
   "      }",
   "      else if (s === \"factionbars\") {",

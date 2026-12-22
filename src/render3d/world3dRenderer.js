@@ -109,13 +109,13 @@
   // camera snap presets: the locked default follows the lead hero; the three
   // named snaps park the lens on a fixed tile (overworld coords — clamped into
   // bounds on any other map). Tile centres in continuous tiles: westbridge is
-  // the 2 x 2 stone bridge (rows 18-19, cols 17-18), the east causeway is
-  // row 13 cols 32-35, the northern ridges sit between the two `^` ranges.
+  // the south stone bridge (rows 26-30, cols 26-29), the east causeway is
+  // rows 20-22, cols 48-55, the northern ridges sit between the two `^` ranges.
   var DEV_CAMS = Object.freeze({
     default: null,
-    westbridge: Object.freeze({ tx: 17.5, ty: 18.5 }),
-    eastcauseway: Object.freeze({ tx: 33.5, ty: 13 }),
-    northridges: Object.freeze({ tx: 17.5, ty: 2 })
+    westbridge: Object.freeze({ tx: 27.5, ty: 28 }),
+    eastcauseway: Object.freeze({ tx: 51.5, ty: 21 }),
+    northridges: Object.freeze({ tx: 35.5, ty: 2 })
   });
   var DEV_CAM_ORDER = Object.freeze(["default", "westbridge", "eastcauseway", "northridges"]);
   var DEV_CAM_LABELS = Object.freeze({

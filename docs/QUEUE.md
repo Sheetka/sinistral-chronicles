@@ -4,17 +4,21 @@
 | Order | Ticket | Tags | State | Depends On | Notes / Locked Decisions |
 |------:|--------|------|-------|------------|--------------------------|
 | 1 | **Ticket 39** | `[code]` | ✅ | — | Shipped (`5add334`): created `docs/QUEUE.md`, retired `ROADMAP.md` as active queue. |
-| 2 | **Ticket 21** | `[code]` | ✋ | — | Slim `ROADMAP.md`/`.clineignore`; retire old F5 `v0.8.13–23`. |
+| 2 | **Ticket 21** | `[code]` | ✋ | — | Parts 1–3 ▶ for Dev 1 now (slim ROADMAP.md/README.md, archive F5 v0.8.13–23, .clineignore + scratch files); Part 4 (media-autopilot/queue.json) left for Dev 2 / solo Dev 1. |
 | 3 | **Ticket 14a** | `[code]` | ✅ | — | Shipped (`4be1db6` + `05a956c` on `dev2-media`, `v0.8.30-alpha.001`). Superseded in shape by Ticket 42. |
 | 4 | **Ticket 14b** | `[code]` | ✅ | — | Shipped (`5f7bd9f`, `v0.8.30-alpha.001` "Brass and Timber"): boats 2.2x, oaks scaled, brass streetlamps offset to curbs. |
 | 5 | **Ticket 15** | `[code]` | ✅ | — | Shipped (`3e09987`, `v0.8.29-alpha.001` "Bright Pills"): `#turn-strip` restored, duplicate top-bar FLEE removed. |
 | 6 | **Ticket 16** | `[code]` | ✅ | — | Shipped (`v0.8.28-alpha.001` E84 bag & shop slot grid). |
 | 7 | **Ticket 17** | `[code]` | ✅ | — | Shipped (`3e09987`, `v0.8.29-alpha.001`): battle status banner upgraded to bundled `Cinzel`. |
 | 8 | **Walk** | `[3d-blender] [code]` | ✅ | — | Shipped (`c8eb6c4`, `v0.8.28-alpha.002` "Walk"): `hero_rig.py` 8 smooth clips + crossfade + gathering animations. |
-| 9 | **Ticket 42** | `[code]` | ▶ | — | Restore organic island silhouette at 2x scale (`72 × 56`) from `git show 5add334:src/data/worldMaps.js`; fix spawn, portals, roads, smoke constants. |
-| 10 | **Ticket 01** | `[code] [3d-blender]` | ▶ | — | Instance street-level camera + DD2 toon ramp & lantern fog; wire into live game. |
-| 11 | **Ticket 03** | `[code] [3d-blender]` | ⛔ | Ticket 02 | `E70` passive dodge/parry + numeric resistances; `E40`/`E49`/`E63`. |
-| 12 | **Ticket 04** | `[code]` | ⛔ | Ticket 02 | `E50` right-click/long-press Active/Idle/Examine; `E46` 9 new life skills. |
+| 9 | **Ticket 42** | `[code]` | ✅ | — | Shipped (`v0.8.31-alpha.001` "Wild Coast"): `buildOverworld()` restores the 72 × 56 organic island (top island · inland bay · southern landmass, curved coasts + jagged ^ ridges, `ss` socket at 26-27/row 0, south stone bridge rows 26-30 cols 26-29, east causeway rows 20-22 cols 48-55); portals/spawn (34,24)/Watchtower (38,14)/worldBlocks socket (26,0); `encounterScaling.js` anchor (34,22) +1 per 8 tiles. Smoke + F5 audit PASS. |
+| 9 | **Ticket 41** | `[code]` | ✅ | — | Parallel lanes locked in `.clinerules` (Dev 1 on `main` code/UI/lore + sole bump-version.js; Dev 2 on `dev2-media` 3D/audio/backdrops). Shared files: `docs/QUEUE.md`, `docs/f5-latest.js`, `SESSION_STATE.md`. |
+| 10 | **Ticket 20** | `[code] [lore] [3d-blender]` | ▶ | — | 5-Bible single source of truth: split `LORE_BIBLE.md` & `3D_BIBLE.md` from `GENERAL`/`ASSET`, update `AI_CHEATSHEET.md` + `.clinerules/`. Docs-only, no bump. |
+| 11 | **Ticket 22** | `[code]` | ▶ | — | Split `scripts/smoke-test.js` into `scripts/smoke/*.js`; isolate base64 Cinzel font into `vendor/fonts/cinzel-embedded.css`. Tooling-only, no bump. |
+| 12 | **Ticket 01** | `[code] [3d-blender]` | ▶ | — | Instance street-level camera + DD2 toon ramp & lantern fog (Dev 1 code half); weapon meshes/downed clip are Dev 2 `[3d-blender]` half. |
+| 13 | **Ticket 02** | `[code]` | ✅ | — | Already shipped (`8d64453`): combat resource drops, anomaly roster, E58 pools, F-06 fix, F-15, quick fixes. Unblocks Tickets 03 / 04 / 16-Boss / 29 / 30. |
+| 14 | **Ticket 03** | `[code] [3d-blender]` | ▶ | Ticket 02 ✅ | `E70` passive dodge/parry + numeric resistances; `E40`/`E49`/`E63`. Dev 1 code half; `[3d-blender]` weapon/clips are Dev 2 lane. |
+| 15 | **Ticket 04** | `[code]` | ▶ | Ticket 02 ✅ | `E50` right-click/long-press Active/Idle/Examine; `E46` 9 new life skills; `E44` Warden's Task Board. |
 | 13 | **Ticket 05** | `[code]` | ⛔ | Pre-1 & T04 | `E45`/`E64` conviction mutations; 3 world lenses; smuggling vs 50% tax. |
 | 14 | **Ticket 06** | `[code]` | ⛔ | Tickets 03 & 05 | Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath. |
 | 15 | **Ticket 07** | `[code] [3d-blender]` | ▶ | — | Codex, banter, essences, gamepad/keys, humor, Babel's Spine, Madness of Alifia. |

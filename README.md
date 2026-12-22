@@ -1,10 +1,11 @@
-# Sinistral Chronicles — Prototype (`v0.8.30-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.8.31-alpha.001`)
 
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
 ## Versioning Convention
 
 Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<minor>.<patch>-<alpha|beta>.<NNN>`):
+- `v0.8.31-alpha.001` — **Wild Coast — Ticket 42**: the starting island (**The Vestibule**) is restored to its true **organic 72 × 56** shape — three connected zones (top island · inland bay · southern landmass) with curved coastlines and jagged mountain ridges, the north ridge socket `ss` pair at (26-27, 0), the stone bridge (rows 26-30, cols 26-29) and east causeway (rows 20-22, cols 48-55), landmarks spaced out (DD Sinistral Peak NW (14-15, 2), rift Phenomenon Gate (33-34, 14), Watchtower (38-39, 14), VV Elcid (33-34, 22), GG Whispering Woods (57-58, 12)), spawn (34, 24); new `buildOverworld()` in `src/data/worldMaps.js`; worldBlocks 72×56 + socket (26, 0); `encounterScaling.js` anchor (34, 22) with +1 level per 8 tiles (+6 cap, same stat/exp); DEV_CAMS / smoke-test constants follow; smoke PASS (v0.8.31-alpha.001), new F5 shot `t42_island.png`, F5 block `t42a`–`t42c`; no new script tag (`?v=` 87 re-stamped), `SAVE_SCHEMA` stays 4, no new sound / key.
 - `v0.8.30-alpha.001` — **Brass and Timber — Ticket 14a + 14b**: the top island of **The Vestibule** expands to the **48 × 36** overworld map (roomier Elcid Village / Phenomenon Gate / Watchtower / Whispering Woods / Sinistral Peak spacing; portals, spawn, bridges, the north ridge socket and the encounter anchor all re-paired; smoke + dev-camera / motion constants follow; `4be1db6` + `05a956c`). Elcid Village visual pass: the **moored canal boats** scale **2.2×**, the **oak trees** stand ~1.8× the hero height (choppable oaks 0.92 → 1.45, overworld canopy 1.32–1.70), and the **ten brass streetlamps** shift off their tile centres onto the avenue / east-west road / chapel / market curbs (`BEACON.lamps` `ox`/`oz`). Smoke PASS (v0.8.30-alpha.001), new F5 shots `t14a_world.png` / `t14b_elcid.png`, F5 block `t14a1`, `t14b2`–`t14b3`, `t14c`; no new script tag (`?v=` 87 re-stamped), `SAVE_SCHEMA` stays 4, no new sound / key, 41 Marks unchanged.
 - `v0.1.0-alpha.001` — Battle system baseline, environment setup, and smoke tests
 - `v0.2.0-alpha.001` — 2.5D Diorama depth pass + flat Debug View

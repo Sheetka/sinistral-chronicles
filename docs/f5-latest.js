@@ -50,9 +50,15 @@ window.F5_LATEST = {
     sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 },
     t15_t17_battle: { src: 'f5shots/t15_t17_battle.png', w: 1400, h: 900 },
     t14a_world: { src: 'f5shots/t14a_world.png', w: 960, h: 460 },
-    t14b_elcid: { src: 'f5shots/t14b_elcid.png', w: 960, h: 460 }
+    t14b_elcid: { src: 'f5shots/t14b_elcid.png', w: 960, h: 460 },
+    t42_island: { src: 'f5shots/t42_island.png', w: 960, h: 460 }
   },
   builds: [
+    { tag: 'v0.8.31-alpha.001', name: 'Wild Coast', items: [
+      ['t42a', 'World', 'The starting island (<b>The Vestibule</b>) is back to its true organic shape at double size — a roomy <b>72 × 56</b> island with curved coastlines and mountain ridges, an inland bay between the north and south landmasses, the stone bridge and east causeway across it, and Elcid Village, the Phenomenon Gate, the Watchtower, Whispering Woods and Sinistral Peak spread out with room to breathe.', 't42_island'],
+      ['t42b', 'World', 'Encounters still get tougher the farther you roam from Elcid, but the ramp is gentler on the bigger map: one enemy level every 8 tiles out (was 4), same +6 cap and the same stat/exp bonus.', null],
+      ['t42c', 'World', 'Everything else unchanged: no new script file, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS with the new 72 × 56 asserts and the F5 shot audit PASS.', null]
+    ] },
     { tag: 'v0.8.30-alpha.001', name: 'Brass and Timber', items: [
       ['t14b3', 'World', 'Elcid Village: the <b>ten brass streetlamps</b> now stand on the road curbs/edges instead of the middle of the lane — the Town Well lamp, the market corners, the avenue lamps (by the Scalehouse, the canal bridge, both gates), the chapel path and the east-west road lamps all sit on the edge with their warm ground pools intact.', 't14b_elcid'],
       ['t14b2', 'World', 'The <b>oak trees</b> stand clearly taller than the party — in Elcid Village, Whispering Woods and across the overworld woods — and the <b>moored riverboats</b> in Elcid’s canal are about 2.2x bigger so they read as wooden skiffs on the water.'],

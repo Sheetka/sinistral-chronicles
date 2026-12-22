@@ -41,7 +41,7 @@
   var SOCKET_TYPES = ["road", "river", "ridge"];
 
   var BLOCKS = {
-    // the centre block — the shipped 36 x 28 island
+    // the centre block — the shipped 72 x 56 organic island (Ticket 42)
     overworld_main: {
       id: "overworld_main",
       name: "The Vestibule",
@@ -49,12 +49,12 @@
       row: 1,
       mapId: "overworld_main",
       built: true,
-      cols: 48,
-      rows: 36,
+      cols: 72,
+      rows: 56,
       sockets: [
         {
           nodeId: "vestibule_north",
-          position: { tx: 17, ty: 0 },
+          position: { tx: 26, ty: 0 },
           w: 2,
           socketType: "ridge",
           // the north block (grid col 1, row 0) is one of the seven later blocks —

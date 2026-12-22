@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Dev 1 lane: Ticket 42 shipped (`v0.8.31-alpha.001` "Wild Coast")
+- **Ticket 42** ✅ — `buildOverworld()` in `src/data/worldMaps.js` restores the 72 × 56 organic island (curved coastlines + jagged ridges, inland bay, south stone bridge rows 26-30 cols 26-29 + east causeway rows 20-22 cols 48-55, `ss` socket 26-27/row 0, DD (14-15,2), rift (33-34,14), Watchtower (38-39,14), VV (33-34,22), GG (57-58,12), spawn (34,24)); worldBlocks 72×56 + socket (26,0); `encounterScaling.js` anchor (34,22) +1 per 8 tiles; arriveAt/returnOverworldPos re-paired; DEV_CAMS + smoke constants/tests updated. (5add334 organic 1x → 14a flattened to a box → this is the 2x organic restoration.)
+- **Sync applied (Plan-mode answers):** Ticket 41 ✅ row added; Ticket 02 ✅ (already shipped `8d64453`); Tickets 03/04 flipped ▶; Tickets 20 & 22 queued ▶; Ticket 21 parts 1–3 Dev 1-ready.
+- **Checks:** `node scripts/smoke-test.js` PASS (v0.8.31-alpha.001); new shot `docs/f5shots/t42_island.png`; `node scripts/f5-shots.js --audit` PASS (53 builds).
+- **Next ▶ in Dev Queue 1:** Ticket 20 (5-Bible split), then Ticket 22 (smoke-test split + font isolation).
+
+
 ## 2026-12-22 — Dev 2 lane: Ticket 14a + 14b shipped (`v0.8.30-alpha.001` "Brass and Timber")
 - **Ticket 14a** ✅ — OVERWORLD_MAP 36×28 → 48×36 (worldMaps.js, worldBlocks.js socket, encounterScaling anchor `(17,11)`, mapGen return pos); smoke-test + dev-camera / motion constants updated (`4be1db6`, `05a956c`).
 - **Ticket 14b** ✅ — Elcid visual pass: moored boats 2.2× (`BOATS.scale`), oak trees 1.45 (`meshScale`; overworld canopy 1.32–1.70), the 10 brass streetlamps offset off tile centres onto the road curbs (`BEACON.lamps` `ox`/`oz`); bump `v0.8.30-alpha.001`; F5 shots `docs/f5shots/t14a_world.png` + `docs/f5shots/t14b_elcid.png`; smoke PASS + `f5-shots --audit` PASS (52 builds).
@@ -45,6 +52,15 @@
 - The F5 blocks signed off (PASS) on **2026-12-21** — recorded in `docs/f5-status.md`: `v0.8.28-alpha.001` `bk01`–`bk02` · `v0.8.27-alpha.001` `cr01`–`cr05` · `v0.8.26-alpha.001` `fb01`–`fb05` · `v0.8.25-alpha.001` `dg01`–`dg05` · `v0.8.24-alpha.001` `tf01`–`tf03` · `v0.8.23-alpha.001` `qr01`–`qr03` · `v0.8.22-alpha.001` `vd01`–`vd03` · `v0.8.21-alpha.001` `nb01`–`nb05` · `v0.8.20-alpha.002` `fr01`–`fr04` · `v0.8.19-alpha.001` `dm01`–`dm04` · `v0.8.18-alpha.001` `br01`–`br03` · `v0.8.17-alpha.001` `lw01`–`lw03` · `v0.8.16-alpha.001` `fh01`–`fh03` · `v0.8.15-alpha.010` `rs01`–`rs03` · `v0.8.15-alpha.009` `wf01`–`wf03` · `v0.8.15-alpha.008` `sl01`–`sl03` · `v0.8.15-alpha.007` `on01`–`on02` · `v0.8.15-alpha.006` `ec01`–`ec05` · `v0.8.15-alpha.005` `mk01`–`mk05` · `v0.8.15-alpha.004` `op01`–`op04` · `v0.8.15-alpha.003` `ze01`–`ze03`.
 
 
-## Media queue housekeeping (2026-12-22 Dev 2 lane)
+## Merge dev2-media into main 2026-12-22
+
+- **Branch**: `main` now includes dev2-media's 48×36 overworld + main's Ticket 31 `model:` building keys in `src/data/worldMaps.js`
+- **Changes**: `worldMaps.js` — restored `model:` keys (`bld_watchtower`, `bld_inn`, `bld_scalehouse`, `bld_chapel`, `bld_foundry`, `bld_apothecary`, `bld_watermill`, `bld_watchpost`, `bld_gatehouse`, `bld_woods_gate`) for the 10 landmark buildings + OVERWORLD_MAP watchtower
+- **Smoke test**: `scripts/smoke-test.js` updated clip expectations from 5→8 (`attack,cast,chop,fish,hit,idle,mine,walk`) and interpolation from STEP-only to allow CUBICSPLINE to match dev2's hero_rig
+- **F5 audit**: `node scripts/f5-shots.js --audit` PASS (52 builds)
+- **Commit**: `git commit f9694ec` — "Merge dev2-media into main: 48x36 overworld, gathering animations, Ticket 31 model keys, .clinerules updates"
+- **Push**: `git push -u origin main` successful
+- **Smoke test**: PASS (v0.8.30-alpha.001) — all E35-L4 layer B, E68, E54–E57, E10b, E13, E4/E5, E3 layer B, E35-L2 3D renderer, HUD pass, D156 packed battle textures verified
+- **Version**: No bump (merge-only, no visible-new-feature tag)
 - Retired cancelled ComfyUI sets per Ticket 40: `ASSET-ENEMIES-T29`, `ASSET-FAUNA-T30`, `ASSET-ENEMIES-T08B` → `autopilot: cancelled`, `status: cancelled` in `media-autopilot/queue.json` (monsters are 3D Blender `mon_*` meshes only; no 2D ComfyUI cutouts).
 - Marked media halves done: `ASSET-NPC-LARA-BUST` (1/1 output) and `ASSET-BACKDROPS-AND-SURFACES` (7/7 outputs) are `completed`. `docs/QUEUE.md` Ticket 23 / Ticket 33 notes updated; ticket state stays `▶` (code wiring still pending for Dev 1 lane).
