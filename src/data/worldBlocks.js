@@ -49,12 +49,12 @@
       row: 1,
       mapId: "overworld_main",
       built: true,
-      cols: 36,
-      rows: 28,
+      cols: 48,
+      rows: 36,
       sockets: [
         {
           nodeId: "vestibule_north",
-          position: { tx: 13, ty: 0 },
+          position: { tx: 17, ty: 0 },
           w: 2,
           socketType: "ridge",
           // the north block (grid col 1, row 0) is one of the seven later blocks —

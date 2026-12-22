@@ -47,9 +47,9 @@
     // causeway out of the tall grass (row 10, cols 24-27). Spawn, gates and
     // the rift keep their tile coordinates — only the world-space centre
     // (worldX / worldZ) shifts.
-    cols: 36,
-    rows: 28,
-    spawn: { tx: 13, ty: 8 },
+    cols: 48,
+    rows: 36,
+    spawn: { tx: 17, ty: 12 },
     wildTiles: {
       // E73 "Outward Pressure" (D239 · D241) — the open plains outside Elcid are no longer a
       // safe buffer: every '.' tile rolls at 0.12 per step. Only 'd' roads, the '=' stone
@@ -60,34 +60,42 @@
       s: { encounterId: "frost_cavern", rate: 0.18, zoneName: "Highland Pass (Wild)" }
     },
     grid: [
-      "~~~~^^^^^^...ss...^^^^^^~~~~~~~~~~~~",
-      "~~~^^^DD^^..ssss..^^^^^^^~~~~~~~~~~~",
-      "~~^^^^..^^..ssss..^^..^^^^~~~~~~~~~~",
-      "~~^^^...~~..ssss..~~...^^^~~~~~~~~~~",
-      "~^^^....~~~..==..~~~....^^^~~~~~..~~",
-      "~^^^....~~~......~~~..GG^^^~~~~.ss.~", // E74: cols 13-14 reverted dd -> .. (the road north is a short stub, rows 6-8)
-      "~^^^...~~~~..dd..gg...^^^^^~~~.sss.~",
-      "~^^^..wwwww..dd..gggg..^^^^~~~.sss.~",
-      "~^^^.wwwwww..dd..ggggg..^^^~~~..ss.~",
-      "~^^^.wwwwww..VV..gggg...~~~~~.gggg.~",
-      "~~^^.wwwwww.....~~~~....====dd.ggg.~",
-      "~~^^.wwwwwww...~~~~~~..~~~~~.dgggg.~",
-      "~~~^.wwwwwww...~~~~~~~~~~~~~.dgggg.~",
-      "~~~^^^^^^^^^...~~~~~~~~~~~~~.dwww..~",
-      "~~~~^^^^^^^~~==~~~~~~~~~~~~~.dwwww.~",
-      "~~~~~~~~~~~~~==~~~~~~~~~~~~~.dwwww.~",
-      "~~~~~~.......dd..............d....~~",
-      "~~~~~~~......dd..............d....~~",
-      "~~~~~~~wwwwwwdd.....gggggggggdwwww~~",
-      "~~~~~~~~wwwwwdd.....gggggggggdwwww~~",
-      "~~~~~~~~~wwwwdddddddddddddddddwwww~~",
-      "~~~~~~~~~wwww......gggggggsssss...~~",
-      "~~~~~~~~~~www......gggggggssssss..~~",
-      "~~~~~~~~~~~..........ssssss......~~~",
-      "~~~~~~~~~~~~.........sssssss.....~~~",
-      "~~~~~~~~~~~~~^^^^^^^^^........~~~~~~",
-      "~~~~~~~~~~~~~~~^^^^^^^......~~~~~~~~",
-      "~~~~~~~~~~~~~~~~~~~~^^~~~~~~~~~~~~~~"
+      "~~~~^^^^^^^^^^^^^ss^^^^^^^^^^^^^^^^^^^^^^~~~~~~~",
+      "~~~~^...DD..............................^~~~~~~~",
+      "~~~~^...wwww..........wwwwww............^~~~~~~~",
+      "~~~~^...wwww..........wwwwww............^~~~~~~~",
+      "~~~~^...wwgggggg......wwwwgggggggg......^~~~~~~~",
+      "~~~~^...wwgggggg.==...wwwwgggggggg......^~~~~~~~",
+      "~~~~^...wwgggggg.dd...wwwwgggGGggg......^~~~~~~~",
+      "~~~~^...wwgggggg.dd.......gggggggg......^~~~~~~~",
+      "~~~~^...wwgggggg.dd.....................^~~~~~~~",
+      "~~~~^...wwgggggg.dd.....................^~~~~~~~",
+      "~~~~^............dd...........wwwwww....^~~~~~~~",
+      "~~~~^............VV...........wwwwww....^~~~~~~~",
+      "~~~~^...........gddggggggg....wwwwww....^~~~~~~~",
+      "~~~~^...........gddgdddddddddddd====....^~~~~~~~",
+      "~~~~^...........gddggggggg....wwssssssss^~~~~~~~",
+      "~~~~^...........gddggggggg....wwssssssss^~~~~~~~",
+      "~~~~^...........gddggggggg....wwssssssss^~~~~~~~",
+      "~~~~^...........gddggggggg....wwssssssss^~~~~~~~",
+      "~~~~^.......sssss==s............ssssssss^~~~~~~~",
+      "~~~~^.......sssss==s............ssssssss^~~~~~~~",
+      "~~~~^.......sssssdds....................^~~~~~~~",
+      "~~~~^^^^^^^^^^^^^dd^^^^^^^^^^^^^^^^^^^^^^~~~~~~~",
+      "~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~dd~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~dddddddddddddddddddddddd~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
     ],
     portals: [
       {
@@ -95,8 +103,8 @@
         // town spawn; the town's South Gate doorway leads back out to (13, 10).
         id: "vestibule_elcid_south",
         nodeId: "vestibule_elcid_south",
-        tx: 13,
-        ty: 9,
+        tx: 17,
+        ty: 11,
         w: 2,
         h: 1,
         tileChar: "V",
@@ -112,8 +120,8 @@
         // no name plate, no light — the V gate below still reads as "Elcid Village".
         id: "vestibule_elcid_north",
         nodeId: "vestibule_elcid_north",
-        tx: 13,
-        ty: 8,
+        tx: 17,
+        ty: 10,
         w: 1,
         h: 1,
         targetInstanceId: "instance_elcid",
@@ -125,8 +133,8 @@
       {
         id: "vestibule_woods",
         nodeId: "vestibule_woods",
-        tx: 22,
-        ty: 5,
+        tx: 29,
+        ty: 6,
         w: 2,
         h: 1,
         tileChar: "G",
@@ -137,7 +145,7 @@
         typeLabel: "Overworld Instance"
       },
       {
-        tx: 6,
+        tx: 8,
         ty: 1,
         w: 2,
         h: 1,
@@ -153,8 +161,8 @@
         // name plate). E74 (D242 — gate tile B of the D89 sheet): the gate left the north
         // edge `ss` pair (13, 0) and now stands on the road pair (13-14, 6) against Elcid's
         // northern edge — the grid glyphs under it stay road (`d`).
-        tx: 13,
-        ty: 6,
+        tx: 17,
+        ty: 8,
         w: 2,
         h: 1,
         kind: "rift",
@@ -170,8 +178,8 @@
     // (the defaults — 1.5 u, stoneDark, crimson — keep Elcid's inn exactly as it was).
     buildings: [
       {
-        tx: 15,
-        ty: 6,
+        tx: 20,
+        ty: 8,
         w: 2,
         h: 1,
         sign: "Watchtower",
@@ -322,7 +330,7 @@
           nodeId: "elcid_south_gate",
           tx: 30, ty: 54, w: 3, h: 1,
           targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_south" },
-          arriveAt: { tx: 13, ty: 10 },
+          arriveAt: { tx: 17, ty: 12 },
           label: "South Gate",
           typeLabel: "To Grishard & Misty Pier"
         },
@@ -331,7 +339,7 @@
           nodeId: "elcid_north_gate",
           tx: 30, ty: 4, w: 3, h: 1,
           targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_north" },
-          arriveAt: { tx: 13, ty: 7 },
+          arriveAt: { tx: 17, ty: 9 },
           label: "North Gate",
           typeLabel: "To the Phenomenon Gate"
         },
@@ -446,7 +454,7 @@
         cols: t.cols,
         rows: t.rows,
         spawn: { tx: 31, ty: 53 },  // just inside the South Gate
-        returnOverworldPos: { tx: 13, ty: 10 },
+        returnOverworldPos: { tx: 17, ty: 12 },
         grid: t.grid,
         districts: t.districts,
         buildings: t.buildings,
@@ -567,7 +575,7 @@
       cols: 20,
       rows: 12,
       spawn: { tx: 10, ty: 10 },
-      returnOverworldPos: { tx: 6, ty: 2 },
+      returnOverworldPos: { tx: 14, ty: 2 },
       grid: [
         "####################",
         "#__________________#",
