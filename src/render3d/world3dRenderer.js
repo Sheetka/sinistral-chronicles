@@ -75,8 +75,6 @@
     companion: 1.05
   });
   var BOSS_KEY = "enemy_sinistral";
-// Walk ticket: node glyph -> the gathering clip the lead hero plays.
-var GATHER_CLIP = Object.freeze({ O: "chop", C: "mine", X: "mine", F: "fish" });
   // the 2D pass's crimson boss pool (worldCanvas.js:1028): 98 px at ts 32 -> 3.06 u
   var BOSS_LIGHT = Object.freeze({ radius: 3.06, color: [220, 50, 50], intensity: 0.32 });
   // the 2D companion's violet halo (worldCanvas.js:2056)
@@ -111,12 +109,12 @@ var GATHER_CLIP = Object.freeze({ O: "chop", C: "mine", X: "mine", F: "fish" });
   // camera snap presets: the locked default follows the lead hero; the three
   // named snaps park the lens on a fixed tile (overworld coords — clamped into
   // bounds on any other map). Tile centres in continuous tiles: westbridge is
-  // the 2 x 2 stone bridge (rows 14-15, cols 13-14), the east causeway is
-  // row 10 cols 24-27, the northern ridges sit between the two `^` ranges.
+  // the 2 x 2 stone bridge (rows 18-19, cols 17-18), the east causeway is
+  // row 13 cols 32-35, the northern ridges sit between the two `^` ranges.
   var DEV_CAMS = Object.freeze({
     default: null,
-    westbridge: Object.freeze({ tx: 13.5, ty: 14.5 }),
-    eastcauseway: Object.freeze({ tx: 25.5, ty: 10 }),
+    westbridge: Object.freeze({ tx: 17.5, ty: 18.5 }),
+    eastcauseway: Object.freeze({ tx: 33.5, ty: 13 }),
     northridges: Object.freeze({ tx: 17.5, ty: 2 })
   });
   var DEV_CAM_ORDER = Object.freeze(["default", "westbridge", "eastcauseway", "northridges"]);
@@ -993,55 +991,20 @@ var GATHER_CLIP = Object.freeze({ O: "chop", C: "mine", X: "mine", F: "fish" });
     return rec;
   };
 
-  World3DRenderer.prototype._placeActor = function (rec, wx, wy, moving, facing, gather) {
+  World3DRenderer.prototype._placeActor = function (rec, wx, wy, moving, facing) {
     var u = this._unitOf(wx, wy);
     rec.baseY = u.y;
     rec.anchor.position.set(u.x, u.y, u.z);
     if (facing) rec.facing = facing;
     if (rec.kind === "rig" && rec.hero) {
-      if (rec.body) this._turnTo(rec, facingRot(rec.facing));
-      var want = gather || (moving ? "walk" : "idle");
-      if (rec.clip !== want) {
-        // desynced idle phase so rigs never breathe in lockstep (Walk ticket)
-        var popts = (want === "idle") ? {
-          at: (typeof rec._idlePhase === "number") ? rec._idlePhase :
-            (rec._idlePhase = Math.random() * 1.0)
-        } : undefined;
-        rec.hero.play(want, popts);
-        rec.clip = want;
-      }
+      if (rec.body) rec.body.rotation.y = facingRot(rec.facing);
+      var want = moving ? "walk" : "idle";
+      if (rec.clip !== want) { rec.hero.play(want); rec.clip = want; }
     } else if (rec.kind === "mesh" && rec.body) {
-      this._turnTo(rec, facingRot(rec.facing));   // E76: placeholders / mon_* meshes face true (smooth turn)
+      rec.body.rotation.y = facingRot(rec.facing);   // E76: placeholders / mon_* meshes face true
     }
   };
 
-  // Walk ticket: smooth shortest-angle turn toward `target` instead of the 90°
-  // snap (dt is clamped so pauses never slingshot the rig).
-  World3DRenderer.prototype._turnTo = function (rec, target) {
-    if (rec.body) {
-      var cur = rec.body.rotation.y;
-      var d = target - cur;
-      while (d > Math.PI) d -= Math.PI * 2;
-      while (d < -Math.PI) d += Math.PI * 2;
-      var dt = Math.max(0, Math.min(0.25, this.time - (this._lastTurnT || this.time)));
-      this._lastTurnT = this.time;
-      var k = 1 - Math.exp(-10 * dt);
-      if (k <= 0) k = 0;
-      rec.body.rotation.y = cur + d * k;
-    }
-  };
-  // Walk ticket: gather state -> matching clip for the lead hero at the node.
-  World3DRenderer.prototype._gatherClip = function (world) {
-    if (!world || world.areaType !== "instance") return null;
-    var g = world.gathering;
-    if (!g || typeof g !== "object" || !g.glyph) return null;
-    if (world.currentInstanceId !== g.instanceId) return null;
-    var leader = world.getLeader ? world.getLeader() : null;
-    if (!leader) return null;
-    // only animate while the leader stands next to the target node
-    if (Math.abs(leader.tx - g.tx) + Math.abs(leader.ty - g.ty) !== 1) return null;
-    return GATHER_CLIP[g.glyph] || null;
-  };
   // =========================================================================
   // THE FRAME'S ACTOR ROSTER — the same slots, positions and rules the 2D
   // pass draws (worldCanvas.js:996–1085): the lead hero (+ the village
@@ -1076,14 +1039,7 @@ var GATHER_CLIP = Object.freeze({ O: "chop", C: "mine", X: "mine", F: "fish" });
       var rec = take("hero:" + slot);
       var wx = (node.prevTx + (node.tx - node.prevTx) * p + 0.5) * ts;
       var wy = (node.prevTy + (node.ty - node.prevTy) * p + 0.5) * ts;
-      var gFace = node.facing;
-      var gather = (slot === 0 && !moving) ? self._gatherClip(world) : null;
-      if (gather) {
-        var g = world.gathering;
-        var dx = g.tx - node.tx, dy = g.ty - node.ty;
-        gFace = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
-      }
-      this._placeActor(rec, wx, wy, moving, gFace, gather);
+      this._placeActor(rec, wx, wy, moving, node.facing);
       if (rec.kind === "none") {
         this._spawnHero(rec, hero);
         this._addBlob(rec.anchor, 0.5, bo);
@@ -1122,8 +1078,6 @@ var GATHER_CLIP = Object.freeze({ O: "chop", C: "mine", X: "mine", F: "fish" });
       if (nrec.kind === "none") {
         this._spawnNpc(nrec, npc);
         this._addBlob(nrec.anchor, 0.4, bo);
-        // light per-NPC desynced breathing bob (Walk ticket)
-        nrec.npcBob = { phase: n * 1.3, speed: 1.6 + n * 0.17, amp: 0.025 };
       }
     }
 
@@ -1163,10 +1117,6 @@ var GATHER_CLIP = Object.freeze({ O: "chop", C: "mine", X: "mine", F: "fish" });
       if (!rec.anchor.visible) continue;
       if (rec.hero) rec.hero.update(dt || 0);
       if (rec.bob) rec.anchor.position.y = rec.baseY + Math.sin(t * 3.4) * 0.1;
-      if (rec.npcBob && rec.body) {
-        // desynced tile-centred breathing for the cutout NPCs (Walk ticket)
-        rec.body.position.y = Math.sin(t * rec.npcBob.speed + rec.npcBob.phase) * rec.npcBob.amp;
-      }
       if (rec.pool && rec.pool.material) {
         var base = rec.pool.userData.baseIntensity || 0.3;
         rec.pool.material.opacity = base * (0.92 + Math.sin(t * 7.5 + (rec.pool.userData.phase || 0)) * 0.08);

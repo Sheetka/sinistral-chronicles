@@ -147,7 +147,7 @@
   var RIDGE = { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 };
   // 3 · road caps + shoulder decals + the two signposts.
   var CAPS = { mix: 0.5, shoulder: 0.30 };
-  var SIGNPOSTS = [[29, 10], [14, 20]];   // the east road's elbow · the south T (both forks on the shipped grid)
+  var SIGNPOSTS = [[18, 13], [17, 25]];   // the road's east-side elbow · the south T (both forks on the shipped grid)
   // 4 · skyline anchors — a faint tower over Elcid, an arch frame at Whispering Woods.
   var ANCHORS = {
     tower: { w: 0.62, h: 3.5, back: 0.85, color: "night" },
@@ -554,7 +554,7 @@
       + "recolours the page's own tile colours (baked vertex tones — no mesh): the <b>caps</b> are the road tiles that meet a bridge <code>=</code> or a gate "
       + "<code>V</code> / <code>G</code> / <code>D</code>, blended " + Math.round(CAPS.mix * 100) + " % toward the neighbour they meet; the <b>shoulders</b> are the ground "
       + "tiles touching a road, blended " + Math.round(CAPS.shoulder * 100) + " % toward the road; the <b>signposts</b> stand on the two forks of the shipped road — the east "
-      + "road's elbow at <b>(29, 10)</b> and the south T at <b>(14, 20)</b>.");
+      + "road's elbow at <b>(18, 13)</b> and the south T at <b>(17, 25)</b>.");
     row4 = bandOf("4 · Skyline anchors — a faint tower over Elcid, an arch frame at Whispering Woods",
       "The doc asks for <b>a faint vertical anchor silhouette over Elcid (watchtower / beacon)</b> and a <b>slightly higher arch / canopy frame at Whispering Woods</b> for "
       + "skyline hierarchy. The page-local transform adds four placeholder boxes behind the two gate meshes — a <b>" + ANCHORS.tower.w + " × " + ANCHORS.tower.h + " u</b> tower "
@@ -609,15 +609,15 @@
         crop(today.canvas, today.preset, [-4, 0.9, -4.35], 2, 260, 200)));
       row3.appendChild(figure("new", "PROPOSAL — " + ci.caps + " caps (" + Math.round(CAPS.mix * 100) + " % road → the neighbour it meets: the bridge "
         + Pal.COLORS.bridge + " or the village door's turf " + Pal.COLORS.meadow + ") + " + ci.shoulders + " worn shoulder tiles ("
-        + Math.round(CAPS.shoulder * 100) + " % toward the road) + " + SIGNPOSTS.length + " roadside signposts (the east elbow (29, 10) · the south T (14, 20))",
+        + Math.round(CAPS.shoulder * 100) + " % toward the road) + " + SIGNPOSTS.length + " roadside signposts (the east elbow (18, 13) · the south T (17, 25))",
         f.canvas));
       row3.appendChild(figure("new", "×2 crop — the Elcid door with the cap, the shoulder and the village signpost",
         crop(f.canvas, f.preset, [-4, 0.9, -4.35], 2, 260, 200)));
-      return shoot({ tile: [14, 19], caps: true, signposts: true });
+      return shoot({ tile: [17, 24], caps: true, signposts: true });
     }).then(function (f) {
-      var c = Pj.tileCenter(14, 20, MAP.cols, MAP.rows);
-      row3.appendChild(figure("new", "×2 crop — the south T at (14, 20) from the leader on tile (14, 19): the shoulder decal wraps the road and the second signpost stands "
-        + "on the fork where the row-20 run meets the north–south road", crop(f.canvas, f.preset, [c[0], 0.9, c[2]], 2, 260, 200)));
+      var c = Pj.tileCenter(17, 25, MAP.cols, MAP.rows);
+      row3.appendChild(figure("new", "×2 crop — the south T at (17, 25) from the leader on tile (17, 24): the shoulder decal wraps the road and the second signpost stands "
+        + "on the fork where the row-25 run meets the north–south road", crop(f.canvas, f.preset, [c[0], 0.9, c[2]], 2, 260, 200)));
     });
   }
 

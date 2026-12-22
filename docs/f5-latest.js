@@ -35,7 +35,6 @@ window.F5_LATEST = {
     shop:        { src: 'f5shots/shop.png',         w: 1280,  h: 860 },
     run:         { src: 'f5shots/run.png',          w: 960,  h: 460 },
     elcid:       { src: 'f5shots/elcid.png',        w: 960,  h: 460 },
-    elcid_buildings: { src: 'f5shots/elcid_buildings.png', w: 960, h: 460 },
     elcidmap:    { src: 'f5shots/elcidmap.png',     w: 1280, h: 860 },
     woods:       { src: 'f5shots/woods.png',        w: 960,  h: 460 },
     northgate:   { src: 'f5shots/northgate.png',    w: 960,  h: 460 },
@@ -48,13 +47,24 @@ window.F5_LATEST = {
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
-    sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
+    sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 },
+    t15_t17_battle: { src: 'f5shots/t15_t17_battle.png', w: 1400, h: 900 },
+    t14a_world: { src: 'f5shots/t14a_world.png', w: 960, h: 460 },
+    t14b_elcid: { src: 'f5shots/t14b_elcid.png', w: 960, h: 460 }
   },
   builds: [
-    { tag: 'v0.8.28-alpha.003', name: 'Gothic Buildings', items: [
-      ['t31a', 'World', 'Elcid gets its first custom Gothic building: the Walled Lamp Inn is now a low‑poly Blender mesh (stone, slate roof, timber upper floor on corbels, slate roof with two gable dormers, stone chimney, hanging lamp sign over the arched doorway, and warm ember windows front and side) — 336 tris, replaces one flat grey placeholder box.', 'elcid_buildings'],
-      ['t31b', 'World', 'Everything else unchanged: existing saves, sounds, and controls work as before.']
-    ]},
+    { tag: 'v0.8.30-alpha.001', name: 'Brass and Timber', items: [
+      ['t14b3', 'World', 'Elcid Village: the <b>ten brass streetlamps</b> now stand on the road curbs/edges instead of the middle of the lane — the Town Well lamp, the market corners, the avenue lamps (by the Scalehouse, the canal bridge, both gates), the chapel path and the east-west road lamps all sit on the edge with their warm ground pools intact.', 't14b_elcid'],
+      ['t14b2', 'World', 'The <b>oak trees</b> stand clearly taller than the party — in Elcid Village, Whispering Woods and across the overworld woods — and the <b>moored riverboats</b> in Elcid’s canal are about 2.2x bigger so they read as wooden skiffs on the water.'],
+      ['t14a1', 'World', 'The top island of <b>The Vestibule</b> is now a roomier <b>48 × 36</b> map: Elcid Village, the Phenomenon Gate, the Watchtower, Whispering Woods and Sinistral Peak have room to breathe, with the roads and bridges stretched out and the landmark plates no longer crowding each other.', 't14a_world'],
+      ['t14c', 'World', 'Everything else unchanged: no new script file, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS and the F5 shot audit PASS.']
+    ] },
+    { tag: 'v0.8.29-alpha.001', name: 'Bright Pills', items: [
+      ['t17', 'Battle', 'The battle action banner (<b>Vesper attacks Calcified Choir.</b>) now sets in the bundled <b>Cinzel</b> gothic face - weight 600, 0.04em tracking and a soft ink drop shadow - instead of the plain Georgia serif. The D147 12 px type size and 30 px box are unchanged.', 't15_t17_battle'],
+      ['t15', 'Battle', 'The top-left <b>turn-order strip</b> reads at a glance over any backdrop: solid slate-charcoal backing, brass hairline frame, bright labels, enemies tinted rose, the R+1 next-round preview turns muted and the acting unit on a bright gold pill.'],
+      ['t15b', 'Top bar', 'The duplicate <b>Flee</b> button in the top navigation bar is gone. <b>FLEE [5]</b> in the battle command dock still works exactly as before.'],
+      ['t15c', 'Battle', 'Everything else unchanged: no new script file, SAVE_SCHEMA stays 4, no new sound, no new key; smoke PASS with the re-cut D147 banner assert (the banner is now the Cinzel face), the @-prefixed is-next turn pill and the guarded FLEE-free top bar; no save field, no wipe.'],
+    ] },
     { tag: 'v0.8.28-alpha.001', name: 'The Bank', items: [
       ['bk01', 'Modals', 'The Bank — Melvor-style bag & shop slot grid (`src/ui/bagUI.js`, pure model module `renderGrid` + `bagSlotsFromEntries`). The Bag window shows one slot per entry: square slot, centred delivered icon, stack count bottom-right, coloured glyph fallback for missing icons; open a slot → detail strip (name × qty, description; **Use on Party** only out-of-battle). Shop Buy shelf + Sell list share the same grid with a price chip per slot — tap a slot → detail strip with Buy / Sell button; same one-unit-per-click sell rule, same prices, pure helpers `stockFor / buy / sellBag / sellGear / sellEntries` untouched. Append-only `.slot-grid` / `.slot` / `.slot-icon` / `.slot-qty` CSS block; one new `<script>` tag (`?v=` 85 → 86). Smoke block **G34**; bank picture rides on the existing `bag` screenshot; **no save change, no new sound, 41 Marks unchanged**. Bumped → `v0.8.28-alpha.001` "The Bank". **Next:** user F5 block `bk01` + roadmap close-out → then **▶ E70 — "Counterplay"**, **▶ E58 — "Phenomenon Pools & Sinks"**, **✋ E80 — "Skies of Alefia"**.'],
       ['bk02', 'Modals', 'Everything else unchanged: the new `src/ui/bagUI.js` script tag only (`?v=` 85 → 86), SAVE_SCHEMA stays 4, no new save field / sound / key, 41 Marks unchanged; smoke **G34** asserts grid model, icon coverage, fallback tiles, shelf / sell prices, usable flag and delegation; `node scripts/f5-shots.js --audit` PASS, `docs/WIKI.md` regenerated.']

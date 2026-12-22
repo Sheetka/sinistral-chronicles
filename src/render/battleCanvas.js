@@ -1866,7 +1866,10 @@
     // (D145) that magnifies to ~26 px on a 1440 px screen and reached under the
     // turn-order pills, so it now reads 12 px in a >= 320 px box, still growing
     // with the text so it stays readable and never clips.
-    ctx.font = "700 12px Georgia, 'Times New Roman', serif";
+    // Ticket 17 (2026-12-22): the battle action banner now sets in the bundled Cinzel
+    // gothic face (var(--font-gothic)) - crisp tracking, weight 600, ink shadow.
+    ctx.font = BANNER_FONT;
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "0.04em";
     var textW = ctx.measureText(this.bannerText).width;
     var w = Math.max(320, Math.min(this.width - 24, Math.ceil(textW) + 36));
     var h = 30;
@@ -1889,6 +1892,9 @@
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    ctx.fillStyle = this.bannerIsRecruit || this.bannerIsIp ? "#fef3c7" : "#e8dfd0";
+    ctx.fillStyle = "rgba(4, 6, 10, 0.85)";
+    ctx.fillText(this.bannerText, this.width / 2 + 1, y + h / 2 + 2);
     ctx.fillStyle = this.bannerIsRecruit || this.bannerIsIp ? "#fef3c7" : "#e8dfd0";
     ctx.fillText(this.bannerText, this.width / 2, y + h / 2 + 1);
     ctx.restore();
@@ -1926,6 +1932,10 @@
   // then clamped inside the stage from the right (pushing the row leftwards), so a
   // foe at the stage edge keeps its nameplate fully on-screen.
   // ==========================================================================
+  // Ticket 17 (2026-12-22): the bundled Cinzel gothic face for the action banner.
+  var BANNER_FONT = "600 12px Cinzel, " + "'Palatino Linotype', 'Book Antiqua', Georgia, serif";
+  BattleCanvasRenderer.BANNER_FONT = BANNER_FONT;
+
   var ENEMY_NAME_FONT = "700 11px 'Segoe UI', system-ui, sans-serif";
   var ENEMY_PLATE_PAD = 2;   // 1 px breathing room each side of the widest part of the plate
   var ENEMY_PLATE_GAP = 6;   // minimum clear gap between two plates in one row

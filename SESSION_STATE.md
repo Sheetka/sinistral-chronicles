@@ -1,8 +1,9 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
-## Work Sources (exclusively — per Ticket 39)
-- All incoming work lives in `G:\My Drive\Tickets\`. The active queue is `docs/QUEUE.md` (code/3D/lore tickets) and `media-autopilot/queue.json` (art/audio jobs).
-- `docs/ROADMAP.md` is the archived historical roadmap/log only — never modified as an active queue.
+## 2026-12-22 — Dev 2 lane: Ticket 14a + 14b shipped (`v0.8.30-alpha.001` "Brass and Timber")
+- **Ticket 14a** ✅ — OVERWORLD_MAP 36×28 → 48×36 (worldMaps.js, worldBlocks.js socket, encounterScaling anchor `(17,11)`, mapGen return pos); smoke-test + dev-camera / motion constants updated (`4be1db6`, `05a956c`).
+- **Ticket 14b** ✅ — Elcid visual pass: moored boats 2.2× (`BOATS.scale`), oak trees 1.45 (`meshScale`; overworld canopy 1.32–1.70), the 10 brass streetlamps offset off tile centres onto the road curbs (`BEACON.lamps` `ox`/`oz`); bump `v0.8.30-alpha.001`; F5 shots `docs/f5shots/t14a_world.png` + `docs/f5shots/t14b_elcid.png`; smoke PASS + `f5-shots --audit` PASS (52 builds).
+- **Next ▶ in Dev Queue 2:** Ticket 34 (chrome CSS borders / vignette).
 
 ## Nightrun 2026-12-20 — the queue (docs commit, no bump)
 - **Queue:** `docs/QUEUE.md` → `### 🌙 Nightrun queue — 2026-12-20` — folded from `G:\My Drive\Tickets\` (canon lock + Tickets 01–17 + E85/E86); tickets 08 / 09 are ⛔ media rows handed to `media-autopilot/queue.json`.
@@ -38,27 +39,12 @@
 - **▶ Next:** **E70 "Counterplay" wiring** (sheet signed off 2026-12-21; deps D233 · D234 ✅) → **E69 pass 2 wiring** (sheet signed off 2026-12-21) → **E40 → E41 → E42 → E43 → E6 → E7**, with the **E58 slice** (F-08 · F-09 · F-12) available. ✋ **E37 · E55 · E78 · E80 D89 sheets** still await creation + sign-off — E80 also checks its zone-table precondition (the POI table waits on E50). (E72 batch-2 wiring ✅ `v0.8.25-alpha.001` · E64 bars slice ✅ `v0.8.26-alpha.001`.)
 - ⛔ E71 · E62 / E63 / E65 / E66 · E64 engine · E75 · E34. ⏸ E76 Part B + E35 mesh batch (D262).
 
-## Walk & Gathering animations (2026-12-22) - Nightrun continuation
-- **v0.8.28-alpha.002 "Walk"** — hero_rig.glb / .js now carry 8 clips (idle · walk · attack · cast · hit · chop · mine · fish) with CUBICSPLINE interpolation; units.js CLIPS/LOOP_CLIPS extended and play() now crossfades between clips (no hard stop); world3dRenderer.js `_placeActor` selects chop/mine/fish from the live gathering state, faces the node, and turns with a shortest-angle lerp; smoke test PASS, F5 audit PASS.
 ## Needs Patrick
 - D89 style sheets **signed off as drawn** on 2026-12-21 (wiring unblocked where dependencies are met): **E70 "Counterplay"** (`docs/samples/e7线-counterplay-sample.html`, D233 · D234 ✅) · **E69 pass 2** (`docs/samples/e69-patch2-sample.html` + `docs/samples/e69-world-polish.html`).
 - D89 style sheets **still pending** (no sample in `docs/samples/` yet): **E37 · E55 · E78 · E80** — E80 also still checks its POI/zone-table precondition (the POI table waits on E50).
 - The F5 blocks signed off (PASS) on **2026-12-21** — recorded in `docs/f5-status.md`: `v0.8.28-alpha.001` `bk01`–`bk02` · `v0.8.27-alpha.001` `cr01`–`cr05` · `v0.8.26-alpha.001` `fb01`–`fb05` · `v0.8.25-alpha.001` `dg01`–`dg05` · `v0.8.24-alpha.001` `tf01`–`tf03` · `v0.8.23-alpha.001` `qr01`–`qr03` · `v0.8.22-alpha.001` `vd01`–`vd03` · `v0.8.21-alpha.001` `nb01`–`nb05` · `v0.8.20-alpha.002` `fr01`–`fr04` · `v0.8.19-alpha.001` `dm01`–`dm04` · `v0.8.18-alpha.001` `br01`–`br03` · `v0.8.17-alpha.001` `lw01`–`lw03` · `v0.8.16-alpha.001` `fh01`–`fh03` · `v0.8.15-alpha.010` `rs01`–`rs03` · `v0.8.15-alpha.009` `wf01`–`wf03` · `v0.8.15-alpha.008` `sl01`–`sl03` · `v0.8.15-alpha.007` `on01`–`on02` · `v0.8.15-alpha.006` `ec01`–`ec05` · `v0.8.15-alpha.005` `mk01`–`mk05` · `v0.8.15-alpha.004` `op01`–`op04` · `v0.8.15-alpha.003` `ze01`–`ze03`.
 
-## Dev 1 media lane (2026-12-22, act continuation)
-- **Paused** in `media-autopilot/queue.json` the three ComfyUI tickets that Ticket 40 cancelled: `ASSET-ENEMIES-T29` (15 jobs), `ASSET-FAUNA-T30` (8 jobs), `ASSET-ENEMIES-T08B` (11 jobs) → `autopilot: "paused"` (Ticket 40 lock: monsters are 3D Blender `mon_*` meshes only; no 2D cutout jobs in ComfyUI). Allowed asset jobs stay ready: `ASSET-NPC-LARA-BUST` (1) and `ASSET-BACKDROPS-AND-SURFACES` (7).
-- **Launched the ComfyUI asset worker** (`start asset creation`) detached; Soundbox (17494) was already down, so the one-pipeline rule holds.
-- **Note:** a previous ComfyUI run already completed `ASSET-ENEMIES-T29` (15 outputs) and `ASSET-FAUNA-T30` (8 outputs); they were re-staged as queued/0 outputs, so they are now paused instead.
 
-## Dev 1 Nightrun 2026-12-22 — Ticket 31 blocker log
-- **Blender not installed** on this machine (`blender.exe` not found in PATH or `C:\Program Files`). Cannot run headless Blender 5.3 to build `.glb` → `.js` for Ticket 31 `[3d-blender]` ▶ ("Replace 11 flat grey building boxes with custom gothic low‑poly Blender models"), nor Ticket 32 / Ticket 37 Slice B (Slice B first).
-- **👉 Recommended default taken:** block Ticket 31 on missing Blender tooling; do **not** author unverified `bld_*.py` scripts blind (they require verified headless-Blender runs + `convert-3d-model.js --check` + smoke validation). Ticket remains ▶ pending Blender availability.
-- Smoke test PASS on dev1 workspace (`v0.8.28-alpha.002 "Walk"`). media-autopilot `node worker.js --status` + `node sound-worker.js --status` both show valid, error-free entries.
-- Next executable Dev 1 items: none in `[3d-blender]` lane without Blender; media-autopilot jobs either completed (`ASSET-NPC-LARA-BUST`, `ASSET-BACKDROPS-AND-SURFACES`) or paused per Ticket 40.
-
-## Dev 1 Nightrun 2026-12-22 (continuation) — Ticket 31 close-out
-- **Blender found:** 5.3.1 at `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (not on PATH — the earlier "Blender not installed" blocker was wrong).
-- **Committed** `.clinerules/*.md` rule updates (bac6c5f) and Ticket 31 close-out (5a0958e): version bumped **v0.8.28-alpha.002 "Walk" → v0.8.28-alpha.003 "Gothic Buildings"** (src/version.js + 87 `?v=` spots + #version-tag), missing `docs/f5shots/elcid_buildings.png` captured and committed, `node scripts/f5-shots.js --audit` PASS (51 builds), smoke test PASS on dev1 tree (the earlier "72 !== 48" failure was from running in the dev2 working dir).
-- **Ticket 31 honestly reopened** in `docs/QUEUE.md`: `✅ → ⏸` — the Walled Lamp Inn mesh shipped in alpha.003; the remaining 9 building scripts (`bld_scalehouse`, `bld_chapel`, `bld_foundry`, `bld_apothecary`, `bld_watermill`, `bld_watchpost`, `bld_gatehouse`, `bld_woods_gate`, `bld_watchtower`) + canal bridges + `#` wall coping are still pending (worldMaps.js already carries the `model:` keys; they fall back to D129 grey boxes).
-- **Soundbox blocker:** `soundbox-desktop.exe` (PID 9792) is running but **port 17494 refuses connections** — audio lane (SOUND-01 / ELCID-CAT / BGM batches) blocked; Soundbox app likely needs its window/server started manually. ComfyUI (8188) up but asset queue has no eligible jobs.
-- **Next ▶:** Ticket 31 remainder (author 9 `bld_*.py` following `bld_inn.py`, headless Blender → `convert-3d-model.js`, then Ticket 32 prop/node/chest scripts, Ticket 37 Slice B perimeters).
+## Media queue housekeeping (2026-12-22 Dev 2 lane)
+- Retired cancelled ComfyUI sets per Ticket 40: `ASSET-ENEMIES-T29`, `ASSET-FAUNA-T30`, `ASSET-ENEMIES-T08B` → `autopilot: cancelled`, `status: cancelled` in `media-autopilot/queue.json` (monsters are 3D Blender `mon_*` meshes only; no 2D ComfyUI cutouts).
+- Marked media halves done: `ASSET-NPC-LARA-BUST` (1/1 output) and `ASSET-BACKDROPS-AND-SURFACES` (7/7 outputs) are `completed`. `docs/QUEUE.md` Ticket 23 / Ticket 33 notes updated; ticket state stays `▶` (code wiring still pending for Dev 1 lane).

@@ -513,11 +513,15 @@
       });
     }
 
-    this.els.fleeBtn.addEventListener("click", function () {
-      if (self.app.mode === "battle") {
-        self.app.fleeBattle();
-      }
-    });
+    // Ticket 15 (2026-12-22): the top-bar FLEE button is retired - Flee stays in the
+    // battle command dock (FLEE [5]). Guarded so the old markup still works.
+    if (this.els.fleeBtn) {
+      this.els.fleeBtn.addEventListener("click", function () {
+        if (self.app.mode === "battle") {
+          self.app.fleeBattle();
+        }
+      });
+    }
 
     this.els.combatBarHandle.addEventListener("click", function () {
       self.setCombatBarPinned(!self.combatBarPinned);
@@ -641,7 +645,7 @@
     var isBattle = this.app.mode === "battle";
     this.els.appShell.classList.toggle("mode-battle", isBattle);
     this.els.appShell.classList.toggle("mode-world", !isBattle);
-    this.els.fleeBtn.classList.toggle("hidden", !isBattle);
+    if (this.els.fleeBtn) this.els.fleeBtn.classList.toggle("hidden", !isBattle);
     this.els.devBtn.classList.remove("is-debug-on"); // E35-L4 / D130: the Debug Flat toy is gone
 
     if (!isBattle) {
@@ -683,7 +687,7 @@
     var html = "";
     order.forEach(function (u, idx) {
       if (boundary > 0 && idx === boundary) html += '<span class="turn-round-break" aria-hidden="true">R+1</span>';
-      var cls = "turn-pill " + (u.side === "hero" ? "is-hero" : "is-enemy") + (idx === 0 ? " is-active" : "");
+      var cls = "turn-pill " + (u.side === "hero" ? "is-hero" : "is-enemy") + (idx === 0 ? " is-active" : (boundary > 0 && idx >= boundary ? " is-next" : ""));
       var stunMark = u.statuses && u.statuses.stun ? " [STN]" : "";
       html += '<span class="' + cls + '">' + escapeHtml(u.name) + stunMark + "</span>";
     });

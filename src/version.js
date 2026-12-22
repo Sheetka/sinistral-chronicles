@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 28,
+    patch: 30,
     stage: "alpha",
-    build: "003",
-    codename: "Gothic Buildings",
-    tag: "v0.8.28-alpha.003",
-    label: "v0.8.28-alpha.003 (Alpha)"
+    build: "001",
+    codename: "Brass and Timber",
+    tag: "v0.8.30-alpha.001",
+    label: "v0.8.30-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
