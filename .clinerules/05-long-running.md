@@ -1,7 +1,7 @@
 # .clinerules/05-long-running.md — Always ON
 
 ## Fast Lane Startup & Context Conservation
-- **Fast Lane Startup:** Always start by checking your workspace path (`sinistral-chronicles-dev1` / `main` = Developer 1 / Dev Queue 1 [Code, UI & Lore], or Full Queue when the user says Dev 1 is working alone; `sinistral-chronicles` / `dev2-media` = Developer 2 / Dev Queue 2 [3D Models, Audio & Backdrops]) and opening `docs/QUEUE.md` directly (plus `media-autopilot` status for Dev 2). Never waste startup turns scanning unrelated folders or `docs/ROADMAP.md`.
+- **Fast Lane Startup:** Always start by checking your workspace path (`sinistral-chronicles` / `main` = Developer 1 / Dev Queue 1 [Code, UI & Lore], or Full Queue when the user says Dev 1 is working alone; `sinistral-chronicles-dev2` / `dev2-media` = Developer 2 / Dev Queue 2 [3D Models, Audio & Backdrops]) and opening `docs/QUEUE.md` directly (plus `media-autopilot` status for Dev 2). Never waste startup turns scanning unrelated folders or `docs/ROADMAP.md`.
 - **Conserve tokens:** Read `docs/AI_CHEATSHEET.md` and targeted line ranges only, keep test/terminal logs concise, and persist state in `docs/QUEUE.md` and `SESSION_STATE.md` (never write session updates into `docs/ROADMAP.md`).
 
 ## When to Suggest a New Chat (Interactive vs. Nightrun)

@@ -4,7 +4,7 @@
 Before scanning files, reading history, or asking questions, **immediately identify which developer you are** from your workspace directory path (and `git branch --show-current`) and state it on line 1 of your reply:
 
 - **Developer 1 — Primary Developer / Dev Queue 1 (Code, UI & Lore Lane; or Full Queue when working alone):**
-  - **Detected when:** Workspace is `C:\Users\patri\sinistral-chronicles-dev1` (or branch is `main`).
+  - **Detected when:** Workspace is `C:\Users\patri\sinistral-chronicles` (or branch is `main`).
   - **Parallel vs. Solo Mode (Dev 2 is an optional second programmer when needed; the user will tell you if you are working alone):**
     - **Parallel Mode (default when Dev 2 is active or unspecified):** Handle **Dev Queue 1 only** — open `docs/QUEUE.md` directly and pick the first ready (`▶`) row in the code/UI/lore lane (`[code]`, `[lore]`, `[bosses]`, `[combat]` — plus repo hygiene). Skip pure `[3d-blender]` and `[asset-creation]`/`[sound-creation]` work (those belong to Dev 2 while Dev 2 is running). Do **not** inspect `media-autopilot/`.
     - **Solo Mode (when Dev 2 is not running / user says working alone or asks Dev 1 to pick up media/3D):** Pick up **everything** — both Dev Queue 1 (code/UI/lore) **and** all of Dev Queue 2 (`media-autopilot/`, ComfyUI backdrops/busts, Soundbox audio, and `[3d-blender]` rows in `docs/QUEUE.md`) on `main`, while still running ComfyUI and Soundbox strictly one pipeline at a time.
@@ -12,7 +12,7 @@ Before scanning files, reading history, or asking questions, **immediately ident
   - **Never touch (Parallel Mode):** Soundbox, ComfyUI, `media-autopilot/`, `assets/sfx/`, `assets/audio/`, `assets/backdrops/`, `assets/surfaces/`, `scripts/blender/`, `assets/models/`.
 
 - **Developer 2 — Optional Second Programmer / Dev Queue 2 (3D Models, Audio & Backdrops Lane):**
-  - **Detected when:** Workspace is `C:\Users\patri\sinistral-chronicles` (or branch is `dev2-media`).
+  - **Detected when:** Workspace is `C:\Users\patri\sinistral-chronicles-dev2` (or branch is `dev2-media`).
   - **How to find Dev Queue 2 immediately (no broad folder scans):**
     1. **3D / Blender Queue:** Open `docs/QUEUE.md` directly and pick the first ready (`▶`) row tagged `[3d-blender]` (Tickets `Walk`, `25`, `31`, `32`, `36`, `37`, plus dedicated 3D NPC Blender models).
     2. **Audio & 2D Media Queue:** Check `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json` (via `node worker.js --status` or `node sound-worker.js --status` inside `media-autopilot`) for queued ComfyUI backdrops/busts (`ASSET-BACKDROPS-AND-SURFACES`, `ASSET-NPC-LARA-BUST`) and Soundbox audio (`SOUND-01`, `SOUND-ELCID-CAT`, `SOUND-BGM-*`). Never run ComfyUI and Soundbox at the same time.
@@ -21,8 +21,8 @@ Before scanning files, reading history, or asking questions, **immediately ident
 
 - **Fast-Start Rule:** When the user tells you to start your queue / Nightrun / Autopilot, **do not waste turns scanning the repo, `git log`, `docs/ROADMAP.md`, or `G:\My Drive\Tickets\`**. Read `docs/QUEUE.md` (and for Dev 2, `media-autopilot` status) first, open only the single ticket file you are about to execute, and start immediately.
 - **Branch & Shared Files Rule (Ticket 41):**
-  - **`main`:** Developer 1 (`C:\Users\patri\sinistral-chronicles-dev1`). **Only Developer 1 runs `bump-version.js`.**
-  - **`dev2-media`:** Developer 2 (`C:\Users\patri\sinistral-chronicles`). Merge finished `dev2-media` work into `main` when the user asks or at milestone close-out.
+  - **`main`:** Developer 1 (`C:\Users\patri\sinistral-chronicles`). **Only Developer 1 runs `bump-version.js`.**
+  - **`dev2-media`:** Developer 2 (`C:\Users\patri\sinistral-chronicles-dev2`). Merge finished `dev2-media` work into `main` when the user asks or at milestone close-out.
   - Only `docs/QUEUE.md`, `docs/f5-latest.js`, and `SESSION_STATE.md` are shared across lanes. Always stage exact paths (`git add <files>`, never `git add -A`).
 
 ## Role & Ticket-Driven Workflow
@@ -55,7 +55,7 @@ Before scanning files, reading history, or asking questions, **immediately ident
 `styles.css`, `src/render/{battleCanvas,worldCanvas,sprites}.js`, `src/ui/battleUI.js`, `src/render3d/{world3d,battle3d}.js`.
 
 ## New-Chat Kick-Off
-1. **First identify yourself (Step 0)** from your workspace path / git branch (**Developer 1** = `sinistral-chronicles-dev1` on `main`, **Developer 2** = `sinistral-chronicles` on `dev2-media`).
+1. **First identify yourself (Step 0)** from your workspace path / git branch (**Developer 1** = `sinistral-chronicles` on `main`, **Developer 2** = `sinistral-chronicles-dev2` on `dev2-media`).
 2. **If the user's first message gave no command/ticket**, state your developer identity and immediately ask which option they want:
    - **`sync all tickets`** (Plan mode: read new tickets from the top level of `G:\My Drive\Tickets\`, ask every open question upfront with `👉 Recommended:` picks, and update `docs/QUEUE.md` + `media-autopilot/queue.json`)
    - **`start nightrun`** (Act mode, also accepts `start autopilot`: execute your developer lane's ready `▶` items autonomously with zero questions)

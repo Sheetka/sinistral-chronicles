@@ -1,8 +1,8 @@
 # .clinerules/02-3d-art-audio.md — Always ON (Developer 2 Lane Ownership)
 
 ## Lane Ownership (Ticket 41)
-- **Developer 2 (`C:\Users\patri\sinistral-chronicles`, branch `dev2-media`) is an optional second programmer** who handles ComfyUI, Soundbox, and Blender 3D work when running in parallel.
-- **Developer 1 (`C:\Users\patri\sinistral-chronicles-dev1`, branch `main`) is the primary developer** (Code, UI, Gameplay, Lore, Smoke Tests, and the ONLY developer allowed to run `bump-version.js`). In **Parallel Mode**, Dev 1 must NEVER run ComfyUI, Soundbox, or Blender, and must NEVER touch `media-autopilot/`, `scripts/blender/`, `assets/models/`, `assets/sfx/`, `assets/audio/`, or `assets/backdrops/`. When Dev 2 is not running (or the user asks Dev 1 to take up Dev 2's work), Dev 1 picks up both lanes.
+- **Developer 2 (`C:\Users\patri\sinistral-chronicles-dev2`, branch `dev2-media`) is an optional second programmer** who handles ComfyUI, Soundbox, and Blender 3D work when running in parallel.
+- **Developer 1 (`C:\Users\patri\sinistral-chronicles`, branch `main`) is the primary developer** (Code, UI, Gameplay, Lore, Smoke Tests, and the ONLY developer allowed to run `bump-version.js`). In **Parallel Mode**, Dev 1 must NEVER run ComfyUI, Soundbox, or Blender, and must NEVER touch `media-autopilot/`, `scripts/blender/`, `assets/models/`, `assets/sfx/`, `assets/audio/`, or `assets/backdrops/`. When Dev 2 is not running (or the user asks Dev 1 to take up Dev 2's work), Dev 1 picks up both lanes.
 
 ## Local Media Worker APIs & Mutual Exclusion (Hard Rule — Dev 2 Only, or Dev 1 Solo Mode)
 *(3D/Blender tasks live in `docs/QUEUE.md` tagged `[3d-blender]`; ComfyUI/Soundbox tasks live in `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json`.)*
@@ -22,7 +22,7 @@
   - *Hybrid (`_hybrid` style):* blends both profiles when generating 3-variant audition sets per Ticket 27.
 
 ## 3D & Texture Pipeline (D126–D156, Ticket 40)
-- Blender scripts `scripts/blender/*.py` → `.glb` → embedded `.js` (`node scripts/convert-3d-model.js`). Universal hero rig sockets: `hand_r`, `hand_l`, `spine`, `head`, `hip`; 1 tile = 1 unit, origin at feet, +Y up.
+- Blender scripts `scripts/blender/*.py` → `.glb` → embedded `.js` (`node scripts/convert-3d-model.js`). Blender 5.3.1 is installed at `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"` (use this full path if bare `blender` is not in the current terminal's PATH). Universal hero rig sockets: `hand_r`, `hand_l`, `spine`, `head`, `hip`; 1 tile = 1 unit, origin at feet, +Y up.
 - Monster meshes (`scripts/blender/mon_*.py` → `assets/models/mon_*.js`): ≤2,000 tris each, origin at feet, front `+Z`, clips `idle`, `walk`, `attack`, `cast`, `hit`, material slots `bone`/`blight`/`spectre`/`body`/`dark`/`crown`.
 - NPCs use 3D Blender models in world/town (replacing `npcPlaceholders.js`) and 2D painted busts in dialogue.
 - **No `D89` preview pauses during Nightrun:** Wire 3D models, textures, and visual upgrades directly into the live game during Nightruns so the user reviews them in-game via F5 (build standalone `docs/samples/` comparison pages only when explicitly requested).
