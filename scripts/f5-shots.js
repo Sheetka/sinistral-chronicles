@@ -36,6 +36,10 @@ var STATES = [
   ["area", 960, 460, 4500],
   ["tooltip", 960, 460, 4500],
   ["battle", 1400, 900, 9000],
+  // Ticket 15 + 17 (v0.8.29-alpha.001 "Bright Pills"): the battle view with the
+  // new turn-strip styling (#turn-bar / #turn-strip contrast) and the Cinzel
+  // action banner - a new unique key for the T15/T17 build (never overwrite older).
+  ["t15_t17_battle", 1400, 900, 9000],
   ["party", 1280, 860, 4500],
   ["monsters", 1280, 860, 4500],
   ["bag", 1280, 860, 4500],
@@ -88,7 +92,7 @@ var DRIVER = [
   "  function go(s) {",
   "    var app = RPG.app, u = app.ui;",
   "    try {",
-  "      if (s === \"battle\") app.startEncounter(\"goblin_raider\");",
+  "      if (s === \"battle\" || s === \"t15_t17_battle\") app.startEncounter(\"goblin_raider\");",
   "      else if (s === \"party\") u.openPartyModal();",
   "      else if (s === \"monsters\") u.openMonstersModal();",
   "      else if (s === \"bag\") u.openBagModal();",

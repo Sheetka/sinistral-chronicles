@@ -47,9 +47,16 @@ window.F5_LATEST = {
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
-    sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 }
+    sheetFont:   { src: 'timelapse/2026-12-18-cinzel-face-01.png',w: 1200, h: 1500 },
+    t15_t17_battle: { src: 'f5shots/t15_t17_battle.png', w: 1400, h: 900 }
   },
   builds: [
+    { tag: 'v0.8.29-alpha.001', name: 'Bright Pills', items: [
+      ['t17', 'Battle', 'The battle action banner (<b>Vesper attacks Calcified Choir.</b>) now sets in the bundled <b>Cinzel</b> gothic face - weight 600, 0.04em tracking and a soft ink drop shadow - instead of the plain Georgia serif. The D147 12 px type size and 30 px box are unchanged.', 't15_t17_battle'],
+      ['t15', 'Battle', 'The top-left <b>turn-order strip</b> reads at a glance over any backdrop: solid slate-charcoal backing, brass hairline frame, bright labels, enemies tinted rose, the R+1 next-round preview turns muted and the acting unit on a bright gold pill.'],
+      ['t15b', 'Top bar', 'The duplicate <b>Flee</b> button in the top navigation bar is gone. <b>FLEE [5]</b> in the battle command dock still works exactly as before.'],
+      ['t15c', 'Battle', 'Everything else unchanged: no new script file, SAVE_SCHEMA stays 4, no new sound, no new key; smoke PASS with the re-cut D147 banner assert (the banner is now the Cinzel face), the @-prefixed is-next turn pill and the guarded FLEE-free top bar; no save field, no wipe.'],
+    ] },
     { tag: 'v0.8.28-alpha.001', name: 'The Bank', items: [
       ['bk01', 'Modals', 'The Bank — Melvor-style bag & shop slot grid (`src/ui/bagUI.js`, pure model module `renderGrid` + `bagSlotsFromEntries`). The Bag window shows one slot per entry: square slot, centred delivered icon, stack count bottom-right, coloured glyph fallback for missing icons; open a slot → detail strip (name × qty, description; **Use on Party** only out-of-battle). Shop Buy shelf + Sell list share the same grid with a price chip per slot — tap a slot → detail strip with Buy / Sell button; same one-unit-per-click sell rule, same prices, pure helpers `stockFor / buy / sellBag / sellGear / sellEntries` untouched. Append-only `.slot-grid` / `.slot` / `.slot-icon` / `.slot-qty` CSS block; one new `<script>` tag (`?v=` 85 → 86). Smoke block **G34**; bank picture rides on the existing `bag` screenshot; **no save change, no new sound, 41 Marks unchanged**. Bumped → `v0.8.28-alpha.001` "The Bank". **Next:** user F5 block `bk01` + roadmap close-out → then **▶ E70 — "Counterplay"**, **▶ E58 — "Phenomenon Pools & Sinks"**, **✋ E80 — "Skies of Alefia"**.'],
       ['bk02', 'Modals', 'Everything else unchanged: the new `src/ui/bagUI.js` script tag only (`?v=` 85 → 86), SAVE_SCHEMA stays 4, no new save field / sound / key, 41 Marks unchanged; smoke **G34** asserts grid model, icon coverage, fallback tiles, shelf / sell prices, usable flag and delegation; `node scripts/f5-shots.js --audit` PASS, `docs/WIKI.md` regenerated.']

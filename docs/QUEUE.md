@@ -3,17 +3,17 @@
 
 | Order | Ticket | Tags | State | Depends On | Notes / Locked Decisions |
 |------:|--------|------|-------|------------|--------------------------|
-| 1 | **Ticket 39** | `[code]` | ▶ | — | RUN FIRST. Create this file; retire ROADMAP; fix media scripts. |
+| 1 | **Ticket 39** | `[code]` | ✅ | — | RUN FIRST. Create this file; retire ROADMAP; fix media scripts. |
 | 2 | **Ticket 21** | `[code]` | ✋ | — | slim ROADMAP/`.clineignore`; retire old F5 `v0.8.13–23`. |
 | 3 | **Ticket 14a** | `[code]` | ▶ | — | Expand top island of OVERWORLD_MAP (~48×36); preserve bridges & worldBlocks E79. |
 | 4 | **Ticket 14b** | `[code]` | ▶ | — | Scale Elcid moored boats/trees; shift streetlamps to road edges. |
-| 5 | **Ticket 15** | `[code]` | ▶ | — | Restore `#turn-strip` visibility; remove duplicate top-bar FLEE. |
+| 5 | **Ticket 15** | `[code]` | ✅ | — | Restore `#turn-strip` visibility; remove duplicate top-bar FLEE. |
 | 6 | **Ticket 16** | `[code]` | ✅ | — | **Already shipped** (v0.8.28‑E84 bag & shop slot grid). |
-| 7 | **Ticket 17** | `[code]` | ▶ | — | Upgrade battle status banner font to bundled `Cinzel`. |
+| 7 | **Ticket 17** | `[code]` | ✅ | — | Upgrade battle status banner font to bundled `Cinzel`. |
 | 8 | **Walk** | `[3d-blender] [code]` | ▶ | — | Smooth hero_rig.py interpolation; new chop/mine/fish clips. |
 | 9 | **Ticket 01** | `[code] [3d-blender]` | ▶ | — | Instance street-level camera + DD2 toon ramp & lantern fog; wire into live game. |
-| 10 | **Ticket 03** | `[code] [3d-blender]` | ⛔ | Ticket 02 | `E70` passive dodge/parry + numeric resistances; `E40`/`E49`/`E63`. |
-| 11 | **Ticket 04** | `[code]` | ⛔ | Ticket 02 | `E50` right-click/long-press Active/Idle/Examine; `E46` 9 new life skills. |
+| 10 | **Ticket 03** | `[code] [3d-blender]` | ▶ | — | `E70` passive dodge/parry + numeric resistances; `E40`/`E49`/`E63`. |
+| 11 | **Ticket 04** | `[code]` | ▶ | — | `E50` right-click/long-press Active/Idle/Examine; `E46` 9 new life skills. |
 | 12 | **Ticket 05** | `[code]` | ⛔ | Pre-1 & T04 | `E45`/`E64` conviction mutations; 3 world lenses; smuggling vs 50% tax. |
 | 13 | **Ticket 06** | `[code]` | ⛔ | Tickets 03 & 05 | Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath. |
 | 14 | **Ticket 07** | `[code] [3d-blender]` | ▶ | — | Codex, banter, essences, gamepad/keys, humor, Babel's Spine, Madness of Alifia. |
@@ -25,18 +25,18 @@
 | 20 | **Ticket 25** | `[3d-blender]` | ▶ | — | Stylized low‑poly 3D orange cat (`cat_orange.py`, 6 clips) → `cat_orange.js`. |
 | 21 | **Ticket 26** | `[code] [sound-creation]` | ⛔ | Ticket 25 | 5‑spot Elcid routine + Pet/Playful Mode; examine lore `L-15`; SFX queued `SOUND-ELCID-CAT`. |
 | 22 | **Ticket 28** | `[code] [lore]` | ▶ | — | Diegetic Seasonal Cosmic Audit / Forced Redraft wipe cycle preserving soul‑bound Heirlooms & Codex unlocks. |
-| 23 | **Ticket 29** | `[code] [asset-creation]` | ▶ | Ticket 02 | Code after T02; media fixed by this ticket: 10 anomalies + 5 mundane humans (`ASSET-ENEMIES-T29`). |
-| 24 | **Ticket 30** | `[code] [asset-creation]` | ▶ | Ticket 02 | Code after T02; media fixed by this ticket: 8 Elcid Valley fauna, single‑underscore filenames (`ASSET-FAUNA-T30`). |
+| 23 | **Ticket 29** | `[code] [asset-creation]` | ▶ | Ticket 02 | Code after T02; **media half cancelled by Ticket 40** (`ASSET-ENEMIES-T29` 2D cutouts dropped in favor of 3D `mon_*` meshes); code/lore data remains valid. |
+| 24 | **Ticket 30** | `[code] [asset-creation]` | ▶ | Ticket 02 | Code after T02; **media half cancelled by Ticket 40** (`ASSET-FAUNA-T30` 2D cutouts dropped in favor of 3D `mon_*` meshes); code/lore data remains valid. |
 | 25 | **Ticket 31** | `[3d-blender] [code]` | ▶ | — | Replace 11 flat grey building boxes with custom gothic low‑poly Blender models. |
 | 26 | **Ticket 32** | `[3d-blender] [code]` | ▶ | — | Low‑poly models for Town Well, streetlamps, canal boats, signposts, grass tufts, market stalls, nodes, chests. |
 | 27 | **Ticket 33** | `[asset-creation] [code]` | ▶ | — | 3 painted battle backdrops 1344×768 + 4 tileable surface textures 512×512 (`ASSET-BACKDROPS-AND-SURFACES`). |
 | 28 | **Ticket 34** | `[code]` | ▶ | — | Chrome: pure CSS notched/double‑frame borders (Recommended); vignette alpha ≈ 0.22 (Recommended). |
 | 29 | **Ticket 35** | `[code]` | ▶ | alongside/after T07 `E80` | Save schema: persist defensively on `SAVE_SCHEMA = 4` (Recommended) vs. bump. Clock badge in status strip (Recommended). Dev Tools override (Recommended). |
-| 30 | **Ticket 36** | `[3d-blender] [code] [parked]` | ⏸ | — | **Parked** (`D262`) — stay on D215 placeholder shapes until Patrick unparks. Do not queue. |
+| 30 | **Ticket 36** | `[3d-blender] [code]` | ▶ | — | **Unparked (Ticket 40)** — build 6 core 3D `mon_*` meshes (`mon_carrion`, `mon_revenant`, `mon_wraith`, `mon_behemoth`, `mon_wayay`, `mon_sovereign`) via `scripts/blender/mon_*.py` → `.glb` → `assets/models/mon_*.js`. Contract: ≤2,000 tris, origin at feet, front +Z, clips idle/walk/attack/cast/hit, material slots `bone`/`blight`/`spectre`/`body`/`dark`/`crown`. |
 | 31 | **Ticket 37** | `[3d-blender] [code]` | ▶ (Slice B), ✋ (Slice A) | — | **Slice B first**: Woods/Peak perimeter silhouettes + actor rim readability. Then Slice A (4 faction kits) alongside Tickets 31/05 (Recommended). |
 | 32 | **Ticket 38** | `[code] [lore]` | ⛔ (Slice A), ⏸ (Slice B) | — | **Yesods discovery gate**: 4 investigative clues, one per major faction (Recommended). **Visual identity**: assign one of 5 unclaimed `E77` palettes (Recommended). **Golem‑crafting scope**: 3 base golem frames + 6 inscribed rune words at hidden cellar/shrine kiln (Recommended) vs. defer Slice B. |
 
-*Locked decisions applied from Plan‑mode sync (2026‑12‑22): T39 pipeline: ComfyUI first, then Soundbox overnight (one pipeline at a time). T34 chrome: pure CSS notched/double‑frame borders; vignette alpha ≈ 0.22. T35 save schema: stay `SAVE_SCHEMA = 4`, add clock badge, add Dev Tools picker. T37 slice order: Slice B first. T38: 4 clues, palette from `E77`, 3‑frame golem + 6 runes. T36: stay parked.*
+*Locked decisions applied from Plan‑mode sync (2026‑12‑22): T39 pipeline: ComfyUI first, then Soundbox overnight (one pipeline at a time). T34 chrome: pure CSS notched/double‑frame borders; vignette alpha ≈ 0.22. T35 save schema: stay `SAVE_SCHEMA = 4`, add clock badge, add Dev Tools picker. T37 slice order: Slice B first. T38: 4 clues, palette from `E77`, 3‑frame golem + 6 runes. T36: unparked (Ticket 40) — build 6 core 3D mon_* meshes next.*
 
 ## Acceptance Criteria (Ticket 39)
 

@@ -3908,7 +3908,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // (was 17 px / 560 / 42 — ~26 px text on a 1440 px frame since D145)
     var bcSrc3 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
     var ban3 = bcSrc3.slice(bcSrc3.indexOf("prototype._drawBanner = function"));
-    assert.ok(ban3.indexOf("700 12px Georgia") !== -1, "D147: the action banner type is 12 px (was 17 px)");
+    // Ticket 17 (2026-12-22): the banner keeps the D147 12 px scale, now in the bundled Cinzel face.
+    assert.ok(ban3.indexOf("ctx.font = BANNER_FONT") !== -1, "Ticket 17: the action banner sets in the bundled Cinzel face (BANNER_FONT)");
+    assert.ok(bcSrc3.indexOf('var BANNER_FONT = "600 12px Cinzel, "') !== -1, "Ticket 17: BANNER_FONT is the 12 px Cinzel gothic face (was 700 12px Georgia)");
+    assert.ok(ban3.indexOf("letterSpacing") !== -1, "Ticket 17: the banner carries 0.04em tracking where the canvas supports letterSpacing");
     assert.ok(/var h = 30;/.test(ban3), "D147: the action banner box is 30 px tall (was 42)");
     assert.ok(ban3.indexOf("Math.max(320,") !== -1, "D147: the action banner min width is 320 (was 560)");
     assert.ok(ban3.indexOf("Math.ceil(textW) + 36") !== -1, "D147: and its text padding is 36 (was 48)");
