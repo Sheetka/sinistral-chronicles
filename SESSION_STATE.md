@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Nightrun #3: Ticket 44 shipped (`v0.8.34-alpha.001` "Old Workings")
+- **Ticket 44** ✅ — surgical restore into `src/render3d/world3dRenderer.js` from `c8eb6c4` (the dev2-media merge dropped the gathering logic): module-level `GATHER_CLIP` (`O` chop · `C`/`X` mine · `F` fish); `_placeActor` takes a `gather` clip that wins over idle/walk (+ the desynced idle phase); `_gatherClip(world)` reads the live `world.gathering` (leader adjacent to the node, same instance); the lead-hero caller faces the active node (`gFace`) and the new `_turnTo` lerps the shortest angle (dt-clamped, `this.time`). `units.js` + `hero_rig` untouched.
+- **Smoke:** PASS (v0.8.34-alpha.001) — new G31b/T44 block asserts `GATHER_CLIP` / `_gatherClip` / `_turnTo` / the node-facing caller are back in the source.
+- **F5:** F5 block `t44a`–`t44b` added with no picture — the `t44_gather` capture (hero beside the Elcid oak at (62,5)) stalled in the headless environment (left `_f5shot.html`, no PNG, no output), so per the picture rules the line ships with `null`. **PENDING:** in a fresh chat run `node scripts/f5-shots.js t44_gather` (re-add the key to `scripts/f5-shots.js` first), then register `t44_gather` in `docs/f5-latest.js` shots + attach to `t44a`. Audit PASS with the null lines.
+- **Docs:** README changelog + QUEUE row 3 → ✅ + this entry. `SAVE_SCHEMA` stays 4, no new script tag / sound.
+- **Next ▶ in Dev Queue 1 (Nightrun order 4):** Ticket 45 — remove the 2 overworld wooden signposts (E72 batch 2) + placement builders + update G31/signpost smoke asserts; keep road caps/shoulders/ridges/dead pines.
+
 ## 2026-12-22 — Nightrun #2: Ticket 43 shipped (`v0.8.33-alpha.001` "Old Bones")
 - **Ticket 43** ✅ — `src/render3d/monsterPlaceholders.js`: `wayay` + `skeletal_revenant` now carry `model: null` in `BY_SPECIES` (files `assets/models/mon_wayay.js` / `mon_revenant.js` stay on disk). `makeMesh()` rejects when `info.model` is missing, and both `battle3d.js` and `world3dRenderer.js` already keep the procedural placeholder on rejection (never a 2D cutout). The other 4 Ticket 36 monsters keep their rigged meshes.
 - **Smoke:** PASS (v0.8.33-alpha.001) — G11 pins the 4 kept real mesh names (`mon_carrion · mon_wraith · mon_behemoth · mon_sovereign`) + asserts wayay/skeletal_revenant `model === null`.

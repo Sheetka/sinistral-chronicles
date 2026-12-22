@@ -75,6 +75,9 @@
     companion: 1.05
   });
   var BOSS_KEY = "enemy_sinistral";
+  // Walk ticket (restored by Ticket 44 — File 45 / the dev2-media merge fallout):
+  // node glyph -> the gathering clip the lead hero plays at the node.
+  var GATHER_CLIP = Object.freeze({ O: "chop", C: "mine", X: "mine", F: "fish" });
   // the 2D pass's crimson boss pool (worldCanvas.js:1028): 98 px at ts 32 -> 3.06 u
   var BOSS_LIGHT = Object.freeze({ radius: 3.06, color: [220, 50, 50], intensity: 0.32 });
   // the 2D companion's violet halo (worldCanvas.js:2056)
@@ -991,18 +994,57 @@
     return rec;
   };
 
-  World3DRenderer.prototype._placeActor = function (rec, wx, wy, moving, facing) {
+  World3DRenderer.prototype._placeActor = function (rec, wx, wy, moving, facing, gather) {
     var u = this._unitOf(wx, wy);
     rec.baseY = u.y;
     rec.anchor.position.set(u.x, u.y, u.z);
     if (facing) rec.facing = facing;
     if (rec.kind === "rig" && rec.hero) {
-      if (rec.body) rec.body.rotation.y = facingRot(rec.facing);
-      var want = moving ? "walk" : "idle";
-      if (rec.clip !== want) { rec.hero.play(want); rec.clip = want; }
+      if (rec.body) this._turnTo(rec, facingRot(rec.facing));
+      // Ticket 44 (restored from c8eb6c4): the gathering clip wins over idle/walk
+      var want = gather || (moving ? "walk" : "idle");
+      if (rec.clip !== want) {
+        // desynced idle phase so rigs never breathe in lockstep (Walk ticket)
+        var popts = (want === "idle") ? {
+          at: (typeof rec._idlePhase === "number") ? rec._idlePhase :
+            (rec._idlePhase = Math.random() * 1.0)
+        } : undefined;
+        rec.hero.play(want, popts);
+        rec.clip = want;
+      }
     } else if (rec.kind === "mesh" && rec.body) {
-      rec.body.rotation.y = facingRot(rec.facing);   // E76: placeholders / mon_* meshes face true
+      this._turnTo(rec, facingRot(rec.facing));   // E76: placeholders / mon_* meshes face true (smooth turn)
     }
+  };
+
+  // Walk ticket (restored by Ticket 44): smooth shortest-angle turn toward `target`
+  // instead of the 90-degree snap (dt is clamped so pauses never slingshot the rig).
+  World3DRenderer.prototype._turnTo = function (rec, target) {
+    if (rec.body) {
+      var cur = rec.body.rotation.y;
+      var d = target - cur;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      var dt = Math.max(0, Math.min(0.25, this.time - (this._lastTurnT || this.time)));
+      this._lastTurnT = this.time;
+      var k = 1 - Math.exp(-10 * dt);
+      if (k <= 0) k = 0;
+      rec.body.rotation.y = cur + d * k;
+    }
+  };
+
+  // Walk ticket (restored by Ticket 44): live gather state -> the matching clip for
+  // the lead hero, only while the leader stands next to the active node.
+  World3DRenderer.prototype._gatherClip = function (world) {
+    if (!world || world.areaType !== "instance") return null;
+    var g = world.gathering;
+    if (!g || typeof g !== "object" || !g.glyph) return null;
+    if (world.currentInstanceId !== g.instanceId) return null;
+    var leader = world.getLeader ? world.getLeader() : null;
+    if (!leader) return null;
+    // only animate while the leader stands next to the target node
+    if (Math.abs(leader.tx - g.tx) + Math.abs(leader.ty - g.ty) !== 1) return null;
+    return GATHER_CLIP[g.glyph] || null;
   };
 
   // =========================================================================
@@ -1039,7 +1081,16 @@
       var rec = take("hero:" + slot);
       var wx = (node.prevTx + (node.tx - node.prevTx) * p + 0.5) * ts;
       var wy = (node.prevTy + (node.ty - node.prevTy) * p + 0.5) * ts;
-      this._placeActor(rec, wx, wy, moving, node.facing);
+      // Ticket 44 (restored from c8eb6c4): the lead hero gathers at the node — the
+      // matching clip (chop / mine / fish) + facing the node with a smooth turn.
+      var gFace = node.facing;
+      var gather = (slot === 0 && !moving) ? self._gatherClip(world) : null;
+      if (gather) {
+        var g = world.gathering;
+        var dx = g.tx - node.tx, dy = g.ty - node.ty;
+        gFace = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+      }
+      this._placeActor(rec, wx, wy, moving, gFace, gather);
       if (rec.kind === "none") {
         this._spawnHero(rec, hero);
         this._addBlob(rec.anchor, 0.5, bo);

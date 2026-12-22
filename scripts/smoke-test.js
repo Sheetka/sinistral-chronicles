@@ -9890,6 +9890,25 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+    // G31b. Ticket 44 (2026-12-22) — the gathering animations are restored to
+    // world3dRenderer.js after the dev2-media merge dropped them: the node glyph ->
+    // clip map, the live-gather clip chooser, the node facing and the shortest-angle
+    // turn lerp (all from the c8eb6c4 "Walk" build, unaffected by the map work).
+    var w3r44 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3r44.indexOf("var GATHER_CLIP = Object.freeze({ O: \"chop\", C: \"mine\", X: \"mine\", F: \"fish\" });") !== -1,
+      "T44: the node glyph -> gathering clip map is back (GATHER_CLIP)");
+    assert.ok(w3r44.indexOf("World3DRenderer.prototype._gatherClip = function (world)") !== -1 &&
+      w3r44.indexOf("_gatherClip(world)") !== -1 && w3r44.indexOf("World3DRenderer.prototype._turnTo = function (rec, target)") !== -1,
+      "T44: _gatherClip + the _syncActors caller + the _turnTo lerp are back");
+    assert.ok(w3r44.indexOf("var want = gather || (moving ? \"walk\" : \"idle\");") !== -1 &&
+      w3r44.indexOf("rec.hero.play(want, popts);") !== -1,
+      "T44: _placeActor plays the gathering clip (chop / mine / fish) over idle/walk");
+    assert.ok(w3r44.indexOf("var dx = g.tx - node.tx, dy = g.ty - node.ty;") !== -1 &&
+      w3r44.indexOf("gFace = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? \"left\" : \"right\") : (dy < 0 ? \"up\" : \"down\");") !== -1,
+      "T44: the lead hero faces the active node while gathering");
+  })
+
+  .then(function () {
     // G31. E72 "Diegetic Motion" batch 2 — framing & drift WIRED (D236 · D264 ✅ signed
     // off 2026-12-19, v0.8.25-alpha.001). The four signed-off families: the silhouette
     // ridge band + 8 dead pines, the road caps + 67 worn shoulders + 2 signposts, the

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 33,
+    patch: 34,
     stage: "alpha",
     build: "001",
-    codename: "Old Bones",
-    tag: "v0.8.33-alpha.001",
-    label: "v0.8.33-alpha.001 (Alpha)"
+    codename: "Old Workings",
+    tag: "v0.8.34-alpha.001",
+    label: "v0.8.34-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

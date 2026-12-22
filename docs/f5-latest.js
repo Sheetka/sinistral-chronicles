@@ -56,6 +56,10 @@ window.F5_LATEST = {
     t43_revert: { src: 'f5shots/t43_revert.png', w: 1400, h: 900 }
   },
   builds: [
+    { tag: 'v0.8.34-alpha.001', name: 'Old Workings', items: [
+      ['t44a', 'World', 'The gathering animations are back in the 3D world view: when the leader chops an oak, swings a pick at a vein or works a fishing spot, the hero plays the matching <b>chop / mine / fish</b> rig clip, faces the node and turns to it with a smooth shortest-angle swing (restored after the merge dropped it).', null],
+      ['t44b', 'World', 'Everything else unchanged: no new script file, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS with the new T44 source asserts and the F5 shot audit PASS.', null]
+    ] },
     { tag: 'v0.8.33-alpha.001', name: 'Old Bones', items: [
       ['t43a', 'Battle', 'Wayay and the Skeletal Revenant (the risen <b>Unclaimed Frame</b>) revert from their Ticket 36 rigged meshes back to the procedural 3D placeholder shapes — the floating water-spirit and the bone soldier with the rusted blade — in both battle and the overworld (never 2D cutouts). The other four monsters (Carrion, Wraith, Behemoth, Sovereign) keep their rigged meshes.', 't43_revert'],
       ['t43b', 'Battle', 'Everything else unchanged: the mon_wayay / mon_revenant model files stay on disk but are no longer wired; smoke-test PASS with the G11 real-mesh list narrowed to 4; SAVE_SCHEMA stays 4, no new sound.', null]
