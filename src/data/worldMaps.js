@@ -175,6 +175,7 @@
         w: 2,
         h: 1,
         sign: "Watchtower",
+        model: "bld_watchtower",
         height: 2.4,
         color: "stone",
         roof: "slate"
@@ -278,16 +279,16 @@
     // --- the ten landmark buildings (footprints are `H` — they block walking) ---
     var buildings = [
       // the inn is FIRST: the chimney smoke + door pools read the first building prop
-      { tx: 34, ty: 17, w: 6, h: 5, doorTx: 36, doorTy: 21, sign: "Walled Lamp Inn" },
-      { tx: 23, ty: 17, w: 6, h: 4, doorTx: 25, doorTy: 20, sign: "Scalehouse" },
-      { tx: 47, ty: 9, w: 6, h: 8, doorTx: 49, doorTy: 16, sign: "Covenant Chapel", height: 2.4, color: "stone", roof: "slate" },
-      { tx: 3, ty: 6, w: 7, h: 9, doorTx: 6, doorTy: 14, sign: "Foundry Annex", height: 1.9, color: "stoneDark", roof: "slate" },
-      { tx: 53, ty: 37, w: 5, h: 5, doorTx: 55, doorTy: 41, sign: "Apothecary" },
-      { tx: 35, ty: 36, w: 3, h: 3, doorTx: 36, doorTy: 38, sign: "Watermill" },
-      { tx: 24, ty: 4, w: 5, h: 3, doorTx: 26, doorTy: 6, sign: "Watchpost", height: 1.9, color: "stone", roof: "slate" },
-      { tx: 29, ty: 2, w: 5, h: 2, doorTx: 31, doorTy: 3, sign: "North Gate", height: 2.2, color: "stone", roof: "slate" },
-      { tx: 29, ty: 55, w: 5, h: 2, doorTx: 31, doorTy: 56, sign: "South Gate", height: 2.2, color: "stone", roof: "slate" },
-      { tx: 57, ty: 27, w: 3, h: 2, doorTx: 58, doorTy: 28, sign: "Whispering Woods Gate", height: 2.2, color: "stone", roof: "slate" }
+      { tx: 34, ty: 17, w: 6, h: 5, doorTx: 36, doorTy: 21, sign: "Walled Lamp Inn", model: "bld_inn" },
+      { tx: 23, ty: 17, w: 6, h: 4, doorTx: 25, doorTy: 20, sign: "Scalehouse", model: "bld_scalehouse" },
+      { tx: 47, ty: 9, w: 6, h: 8, doorTx: 49, doorTy: 16, sign: "Covenant Chapel", model: "bld_chapel", height: 2.4, color: "stone", roof: "slate" },
+      { tx: 3, ty: 6, w: 7, h: 9, doorTx: 6, doorTy: 14, sign: "Foundry Annex", model: "bld_foundry", height: 1.9, color: "stoneDark", roof: "slate" },
+      { tx: 53, ty: 37, w: 5, h: 5, doorTx: 55, doorTy: 41, sign: "Apothecary", model: "bld_apothecary" },
+      { tx: 35, ty: 36, w: 3, h: 3, doorTx: 36, doorTy: 38, sign: "Watermill", model: "bld_watermill" },
+      { tx: 24, ty: 4, w: 5, h: 3, doorTx: 26, doorTy: 6, sign: "Watchpost", model: "bld_watchpost", height: 1.9, color: "stone", roof: "slate" },
+      { tx: 29, ty: 2, w: 5, h: 2, doorTx: 31, doorTy: 3, sign: "North Gate", model: "bld_gatehouse", height: 2.2, color: "stone", roof: "slate" },
+      { tx: 29, ty: 55, w: 5, h: 2, doorTx: 31, doorTy: 56, sign: "South Gate", model: "bld_gatehouse", height: 2.2, color: "stone", roof: "slate" },
+      { tx: 57, ty: 27, w: 3, h: 2, doorTx: 58, doorTy: 28, sign: "Whispering Woods Gate", model: "bld_woods_gate", height: 2.2, color: "stone", roof: "slate" }
     ];
     buildings.forEach(function (b) { fill(b.tx, b.ty, b.w, b.h, "H"); });
 

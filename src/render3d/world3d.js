@@ -66,13 +66,12 @@
     bark: "grip", leaf: "moss", leaf_dark: "mossDark",
     rock: "highland", rock_light: "stone",
     stone: "stone", stone_dark: "stoneDark",
-    // D217 — the landmark meshes: timber → the bridge timber brown, ironwork →
-    // steel, moss → moss, lit windows / brazier coals → ember, the rift plate and
-    // the grove's wisps → rift, the grove's own cool greens, a dark doorway /
-    // hollow → night
-    wood: "timberBridge", metal: "steel", moss: "moss", ember: "ember", rift: "rift",
+    plaster: "plaster", wall: "stoneDark", roof_crimson: "crimson",
+    roof_slate: "slate", metal: "steel", glass_warm: "warm",
+    hollow: "night", wisp: "rift", wood: "timberBridge", ember: "ember",
+    moss: "moss", rift: "rift",
     grove_leaf: "groveLeaf", grove_leaf_dark: "groveLeafDark",
-    hollow: "night", wisp: "rift"
+    canopy: "mossDark", building: "stone", foundation: "stoneDark"
   });
   // D219 — a named per-prop override of the slots above: the choppable oak node
   // mounts tree_oak with the grove greens + a warm trunk, so it reads apart from
@@ -607,13 +606,16 @@
         else placeholder(p, p.size, p.height, p.size,
           Pal.COLORS[p.color] || (p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone));
       } else if (p.kind === "building") {
-        placeholder(p, p.width, p.height, p.depth, Pal.COLORS[p.color] || Pal.COLORS.stoneDark);
-        if (p.roof) {
-          var roof = new T.Mesh(box, surf(Pal.COLORS[p.roof] || Pal.COLORS.crimson));
-          roof.scale.set(p.width + 0.3, 0.45, p.depth + 0.3);
-          roof.position.set(p.x, (p.y || 0) + p.height + 0.225, p.z);
-          roof.castShadow = true;
-          propGroup.add(roof);
+        if (p.model && MR) modelProps.push(p);
+        else {
+          placeholder(p, p.width, p.height, p.depth, Pal.COLORS[p.color] || Pal.COLORS.stoneDark);
+          if (p.roof) {
+            var roof = new T.Mesh(box, surf(Pal.COLORS[p.roof] || Pal.COLORS.crimson));
+            roof.scale.set(p.width + 0.3, 0.45, p.depth + 0.3);
+            roof.position.set(p.x, (p.y || 0) + p.height + 0.225, p.z);
+            roof.castShadow = true;
+            propGroup.add(roof);
+          }
         }
       } else if (p.kind === "rift") {
         // D217: the Phenomenon Gate's first art — a Blender mesh when it loads;
