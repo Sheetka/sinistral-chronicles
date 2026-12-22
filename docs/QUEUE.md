@@ -20,7 +20,7 @@
 | 15 | **Ticket 10** | `[code]` | ▶ | — | Slice A: music.js crossfader+jingle ducking; Slice B: diegetic Sheol stems. Slice C parked (Android wrapper). |
 | 16 | **Ticket 16-Boss** | `[lore] [bosses] [combat]` | ▶ | Ticket 02 | 26 living human bosses & mini-bosses wired into `lore.js` & `enemies.js`. |
 | 17 | **Ticket 18** | `[lore] [design]` | ⏸ | — | Noumena vs. phenomena epistemic lexicon (`Iconoclast`, `Aporia`, `Doxa`, `Velum`, `Skepsis`). Reference seed for Tickets 05‑07, 11‑13, 20. |
-| 18 | **Ticket 23** | `[code] [lore] [asset-creation]` | ▶ | — | Code ready; bust queued `ASSET-NPC-LARA-BUST`. |
+| 18 | **Ticket 23** | `[code] [lore] [asset-creation]` | ▶ | — | Code ready; bust **completed** (`ASSET-NPC-LARA-BUST`, 1 output). Media half done. |
 | 19 | **Ticket 24** | `[code]` | ▶ | — | 11 overworld diorama effects (cloud shadows, Kael lantern glow, mist ribbons, etc.). |
 | 20 | **Ticket 25** | `[3d-blender]` | ▶ | — | Stylized low‑poly 3D orange cat (`cat_orange.py`, 6 clips) → `cat_orange.js`. |
 | 21 | **Ticket 26** | `[code] [sound-creation]` | ⛔ | Ticket 25 | 5‑spot Elcid routine + Pet/Playful Mode; examine lore `L-15`; SFX queued `SOUND-ELCID-CAT`. |
@@ -29,7 +29,7 @@
 | 24 | **Ticket 30** | `[code] [asset-creation]` | ▶ | Ticket 02 | Code after T02; **media half cancelled by Ticket 40** (`ASSET-FAUNA-T30` 2D cutouts dropped in favor of 3D `mon_*` meshes); code/lore data remains valid. |
 | 25 | **Ticket 31** | `[3d-blender] [code]` | ▶ | — | Replace 11 flat grey building boxes with custom gothic low‑poly Blender models. |
 | 26 | **Ticket 32** | `[3d-blender] [code]` | ▶ | — | Low‑poly models for Town Well, streetlamps, canal boats, signposts, grass tufts, market stalls, nodes, chests. |
-| 27 | **Ticket 33** | `[asset-creation] [code]` | ▶ | — | 3 painted battle backdrops 1344×768 + 4 tileable surface textures 512×512 (`ASSET-BACKDROPS-AND-SURFACES`). |
+| 27 | **Ticket 33** | `[asset-creation] [code]` | ▶ | — | 3 painted battle backdrops 1344×768 + 4 tileable surface textures 512×512 (`ASSET-BACKDROPS-AND-SURFACES`). Media half **completed** (7/7 outputs). |
 | 28 | **Ticket 34** | `[code]` | ▶ | — | Chrome: pure CSS notched/double‑frame borders (Recommended); vignette alpha ≈ 0.22 (Recommended). |
 | 29 | **Ticket 35** | `[code]` | ▶ | alongside/after T07 `E80` | Save schema: persist defensively on `SAVE_SCHEMA = 4` (Recommended) vs. bump. Clock badge in status strip (Recommended). Dev Tools override (Recommended). |
 | 30 | **Ticket 36** | `[3d-blender] [code]` | ▶ | — | **Unparked (Ticket 40)** — build 6 core 3D `mon_*` meshes (`mon_carrion`, `mon_revenant`, `mon_wraith`, `mon_behemoth`, `mon_wayay`, `mon_sovereign`) via `scripts/blender/mon_*.py` → `.glb` → `assets/models/mon_*.js`. Contract: ≤2,000 tris, origin at feet, front +Z, clips idle/walk/attack/cast/hit, material slots `bone`/`blight`/`spectre`/`body`/`dark`/`crown`. |
