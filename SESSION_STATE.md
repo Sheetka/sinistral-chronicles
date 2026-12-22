@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-22 — Nightrun #6: Ticket 53 shipped (`v0.8.37-alpha.001` "Steady Stride")
+- **Ticket 53** ✅ — JS-first (per the locked decision): `src/render3d/units.js` now warm-starts the `walk` ENTRY at the near-rest B keyframe (`WALK_WARM_START = 0.16 s`) — the frame-0 `_WALK_A` pose is the extreme stride (±18–22° arms; the "hand up" flick on a one-tile step) — and the idle↔walk blend softens `0.15 → 0.18 s`. Inspected `hero_rig.py` walk keyframes: normal key-poses + BEZIER, NO extreme tangent / seam mismatches → **no `hero_rig` rebuild taken** (documented in the ticket + this entry). Continuous walking keeps the clip playing (no re-seek per step); gathering clips untouched.
+- **Smoke:** PASS (v0.8.37-alpha.001) — new G31c/T53 block asserts `WALK_WARM_START`, the bare-walk-entry seek, the 0.18 s blend and that hero_rig.py still carries `_WALK_A/_WALK_B`.
+- **F5:** block `t53a`–`t53b` (no new shot — a motion-in-time fix needs a live frame; null pictures per the rules). Audit PASS.
+- **Docs:** README changelog + QUEUE row 6 → ✅ + this entry. `SAVE_SCHEMA` stays 4, no new script tag / sound.
+- **Next ▶ in Dev Queue 1 (Nightrun order 7):** Ticket 54 — upgrade world NPCs (incl. Sera of the Scales) from 2D cutouts to low-poly rigged 3D `npc_*.js` (1 tile = 1 unit, origin at feet, tintable slots); keep 2D dialogue busts. (Solo Dev 1 picks up the Blender `[3d-blender]` half.)
+
 ## 2026-12-22 — Nightrun #5: Ticket 47 shipped (`v0.8.36-alpha.001` "Understory")
 - **Ticket 47** ✅ — overworld trees back toward ~1.0: `sceneWorld.js` canopy `1.32 + hash*0.38` → `0.78 + hash*0.30` (~0.8–1.1, the pre-14b diorama scale) and the choppable oak node `1.45` → `0.92`. Whispering Woods gate KEPT at (44, 10): opened the 8 ridge tiles south of it (rows 12-13, cols 44-47) to plain grass in `worldMaps.js` `ORIG[6]` (cols 22-23 `^^`→`..`) — a front-edge gap so the arch + label read over open ground; the gate still enters the instance. Boats + streetlamps (14b) untouched.
 - **Smoke:** PASS (v0.8.36-alpha.001) — walkable/reachable totals 2016 → 2024 (all new tiles reachable); G11 oak `meshScale` assert → 0.92.

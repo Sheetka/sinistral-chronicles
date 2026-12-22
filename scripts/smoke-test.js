@@ -9883,6 +9883,26 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+    // G31c. Ticket 53 (2026-12-22) — the single-step walk hand/arm flick fix: units.js
+    // warm-starts the `walk` clip at the near-rest B keyframe (not the extreme frame-0
+    // stride pose) and softens the idle<->walk blend, so a one-tile step no longer pops
+    // the hand up. The Blender walk keyframes are sane (no tangent overshoot), so no
+    // hero_rig rebuild is required.
+    var units53 = fs.readFileSync(path.join(rootDir, "src", "render3d", "units.js"), "utf8");
+    assert.ok(units53.indexOf("var WALK_WARM_START = 0.16;") !== -1,
+      "T53: units.js warm-starts the walk clip (WALK_WARM_START)");
+    assert.ok(units53.indexOf('a.time = (name === "walk" && playOpts === undefined)') !== -1 &&
+      units53.indexOf("? WALK_WARM_START") !== -1,
+      "T53: a bare walk ENTRY seeks to the near-rest pose");
+    assert.ok(units53.indexOf("return 0.18;") !== -1 &&
+      units53.indexOf("idle <-> walk / gathering blend a touch softer (0.18 s)") !== -1,
+      "T53: the idle<->walk crossfade is the softer 0.18 s blend");
+    var rig53 = fs.readFileSync(path.join(rootDir, "scripts", "blender", "hero_rig.py"), "utf8");
+    assert.ok(rig53.indexOf("_WALK_A") !== -1 && rig53.indexOf("_WALK_B") !== -1,
+      "T53: hero_rig.py still carries the walk A/B key poses (no rebuild taken)");
+  })
+
+  .then(function () {
     // G31b. Ticket 44 (2026-12-22) — the gathering animations are restored to
     // world3dRenderer.js after the dev2-media merge dropped them: the node glyph ->
     // clip map, the live-gather clip chooser, the node facing and the shortest-angle

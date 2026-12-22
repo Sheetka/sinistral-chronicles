@@ -56,6 +56,10 @@ window.F5_LATEST = {
     t43_revert: { src: 'f5shots/t43_revert.png', w: 1400, h: 900 }
   },
   builds: [
+    { tag: 'v0.8.37-alpha.001', name: 'Steady Stride', items: [
+      ['t53a', 'World', 'Taking a single step forward no longer makes the hero\'s hand flick up for a split second: the walk clip now <b>warm-starts at its near-rest pose</b> (instead of the extreme stride keyframe) and the idle-to-walk blend is a touch softer, so the arms swing into stride gently. Continuous walking and gathering (chop/mine/fish) are unchanged.', null],
+      ['t53b', 'World', 'Everything else unchanged: no script-file change, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS with the new T53 asserts (no hero_rig rebuild taken).', null]
+    ] },
     { tag: 'v0.8.36-alpha.001', name: 'Understory', items: [
       ['t47a', 'World', 'The overworld trees are scaled back down to crisp diorama proportion (canopy ~0.8–1.1, the choppable oaks ~0.9 — Ticket 14b\'s oversized canopies reverted) and the <b>Whispering Woods</b> gate at (44, 10) got a small front-edge clearing at its south approach, so the archway and its label read clearly over open ground. Boats + streetlamps (14b) stay as they were.', null],
       ['t47b', 'World', 'Everything else unchanged: the gate still enters the Whispering Woods instance, SAVE_SCHEMA stays 4, no new sound, no new key; smoke-test PASS with the new 2024-walkable-tile asserts.', null]

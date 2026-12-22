@@ -38,6 +38,14 @@
   var GEAR_MESHES = ["weapon_sword", "shield_round"];
   var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish"];
   var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true };
+  // Ticket 53 — the walk clip's frame-0 keyframe is the extreme stride pose (hero_rig.py
+  // _WALK_A: upperarms +-18..22 deg — the "hand up" pose). Entering `walk` at t=0 and blending
+  // back to idle over a SINGLE short step popped the hand up for a split second. Fix: warm-start
+  // the walk at its near-rest B keyframe (~0.16 s in, upperarms +-4 deg) so a step begins with
+  // the arms already close to idle — no flick, continuous walking untouched (the clip keeps
+  // playing; only the clip ENTRY seeks). The Blender clip's tangents are otherwise sane, so no
+  // hero_rig rebuild is needed.
+  var WALK_WARM_START = 0.16;
 
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
@@ -154,13 +162,19 @@
         if (from === "attack" || from === "hit") return 0.08; // recover smoothly
         if (from === "cast" || to === "cast") return 0.1;
         if (/^idle_/.test(from) || /^idle_/.test(to)) return 0.22; // idle fidgets
-        return 0.15;                                        // idle / walk / gathering
+        // Ticket 53 — idle <-> walk / gathering blend a touch softer (0.18 s) so a
+        // single step's arm swing reads as a gentle bob, never a hard pop.
+        return 0.18;
       }
       function configureAction(a, name, playOpts) {
         a.reset();
         a.setLoop(LOOP_CLIPS[name] ? T.LoopRepeat : T.LoopOnce, Infinity);
         a.clampWhenFinished = !LOOP_CLIPS[name];
-        a.time = playOpts && playOpts.at !== undefined ? playOpts.at : 0;
+        // Ticket 53 — a bare `walk` ENTRY warms up at the near-rest keyframe instead
+        // of the extreme frame-0 pose (no hand/arm flick on a single short step).
+        a.time = (name === "walk" && playOpts === undefined)
+          ? WALK_WARM_START
+          : (playOpts && playOpts.at !== undefined ? playOpts.at : 0);
       }
       function play(name, playOpts) {
         var a = actions[name];
