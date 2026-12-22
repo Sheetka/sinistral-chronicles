@@ -1,10 +1,10 @@
-# .clinerules/02-3d-art-audio.md — Always ON (Developer 1 Lane Ownership)
+# .clinerules/02-3d-art-audio.md — Always ON (Developer 2 Lane Ownership)
 
 ## Lane Ownership (Ticket 41)
-- **Developer 1 (`C:\Users\patri\sinistral-chronicles-dev1`, branch `main`) exclusively owns all ComfyUI, Soundbox, and Blender 3D work.** When the user tells Developer 1 it is **working alone** (Dev 2 not running), Developer 1 also picks up all Dev 2 code/UI/lore work from `docs/QUEUE.md`.
-- **Developer 2 (`C:\Users\patri\sinistral-chronicles`, branch `dev2-code`) must NEVER run ComfyUI, Soundbox, or Blender, and must NEVER touch `media-autopilot/`, `scripts/blender/`, `assets/models/`, `assets/sfx/`, `assets/audio/`, or `assets/backdrops/`.**
+- **Developer 2 (`C:\Users\patri\sinistral-chronicles`, branch `dev2-media`) is an optional second programmer** who handles ComfyUI, Soundbox, and Blender 3D work when running in parallel.
+- **Developer 1 (`C:\Users\patri\sinistral-chronicles-dev1`, branch `main`) is the primary developer** (Code, UI, Gameplay, Lore, Smoke Tests, and the ONLY developer allowed to run `bump-version.js`). In **Parallel Mode**, Dev 1 must NEVER run ComfyUI, Soundbox, or Blender, and must NEVER touch `media-autopilot/`, `scripts/blender/`, `assets/models/`, `assets/sfx/`, `assets/audio/`, or `assets/backdrops/`. When Dev 2 is not running (or the user asks Dev 1 to take up Dev 2's work), Dev 1 picks up both lanes.
 
-## Local Media Worker APIs & Mutual Exclusion (Hard Rule — Dev 1 Only)
+## Local Media Worker APIs & Mutual Exclusion (Hard Rule — Dev 2 Only, or Dev 1 Solo Mode)
 *(3D/Blender tasks live in `docs/QUEUE.md` tagged `[3d-blender]`; ComfyUI/Soundbox tasks live in `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json`.)*
 - **ComfyUI:** `http://127.0.0.1:8188` (`POST /prompt`) — trigger **`start asset creation`** runs ComfyUI (`worker.js`) and halts/pauses Soundbox.
 - **Soundbox:** `http://127.0.0.1:17494` (`POST /api/generate`) — trigger **`start audio creation`** runs Soundbox (`sound-worker.js`) and halts/pauses ComfyUI.
@@ -12,7 +12,7 @@
 - **Queue readiness (`queued` = `eligible`):** In `media-autopilot/queue.json`, `queued` and `eligible` mean the exact same thing (**ready to run automatically**, including during a Nightrun — both `worker.js` and `sound-worker.js` accept `"eligible"`, `"queue"`, `"queued"`, or `true`). Use `"manual"` or `"paused"` only to hold an item back pending Plan-mode questions. Never leave an approved item waiting on a second promotion step.
 
 ## Locked Asset & Audio Direction (Updated per Ticket 40)
-- **Monsters are 3D only (Blender — NO 2D ComfyUI monster cutouts):** Do not generate 2D monster/enemy cutout sprites in ComfyUI (`ASSET-ENEMIES-T29`, `ASSET-FAUNA-T30`, `ASSET-ENEMIES-T08B` are cancelled). All monsters (both overworld/instances and battle) are 3D Blender `mon_*` meshes (Ticket 36 unparked).
+- **Monsters are 3D only (Blender — NO 2D ComfyUI monster cutouts):** Do not generate 2D monster/enemy cutout sprites in ComfyUI (`ASSET-ENEMIES-T29`, `ASSET-FAUNA-T30`, `ASSET-ENEMIES-T08B` are cancelled). All monsters (both overworld/instances and battle) are 3D Blender `mon_*` meshes.
 - **2D ComfyUI is for Battle Backdrops, Surface Textures & Dialogue Busts only:**
   - *Battle backdrops & tileable surfaces* (`ASSET-BACKDROPS-AND-SURFACES`, Ticket 33): painted 3D-diorama style (`1344x768` backdrops with a clean lower third for the 3D floor seam + `512x512` tileable surfaces).
   - *Dialogue busts* (`ASSET-NPC-LARA-BUST`, Ticket 23, matching `Bust_Hero_01_Kael.png`–`Bust_Hero_06_Astrid.png`): 3D dark-fantasy/gothic (*Darkest Dungeon 2* vibe), bold heavy black ink outlines, muted cel-painterly shading, gritty ink crosshatching, weathered charcoal wash shadows, cleanly cut out on pure solid white/transparent backgrounds (1024×1024 PNG; IP-Adapter style transfer from `Bust_Hero_01_Kael.png`). **No pixel art** (`sinistral_pixel_art_w...` and `pixel-art-xl.safetensors` are deprecated).
@@ -30,5 +30,5 @@
 
 ## Ownership & Verification
 - New art/ComfyUI specs → `docs/ASSET_BIBLE.md`; new Blender/3D specs → `docs/3D_BIBLE.md` (once Ticket 20 ships, else `ASSET_BIBLE.md` §14); new SFX/BGM specs → `docs/SFX_BIBLE.md` (keep `sfx.js` synth fallback until `.ogg` files land).
-- **Auto-fill media queue (Dev 1 only):** Whenever a queued ticket adds missing backdrops, busts, or SFX/BGM (never 2D monster cutouts), append a ready entry to `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json` (`status: "queued"`, `autopilot: "queued"` — equivalent to `"eligible"` — no pixel art).
+- **Auto-fill media queue (Dev 2, or Dev 1 Solo Mode):** Whenever a queued ticket adds missing backdrops, busts, or SFX/BGM (never 2D monster cutouts), append a ready entry to `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json` (`status: "queued"`, `autopilot: "queued"` — equivalent to `"eligible"` — no pixel art).
 - UI interactions ship with smoke-test asserts proving the effect; all world events route through `GameApp.handleWorldEvent()` in `src/main.js`.
