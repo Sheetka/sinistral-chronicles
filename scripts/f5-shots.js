@@ -41,6 +41,9 @@ var STATES = [
   // action banner - a new unique key for the T15/T17 build (never overwrite older).
   ["t15_t17_battle", 1400, 900, 9000],
   ["party", 1280, 860, 4500],
+  ["t61_follow", 1280, 860, 4500],
+  ["t62_spawn", 960, 460, 4500],
+
   ["monsters", 1280, 860, 4500],
   ["bag", 1280, 860, 4500],
   ["disciplines", 1280, 860, 4500],

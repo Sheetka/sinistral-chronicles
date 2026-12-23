@@ -62,9 +62,17 @@ window.F5_LATEST = {
     t57_toasts:  { src: 'f5shots/t57_toasts.png', w: 960, h: 460 },
     t59_zoom:    { src: 'f5shots/t59_zoom.png', w: 960, h: 460 },
     t63_tex:    { src: 'f5shots/t63_tex.png', w: 960, h: 460 },
+    t61_follow: { src: 'f5shots/t61_follow.png', w: 1280, h: 860 },
+    t62_spawn:  { src: 'f5shots/t62_spawn.png',  w: 960,  h: 460 },
   },
   builds: [
+    { tag: 'v0.8.45-alpha.001', name: 'Party Follower', items: [
+      ['t61x', 'World', 'Party followers now rotate to face along the snake toward the leader or the tile ahead of them instead of staying stuck facing north; turns are smooth (no snap) and the gathering pose is untouched.', 't61_follow'],
+      ['t61y', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T61 asserts.', null]
+    ] },
     { tag: 'v0.8.44-alpha.001', name: 'Surface Ground', items: [
+      ['t62x', 'World', 'Elcid east exit and Whispering Woods west gate now open straight onto the overworld at (30,19) and (45,12); new-game spawn (26,20) faces north in front of Elcid South Gate.', 't62_spawn'],
+      ['t62y', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T62 asserts.', null],
       ['t63x', 'World', 'The overworld ground now shows its procedural surface textures — meadow reads grass/moss, road reads plaza slab, woods reads forest leaf and the shoreline ring reads wetstone, each unmixed by tile colour.', 't63_tex'],
       ['t63y', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T63 asserts.', null]
     ] },

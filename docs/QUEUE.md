@@ -48,7 +48,7 @@
 | 35 | **Ticket 12** | `[code] [lore]` | ⛔ | alongside T05 & T06 | **Blocked** until T05 + T06 ship. Cosmology bridges (Olam/Malkuth/Keteris ledger · Splint-Mother Canopy golem wake · Dredge-Bell Sovereign Mirror-Tax drift + E67 bell-silence cue). |
 | 36 | **Ticket 13** | `[code] [lore]` | ⛔ | T04 & T07 | **Blocked** until T04 + T07 ship. Diegetic hooks: Redacted Marginalia = Maker's Mark · Wayay herb diet → Noumenal Sight False-Intent hints · Halvard's dry humour as Anti-Drift Anchor. |
 | 37 | **Ticket 38** | `[code] [lore]` | ⛔ (Slice A), ⏸ (Slice B) | — | **Yesods discovery gate**: 4 investigative clues, one per major faction; unclaimed `E77` palette; 3 base golem frames + 6 rune words. |
-| | 34 | **Ticket 21** | `[code]` | ? | � | Parts 1�4 ? for Dev 1 now (slim ROADMAP.md/README.md, archive F5 v0.8.13�23, .clineignore + scratch files, media-autopilot/queue.json archive � see ticket-2026-12-21-21 for exact items).
+
 | 38 | **Ticket 18** | `[lore] [design]` | ⏸ | — | Noumena vs. phenomena epistemic lexicon (`Iconoclast`, `Aporia`, `Doxa`, `Velum`, `Skepsis`). Reference seed for Tickets 05–07, 11–13, 20. |
 | 39 | **Ticket 39** | `[code]` | ✅ | — | Shipped (`5add334`): created `docs/QUEUE.md`, retired `ROADMAP.md` as active queue. |
 | 40 | **Ticket 14a** | `[code]` | ✅ | — | Shipped (`4be1db6` + `05a956c` on `dev2-media`, `v0.8.30-alpha.001`). Superseded in shape by Ticket 42/52. |

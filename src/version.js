@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 44,
+    patch: 45,
     stage: "alpha",
     build: "001",
-    codename: "Surface Ground",
-    tag: "v0.8.44-alpha.001",
-    label: "v0.8.44-alpha.001 (Alpha)"
+    codename: "Party Follower",
+    tag: "v0.8.45-alpha.001",
+    label: "v0.8.45-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

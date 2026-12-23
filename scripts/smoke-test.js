@@ -9992,6 +9992,19 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+    // T61 (2026-12-23): Party follower snake facing — every trailing follower
+    // rotates toward the actor/tile ahead of it using the shortest-angle lerp;
+    // nothing stays stuck facing north, and _turnTo now uses per-record timing.
+    var w3r61 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3r61.indexOf("_followerFacing") !== -1,
+      "T61: _followerFacing helper on World3DRenderer exists");
+    assert.ok(w3r61.indexOf("World3DRenderer.prototype._followerFacing = function (node, ahead, leader)") !== -1,
+      "T61: _followerFacing function signature present");
+    assert.ok(w3r61.indexOf("rec._lastTurnT") !== -1 && w3r61.indexOf("this._lastTurnT") === -1,
+      "T61: _turnTo uses per-record timing (rec._lastTurnT) instead of shared this._lastTurnT");
+  })
+
+  .then(function () {
     // G31. E72 "Diegetic Motion" batch 2 — framing & drift WIRED (D236 · D264 ✅ signed
     // off 2026-12-19, v0.8.25-alpha.001). The four signed-off families: the silhouette
     // ridge band + 8 dead pines, the road caps + 67 worn shoulders + 2 signposts, the
@@ -10245,18 +10258,19 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(w33.areaType === "overworld" && w33.getLeader().tx === 26 && w33.getLeader().ty === 14,
       "G33/E81/T52: the North Gate arrives on the road beside the Phenomenon Gate (26, 14)");
     w33.enterInstance("instance_elcid");
-    w33.getLeader().tx = 58; w33.getLeader().ty = 29;      // the Whispering Woods Gate (58-59, 29-31)
+    w33.getLeader().tx = 58; w33.getLeader().ty = 29;      // the East Gate (58-59, 29-31)
     var evW33 = w33._onStepComplete();
-    assert.ok(evW33 && evW33.type === "enter_instance" && evW33.instanceId === "instance_woods" &&
-      evW33.portalId === "elcid_woods_gate", "G33/E81: the Whispering Woods Gate opens straight into the woods (T62: now points to overworld (30,19))");
-    assert.ok(w33.getLeader().tx === 1 && w33.getLeader().ty === 9,
-      "G33/E81: ... arriving inside the woods' west door (1, 9)");
+    assert.ok(evW33 && evW33.type === "exit_instance" && evW33.portalId === "elcid_woods_gate",
+      "G33/E81/T62: the town's East Gate steps out onto the overworld");
+    assert.ok(w33.getLeader().tx === 30 && w33.getLeader().ty === 19,
+      "G33/E81/T62: ... arriving on the overworld tile right of the V door (30, 19)");
+    w33.enterInstance("instance_woods");
     w33.getLeader().tx = 0; w33.getLeader().ty = 9;        // the woods' west door
     var evW33b = w33._onStepComplete();
-    assert.ok(evW33b && evW33b.type === "enter_instance" && evW33b.instanceId === "instance_elcid" &&
-      evW33b.portalId === "woods_west_gate", "G33/E81: the woods' west door returns to the town");
-    assert.ok(w33.getLeader().tx === 57 && w33.getLeader().ty === 30,
-      "G33/E81: ... arriving inside the town's woods gate (57, 30)");
+    assert.ok(evW33b && evW33b.type === "exit_instance" && evW33b.portalId === "woods_west_gate",
+      "G33/E81/T62: the woods' west door steps out onto the overworld");
+    assert.ok(w33.getLeader().tx === 45 && w33.getLeader().ty === 12,
+      "G33/E81/T62: ... arriving on the cleared grass south of the woods G gate (45, 12)");
     // the quiet district caption: answered once per entry, silent while you stay
     var d33 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
     d33.enterInstance("instance_elcid");
