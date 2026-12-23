@@ -387,11 +387,14 @@ def split(v):
 
 # Frames at FPS 50.  Durations (bible 14.5): idle 1.00 s loop, walk 0.60 s
 # loop, attack 0.48 s, cast 0.56 s, hit 0.30 s.
+# Arm swing per Ticket 58: symmetric ±ARM_SWING around single axis X.
+ARM_SWING = 30.0
 _WALK_A = {
     "thigh_l": [(X, -28)], "shin_l": [(X, 16)], "foot_l": [(X, -8)],
     "thigh_r": [(X, 22)], "shin_r": [(X, 26)], "foot_r": [(X, 14)],
     "upperarm_r": [(X, -22)], "lowerarm_r": [(X, -18)],
     "upperarm_l": [(X, 18)], "lowerarm_l": [(X, -12)],
+    "hand_r": [(X, -ARM_SWING)], "hand_l": [(X, ARM_SWING)],
     "spine": [(X, 5)], "chest": [(Z, 6)], "head": [(X, -2)],
     "root": ([], (0.0, 0.0, -0.015)),
 }
@@ -400,6 +403,7 @@ _WALK_B = {
     "thigh_r": [(X, 4)], "shin_r": [(X, 10)], "foot_r": [(X, 0)],
     "upperarm_r": [(X, -4)], "lowerarm_r": [(X, -14)],
     "upperarm_l": [(X, 4)], "lowerarm_l": [(X, -14)],
+    "hand_r": [(X, ARM_SWING)], "hand_l": [(X, -ARM_SWING)],
     "spine": [(X, 4)], "head": [(X, -1)],
     "root": ([], (0.0, 0.0, 0.020)),
 }
@@ -477,18 +481,18 @@ CLIPS = {
         (0, {"spine": [(X, -6)], "upperarm_l": [(X, -30)], "upperarm_r": [(X, -30)], "root": ([], (0.0, 0.0, -0.010))}),
         (8, {"spine": [(X, 14)], "upperarm_l": [(X, 18)], "upperarm_r": [(X, 18)], "root": ([], (0.0, -0.010, 0.012))}),
         (12, {"spine": [(X, 2)], "root": ([], (0.0, 0.0, 0.006))}),
-        (20, {}),
+        (20, {"spine": [(X, -6)], "upperarm_l": [(X, -30)], "upperarm_r": [(X, -30)], "root": ([], (0.0, 0.0, -0.010))}),
     ],
     "mine": [
         (0, {"spine": [(X, 0)], "upperarm_l": [(X, -8)], "upperarm_r": [(X, -8)], "root": ([], (0.0, 0.0, 0.0))}),
         (6, {"spine": [(X, -12)], "upperarm_l": [(X, -60)], "upperarm_r": [(X, -60)], "root": ([], (0.0, -0.015, 0.0))}),
         (10, {"spine": [(X, 6)], "root": ([], (0.0, 0.008, 0.010))}),
-        (16, {}),
+        (16, {"spine": [(X, 0)], "upperarm_l": [(X, -8)], "upperarm_r": [(X, -8)], "root": ([], (0.0, 0.0, 0.0))}),
     ],
     "fish": [
         (0, {"spine": [(X, 1)], "upperarm_l": [(X, -2)], "upperarm_r": [(X, -2)], "root": ([], (0.0, 0.0, 0.005))}),
         (14, {"spine": [(X, 0)], "root": ([], (0.0, 0.0, 0.002))}),
-        (28, {}),
+        (28, {"spine": [(X, 1)], "upperarm_l": [(X, -2)], "upperarm_r": [(X, -2)], "root": ([], (0.0, 0.0, 0.005))}),
     ],
 }
 CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish")
@@ -496,17 +500,18 @@ CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish")
 
 # --- actions -----------------------------------------------------------------
 def set_smooth(act):
-    """LINEAR/BEZIER samplers so limbs blend naturally between keys."""
+    """Linear interpolation so limbs blend smoothly between keyframes."""
     try:
         curves = act.layers[0].strips[0].channelbag(act.slots[0]).fcurves
     except Exception:
         curves = act.fcurves
     for fc in curves:
         for kp in fc.keyframe_points:
-            kp.interpolation = "BEZIER"
+            kp.interpolation = "LINEAR"
 
 
 def apply_pose(arm, pose):
+    global _q_prev
     for pb in arm.pose.bones:
         pb.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
         pb.location = Vector((0.0, 0.0, 0.0))
@@ -517,6 +522,11 @@ def apply_pose(arm, pose):
         q = Quaternion((1.0, 0.0, 0.0, 0.0))
         for axis, deg in rots:
             q = Quaternion(inv @ Vector(axis), math.radians(deg)) @ q
+        # Same-hemisphere (shortest-path) quaternions between consecutive keyframes
+        prev_q = _q_prev.get(name)
+        if prev_q is not None and prev_q.dot(q) < 0:
+            q = -q
+        _q_prev[name] = q.copy()
         pb.rotation_quaternion = q
         if loc:
             pb.location = inv @ Vector(loc)
@@ -524,6 +534,10 @@ def apply_pose(arm, pose):
 
 def build_actions(arm):
     arm.animation_data_create()
+
+    global _q_prev
+    _q_prev = {}
+
     for clip in CLIP_NAMES:
         keys = CLIPS[clip]
         rot_bones, move_bones = [], []

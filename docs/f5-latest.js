@@ -64,6 +64,7 @@ window.F5_LATEST = {
     t63_tex:    { src: 'f5shots/t63_tex.png', w: 960, h: 460 },
     t61_follow: { src: 'f5shots/t61_follow.png', w: 1280, h: 860 },
     t62_spawn:  { src: 'f5shots/t62_spawn.png',  w: 960,  h: 460 },
+    t31b_coping: { src: 'f5shots/t31b_coping.png', w: 960, h: 460 },
   },
   builds: [
     { tag: 'v0.8.45-alpha.001', name: 'Party Follower', items: [
@@ -83,6 +84,11 @@ window.F5_LATEST = {
     { tag: 'v0.8.42-alpha.001', name: 'Ticket 57 Toasts', items: [
       ['t57x', 'World', 'The Mark/Achievement + Ledger toast stack moves from top-right to <b>top-left</b> (.banner-stack left:16px, align-items:flex-start) so it never collides with the battle turn-order strip on the right side of the screen; floating in-world toasts stay where they are.', 't57_toasts'],
       ['t57y', 'World', 'Everything else unchanged: battle backdrops, saves, controls work as before; smoke-test PASS with the new toast position asserts.', null]
+    ] },
+    { tag: 'v0.8.41-alpha.001', code: 'T31b', name: 'Wall Coping', items: [
+      ['t31b_coping', 'World', 'Stone walls now wear a chamfered cap (bld_coping) along the top edge so village, dungeon and woods walls read as built masonry instead of bare blocks.', 't31b_coping'],
+      ['t31b_done', 'World', 'Everything else unchanged: existing saves load as before, no new sound, no new key; smoke-test PASS.', null]
+    ] },
     ] },
     { tag: 'v0.8.41-alpha.001', name: 'Ticket 55 Surfaces', items: [
       ['t55x', 'World', 'The four ground surface textures are now procedural 512x512 seamless tileables — grass/moss, forest leaf, plaza slab and wetstone replace the broken ComfyUI art, so meadow, woods, road and shoreline each show a consistent painted texture with no visible seams.', 't55_tex'],

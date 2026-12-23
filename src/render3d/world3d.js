@@ -77,7 +77,8 @@
   // mounts tree_oak with the grove greens + a warm trunk, so it reads apart from
   // the overworld canopies (its leaf / bark slots only; every other slot stays)
   var PROP_TINT_VARIANTS = Object.freeze({
-    choppable: Object.freeze({ leaf: "groveLeaf", leaf_dark: "groveLeafDark", bark: "ochre" })
+    choppable: Object.freeze({ leaf: "groveLeaf", leaf_dark: "groveLeafDark", bark: "ochre" }),
+    mossDark: Object.freeze({ wall: "mossDark" })
   });
   function propTintFor(Pal, variant) {
     var t = {};
