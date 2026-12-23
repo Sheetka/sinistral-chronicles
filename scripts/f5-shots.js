@@ -89,7 +89,8 @@ var STATES = [
   ["t54_npcs", 960, 460, 4500],
   // Ticket 33 code half (v0.8.39-alpha.001 "Painted Grounds"): the painted
   // battle backdrop + the tex_battle_earth-tiled arena slab (battle vs goblin_raider)
-  ["t33_battle", 1400, 900, 9000]
+  ["t33_battle", 1400, 900, 9000],
+  ["t55a_village", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
