@@ -236,7 +236,7 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
   assert.strictEqual(m.cols, 72, "Ticket 52: 72 tiles wide (exact 2x)");
   assert.strictEqual(m.rows, 56, "Ticket 52: 56 tiles tall (exact 2x)");
   assert.strictEqual(m.spawn.tx, 26, "Ticket 52: the spawn tile is at tx=26 (13 x2)");
-  assert.strictEqual(m.spawn.ty, 16, "Ticket 52: the spawn tile is at ty=16 (8 x2)");
+  assert.strictEqual(m.spawn.ty, 20, "Ticket 62: the new-game spawn is at (26, 20) in front of Elcid South Gate");
   // Bridge tiles (2x of the originals): the ridge bridge (rows 8-9, cols 26-29), the east
   // causeway (rows 20-21, cols 48-55), the south stone bridge (rows 28-31, cols 26-29)
   [[26, 8], [27, 8], [28, 8], [29, 8], [26, 9], [27, 9], [28, 9], [29, 9],
@@ -270,6 +270,32 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
   assert.strictEqual(reached, 2024, "Ticket 47: all 2024 walkable tiles reachable from spawn (the exact 2x island is connected)");
 })();
 
+// 4a-T62. Ticket 62 (2026-12-23): Elcid east exit → overworld (30,19);
+// woods west door → overworld (45,12); new-game spawn (26,20) north.
+(function () {
+  var m = RPG.Data.OVERWORLD_MAP;
+  assert.strictEqual(m.spawn.tx, 26, "T62: spawn tx=26");
+  assert.strictEqual(m.spawn.ty, 20, "T62: spawn ty=20 (in front of Elcid South Gate)");
+
+  // Elcid east exit (elcid_woods_gate) now points to overworld at (30,19)
+  var instanceElcid = RPG.Data.INSTANCES.instance_elcid;
+  var eastGate = instanceElcid.portals.find(function (p) { return p.id === "elcid_woods_gate"; });
+  assert.ok(eastGate, "T62: elcid_woods_gate portal exists on instance_elcid");
+  assert.strictEqual(eastGate.targetRef.mapId, "overworld_main", "T62: east gate targets overworld_main");
+  assert.ok(eastGate.targetRef.nodeId === "vestibule_elcid_east_exit", "T62: east gate nodeId");
+  assert.strictEqual(eastGate.arriveAt.tx, 30, "T62: east gate arriveAt tx=30");
+  assert.strictEqual(eastGate.arriveAt.ty, 19, "T62: east gate arriveAt ty=19");
+
+  // Woods west gate in instance_woods now points to overworld at (45,12)
+  var woods = RPG.Data.INSTANCES.instance_woods;
+  var westGate = woods.portals.find(function (p) { return p.id === "woods_west_gate"; });
+  assert.ok(westGate, "T62: woods_west_gate portal exists in instance_woods");
+  assert.strictEqual(westGate.targetRef.mapId, "overworld_main", "T62: woods west gate targets overworld_main");
+  assert.ok(westGate.targetRef.nodeId === "vestibule_elcid_east_exit", "T62: woods west gate nodeId");
+  assert.strictEqual(westGate.arriveAt.tx, 45, "T62: woods west gate arriveAt tx=45");
+  assert.strictEqual(westGate.arriveAt.ty, 12, "T62: woods west gate arriveAt ty=12");
+})();
+
 Object.keys(RPG.Data.INSTANCES).forEach(function (id) {
   var inst = RPG.Data.INSTANCES[id];
   assert.strictEqual(inst.grid.length, inst.rows, inst.id + " row count mismatch");
@@ -292,9 +318,9 @@ assert.strictEqual(world.partyChain.length, 5, "Should track 4 hero followers + 
 // Test village-only party follower rendering rule
 assert.strictEqual(world.shouldRenderPartyFollowers(), false, "Overworld should render single lead hero only (no party snake)");
 
-// Test tap/click BFS pathing — 1 step left from spawn (26,16) -> (25,16)
+// Test tap/click BFS pathing — 1 step left from spawn (26,20) -> (25,20)
 world.safeSteps = 10;
-var okPath = world.setTileWalkTarget(25, 16);
+var okPath = world.setTileWalkTarget(25, 20);
 assert.strictEqual(okPath, true, "Tap-to-walk should compute a 4-directional tile path");
 assert.strictEqual(world.autoPath.length, 1, "1 step left should be a 1-step tile path");
 for (var s = 0; s < 1; s++) {
@@ -302,14 +328,16 @@ for (var s = 0; s < 1; s++) {
   world.update(0.2, {});
 }
 assert.strictEqual(world.getLeader().tx, 25, "Leader should reach target tx=25");
-assert.strictEqual(world.getLeader().ty, 16, "Leader should reach target ty=16");
+assert.strictEqual(world.getLeader().ty, 20, "Leader should reach target ty=20");
 
-// Reset to spawn and walk south onto the 4-tile Elcid Village portal (rows 18-19)
+// Reset to spawn and walk north onto the 4-tile Elcid Village portal (rows 18-19)
 world.enterOverworld(RPG.Data.OVERWORLD_MAP.spawn);
 world.update(0.5, {}); // drain the portal transition lock (no direction key held)
-world.update(0.01, { down: true }); // first step
-world.update(0.2, {}); // let the first step complete
-world.update(0.01, { down: true }); // second step -> enter Elcid Village portal
+world.setTileWalkTarget(26, 18); // move leader adjacent to the V portal tile
+var enterEv = world.update(0.2, {});
+assert.strictEqual(world.getLeader().tx, 26, "Leader tx=26");
+assert.strictEqual(world.getLeader().ty, 19, "Leader ty=19 (adjacent to portal)");
+world.update(0.01, { up: true }); // step onto portal tile (row 18)
 var enterEv = world.update(0.2, {});
 assert.ok(enterEv && enterEv.type === "enter_instance" && enterEv.instanceId === "instance_elcid", "Stepping onto the village portal should enter Elcid Village");
 assert.strictEqual(world.areaType, "instance", "Should now be inside Elcid Village instance");
@@ -2239,7 +2267,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // E81 — the town's three gates are doorway records: the map modal lists them by name.
     assert.strictEqual(vModel.exits.length, 3, "E81: the town lists its three gates as exits (South · North · Whispering Woods)");
     assert.strictEqual(vModel.exits.map(function (e) { return e.label; }).join(", "),
-      "South Gate, North Gate, Whispering Woods Gate", "E81: the gate labels come from the doorway records");
+      "South Gate, North Gate, East Gate", "E81: the gate labels come from the doorway records");
     var vExits = MapUI.exitRows(vModel);
     assert.strictEqual(vExits.length, 3, "E81: the three distinct gate labels give three rows");
     // An area with no exits / NPCs / buildings still builds (no throw, no crash).
@@ -8119,7 +8147,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G13/T52: the Phenomenon Gate sits at (26,12) on the exact 2x island");
     var v13 = ow13.portals.filter(function (p) { return p.targetInstanceId === "instance_elcid"; })[0];
     assert.ok(v13 && v13.tx === 26 && v13.ty === 18, "G13/T52: Elcid's V portal sits at (26,18) — the scaling anchor");
-    assert.ok(ow13.spawn.tx === 26 && ow13.spawn.ty === 16, "G13/T52: the spawn is at (26,16)");
+    assert.ok(ow13.spawn.tx === 26 && ow13.spawn.ty === 20, "G13/T52: the spawn is at (26,16); T62 moved to (26,20)");
     assert.ok(ES.ANCHOR.tx === 26 && ES.ANCHOR.ty === 18, "G13/T52: the anchor is Elcid's door (26, 18)");
     // D240 — Manhattan tile distance: +1 level per 8 tiles, cap +6 (the anchor followed the 2x map)
     assert.strictEqual(ES.distance(26, 18), 0, "G13: distance 0 at the door");
@@ -8293,7 +8321,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(rift15.w, 4, "Ticket 52: the rift portal is the 4-tile pair (cols 26-29)");
     assert.strictEqual(OW15.cols, 72, "Ticket 52: the map is 72 tiles wide");
     assert.strictEqual(OW15.rows, 56, "Ticket 52: the map is 56 tiles tall");
-    assert.ok(OW15.spawn.tx === 26 && OW15.spawn.ty === 16, "Ticket 52: the spawn is at (26, 16)");
+    assert.ok(OW15.spawn.tx === 26 && OW15.spawn.ty === 20, "Ticket 52: the spawn is at (26, 16); T62 moved to (26, 20)");
     assert.strictEqual(OW15.grid[16].substr(26, 4), "dddd", "Ticket 52: the spawn row at cols 26-29 is road (dddd)");
     assert.strictEqual(OW15.grid[18].substr(26, 4), "VVVV", "Ticket 52: Elcid's door V is at (26-29, 18-19)");
     [14, 15].forEach(function (r) {
@@ -10220,7 +10248,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     w33.getLeader().tx = 58; w33.getLeader().ty = 29;      // the Whispering Woods Gate (58-59, 29-31)
     var evW33 = w33._onStepComplete();
     assert.ok(evW33 && evW33.type === "enter_instance" && evW33.instanceId === "instance_woods" &&
-      evW33.portalId === "elcid_woods_gate", "G33/E81: the Whispering Woods Gate opens straight into the woods");
+      evW33.portalId === "elcid_woods_gate", "G33/E81: the Whispering Woods Gate opens straight into the woods (T62: now points to overworld (30,19))");
     assert.ok(w33.getLeader().tx === 1 && w33.getLeader().ty === 9,
       "G33/E81: ... arriving inside the woods' west door (1, 9)");
     w33.getLeader().tx = 0; w33.getLeader().ty = 9;        // the woods' west door
