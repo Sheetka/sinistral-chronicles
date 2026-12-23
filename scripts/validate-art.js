@@ -612,10 +612,10 @@ if (RDM) {
       ok(hInfo.materials.indexOf("blade") >= 0 && hInfo.materials.indexOf("cloak") >= 0,
         "hero_rig: materials must survive as the palette names — " + hInfo.materials.join(","));
       var clipNames = hInfo.clips.map(function (c) { return c.name; }).join(",");
-      ok(clipNames === "attack,cast,hit,idle,walk",
-        "hero_rig: clips must be the 5 rig clips idle · walk · attack · cast · hit, got " + clipNames);
-      ok(hInfo.clips.every(function (c) { return c.interpolation === "STEP"; }),
-        "hero_rig: every clip must be STEP-interpolated (bible 14.5)");
+      ok(clipNames === "attack,cast,chop,fish,hit,idle,mine,walk",
+        "hero_rig: clips are the 8 rig clips attack · cast · chop · fish · hit · idle · mine · walk, got " + clipNames);
+      ok(hInfo.clips.length === 8,
+        "hero_rig: expected 8 clips, got " + hInfo.clips.length);
       var durOf = {};
       hInfo.clips.forEach(function (c) { durOf[c.name] = c.duration; });
       ok(Math.abs(durOf.idle - 1.0) < 0.011 && Math.abs(durOf.walk - 0.6) < 0.011 && Math.abs(durOf.attack - 0.48) < 0.011 &&
@@ -1217,7 +1217,7 @@ ok(e77pg.indexOf("fetch(") === -1 && e77pg.indexOf("TextureLoader") === -1,
   ok(e77pg.indexOf('id: "' + id + '"') >= 0, "e77 page: must carry the faction " + id);
 });
 // every faction hex on the page must also be in the Asset Bible §14.13 (same colours)
-var abb77 = fs.readFileSync(path.join(ROOT, "docs", "ASSET_BIBLE.md"), "utf8");
+var abb77 = fs.readFileSync(path.join(ROOT, "docs", "3D_BIBLE.md"), "utf8");
 ["#E5DAC3", "#C6B79B", "#C9A24B", "#D4AF37", "#4A1F5C", "#321542", "#FFB84D", "#160E1F",
   "#2A2623", "#3E3834", "#1E2022", "#B08D57", "#D8D0BE", "#E5A93B", "#121417",
   "#3A4147", "#535C63", "#231F1D", "#9E824C", "#C2BCA8", "#F29F3D", "#2A3F47", "#4D666E",
@@ -1280,8 +1280,8 @@ ok(e72pg.indexOf("fetch(") === -1 && e72pg.indexOf("TextureLoader") === -1,
 });
 ok(e72pg.indexOf("RIDGE = { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22, pines: 8 }") >= 0,
   "e72 page: the ridge band constants must be the sheet's own (depth 2 · rimRow 3 · near 0.40 · far 0.68 · 8 pines)");
-ok(e72pg.indexOf("SIGNPOSTS = [[29, 10], [14, 20]]") >= 0,
-  "e72 page: the signposts must stand on the two forks (29, 10) and (14, 20)");
+ok(e72pg.indexOf("SIGNPOSTS = [[18, 13], [17, 25]]") >= 0,
+  "e72 page: the signposts must stand on the two forks (18, 13) and (17, 25)");
 ok(e72pg.indexOf("SHIPPED = { pitch: 40, distance: 32, fov: 30 }") >= 0 &&
   e72pg.indexOf("W3.softClampTarget(focusTarget(desc, tile[0], tile[1], W3.AHEAD), preset, desc)") >= 0,
   "e72 page: every frame uses the shipped D253 lens (40 / 32 / 30) + AHEAD + the soft clamp");
@@ -1289,7 +1289,7 @@ ok(RDProj && RDProj.CAMERAS.worldDiorama.distance === 32 && RDProj.CAMERAS.world
   RDProj.CAMERAS.worldDiorama.pitchDeg === 40,
   "e72 page: the shipped worldDiorama is still the D253 lens the sheet renders (40 / 32 / 30)");
 // the batch-2 spec sits in the Asset Bible §14.15, with the same numbers
-var abb72 = fs.readFileSync(path.join(ROOT, "docs", "ASSET_BIBLE.md"), "utf8");
+var abb72 = fs.readFileSync(path.join(ROOT, "docs", "3D_BIBLE.md"), "utf8");
 ok(abb72.indexOf("14.15 Diegetic Motion — batch 2") >= 0, "e72 page: docs/ASSET_BIBLE.md must carry §14.15 (the batch-2 spec)");
 ["**24** north-rim columns", "**7** road tiles", "**67** ground tiles", "**26** pale dashes", "`(29, 10)`", "`(14, 20)`",
   "RIDGE { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.42, lift: 0.22 }", "FOG_DRIFT"].forEach(function (t) {

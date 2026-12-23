@@ -7909,7 +7909,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(sheet11.indexOf("monsterPlaceholders.js") !== -1 && sheet11.indexOf("propPlaceholders.js") !== -1 &&
       sheet11.indexOf("Battle3D.layout") !== -1,
       "G11: the D89 sheet must load the real placeholder modules + the battle layout");
-    var bible11 = fs.readFileSync(path.join(rootDir, "docs", "ASSET_BIBLE.md"), "utf8");
+    var bible11 = fs.readFileSync(path.join(rootDir, "docs", "3D_BIBLE.md"), "utf8");
     assert.ok(bible11.indexOf("6 species") !== -1 && bible11.indexOf("monsterPlaceholders.js") !== -1 &&
       bible11.indexOf("propPlaceholders.js") !== -1,
       "G11: ASSET_BIBLE §14.4 / §14.5 record the 6-species roster + the placeholder modules");
@@ -8721,7 +8721,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // palettes live in docs/ASSET_BIBLE.md §14.13 + the sheet's swatch pads —
     // nothing is wired (no faction hex in palette.js), SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).
     var e77src = fs.readFileSync(path.join(rootDir, "docs", "samples", "e77-faction-looks-sample.html"), "utf8");
-    var abb21 = fs.readFileSync(path.join(rootDir, "docs", "ASSET_BIBLE.md"), "utf8");
+    var abb21 = fs.readFileSync(path.join(rootDir, "docs", "3D_BIBLE.md"), "utf8");
     assert.ok(abb21.indexOf("14.13 Faction Looks") !== -1, "G21: docs/ASSET_BIBLE.md must carry §14.13 (the palette notes)");
     ["D252", "D89", "D158", "D210", "D244", "spike only", "style-sheet page (D89)", "§14.13"].forEach(function (t) {
       assert.ok(e77src.indexOf(t) !== -1, "G21: the e77 sheet must name " + t);
@@ -9418,7 +9418,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // draws the framing + drift proposals live from the real OVERWORLD_MAP + render3d
     // modules at the shipped D253 lens; nothing is wired.
     var e72src = fs.readFileSync(path.join(rootDir, "docs", "samples", "e72-diegetic-motion-sample.html"), "utf8");
-    var abb26 = fs.readFileSync(path.join(rootDir, "docs", "ASSET_BIBLE.md"), "utf8");
+    var abb26 = fs.readFileSync(path.join(rootDir, "docs", "3D_BIBLE.md"), "utf8");
     assert.ok(abb26.indexOf("14.15 Diegetic Motion — batch 2") !== -1, "G26: docs/ASSET_BIBLE.md must carry §14.15 (the batch-2 spec)");
     ["D236", "D89", "D220", "D218", "D122", "D140", "D253", "D264", "§14.15", "spike only", "style-sheet page (D89)"].forEach(function (t) {
       assert.ok(e72src.indexOf(t) !== -1, "G26: the e72 sheet must name " + t);

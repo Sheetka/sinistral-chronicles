@@ -29,6 +29,6 @@
 - Battle and surface textures: embedded base64 classic scripts (`node scripts/embed-textures.js`) under `assets/textures/<name>.js` (never a `<script>` tag in `index.html`, never `fetch()`).
 
 ## Ownership & Verification
-- New art/ComfyUI specs → `docs/ASSET_BIBLE.md`; new Blender/3D specs → `docs/3D_BIBLE.md` (once Ticket 20 ships, else `ASSET_BIBLE.md` §14); new SFX/BGM specs → `docs/SFX_BIBLE.md` (keep `sfx.js` synth fallback until `.ogg` files land).
+- New art/ComfyUI specs → `docs/ASSET_BIBLE.md`; new Blender/3D specs → `docs/3D_BIBLE.md`; new SFX/BGM specs → `docs/SFX_BIBLE.md` (keep `sfx.js` synth fallback until `.ogg` files land).
 - **Auto-fill media queue (Dev 2, or Dev 1 Solo Mode):** Whenever a queued ticket adds missing backdrops, busts, or SFX/BGM (never 2D monster cutouts), append a ready entry to `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json` (`status: "queued"`, `autopilot: "queued"` — equivalent to `"eligible"` — no pixel art).
 - UI interactions ship with smoke-test asserts proving the effect; all world events route through `GameApp.handleWorldEvent()` in `src/main.js`.

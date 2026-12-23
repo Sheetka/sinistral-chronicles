@@ -41,7 +41,7 @@ Before scanning files, reading history, or asking questions, **immediately ident
 ## Docs, Session Scope & Token Discipline
 - Read `docs/AI_CHEATSHEET.md` first when you need module paths.
 - **Never read full giant files** (`docs/ROADMAP.md`, `README.md`, `styles.css`, `docs/*_BIBLE.md`). Always use search or targeted line ranges (and never read the base64 font block at the bottom of `styles.css`).
-- **Bible reads:** When a ticket cites specific Bible sections (`docs/GENERAL_BIBLE.md`, `ASSET_BIBLE.md`, `SFX_BIBLE.md`, plus `LORE_BIBLE.md` / `3D_BIBLE.md` once Ticket 20 ships), read only those targeted sections alongside the ticket; do not dump full Bibles into context.
+- **Bible reads:** When a ticket cites specific Bible sections (`docs/GENERAL_BIBLE.md`, `ASSET_BIBLE.md`, `SFX_BIBLE.md`, plus `LORE_BIBLE.md` / `3D_BIBLE.md`), read only those targeted sections alongside the ticket; do not dump full Bibles into context.
 - **Nightrun chaining vs. smart new-chat nudges (aligned with `05-long-running.md`):**
   - During a **Nightrun (`start nightrun` / `start autopilot`)**, chain ready `▶` items in your active scope from `docs/QUEUE.md` back-to-back without stopping to ask questions or suggest a new chat; on any minor choice, pick the `👉 Recommended:` option, log it in `SESSION_STATE.md`, and keep going until your ready queue is empty or context reaches the hard ~80–85% ceiling.
   - **Outside Nightrun** (normal interactive chats, after `sync all tickets`, or after completing a manual single ticket), **always tell the user proactively when it is smart to start a new chat** (e.g., after finishing a ticket/slice, after Plan-mode sync before Act mode, before pivoting to an unrelated domain, or when context reaches ~65–75%+).

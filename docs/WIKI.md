@@ -123,6 +123,9 @@ The 10-element affinity chart (E57).
 | bronze_ingot | Bronze Ingot | 70 | material | #c2703d | - | Copper smelted down over charcoal. Feeds the +1 temper. |
 | wrought_iron_bar | Wrought Iron Bar | 150 | material | #94a3b8 | - | Bronze re-smelted around a Sinistral shard — it hums when struck. |
 | crucible_steel_bar | Crucible Steel Bar | 320 | material | #e2e8f0 | - | Wrought iron folded with charcoal until it rings. Feeds the +2 temper. |
+| purified_ash | Purified Ash | 65 | material | #cbd5e1 | - | Pale ash scrubbed clean of blight — the Wardens burn it in the road-lamps. |
+| blight_distillation | Blight Distillation | 85 | material | #84cc16 | - | A flask of thick, slow-moving blight drawn off a fallen husk. |
+| sheol_salvage | Sheol Salvage | 110 | material | #a8a29e | - | Bent brass and set-bone fittings pried from something that walked out of Sheol. |
 | smoked_trout | Smoked Trout | 60 | consumable | #60a5fa | HP +30; MP +10 | Restores 30 HP and 10 MP to all active party members outside battle. |
 | salted_ration | Salted Ration | 110 | consumable | #fbbf24 | HP +60; MP +20 | Restores 60 HP and 20 MP to all active party members outside battle. |
 | bitter_draught | Bitter Draught | 130 | consumable | #fde68a | MP +45 | Restores 45 MP to all active party members outside battle. |
@@ -184,9 +187,9 @@ The 10-element affinity chart (E57).
 
 ### Overworld (The Vestibule)
 
-- **Size**: 36×28 tiles
+- **Size**: 72×56 tiles
 
-- **Spawn**: (13, 8)
+- **Spawn**: (26, 16)
 
 - **Region**: Malkuth (The Vestibule)
 
@@ -203,11 +206,11 @@ The 10-element affinity chart (E57).
 
 | Glyph | Label | Type | Target | Position | Size |
 |---|---|---|---|---|---|
-| V | Elcid Village | Village Instance | instance_elcid | (13,9) | 2×1 |
-| rift | Elcid North Gate | Village Instance | instance_elcid | (13,8) | 1×1 |
-| G | Whispering Woods | Overworld Instance | instance_woods | (22,5) | 2×1 |
-| D | Sinistral Peak | Dungeon Instance | instance_tower | (6,1) | 2×1 |
-| rift | Phenomenon Gate | Rift Gate | generated | (13,6) | 2×1 |
+| V | Elcid Village | Village Instance | instance_elcid | (26,18) | 4×2 |
+| rift | Elcid North Gate | Village Instance | instance_elcid | (26,16) | 2×1 |
+| G | Whispering Woods | Overworld Instance | instance_woods | (44,10) | 4×2 |
+| D | Sinistral Peak | Dungeon Instance | instance_tower | (12,2) | 4×2 |
+| rift | Phenomenon Gate | Rift Gate | generated | (26,12) | 4×2 |
 
 
 ### Instances
@@ -222,7 +225,7 @@ The 10-element affinity chart (E57).
 
 - **Spawn**: (31, 53)
 
-- **Return**: (13, 10)
+- **Return**: (26, 20)
 
 - **NPCs**: Selina (dialog), Shop & Innkeeper (inn), Sera of the Scales (vendor), Town Scout (dialog), Master Tubal (forge), Virgil the Unlit (dialog), Sister Cassia (dialog), Paracels (dialog)
 
@@ -242,7 +245,7 @@ The 10-element affinity chart (E57).
 
 - **Spawn**: (10, 10)
 
-- **Return**: (21, 5)
+- **Return**: (42, 10)
 
 - **NPCs**: Woods Ranger (dialog)
 
@@ -262,7 +265,7 @@ The 10-element affinity chart (E57).
 
 - **Spawn**: (10, 10)
 
-- **Return**: (6, 2)
+- **Return**: (12, 4)
 
 - **NPCs**: 
 
@@ -403,6 +406,30 @@ One brass lantern can anchor at most four living souls and a single stray astral
 The Ashbound Foundry's half-price buyback law: anything dragged out of The Phenomena is classed as unverified salvage until the Foundry skims fifty percent to stamp it legal.
 
 *Parent: the_ledger_tether*
+
+### Errata (anomaly_errata)
+
+*canon*
+
+What the Lantern Wardens call the anomalies of Elcid Valley: entries the ledger has to correct, struck through in red ink and walked out of the world.
+
+*Parent: lantern_wardens*
+
+### The Uncounted (anomaly_uncounted)
+
+*canon*
+
+The Ashbound Foundry's word for anomalies — things that never made it onto the tally. If it cannot be weighed, it is scrapped.
+
+*Parent: elcid_village*
+
+### The Frayed (anomaly_frayed)
+
+*canon*
+
+The Excommunicated Choir's word for anomalies: threads pulled loose from the weave. The Choir sings them back down into the pattern.
+
+*Parent: elcid_village*
 
 ### Elcid Village (elcid_village)
 
@@ -742,7 +769,7 @@ What the hands forget — patience at the node, faster cycles and richer harvest
 
 - **Red Chests**: 2 · **Blue Chest Floors**: 2, 5, 8
 
-- **Red Loot Pool**: healing_herb, mana_tonic, camp_ration, viper_dagger, ranger_vest, silver_charm, crimson_robe, hunters_bow, flame_brand, viper_gall_antidote, smelling_salts, brass_lamp_oil, silver_tipped_cartridge, crystal_powder_charge
+- **Red Loot Pool**: healing_herb, mana_tonic, camp_ration, viper_dagger, ranger_vest, silver_charm, crimson_robe, hunters_bow, flame_brand, viper_gall_antidote, smelling_salts, brass_lamp_oil, silver_tipped_cartridge, crystal_powder_charge, oak_log, amber_resin, copper_ore, rough_gem, sinistral_crystal, purified_ash, blight_distillation, sheol_salvage, river_trout, pale_carp
 
 - **Blue Loot**: knights_plate, glacier_blade, glacial_mail, storm_staff, volt_ring, lion_crest, sunlit_spear, alchemist_flask, valkyrie_halberd, sinistral_sigil
 

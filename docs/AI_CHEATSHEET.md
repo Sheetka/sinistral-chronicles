@@ -32,3 +32,15 @@ Compact project map for routine tasks. **Do not read full `docs/QUEUE.md` (15 KB
 ## Local Media & Git Quick Rules
 - **Mutually exclusive media:** `"start asset creation"` runs ComfyUI (`127.0.0.1:8188`) and pauses Soundbox; `"start audio creation"` runs Soundbox (`127.0.0.1:17494`) and pauses ComfyUI.
 - **Git:** Local `git commit` (explicit paths only) per verified change; `git pull --rebase origin main && git push origin main` once at milestone / AFK / session end (merge branch into `main` first if not on `main`).
+
+## The 5 Bibles (Hard Cap — Never Create a 6th)
+
+| Bible | Domain | When to Read |
+|---|---|---|
+| `docs/LORE_BIBLE.md` | Narrative: charter & tone · cosmology & glossary · world, factions & twists · cast & NPCs · epistemic lexicon | All lore tickets, world-building, faction design, naming |
+| `docs/GENERAL_BIBLE.md` | High concept · platform/tech · gameplay & systems (mechanics-as-lore, combat, Life Skills, talents, bestiary, UI, style guide, companion SOP) | Gameplay/mechanics tickets, UI, formulas, economy |
+| `docs/ASSET_BIBLE.md` | 2D ComfyUI art direction: dialogue busts · battle backdrops · tileable surface textures · icons · palettes | 2D art tickets, ComfyUI prompts, texture plates |
+| `docs/3D_BIBLE.md` | Blender + Three.js r147 pipeline and the 3D visual grammar | 3D model tickets, Blender scripts, convert-3d-model.js |
+| `docs/SFX_BIBLE.md` | Music, SFX, ambience, diegetic soundscape | Audio tickets, Soundbox prompts, sfx.js recipes |
+
+**Rule:** Never create a 6th bible. All new specs must fit into one of these five.
