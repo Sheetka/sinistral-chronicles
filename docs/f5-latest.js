@@ -56,9 +56,22 @@ window.F5_LATEST = {
     t42_island: { src: 'f5shots/t42_island.png', w: 960, h: 460 },
     t52_island: { src: 'f5shots/t52_island.png', w: 960, h: 460 },
     t43_revert: { src: 'f5shots/t43_revert.png', w: 1400, h: 900 },
-    t33_battle: { src: 'f5shots/t33_battle.png', w: 1400, h: 900 }
+    t33_battle: { src: 'f5shots/t33_battle.png', w: 1400, h: 900 },
+    t55a_village: { src: 'f5shots/t55a_village.png', w: 960, h: 460 },
+    t55_tex:     { src: 'f5shots/t55_tex.png', w: 960, h: 460 },
   },
   builds: [
+    { tag: 'v0.8.41-alpha.001', name: 'Ticket 55 Surfaces', items: [
+      ['t55x', 'World', 'The four ground surface textures are now procedural 512x512 seamless tileables — grass/moss, forest leaf, plaza slab and wetstone replace the broken ComfyUI art, so meadow, woods, road and shoreline each show a consistent painted texture with no visible seams.', 't55_tex'],
+      ['t55y', 'World', 'Everything else unchanged: battle backdrops, saves and controls work as before; smoke-test PASS with the new surface pack asserts (4 textures packed at 512x512).', null]
+    ] },
+    { tag: 'v0.8.40-alpha.001', name: 'Ticket 55-A Ground', items: [
+      ['t55a', 'World', 'Ground surfaces follow the terrain — roads, meadow, woods and shoreline each show their own painted surface, with a wet-stone ring where land meets water.', 't55a_village'],
+      ['t55b', 'World', 'Shoreline bevel — land cells touching water flip to the quay wetstone surface so the shore ring reads as wet stone.', null],
+      ['t55c', 'World', 'Value split & UVs — per-tile vertex colour picks surface texture / lighting tone; top-quad UVs (0,0,1,0,1,1,0,1) and side quads map edge-to-top; side-cliff AO baked in.', null],
+      ['t55d', 'World', 'Cache-keyed per-surface materials — surf() now takes map / repeatU / repeatV opts plus an optional surfaceName keyed by (hex|surfaceName) so shore vs plain tiles draw separate materials.', null],
+      ['t55e', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS.', null]
+    ] },
     { tag: 'v0.8.39-alpha.001', name: 'Painted Grounds', items: [
       ['t33a', 'Battle', 'The three pixel-art battle backdrops (meadow, cavern, shrine) are replaced with <b>painted dark-fantasy plates</b> in the locked ink-heavy diorama style — the far wall of every arena now reads as a painted scene instead of a flat pixel band.', 't33_battle'],
       ['t33b', 'Battle', 'The battle arena floor now carries a subtle <b>weathered-earth surface</b> (a seamless 512-pixel painted tile, repeated 8 x 6) laid over the moss checker, so the diorama floor reads like trampled painted ground instead of flat colour.', null],
@@ -66,7 +79,7 @@ window.F5_LATEST = {
       ['t33d', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before, smoke-test PASS.', null]
     ] },
     { tag: 'v0.8.38-alpha.001', name: 'Faces of Elcid', items: [
-      ['t54a', 'World', 'The townsfolk of Elcid Village — <b>Sera of the Scales</b>, the Innkeeper, Selina, Virgil, Sister Cassia, Master Tubal, Paracels and the Scout — are now <b>3D rigs</b> in their own palette and role look (Sera\'s circlet, Virgil\'s hood, the smith\'s long hair) instead of flat 2D cutouts: they stand on their tiles, face you, and breathe through the idle clip. The 2D painted busts still open in dialogue.', null],
+      ['t54a', 'World', 'The townsfolk of Elcid Village — <b>Sera of the Scales</b>, the Innkeeper, Selina, Virgil, Sister Cassia, Master Tubal, Paracels and the Scout — are now <b>3D rigs</b> in their own palette and role look (Sera\'s circlet, Virgil\'s hood, the smith\'s long hair) instead of flat 2D cutouts: they stand on their tiles, face you, and breathe through the idle clip. The 2D painted busts still open in dialogue.', 't54_npcs'],
       ['t54b', 'World', 'The world NPC meshes reuse the shared hero rig with per-NPC tint + identity (the dedicated npc_*.js silhouette meshes are the queued Blender follow-up); SAVE_SCHEMA stays 4, no new script tag / sound; smoke-test PASS with the new T54 asserts.', null]
     ] },
     { tag: 'v0.8.37-alpha.001', name: 'Steady Stride', items: [
