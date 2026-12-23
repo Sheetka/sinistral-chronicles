@@ -84,7 +84,9 @@ var STATES = [
   ["t52_island", 960, 460, 4500],
   // Ticket 43 (v0.8.33-alpha.001 "Old Bones"): Wayay + the Skeletal Revenant render as the
   // procedural 3D placeholders again (the battle vs a goblin_raider -> skeletal_revenant)
-  ["t43_revert", 1400, 900, 9000]
+  ["t43_revert", 1400, 900, 9000],
+  ["t44_gather", 1400, 900, 4500],
+  ["t54_npcs", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -179,6 +181,19 @@ var DRIVER = [
   "      else if (s === \"t43_revert\") {",
   "        app.startEncounter(\"goblin_raider\");   // Ticket 43: the goblin_raider is a skeletal_revenant -> procedural bone-soldier placeholder",
   "      }",
+   "      else if (s === \"t44_gather\") {",
+   "        app.world.enterInstance(\"instance_elcid\");",
+   "        app.world._initPartyChain(62, 5, \"down\");   // beside the Elcid oak at (62,5)",
+   "        if (app.world.gathering === undefined) {",
+   "          app.world.gathering = { glyph: \"O\", tx: 62, ty: 5, instanceId: \"instance_elcid\" };",
+   "        }",
+   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+   "      }",
+   "      else if (s === \"t54_npcs\") {",
+   "        app.world.enterInstance(\"instance_elcid\");",
+   "        app.world._initPartyChain(31, 30, \"up\");   // Wellmarket plaza - NPC 3D rigs nearby",
+   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+   "      }",
   "      else if (s === \"factionbars\") {",
   "        u.openDevModal();                            // E64 (v0.8.26-alpha.001): turn the bars on",
   "        setTimeout(function () {",

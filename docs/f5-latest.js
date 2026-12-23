@@ -44,6 +44,8 @@ window.F5_LATEST = {
     diegetic:    { src: 'f5shots/diegetic.png',     w: 960,  h: 460 },
     signpost:    { src: 'f5shots/signpost.png',     w: 960,  h: 460 },
     factionbars: { src: 'f5shots/factionbars.png',  w: 960,  h: 460 },
+    t44_gather: { src: 'f5shots/t44_gather.png', w: 1400, h: 900 },
+    t54_npcs:   { src: 'f5shots/t54_npcs.png', w: 960, h: 460 },
     sheetE69:    { src: 'timelapse/2026-12-18-grounded-stone-02.png',w: 1500, h: 1400 },
     sheetWorld:  { src: 'timelapse/2026-12-18-landmarks-01.png',w: 1300, h: 5400 },
     sheetHorizon:{ src: 'timelapse/2026-12-18-straight-horizon-02.png',w: 1400, h: 2600 },
