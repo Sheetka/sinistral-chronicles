@@ -10254,6 +10254,24 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G33/E81: worldMotion carries the brass lamp streetlamps");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G33/E81: SAVE_SCHEMA stays 4 (no new persisted field)");
   })
+  .then(function () {
+    // T57. Ticket 57 — the achievement/Ledger toast stack moves to top-left
+    // (.banner-stack left:16px, align-items: flex-start) and drops below the
+    // battle turn-order strip in battle mode (achievementsUI / journalUI).
+    var cssSrc = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    var bs = cssSrc.slice(cssSrc.indexOf(".banner-stack {"));
+    var bsBlock = bs.slice(0, bs.indexOf("}"));
+    assert.ok(bsBlock.indexOf("left: 16px;") !== -1, "T57: .banner-stack anchors left (16px)");
+    assert.ok(bsBlock.indexOf("right: 16px;") === -1, "T57: .banner-stack no longer anchors right");
+    assert.ok(bsBlock.indexOf("align-items: flex-start;") !== -1, "T57: .banner-stack align-items is flex-start");
+    assert.ok(bsBlock.indexOf("align-items: flex-end;") === -1, "T57: .banner-stack no longer uses flex-end");
+    var aui = fs.readFileSync(path.join(rootDir, "src", "ui", "achievementsUI.js"), "utf8");
+    assert.ok(aui.indexOf("turnStrip") !== -1 && aui.indexOf("getBoundingClientRect") !== -1,
+      "T57: achievementsUI.ensureBannerStack drops below #turn-strip in battle");
+    var jui = fs.readFileSync(path.join(rootDir, "src", "ui", "journalUI.js"), "utf8");
+    assert.ok(jui.indexOf("turnStrip") !== -1 && jui.indexOf("getBoundingClientRect") !== -1,
+      "T57: journalUI.ensureBannerStack drops below #turn-strip in battle");
+  })
 
 
 
