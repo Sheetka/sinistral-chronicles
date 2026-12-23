@@ -60,8 +60,13 @@ window.F5_LATEST = {
     t55a_village: { src: 'f5shots/t55a_village.png', w: 960, h: 460 },
     t55_tex:     { src: 'f5shots/t55_tex.png', w: 960, h: 460 },
     t57_toasts:  { src: 'f5shots/t57_toasts.png', w: 960, h: 460 },
+    t59_zoom:    { src: 'f5shots/t59_zoom.png', w: 960, h: 460 },
   },
   builds: [
+    { tag: 'v0.8.43-alpha.001', name: 'Ticket 59 Zoom', items: [
+      ['t59x', 'World', 'The overworld camera pulls back (distance 32 → 42) and heroes grow bigger (scale 1.3 → 1.7) — the island reads as a more open diorama with breathing room around the party; the far plane rises to 60 so nothing is clipped. Pitch 40 / fov 30 / yaw 0 unchanged; battle & instance lenses untouched.', 't59_zoom'],
+      ['t59y', 'World', 'Everything else unchanged: saves and controls work as before; smoke-test PASS with the new lens asserts.', null]
+    ] },
     { tag: 'v0.8.42-alpha.001', name: 'Ticket 57 Toasts', items: [
       ['t57x', 'World', 'The Mark/Achievement + Ledger toast stack moves from top-right to <b>top-left</b> (.banner-stack left:16px, align-items:flex-start) so it never collides with the battle turn-order strip on the right side of the screen; floating in-world toasts stay where they are.', 't57_toasts'],
       ['t57y', 'World', 'Everything else unchanged: battle backdrops, saves, controls work as before; smoke-test PASS with the new toast position asserts.', null]
