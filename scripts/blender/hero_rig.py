@@ -387,11 +387,14 @@ def split(v):
 
 # Frames at FPS 50.  Durations (bible 14.5): idle 1.00 s loop, walk 0.60 s
 # loop, attack 0.48 s, cast 0.56 s, hit 0.30 s.
+# Arm swing per Ticket 58: symmetric ±ARM_SWING around single axis X.
+ARM_SWING = 30.0
 _WALK_A = {
     "thigh_l": [(X, -28)], "shin_l": [(X, 16)], "foot_l": [(X, -8)],
     "thigh_r": [(X, 22)], "shin_r": [(X, 26)], "foot_r": [(X, 14)],
     "upperarm_r": [(X, -22)], "lowerarm_r": [(X, -18)],
     "upperarm_l": [(X, 18)], "lowerarm_l": [(X, -12)],
+    "hand_r": [(X, -ARM_SWING)], "hand_l": [(X, ARM_SWING)],
     "spine": [(X, 5)], "chest": [(Z, 6)], "head": [(X, -2)],
     "root": ([], (0.0, 0.0, -0.015)),
 }
@@ -400,6 +403,7 @@ _WALK_B = {
     "thigh_r": [(X, 4)], "shin_r": [(X, 10)], "foot_r": [(X, 0)],
     "upperarm_r": [(X, -4)], "lowerarm_r": [(X, -14)],
     "upperarm_l": [(X, 4)], "lowerarm_l": [(X, -14)],
+    "hand_r": [(X, ARM_SWING)], "hand_l": [(X, -ARM_SWING)],
     "spine": [(X, 4)], "head": [(X, -1)],
     "root": ([], (0.0, 0.0, 0.020)),
 }
