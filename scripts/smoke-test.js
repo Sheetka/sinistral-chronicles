@@ -7100,7 +7100,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // D210 — the "Open Sea" pass: the open-sea apron, the haze backdrop, the pulled-back
     // world lens (20 -> 26) and the crisp frame (the 3D pass follows the real backing store).
     var SWs6 = sb6r.RPG.Render3D.SceneWorld, Ws6 = sb6r.RPG.Render3D.World3D, Pjs6 = sb6r.RPG.Render3D.Projection;
-    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.distance, 32, "D253: the world lens pulls back 26 -> 32 (was D210's 26)");
+    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.distance, 42, "T59: the world lens pulls back to 42 (Medium; was D253's 32)");
     assert.strictEqual(Pjs6.CAMERAS.worldDiorama.pitchDeg, 40, "D253: the world pitch is the E79 pick (40; was D210's 45)");
     assert.strictEqual(Pjs6.CAMERAS.worldDiorama.yawDeg, 0, "D210: the world yaw stays 0");
     assert.strictEqual(Pjs6.CAMERAS.worldDiorama.fovDeg, 30, "D210: the world fov stays 30");
@@ -7116,7 +7116,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(/^#[0-9a-f]{6}$/.test(SWs6.skyColor(owDesc6)), "D210: the backdrop sky is a palette hex, got " + SWs6.skyColor(owDesc6));
     assert.notStrictEqual(SWs6.skyColor(owDesc6), SWs6.skyColor({ areaType: "instance", cols: 10, rows: 10 }),
       "D210: an instance gets its own dark fog, not the open sea");
-    assert.ok(Ws6.farFor(Pjs6.CAMERAS.worldDiorama) >= 102, "D253: farFor clears the pulled-back 32 u lens + the apron (was >= 96 at D210's 26)");
+    assert.ok(Ws6.farFor(Pjs6.CAMERAS.worldDiorama) >= 112, "T59: farFor clears the 42 u lens + the apron");
     var w3src6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
     assert.ok(w3src6.indexOf("SW.seaBands(desc).forEach") !== -1 && w3src6.indexOf("SW.skyColor(desc)") !== -1 &&
       w3src6.indexOf("Pal.COLORS.slate") === -1,
@@ -7447,7 +7447,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // --- D227 · the pixel-snapped camera target ------------------------------
     var cam8 = Pj8.CAMERAS.worldDiorama;
     var upp8 = Pj8.worldPerPx(cam8);
-    assert.ok(Math.abs(upp8 - 0.0373) < 0.0002, "E69/D227 + D253: one logical STAGE px is ~0.0373 u at the target plane (2 * 32 * tan15 / 460), got " + upp8);
+    assert.ok(Math.abs(upp8 - 0.04892985253090067) < 0.0002, "E69/D227 + D253: one logical STAGE px is ~0.0489 u at the target plane (2 * 42 * tan15 / 460), got " + upp8);
     assert.ok(Pj8.worldPerPx(cam8, Pj8.BUFFER) > upp8, "E69/D227: the half-res BUFFER doubles the world size of a pixel");
     var bs8 = Pj8.basis(cam8);
     function dot8(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
@@ -8689,12 +8689,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "src/render3d/sceneWorld.js", "src/render3d/world3d.js", "src/data/worldMaps.js"].forEach(function (f) { loadScript(sb20, f); });
     var P20 = sb20.RPG.Render3D.Projection, W20 = sb20.RPG.Render3D.World3D;
     var wd20 = P20.CAMERAS.worldDiorama;
-    assert.ok(wd20.pitchDeg === 40 && wd20.distance === 32 && wd20.fovDeg === 30 && wd20.yawDeg === 0,
+    assert.ok(wd20.pitchDeg === 40 && wd20.distance === 42 && wd20.fovDeg === 30 && wd20.yawDeg === 0,
       "G20/D253: the shipped worldDiorama is the pick — pitch 40 · distance 32 · fov 30 · yaw 0 (the E79 lens pass wired it)");
     assert.strictEqual(W20.PITCH_DEG, 40, "G20/D253: world3d PITCH_DEG is 40 (the E79 lens pass)");
     var t20 = W20.lens(45, { distance: 26 }), p20 = W20.lens();
-    assert.ok(p20.pitchDeg === 40 && p20.distance === 32 && p20.fovDeg === 30 && p20.yawDeg === 0,
-      "G20: World3D.lens() must give the D253 pick lens (40 · 32 · 30 · yaw 0)");
+    assert.ok(p20.pitchDeg === 40 && p20.distance === 42 && p20.fovDeg === 30 && p20.yawDeg === 0,
+      "G20: World3D.lens() must give the D253 pick lens (40 · 42 · 30 · yaw 0)");
     assert.ok(t20.pitchDeg === 45 && t20.distance === 26,
       "G20: the sheet's TODAY lens is still reachable as lens(45, { distance: 26 }) for the A/B");
     assert.ok(P20.cameraPosition(p20)[1] > P20.cameraPosition(t20)[1] + 1.5,
@@ -9263,7 +9263,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var P24 = sb24.RPG.Render3D.Projection, W24 = sb24.RPG.Render3D.World3D, SW24 = sb24.RPG.Render3D.SceneWorld;
     var MAP24 = sb24.RPG.Data.OVERWORLD_MAP;
     var wd24 = P24.CAMERAS.worldDiorama;
-    assert.ok(wd24.pitchDeg === 40 && wd24.distance === 32 && wd24.fovDeg === 30 && wd24.yawDeg === 0,
+    assert.ok(wd24.pitchDeg === 40 && wd24.distance === 42 && wd24.fovDeg === 30 && wd24.yawDeg === 0,
       "G24/D253: worldDiorama = pitch 40 · distance 32 · fov 30 · yaw 0");
     assert.strictEqual(W24.PITCH_DEG, 40, "G24/D253: World3D.PITCH_DEG is 40");
     assert.strictEqual(W24.AHEAD, 1.5, "G24/D253: AHEAD is 1.5 u north of the leader");

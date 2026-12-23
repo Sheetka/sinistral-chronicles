@@ -39,7 +39,7 @@
   // the 1 px ink outline instead). BUFFER stays for the shipped 2D stage size.
   var STAGE = Object.freeze({ width: 960, height: 460 });
   var NEAR = 0.5;
-  var FAR = 40;
+  var FAR = 60;
 
   // The two ORTHO presets are the shipped lock (D121 / D136-D137). The two
   // DIORAMA presets are the E35-L1 pass 2 proposal (D141 / D144, pending
@@ -93,7 +93,7 @@
     battle: Object.freeze({ yawDeg: 0, pitchDeg: 22, viewHeight: 8.8, target: Object.freeze([0, 0.8, 0]), distance: 14 }),
     world: Object.freeze({ yawDeg: 0, pitchDeg: 55, viewHeight: 10.65, target: Object.freeze([0, 0, 0]), distance: 14 }),
     battleDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 20, fovDeg: 40, distance: 12.5, target: Object.freeze([0, 0.5, 1.5]) }),
-    worldDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 40, fovDeg: 30, distance: 32, target: Object.freeze([0, 0.4, 0]) })
+    worldDiorama: Object.freeze({ yawDeg: 0, pitchDeg: 40, fovDeg: 30, distance: 42, target: Object.freeze([0, 0.4, 0]) })
   });
 
   // Is this preset a perspective lens? (a `fovDeg` field makes it one)
@@ -108,7 +108,7 @@
     return (b.height * 0.5) / Math.tan(rad(cam.fovDeg) * 0.5);
   }
 
-  var WORLD_HERO_SCALE = 1.3;
+  var WORLD_HERO_SCALE = 1.7;
 
   function rad(deg) { return (deg || 0) * Math.PI / 180; }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
