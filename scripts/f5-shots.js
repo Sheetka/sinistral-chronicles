@@ -90,7 +90,10 @@ var STATES = [
   // Ticket 33 code half (v0.8.39-alpha.001 "Painted Grounds"): the painted
   // battle backdrop + the tex_battle_earth-tiled arena slab (battle vs goblin_raider)
   ["t33_battle", 1400, 900, 9000],
-  ["t55a_village", 960, 460, 4500]
+  ["t55a_village", 960, 460, 4500],
+  // Ticket 55 (v0.8.41-alpha.001 "Ticket 55 Surfaces"): the 4 deterministic procedural
+  // 512x512 surface textures — overworld at Elcid village showing grass/moss + plaza
+  ["t55_tex", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.

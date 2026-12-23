@@ -4238,6 +4238,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TS.isPacked("hero_kael"), false, "a hero picture is never packed — the plain Image path loads it");
     assert.strictEqual(Object.keys(TS.packedNames()).length, chk5.count,
       "the runtime pack set (SpriteAssets) must equal the embedded files on disk");
+    assert.strictEqual(TS.isPacked("tex_grass_moss"), true, "grass_moss surface texture packed");
+    assert.strictEqual(TS.isPacked("tex_forest_leaflet"), true, "forest_leaflet surface texture packed");
+    assert.strictEqual(TS.isPacked("tex_plaza_slab"), true, "plaza_slab surface texture packed");
+    assert.strictEqual(TS.isPacked("tex_quay_wetstone"), true, "quay_wetstone surface texture packed");
     assert.strictEqual(TS.url("battle_meadow"), "assets/textures/battle_meadow.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
       "the injected script carries the same ?v= cache-buster as index.html");
 

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 40,
+    patch: 41,
     stage: "alpha",
     build: "001",
-    codename: "Ticket 55-A Ground",
-    tag: "v0.8.40-alpha.001",
-    label: "v0.8.40-alpha.001 (Alpha)"
+    codename: "Ticket 55 Surfaces",
+    tag: "v0.8.41-alpha.001",
+    label: "v0.8.41-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
