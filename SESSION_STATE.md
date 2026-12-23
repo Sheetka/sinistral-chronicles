@@ -1,10 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
-## 2026-12-23 — Dev 2 (dev2-media): merge + Ticket 31b wall coping shipped (`09f3cd6`)
-- **`git merge main` clean fast-forward** `2404e2c` → `b914a4d` (main's v0.8.39 "Painted Grounds" + textures + 3D_BIBLE etc.).
+## 2026-12-23 — Dev 2 (dev2-media): merge with main, Ticket 55 surfaces, T31b F5 shot
+- **`git merge main` clean** (brought Ticket 55's `scripts/gen-surface-textures.js` + surface embeds into dev2-media).
+- **Ticket 55 surfaces ✅** — ran `node scripts/gen-surface-textures.js`, embedded via `embed-textures.js`; smoke PASS (the `ENOENT assets/surfaces/tex_forest_leaflet.png` block is fixed by the 4 generated PNGs).
 - **Ticket 31b remainder ✅ (`09f3cd6`)** — `scripts/blender/bld_coping.py` → Blender 5.3.1 → `assets/models/bld_coping.glb` → `convert-3d-model.js` → `assets/models/bld_coping.js` (24 tris, tint slot `wall` → stoneDark). `sceneWorld.js` adds a `wallcap` prop on every `#` wall / `dungeonWall` tile top (y = tile height, `meshScale 1`, `rotY 0`), woods theme gets the new `mossDark` tint variant (`world3d.js` `PROP_TINT_VARIANTS.mossDark = { wall: "mossDark" }`); the renderer auto-mounts via ModelRegistry. `node --check` PASS on both edited JS files.
-- **Blocked (pre-existing):** `node scripts/smoke-test.js` FAILs early — `ENOENT assets/surfaces/tex_forest_leaflet.png` (the whole `assets/surfaces/` folder is absent on dev2-media; Ticket 55-A surface PNGs live only as embedded `assets/textures/*.js`). Needs a decision: generate/copy surface PNGs or relax the smoke check.
-- **Not yet done:** T31b F5 shot (`t31b_coping` key + capture + f5-latest block); T32 / T54-mesh / T37-SliceB rows untouched.
+- **T31b F5 shot ✅** — `t31b_coping` state added to `scripts/f5-shots.js`, PNG captured (`docs/f5shots/t31b_coping.png`), registered in `docs/f5-latest.js` (new `Wall Coping` build block, code `T31b`) and `node scripts/f5-shots.js --audit` PASS (64 builds).
+- **SFX backlog (in progress, background)** — `sound-worker.js` converter fixed (wavDuration trim/fade at the real end; loudnorm + `volume=-2dB` for every SFX) and the 52 bad SFX + 53 raw WAVs archived to `out/archive-bad-sfx`; all 85 SOUND-01 jobs reset to `queued` with fresh seeds (parry_ring at 0.30 s); `node sound-worker.js --ticket SOUND-01` running in background (Log: `media-autopilot/sound-run.log`). QA sweep + copy into `assets/sfx/` + SOUND-ELCID-CAT run still pending.
 
 ## 2026-12-22 — Dev 2 lane merged into `main` (`origin/dev2-media` → `59efd28` nightrun HEAD)
 - **Ticket 31b part 1 ✅ (dev2 `795d68e`)** — 9 gothic Elcid building models (`bld_scalehouse` 332 · `bld_chapel` 530 · `bld_foundry` 456 · `bld_apothecary` 320 · `bld_watermill` 296 · `bld_watchpost` 336 · `bld_gatehouse` 336 · `bld_woods_gate` 236 · `bld_watchtower` 238 tris) via shared `scripts/blender/bld_kit.py` + Blender 5.3.1 → `convert-3d-model.js` → `assets/models/bld_*.js`; restored the `if (b.model) { building.model = b.model; … }` sceneWorld wiring dropped in merge `f9694ec`. Smoke PASS. **Still open for 31b:** `#` wall coping / cap trim + the `elcid_gothic_buildings` F5 shot.
