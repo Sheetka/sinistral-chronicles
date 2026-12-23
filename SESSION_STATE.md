@@ -1,5 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-23 — Dev 2 (dev2-media): Ticket 58 hero walk rebuild shipped (`23a7eb7`)
+
+- **Ticket 58 [3d-blender] ✅** — `scripts/blender/hero_rig.py` walk clip rebuilt: new `ARM_SWING = 30.0` constant + symmetric ±30° single-axis (`X`) `hand_r`/`hand_l` swing added to `_WALK_A`/`_WALK_B` (and mirrored halves); LINEAR tangents confirmed (`set_smooth` → all 8 clips export LINEAR, walk 16 channels / 5 keys / 0.00..0.60 s); same-hemisphere quaternions confirmed (`apply_pose` shortest-path flip); frame 0 == last frame confirmed (walk keys 0 & 30 both `_WALK_A`). Rebuilt via Blender 5.3.1 headless → `assets/models/hero_rig.glb` (91424 bytes, 812 tris, 17 joints, 8 clips) → `node scripts/convert-3d-model.js` → `assets/models/hero_rig.js` (123525 bytes). `--check` PASS (all 25 models up to date). Commit `23a7eb7` on `dev2-media` (`hero_rig.py` + `.glb` + `.js`). QUEUE row 5 → ✅. **Dev 1's ⛔ row 6 (walk-code clean-up in `units.js`, remove/simplify `WALK_WARM_START`, smoke allowlist gains `LINEAR`, version bump + F5 `t58_walk`) is now UNBLOCKED.**
+- **Next ▶ in Dev Queue 2:** Ticket 54 remaining mesh half — dedicated low-poly `npc_*.js` silhouette meshes (`scripts/blender/npc_*.py` → `convert-3d-model.js`) for the 5 distinct NPC bodies (villager/hooded/robed/apron/choir); then Ticket 32 (low-poly town props) → Ticket 37 Slice B (Woods/Peak perimeter silhouettes). SOUND-01 audio QA sweep + copy into `assets/sfx/` still pending (one pipeline at a time).
+
+
 ## 2026-12-23 — Dev 2 (dev2-media): merge with main, Ticket 55 surfaces, T31b F5 shot
 - **`git merge main` clean** (brought Ticket 55's `scripts/gen-surface-textures.js` + surface embeds into dev2-media).
 - **Ticket 55 surfaces ✅** — ran `node scripts/gen-surface-textures.js`, embedded via `embed-textures.js`; smoke PASS (the `ENOENT assets/surfaces/tex_forest_leaflet.png` block is fixed by the 4 generated PNGs).
