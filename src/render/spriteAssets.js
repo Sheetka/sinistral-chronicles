@@ -56,7 +56,11 @@ var SURFACES = {
   cobble_elcid: "assets/surfaces/tex_cobble_elcid.png",
   cliff_stone: "assets/surfaces/tex_cliff_stone.png",
   dungeon_flagstone: "assets/surfaces/tex_dungeon_flagstone.png",
-  battle_earth: "assets/surfaces/tex_battle_earth.png"
+  battle_earth: "assets/surfaces/tex_battle_earth.png",
+  grass_moss: "assets/surfaces/tex_grass_moss.png",
+  forest_leaflet: "assets/surfaces/tex_forest_leaflet.png",
+  quay_wetstone: "assets/surfaces/tex_quay_wetstone.png",
+  plaza_slab: "assets/surfaces/tex_plaza_slab.png"
 };
 
   function has(list, value) { return list.indexOf(value) !== -1; }
