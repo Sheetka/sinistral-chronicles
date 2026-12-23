@@ -411,6 +411,25 @@
         labels.push({ text: prt.label || "", x: gx, z: gz, top: gy + 1.99, kind: "rift", glyph: "" });
       }
     });
+    // --- wall coping (Ticket 31b): every # wall / dungeonWall column gets a
+    // chamfered stone cap (bld_coping model) so walls read as built masonry.
+    // Overworld walls use stoneDark; woods/dungeon walls use mossDark.
+    tiles.forEach(function (t) {
+      if (t.kind === "wall" || t.kind === "dungeonWall") {
+        var isWoods = (t.theme === "woods" || t.glyph === "w");
+        var tintVar = isWoods ? "mossDark" : undefined;
+        props.push({
+          kind: "wallcap",
+          tx: t.tx, ty: t.ty,
+          x: t.x, z: t.z,
+          y: t.height,                // sits atop the wall tile (STEP.WALL / STEP.DUNGEON_WALL)
+          model: "bld_coping",
+          meshScale: 1,
+          rotY: 0,
+          tintVariant: tintVar
+        });
+      }
+    });
     // --- the overworld's props (E35-L4 layer B): the woodland canopy on `w`
     // and the highland boulders on `s` carry a Blender mesh (D140:
     // assets/models/<model>.js, loaded by world3d.js through ModelRegistry),
