@@ -462,13 +462,13 @@ if (RDProj) {
   ok(!!cb && !!cw && cb.yawDeg === 0 && cw.yawDeg === 0, "projection: both locked cameras must have yaw 0 (D121)");
   ok(cw.pitchDeg === 55, "projection: the world camera must sit at the 55 deg down-tilt (D136), got " + (cw && cw.pitchDeg));
   ok(Math.abs(cw.viewHeight - 10.65) < 1e-9, "projection: the world viewHeight must be 10.65 u (the real game zoom, D136), got " + (cw && cw.viewHeight));
-  ok(RDProj.WORLD_HERO_SCALE === 1.3, "projection: WORLD_HERO_SCALE must be 1.3 (D136), got " + RDProj.WORLD_HERO_SCALE);
+  ok(RDProj.WORLD_HERO_SCALE === 1.7, "projection: WORLD_HERO_SCALE must be 1.7 (D136), got " + RDProj.WORLD_HERO_SCALE);
   // D136: the numbers the style-sheet band prints — 1 tile ~21.6 buffer px wide,
-  // the world hero (1.55 u x 1.3) ~25 buffer px tall, ~13 tile rows in view
+  // the world hero (1.55 u x 1.3) ~32 buffer px tall, ~13 tile rows in view
   var wTile = Math.abs(RDProj.project([0.5, 0, 0], cw).x - RDProj.project([0, 0, 0], cw).x) * 2;
   ok(Math.abs(wTile - 21.6) < 0.1, "projection: a 1-unit world tile must be ~21.6 buffer px wide, got " + wTile.toFixed(2));
   var wHero = RDProj.project([0, 0, 0], cw).y - RDProj.project([0, 1.55 * RDProj.WORLD_HERO_SCALE, 0], cw).y;
-  ok(wHero > 24 && wHero < 26, "projection: the world hero must read ~25 buffer px tall (D136), got " + wHero.toFixed(2));
+  ok(wHero > 30 && wHero < 35, "projection: the world hero must read ~32 buffer px tall (D136), got " + wHero.toFixed(2));
   var wVisRows = cw.viewHeight / Math.sin(cw.pitchDeg * Math.PI / 180);
   ok(wVisRows > 12 && wVisRows < 14, "projection: the world view must show ~13 tile rows, got " + wVisRows.toFixed(1));
   ["battle", "world"].forEach(function (name) {
@@ -910,8 +910,8 @@ if (RDSW && RDW) {
   ok(RDW.PITCH_DEG === 40, "world3d: D253 pins the world pitch at 40 (was D158's 45), got " + RDW.PITCH_DEG);
   ok(RDProj.CAMERAS.worldDiorama.pitchDeg === 40, "projection: D253 pulls worldDiorama to pitch 40 (was 45), got " + RDProj.CAMERAS.worldDiorama.pitchDeg);
   var wl = RDW.lens();
-  ok(wl.pitchDeg === 40 && wl.yawDeg === 0 && wl.fovDeg === 30 && wl.distance === 32,
-    "world3d/D253: lens() must clone the locked worldDiorama (40 / 0 / 30 / 32), got " + JSON.stringify(wl));
+  ok(wl.pitchDeg === 40 && wl.yawDeg === 0 && wl.fovDeg === 30 && wl.distance === 42,
+    "world3d/D253: lens() must clone the locked worldDiorama (40 / 0 / 30 / 42), got " + JSON.stringify(wl));
   ok(RDW.farFor && RDW.farFor(RDProj.CAMERAS.worldDiorama) >= 102,
     "world3d/D253: farFor clears the 32 u lens + the sea apron, got " + (RDW.farFor ? RDW.farFor(RDProj.CAMERAS.worldDiorama) : "n/a"));
   ok(RDW.lens(52).pitchDeg === 52 && RDW.lens(45, { yawDeg: 30 }).yawDeg === 30 && RDW.lens(45, { distance: 44 }).distance === 44,
@@ -1158,20 +1158,20 @@ ok(e79pg.indexOf("fetch(") === -1 && e79pg.indexOf("TextureLoader") === -1,
   "softClampTarget", "waterShare"].forEach(function (t) {
   ok(e79pg.indexOf(t) >= 0, "e79 page: must name " + t);
 });
-ok(e79pg.indexOf("{ pitch: 45, distance: 26, fov: 30 }") >= 0 && e79pg.indexOf("{ pitch: 40, distance: 32, fov: 30 }") >= 0,
-  "e79 page: the TODAY / PICK lens numbers must be the shipped 45/26/30 and the D253 pick 40/32/30");
+ok(e79pg.indexOf("{ pitch: 45, distance: 26, fov: 30 }") >= 0 && e79pg.indexOf("{ pitch: 40, distance: 42, fov: 30 }") >= 0,
+  "e79 page: the TODAY / PICK lens numbers must be the shipped 45/42/30 and the D253 pick 40/32/30");
 ok(e79pg.indexOf("[30, 42, 50]") >= 0, "e79 page: the fov row must be 30 / 42 / 50");
 ok(e79pg.indexOf("SHORE_REACH = 6") >= 0 && e79pg.indexOf("SHORE_GIVE = 0.35") >= 0,
   "e79 page: the soft ocean-edge clamp must be 6 tiles of reach + 35 % give");
 if (RDProj) {
   var wd79 = RDProj.CAMERAS.worldDiorama;
   // the sheet is the sign-off record: its TODAY column is the OLD lens (45 / 26 / 30),
-  // and the shipped worldDiorama is now the D253 pick it recommended (40 / 32 / 30)
+  // and the shipped worldDiorama is now the D253 pick it recommended (40 / 42 / 30)
   ok(e79pg.indexOf("var TODAY = { pitch: 45, distance: 26, fov: 30 }") >= 0,
     "e79 page: the sheet's TODAY column stays the old lens (45 / 26 / 30) as the record");
-  ok(wd79.pitchDeg === 40 && wd79.distance === 32 && wd79.fovDeg === 30 && wd79.yawDeg === 0,
-    "e79 page: the shipped worldDiorama is the D253 pick (40 / 32 / 30 / yaw 0) — the E79 lens wiring");
-  ok(RDProj.WORLD_HERO_SCALE === 1.3, "e79 page: the world hero scale is still 1.3 (D136)");
+  ok(wd79.pitchDeg === 40 && wd79.distance === 42 && wd79.fovDeg === 30 && wd79.yawDeg === 0,
+    "e79 page: the shipped worldDiorama is the D253 pick (40 / 42 / 30 / yaw 0) — the E79 lens wiring");
+  ok(RDProj.WORLD_HERO_SCALE === 1.7, "e79 page: the world hero scale is still 1.7 (D136)");
 }
 var e79Inline = e79pg.match(/<script>([\s\S]*?)<\/script>/);
 ok(!!e79Inline, "e79 page: inline script not found");
@@ -1282,12 +1282,12 @@ ok(e72pg.indexOf("RIDGE = { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.
   "e72 page: the ridge band constants must be the sheet's own (depth 2 · rimRow 3 · near 0.40 · far 0.68 · 8 pines)");
 ok(e72pg.indexOf("SIGNPOSTS = [[18, 13], [17, 25]]") >= 0,
   "e72 page: the signposts must stand on the two forks (18, 13) and (17, 25)");
-ok(e72pg.indexOf("SHIPPED = { pitch: 40, distance: 32, fov: 30 }") >= 0 &&
+ok(e72pg.indexOf("SHIPPED = { pitch: 40, distance: 42, fov: 30 }") >= 0 &&
   e72pg.indexOf("W3.softClampTarget(focusTarget(desc, tile[0], tile[1], W3.AHEAD), preset, desc)") >= 0,
-  "e72 page: every frame uses the shipped D253 lens (40 / 32 / 30) + AHEAD + the soft clamp");
-ok(RDProj && RDProj.CAMERAS.worldDiorama.distance === 32 && RDProj.CAMERAS.worldDiorama.fovDeg === 30 &&
+  "e72 page: every frame uses the shipped D253 lens (40 / 42 / 30) + AHEAD + the soft clamp");
+ok(RDProj && RDProj.CAMERAS.worldDiorama.distance === 42 && RDProj.CAMERAS.worldDiorama.fovDeg === 30 &&
   RDProj.CAMERAS.worldDiorama.pitchDeg === 40,
-  "e72 page: the shipped worldDiorama is still the D253 lens the sheet renders (40 / 32 / 30)");
+  "e72 page: the shipped worldDiorama is still the D253 lens the sheet renders (40 / 42 / 30)");
 // the batch-2 spec sits in the Asset Bible §14.15, with the same numbers
 var abb72 = fs.readFileSync(path.join(ROOT, "docs", "3D_BIBLE.md"), "utf8");
 ok(abb72.indexOf("14.15 Diegetic Motion — batch 2") >= 0, "e72 page: docs/ASSET_BIBLE.md must carry §14.15 (the batch-2 spec)");
