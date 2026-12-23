@@ -451,7 +451,7 @@
       }
     }
     geo.setAttribute("color", new T.BufferAttribute(col, 3));
-    var earthTex = Mat.surfaceTexture("tex_battle_earth");
+    var earthTex = Mat.surfaceTexture("tex_grass_moss");
     var top = new T.Mesh(geo, Mat.makeToonMaterial({ color: Pal.COLORS.moss, vertexColors: true, map: earthTex, repeatU: 8, repeatV: 6 }));
     top.position.y = SLAB.top;
     top.receiveShadow = true;

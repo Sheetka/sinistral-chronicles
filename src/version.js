@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 45,
+    patch: 46,
     stage: "alpha",
     build: "001",
-    codename: "Party Follower",
-    tag: "v0.8.45-alpha.001",
-    label: "v0.8.45-alpha.001 (Alpha)"
+    codename: "Walk Smooth",
+    tag: "v0.8.46-alpha.001",
+    label: "v0.8.46-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

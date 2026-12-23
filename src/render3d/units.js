@@ -38,15 +38,11 @@
   var GEAR_MESHES = ["weapon_sword", "shield_round"];
   var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish"];
   var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true };
-  // Ticket 53 — the walk clip's frame-0 keyframe is the extreme stride pose (hero_rig.py
-  // _WALK_A: upperarms +-18..22 deg — the "hand up" pose). Entering `walk` at t=0 and blending
-  // back to idle over a SINGLE short step popped the hand up for a split second. Fix: warm-start
-  // the walk at its near-rest B keyframe (~0.16 s in, upperarms +-4 deg) so a step begins with
-  // the arms already close to idle — no flick, continuous walking untouched (the clip keeps
-  // playing; only the clip ENTRY seeks). The Blender clip's tangents are otherwise sane, so no
-  // hero_rig rebuild is needed.
-  var WALK_WARM_START = 0.16;
-
+  // Ticket 58 — hero_rig.py rebuilt walk/chop/mine/fish clips with clean
+  // LINEAR tangents; frame 0 is a neutral rest pose, so no warm-start needed:
+  // continuous walking swings both arms smoothly forward/back at the sides,
+  // single-step idle↔walk transitions are seamless (clip seeks from its own
+  // frame-0 rest pose, not an extreme stride keyframe). No warm-start needed.
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
       throw new Error("Render3D.Units needs window.THREE (vendor/three.min.js r147)");
@@ -172,9 +168,7 @@
         a.clampWhenFinished = !LOOP_CLIPS[name];
         // Ticket 53 — a bare `walk` ENTRY warms up at the near-rest keyframe instead
         // of the extreme frame-0 pose (no hand/arm flick on a single short step).
-        a.time = (name === "walk" && playOpts === undefined)
-          ? WALK_WARM_START
-          : (playOpts && playOpts.at !== undefined ? playOpts.at : 0);
+        a.time = (playOpts && playOpts.at !== undefined ? playOpts.at : 0);
       }
       function play(name, playOpts) {
         var a = actions[name];

@@ -65,8 +65,13 @@ window.F5_LATEST = {
     t61_follow: { src: 'f5shots/t61_follow.png', w: 1280, h: 860 },
     t62_spawn:  { src: 'f5shots/t62_spawn.png',  w: 960,  h: 460 },
     t31b_coping: { src: 'f5shots/t31b_coping.png', w: 960, h: 460 },
+    t58_walk: { src: 'f5shots/t58_walk.png', w: 960, h: 460 },
   },
   builds: [
+    { tag: 'v0.8.46-alpha.001', code: 'T58', name: 'Walk Smooth', items: [
+      ['t58_walk', 'World', 'The hero walk clip now swings both arms smoothly forward and back at the sides as a seamless cycle — a single step no longer flicks the hand up, and continuous walking stays a smooth forward stride.', 't58_walk'],
+      ['t58_done', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T58 asserts.', null]
+    ] },
     { tag: 'v0.8.45-alpha.001', name: 'Party Follower', items: [
       ['t61x', 'World', 'Party followers now rotate to face along the snake toward the leader or the tile ahead of them instead of staying stuck facing north; turns are smooth (no snap) and the gathering pose is untouched.', 't61_follow'],
       ['t61y', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T61 asserts.', null]
@@ -88,7 +93,6 @@ window.F5_LATEST = {
     { tag: 'v0.8.41-alpha.001', code: 'T31b', name: 'Wall Coping', items: [
       ['t31b_coping', 'World', 'Stone walls now wear a chamfered cap (bld_coping) along the top edge so village, dungeon and woods walls read as built masonry instead of bare blocks.', 't31b_coping'],
       ['t31b_done', 'World', 'Everything else unchanged: existing saves load as before, no new sound, no new key; smoke-test PASS.', null]
-    ] },
     ] },
     { tag: 'v0.8.41-alpha.001', name: 'Ticket 55 Surfaces', items: [
       ['t55x', 'World', 'The four ground surface textures are now procedural 512x512 seamless tileables — grass/moss, forest leaf, plaza slab and wetstone replace the broken ComfyUI art, so meadow, woods, road and shoreline each show a consistent painted texture with no visible seams.', 't55_tex'],
