@@ -55,9 +55,16 @@ window.F5_LATEST = {
     t14b_elcid: { src: 'f5shots/t14b_elcid.png', w: 960, h: 460 },
     t42_island: { src: 'f5shots/t42_island.png', w: 960, h: 460 },
     t52_island: { src: 'f5shots/t52_island.png', w: 960, h: 460 },
-    t43_revert: { src: 'f5shots/t43_revert.png', w: 1400, h: 900 }
+    t43_revert: { src: 'f5shots/t43_revert.png', w: 1400, h: 900 },
+    t33_battle: { src: 'f5shots/t33_battle.png', w: 1400, h: 900 }
   },
   builds: [
+    { tag: 'v0.8.39-alpha.001', name: 'Painted Grounds', items: [
+      ['t33a', 'Battle', 'The three pixel-art battle backdrops (meadow, cavern, shrine) are replaced with <b>painted dark-fantasy plates</b> in the locked ink-heavy diorama style — the far wall of every arena now reads as a painted scene instead of a flat pixel band.', 't33_battle'],
+      ['t33b', 'Battle', 'The battle arena floor now carries a subtle <b>weathered-earth surface</b> (a seamless 512-pixel painted tile, repeated 8 x 6) laid over the moss checker, so the diorama floor reads like trampled painted ground instead of flat colour.', null],
+      ['t33c', 'World', 'The 4 seamless surface textures (Elcid cobblestone, cliff stone, dungeon flagstone, battle earth) are embedded and shipped over file:// — the Elcid streets, cliffs and dungeon walls pick up their maps on the next ground-sweep ticket.', null],
+      ['t33d', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before, smoke-test PASS.', null]
+    ] },
     { tag: 'v0.8.38-alpha.001', name: 'Faces of Elcid', items: [
       ['t54a', 'World', 'The townsfolk of Elcid Village — <b>Sera of the Scales</b>, the Innkeeper, Selina, Virgil, Sister Cassia, Master Tubal, Paracels and the Scout — are now <b>3D rigs</b> in their own palette and role look (Sera\'s circlet, Virgil\'s hood, the smith\'s long hair) instead of flat 2D cutouts: they stand on their tiles, face you, and breathe through the idle clip. The 2D painted busts still open in dialogue.', null],
       ['t54b', 'World', 'The world NPC meshes reuse the shared hero rig with per-NPC tint + identity (the dedicated npc_*.js silhouette meshes are the queued Blender follow-up); SAVE_SCHEMA stays 4, no new script tag / sound; smoke-test PASS with the new T54 asserts.', null]

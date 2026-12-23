@@ -87,6 +87,13 @@
     Object.keys(bd).forEach(function (theme) { out[bd[theme]] = true; });
     // E35-L4: the world pass's pictures — the 3 gates (2 frames) + the 6 props
     (typeof SA.worldTextures === "function" ? SA.worldTextures() : []).forEach(function (e) { out[e.name] = true; });
+    // Ticket 33 Batch 2: the 4 seamless tileable surface textures (512x512)
+    var surf = SA.SURFACES || {};
+    Object.keys(surf).forEach(function (k) {
+      // name = file stem without .png
+      var nm = surf[k].split("/").pop().replace(/\.png$/i, "");
+      out[nm] = true;
+    });
     return out;
   }
 

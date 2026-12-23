@@ -86,7 +86,10 @@ var STATES = [
   // procedural 3D placeholders again (the battle vs a goblin_raider -> skeletal_revenant)
   ["t43_revert", 1400, 900, 9000],
   ["t44_gather", 1400, 900, 4500],
-  ["t54_npcs", 960, 460, 4500]
+  ["t54_npcs", 960, 460, 4500],
+  // Ticket 33 code half (v0.8.39-alpha.001 "Painted Grounds"): the painted
+  // battle backdrop + the tex_battle_earth-tiled arena slab (battle vs goblin_raider)
+  ["t33_battle", 1400, 900, 9000]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -108,7 +111,7 @@ var DRIVER = [
   "  function go(s) {",
   "    var app = RPG.app, u = app.ui;",
   "    try {",
-  "      if (s === \"battle\" || s === \"t15_t17_battle\") app.startEncounter(\"goblin_raider\");",
+  "      if (s === \"battle\" || s === \"t15_t17_battle\" || s === \"t33_battle\") app.startEncounter(\"goblin_raider\");",
   "      else if (s === \"party\") u.openPartyModal();",
   "      else if (s === \"monsters\") u.openMonstersModal();",
   "      else if (s === \"bag\") u.openBagModal();",

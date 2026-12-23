@@ -52,6 +52,13 @@
   // Round 6 battle backdrops: 576x294 opaque plates, one per diorama theme.
   var BACKDROPS = { meadow: "battle_meadow", cavern: "battle_cavern", shrine: "battle_shrine" };
 
+var SURFACES = {
+  cobble_elcid: "assets/surfaces/tex_cobble_elcid.png",
+  cliff_stone: "assets/surfaces/tex_cliff_stone.png",
+  dungeon_flagstone: "assets/surfaces/tex_dungeon_flagstone.png",
+  battle_earth: "assets/surfaces/tex_battle_earth.png"
+};
+
   function has(list, value) { return list.indexOf(value) !== -1; }
 
   function heroId(spriteKey) {
@@ -84,6 +91,11 @@
   }
 
   // --- asset pass 2 URL helpers ---------------------------------------------
+  // Surface texture helper: assets/textures/<name>.js (embedded base64 pack).
+  function surfaceUrl(name) {
+    return BASE + "textures/" + name + ".js";
+  }
+
   function propUrl(name) {
     return has(PROP_FILES, name) ? BASE + "props/" + name + ".png" : null;
   }
@@ -200,6 +212,7 @@
     GEAR_ICONS: GEAR_ICONS.slice(),
     ITEM_ICONS: ITEM_ICONS.slice(),
     BACKDROPS: BACKDROPS,
+    SURFACES: SURFACES,
     heroBustUrl: heroBustUrl,
     monsterUrl: monsterUrl,
     gateUrl: gateUrl,

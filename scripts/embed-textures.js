@@ -52,6 +52,11 @@ function manifest() {
   (typeof SA.worldTextures === "function" ? SA.worldTextures() : []).forEach(function (e) {
     list.push({ name: e.name, png: e.png });
   });
+  // Ticket 33 Batch 2: the 4 seamless tileable surface textures (512x512),
+  // same D156 embedded route — name = file stem, png = assets/surfaces/<stem>.png
+  Object.keys(SA.SURFACES || {}).sort().forEach(function (k) {
+    list.push({ name: path.basename(SA.SURFACES[k], ".png"), png: SA.SURFACES[k] });
+  });
   return list;
 }
 

@@ -197,6 +197,17 @@
       vertexColors: !!o.vertexColors,
       side: o.doubleSided ? T.DoubleSide : T.FrontSide
     });
+    // an optional embedded surface map (Ticket 33 tileable tex_*), blended
+    // subtly over the toon base so 6-step shading, shadows and fog still work
+    if (o.map) {
+      mat.map = o.map;
+      mat.map.wrapS = T.RepeatWrapping;
+      mat.map.wrapT = T.RepeatWrapping;
+      mat.map.repeat.set(o.repeatU || 1, o.repeatV || 1);
+      mat.map.magFilter = T.NearestFilter;
+      mat.map.minFilter = T.NearestFilter;
+      mat.map.needsUpdate = true;
+    }
     // E69 D224: inject the dot(normal, up) step read into the fragment shader
     // so top faces read lighter while side faces keep the stepped tone.
     if (useStepRead) {
@@ -722,6 +733,24 @@
     };
   }
 
+  // Ticket 33: a shared helper — build a THREE.Texture from an embedded
+  // surface tex_* entry (assets/textures/<name>.js registered in TextureStore).
+  // Returns null when the entry has not been injected yet — callers keep the
+  // plain toon material, so the surface is a pure visual upgrade (D156 route).
+  function surfaceTexture(name) {
+    var TS = RPG.Render3D && RPG.Render3D.TextureStore;
+    if (!TS || !TS.has(name)) return null;
+    var img = new Image();
+    img.src = TS.dataUrl(name);
+    var tex = new T.Texture(img);
+    tex.wrapS = T.RepeatWrapping;
+    tex.wrapT = T.RepeatWrapping;
+    tex.magFilter = T.NearestFilter;
+    tex.minFilter = T.NearestFilter;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   RPG.Render3D.Materials = {
     LIGHT_DIR: LIGHT_DIR,
     RIM_DIR: RIM_DIR,
@@ -737,6 +766,7 @@
     makeFogUniforms: makeFogUniforms,
     applyFog: applyFog,
     makeWaterMaterial: makeWaterMaterial,
+    surfaceTexture: surfaceTexture,
     fogWater: fogWater,
     FOG_BITS: FOG_BITS,
     GRADE_SHADOW: GRADE_SHADOW,
