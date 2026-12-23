@@ -4242,6 +4242,22 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TS.isPacked("tex_forest_leaflet"), true, "forest_leaflet surface texture packed");
     assert.strictEqual(TS.isPacked("tex_plaza_slab"), true, "plaza_slab surface texture packed");
     assert.strictEqual(TS.isPacked("tex_quay_wetstone"), true, "quay_wetstone surface texture packed");
+
+    // T63 (v0.8.44-alpha.001): merged ground groups tiles by surface kind (not
+    // colour hex) so every mesh gets the right tileable map, repeats the map by
+    // the group span, keeps the tile colour hex, and the async data-URL image
+    // re-marks the THREE texture once it loads (needsUpdate on onload)
+    var w3dSrc5 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3dSrc5.indexOf("var bySurface = {};") !== -1 &&
+      w3dSrc5.indexOf("(bySurface[surfKey] = bySurface[surfKey] || []).push(t);") !== -1,
+      "T63: world3d merged ground groups tiles by surface kind");
+    assert.ok(w3dSrc5.indexOf("repeatU: spanX, repeatV: spanY") !== -1,
+      "T63: the merged ground material repeats the surface map by the group span");
+    assert.ok(w3dSrc5.indexOf("group[0] && group[0].color != null ? group[0].color : Pal.COLORS.meadow") !== -1,
+      "T63: the merged ground keeps a real tile colour hex (never the clay fallback)");
+    var matSrc5 = fs.readFileSync(path.join(rootDir, "src", "render3d", "materials.js"), "utf8");
+    assert.ok(matSrc5.indexOf("img.onload = function () { tex.needsUpdate = true; };") !== -1,
+      "T63: surfaceTexture re-marks the texture once the data-URL image decodes (async needsUpdate)");
     assert.strictEqual(TS.url("battle_meadow"), "assets/textures/battle_meadow.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
       "the injected script carries the same ?v= cache-buster as index.html");
 

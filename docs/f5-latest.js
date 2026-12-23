@@ -61,8 +61,13 @@ window.F5_LATEST = {
     t55_tex:     { src: 'f5shots/t55_tex.png', w: 960, h: 460 },
     t57_toasts:  { src: 'f5shots/t57_toasts.png', w: 960, h: 460 },
     t59_zoom:    { src: 'f5shots/t59_zoom.png', w: 960, h: 460 },
+    t63_tex:    { src: 'f5shots/t63_tex.png', w: 960, h: 460 },
   },
   builds: [
+    { tag: 'v0.8.44-alpha.001', name: 'Surface Ground', items: [
+      ['t63x', 'World', 'The overworld ground now shows its procedural surface textures — meadow reads grass/moss, road reads plaza slab, woods reads forest leaf and the shoreline ring reads wetstone, each unmixed by tile colour.', 't63_tex'],
+      ['t63y', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T63 asserts.', null]
+    ] },
     { tag: 'v0.8.43-alpha.001', name: 'Ticket 59 Zoom', items: [
       ['t59x', 'World', 'The overworld camera pulls back (distance 32 → 42) and heroes grow bigger (scale 1.3 → 1.7) — the island reads as a more open diorama with breathing room around the party; the far plane rises to 60 so nothing is clipped. Pitch 40 / fov 30 / yaw 0 unchanged; battle & instance lenses untouched.', 't59_zoom'],
       ['t59y', 'World', 'Everything else unchanged: saves and controls work as before; smoke-test PASS with the new lens asserts.', null]

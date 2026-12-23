@@ -93,7 +93,11 @@ var STATES = [
   ["t55a_village", 960, 460, 4500],
   // Ticket 55 (v0.8.41-alpha.001 "Ticket 55 Surfaces"): the 4 deterministic procedural
   // 512x512 surface textures — overworld at Elcid village showing grass/moss + plaza
-  ["t55_tex", 960, 460, 4500]
+  ["t55_tex", 960, 460, 4500],
+  // Ticket 63 (v0.8.44-alpha.001 "Surface Ground"): overworld at spawn — the 4
+  // procedural surface textures now visible (grass/moss meadow, plaza-slab road,
+  // forest-leaf woods, wetstone shoreline).
+  ["t63_tex", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.

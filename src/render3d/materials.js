@@ -748,6 +748,9 @@
     tex.magFilter = T.NearestFilter;
     tex.minFilter = T.NearestFilter;
     tex.needsUpdate = true;
+    // the data: URL image decodes asynchronously — a texture whose image is not
+    // loaded yet can upload blank, so re-mark it as changed once it lands
+    img.onload = function () { tex.needsUpdate = true; };
     return tex;
   }
 

@@ -1,5 +1,16 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-23 — Sync + Act (Plan → Nightrun) — 5 new Dev 1 tickets queued
+- **New tickets synced from `G:\My Drive\Tickets\`** (top-level only, archive ignored): 56, 61, 62, 63, 64 — all `[code]`, Dev 1 lane.
+- **Queue order (top-down in `docs/QUEUE.md`):** 63 → 62 → 61 → 64 → 56 → then existing 60 → 55-B → 22 → 01 → 03 → …
+- **Locked decisions (auto-picked per Nightrun rules):**
+  - **Q1 (T62 east exit):** land on overworld **(30, 19)** — plain tile immediately right of `V` door.
+  - **Q2 (T62 woods west door):** retarget to overworld **(45, 12)** (cleared grass south of woods `G` gate) — keeps D272 authored both sides, no dead tiles.
+  - **Q3 (T62 new-game spawn):** **(26, 20)** facing **north** (directly in front of Elcid south gate; wild 0.12 rate; portal fires from leader tile only).
+  - **Q4 (T63 texture fix):** group by `surface` kind (not colour), set `repeatU/V` = tile count per group, boost repeat 4–8× and lift contrast for unmistakable visibility.
+  - **Q5 (T64 toasts + T56 dashboard):** toasts mount inside `#app-shell` (`position:absolute; top:68px; left:12px`); dashboard seed block wrapped in `try/catch`; `Review.bat` + `scripts/f5-review.js` recreated and committed.
+- **PARALLEL mode confirmed** — Dev 1 does not touch `media-autopilot/`, Blender, or `assets/models/`.
+
 ## 2026-12-22 — Dev 2 lane merged into `main` (`origin/dev2-media` → `59efd28` nightrun HEAD)
 - **Ticket 31b part 1 ✅ (dev2 `795d68e`)** — 9 gothic Elcid building models (`bld_scalehouse` 332 · `bld_chapel` 530 · `bld_foundry` 456 · `bld_apothecary` 320 · `bld_watermill` 296 · `bld_watchpost` 336 · `bld_gatehouse` 336 · `bld_woods_gate` 236 · `bld_watchtower` 238 tris) via shared `scripts/blender/bld_kit.py` + Blender 5.3.1 → `convert-3d-model.js` → `assets/models/bld_*.js`; restored the `if (b.model) { building.model = b.model; … }` sceneWorld wiring dropped in merge `f9694ec`. Smoke PASS. **Still open for 31b:** `#` wall coping / cap trim + the `elcid_gothic_buildings` F5 shot.
 - **SOUND-01 (Soundbox)** — was in progress on dev2 (31/85 jobs at last check; outputs in `media-autopilot/out/`, not yet copied to `assets/sfx/`); resume with `node sound-worker.js --ticket SOUND-01` one pipeline at a time.
@@ -135,3 +146,10 @@
 ## 2026-12-22 — Nightrun #9: Ticket 55-A
 
 - **Ticket 55-A ✅** — Ground & material hierarchy fully wired: 4 surface textures mapped to tile kinds (meadow → `tex_grass_moss`, road → `tex_plaza_slab`, woods → `tex_forest_leaflet`, highland/road/bridge/lane/timberBridge → `tex_plaza_slab`, dungeon floor/walls → `tex_quay_wetstone`). Each tile gets its own material via cache key `(hex|surfaceName)` so a shore ring reads the wetstone texture while plain meadow reads moss. Per-tile vertex colour value split (AO/grain), baked side-cliff AO, UVs (`uvArr`) for top+side quads, shoreline bevel override for land cells adjacent to water. Lighting/mood/fog already on the shipped POLISH block (cool shadowIndigo ambient 0.34, hazeDeep fog bands `[0.08,0.16,0.28,0.42]` @ u32/38/44/50, foamDither 0, bridgeEdges ON, trimShadows ON, shadowBias −0.0008). Smoke test v0.8.39-α.001 passes. Version bump done (`v0.8.40-alpha.001`) + `docs/f5-latest.js` repaired (v0.8.40 build block inside `builds:`, t55a row re-worded plain English, `t55a_village` shot entry added; `t54_a` row picture attached to `t54_npcs`; audit PASS). F5 PNG captures for `t55a_village` / `t54_npcs` could NOT be produced in this environment (headless capture unavailable; see note below).
+
+## 2026-12-23 — Act: Ticket 63 shipped (`v0.8.44-alpha.001` "Surface Ground")
+- **Ticket 63 ✅** — overworld ground now shows its procedural surface textures. `src/render3d/world3d.js`: the merged ground groups tiles by `surface` kind (not colour hex) so each mesh gets the right tileable map; the map repeats by the group span (`repeatU: spanX, repeatV: spanY`); each group keeps a real tile colour hex (`group[0].color`, else `Pal.COLORS.meadow` — never the clay fallback). `src/render3d/materials.js`: `surfaceTexture()` re-marks `tex.needsUpdate` on `img.onload`, so the async data-URL image never uploads blank.
+- **Smoke:** PASS (v0.8.44-alpha.001) — new T63 block asserts the bySurface grouping, span repeat, colour-hex preservation and the onload needsUpdate hook.
+- **F5:** `t63_tex` state key added to `scripts/f5-shots.js` STATES; registered in `docs/f5-latest.js` shots; new `v0.8.44-alpha.001` "Surface Ground" build block prepended (t63x shows grass/moss + plaza slab + forest leaf + wetstone; t63y regression row). `t63_tex.png` capture: headless capture unavailable in this environment → ships `null` per the picture rules; `--audit` rerun fresh.
+- **Docs:** `docs/QUEUE.md` row 1 → ✅; this entry; README changelog line; `index.html` + `src/version.js` already bumped to `v0.8.44-alpha.001` pre-crash (no extra bump).
+- **Next ▶ in Dev Queue 1:** Ticket 62 — Elcid east exit → overworld `(30,19)`; woods west door → overworld `(45,12)`; new-game spawn `(26,20)` facing north. Ticket file: `G:\My Drive\Tickets\ticket-2026-12-23-62-fix-elcid-right-exit-and-new-game-spawn.md`. Locked: Q1 (30,19), Q2 A (45,12), Q3 (26,20 north). Version bump + F5 `t62_spawn`.
