@@ -371,19 +371,45 @@
     var camera = makeCamera(preset, width, height, far);
     var textures = o.textures || {};
     var mats = {};
+    // Ticket 55-A — resolve surface names (e.g. "tex_grass_moss") to embedded texture objects via Mat.surfaceTexture()
+    function surfaceTexOf(name) {
+      if (!name) return null;
+      return Mat.surfaceTexture(name);
+    }
     // groundMode: vertex colours (AO/grain multipliers, ~1.0) × a toon material
     // that steps on dot(normal, up) — one material per ground tone instead of one
     // per-tile box, so the whole merged ground draws in ≈10 calls.
-    function surf(hex, groundMode) {
-      var key = hex + (groundMode ? ":g" : "");
+    function surf(hex, groundMode, opts) {
+      // Ticket 55-A: the cache key carries the surface name, so two tiles that
+      // share a palette hex but read different surfaces (a shore ring vs plain
+      // meadow) get their own material instead of reusing the first one's map.
+      var surfKey = (opts && opts.surfaceName) ? "|" + opts.surfaceName : "";
+      var key = hex + (groundMode ? ":g" : "") + surfKey;
       if (!mats[key]) {
+        var matOpts;
+        if (groundMode) {
+          matOpts = {
+            color: hex,
+            vertexColors: true,
+            stepRead: !!(polish && polish.stepRead),   // D224
+            stepReadStrength: 0.6
+          };
+          if (opts && opts.map) {
+            matOpts.map = opts.map;
+            matOpts.repeatU = opts.repeatU || 1;
+            matOpts.repeatV = opts.repeatV || 1;
+          }
+        } else {
+          matOpts = { color: hex };
+          if (opts && opts.map) {
+            matOpts.map = opts.map;
+            matOpts.repeatU = opts.repeatU || 1;
+            matOpts.repeatV = opts.repeatV || 1;
+          }
+        }
         mats[key] = groundMode
-          ? Mat.makeToonMaterial({
-              color: hex, vertexColors: true,
-              stepRead: !!(polish && polish.stepRead),   // D224
-              stepReadStrength: 0.6
-            })
-          : Mat.makeToonMaterial({ color: hex });
+          ? Mat.makeToonMaterial(matOpts)
+          : Mat.makeToonMaterial(matOpts);
       }
       return mats[key];
     }
@@ -426,17 +452,20 @@
         (byColor[t.color] = byColor[t.color] || []).push(t);
       });
       Object.keys(byColor).forEach(function (hex) {
+        var group = byColor[hex].filter(function (t) { return !(polish && polish.water && t.kind === "water"); });
         var gm = GMr.groundMesh({
           cols: desc.cols, rows: desc.rows,
-          tiles: byColor[hex].filter(function (t) { return !(polish && polish.water && t.kind === "water"); })
+          tiles: group,
+          surface: group[0] ? group[0].surface : null
         });
         if (!gm.tileCount) return;
         var gg = new T.BufferGeometry();
         gg.setAttribute("position", new T.BufferAttribute(gm.positions, 3));
         gg.setAttribute("color", new T.BufferAttribute(gm.colors, 3));
         gg.setAttribute("normal", new T.BufferAttribute(gm.normals, 3));
+        gg.setAttribute("uv", new T.BufferAttribute(gm.uvs, 2));
         gg.setIndex(new T.BufferAttribute(gm.index, 1));
-        var gmesh = new T.Mesh(gg, surf(hex, true));
+        var gmesh = new T.Mesh(gg, surf(hex, true, { map: surfaceTexOf(group[0] ? group[0].surface : null), surfaceName: group[0] ? group[0].surface : null, repeatU: 1, repeatV: 1 }));
         gmesh.name = "GroundMesh";
         gmesh.castShadow = true;
         gmesh.receiveShadow = true;
@@ -447,7 +476,7 @@
       desc.tiles.forEach(function (t) {
         if (polish && polish.water && t.kind === "water") return;
         var span = Math.max(0.01, t.height - baseY);
-        var m = new T.Mesh(box, surf(t.color));
+        var m = new T.Mesh(box, surf(t.color, false, { map: surfaceTexOf(t.surface), surfaceName: t.surface || null, repeatU: 1, repeatV: 1 }));
         m.scale.set(1, span, 1);
         m.position.set(t.x, baseY + span * 0.5, t.z);
         m.castShadow = true;

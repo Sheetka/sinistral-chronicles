@@ -60,7 +60,7 @@
     var cells = cellsOf(desc);
     var landTiles = (desc.tiles || []).filter(function (t) { return t.kind !== "water"; });
 
-    var posArr = [], colArr = [], norArr = [], idxArr = [];
+    var posArr = [], colArr = [], norArr = [], uvArr = [], idxArr = [];
     var vertIndex = 0;
 
     // colorMode "multiply" = vertex colours are AO/grain multipliers (~1.0)
@@ -109,6 +109,10 @@
       idxArr.push(v, v + 3, v + 2);
       idxArr.push(v, v + 2, v + 1);
 
+      // top UVs — 0..1 across each tile so a tileable surface texture sits
+      // flush on the terrace (u across +X, v across +Z)
+      uvArr.push(0, 0, 1, 0, 1, 1, 0, 1);
+
       // side quads where a neighbour is lower (cliff faces)
       var sideNormals = [[0,0,-1],[0,0,1],[-1,0,0],[1,0,0]];
       for (var dir = 0; dir < 4; dir++) {
@@ -147,6 +151,10 @@
           colArr.push(baseRGB[0] * 0.85);
           colArr.push(baseRGB[1] * 0.85);
           colArr.push(baseRGB[2] * 0.85);
+          // side UV: u across the edge (0..1), v from base (0) to top (1)
+          var u = (vi === 0 || vi === 3) ? 0 : 1;
+          var v = (vi < 2) ? 1 : 0;
+          uvArr.push(u, v);
           vertIndex++;
         }
         idxArr.push(s, s + 1, s + 2);
@@ -157,6 +165,7 @@
     var posOut = new Float32Array(posArr);
     var colOut = new Float32Array(colArr);
     var norOut = new Float32Array(norArr);
+    var uvOut = new Float32Array(uvArr);
     var idxOut = vertIndex > 65535 ? new Uint32Array(idxArr) : new Uint16Array(idxArr);
 
     return {
@@ -166,6 +175,7 @@
       positions: posOut,
       colors: colOut,
       normals: norOut,
+      uvs: uvOut,
       index: idxOut
     };
   }

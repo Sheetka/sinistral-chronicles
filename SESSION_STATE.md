@@ -131,3 +131,7 @@
 - **Version**: No bump (merge-only, no visible-new-feature tag)
 - Retired cancelled ComfyUI sets per Ticket 40: `ASSET-ENEMIES-T29`, `ASSET-FAUNA-T30`, `ASSET-ENEMIES-T08B` → `autopilot: cancelled`, `status: cancelled` in `media-autopilot/queue.json` (monsters are 3D Blender `mon_*` meshes only; no 2D ComfyUI cutouts).
 - Marked media halves done: `ASSET-NPC-LARA-BUST` (1/1 output) and `ASSET-BACKDROPS-AND-SURFACES` (7/7 outputs) are `completed`. `docs/QUEUE.md` Ticket 23 / Ticket 33 notes updated; ticket state stays `▶` (code wiring still pending for Dev 1 lane).
+
+## 2026-12-22 — Nightrun #9: Ticket 55-A
+
+- **Ticket 55-A ✅** — Ground & material hierarchy fully wired: 4 surface textures mapped to tile kinds (meadow → `tex_grass_moss`, road → `tex_plaza_slab`, woods → `tex_forest_leaflet`, highland/road/bridge/lane/timberBridge → `tex_plaza_slab`, dungeon floor/walls → `tex_quay_wetstone`). Each tile gets its own material via cache key `(hex|surfaceName)` so a shore ring reads the wetstone texture while plain meadow reads moss. Per-tile vertex colour value split (AO/grain), baked side-cliff AO, UVs (`uvArr`) for top+side quads, shoreline bevel override for land cells adjacent to water. Lighting/mood/fog already on the shipped POLISH block (cool shadowIndigo ambient 0.34, hazeDeep fog bands `[0.08,0.16,0.28,0.42]` @ u32/38/44/50, foamDither 0, bridgeEdges ON, trimShadows ON, shadowBias −0.0008). Smoke test v0.8.39-α.001 passes. Version bump pending + F5 `t55a_village` shot to capture in a fresh chat.

@@ -103,6 +103,34 @@
     dungeonWall: "dungeonWall", wall: "stoneDark"
   };
 
+  // Ticket 55-A — surface texture per tile kind (D156 route: embedded base64 packs
+  // in assets/textures/<name>.js, registered in SpriteAssets SURFACES). The ground
+  // mesh samples these 512x512 tileable PNGs so every meadow reads grass/moss,
+  // every road/plaza reads plaza slab, every woods reads forest leaf litter, and
+  // the canal edge reads wet quay stone. A missing pack simply keeps the flat
+  // toon colour, so this is a pure visual upgrade (never a hole).
+  var SURFACE_MAP = {
+    meadow: "tex_grass_moss",
+    tallGrass: "tex_grass_moss",
+    turf: "tex_grass_moss",
+    woods: "tex_forest_leaflet",
+    canopy: "tex_forest_leaflet",
+    highland: "tex_plaza_slab",
+    mountain: "tex_plaza_slab",
+    road: "tex_plaza_slab",
+    lane: "tex_plaza_slab",
+    bridge: "tex_plaza_slab",
+    timberBridge: "tex_plaza_slab",
+    dungeonFloor: "tex_quay_wetstone",
+    wall: "tex_quay_wetstone",
+    dungeonWall: "tex_quay_wetstone"
+  };
+  // the shoreline / canal-edge bevel texture (T55-A) — a thin wet-stone ring on
+  // the terrace that touches water, so land never cuts to water as a hard edge
+  var SHORE_SURFACE = "tex_quay_wetstone";
+
+  function surfaceOf(kind) { return SURFACE_MAP[kind] || null; }
+
   function pal() {
     var P = RPG.Render3D.Palette;
     if (!P || !P.COLORS) throw new Error("Render3D.SceneWorld needs Render3D.Palette (load palette.js first)");
@@ -287,12 +315,30 @@
           tx: tx, ty: ty,
           x: worldX(tx, cols), z: worldZ(ty, rows),
           glyph: glyph, kind: kind, theme: theme,
-          height: steps ? heightOf(glyph, areaType, theme) : STEP.PLAIN
+          height: steps ? heightOf(glyph, areaType, theme) : STEP.PLAIN,
+          surface: surfaceOf(kind)
         };
         t.color = P.COLORS[colorKeyOf(t, tileAt)] || P.COLORS.meadow;
         delete t.theme;
         tiles.push(t);
         byCell[tx + "," + ty] = t;
+      }
+    }
+
+    // Ticket 55-A — shoreline bevel: any land tile that touches water gets the
+    // wet-stone quay surface, so the canal/river reads as a built edge with a
+    // stone lip instead of land snapping to a hard water line. The bridge glyphs
+    // keep their plaza/plank surface (a deck, not a bank). Runs after `byCell`
+    // is fully populated so a 4-neighbour look-up is safe.
+    for (var sy = 0; sy < rows; sy++) {
+      for (var sx = 0; sx < cols; sx++) {
+        var st = byCell[sx + "," + sy];
+        if (!st || st.kind === "water" || st.kind === "bridge" || st.kind === "timberBridge") continue;
+        if (isWaterCell(sx - 1, sy) || isWaterCell(sx + 1, sy) ||
+            isWaterCell(sx, sy - 1) || isWaterCell(sx, sy + 1)) {
+          st.surface = SHORE_SURFACE;
+          st.shore = true;
+        }
       }
     }
 
