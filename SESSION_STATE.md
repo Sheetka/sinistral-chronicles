@@ -1,5 +1,10 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-24 — Act: Ticket 60 — Global Bag & Shop slot grid fixed (CSS-only)
+- `styles.css`: `.bag-grid` + `.shop-grid` are now `display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr))` (was flex column — the single stretched column), and a new `.slot` rule adds `position: relative; width/height: 64px; aspect-ratio: 1/1;` + centered flex icon, so the absolute `x2` stack badges (set in `bagUI.js`) anchor inside their own slot instead of the modal corner.
+- `scripts/f5-shots.js`: new state `["t60_bag", 1280, 860, 4500]`; `docs/f5-latest.js`: `t60_bag` registered in `shots`. PNG capture failed in this environment (headless capture unavailable) — run `node scripts/f5-shots.js t60_bag` in a fresh chat to shoot it.
+- Smoke PASS (`v0.8.48-alpha.001`, no bump taken yet — take `v0.8.49-alpha.001` "Square Bag" together with the next visual bump or before the F5 build block is added). Commits: styles.css `8c1cde3`, f5 files `f499289`. Queue row 25 (Ticket 60) → ✅.
+
 ## 2026-12-24 — Act: Ticket 56 — F5 dashboard file:// fix + review server committed
 - `docs/f5-checklist.html:371` seed block now guards `localStorage.getItem(SEEDED_KEY)` in try/catch (the `file://` SecurityError no longer kills the whole inline script), so opening the page directly renders all builds/items from `docs/f5-latest.js`.
 - `scripts/f5-review.js` recreated (minimal Node HTTP server on `127.0.0.1:4173`, MIME types, path-traversal guard, serves the repo root) and `Review.bat` created (launches the server and opens `http://127.0.0.1:4173/docs/f5-checklist.html`); both committed to `main`.
