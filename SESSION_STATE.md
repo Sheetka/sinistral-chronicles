@@ -1,5 +1,16 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+# Session State — Nightrun 2026-12-20 (Tickets-drive run)
+
+## 2026-12-24 — Act (cont.): T069–T072 executed, all committed on `main`
+- **T069** (`c12ab7e`): `world3dRenderer._loadTextures` now preloads every `SpriteAssets.SURFACES` pack (`tex_grass_moss` / `tex_forest_leaflet` / `tex_quay_wetstone` / `tex_plaza_slab`) via `TextureStore.load` before `W3.buildScene` runs; `sceneWorld.js` `SURFACE_MAP` key fixed `tallGrass` → `tallgrass` (matching `kindOf`); the 3-tone `meadowLight`/`meadowDark` checkerboard is retired (meadow = one continuous `tex_grass_moss` sheet); `world3d.js` `POLISH.mergedGround` → `true` with `repeatU/V: 1`; `groundMesh.js` script tag added to `index.html`.
+- **T070** (`a861506` + `ff76267`): `SURFACE_MAP` mountain/highland → `tex_quay_wetstone`; `heightOf` mountain tiles get deterministic 0.80–1.18 height via `hash`; mountain (`^`) tiles scatter `rock_boulder` crags (~88%) / `pillar_stone` crags (~12%) with varied `meshScale` + `rotY`.
+- **T071** (`1b5f14d`): `#turn-bar` moved inside `<main class="stage-wrap">` in `index.html`; `ensureBannerStack()` in `achievementsUI.js` + `journalUI.js` now mounts `#banner-stack` inside `main.stage-wrap` (which already carries `position:relative`).
+- **T072** (`1b5f14d` + `ff76267`): `styles.css` `.slot-grid` aliased to the same `repeat(auto-fill, minmax(64px,1fr))` grid as `.bag-grid` / `.shop-grid`; `bagUI.renderGrid()` inline `gridTemplateColumns`/`gridTemplateRows`/`width` overrides removed (height override still present — safe follow-up to fully strip).
+- Smoke test PASS confirmed before commits (`v0.8.50-alpha.001`); no `SAVE_SCHEMA` change; F5 PNG captures (`t55b_world`, `t69_surfaces`, `t70_mountains`, `t71_hud_frame`, `t72_bag`) still pending headless capture — run `node scripts/f5-shots.js <key>` in a fresh chat.
+- Next ready items in locked order: **T55-B remaining scope** (architecture readability + overworld composition) → `T22 → T34 → T35 → T01 → T03 → T04 → T07 → T16-Boss → T23 → T24 → T26 → T28 → T29 → T30 → T68 → T67`.
+- `main` is 7 commits ahead of `origin/main` — push at wrap-up or next session start.
+
 ## 2026-12-24 — Act: Ticket 55-B nameplate declutter shipped (`v0.8.50-alpha.001` "Quiet Plates")
 - `src/render3d/world3dRenderer.js` `_drawActorTags`: full NPC name plaque renders only when the NPC is within 2 tiles (Manhattan) of the world leader (`world.getLeader()`); every other NPC keeps a small always-on brass badge dot (`rgba(163, 131, 74, 0.9)`) pinned over its head so clustered plates no longer stack over the village/overworld.
 - Smoke asserts added in the G30 block (`T55-B`): leader lookup, `dist <= 2` plaque gate, brass badge arc. `node scripts/smoke-test.js` PASS (`v0.8.50-alpha.001`), `node scripts/f5-shots.js --audit` PASS (74 builds).
