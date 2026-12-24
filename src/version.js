@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 46,
+    patch: 47,
     stage: "alpha",
     build: "001",
-    codename: "Walk Smooth",
-    tag: "v0.8.46-alpha.001",
-    label: "v0.8.46-alpha.001 (Alpha)"
+    codename: "Toast Frame",
+    tag: "v0.8.47-alpha.001",
+    label: "v0.8.47-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

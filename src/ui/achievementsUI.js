@@ -68,7 +68,12 @@
       if (!stack || typeof stack.appendChild !== "function") return document.body;
       stack.id = "banner-stack";
       stack.className = "banner-stack";
-      document.body.appendChild(stack);
+      var host = document.getElementById("app-shell");
+      if (host) {
+        host.appendChild(stack);
+      } else {
+        document.body.appendChild(stack);
+      }
     }
     if (stack.style && typeof document.getElementById === "function") {
       var bar = document.getElementById("main-bar-shell");

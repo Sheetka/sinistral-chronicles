@@ -10321,14 +10321,21 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var cssSrc = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
     var bs = cssSrc.slice(cssSrc.indexOf(".banner-stack {"));
     var bsBlock = bs.slice(0, bs.indexOf("}"));
-    assert.ok(bsBlock.indexOf("left: 16px;") !== -1, "T57: .banner-stack anchors left (16px)");
-    assert.ok(bsBlock.indexOf("right: 16px;") === -1, "T57: .banner-stack no longer anchors right");
+    assert.ok(bsBlock.indexOf("position: absolute;") !== -1, "T64: .banner-stack is position:absolute");
+    assert.ok(bsBlock.indexOf("position: fixed;") === -1, "T64: .banner-stack no longer position:fixed");
+    assert.ok(bsBlock.indexOf("left: 12px;") !== -1, "T64: .banner-stack anchors left (12px)");
+    assert.ok(bsBlock.indexOf("right: 12px;") === -1, "T64: .banner-stack never anchors right");
     assert.ok(bsBlock.indexOf("align-items: flex-start;") !== -1, "T57: .banner-stack align-items is flex-start");
     assert.ok(bsBlock.indexOf("align-items: flex-end;") === -1, "T57: .banner-stack no longer uses flex-end");
+    var shellBlock = cssSrc.slice(cssSrc.indexOf("#app-shell {"), cssSrc.indexOf("}", cssSrc.indexOf("#app-shell {")) + 1);
+    assert.ok(shellBlock.indexOf("position: relative;") !== -1, "T64: #app-shell carries position:relative");
+    assert.ok(shellBlock.indexOf("position: fixed;") === -1, "T64: #app-shell no longer position:fixed");
     var aui = fs.readFileSync(path.join(rootDir, "src", "ui", "achievementsUI.js"), "utf8");
+    assert.ok(aui.indexOf("app-shell") !== -1, "T64: achievementsUI.ensureBannerStack mounts inside #app-shell");
     assert.ok(aui.indexOf("turnStrip") !== -1 && aui.indexOf("getBoundingClientRect") !== -1,
       "T57: achievementsUI.ensureBannerStack drops below #turn-strip in battle");
     var jui = fs.readFileSync(path.join(rootDir, "src", "ui", "journalUI.js"), "utf8");
+    assert.ok(jui.indexOf("app-shell") !== -1, "T64: journalUI.ensureBannerStack mounts inside #app-shell");
     assert.ok(jui.indexOf("turnStrip") !== -1 && jui.indexOf("getBoundingClientRect") !== -1,
       "T57: journalUI.ensureBannerStack drops below #turn-strip in battle");
   })

@@ -60,6 +60,7 @@ window.F5_LATEST = {
     t55a_village: { src: 'f5shots/t55a_village.png', w: 960, h: 460 },
     t55_tex:     { src: 'f5shots/t55_tex.png', w: 960, h: 460 },
     t57_toasts:  { src: 'f5shots/t57_toasts.png', w: 960, h: 460 },
+    t64_toasts:  { src: 'f5shots/t64_toasts.png', w: 960, h: 460 },
     t59_zoom:    { src: 'f5shots/t59_zoom.png', w: 960, h: 460 },
     t63_tex:    { src: 'f5shots/t63_tex.png', w: 960, h: 460 },
     t61_follow: { src: 'f5shots/t61_follow.png', w: 1280, h: 860 },
@@ -68,6 +69,10 @@ window.F5_LATEST = {
     t58_walk: { src: 'f5shots/t58_walk.png', w: 960, h: 460 },
   },
   builds: [
+    { tag: 'v0.8.47-alpha.001', code: 'T64', name: 'Toast Frame', items: [
+      ['t64', 'World', 'The Mark / Ledger toast stack now mounts inside #app-shell instead of document.body: .banner-stack { position:absolute; top:68px; left:12px; } stays below the main bar in world mode and still drops below the turn-order strip in battle.', 't64_toasts'],
+      ['t64_done', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T64 asserts.', null]
+    ] },
     { tag: 'v0.8.46-alpha.001', code: 'T58', name: 'Walk Smooth', items: [
       ['t58_walk', 'World', 'The hero walk clip now swings both arms smoothly forward and back at the sides as a seamless cycle — a single step no longer flicks the hand up, and continuous walking stays a smooth forward stride.', 't58_walk'],
       ['t58_done', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T58 asserts.', null]
