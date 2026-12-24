@@ -1,5 +1,19 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-24 — Dev 2 lane: Ticket 54 mesh half complete
+
+- Ticket 54 ✅ mesh half — new dedicated low‑poly NPC silhouette meshes
+  `npc_selina`, `npc_innkeeper`, `npc_smith`, `npc_paracels` (plus existing
+  `npc_villager`, `npc_hooded`) via `scripts/blender/npc_*.py` → Blender 5.3.1
+  → `convert-3d-model.js` → `assets/models/npc_*.glb/.js`. Each has 17 joints,
+  1 idle clip (~2.083 s), 328–340 tris. QUEUE row 29 updated to reflect completed
+  meshes; Dev 1 wiring deferred.
+
+- Convert checked: `node scripts/convert-3d-model.js --check` PASS, all `.glb/.js`
+  pairs up to date.
+
+- Session state recorded; temp scripts cleaned.
+
 ## 2026-12-24 — Sync (Plan → prep commit) — PARALLEL Dev 1 + Dev 2 confirmed
 - **No new tickets** at the top level of `G:\My Drive\Tickets\` (all indexed). Dev 2 exists and works independently on `dev2-media` (HEAD `d11f840`, behind `main`; untracked `npc_common.py`/`npc_kit.py`/`npc_hooded.py`).
 - **Queue corrections in `docs/QUEUE.md`:** header flipped to PARALLEL scope (Dev 1 code/UI/lore only; Dev 2 3D lane); locked order extended `… → T30 → T68 → T67`; **T67 + T68 unparked as Dev 1 `[code]`** (music engine + mastering tooling — not Soundbox); row 22 (T54) corrected — code half shipped, mesh half **in progress** (no `npc_*.js` files on `main`); T66 stays `⏸` (folded into the 78 Ticket-27 Soundbox jobs).
