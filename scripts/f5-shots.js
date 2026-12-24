@@ -117,7 +117,10 @@ var STATES = [
   // Ticket 59 (v0.8.43-alpha.001): zoomed-out world camera + bigger hero.
   ["t59_zoom", 960, 460, 4500],
   // Ticket 58 (v0.8.46-alpha.001 "Walk Smooth"): hero walking stride.
-  ["t58_walk", 960, 460, 4500]
+  ["t58_walk", 960, 460, 4500],
+  // Ticket 55-B (Architecture readability / nameplate declutter): the overworld
+  // with NPCs so the always-on badge + nearest-1-2 full name declutter shows.
+  ["t55b_world", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.

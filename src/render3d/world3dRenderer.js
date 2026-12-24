@@ -1352,13 +1352,41 @@
     ctx.restore();
   };
 
+  // T55-B: nameplate declutter — every NPC keeps an always-on badge; the full
+  // name renders only for the nearest 1-2 NPCs (within 2 tiles of the leader)
+  // so clustered plates stop stacking over the village/overworld.
   World3DRenderer.prototype._drawActorTags = function (ctx, world, ts) {
     if (!this._desc || !this._map) return;
     var npcs = world.npcs || [];
+    var leader = (typeof world.getLeader === "function") ? world.getLeader() : null;
+    var ltx = leader ? leader.tx : -999;
+    var lty = leader ? leader.ty : -999;
+
     for (var n = 0; n < npcs.length; n++) {
       var npc = npcs[n];
       if (!npc.name) continue;
-      this._drawActorTag(ctx, npc.name, (npc.tx + 0.5) * ts, (npc.ty + 0.5) * ts, SIZE.npc, false);
+      var nwx = (npc.tx + 0.5) * ts;
+      var nwy = (npc.ty + 0.5) * ts;
+      var dist = Math.abs(ltx - (npc.tx + 0.5)) + Math.abs(lty - (npc.ty + 0.5));
+      if (dist <= 2) {
+        // nearest / adjacent: the full plaque
+        this._drawActorTag(ctx, npc.name, nwx, nwy, SIZE.npc, false);
+      } else {
+        // far: the always-on badge only — a small brass dot pinned over the head
+        var base = this.camera.project(nwx, nwy, 0);
+        var sc = base.scale || 1;
+        var drawH = SIZE.npc * ts * sc;
+        var by = base.y - drawH - 13 * sc;
+        ctx.save();
+        ctx.fillStyle = "rgba(163, 131, 74, 0.9)";
+        ctx.beginPath();
+        ctx.arc(base.x, by - 3, Math.max(2, 2.5 * sc), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(23, 20, 12, 0.8)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
     var mons = world.monsters || [];
     for (var k = 0; k < mons.length; k++) {

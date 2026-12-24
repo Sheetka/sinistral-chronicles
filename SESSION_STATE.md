@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-24 — Act: Ticket 55-B nameplate declutter shipped (`v0.8.50-alpha.001` "Quiet Plates")
+- `src/render3d/world3dRenderer.js` `_drawActorTags`: full NPC name plaque renders only when the NPC is within 2 tiles (Manhattan) of the world leader (`world.getLeader()`); every other NPC keeps a small always-on brass badge dot (`rgba(163, 131, 74, 0.9)`) pinned over its head so clustered plates no longer stack over the village/overworld.
+- Smoke asserts added in the G30 block (`T55-B`): leader lookup, `dist <= 2` plaque gate, brass badge arc. `node scripts/smoke-test.js` PASS (`v0.8.50-alpha.001`), `node scripts/f5-shots.js --audit` PASS (74 builds).
+- F5: new state key `t55b_world` (`scripts/f5-shots.js`), `docs/f5-latest.js` shots entry + build block `v0.8.50-alpha.001` `T55-B 'Quiet Plates'`; `docs/QUEUE.md` row 27 note records the nameplate portion shipped and remaining architecture/overworld scope open for follow-up.
+- Pending PNG capture: `docs/f5shots/t55b_world.png` (headless capture unavailable in this environment — run `node scripts/f5-shots.js t55b_world` in a fresh chat).
+- Locked decision: T069 (surface-texture preload) is the new top-priority Dev 1 row, to run before the remaining T55-B architecture/overworld work; T070 runs right after T069; T071/T072 are priority UI fixes.
+
 ## 2026-12-24 — Fix: F5 Progress panel now renders (dev status + open tickets)
 - `docs/f5-checklist.html`: the panel's renderer script had an unbalanced paren in `sh.textContent=...?('('+dev.shipped.length+')':'none')` → `Unexpected token ':'` killed the whole script, so "Progress" / "Open tickets" headings showed but stayed empty. Added the missing `)`. Also moved the renderer `<script>` back inside `<body>` (it sat after a stray `</body>`); one `</body>` / `</html>` pair remains.
 - Verified: `vm.Script` syntax check OK; DOM-stub run prints `Generated 2026-12-24 — newest build v0.8.49-alpha.001 "Melodic Resonance"`, 2 dev cards (Dev 1 = T68, Dev 2 = "No current ticket") and 28 open-ticket rows + header; `node scripts/f5-shots.js --audit` PASS (73 builds); `node scripts/smoke-test.js` PASS (`v0.8.49-alpha.001`).

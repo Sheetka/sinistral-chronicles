@@ -9909,6 +9909,17 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(tags30.indexOf("(npc.ty + 0.5) * ts") !== -1 &&
       tags30.indexOf("(mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.5) * ts") !== -1,
       "G30: the NPC plaque and boss banner ride the same tile centre");
+    // T55-B: nameplate declutter — full plaque only within 2 tiles of the leader,
+    // otherwise an always-on brass badge dot over the head so clustered plates
+    // stop stacking over the village / overworld.
+    assert.ok(tags30.indexOf("world.getLeader") !== -1 &&
+      tags30.indexOf("var dist = Math.abs(ltx - (npc.tx + 0.5)) + Math.abs(lty - (npc.ty + 0.5));") !== -1 &&
+      tags30.indexOf("if (dist <= 2) {") !== -1,
+      "T55-B: nameplate declutter gates the full plaque on the 2-tile leader distance");
+    assert.ok(tags30.indexOf("rgba(163, 131, 74, 0.9)") !== -1 &&
+      tags30.indexOf("ctx.arc(base.x, by - 3, Math.max(2, 2.5 * sc), 0, Math.PI * 2);") !== -1,
+      "T55-B: far NPCs keep the always-on brass badge dot");
+
     // the maths: the actor lands exactly on sceneWorld's tile centre
     var ts30 = 32, cols30 = 72, rows30 = 56;
     function unitPos30(wx, wy) {
