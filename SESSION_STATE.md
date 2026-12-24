@@ -1,5 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-24 — Act (Nightrun): Ticket 65 scene-aware hero scale shipped
+- `WORLD_HERO_SCALE` (1.7) kept on the zoomed-out overworld; new `TOWN_HERO_SCALE` (1.15) used for towns/instances and NPC/monster spawn scale — `projection.js:111-112` (exported), `world3d.js:780` and `world3dRenderer.js:918` read scene via `desc.areaType === "overworld"`.
+- Smoke PASS (`v0.8.48-alpha.001`), `node scripts/f5-shots.js --audit` PASS; `t65_scale` state key added to `scripts/f5-shots.js`; `docs/f5-latest.js` prepended build block `v0.8.48-alpha.001` "True Measure" with `t65` + `t65_done` rows.
+- Queue row `Ticket 65` → ✅; `docs/QUEUE.md` locked order now starts `T65 → T56 → T60 → T55-B → T22 → T34 → T35 → T01 → T03 → T04 → T07 → T16-Boss → T23 → T24 → T26 → T28 → T29 → T30 → T68 → T67`.
+- Dev 1 committed/pushed `main e771c74`; Dev 2 lane untouched.
+
 ## 2026-12-24 — Sync (Plan → prep commit) — PARALLEL Dev 1 + Dev 2 confirmed
 - **No new tickets** at the top level of `G:\My Drive\Tickets\` (all indexed). Dev 2 exists and works independently on `dev2-media` (HEAD `d11f840`, behind `main`; untracked `npc_common.py`/`npc_kit.py`/`npc_hooded.py`).
 - **Queue corrections in `docs/QUEUE.md`:** header flipped to PARALLEL scope (Dev 1 code/UI/lore only; Dev 2 3D lane); locked order extended `… → T30 → T68 → T67`; **T67 + T68 unparked as Dev 1 `[code]`** (music engine + mastering tooling — not Soundbox); row 22 (T54) corrected — code half shipped, mesh half **in progress** (no `npc_*.js` files on `main`); T66 stays `⏸` (folded into the 78 Ticket-27 Soundbox jobs).
