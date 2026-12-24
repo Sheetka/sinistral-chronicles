@@ -1370,9 +1370,20 @@ select, button {
 }
 
 .bag-grid {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   gap: 8px;
+}
+
+/* Each slot: fixed square with relative positioning so absolute badges stay inside the slot */
+.slot {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .bag-row {
@@ -2762,8 +2773,8 @@ button.gather-pill:hover {
 }
 
 .shop-grid {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   gap: 8px;
   margin-bottom: 14px;
 }
