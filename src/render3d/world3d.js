@@ -65,6 +65,7 @@
   var PROP_TINT_KEYS = Object.freeze({
     bark: "grip", leaf: "moss", leaf_dark: "mossDark",
     rock: "highland", rock_light: "stone",
+    peak: "highland", peak_light: "stone",
     stone: "stone", stone_dark: "stoneDark",
     plaster: "plaster", wall: "stoneDark", roof_crimson: "crimson",
     roof_slate: "slate", metal: "steel", glass_warm: "warm",
@@ -91,7 +92,7 @@
   }
   // the blob-shadow radius per prop kind, at meshScale 1 (D138) — node / chest
   // added with D219 (the resource placeholders + the choppable oak's 0.46)
-  var PROP_BLOB = Object.freeze({ canopy: 0.52, boulder: 0.34, pillar: 0.30, gate: 0.80, rift: 0.62, bridge: 0.30, node: 0.46, chest: 0.38 });
+  var PROP_BLOB = Object.freeze({ canopy: 0.52, peak: 0.50, boulder: 0.34, pillar: 0.30, gate: 0.80, rift: 0.62, bridge: 0.30, node: 0.46, chest: 0.38 });
   // E69 Patch #2 (D237): the bridge span ships as 7 nodes — the deck
   // (`bridge_span`) + six trim pieces — so a multi-tile crossing can keep only
   // its OUTER rails and corner posts. Each trim names the sides of sceneWorld's
@@ -642,7 +643,7 @@
         // E69 (D226): the bridge span — a Blender mesh only; a tile whose model
         // did not load keeps the D161 look (its own ground box, no extra prop)
         if (p.model && MR) modelProps.push(p);
-      } else if (p.kind === "canopy" || p.kind === "tuft" || p.kind === "boulder" || p.kind === "pillar") {
+      } else if (p.kind === "canopy" || p.kind === "tuft" || p.kind === "boulder" || p.kind === "pillar" || p.kind === "peak") {
         if (p.model && MR) modelProps.push(p);   // a Blender mesh — mounted below
         else placeholder(p, p.size, p.height, p.size,
           Pal.COLORS[p.color] || (p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone));

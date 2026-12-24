@@ -462,28 +462,39 @@
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
         } else if (t.kind === "mountain" && hash(t.tx, t.ty, 41) > 0.80) {
-          // T070: crag scatter on `^` mountain tiles — rock_boulder with varied
-          // meshScale + rotY; a small pillar_stone crag on the ~10% remainder
-          if (hash(t.tx, t.ty, 42) < 0.88) {
-            props.push({
-              kind: "boulder", tx: t.tx, ty: t.ty,
-              x: t.x + (hash(t.tx, t.ty, 42) - 0.5) * 0.5, z: t.z + (hash(t.tx, t.ty, 43) - 0.5) * 0.5,
-              y: t.height, size: 0.42 + hash(t.tx, t.ty, 44) * 0.22,
-              height: 0.30 + hash(t.tx, t.ty, 45) * 0.18, color: "stone",
-              model: "rock_boulder",
-              meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
-              rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
-            });
+          // T070 stepped ridge / modular mountain kit: base wide / mid crag / peak cap /
+          // outcrop rock. Decide which modular piece by neighbour density (orthogonal `^`
+          // tiles) + deterministic hash; each piece carries neutral-grey slots tinted
+          // `peak`/`peak_light` by world3d.js PROP_TINT_KEYS.
+          var mtnN = 0;
+          if (tileAt(t.tx - 1, t.ty) === "^") mtnN++;
+          if (tileAt(t.tx + 1, t.ty) === "^") mtnN++;
+          if (tileAt(t.tx, t.ty - 1) === "^") mtnN++;
+          if (tileAt(t.tx, t.ty + 1) === "^") mtnN++;
+
+          var h42 = hash(t.tx, t.ty, 42), h43 = hash(t.tx, t.ty, 43);
+          var h44 = hash(t.tx, t.ty, 44), h45 = hash(t.tx, t.ty, 45), h47 = hash(t.tx, t.ty, 47);
+          var model, kind, color;
+          if (mtnN <= 2) {
+            // shoulder / outcrop rock at a ridge end
+            model = "mtn_spur"; color = "stone";
+          } else if (h42 > 0.85) {
+            // peak cap / pinnacle standing above a ledge
+            model = "mtn_peak"; color = "highland";
           } else {
-            props.push({
-              kind: "pillar", tx: t.tx, ty: t.ty,
-              x: t.x + (hash(t.tx, t.ty, 52) - 0.5) * 0.4, z: t.z + (hash(t.tx, t.ty, 53) - 0.5) * 0.4,
-              y: t.height, size: 0.42, height: 1.7, color: "stone",
-              model: "pillar_stone",
-              meshScale: 0.70 + hash(t.tx, t.ty, 54) * 0.30,
-              rotY: hash(t.tx, t.ty, 55) * Math.PI * 2
-            });
+            // mid crag along a ridge run
+            model = "mtn_ridge"; color = "mountain";
           }
+          kind = "peak";
+          props.push({
+            kind: kind, tx: t.tx, ty: t.ty,
+            x: t.x + (h42 - 0.5) * 0.5, z: t.z + (h43 - 0.5) * 0.5,
+            y: t.height, size: 0.42 + h44 * 0.22,
+            height: 0.30 + h45 * 0.18, color: color,
+            model: model,
+            meshScale: 0.70 + h47 * 0.35,
+            rotY: hash(t.tx, t.ty, 48) * Math.PI * 2
+          });
         } else if (t.kind === "tallgrass") {
           for (var i = 0; i < 2; i++) {
             props.push({

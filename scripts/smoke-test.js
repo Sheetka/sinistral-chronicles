@@ -7247,7 +7247,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       { name: "town_elcid", slots: ["stone", "stone_dark", "wood", "ember"], budget: 2000, kind: "gate" },
       { name: "grove_woods", slots: ["bark", "grove_leaf", "grove_leaf_dark", "hollow", "wisp"], budget: 2000, kind: "gate" },
       { name: "dungeon_peak", slots: ["stone", "stone_dark", "ember", "hollow"], budget: 2000, kind: "gate" },
-      { name: "rift_gate", slots: ["stone", "stone_dark", "rift"], budget: 2000, kind: "rift" }
+      { name: "rift_gate", slots: ["stone", "stone_dark", "rift"], budget: 2000, kind: "rift" },
+      { name: "mtn_peak", slots: ["peak", "peak_light"], budget: 50, kind: "peak" },
+      { name: "mtn_ridge", slots: ["peak", "peak_light"], budget: 32, kind: "ridge" },
+      { name: "mtn_spur", slots: ["peak", "peak_light"], budget: 24, kind: "spur" }
     ];
     MODELS7.forEach(function (m) {
       var py = path.join(rootDir, "scripts", "blender", m.name + ".py");
