@@ -1,7 +1,14 @@
 # SESSION STATE — Sinistral Chronicles Nightrun
 
-**Date**: 2026-12-23  
-**Developer**: Developer 1 (solo, branch `main`)
+**Date**: 2026-12-24  
+**Developer**: Developer 2 (branch `dev2-media`, Dev Queue 2 — 3D models, audio & backdrops lane; prior Dev 1 solo wrap-up retained below)
+
+## Dev 2 session wrap-up (2026-12-24)
+- **D2-2 (pushed, `064a598`)**: Ticket 01 Dev 2 half — 5 weapon-family meshes (`wp_staff`, `wp_greatsword`, `wp_dagger`, `wp_spear`, `wp_bow`, bone-parented to `hand_r`) + `downed` KO clip (0.64 s) in `hero_rig.glb`/`hero_rig.js`.
+- **D2-3 (this commit)**: Ticket 03 Dev 2 half — `hero_rig.py` gained `dodge` (10 frames @ 50 fps = 0.20 s) and `parry` (8 frames = 0.16 s) clips; `hero_rig.glb` + `hero_rig.js` regenerated via Blender 5.3.1 → `convert-3d-model.js` (11 clips, 1066 tris, 17 joints). `docs/QUEUE.md` Ticket 03 row updated with the full 11-clip list. `.clinerules/01-core.md` + `02-3d-art-audio.md` carry the new Live F5 Progress + Dev 2 status-contract wording (synced from main tooling). `docs/f5-status.dev2.js` finalized: lane clear, `mergeRecommended: true`.
+- **Verification (pre-merge)**: `convert-3d-model.js --check` up-to-date (header byte count matches). `smoke-test.js` fails only on the stale Dev 1-owned clip asserts at `smoke-test.js:3434` and `:3475` (8-clip set vs. 11). `validate-art.js` fails only on the stale clip asserts at `validate-art.js:615–618`. No other failures. No scratch files; media queue empty (15 completed, 3 cancelled).
+- **Dev 1 merge checklist (on merge to `main`)**: widen smoke-test.js:3434/:3475 + validate-art.js:615–618 clip asserts to 11 clips (`attack,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk`) + optional duration pins (downed 0.64 s · dodge 0.20 s · parry 0.16 s) + wire `setGear` weapon-family visibility (`wp_*`) · `downed` on KO in `battle3d.js` · `dodge`/`parry` in `formulas.js`/`battleEngine.js` (E70). Version bump + F5 handled by Dev 1 code row on main.
+- **Next Dev 2 candidate**: Ticket 07 / `E78` Stepped Ridge mountain kit — **gated on a D89 preview sheet** that doesn't exist yet; needs Dev 1 to create the sample before Dev 2 can start.
 
 ## Sync summary
 - Synced ticket `ticket-2026-12-23-1.txt` (renumbered from mislabeled Ticket 14 → Ticket 55) against `docs/QUEUE.md` and `SESSION_STATE.md`.

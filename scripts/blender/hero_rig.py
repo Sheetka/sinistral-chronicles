@@ -18,8 +18,10 @@ What it builds (bible 14):
     (every vertex weight 1.0 on exactly one bone -> the toy look, D126)
   * 6 identity pieces, bone-parented to `head`, picked per hero by the renderer
   * `weapon_sword` (hand_r) and `shield_round` (hand_l), bone-parented on the hand
-  * 5 actions: idle - walk - attack - cast - hit. Key poses only, CONSTANT
-    interpolation -> glTF STEP samplers (holds, no in-between smoothing)
+  * 11 actions: idle - walk - attack - cast - hit - chop - mine - fish - downed -
+ *   dodge - parry (Ticket 03 E70 counterplay).
+    Key poses only, CONSTANT interpolation -> glTF STEP samplers (holds, no
+    in-between smoothing)
   * named materials = the renderer's tint slots (Rig.tint swaps them for the
     stepped ramp of the hero's palette)
 
@@ -353,6 +355,60 @@ def build_shield():
     return b
 
 
+# --- weapon-family gear props: grip-origin origin, blade along +Z -------------
+# These are driven by the equipped item's weapon family in gear.js / sfx.js:
+# greatsword (glacier_blade), staff (storm_staff), dagger (viper_dagger),
+# spear (sunlit_spear), bow (hunters_bow). sword keeps weapon_sword.
+def build_greatsword():
+    """`wp_greatsword` - origin at grip centre, broad two-handed blade along +Z."""
+    b = Builder("wp_greatsword")
+    b.add(prism(0.040, 0.040, -0.100, 0.100, 6), "grip")
+    b.add(box(-0.055, 0.055, -0.055, 0.055, -0.160, -0.100), "guard")
+    b.add(box(-0.150, 0.150, -0.028, 0.028, 0.100, 0.170), "guard")
+    b.add(taper(0.0, 0.0, 0.170, 1.100, (0.070, 0.030), (0.026, 0.014)), "blade")
+    b.add(taper(0.0, 0.0, 1.100, 1.300, (0.026, 0.014), (0.006, 0.006)), "blade")
+    return b
+
+
+def build_staff():
+    """`wp_staff` - origin at grip centre, rod along +Z with crystal head."""
+    b = Builder("wp_staff")
+    b.add(prism(0.020, 0.020, -0.100, 0.100, 6), "grip")
+    b.add(prism(0.035, 0.035, 0.100, 0.950, 6), "guard")
+    b.add(box(-0.060, 0.060, -0.060, 0.060, 0.950, 1.010), "blade")
+    return b
+
+
+def build_dagger():
+    """`wp_dagger` - origin at grip centre, small bladed weapon along +Z."""
+    b = Builder("wp_dagger")
+    b.add(prism(0.024, 0.024, -0.100, 0.100, 6), "grip")
+    b.add(box(-0.038, 0.038, -0.040, 0.040, -0.120, -0.100), "guard")
+    b.add(taper(0.0, 0.0, -0.100, 0.260, (0.050, 0.016), (0.020, 0.008)), "blade")
+    return b
+
+
+def build_spear():
+    """`wp_spear` - origin at grip centre, long shaft + leaf head along +Z."""
+    b = Builder("wp_spear")
+    b.add(prism(0.022, 0.022, -0.100, 0.100, 6), "grip")
+    b.add(prism(0.030, 0.030, 0.100, 1.450, 6), "guard")
+    b.add(prism(0.055, 0.000, 1.450, 1.750, 6), "blade")
+    return b
+
+
+def build_bow():
+    """`wp_bow` - origin at grip centre, short bow limbs ±0.55 + string along +Z."""
+    b = Builder("wp_bow")
+    b.add(prism(0.026, 0.026, -0.100, 0.100, 6), "grip")
+    b.add(prism(0.045, 0.000, 0.100, 0.550, 6), "blade")
+    b.add(prism(0.045, 0.000, -0.550, -0.100, 6), "blade")
+    return b
+
+
+# --- weapon rest poses: defined after SWORD_REST / SHIELD_REST below ---------
+
+
 SWORD_REST = (Matrix.Translation((-0.300, -0.060, 0.605))
               @ Matrix.Rotation(math.radians(-20.0), 4, "X")
               @ Matrix.Rotation(math.radians(-28.0), 4, "Y"))
@@ -494,8 +550,31 @@ CLIPS = {
         (14, {"spine": [(X, 0)], "root": ([], (0.0, 0.0, 0.002))}),
         (28, {"spine": [(X, 1)], "upperarm_l": [(X, -2)], "upperarm_r": [(X, -2)], "root": ([], (0.0, 0.0, 0.005))}),
     ],
+
+    "downed": [
+        (0, {"spine": [(X, 1)], "head": [(X, -1)]}),
+        (6, {"spine": [(X, 0)], "upperarm_r": [(X, -22)], "lowerarm_r": [(X, -16)], "hand_r": [(X, 112)], "upperarm_l": [(X, -8)], "lowerarm_l": [(X, -8)], "root": ([], (0.0, -0.070, -0.030))}),
+        (12, {"spine": [(X, -9)], "head": [(X, -8)], "upperarm_l": [(X, -9)], "upperarm_r": [(X, -9)], "hand_r": [(X, 80)], "upperarm_l": [(X, -9)], "lowerarm_l": [(X, -8)], "root": ([], (0.0, -0.060, -0.015))}),
+        (20, {"spine": [(X, 4)], "head": [(X, 5)], "upperarm_r": [(X, -44)], "lowerarm_r": [(X, -16)], "hand_r": [(X, 80)], "upperarm_l": [(X, -14)], "lowerarm_l": [(X, -14)], "thigh_r": [(X, -10)], "shin_r": [(X, 10)], "foot_r": [(X, 0)], "root": ([], (0.0, -0.060, -0.015))}),
+        (28, {"spine": [(X, 1)], "upperarm_l": [(X, -2)], "upperarm_r": [(X, -2)], "hand_r": [(X, 112)], "upperarm_l": [(X, -8)], "lowerarm_l": [(X, -8)], "thigh_r": [(X, -16)], "shin_r": [(X, 14)], "foot_r": [(X, 14)], "root": ([], (0.0, 0.0, -0.026))}),
+        (32, {"spine": [(X, 0)], "root": ([], (0.0, -0.010, 0.0))}),
+    ],
+    "dodge": [
+        (0, {}),
+        (5, {"root": ([], (0.0, 0.0, -0.030)), "spine": [(X, -14)],
+             "upperarm_l": [(X, -20)], "upperarm_r": [(X, 20)],
+             "head": [(X, -2)]}),
+        (10, {}),
+    ],
+    "parry": [
+        (0, {}),
+        (4, {"upperarm_l": [(X, 24)], "upperarm_r": [(X, -24)],
+             "chest": [(Z, -10)], "spine": [(X, 8)],
+             "root": ([], (0.0, 0.0, 0.010))}),
+        (8, {}),
+    ],
 }
-CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish")
+CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry")
 
 
 # --- actions -----------------------------------------------------------------
@@ -676,8 +755,9 @@ def report():
               (a["name"], len(a["channels"]), acc["count"],
                acc["min"][0], acc["max"][0], ",".join(interp)))
     assert len(skins) == 1 and len(skins[0]["joints"]) == 17, "one 17-bone skin"
-    assert sorted(a["name"] for a in anims) == sorted(CLIP_NAMES), "5 named clips"
+    assert sorted(a["name"] for a in anims) == sorted(CLIP_NAMES), "named clips mismatch"
     for name in ("HeroRig", "HeroBody", "weapon_sword", "shield_round",
+                 "wp_greatsword", "wp_staff", "wp_dagger", "wp_spear", "wp_bow",
                  "hand_r", "hand_l", "head", "spine", "hip") + IDENTITIES:
         assert name in index, "missing node " + name
     print("  OK")
@@ -696,6 +776,11 @@ def main():
         build_identity(name).to_object(mats, arm=arm, bone="head",
                                        world=Matrix.Identity(4))
     build_sword().to_object(mats, arm=arm, bone="hand_r", world=SWORD_REST)
+    build_greatsword().to_object(mats, arm=arm, bone="hand_r", world=SWORD_REST)
+    build_staff().to_object(mats, arm=arm, bone="hand_r", world=SWORD_REST)
+    build_dagger().to_object(mats, arm=arm, bone="hand_r", world=SWORD_REST)
+    build_spear().to_object(mats, arm=arm, bone="hand_r", world=SWORD_REST)
+    build_bow().to_object(mats, arm=arm, bone="hand_r", world=SWORD_REST)
     build_shield().to_object(mats, arm=arm, bone="hand_l", world=SHIELD_REST)
     build_actions(arm)
     if not os.path.isdir(DIR):
