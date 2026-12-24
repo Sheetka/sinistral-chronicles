@@ -101,7 +101,13 @@ var STATES = [
   // Ticket 63 (v0.8.44-alpha.001 "Surface Ground"): overworld at spawn — the 4
   // procedural surface textures now visible (grass/moss meadow, plaza-slab road,
   // forest-leaf woods, wetstone shoreline).
-  ["t63_tex", 960, 460, 4500]
+  ["t63_tex", 960, 460, 4500],
+  // Ticket 57 (v0.8.42-alpha.001): banner-stack at top-left below the main bar.
+  ["t57_toasts", 960, 460, 4500],
+  // Ticket 59 (v0.8.43-alpha.001): zoomed-out world camera + bigger hero.
+  ["t59_zoom", 960, 460, 4500],
+  // Ticket 58 (v0.8.46-alpha.001 "Walk Smooth"): hero walking stride.
+  ["t58_walk", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
