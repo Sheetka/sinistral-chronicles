@@ -109,6 +109,7 @@
   }
 
   var WORLD_HERO_SCALE = 1.7;
+  var TOWN_HERO_SCALE = 1.15;
 
   function rad(deg) { return (deg || 0) * Math.PI / 180; }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
@@ -256,6 +257,7 @@
     FAR: FAR,
     CAMERAS: CAMERAS,
     WORLD_HERO_SCALE: WORLD_HERO_SCALE,
+    TOWN_HERO_SCALE: TOWN_HERO_SCALE,
     isPerspective: isPerspective,
     focalPx: focalPx,
     basis: basis,

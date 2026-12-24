@@ -915,7 +915,7 @@
       ? A.getHeroVisual(hero, this._partyState) : null;
     var palette = (visual && visual.palette) || (hero && hero.palette) || {};
     var def = H[heroId] || { id: heroId, palette: palette };
-    var scale = Pj.WORLD_HERO_SCALE || 1.3;
+    var scale = (this._desc && this._desc.areaType === "overworld") ? Pj.WORLD_HERO_SCALE : (Pj.TOWN_HERO_SCALE || 1.15);
     Units.makeHero(def, {
       identity: W3.heroIdentity(heroId), gear: W3.heroGear(heroId), castShadow: true
     }).then(function (rig) {

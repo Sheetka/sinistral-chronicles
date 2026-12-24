@@ -2,6 +2,7 @@
 
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
+
 ## Versioning Convention
 
 Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<minor>.<patch>-<alpha|beta>.<NNN>`):

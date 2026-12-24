@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 47,
+    patch: 48,
     stage: "alpha",
     build: "001",
-    codename: "Toast Frame",
-    tag: "v0.8.47-alpha.001",
-    label: "v0.8.47-alpha.001 (Alpha)"
+    codename: "True Measure",
+    tag: "v0.8.48-alpha.001",
+    label: "v0.8.48-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

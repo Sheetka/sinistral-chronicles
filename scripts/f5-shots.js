@@ -107,6 +107,10 @@ var STATES = [
   // Ticket 64 (v0.8.47-alpha.001 "Toast Frame"): toasts moved inside #app-shell —
   // .banner-stack { position:absolute; top:68px; left:12px; } below the main bar.
   ["t64_toasts", 960, 460, 4500],
+  // Ticket 65 (v0.8.48-alpha.001 "True Measure"): hero keeps 1.7 on the zoomed-out
+  // overworld, drops to 1.15 in towns/instances and for NPC/monster spawn scale;
+  // buildings/roads/bridges untouched.
+  ["t65_scale", 960, 460, 4500],
   // Ticket 59 (v0.8.43-alpha.001): zoomed-out world camera + bigger hero.
   ["t59_zoom", 960, 460, 4500],
   // Ticket 58 (v0.8.46-alpha.001 "Walk Smooth"): hero walking stride.

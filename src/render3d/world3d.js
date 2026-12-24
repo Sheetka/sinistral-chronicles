@@ -777,7 +777,7 @@
       if (hero) {
         hero.root.position.set(at.x + (hs.dx || 0), at.y, at.z + (hs.dz || 0));
         hero.root.rotation.y = typeof hs.rotY === "number" ? hs.rotY : 0;
-        hero.root.scale.setScalar(Pj.WORLD_HERO_SCALE);
+        hero.root.scale.setScalar(desc.areaType === "overworld" ? Pj.WORLD_HERO_SCALE : Pj.TOWN_HERO_SCALE);
         hero.play(hs.clip || "walk", { at: hs.at || 0 });
         scene.add(hero.root);
       }
