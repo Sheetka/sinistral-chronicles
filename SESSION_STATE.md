@@ -1,5 +1,13 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-24 — Sync (Plan → prep commit) — PARALLEL Dev 1 + Dev 2 confirmed
+- **No new tickets** at the top level of `G:\My Drive\Tickets\` (all indexed). Dev 2 exists and works independently on `dev2-media` (HEAD `d11f840`, behind `main`; untracked `npc_common.py`/`npc_kit.py`/`npc_hooded.py`).
+- **Queue corrections in `docs/QUEUE.md`:** header flipped to PARALLEL scope (Dev 1 code/UI/lore only; Dev 2 3D lane); locked order extended `… → T30 → T68 → T67`; **T67 + T68 unparked as Dev 1 `[code]`** (music engine + mastering tooling — not Soundbox); row 22 (T54) corrected — code half shipped, mesh half **in progress** (no `npc_*.js` files on `main`); T66 stays `⏸` (folded into the 78 Ticket-27 Soundbox jobs).
+- **7 locked decisions:** T01/T03/T07 D89 preview gates overridden (wire live); T01 close camera Elcid Village only; T03 all 4 chunks back-to-back (separate commit+bump each); T35 as written (T07 later extends the same weather engine); T16 full entries boss/arena-only (no random pools); T28 never automatic (Confirm + Dev Tools only); T67 defaults `_v1`, no in-game music picker.
+- **Dev 2 ready order (D2-1 → D2-5):** T54 `npc_*` meshes → T01-B 5 weapon meshes + `downed` clip → T03 `dodge`/`parry` clips + 3 Foundry firearms → T07 `E78` 4 mountain meshes → T31b cap trim. `T37 Slice A` stays held. Dev 2 must commit/stash `npc_*.py` first, then merge `origin/main` after this prep commit is pushed.
+- **Hand-offs:** `hero_rig.py` clip count grows with Dev 2 work → Dev 1 widens smoke clip asserts on `dev2-media` merge; `_spawnNpc` still mounts shared `hero_rig` → Dev 1 wiring row needed when `npc_*.js` meshes land.
+- **Next (Dev 1, new chat):** T65 → T56 → T60 → T55-B → T22 → T34 → T35 → T01 → T03 → T04 → T07 → T16-Boss → T23 → T24 → T26 → T28 → T29 → T30 → T68 → T67.
+
 ## 2026-12-23 — Sync + Act (Plan → Nightrun) — 5 new Dev 1 tickets queued
 - **New tickets synced from `G:\My Drive\Tickets\`** (top-level only, archive ignored): 56, 61, 62, 63, 64 — all `[code]`, Dev 1 lane.
 - **Queue order (top-down in `docs/QUEUE.md`):** 63 → 62 → 61 → 64 → 56 → then existing 60 → 55-B → 22 → 01 → 03 → …
