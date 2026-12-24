@@ -71,6 +71,10 @@ window.F5_LATEST = {
     t58_walk: { src: 'f5shots/t58_walk.png', w: 960, h: 460 },
   },
   builds: [
+    { tag: 'v0.8.49-alpha.001', code: 'T60', name: 'Square Bag', items: [
+      ['t60', 'Modals', 'The Global Bag and the shop grids now show crisp compact square slots (64×64) arranged in horizontal rows, and each stack count badge (x2) sits in the bottom-right corner of its own slot instead of the modal corner.', 't60_bag'],
+      ['t60_done', 'Modals', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS.', null]
+    ] },
     { tag: 'v0.8.48-alpha.001', code: 'T65', name: 'True Measure', items: [
       ['t65', 'World', 'The hero keeps the 1.7 world scale on the zoomed-out overworld but drops to 1.15 in towns and instances, and NPC and monster spawn scale matches the player, so the pulled-back camera no longer dwarfs actors; buildings, roads and bridges are untouched.', 't65_scale'],
       ['t65_done', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T65 asserts.', null]
