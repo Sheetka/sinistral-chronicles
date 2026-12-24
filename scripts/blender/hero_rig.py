@@ -18,7 +18,8 @@ What it builds (bible 14):
     (every vertex weight 1.0 on exactly one bone -> the toy look, D126)
   * 6 identity pieces, bone-parented to `head`, picked per hero by the renderer
   * `weapon_sword` (hand_r) and `shield_round` (hand_l), bone-parented on the hand
-  * 9 actions: idle - walk - attack - cast - hit - chop - mine - fish - downed.
+  * 11 actions: idle - walk - attack - cast - hit - chop - mine - fish - downed -
+ *   dodge - parry (Ticket 03 E70 counterplay).
     Key poses only, CONSTANT interpolation -> glTF STEP samplers (holds, no
     in-between smoothing)
   * named materials = the renderer's tint slots (Rig.tint swaps them for the
@@ -558,8 +559,22 @@ CLIPS = {
         (28, {"spine": [(X, 1)], "upperarm_l": [(X, -2)], "upperarm_r": [(X, -2)], "hand_r": [(X, 112)], "upperarm_l": [(X, -8)], "lowerarm_l": [(X, -8)], "thigh_r": [(X, -16)], "shin_r": [(X, 14)], "foot_r": [(X, 14)], "root": ([], (0.0, 0.0, -0.026))}),
         (32, {"spine": [(X, 0)], "root": ([], (0.0, -0.010, 0.0))}),
     ],
+    "dodge": [
+        (0, {}),
+        (5, {"root": ([], (0.0, 0.0, -0.030)), "spine": [(X, -14)],
+             "upperarm_l": [(X, -20)], "upperarm_r": [(X, 20)],
+             "head": [(X, -2)]}),
+        (10, {}),
+    ],
+    "parry": [
+        (0, {}),
+        (4, {"upperarm_l": [(X, 24)], "upperarm_r": [(X, -24)],
+             "chest": [(Z, -10)], "spine": [(X, 8)],
+             "root": ([], (0.0, 0.0, 0.010))}),
+        (8, {}),
+    ],
 }
-CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed")
+CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry")
 
 
 # --- actions -----------------------------------------------------------------

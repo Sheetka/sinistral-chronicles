@@ -35,7 +35,7 @@
 
 ## Dev 2 Progress Contract (docs/f5-status.dev2.js)
 
-- **Dev 2 must post `docs/f5-status.dev2.js` on `dev2-media` at the end of every session** (and after each shipped ticket), committed there with explicit path `git add docs/f5-status.dev2.js`.
+- **Dev 2 must update `docs/f5-status.dev2.js` on `dev2-media` whenever starting any ticket/activity** (setting `working` to the active task) **as well as at the end of every session** and after each shipped ticket, committed and pushed there with explicit path `git add docs/f5-status.dev2.js`.
 - Template:
 
 ```js
