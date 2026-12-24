@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 51,
+    patch: 52,
     stage: "alpha",
     build: "001",
-    codename: "Rig Eleven",
-    tag: "v0.8.51-alpha.001",
-    label: "v0.8.51-alpha.001 (Alpha)"
+    codename: "Grounded Tint",
+    tag: "v0.8.52-alpha.001",
+    label: "v0.8.52-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

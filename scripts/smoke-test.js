@@ -4283,6 +4283,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "T63/T69: the merged ground material maps the surface texture once per tile (groundMesh.js per-tile 0..1 UVs)");
     assert.ok(w3dSrc5.indexOf("group[0] && group[0].color != null ? group[0].color : Pal.COLORS.meadow") !== -1,
       "T63: the merged ground keeps a real tile colour hex (never the clay fallback)");
+    assert.ok(w3dSrc5.indexOf("colorMode: \"multiply\"") !== -1,
+      "T74: merged ground uses colorMode \"multiply\" so tile colour is not squared with the surface map (no black ground)");
     var matSrc5 = fs.readFileSync(path.join(rootDir, "src", "render3d", "materials.js"), "utf8");
     assert.ok(matSrc5.indexOf("img.onload = function () { tex.needsUpdate = true; };") !== -1,
       "T63: surfaceTexture re-marks the texture once the data-URL image decodes (async needsUpdate)");

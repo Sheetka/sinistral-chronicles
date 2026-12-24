@@ -214,3 +214,6 @@
 - **F5:** `t63_tex` state key added to `scripts/f5-shots.js` STATES; registered in `docs/f5-latest.js` shots; new `v0.8.44-alpha.001` "Surface Ground" build block prepended (t63x shows grass/moss + plaza slab + forest leaf + wetstone; t63y regression row). `t63_tex.png` capture: headless capture unavailable in this environment → ships `null` per the picture rules; `--audit` rerun fresh.
 - **Docs:** `docs/QUEUE.md` row 1 → ✅; this entry; README changelog line; `index.html` + `src/version.js` already bumped to `v0.8.44-alpha.001` pre-crash (no extra bump).
 - **Next ▶ in Dev Queue 1:** Ticket 62 — Elcid east exit → overworld `(30,19)`; woods west door → overworld `(45,12)`; new-game spawn `(26,20)` facing north. Ticket file: `G:\My Drive\Tickets\ticket-2026-12-23-62-fix-elcid-right-exit-and-new-game-spawn.md`. Locked: Q1 (30,19), Q2 A (45,12), Q3 (26,20 north). Version bump + F5 `t62_spawn`.
+
+## 2026-12-24 - T55-B bug fix
+- Fixed src/render3d/materials.js surfaceTexture lacking var T = three(); (3D world 2D fallback blocker). Smoke PASS v0.8.51-alpha.001. gen-f5-status regenerated (rows:72 open:28). Commit 8dd4dfc pushed to origin/main. Remaining T55-B architecture/overworld scope open.

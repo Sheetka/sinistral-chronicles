@@ -466,7 +466,8 @@
         var gm = GMr.groundMesh({
           cols: desc.cols, rows: desc.rows,
           tiles: group,
-          surface: surface
+          surface: surface,
+          colorMode: "multiply"
         });
         if (!gm.tileCount) return;
         var gg = new T.BufferGeometry();
