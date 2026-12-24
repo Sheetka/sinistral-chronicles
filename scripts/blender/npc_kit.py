@@ -169,3 +169,153 @@ def build_base_body():
     b.add(ball(0.175, 1), "skin", "head",
           Matrix.Translation((0.0, 0.005, 1.375)) @ Matrix.Diagonal((1.0, 0.96, 1.02, 1.0)))
     return b
+
+
+# --- idle clip (same key-pose conventions as hero_rig.py) -------------------
+def split(v):
+    return v if isinstance(v, tuple) else (v, None)
+
+def set_smooth(act):
+    try:
+        curves = act.layers[0].strips[0].channelbag(act.slots[0]).fcurves
+    except Exception:
+        curves = act.fcurves
+    for fc in curves:
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+
+def apply_pose(arm, pose):
+    global _q_prev
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
+        pb.location = Vector((0.0, 0.0, 0.0))
+    for name, entry in pose.items():
+        rots, loc = split(entry)
+        pb = arm.pose.bones[name]
+        inv = pb.bone.matrix_local.to_3x3().inverted()
+        q = Quaternion((1.0, 0.0, 0.0, 0.0))
+        for axis, deg in rots:
+            q = Quaternion(inv @ Vector(axis), math.radians(deg)) @ q
+        prev_q = _q_prev.get(name)
+        if prev_q is not None and prev_q.dot(q) < 0:
+            q = -q
+        _q_prev[name] = q.copy()
+        pb.rotation_quaternion = q
+        if loc:
+            pb.location = inv @ Vector(loc)
+
+CLIPS = {
+    "idle": [
+        (0, {"spine": [(X, 1)], "head": [(X, -1)]}),
+        (12, {"spine": [(X, -1)], "chest": [(X, -2)], "head": [(X, 1.5)],
+              "upperarm_l": [(Y, -3)], "upperarm_r": [(Y, 3)],
+              "root": ([], (0.0, 0.0, 0.012))}),
+        (25, {"spine": [(X, 1)], "head": [(X, -0.5)]}),
+        (37, {"spine": [(X, 2)], "chest": [(X, 1.5)], "head": [(X, -1.5)],
+              "upperarm_l": [(Y, -1)], "upperarm_r": [(Y, 1)],
+              "root": ([], (0.0, 0.0, -0.012))}),
+        (50, {"spine": [(X, 1)], "head": [(X, -1)]}),
+    ],
+}
+CLIP_NAMES = ("idle",)
+
+_q_prev = {}
+
+def build_actions(arm):
+    arm.animation_data_create()
+    global _q_prev
+    _q_prev = {}
+    for clip in CLIP_NAMES:
+        keys = CLIPS[clip]
+        rot_bones, move_bones = [], []
+        for _frame, pose in keys:
+            for name, entry in pose.items():
+                rots, loc = split(entry)
+                if rots and name not in rot_bones:
+                    rot_bones.append(name)
+                if loc and name not in move_bones:
+                    move_bones.append(name)
+        act = bpy.data.actions.new(clip)
+        act.use_fake_user = True
+        arm.animation_data.action = act
+        for frame, pose in keys:
+            apply_pose(arm, pose)
+            for name in rot_bones:
+                arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=frame)
+            for name in move_bones:
+                arm.pose.bones[name].keyframe_insert("location", frame=frame)
+        set_smooth(act)
+        print("  clip %-6s %d keys  rot %d  loc %d" %
+              (clip, len(keys), len(rot_bones), len(move_bones)))
+    arm.animation_data.action = None
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
+        pb.location = Vector((0.0, 0.0, 0.0))
+
+
+# --- finish: build the skinned NPC object and export it as GLB (D125/D140) --
+OUT_GLB = os.path.join(DIR, "npc_kit.glb")
+
+def finish(builder, name, slots, tri_budget):
+    """Build the skinned NPC object from `builder` (carrying the NPC-specific
+    parts) using this kit's shared armature + materials + base body, then
+    export it to `assets/models/<name>.glb`."""
+    arm = build_armature()
+    mats = build_materials()
+    build_base_body().to_object(mats, arm=arm)
+    build_actions(arm)
+    obj = builder.to_object(mats, arm=arm)
+    obj.parent = arm
+    mod = obj.modifiers.new("Armature", "ARMATURE")
+    mod.object = arm
+    if not os.path.isdir(DIR):
+        os.makedirs(DIR)
+    out = os.path.join(DIR, name + ".glb")
+    bpy.ops.export_scene.gltf(
+        filepath=out,
+        export_format="GLB",
+        export_animation_mode="ACTIONS",
+        export_force_sampling=False,
+        export_optimize_animation_size=False,
+        export_nla_strips=False,
+        export_morph=False,
+        export_texcoords=False,
+    )
+    try:
+        import json, struct
+        with open(out, "rb") as fh:
+            data = fh.read()
+        clen = struct.unpack_from("<I", data, 12)[0]
+        js = json.loads(data[20:20 + clen].decode("utf-8"))
+        joints = len((js.get("skins") or [{}])[0].get("joints") or [])
+        print("glb %s  %s  (%d joints, %s slots, budget ~%d tris)" %
+              (name, out, joints, ", ".join(slots), tri_budget))
+    except Exception:
+        pass
+    return obj
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.render.fps = 50
+    bpy.context.scene.render.fps_base = 1.0
+    arm = build_armature()
+    mats = build_materials()
+    build_base_body().to_object(mats, arm=arm)
+    if not os.path.isdir(DIR):
+        os.makedirs(DIR)
+    bpy.ops.export_scene.gltf(
+        filepath=OUT_GLB,
+        export_format="GLB",
+        export_animation_mode="ACTIONS",
+        export_force_sampling=False,
+        export_optimize_animation_size=False,
+        export_nla_strips=False,
+        export_morph=False,
+        export_texcoords=False,
+    )
+    print("glb %s  exported" % OUT_GLB)
+
+
+if __name__ == "__main__":
+    main()
