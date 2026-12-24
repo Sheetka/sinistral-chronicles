@@ -32,3 +32,24 @@
 - New art/ComfyUI specs → `docs/ASSET_BIBLE.md`; new Blender/3D specs → `docs/3D_BIBLE.md`; new SFX/BGM specs → `docs/SFX_BIBLE.md` (keep `sfx.js` synth fallback until `.ogg` files land).
 - **Auto-fill media queue (Dev 2, or Dev 1 Solo Mode):** Whenever a queued ticket adds missing backdrops, busts, or SFX/BGM (never 2D monster cutouts), append a ready entry to `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json` (`status: "queued"`, `autopilot: "queued"` — equivalent to `"eligible"` — no pixel art).
 - UI interactions ship with smoke-test asserts proving the effect; all world events route through `GameApp.handleWorldEvent()` in `src/main.js`.
+
+## Dev 2 Progress Contract (docs/f5-status.dev2.js)
+
+- **Dev 2 must post `docs/f5-status.dev2.js` on `dev2-media` at the end of every session** (and after each shipped ticket), committed there with explicit path `git add docs/f5-status.dev2.js`.
+- Template:
+
+```js
+window.F5_STATUS_DEV2 = {
+  updated: '2026-12-24',
+  mode: 'parallel',
+  working: { ticket: 'T54', title: 'NPC silhouette meshes', note: 'npc_*.py → npc_*.js for 5 distinct NPC bodies (villager/hooded/robed/apron/choir)', since: '2026-12-24' },
+  next: ['T54', 'T32'],
+  titles: {},
+  shipped: [{ ticket: 'T58', title: 'Hero walk rebuild' }],
+  mergeRecommended: false,
+  mergeNote: ''
+};
+```
+
+- Dev 1 reads it via `git show origin/dev2-media:docs/f5-status.dev2.js` (or local `docs/f5-status.dev2.js`) at every Act-mode start; until Dev 2 posts one, the generator falls back to the newest `origin/dev2-media:SESSION_STATE.md` entry + recent commits.
+- Set `mergeRecommended: true` in the Dev 2 status when `dev2-media` holds finished, smoke-ready work that Dev 1 should merge into `main` (e.g. a rebuilt `hero_rig.js` needing Dev 1 smoke-assert updates first).

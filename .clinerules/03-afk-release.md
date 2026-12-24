@@ -41,7 +41,7 @@ Never stop a Nightrun for minor design/scope questions or to suggest a fresh cha
 - a never-touch path or (in Parallel Mode) a file owned by the other developer's lane;
 - or no ready `▶` rows left in your active scope (and no active media batch for Dev 2 / Solo Dev 1).
 
-At end of run: stay on your own branch (`main` for Dev 1, `dev2-media` for Dev 2), push your branch (`git push -u origin <branch>`), update `SESSION_STATE.md`, and send one concise hand-off (developer identity, branch, shipped tags/commits, why the run stopped, pending F5 checks, and the next ready ticket). Merge `dev2-media` into `main` only when the user asks or at milestone close-out.
+At end of run: stay on your own branch (`main` for Dev 1, `dev2-media` for Dev 2), push your branch (`git push -u origin <branch>`), update `SESSION_STATE.md`, and send one concise hand-off (developer identity, branch, shipped tags/commits, why the run stopped, pending F5 checks, and the next ready ticket). Merge `dev2-media` into `main` only when the user asks, at milestone close-out, **or when Dev 2's progress status sets `mergeRecommended: true`** (abort + report on conflict; never `--force`).
 
 ## Versioning & Releases
 - **Dev 1 owns versions:** `patch + 1` per shipped visible ticket, `minor` on train change, build stays `001` unless same-patch hotfix. No bump for docs-only, queue/hygiene, or asset-only drops until wired.

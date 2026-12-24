@@ -20,9 +20,10 @@ Before scanning files, reading history, or asking questions, **immediately ident
   - **Never touch:** Gameplay/UI code in `src/`, `styles.css`, `index.html`, version bumps (`bump-version.js`), or code-only tickets assigned to Developer 1.
 
 - **Fast-Start Rule:** When the user tells you to start your queue / Nightrun / Autopilot, **do not waste turns scanning the repo, `git log`, `docs/ROADMAP.md`, or `G:\My Drive\Tickets\`**. Read `docs/QUEUE.md` (and for Dev 2, `media-autopilot` status) first, open only the single ticket file you are about to execute, and start immediately.
+- **Dev 2 Progress Readout (Parallel Mode — every Act-mode start):** In Parallel Mode, every Act-mode session start, Dev 1 reads Dev 2's progress: `git fetch origin`, then read `origin/dev2-media:docs/f5-status.dev2.js` if present (Dev 2's end-of-session post — see `.clinerules/02-3d-art-audio.md` "Dev 2 Progress Contract"); otherwise recover from the newest entry in `origin/dev2-media:SESSION_STATE.md` plus `git log origin/dev2-media -3`. Print a 1–3 line "Dev 2 progress" readout (current ticket, next tickets, recently shipped, merge flag) in the first reply. Merge `dev2-media` into `main` when Dev 2's status sets `mergeRecommended: true` (abort + report on conflict; never `--force`).
 - **Branch & Shared Files Rule (Ticket 41):**
   - **`main`:** Developer 1 (`C:\Users\patri\sinistral-chronicles`). **Only Developer 1 runs `bump-version.js`.**
-  - **`dev2-media`:** Developer 2 (`C:\Users\patri\sinistral-chronicles-dev2`). Merge finished `dev2-media` work into `main` when the user asks or at milestone close-out.
+  - **`dev2-media`:** Developer 2 (`C:\Users\patri\sinistral-chronicles-dev2`). Merge finished `dev2-media` work into `main` when the user asks, at milestone close-out, **or when Dev 2's progress status sets `mergeRecommended: true`** (or `dev2-media` is strictly ahead of `main` with finished work).
   - Only `docs/QUEUE.md`, `docs/f5-latest.js`, and `SESSION_STATE.md` are shared across lanes. Always stage exact paths (`git add <files>`, never `git add -A`).
 
 ## Role & Ticket-Driven Workflow

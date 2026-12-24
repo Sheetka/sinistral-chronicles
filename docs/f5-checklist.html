@@ -874,12 +874,19 @@ changes:
       var dev=di===0?S.dev1:S.dev2;
       var c=document.createElement('div');c.className='p-card';
       var h=document.createElement('div');h.className='p-head';
-      h.textContent=(dev.working&&dev.working.ticket?dev.working.ticket+' '+esc(dev.working.title||'—'):'No current ticket');
+      h.textContent=(di===0?'Dev 1 — main':'Dev 2 — dev2-media')+(dev.updated?' · updated '+dev.updated:'');
       c.appendChild(h);
-      var n=document.createElement('div');n.className='p-row';n.textContent='Next up: '+(dev.next&&dev.next.length?dev.next.join(', '):'—');c.appendChild(n);
-      var sh=document.createElement('div');sh.className='p-row';sh.textContent='Recently shipped: '+(dev.shipped&&dev.shipped.length?('('+dev.shipped.length+')'):'none');
-      if(dev.shipped&&dev.shipped.length){for(var si=0;si<dev.shipped.length;si++){var r=dev.shipped[si];var rr=document.createElement('div');rr.className='p-row';rr.textContent='  - '+esc(r.tag||r.name||'—');sh.appendChild(rr);}}else{var si=document.createElement('div');si.className='p-row';si.textContent='none';sh.appendChild(si);}
-      c.appendChild(sh);cards.appendChild(c);
+      var w=document.createElement('div');w.className='p-row';
+      w.textContent='Now: '+(dev.working&&dev.working.ticket?dev.working.ticket+' — '+(dev.working.title||'—'):'No current ticket');
+      c.appendChild(w);
+      if(dev.working&&dev.working.note){var wn=document.createElement('div');wn.className='p-row';wn.textContent=esc(String(dev.working.note||'').slice(0,90));c.appendChild(wn);}
+      if(dev.next&&dev.next.length){var n=document.createElement('div');n.className='p-row';n.textContent='Next up: '+dev.next.join(', ');c.appendChild(n);}
+      if(di===1&&dev.mergeRecommended){var mc=document.createElement('div');mc.className='p-row';mc.textContent='⇄ Merge dev2-media → main recommended'+(dev.mergeNote?' — '+esc(dev.mergeNote):'');c.appendChild(mc);}
+      var sh=document.createElement('div');sh.className='p-row';
+      sh.textContent='Recently shipped: '+(dev.shipped&&dev.shipped.length?('('+dev.shipped.length+')'):'none');
+      c.appendChild(sh);
+      if(dev.shipped&&dev.shipped.length){for(var si=0;si<dev.shipped.length;si++){var r=dev.shipped[si];var rr=document.createElement('div');rr.className='p-row';rr.textContent='  - '+(r.tag?'· '+esc(r.tag+' '+ (r.name||'—')):(r.ticket?'· '+esc(r.ticket+' '+(r.title||'—')):esc(r.name||r.title||'—')));sh.appendChild(rr);}}
+      cards.appendChild(c);
     }
   }
   var q=document.getElementById('progress-queue'); if(q){
