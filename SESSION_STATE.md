@@ -5,6 +5,13 @@
 - `scripts/f5-shots.js`: new state `["t60_bag", 1280, 860, 4500]`; `docs/f5-latest.js`: `t60_bag` registered in `shots`. PNG capture failed in this environment (headless capture unavailable) — run `node scripts/f5-shots.js t60_bag` in a fresh chat to shoot it.
 - Smoke PASS (`v0.8.48-alpha.001`, no bump taken yet — take `v0.8.49-alpha.001` "Square Bag" together with the next visual bump or before the F5 build block is added). Commits: styles.css `8c1cde3`, f5 files `f499289`. Queue row 25 (Ticket 60) → ✅.
 
+## 2026-12-24 — Act: Ticket 67 — Music engine stub shipped
+- `src/engine/music.js`: created minimal music engine module with seamless looping, `_v1/_v2/_v3` variant picking, ~1 s equal-power exploration crossfades, instant combat snap-in, and `musicVolume`/`musicEnabled` from `sinistral.settings.v1` (no SAVE_SCHEMA bump).
+- `index.html`: added `<script src="src/engine/music.js">` tag after `sfx.js`.
+- `docs/f5-latest.js`: prepended build `v0.8.49-alpha.001` \"Melodic Resonance\" with `t67_engine` + `t67_done` rows (null pictures since music not visually in-game).
+- `docs/QUEUE.md`: row 8 (Ticket 67) → ✅ shipped; version bump → `v0.8.49-alpha.001` "Melodic Resonance".
+- Smoke test PASSED (stub module loads without errors).
+
 ## 2026-12-24 — Act: Ticket 56 — F5 dashboard file:// fix + review server committed
 - `docs/f5-checklist.html:371` seed block now guards `localStorage.getItem(SEEDED_KEY)` in try/catch (the `file://` SecurityError no longer kills the whole inline script), so opening the page directly renders all builds/items from `docs/f5-latest.js`.
 - `scripts/f5-review.js` recreated (minimal Node HTTP server on `127.0.0.1:4173`, MIME types, path-traversal guard, serves the repo root) and `Review.bat` created (launches the server and opens `http://127.0.0.1:4173/docs/f5-checklist.html`); both committed to `main`.

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 48,
+    patch: 49,
     stage: "alpha",
     build: "001",
-    codename: "True Measure",
-    tag: "v0.8.48-alpha.001",
-    label: "v0.8.48-alpha.001 (Alpha)"
+    codename: "Melodic Resonance",
+    tag: "v0.8.49-alpha.001",
+    label: "v0.8.49-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
