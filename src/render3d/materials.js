@@ -188,8 +188,11 @@
     var hex = o.color || Pal.COLORS.clay;
     var useStepRead = !!o.stepRead;         // E69 D224: dot(normal, up) step
     var stepReadStrength = o.stepReadStrength !== undefined ? o.stepReadStrength : 0.6;
+    // Ticket 55-B: when a surface map is present it carries the surface albedo,
+    // so the toon base must be white — otherwise hi * map renders near black
+    var mapBase = o.map ? (o.mapColor || "#ffffff") : new T.Color(Pal.ramp(hex).hi);
     var mat = new T.MeshToonMaterial({
-      color: new T.Color(Pal.ramp(hex).hi),  // the top band = the palette hi
+      color: mapBase,
       gradientMap: o.gradientMap || (useStepRead ? toonGradientStepRead(hex) : toonGradient(hex)),
       // a per-tile tint baked into a colour attribute (the battle slab checker,
       // L3): vertex colours MULTIPLY the hi colour, so the gradient (built from

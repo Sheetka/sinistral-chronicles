@@ -65,7 +65,7 @@
 
     // colorMode "multiply" = vertex colours are AO/grain multipliers (~1.0)
     // the material supplies the base colour via its `color` property
-    var multiplyMode = o.colorMode === "multiply";
+    var multiplyMode = (o.colorMode || desc.colorMode) === "multiply";
 
     landTiles.forEach(function (t) {
       var tx = t.tx, ty = t.ty;

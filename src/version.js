@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 52,
+    patch: 53,
     stage: "alpha",
     build: "001",
-    codename: "Grounded Tint",
-    tag: "v0.8.52-alpha.001",
-    label: "v0.8.52-alpha.001 (Alpha)"
+    codename: "Ground Surface Color",
+    tag: "v0.8.53-alpha.001",
+    label: "v0.8.53-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

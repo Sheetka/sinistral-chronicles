@@ -1,8 +1,8 @@
 window.F5_STATUS = {
   "generatedAt": "2026-12-24",
   "newestBuild": {
-    "tag": "v0.8.51-alpha.001",
-    "name": "Rig Eleven"
+    "tag": "v0.8.53-alpha.001",
+    "name": "Ground Surface Color"
   },
   "nightrunOrder": [
     "T073",
@@ -35,8 +35,8 @@ window.F5_STATUS = {
     "updated": "2026-12-24",
     "working": {
       "ticket": "T55-B",
-      "title": "Architecture readability (wall/fence breaks, piers, trim)",
-      "note": "T073 + T069–T072 shipped (v0.8.51); next: fix 3D world 2D fallback, then remaining T55-B.",
+      "title": "Ground rendering (surface textures)",
+      "note": "Surface PNGs regenerated via scripts/gen-surface-textures.js (deflateSync, IEND length 0, Buffer.concat CRC fix) and repacked via embed-textures.js; smoke PASS v0.8.52-alpha.001 \"Grounded Tint\"; f5 audit PASS (t55b_ground line registered, PNG capture pending headless).",
       "since": "2026-12-24"
     },
     "next": [
@@ -46,7 +46,7 @@ window.F5_STATUS = {
       "T35"
     ],
     "titles": {
-      "T55-B": "Architecture readability (wall/fence breaks, piers, trim)"
+      "T55-B": "Ground rendering (surface textures)"
     },
     "shipped": [
       {
@@ -72,6 +72,10 @@ window.F5_STATUS = {
       {
         "ticket": "T55-B",
         "title": "Nameplate declutter (v0.8.50-alpha.001 Quiet Plates)"
+      },
+      {
+        "ticket": "T55-B",
+        "title": "Ground now shows grass/moss, plaza slab, forest leaf, wetstone (v0.8.52-alpha.001 Grounded Tint)"
       }
     ]
   },
@@ -555,7 +559,7 @@ window.F5_STATUS = {
       "l": "dev1",
       "s": "▶",
       "open": true,
-      "title": "Architecture readability (wall/fence breaks, piers, trim)",
+      "title": "Ground rendering (surface textures)",
       "dep": "—",
       "working": true
     },

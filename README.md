@@ -1,5 +1,8 @@
 # Sinistral Chronicles — Prototype (`v0.8.51-alpha.001`)
 
+- `v0.8.53-alpha.001` — **Ground Surface Color** — T55-B (colorMode "multiply" reaches groundMesh as the 2nd argument, groundMesh reads opts.colorMode with a desc fallback, makeToonMaterial uses a white base when a surface map is present, generator PRNG normalises to 0..1 via (/ 16777216) so surface PNGs carry value noise; `docs/f5-latest.js` + `t55b_ground2.png` capture; smoke PASS; `SAVE_SCHEMA` stays 4.
+- `v0.8.51-alpha.001` — **Rig Eleven** — dev2-media merge (Tickets 69–72 backfill): the rebuilt `hero_rig` lands on `main` …
+
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
 

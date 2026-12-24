@@ -75,8 +75,13 @@ window.F5_LATEST = {
     t70_mountains: { src: 'f5shots/t70_mountains.png', w: 960,  h: 460 },
     t71_hud_frame: { src: 'f5shots/t71_hud_frame.png', w: 1400, h: 900 },
     t72_bag:       { src: 'f5shots/t72_bag.png',       w: 1280, h: 860 },
+    t55b_ground2:  { src: 'f5shots/t55b_ground2.png',  w: 960,  h: 460 },
   },
   builds: [
+    { tag: 'v0.8.53-alpha.001', code: 'T55-B', name: 'Ground Surface Color', items: [
+      ['t55b_ground2', 'World', 'Ground shows grass, stone, leaf and wetstone textures', 't55b_ground2', 'The ground now paints its actual surface textures instead of reading black: meadow grass and moss, roads plaza slab, woods forest leaf, the shoreline wetstone — each tile carries real value-noise grain.'],
+      ['t55b_groundfix', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']
+    ] },
     { tag: 'v0.8.52-alpha.001', code: 'T55-B', name: 'Grounded Tint', items: [
       ['t55b_ground', 'World', 'Ground shows grass, stone, leaf and wetstone textures', 't55b_ground', 'The overworld ground now paints its surface textures instead of black: meadow reads grass and moss, roads plaza slab, woods forest leaf, the shoreline wetstone.'],
       ['t55b_fixdone', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']

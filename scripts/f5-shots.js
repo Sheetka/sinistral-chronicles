@@ -125,6 +125,11 @@ var STATES = [
   // its regenerated surface textures (grass/moss meadow, plaza slab road,
   // forest leaf woods, wetstone shoreline).
   ["t55b_ground", 960, 460, 4500],
+  // Ticket 55-B (this session): ground chain fix — colorMode "multiply" reaches
+  // groundMesh as the options object, the surface map carries the albedo base,
+  // and the generator PRNG normalises to 0..1 so the textures carry real noise.
+  // Re-captured because t55b_ground predates the map/albedo fix (ground was black).
+  ["t55b_ground2", 960, 460, 4500],
   // Ticket 67 (Music Engine): world screen with the music engine wired (audio
   // heads no-op-safe when the .ogg files are not yet on disk).
   ["t67_engine", 960, 460, 4500],
@@ -251,6 +256,11 @@ var DRIVER = [
   "      }",
    "      else if (s === \"t55b_ground\") {",
    "        app.world.enterInstance(\"instance_elcid\");   // T55-B continuation: ground with its surface textures",
+   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+   "      }",
+
+   "      else if (s === \"t55b_ground2\") {",
+   "        app.world.enterInstance(\"instance_elcid\");   // T55-B fix: ground chain — multiply option + map albedo base",
    "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
    "      }",
   "      else if (s === \"t71_hud_frame\") {",

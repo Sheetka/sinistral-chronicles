@@ -24,7 +24,7 @@ function makeRng(seed) {
   var s = seed >>> 0;
   return function () {
     s = (s * 1664525 + 1013904223) >>> 0;
-    return (s >>> 8) / 256; // 0 .. 1
+    return (s >>> 8) / 16777216; // 0 .. 1, scaled to full 32-bit range
   };
 }
 

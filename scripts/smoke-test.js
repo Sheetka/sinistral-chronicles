@@ -4,6 +4,7 @@
 var fs = require("fs");
 var path = require("path");
 var vm = require("vm");
+var zlib = require("zlib");
 var assert = require("assert");
 
 var rootDir = path.resolve(__dirname, "..");
@@ -4290,6 +4291,57 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "T63: surfaceTexture re-marks the texture once the data-URL image decodes (async needsUpdate)");
     assert.strictEqual(TS.url("battle_meadow"), "assets/textures/battle_meadow.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
       "the injected script carries the same ?v= cache-buster as index.html");
+
+    // T55-B (v0.8.53): the black-ground chain fixed at every link —
+    // (1) colorMode "multiply" reaches groundMesh as the OPTIONS object (arg 2),
+    // (2) groundMesh reads opts.colorMode with a desc fallback,
+    // (3) makeToonMaterial uses a WHITE base when a surface map is present,
+    // (4) the generator PRNG normalises to 0..1 (not 0..65535 — the flat-texture
+    //     regression), and the four surface PNGs actually carry value noise.
+    assert.ok(w3dSrc5.indexOf("}, { colorMode: \"multiply\" })") !== -1,
+      "T55-B: world3d passes colorMode \"multiply\" in the groundMesh OPTIONS object (2nd arg)");
+    var gmSrc5 = fs.readFileSync(path.join(rootDir, "src", "render3d", "groundMesh.js"), "utf8");
+    assert.ok(gmSrc5.indexOf("(o.colorMode || desc.colorMode) === \"multiply\"") !== -1,
+      "T55-B: groundMesh reads colorMode from opts with a desc fallback");
+    assert.ok(matSrc5.indexOf("o.map ? (o.mapColor || \"#ffffff\")") !== -1,
+      "T55-B: makeToonMaterial uses a white base colour when a surface map is present (map carries the albedo)");
+    var genSrc5 = fs.readFileSync(path.join(rootDir, "scripts", "gen-surface-textures.js"), "utf8");
+    assert.ok(genSrc5.indexOf("return (s >>> 8) / 16777216;") !== -1,
+      "T55-B: the generator LCG PRNG normalises to 0..1 — (s >>> 8) / 16777216, never / 256");
+    // decode each surface PNG master: valid zlib IDAT (inflate throws on a
+    // corrupt stream) + a real luminance range (>30) — a flat single-colour
+    // image reproduces as a featureless (and near-black) ground
+    function surfaceLumaRange(rel) {
+      var buf = fs.readFileSync(path.join(rootDir, rel));
+      assert.strictEqual(buf.readUInt32BE(16), 512, rel + " must be 512 px wide");
+      assert.strictEqual(buf.readUInt32BE(20), 512, rel + " must be 512 px tall");
+      var idat = [], i = 8;
+      while (i + 8 <= buf.length) {
+        var len = buf.readUInt32BE(i), type = buf.toString("ascii", i + 4, i + 8);
+        if (type === "IDAT") idat.push(buf.slice(i + 8, i + 8 + len));
+        i += 12 + len;
+        if (type === "IEND") break;
+      }
+      var raw = zlib.inflateSync(Buffer.concat(idat));   // throws on bad zlib/CRC
+      assert.strictEqual(raw.length, 512 * (1 + 512 * 4),
+        rel + " inflated scanline length must match 512 RGBA rows with filter bytes");
+      var lumMin = 255, lumMax = 0, firstR = raw[1], flat = true;
+      for (var y = 0; y < 512; y++) {
+        var off = y * (1 + 512 * 4) + 1;
+        for (var x = 0; x < 512; x++, off += 4) {
+          var lum = 0.2126 * raw[off] + 0.7152 * raw[off + 1] + 0.0722 * raw[off + 2];
+          if (lum < lumMin) lumMin = lum;
+          if (lum > lumMax) lumMax = lum;
+          if (raw[off] !== firstR) flat = false;
+        }
+      }
+      assert.strictEqual(flat, false, rel + " pixels must not all be identical (the flat-texture bug)");
+      assert.ok(lumMax - lumMin > 30,
+        rel + " must carry real value-noise luminance variation (range " + Math.round(lumMin) + ".." + Math.round(lumMax) + ")");
+    }
+    ["tex_grass_moss", "tex_forest_leaflet", "tex_plaza_slab", "tex_quay_wetstone"].forEach(function (n) {
+      surfaceLumaRange("assets/surfaces/" + n + ".png");
+    });
 
     // the lazy classic-script trace (D88): a fake document that really runs the
     // injected file, so the effect is proven — one <script> per picture, cached.
