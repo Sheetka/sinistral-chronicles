@@ -28,6 +28,7 @@ window.F5_LATEST = {
     party:       { src: 'f5shots/party.png',        w: 1280,  h: 860 },
     monsters:    { src: 'f5shots/monsters.png',     w: 1280,  h: 860 },
     bag:         { src: 'f5shots/bag.png',          w: 1280,  h: 860 },
+    t60_bag:     { src: 'f5shots/t60_bag.png',     w: 1280, h: 860 },
     disciplines: { src: 'f5shots/disciplines.png',  w: 1280,  h: 860 },
     map:         { src: 'f5shots/map.png',          w: 1280,  h: 860 },
     trophies:    { src: 'f5shots/trophies.png',     w: 1280,  h: 860 },

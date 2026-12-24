@@ -46,6 +46,9 @@ var STATES = [
 
   ["monsters", 1280, 860, 4500],
   ["bag", 1280, 860, 4500],
+  // Ticket 60 (v0.8.49-alpha.001 "Square Bag"): the bag modal now shows crisp
+  // 64×64 square slots in horizontal rows with stack counts inside each slot.
+  ["t60_bag", 1280, 860, 4500],
   ["disciplines", 1280, 860, 4500],
   ["map", 1280, 860, 4500],
   ["trophies", 1280, 860, 4500],
