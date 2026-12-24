@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-24 — Fix: F5 Progress panel now renders (dev status + open tickets)
+- `docs/f5-checklist.html`: the panel's renderer script had an unbalanced paren in `sh.textContent=...?('('+dev.shipped.length+')':'none')` → `Unexpected token ':'` killed the whole script, so "Progress" / "Open tickets" headings showed but stayed empty. Added the missing `)`. Also moved the renderer `<script>` back inside `<body>` (it sat after a stray `</body>`); one `</body>` / `</html>` pair remains.
+- Verified: `vm.Script` syntax check OK; DOM-stub run prints `Generated 2026-12-24 — newest build v0.8.49-alpha.001 "Melodic Resonance"`, 2 dev cards (Dev 1 = T68, Dev 2 = "No current ticket") and 28 open-ticket rows + header; `node scripts/f5-shots.js --audit` PASS (73 builds); `node scripts/smoke-test.js` PASS (`v0.8.49-alpha.001`).
+- No version bump (docs/tooling only), no `SAVE_SCHEMA` change. Commit `6591c55` on `main` (bundles the earlier `f5-status.js`, `f5-status.dev1.js`, `scripts/gen-f5-status.js` and `AI_CHEATSHEET.md` edits).
+- Still pending: `scripts/gen-f5-status.js` hits a Node 26 regex parse error — `docs/f5-status.js` is hand-maintained until that is fixed. Dev 2 posts `docs/f5-status.dev2.js` on `dev2-media`.
+
+
 ## 2026-12-24 — Act: Ticket 60 — Global Bag & Shop slot grid fixed (CSS-only)
 - `styles.css`: `.bag-grid` + `.shop-grid` are now `display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr))` (was flex column — the single stretched column), and a new `.slot` rule adds `position: relative; width/height: 64px; aspect-ratio: 1/1;` + centered flex icon, so the absolute `x2` stack badges (set in `bagUI.js`) anchor inside their own slot instead of the modal corner.
 - `scripts/f5-shots.js`: new state `["t60_bag", 1280, 860, 4500]`; `docs/f5-latest.js`: `t60_bag` registered in `shots`. PNG capture failed in this environment (headless capture unavailable) — run `node scripts/f5-shots.js t60_bag` in a fresh chat to shoot it.
