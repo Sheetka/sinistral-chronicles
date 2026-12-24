@@ -8700,6 +8700,32 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(pg19.indexOf("RULES.plan(b, SHOTS)") !== -1 && pg19.indexOf("makeItem(row, plan ? plan[ri] : undefined)") !== -1,
       "G19: the checklist page must pass the picture plan into makeItem");
     assert.ok(pg19.indexOf("if (!s) return null;") !== -1, "G19: makeThumb still returns null for a missing shot (no fallback)");
+    // T073: release tooling — bump-version runs gen-f5-status after every bump
+    // (failing loudly when the generator breaks); gen-f5-status compiles and keeps
+    // the vm/escape/order guards; the v0.8.51-alpha.001 blocks exist for T069–T072
+    var bump73 = fs.readFileSync(path.join(rootDir, "scripts", "bump-version.js"), "utf8");
+    assert.ok(bump73.indexOf("gen-f5-status.js") !== -1 && bump73.indexOf("spawnSync") !== -1,
+      "T073: bump-version.js must run scripts/gen-f5-status.js after a bump");
+    assert.ok(bump73.indexOf("docs/f5-status.js is stale") !== -1,
+      "T073: a failed gen-f5-status run must fail the bump loudly");
+    var gen73 = fs.readFileSync(path.join(rootDir, "scripts", "gen-f5-status.js"), "utf8");
+    new vm19.Script(gen73, { filename: "gen-f5-status.js" });
+    assert.ok(gen73.indexOf("vm.runInNewContext") !== -1 && gen73.indexOf("escapeRe") !== -1,
+      "T073: gen-f5-status.js must eval the status files in a vm sandbox and escape the fallback regex");
+    assert.ok(gen73.indexOf("allTickets.length") !== -1,
+      "T073: the dev2 SESSION_STATE fallback must guard an empty ticket list");
+    assert.ok(gen73.indexOf("parseFloat(ord.replace(") !== -1,
+      "T073: gen-f5-status.js must accept the dashed 0-x queue orders");
+    ["T069", "T070", "T071", "T072"].forEach(function (code) {
+      var has73 = D19.builds.some(function (b) { return b.tag === "v0.8.51-alpha.001" && b.code === code; });
+      assert.ok(has73, "T073: docs/f5-latest.js must carry the v0.8.51-alpha.001 build block for " + code);
+    });
+    var box73 = { window: {} };
+    vm19.runInNewContext(fs.readFileSync(path.join(rootDir, "docs", "f5-status.js"), "utf8"), box73, { filename: "f5-status.js" });
+    assert.ok(box73.window.F5_STATUS && box73.window.F5_STATUS.newestBuild && box73.window.F5_STATUS.newestBuild.tag === D19.builds[0].tag,
+      "T073: docs/f5-status.js must be freshly generated (newestBuild matches the first f5-latest build)");
+    assert.ok((box73.window.F5_STATUS.queue || []).some(function (r) { return /73/.test(r.t || ""); }),
+      "T073: the generated queue must include the Ticket 073 row (dashed 0-x orders parse)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G19: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (docs/tooling only)");
   })
 

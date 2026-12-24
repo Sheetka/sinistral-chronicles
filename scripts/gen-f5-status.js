@@ -2,7 +2,7 @@
 // gen-f5-status.js — regenerate docs/f5-status.js from QUEUE.md + dev notes + f5-latest.js
 // Dev 1 reads Dev 2's progress via docs/f5-status.dev2.js (on dev2-media) or the dev2-media SESSION_STATE.md fallback.
 'use strict';
-const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+const fs = require('fs'), path = require('path'), vm = require('vm'), { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const QMD = path.join(ROOT, 'docs', 'QUEUE.md');
 const D1 = path.join(ROOT, 'docs', 'f5-status.dev1.js');
@@ -43,13 +43,15 @@ function parseQueue(raw) {
     const l = ls[i].trim();
     if (!l.startsWith('|')) continue;
     const c = l.split('|').map(x => x.trim());
-    if (c.length < 6 || !/^\d+$/.test(c[1])) continue;
+    // T073: accept the dashed 0-x priority orders (0-0, 0-1 ...) as well as plain numbers
+    if (c.length < 6 || !/^\d+(?:-\d+)?$/.test(c[1])) continue;
     const t = c[2].replace(/\*\*/g, '').trim();
     const tags = c[3].match(/\[[^\]]+\]/g) || [];
     const lane = tags.includes('[3d-blender]') ? 'dev2' : (tags.some(t => /\[code\]|\[lore\]|\[bosses\]|\[combat\]/.test(t)) ? 'dev1' : 'dev2');
     const open = !/^✅$/.test(c[4]);
     const n = c.slice(5).join('|').trim();
-    rows.push({ o: parseInt(c[1], 10), t: t, g: tags, l: lane, s: c[4], open: open, title: title(n), dep: c[5] || '' });
+    const ord = c[1];
+    rows.push({ o: /^\d+$/.test(ord) ? parseInt(ord, 10) : ord, n: parseFloat(ord.replace('-', '.')) || 0, t: t, g: tags, l: lane, s: c[4], open: open, title: title(n), dep: c[5] || '' });
   }
   if (!rows.length) throw new Error('no rows');
   return rows;
@@ -57,18 +59,33 @@ function parseQueue(raw) {
 
 function order(raw) {
   for (const line of raw.split(/\r?\n/)) {
-    if (line.includes('Locked nightrun order')) {
-      const m = /:\s*(.+)$/.exec(line.replace(/\*\*/g, ''));
-      if (m && m[1]) return m[1].split('→').map(s => s.replace(/[*`_]/g, '').replace(/\.+$/, '').trim()).filter(Boolean);
-    }
+    if (!line.includes('Locked nightrun order')) continue;
+    // anchor on the phrase itself - the queue header carries other colons earlier in the line
+    const m = /Locked nightrun order[^:]*:\s*(.+)$/.exec(line.replace(/\*\*/g, ''));
+    if (!m || !m[1]) continue;
+    // drop the trailing ". (...)" note after the arrow chain, then split the chain
+    const chain = m[1].replace(/\.\s*\(.*\)\s*\.?\s*$/, '');
+    return chain.split('→').map(s => s.replace(/[*`_]/g, '').replace(/\.+$/, '').trim()).filter(Boolean);
   }
   return [];
 }
 
+// escape a literal fragment before it is built into a RegExp source
+function escapeRe(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// evaluate a window.<varName> = {...}; status file in its own sandbox. The old
+// new Function('return ' + tail) form threw a bare SyntaxError on any stray
+// text after the object; a malformed file now simply reads as no status yet.
 function evalAssign(src, varName) {
-  const m = new RegExp('window\\.' + varName + '\\s*=\\s*').exec(src);
-  if (!m) return null;
-  return new Function('return ' + src.substring(m.index + m[0].length))() || null;
+  try {
+    const box = { window: {} };
+    vm.runInNewContext(String(src || ''), box, { filename: varName + '.js', timeout: 2000 });
+    return (box.window && box.window[varName]) || null;
+  } catch (e) {
+    return null;
+  }
 }
 
 function dev1Status() {
@@ -103,19 +120,25 @@ function dev2Status() {
     let hi = -1;
     for (let i = 0; i < lines.length; i++) { if (/^##\s+\d{4}-\d{2}-\d{2}\b/.test(lines[i])) { hi = i; break; } }
     if (hi >= 0) {
-      const hm = lines[hi].match(/^##\s+(\d{4}-\d{2}-\d{2})/);
-      d2.updated = hm ? hm[1] : null;
-      let sec = [];
-      for (let i = hi + 1; i < lines.length; i++) { if (/^##\s/.test(lines[i])) break; sec.push(lines[i]); }
-      const allTickets = [];
-      for (const l of sec) {
-        const m = /Ticket\s+(\d[\w\-]*)/.exec(l);
-        if (m) allTickets.push('T' + m[1]);
-      }
-      d2.next = allTickets.slice(0, 4);
-      const re = new RegExp('Ticket\\s+' + allTickets[0].slice(1) + '\\s+([^—;]*)', 'i');
-      const mm = re.exec(sec.find(l => /Next\s*▶?\s*in Dev Queue 2/.test(l)) || '');
-      d2.working = { ticket: allTickets[0], title: (mm && mm[1].trim()) || 'Dev 2 work', note: 'Dev 2 progress recovered from dev2-media SESSION_STATE.md (no f5-status.dev2.js posted yet)', since: d2.updated };
+      try {
+        const hm = lines[hi].match(/^##\s+(\d{4}-\d{2}-\d{2})/);
+        d2.updated = hm ? hm[1] : null;
+        let sec = [];
+        for (let i = hi + 1; i < lines.length; i++) { if (/^##\s/.test(lines[i])) break; sec.push(lines[i]); }
+        const allTickets = [];
+        for (const l of sec) {
+          const m = /Ticket\s+(\d[\w\-]*)/.exec(l);
+          if (m) allTickets.push('T' + m[1]);
+        }
+        d2.next = allTickets.slice(0, 4);
+        // guard the fallback matcher: an empty section used to crash on allTickets[0],
+        // and the ticket text is escaped so it can never break the RegExp parser
+        if (allTickets.length) {
+          const re = new RegExp('Ticket\\s+' + escapeRe(allTickets[0].slice(1)) + '\\s+([^—;]*)', 'i');
+          const mm = re.exec(sec.find(l => /Next\s*▶?\s*in Dev Queue 2/.test(l)) || '');
+          d2.working = { ticket: allTickets[0], title: (mm && mm[1].trim()) || 'Dev 2 work', note: 'Dev 2 progress recovered from dev2-media SESSION_STATE.md (no f5-status.dev2.js posted yet)', since: d2.updated };
+        }
+      } catch (e) { /* a malformed SESSION_STATE never blocks the status file */ }
     }
     if (!d2.working.ticket && d2.next.length) d2.working = { ticket: d2.next[0], title: 'Dev 2 work', note: 'Dev 2 progress recovered from dev2-media SESSION_STATE.md', since: d2.updated };
     try {
@@ -166,7 +189,7 @@ const queue = rows.map(r => {
   const tdd = (d2.titles || {})[key];
   if (tdd) t = tdd;
   return Object.assign({}, r, { working: working, title: t });
-}).sort((a, b) => a.o - b.o);
+}).sort((a, b) => a.n - b.n);
 
 const lat = fs.readFileSync(LAT, 'utf8');
 let latest = { tag: null, name: null };

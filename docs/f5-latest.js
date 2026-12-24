@@ -70,8 +70,28 @@ window.F5_LATEST = {
     t62_spawn:  { src: 'f5shots/t62_spawn.png',  w: 960,  h: 460 },
     t31b_coping: { src: 'f5shots/t31b_coping.png', w: 960, h: 460 },
     t58_walk: { src: 'f5shots/t58_walk.png', w: 960, h: 460 },
+    t69_surfaces:  { src: 'f5shots/t69_surfaces.png',  w: 960,  h: 460 },
+    t70_mountains: { src: 'f5shots/t70_mountains.png', w: 960,  h: 460 },
+    t71_hud_frame: { src: 'f5shots/t71_hud_frame.png', w: 1400, h: 900 },
+    t72_bag:       { src: 'f5shots/t72_bag.png',       w: 1280, h: 860 },
   },
   builds: [
+    { tag: 'v0.8.51-alpha.001', code: 'T069', name: 'Rig Eleven', items: [
+      ['t69_surfaces', 'World', 'Ground now shows its painted surface textures', 't69_surfaces', 'Meadow reads as one continuous grass and moss sheet with no checkerboard; roads read as plaza slab, woods as forest leaf and the shoreline as wetstone.'],
+      ['t69_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']
+    ] },
+    { tag: 'v0.8.51-alpha.001', code: 'T070', name: 'Rig Eleven', items: [
+      ['t70_mountains', 'World', 'Mountains stand taller with rocky crags', 't70_mountains', 'Mountain and highland blocks use the rough wetstone texture, mountain tiles vary in height and carry scattered boulders and stone pillars instead of flat uniform blocks.'],
+      ['t70_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']
+    ] },
+    { tag: 'v0.8.51-alpha.001', code: 'T071', name: 'Rig Eleven', items: [
+      ['t71_hud_frame', 'Battle', 'Turn order and toasts stay inside the frame', 't71_hud_frame', 'In battle the turn-order strip and the achievement and ledger toasts sit inside the framed stage, so the top menu bar no longer clips them.'],
+      ['t71_done', 'Battle', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']
+    ] },
+    { tag: 'v0.8.51-alpha.001', code: 'T072', name: 'Rig Eleven', items: [
+      ['t72_bag', 'Modals', 'Bag and shop share one square slot grid', 't72_bag', 'The Global Bag and the shop now use the same compact square slots in rows, and stack counts sit inside the bottom-right corner of each slot.'],
+      ['t72_done', 'Modals', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']
+    ] },
     { tag: 'v0.8.50-alpha.001', code: 'T55-B', name: 'Quiet Plates', items: [
       ['t55b_name', 'World', 'Nameplates are decluttered — only the NPCs nearest you (within 2 tiles) show their full name plaque; the rest carry a small always-on brass badge dot over their head, so clustered plates no longer stack over the village and overworld.', 't55b_world'],
       ['t55b_done', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS.', null]

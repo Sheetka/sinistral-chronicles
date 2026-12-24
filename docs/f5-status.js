@@ -1,14 +1,16 @@
 window.F5_STATUS = {
   "generatedAt": "2026-12-24",
   "newestBuild": {
-    "tag": "v0.8.49-alpha.001",
-    "name": "Square Bag"
+    "tag": "v0.8.51-alpha.001",
+    "name": "Rig Eleven"
   },
   "nightrunOrder": [
-    "pick (locked in the footer); stop when the ready lane is empty or context hits ~80–85%. PARALLEL mode — Dev 1 takes [code]/[lore] rows only; Dev 2 runs the 3D lane block below on dev2-media. All Soundbox/ComfyUI generation stays parked ⏸ until a dedicated audio session — but T67 music-engine code and T68 mastering tooling are Dev 1 [code] and ARE in scope. Locked nightrun order (2026-12-24): T65",
-    "T56",
-    "T60",
-    "T55-B",
+    "T073",
+    "T069",
+    "T070",
+    "T071",
+    "T072",
+    "T55-B (remaining architecture/overworld scope)",
     "T22",
     "T34",
     "T35",
@@ -32,60 +34,154 @@ window.F5_STATUS = {
     "mode": "parallel",
     "updated": "2026-12-24",
     "working": {
-      "ticket": "T68",
-      "title": "Master BGM loop-wrap & mastering CLI",
-      "note": "scripts/master-bgm-loops.js: silence trim → equal-power wrap → −2.5 dB mid-scoop @ ~450 Hz → two-pass loudnorm −15 LUFS / TP −1.0 → stereo Ogg Vorbis 44.1 kHz; detects missing ffmpeg",
+      "ticket": "T55-B",
+      "title": "Architecture readability (wall/fence breaks, piers, trim)",
+      "note": "T073 + T069–T072 shipped (v0.8.51); next: fix 3D world 2D fallback, then remaining T55-B.",
       "since": "2026-12-24"
     },
     "next": [
-      "T68",
       "T55-B",
-      "T22"
+      "T22",
+      "T34",
+      "T35"
     ],
     "titles": {
       "T55-B": "Architecture readability (wall/fence breaks, piers, trim)"
     },
     "shipped": [
       {
-        "tag": "v0.8.49-alpha.001",
-        "name": "Square Bag"
+        "ticket": "T073",
+        "title": "F5 status automation: gen-f5-status fix + bump-version hook"
       },
       {
-        "tag": "v0.8.49-alpha.001",
-        "name": "Melodic Resonance"
+        "ticket": "T069",
+        "title": "Surface texture preload + meadow checkerboard removal"
       },
       {
-        "tag": "v0.8.48-alpha.001",
-        "name": "True Measure"
+        "ticket": "T070",
+        "title": "Mountain wetstone texture + height variation + crag scatter"
+      },
+      {
+        "ticket": "T071",
+        "title": "Battle turn bar and toast stack inside the stage frame"
+      },
+      {
+        "ticket": "T072",
+        "title": "Bag and shop square slot grid"
+      },
+      {
+        "ticket": "T55-B",
+        "title": "Nameplate declutter (v0.8.50-alpha.001 Quiet Plates)"
       }
     ]
   },
   "dev2": {
     "lane": "3D, Audio & Backdrops",
     "branch": "dev2-media",
-    "mode": "dev2-media",
-    "updated": "2026-12-23",
+    "mode": "parallel",
+    "updated": "2026-12-24",
     "working": {
-      "ticket": "T54",
-      "title": "NPC silhouette meshes (mesh half)",
-      "note": "Dev 2 progress recovered from dev2-media SESSION_STATE.md (no f5-status.dev2.js posted yet)",
-      "since": "2026-12-23"
+      "ticket": "—",
+      "title": null,
+      "note": "Dev 2 lane clear — T03 dodge/parry clips committed in this push; no active Dev 2 ticket"
     },
-    "next": [
-      "T54",
-      "T32",
-      "T37-Slice B"
-    ],
+    "next": [],
     "titles": {},
     "shipped": [
-      { "ticket": "T58", "title": "Hero walk rebuild" }
+      {
+        "ticket": "T58",
+        "title": "Hero walk rebuild (LINEAR tangents, symmetric arm swing)"
+      },
+      {
+        "ticket": "T54",
+        "title": "NPC silhouette meshes (npc_hooded, npc_villager, npc_selina, npc_innkeeper, npc_smith, npc_paracels)"
+      },
+      {
+        "ticket": "T01",
+        "title": "Weapon meshes (wp_staff/greatsword/dagger/spear/bow) + downed KO clip"
+      },
+      {
+        "ticket": "T03",
+        "title": "E70 Counterplay dodge/parry clips (Dev 2 half, 11-clip hero_rig)"
+      }
     ],
     "mergeRecommended": true,
-    "mergeNote": "5 commit(s) on dev2-media are not in main yet"
+    "mergeNote": "dev2-media holds Ticket 03 Dev 2 half (dodge + parry clips) + T01 downed clip — hero_rig.glb regenerated to 11 clips / 1066 tris / 17 joints with 5 wp_* meshes. Dev 1 must (1) widen smoke-test.js:3434 and :3475 clip asserts to \"attack,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk\" (optional duration pins: downed 0.64s, dodge ~0.20s, parry ~0.16s at 50 fps), (2) widen scripts/validate-art.js:615-618 (8 clips -> 11), (3) wire setGear weapon-family visibility (wp_*), downed on KO in battle3d.js, dodge/parry in formulas.js/battleEngine.js (E70), (4) version bump + F5 shot on main merge. Media queue empty (15 completed, 3 cancelled). Next Dev 2 candidate: Ticket 07/E78 Stepped Ridge mountain kit, gated on D89 preview sheet."
   },
   "queue": [
     {
+      "o": "0-0",
+      "n": 0,
+      "t": "Ticket 073",
+      "g": [
+        "[code]"
+      ],
+      "l": "dev1",
+      "s": "✅",
+      "open": false,
+      "title": "—|Fix gen-f5-status.js, wire it into bump-version.js, backfill F5 checklist — gen-f5-status.js: vm-sandbox…",
+      "dep": "—",
+      "working": false
+    },
+    {
+      "o": "0-1",
+      "n": 0.1,
+      "t": "Ticket 69",
+      "g": [
+        "[code]"
+      ],
+      "l": "dev1",
+      "s": "✅",
+      "open": false,
+      "title": "—|Preload surface textures & remove tile checkerboard look — world3dRenderer._loadTextures(desc) preloads all…",
+      "dep": "—",
+      "working": false
+    },
+    {
+      "o": "0-2",
+      "n": 0.2,
+      "t": "Ticket 70",
+      "g": [
+        "[code]"
+      ],
+      "l": "dev1",
+      "s": "✅",
+      "open": false,
+      "title": "—|Upgrade elevated mountain & highland blocks — sceneWorld.js SURFACE_MAP: mountain and highland use…",
+      "dep": "—",
+      "working": false
+    },
+    {
+      "o": "0-3",
+      "n": 0.3,
+      "t": "Ticket 71",
+      "g": [
+        "[code]"
+      ],
+      "l": "dev1",
+      "s": "✅",
+      "open": false,
+      "title": "—|Mount battle turn order & achievement toasts inside .stage-wrap — move #turn-bar inside <main…",
+      "dep": "—",
+      "working": false
+    },
+    {
+      "o": "0-4",
+      "n": 0.4,
+      "t": "Ticket 72",
+      "g": [
+        "[code]"
+      ],
+      "l": "dev1",
+      "s": "✅",
+      "open": false,
+      "title": "—|Fix Global Bag & Shop grid class mismatch — styles.css applies display: grid; grid-template-columns:…",
+      "dep": "—",
+      "working": false
+    },
+    {
       "o": 1,
+      "n": 1,
       "t": "Ticket 63",
       "g": [
         "[code]"
@@ -99,6 +195,7 @@ window.F5_STATUS = {
     },
     {
       "o": 2,
+      "n": 2,
       "t": "Ticket 62",
       "g": [
         "[code]"
@@ -112,6 +209,7 @@ window.F5_STATUS = {
     },
     {
       "o": 3,
+      "n": 3,
       "t": "Ticket 61",
       "g": [
         "[code]"
@@ -125,6 +223,7 @@ window.F5_STATUS = {
     },
     {
       "o": 4,
+      "n": 4,
       "t": "Ticket 64",
       "g": [
         "[code]"
@@ -138,6 +237,7 @@ window.F5_STATUS = {
     },
     {
       "o": 5,
+      "n": 5,
       "t": "Ticket 65",
       "g": [
         "[code]"
@@ -151,6 +251,7 @@ window.F5_STATUS = {
     },
     {
       "o": 6,
+      "n": 6,
       "t": "Ticket 56",
       "g": [
         "[code]"
@@ -164,6 +265,7 @@ window.F5_STATUS = {
     },
     {
       "o": 7,
+      "n": 7,
       "t": "Ticket 66",
       "g": [
         "[sound-creation]"
@@ -177,6 +279,7 @@ window.F5_STATUS = {
     },
     {
       "o": 8,
+      "n": 8,
       "t": "Ticket 67",
       "g": [
         "[code]"
@@ -190,6 +293,7 @@ window.F5_STATUS = {
     },
     {
       "o": 9,
+      "n": 9,
       "t": "Ticket 68",
       "g": [
         "[code]"
@@ -199,10 +303,11 @@ window.F5_STATUS = {
       "open": true,
       "title": "—|Master BGM loop-wrap & mastering CLI (scripts/master-bgm-loops.js, ffmpeg: silence trim → equal-power…",
       "dep": "—",
-      "working": true
+      "working": false
     },
     {
       "o": 10,
+      "n": 10,
       "t": "Ticket 55",
       "g": [
         "[code]"
@@ -216,6 +321,7 @@ window.F5_STATUS = {
     },
     {
       "o": 11,
+      "n": 11,
       "t": "Ticket 57",
       "g": [
         "[code]"
@@ -229,6 +335,7 @@ window.F5_STATUS = {
     },
     {
       "o": 12,
+      "n": 12,
       "t": "Ticket 59",
       "g": [
         "[code]"
@@ -242,6 +349,7 @@ window.F5_STATUS = {
     },
     {
       "o": 13,
+      "n": 13,
       "t": "Ticket 21",
       "g": [
         "[code]"
@@ -255,6 +363,7 @@ window.F5_STATUS = {
     },
     {
       "o": 14,
+      "n": 14,
       "t": "Ticket 58",
       "g": [
         "[3d-blender]"
@@ -268,6 +377,7 @@ window.F5_STATUS = {
     },
     {
       "o": 15,
+      "n": 15,
       "t": "Ticket 58",
       "g": [
         "[code]"
@@ -281,6 +391,7 @@ window.F5_STATUS = {
     },
     {
       "o": 16,
+      "n": 16,
       "t": "Ticket 52",
       "g": [
         "[code]"
@@ -294,6 +405,7 @@ window.F5_STATUS = {
     },
     {
       "o": 17,
+      "n": 17,
       "t": "Ticket 43",
       "g": [
         "[code]"
@@ -307,6 +419,7 @@ window.F5_STATUS = {
     },
     {
       "o": 18,
+      "n": 18,
       "t": "Ticket 44",
       "g": [
         "[code]"
@@ -320,6 +433,7 @@ window.F5_STATUS = {
     },
     {
       "o": 19,
+      "n": 19,
       "t": "Ticket 45",
       "g": [
         "[code]"
@@ -333,6 +447,7 @@ window.F5_STATUS = {
     },
     {
       "o": 20,
+      "n": 20,
       "t": "Ticket 47",
       "g": [
         "[code]"
@@ -346,6 +461,7 @@ window.F5_STATUS = {
     },
     {
       "o": 21,
+      "n": 21,
       "t": "Ticket 53",
       "g": [
         "[code]",
@@ -360,20 +476,22 @@ window.F5_STATUS = {
     },
     {
       "o": 22,
+      "n": 22,
       "t": "Ticket 54",
       "g": [
         "[3d-blender]",
         "[code]"
       ],
       "l": "dev2",
-      "s": "✅ code half / ▶ mesh half (Dev 2 in progress)",
+      "s": "✅ code half / ✅ mesh half (Dev 2 completed)",
       "open": true,
       "title": "Dev 2 (or Dev 1 Solo)|Code half",
       "dep": "Dev 2 (or Dev 1 Solo)",
-      "working": true
+      "working": false
     },
     {
       "o": 23,
+      "n": 23,
       "t": "Ticket 33 (code half)",
       "g": [
         "[code]"
@@ -387,6 +505,7 @@ window.F5_STATUS = {
     },
     {
       "o": 24,
+      "n": 24,
       "t": "Ticket 55-A",
       "g": [
         "[code]"
@@ -400,6 +519,7 @@ window.F5_STATUS = {
     },
     {
       "o": 25,
+      "n": 25,
       "t": "Ticket 60",
       "g": [
         "[code]"
@@ -413,6 +533,7 @@ window.F5_STATUS = {
     },
     {
       "o": 26,
+      "n": 26,
       "t": "Ticket 61-lore",
       "g": [
         "[lore]"
@@ -426,6 +547,7 @@ window.F5_STATUS = {
     },
     {
       "o": 27,
+      "n": 27,
       "t": "Ticket 55-B",
       "g": [
         "[code]"
@@ -435,10 +557,11 @@ window.F5_STATUS = {
       "open": true,
       "title": "Architecture readability (wall/fence breaks, piers, trim)",
       "dep": "—",
-      "working": false
+      "working": true
     },
     {
       "o": 28,
+      "n": 28,
       "t": "Ticket 55-C",
       "g": [
         "[3d-blender]"
@@ -452,6 +575,7 @@ window.F5_STATUS = {
     },
     {
       "o": 29,
+      "n": 29,
       "t": "Ticket 20",
       "g": [
         "[code]",
@@ -467,6 +591,7 @@ window.F5_STATUS = {
     },
     {
       "o": 30,
+      "n": 30,
       "t": "Ticket 22",
       "g": [
         "[code]"
@@ -480,20 +605,22 @@ window.F5_STATUS = {
     },
     {
       "o": 31,
+      "n": 31,
       "t": "Ticket 01",
       "g": [
         "[code]",
         "[3d-blender]"
       ],
       "l": "dev2",
-      "s": "▶",
+      "s": "▶ (Dev 2 mesh half ✅)",
       "open": true,
-      "title": "—|Instance street-level camera + DD2 toon ramp & lantern fog (",
+      "title": "—|Instance street-level camera + DD2 toon ramp & lantern fog (Dev 1 code half, still ▶).",
       "dep": "—",
       "working": false
     },
     {
       "o": 32,
+      "n": 32,
       "t": "Ticket 03",
       "g": [
         "[code]",
@@ -508,6 +635,7 @@ window.F5_STATUS = {
     },
     {
       "o": 33,
+      "n": 33,
       "t": "Ticket 04",
       "g": [
         "[code]"
@@ -521,6 +649,7 @@ window.F5_STATUS = {
     },
     {
       "o": 34,
+      "n": 34,
       "t": "Ticket 07",
       "g": [
         "[code]",
@@ -535,6 +664,7 @@ window.F5_STATUS = {
     },
     {
       "o": 35,
+      "n": 35,
       "t": "Ticket 10",
       "g": [
         "[code]"
@@ -548,6 +678,7 @@ window.F5_STATUS = {
     },
     {
       "o": 36,
+      "n": 36,
       "t": "Ticket 16-Boss",
       "g": [
         "[lore]",
@@ -563,6 +694,7 @@ window.F5_STATUS = {
     },
     {
       "o": 37,
+      "n": 37,
       "t": "Ticket 23",
       "g": [
         "[code]",
@@ -578,6 +710,7 @@ window.F5_STATUS = {
     },
     {
       "o": 38,
+      "n": 38,
       "t": "Ticket 24",
       "g": [
         "[code]"
@@ -591,6 +724,7 @@ window.F5_STATUS = {
     },
     {
       "o": 39,
+      "n": 39,
       "t": "Ticket 26",
       "g": [
         "[code]",
@@ -605,6 +739,7 @@ window.F5_STATUS = {
     },
     {
       "o": 40,
+      "n": 40,
       "t": "Ticket 28",
       "g": [
         "[code]",
@@ -619,6 +754,7 @@ window.F5_STATUS = {
     },
     {
       "o": 41,
+      "n": 41,
       "t": "Ticket 29",
       "g": [
         "[code]",
@@ -633,6 +769,7 @@ window.F5_STATUS = {
     },
     {
       "o": 42,
+      "n": 42,
       "t": "Ticket 30",
       "g": [
         "[code]",
@@ -647,6 +784,7 @@ window.F5_STATUS = {
     },
     {
       "o": 43,
+      "n": 43,
       "t": "Ticket 31b (Remainder)",
       "g": [
         "[3d-blender]"
@@ -660,6 +798,7 @@ window.F5_STATUS = {
     },
     {
       "o": 44,
+      "n": 44,
       "t": "Ticket 32",
       "g": [
         "[3d-blender]",
@@ -674,6 +813,7 @@ window.F5_STATUS = {
     },
     {
       "o": 45,
+      "n": 45,
       "t": "Ticket 34",
       "g": [
         "[code]"
@@ -687,6 +827,7 @@ window.F5_STATUS = {
     },
     {
       "o": 46,
+      "n": 46,
       "t": "Ticket 35",
       "g": [
         "[code]"
@@ -700,6 +841,7 @@ window.F5_STATUS = {
     },
     {
       "o": 47,
+      "n": 47,
       "t": "Ticket 37",
       "g": [
         "[3d-blender]",
@@ -714,6 +856,7 @@ window.F5_STATUS = {
     },
     {
       "o": 48,
+      "n": 48,
       "t": "Ticket 05",
       "g": [
         "[code]"
@@ -727,6 +870,7 @@ window.F5_STATUS = {
     },
     {
       "o": 49,
+      "n": 49,
       "t": "Ticket 06",
       "g": [
         "[code]"
@@ -740,6 +884,7 @@ window.F5_STATUS = {
     },
     {
       "o": 50,
+      "n": 50,
       "t": "Ticket 11",
       "g": [
         "[code]",
@@ -754,6 +899,7 @@ window.F5_STATUS = {
     },
     {
       "o": 51,
+      "n": 51,
       "t": "Ticket 12",
       "g": [
         "[code]",
@@ -768,6 +914,7 @@ window.F5_STATUS = {
     },
     {
       "o": 52,
+      "n": 52,
       "t": "Ticket 13",
       "g": [
         "[code]",
@@ -782,6 +929,7 @@ window.F5_STATUS = {
     },
     {
       "o": 53,
+      "n": 53,
       "t": "Ticket 38",
       "g": [
         "[code]",
@@ -796,6 +944,7 @@ window.F5_STATUS = {
     },
     {
       "o": 54,
+      "n": 54,
       "t": "Ticket 18",
       "g": [
         "[lore]",
@@ -810,6 +959,7 @@ window.F5_STATUS = {
     },
     {
       "o": 55,
+      "n": 55,
       "t": "Ticket 39",
       "g": [
         "[code]"
@@ -823,6 +973,7 @@ window.F5_STATUS = {
     },
     {
       "o": 56,
+      "n": 56,
       "t": "Ticket 14a",
       "g": [
         "[code]"
@@ -836,6 +987,7 @@ window.F5_STATUS = {
     },
     {
       "o": 57,
+      "n": 57,
       "t": "Ticket 14b",
       "g": [
         "[code]"
@@ -849,6 +1001,7 @@ window.F5_STATUS = {
     },
     {
       "o": 58,
+      "n": 58,
       "t": "Ticket 15",
       "g": [
         "[code]"
@@ -862,6 +1015,7 @@ window.F5_STATUS = {
     },
     {
       "o": 59,
+      "n": 59,
       "t": "Ticket 16",
       "g": [
         "[code]"
@@ -875,6 +1029,7 @@ window.F5_STATUS = {
     },
     {
       "o": 60,
+      "n": 60,
       "t": "Ticket 17",
       "g": [
         "[code]"
@@ -888,6 +1043,7 @@ window.F5_STATUS = {
     },
     {
       "o": 61,
+      "n": 61,
       "t": "Walk",
       "g": [
         "[3d-blender]",
@@ -902,6 +1058,7 @@ window.F5_STATUS = {
     },
     {
       "o": 62,
+      "n": 62,
       "t": "Ticket 42",
       "g": [
         "[code]"
@@ -915,6 +1072,7 @@ window.F5_STATUS = {
     },
     {
       "o": 63,
+      "n": 63,
       "t": "Ticket 41",
       "g": [
         "[code]"
@@ -928,6 +1086,7 @@ window.F5_STATUS = {
     },
     {
       "o": 64,
+      "n": 64,
       "t": "Ticket 02",
       "g": [
         "[code]"
@@ -941,6 +1100,7 @@ window.F5_STATUS = {
     },
     {
       "o": 65,
+      "n": 65,
       "t": "Ticket 25",
       "g": [
         "[3d-blender]"
@@ -954,6 +1114,7 @@ window.F5_STATUS = {
     },
     {
       "o": 66,
+      "n": 66,
       "t": "Ticket 31 (Inn)",
       "g": [
         "[3d-blender]",
@@ -968,6 +1129,7 @@ window.F5_STATUS = {
     },
     {
       "o": 67,
+      "n": 67,
       "t": "Ticket 36",
       "g": [
         "[3d-blender]",

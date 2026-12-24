@@ -1,7 +1,15 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-24',
   mode: 'parallel',
-  working: { ticket: 'T68', title: 'Master BGM loop-wrap & mastering CLI', note: 'scripts/master-bgm-loops.js: silence trim → equal-power wrap → −2.5 dB mid-scoop @ ~450 Hz → two-pass loudnorm −15 LUFS / TP −1.0 → stereo Ogg Vorbis 44.1 kHz; detects missing ffmpeg', since: '2026-12-24' },
-  next: [ 'T68', 'T55-B', 'T22' ],
-  titles: { 'T55-B': 'Architecture readability (wall/fence breaks, piers, trim)' }
+  working: { ticket: 'T55-B', title: 'Architecture readability (wall/fence breaks, piers, trim)', note: 'T073 + T069–T072 shipped (v0.8.51); next: fix 3D world 2D fallback, then remaining T55-B.', since: '2026-12-24' },
+  next: [ 'T55-B', 'T22', 'T34', 'T35' ],
+  titles: { 'T55-B': 'Architecture readability (wall/fence breaks, piers, trim)' },
+  shipped: [
+    { ticket: 'T073', title: 'F5 status automation: gen-f5-status fix + bump-version hook' },
+    { ticket: 'T069', title: 'Surface texture preload + meadow checkerboard removal' },
+    { ticket: 'T070', title: 'Mountain wetstone texture + height variation + crag scatter' },
+    { ticket: 'T071', title: 'Battle turn bar and toast stack inside the stage frame' },
+    { ticket: 'T072', title: 'Bag and shop square slot grid' },
+    { ticket: 'T55-B', title: 'Nameplate declutter (v0.8.50-alpha.001 Quiet Plates)' }
+  ]
 };
