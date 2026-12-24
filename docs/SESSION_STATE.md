@@ -48,3 +48,13 @@
 3. Then 55‑A, 55‑B, 55‑C, T54 meshes, following top‑down queue.
 
 **Hard stop**: Context reached ~80 %. Recommend fresh chat after nightrun wrap‑up.
+## Dev 1 session wrap-up (2026-12-24, T55-B ground fix)
+- **Ticket 55-B (ground rendering) ✅** — root cause of the black ground found in `scripts/gen-surface-textures.js` (Ticket 55 generator): (1) `zlib.deflateRawSync` instead of `deflateSync` (PNG needs a zlib stream, so browsers rejected the IDAT); (2) chunk CRC computed over `Buffer.from(type,"ascii") + data` (JS string concat, not bytes) → wrong CRC on every chunk; (3) IEND written with a 4-byte zero payload instead of a 0-length one. All three fixed.
+- Regenerated the 4 surface PNGs (`assets/surfaces/tex_grass_moss|tex_forest_leaflet|tex_plaza_slab|tex_quay_wetstone.png`, 512×512) and verified: PNG signature OK, every chunk CRC matches, `zlib.inflateSync(IDAT)` = 1,049,088 bytes (= 512 × 2049), IHDR bit depth 8 / colour type RGBA.
+- Repacked via `node scripts/embed-textures.js` (29 pictures, `--check` OK), so `assets/textures/tex_*.js` now carry valid data URLs the browser can actually decode → the ground's `map` no longer samples black.
+- Note: the generated textures are flat single-tone images (luminance variance 0 in all 4 PNGs — pre-existing generator palette/`bandCount-2` clamping behaviour). They now decode and tint the ground correctly, but the noise grain still needs a follow-up ticket if a textured look is wanted.
+- **F5**: new state key `t55b_ground` added to `scripts/f5-shots.js` (STATES + case), registered in `docs/f5-latest.js` shots, new `v0.8.52-alpha.001` "Grounded Tint" build block prepended. `node scripts/f5-shots.js --audit` PASS (79 builds).
+- **Smoke**: `node scripts/smoke-test.js` PASS (`v0.8.52-alpha.001`); `docs/f5-status.dev1.js` working/shipped updated.
+- **Commit** `091df43` pushed to `origin/main` (explicit paths only). Temp scripts (`tmp_check_png.js`, `tmp_dbg_tex.js`, `tmp_patch_f5.js`) deleted; stale untracked `docs/f5shots/t55b_world.png` removed.
+- **Next**: check the ground in-game via F5 (`docs/f5-checklist.html` → v0.8.52 "Grounded Tint"); if the flat-texture grain matters, queue a generator noise follow-up.
+
