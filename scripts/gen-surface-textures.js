@@ -143,7 +143,7 @@ function encodePNG(w, h, rgba) {
   function chunk(type, data) {
     var len = Buffer.alloc(4);
     len.writeUInt32BE(data.length, 0);
-    var crcVal = crc32(Buffer.from(type, "ascii") + data);
+    var crcVal = crc32(Buffer.concat([Buffer.from(type, "ascii"), data]));
     var crcBuf = Buffer.alloc(4);
     crcBuf.writeUInt32BE(crcVal >>> 0, 0);
     return Buffer.concat([len, Buffer.from(type, "ascii"), data, crcBuf]);
@@ -179,10 +179,9 @@ function encodePNG(w, h, rgba) {
     rgba.copy(raw, off + 1, y * SIZE * 4, (y + 1) * SIZE * 4);
   }
 
-  var idat = zlib.deflateRawSync(raw, { level: 9 });
+  var idat = zlib.deflateSync(raw, { level: 9 });
 
-  var iend = Buffer.alloc(4);
-  iend.writeUInt32BE(0, 0);
+  var iend = Buffer.alloc(0);
 
   return Buffer.concat([sig, chunk("IHDR", ihdr), chunk("IDAT", idat), chunk("IEND", iend)]);
 }

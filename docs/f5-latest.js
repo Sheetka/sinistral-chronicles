@@ -61,6 +61,7 @@ window.F5_LATEST = {
     t55a_village: { src: 'f5shots/t55a_village.png', w: 960, h: 460 },
     t55_tex:     { src: 'f5shots/t55_tex.png', w: 960, h: 460 },
     t55b_world:  { src: 'f5shots/t55b_world.png', w: 960, h: 460 },
+     t55b_ground: { src: 'f5shots/t55b_ground.png', w: 960, h: 460 },
     t57_toasts:  { src: 'f5shots/t57_toasts.png', w: 960, h: 460 },
     t64_toasts:  { src: 'f5shots/t64_toasts.png', w: 960, h: 460 },
     t65_scale:   { src: 'f5shots/t65_scale.png', w: 960, h: 460 },
@@ -76,6 +77,10 @@ window.F5_LATEST = {
     t72_bag:       { src: 'f5shots/t72_bag.png',       w: 1280, h: 860 },
   },
   builds: [
+    { tag: 'v0.8.52-alpha.001', code: 'T55-B', name: 'Grounded Tint', items: [
+      ['t55b_ground', 'World', 'Ground shows grass, stone, leaf and wetstone textures', 't55b_ground', 'The overworld ground now paints its surface textures instead of black: meadow reads grass and moss, roads plaza slab, woods forest leaf, the shoreline wetstone.'],
+      ['t55b_fixdone', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']
+    ] },
     { tag: 'v0.8.51-alpha.001', code: 'T069', name: 'Rig Eleven', items: [
       ['t69_surfaces', 'World', 'Ground now shows its painted surface textures', 't69_surfaces', 'Meadow reads as one continuous grass and moss sheet with no checkerboard; roads read as plaza slab, woods as forest leaf and the shoreline as wetstone.'],
       ['t69_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']

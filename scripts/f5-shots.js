@@ -121,6 +121,10 @@ var STATES = [
   // Ticket 55-B (Architecture readability / nameplate declutter): the overworld
   // with NPCs so the always-on badge + nearest-1-2 full name declutter shows.
   ["t55b_world", 960, 460, 4500],
+  // T55-B continuation (v0.8.52-alpha.001 "Grounded Tint"): the ground showing
+  // its regenerated surface textures (grass/moss meadow, plaza slab road,
+  // forest leaf woods, wetstone shoreline).
+  ["t55b_ground", 960, 460, 4500],
   // Ticket 67 (Music Engine): world screen with the music engine wired (audio
   // heads no-op-safe when the .ogg files are not yet on disk).
   ["t67_engine", 960, 460, 4500],
@@ -245,6 +249,10 @@ var DRIVER = [
   "        app.world._initPartyChain(31, 30, \"up\");   // Ticket 55-B: the Wellmarket plaza, NPC nameplates declutter",
   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
   "      }",
+   "      else if (s === \"t55b_ground\") {",
+   "        app.world.enterInstance(\"instance_elcid\");   // T55-B continuation: ground with its surface textures",
+   "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+   "      }",
   "      else if (s === \"t71_hud_frame\") {",
   "        app.startEncounter(\"goblin_raider\");   // Ticket 71: battle turn bar inside .stage-wrap",
   "      }",
