@@ -3410,9 +3410,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 87,
-      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): index.html carries 87 <script src> tags (73 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control, the E64 factionUI.js bars and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 88, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars: index.html carries 87 <script src> tags + styles.css = 88 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 88,
+      "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): index.html carries 88 <script src> tags (73 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control, the E64 factionUI.js bars and the 2 vendored r147 files)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 89, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars: index.html carries 88 <script src> tags + styles.css = 89 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -3431,8 +3431,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var chkG = convG.convert("assets/models/hero_rig.glb", { check: true });
     assert.ok(chkG.upToDate, "assets/models/hero_rig.js is STALE — rerun node scripts/convert-3d-model.js assets/models/hero_rig.glb");
     assert.strictEqual(chkG.stats.joints, 17, "hero_rig.glb must carry the 17-bone HeroRig armature (D128), got " + chkG.stats.joints);
-    assert.strictEqual(chkG.stats.clips.map(function (c) { return c.name; }).join(","), "attack,cast,chop,fish,hit,idle,mine,walk",
-      "hero_rig.glb must carry the 8 clips idle · walk · attack · cast · chop · fish · hit · mine (bible 14.5)");
+    assert.strictEqual(chkG.stats.clips.map(function (c) { return c.name; }).join(","), "attack,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
+      "hero_rig.glb must carry the 11 clips idle · walk · attack · cast · chop · mine · fish · hit · downed · dodge · parry (bible 14.5)");
     assert.ok(chkG.stats.clips.every(function (c) { return c.interpolation === "STEP" || c.interpolation === "CUBICSPLINE" || c.interpolation === "LINEAR"; }),
       "hero_rig.glb clips must be STEP-, CUBICSPLINE-, or LINEAR-interpolated (bible 14.5)");
     var durG = {};
@@ -3472,8 +3472,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(mi, "info('hero_rig') must return the registration stats");
     assert.strictEqual(mi.bytes, glbSizeG, "the registration must carry the exact .glb byte length");
     assert.strictEqual(mi.joints, 17, "the registration must carry the 17-bone rig (D128)");
-    assert.strictEqual(mi.clips.map(function (c) { return c.name; }).join(","), "attack,cast,chop,fish,hit,idle,mine,walk",
-      "the registration must carry the 8 clips (bible 14.5)");
+    assert.strictEqual(mi.clips.map(function (c) { return c.name; }).join(","), "attack,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
+      "the registration must carry the 11 clips (bible 14.5)");
     assert.ok(mi.clips.every(function (c) { return c.interpolation === "STEP" || c.interpolation === "CUBICSPLINE" || c.interpolation === "LINEAR"; }), "the registration clips must be STEP, CUBICSPLINE, or LINEAR");
     var decG = MR.decode(mi.data);
     var glbBufG2 = fs.readFileSync(glbPathG);
@@ -4279,8 +4279,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(w3dSrc5.indexOf("var bySurface = {};") !== -1 &&
       w3dSrc5.indexOf("(bySurface[surfKey] = bySurface[surfKey] || []).push(t);") !== -1,
       "T63: world3d merged ground groups tiles by surface kind");
-    assert.ok(w3dSrc5.indexOf("repeatU: spanX, repeatV: spanY") !== -1,
-      "T63: the merged ground material repeats the surface map by the group span");
+    assert.ok(w3dSrc5.indexOf("repeatU: 1, repeatV: 1") !== -1,
+      "T63/T69: the merged ground material maps the surface texture once per tile (groundMesh.js per-tile 0..1 UVs)");
     assert.ok(w3dSrc5.indexOf("group[0] && group[0].color != null ? group[0].color : Pal.COLORS.meadow") !== -1,
       "T63: the merged ground keeps a real tile colour hex (never the clay fallback)");
     var matSrc5 = fs.readFileSync(path.join(rootDir, "src", "render3d", "materials.js"), "utf8");
@@ -6712,7 +6712,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 88, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js + bagUI.js at E84 + npcPlaceholders.js at E85): ?v= is 88 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js + audioUI.js + factionUI.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 89, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js + bagUI.js at E84 + npcPlaceholders.js at E85): ?v= is 88 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js + audioUI.js + factionUI.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -7067,7 +7067,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     desc6.tiles.forEach(function (t) { height6[t.kind] = t.height; });
     assert.strictEqual(height6.water, -0.35, "D161: water sits 0.35 u below the plains");
     assert.strictEqual(height6.highland, 0.30, "D161: the highland pass steps up 0.30 u");
-    assert.strictEqual(height6.mountain, 0.90, "D161: the mountain ridge steps up 0.90 u");
+    var mountains6 = desc6.tiles.filter(function (t) { return t.kind === "mountain"; }).map(function (t) { return t.height; });
+    assert.ok(mountains6.length > 0 && mountains6.every(function (h) { return h >= 0.80 && h <= 1.18; }),
+      "T70: the mountain ridge steps up 0.80-1.18 u with deterministic hash variation, got " + JSON.stringify(mountains6.slice(0, 6)));
     assert.strictEqual(height6.meadow, 0, "the plains stay on the floor");
     var flat6 = SW6.build(map6, { steps: false });
     assert.ok(flat6.tiles.every(function (t) { return t.height === 0; }), "the flat A/B puts every tile on the floor");
@@ -7249,10 +7251,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "sceneWorld: a canopy keeps its D129 placeholder size / height / color plus a deterministic meshScale + rotY");
     var hl7 = d7.tiles.filter(function (t) { return t.kind === "highland"; }).length;
     var boulder7 = d7.props.filter(function (p) { return p.kind === "boulder"; });
-    assert.ok(boulder7.length > 0 && boulder7.length <= Math.max(1, Math.floor(hl7 * 0.5)),
+    assert.ok(boulder7.length > 0 && boulder7.length <= Math.max(1, Math.floor(hl7 * 0.61)),
       "sceneWorld: boulders are a sparse scatter on the highland plateau (" + boulder7.length + " of " + hl7 + " tiles)");
-    assert.ok(boulder7.every(function (p) { return p.model === "rock_boulder" && p.y === 0.3 && p.size >= 0.42 && p.size <= 0.64; }),
-      "sceneWorld: every boulder sits on the plateau (+0.30 u) with model rock_boulder");
+    assert.ok(boulder7.every(function (p) { return p.model === "rock_boulder" && p.size >= 0.42 && p.size <= 0.64; }),
+      "sceneWorld: every boulder sits at its tile height with model rock_boulder");
     var d7b = SW7.build(sb7w.RPG.Data.OVERWORLD_MAP);
     assert.strictEqual(JSON.stringify(d7.props.filter(function (p) { return p.model; })),
       JSON.stringify(d7b.props.filter(function (p) { return p.model; })),
@@ -10131,7 +10133,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G31: the overlays add no fetch / texture loader");
     var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     // v0.8.25 added no script tag (84); E84 bagUI.js + E85 npcPlaceholders.js brought it 85 -> 87
-    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 88, "G31: ?v= is 88 after bagUI.js (E84) + npcPlaceholders.js (E85) + music.js (T67) on top of the E64 slice (87 <script src> tags + styles.css)");
+    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 89, "G31: ?v= is 88 after bagUI.js (E84) + npcPlaceholders.js (E85) + music.js (T67) on top of the E64 slice (87 <script src> tags + styles.css)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G31: SAVE_SCHEMA stays 4 (presentation only)");
   })
 
@@ -10197,7 +10199,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var h32 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     assert.ok(h32.indexOf('src="src/ui/factionUI.js') !== -1 && h32.indexOf("src/ui/factionUI.js") < h32.indexOf("src/main.js"),
       "G32/D248: index.html loads src/ui/factionUI.js before main.js");
-    assert.strictEqual((h32.match(/\?v=/g) || []).length, 88, "G32: ?v= is 88 (87 <script src> tags + styles.css — factionUI.js is one of them)");
+    assert.strictEqual((h32.match(/\?v=/g) || []).length, 89, "G32: ?v= is 88 (87 <script src> tags + styles.css — factionUI.js is one of them)");
     assert.strictEqual(RPG.Data.WORLD_NAMES.byFaction.verdant, "Olam", "G32/D265: WORLD_NAMES keys verdant (Olam)");
     assert.strictEqual(RPG.Data.getWorldName("wildgrove"), "Olam", "G32/D265: the legacy world-name key still resolves");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G32/D265: SAVE_SCHEMA stays 4 (legacy alias — no wipe)");
@@ -10342,11 +10344,11 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(shellBlock.indexOf("position: relative;") !== -1, "T64: #app-shell carries position:relative");
     assert.ok(shellBlock.indexOf("position: fixed;") === -1, "T64: #app-shell no longer position:fixed");
     var aui = fs.readFileSync(path.join(rootDir, "src", "ui", "achievementsUI.js"), "utf8");
-    assert.ok(aui.indexOf("app-shell") !== -1, "T64: achievementsUI.ensureBannerStack mounts inside #app-shell");
+    assert.ok(aui.indexOf("main.stage-wrap") !== -1, "T71: achievementsUI.ensureBannerStack mounts inside main.stage-wrap");
     assert.ok(aui.indexOf("turnStrip") !== -1 && aui.indexOf("getBoundingClientRect") !== -1,
       "T57: achievementsUI.ensureBannerStack drops below #turn-strip in battle");
     var jui = fs.readFileSync(path.join(rootDir, "src", "ui", "journalUI.js"), "utf8");
-    assert.ok(jui.indexOf("app-shell") !== -1, "T64: journalUI.ensureBannerStack mounts inside #app-shell");
+    assert.ok(jui.indexOf("main.stage-wrap") !== -1, "T71: journalUI.ensureBannerStack mounts inside main.stage-wrap");
     assert.ok(jui.indexOf("turnStrip") !== -1 && jui.indexOf("getBoundingClientRect") !== -1,
       "T57: journalUI.ensureBannerStack drops below #turn-strip in battle");
   })

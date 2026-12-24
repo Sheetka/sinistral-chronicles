@@ -1,4 +1,4 @@
-# Sinistral Chronicles — Prototype (`v0.8.50-alpha.001`)
+# Sinistral Chronicles — Prototype (`v0.8.51-alpha.001`)
 
 A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired with a rear-view turn-based battle system featuring Darkest Dungeon–inspired combat poses, magic visuals, hit impact, and a companion-monster (catch & raise) system.
 
@@ -6,6 +6,7 @@ A dark gothic fantasy 2.5D tile-grid JRPG Overworld & Instance explorer paired w
 ## Versioning Convention
 
 Releases use semantic pre-release tags with 3-digit build codes (`v<major>.<minor>.<patch>-<alpha|beta>.<NNN>`):
+- `v0.8.51-alpha.001` — **Rig Eleven — dev2-media merge (Tickets 69–72 backfill)**: the rebuilt `hero_rig` lands on `main` — 11 clips (`attack · cast · chop · dodge · downed · fish · hit · idle · mine · parry · walk`) with the 5 weapon props (`wp_greatsword · wp_staff · wp_dagger · wp_spear · wp_bow`) baked into `hand_r`; smoke-test/validate-art re-pinned to the merged state (script/`?v=` counts 88/89, mountain hash heights 0.80–1.18, spawn (26, 20), boulder scatter, `main.stage-wrap` toast mounts). `SAVE_SCHEMA` stays 4.
 - `v0.8.50-alpha.001` — **Quiet Plates — Ticket 55-B (nameplate declutter)**: NPC nameplates are decluttered — the full name plaque renders only for the NPCs within 2 tiles of the party leader in the 3D world, while every other NPC carries a small always-on brass badge dot over its head so clustered plates no longer stack over the village and overworld. Smoke PASS with the new T55-B asserts; F5 block `t55b_name`–`t55b_done`; `SAVE_SCHEMA` stays 4.
 - `v0.8.47-alpha.001` — **Toast Frame — Ticket 64**: the Mark/Ledger toast stack now mounts inside `#app-shell` instead of `document.body` — `.banner-stack { position:absolute; top:68px; left:12px; }` stays below the main bar in world mode and drops below the turn-order strip in battle. Smoke PASS with the new T64 asserts; F5 block `t64`–`t64_done` (`t64_toasts.png` capture pending — headless capture unavailable in this session); `SAVE_SCHEMA` stays 4.
 - `v0.8.47-alpha.001` — **Toast Frame — Ticket 64**: the Mark/Ledger toast stack now mounts inside `#app-shell` instead of `document.body` — `.banner-stack { position:absolute; top:68px; left:12px; }` stays below the main bar in world mode and drops below the turn-order strip in battle. Smoke PASS with the new T64 asserts; F5 block `t64`–`t64_done` (`t64_toasts.png` capture pending — headless capture unavailable in this session); `SAVE_SCHEMA` stays 4.

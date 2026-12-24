@@ -120,7 +120,19 @@ var STATES = [
   ["t58_walk", 960, 460, 4500],
   // Ticket 55-B (Architecture readability / nameplate declutter): the overworld
   // with NPCs so the always-on badge + nearest-1-2 full name declutter shows.
-  ["t55b_world", 960, 460, 4500]
+  ["t55b_world", 960, 460, 4500],
+  // Ticket 67 (Music Engine): world screen with the music engine wired (audio
+  // heads no-op-safe when the .ogg files are not yet on disk).
+  ["t67_engine", 960, 460, 4500],
+  // Ticket 69: surface textures visible on overworld/Elcid/instance tiles.
+  ["t69_surfaces", 960, 460, 4500],
+  // Ticket 70: elevated mountain/highland tiles with the stone surface,
+  // hash-height variation and scattered boulder crags.
+  ["t70_mountains", 960, 460, 4500],
+  // Ticket 71: battle turn bar + toast stack inside .stage-wrap (HUD frame).
+  ["t71_hud_frame", 1400, 900, 9000],
+  // Ticket 72: Global Bag / shop slot grid with stack badges inside slots.
+  ["t72_bag", 1280, 860, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.
@@ -228,6 +240,17 @@ var DRIVER = [
    "        app.world._initPartyChain(31, 30, \"up\");   // Wellmarket plaza - NPC 3D rigs nearby",
    "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
    "      }",
+  "      else if (s === \"t55b_world\") {",
+  "        app.world.enterInstance(\"instance_elcid\");",
+  "        app.world._initPartyChain(31, 30, \"up\");   // Ticket 55-B: the Wellmarket plaza, NPC nameplates declutter",
+  "        if (app.transitionUI && app.transitionUI.cancel) app.transitionUI.cancel();",
+  "      }",
+  "      else if (s === \"t71_hud_frame\") {",
+  "        app.startEncounter(\"goblin_raider\");   // Ticket 71: battle turn bar inside .stage-wrap",
+  "      }",
+  "      else if (s === \"t72_bag\") {",
+  "        u.openBagModal();   // Ticket 72: slot grid with stack badges",
+  "      }",
   "      else if (s === \"factionbars\") {",
   "        u.openDevModal();                            // E64 (v0.8.26-alpha.001): turn the bars on",
   "        setTimeout(function () {",

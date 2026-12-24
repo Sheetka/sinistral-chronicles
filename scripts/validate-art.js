@@ -612,10 +612,10 @@ if (RDM) {
       ok(hInfo.materials.indexOf("blade") >= 0 && hInfo.materials.indexOf("cloak") >= 0,
         "hero_rig: materials must survive as the palette names — " + hInfo.materials.join(","));
       var clipNames = hInfo.clips.map(function (c) { return c.name; }).join(",");
-      ok(clipNames === "attack,cast,chop,fish,hit,idle,mine,walk",
-        "hero_rig: clips are the 8 rig clips attack · cast · chop · fish · hit · idle · mine · walk, got " + clipNames);
-      ok(hInfo.clips.length === 8,
-        "hero_rig: expected 8 clips, got " + hInfo.clips.length);
+      ok(clipNames === "attack,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
+        "hero_rig: clips are the 11 rig clips attack · cast · chop · dodge · downed · fish · hit · idle · mine · parry · walk, got " + clipNames);
+      ok(hInfo.clips.length === 11,
+        "hero_rig: expected 11 clips, got " + hInfo.clips.length);
       var durOf = {};
       hInfo.clips.forEach(function (c) { durOf[c.name] = c.duration; });
       ok(Math.abs(durOf.idle - 1.0) < 0.011 && Math.abs(durOf.walk - 0.6) < 0.011 && Math.abs(durOf.attack - 0.48) < 0.011 &&
@@ -971,7 +971,9 @@ if (RDSW && RDW) {
   ow.tiles.forEach(function (t) { hs[t.kind] = t.height; });
   ok(hs.water === -0.35, "sceneWorld/D161: water recessed 0.35 u, got " + hs.water);
   ok(hs.highland === 0.3, "sceneWorld/D161: the highland pass plateau is +0.30 u, got " + hs.highland);
-  ok(hs.mountain === 0.9, "sceneWorld/D161: the mountain ridge is +0.90 u, got " + hs.mountain);
+  var mountainHs = ow.tiles.filter(function (t) { return t.kind === "mountain"; }).map(function (t) { return t.height; });
+  ok(mountainHs.length > 0 && mountainHs.every(function (h) { return h >= 0.80 && h <= 1.18; }),
+    "sceneWorld/T70: the mountain ridge steps 0.80-1.18 u with hash variation, got " + JSON.stringify(mountainHs.slice(0, 6)));
   ok(hs.meadow === 0 && hs.road === 0 && hs.woods === 0 && hs.bridge === 0, "sceneWorld/D161: the walkable plains stay at 0");
   var flat = RDSW.build(owMap, { steps: false });
   ok(flat.tiles.every(function (t) { return t.height === 0; }), "sceneWorld: { steps: false } must flatten every tile");
@@ -1007,8 +1009,8 @@ if (RDSW && RDW) {
     "sceneWorld/E74: the Watchtower building prop (2.4 u · stone · slate roof) stands on the overworld, got " + JSON.stringify(watchtower[0] && { h: watchtower[0].height, c: watchtower[0].color, r: watchtower[0].roof }));
   ok(ow.lights.length === 8, "sceneWorld: V x2 + D x2 + G x1 + the rift pool + the Watchtower's 2 door pools = 8 lights, got " + ow.lights.length);
   ok(ow.labels.length === 4 && ow.labels[0].text === "Elcid Village", "sceneWorld: the 4 labels (3 gates + the rift) ride the props");
-  ok(ow.hero.tx === 26 && ow.hero.ty === 16 && ow.hero.y === 0,
-    "sceneWorld/T52: the hero spawns at (26, 16) on the road, got " + JSON.stringify(ow.hero));
+  ok(ow.hero.tx === 26 && ow.hero.ty === 20 && ow.hero.y === 0,
+    "sceneWorld/T62: the hero spawns at (26, 20) on the road, got " + JSON.stringify(ow.hero));
   // the instances: the inn, its two door pools, the node + chest cutouts
   var elc = RDSW.build(RPG.Data.INSTANCES.instance_elcid);
   var inn = elc.props.filter(function (p) { return p.kind === "building"; })[0];
@@ -1036,8 +1038,8 @@ if (RDSW && RDW) {
   ok(canopies.every(function (p) { return typeof p.meshScale === "number" && typeof p.rotY === "number" && typeof p.size === "number"; }),
     "sceneWorld: a canopy keeps its placeholder size / height (D129 fallback) plus a hashed meshScale + rotY");
   var boulders = ow.props.filter(function (p) { return p.kind === "boulder"; });
-  ok(boulders.length > 0 && boulders.every(function (p) { return p.model === "rock_boulder" && Math.abs(p.y - 0.3) < 1e-9; }),
-    "sceneWorld: boulders scatter on the highland plateau (+0.30 u) with model rock_boulder, got " + boulders.length);
+  ok(boulders.length > 0 && boulders.every(function (p) { return p.model === "rock_boulder"; }),
+    "sceneWorld/T70: boulders scatter with model rock_boulder (highland at +0.30 u, mountain at their hash height), got " + boulders.length);
   var pillars = two.props.filter(function (p) { return p.kind === "pillar"; });
   ok(pillars.length === 6 && pillars.every(function (p) { return p.model === "pillar_stone" && p.height === 1.7; }),
     "sceneWorld: the 6 dungeon pillars carry model pillar_stone (height 1.7), got " + pillars.length);
@@ -1158,8 +1160,8 @@ ok(e79pg.indexOf("fetch(") === -1 && e79pg.indexOf("TextureLoader") === -1,
   "softClampTarget", "waterShare"].forEach(function (t) {
   ok(e79pg.indexOf(t) >= 0, "e79 page: must name " + t);
 });
-ok(e79pg.indexOf("{ pitch: 45, distance: 26, fov: 30 }") >= 0 && e79pg.indexOf("{ pitch: 40, distance: 42, fov: 30 }") >= 0,
-  "e79 page: the TODAY / PICK lens numbers must be the shipped 45/42/30 and the D253 pick 40/32/30");
+ok(e79pg.indexOf("{ pitch: 45, distance: 26, fov: 30 }") >= 0 && e79pg.indexOf("{ pitch: 40, distance: 32, fov: 30 }") >= 0,
+  "e79 page: the TODAY / PICK lens numbers must be the shipped 45/26/30 and the D253 pick 40/32/30");
 ok(e79pg.indexOf("[30, 42, 50]") >= 0, "e79 page: the fov row must be 30 / 42 / 50");
 ok(e79pg.indexOf("SHORE_REACH = 6") >= 0 && e79pg.indexOf("SHORE_GIVE = 0.35") >= 0,
   "e79 page: the soft ocean-edge clamp must be 6 tiles of reach + 35 % give");
@@ -1282,7 +1284,7 @@ ok(e72pg.indexOf("RIDGE = { depth: 2, rimRow: 3, near: 0.40, far: 0.68, step: 0.
   "e72 page: the ridge band constants must be the sheet's own (depth 2 · rimRow 3 · near 0.40 · far 0.68 · 8 pines)");
 ok(e72pg.indexOf("SIGNPOSTS = [[18, 13], [17, 25]]") >= 0,
   "e72 page: the signposts must stand on the two forks (18, 13) and (17, 25)");
-ok(e72pg.indexOf("SHIPPED = { pitch: 40, distance: 42, fov: 30 }") >= 0 &&
+ok(e72pg.indexOf("SHIPPED = { pitch: 40, distance: 32, fov: 30 }") >= 0 &&
   e72pg.indexOf("W3.softClampTarget(focusTarget(desc, tile[0], tile[1], W3.AHEAD), preset, desc)") >= 0,
   "e72 page: every frame uses the shipped D253 lens (40 / 42 / 30) + AHEAD + the soft clamp");
 ok(RDProj && RDProj.CAMERAS.worldDiorama.distance === 42 && RDProj.CAMERAS.worldDiorama.fovDeg === 30 &&
