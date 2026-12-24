@@ -742,6 +742,7 @@
     if (!TS || !TS.has(name)) return null;
     var img = new Image();
     img.src = TS.dataUrl(name);
+    var T = three();
     var tex = new T.Texture(img);
     tex.wrapS = T.RepeatWrapping;
     tex.wrapT = T.RepeatWrapping;
