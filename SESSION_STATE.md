@@ -1,5 +1,10 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-24 — Act: Ticket 56 — F5 dashboard file:// fix + review server committed
+- `docs/f5-checklist.html:371` seed block now guards `localStorage.getItem(SEEDED_KEY)` in try/catch (the `file://` SecurityError no longer kills the whole inline script), so opening the page directly renders all builds/items from `docs/f5-latest.js`.
+- `scripts/f5-review.js` recreated (minimal Node HTTP server on `127.0.0.1:4173`, MIME types, path-traversal guard, serves the repo root) and `Review.bat` created (launches the server and opens `http://127.0.0.1:4173/docs/f5-checklist.html`); both committed to `main`.
+- Smoke PASS (`v0.8.48-alpha.001`); no version bump (tooling only). Queue row `Ticket 56` → ✅.
+
 ## 2026-12-24 — Act (Nightrun): Ticket 65 scene-aware hero scale shipped
 - `WORLD_HERO_SCALE` (1.7) kept on the zoomed-out overworld; new `TOWN_HERO_SCALE` (1.15) used for towns/instances and NPC/monster spawn scale — `projection.js:111-112` (exported), `world3d.js:780` and `world3dRenderer.js:918` read scene via `desc.areaType === "overworld"`.
 - Smoke PASS (`v0.8.48-alpha.001`), `node scripts/f5-shots.js --audit` PASS; `t65_scale` state key added to `scripts/f5-shots.js`; `docs/f5-latest.js` prepended build block `v0.8.48-alpha.001` "True Measure" with `t65` + `t65_done` rows.
