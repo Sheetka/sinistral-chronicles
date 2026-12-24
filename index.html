@@ -54,14 +54,12 @@
     <!-- Backdrop for the touch slide-out nav drawer (hidden unless the drawer is open) -->
     <div id="nav-drawer-backdrop" class="nav-drawer-backdrop hidden"></div>
 
-    <!-- Combat-only Turn Order Strip -->
-    <section id="turn-bar" class="turn-bar combat-only" aria-label="Turn Order">
-      <div id="round-badge" class="round-badge">ROUND 1</div>
-      <div id="turn-strip" class="turn-strip"></div>
-    </section>
-
     <!-- Primary Stage Canvas (SNES Tile-Grid in World/Instances, 2.5D Diorama in Battle) -->
     <main class="stage-wrap">
+      <section id="turn-bar" class="turn-bar combat-only" aria-label="Turn Order">
+        <div id="round-badge" class="round-badge">ROUND 1</div>
+        <div id="turn-strip" class="turn-strip"></div>
+      </section>
       <canvas id="battle-canvas"></canvas>
       <!-- Dev-only F5 corner stamp: active world-look helpers + tris / calls (hidden on a normal boot) -->
       <div id="dev-stamp" class="dev-stamp world-only hidden" aria-hidden="true"></div>

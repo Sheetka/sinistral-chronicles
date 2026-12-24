@@ -31,9 +31,9 @@
     var rows = Math.ceil(slots.length / cols);
 
     var gutter = 4;
-    container.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
-    container.style.gridTemplateRows = "repeat(" + rows + ", 1fr)";
-    container.style.width = Math.max(cols * (iconSize + gutter) - gutter, 200) + "px";
+    // removed T072
+    // removed T072
+    // removed T072
     container.style.height = Math.max(rows * (iconSize + gutter) - gutter, 200) + "px";
 
     for (var i = 0; i < slots.length; i++) {

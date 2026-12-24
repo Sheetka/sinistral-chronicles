@@ -1375,6 +1375,13 @@ select, button {
   gap: 8px;
 }
 
+/* T072: alias .slot-grid to the same grid rule */
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 8px;
+}
+
 /* Each slot: fixed square with relative positioning so absolute badges stay inside the slot */
 .slot {
   position: relative;

@@ -68,7 +68,7 @@
       if (!stack || typeof stack.appendChild !== "function") return document.body;
       stack.id = "banner-stack";
       stack.className = "banner-stack";
-      var host = document.getElementById("app-shell");
+      var host = document.querySelector("main.stage-wrap");
       if (host) {
         host.appendChild(stack);
       } else {
