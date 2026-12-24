@@ -461,7 +461,7 @@
             meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
-        } else if (t.kind === "mountain" && hash(t.tx, t.ty, 41) > 0.80) {
+        } else if (t.kind === "mountain" && false) {
           // T070 stepped ridge / modular mountain kit: base wide / mid crag / peak cap /
           // outcrop rock. Decide which modular piece by neighbour density (orthogonal `^`
           // tiles) + deterministic hash; each piece carries neutral-grey slots tinted

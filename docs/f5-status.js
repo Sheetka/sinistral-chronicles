@@ -36,14 +36,17 @@ window.F5_STATUS = {
     "working": {
       "ticket": "T55-B",
       "title": "Ground rendering (surface textures)",
-      "note": "Surface PNGs regenerated via scripts/gen-surface-textures.js (deflateSync, IEND length 0, Buffer.concat CRC fix) and repacked via embed-textures.js; smoke PASS v0.8.52-alpha.001 \"Grounded Tint\"; f5 audit PASS (t55b_ground line registered, PNG capture pending headless).",
+      "note": "SHIPPED v0.8.53-alpha.001 \"Ground Surface Color\": colorMode \"multiply\" reaches groundMesh as the 2nd argument (src/render3d/world3d.js), groundMesh reads opts.colorMode with a desc fallback (src/render3d/groundMesh.js), makeToonMaterial uses a white base when a surface map is present (src/render3d/materials.js), generator PRNG normalises to 0..1 via / 16777216 (scripts/gen-surface-textures.js), 4 surface PNGs regenerated + repacked via embed-textures.js; smoke PASS v0.8.53-alpha.001; f5 audit PASS; t55b_ground2.png captured.",
       "since": "2026-12-24"
     },
     "next": [
-      "T55-B",
       "T22",
       "T34",
-      "T35"
+      "T35",
+      "T01",
+      "T03",
+      "T04",
+      "T07"
     ],
     "titles": {
       "T55-B": "Ground rendering (surface textures)"
@@ -76,6 +79,10 @@ window.F5_STATUS = {
       {
         "ticket": "T55-B",
         "title": "Ground now shows grass/moss, plaza slab, forest leaf, wetstone (v0.8.52-alpha.001 Grounded Tint)"
+      },
+      {
+        "ticket": "T55-B",
+        "title": "Ground chain fix — multiply option + map albedo base + value-noise surface PNGs (v0.8.53-alpha.001 Ground Surface Color)"
       }
     ]
   },

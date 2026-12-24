@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 53,
+    patch: 54,
     stage: "alpha",
     build: "001",
-    codename: "Ground Surface Color",
-    tag: "v0.8.53-alpha.001",
-    label: "v0.8.53-alpha.001 (Alpha)"
+    codename: "Stepped Ridge",
+    tag: "v0.8.54-alpha.001",
+    label: "v0.8.54-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
