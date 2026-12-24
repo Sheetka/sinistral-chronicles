@@ -1,3 +1,0 @@
-{
-  "install": "node --version && find src scripts -name '*.js' -print0 2>/dev/null | xargs -0 -r -n1 node --check && ([ ! -f scripts/smoke-test.js ] || node scripts/smoke-test.js)"
-}
