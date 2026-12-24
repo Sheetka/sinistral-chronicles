@@ -43,4 +43,8 @@ Compact project map for routine tasks. **Do not read full `docs/QUEUE.md` (15 KB
 | `docs/3D_BIBLE.md` | Blender + Three.js r147 pipeline and the 3D visual grammar | 3D model tickets, Blender scripts, convert-3d-model.js |
 | `docs/SFX_BIBLE.md` | Music, SFX, ambience, diegetic soundscape | Audio tickets, Soundbox prompts, sfx.js recipes |
 
-**Rule:** Never create a 6th bible. All new specs must fit into one of these five.
+**Rule:** Never create a 6th bible.
+
+## F5 Progress panel (optional)
+The `docs/f5-status.js` data file (generated from `docs/QUEUE.md`, `docs/f5-status.dev1.js` (Dev 1 note), and `docs/f5-status.dev2.js` (Dev 2 note)) powers the "Progress" panel in `docs/f5-checklist.html`. The panel shows: generated date, newest build tag & name, current work per developer (ticket + title, next ticket, recent shipped), and an open‑tickets table in queue order. To update: edit the relevant dev note (`docs/f5-status.dev1.js` on `main`, or `docs/f5-status.dev2.js` on `dev2-media`) and re‑run `node scripts/gen-f5-status.js` (or copy the new JSON into `docs/f5-status.js` manually). See the F5 Checklist page for the live view.
+ All new specs must fit into one of these five.
