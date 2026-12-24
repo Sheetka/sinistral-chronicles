@@ -115,8 +115,8 @@
     turf: "tex_grass_moss",
     woods: "tex_forest_leaflet",
     canopy: "tex_forest_leaflet",
-    highland: "tex_plaza_slab",
-    mountain: "tex_plaza_slab",
+    highland: "tex_quay_wetstone",
+    mountain: "tex_quay_wetstone",
     road: "tex_plaza_slab",
     lane: "tex_plaza_slab",
     bridge: "tex_plaza_slab",
@@ -171,7 +171,10 @@
     var k = kindOf(glyph, areaType, theme);
     if (k === "water") return STEP.WATER;
     if (k === "highland") return STEP.HIGHLAND;
-    if (k === "mountain" || k === "canopy") return STEP.RIDGE;
+    if (k === "canopy") return STEP.RIDGE;
+    if (k === "mountain") {
+      return 0.80 + hash(0, 0, glyph.charCodeAt(0)) * 0.38;
+    }
     if (k === "wall") return STEP.WALL;
     if (k === "dungeonWall") return STEP.DUNGEON_WALL;
     return STEP.PLAIN;
@@ -458,6 +461,29 @@
             meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
+        } else if (t.kind === "mountain" && hash(t.tx, t.ty, 41) > 0.80) {
+          // T070: crag scatter on `^` mountain tiles — rock_boulder with varied
+          // meshScale + rotY; a small pillar_stone crag on the ~10% remainder
+          if (hash(t.tx, t.ty, 42) < 0.88) {
+            props.push({
+              kind: "boulder", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 42) - 0.5) * 0.5, z: t.z + (hash(t.tx, t.ty, 43) - 0.5) * 0.5,
+              y: t.height, size: 0.42 + hash(t.tx, t.ty, 44) * 0.22,
+              height: 0.30 + hash(t.tx, t.ty, 45) * 0.18, color: "stone",
+              model: "rock_boulder",
+              meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
+              rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
+            });
+          } else {
+            props.push({
+              kind: "pillar", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 52) - 0.5) * 0.4, z: t.z + (hash(t.tx, t.ty, 53) - 0.5) * 0.4,
+              y: t.height, size: 0.42, height: 1.7, color: "stone",
+              model: "pillar_stone",
+              meshScale: 0.70 + hash(t.tx, t.ty, 54) * 0.30,
+              rotY: hash(t.tx, t.ty, 55) * Math.PI * 2
+            });
+          }
         } else if (t.kind === "tallgrass") {
           for (var i = 0; i < 2; i++) {
             props.push({
