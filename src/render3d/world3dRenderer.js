@@ -486,9 +486,17 @@
   // --- the scene build (async, generation-guarded) --------------------------
   World3DRenderer.prototype._loadTextures = function (desc) {
     var BB = RPG.Render3D.Billboards;
+    var T = RPG.Render3D.TextureStore;
     var pics = propPictures(desc), names = Object.keys(pics), out = {};
-    return Promise.all(names.map(function (name) {
-      return BB.loadTexture(pics[name]).then(function (tex) { out[name] = tex; },
+    // T069: preload every SpriteAssets.SURFACES pack via TextureStore.load before
+    // W3.buildScene runs, so the ground materials resolve on the FIRST render.
+    var SA = RPG.Render && RPG.Render.SpriteAssets;
+    var surfKeys = SA && SA.SURFACES ? Object.keys(SA.SURFACES).map(function (k) {
+      return SA.SURFACES[k].split("/").pop().replace(/\.png$/i, "");
+    }) : [];
+    var all = names.concat(surfKeys);
+    return Promise.all(all.map(function (name) {
+      return BB.loadTexture(pics[name] || (T ? T.url(name) : null)).then(function (tex) { out[name] = tex; },
         function () { out[name] = null; });
     })).then(function () { return out; });
   };

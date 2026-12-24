@@ -111,7 +111,7 @@
   // toon colour, so this is a pure visual upgrade (never a hole).
   var SURFACE_MAP = {
     meadow: "tex_grass_moss",
-    tallGrass: "tex_grass_moss",
+    tallgrass: "tex_grass_moss",
     turf: "tex_grass_moss",
     woods: "tex_forest_leaflet",
     canopy: "tex_forest_leaflet",
@@ -192,7 +192,7 @@
     }
     if (tile.kind === "meadow") {
       var v = hash(tile.tx, tile.ty, 1);
-      return v > 0.66 ? "meadowLight" : v > 0.33 ? "meadow" : "meadowDark";
+      return "meadow";
     }
     if (tile.kind === "wall") return tile.theme === "woods" ? "mossDark" : "stoneDark";
     return COLOR_KEY[tile.kind] || "meadow";

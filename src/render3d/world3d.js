@@ -140,7 +140,7 @@
     // colour (top quads + cliff sides, baked AO/grain, ~10 draws instead of
     // ~600 boxes); `stepRead` = the ground toon material's dot(normal, up)
     // step (top faces lit, side faces snapped a band darker).
-    mergedGround: false,
+    mergedGround: true,
     stepRead: false
   });
   function polishOf(o) {
@@ -476,7 +476,7 @@
         gg.setAttribute("uv", new T.BufferAttribute(gm.uvs, 2));
         gg.setIndex(new T.BufferAttribute(gm.index, 1));
         var mhex = group[0] && group[0].color != null ? group[0].color : Pal.COLORS.meadow;
-        var gmesh = new T.Mesh(gg, surf(mhex, true, { map: surfaceTexOf(surface), surfaceName: surface, repeatU: spanX, repeatV: spanY }));
+        var gmesh = new T.Mesh(gg, surf(mhex, true, { map: surfaceTexOf(surface), surfaceName: surface, repeatU: 1, repeatV: 1 }));
         gmesh.name = "GroundMesh";
         gmesh.castShadow = true;
         gmesh.receiveShadow = true;
