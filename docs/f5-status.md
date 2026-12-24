@@ -2,7 +2,24 @@
 
 All builds and D89 style sheets listed below are marked **PASS** as signed off on **2026‑12‑21**.
 
-## Builds signed off (item ID ranges from SFX_BIBLE §§8.1–8.6 and related checks)
+## Builds signed off — 2026‑12‑23
+
+All remaining pending builds signed off (**PASS**) in chat on **2026‑12‑23** (note: open visual follow-ups are already tracked in Tickets 58, 60–64):
+
+- `v0.8.43-alpha.001` (Ticket 59 — overworld camera zoom out & hero scale)
+- `v0.8.42-alpha.001` (Ticket 57 — toast stack top-left; follow-up Ticket 64)
+- `v0.8.41-alpha.001` (Ticket 55 — procedural `512 × 512` surface textures; follow-up Ticket 63)
+- `v0.8.40-alpha.001` (Ticket 55-A Ground): **t55a** – **t55e**
+- `v0.8.39-alpha.001` "Painted Grounds" (Ticket 33 code half): **t33a** – **t33d**
+- `v0.8.38-alpha.001` "Faces of Elcid" (Ticket 54 code half): **t54a** – **t54b**
+- `v0.8.37-alpha.001` "Steady Stride" (Ticket 53; superseded by Ticket 58): **t53a** – **t53b**
+- `v0.8.36-alpha.001` "Understory" (Ticket 47): **t47a** – **t47b**
+- `v0.8.35-alpha.001` "Bare Roads" (Ticket 45): **t45a** – **t45b**
+- `v0.8.34-alpha.001` "Old Workings" (Ticket 44): **t44a** – **t44b**
+- `v0.8.33-alpha.001` "Old Bones" (Ticket 43): **t43a** – **t43b**
+- `v0.8.32-alpha.001` "True Island" (Ticket 52): **t52a** – **t52c**
+
+## Builds signed off (2026‑12‑21 — item ID ranges from SFX_BIBLE §§8.1–8.6 and related checks)
 
 - `v0.8.28-alpha.001` "The Bank": **bk01** – **bk02**
 - `v0.8.27-alpha.001` "The Crossroads": **cr01** – **cr05**

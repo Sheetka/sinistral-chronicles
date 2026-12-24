@@ -109,7 +109,7 @@
     // (worldX / worldZ) is simply twice the 36 × 28 centre.
     cols: 72,
     rows: 56,
-    spawn: { tx: 26, ty: 16 },
+    spawn: { tx: 26, ty: 20 },
     wildTiles: {
       // E73 "Outward Pressure" (D239 · D241) — the open plains outside Elcid are no longer a
       // safe buffer: every '.' tile rolls at 0.12 per step. Only 'd' roads, the '=' stone
@@ -366,10 +366,10 @@
           id: "elcid_woods_gate",
           nodeId: "elcid_woods_gate",
           tx: 58, ty: 29, w: 2, h: 3,
-          targetRef: { mapId: "instance_woods", nodeId: "woods_west_gate" },
-          arriveAt: { tx: 1, ty: 9 },
-          label: "Whispering Woods Gate",
-          typeLabel: "Whispering Woods"
+          targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_east_exit" },
+          arriveAt: { tx: 30, ty: 19 },
+          label: "East Gate",
+          typeLabel: "To the Overworld"
         }
       ],
       npcs: [
@@ -524,10 +524,10 @@
           ty: 9,
           w: 1,
           h: 2,
-          targetRef: { mapId: "instance_elcid", nodeId: "elcid_woods_gate" },
-          arriveAt: { tx: 57, ty: 30 },
-          label: "Elcid Village",
-          typeLabel: "Village Instance"
+          targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_east_exit" },
+          arriveAt: { tx: 45, ty: 12 },
+          label: "To the Overworld",
+          typeLabel: "The Vestibule"
         }
       ],
       npcs: [

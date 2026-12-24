@@ -59,9 +59,42 @@ window.F5_LATEST = {
     t33_battle: { src: 'f5shots/t33_battle.png', w: 1400, h: 900 },
     t55a_village: { src: 'f5shots/t55a_village.png', w: 960, h: 460 },
     t55_tex:     { src: 'f5shots/t55_tex.png', w: 960, h: 460 },
+    t57_toasts:  { src: 'f5shots/t57_toasts.png', w: 960, h: 460 },
+    t64_toasts:  { src: 'f5shots/t64_toasts.png', w: 960, h: 460 },
+    t59_zoom:    { src: 'f5shots/t59_zoom.png', w: 960, h: 460 },
+    t63_tex:    { src: 'f5shots/t63_tex.png', w: 960, h: 460 },
+    t61_follow: { src: 'f5shots/t61_follow.png', w: 1280, h: 860 },
+    t62_spawn:  { src: 'f5shots/t62_spawn.png',  w: 960,  h: 460 },
     t31b_coping: { src: 'f5shots/t31b_coping.png', w: 960, h: 460 },
+    t58_walk: { src: 'f5shots/t58_walk.png', w: 960, h: 460 },
   },
   builds: [
+    { tag: 'v0.8.47-alpha.001', code: 'T64', name: 'Toast Frame', items: [
+      ['t64', 'World', 'The Mark / Ledger toast stack now mounts inside #app-shell instead of document.body: .banner-stack { position:absolute; top:68px; left:12px; } stays below the main bar in world mode and still drops below the turn-order strip in battle.', 't64_toasts'],
+      ['t64_done', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T64 asserts.', null]
+    ] },
+    { tag: 'v0.8.46-alpha.001', code: 'T58', name: 'Walk Smooth', items: [
+      ['t58_walk', 'World', 'The hero walk clip now swings both arms smoothly forward and back at the sides as a seamless cycle — a single step no longer flicks the hand up, and continuous walking stays a smooth forward stride.', 't58_walk'],
+      ['t58_done', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T58 asserts.', null]
+    ] },
+    { tag: 'v0.8.45-alpha.001', name: 'Party Follower', items: [
+      ['t61x', 'World', 'Party followers now rotate to face along the snake toward the leader or the tile ahead of them instead of staying stuck facing north; turns are smooth (no snap) and the gathering pose is untouched.', 't61_follow'],
+      ['t61y', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T61 asserts.', null]
+    ] },
+    { tag: 'v0.8.44-alpha.001', name: 'Surface Ground', items: [
+      ['t62x', 'World', 'Elcid east exit and Whispering Woods west gate now open straight onto the overworld at (30,19) and (45,12); new-game spawn (26,20) faces north in front of Elcid South Gate.', 't62_spawn'],
+      ['t62y', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T62 asserts.', null],
+      ['t63x', 'World', 'The overworld ground now shows its procedural surface textures — meadow reads grass/moss, road reads plaza slab, woods reads forest leaf and the shoreline ring reads wetstone, each unmixed by tile colour.', 't63_tex'],
+      ['t63y', 'World', 'Everything else unchanged: existing saves load as before (SAVE_SCHEMA stays 4), sounds and controls work as before; smoke-test PASS with the new T63 asserts.', null]
+    ] },
+    { tag: 'v0.8.43-alpha.001', name: 'Ticket 59 Zoom', items: [
+      ['t59x', 'World', 'The overworld camera pulls back (distance 32 → 42) and heroes grow bigger (scale 1.3 → 1.7) — the island reads as a more open diorama with breathing room around the party; the far plane rises to 60 so nothing is clipped. Pitch 40 / fov 30 / yaw 0 unchanged; battle & instance lenses untouched.', 't59_zoom'],
+      ['t59y', 'World', 'Everything else unchanged: saves and controls work as before; smoke-test PASS with the new lens asserts.', null]
+    ] },
+    { tag: 'v0.8.42-alpha.001', name: 'Ticket 57 Toasts', items: [
+      ['t57x', 'World', 'The Mark/Achievement + Ledger toast stack moves from top-right to <b>top-left</b> (.banner-stack left:16px, align-items:flex-start) so it never collides with the battle turn-order strip on the right side of the screen; floating in-world toasts stay where they are.', 't57_toasts'],
+      ['t57y', 'World', 'Everything else unchanged: battle backdrops, saves, controls work as before; smoke-test PASS with the new toast position asserts.', null]
+    ] },
     { tag: 'v0.8.41-alpha.001', code: 'T31b', name: 'Wall Coping', items: [
       ['t31b_coping', 'World', 'Stone walls now wear a chamfered cap (bld_coping) along the top edge so village, dungeon and woods walls read as built masonry instead of bare blocks.', 't31b_coping'],
       ['t31b_done', 'World', 'Everything else unchanged: existing saves load as before, no new sound, no new key; smoke-test PASS.', null]

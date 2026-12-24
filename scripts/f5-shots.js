@@ -41,6 +41,9 @@ var STATES = [
   // action banner - a new unique key for the T15/T17 build (never overwrite older).
   ["t15_t17_battle", 1400, 900, 9000],
   ["party", 1280, 860, 4500],
+  ["t61_follow", 1280, 860, 4500],
+  ["t62_spawn", 960, 460, 4500],
+
   ["monsters", 1280, 860, 4500],
   ["bag", 1280, 860, 4500],
   ["disciplines", 1280, 860, 4500],
@@ -94,7 +97,20 @@ var STATES = [
   ["t55a_village", 960, 460, 4500],
   // Ticket 55 (v0.8.41-alpha.001 "Ticket 55 Surfaces"): the 4 deterministic procedural
   // 512x512 surface textures — overworld at Elcid village showing grass/moss + plaza
-  ["t55_tex", 960, 460, 4500]
+  ["t55_tex", 960, 460, 4500],
+  // Ticket 63 (v0.8.44-alpha.001 "Surface Ground"): overworld at spawn — the 4
+  // procedural surface textures now visible (grass/moss meadow, plaza-slab road,
+  // forest-leaf woods, wetstone shoreline).
+  ["t63_tex", 960, 460, 4500],
+  // Ticket 57 (v0.8.42-alpha.001): banner-stack at top-left below the main bar.
+  ["t57_toasts", 960, 460, 4500],
+  // Ticket 64 (v0.8.47-alpha.001 "Toast Frame"): toasts moved inside #app-shell —
+  // .banner-stack { position:absolute; top:68px; left:12px; } below the main bar.
+  ["t64_toasts", 960, 460, 4500],
+  // Ticket 59 (v0.8.43-alpha.001): zoomed-out world camera + bigger hero.
+  ["t59_zoom", 960, 460, 4500],
+  // Ticket 58 (v0.8.46-alpha.001 "Walk Smooth"): hero walking stride.
+  ["t58_walk", 960, 460, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.

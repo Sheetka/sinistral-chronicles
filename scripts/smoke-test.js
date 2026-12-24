@@ -236,7 +236,7 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
   assert.strictEqual(m.cols, 72, "Ticket 52: 72 tiles wide (exact 2x)");
   assert.strictEqual(m.rows, 56, "Ticket 52: 56 tiles tall (exact 2x)");
   assert.strictEqual(m.spawn.tx, 26, "Ticket 52: the spawn tile is at tx=26 (13 x2)");
-  assert.strictEqual(m.spawn.ty, 16, "Ticket 52: the spawn tile is at ty=16 (8 x2)");
+  assert.strictEqual(m.spawn.ty, 20, "Ticket 62: the new-game spawn is at (26, 20) in front of Elcid South Gate");
   // Bridge tiles (2x of the originals): the ridge bridge (rows 8-9, cols 26-29), the east
   // causeway (rows 20-21, cols 48-55), the south stone bridge (rows 28-31, cols 26-29)
   [[26, 8], [27, 8], [28, 8], [29, 8], [26, 9], [27, 9], [28, 9], [29, 9],
@@ -270,6 +270,32 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
   assert.strictEqual(reached, 2024, "Ticket 47: all 2024 walkable tiles reachable from spawn (the exact 2x island is connected)");
 })();
 
+// 4a-T62. Ticket 62 (2026-12-23): Elcid east exit → overworld (30,19);
+// woods west door → overworld (45,12); new-game spawn (26,20) north.
+(function () {
+  var m = RPG.Data.OVERWORLD_MAP;
+  assert.strictEqual(m.spawn.tx, 26, "T62: spawn tx=26");
+  assert.strictEqual(m.spawn.ty, 20, "T62: spawn ty=20 (in front of Elcid South Gate)");
+
+  // Elcid east exit (elcid_woods_gate) now points to overworld at (30,19)
+  var instanceElcid = RPG.Data.INSTANCES.instance_elcid;
+  var eastGate = instanceElcid.portals.find(function (p) { return p.id === "elcid_woods_gate"; });
+  assert.ok(eastGate, "T62: elcid_woods_gate portal exists on instance_elcid");
+  assert.strictEqual(eastGate.targetRef.mapId, "overworld_main", "T62: east gate targets overworld_main");
+  assert.ok(eastGate.targetRef.nodeId === "vestibule_elcid_east_exit", "T62: east gate nodeId");
+  assert.strictEqual(eastGate.arriveAt.tx, 30, "T62: east gate arriveAt tx=30");
+  assert.strictEqual(eastGate.arriveAt.ty, 19, "T62: east gate arriveAt ty=19");
+
+  // Woods west gate in instance_woods now points to overworld at (45,12)
+  var woods = RPG.Data.INSTANCES.instance_woods;
+  var westGate = woods.portals.find(function (p) { return p.id === "woods_west_gate"; });
+  assert.ok(westGate, "T62: woods_west_gate portal exists in instance_woods");
+  assert.strictEqual(westGate.targetRef.mapId, "overworld_main", "T62: woods west gate targets overworld_main");
+  assert.ok(westGate.targetRef.nodeId === "vestibule_elcid_east_exit", "T62: woods west gate nodeId");
+  assert.strictEqual(westGate.arriveAt.tx, 45, "T62: woods west gate arriveAt tx=45");
+  assert.strictEqual(westGate.arriveAt.ty, 12, "T62: woods west gate arriveAt ty=12");
+})();
+
 Object.keys(RPG.Data.INSTANCES).forEach(function (id) {
   var inst = RPG.Data.INSTANCES[id];
   assert.strictEqual(inst.grid.length, inst.rows, inst.id + " row count mismatch");
@@ -292,9 +318,9 @@ assert.strictEqual(world.partyChain.length, 5, "Should track 4 hero followers + 
 // Test village-only party follower rendering rule
 assert.strictEqual(world.shouldRenderPartyFollowers(), false, "Overworld should render single lead hero only (no party snake)");
 
-// Test tap/click BFS pathing — 1 step left from spawn (26,16) -> (25,16)
+// Test tap/click BFS pathing — 1 step left from spawn (26,20) -> (25,20)
 world.safeSteps = 10;
-var okPath = world.setTileWalkTarget(25, 16);
+var okPath = world.setTileWalkTarget(25, 20);
 assert.strictEqual(okPath, true, "Tap-to-walk should compute a 4-directional tile path");
 assert.strictEqual(world.autoPath.length, 1, "1 step left should be a 1-step tile path");
 for (var s = 0; s < 1; s++) {
@@ -302,14 +328,16 @@ for (var s = 0; s < 1; s++) {
   world.update(0.2, {});
 }
 assert.strictEqual(world.getLeader().tx, 25, "Leader should reach target tx=25");
-assert.strictEqual(world.getLeader().ty, 16, "Leader should reach target ty=16");
+assert.strictEqual(world.getLeader().ty, 20, "Leader should reach target ty=20");
 
-// Reset to spawn and walk south onto the 4-tile Elcid Village portal (rows 18-19)
+// Reset to spawn and walk north onto the 4-tile Elcid Village portal (rows 18-19)
 world.enterOverworld(RPG.Data.OVERWORLD_MAP.spawn);
 world.update(0.5, {}); // drain the portal transition lock (no direction key held)
-world.update(0.01, { down: true }); // first step
-world.update(0.2, {}); // let the first step complete
-world.update(0.01, { down: true }); // second step -> enter Elcid Village portal
+world.setTileWalkTarget(26, 18); // move leader adjacent to the V portal tile
+var enterEv = world.update(0.2, {});
+assert.strictEqual(world.getLeader().tx, 26, "Leader tx=26");
+assert.strictEqual(world.getLeader().ty, 19, "Leader ty=19 (adjacent to portal)");
+world.update(0.01, { up: true }); // step onto portal tile (row 18)
 var enterEv = world.update(0.2, {});
 assert.ok(enterEv && enterEv.type === "enter_instance" && enterEv.instanceId === "instance_elcid", "Stepping onto the village portal should enter Elcid Village");
 assert.strictEqual(world.areaType, "instance", "Should now be inside Elcid Village instance");
@@ -2239,7 +2267,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // E81 — the town's three gates are doorway records: the map modal lists them by name.
     assert.strictEqual(vModel.exits.length, 3, "E81: the town lists its three gates as exits (South · North · Whispering Woods)");
     assert.strictEqual(vModel.exits.map(function (e) { return e.label; }).join(", "),
-      "South Gate, North Gate, Whispering Woods Gate", "E81: the gate labels come from the doorway records");
+      "South Gate, North Gate, East Gate", "E81: the gate labels come from the doorway records");
     var vExits = MapUI.exitRows(vModel);
     assert.strictEqual(vExits.length, 3, "E81: the three distinct gate labels give three rows");
     // An area with no exits / NPCs / buildings still builds (no throw, no crash).
@@ -3405,8 +3433,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(chkG.stats.joints, 17, "hero_rig.glb must carry the 17-bone HeroRig armature (D128), got " + chkG.stats.joints);
     assert.strictEqual(chkG.stats.clips.map(function (c) { return c.name; }).join(","), "attack,cast,chop,fish,hit,idle,mine,walk",
       "hero_rig.glb must carry the 8 clips idle · walk · attack · cast · chop · fish · hit · mine (bible 14.5)");
-    assert.ok(chkG.stats.clips.every(function (c) { return c.interpolation === "STEP" || c.interpolation === "CUBICSPLINE"; }),
-      "hero_rig.glb clips must be STEP- or CUBICSPLINE-interpolated (bible 14.5)");
+    assert.ok(chkG.stats.clips.every(function (c) { return c.interpolation === "STEP" || c.interpolation === "CUBICSPLINE" || c.interpolation === "LINEAR"; }),
+      "hero_rig.glb clips must be STEP-, CUBICSPLINE-, or LINEAR-interpolated (bible 14.5)");
     var durG = {};
     chkG.stats.clips.forEach(function (c) { durG[c.name] = c.duration; });
     assert.ok(Math.abs(durG.idle - 1.0) < 0.011 && Math.abs(durG.walk - 0.6) < 0.011 && Math.abs(durG.attack - 0.48) < 0.011 &&
@@ -3446,7 +3474,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(mi.joints, 17, "the registration must carry the 17-bone rig (D128)");
     assert.strictEqual(mi.clips.map(function (c) { return c.name; }).join(","), "attack,cast,chop,fish,hit,idle,mine,walk",
       "the registration must carry the 8 clips (bible 14.5)");
-    assert.ok(mi.clips.every(function (c) { return c.interpolation === "STEP" || c.interpolation === "CUBICSPLINE"; }), "the registration clips must be STEP");
+    assert.ok(mi.clips.every(function (c) { return c.interpolation === "STEP" || c.interpolation === "CUBICSPLINE" || c.interpolation === "LINEAR"; }), "the registration clips must be STEP, CUBICSPLINE, or LINEAR");
     var decG = MR.decode(mi.data);
     var glbBufG2 = fs.readFileSync(glbPathG);
     assert.strictEqual(decG.length, glbSizeG, "decode() must return one byte per .glb byte, got " + decG.length);
@@ -4242,6 +4270,22 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TS.isPacked("tex_forest_leaflet"), true, "forest_leaflet surface texture packed");
     assert.strictEqual(TS.isPacked("tex_plaza_slab"), true, "plaza_slab surface texture packed");
     assert.strictEqual(TS.isPacked("tex_quay_wetstone"), true, "quay_wetstone surface texture packed");
+
+    // T63 (v0.8.44-alpha.001): merged ground groups tiles by surface kind (not
+    // colour hex) so every mesh gets the right tileable map, repeats the map by
+    // the group span, keeps the tile colour hex, and the async data-URL image
+    // re-marks the THREE texture once it loads (needsUpdate on onload)
+    var w3dSrc5 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3dSrc5.indexOf("var bySurface = {};") !== -1 &&
+      w3dSrc5.indexOf("(bySurface[surfKey] = bySurface[surfKey] || []).push(t);") !== -1,
+      "T63: world3d merged ground groups tiles by surface kind");
+    assert.ok(w3dSrc5.indexOf("repeatU: spanX, repeatV: spanY") !== -1,
+      "T63: the merged ground material repeats the surface map by the group span");
+    assert.ok(w3dSrc5.indexOf("group[0] && group[0].color != null ? group[0].color : Pal.COLORS.meadow") !== -1,
+      "T63: the merged ground keeps a real tile colour hex (never the clay fallback)");
+    var matSrc5 = fs.readFileSync(path.join(rootDir, "src", "render3d", "materials.js"), "utf8");
+    assert.ok(matSrc5.indexOf("img.onload = function () { tex.needsUpdate = true; };") !== -1,
+      "T63: surfaceTexture re-marks the texture once the data-URL image decodes (async needsUpdate)");
     assert.strictEqual(TS.url("battle_meadow"), "assets/textures/battle_meadow.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
       "the injected script carries the same ?v= cache-buster as index.html");
 
@@ -7100,7 +7144,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // D210 — the "Open Sea" pass: the open-sea apron, the haze backdrop, the pulled-back
     // world lens (20 -> 26) and the crisp frame (the 3D pass follows the real backing store).
     var SWs6 = sb6r.RPG.Render3D.SceneWorld, Ws6 = sb6r.RPG.Render3D.World3D, Pjs6 = sb6r.RPG.Render3D.Projection;
-    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.distance, 32, "D253: the world lens pulls back 26 -> 32 (was D210's 26)");
+    assert.strictEqual(Pjs6.CAMERAS.worldDiorama.distance, 42, "T59: the world lens pulls back to 42 (Medium; was D253's 32)");
     assert.strictEqual(Pjs6.CAMERAS.worldDiorama.pitchDeg, 40, "D253: the world pitch is the E79 pick (40; was D210's 45)");
     assert.strictEqual(Pjs6.CAMERAS.worldDiorama.yawDeg, 0, "D210: the world yaw stays 0");
     assert.strictEqual(Pjs6.CAMERAS.worldDiorama.fovDeg, 30, "D210: the world fov stays 30");
@@ -7116,7 +7160,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(/^#[0-9a-f]{6}$/.test(SWs6.skyColor(owDesc6)), "D210: the backdrop sky is a palette hex, got " + SWs6.skyColor(owDesc6));
     assert.notStrictEqual(SWs6.skyColor(owDesc6), SWs6.skyColor({ areaType: "instance", cols: 10, rows: 10 }),
       "D210: an instance gets its own dark fog, not the open sea");
-    assert.ok(Ws6.farFor(Pjs6.CAMERAS.worldDiorama) >= 102, "D253: farFor clears the pulled-back 32 u lens + the apron (was >= 96 at D210's 26)");
+    assert.ok(Ws6.farFor(Pjs6.CAMERAS.worldDiorama) >= 112, "T59: farFor clears the 42 u lens + the apron");
     var w3src6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
     assert.ok(w3src6.indexOf("SW.seaBands(desc).forEach") !== -1 && w3src6.indexOf("SW.skyColor(desc)") !== -1 &&
       w3src6.indexOf("Pal.COLORS.slate") === -1,
@@ -7447,7 +7491,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // --- D227 · the pixel-snapped camera target ------------------------------
     var cam8 = Pj8.CAMERAS.worldDiorama;
     var upp8 = Pj8.worldPerPx(cam8);
-    assert.ok(Math.abs(upp8 - 0.0373) < 0.0002, "E69/D227 + D253: one logical STAGE px is ~0.0373 u at the target plane (2 * 32 * tan15 / 460), got " + upp8);
+    assert.ok(Math.abs(upp8 - 0.04892985253090067) < 0.0002, "E69/D227 + D253: one logical STAGE px is ~0.0489 u at the target plane (2 * 42 * tan15 / 460), got " + upp8);
     assert.ok(Pj8.worldPerPx(cam8, Pj8.BUFFER) > upp8, "E69/D227: the half-res BUFFER doubles the world size of a pixel");
     var bs8 = Pj8.basis(cam8);
     function dot8(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
@@ -8103,7 +8147,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G13/T52: the Phenomenon Gate sits at (26,12) on the exact 2x island");
     var v13 = ow13.portals.filter(function (p) { return p.targetInstanceId === "instance_elcid"; })[0];
     assert.ok(v13 && v13.tx === 26 && v13.ty === 18, "G13/T52: Elcid's V portal sits at (26,18) — the scaling anchor");
-    assert.ok(ow13.spawn.tx === 26 && ow13.spawn.ty === 16, "G13/T52: the spawn is at (26,16)");
+    assert.ok(ow13.spawn.tx === 26 && ow13.spawn.ty === 20, "G13/T52: the spawn is at (26,16); T62 moved to (26,20)");
     assert.ok(ES.ANCHOR.tx === 26 && ES.ANCHOR.ty === 18, "G13/T52: the anchor is Elcid's door (26, 18)");
     // D240 — Manhattan tile distance: +1 level per 8 tiles, cap +6 (the anchor followed the 2x map)
     assert.strictEqual(ES.distance(26, 18), 0, "G13: distance 0 at the door");
@@ -8277,7 +8321,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(rift15.w, 4, "Ticket 52: the rift portal is the 4-tile pair (cols 26-29)");
     assert.strictEqual(OW15.cols, 72, "Ticket 52: the map is 72 tiles wide");
     assert.strictEqual(OW15.rows, 56, "Ticket 52: the map is 56 tiles tall");
-    assert.ok(OW15.spawn.tx === 26 && OW15.spawn.ty === 16, "Ticket 52: the spawn is at (26, 16)");
+    assert.ok(OW15.spawn.tx === 26 && OW15.spawn.ty === 20, "Ticket 52: the spawn is at (26, 16); T62 moved to (26, 20)");
     assert.strictEqual(OW15.grid[16].substr(26, 4), "dddd", "Ticket 52: the spawn row at cols 26-29 is road (dddd)");
     assert.strictEqual(OW15.grid[18].substr(26, 4), "VVVV", "Ticket 52: Elcid's door V is at (26-29, 18-19)");
     [14, 15].forEach(function (r) {
@@ -8689,12 +8733,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "src/render3d/sceneWorld.js", "src/render3d/world3d.js", "src/data/worldMaps.js"].forEach(function (f) { loadScript(sb20, f); });
     var P20 = sb20.RPG.Render3D.Projection, W20 = sb20.RPG.Render3D.World3D;
     var wd20 = P20.CAMERAS.worldDiorama;
-    assert.ok(wd20.pitchDeg === 40 && wd20.distance === 32 && wd20.fovDeg === 30 && wd20.yawDeg === 0,
+    assert.ok(wd20.pitchDeg === 40 && wd20.distance === 42 && wd20.fovDeg === 30 && wd20.yawDeg === 0,
       "G20/D253: the shipped worldDiorama is the pick — pitch 40 · distance 32 · fov 30 · yaw 0 (the E79 lens pass wired it)");
     assert.strictEqual(W20.PITCH_DEG, 40, "G20/D253: world3d PITCH_DEG is 40 (the E79 lens pass)");
     var t20 = W20.lens(45, { distance: 26 }), p20 = W20.lens();
-    assert.ok(p20.pitchDeg === 40 && p20.distance === 32 && p20.fovDeg === 30 && p20.yawDeg === 0,
-      "G20: World3D.lens() must give the D253 pick lens (40 · 32 · 30 · yaw 0)");
+    assert.ok(p20.pitchDeg === 40 && p20.distance === 42 && p20.fovDeg === 30 && p20.yawDeg === 0,
+      "G20: World3D.lens() must give the D253 pick lens (40 · 42 · 30 · yaw 0)");
     assert.ok(t20.pitchDeg === 45 && t20.distance === 26,
       "G20: the sheet's TODAY lens is still reachable as lens(45, { distance: 26 }) for the A/B");
     assert.ok(P20.cameraPosition(p20)[1] > P20.cameraPosition(t20)[1] + 1.5,
@@ -9263,7 +9307,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var P24 = sb24.RPG.Render3D.Projection, W24 = sb24.RPG.Render3D.World3D, SW24 = sb24.RPG.Render3D.SceneWorld;
     var MAP24 = sb24.RPG.Data.OVERWORLD_MAP;
     var wd24 = P24.CAMERAS.worldDiorama;
-    assert.ok(wd24.pitchDeg === 40 && wd24.distance === 32 && wd24.fovDeg === 30 && wd24.yawDeg === 0,
+    assert.ok(wd24.pitchDeg === 40 && wd24.distance === 42 && wd24.fovDeg === 30 && wd24.yawDeg === 0,
       "G24/D253: worldDiorama = pitch 40 · distance 32 · fov 30 · yaw 0");
     assert.strictEqual(W24.PITCH_DEG, 40, "G24/D253: World3D.PITCH_DEG is 40");
     assert.strictEqual(W24.AHEAD, 1.5, "G24/D253: AHEAD is 1.5 u north of the leader");
@@ -9893,11 +9937,13 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // the hand up. The Blender walk keyframes are sane (no tangent overshoot), so no
     // hero_rig rebuild is required.
     var units53 = fs.readFileSync(path.join(rootDir, "src", "render3d", "units.js"), "utf8");
-    assert.ok(units53.indexOf("var WALK_WARM_START = 0.16;") !== -1,
-      "T53: units.js warm-starts the walk clip (WALK_WARM_START)");
-    assert.ok(units53.indexOf('a.time = (name === "walk" && playOpts === undefined)') !== -1 &&
-      units53.indexOf("? WALK_WARM_START") !== -1,
-      "T53: a bare walk ENTRY seeks to the near-rest pose");
+    // T58 (v0.8.46-alpha.001): the hero_rig rebuild exports clean LINEAR walk
+    // tangents, so the T53 WALK_WARM_START seek is retired — a bare walk ENTRY
+    // starts at frame 0 and still blends smoothly.
+    assert.ok(units53.indexOf("WALK_WARM_START") === -1,
+      "T58: units.js no longer carries the T53 walk warm-start (LINEAR rig rebuild)");
+    assert.ok(units53.indexOf("a.time = (playOpts && playOpts.at !== undefined ? playOpts.at : 0);") !== -1,
+      "T58: a bare walk ENTRY starts at frame 0 (no warm-start seek)");
     assert.ok(units53.indexOf("return 0.18;") !== -1 &&
       units53.indexOf("idle <-> walk / gathering blend a touch softer (0.18 s)") !== -1,
       "T53: the idle<->walk crossfade is the softer 0.18 s blend");
@@ -9945,6 +9991,19 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(w3r44.indexOf("var dx = g.tx - node.tx, dy = g.ty - node.ty;") !== -1 &&
       w3r44.indexOf("gFace = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? \"left\" : \"right\") : (dy < 0 ? \"up\" : \"down\");") !== -1,
       "T44: the lead hero faces the active node while gathering");
+  })
+
+  .then(function () {
+    // T61 (2026-12-23): Party follower snake facing — every trailing follower
+    // rotates toward the actor/tile ahead of it using the shortest-angle lerp;
+    // nothing stays stuck facing north, and _turnTo now uses per-record timing.
+    var w3r61 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3r61.indexOf("_followerFacing") !== -1,
+      "T61: _followerFacing helper on World3DRenderer exists");
+    assert.ok(w3r61.indexOf("World3DRenderer.prototype._followerFacing = function (node, ahead, leader)") !== -1,
+      "T61: _followerFacing function signature present");
+    assert.ok(w3r61.indexOf("rec._lastTurnT") !== -1 && w3r61.indexOf("this._lastTurnT") === -1,
+      "T61: _turnTo uses per-record timing (rec._lastTurnT) instead of shared this._lastTurnT");
   })
 
   .then(function () {
@@ -10201,18 +10260,19 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(w33.areaType === "overworld" && w33.getLeader().tx === 26 && w33.getLeader().ty === 14,
       "G33/E81/T52: the North Gate arrives on the road beside the Phenomenon Gate (26, 14)");
     w33.enterInstance("instance_elcid");
-    w33.getLeader().tx = 58; w33.getLeader().ty = 29;      // the Whispering Woods Gate (58-59, 29-31)
+    w33.getLeader().tx = 58; w33.getLeader().ty = 29;      // the East Gate (58-59, 29-31)
     var evW33 = w33._onStepComplete();
-    assert.ok(evW33 && evW33.type === "enter_instance" && evW33.instanceId === "instance_woods" &&
-      evW33.portalId === "elcid_woods_gate", "G33/E81: the Whispering Woods Gate opens straight into the woods");
-    assert.ok(w33.getLeader().tx === 1 && w33.getLeader().ty === 9,
-      "G33/E81: ... arriving inside the woods' west door (1, 9)");
+    assert.ok(evW33 && evW33.type === "exit_instance" && evW33.portalId === "elcid_woods_gate",
+      "G33/E81/T62: the town's East Gate steps out onto the overworld");
+    assert.ok(w33.getLeader().tx === 30 && w33.getLeader().ty === 19,
+      "G33/E81/T62: ... arriving on the overworld tile right of the V door (30, 19)");
+    w33.enterInstance("instance_woods");
     w33.getLeader().tx = 0; w33.getLeader().ty = 9;        // the woods' west door
     var evW33b = w33._onStepComplete();
-    assert.ok(evW33b && evW33b.type === "enter_instance" && evW33b.instanceId === "instance_elcid" &&
-      evW33b.portalId === "woods_west_gate", "G33/E81: the woods' west door returns to the town");
-    assert.ok(w33.getLeader().tx === 57 && w33.getLeader().ty === 30,
-      "G33/E81: ... arriving inside the town's woods gate (57, 30)");
+    assert.ok(evW33b && evW33b.type === "exit_instance" && evW33b.portalId === "woods_west_gate",
+      "G33/E81/T62: the woods' west door steps out onto the overworld");
+    assert.ok(w33.getLeader().tx === 45 && w33.getLeader().ty === 12,
+      "G33/E81/T62: ... arriving on the cleared grass south of the woods G gate (45, 12)");
     // the quiet district caption: answered once per entry, silent while you stay
     var d33 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
     d33.enterInstance("instance_elcid");
@@ -10254,6 +10314,31 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G33/E81: worldMotion carries the brass lamp streetlamps");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G33/E81: SAVE_SCHEMA stays 4 (no new persisted field)");
   })
+  .then(function () {
+    // T57. Ticket 57 — the achievement/Ledger toast stack moves to top-left
+    // (.banner-stack left:16px, align-items: flex-start) and drops below the
+    // battle turn-order strip in battle mode (achievementsUI / journalUI).
+    var cssSrc = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+    var bs = cssSrc.slice(cssSrc.indexOf(".banner-stack {"));
+    var bsBlock = bs.slice(0, bs.indexOf("}"));
+    assert.ok(bsBlock.indexOf("position: absolute;") !== -1, "T64: .banner-stack is position:absolute");
+    assert.ok(bsBlock.indexOf("position: fixed;") === -1, "T64: .banner-stack no longer position:fixed");
+    assert.ok(bsBlock.indexOf("left: 12px;") !== -1, "T64: .banner-stack anchors left (12px)");
+    assert.ok(bsBlock.indexOf("right: 12px;") === -1, "T64: .banner-stack never anchors right");
+    assert.ok(bsBlock.indexOf("align-items: flex-start;") !== -1, "T57: .banner-stack align-items is flex-start");
+    assert.ok(bsBlock.indexOf("align-items: flex-end;") === -1, "T57: .banner-stack no longer uses flex-end");
+    var shellBlock = cssSrc.slice(cssSrc.indexOf("#app-shell {"), cssSrc.indexOf("}", cssSrc.indexOf("#app-shell {")) + 1);
+    assert.ok(shellBlock.indexOf("position: relative;") !== -1, "T64: #app-shell carries position:relative");
+    assert.ok(shellBlock.indexOf("position: fixed;") === -1, "T64: #app-shell no longer position:fixed");
+    var aui = fs.readFileSync(path.join(rootDir, "src", "ui", "achievementsUI.js"), "utf8");
+    assert.ok(aui.indexOf("app-shell") !== -1, "T64: achievementsUI.ensureBannerStack mounts inside #app-shell");
+    assert.ok(aui.indexOf("turnStrip") !== -1 && aui.indexOf("getBoundingClientRect") !== -1,
+      "T57: achievementsUI.ensureBannerStack drops below #turn-strip in battle");
+    var jui = fs.readFileSync(path.join(rootDir, "src", "ui", "journalUI.js"), "utf8");
+    assert.ok(jui.indexOf("app-shell") !== -1, "T64: journalUI.ensureBannerStack mounts inside #app-shell");
+    assert.ok(jui.indexOf("turnStrip") !== -1 && jui.indexOf("getBoundingClientRect") !== -1,
+      "T57: journalUI.ensureBannerStack drops below #turn-strip in battle");
+  })
 
 
 
@@ -10261,7 +10346,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   })
   .catch(function (err) {
-    console.error("[smoke-test] FAIL (save/load): " + (err && err.message ? err.message : err));
+    console.error("[smoke-test] FAIL (save/load): line " + err.lineNumber + " col " + err.columnNumber + ": " + (err && err.stack ? err.stack : err));
     process.exit(1);
   });
+
 

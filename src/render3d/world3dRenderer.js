@@ -1054,18 +1054,41 @@
 
   // Walk ticket (restored by Ticket 44): smooth shortest-angle turn toward `target`
   // instead of the 90-degree snap (dt is clamped so pauses never slingshot the rig).
+  // Ticket 61: the lerp time is PER RECORD (rec._lastTurnT) so every actor —
+  // leader + party followers + NPCs — turns smoothly instead of only the first
+  // caller each frame (the rest get dt=0, i.e. followers stuck facing north).
   World3DRenderer.prototype._turnTo = function (rec, target) {
     if (rec.body) {
       var cur = rec.body.rotation.y;
       var d = target - cur;
       while (d > Math.PI) d -= Math.PI * 2;
       while (d < -Math.PI) d += Math.PI * 2;
-      var dt = Math.max(0, Math.min(0.25, this.time - (this._lastTurnT || this.time)));
-      this._lastTurnT = this.time;
+      var dt = Math.max(0, Math.min(0.25, this.time - (rec._lastTurnT || this.time)));
+      rec._lastTurnT = this.time;
       var k = 1 - Math.exp(-10 * dt);
       if (k <= 0) k = 0;
       rec.body.rotation.y = cur + d * k;
     }
+  };
+
+  // Ticket 61: a trailing party follower's rotation comes from the vector toward
+  // the actor/tile directly ahead of it (its own last move step direction while
+  // moving), falling back to the leader's facing when stacked on the same tile.
+  World3DRenderer.prototype._followerFacing = function (node, ahead, leader) {
+    if (node.prevTx !== node.tx || node.prevTy !== node.ty) {
+      // own last move step: the direction this follower moved in
+      var dx = node.tx - node.prevTx;
+      var dy = node.ty - node.prevTy;
+      return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+    }
+    if (ahead && (ahead.tx !== node.tx || ahead.ty !== node.ty)) {
+      // not moving, but the tile directly ahead is different: face it
+      var ax = ahead.tx - node.tx;
+      var ay = ahead.ty - node.ty;
+      return Math.abs(ax) >= Math.abs(ay) ? (ax < 0 ? "left" : "right") : (ay < 0 ? "up" : "down");
+    }
+    if (leader) return leader.facing || "down";
+    return node.facing || "down";
   };
 
   // Walk ticket (restored by Ticket 44): live gather state -> the matching clip for
@@ -1124,6 +1147,12 @@
         var g = world.gathering;
         var dx = g.tx - node.tx, dy = g.ty - node.ty;
         gFace = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+      } else if (slot > 0) {
+        // Ticket 61: every trailing follower faces along the snake toward the
+        // actor/tile ahead of it (own last move step, else the node ahead),
+        // falling back to the leader's facing when stacked on the same tile.
+        gFace = self._followerFacing(node, chain[slot - 1], chain[0]);
+        node.facing = gFace;   // keep the 2D canvas (node.facing) in sync
       }
       this._placeActor(rec, wx, wy, moving, gFace, gather);
       if (rec.kind === "none") {

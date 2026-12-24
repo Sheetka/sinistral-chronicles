@@ -446,18 +446,27 @@
     if (polish && polish.mergedGround && GMr && GMr.groundMesh) {
       // E69 Pass 2 (D221): group the non-water tiles by tone, one merged
       // geometry per colour (≈10 draws instead of ≈600 boxes)
-      var byColor = {};
+      var bySurface = {};
       desc.tiles.forEach(function (t) {
         if (polish && polish.water && t.kind === "water") return;
-        if (!t.color) return;
-        (byColor[t.color] = byColor[t.color] || []).push(t);
+        if (!t.color && !t.surface) return;
+        var surfKey = t.surface || "";
+        (bySurface[surfKey] = bySurface[surfKey] || []).push(t);
       });
-      Object.keys(byColor).forEach(function (hex) {
-        var group = byColor[hex].filter(function (t) { return !(polish && polish.water && t.kind === "water"); });
+      Object.keys(bySurface).forEach(function (surface) {
+        var group = bySurface[surface].filter(function (t) { return !(polish && polish.water && t.kind === "water"); });
+        if (!group.length) return;
+        // Compute the span of this surface group in grid units so we can tile the texture once per tile (repeat = span) instead of once across the whole merged geometry.
+        var minTx = Math.min(...group.map(function (t) { return t.tx; })),
+            maxTx = Math.max(...group.map(function (t) { return t.tx; })),
+            minTy = Math.min(...group.map(function (t) { return t.ty; })),
+            maxTy = Math.max(...group.map(function (t) { return t.ty; }));
+        var spanX = maxTx - minTx + 1;
+        var spanY = maxTy - minTy + 1;
         var gm = GMr.groundMesh({
           cols: desc.cols, rows: desc.rows,
           tiles: group,
-          surface: group[0] ? group[0].surface : null
+          surface: surface
         });
         if (!gm.tileCount) return;
         var gg = new T.BufferGeometry();
@@ -466,12 +475,14 @@
         gg.setAttribute("normal", new T.BufferAttribute(gm.normals, 3));
         gg.setAttribute("uv", new T.BufferAttribute(gm.uvs, 2));
         gg.setIndex(new T.BufferAttribute(gm.index, 1));
-        var gmesh = new T.Mesh(gg, surf(hex, true, { map: surfaceTexOf(group[0] ? group[0].surface : null), surfaceName: group[0] ? group[0].surface : null, repeatU: 1, repeatV: 1 }));
+        var mhex = group[0] && group[0].color != null ? group[0].color : Pal.COLORS.meadow;
+        var gmesh = new T.Mesh(gg, surf(mhex, true, { map: surfaceTexOf(surface), surfaceName: surface, repeatU: spanX, repeatV: spanY }));
         gmesh.name = "GroundMesh";
         gmesh.castShadow = true;
         gmesh.receiveShadow = true;
         gmesh.userData.polish = "ground";
         ground.add(gmesh);
+
       });
     } else {
       desc.tiles.forEach(function (t) {

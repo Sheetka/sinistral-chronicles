@@ -77,13 +77,25 @@
       if (!stack || typeof stack.appendChild !== "function") return document.body;
       stack.id = "banner-stack";
       stack.className = "banner-stack";
-      document.body.appendChild(stack);
+      var host = document.getElementById("app-shell");
+      if (host) {
+        host.appendChild(stack);
+      } else {
+        document.body.appendChild(stack);
+      }
     }
     if (stack.style && typeof document.getElementById === "function") {
       var bar = document.getElementById("main-bar-shell");
       if (bar && typeof bar.getBoundingClientRect === "function") {
         var bottom = Math.ceil(bar.getBoundingClientRect().bottom);
-        stack.style.top = Math.max(16, bottom + 10) + "px";
+        // Battle mode: drop below the turn-order strip so it never covers it
+        var turnStrip = document.getElementById("turn-strip");
+        if (turnStrip && typeof turnStrip.getBoundingClientRect === "function") {
+          stack.style.top = Math.max(16, Math.ceil(turnStrip.getBoundingClientRect().bottom) + 10) + "px";
+        } else if (bar && typeof bar.getBoundingClientRect === "function") {
+          var bottom = Math.ceil(bar.getBoundingClientRect().bottom);
+          stack.style.top = Math.max(16, bottom + 10) + "px";
+        }
       }
     }
     return typeof stack.appendChild === "function" ? stack : document.body;
