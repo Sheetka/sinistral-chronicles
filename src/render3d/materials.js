@@ -207,8 +207,9 @@
       mat.map.wrapS = T.RepeatWrapping;
       mat.map.wrapT = T.RepeatWrapping;
       mat.map.repeat.set(o.repeatU || 1, o.repeatV || 1);
-      mat.map.magFilter = T.NearestFilter;
-      mat.map.minFilter = T.NearestFilter;
+      mat.map.magFilter = T.LinearFilter;
+      mat.map.minFilter = T.LinearMipmapLinearFilter;
+      mat.map.generateMipmaps = true;
       mat.map.needsUpdate = true;
     }
     // E69 D224: inject the dot(normal, up) step read into the fragment shader
@@ -749,8 +750,9 @@
     var tex = new T.Texture(img);
     tex.wrapS = T.RepeatWrapping;
     tex.wrapT = T.RepeatWrapping;
-    tex.magFilter = T.NearestFilter;
-    tex.minFilter = T.NearestFilter;
+    tex.magFilter = T.LinearFilter;
+    tex.minFilter = T.LinearMipmapLinearFilter;
+    tex.generateMipmaps = true;
     tex.needsUpdate = true;
     // the data: URL image decodes asynchronously — a texture whose image is not
     // loaded yet can upload blank, so re-mark it as changed once it lands

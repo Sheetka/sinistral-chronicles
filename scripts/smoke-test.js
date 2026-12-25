@@ -4329,6 +4329,25 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(TS.url("battle_meadow"), "assets/textures/battle_meadow.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
       "the injected script carries the same ?v= cache-buster as index.html");
 
+    // T100 (v0.8.64): surface texture filtering switched from NearestFilter to
+    // linear so the painted 512x512 terrain reads smooth, while the toon
+    // gradient DataTextures (the 6-step cel band ramp) stay on NearestFilter.
+    assert.ok(matSrc5.indexOf("mat.map.magFilter = T.LinearFilter;") !== -1,
+      "T100: makeToonMaterial sets LinearFilter on the surface map (magFilter)");
+    assert.ok(matSrc5.indexOf("mat.map.minFilter = T.LinearMipmapLinearFilter;") !== -1,
+      "T100: makeToonMaterial sets LinearMipmapLinearFilter on the surface map (minFilter)");
+    assert.ok(matSrc5.indexOf("mat.map.generateMipmaps = true;") !== -1,
+      "T100: makeToonMaterial enables mipmaps on the surface map");
+    assert.ok(matSrc5.indexOf("tex.magFilter = T.LinearFilter;") !== -1 &&
+      matSrc5.indexOf("tex.minFilter = T.LinearMipmapLinearFilter;") !== -1 &&
+      matSrc5.indexOf("tex.generateMipmaps = true;") !== -1,
+      "T100: surfaceTexture builds its THREE.Texture with LinearFilter + LinearMipmapLinearFilter + mipmaps");
+    // the cel-shading DataTexture ramp must NOT follow the linear migration
+    assert.ok(matSrc5.indexOf("tex.magFilter = T.NearestFilter;") !== -1 &&
+      matSrc5.indexOf("tex.minFilter = T.NearestFilter;") !== -1 &&
+      matSrc5.indexOf("tex.generateMipmaps = false;") !== -1,
+      "T100: the toonGradient DataTextures stay on NearestFilter with no mipmaps (crisp cel bands)");
+
     // T55-B (v0.8.53): the black-ground chain fixed at every link —
     // (1) colorMode "multiply" reaches groundMesh as the OPTIONS object (arg 2),
     // (2) groundMesh reads opts.colorMode with a desc fallback,

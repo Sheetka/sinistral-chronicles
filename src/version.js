@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 62,
+    patch: 64,
     stage: "alpha",
     build: "001",
-    codename: "Starter Bag",
-    tag: "v0.8.62-alpha.001",
-    label: "v0.8.62-alpha.001 (Alpha)"
+    codename: "Smooth Surfaces",
+    tag: "v0.8.64-alpha.001",
+    label: "v0.8.64-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -1,10 +1,12 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-25',
   mode: 'solo',
-  next: [ 'T0099', 'Peak Kit', 'T0091', 'T0098', 'T0097', 'T0100' ],
-  titles: { 'T0099': 'Unknown' },
-  working: { ticket: 'T0099', title: 'Next ticket pending', note: 'Awaiting next queue row', since: '2026-12-25' },
+  next: [ 'T0091', 'T0098', 'T0097', 'T0093' ],
+  titles: {},
+  working: { ticket: 'T0091', title: 'Elcid distant valley skyline ring', note: 'Skyline ring of distant peaks around Elcid valley (checking Peak Kit dependency)', since: '2026-12-25' },
   shipped: [
+    { ticket: 'T0100', title: 'Smooth Surfaces — Linear filtering for surface textures (LinearMipmapLinearFilter + mipmaps; toon gradient stays NearestFilter)' },
+    { ticket: 'T0099', title: 'Polished Icons (partial): palette migration + stroke-width 3.5 + gradient defs on 52 SVGs; inner-stroke removal + 45° weapon angles pending manual art' },
     { ticket: 'T0079', title: 'Starter Items + Weapons Icon Paths + Fill Test Bag Button' },
     { ticket: 'T0078', title: 'Quiet Bags: framed bag/shop slots, short labels, data-tip tooltips' },
     { ticket: 'T102b', title: 'Stone Spires: neighbour-aware faceted peak massifs' },

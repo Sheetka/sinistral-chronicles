@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><path d="M30 18 Q64 52 98 18" fill="none" stroke="#14110f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="64" cy="78" r="28" fill="#c0c0c0" stroke="#14110f" stroke-width="5"/><circle cx="64" cy="78" r="14" fill="#e8e8e8" stroke="#14110f" stroke-width="5"/><path d="M64 66 L70 78 L64 90 L58 78 Z" fill="#f4f4f4" stroke="#14110f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="30" cy="18" r="4" fill="#c0c0c0" stroke="#14110f" stroke-width="5"/><circle cx="98" cy="18" r="4" fill="#c0c0c0" stroke="#14110f" stroke-width="5"/><circle cx="64" cy="44" r="4" fill="#c0c0c0" stroke="#14110f" stroke-width="5"/><circle cx="64" cy="78" r="6" fill="#f4f4f4" stroke="#14110f" stroke-width="5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#8c8c8c" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs><path d="M30 18 Q64 52 98 18" fill="none" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="64" cy="78" r="28" fill="#c0c0c0" stroke="#14110f" stroke-width="3.5"/><circle cx="64" cy="78" r="14" fill="#e8e8e8" stroke="#14110f" stroke-width="3.5"/><path d="M64 66 L70 78 L64 90 L58 78 Z" fill="#f4f4f4" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="30" cy="18" r="4" fill="#c0c0c0" stroke="#14110f" stroke-width="3.5"/><circle cx="98" cy="18" r="4" fill="#c0c0c0" stroke="#14110f" stroke-width="3.5"/><circle cx="64" cy="44" r="4" fill="#c0c0c0" stroke="#14110f" stroke-width="3.5"/><circle cx="64" cy="78" r="6" fill="#f4f4f4" stroke="#14110f" stroke-width="3.5"/></svg>

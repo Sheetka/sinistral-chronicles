@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-25
-Current build: v0.8.62-alpha.001 - Starter Bag
+Current build: v0.8.64-alpha.001 - Smooth Surfaces
 
 Locked Nightrun Order (top 30):
   1. T073 - Fix gen-f5-status.js, wire it into bump-version.js, backfill F5 checklist
@@ -27,9 +27,9 @@ Locked Nightrun Order (top 30):
   22. T67 - Music engine (src/engine/music.js) - seamless looping, _v1.._v3 option picking, ~1.0 s equal-power...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0099 - Next ticket pending
-  Note: Awaiting next queue row
-  Next up: T0099, Peak Kit, T0091, T0098, T0097, T0100
+  Now: T0091 - Elcid distant valley skyline ring
+  Note: Skyline ring of distant peaks around Elcid valley (checking Peak Kit dependency)
+  Next up: T0091, T0098, T0097, T0093
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:
@@ -74,10 +74,10 @@ Recently shipped builds (last 10):
   0.8.51-alpha.001 (2026-12-24): T073: gen-f5-status repair + bump-version hook + F5 backfill (T069-T07
 
 Tooling-only shipped:
+  T0079: T0079: add smoke asserts for starter item/gear icons + Fill Test Bag wiring (2026-12-25)
   T0078: T0078 close-out: mark shipped in dev1-status + SESSION_STATE commit hash (2026-12-25)
   T0078: T0078 Quiet Bags: framed bag/shop slots, short labels, data-tip tooltips (2026-12-25)
   T102b: T102b Stone Spires: faceted peak massifs, neighbour-aware heights, F5 audit (2026-12-25)
   T102: T102 Mountain Massif Rebuild: per-tile height hash + peak silhouettes (2026-12-25)
-  T088: T088: narrow south road & stone bridge to 2-tile width (cols 13-14 -> dd and ==) in ORIG 36x28 map; updated smoke-test asserts G26/G31 road counts 168->200, caps 10->18, shoulders 137->147 (2026-12-25)
 
 Counts: 19 open / 25 total (6 blocked)

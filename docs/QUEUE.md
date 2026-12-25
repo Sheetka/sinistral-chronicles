@@ -101,8 +101,8 @@
 | **T0095** | `[code]` | ▶ | — | Hover NPC shows full nameplate. |
 | **T0097** | `[code]` | ▶ | — | Overworld environmental props + edge breakup. |
 | **T0098** | `[code]` | ▶ | — | Instance environmental props: woods + peak. |
-| **T0099** | `[code]` | ▶ | — | Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). |
-| **T0100** | `[code]` | ▶ | — | Linear filtering for surface textures. |
+| **T0099** | `[code]` | ⏸ | — | Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished Icons"): muted gothic palette migration + stroke-width 3.5 + per-icon `<linearGradient>` defs applied to all 52 SVGs; inner-stroke removal (`stroke="none"` highlights) + 45° weapon angles pending manual art polish — unpark for a dedicated art pass (verify Bag/Shop grids in-game). |
+| **T0100** | `[code]` | ✅ | — | Linear filtering for surface textures. SHIPPED (v0.8.64-alpha.001 "Smooth Surfaces"): LinearMipmapLinearFilter + mipmaps applied to surfaceTexture + makeToonMaterial; toon gradient DataTextures preserved on NearestFilter (crisp cel bands); overworld/Elcid/instance/battle floor textures look smoothly painted. |
 | **T102** | `[code]` | ✅ | — | Mountain massif rebuild: per-tile `hash(tx,ty,41)` heights (was flat `hash(0,0,charcode)`); every `^` tile spawns neighbour-aware `peak` prop (tall interior, low shoulder edges); `peak` placeholder branch builds painted box silhouette. SHIPPED (`e93f710`); smoke height asserts retained (0.80–1.18 u), prop counts grown ~118 peaks + skirts; F5 `t70_mountains` untouched — `t102_mountains` key reserved for comparison capture. |
 | **Dev 2: Peak Kit** | `[3d-blender]` | ▶ | — | `scripts/blender/peak.py` → `peak_a/b/c` meshes (≤600 tris each, slots `peak`/`peak_light`/`rock`, origin at feet, front +Z); Dev 1 prop entries then mount `model: "peak_a|b|c"`. Powers T0091 skyline ring. |
 | **T0101** | `[3d-blender]` | ▶ | — | Bevel + smooth normals for characters & trees (`scripts/blender/bevel.py`). |
@@ -111,7 +111,7 @@
 | **T0085** | `[3d-blender]` | ⛔ | Ticket 076 | Battle stance `battle_idle` clip — blocked until T076 rigs land. |
 | **T0078** | `[code]` | ✅ | — | Polish Bag & Shop Slot Boxes, Labels, and Tooltips — `.slot` framed dark-fantasy box (`--surface-2` bg, `--border`, radius 6, gold `#d6b25e` hover/selected), inline height override removed, `.slot-qty` appended to `slotEl`, readable 2–3 char abbreviations + `data-tip` tooltips on every slot. SHIPPED (v0.8.61-alpha.001 "Quiet Bags"); smoke PASS; F5 shot apparatus retired — verify in-game via F5 (Bag `B` / shop). |
 | **T0079** | `[code]` | ✅ | — | Starter items + weapons icon paths + F2 "Fill Test Bag" button. SHIPPED (`v0.8.62-alpha.001`): 12 consumables + 17 gear entries carry `icon: "assets/icons/<id>.svg"`; Dev Tools **Fill Test Bag** (`battleUI.fillTestBag()`) stocks the bag with 12 consumables ×1 + 9 weapons into inventory; smoke asserts PASS; missing-icon fallback intact. |
-| **T0099** | `[code]` | ▶ | — | Upgrade SVG icons gradients + angles (muted gothic palette, 45° weapon angles). |
+| **T0099** | `[code]` | ⏸ | — | Upgrade SVG icons gradients + angles (muted gothic palette, 45° weapon angles). HELD (v0.8.63-alpha.001): palette + stroke-width + gradient defs shipped on all 52 SVGs; inner-stroke removal + 45° weapon angles pending manual art pass. |
 
 
 
