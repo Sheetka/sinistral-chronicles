@@ -528,6 +528,56 @@
             }
           });
         }
+        // T0097 — Overworld environmental props: forest-edge taper, plain/highland accents, roadside markers
+        if ((t.kind === "meadow" || t.kind === "tallgrass") && hash(t.tx, t.ty, 5) < 0.70) {
+          var g = gridAt(map, areaType);
+          var neighborIsWoods = g(t.tx-1,t.ty) === "w" || g(t.tx+1,t.ty) === "w" || g(t.tx,t.ty-1) === "w" || g(t.tx,t.ty+1) === "w";
+          var neighborIsRoad = g(t.tx-1,t.ty) === "d" || g(t.tx+1,t.ty) === "d" || g(t.tx,t.ty-1) === "d" || g(t.tx,t.ty+1) === "d";
+          if (neighborIsWoods && hash(t.tx, t.ty, 6) > 0.55) {
+            // Forest Edge Breakup: sparse varied-scale tree_oak just outside the woods edge
+            props.push({
+              kind: "edge_tree", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 7) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 8) - 0.5) * 0.3,
+              y: t.height - 0.05, model: "tree_oak", meshScale: 0.55 + hash(t.tx, t.ty, 9) * 0.30,
+              rotY: hash(t.tx, t.ty, 10) * Math.PI * 2, color: "mossDark"
+            });
+          } else if (!neighborIsRoad && hash(t.tx, t.ty, 11) > 0.92) {
+            // Open Plain & Highland Accents: low sunken bushes
+            props.push({
+              kind: "plain_bush", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 12) - 0.5) * 0.2, z: t.z + (hash(t.tx, t.ty, 13) - 0.5) * 0.2,
+              y: t.height - 0.12, model: "tree_oak", meshScale: 0.32 + hash(t.tx, t.ty, 14) * 0.13,
+              rotY: hash(t.tx, t.ty, 15) * Math.PI * 2
+            });
+          } else if (hash(t.tx, t.ty, 16) > 0.93) {
+            // Open Plain mossy stones
+            props.push({
+              kind: "plain_stone", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 17) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 18) - 0.5) * 0.3,
+              y: t.height - 0.1, model: "rock_boulder", meshScale: 0.28 + hash(t.tx, t.ty, 19) * 0.20,
+              rotY: hash(t.tx, t.ty, 20) * Math.PI * 2, color: "stone"
+            });
+          }
+          // Roadside milestone marker: meadow near a road or bridge tile
+          if (neighborIsRoad && hash(t.tx, t.ty, 21) > 0.90) {
+            props.push({
+              kind: "mile_marker", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 22) - 0.5) * 0.2, z: t.z + (hash(t.tx, t.ty, 23) - 0.5) * 0.2,
+              y: t.height - 0.1, model: "pillar_stone", meshScale: 0.35 + hash(t.tx, t.ty, 24) * 0.15,
+              rotY: hash(t.tx, t.ty, 25) * Math.PI * 2, color: "stoneDark"
+            });
+          }
+        } else if (t.kind === "highland" && hash(t.tx, t.ty, 5) < 0.70 && hash(t.tx, t.ty, 41) <= 0.84) {
+          // T0097: occasional weathered ruin pillars on highland passes (non-boulder highland tiles)
+          if (hash(t.tx, t.ty, 26) > 0.93) {
+            props.push({
+              kind: "pillar_ruin", tx: t.tx, ty: t.ty,
+              x: t.x, z: t.z, y: t.height,
+              model: "pillar_stone", meshScale: 0.55 + hash(t.tx, t.ty, 27) * 0.30,
+              rotY: hash(t.tx, t.ty, 28) * Math.PI * 2, color: "stoneDark"
+            });
+          }
+        }
       });
     }
 

@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-25',
   mode: 'solo',
-  next: [ 'T0097', 'T0093' ],
+  next: [ 'T0093', 'T0094' ],
   titles: {},
-  working: { ticket: 'T0097', title: 'Overworld environmental props + edge breakup', note: 'Overworld plains/forest edges/roadside scatter: edge trees, low bushes, mossy stones, ruin pillars; no props on roads/bridges/portals/spawn', since: '2026-12-25' },
+  working: { ticket: 'T0093', title: 'Move Phenomenon Gate to top plateau + narrow north path', note: 'rift portal to (26,2,4,2) on the top highland plateau; north path narrowed to 2 tiles wide (cols 27-28)', since: '2026-12-25' },
   shipped: [
+    { ticket: 'T0097', title: 'Overworld environmental props: forest-edge taper (edge_tree near woods), open-plain bush (tree_oak 0.32-0.45 sunk), plain stone (rock_boulder), roadside mile markers (pillar_stone), highland ruin pillars' },
     { ticket: 'T0098', title: 'Instance environmental props: woods + peak', note: 'Whispering Woods: perimeter trees on # border tiles, low tree_oak bushes (0.30-0.42) and rock_boulder stones (0.25-0.42) on walkable tiles; Sinistral Peak/dungeon: rubble + ruin pillar_stone near walls; clearance on , = ~ E O/C/X/F P spawn objects npcs monsters' },
     { ticket: 'T0091', title: 'Elcid distant valley skyline ring: peak kit (peak_a/b/c, ≤600 tris each, peak/peak_light/rock slots) generated via peak.py Blender pipeline + JS embeds; peak props mount model: peak_a|peak_b|peak_c' },
     { ticket: 'T0100', title: 'Smooth Surfaces — Linear filtering for surface textures (LinearMipmapLinearFilter + mipmaps; toon gradient stays NearestFilter)' },

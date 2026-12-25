@@ -5,6 +5,18 @@
 
 ## 2026-12-25 — Act: SOLO Nightrun start (whole queue, code + Dev 2 3D) + T0098 (v0.8.65-alpha.001 "Instance Props")
 
+- **T0097** ✅ — Overworld environmental props in `src/render3d/sceneWorld.js` (inside the `areaType === "overworld"` block, after the bridge branch):
+  - Forest Edge Breakup: meadow/tallgrass tiles 4-adjacent to `w` woods get hashed `edge_tree` (`tree_oak` meshScale 0.55–0.85) — the dense woods box tapers into the plain.
+  - Open Plain accents: low sunken bushes (`tree_oak` 0.32–0.45, y −0.12) + small mossy stones (`rock_boulder` 0.28–0.48) on meadow/tallgrass, sparse hashed thresholds.
+  - Roadside: `mile_marker` (`pillar_stone` meshScale 0.35–0.50) on meadow 4-adjacent to a road/bridge tile.
+  - Highland: occasional `pillar_ruin` (`pillar_stone` 0.55–0.85) on non-boulder highland tiles.
+  - Clearance: the new scatter only runs on `meadow`/`tallgrass`/`highland` tiles (never `d` roads, `=` bridges, `~` water, portal glyph tiles — those kinds are excluded by the branch conditions) and uses hashed seeds 5–28 independent of the canopy/boulder seeds.
+  - Version bump `v0.8.66-alpha.001` "WildAccents" (`src/version.js`, `index.html ?v=` + `#version-tag`).
+  - Verify: `node scripts/smoke-test.js` PASS (v0.8.66-alpha.001).
+  - F5: verify in-game via F5 (overworld) — shot key `t97_overworld_props` per ticket (apparatus retired).
+
+## 2026-12-25 — Act: SOLO Nightrun start (whole queue, code + Dev 2 3D) + T0098 (v0.8.65-alpha.001 "Instance Props")
+
 - **Scope change:** flipped `docs/QUEUE.md` scope header PARALLEL → SOLO (Dev 1 owns all `[code]`/`[lore]` + `[3d-blender]` rows; everything ships on `main`; `dev2-media` has zero un-merged commits). Media queue fully drained — T066 Soundbox BGM and T0099 icon-art stay parked.
 - **T0098** ✅ — Instance environmental props in `src/render3d/sceneWorld.js` (`areaType !== "overworld"` block):
   - Whispering Woods (`theme === "woods"`): low woodland bushes (hashed `tree_oak` meshes, meshScale ~0.30–0.42, sunk −0.15), small mossy stones (`rock_boulder`, ~0.25–0.45), and dense perimeter trees (tree_oak ~0.70–0.95) on `#` border tiles that touch the map edge.

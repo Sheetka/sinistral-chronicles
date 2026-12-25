@@ -99,7 +99,7 @@
 | **T0093** | `[code]` | ▶ | — | Move rift portal to top plateau (rift `(26, 2)`) + narrow path; return anchor at `(27, 4)`. |
 | **T0094** | `[code]` | ▶ | — | Realign watchtower light pool. |
 | **T0095** | `[code]` | ▶ | — | Hover NPC shows full nameplate. |
-| **T0097** | `[code]` | ▶ | — | Overworld environmental props + edge breakup. |
+| **T0097** | `[code]` | ✅ | — | Overworld environmental props + edge breakup. |
 | **T0098** | `[code]` | ✅ | — | Instance environmental props: woods + peak. |
 | **T0099** | `[code]` | ⏸ | — | Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished Icons"): muted gothic palette migration + stroke-width 3.5 + per-icon `<linearGradient>` defs applied to all 52 SVGs; inner-stroke removal (`stroke="none"` highlights) + 45° weapon angles pending manual art polish — unpark for a dedicated art pass (verify Bag/Shop grids in-game). |
 | **T0100** | `[code]` | ✅ | — | Linear filtering for surface textures. SHIPPED (v0.8.64-alpha.001 "Smooth Surfaces"): LinearMipmapLinearFilter + mipmaps applied to surfaceTexture + makeToonMaterial; toon gradient DataTextures preserved on NearestFilter (crisp cel bands); overworld/Elcid/instance/battle floor textures look smoothly painted. |

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 65,
+    patch: 66,
     stage: "alpha",
     build: "001",
-    codename: "Instance Props",
-    tag: "v0.8.65-alpha.001",
-    label: "v0.8.65-alpha.001 (Alpha)"
+    codename: "WildAccents",
+    tag: "v0.8.66-alpha.001",
+    label: "v0.8.66-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
