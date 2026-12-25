@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 66,
+    patch: 67,
     stage: "alpha",
     build: "001",
-    codename: "WildAccents",
-    tag: "v0.8.66-alpha.001",
-    label: "v0.8.66-alpha.001 (Alpha)"
+    codename: "Hover NPC nameplate",
+    tag: "v0.8.67-alpha.001",
+    label: "v0.8.67-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
