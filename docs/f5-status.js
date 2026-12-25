@@ -306,8 +306,8 @@ window.F5_STATUS = {
         "[code]"
       ],
       "l": "dev1",
-      "s": "▶",
-      "open": true,
+      "s": "✅",
+      "open": false,
       "title": "Master BGM loop-wrap & mastering CLI",
       "dep": "—",
       "working": true

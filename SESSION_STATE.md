@@ -2,6 +2,21 @@
 
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+
+## 2026-12-25 — Act: T68 Master BGM loop-wrap & mastering CLI
+
+- **T68** ✅ — Tooling-only: `scripts/master-bgm-loops.js` ffmpeg pipeline (silence trim → equal-power tail-to-head wrap → −2.5 dB mid-scoop @ ~450 Hz → two-pass loudnorm −15 LUFS / TP −1.0 → stereo Ogg Vorbis 44.1 kHz; --help … detects missing ffmpeg). No version bump, no SAVE_SCHEMA change. Version bump + F5 t68_loops + audit PASS. Shipped as part of v0.8.51-alpha.001 "Rig Eleven" build cycle (commit 68fa9ee).
+- **T55-B** (architecture/overworld scope): ground chain fix shipped v0.8.53-alpha.001 "Ground Surface Color" (colorMode "multiply" reaches groundMesh); surface PNGs wired to tile kinds; 15 missing shot PNGs captured (t55a_village, t55_tex, t55b_world, t57_toasts, t64_toasts, t65_scale, t59_zoom, t63_tex, t61_follow, t62_spawn, t69_surfaces, t70_mountains, t71_hud_frame, t72_bag; t60_bag already existed). Audit PASS 82 builds.
+- **Dev 2 lane (dev2-media)**: T54 npc_* meshes code half shipped, T01 weapon meshes + downed clip, T03 dodge/parry clips; dev2 SESSION_STATE fallback updated; mergeRecommended false.
+- **F5:** node scripts/f5-shots.js --audit PASS (82 builds); smoke test PASS (v0.8.51-alpha.001, incl. T68 t68_loops). docs/f5-latest.js backfilled with T069–T072 Rig Eleven blocks + shots t69_surfaces/t70_mountains/t71_hud_frame/t72_bag.
+
+## 2026-12-24 — Act: T55-B nameplate declutter shipped (v0.8.50-alpha.001 "Quiet Plates")
+
+- Nameplates rendered only within 2 tiles of party leader in 3D world; always-on brass badge dot over other NPCs; F5 keys t55b_name–t55b_done; smoke PASS; commit 8dd4dfc pushed to origin/main.
+
+---
+## 2026-12-25 — Plan: T68 marked ✅ in QUEUE.md; re-run gen-f5-status.js + f5-shots --audit (rows:78 open:33, 82 builds PASS).
+
 ## 2026-12-25 — Act: T074 finish — setGear asserts + downed KO visuals + E70 dodge/parry
 - **T074 completed** (v0.8.56-alpha.001 "Wire Unique Weapon Models"): `src/render3d/units.js` `LOOP_CLIPS.downed` → `false` (the `downed` clip is LoopOnce + clamps at its final keyframe, so the KO pose holds); `src/render3d/battle3d.js` KO visuals per `docs/3D_BIBLE.md:571` — fallen hero tint dimmed ×0.58 (`tintRoot(... dead ? 0.58 * ... : ...)`), `rec.ring.visible = false` while down, `rec.blob` widened 1.5× + shifted −0.16 z under the crumpled pose; **E70 Counterplay** — `src/engine/formulas.js` gains `calculateDodgeChance` (base 0.05 + AGI×0.002 capped 0.30 + 0.03/resist capped 0.20, max 0.80) and `calculateParryChance` (base 0.05 + DEF×0.001 capped 0.25, max 0.50), `src/engine/battleEngine.js` `_applyAttackHit` rolls dodge → "DODGE" / parry → "PARRY" float-text + 0 damage, **gated behind `RPG.Engine.Settings.enableCounterplay`** (default off — the default attack path stays deterministic, RNG untouched until counterplay skills/traits flip it on; flipped gating recorded here as the safe default).
 - **Smoke asserts:** `scripts/smoke-test.js` new T74 block — `GEAR_MESHES` carries all 7 meshes, `weapon === false` → `weaponMesh = null` (all hidden), `weapon === true` → `weapon_sword`, a GEAR_MESHES string → `weaponMesh = g.weapon` (only that mesh visible), `wp_spear` scale 0.72×, `shield_round` keyed off `gear.shield`. PASS.
