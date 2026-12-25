@@ -7128,9 +7128,15 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     desc6.tiles.forEach(function (t) { height6[t.kind] = t.height; });
     assert.strictEqual(height6.water, -0.35, "D161: water sits 0.35 u below the plains");
     assert.strictEqual(height6.highland, 0.30, "D161: the highland pass steps up 0.30 u");
-    var mountains6 = desc6.tiles.filter(function (t) { return t.kind === "mountain"; }).map(function (t) { return t.height; });
-    assert.ok(mountains6.length > 0 && mountains6.every(function (h) { return h >= 0.80 && h <= 1.18; }),
-      "T70: the mountain ridge steps up 0.80-1.18 u with deterministic hash variation, got " + JSON.stringify(mountains6.slice(0, 6)));
+    var mountains6 = desc6.tiles.filter(function (t) { return t.kind === "mountain"; });
+    var mHeights6 = mountains6.map(function (t) { return t.height; });
+    assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return h >= 0.55 && h <= 0.85; }),
+      "T102: the mountain plinth steps 0.55-0.85 u with deterministic per-tile hash variation, got " + JSON.stringify(mHeights6.slice(0, 6)));
+    assert.ok(mHeights6.some(function (h) { return h !== mHeights6[0]; }),
+      "T102: mountain heights must vary from tile to tile");
+    var peaks6 = desc6.props.filter(function (p) { return p.kind === "peak"; });
+    assert.strictEqual(peaks6.length, mountains6.length, "T102b: every mountain tile spawns a peak prop");
+    assert.ok(peaks6.some(function (p) { return p.flanks === 2; }), "T102b: interior mountain peaks carry flank shoulders");
     assert.strictEqual(height6.meadow, 0, "the plains stay on the floor");
     var flat6 = SW6.build(map6, { steps: false });
     assert.ok(flat6.tiles.every(function (t) { return t.height === 0; }), "the flat A/B puts every tile on the floor");

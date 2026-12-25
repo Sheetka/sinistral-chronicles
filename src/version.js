@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 59,
+    patch: 60,
     stage: "alpha",
     build: "001",
-    codename: "Massif Peaks",
-    tag: "v0.8.59-alpha.001",
-    label: "v0.8.59-alpha.001 (Alpha)"
+    codename: "Stone Spires",
+    tag: "v0.8.60-alpha.001",
+    label: "v0.8.60-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

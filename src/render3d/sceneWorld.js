@@ -173,7 +173,7 @@
     if (k === "highland") return STEP.HIGHLAND;
     if (k === "canopy") return STEP.RIDGE;
     if (k === "mountain") {
-      return 0.80 + hash(tx, ty, 41) * 0.38;
+      return 0.55 + hash(tx, ty, 41) * 0.30;
     }
     if (k === "wall") return STEP.WALL;
     if (k === "dungeonWall") return STEP.DUNGEON_WALL;
@@ -318,7 +318,7 @@
           tx: tx, ty: ty,
           x: worldX(tx, cols), z: worldZ(ty, rows),
           glyph: glyph, kind: kind, theme: theme,
-          height: steps ? heightOf(glyph, areaType, theme) : STEP.PLAIN,
+          height: steps ? heightOf(glyph, areaType, theme, tx, ty) : STEP.PLAIN,
           surface: surfaceOf(kind)
         };
         t.color = P.COLORS[colorKeyOf(t, tileAt)] || P.COLORS.meadow;
@@ -462,17 +462,27 @@
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
                 } else if (t.kind === "mountain") {
-          // T102: every ridge tile gets a peak massif — neighbour-aware: interior
-          // peaks rise tall, edge tiles stay low shoulders so the range reads as a
-          // connected massif rather than a row of identical boxes.
-          var edgePeak = t.tx === 0 || t.ty === 0 || t.tx === map.cols - 1 || t.ty === map.rows - 1;
+          // T102b: every ridge tile gets a faceted peak massif — neighbour-aware:
+          // tiles with 2+ mountain neighbours are interior (tall spire + 2 flanks),
+          // shoulder tiles stay low. A rock skirt in world3d.js hides the box seam.
+          var mN = 0, nbs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          var gAt = gridAt(map, areaType);
+          for (var ni = 0; ni < nbs.length; ni++) {
+            if (kindOf(gAt(t.tx + nbs[ni][0], t.ty + nbs[ni][1]), areaType, map.theme) === "mountain") mN++;
+          }
+          var thick = mN >= 2;
+          var pCols = ["mountain", "stoneDark", "highland"];
+          var pCol = pCols[Math.floor(hash(t.tx, t.ty, 86) * pCols.length) % pCols.length];
+          var pH = thick ? (1.25 + hash(t.tx, t.ty, 84) * 1.00) : (0.45 + hash(t.tx, t.ty, 84) * 0.45);
           props.push({
             kind: "peak", tx: t.tx, ty: t.ty,
-            x: t.x + (hash(t.tx, t.ty, 81) - 0.5) * 0.22, z: t.z + (hash(t.tx, t.ty, 82) - 0.5) * 0.22,
+            x: t.x + (hash(t.tx, t.ty, 81) - 0.5) * 0.16, z: t.z + (hash(t.tx, t.ty, 82) - 0.5) * 0.16,
             y: t.height,
-            size: 0.60 + hash(t.tx, t.ty, 83) * 0.30,
-            height: (edgePeak ? 0.45 : 0.85) + hash(t.tx, t.ty, 84) * (edgePeak ? 0.35 : 0.85),
-            color: "mountain",
+            size: thick ? (0.78 + hash(t.tx, t.ty, 83) * 0.30) : (0.55 + hash(t.tx, t.ty, 83) * 0.25),
+            height: pH,
+            flanks: thick ? 2 : (hash(t.tx, t.ty, 87) > 0.55 ? 1 : 0),
+            tip: pH > 1.75,
+            color: pCol,
             model: null, rotY: hash(t.tx, t.ty, 85) * Math.PI * 2
           });
 // T070: sparse scatter of rock_boulder on mountain tiles

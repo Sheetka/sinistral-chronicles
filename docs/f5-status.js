@@ -1,8 +1,8 @@
 window.F5_STATUS = {
   "generatedAt": "2026-12-25",
   "newestBuild": {
-    "tag": "v0.8.58-alpha.001",
-    "name": "South Bridge Narrowing"
+    "tag": "v0.8.60-alpha.001",
+    "name": "Stone Spires"
   },
   "nightrunOrder": [
     "T073",
@@ -89,12 +89,18 @@ window.F5_STATUS = {
     "updated": "2026-12-24",
     "working": {
       "ticket": "—",
-      "title": null,
-      "note": "Dev 2 lane clear — T03 dodge/parry clips committed in this push; no active Dev 2 ticket"
+      "title": "—",
+      "note": "No status note yet; waiting for Dev 2 to post one.",
+      "since": "2026-12-25"
     },
     "next": [],
     "titles": {},
     "shipped": [
+      {
+        "ticket": "T080",
+        "title": "Melvor-Style SVG Icons for All 52 Items & Gear Pieces (assets/icons/*.svg)",
+        "note": "52 SVG icons generated — assets/icons/<id>.svg. Spec: viewBox 0 0 128 128, stroke #14110f width 5, transparent bg, 8+ inked shapes per icon, no frames/badges/text/generators. Dev 1 merge to-dos: point item/gear icon fields at assets/icons/<id>.svg, smoke-assert all 52 SVG files exist, run bump-version.js, update docs/f5-latest.js with t80_svg_icons."
+      },
       {
         "ticket": "T58",
         "title": "Hero walk rebuild (LINEAR tangents, symmetric arm swing)"

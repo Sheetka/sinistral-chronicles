@@ -74,12 +74,19 @@ window.F5_LATEST = {
     t69_surfaces:  { src: 'f5shots/t69_surfaces.png',  w: 960,  h: 460 },
     t70_mountains: { src: 'f5shots/t70_mountains.png', w: 960,  h: 460 },
     t102_mountains: { src: 'f5shots/t102_mountains.png', w: 960,  h: 460 },
+    t102b_massif: { src: 'f5shots/t102b_massif.png', w: 960, h: 460 },
     t71_hud_frame: { src: 'f5shots/t71_hud_frame.png', w: 1400, h: 900 },
     t72_bag:       { src: 'f5shots/t72_bag.png',       w: 1280, h: 860 },
     t55b_ground2:  { src: 'f5shots/t55b_ground2.png',  w: 960,  h: 460 },
     t74_weapons: { src: 'f5shots/t74_weapons.png', w: 1280, h: 860 },
   },
   builds: [
+    {
+      tag: 'v0.8.60-alpha.001', code: 'T102b', name: 'Stone Spires', items: [
+        ['t102b_massif', 'World', 'Mountains now rise as faceted rock spires', 't102b_massif', 'Every mountain tile grew from a grey block into a faceted peak cluster: a tall main spire plus jagged flank shoulders, a low rock skirt covering the tile seam, and a pale cap on the tallest peaks.'],
+        ['t102b_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; smoke-test PASS.']
+      ]
+    },
     {
       tag: 'v0.8.59-alpha.001', code: 'T102', name: 'Mountain Massif Rebuild', items: [
         ['t102_mountains', 'World', 'Mountains stand taller with procedural peak silhouettes and height variation', 't102_mountains', 'Per‑tile height hash (hash(tx,ty,41)) makes every ^ tile a unique height; each ridge tile spawns a neighbour‑aware peak prop — tall interior, low shoulder edges; peak placeholder builds a painted box silhouette.'],

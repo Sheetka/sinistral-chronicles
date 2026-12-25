@@ -114,3 +114,20 @@ if (fs.existsSync(genScript)) {
 } else {
   console.log("[bump-version] WARNING: scripts/gen-f5-status.js not found - docs/f5-status.js was NOT regenerated.");
 }
+
+// --- T073: regenerate the stable progress report after every bump ------------
+// docs/progress.txt / docs/progress.html are derived from git + QUEUE.md +
+// src/version.js, so they must be refreshed after every version bump.
+var gpScript = path.join(root, "scripts", "gen-progress.js");
+if (fs.existsSync(gpScript)) {
+  var gpRun = cp.spawnSync(process.execPath, [gpScript, "--quiet"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60000 });
+  if (gpRun.status !== 0) {
+    if (gpRun.stdout) process.stdout.write(gpRun.stdout);
+    if (gpRun.stderr) process.stderr.write(gpRun.stderr);
+    fail("gen-progress.js failed (exit " + gpRun.status + (gpRun.error ? ", " + gpRun.error.message : "") + ") - docs/progress.txt was NOT regenerated");
+  } else {
+    console.log("[bump-version] docs/progress.txt + docs/progress.html regenerated");
+  }
+} else {
+  console.log("[bump-version] WARNING: scripts/gen-progress.js not found - docs/progress.txt was NOT regenerated.");
+}

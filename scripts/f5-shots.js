@@ -140,6 +140,8 @@ var STATES = [
   ["t70_mountains", 960, 460, 4500],
   // Ticket T102: mountain massif rebuild — per-tile height hash + peak silhouettes.
   ["t102_mountains", 960, 460, 4500],
+  // Ticket T102b: faceted peak massifs (cones, skirts, flanks) — new key, never overwrite t102_mountains.
+  ["t102b_massif", 960, 460, 4500],
   // Ticket 71: battle turn bar + toast stack inside .stage-wrap (HUD frame).
   ["t71_hud_frame", 1400, 900, 9000],
   // Ticket 72: Global Bag / shop slot grid with stack badges inside slots.
