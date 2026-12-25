@@ -3,16 +3,15 @@
 
 // scripts/embed-font.js (D229, 2026-12-18) — the bundled gothic face (Cinzel).
 //
-//   node scripts/embed-font.js            write the @font-face block into styles.css
+//   node scripts/embed-font.js            write the @font-face block into vendor/fonts/cinzel-embedded.css
 //   node scripts/embed-font.js --check    exit 1 when the block is stale
 //
 // Over file:// a @font-face url(vendor/fonts/…woff2) never loads (the browser
 // treats the CSS as an opaque origin and the font request is blocked), so the
 // face ships the same way the models (D125) and the textures (D156) do: the
-// bytes ride as a base64 data URL. It lives INSIDE styles.css, between two
-// stable markers, because a second <link rel="stylesheet"> would break the
-// ?v= count bump-version.js derives from index.html — and because
-// build-standalone.js inlines styles.css, the font travels into dist/ for free.
+// bytes ride as a base64 data URL. The block lives in vendor/fonts/cinzel-embedded.css
+// between two stable markers (Ticket 22: the block was isolated out of styles.css;
+// index.html loads the file with a <link rel="stylesheet">).
 //
 // The vendor source is one variable woff2 (latin subset, weights 400–700) plus
 // its SIL OFL 1.1 licence text — D228: vendored, never installed.
@@ -21,7 +20,7 @@ var fs = require("fs");
 var path = require("path");
 
 var root = path.resolve(__dirname, "..");
-var CSS_FILE = "styles.css";
+var CSS_FILE = "vendor/fonts/cinzel-embedded.css";
 var FONT_FILE = "vendor/fonts/Cinzel-latin.woff2";
 var LICENSE_FILE = "vendor/fonts/OFL.txt";
 
@@ -99,7 +98,7 @@ if (require.main === module) {
   if (process.argv.indexOf("--check") !== -1) {
     var c = check();
     if (!c.upToDate) {
-      console.error("[embed-font] STALE: styles.css is missing the embedded " + FAMILY + " block — run node scripts/embed-font.js");
+      console.error("[embed-font] STALE: " + CSS_FILE + " is missing the embedded " + FAMILY + " block — run node scripts/embed-font.js");
       process.exit(1);
     }
     console.log("[embed-font] OK — " + FAMILY + " (" + c.bytes + " bytes) embedded in " + CSS_FILE);

@@ -658,7 +658,7 @@ if (fs.existsSync(path.join(ROOT, "vendor/fonts/Cinzel-latin.woff2"))) {
     "vendor: OFL.txt is not the Cinzel font licence text");
   var EF = require("./embed-font.js");
   ok(EF.check().upToDate,
-    "styles.css: the embedded Cinzel @font-face block is missing or stale — run node scripts/embed-font.js (D229)");
+    "vendor/fonts/cinzel-embedded.css: the embedded Cinzel @font-face block is missing or stale — run node scripts/embed-font.js (D229)");
 }
 
 // ---- E35-L1 spike page: docs/samples/e35-style-sample.html -----------------

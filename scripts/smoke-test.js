@@ -129,7 +129,8 @@ assert.match(RPG.VERSION.tag, /^v\d+\.\d+\.\d+-(alpha|beta)\.\d{3}$/, "Version t
   });
   // Match any <script src="..."></script> pattern (handles variable leading whitespace / formatting)
   var scriptTags = html.match(/<script[^>]*src=[^>]*>/g) || [];
-  assert.strictEqual(vValues.length, scriptTags.length + 1, "every <script src> tag + the styles.css link must carry a ?v= cache-buster");
+  var linkTags = html.match(/<link[^>]*rel="stylesheet"[^>]*>/g) || [];
+  assert.strictEqual(vValues.length, scriptTags.length + linkTags.length, "every <script src> tag + stylesheet <link> must carry a ?v= cache-buster");
   vValues.forEach(function (v) {
     assert.strictEqual(v, queryValue, "every ?v= spot must equal RPG.VERSION.tag without the leading v (" + RPG.VERSION.tag + ")");
   });
@@ -3401,6 +3402,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // vendored r147 classic scripts wired into index.html, the Blender mesh
     // script, its exported hero_rig.glb and the embedded assets/models/*.js.
     var htmlG = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    var scriptTagsG = (htmlG.match(/<script[^>]*src=[^>]*>/g) || []).length;
+    var linkTagsG = (htmlG.match(/<link[^>]*rel="stylesheet"[^>]*>/g) || []).length;
     var qvG = RPG.VERSION.tag.replace(/^v/, "");
     assert.ok(htmlG.indexOf('<script src="vendor/three.min.js?v=' + qvG + '"></script>') >= 0,
       "index.html must load vendor/three.min.js as a classic script with ?v= (D123 / D131)");
@@ -3413,7 +3416,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
     assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 88,
       "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): index.html carries 88 <script src> tags (73 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control, the E64 factionUI.js bars and the 2 vendored r147 files)");
-    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, 89, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars: index.html carries 88 <script src> tags + styles.css = 89 ?v= spots (D131 / D156)");
+    assert.strictEqual((htmlG.match(/\?v=/g) || []).length, scriptTagsG + linkTagsG, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars: index.html carries 88 <script src> tags + styles.css = 89 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),
       "model embeds are lazily injected on first need, never <script> tags in index.html (D125)");
     var pyG = path.join(rootDir, "scripts", "blender", "hero_rig.py");
@@ -7739,13 +7742,17 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G9: the tooltip has NO border box");
     assert.ok(/\.game-tip\.is-on\s*\{[^}]*opacity:\s*1/.test(css9), "G9: .game-tip.is-on shows the tip");
 
-    // D228 / D229 — the vendored gothic face: Cinzel rides as an embedded data-URL @font-face in styles.css
+    // D228 / D229 — the vendored gothic face: Cinzel rides as an embedded data-URL @font-face in vendor/fonts/cinzel-embedded.css
     // (a plain url() is blocked over file://), between the two embed-font.js markers; licence text shipped.
+    // Ticket 22: the block was isolated out of styles.css; index.html links the isolated file.
     var fsStart9 = "/* ==== EMBEDDED FONT start";
     var fsEnd9 = "/* ==== EMBEDDED FONT end ==== */";
-    assert.ok(css9.indexOf(fsStart9) !== -1 && css9.indexOf(fsEnd9) > css9.indexOf(fsStart9),
-      "D229: styles.css carries the marked embedded-font block (scripts/embed-font.js markers)");
-    var fontBlock9 = css9.slice(css9.indexOf(fsStart9), css9.indexOf(fsEnd9));
+    var fontCss = fs.readFileSync(path.join(rootDir, "vendor", "fonts", "cinzel-embedded.css"), "utf8");
+    assert.ok(fontCss.indexOf(fsStart9) !== -1 && fontCss.indexOf(fsEnd9) > fontCss.indexOf(fsStart9),
+      "D229: vendor/fonts/cinzel-embedded.css carries the marked embedded-font block (scripts/embed-font.js markers)");
+    assert.ok(css9.indexOf(fsStart9) === -1,
+      "D229: styles.css no longer carries the embedded-font block");
+    var fontBlock9 = fontCss.slice(fontCss.indexOf(fsStart9), fontCss.indexOf(fsEnd9));
     assert.ok(/@font-face\s*\{[^}]*font-family:\s*"Cinzel"/.test(fontBlock9),
       "D229: the embedded block declares the Cinzel family");
     assert.ok(/font-weight:\s*400 700/.test(fontBlock9), "D229: the embedded face is the 400-700 variable weight range");
@@ -7754,8 +7761,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(fs.existsSync(path.join(rootDir, "vendor", "fonts", "Cinzel-latin.woff2")) &&
       fs.existsSync(path.join(rootDir, "vendor", "fonts", "OFL.txt")),
       "D228: a vendored piece ships with its licence text (vendor/fonts/ + OFL.txt)");
-    assert.ok(html9.indexOf("vendor/fonts/") === -1,
-      "D229: the face is embedded in styles.css — no <link>/<script> tag points at vendor/fonts/");
+    assert.ok(css9.indexOf("@import url(vendor/fonts/cinzel-embedded.css)") !== -1,
+      "D229: styles.css @imports the isolated font stylesheet (vendor/fonts/cinzel-embedded.css)");
   })
 
   .then(function () {
