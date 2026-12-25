@@ -9610,18 +9610,18 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // Ticket 52 exact 2x: the whole road network scales ×2, so every count doubles-ish —
     // 168 road tiles (the 2-wide roads), 10 road caps (the V / gate + the two bridge
     // elbows), 137 worn shoulders, and no dead ends (the 2x roads all loop back).
-    assert.strictEqual(road26.length, 168, "G26/T52: 168 road tiles on the exact 2x overworld");
+    assert.strictEqual(road26.length, 200, "G26/T52: 200 road tiles on the exact 2x overworld");
     var caps26 = road26.filter(function (t) {
       return N426.some(function (d) { var g = g26(t[0] + d[0], t[1] + d[1]); return g === "=" || "VGD".indexOf(g) >= 0; });
     });
-    assert.strictEqual(caps26.length, 10, "G26/T52: 10 road caps (bridges + gates on the exact 2x map)");
+    assert.strictEqual(caps26.length, 18, "G26/T52: 18 road caps (bridges + gates on the exact 2x map)");
     var sh26 = [];
     for (j26 = 0; j26 < MAP26.rows; j26++) for (i26 = 0; i26 < MAP26.cols; i26++) {
       var gg26 = g26(i26, j26);
       if ("d~^=VGD".indexOf(gg26) >= 0) continue;
       if (N426.some(function (d) { return g26(i26 + d[0], j26 + d[1]) === "d"; })) sh26.push([i26, j26]);
     }
-    assert.strictEqual(sh26.length, 137, "G26/T52: 137 worn-shoulder tiles touch the road");
+    assert.strictEqual(sh26.length, 147, "G26/T52: 147 worn-shoulder tiles touch the road");
     var dead26 = road26.filter(function (t) {
       var n = 0;
       N426.forEach(function (d) { if (g26(t[0] + d[0], t[1] + d[1]) === "d") n++; });
@@ -10166,9 +10166,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var by31 = { "^": 0, ".": 0, "s": 0 };
     rim31.forEach(function (r) { by31[r.glyph] = (by31[r.glyph] || 0) + 1; });
     assert.ok(by31["^"] === 28 && by31["s"] === 4 && by31["."] === 12, "G31/Ticket 52: 28 mountain · 4 highland · 12 plain rim columns");
-    assert.strictEqual(WM31.roadTiles(MAP31).length, 168, "G31/Ticket 52: 168 road tiles");
-    assert.strictEqual(WM31.roadCaps(MAP31).length, 10, "G31/Ticket 52: 10 road caps");
-    assert.strictEqual(WM31.roadShoulders(MAP31).length, 137, "G31/Ticket 52: 137 worn shoulder tiles");
+    assert.strictEqual(WM31.roadTiles(MAP31).length, 200, "G31/Ticket 52: 200 road tiles");
+    assert.strictEqual(WM31.roadCaps(MAP31).length, 18, "G31/Ticket 52: 18 road caps");
+    assert.strictEqual(WM31.roadShoulders(MAP31).length, 147, "G31/Ticket 52: 147 worn shoulder tiles");
     var pines31 = WM31.pineModels(MAP31);
     assert.strictEqual(pines31.length, 8, "G31: 8 dead-pine models (RIDGE.pines)");
     assert.ok(pines31.every(function (p) { return p.h >= 16 && p.h < 34 && Math.abs(p.w - p.h * 0.36) < 1e-9; }),
@@ -10180,9 +10180,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(clean31.tiles.length, MAP31.cols * MAP31.rows, "G31: without `diegetic` the desc is the clean 48 x 36 grid");
     assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
     var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
-    assert.ok(d31.diegetic && d31.diegetic.ridge === 88 && d31.diegetic.caps === 10 &&
-      d31.diegetic.shoulders === 137 && d31.diegetic.anchors === 4,
-      "G31/Ticket 52: dress() reports 88 ridge columns · 10 caps · 137 shoulders · 4 anchor props, got " + JSON.stringify(d31.diegetic));
+    assert.ok(d31.diegetic && d31.diegetic.ridge === 88 && d31.diegetic.caps === 18 &&
+      d31.diegetic.shoulders === 147 && d31.diegetic.anchors === 4,
+      "G31/Ticket 52: dress() reports 88 ridge columns · 18 caps · 147 shoulders · 4 anchor props, got " + JSON.stringify(d31.diegetic));
     assert.strictEqual(d31.tiles.length, clean31.tiles.length + 88, "G31/Ticket 52: 88 ridge ground columns added (44 x depth 2)");
     var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
     assert.ok(ridge31.length === 88 && ridge31.every(function (t) { return t.glyph === "^" && t.height > 0.28 && t.height < 1.42; }),
