@@ -3,6 +3,17 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
 
+## 2026-12-25 — Act: T102 Stone Spires (mountain peak rebuild)
+
+- **T102/T102b** ✅ — Mountain blocks replaced by neighbour-aware faceted peak massifs:
+  - `src/render3d/sceneWorld.js`: plinth lowered to `0.55–0.85 u` with deterministic per-tile `hash(tx,ty,41)`; `heightOf` now receives `tx, ty` at the `build()` call site; peak props neighbour-aware — thick tiles (≥2 mountain neighbours) spawn a tall main spire (1.25–2.25 u) + 2 flank shoulders, thinner tiles spawn shorter spires (0.45–0.90 u) + 0–1 flanks; rock skirt covers tile seams; pale cap on tallest peaks; hashed tip colour slot.
+  - `src/render3d/world3d.js`: cached `peakGeometry()` / `peakHash()` + facade builders so every mountain tile spawns its peak cluster without duplicating meshes.
+  - `scripts/smoke-test.js` + `scripts/validate-art.js`: T70 re-pinned to T102 — heights 0.55–0.85, vary across tiles, every mountain tile spawns a `peak` prop with `flanks ≥ 2` somewhere.
+  - Bump `v0.8.60-alpha.001` \"Stone Spires\" (`src/version.js`, `index.html ?v=` + `#version-tag`).
+  - F5: new unique shot key `t102b_massif` captured → `docs/f5shots/t102b_massif.png`; build row prepended to `docs/f5-latest.js`; `docs/f5-status.js` regenerated (`rows:78 open:33`); `node scripts/f5-shots.js --audit` PASS (86 builds).
+  - Verify: `node scripts/smoke-test.js` PASS (v0.8.60-alpha.001).
+  - Commit `cb6c192` pushed to `origin/main` (11 files, +251/−128; new `docs/f5shots/t102b_massif.png`).
+
 ## 2026-12-25 — Act: T68 Master BGM loop-wrap & mastering CLI
 
 - **T68** ✅ — Tooling-only: `scripts/master-bgm-loops.js` ffmpeg pipeline (silence trim → equal-power tail-to-head wrap → −2.5 dB mid-scoop @ ~450 Hz → two-pass loudnorm −15 LUFS / TP −1.0 → stereo Ogg Vorbis 44.1 kHz; --help … detects missing ffmpeg). No version bump, no SAVE_SCHEMA change. Version bump + F5 t68_loops + audit PASS. Shipped as part of v0.8.51-alpha.001 "Rig Eleven" build cycle (commit 68fa9ee).
