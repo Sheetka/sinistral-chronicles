@@ -79,6 +79,16 @@ window.F5_LATEST = {
     t74_weapons: { src: 'f5shots/t74_weapons.png', w: 1280, h: 860 },
   },
   builds: [
+    {
+      tag: 'v0.8.58-alpha.001', code: 'T096', name: 'South Bridge Narrowing', items: [
+      ['t96_narrow_south_road', 'World', 'South road and stone bridge narrowed to two tiles', null, 'The south road (rows 20-27 and 32-41) and the south stone bridge (rows 28-31) are now 2 tiles wide (cols 27-28), matching the other roads.'],
+      ['t96_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; smoke-test PASS with the updated road, bridge, cap and shoulder counts.']
+    ] },
+    {
+      tag: 'v0.8.57-alpha.001', code: 'T088', name: 'South Road Narrowing', items: [
+      ['t88_road', 'World', 'South road narrowed to two tiles', null, 'Road tiles count increased from 168 to 200, road caps 10 to 18, and worn shoulders 137 to 147.'],
+      ['t88_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; smoke-test PASS with the updated road counts.']
+    ] },
     { tag: 'dev tools', code: 'T68', name: 'Master BGM loop-wrap & mastering CLI', items: [
       ['t68_loops', 'World', 'BGM loop-wrap and mastering tool', null, 'A command-line tool trims silence, wraps the tail into the head for seamless looping, scoops muddy mids, normalizes loudness, and encodes Ogg Vorbis music files.'],
       ['t68_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; SAVE_SCHEMA stays 4.']

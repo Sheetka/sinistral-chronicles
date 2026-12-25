@@ -1,8 +1,8 @@
 window.F5_STATUS = {
   "generatedAt": "2026-12-25",
   "newestBuild": {
-    "tag": "dev tools",
-    "name": "Master BGM loop-wrap & mastering CLI"
+    "tag": "v0.8.58-alpha.001",
+    "name": "South Bridge Narrowing"
   },
   "nightrunOrder": [
     "T073",

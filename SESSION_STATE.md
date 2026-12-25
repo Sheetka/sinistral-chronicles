@@ -243,3 +243,11 @@
 
 ## 2026-12-24 - T55-B bug fix
 - Fixed src/render3d/materials.js surfaceTexture lacking var T = three(); (3D world 2D fallback blocker). Smoke PASS v0.8.51-alpha.001. gen-f5-status regenerated (rows:72 open:28). Commit 8dd4dfc pushed to origin/main. Remaining T55-B architecture/overworld scope open.
+
+
+## 2026-12-25 — Act: T096 South Road & South Bridge Narrowing
+
+- Fixed the T096 override placement in `buildOverworld()` (`src/data/worldMaps.js`): the narrowing loop now runs BEFORE the `return` statement inside the function (an earlier attempt placed it after `return`, outside the function, causing `SyntaxError: Unexpected token 'var'`). South road rows 20–27 / 32–41 keep cols 27–28 as `d`, cols 26 & 29 revert to grass `.`; south bridge rows 28–31 keep cols 27–28 as `=`, cols 26 & 29 revert to water `~`.
+- Smoke-test PASS (v0.8.58-alpha.001 “South Bridge Narrowing”): road tiles 200→164, road caps 18→12, worn shoulders 147→154, walkable tiles 2024→2016, bridge spans 40→32, shore tiles 1548→1556; every other G26/G31 assert re-pinned; f5-shots audit PASS (84 builds).
+- Version bumped to v0.8.58-alpha.001 “South Bridge Narrowing”; `index.html` ?v= spots + `#version-tag` refreshed; `docs/f5-status.js` regenerated; `docs/f5-latest.js` T096 build block prepended; README changelog line added; `docs/QUEUE.md` T55-B row updated.
+- `SAVE_SCHEMA` stays 4.

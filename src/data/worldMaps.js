@@ -89,7 +89,19 @@
       grid.push(a);
       grid.push(b);
     }
-    return { grid: grid, COLS: 72, ROWS: 56 };
+    // South road: rows 20‑27 and 32‑41 (scaled) – keep cols 27‑28 as road ‘d’, revert 26 & 29 to grass ‘.’
+  var roadRows = [20,21,22,23,24,25,26,27, 32,33,34,35,36,37,38,39,40,41];
+  for (var ri = 0; ri < roadRows.length; ri++) {
+    var r = roadRows[ri];
+    grid[r] = grid[r].slice(0, 26) + '.dd.' + grid[r].slice(30);
+  }
+  // South stone bridge: rows 28‑31 (scaled) – keep cols 27‑28 as bridge ‘=’, revert 26 & 29 to water ‘~’
+  var bridgeRows = [28,29,30,31];
+  for (var bi = 0; bi < bridgeRows.length; bi++) {
+    var r = bridgeRows[bi];
+    grid[r] = grid[r].slice(0, 26) + '~==~' + grid[r].slice(30);
+  }
+  return { grid: grid, COLS: 72, ROWS: 56 };
   }
 
   var overworld = buildOverworld();

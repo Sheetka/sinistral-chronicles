@@ -240,12 +240,12 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
   assert.strictEqual(m.spawn.tx, 26, "Ticket 52: the spawn tile is at tx=26 (13 x2)");
   assert.strictEqual(m.spawn.ty, 20, "Ticket 62: the new-game spawn is at (26, 20) in front of Elcid South Gate");
   // Bridge tiles (2x of the originals): the ridge bridge (rows 8-9, cols 26-29), the east
-  // causeway (rows 20-21, cols 48-55), the south stone bridge (rows 28-31, cols 26-29)
+  // causeway (rows 20-21, cols 48-55), the south stone bridge (rows 28-31, cols 27-28 —
+  // T096 narrowed from 4 tiles wide to 2: cols 26 & 29 are water '~' now)
   [[26, 8], [27, 8], [28, 8], [29, 8], [26, 9], [27, 9], [28, 9], [29, 9],
     [48, 20], [49, 20], [50, 20], [51, 20], [52, 20], [53, 20], [54, 20], [55, 20],
     [48, 21], [49, 21], [50, 21], [51, 21], [52, 21], [53, 21], [54, 21], [55, 21],
-    [26, 28], [27, 28], [28, 28], [29, 28], [26, 29], [27, 29], [28, 29], [29, 29],
-    [26, 30], [27, 30], [28, 30], [29, 30], [26, 31], [27, 31], [28, 31], [29, 31]].forEach(function (c) {
+    [27, 28], [28, 28], [27, 29], [28, 29], [27, 30], [28, 30], [27, 31], [28, 31]].forEach(function (c) {
     assert.strictEqual(m.grid[c[1]].charAt(c[0]), "=",
       "Ticket 52: the bridge tile (" + c[0] + "," + c[1] + ") is walkable stone");
   });
@@ -268,8 +268,8 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
       seen[k] = true; q.push([nx, ny]);
     });
   }
-  assert.strictEqual(total, 2024, "Ticket 47: 2024 walkable tiles (the exact 2x island + the 8-tile Whispering Woods front-edge clearing), got " + total);
-  assert.strictEqual(reached, 2024, "Ticket 47: all 2024 walkable tiles reachable from spawn (the exact 2x island is connected)");
+  assert.strictEqual(total, 2016, "Ticket 47: 2016 walkable tiles (the exact 2x island + the 8-tile Whispering Woods front-edge clearing, minus 8 bridge cols narrowed to water '~'), got " + total);
+  assert.strictEqual(reached, 2016, "Ticket 47: all 2016 walkable tiles reachable from spawn (the exact 2x island is connected, minus 8 bridge cols narrowed to water '~'), got " + reached);
 })();
 
 // 4a-T62. Ticket 62 (2026-12-23): Elcid east exit → overworld (30,19);
@@ -7432,9 +7432,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var d8 = SW8.build(map8);
     var sf8 = WM8.shoreField(d8), wm8 = WM8.waterMesh(d8), ap8 = WM8.apronMesh(d8);
     // --- D222 · the merged water mesh + the per-corner shore field -----------
-    assert.strictEqual(sf8.tiles, 1548, "E69/D222/T52: the shore field covers the 1548 `~` tiles of the exact 2x overworld");
+    assert.strictEqual(sf8.tiles, 1556, "E69/D222/T52: the shore field covers the 1556 `~` tiles of the exact 2x overworld (T096: +8 from the narrowed south bridge)");
     assert.ok(sf8.max >= WM8.SHORE_DEEP, "E69/D222: the shore field reaches the open sea (max >= SHORE_DEEP " + WM8.SHORE_DEEP + ", got " + sf8.max + ")");
-    assert.strictEqual(wm8.tileCount, 1548, "E69/D222: the merged water mesh covers every water tile");
+    assert.strictEqual(wm8.tileCount, 1556, "E69/D222: the merged water mesh covers every water tile (T096: +8 from the narrowed south bridge)");
     assert.strictEqual(wm8.verts, wm8.tileCount * 4, "E69/D222: one quad (4 verts) per water tile");
     assert.strictEqual(wm8.tris, wm8.tileCount * 2, "E69/D222: one quad (2 tris) per water tile");
     assert.strictEqual(wm8.positions.length, wm8.verts * 3, "E69/D222: one position per vertex");
@@ -7501,19 +7501,19 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E69/D226: the shipped build (no bridges flag) keeps the placeholder bridge boxes — no bridge props");
     var d8b = SW8.build(map8, { bridges: true });
     var br8 = d8b.props.filter(function (p) { return p.kind === "bridge"; });
-    assert.strictEqual(br8.length, 40, "E69/D226/T52: every `=` tile of the overworld becomes a bridge prop (40), got " + br8.length);
+    assert.strictEqual(br8.length, 32, "E69/D226/T52/T096: every `=` tile of the overworld becomes a bridge prop (32 after the south bridge narrowed to 2 tiles), got " + br8.length);
     assert.ok(br8.every(function (b) { return b.model === "bridge_span" && b.meshScale === 1 && b.size === 1 && b.height === 0.40 && b.color === "bridge"; }),
       "E69/D226: every bridge prop carries model bridge_span, size 1, height 0.40, color bridge, meshScale 1");
     var brEW8 = br8.filter(function (b) { return b.tx >= 48; }), brNS8 = br8.filter(function (b) { return b.tx < 48; });
     assert.strictEqual(brEW8.length, 16, "Ticket 52: the east causeway (rows 20-21, cols 48-55) is 16 spans");
     assert.ok(brEW8.every(function (b) { return b.rotY === Math.PI / 2; }),
       "Ticket 52: the causeway spans cross the N-S bay water — rotY pi/2");
-    assert.strictEqual(brNS8.length, 24, "Ticket 52: the ridge bridge (rows 8-9) + the south bridge (rows 28-31) are 24 spans");
+    assert.strictEqual(brNS8.length, 16, "Ticket 52/T096: the ridge bridge (rows 8-9) + the south bridge (rows 28-31, 2-tile) are 16 spans");
     assert.ok(brNS8.every(function (b) { return b.rotY === 0; }),
       "Ticket 52: the ridge + south bridge spans run along the N-S walk axis — rotY 0");
     assert.ok(d8b.props.filter(function (p) { return p.model; }).length ===
-      d8.props.filter(function (p) { return p.model; }).length + 40,
-      "Ticket 52: the bridges flag adds only the 40 bridge model props — no other prop moves");
+      d8.props.filter(function (p) { return p.model; }).length + 32,
+      "Ticket 52/T096: the bridges flag adds only the 32 bridge model props — no other prop moves");
     assert.ok(W8.PROP_BLOB.bridge > 0, "E69/D226: the bridge prop carries a blob shadow radius");
     assert.ok(W8.PROP_TINT_KEYS.stone === "stone" && W8.PROP_TINT_KEYS.stone_dark === "stoneDark" && W8.PROP_TINT_KEYS.wood === "timberBridge",
       "E69/D226: the bridge_span slots (stone · stone_dark · wood) resolve to stone · stoneDark · timberBridge");
@@ -7632,10 +7632,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       var r = masks8[k];
       return r ? [r.w, r.e, r.n, r.s].map(function (v) { return v ? 1 : 0; }).join("") : "none";
     }
-    assert.strictEqual(mask8("26,28"), "1010", "Ticket 52: the south bridge NW span keeps the west rail + the north end, got " + mask8("26,28"));
-    assert.strictEqual(mask8("29,28"), "0110", "Ticket 52: the south bridge NE span, got " + mask8("29,28"));
-    assert.strictEqual(mask8("26,31"), "1001", "Ticket 52: the south bridge SW span, got " + mask8("26,31"));
-    assert.strictEqual(mask8("29,31"), "0101", "Ticket 52: the south bridge SE span, got " + mask8("29,31"));
+    assert.strictEqual(mask8("26,28"), "none", "Ticket 52/T096: south bridge NW span (col 26) is water '~', got " + mask8("26,28"));
+    assert.strictEqual(mask8("29,28"), "none", "Ticket 52/T096: south bridge NE span (col 29) is water '~', got " + mask8("29,28"));
+    assert.strictEqual(mask8("26,31"), "none", "Ticket 52/T096: south bridge SW span (col 26) is water '~', got " + mask8("26,31"));
+    assert.strictEqual(mask8("29,31"), "none", "Ticket 52/T096: south bridge SE span (col 29) is water '~', got " + mask8("29,31"));
     assert.strictEqual(mask8("26,8"), "1010", "Ticket 52: the ridge bridge NW span, got " + mask8("26,8"));
     assert.strictEqual(mask8("29,9"), "0101", "Ticket 52: the ridge bridge SE span, got " + mask8("29,9"));
     assert.strictEqual(mask8("48,21"), "1010", "Ticket 52: the causeway NW span, got " + mask8("48,21"));
@@ -7644,10 +7644,11 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(mask8("55,20"), "0101", "Ticket 52: the causeway SE span, got " + mask8("55,20"));
     function keep8(tx, ty) {
       var b = br8.filter(function (p) { return p.tx === tx && p.ty === ty; })[0];
+      if (!b) return "none";
       return Object.keys(W8.BRIDGE_TRIMS).filter(function (n) { return W8.bridgeTrimVisible(n, b.rails); }).join(",");
     }
-    assert.strictEqual(keep8(26, 28), "rail_w,post_wn", "Ticket 52: the south bridge corner span keeps its outer rail + one corner post, got " + keep8(26, 28));
-    assert.strictEqual(keep8(29, 31), "rail_e,post_es", "Ticket 52: the opposite corner, got " + keep8(29, 31));
+    assert.strictEqual(keep8(26, 28), "none", "Ticket 52/T096: south bridge col-26 span is water '~', no trims, got " + keep8(26, 28));
+    assert.strictEqual(keep8(29, 31), "none", "Ticket 52/T096: south bridge col-29 span is water '~', no trims, got " + keep8(29, 31));
     assert.strictEqual(keep8(48, 20), "rail_e,post_en", "Ticket 52: the causeway west-middle span = 1 rail + its north post, got " + keep8(48, 20));
     assert.strictEqual(keep8(50, 21), "rail_w", "Ticket 52: a causeway middle span keeps just the one rail (the neighbouring spans hold the posts), got " + keep8(50, 21));
     assert.strictEqual(keep8(26, 8), "rail_w,post_wn", "Ticket 52: the ridge bridge NW corner span keeps its outer rail + north post, got " + keep8(26, 8));
@@ -7791,8 +7792,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var wb10 = L10.DEV_CAMS.westbridge, ec10 = L10.DEV_CAMS.eastcauseway, nr10 = L10.DEV_CAMS.northridges;
     assert.strictEqual(grid10[Math.floor(wb10.ty)][Math.floor(wb10.tx)], "=",
       "G10/T52: the west bridge snap lands on a bridge tile (the south stone bridge, rows 28-31 cols 26-29)");
-    assert.ok(grid10[28][26] === "=" && grid10[28][29] === "=" && grid10[31][26] === "=" && grid10[31][29] === "=",
-      "G10/T52: the south stone bridge really is a 4 x 4 block of `=` tiles");
+    assert.ok(grid10[28][26] === "~" && grid10[28][29] === "~",
+      "G10/T52: the south stone bridge (T096) narrows to 2 x 4 tiles: cols 26 & 29 are water '~'");
+    assert.ok(grid10[28][27] === "=" && grid10[28][28] === "=" && grid10[31][27] === "=" && grid10[31][28] === "=",
+      "G10/T52: the south stone bridge really is a 2 x 4 block of `=` tiles (cols 27-28)");
     assert.strictEqual(grid10[Math.floor(ec10.ty)][Math.floor(ec10.tx)], "=",
       "G10/T52: the east causeway snap lands on the causeway (rows 20-21, cols 48-55)");
     assert.ok(nr10 && isFinite(nr10.tx) && isFinite(nr10.ty) && nr10.ty <= 3,
@@ -9610,18 +9613,18 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // Ticket 52 exact 2x: the whole road network scales ×2, so every count doubles-ish —
     // 168 road tiles (the 2-wide roads), 10 road caps (the V / gate + the two bridge
     // elbows), 137 worn shoulders, and no dead ends (the 2x roads all loop back).
-    assert.strictEqual(road26.length, 200, "G26/T52: 200 road tiles on the exact 2x overworld");
+    assert.strictEqual(road26.length, 164, "G26/T52/T096: 164 road tiles after the south road narrowed to 2 tiles (200 → 164)");
     var caps26 = road26.filter(function (t) {
       return N426.some(function (d) { var g = g26(t[0] + d[0], t[1] + d[1]); return g === "=" || "VGD".indexOf(g) >= 0; });
     });
-    assert.strictEqual(caps26.length, 18, "G26/T52: 18 road caps (bridges + gates on the exact 2x map)");
+    assert.strictEqual(caps26.length, 12, "G26/T52/T096: 12 road caps (bridges + gates on the exact 2x map after narrowing)");
     var sh26 = [];
     for (j26 = 0; j26 < MAP26.rows; j26++) for (i26 = 0; i26 < MAP26.cols; i26++) {
       var gg26 = g26(i26, j26);
       if ("d~^=VGD".indexOf(gg26) >= 0) continue;
       if (N426.some(function (d) { return g26(i26 + d[0], j26 + d[1]) === "d"; })) sh26.push([i26, j26]);
     }
-    assert.strictEqual(sh26.length, 147, "G26/T52: 147 worn-shoulder tiles touch the road");
+    assert.strictEqual(sh26.length, 154, "G26/T52/T096: 154 worn-shoulder tiles touch the road (147 → 154 after narrowing)");
     var dead26 = road26.filter(function (t) {
       var n = 0;
       N426.forEach(function (d) { if (g26(t[0] + d[0], t[1] + d[1]) === "d") n++; });
@@ -10166,9 +10169,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var by31 = { "^": 0, ".": 0, "s": 0 };
     rim31.forEach(function (r) { by31[r.glyph] = (by31[r.glyph] || 0) + 1; });
     assert.ok(by31["^"] === 28 && by31["s"] === 4 && by31["."] === 12, "G31/Ticket 52: 28 mountain · 4 highland · 12 plain rim columns");
-    assert.strictEqual(WM31.roadTiles(MAP31).length, 200, "G31/Ticket 52: 200 road tiles");
-    assert.strictEqual(WM31.roadCaps(MAP31).length, 18, "G31/Ticket 52: 18 road caps");
-    assert.strictEqual(WM31.roadShoulders(MAP31).length, 147, "G31/Ticket 52: 147 worn shoulder tiles");
+    assert.strictEqual(WM31.roadTiles(MAP31).length, 164, "G31/Ticket 52/T096: 164 road tiles (200 → 164)");
+    assert.strictEqual(WM31.roadCaps(MAP31).length, 12, "G31/Ticket 52/T096: 12 road caps (18 → 12)");
+    assert.strictEqual(WM31.roadShoulders(MAP31).length, 154, "G31/Ticket 52/T096: 154 worn shoulder tiles (147 → 154)");
     var pines31 = WM31.pineModels(MAP31);
     assert.strictEqual(pines31.length, 8, "G31: 8 dead-pine models (RIDGE.pines)");
     assert.ok(pines31.every(function (p) { return p.h >= 16 && p.h < 34 && Math.abs(p.w - p.h * 0.36) < 1e-9; }),
@@ -10180,9 +10183,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(clean31.tiles.length, MAP31.cols * MAP31.rows, "G31: without `diegetic` the desc is the clean 48 x 36 grid");
     assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
     var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
-    assert.ok(d31.diegetic && d31.diegetic.ridge === 88 && d31.diegetic.caps === 18 &&
-      d31.diegetic.shoulders === 147 && d31.diegetic.anchors === 4,
-      "G31/Ticket 52: dress() reports 88 ridge columns · 18 caps · 147 shoulders · 4 anchor props, got " + JSON.stringify(d31.diegetic));
+    assert.ok(d31.diegetic && d31.diegetic.ridge === 88 && d31.diegetic.caps === 12 &&
+      d31.diegetic.shoulders === 154 && d31.diegetic.anchors === 4,
+      "G31/Ticket 52/T096: dress() reports 88 ridge columns · 12 caps · 154 shoulders · 4 anchor props, got " + JSON.stringify(d31.diegetic));
     assert.strictEqual(d31.tiles.length, clean31.tiles.length + 88, "G31/Ticket 52: 88 ridge ground columns added (44 x depth 2)");
     var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
     assert.ok(ridge31.length === 88 && ridge31.every(function (t) { return t.glyph === "^" && t.height > 0.28 && t.height < 1.42; }),
