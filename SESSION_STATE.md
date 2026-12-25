@@ -11,7 +11,7 @@
   - Version bump `v0.8.61-alpha.001` "Quiet Bags" (`src/version.js`, `index.html ?v=` + `#version-tag`).
   - Note: ticket AC asked to update `docs/f5-latest.js` with `t78_bag`, but the F5 checklist apparatus (`docs/f5-latest.js`, `f5shots/`) was retired (eb095ec) — verified in-game via F5 (Bag `B` / shop) instead.
   - Verify: `node scripts/smoke-test.js` PASS (v0.8.61-alpha.001).
-  - Commit pending.
+  - Commit `d92936c` pushed to `origin/main` (10 files, +156/−122).
 
 
 ## 2026-12-25 — Act: T102 Stone Spires (mountain peak rebuild)
