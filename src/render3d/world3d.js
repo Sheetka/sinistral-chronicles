@@ -647,6 +647,14 @@
         if (p.model && MR) modelProps.push(p);
       } else if (p.kind === "canopy" || p.kind === "tuft" || p.kind === "boulder" || p.kind === "pillar" || p.kind === "peak") {
         if (p.model && MR) modelProps.push(p);   // a Blender mesh — mounted below
+        else if (p.kind === "peak") {
+          // T102: procedural peak silhouette on every ^ tile — neighbour-aware, per-tile height
+          var pk = new T.Mesh(new T.BoxGeometry(p.size, p.height, p.size), surf(Pal.COLORS[p.color] || Pal.COLORS.stone));
+          pk.position.set(p.x, (p.y || 0) + p.height * 0.5, p.z);
+          pk.castShadow = true;
+          pk.receiveShadow = true;
+          propGroup.add(pk);
+        }
         else placeholder(p, p.size, p.height, p.size,
           Pal.COLORS[p.color] || (p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone));
       } else if (p.kind === "building") {

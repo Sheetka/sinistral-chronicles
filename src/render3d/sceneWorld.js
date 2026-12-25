@@ -167,13 +167,13 @@
     return theme === "woods" ? "turf" : "meadow";   // . f H P O C X F + anything else
   }
 
-  function heightOf(glyph, areaType, theme) {
+  function heightOf(glyph, areaType, theme, tx, ty) {
     var k = kindOf(glyph, areaType, theme);
     if (k === "water") return STEP.WATER;
     if (k === "highland") return STEP.HIGHLAND;
     if (k === "canopy") return STEP.RIDGE;
     if (k === "mountain") {
-      return 0.80 + hash(0, 0, glyph.charCodeAt(0)) * 0.38;
+      return 0.80 + hash(tx, ty, 41) * 0.38;
     }
     if (k === "wall") return STEP.WALL;
     if (k === "dungeonWall") return STEP.DUNGEON_WALL;
@@ -226,7 +226,7 @@
     var o = opts || {};
     var areaType = areaOf(map, o), theme = themeOf(map, areaType);
     if (o.steps === false) return STEP.PLAIN;
-    return heightOf(gridAt(map, areaType)(tx, ty), areaType, theme);
+    return heightOf(gridAt(map, areaType)(tx, ty), areaType, theme, tx, ty);
   }
 
   // --- the PNG helpers (SpriteAssets when loaded, the same literals otherwise)
@@ -462,7 +462,20 @@
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
                 } else if (t.kind === "mountain") {
-          // T070: sparse scatter of rock_boulder on mountain tiles
+          // T102: every ridge tile gets a peak massif — neighbour-aware: interior
+          // peaks rise tall, edge tiles stay low shoulders so the range reads as a
+          // connected massif rather than a row of identical boxes.
+          var edgePeak = t.tx === 0 || t.ty === 0 || t.tx === map.cols - 1 || t.ty === map.rows - 1;
+          props.push({
+            kind: "peak", tx: t.tx, ty: t.ty,
+            x: t.x + (hash(t.tx, t.ty, 81) - 0.5) * 0.22, z: t.z + (hash(t.tx, t.ty, 82) - 0.5) * 0.22,
+            y: t.height,
+            size: 0.60 + hash(t.tx, t.ty, 83) * 0.30,
+            height: (edgePeak ? 0.45 : 0.85) + hash(t.tx, t.ty, 84) * (edgePeak ? 0.35 : 0.85),
+            color: "mountain",
+            model: null, rotY: hash(t.tx, t.ty, 85) * Math.PI * 2
+          });
+// T070: sparse scatter of rock_boulder on mountain tiles
           if (hash(t.tx, t.ty, 41) > 0.84) {
             props.push({
               kind: "boulder", tx: t.tx, ty: t.ty,
