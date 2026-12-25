@@ -1006,7 +1006,7 @@
     Units.makeHero(def, {
       model: "hero_rig",                       // Ticket 54: the shared rig (npc_*.js meshes queued)
       identity: (npc.id && NPC_IDENTITY[npc.id]) || "id_hair_short",
-      gear: { weapon: false, shield: false },  // NPCs carry no sword / shield
+      gear: { weapon: (npc.id && NPC_IDENTITY[npc.id] === "npc_virgil" || npc.id && NPC_IDENTITY[npc.id] === "npc_town_scout" || npc.id && NPC_IDENTITY[npc.id] === "npc_ranger") ? "wp_spear" : false, shield: (npc.id && NPC_IDENTITY[npc.id] === "npc_virgil" || npc.id && NPC_IDENTITY[npc.id] === "npc_town_scout" || npc.id && NPC_IDENTITY[npc.id] === "npc_ranger") ? "shield_round" : false },
       castShadow: true
     }).then(function (rig) {
       if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;

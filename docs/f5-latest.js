@@ -78,6 +78,10 @@ window.F5_LATEST = {
     t55b_ground2:  { src: 'f5shots/t55b_ground2.png',  w: 960,  h: 460 },
   },
   builds: [
+    { tag: 'v0.8.56-alpha.001', code: 'T074', name: 'Wire Unique Weapon Models for All 6 Party Heroes & Shrink Spear (wp_spear)', items: [
+      ['t74_weapons', 'World', 'Unique weapon models per hero instead of every mesh visible at once.', null],
+      ['t74_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; smoke-test PASS.', null]
+    ] },
     { tag: 'v0.8.53-alpha.001', code: 'T55-B', name: 'Ground Surface Color', items: [
       ['t55b_ground2', 'World', 'Ground shows grass, stone, leaf and wetstone textures', 't55b_ground2', 'The ground now paints its actual surface textures instead of reading black: meadow grass and moss, roads plaza slab, woods forest leaf, the shoreline wetstone — each tile carries real value-noise grain.'],
       ['t55b_groundfix', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']

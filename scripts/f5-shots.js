@@ -141,7 +141,10 @@ var STATES = [
   // Ticket 71: battle turn bar + toast stack inside .stage-wrap (HUD frame).
   ["t71_hud_frame", 1400, 900, 9000],
   // Ticket 72: Global Bag / shop slot grid with stack badges inside slots.
-  ["t72_bag", 1280, 860, 4500]
+  ["t72_bag", 1280, 860, 4500],
+  // Ticket 74: unique weapon models (wp_sword/wp_staff/wp_greatsword/wp_dagger/
+  // wp_bow/wp_spear by hero) instead of every weapon mesh visible at once.
+  ["t74_weapons", 1280, 860, 4500]
 ];
 
 // The driver: waits for RPG.app, then walks the real entry points.

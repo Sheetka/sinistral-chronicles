@@ -952,7 +952,7 @@ if (RDSW && RDW) {
     "world3d: blobOffsetFor must push the blob screen-right in the world lens's axes, got " + JSON.stringify(bo));
   ok(RDW.heroIdentity("kael") === "id_hood",
     "world3d: heroIdentity must read heroes.js (D128) — Kael is the hood, got " + RDW.heroIdentity("kael"));
-  ok(RDW.heroGear("kael").weapon === true && RDW.heroGear("kael").shield === true,
+  ok(RDW.heroGear("kael").weapon === "weapon_sword" && RDW.heroGear("kael").shield === "shield_round",
     "world3d: heroGear must read heroes.js — Kael carries sword + shield");
   var w3Threw = false;
   try { RDW.buildScene({}); } catch (e) { w3Threw = true; }

@@ -58,3 +58,11 @@
 - **Commit** `091df43` pushed to `origin/main` (explicit paths only). Temp scripts (`tmp_check_png.js`, `tmp_dbg_tex.js`, `tmp_patch_f5.js`) deleted; stale untracked `docs/f5shots/t55b_world.png` removed.
 - **Next**: check the ground in-game via F5 (`docs/f5-checklist.html` → v0.8.52 "Grounded Tint"); if the flat-texture grain matters, queue a generator noise follow-up.
 
+## Dev 1 session (2026-12-25, "continue dev 1" — dev2-media merge + T074 slice A)
+- **Merged `dev2-media` → `main`** (merge commit `411daf6`; Dev 2 status had `mergeRecommended: true`): T01 weapon meshes + `downed` clip, T03 `dodge`/`parry` clips (11-clip `hero_rig`), T080 Melvor-style SVG icon generator/preview scripts. No conflicts.
+- **Merge checklist status:** smoke-test.js:3438/:3479 and validate-art.js:615–618 clip asserts were already widened to the 11-clip set on `main` (verified by reading both files) — no edit needed.
+- **T074 Slice A shipped (`76bf530`)** — `src/render3d/units.js`: `GEAR_MESHES` now carries all 7 gear meshes (`weapon_sword`, `wp_staff`, `wp_greatsword`, `wp_dagger`, `wp_spear`, `wp_bow`, `shield_round`); `setGear(root, gear)` rewritten — `gear.weapon === false` hides every weapon mesh, a mesh-name string shows exactly that one mesh, legacy `true` defaults to `weapon_sword`; `wp_spear` scaled 0.72× when THREE is present; `shield_round` still keyed off `gear.shield`.
+- **T074 remaining (next session):** (1) callers — `world3d.js` `heroGear()` must pass mesh names (`staff_mage` → `wp_staff`, `archer` → `wp_bow`, etc.), `world3dRenderer.js` `_spawnNpc` keeps `gear: { weapon: false, shield: false }` for civilians and gives Virgil/Town Scout/Woods Ranger a single matching weapon, `battle3d.js` hero spawn passes the hero's family mesh; (2) smoke-test asserts for setGear single-mesh rule + `t74_weapons` F5 key + `docs/f5-latest.js` block + `node scripts/bump-version.js`; (3) `node scripts/smoke-test.js` PASS + `node scripts/f5-shots.js --audit` PASS.
+- **Other merge-checklist items still open:** `downed` on KO in `battle3d.js`; `dodge`/`parry` passive wiring in `formulas.js`/`battleEngine.js` (E70); version bump + F5 shot for the whole T01/T03 code-half merge wave.
+- **Not yet pushed:** `main` holds the merge commit + T074 slice A (push at session end or next session).
+

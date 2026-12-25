@@ -321,9 +321,11 @@
   }
   function heroGear(heroId) {
     var a = (heroDefOf(heroId) || {}).archetype;
+    var weaponMap = { "staff_mage": "wp_staff", "archer": "wp_bow", "heavy_blade": "wp_greatsword", "dual_dagger": "wp_dagger", "spear_knight": "wp_spear", "sword_shield": "weapon_sword" };
+    var shieldMap = { "sword_shield": "shield_round", "spear_knight": "shield_round" };
     return {
-      weapon: a !== "staff_mage" && a !== "archer",
-      shield: a === "sword_shield" || a === "spear_knight"
+      weapon: weaponMap[a] || (a !== "staff_mage" && a !== "archer"),
+      shield: shieldMap[a] || (a === "sword_shield" || a === "spear_knight")
     };
   }
 

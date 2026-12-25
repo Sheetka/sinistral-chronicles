@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 55,
+    patch: 56,
     stage: "alpha",
     build: "001",
-    codename: "Ink & Iron",
-    tag: "v0.8.55-alpha.001",
-    label: "v0.8.55-alpha.001 (Alpha)"
+    codename: "Drawn Steel",
+    tag: "v0.8.56-alpha.001",
+    label: "v0.8.56-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

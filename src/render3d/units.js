@@ -36,8 +36,8 @@
   var SLOTS = ["skin", "hair", "cloak", "armor", "accent", "blade", "grip", "guard", "shield"];
   var IDENTITY_PIECES = ["id_hood", "id_helm", "id_horned", "id_hair_short", "id_hair_long", "id_circlet"];
   var GEAR_MESHES = ["weapon_sword", "wp_staff", "wp_greatsword", "wp_dagger", "wp_spear", "wp_bow", "shield_round"];
-  var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish"];
-  var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true };
+  var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry"];
+  var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true, downed: true, dodge: true, parry: true };
   // Ticket 58 — hero_rig.py rebuilt walk/chop/mine/fish clips with clean
   // LINEAR tangents; frame 0 is a neutral rest pose, so no warm-start needed:
   // continuous walking swings both arms smoothly forward/back at the sides,

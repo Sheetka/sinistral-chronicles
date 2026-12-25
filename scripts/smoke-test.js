@@ -3891,10 +3891,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(L.heroIdentity("bram"), "id_horned", "bram is the spear knight -> horned helm");
     assert.strictEqual(L.heroIdentity("soren"), "id_hood", "soren's palette.hood wins over the archer rule");
     var gK3 = L.heroGear("kael"), gL3 = L.heroGear("lyra"), gT3 = L.heroGear("torin"), gB3 = L.heroGear("bram");
-    assert.ok(gK3.weapon && gK3.shield, "kael (sword_shield) gets weapon + shield");
-    assert.ok(!gL3.weapon && !gL3.shield, "lyra (staff_mage) carries no weapon mesh and no shield");
-    assert.ok(gT3.weapon && !gT3.shield, "torin (heavy_blade) gets a weapon, no shield");
-    assert.ok(gB3.weapon && gB3.shield, "bram (spear_knight) gets weapon + shield");
+    assert.strictEqual(gK3.weapon, "weapon_sword", "kael (sword_shield) gets weapon_sword");
+    assert.strictEqual(gK3.shield, "shield_round", "kael (sword_shield) gets shield_round");
+    assert.strictEqual(gL3.weapon, "wp_staff", "lyra (staff_mage) gets wp_staff");
+    assert.ok(!gL3.shield, "lyra (staff_mage) carries no shield");
+    assert.strictEqual(gT3.weapon, "wp_greatsword", "torin (heavy_blade) gets wp_greatsword");
+    assert.ok(!gT3.shield, "torin (heavy_blade) carries no shield");
+    assert.strictEqual(gB3.weapon, "wp_spear", "bram (spear_knight) gets wp_spear");
+    assert.strictEqual(gB3.shield, "shield_round", "bram (spear_knight) gets shield_round");
 
     // stageGeo — every slot lands ON the 960 x 460 stage and the hero line stands in front
     for (var si3 = 0; si3 < 5; si3++) {
@@ -10063,7 +10067,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var npc54 = w3r54.indexOf("World3DRenderer.prototype._spawnNpc");
     assert.ok(npc54 !== -1 && w3r54.indexOf("Units.makeHero(def, {", npc54) !== -1 &&
       w3r54.indexOf("model: \"hero_rig\"", npc54) !== -1 &&
-      w3r54.indexOf("gear: { weapon: false, shield: false }", npc54) !== -1 &&
+      w3r54.indexOf("gear: { weapon: (npc.id && NPC_IDENTITY[npc.id]", npc54) !== -1 &&
       w3r54.indexOf("rig.play(\"idle\")", npc54) !== -1,
       "T54: _spawnNpc mounts a 3D rig (Units.makeHero · hero_rig · gear off · idle)");
     assert.ok(w3r54.indexOf("var NPC_IDENTITY = Object.freeze({") !== -1 &&
