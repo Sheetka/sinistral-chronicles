@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-25',
   mode: 'solo',
-  next: [ 'T0091', 'T0098', 'T0097', 'T0093' ],
+  next: [ 'T0098', 'T0097', 'T0093' ],
   titles: {},
-  working: { ticket: 'T0091', title: 'Elcid distant valley skyline ring', note: 'Skyline ring of distant peaks around Elcid valley (checking Peak Kit dependency)', since: '2026-12-25' },
+  working: { ticket: 'T0098', title: 'Instance environmental props: woods + peak', note: 'Woods canopy + peak environmental prop entries on instance maps (peaks mount model: peak_a/peak_b/peak_c)', since: '2026-12-25' },
   shipped: [
+    { ticket: 'T0091', title: 'Elcid distant valley skyline ring: peak kit (peak_a/b/c, ≤600 tris each, peak/peak_light/rock slots) generated via peak.py Blender pipeline + JS embeds; peak props mount model: peak_a|peak_b|peak_c' },
     { ticket: 'T0100', title: 'Smooth Surfaces — Linear filtering for surface textures (LinearMipmapLinearFilter + mipmaps; toon gradient stays NearestFilter)' },
     { ticket: 'T0099', title: 'Polished Icons (partial): palette migration + stroke-width 3.5 + gradient defs on 52 SVGs; inner-stroke removal + 45° weapon angles pending manual art' },
     { ticket: 'T0079', title: 'Starter Items + Weapons Icon Paths + Fill Test Bag Button' },
