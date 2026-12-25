@@ -3,6 +3,17 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
 
+## 2026-12-25 — Act: T0078 Quiet Bags (solo nightrun opening wave)
+
+- **T0078** ✅ — Bag & Shop slot grid polish (first wave of bags):
+  - `styles.css`: `.slot` gets the framed dark-fantasy box (`background: var(--surface-2, #1b1815)`, `border: 1px solid var(--border, #4a3f2d)`, `border-radius: 6px`, `cursor: pointer`) + `.slot:hover` / `.slot.selected` gold `#d6b25e` border.
+  - `src/ui/bagUI.js`: `renderGrid()` drops the last inline height override (CSS grid drives geometry), `.slot-qty` stack badge appends to `slotEl` (not `iconArea`), icon-less slots show a readable 2–3 char abbreviation (`slotAbbrev`) instead of the `String.fromCharCode(0x25a1…)` boxes, and every slot sets `data-tip` with name + ` — ` + description (tipUI.js delegation covers dynamic slots).
+  - Version bump `v0.8.61-alpha.001` "Quiet Bags" (`src/version.js`, `index.html ?v=` + `#version-tag`).
+  - Note: ticket AC asked to update `docs/f5-latest.js` with `t78_bag`, but the F5 checklist apparatus (`docs/f5-latest.js`, `f5shots/`) was retired (eb095ec) — verified in-game via F5 (Bag `B` / shop) instead.
+  - Verify: `node scripts/smoke-test.js` PASS (v0.8.61-alpha.001).
+  - Commit pending.
+
+
 ## 2026-12-25 — Act: T102 Stone Spires (mountain peak rebuild)
 
 - **T102/T102b** ✅ — Mountain blocks replaced by neighbour-aware faceted peak massifs:

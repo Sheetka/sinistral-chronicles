@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 60,
+    patch: 61,
     stage: "alpha",
     build: "001",
-    codename: "Stone Spires",
-    tag: "v0.8.60-alpha.001",
-    label: "v0.8.60-alpha.001 (Alpha)"
+    codename: "Quiet Bags",
+    tag: "v0.8.61-alpha.001",
+    label: "v0.8.61-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

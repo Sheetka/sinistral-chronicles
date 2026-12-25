@@ -6,6 +6,14 @@
 (function (RPG) {
   RPG.UI = RPG.UI || {};
 
+  // T078: readable 2‑3 character abbreviation for icon‑less slots (never a □ box).
+  function slotAbbrev(slot) {
+    var name = slot && slot.name ? String(slot.name) : "(item)";
+    var m = name.match(/\b\w/g);
+    var abbr = m ? m.join("") : name;
+    return abbr.slice(0, 3).toUpperCase();
+  }
+
   /** Render a grid of square slots inside the given container element.
    *  @param {HTMLElement} container - element to receive the grid
    *  @param {Array<Object>} slots - array of slot data objects
@@ -31,10 +39,7 @@
     var rows = Math.ceil(slots.length / cols);
 
     var gutter = 4;
-    // removed T072
-    // removed T072
-    // removed T072
-    container.style.height = Math.max(rows * (iconSize + gutter) - gutter, 200) + "px";
+    // removed T072 (per T078): CSS grid drives geometry; no inline height override
 
     for (var i = 0; i < slots.length; i++) {
       var slot = slots[i];
@@ -65,9 +70,9 @@
         iconArea.style.alignItems = "center";
         iconArea.style.justifyContent = "center";
         iconArea.style.color = "#fff";
-        iconArea.style.fontSize = Math.round(iconSize * 0.4) + "px";
+        iconArea.style.fontSize = Math.round(iconSize * 0.34) + "px";
         iconArea.style.fontFamily = "sans-serif";
-        iconArea.textContent = String.fromCharCode(0x25a1 + (i % 10));
+        iconArea.textContent = slotAbbrev(slot);
       }
 
       if (slot.qty && slot.qty > 1) {
@@ -80,9 +85,11 @@
         stackEl.style.fontSize = Math.round(iconSize * 0.25) + "px";
         stackEl.style.color = "#fafafa";
         stackEl.style.textShadow = "0 0 2px rgba(0,0,0,0.8)";
-        iconArea.appendChild(stackEl);
+        slotEl.appendChild(stackEl);
       }
 
+      var tipText = (slot && slot.name ? slot.name : "(item)") + (slot && slot.desc ? " — " + slot.desc : "");
+      slotEl.setAttribute("data-tip", tipText);
       slotEl.appendChild(iconArea);
       container.appendChild(slotEl);
     }

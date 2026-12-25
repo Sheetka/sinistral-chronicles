@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-25',
-  mode: 'parallel',
-    working: { ticket: 'T55-B', title: 'Architecture readability + overworld composition + nameplate declutter', note: 'Ready in the Dev 1 lane (Ticket 55-B row 27 in docs/QUEUE.md); nameplate declutter portion shipped in v0.8.50-alpha.001 Quiet Plates; remaining architecture/overworld scope open.', since: '2026-12-25' },
-  next: [ 'T55-B', 'T22', 'T34', 'T35', 'T01', 'T03', 'T04' ],
-  titles: { 'T55-B': 'Architecture readability + overworld composition + nameplate declutter' },
+  mode: 'solo',
+    working: { ticket: 'T0078', title: 'Polish Bag & Shop Slot Boxes, Labels, and Tooltips', note: 'Ready in the Dev 1 lane (Ticket 0078 in docs/QUEUE.md); bag UI height/qty fixes + short item labels/abbreviations + data-tip tooltips; polish slot boxes — first wave of bags', since: '2026-12-25' },
+  next: [ 'T0078', 'T0079', 'T0099', 'Peak Kit', 'T0091', 'T0098', 'T0097', 'T0100' ],
+  titles: { 'T0078': 'Polish Bag & Shop Slot Boxes, Labels, and Tooltips' },
   shipped: [
     { ticket: 'T102b', title: 'Stone Spires: neighbour-aware faceted peak massifs' },
     { ticket: 'T102', title: 'Mountain Massif Rebuild: per-tile peak silhouettes, height hash' },

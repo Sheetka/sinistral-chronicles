@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-25
-Current build: v0.8.60-alpha.001 - Stone Spires
+Current build: v0.8.61-alpha.001 - Quiet Bags
 
 Locked Nightrun Order (top 30):
   1. T073 - Fix gen-f5-status.js, wire it into bump-version.js, backfill F5 checklist
@@ -27,9 +27,9 @@ Locked Nightrun Order (top 30):
   22. T67 - Music engine (src/engine/music.js) - seamless looping, _v1.._v3 option picking, ~1.0 s equal-power...
 
 Dev 1 - main (code/UI/lore)
-  Now: T55-B - Architecture readability + overworld composition + nameplate declutter
-  Note: Ready in the Dev 1 lane (Ticket 55-B row 27 in docs/QUEUE.md); nameplate declutter portion shipped in v0.8.50-alpha.001 Quiet Plates; remaining architecture/overworld scope open.
-  Next up: T55-B, T22, T34, T35, T01, T03, T04
+  Now: T0078 - Polish Bag & Shop Slot Boxes, Labels, and Tooltips
+  Note: Ready in the Dev 1 lane (Ticket 0078 in docs/QUEUE.md); bag UI height/qty fixes + short item labels/abbreviations + data-tip tooltips; polish slot boxes - first wave of bags
+  Next up: T0078, T0079, T0099, Peak Kit, T0091, T0098, T0097, T0100
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:
