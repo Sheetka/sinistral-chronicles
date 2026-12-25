@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-25
-Current build: v0.8.67-alpha.001 - Hover NPC nameplate
+Current build: v0.8.68-alpha.001 - Peak
 
 Locked Nightrun Order (top 30):
   1. T0098
@@ -35,9 +35,9 @@ Locked Nightrun Order (top 30):
   30. T30 - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
 
 Dev 1 - main (code/UI/lore)
-  Now: T0093 - Move Phenomenon Gate to top plateau + narrow north path
-  Note: rift portal to (26,2,4,2) on the top highland plateau; north path narrowed to 2 tiles wide (cols 27-28)
-  Next up: T0093, T0094
+  Now: T0102 - Fix peak kit mount fallback on overworld mountains
+  Note: world3d.js mountPeakDressing adds flank shoulders / rock skirt / tip cap around Peak Kit meshes peak_a/b/c; peak heights scale to tile via GLB native bounds; peak tint rock->highland peak->highland peak_light->stone
+  Next up: T0082, T0090, T0077
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:
@@ -70,7 +70,7 @@ Queue tickets (top 25, locked order):
   48. T05 [dev1] X - E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.
 
 Recently shipped builds (last 10):
-  0.8.67-alpha.001 (2026-12-25): T0093: rift portal move + north road narrowing v0.8.67-alpha.001
+  0.8.67-alpha.001 (2026-12-25): T095-npc-nameplate-hover-reveal (v0.8.67-alpha.001)
   0.8.66-alpha.001 (2026-12-25): T0097: overworld environmental props (edge trees, plain bushes/stones,
   0.8.65-alpha.001 (2026-12-25): T0098: instance environmental props (woods bushes/stones/perimeter tre
   0.8.64-alpha.001 (2026-12-25): T099 icon palette migration (partial, held) + T100 Smooth Surfaces (v0

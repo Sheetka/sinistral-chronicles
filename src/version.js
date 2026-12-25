@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 67,
+    patch: 68,
     stage: "alpha",
     build: "001",
-    codename: "Hover NPC nameplate",
-    tag: "v0.8.67-alpha.001",
-    label: "v0.8.67-alpha.001 (Alpha)"
+    codename: "Peak",
+    tag: "v0.8.68-alpha.001",
+    label: "v0.8.68-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

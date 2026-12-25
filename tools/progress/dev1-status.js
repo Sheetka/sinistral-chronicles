@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-25',
   mode: 'solo',
-  next: [ 'T0093', 'T0094' ],
+  next: [ 'T0082', 'T0090', 'T0077' ],
   titles: {},
-  working: { ticket: 'T0093', title: 'Move Phenomenon Gate to top plateau + narrow north path', note: 'rift portal to (26,2,4,2) on the top highland plateau; north path narrowed to 2 tiles wide (cols 27-28)', since: '2026-12-25' },
+  working: { ticket: 'T0102', title: 'Fix peak kit mount fallback on overworld mountains', note: 'world3d.js mountPeakDressing adds flank shoulders / rock skirt / tip cap around Peak Kit meshes peak_a/b/c; peak heights scale to tile via GLB native bounds; peak tint rock→highland peak→highland peak_light→stone', since: '2026-12-25' },
   shipped: [
     { ticket: 'T0097', title: 'Overworld environmental props: forest-edge taper (edge_tree near woods), open-plain bush (tree_oak 0.32-0.45 sunk), plain stone (rock_boulder), roadside mile markers (pillar_stone), highland ruin pillars' },
     { ticket: 'T0098', title: 'Instance environmental props: woods + peak', note: 'Whispering Woods: perimeter trees on # border tiles, low tree_oak bushes (0.30-0.42) and rock_boulder stones (0.25-0.42) on walkable tiles; Sinistral Peak/dungeon: rubble + ruin pillar_stone near walls; clearance on , = ~ E O/C/X/F P spawn objects npcs monsters' },

@@ -662,6 +662,49 @@
       var n = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453;
       return n - Math.floor(n);
     }
+    // T0102: the T102b massif dressing — code geometry mounted alongside the
+    // Peak Kit mesh (peak_a/b/c) on every peak model prop so the mountain
+    // keeps its silhouette (hashed flank shoulders / rock skirt / tip cap)
+    // around the mesh; the colours follow the peak tint slots (rock -> highland,
+    // peak -> highland, peak_light -> stone).
+    function mountPeakDressing(p) {
+      var ptx = p.tx || 0, pty = p.ty || 0;
+      var baseY = p.y || 0;
+      var rot = p.rotY || 0;
+      var skirtH = Math.min(0.42, p.height * 0.45);
+      var skirt = new T.Mesh(peakGeometry(1), surf(propTint.rock));
+      skirt.scale.set(p.size * 0.95, skirtH, p.size * 0.95);
+      skirt.position.set(p.x, baseY + skirtH * 0.5, p.z);
+      skirt.rotation.y = rot + 0.6;
+      skirt.castShadow = true;
+      skirt.receiveShadow = true;
+      propGroup.add(skirt);
+      var flanks = p.flanks || 0;
+      for (var fi = 0; fi < flanks; fi++) {
+        var fa = peakHash(ptx, pty, 11 + fi) * Math.PI * 2;
+        var fh = p.height * (0.40 + peakHash(ptx, pty, 21 + fi) * 0.28);
+        var fs = p.size * (0.42 + peakHash(ptx, pty, 31 + fi) * 0.14);
+        var fpx = p.x + Math.cos(fa) * p.size * 0.42;
+        var fpz = p.z + Math.sin(fa) * p.size * 0.42;
+        var flank = new T.Mesh(peakGeometry(2 + fi), surf(propTint.peak));
+        flank.scale.set(fs, fh, fs);
+        flank.position.set(fpx, baseY + fh * 0.5, fpz);
+        flank.rotation.y = fa * 1.3;
+        flank.castShadow = true;
+        flank.receiveShadow = true;
+        propGroup.add(flank);
+      }
+      if (p.tip) {
+        var capH = p.height * 0.22;
+        var cap = new T.Mesh(peakGeometry(4), surf(propTint.peak_light));
+        cap.scale.set(p.size * 0.24, capH, p.size * 0.24);
+        cap.position.set(p.x, baseY + p.height - capH * 0.5, p.z);
+        cap.rotation.y = rot * 0.5;
+        cap.castShadow = true;
+        cap.receiveShadow = true;
+        propGroup.add(cap);
+      }
+    }
 
     desc.props.forEach(function (p) {
       if (p.kind === "gate" || p.kind === "node" || p.kind === "chest") {
@@ -677,7 +720,13 @@
         // did not load keeps the D161 look (its own ground box, no extra prop)
         if (p.model && MR) modelProps.push(p);
       } else if (p.kind === "canopy" || p.kind === "tuft" || p.kind === "boulder" || p.kind === "pillar" || p.kind === "peak") {
-        if (p.model && MR) modelProps.push(p);   // a Blender mesh — mounted below
+        if (p.model && MR) {
+          modelProps.push(p);   // a Blender mesh — mounted below
+          // T0102: the Peak Kit mesh is the main spire; mount the T102b
+          // massif dressing (flank shoulders / rock skirt / tip cap) as
+          // code geometry so the mountain keeps its silhouette around the mesh.
+          if (p.kind === "peak") mountPeakDressing(p);
+        }
         else if (p.kind === "peak") {
           // T102b: faceted mountain massif — main spire + hashed flank shoulders
           // + a low rock skirt that hides the tile's flat top and box seam.
@@ -791,6 +840,13 @@
             root.traverse(function (o) { if (o.isMesh) o.userData.noFog = true; });
           }
           var s = typeof p.meshScale === "number" ? p.meshScale : 1;
+          // T0102: a peak mesh scales to the tile's own peak height — the GLB's
+          // native bounds (origin at feet) against the prop's `height`.
+          if (p.kind === "peak" && typeof p.height === "number") {
+            var pb = new T.Box3().setFromObject(root);
+            var natH = pb.max.y - pb.min.y;
+            if (isFinite(natH) && natH > 0.001) s = p.height / natH;
+          }
           root.scale.setScalar(s);
           root.rotation.y = typeof p.rotY === "number" ? p.rotY : 0;
           root.position.set(p.x, p.y || 0, p.z);
