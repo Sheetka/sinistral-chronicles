@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-25',
   mode: 'solo',
-  next: [ 'T0098', 'T0097', 'T0093' ],
+  next: [ 'T0097', 'T0093' ],
   titles: {},
-  working: { ticket: 'T0098', title: 'Instance environmental props: woods + peak', note: 'Woods canopy + peak environmental prop entries on instance maps (peaks mount model: peak_a/peak_b/peak_c)', since: '2026-12-25' },
+  working: { ticket: 'T0097', title: 'Overworld environmental props + edge breakup', note: 'Overworld plains/forest edges/roadside scatter: edge trees, low bushes, mossy stones, ruin pillars; no props on roads/bridges/portals/spawn', since: '2026-12-25' },
   shipped: [
+    { ticket: 'T0098', title: 'Instance environmental props: woods + peak', note: 'Whispering Woods: perimeter trees on # border tiles, low tree_oak bushes (0.30-0.42) and rock_boulder stones (0.25-0.42) on walkable tiles; Sinistral Peak/dungeon: rubble + ruin pillar_stone near walls; clearance on , = ~ E O/C/X/F P spawn objects npcs monsters' },
     { ticket: 'T0091', title: 'Elcid distant valley skyline ring: peak kit (peak_a/b/c, ≤600 tris each, peak/peak_light/rock slots) generated via peak.py Blender pipeline + JS embeds; peak props mount model: peak_a|peak_b|peak_c' },
     { ticket: 'T0100', title: 'Smooth Surfaces — Linear filtering for surface textures (LinearMipmapLinearFilter + mipmaps; toon gradient stays NearestFilter)' },
     { ticket: 'T0099', title: 'Polished Icons (partial): palette migration + stroke-width 3.5 + gradient defs on 52 SVGs; inner-stroke removal + 45° weapon angles pending manual art' },

@@ -3,6 +3,18 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
 
+## 2026-12-25 — Act: SOLO Nightrun start (whole queue, code + Dev 2 3D) + T0098 (v0.8.65-alpha.001 "Instance Props")
+
+- **Scope change:** flipped `docs/QUEUE.md` scope header PARALLEL → SOLO (Dev 1 owns all `[code]`/`[lore]` + `[3d-blender]` rows; everything ships on `main`; `dev2-media` has zero un-merged commits). Media queue fully drained — T066 Soundbox BGM and T0099 icon-art stay parked.
+- **T0098** ✅ — Instance environmental props in `src/render3d/sceneWorld.js` (`areaType !== "overworld"` block):
+  - Whispering Woods (`theme === "woods"`): low woodland bushes (hashed `tree_oak` meshes, meshScale ~0.30–0.42, sunk −0.15), small mossy stones (`rock_boulder`, ~0.25–0.45), and dense perimeter trees (tree_oak ~0.70–0.95) on `#` border tiles that touch the map edge.
+  - Sinistral Peak / dungeon (`theme === "dungeon"`): crumbled rubble (`rock_boulder` ~0.25–0.45) and weathered ruin/broken pillars (`pillar_stone`, varied meshScale/rotY) near edge/corner tiles.
+  - Clearance rule: no props on `,` `=` `~` `E` nodes (O/C/X/F), `P` pillars, spawn/chest/npc/monster tiles; a shared `onPerimeter(tx,ty)` helper serves the woods and dungeon branches.
+  - Version bump `v0.8.65-alpha.001` "Instance Props" (`src/version.js` codename corrected to "Instance Props").
+  - Verify: `node scripts/smoke-test.js` PASS (v0.8.65-alpha.001); existing instance asserts (E51 instance name/portal label checks) untouched.
+  - F5: verify in-game via F5 (instance views) — shot key `t98_instance_props` per ticket (apparatus retired).
+- Dev 1 status (`tools/progress/dev1-status.js`) moved T0098 to `shipped`, working → T0097.
+
 ## 2026-12-25 — Act: T0078 Quiet Bags (solo nightrun opening wave)
 
 - **T0078** ✅ — Bag & Shop slot grid polish (first wave of bags):

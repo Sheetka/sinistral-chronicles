@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 64,
+    patch: 65,
     stage: "alpha",
     build: "001",
-    codename: "Smooth Surfaces",
-    tag: "v0.8.64-alpha.001",
-    label: "v0.8.64-alpha.001 (Alpha)"
+    codename: "Instance Props",
+    tag: "v0.8.65-alpha.001",
+    label: "v0.8.65-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

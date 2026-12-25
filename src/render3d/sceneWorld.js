@@ -578,6 +578,96 @@
         });
       });
     }
+    // --- instance environmental props (T0098): Whispering Woods & Sinistral Peak
+    if (areaType !== "overworld") {
+      var instSize = propSize(), instK2 = propK();
+      var ipw = instSize.w / instK2 / tilePx, iph = instSize.h / instK2 / tilePx;
+      function instIsRestricted(tx, ty) {
+        var t = byCell[tx + "," + ty];
+        if (!t) return true;
+        // lanes, bridges, water, exit portals, gathering nodes, pillars, spawn, chests, npcs, monsters
+        var g = t.glyph;
+        if (g === "," || g === "=" || g === "~" || g === "E") return true;
+        if (g === "O" || g === "C" || g === "X" || g === "F" || g === "P") return true;
+        if (g === "S" || g === "spawn") return true;  // spawn tile guard
+        return false;
+      }
+      function instNeighborIsWater(tx, ty) {
+        // check 4-neighbour for water kind (avoid placing decor adjacent to water in ways that block)
+        var dx = [1, -1, 0, 0], dy = [0, 0, 1, -1];
+        for (var k = 0; k < 4; k++) {
+          var nx = tx + dx[k], ny = ty + dy[k];
+          if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
+          var nt = gridAt(map, areaType)(nx, ny);
+          if (nt === "~") return true;  // water neighbor
+        }
+        return false;
+      }
+      // Dense perimeter trees along `#` border tiles
+      function onPerimeter(tx, ty) {
+        return tx === 0 || tx === cols - 1 || ty === 0 || ty === rows - 1;
+      }
+      // Whispering Woods: theme === "woods"
+      if (theme === "woods") {
+        tiles.forEach(function (t) {
+          if (instIsRestricted(t.tx, t.ty)) return;
+          // Low woodland bushes/ferns: on most walkable tiles, small sunken tree_oak
+          if (hash(t.tx, t.ty, 37) < 0.65) {
+            props.push({
+              kind: "bush", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 38) - 0.5) * 0.2, z: t.z + (hash(t.tx, t.ty, 39) - 0.5) * 0.2,
+              y: t.height - 0.15, model: "tree_oak", meshScale: 0.30 + hash(t.tx, t.ty, 40) * 0.12,
+              rotY: hash(t.tx, t.ty, 41) * Math.PI * 2, color: "mossDark"
+            });
+          }
+          // Small mossy stones
+          if (hash(t.tx, t.ty, 42) < 0.55) {
+            props.push({
+              kind: "stone", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 43) - 0.5) * 0.4, z: t.z + (hash(t.tx, t.ty, 44) - 0.5) * 0.4,
+              y: t.height - 0.1, model: "rock_boulder", meshScale: 0.25 + hash(t.tx, t.ty, 45) * 0.20,
+              rotY: hash(t.tx, t.ty, 46) * Math.PI * 2, color: "stone"
+            });
+          }
+        });
+        // Dense perimeter trees along `#` border tiles
+        // Map perimeter = tiles on the edge (tx=0, tx=cols-1, ty=0, ty=rows-1) that are `#` kind
+        tiles.forEach(function (t) {
+          if (t.kind !== "#" || !onPerimeter(t.tx, t.ty) || instIsRestricted(t.tx, t.ty)) return;
+          // Perimeter tree on the map edge, slightly inward
+          props.push({
+            kind: "perimeter_tree", tx: t.tx, ty: t.ty,
+            x: t.x + (hash(t.tx, t.ty, 47) - 0.5) * 0.15, z: t.z + (hash(t.tx, t.ty, 48) - 0.5) * 0.15,
+            y: t.height, model: "tree_oak", meshScale: 0.70 + hash(t.tx, t.ty, 49) * 0.25,
+            rotY: hash(t.tx, t.ty, 50) * Math.PI * 2, color: "mossDark"
+          });
+        });
+      }
+      // Sinistral Peak / Dungeons: theme === "dungeon"
+      if (theme === "dungeon") {
+        tiles.forEach(function (t) {
+          if (instIsRestricted(t.tx, t.ty)) return;
+          // Crumbled dungeon rubble
+          if (hash(t.tx, t.ty, 51) < 0.60) {
+            props.push({
+              kind: "rubble", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 52) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 53) - 0.5) * 0.3,
+              y: t.height - 0.1, model: "rock_boulder", meshScale: 0.25 + hash(t.tx, t.ty, 54) * 0.25,
+              rotY: hash(t.tx, t.ty, 55) * Math.PI * 2, color: "stone"
+            });
+          }
+          // Weathered ruin / broken pillars near map edges/corners
+          if (hash(t.tx, t.ty, 56) < 0.35 && (onPerimeter(t.tx, t.ty) || hash(t.tx, t.ty, 57) > 0.8)) {
+            props.push({
+              kind: "pillar_ruin", tx: t.tx, ty: t.ty,
+              x: t.x, z: t.z, y: t.height,
+              model: "pillar_stone", meshScale: 0.60 + hash(t.tx, t.ty, 58) * 0.30,
+              rotY: hash(t.tx, t.ty, 59) * Math.PI * 2, color: "stoneDark"
+            });
+          }
+        });
+      }
+    }
     // --- buildings: every map (E74: the overworld's Watchtower beside the Phenomenon Gate;
     // Elcid's inn is an instance building) — a placeholder box + roof with the optional
     // per-building look keys `height` / `color` / `roof`; the defaults (1.5 u · stoneDark ·
