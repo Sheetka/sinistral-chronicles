@@ -984,6 +984,36 @@ assert.strictEqual(catalog.getName("flame_brand"), "Flame Brand", "getName shoul
 assert.strictEqual(catalog.get("nope"), null, "Unknown catalog ids should return null");
 assert.strictEqual(catalog.getName("nope"), "nope", "getName should fall back to the raw id");
 
+// 7k. Icon paths (T0079) — every starter consumable + gear entry carries an SVG icon path
+[
+  "healing_herb", "mana_tonic", "camp_ration", "viper_gall_antidote", "smelling_salts",
+  "brass_lamp_oil", "silver_tipped_cartridge", "crystal_powder_charge",
+  "smoked_trout", "salted_ration", "bitter_draught", "ether_tincture"
+].forEach(function (iid) {
+  var itemDef = RPG.Data.ITEMS[iid];
+  assert.ok(itemDef, iid + " starter consumable missing from RPG.Data.ITEMS");
+  assert.ok(itemDef.icon, iid + " item missing icon");
+});
+Object.keys(RPG.Data.GEAR).forEach(function (gid) {
+  var gearDef = RPG.Data.GEAR[gid];
+  assert.ok(gearDef.icon, gid + " gear missing icon");
+});
+
+// 7k-b. Dev Tools Fill Test Bag (T0079) — button markup + click wiring in battleUI.js
+(function () {
+  var battleSrc = fs.readFileSync(path.join(rootDir, "src/ui/battleUI.js"), "utf8");
+  assert.ok(battleSrc.indexOf("fillTestBag = function") !== -1,
+    "battleUI.js must define fillTestBag()");
+  assert.ok(battleSrc.indexOf('id="dev-fill-test-bag"') !== -1,
+    "Dev Tools must render the Fill Test Bag button");
+  assert.ok(battleSrc.indexOf('getElementById("dev-fill-test-bag")') !== -1 &&
+    battleSrc.indexOf("self.fillTestBag()") !== -1,
+    "the Fill Test Bag button click must call self.fillTestBag()");
+  assert.ok(battleSrc.indexOf("party.addBagItem(state, id, 1);") !== -1 &&
+    battleSrc.indexOf("party.addGearToInventory(state, id);") !== -1,
+    "fillTestBag() must stock bag items + gear via the party APIs");
+})();
+
 // 7j. Gear layers (E11) — equipped gear rides on the palette + draws per slot
 var GL = RPG.Render.GearLayers;
 assert.ok(GL && typeof GL.drawBattle === "function" && typeof GL.drawWorld === "function", "GearLayers module should expose drawBattle/drawWorld");

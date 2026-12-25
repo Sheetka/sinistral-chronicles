@@ -62,6 +62,7 @@ Queue tickets (top 25, locked order):
   54. T18 [dev1] || - Noumena vs. phenomena epistemic lexicon (Iconoclast, Aporia, Doxa, Velum, Skepsis). Reference seed for...
 
 Recently shipped builds (last 10):
+  0.8.62-alpha.001 (2026-12-25): T0079 follow-up: index.html version bump + progress regenerated (v0.8.
   0.8.60-alpha.001 (2026-12-25): SESSION_STATE: T102 Stone Spires entry (cb6c192, v0.8.60-alpha.001)
   0.8.59-alpha.001 (2026-12-25): T102 Mountain Massif Rebuild: per-tile peak silhouettes, height hash, 
   0.8.58-alpha.001 (2026-12-25): v0.8.58-alpha.001 South Road & South Bridge Narrowing (T096)
@@ -71,7 +72,6 @@ Recently shipped builds (last 10):
   0.8.54-alpha.001 (2026-12-24): E78 rollback flat mountain scatter; bump v0.8.54-alpha.001 Stepped Rid
   0.8.53-alpha.001 (2026-12-24): v0.8.53-alpha.001 Ground Surface Color: colorMode multiply reaches gro
   0.8.51-alpha.001 (2026-12-24): T073: gen-f5-status repair + bump-version hook + F5 backfill (T069-T07
-  0.8.50-alpha.001 (2026-12-24): T55-B: nameplate declutter (v0.8.50-alpha.001 Quiet Plates) - full pla
 
 Tooling-only shipped:
   T0078: T0078 close-out: mark shipped in dev1-status + SESSION_STATE commit hash (2026-12-25)
