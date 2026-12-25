@@ -58,7 +58,7 @@
     var o = opts || {};
     var cols = desc.cols, rows = desc.rows;
     var cells = cellsOf(desc);
-    var landTiles = (desc.tiles || []).filter(function (t) { return t.kind !== "water"; });
+    var landTiles = (desc.tiles || []).filter(function (t) { return t.kind !== "water" && t.kind !== "mountain"; });
 
     var posArr = [], colArr = [], norArr = [], uvArr = [], idxArr = [];
     var vertIndex = 0;

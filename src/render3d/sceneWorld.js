@@ -173,11 +173,36 @@
     if (k === "highland") return STEP.HIGHLAND;
     if (k === "canopy") return STEP.RIDGE;
     if (k === "mountain") {
-      return 0.55 + hash(tx, ty, 41) * 0.30;
+      // T0103: mountains sit under the water apron — the massif comes from Peak Kit meshes
+      return STEP.WATER - 0.10;
     }
     if (k === "wall") return STEP.WALL;
     if (k === "dungeonWall") return STEP.DUNGEON_WALL;
     return STEP.PLAIN;
+  }
+
+  // T0103 — how many land rings separate a tile from the sea: 1 = touches water,
+  // 2 = one ring inland, 3 = deeper inland. Small bounded BFS, pure + deterministic.
+  function seaStepOf(map, areaType, theme, tx, ty) {
+    var g = gridAt(map, areaType);
+    function wet(x, y) { return kindOf(g(x, y), areaType, theme) === "water"; }
+    var frontier = [[tx, ty]];
+    var seen = {};
+    seen[tx + "," + ty] = true;
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (var d = 1; d <= 2; d++) {
+      var next = [];
+      for (var i = 0; i < frontier.length; i++) {
+        for (var k = 0; k < 4; k++) {
+          var nx = frontier[i][0] + dirs[k][0], ny = frontier[i][1] + dirs[k][1];
+          if (wet(nx, ny)) return d;
+          var key = nx + "," + ny;
+          if (!seen[key]) { seen[key] = true; next.push([nx, ny]); }
+        }
+      }
+      frontier = next;
+    }
+    return 3;
   }
 
   // the colour key of one tile (water picks its depth by its neighbours, and
@@ -470,36 +495,38 @@
           for (var ni = 0; ni < nbs.length; ni++) {
             if (kindOf(gAt(t.tx + nbs[ni][0], t.ty + nbs[ni][1]), areaType, map.theme) === "mountain") mN++;
           }
-          var thick = mN >= 2;
           var pCols = ["mountain", "stoneDark", "highland"];
           var pCol = pCols[Math.floor(hash(t.tx, t.ty, 86) * pCols.length) % pCols.length];
-          var pH = thick ? (1.25 + hash(t.tx, t.ty, 84) * 1.00) : (0.45 + hash(t.tx, t.ty, 84) * 0.45);
+          var sea = seaStepOf(map, areaType, theme, t.tx, t.ty);
+          var thick = mN >= 2 && sea >= 3;
+          var pH, flanksN, pSize;
+          if (sea <= 1) {
+            pH = 0.8 + hash(t.tx, t.ty, 84) * 0.5;
+            flanksN = 0;
+            pSize = 0.35 + hash(t.tx, t.ty, 83) * 0.18;
+          } else if (sea === 2) {
+            pH = 1.2 + hash(t.tx, t.ty, 84) * 0.6;
+            flanksN = hash(t.tx, t.ty, 87) > 0.55 ? 1 : 0;
+            pSize = 0.55 + hash(t.tx, t.ty, 83) * 0.25;
+          } else {
+            pH = thick ? (1.8 + hash(t.tx, t.ty, 84) * 1.2) : (1.0 + hash(t.tx, t.ty, 84) * 0.6);
+            flanksN = thick ? 2 : (hash(t.tx, t.ty, 87) > 0.55 ? 1 : 0);
+            pSize = thick ? (0.78 + hash(t.tx, t.ty, 83) * 0.30) : (0.55 + hash(t.tx, t.ty, 83) * 0.25);
+          }
           props.push({
             kind: "peak", tx: t.tx, ty: t.ty,
             x: t.x + (hash(t.tx, t.ty, 81) - 0.5) * 0.16, z: t.z + (hash(t.tx, t.ty, 82) - 0.5) * 0.16,
-            y: t.height,
-            size: thick ? (0.78 + hash(t.tx, t.ty, 83) * 0.30) : (0.55 + hash(t.tx, t.ty, 83) * 0.25),
+            y: STEP.WATER,
+            size: pSize,
             height: pH,
-            flanks: thick ? 2 : (hash(t.tx, t.ty, 87) > 0.55 ? 1 : 0),
-            tip: pH > 1.75,
+            flanks: flanksN,
+            tip: false,
             color: pCol,
             // T0091: mount the Peak Kit meshes on distant valley ridge peaks —
             // one of peak_a / peak_b / peak_c per tile, deterministic.
             model: ["peak_a", "peak_b", "peak_c"][Math.floor(hash(t.tx, t.ty, 89) * 3)],
             rotY: hash(t.tx, t.ty, 85) * Math.PI * 2
           });
-// T070: sparse scatter of rock_boulder on mountain tiles
-          if (hash(t.tx, t.ty, 41) > 0.84) {
-            props.push({
-              kind: "boulder", tx: t.tx, ty: t.ty,
-            x: t.x + (hash(t.tx, t.ty, 42) - 0.5) * 0.5, z: t.z + (hash(t.tx, t.ty, 43) - 0.5) * 0.5,
-            y: t.height, size: 0.42 + hash(t.tx, t.ty, 44) * 0.22,
-            height: 0.30 + hash(t.tx, t.ty, 45) * 0.18, color: "stone",
-            model: "rock_boulder",
-            meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
-            rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
-            });
-          }
                 } else if (t.kind === "bridge" && o.bridges) {
           // E69 (D226): the bridge span mesh — rails run along the walking axis:
           // water to the east / west means walking north / south (rotY 0), water

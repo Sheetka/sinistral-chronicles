@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-25
-Current build: v0.8.68-alpha.001 - Peak
+Current build: v0.8.69-alpha.001 - Rock from the Sea
 
 Locked Nightrun Order (top 30):
   1. T0098
@@ -70,6 +70,7 @@ Queue tickets (top 25, locked order):
   48. T05 [dev1] X - E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.
 
 Recently shipped builds (last 10):
+  0.8.68-alpha.001 (2026-12-25): T0102: peak kit mount fallback fix - mountPeakDressing + peak height s
   0.8.67-alpha.001 (2026-12-25): T095-npc-nameplate-hover-reveal (v0.8.67-alpha.001)
   0.8.66-alpha.001 (2026-12-25): T0097: overworld environmental props (edge trees, plain bushes/stones,
   0.8.65-alpha.001 (2026-12-25): T0098: instance environmental props (woods bushes/stones/perimeter tre
@@ -79,7 +80,6 @@ Recently shipped builds (last 10):
   0.8.59-alpha.001 (2026-12-25): T102 Mountain Massif Rebuild: per-tile peak silhouettes, height hash, 
   0.8.58-alpha.001 (2026-12-25): v0.8.58-alpha.001 South Road & South Bridge Narrowing (T096)
   0.8.57-alpha.001 (2026-12-25): v0.8.57-alpha.001 South Road Narrowing
-  0.8.56-alpha.001 (2026-12-25): T074 complete v0.8.56-alpha.001\n- Wire unique weapon models for all 6
 
 Tooling-only shipped:
   T095-npc-nameplaque-hover-reveal: T095-npc-nameplaque-hover-reveal (2026-12-25)

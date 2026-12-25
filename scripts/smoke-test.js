@@ -7179,12 +7179,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(height6.highland, 0.30, "D161: the highland pass steps up 0.30 u");
     var mountains6 = desc6.tiles.filter(function (t) { return t.kind === "mountain"; });
     var mHeights6 = mountains6.map(function (t) { return t.height; });
-    assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return h >= 0.55 && h <= 0.85; }),
-      "T102: the mountain plinth steps 0.55-0.85 u with deterministic per-tile hash variation, got " + JSON.stringify(mHeights6.slice(0, 6)));
-    assert.ok(mHeights6.some(function (h) { return h !== mHeights6[0]; }),
-      "T102: mountain heights must vary from tile to tile");
+    assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return Math.abs(h - (SW6.STEP.WATER - 0.10)) < 1e-9; }),
+      "T0103: the mountain plinth is a flat shelf sunk below the sea apron (STEP.WATER - 0.10), got " + JSON.stringify(mHeights6.slice(0, 6)));
     var peaks6 = desc6.props.filter(function (p) { return p.kind === "peak"; });
     assert.strictEqual(peaks6.length, mountains6.length, "T102b: every mountain tile spawns a peak prop");
+    assert.ok(peaks6.every(function (p) { return p.y === SW6.STEP.WATER; }),
+      "T0103: every peak base sits at sea level (STEP.WATER), got " + JSON.stringify(peaks6.slice(0, 3).map(function (p) { return p.y; })));
+    assert.ok(peaks6.some(function (p) { return p.height !== peaks6[0].height; }),
+      "T0103: peak heights must vary from tile to tile");
     assert.ok(peaks6.some(function (p) { return p.flanks === 2; }), "T102b: interior mountain peaks carry flank shoulders");
     assert.strictEqual(height6.meadow, 0, "the plains stay on the floor");
     var flat6 = SW6.build(map6, { steps: false });
