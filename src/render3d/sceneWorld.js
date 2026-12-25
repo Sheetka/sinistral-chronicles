@@ -739,7 +739,7 @@
         building.rotY = typeof b.rotY === "number" ? b.rotY : 0;
         building.tintVariant = b.tintVariant;
       }
-      var doorX = worldX((b.doorTx === undefined ? b.tx : b.doorTx) + 0.5, cols);
+      var doorX = worldX((b.doorTx === undefined ? b.tx + (b.w || 1) * 0.5 : b.doorTx) + (b.doorTx === undefined ? 0 : 0.5), cols);
       var doorZ = worldZ((b.doorTy === undefined ? (b.ty | 0) + bh : b.doorTy) + 0.5, rows);
       [-28, 28].forEach(function (dx) {
         lights.push({ x: doorX + dx / tilePx, z: doorZ, y: STEP.PLAIN, radius: 110 / tilePx,

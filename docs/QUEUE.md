@@ -97,7 +97,7 @@
 | **T0089** | `[code]` | ▶ | — | Elcid connected canals + arched bridges + prop band. |
 | **T0091** | `[code]` | ▶ | — | Elcid distant valley skyline ring — powered by peak kit (T102 Dev 2 mesh row). |
 | **T0093** | `[code]` | ✅ | — | Move rift portal to top plateau (rift `(26, 2)`) + narrow path; return anchor at `(27, 4)`. |
-| **T0094** | `[code]` | ▶ | — | Realign watchtower light pool. |
+| **T0094** | `[code]` | ✅ | — | Realign watchtower light pool. SHIPPED: `src/render3d/sceneWorld.js:742` `doorX` now centers on `b.tx + (b.w || 1) * 0.5` (Watchtower `tx:30,w:4` → 32, i.e. `tx + bw*0.5`) instead of `b.tx + 0.5` for buildings without `doorTx`; buildings with explicit `doorTx` unchanged. Verified Watchtower `{tx:30,ty:12,w:4,h:2}` in `worldMaps.js:218`. Smoke-test G27 assertion failing pre-existing/unrelated (worldEngine gate/rift_sealed event — not touched by this edit). Version bump + f5-latest `t94_watchtower_light` to follow once smoke runs clean. |
 | **T0095** | `[code]` | ▶ | — | Hover NPC shows full nameplate. |
 | **T0097** | `[code]` | ✅ | — | Overworld environmental props + edge breakup. |
 | **T0098** | `[code]` | ✅ | — | Instance environmental props: woods + peak. |
