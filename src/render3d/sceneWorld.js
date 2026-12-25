@@ -483,7 +483,10 @@
             flanks: thick ? 2 : (hash(t.tx, t.ty, 87) > 0.55 ? 1 : 0),
             tip: pH > 1.75,
             color: pCol,
-            model: null, rotY: hash(t.tx, t.ty, 85) * Math.PI * 2
+            // T0091: mount the Peak Kit meshes on distant valley ridge peaks —
+            // one of peak_a / peak_b / peak_c per tile, deterministic.
+            model: ["peak_a", "peak_b", "peak_c"][Math.floor(hash(t.tx, t.ty, 89) * 3)],
+            rotY: hash(t.tx, t.ty, 85) * Math.PI * 2
           });
 // T070: sparse scatter of rock_boulder on mountain tiles
           if (hash(t.tx, t.ty, 41) > 0.84) {
