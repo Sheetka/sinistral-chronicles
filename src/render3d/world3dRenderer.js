@@ -376,6 +376,7 @@
     this._gen = 0;
     this._actorGroup = null;
     this._actors = {};
+    this._hoverPoint = null; // T095: {x, y} logical canvas px from mousemove, cleared on mouseleave
     this._camPreset = null;
     this._3dLive = false;
     this._lastT = 0;
@@ -788,6 +789,37 @@
     if (hit.tx < 0 || hit.tx >= m.cols || hit.ty < 0 || hit.ty >= m.rows) return null;
     return { tx: hit.tx, ty: hit.ty };
   };
+  // T095: the world-canvas hover point — set from main.js mousemove (logical
+  // canvas px), cleared on mouseleave. _drawActorTags reads it so a distant
+  // NPC reveals its full plaque when the pointer rests on its tile or within
+  // HOVER_RADIUS px of its projected head/badge.
+  World3DRenderer.prototype.setHoverPoint = function (x, y) {
+    this._hoverPoint = (typeof x === "number" && typeof y === "number") ? { x: x, y: y } : null;
+  };
+
+  World3DRenderer.prototype.clearHoverPoint = function () {
+    this._hoverPoint = null;
+  };
+
+  // T095: is the hover pointer resting on this NPC? Two forgiving tests:
+  //   1) the pointer's ground tile is the NPC's tile (the tile hit through
+  //      the live 3D lens, same as tap-to-walk), or
+  //   2) the pointer is within HOVER_RADIUS logical px of the NPC's projected
+  //      head/badge point (the same spot the brass dot is pinned to).
+  World3DRenderer.prototype._hoverNpcHit = function (npc, nwx, nwy, ts) {
+    var h = this._hoverPoint;
+    if (!h) return false;
+    var hit = this._groundHit3D(h.x, h.y);
+    if (hit && hit.tx === npc.tx && hit.ty === npc.ty) return true;
+    var base = this.camera.project(nwx, nwy, 0);
+    var sc = base.scale || 1;
+    var drawH = (SIZE.npc || 1) * ts * sc;
+    var hy = base.y - drawH - 13 * sc;      // where the badge dot is pinned
+    var dx = h.x - base.x, dy = h.y - hy;
+    return dx * dx + dy * dy <= 24 * 24;    // HOVER_RADIUS: ~24 px around head/badge
+  };
+
+
 
 
   // =========================================================================
@@ -1361,8 +1393,10 @@
   };
 
   // T55-B: nameplate declutter — every NPC keeps an always-on badge; the full
-  // name renders only for the nearest 1-2 NPCs (within 2 tiles of the leader)
-  // so clustered plates stop stacking over the village/overworld.
+  // name renders only for the nearest 1-2 NPCs (within 2 tiles of the leader).
+  // T095: hovering an NPC's tile or its projected head/badge (~24 px radius)
+  // always reveals the full plaque, even when farther than 2 tiles from the
+  // leader; non-hovered distant NPCs keep the small brass dot.
   World3DRenderer.prototype._drawActorTags = function (ctx, world, ts) {
     if (!this._desc || !this._map) return;
     var npcs = world.npcs || [];
@@ -1376,11 +1410,12 @@
       var nwx = (npc.tx + 0.5) * ts;
       var nwy = (npc.ty + 0.5) * ts;
       var dist = Math.abs(ltx - (npc.tx + 0.5)) + Math.abs(lty - (npc.ty + 0.5));
-      if (dist <= 2) {
-        // nearest / adjacent: the full plaque
+      var hovered = this._hoverNpcHit(npc, nwx, nwy, ts);
+      if (hovered || dist <= 2) {
+        // nearest / adjacent, or hovered (T095): the full plaque
         this._drawActorTag(ctx, npc.name, nwx, nwy, SIZE.npc, false);
       } else {
-        // far: the always-on badge only — a small brass dot pinned over the head
+        // far and not hovered: the always-on badge only — a small brass dot pinned over the head
         var base = this.camera.project(nwx, nwy, 0);
         var sc = base.scale || 1;
         var drawH = SIZE.npc * ts * sc;

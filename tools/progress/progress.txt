@@ -82,10 +82,10 @@ Recently shipped builds (last 10):
   0.8.56-alpha.001 (2026-12-25): T074 complete v0.8.56-alpha.001\n- Wire unique weapon models for all 6
 
 Tooling-only shipped:
+  T0094-watchtower-door-light-pool-centered-on-building-footprint: T0094-watchtower-door-light-pool-centered-on-building-footprint (2026-12-25)
   T0091: T0091 close-out: mark shipped in dev1-status + progress regenerated (2026-12-25)
   T0091: T0091 Peak Kit: peak.py + peak_a/b/c GLB/JS + sceneWorld skyline ring peak model mounts (2026-12-25)
   T0079: T0079: add smoke asserts for starter item/gear icons + Fill Test Bag wiring (2026-12-25)
   T0078: T0078 close-out: mark shipped in dev1-status + SESSION_STATE commit hash (2026-12-25)
-  T0078: T0078 Quiet Bags: framed bag/shop slots, short labels, data-tip tooltips (2026-12-25)
 
 Counts: 21 open / 25 total (4 blocked)

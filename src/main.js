@@ -772,6 +772,10 @@
 
       if (self.mode === "world") {
         canvas.style.cursor = "pointer";
+        // T095: track the hover point so distant NPC plaques reveal on hover
+        if (self.worldRenderer && typeof self.worldRenderer.setHoverPoint === "function") {
+          self.worldRenderer.setHoverPoint(cx, cy);
+        }
       } else {
         var unitId = self.battleRenderer.getUnitAtPoint(cx, cy);
         canvas.style.cursor = unitId ? "pointer" : "default";
@@ -780,6 +784,10 @@
 
     canvas.addEventListener("mouseleave", function () {
       self.battleRenderer.setPointerNormalized(0, 0);
+      // T095: clear the world hover point so plaques hide when the pointer leaves
+      if (self.worldRenderer && typeof self.worldRenderer.clearHoverPoint === "function") {
+        self.worldRenderer.clearHoverPoint();
+      }
     });
   };
 

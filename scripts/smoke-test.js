@@ -10016,11 +10016,26 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // stop stacking over the village / overworld.
     assert.ok(tags30.indexOf("world.getLeader") !== -1 &&
       tags30.indexOf("var dist = Math.abs(ltx - (npc.tx + 0.5)) + Math.abs(lty - (npc.ty + 0.5));") !== -1 &&
-      tags30.indexOf("if (dist <= 2) {") !== -1,
-      "T55-B: nameplate declutter gates the full plaque on the 2-tile leader distance");
+      tags30.indexOf("if (hovered || dist <= 2) {") !== -1,
+      "T55-B/T095: nameplate declutter gates the full plaque on the 2-tile leader distance or hovers");
     assert.ok(tags30.indexOf("rgba(163, 131, 74, 0.9)") !== -1 &&
       tags30.indexOf("ctx.arc(base.x, by - 3, Math.max(2, 2.5 * sc), 0, Math.PI * 2);") !== -1,
       "T55-B: far NPCs keep the always-on brass badge dot");
+    assert.ok(tags30.indexOf("rgba(163, 131, 74, 0.9)") !== -1 &&
+      tags30.indexOf("ctx.arc(base.x, by - 3, Math.max(2, 2.5 * sc), 0, Math.PI * 2);") !== -1,
+      "T55-B: far NPCs keep the always-on brass badge dot");
+
+    // T095: the full plaque also renders for a hovered (not near-leader) NPC;
+    // the world3dRenderer has hover plumbing (_hoverNpcHit / setHoverPoint / clearHoverPoint)
+    // and main.js routes mousemove / mouseleave through those methods.
+    var w3rSrc99 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3rSrc99.indexOf("_hoverNpcHit") !== -1 && w3rSrc99.indexOf("setHoverPoint") !== -1 && w3rSrc99.indexOf("clearHoverPoint") !== -1,
+      "T095: world3dRenderer has the hover plumbing (_hoverNpcHit / setHoverPoint / clearHoverPoint)");
+    var mainSrc99 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(mainSrc99.indexOf("self.worldRenderer.setHoverPoint") !== -1 && mainSrc99.indexOf("self.worldRenderer.clearHoverPoint") !== -1,
+      "T095: main.js routes hover tracking through worldRenderer.setHoverPoint / clearHoverPoint");
+
+    // the maths: the actor lands exactly on sceneWorld's tile centre
 
     // the maths: the actor lands exactly on sceneWorld's tile centre
     var ts30 = 32, cols30 = 72, rows30 = 56;
