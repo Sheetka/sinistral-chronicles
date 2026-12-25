@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-25',
   mode: 'solo',
-    working: { ticket: 'T0079', title: 'Starter Items + Weapons Icon Paths + Fill Test Bag Button', note: 'Ready in the Dev 1 lane (Ticket 0079 in docs/QUEUE.md); add icon: assets/icons/<id>.svg to 12 starter items + starter weapons; missing-icon fallback to label/colour tile; F2 Dev Tools "Fill Test Bag" button.', since: '2026-12-25' },
-  next: [ 'T0079', 'T0099', 'Peak Kit', 'T0091', 'T0098', 'T0097', 'T0100' ],
-  titles: { 'T0079': 'Starter Items + Weapons Icon Paths + Fill Test Bag Button' },
+  next: [ 'T0099', 'Peak Kit', 'T0091', 'T0098', 'T0097', 'T0100' ],
+  titles: { 'T0099': 'Unknown' },
+  working: { ticket: 'T0099', title: 'Next ticket pending', note: 'Awaiting next queue row', since: '2026-12-25' },
   shipped: [
+    { ticket: 'T0079', title: 'Starter Items + Weapons Icon Paths + Fill Test Bag Button' },
     { ticket: 'T0078', title: 'Quiet Bags: framed bag/shop slots, short labels, data-tip tooltips' },
     { ticket: 'T102b', title: 'Stone Spires: neighbour-aware faceted peak massifs' },
     { ticket: 'T102', title: 'Mountain Massif Rebuild: per-tile peak silhouettes, height hash' },

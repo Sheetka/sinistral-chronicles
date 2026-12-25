@@ -87,7 +87,7 @@
 | **T0014** | `[code]` | ❌ superseded | — | Absorbed into T070/T0097/T0084: fog-behind-Peak + contact AO folded into the mountain build; obsolete reference. |
 | **T0075** | `[code]` | ▶ | — | Wire NPC silhouette meshes into `world3dRenderer._spawnNpc` with per-role palette. |
 | **T0078** | `[code]` | ▶ | — | Polish bag slot boxes & item readability (stack badge inside slot, crisp icon boxes). |
-| **T0079** | `[code]` | ▶ | — | Starter items: weapons, icon paths, test bag contents. |
+| **T0079** | `[code]` | ✅ | — | Starter items: weapons, icon paths, test bag contents. SHIPPED (`v0.8.62-alpha.001` "Starter Bag"): icon paths on 12 consumables + 17 gear entries (icons exist in `assets/icons/`), Dev Tools Fill Test Bag button (`battleUI.fillTestBag()`), smoke asserts added; missing-icon fallback to label/colour tile. |
 | **T0080** | `[code]` | ✅ | — | Melvor-style SVG item & gear icons — shipped via `f72b90a` (`T080`); `dev2-media` `cf42670` byte-identical, merged into main `e93f710`. |
 | **T0081** | `[code]` | ▶ | — | Three-tier cloth / leather / plate armor sets (`arm_*` JSON entries). |
 | **T0083** | `[code]` | ⛔ | Ticket 0081 | Armor grafting mechanic — blocked until T0081 armor sets ship. |
@@ -110,7 +110,7 @@
 | **T0090** | `[3d-blender]` | ▶ | — | Riverboat + arched canal bridge + `prop_*` props. |
 | **T0085** | `[3d-blender]` | ⛔ | Ticket 076 | Battle stance `battle_idle` clip — blocked until T076 rigs land. |
 | **T0078** | `[code]` | ✅ | — | Polish Bag & Shop Slot Boxes, Labels, and Tooltips — `.slot` framed dark-fantasy box (`--surface-2` bg, `--border`, radius 6, gold `#d6b25e` hover/selected), inline height override removed, `.slot-qty` appended to `slotEl`, readable 2–3 char abbreviations + `data-tip` tooltips on every slot. SHIPPED (v0.8.61-alpha.001 "Quiet Bags"); smoke PASS; F5 shot apparatus retired — verify in-game via F5 (Bag `B` / shop). |
-| **T0079** | `[code]` | ▶ | — | Starter items + weapons icon paths + F2 "Fill Test Bag" button. |
+| **T0079** | `[code]` | ✅ | — | Starter items + weapons icon paths + F2 "Fill Test Bag" button. SHIPPED (`v0.8.62-alpha.001`): 12 consumables + 17 gear entries carry `icon: "assets/icons/<id>.svg"`; Dev Tools **Fill Test Bag** (`battleUI.fillTestBag()`) stocks the bag with 12 consumables ×1 + 9 weapons into inventory; smoke asserts PASS; missing-icon fallback intact. |
 | **T0099** | `[code]` | ▶ | — | Upgrade SVG icons gradients + angles (muted gothic palette, 45° weapon angles). |
 
 

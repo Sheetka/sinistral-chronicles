@@ -641,6 +641,31 @@
     this.renderAll();
   };
 
+  // T0079 — Dev Tools "Fill Test Bag": stocks the global bag with one of each of the
+  // 12 consumables (items.js) and drops the 9 weapons (gear.js) into the inventory,
+  // so the bag / shop slot grids can be icon-checked in one press. F2 opens this panel.
+  BattleUI.prototype.fillTestBag = function () {
+    var party = RPG.Engine.Party;
+    var state = this.app.partyState;
+    if (!party || !state) return null;
+    var itemIds = [
+      "healing_herb", "mana_tonic", "camp_ration",
+      "viper_gall_antidote", "smelling_salts", "brass_lamp_oil",
+      "silver_tipped_cartridge", "crystal_powder_charge",
+      "smoked_trout", "salted_ration", "bitter_draught", "ether_tincture"
+    ];
+    var weaponIds = [
+      "flame_brand", "glacier_blade", "viper_dagger", "storm_staff", "hunters_bow",
+      "sunlit_spear", "alchemist_flask", "valkyrie_halberd", "eclipse_katana"
+    ];
+    itemIds.forEach(function (id) { party.addBagItem(state, id, 1); });
+    weaponIds.forEach(function (id) { party.addGearToInventory(state, id); });
+    this.app.world._addLog("[Dev] Test bag filled — 12 consumables + 9 weapons.", "status");
+    this.renderAll();
+    this._renderDevModal();
+    return { items: itemIds.length, weapons: weaponIds.length };
+  };
+
   BattleUI.prototype.renderAll = function () {
     var isBattle = this.app.mode === "battle";
     this.els.appShell.classList.toggle("mode-battle", isBattle);
@@ -2279,6 +2304,7 @@
         '<div class="section-label">Utilities</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-heal">Full Heal Party</button>' +
+          '<button class="secondary-btn" id="dev-fill-test-bag">Fill Test Bag</button>' +
           '<button class="secondary-btn" id="dev-respawn">Respawn Instance Monsters</button>' +
           (this.app.mode === "battle" ? '<button class="secondary-btn" id="dev-restart-fight">Restart Current Battle</button>' : "") +
         "</div>" +
@@ -2395,6 +2421,13 @@
       self.renderAll();
       self._renderDevModal();
     });
+
+    var fillBagBtn = document.getElementById("dev-fill-test-bag");
+    if (fillBagBtn) {
+      fillBagBtn.addEventListener("click", function () {
+        self.fillTestBag();
+      });
+    }
 
     document.getElementById("dev-respawn").addEventListener("click", function () {
       self.app.world.respawnInstanceMonsters();
