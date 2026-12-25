@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 54,
+    patch: 55,
     stage: "alpha",
     build: "001",
-    codename: "Stepped Ridge",
-    tag: "v0.8.54-alpha.001",
-    label: "v0.8.54-alpha.001 (Alpha)"
+    codename: "Ink & Iron",
+    tag: "v0.8.55-alpha.001",
+    label: "v0.8.55-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
