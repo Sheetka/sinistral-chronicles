@@ -79,6 +79,10 @@ window.F5_LATEST = {
     t74_weapons: { src: 'f5shots/t74_weapons.png', w: 1280, h: 860 },
   },
   builds: [
+    { tag: 'dev tools', code: 'T68', name: 'Master BGM loop-wrap & mastering CLI', items: [
+      ['t68_loops', 'World', 'BGM loop-wrap and mastering tool', null, 'A command-line tool trims silence, wraps the tail into the head for seamless looping, scoops muddy mids, normalizes loudness, and encodes Ogg Vorbis music files.'],
+      ['t68_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; SAVE_SCHEMA stays 4.']
+    ] },
     { tag: 'v0.8.56-alpha.001', code: 'T074', name: 'Wire Unique Weapon Models for All 6 Party Heroes & Shrink Spear (wp_spear)', items: [
       ['t74_weapons', 'World', 'Unique weapon models per hero', 't74_weapons', 'Each hero now carries only their own weapon — the mage a staff, the archer a bow, the heavy blade a greatsword, the dagger hero twin daggers, the spear knight a spear, the sword hero a sword and shield.'],
       ['t74_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; smoke-test PASS.']

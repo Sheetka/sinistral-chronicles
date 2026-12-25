@@ -1,8 +1,8 @@
 window.F5_STATUS = {
   "generatedAt": "2026-12-25",
   "newestBuild": {
-    "tag": "v0.8.56-alpha.001",
-    "name": "Wire Unique Weapon Models for All 6 Party Heroes & Shrink Spear (wp_spear)"
+    "tag": "dev tools",
+    "name": "Master BGM loop-wrap & mastering CLI"
   },
   "nightrunOrder": [
     "T073",
