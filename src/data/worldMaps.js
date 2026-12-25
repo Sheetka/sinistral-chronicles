@@ -106,6 +106,13 @@
 
   var overworld = buildOverworld();
 
+  // T0093 — narrow north road from 4-wide to 2-wide (cols 27-28); cols 26 + 29 revert to plain grass
+  for (var r93 = 4; r93 <= 9; r93++) {
+    if (overworld.grid[r93]) {
+      overworld.grid[r93] = overworld.grid[r93].substring(0, 26) + '.' + overworld.grid[r93].substring(27, 29) + '.' + overworld.grid[r93].substring(30);
+    }
+  }
+
   RPG.Data.OVERWORLD_MAP = {
     id: "overworld_main",
     // E51 (D249) — display names only: The Vestibule (id/region ids unchanged); the world is Malkuth.
@@ -191,7 +198,7 @@
       },
       {
         tx: 26,
-        ty: 12,
+        ty: 2,
         w: 4,
         h: 2,
         kind: "rift",

@@ -70,6 +70,7 @@ Queue tickets (top 25, locked order):
   48. T05 [dev1] X - E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.
 
 Recently shipped builds (last 10):
+  0.8.66-alpha.001 (2026-12-25): T0097: overworld environmental props (edge trees, plain bushes/stones,
   0.8.65-alpha.001 (2026-12-25): T0098: instance environmental props (woods bushes/stones/perimeter tre
   0.8.64-alpha.001 (2026-12-25): T099 icon palette migration (partial, held) + T100 Smooth Surfaces (v0
   0.8.62-alpha.001 (2026-12-25): T0079 follow-up: index.html version bump + progress regenerated (v0.8.
@@ -79,7 +80,6 @@ Recently shipped builds (last 10):
   0.8.57-alpha.001 (2026-12-25): v0.8.57-alpha.001 South Road Narrowing
   0.8.56-alpha.001 (2026-12-25): T074 complete v0.8.56-alpha.001\n- Wire unique weapon models for all 6
   0.8.55-alpha.001 (2026-12-25): v0.8.55-alpha.001 Ink and Iron: version bump + regenerated F5 status
-  0.8.54-alpha.001 (2026-12-24): E78 rollback flat mountain scatter; bump v0.8.54-alpha.001 Stepped Rid
 
 Tooling-only shipped:
   T0091: T0091 close-out: mark shipped in dev1-status + progress regenerated (2026-12-25)

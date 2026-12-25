@@ -96,7 +96,7 @@
 | **T0087** | `[code]` | ▶ | — | Move battle turn bar to top right. |
 | **T0089** | `[code]` | ▶ | — | Elcid connected canals + arched bridges + prop band. |
 | **T0091** | `[code]` | ▶ | — | Elcid distant valley skyline ring — powered by peak kit (T102 Dev 2 mesh row). |
-| **T0093** | `[code]` | ▶ | — | Move rift portal to top plateau (rift `(26, 2)`) + narrow path; return anchor at `(27, 4)`. |
+| **T0093** | `[code]` | ✅ | — | Move rift portal to top plateau (rift `(26, 2)`) + narrow path; return anchor at `(27, 4)`. |
 | **T0094** | `[code]` | ▶ | — | Realign watchtower light pool. |
 | **T0095** | `[code]` | ▶ | — | Hover NPC shows full nameplate. |
 | **T0097** | `[code]` | ✅ | — | Overworld environmental props + edge breakup. |
