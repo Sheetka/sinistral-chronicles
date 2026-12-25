@@ -32,26 +32,30 @@ window.F5_STATUS = {
     "lane": "code/UI/lore",
     "branch": "main",
     "mode": "parallel",
-    "updated": "2026-12-24",
+    "updated": "2026-12-25",
     "working": {
-      "ticket": "T55-B",
-      "title": "Ground rendering (surface textures)",
-      "note": "SHIPPED v0.8.53-alpha.001 \"Ground Surface Color\": colorMode \"multiply\" reaches groundMesh as the 2nd argument (src/render3d/world3d.js), groundMesh reads opts.colorMode with a desc fallback (src/render3d/groundMesh.js), makeToonMaterial uses a white base when a surface map is present (src/render3d/materials.js), generator PRNG normalises to 0..1 via / 16777216 (scripts/gen-surface-textures.js), 4 surface PNGs regenerated + repacked via embed-textures.js; smoke PASS v0.8.53-alpha.001; f5 audit PASS; t55b_ground2.png captured.",
-      "since": "2026-12-24"
+      "ticket": "T68",
+      "title": "Master BGM loop-wrap & mastering CLI",
+      "note": "Ready in the Dev 1 lane (Ticket 68 row ▸ in docs/QUEUE.md); tooling-only, no version bump yet.",
+      "since": "2026-12-25"
     },
     "next": [
+      "T68",
+      "T55-B",
       "T22",
       "T34",
-      "T35",
       "T01",
       "T03",
-      "T04",
-      "T07"
+      "T04"
     ],
     "titles": {
-      "T55-B": "Ground rendering (surface textures)"
+      "T68": "Master BGM loop-wrap & mastering CLI"
     },
     "shipped": [
+      {
+        "ticket": "T074",
+        "title": "Wire Unique Weapon Models for All 6 Party Heroes & Shrink Spear (wp_spear)"
+      },
       {
         "ticket": "T073",
         "title": "F5 status automation: gen-f5-status fix + bump-version hook"
@@ -74,15 +78,7 @@ window.F5_STATUS = {
       },
       {
         "ticket": "T55-B",
-        "title": "Nameplate declutter (v0.8.50-alpha.001 Quiet Plates)"
-      },
-      {
-        "ticket": "T55-B",
-        "title": "Ground now shows grass/moss, plaza slab, forest leaf, wetstone (v0.8.52-alpha.001 Grounded Tint)"
-      },
-      {
-        "ticket": "T55-B",
-        "title": "Ground chain fix — multiply option + map albedo base + value-noise surface PNGs (v0.8.53-alpha.001 Ground Surface Color)"
+        "title": "Ground rendering (surface textures)"
       }
     ]
   },
@@ -93,18 +89,12 @@ window.F5_STATUS = {
     "updated": "2026-12-24",
     "working": {
       "ticket": "—",
-      "title": "—",
-      "note": "No status note yet; waiting for Dev 2 to post one.",
-      "since": "2026-12-25"
+      "title": null,
+      "note": "Dev 2 lane clear — T03 dodge/parry clips committed in this push; no active Dev 2 ticket"
     },
     "next": [],
     "titles": {},
     "shipped": [
-      {
-        "ticket": "T080",
-        "title": "Melvor-Style SVG Icons for All 52 Items & Gear Pieces (assets/icons/*.svg)",
-        "note": "52 SVG icons generated — assets/icons/<id>.svg. Spec: viewBox 0 0 128 128, stroke #14110f width 5, transparent bg, 8+ inked shapes per icon, no frames/badges/text/generators. Dev 1 merge to-dos: point item/gear icon fields at assets/icons/<id>.svg, smoke-assert all 52 SVG files exist, run bump-version.js, update docs/f5-latest.js with t80_svg_icons."
-      },
       {
         "ticket": "T58",
         "title": "Hero walk rebuild (LINEAR tangents, symmetric arm swing)"
@@ -122,8 +112,8 @@ window.F5_STATUS = {
         "title": "E70 Counterplay dodge/parry clips (Dev 2 half, 11-clip hero_rig)"
       }
     ],
-    "mergeRecommended": true,
-    "mergeNote": "dev2-media holds Ticket 03 Dev 2 half (dodge + parry clips) + T01 downed clip — hero_rig.glb regenerated to 11 clips / 1066 tris / 17 joints with 5 wp_* meshes. Dev 1 must (1) widen smoke-test.js:3434 and :3475 clip asserts to \"attack,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk\" (optional duration pins: downed 0.64s, dodge ~0.20s, parry ~0.16s at 50 fps), (2) widen scripts/validate-art.js:615-618 (8 clips -> 11), (3) wire setGear weapon-family visibility (wp_*), downed on KO in battle3d.js, dodge/parry in formulas.js/battleEngine.js (E70), (4) version bump + F5 shot on main merge. Media queue empty (15 completed, 3 cancelled). Next Dev 2 candidate: Ticket 07/E78 Stepped Ridge mountain kit, gated on D89 preview sheet. T080 shipped: 52 SVG icons at assets/icons/*.svg, viewBox 128/stroke 5 (Melvor-compatible); Dev 1 merge to-dos listed in T080 shipped note."
+    "mergeRecommended": false,
+    "mergeNote": "dev2-media is fully merged into main"
   },
   "queue": [
     {
@@ -318,9 +308,9 @@ window.F5_STATUS = {
       "l": "dev1",
       "s": "▶",
       "open": true,
-      "title": "—|Master BGM loop-wrap & mastering CLI (scripts/master-bgm-loops.js, ffmpeg: silence trim → equal-power…",
+      "title": "Master BGM loop-wrap & mastering CLI",
       "dep": "—",
-      "working": false
+      "working": true
     },
     {
       "o": 10,
@@ -572,9 +562,9 @@ window.F5_STATUS = {
       "l": "dev1",
       "s": "▶",
       "open": true,
-      "title": "Ground rendering (surface textures)",
+      "title": "—|Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,…",
       "dep": "—",
-      "working": true
+      "working": false
     },
     {
       "o": 28,
@@ -1156,6 +1146,90 @@ window.F5_STATUS = {
       "s": "✅",
       "open": false,
       "title": "—|",
+      "dep": "—",
+      "working": false
+    },
+    {
+      "o": 68,
+      "n": 68,
+      "t": "Ticket 076",
+      "g": [
+        "[3d-blender]"
+      ],
+      "l": "dev2",
+      "s": "▶",
+      "open": true,
+      "title": "—|Four modular character rig variants (villager / hooded / robed / apron / choir) → assets/models/npc_*.js…",
+      "dep": "—",
+      "working": false
+    },
+    {
+      "o": 69,
+      "n": 69,
+      "t": "Ticket 085",
+      "g": [
+        "[3d-blender]"
+      ],
+      "l": "dev2",
+      "s": "⛔",
+      "open": true,
+      "title": "Ticket 076|Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle · walk…",
+      "dep": "Ticket 076",
+      "working": false
+    },
+    {
+      "o": 70,
+      "n": 70,
+      "t": "Ticket 082",
+      "g": [
+        "[3d-blender]"
+      ],
+      "l": "dev2",
+      "s": "▶",
+      "open": true,
+      "title": "—|3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via…",
+      "dep": "—",
+      "working": false
+    },
+    {
+      "o": 71,
+      "n": 71,
+      "t": "Ticket 090",
+      "g": [
+        "[3d-blender]"
+      ],
+      "l": "dev2",
+      "s": "▶",
+      "open": true,
+      "title": "—|Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via…",
+      "dep": "—",
+      "working": false
+    },
+    {
+      "o": 72,
+      "n": 72,
+      "t": "Ticket 092",
+      "g": [
+        "[3d-blender]"
+      ],
+      "l": "dev2",
+      "s": "⛔",
+      "open": true,
+      "title": "Ticket 090|Mesh half: prop_banner + 4 hanging signs (sign meshes) — needs T090 props.|",
+      "dep": "Ticket 090",
+      "working": false
+    },
+    {
+      "o": 73,
+      "n": 73,
+      "t": "Ticket 101",
+      "g": [
+        "[3d-blender]"
+      ],
+      "l": "dev2",
+      "s": "▶",
+      "open": true,
+      "title": "—|Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).|",
       "dep": "—",
       "working": false
     }

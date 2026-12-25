@@ -30,7 +30,7 @@ http.createServer(function (req, res) {
       res.writeHead(404);
       res.end('Not found');
     } else {
-      res.writeHead(200, { 'Content-Type': getContentType(filePath) });
+      res.writeHead(200, { 'Content-Type': getContentType(filePath), 'Cache-Control': 'no-store', 'Pragma': 'no-cache' });
       res.end(data);
     }
   });
