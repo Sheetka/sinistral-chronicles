@@ -35,7 +35,7 @@
 
   var SLOTS = ["skin", "hair", "cloak", "armor", "accent", "blade", "grip", "guard", "shield"];
   var IDENTITY_PIECES = ["id_hood", "id_helm", "id_horned", "id_hair_short", "id_hair_long", "id_circlet"];
-  var GEAR_MESHES = ["weapon_sword", "shield_round"];
+  var GEAR_MESHES = ["weapon_sword", "wp_staff", "wp_greatsword", "wp_dagger", "wp_spear", "wp_bow", "shield_round"];
   var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish"];
   var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true };
   // Ticket 58 — hero_rig.py rebuilt walk/chop/mine/fish clips with clean
@@ -122,9 +122,27 @@
 
   function setGear(root, gear) {
     var g = gear || {};
+    // Which weapon mesh is shown: false hides all weapons; a mesh-name string
+    // shows exactly that one; `true` (legacy) defaults to weapon_sword.
+    var weaponMesh = null;
+    if (g.weapon === false) {
+      weaponMesh = null;
+    } else if (g.weapon === true) {
+      weaponMesh = "weapon_sword";
+    } else if (typeof g.weapon === "string" && GEAR_MESHES.indexOf(g.weapon) >= 0) {
+      weaponMesh = g.weapon;
+    }
     root.traverse(function (o) {
-      if (o.name === "weapon_sword") o.visible = g.weapon !== false;
-      if (o.name === "shield_round") o.visible = g.shield !== false;
+      if (GEAR_MESHES.indexOf(o.name) >= 0) {
+        if (o.name === "wp_spear" && typeof window !== "undefined" && window.THREE) {
+          o.scale.set(0.72, 0.72, 0.72);
+        }
+        if (o.name === "shield_round") {
+          o.visible = g.shield !== false;
+          return;
+        }
+        o.visible = (weaponMesh !== null) ? (o.name === weaponMesh) : false;
+      }
     });
   }
 
