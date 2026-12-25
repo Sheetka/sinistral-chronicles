@@ -8721,88 +8721,38 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
 
   .then(function () {
-    // G19. F5 checklist picture rules (user instruction 2026-12-19) — a screenshot
-    // rides ONLY the line where the change is visible (docs/f5-rules.js): no picture
-    // on non-visual lines, no duplicate thumbnail in one build (the primary line
-    // keeps it), no generic fallback for a missing shot. Docs/tooling only.
-    var vm19 = require("vm");
-    var F5R = require(path.join(rootDir, "docs", "f5-rules.js"));
-    var F5S = require(path.join(rootDir, "scripts", "f5-shots.js"));
-    assert.strictEqual(typeof F5R.plan, "function", "G19: docs/f5-rules.js must export plan()");
-    assert.strictEqual(typeof F5R.isNonVisual, "function", "G19: docs/f5-rules.js must export isNonVisual()");
-    var box19 = { window: {} };
-    vm19.runInNewContext(fs.readFileSync(path.join(rootDir, "docs", "f5-latest.js"), "utf8"), box19, { filename: "f5-latest.js" });
-    var D19 = box19.window.F5_LATEST;
-    assert.ok(D19 && D19.builds && D19.builds.length >= 30, "G19: f5-latest.js must load its builds");
-    // the shipped list passes the audit — no non-visual picture, no duplicate thumbnail, every shot exists
-    var probs19 = F5S.audit(D19);
-    assert.strictEqual(probs19.length, 0, "G19: f5-latest.js must pass the picture audit — " + probs19.slice(0, 3).join(" ; "));
-    // the audit really catches the three breaks (proves the effect, not just that the function exists)
-    var bad19 = { shots: { world: { src: "f5shots/world.png", w: 960, h: 460 } }, builds: [{ tag: "t", name: "t", items: [
-      ["t01", "World", "Everything else unchanged: ?v= 1, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).", "world"],
-      ["t02", "World", "The bridge is rebuilt.", "world"],
-      ["t03", "World", "The shore got a new rim.", "world"],
-      ["t04", "World", "A hover state opens a new tooltip.", "nope"]
-    ] }] };
-    var bp19 = F5S.audit(bad19);
-    assert.strictEqual(bp19.length, 4, "G19: audit must catch non-visual + duplicate + missing-shot pictures (got " + bp19.length + ")");
-    assert.ok(bp19.some(function (p) { return p.indexOf("t01") !== -1 && p.indexOf("rule 1") !== -1; }), "G19: audit flags the non-visual line (rule 1)");
-    assert.ok(bp19.some(function (p) { return p.indexOf("t03") !== -1 && p.indexOf("duplicate") !== -1; }), "G19: audit flags the duplicate thumbnail (rules 2/3)");
-    assert.ok(bp19.some(function (p) { return p.indexOf("t04") !== -1 && p.indexOf("rule 5") !== -1; }), "G19: audit flags the missing shot (rule 5 — no fallback)");
-    // the per-line plan: skip non-visual, keep the primary only, no fallback
-    var pl19 = F5R.plan(bad19.builds[0], bad19.shots);
-    assert.deepStrictEqual(pl19, [null, "world", null, null], "G19: plan = [null, world, null, null]");
-    // the shipped builds: one thumbnail per view, none on the "everything else unchanged" line
-    function b19(tag) { for (var i = 0; i < D19.builds.length; i++) if (D19.builds[i].tag === tag) return D19.builds[i]; return null; }
-    function picsOf(b) { var p = F5R.plan(b, D19.shots); return b.items.map(function (r, i) { return r[0] + ":" + (p[i] || "-"); }).join(" "); }
-    assert.strictEqual(picsOf(b19("v0.8.15-alpha.009")), "wf03:- wf02:battle wf01:-", "G19: Wide Floor — the battle picture rides the primary line only");
-    assert.strictEqual(picsOf(b19("v0.8.15-alpha.008")), "sl03:battle sl02:- sl01:-", "G19: Stage Left — one battle picture, not three");
-    assert.strictEqual(picsOf(b19("v0.8.15-alpha.010")), "rs03:- rs02:world rs01:woods", "G19: Roaming Shapes — no picture on the regression line");
-    // every build: no thumbnail is shown twice, and no picture sits on a non-visual line
-    D19.builds.forEach(function (b) {
-      var p = F5R.plan(b, D19.shots);
-      var seen = {};
-      p.forEach(function (spec, i) {
-        if (!spec) return;
-        assert.ok(!seen[spec], "G19: " + b.tag + " shows " + spec + " twice");
-        seen[spec] = true;
-        assert.ok(!F5R.isNonVisual(b.items[i][2]), "G19: " + b.tag + " " + b.items[i][0] + " is non-visual but carries a picture");
-      });
+    // G19. Single-pipeline progress (Progress.bat / scripts/gen-progress.js).
+    // Retired F5 checklist apparatus is gone: docs/f5-checklist.html,
+    // docs/f5-latest.js, docs/f5-rules.js, docs/f5-status.js,
+    // scripts/f5-shots.js, scripts/capture-shot.js, scripts/f5-review.js,
+    // scripts/gen-f5-status.js, Review.bat, docs/f5shots/, docs/timelapse/.
+    var tag19 = (/tag:\s*"([^"]+)"/.exec(fs.readFileSync(path.join(rootDir, "src", "version.js"), "utf8")) || [])[1] || "";
+    assert.ok(tag19, "G19: src/version.js carries a version tag");
+    // gen-progress.js must run cleanly and write both views
+    require(path.join(rootDir, "scripts", "gen-progress.js"));
+    assert.ok(fs.existsSync(path.join(rootDir, "tools", "progress", "progress.txt")), "G19: tools/progress/progress.txt exists");
+    assert.ok(fs.existsSync(path.join(rootDir, "tools", "progress", "progress.html")), "G19: tools/progress/progress.html exists");
+    // progress.txt carries the current build tag
+    var pg19 = fs.readFileSync(path.join(rootDir, "tools", "progress", "progress.txt"), "utf8");
+    assert.ok(pg19.indexOf(tag19) !== -1, "G19: progress.txt carries the current build tag (" + tag19 + ")");
+    // merge flag recomputed from git rev-list (dev2-media ahead of main)
+    var ahead19 = require("child_process").execSync("git rev-list --count main..origin/dev2-media", { cwd: rootDir, encoding: "utf8" }).trim();
+    var mergeRecommended19 = parseInt(ahead19, 10) > 0;
+    var pgHtml19 = fs.readFileSync(path.join(rootDir, "tools", "progress", "progress.html"), "utf8");
+    if (mergeRecommended19) {
+      assert.ok(pgHtml19.indexOf("Merge dev2-media → main recommended") !== -1, "G19: progress.html carries the merge recommendation when dev2-media is ahead");
+    }
+    // retired F5 checklist files are gone from the repo
+    ["docs/f5-checklist.html", "docs/f5-latest.js", "docs/f5-rules.js", "docs/f5-status.js",
+     "scripts/f5-shots.js", "scripts/capture-shot.js", "scripts/f5-review.js",
+     "scripts/gen-f5-status.js", "Review.bat"].forEach(function (retired) {
+      assert.ok(!fs.existsSync(path.join(rootDir, retired)), "G19: retired " + retired + " is gone from the repo");
     });
-    // the UI honours the plan (page source + no fallback)
-    var pg19 = fs.readFileSync(path.join(rootDir, "docs", "f5-checklist.html"), "utf8");
-    assert.ok(pg19.indexOf('src="f5-rules.js"') !== -1, "G19: the checklist page must load docs/f5-rules.js");
-    assert.ok(pg19.indexOf("RULES.plan(b, SHOTS)") !== -1 && pg19.indexOf("makeItem(row, plan ? plan[ri] : undefined)") !== -1,
-      "G19: the checklist page must pass the picture plan into makeItem");
-    assert.ok(pg19.indexOf("if (!s) return null;") !== -1, "G19: makeThumb still returns null for a missing shot (no fallback)");
-    // T073: release tooling — bump-version runs gen-f5-status after every bump
-    // (failing loudly when the generator breaks); gen-f5-status compiles and keeps
-    // the vm/escape/order guards; the v0.8.51-alpha.001 blocks exist for T069–T072
-    var bump73 = fs.readFileSync(path.join(rootDir, "scripts", "bump-version.js"), "utf8");
-    assert.ok(bump73.indexOf("gen-f5-status.js") !== -1 && bump73.indexOf("spawnSync") !== -1,
-      "T073: bump-version.js must run scripts/gen-f5-status.js after a bump");
-    assert.ok(bump73.indexOf("docs/f5-status.js is stale") !== -1,
-      "T073: a failed gen-f5-status run must fail the bump loudly");
-    var gen73 = fs.readFileSync(path.join(rootDir, "scripts", "gen-f5-status.js"), "utf8");
-    new vm19.Script(gen73, { filename: "gen-f5-status.js" });
-    assert.ok(gen73.indexOf("vm.runInNewContext") !== -1 && gen73.indexOf("escapeRe") !== -1,
-      "T073: gen-f5-status.js must eval the status files in a vm sandbox and escape the fallback regex");
-    assert.ok(gen73.indexOf("allTickets.length") !== -1,
-      "T073: the dev2 SESSION_STATE fallback must guard an empty ticket list");
-    assert.ok(gen73.indexOf("parseFloat(ord.replace(") !== -1,
-      "T073: gen-f5-status.js must accept the dashed 0-x queue orders");
-    ["T069", "T070", "T071", "T072"].forEach(function (code) {
-      var has73 = D19.builds.some(function (b) { return b.tag === "v0.8.51-alpha.001" && b.code === code; });
-      assert.ok(has73, "T073: docs/f5-latest.js must carry the v0.8.51-alpha.001 build block for " + code);
-    });
-    var box73 = { window: {} };
-    vm19.runInNewContext(fs.readFileSync(path.join(rootDir, "docs", "f5-status.js"), "utf8"), box73, { filename: "f5-status.js" });
-    assert.ok(box73.window.F5_STATUS && box73.window.F5_STATUS.newestBuild && box73.window.F5_STATUS.newestBuild.tag === D19.builds[0].tag,
-      "T073: docs/f5-status.js must be freshly generated (newestBuild matches the first f5-latest build)");
-    assert.ok((box73.window.F5_STATUS.queue || []).some(function (r) { return /73/.test(r.t || ""); }),
-      "T073: the generated queue must include the Ticket 073 row (dashed 0-x orders parse)");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G19: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (docs/tooling only)");
+    assert.ok(!fs.existsSync(path.join(rootDir, "docs", "f5shots")), "G19: docs/f5shots is gone");
+    assert.ok(!fs.existsSync(path.join(rootDir, "docs", "timelapse")), "G19: docs/timelapse is gone");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G19: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (tooling/docs only)");
   })
+
 
 
   .then(function () {
