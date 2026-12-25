@@ -461,49 +461,20 @@
             meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
-        } else if (t.kind === "mountain" && false) {
-          // T070 stepped ridge / modular mountain kit: base wide / mid crag / peak cap /
-          // outcrop rock. Decide which modular piece by neighbour density (orthogonal `^`
-          // tiles) + deterministic hash; each piece carries neutral-grey slots tinted
-          // `peak`/`peak_light` by world3d.js PROP_TINT_KEYS.
-          var mtnN = 0;
-          if (tileAt(t.tx - 1, t.ty) === "^") mtnN++;
-          if (tileAt(t.tx + 1, t.ty) === "^") mtnN++;
-          if (tileAt(t.tx, t.ty - 1) === "^") mtnN++;
-          if (tileAt(t.tx, t.ty + 1) === "^") mtnN++;
-
-          var h42 = hash(t.tx, t.ty, 42), h43 = hash(t.tx, t.ty, 43);
-          var h44 = hash(t.tx, t.ty, 44), h45 = hash(t.tx, t.ty, 45), h47 = hash(t.tx, t.ty, 47);
-          var model, kind, color;
-          if (mtnN <= 2) {
-            // shoulder / outcrop rock at a ridge end
-            model = "mtn_spur"; color = "stone";
-          } else if (h42 > 0.85) {
-            // peak cap / pinnacle standing above a ledge
-            model = "mtn_peak"; color = "highland";
-          } else {
-            // mid crag along a ridge run
-            model = "mtn_ridge"; color = "mountain";
-          }
-          kind = "peak";
-          props.push({
-            kind: kind, tx: t.tx, ty: t.ty,
-            x: t.x + (h42 - 0.5) * 0.5, z: t.z + (h43 - 0.5) * 0.5,
-            y: t.height, size: 0.42 + h44 * 0.22,
-            height: 0.30 + h45 * 0.18, color: color,
-            model: model,
-            meshScale: 0.70 + h47 * 0.35,
-            rotY: hash(t.tx, t.ty, 48) * Math.PI * 2
-          });
-        } else if (t.kind === "tallgrass") {
-          for (var i = 0; i < 2; i++) {
+                } else if (t.kind === "mountain") {
+          // T070: sparse scatter of rock_boulder on mountain tiles
+          if (hash(t.tx, t.ty, 41) > 0.84) {
             props.push({
-              kind: "tuft", x: t.x + (hash(t.tx, t.ty, 11 + i) - 0.5) * 0.56,
-              z: t.z + (hash(t.tx, t.ty, 21 + i) - 0.5) * 0.56, y: t.height,
-              size: 0.12, height: 0.16 + hash(t.tx, t.ty, 31 + i) * 0.1, color: "tallGrass"
+              kind: "boulder", tx: t.tx, ty: t.ty,
+            x: t.x + (hash(t.tx, t.ty, 42) - 0.5) * 0.5, z: t.z + (hash(t.tx, t.ty, 43) - 0.5) * 0.5,
+            y: t.height, size: 0.42 + hash(t.tx, t.ty, 44) * 0.22,
+            height: 0.30 + hash(t.tx, t.ty, 45) * 0.18, color: "stone",
+            model: "rock_boulder",
+            meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
+            rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
             });
           }
-        } else if (t.kind === "bridge" && o.bridges) {
+                } else if (t.kind === "bridge" && o.bridges) {
           // E69 (D226): the bridge span mesh — rails run along the walking axis:
           // water to the east / west means walking north / south (rotY 0), water
           // north / south means the east / west causeway (rotY π/2)
