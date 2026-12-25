@@ -20,12 +20,9 @@ assets/models/*.glb
 assets/sprites/
 assets/sfx/
 
-# Large generated / archived docs & PNG captures (Node scripts still access these normally)
+# Large generated / archived docs (Node scripts still access these normally)
 docs/archive/
-docs/f5-archive.js
 docs/IMPROVEMENTS_GEMINI_ARCHIVE.md
-docs/f5shots/
-docs/timelapse/
 docs/WIKI.md
 
 # Binary images & Sinistral-prefixed assets — Node scripts still access these normally (search tools never scan these)

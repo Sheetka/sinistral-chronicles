@@ -20,11 +20,11 @@ Before scanning files, reading history, or asking questions, **immediately ident
   - **Never touch:** Gameplay/UI code in `src/`, `styles.css`, `index.html`, version bumps (`bump-version.js`), or code-only tickets assigned to Developer 1.
 
 - **Fast-Start Rule:** When the user tells you to start your queue / Nightrun / Autopilot, **do not waste turns scanning the repo, `git log`, `docs/ROADMAP.md`, or `G:\My Drive\Tickets\`**. Read `docs/QUEUE.md` (and for Dev 2, `media-autopilot` status) first, open only the single ticket file you are about to execute, and start immediately.
-- **Dev 2 Progress Readout (Parallel Mode — every Act-mode start):** In Parallel Mode, every Act-mode session start, Dev 1 reads Dev 2's progress: `git fetch origin`, then read `origin/dev2-media:docs/f5-status.dev2.js` if present (Dev 2's end-of-session post — see `.clinerules/02-3d-art-audio.md` "Dev 2 Progress Contract"); otherwise recover from the newest entry in `origin/dev2-media:SESSION_STATE.md` plus `git log origin/dev2-media -3`. Print a 1–3 line "Dev 2 progress" readout (current ticket, next tickets, recently shipped, merge flag) in the first reply. Merge `dev2-media` into `main` when Dev 2's status sets `mergeRecommended: true` (abort + report on conflict; never `--force`).
+- **Dev 2 Progress Readout (Parallel Mode — every Act-mode start):** In Parallel Mode, every Act-mode session start, Dev 1 reads Dev 2's progress: `git fetch origin`, then read `origin/dev2-media:tools/progress/dev2-status.js` if present (Dev 2's end-of-session post — see `.clinerules/02-3d-art-audio.md` "Dev 2 Progress Contract"); otherwise recover from the newest entry in `origin/dev2-media:SESSION_STATE.md` plus `git log origin/dev2-media -3`. Print a 1–3 line "Dev 2 progress" readout (current ticket, next tickets, recently shipped, merge flag) in the first reply. Merge `dev2-media` into `main` when Dev 2's status sets `mergeRecommended: true` (abort + report on conflict; never `--force`).
 - **Branch & Shared Files Rule (Ticket 41):**
   - **`main`:** Developer 1 (`C:\Users\patri\sinistral-chronicles`). **Only Developer 1 runs `bump-version.js`.**
   - **`dev2-media`:** Developer 2 (`C:\Users\patri\sinistral-chronicles-dev2`). Merge finished `dev2-media` work into `main` when the user asks, at milestone close-out, **or when Dev 2's progress status sets `mergeRecommended: true`** (or `dev2-media` is strictly ahead of `main` with finished work).
-  - Only `docs/QUEUE.md`, `docs/f5-latest.js`, and `SESSION_STATE.md` are shared across lanes. Always stage exact paths (`git add <files>`, never `git add -A`).
+  - Only `docs/QUEUE.md`, `tools/progress/*`, and `SESSION_STATE.md` are shared across lanes. Always stage exact paths (`git add <files>`, never `git add -A`).
 
 ## Role & Ticket-Driven Workflow
 - **I (the assistant) plan, direct, implement surgically, and verify results.**
@@ -33,8 +33,8 @@ Before scanning files, reading history, or asking questions, **immediately ident
 - **Two-Phase Operating Loop (Plan = Sync & Ask, Act = Nightrun):**
   - **Plan mode (`sync all tickets`):** Scan only the top level of `G:\My Drive\Tickets\` for new/unsynced `.md` tickets (**never look in `G:\My Drive\Tickets\archive\`**; skip completed/superseded entries listed in the master index), inspect only the relevant files, and **ask every open question or design decision upfront** in plain language with a one-line `👉 Recommended:` pick (no jargon, no file paths). Once answered, add code/3D/lore work as ready (`▶`) rows in `docs/QUEUE.md` (clearly tagged for Dev 1 or Dev 2) and art/audio jobs as `queued`/`eligible` entries in `media-autopilot/queue.json`. Do not implement while in Plan mode.
   - **Act mode (`start nightrun` / `start autopilot`):** Both phrases are exact synonyms. Immediately check your developer identity (Step 0), read your lane's queue (`docs/QUEUE.md`, plus `media-autopilot` for Dev 2), and execute ready (`▶`) items in your active scope top-down **autonomously with zero questions**. Never ask *"What should I do next?"* and **never pause for `D89` standalone visual preview sign-offs** — wire visuals and 3D features directly into the live game so the user checks them later in-game via F5. If any minor question, ambiguity, or choice arises mid-Nightrun, **automatically pick the `👉 Recommended:` answer (or safest reversible default), log it briefly in `SESSION_STATE.md`, and continue uninterrupted**.
-- **HTML-only hand-offs:** Never tell the user to read `.md` files. Deliver F5 checklists in `docs/f5-checklist.html` via `docs/f5-latest.js`.
-- **Live F5 Progress Update (on every activity start):** Whenever Dev 1 starts any ticket or activity, immediately update `docs/f5-status.dev1.js` (`working`) and run `node scripts/gen-f5-status.js` (updating `docs/f5-status.js`) so `docs/f5-checklist.html` reflects the active work right away—not only at ticket end. (Dev 2 must do the same with `docs/f5-status.dev2.js` per `.clinerules/02-3d-art-audio.md`.)
+- **HTML-only hand-offs:** Never tell the user to read `.md` files. Deliver the progress report via `Progress.bat` / `tools/progress/progress.html` (regenerated by `node scripts/gen-progress.js`).
+- **Live Progress Update (on every activity start):** Whenever Dev 1 starts any ticket or activity, immediately edit `tools/progress/dev1-status.js` (`working`) and run `node scripts/gen-progress.js` (it also runs inside `bump-version.js`) so `tools/progress/progress.txt`/`progress.html` reflect the active work right away—not only at ticket end. (Dev 2 must do the same with `tools/progress/dev2-status.js` per `.clinerules/02-3d-art-audio.md`.)
 
 ## Tech Constraints
 - **No build step:** Vanilla HTML/CSS/JS only (classic `<script>` tags on `window.RPG`) + vendored files in `vendor/`. No npm, no bundler, no `import`/`export`, no `fetch()` (`index.html` must open over `file://`).
@@ -51,7 +51,7 @@ Before scanning files, reading history, or asking questions, **immediately ident
 
 ## Never Touch
 - `dist/`, `vendor/`, generated base64 `.js` under `assets/textures/` or `assets/models/` (except via their official build scripts `embed-textures.js` / `convert-3d-model.js` by Dev 2), `assets/sprites/**` PNGs, and untracked asset folders (`assets/sfx/`, `assets/sprites/overlays/`).
-- No headless browsers except `node scripts/f5-shots.js <state>` for new/changed F5 views.
+- No headless browsers (the F5 shot pipeline was retired in eb095ec; see `docs/archive/`).
 
 ## Large Files to Edit Surgically
 `styles.css`, `src/render/{battleCanvas,worldCanvas,sprites}.js`, `src/ui/battleUI.js`, `src/render3d/{world3d,battle3d}.js`.
@@ -65,13 +65,10 @@ Before scanning files, reading history, or asking questions, **immediately ident
    - **`start asset creation`** (Developer 2, or Dev 1 Solo Mode — ComfyUI only, pauses/halts Soundbox)
 3. **If the user already said `start nightrun` / `start autopilot` / `dev queue 1` / `dev queue 2` (and whether Dev 1 is solo or parallel):** skip the menu, state your identity + mode in 1 line, open `docs/QUEUE.md` (plus `media-autopilot` status for Dev 2), and begin the first ready (`▶`) item in your active scope immediately.
 
-## F5 Checklist Rule (Mandatory per Shipped Visible Build)
-- Prepend a new build to `builds` in `docs/f5-latest.js` (newest row first, never renumber IDs, never edit `docs/f5-checklist.html`): `{ tag: 'v...', code: 'T31', name: 'Plain Short Title', items: [...] }`.
-- **Workflow code + simple titles + expandable details:** Always include `code` (the ticket/epic code like `'T31'`, `'E84'`, `'Fix'`, `'UI'`, `'Dev'`) and a plain-English `name`. Format each row as `[id, screen, simpleTitle, shotOrNull, details]`:
-  - `simpleTitle`: 3–8 plain words describing what changed in-game (zero code/file/schema/smoke jargon, no raw `**` or `` ` ``).
-  - `details`: 1–2 plain sentences explaining what to check on screen.
-  - Keep any regression check to one row: `[id, screen, 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before.']`.
-- **Screenshots (`docs/f5-rules.js`):** **Never overwrite existing PNGs in `docs/f5shots/`** (and never pass `--force`). For each new visible feature, add a brand-new unique state key (e.g., `t31_elcid`, `t23_lara`) in `scripts/f5-shots.js`, capture only that new key via `node scripts/f5-shots.js <newKey>`, register it in `shots` in `docs/f5-latest.js`, and attach it to the primary visual line only (`null` on non-visual/duplicate lines, no unrelated fallback). Run `node scripts/f5-shots.js --audit` PASS.
+## Progress Report Rule (per activity / ticket)
+- Regenerate the progress report whenever work starts or ships: `node scripts/gen-progress.js` (also runs inside `node scripts/bump-version.js <tag> ["Codename"]`, so version bumps refresh it automatically) — outputs `tools/progress/progress.txt` + `tools/progress/progress.html`.
+- Keep `tools/progress/dev1-status.js` / `tools/progress/dev2-status.js` current (working ticket, next tickets, shipped list, `mergeRecommended`); `gen-progress.js` derives everything else from git, `docs/QUEUE.md`, and `src/version.js`.
+- View it anytime: `Progress.bat` (opens `progress.html`) or `type tools\progress\progress.txt`.
 
 ## Git Commit & Milestone Sync (D260)
 - **Every verified change:** Stage only explicitly touched paths (`git add <files>`, never `git add -A`, never `dist/` or untracked assets) and run `git commit` on your own branch (`main` for Dev 1, `dev2-media` for Dev 2).

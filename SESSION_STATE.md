@@ -262,3 +262,20 @@
 - Smoke-test PASS (v0.8.58-alpha.001 “South Bridge Narrowing”): road tiles 200→164, road caps 18→12, worn shoulders 147→154, walkable tiles 2024→2016, bridge spans 40→32, shore tiles 1548→1556; every other G26/G31 assert re-pinned; f5-shots audit PASS (84 builds).
 - Version bumped to v0.8.58-alpha.001 “South Bridge Narrowing”; `index.html` ?v= spots + `#version-tag` refreshed; `docs/f5-status.js` regenerated; `docs/f5-latest.js` T096 build block prepended; README changelog line added; `docs/QUEUE.md` T55-B row updated.
 - `SAVE_SCHEMA` stays 4.
+
+
+## 2026-12-25 — Act: Progress pipeline consolidation follow-up
+
+- **Follow-up to the progress-pipeline consolidation (`eb095ec`)** — finished the unshipped work:
+  - `scripts/gen-progress.js` added (untracked) and committed; it writes `tools/progress/progress.txt` + `tools/progress/progress.html`; `bump-version.js` already calls it after every bump (comment paths corrected from `docs/progress.*` to `tools/progress/progress.*`).
+  - `tools/progress/dev1-status.js` refreshed: `working` → T55-B (next ready Dev 1 row), `next` → T55-B, T22, T34, T35, T01, T03, T04; `shipped` now includes T102/T102b (Stone Spires).
+  - `tools/progress/dev2-status.js`: `mergeRecommended: false` + empty `mergeNote` (dev2-media is 0 ahead of `main`; merge already done), `updated: '2026-12-25'`.
+  - `.clinerules/01-core.md`: Dev 2 progress readout → `tools/progress/dev2-status.js`; shared-files list → `docs/QUEUE.md`, `tools/progress/*`, `SESSION_STATE.md`; HTML-only hand-off → `Progress.bat` / `tools/progress/progress.html`; the `## F5 Checklist Rule` block replaced with `## Progress Report Rule`; headless-browser exception removed (f5-shots.js retired).
+  - `.clinerules/02-3d-art-audio.md`: Dev 2 Progress Contract → `tools/progress/dev2-status.js`; read path updated.
+  - `.clinerules/03-afk-release.md`: per-item step 5 → regenerate the progress report via `node scripts/gen-progress.js` (also inside `bump-version.js`); end-of-run hand-off wording ("pending in-game checks").
+  - `.clineignore`: dropped retired `docs/f5-archive.js`, `docs/f5shots/`, `docs/timelapse/` entries.
+  - `docs/AI_CHEATSHEET.md`: `f5-shots.js` commands replaced with the progress report recipe; the "F5 Progress panel" section replaced with "Progress Report".
+  - Scratch cleanup: `tools/tmp_stage_all.js` and `tools/tmp-fix-status.js` removed; `.cursorignore`, `.geminiignore`, `cline workspace/…code-workspace`, `docs/timelapse/*.png` deletions staged (G19 asserts `docs/timelapse` is gone).
+- **Verify:** `node scripts/gen-progress.js` → wrote `tools/progress/progress.txt` + `tools/progress/progress.html` (current build v0.8.60-alpha.001 "Stone Spires"; Dev 1 working T55-B; no dev2 merge recommendation since dev2-media is 0 ahead); `node scripts/smoke-test.js` PASS incl. G19 (gen-progress runs, progress.txt carries the tag, retired files gone, `SAVE_SCHEMA` 4).
+- **Docs/tooling only — no version bump, no `SAVE_SCHEMA` change.**
+- **Next:** T55-B remaining scope → T22 → T34 → T35 → T01 → T03 → T04 → … (ready rows per `docs/QUEUE.md`).

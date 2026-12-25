@@ -96,7 +96,7 @@ if (!versionChanged && !htmlChanged) {
 var cp = require("child_process");
 
 // --- T073: regenerate the stable progress report after every bump ------------
-// docs/progress.txt / docs/progress.html are derived from git + QUEUE.md +
+// tools/progress/progress.txt / tools/progress/progress.html are derived from git + QUEUE.md +
 // src/version.js, so they must be refreshed after every version bump.
 var gpScript = path.join(root, "scripts", "gen-progress.js");
 if (fs.existsSync(gpScript)) {
@@ -104,10 +104,10 @@ if (fs.existsSync(gpScript)) {
   if (gpRun.status !== 0) {
     if (gpRun.stdout) process.stdout.write(gpRun.stdout);
     if (gpRun.stderr) process.stderr.write(gpRun.stderr);
-    fail("gen-progress.js failed (exit " + gpRun.status + (gpRun.error ? ", " + gpRun.error.message : "") + ") - docs/progress.txt was NOT regenerated");
+    fail("gen-progress.js failed (exit " + gpRun.status + (gpRun.error ? ", " + gpRun.error.message : "") + ") - tools/progress/progress.txt was NOT regenerated");
   } else {
     console.log("[bump-version] docs/progress.txt + docs/progress.html regenerated");
   }
 } else {
-  console.log("[bump-version] WARNING: scripts/gen-progress.js not found - docs/progress.txt was NOT regenerated.");
+  console.log("[bump-version] WARNING: scripts/gen-progress.js not found - tools/progress/progress.txt was NOT regenerated.");
 }

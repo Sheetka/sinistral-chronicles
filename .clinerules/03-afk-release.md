@@ -29,7 +29,7 @@
 2. Implement the ticket strictly within your developer lane's file ownership (verify new `<script>` tags, `coreScripts`, and UI/event callers for Dev 1; verify `.glb` → `.js` conversion and `convert-3d-model.js --check` for Dev 2).
 3. Run `node scripts/smoke-test.js` PASS (Dev 1).
 4. **Version bumps (Dev 1 only):** If the change is visible in-game, run `node scripts/bump-version.js <tag> ["Codename"]`. Dev 2 never runs `bump-version.js` (avoids tag merge conflicts).
-5. If visible (Dev 1): add a brand-new unique shot key in `scripts/f5-shots.js` (never overwrite existing PNGs), capture via `node scripts/f5-shots.js <newKey>`, prepend `{ tag, code, name, items: [[id, screen, simpleTitle, shot, details]] }` to `docs/f5-latest.js`, and run `node scripts/f5-shots.js --audit` PASS.
+5. If visible (Dev 1): regenerate the progress report — `node scripts/gen-progress.js` (it also runs inside `bump-version.js`) — outputs `tools/progress/progress.txt` + `tools/progress/progress.html` (view via `Progress.bat`).
 6. Update **`docs/QUEUE.md`** (mark your row `✅` with tag/commit), **`SESSION_STATE.md`**, and (Dev 1) **`README.md`** top changelog only (do **not** edit `docs/ROADMAP.md`).
 7. Remove any temporary session scripts/logs, then run local `git commit` on your own branch (`main` for Dev 1, `dev2-media` for Dev 2) using explicit paths only (`git add <exact-paths>`, never `git add -A`).
 8. Continue directly to the next `▶` row in your active scope until empty or context reaches ~80–85%.
@@ -41,7 +41,7 @@ Never stop a Nightrun for minor design/scope questions or to suggest a fresh cha
 - a never-touch path or (in Parallel Mode) a file owned by the other developer's lane;
 - or no ready `▶` rows left in your active scope (and no active media batch for Dev 2 / Solo Dev 1).
 
-At end of run: stay on your own branch (`main` for Dev 1, `dev2-media` for Dev 2), push your branch (`git push -u origin <branch>`), update `SESSION_STATE.md`, and send one concise hand-off (developer identity, branch, shipped tags/commits, why the run stopped, pending F5 checks, and the next ready ticket). Merge `dev2-media` into `main` only when the user asks, at milestone close-out, **or when Dev 2's progress status sets `mergeRecommended: true`** (abort + report on conflict; never `--force`).
+At end of run: stay on your own branch (`main` for Dev 1, `dev2-media` for Dev 2), push your branch (`git push -u origin <branch>`), update `SESSION_STATE.md`, and send one concise hand-off (developer identity, branch, shipped tags/commits, why the run stopped, pending in-game checks, and the next ready ticket). Merge `dev2-media` into `main` only when the user asks, at milestone close-out, **or when Dev 2's progress status sets `mergeRecommended: true`** (abort + report on conflict; never `--force`).
 
 ## Versioning & Releases
 - **Dev 1 owns versions:** `patch + 1` per shipped visible ticket, `minor` on train change, build stays `001` unless same-patch hotfix. No bump for docs-only, queue/hygiene, or asset-only drops until wired.
