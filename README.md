@@ -1,5 +1,6 @@
 # Sinistral Chronicles — Prototype (`v0.8.51-alpha.001`)
 
+- `v0.8.57-alpha.001` — **South Road Narrowing — T088 (T55-B overworld scope)**: the overworld south road and stone bridge are narrowed to 2 tiles wide (`src/data/worldMaps.js` `buildOverworld()` ORIG grid: rows 10-13 cols 13-14 `..` → `dd`; bridge `==` already at rows 14-15), with the G26/G31 smoke road counts re-pinned (168→200 road tiles, 10→18 road caps, 137→147 worn shoulders). Smoke PASS; `SAVE_SCHEMA` stays 4.
 - `v0.8.53-alpha.001` — **Ground Surface Color** — T55-B (colorMode "multiply" reaches groundMesh as the 2nd argument, groundMesh reads opts.colorMode with a desc fallback, makeToonMaterial uses a white base when a surface map is present, generator PRNG normalises to 0..1 via (/ 16777216) so surface PNGs carry value noise; `docs/f5-latest.js` + `t55b_ground2.png` capture; smoke PASS; `SAVE_SCHEMA` stays 4.
 - `v0.8.51-alpha.001` — **Rig Eleven** — dev2-media merge (Tickets 69–72 backfill): the rebuilt `hero_rig` lands on `main` …
 

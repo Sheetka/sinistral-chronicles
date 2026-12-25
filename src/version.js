@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 56,
+    patch: 57,
     stage: "alpha",
     build: "001",
-    codename: "Wire Unique Weapon Models",
-    tag: "v0.8.56-alpha.001",
-    label: "v0.8.56-alpha.001 (Alpha)"
+    codename: "South Road Narrowing",
+    tag: "v0.8.57-alpha.001",
+    label: "v0.8.57-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
