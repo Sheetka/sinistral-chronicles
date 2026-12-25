@@ -7179,8 +7179,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(height6.highland, 0.30, "D161: the highland pass steps up 0.30 u");
     var mountains6 = desc6.tiles.filter(function (t) { return t.kind === "mountain"; });
     var mHeights6 = mountains6.map(function (t) { return t.height; });
-    assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return Math.abs(h - (SW6.STEP.WATER - 0.10)) < 1e-9; }),
-      "T0103: the mountain plinth is a flat shelf sunk below the sea apron (STEP.WATER - 0.10), got " + JSON.stringify(mHeights6.slice(0, 6)));
+    assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return Math.abs(h - (SW6.STEP.WATER)) < 1e-9; }),
+      "T0103 (Spires Return): the mountain plinth sits at sea level (STEP.WATER) so the merged water quad lies flush and the spires rise out of the sea, got " + JSON.stringify(mHeights6.slice(0, 6)));
     var peaks6 = desc6.props.filter(function (p) { return p.kind === "peak"; });
     assert.strictEqual(peaks6.length, mountains6.length, "T102b: every mountain tile spawns a peak prop");
     assert.ok(peaks6.every(function (p) { return p.y === SW6.STEP.WATER; }),
@@ -7188,6 +7188,16 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(peaks6.some(function (p) { return p.height !== peaks6[0].height; }),
       "T0103: peak heights must vary from tile to tile");
     assert.ok(peaks6.some(function (p) { return p.flanks === 2; }), "T102b: interior mountain peaks carry flank shoulders");
+    // T0103 (Spires Return): the blocky Peak Kit meshes are gone — peaks render
+    // as the game's own faceted spires standing in the water body.
+    assert.ok(peaks6.every(function (p) { return !p.model; }),
+      "T0103 (Spires Return): peak props carry no Peak Kit model (the peak_a/b/c cubes are gone)");
+    var w3src6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3src6.indexOf("mountPeakDressing") === -1,
+      "T0103 (Spires Return): world3d.js no longer mounts mountPeakDressing on peaks");
+    var wmsrc6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "waterMesh.js"), "utf8");
+    assert.ok(wmsrc6.indexOf("t.kind === \"mountain\"") !== -1,
+      "T0103 (Spires Return): waterMesh.js treats mountain tiles as part of the water body");
     assert.strictEqual(height6.meadow, 0, "the plains stay on the floor");
     var flat6 = SW6.build(map6, { steps: false });
     assert.ok(flat6.tiles.every(function (t) { return t.height === 0; }), "the flat A/B puts every tile on the floor");
@@ -7489,9 +7499,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var d8 = SW8.build(map8);
     var sf8 = WM8.shoreField(d8), wm8 = WM8.waterMesh(d8), ap8 = WM8.apronMesh(d8);
     // --- D222 · the merged water mesh + the per-corner shore field -----------
-    assert.strictEqual(sf8.tiles, 1556, "E69/D222/T52: the shore field covers the 1556 `~` tiles of the exact 2x overworld (T096: +8 from the narrowed south bridge)");
+    var m8 = d8.tiles.filter(function (t) { return t.kind === "mountain"; });
+    assert.strictEqual(sf8.tiles, 1556 + m8.length, "E69/D222/T52/T0103: the shore field covers the 1556 `~` tiles + the sunken mountain tiles of the exact 2x overworld (Spires Return: mountain tiles are part of the water body)");
     assert.ok(sf8.max >= WM8.SHORE_DEEP, "E69/D222: the shore field reaches the open sea (max >= SHORE_DEEP " + WM8.SHORE_DEEP + ", got " + sf8.max + ")");
-    assert.strictEqual(wm8.tileCount, 1556, "E69/D222: the merged water mesh covers every water tile (T096: +8 from the narrowed south bridge)");
+    assert.strictEqual(wm8.tileCount, 1556 + m8.length, "E69/D222/T0103: the merged water mesh covers every water tile + the sea-level mountain tiles (T096: +8 from the narrowed south bridge)");
     assert.strictEqual(wm8.verts, wm8.tileCount * 4, "E69/D222: one quad (4 verts) per water tile");
     assert.strictEqual(wm8.tris, wm8.tileCount * 2, "E69/D222: one quad (2 tris) per water tile");
     assert.strictEqual(wm8.positions.length, wm8.verts * 3, "E69/D222: one position per vertex");

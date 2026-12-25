@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 69,
+    patch: 70,
     stage: "alpha",
     build: "001",
-    codename: "Rock from the Sea",
-    tag: "v0.8.69-alpha.001",
-    label: "v0.8.69-alpha.001 (Alpha)"
+    codename: "Spires Return",
+    tag: "v0.8.70-alpha.001",
+    label: "v0.8.70-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

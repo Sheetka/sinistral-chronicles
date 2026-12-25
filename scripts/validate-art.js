@@ -972,8 +972,8 @@ if (RDSW && RDW) {
   ok(hs.water === -0.35, "sceneWorld/D161: water recessed 0.35 u, got " + hs.water);
   ok(hs.highland === 0.3, "sceneWorld/D161: the highland pass plateau is +0.30 u, got " + hs.highland);
   var mountainHs = ow.tiles.filter(function (t) { return t.kind === "mountain"; }).map(function (t) { return t.height; });
-  ok(mountainHs.length > 0 && mountainHs.every(function (h) { return Math.abs(h - (RDSW.STEP.WATER - 0.10)) < 1e-9; }),
-    "sceneWorld/T0103: the mountain plinth is a flat shelf sunk below the sea apron (STEP.WATER - 0.10), got " + JSON.stringify(mountainHs.slice(0, 6)));
+  ok(mountainHs.length > 0 && mountainHs.every(function (h) { return Math.abs(h - (RDSW.STEP.WATER)) < 1e-9; }),
+    "sceneWorld/T0103 (Spires Return): the mountain plinth sits at sea level (STEP.WATER) so the water quad lies flush, got " + JSON.stringify(mountainHs.slice(0, 6)));
   ok(mountainHs.every(function (h) { return h === mountainHs[0]; }),
     "sceneWorld/T0103: the mountain plinth is flat (no per-tile variation)");
   ok(hs.meadow === 0 && hs.road === 0 && hs.woods === 0 && hs.bridge === 0, "sceneWorld/D161: the walkable plains stay at 0");

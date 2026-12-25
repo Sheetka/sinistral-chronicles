@@ -173,8 +173,10 @@
     if (k === "highland") return STEP.HIGHLAND;
     if (k === "canopy") return STEP.RIDGE;
     if (k === "mountain") {
-      // T0103: mountains sit under the water apron — the massif comes from Peak Kit meshes
-      return STEP.WATER - 0.10;
+      // T0103 (Spires Return): mountain tiles are part of the water body — the
+      // flat tile sits at sea level so the merged water quad (waterMesh) lies
+      // flush and the faceted spires rise straight out of the rippling sea.
+      return STEP.WATER;
     }
     if (k === "wall") return STEP.WALL;
     if (k === "dungeonWall") return STEP.DUNGEON_WALL;
@@ -489,7 +491,9 @@
                 } else if (t.kind === "mountain") {
           // T102b: every ridge tile gets a faceted peak massif — neighbour-aware:
           // tiles with 2+ mountain neighbours are interior (tall spire + 2 flanks),
-          // shoulder tiles stay low. A rock skirt in world3d.js hides the box seam.
+          // shoulder tiles stay low. T0103 (Spires Return): the spires are built
+          // from the game's own faceted cone geometry (no Peak Kit mesh / no cube),
+          // and the tile sits at STEP.WATER so the water mesh wraps the shore.
           var mN = 0, nbs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
           var gAt = gridAt(map, areaType);
           for (var ni = 0; ni < nbs.length; ni++) {
@@ -522,9 +526,9 @@
             flanks: flanksN,
             tip: false,
             color: pCol,
-            // T0091: mount the Peak Kit meshes on distant valley ridge peaks —
-            // one of peak_a / peak_b / peak_c per tile, deterministic.
-            model: ["peak_a", "peak_b", "peak_c"][Math.floor(hash(t.tx, t.ty, 89) * 3)],
+            // T0103 (Spires Return): NO Peak Kit model — the blocky 48-tri
+            // peak_a/b/c cubes are gone; the peak renders as the game's own
+            // faceted cone spire cluster (world3d.js, kind === "peak" no-model).
             rotY: hash(t.tx, t.ty, 85) * Math.PI * 2
           });
                 } else if (t.kind === "bridge" && o.bridges) {

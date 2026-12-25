@@ -3,6 +3,18 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
 
+## 2026-12-25 — Act: T0103 Spires Return (v0.8.70-alpha.001 "Spires Return")
+
+- **T0103** ✅ — "Spires Return" (supersedes the flat-shelf "Rock from the Sea" look):
+  - `src/render3d/sceneWorld.js`: peak props drop the `model: peak_a|b|c` line (blocky cubes gone); mountain tile height is now `STEP.WATER` (−0.35) instead of `STEP.WATER − 0.10`.
+  - `src/render3d/world3d.js`: removed `mountPeakDressing` (function + call) and the dead peak-mesh scaling block; the no-model peak branch keeps the faceted spire + flank shoulders, drops the rock skirt and tip cap, and adds a second smaller spire on ~40 % of interior massifs (hash 95–99, `peakGeometry(3)`).
+  - `src/render3d/waterMesh.js`: `isWater()` and `shoreField()` now include `mountain` tiles, `isLand()` excludes them; `waterMesh()` emits one quad per water OR mountain tile at sea level → rippling water + foam along the real grass/woods bank.
+  - `scripts/smoke-test.js`: mountain plinth pin re-cut to `STEP.WATER`; E69 shore-field / water-mesh pins now `1556 + mountain tiles`; source asserts added (no peak `model`, no `mountPeakDressing`, waterMesh includes `mountain`).
+  - `scripts/validate-art.js`: mountain plinth pin re-cut to `STEP.WATER`.
+  - Version bump `v0.8.70-alpha.001` "Spires Return"; `tools/progress/dev1-status.js` + `progress.txt/.html` regenerated.
+  - Verify: `node scripts/smoke-test.js` PASS except pre-existing G27; `node scripts/validate-art.js` PASS.
+
+
 ## 2026-12-25 — Act: SOLO Nightrun start (whole queue, code + Dev 2 3D) + T0098 (v0.8.65-alpha.001 "Instance Props")
 
 - **T0097** ✅ — Overworld environmental props in `src/render3d/sceneWorld.js` (inside the `areaType === "overworld"` block, after the bridge branch):
@@ -26,6 +38,18 @@
   - Verify: `node scripts/smoke-test.js` PASS (v0.8.65-alpha.001); existing instance asserts (E51 instance name/portal label checks) untouched.
   - F5: verify in-game via F5 (instance views) — shot key `t98_instance_props` per ticket (apparatus retired).
 - Dev 1 status (`tools/progress/dev1-status.js`) moved T0098 to `shipped`, working → T0097.
+
+## 2026-12-25 — Act: T0103 Rock from the Sea (v0.8.69-alpha.001, commit a996b69)
+
+- **T0103** ✅ — Mountain shore blend / elevation trim:
+  - `src/render3d/sceneWorld.js`: `heightOf` now returns `STEP.WATER - 0.10` (flat shelf sunk under the water apron — no ground box, no plinth, no terraces); added `seaStepOf(map, areaType, theme, tx, ty)` (1 = touches water, 2 = one ring inland, 3+ = deeper inland); peak props sit at `STEP.WATER` with sea-step-scaled heights — shore crags 0.8–1.3 (no flanks), mid shoulder 1.2–1.8 (0–1 flank), full massif 1.8–3.0 thick interior + 2 flanks / 1.0–1.6 thin + 0–1 flank — tip cap dropped; removed T070 boulder scatter on mountain tiles.
+  - `src/render3d/groundMesh.js`: mountains excluded from terrain-box emission (their tile stays in `cells` so neighbours still cliff down to water).
+  - `scripts/smoke-test.js` + `scripts/validate-art.js`: mountain plinth pinned to flat `STEP.WATER - 0.10`; added peak sea-level base + height-variance asserts.
+  - Version bump `v0.8.69-alpha.001` "Rock from the Sea" (`src/version.js`, `index.html ?v=` + `#version-tag`); `tools/progress/dev1-status.js` moved T0103 to working/shipped; `tools/progress/progress.txt/.html` regenerated.
+  - Verify: `node scripts/smoke-test.js` PASS except pre-existing G27 (rift_sealed); `node scripts/validate-art.js` PASS.
+  - Commit a996b69 pushed to origin/main.
+- **Pending follow-up (next ready item):** finish the T0102 clean-up in `src/render3d/world3d.js` — stop mounting `mountPeakDressing` on modelled peaks (keep the code-built spire/skirt/flanks only as the mesh-load fallback), clamp the peak blob radius to ≤0.7 u; optional: extend `waterMesh.js` `isWater()` to include mountain tiles so rippling water + foam runs between the spires instead of the dark apron.
+- Dev Queue 1 next: `T0082` / `T0090` / `T0077` per `tools/progress/dev1-status.js`.
 
 ## 2026-12-25 — Act: T0078 Quiet Bags (solo nightrun opening wave)
 

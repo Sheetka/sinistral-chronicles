@@ -662,49 +662,6 @@
       var n = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453;
       return n - Math.floor(n);
     }
-    // T0102: the T102b massif dressing — code geometry mounted alongside the
-    // Peak Kit mesh (peak_a/b/c) on every peak model prop so the mountain
-    // keeps its silhouette (hashed flank shoulders / rock skirt / tip cap)
-    // around the mesh; the colours follow the peak tint slots (rock -> highland,
-    // peak -> highland, peak_light -> stone).
-    function mountPeakDressing(p) {
-      var ptx = p.tx || 0, pty = p.ty || 0;
-      var baseY = p.y || 0;
-      var rot = p.rotY || 0;
-      var skirtH = Math.min(0.42, p.height * 0.45);
-      var skirt = new T.Mesh(peakGeometry(1), surf(propTint.rock));
-      skirt.scale.set(p.size * 0.95, skirtH, p.size * 0.95);
-      skirt.position.set(p.x, baseY + skirtH * 0.5, p.z);
-      skirt.rotation.y = rot + 0.6;
-      skirt.castShadow = true;
-      skirt.receiveShadow = true;
-      propGroup.add(skirt);
-      var flanks = p.flanks || 0;
-      for (var fi = 0; fi < flanks; fi++) {
-        var fa = peakHash(ptx, pty, 11 + fi) * Math.PI * 2;
-        var fh = p.height * (0.40 + peakHash(ptx, pty, 21 + fi) * 0.28);
-        var fs = p.size * (0.42 + peakHash(ptx, pty, 31 + fi) * 0.14);
-        var fpx = p.x + Math.cos(fa) * p.size * 0.42;
-        var fpz = p.z + Math.sin(fa) * p.size * 0.42;
-        var flank = new T.Mesh(peakGeometry(2 + fi), surf(propTint.peak));
-        flank.scale.set(fs, fh, fs);
-        flank.position.set(fpx, baseY + fh * 0.5, fpz);
-        flank.rotation.y = fa * 1.3;
-        flank.castShadow = true;
-        flank.receiveShadow = true;
-        propGroup.add(flank);
-      }
-      if (p.tip) {
-        var capH = p.height * 0.22;
-        var cap = new T.Mesh(peakGeometry(4), surf(propTint.peak_light));
-        cap.scale.set(p.size * 0.24, capH, p.size * 0.24);
-        cap.position.set(p.x, baseY + p.height - capH * 0.5, p.z);
-        cap.rotation.y = rot * 0.5;
-        cap.castShadow = true;
-        cap.receiveShadow = true;
-        propGroup.add(cap);
-      }
-    }
 
     desc.props.forEach(function (p) {
       if (p.kind === "gate" || p.kind === "node" || p.kind === "chest") {
@@ -722,19 +679,14 @@
       } else if (p.kind === "canopy" || p.kind === "tuft" || p.kind === "boulder" || p.kind === "pillar" || p.kind === "peak") {
         if (p.model && MR) {
           modelProps.push(p);   // a Blender mesh — mounted below
-          // T0102: the Peak Kit mesh is the main spire; mount the T102b
-          // massif dressing (flank shoulders / rock skirt / tip cap) as
-          // code geometry so the mountain keeps its silhouette around the mesh.
-          if (p.kind === "peak") mountPeakDressing(p);
         }
         else if (p.kind === "peak") {
-          // T102b: faceted mountain massif — main spire + hashed flank shoulders
-          // + a low rock skirt that hides the tile's flat top and box seam.
+          // T102b / T0103 (Spires Return): faceted mountain massif — main spire
+          // + hashed flank shoulders (no skirt, no tip cap: the spires stand
+          // straight out of the water; sizes vary via the sea-step hash).
           var ptx = p.tx || 0, pty = p.ty || 0;
           var baseY = p.y || 0;
           var colMain = Pal.COLORS[p.color] || Pal.COLORS.mountain || Pal.COLORS.stone;
-          var colRock = Pal.COLORS.stoneDark || colMain;
-          var colTip = Pal.COLORS.stone || colMain;
           var rot = p.rotY || 0;
           var spire = new T.Mesh(peakGeometry(0), surf(colMain));
           spire.scale.set(p.size * 0.62, p.height, p.size * 0.62);
@@ -743,14 +695,6 @@
           spire.castShadow = true;
           spire.receiveShadow = true;
           propGroup.add(spire);
-          var skirtH = Math.min(0.42, p.height * 0.45);
-          var skirt = new T.Mesh(peakGeometry(1), surf(colRock));
-          skirt.scale.set(p.size * 0.95, skirtH, p.size * 0.95);
-          skirt.position.set(p.x, baseY + skirtH * 0.5, p.z);
-          skirt.rotation.y = rot + 0.6;
-          skirt.castShadow = true;
-          skirt.receiveShadow = true;
-          propGroup.add(skirt);
           var flanks = p.flanks || 0;
           for (var fi = 0; fi < flanks; fi++) {
             var fa = peakHash(ptx, pty, 11 + fi) * Math.PI * 2;
@@ -766,15 +710,21 @@
             flank.receiveShadow = true;
             propGroup.add(flank);
           }
-          if (p.tip) {
-            var capH = p.height * 0.22;
-            var cap = new T.Mesh(peakGeometry(4), surf(colTip));
-            cap.scale.set(p.size * 0.24, capH, p.size * 0.24);
-            cap.position.set(p.x, baseY + p.height - capH * 0.5, p.z);
-            cap.rotation.y = rot * 0.5;
-            cap.castShadow = true;
-            cap.receiveShadow = true;
-            propGroup.add(cap);
+          // T0103 (Spires Return): interior massifs (~40% of tiles) carry a
+          // second, smaller faceted spire beside the main one so the ridge
+          // reads as a cluster of differently sized peaks instead of one
+          // repeated cone.
+          if ((p.flanks || 0) >= 2 && peakHash(ptx, pty, 95) < 0.40) {
+            var h2 = p.height * (0.55 + peakHash(ptx, pty, 96) * 0.35);
+            var sz2 = p.size * (0.60 + peakHash(ptx, pty, 97) * 0.20);
+            var s2 = new T.Mesh(peakGeometry(3), surf(colMain));
+            s2.scale.set(sz2 * 0.62, h2, sz2 * 0.62);
+            s2.position.set(p.x + (peakHash(ptx, pty, 98) - 0.5) * p.size * 0.85,
+              baseY + h2 * 0.5, p.z + (peakHash(ptx, pty, 99) - 0.5) * p.size * 0.85);
+            s2.rotation.y = rot;
+            s2.castShadow = true;
+            s2.receiveShadow = true;
+            propGroup.add(s2);
           }
         }
         else placeholder(p, p.size, p.height, p.size,
@@ -840,13 +790,6 @@
             root.traverse(function (o) { if (o.isMesh) o.userData.noFog = true; });
           }
           var s = typeof p.meshScale === "number" ? p.meshScale : 1;
-          // T0102: a peak mesh scales to the tile's own peak height — the GLB's
-          // native bounds (origin at feet) against the prop's `height`.
-          if (p.kind === "peak" && typeof p.height === "number") {
-            var pb = new T.Box3().setFromObject(root);
-            var natH = pb.max.y - pb.min.y;
-            if (isFinite(natH) && natH > 0.001) s = p.height / natH;
-          }
           root.scale.setScalar(s);
           root.rotation.y = typeof p.rotY === "number" ? p.rotY : 0;
           root.position.set(p.x, p.y || 0, p.z);
