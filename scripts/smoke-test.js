@@ -10058,6 +10058,28 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+    // T074 (v0.8.56-alpha.001) — setGear single-mesh rule: `weapon: false` hides
+    // every weapon mesh, a mesh-name string shows exactly that one, legacy
+    // `true` defaults to weapon_sword; wp_spear is 0.72x when THREE is present.
+    var units74 = fs.readFileSync(path.join(rootDir, "src", "render3d", "units.js"), "utf8");
+    assert.ok(units74.indexOf("var GEAR_MESHES = [\"weapon_sword\", \"wp_staff\", \"wp_greatsword\", \"wp_dagger\", \"wp_spear\", \"wp_bow\", \"shield_round\"];") !== -1,
+      "T74: GEAR_MESHES carries all 7 gear meshes (weapon_sword/wp_staff/wp_greatsword/wp_dagger/wp_spear/wp_bow/shield_round)");
+    assert.ok(units74.indexOf("if (g.weapon === false) {") !== -1 && units74.indexOf("weaponMesh = null;") !== -1,
+      "T74: gear.weapon === false hides every weapon mesh (weaponMesh null)");
+    assert.ok(units74.indexOf("} else if (g.weapon === true) {") !== -1 && units74.indexOf("weaponMesh = \"weapon_sword\";") !== -1,
+      "T74: legacy gear.weapon === true defaults to weapon_sword");
+    assert.ok(units74.indexOf("} else if (typeof g.weapon === \"string\" && GEAR_MESHES.indexOf(g.weapon) >= 0) {") !== -1 &&
+      units74.indexOf("weaponMesh = g.weapon;") !== -1,
+      "T74: a mesh-name string shows exactly that one mesh (weaponMesh = g.weapon)");
+    assert.ok(units74.indexOf("o.visible = (weaponMesh !== null) ? (o.name === weaponMesh) : false;") !== -1,
+      "T74: only the chosen weapon mesh is visible (string gear shows only that mesh)");
+    assert.ok(units74.indexOf("o.scale.set(0.72, 0.72, 0.72);") !== -1,
+      "T74: wp_spear is scaled 0.72x when THREE is present");
+    assert.ok(units74.indexOf("o.visible = g.shield !== false;") !== -1,
+      "T74: shield_round visibility still keyed off gear.shield");
+  })
+
+  .then(function () {
     // G31d. Ticket 54 (2026-12-22) — world NPCs are 3D rigs now: _spawnNpc mounts the
     // shared hero_rig body in each NPC's palette + role identity (gear off, smaller
     // than the party), the 2D canvas billboard stays the fallback, and the dialogue

@@ -246,6 +246,19 @@
     };
   }
 
+  // E70 Counterplay — passive dodge / parry chances (dodge / parry clips wired on hero_rig).
+  // Base chance scales with the relevant hero stat plus a small resistance kicker.
+  function calculateDodgeChance(unit) {
+    if (!unit || !unit.stats) return 0;
+    var agiBonus = Math.min((unit.stats.agi || 0) * 0.002, 0.30);
+    var resistBonus = Math.min(((unit.resistances && unit.resistances.length) || 0) * 0.03, 0.20);
+    return clamp(0.05 + agiBonus + resistBonus, 0, 0.80);
+  }
+  function calculateParryChance(unit) {
+    if (!unit || !unit.stats) return 0;
+    var defBonus = Math.min((unit.stats.def || 0) * 0.001, 0.25);
+    return clamp(0.05 + defBonus, 0, 0.50);
+  }
   RPG.Engine.Formulas = {
     STATUS_TUNING: STATUS_TUNING,
     clamp: clamp,
@@ -257,6 +270,8 @@
     calculatePoisonDamage: calculatePoisonDamage,
     expForNextLevel: expForNextLevel,
     calculateRecruitChance: calculateRecruitChance,
-    calculateCaptureChance: calculateCaptureChance
+    calculateCaptureChance: calculateCaptureChance,
+    calculateDodgeChance: calculateDodgeChance,
+    calculateParryChance: calculateParryChance
   };
 })((window.RPG = window.RPG || {}));

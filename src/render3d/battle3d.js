@@ -888,6 +888,8 @@
         var tilt = dead ? -1.32 : 0;                   // a fallen hero lies back on the slab
         if (rec.body.rotation.x !== tilt) rec.body.rotation.x += (tilt - rec.body.rotation.x) * 0.22;
         rec.down = dead;
+        if (dead) { rec.ring.visible = false; }        // T074 KO: the selection ring fades with the hero
+        if (dead && rec.blob) { rec.blob.scale.set(1.5, 1.5, 1); rec.blob.position.z -= 0.16; } // wider, shifted blob under the crumpled pose
       } else {
         RPG.Render3D.Billboards.faceCamera(rec.body, this._activeCamera());
       }
@@ -901,7 +903,7 @@
       rec.cutoutMat.color.setScalar(tint * bright * (dead ? 0.45 : 1));
       rec.cutoutMat.opacity = dead ? 0.4 : 1;
     } else if (rec.kind === "mesh" && rec.body) {
-      tintRoot(rec.body, tint * (delta.anim.flash > 0 ? 2.2 : 1));
+      tintRoot(rec.body, dead ? 0.58 * (delta.anim.flash > 0 ? 2.2 : 1) : tint * (delta.anim.flash > 0 ? 2.2 : 1));
     }
 
     // the ground ring: selected / active / candidate / aura, 2D priority order

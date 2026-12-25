@@ -7,7 +7,7 @@
     patch: 56,
     stage: "alpha",
     build: "001",
-    codename: "Drawn Steel",
+    codename: "Wire Unique Weapon Models",
     tag: "v0.8.56-alpha.001",
     label: "v0.8.56-alpha.001 (Alpha)"
   };

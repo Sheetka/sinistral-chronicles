@@ -76,11 +76,12 @@ window.F5_LATEST = {
     t71_hud_frame: { src: 'f5shots/t71_hud_frame.png', w: 1400, h: 900 },
     t72_bag:       { src: 'f5shots/t72_bag.png',       w: 1280, h: 860 },
     t55b_ground2:  { src: 'f5shots/t55b_ground2.png',  w: 960,  h: 460 },
+    t74_weapons: { src: 'f5shots/t74_weapons.png', w: 1280, h: 860 },
   },
   builds: [
     { tag: 'v0.8.56-alpha.001', code: 'T074', name: 'Wire Unique Weapon Models for All 6 Party Heroes & Shrink Spear (wp_spear)', items: [
-      ['t74_weapons', 'World', 'Unique weapon models per hero instead of every mesh visible at once.', null],
-      ['t74_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; smoke-test PASS.', null]
+      ['t74_weapons', 'World', 'Unique weapon models per hero', 't74_weapons', 'Each hero now carries only their own weapon — the mage a staff, the archer a bow, the heavy blade a greatsword, the dagger hero twin daggers, the spear knight a spear, the sword hero a sword and shield.'],
+      ['t74_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; smoke-test PASS.']
     ] },
     { tag: 'v0.8.53-alpha.001', code: 'T55-B', name: 'Ground Surface Color', items: [
       ['t55b_ground2', 'World', 'Ground shows grass, stone, leaf and wetstone textures', 't55b_ground2', 'The ground now paints its actual surface textures instead of reading black: meadow grass and moss, roads plaza slab, woods forest leaf, the shoreline wetstone — each tile carries real value-noise grain.'],

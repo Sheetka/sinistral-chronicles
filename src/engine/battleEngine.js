@@ -894,6 +894,22 @@
       return 0;
     }
 
+    // Gated behind Settings.enableCounterplay so the default attack path stays deterministic;
+    // flipped on once counterplay options (skills / traits / settings) are added.
+    var counterplayEnabled = !!(RPG.Engine.Settings && RPG.Engine.Settings.enableCounterplay);
+    var dodgeChance = counterplayEnabled && RPG.Engine.Formulas.calculateDodgeChance(target);
+    if (dodgeChance > 0 && RPG.Rand.chance(dodgeChance)) {
+      this._addLog(target.name + " dodged!", "status");
+      events.push({ type: "float_text", targetId: target.id, text: "DODGE", subtext: "the blow missed", color: "#94a3b8" });
+      return 0;
+    }
+    var parryChance = counterplayEnabled && RPG.Engine.Formulas.calculateParryChance(target);
+    if (parryChance > 0 && RPG.Rand.chance(parryChance)) {
+      this._addLog(target.name + " parried!", "status");
+      events.push({ type: "float_text", targetId: target.id, text: "PARRY", subtext: "the blow was deflected", color: "#d4af37" });
+      return 0;
+    }
+
     var result = RPG.Engine.Formulas.calculateDamage(attacker, target, opts);
     var AchvAff = RPG.Engine.Achievements;
     var hitEl = opts.element || "physical";
