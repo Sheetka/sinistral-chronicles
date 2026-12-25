@@ -138,6 +138,8 @@ var STATES = [
   // Ticket 70: elevated mountain/highland tiles with the stone surface,
   // hash-height variation and scattered boulder crags.
   ["t70_mountains", 960, 460, 4500],
+  // Ticket T102: mountain massif rebuild — per-tile height hash + peak silhouettes.
+  ["t102_mountains", 960, 460, 4500],
   // Ticket 71: battle turn bar + toast stack inside .stage-wrap (HUD frame).
   ["t71_hud_frame", 1400, 900, 9000],
   // Ticket 72: Global Bag / shop slot grid with stack badges inside slots.

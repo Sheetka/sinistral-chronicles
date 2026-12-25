@@ -84,5 +84,31 @@
 | 71 | **Ticket 090** | `[3d-blender]` | ▶ | — | Riverboat + arched canal bridge + `prop_*` props (canals, bridges, village props) via `scripts/blender/prop_*.py`. |
 | 72 | **Ticket 092** | `[3d-blender]` | ⛔ | Ticket 090 | Mesh half: `prop_banner` + 4 hanging signs (sign meshes) — needs T090 props. |
 | 73 | **Ticket 101** | `[3d-blender]` | ▶ | — | Bevel + smooth normals for characters and trees (`scripts/blender/bevel.py` + `convert-3d-model.js`). |
+| **T0014** | `[code]` | ❌ superseded | — | Absorbed into T070/T0097/T0084: fog-behind-Peak + contact AO folded into the mountain build; obsolete reference. |
+| **T0075** | `[code]` | ▶ | — | Wire NPC silhouette meshes into `world3dRenderer._spawnNpc` with per-role palette. |
+| **T0078** | `[code]` | ▶ | — | Polish bag slot boxes & item readability (stack badge inside slot, crisp icon boxes). |
+| **T0079** | `[code]` | ▶ | — | Starter items: weapons, icon paths, test bag contents. |
+| **T0080** | `[code]` | ✅ | — | Melvor-style SVG item & gear icons — shipped via `f72b90a` (`T080`); `dev2-media` `cf42670` byte-identical, merged into main `e93f710`. |
+| **T0081** | `[code]` | ▶ | — | Three-tier cloth / leather / plate armor sets (`arm_*` JSON entries). |
+| **T0083** | `[code]` | ⛔ | Ticket 0081 | Armor grafting mechanic — blocked until T0081 armor sets ship. |
+| **T0084** | `[code]` | ▶ | — | Battlefield cyclorama parallax props + fog. |
+| **T0086** | `[code]` | ⛔ | Ticket 0085 | Wire battle stance in battle3d — needs T0085 `battle_idle` clip first. |
+| **T0087** | `[code]` | ▶ | — | Move battle turn bar to top right. |
+| **T0089** | `[code]` | ▶ | — | Elcid connected canals + arched bridges + prop band. |
+| **T0091** | `[code]` | ▶ | — | Elcid distant valley skyline ring — powered by peak kit (T102 Dev 2 mesh row). |
+| **T0093** | `[code]` | ▶ | — | Move rift portal to top plateau (rift `(26, 2)`) + narrow path; return anchor at `(27, 4)`. |
+| **T0094** | `[code]` | ▶ | — | Realign watchtower light pool. |
+| **T0095** | `[code]` | ▶ | — | Hover NPC shows full nameplate. |
+| **T0097** | `[code]` | ▶ | — | Overworld environmental props + edge breakup. |
+| **T0098** | `[code]` | ▶ | — | Instance environmental props: woods + peak. |
+| **T0099** | `[code]` | ▶ | — | Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). |
+| **T0100** | `[code]` | ▶ | — | Linear filtering for surface textures. |
+| **T102** | `[code]` | ✅ | — | Mountain massif rebuild: per-tile `hash(tx,ty,41)` heights (was flat `hash(0,0,charcode)`); every `^` tile spawns neighbour-aware `peak` prop (tall interior, low shoulder edges); `peak` placeholder branch builds painted box silhouette. SHIPPED (`e93f710`); smoke height asserts retained (0.80–1.18 u), prop counts grown ~118 peaks + skirts; F5 `t70_mountains` untouched — `t102_mountains` key reserved for comparison capture. |
+| **Dev 2: Peak Kit** | `[3d-blender]` | ▶ | — | `scripts/blender/peak.py` → `peak_a/b/c` meshes (≤600 tris each, slots `peak`/`peak_light`/`rock`, origin at feet, front +Z); Dev 1 prop entries then mount `model: "peak_a|b|c"`. Powers T0091 skyline ring. |
+| **T0101** | `[3d-blender]` | ▶ | — | Bevel + smooth normals for characters & trees (`scripts/blender/bevel.py`). |
+| **T0082** | `[3d-blender]` | ▶ | — | 3D armor tiers (cloth / leather / plate `arm_*`) on modular rigs. |
+| **T0090** | `[3d-blender]` | ▶ | — | Riverboat + arched canal bridge + `prop_*` props. |
+| **T0085** | `[3d-blender]` | ⛔ | Ticket 076 | Battle stance `battle_idle` clip — blocked until T076 rigs land. |
+
 
 *Locked decisions (2026-12-22): **T39** pipeline ComfyUI first (done), then Soundbox overnight (one pipeline at a time). **T34** chrome: pure CSS notched/double-frame borders; vignette α ≈ 0.22. **T35** save schema: stay `SAVE_SCHEMA = 4`, add clock badge + Dev Tools picker. **T37** slice order: Slice B first. **T38**: 4 clues, palette from `E77`, 3-frame golem + 6 runes. **T40**: 3D-only monsters (`mon_*`), 2D cutouts cancelled. **T41**: Dev 1 on `main` (Code/UI/Lore + sole `bump-version.js`, can pick up Dev 2 work when solo); Dev 2 optional on `dev2-media` (3D/Audio/Backdrops). **T52** (nightrun #1): exact 2× map of `5add334`, spawn `(26,16)`, all portals scaled ×2, supersedes T42's map wholesale. **T43** (nightrun #2): keep `mon_wayay`/`mon_revenant` files, drop species→model mapping (procedural placeholder fallback), smoke → 4 meshes. **T47**: trees back to ~1.0, keep Woods `G (44,10)` + clear front-edge gap, after T52. **T53**: JS crossfade fix first, rebuild hero_rig only if clip bad. **T54**: solo Dev 1 picks up `npc_*.js` mesh work. **T11/T12/T13**: blocked until T07/T05+T06/T04+T07 ship.* **T58 rebuild (2026-12-23):** shipped `e869338` v0.8.46-alpha.001 "Walk Smooth". **T65:** hero 1.7 overworld / 1.15 towns+instances+actors. **T66–T68:** audio parked ⏸ (skip all sound effects this run). **T61-lore:** blocked on T038.

@@ -73,12 +73,20 @@ window.F5_LATEST = {
     t58_walk: { src: 'f5shots/t58_walk.png', w: 960, h: 460 },
     t69_surfaces:  { src: 'f5shots/t69_surfaces.png',  w: 960,  h: 460 },
     t70_mountains: { src: 'f5shots/t70_mountains.png', w: 960,  h: 460 },
+    t102_mountains: { src: 'f5shots/t102_mountains.png', w: 960,  h: 460 },
     t71_hud_frame: { src: 'f5shots/t71_hud_frame.png', w: 1400, h: 900 },
     t72_bag:       { src: 'f5shots/t72_bag.png',       w: 1280, h: 860 },
     t55b_ground2:  { src: 'f5shots/t55b_ground2.png',  w: 960,  h: 460 },
     t74_weapons: { src: 'f5shots/t74_weapons.png', w: 1280, h: 860 },
   },
   builds: [
+    {
+      tag: 'v0.8.59-alpha.001', code: 'T102', name: 'Mountain Massif Rebuild', items: [
+        ['t102_mountains', 'World', 'Mountains stand taller with procedural peak silhouettes and height variation', 't102_mountains', 'Per‑tile height hash (hash(tx,ty,41)) makes every ^ tile a unique height; each ridge tile spawns a neighbour‑aware peak prop — tall interior, low shoulder edges; peak placeholder builds a painted box silhouette.'],
+        ['t102_done', 'World', 'Everything else unchanged', null, 'Existing saves, sounds, and controls work as before; smoke-test PASS with height/prop asserts.']
+      ]
+    },
+
     {
       tag: 'v0.8.58-alpha.001', code: 'T096', name: 'South Bridge Narrowing', items: [
       ['t96_narrow_south_road', 'World', 'South road and stone bridge narrowed to two tiles', null, 'The south road (rows 20-27 and 32-41) and the south stone bridge (rows 28-31) are now 2 tiles wide (cols 27-28), matching the other roads.'],
