@@ -162,11 +162,11 @@ The 10-element affinity chart (E57).
 | ID | Name | Role | Archetype | BaseBody | Weaknesses | Resistances | Default Gear | Learnset |
 |---|---|---|---|---|---|---|---|---|
 | kael | Kael | Vanguard | sword_shield | a | phantom | fire | flame_brand / knights_plate / lion_crest | Lv1 spark_bolt, Lv1 mend, Lv3 valor_hymn |
-| lyra | Mirabel | Arcanist | staff_mage | b | ballistic | ice, phantom | storm_staff / crimson_robe / silver_charm | Lv1 frost_lance, Lv1 volt_arc, Lv1 mend, Lv2 flame_wave, Lv4 sanctuary |
-| torin | Halvard | Bruiser | heavy_blade | a | lightning | physical, earth | glacier_blade / glacial_mail / - | Lv1 valor_hymn, Lv3 iron_chant |
+| mirabel | Mirabel | Arcanist | staff_mage | b | ballistic | ice, phantom | storm_staff / crimson_robe / silver_charm | Lv1 frost_lance, Lv1 volt_arc, Lv1 mend, Lv2 flame_wave, Lv4 sanctuary |
+| halvard | Halvard | Bruiser | heavy_blade | a | lightning | physical, earth | glacier_blade / glacial_mail / - | Lv1 valor_hymn, Lv3 iron_chant |
 | vesper | Vesper | Tactician | dual_dagger | b | fire | lightning, blight | viper_dagger / ranger_vest / volt_ring | Lv1 toxic_mist, Lv1 mend, Lv1 iron_chant, Lv3 blizzard |
-| soren | Gideon | Sage Archer | archer | a | blight | ice, earth | hunters_bow / - / - | Lv1 blizzard, Lv1 sanctuary, Lv2 volt_arc |
-| bram | Astrid | Sentinel | spear_knight | b | water | fire, ballistic | sunlit_spear / - / - | Lv1 valor_hymn |
+| gideon | Gideon | Sage Archer | archer | a | blight | ice, earth | hunters_bow / - / - | Lv1 blizzard, Lv1 sanctuary, Lv2 volt_arc |
+| astrid | Astrid | Sentinel | spear_knight | b | water | fire, ballistic | sunlit_spear / - / - | Lv1 valor_hymn |
 
 ---
 
@@ -189,7 +189,7 @@ The 10-element affinity chart (E57).
 
 - **Size**: 72×56 tiles
 
-- **Spawn**: (26, 16)
+- **Spawn**: (27, 20)
 
 - **Region**: Malkuth (The Vestibule)
 
@@ -206,11 +206,11 @@ The 10-element affinity chart (E57).
 
 | Glyph | Label | Type | Target | Position | Size |
 |---|---|---|---|---|---|
-| V | Elcid Village | Village Instance | instance_elcid | (26,18) | 4×2 |
-| rift | Elcid North Gate | Village Instance | instance_elcid | (26,16) | 2×1 |
+| V | Elcid Village | Village Instance | instance_elcid | (26,18) | 3×2 |
+| rift | Elcid North Gate | Village Instance | instance_elcid | (27,16) | 1×1 |
 | G | Whispering Woods | Overworld Instance | instance_woods | (44,10) | 4×2 |
 | D | Sinistral Peak | Dungeon Instance | instance_tower | (12,2) | 4×2 |
-| rift | Phenomenon Gate | Rift Gate | generated | (26,12) | 4×2 |
+| rift | Phenomenon Gate | Rift Gate | generated | (26,2) | 4×2 |
 
 
 ### Instances
@@ -225,7 +225,7 @@ The 10-element affinity chart (E57).
 
 - **Spawn**: (31, 53)
 
-- **Return**: (26, 20)
+- **Return**: (27, 20)
 
 - **NPCs**: Selina (dialog), Shop & Innkeeper (inn), Sera of the Scales (vendor), Town Scout (dialog), Master Tubal (forge), Virgil the Unlit (dialog), Sister Cassia (dialog), Paracels (dialog)
 
@@ -519,7 +519,7 @@ The first name on Elcid's watch-roll. Kael took the Lantern Wardens' oath the ye
 
 *Parent: elcid_village*
 
-### Mirabel (hero_lyra)
+### Mirabel (hero_mirabel)
 
 *hero*
 
@@ -527,7 +527,7 @@ An Arcanist who studied the noumena in Elcid's back room until the books stopped
 
 *Parent: elcid_village*
 
-### Halvard (hero_torin)
+### Halvard (hero_halvard)
 
 *hero*
 
@@ -543,7 +543,7 @@ A tactician who mapped the woods' trails before anyone called it a job. Vesper c
 
 *Parent: whispering_woods*
 
-### Gideon (hero_soren)
+### Gideon (hero_gideon)
 
 *hero*
 
@@ -551,7 +551,7 @@ A sage archer who learns a beast before he looses at it. His arrows carry the co
 
 *Parent: whispering_woods*
 
-### Astrid (hero_bram)
+### Astrid (hero_astrid)
 
 *hero*
 

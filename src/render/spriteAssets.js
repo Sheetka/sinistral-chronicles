@@ -23,7 +23,7 @@
   // by. worldCanvas.js sizes by the tile rect, so it needs nothing.
   // =========================================================================
   var BASE = "assets/sprites/";
-  var HEROES = ["kael", "lyra", "torin", "vesper", "soren", "bram"];
+  var HEROES = ["kael", "mirabel", "halvard", "vesper", "gideon", "astrid"];
   var DIRS = ["down", "up", "right", "left"];
   var MONSTER_KEYS = ["enemy_slime", "enemy_goblin", "enemy_drake", "enemy_golem", "enemy_sinistral", "mon_wayay"];
   // Only these four shipped a companion back view; the others keep the

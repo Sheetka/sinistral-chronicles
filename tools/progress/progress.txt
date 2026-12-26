@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-26
-Current build: v0.8.86-alpha.001 - One-Tile Roads
+Current build: v0.8.87-alpha.001 - Canon Cast
 
 Locked Nightrun Order (top 30):
   1. T0114 - T0114 wrap-up: mark
@@ -35,9 +35,9 @@ Locked Nightrun Order (top 30):
   30. T35 - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0116 - Rename hero ids & bust paths (lyra->mirabel, torin->halvard, soren->gideon, bram->astrid)
-  Note: NOT STARTED - next ready row. T0109 shipped (v0.8.86-alpha.001 "One-Tile Roads"); dev2-media merged (89c98b5) so town_elcid v2 is on main.
-  Next up: T0116, T0112, T0113
+  Now: T0112 - Party screen - painterly busts + paper-doll gear board + window redesign
+  Note: Starting after T0116 shipped (v0.8.87-alpha.001 "Canon Cast").
+  Next up: T0112, T0113, T0111
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:

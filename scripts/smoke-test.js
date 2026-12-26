@@ -607,7 +607,7 @@ assert.strictEqual(typeof LabelCtor.prototype._drawNamePlate, "function", "The _
   assert.strictEqual(O["dir_hero_kael_down_0"], "assets/sprites/kael/dir_hero_kael_down_0.png", "hero world frame key");
   assert.strictEqual(O["dir_hero_kael_left_1"], "assets/sprites/kael/dir_hero_kael_left_1.png", "mirrored frame key");
   assert.strictEqual(O["hero_kael"], "assets/sprites/kael/hero_kael.png", "hero battle idle key");
-  assert.strictEqual(O["hero_bram_hit"], "assets/sprites/bram/hero_bram_hit.png", "hero battle pose key");
+  assert.strictEqual(O["hero_astrid_hit"], "assets/sprites/astrid/hero_astrid_hit.png", "hero battle pose key");
   // Monster keys (+ the four delivered back views; golem / sinistral keep procedural back art)
   assert.strictEqual(O["mon_wayay"], "assets/sprites/monsters/mon_wayay.png", "monster battle idle key");
   assert.strictEqual(O["enemy_sinistral_attack"], "assets/sprites/monsters/enemy_sinistral_attack.png", "boss attack key");
@@ -624,8 +624,27 @@ assert.strictEqual(typeof LabelCtor.prototype._drawNamePlate, "function", "The _
   assert.strictEqual(SA.monsterUrl("enemy_slime", "back"), "assets/sprites/monsters/enemy_slime_back.png", "monster back portrait URL");
   assert.strictEqual(SA.monsterUrl("enemy_golem", "back"), null, "golem back view falls back to the canvas crop");
   assert.strictEqual(SA.monsterUrl("enemy_golem", "front"), "assets/sprites/monsters/enemy_golem.png", "monster front portrait URL");
-  ["kael", "lyra", "torin", "vesper", "soren", "bram"].forEach(function (id) {
+  ["kael", "mirabel", "halvard", "vesper", "gideon", "astrid"].forEach(function (id) {
     assert.ok(disk(SA.heroBustUrl("hero_" + id)), id + " bust PNG must exist on disk");
+  });
+
+  // T0116 — canon hero ids (lyra -> mirabel, torin -> halvard, soren -> gideon,
+  // bram -> astrid; kael / vesper unchanged) + the legacy-save alias map.
+  var H116 = RPG.Data.HEROES;
+  assert.strictEqual(
+    Object.keys(H116).sort().join(","),
+    "astrid,gideon,halvard,kael,mirabel,vesper",
+    "T0116: HEROES keys are the six canon ids"
+  );
+  [["lyra", "mirabel"], ["torin", "halvard"], ["soren", "gideon"], ["bram", "astrid"]].forEach(function (pair) {
+    assert.strictEqual(RPG.Data.LEGACY_HERO_IDS[pair[0]], pair[1], "T0116: legacy id " + pair[0] + " -> " + pair[1]);
+    assert.strictEqual(RPG.Data.canonHeroId(pair[0]), pair[1], "T0116: canonHeroId(" + pair[0] + ")");
+  });
+  assert.strictEqual(RPG.Data.canonHeroId("kael"), "kael", "T0116: canon ids pass through unchanged");
+  assert.strictEqual(RPG.Data.canonHeroId("custom_3"), "custom_3", "T0116: created avatars pass through");
+  ["kael", "mirabel", "halvard", "vesper", "gideon", "astrid"].forEach(function (id) {
+    assert.strictEqual(H116[id].id, id, "T0116: " + id + " id field matches its key");
+    assert.strictEqual(H116[id].spriteKey, "hero_" + id, "T0116: " + id + " spriteKey uses the canon id");
   });
 
   // Gates + exit tiles: every PNG exists and the paths follow the handoff map
@@ -903,17 +922,17 @@ assert.strictEqual(leaderParty.leaderId, "kael", "Campaign leader should default
 assert.strictEqual(leaderParty.leaderLocked, true, "Campaign leader should start locked");
 assert.strictEqual(RPG.Engine.Party.getLeaderId(leaderParty), "kael", "getLeaderId should report Character 1");
 assert.strictEqual(RPG.Engine.Party.isLeaderLocked(leaderParty), true, "isLeaderLocked should report the campaign lock");
-assert.strictEqual(RPG.Engine.Party.setLeader(leaderParty, "lyra"), false, "Locked campaign leader must not be reassignable");
+assert.strictEqual(RPG.Engine.Party.setLeader(leaderParty, "mirabel"), false, "Locked campaign leader must not be reassignable");
 assert.strictEqual(RPG.Engine.Party.toggleActiveParty(leaderParty, "kael"), false, "A locked leader cannot leave the active party");
 assert.strictEqual(leaderParty.activeIds[0], "kael", "Character 1 stays in slot 1");
 
 // Unlocking (endgame) allows re-pointing Character 1 — never a new hero id
 leaderParty.leaderLocked = false;
-assert.strictEqual(RPG.Engine.Party.setLeader(leaderParty, "torin"), true, "Unlocked leader should be reassignable");
-assert.strictEqual(leaderParty.activeIds[0], "torin", "setLeader should move that hero into slot 1");
-assert.strictEqual(leaderParty.leaderId, "torin", "setLeader should record leaderId");
+assert.strictEqual(RPG.Engine.Party.setLeader(leaderParty, "halvard"), true, "Unlocked leader should be reassignable");
+assert.strictEqual(leaderParty.activeIds[0], "halvard", "setLeader should move that hero into slot 1");
+assert.strictEqual(leaderParty.leaderId, "halvard", "setLeader should record leaderId");
 assert.strictEqual(Object.keys(RPG.Data.HEROES).length, 6, "HEROES roster must stay at 6 entries");
-assert.strictEqual(RPG.Engine.Party.toggleActiveParty(leaderParty, "torin"), true, "An unlocked leader can leave the active party");
+assert.strictEqual(RPG.Engine.Party.toggleActiveParty(leaderParty, "halvard"), true, "An unlocked leader can leave the active party");
 assert.strictEqual(RPG.Engine.Party.getLeaderId(leaderParty), leaderParty.activeIds[0], "leaderId should re-point to the new Character 1");
 
 // CHARACTER_PARTS integrity: every group populated, unique ids, heroes' archetypes exist
@@ -970,15 +989,15 @@ assert.strictEqual(avatarBack.leaderLocked, false, "leaderLocked should round-tr
 
 // Older / partial snapshots fall back to the campaign defaults (Character 1 = activeIds[0], locked)
 var legacyBack = RPG.Engine.Party.rehydrate({
-  activeIds: ["lyra", "torin"],
+  activeIds: ["mirabel", "halvard"],
   roster: {
-    lyra: { id: "lyra", name: "Mirabel", role: "Arcanist", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 },
-    torin: { id: "torin", name: "Halvard", role: "Bruiser", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 }
+    mirabel: { id: "mirabel", name: "Mirabel", role: "Arcanist", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 },
+    halvard: { id: "halvard", name: "Halvard", role: "Bruiser", level: 2, exp: 0, equipment: {}, hp: 1, mp: 1 }
   }
 });
-assert.strictEqual(legacyBack.leaderId, "lyra", "A snapshot without a leaderId should default to activeIds[0]");
+assert.strictEqual(legacyBack.leaderId, "mirabel", "A snapshot without a leaderId should default to activeIds[0]");
 assert.strictEqual(legacyBack.leaderLocked, true, "A snapshot without leaderLocked should default to locked");
-assert.strictEqual(RPG.Engine.Party.getLeaderId(legacyBack), "lyra", "getLeaderId should follow activeIds[0]");
+assert.strictEqual(RPG.Engine.Party.getLeaderId(legacyBack), "mirabel", "getLeaderId should follow activeIds[0]");
 
 // 7i. Item catalog (E9) — a pure view over GEAR + ITEMS
 var catalog = RPG.Data.ITEM_CATALOG;
@@ -3388,17 +3407,17 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // yet (S3/S4 wires the PNGs), so no save field changes.
     // --- hero.baseBody (D113) ---
     var H22 = RPG.Data.HEROES;
-    ["kael", "torin", "soren"].forEach(function (id) {
+    ["kael", "halvard", "gideon"].forEach(function (id) {
       assert.strictEqual(H22[id].baseBody, "a", id + " rides base body A (male)");
     });
-    ["lyra", "vesper", "bram"].forEach(function (id) {
+    ["mirabel", "vesper", "astrid"].forEach(function (id) {
       assert.strictEqual(H22[id].baseBody, "b", id + " rides base body B (female)");
     });
     // Avatar.getHeroVisual hands it to the palette (the same object the renderers read).
     assert.strictEqual(RPG.Engine.Avatar.getHeroVisual({ id: "kael" }).palette.baseBody, "a",
       "getHeroVisual carries baseBody on the palette (kael)");
-    assert.strictEqual(RPG.Engine.Avatar.getHeroVisual({ id: "lyra" }).palette.baseBody, "b",
-      "getHeroVisual carries baseBody on the palette (lyra)");
+    assert.strictEqual(RPG.Engine.Avatar.getHeroVisual({ id: "mirabel" }).palette.baseBody, "b",
+      "getHeroVisual carries baseBody on the palette (mirabel)");
     var av22 = RPG.Engine.Avatar.createAvatar({ archetype: "sword_shield" });
     assert.ok(av22, "createAvatar still builds an avatar");
     assert.strictEqual(RPG.Engine.Avatar.getHeroVisual(av22).palette.baseBody, "a",
@@ -3424,7 +3443,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     ["outfit_a", "outfit_b", "hood_a", "hood_b", "hair_short_a", "hair_short_b", "hair_long_b"].forEach(function (id) {
       assert.ok(targetSet22[1].indexOf('"' + id + '"') !== -1, "the -Target ValidateSet lists the wardrobe layer " + id);
     });
-    ["kael", "lyra", "torin", "vesper", "soren", "bram"].forEach(function (id) {
+    ["kael", "mirabel", "halvard", "vesper", "gideon", "astrid"].forEach(function (id) {
       assert.strictEqual(targetSet22[1].indexOf('"' + id + '"'), -1,
         "the retired per-hero target " + id + " is gone from the ValidateSet (D113)");
     });
@@ -3955,19 +3974,19 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
     // heroIdentity / heroGear read heroes.js (D127/D128) so the scene can never drift from data
     assert.strictEqual(L.heroIdentity("kael"), "id_hood", "kael wears the hood (palette.hood)");
-    assert.strictEqual(L.heroIdentity("lyra"), "id_hair_long", "lyra is the staff mage -> long hair");
-    assert.strictEqual(L.heroIdentity("torin"), "id_helm", "torin is the heavy blade -> helm");
-    assert.strictEqual(L.heroIdentity("bram"), "id_horned", "bram is the spear knight -> horned helm");
-    assert.strictEqual(L.heroIdentity("soren"), "id_hood", "soren's palette.hood wins over the archer rule");
-    var gK3 = L.heroGear("kael"), gL3 = L.heroGear("lyra"), gT3 = L.heroGear("torin"), gB3 = L.heroGear("bram");
+    assert.strictEqual(L.heroIdentity("mirabel"), "id_hair_long", "mirabel is the staff mage -> long hair");
+    assert.strictEqual(L.heroIdentity("halvard"), "id_helm", "halvard is the heavy blade -> helm");
+    assert.strictEqual(L.heroIdentity("astrid"), "id_horned", "astrid is the spear knight -> horned helm");
+    assert.strictEqual(L.heroIdentity("gideon"), "id_hood", "gideon's palette.hood wins over the archer rule");
+    var gK3 = L.heroGear("kael"), gL3 = L.heroGear("mirabel"), gT3 = L.heroGear("halvard"), gB3 = L.heroGear("astrid");
     assert.strictEqual(gK3.weapon, "weapon_sword", "kael (sword_shield) gets weapon_sword");
     assert.strictEqual(gK3.shield, "shield_round", "kael (sword_shield) gets shield_round");
-    assert.strictEqual(gL3.weapon, "wp_staff", "lyra (staff_mage) gets wp_staff");
-    assert.ok(!gL3.shield, "lyra (staff_mage) carries no shield");
-    assert.strictEqual(gT3.weapon, "wp_greatsword", "torin (heavy_blade) gets wp_greatsword");
-    assert.ok(!gT3.shield, "torin (heavy_blade) carries no shield");
-    assert.strictEqual(gB3.weapon, "wp_spear", "bram (spear_knight) gets wp_spear");
-    assert.strictEqual(gB3.shield, "shield_round", "bram (spear_knight) gets shield_round");
+    assert.strictEqual(gL3.weapon, "wp_staff", "mirabel (staff_mage) gets wp_staff");
+    assert.ok(!gL3.shield, "mirabel (staff_mage) carries no shield");
+    assert.strictEqual(gT3.weapon, "wp_greatsword", "halvard (heavy_blade) gets wp_greatsword");
+    assert.ok(!gT3.shield, "halvard (heavy_blade) carries no shield");
+    assert.strictEqual(gB3.weapon, "wp_spear", "astrid (spear_knight) gets wp_spear");
+    assert.strictEqual(gB3.shield, "shield_round", "astrid (spear_knight) gets shield_round");
 
     // stageGeo — every slot lands ON the 960 x 460 stage and the hero line stands in front
     for (var si3 = 0; si3 < 5; si3++) {
@@ -4808,7 +4827,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // The run template: four starter heroes at level 1, every equipment slot empty,
     // an empty bag / purse, starter Wayay.
     var runTemplate23 = Party23.createRunParty();
-    assert.strictEqual(runTemplate23.activeIds.join(","), "kael,lyra,torin,vesper", "E3-B: the run party is the four starter heroes");
+    assert.strictEqual(runTemplate23.activeIds.join(","), "kael,mirabel,halvard,vesper", "E3-B: the run party is the four starter heroes");
     Object.keys(runTemplate23.roster).forEach(function (heroId) {
       var h = runTemplate23.roster[heroId];
       assert.strictEqual(h.level, 1, "E3-B: " + heroId + " starts a run at level 1");
@@ -5602,8 +5621,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(boostedStats26.maxMp, plainStats26.maxMp, "E13: Mystic nodes do not touch a Fighter build");
     var pMy26 = P26.createInitialPartyState();
     pMy26.talents = ["m_deep_well", "m_arcane_focus", "m_swift_mind"];
-    var baseLyra26 = P26.computeHeroStats(plain26.roster.lyra, plain26);
-    var myStats26 = P26.computeHeroStats(pMy26.roster.lyra, pMy26);
+    var baseLyra26 = P26.computeHeroStats(plain26.roster.mirabel, plain26);
+    var myStats26 = P26.computeHeroStats(pMy26.roster.mirabel, pMy26);
     assert.strictEqual(myStats26.maxMp, Math.round(baseLyra26.maxMp * 1.15), "E13: Deep Well = +15 % max MP");
     assert.strictEqual(myStats26.mag, Math.round(baseLyra26.mag * 1.08), "E13: Arcane Focus = +8 % MAG");
     assert.strictEqual(myStats26.agi, Math.round(baseLyra26.agi * 1.08), "E13: Swift Mind = +8 % AGI");
@@ -5730,7 +5749,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E54: Iron Blood stacks with Iron Skin (+10 % + 20 %)");
     var pT5M26 = P26.createInitialPartyState();
     pT5M26.talents = ["m_deep_well", "m_arcane_focus", "m_swift_mind", "m_aether_font", "m_still_well"];
-    assert.strictEqual(P26.computeHeroStats(pT5M26.roster.lyra, pT5M26).maxMp, Math.round(baseLyra26.maxMp * 1.35),
+    assert.strictEqual(P26.computeHeroStats(pT5M26.roster.mirabel, pT5M26).maxMp, Math.round(baseLyra26.maxMp * 1.35),
       "E54: Still Well stacks with Deep Well (+15 % + 20 %)");
     var pT5G26 = P26.createInitialPartyState();
     pT5G26.talents = ["g_steady_hands", "g_swift_rhythm", "g_lucky_find", "g_harvest_feast", "g_old_roots"];
@@ -6113,10 +6132,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // (c) the cross-fight IP carryover (M-04): 50 %, floor 25, cap 100.
     assert.strictEqual(B28.IP_CARRY_RATIO, 0.5, "E52: the carry ratio is 50 %");
     assert.strictEqual(B28.IP_CARRY_FLOOR, 25, "E52: the carry floor is 25");
-    var carried28 = B28.carryIpFrom({ kael: 60, lyra: 20, torin: 100, vesper: 0 });
+    var carried28 = B28.carryIpFrom({ kael: 60, mirabel: 20, halvard: 100, vesper: 0 });
     assert.strictEqual(carried28.kael, 30, "E52/M-04: 50 % of the ending IP carries into the next fight");
-    assert.strictEqual(carried28.lyra, 25, "E52/M-04: the floor keeps a low IP at 25");
-    assert.strictEqual(carried28.torin, 50, "E52/M-04: 100 ending IP carries 50");
+    assert.strictEqual(carried28.mirabel, 25, "E52/M-04: the floor keeps a low IP at 25");
+    assert.strictEqual(carried28.halvard, 50, "E52/M-04: 100 ending IP carries 50");
     assert.strictEqual(carried28.vesper, 25, "E52/M-04: even 0 ending IP returns at 25");
     assert.strictEqual(Object.keys(B28.carryIpFrom("junk")).length, 0, "E52: carryIpFrom(junk) is a safe empty map");
     var pCarry28 = P28.createInitialPartyState();
@@ -6125,7 +6144,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var bCarry28 = new B28(pCarry28, RPG.Data.ENCOUNTERS[0], { startIp: carried28 });
     var hCarry28 = bCarry28.getHeroes();
     assert.strictEqual(hCarry28[0].ip, 30, "E52/M-04: the constructor seeds hero IP from startIp (Kael)");
-    assert.strictEqual(hCarry28[2].ip, 50, "E52/M-04: the constructor seeds hero IP from startIp (Torin)");
+    assert.strictEqual(hCarry28[2].ip, 50, "E52/M-04: the constructor seeds hero IP from startIp (Halvard)");
     assert.strictEqual(hCarry28[4].ip, 0, "E52: the companion never carries IP");
     hCarry28[0].ip = 77;
     var ending28 = bCarry28.getEndingIp();
@@ -6145,9 +6164,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var runP28 = RS28.enter(P28.createInitialPartyState(), meta28, "phenomenon-e52test");
     assert.ok(runP28, "E52: a test run enters");
     assert.strictEqual(RS28.getRun(meta28).carryIp, null, "E52: a fresh run carries no IP");
-    var setCarry28 = RS28.setCarryIp(meta28, { kael: 88, lyra: "junk", bad: -4 });
+    var setCarry28 = RS28.setCarryIp(meta28, { kael: 88, mirabel: "junk", bad: -4 });
     assert.strictEqual(setCarry28.kael, 88, "E52: setCarryIp stores the ending IP map on the run");
-    assert.strictEqual(setCarry28.lyra, undefined, "E52: junk values are dropped from the carry map");
+    assert.strictEqual(setCarry28.mirabel, undefined, "E52: junk values are dropped from the carry map");
     assert.strictEqual(RS28.getRun(meta28).carryIp.kael, 88, "E52: the carry survives the normalizeRun round-trip");
     assert.strictEqual(RS28.normalizeRun({ seed: "phenomenon-abc", carryIp: "junk" }).carryIp, null,
       "E52: a junk carryIp normalizes to null (old saves keep loading)");
@@ -6297,11 +6316,11 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // (b) the hero backstory weaknesses — heroes.js AND characterParts.js carry the same six rows.
     var heroAff29 = {
       kael: { weak: ["phantom"], resist: ["fire"], arch: "sword_shield" },
-      lyra: { weak: ["ballistic"], resist: ["ice", "phantom"], arch: "staff_mage" },
-      torin: { weak: ["lightning"], resist: ["physical", "earth"], arch: "heavy_blade" },
+      mirabel: { weak: ["ballistic"], resist: ["ice", "phantom"], arch: "staff_mage" },
+      halvard: { weak: ["lightning"], resist: ["physical", "earth"], arch: "heavy_blade" },
       vesper: { weak: ["fire"], resist: ["lightning", "blight"], arch: "dual_dagger" },
-      soren: { weak: ["blight"], resist: ["ice", "earth"], arch: "archer" },
-      bram: { weak: ["water"], resist: ["fire", "ballistic"], arch: "spear_knight" }
+      gideon: { weak: ["blight"], resist: ["ice", "earth"], arch: "archer" },
+      astrid: { weak: ["water"], resist: ["fire", "ballistic"], arch: "spear_knight" }
     };
     var archToHero29 = {};
     Object.keys(heroAff29).forEach(function (id) {
@@ -6311,7 +6330,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       assert.ok(h29, "E57: hero " + id + " exists");
       assert.strictEqual(JSON.stringify(h29.weaknesses), JSON.stringify(row29.weak), "E57/F-03: " + id + " carries its backstory weakness (§4.1)");
       assert.strictEqual(JSON.stringify(h29.resistances), JSON.stringify(row29.resist), "E57/F-03: " + id + " carries its backstory resistances (§4.1)");
-      assert.strictEqual(h29.resistances.indexOf("holy"), -1, "E57/F-01: " + id + " never resists holy (soren's dead holy resist is gone)");
+      assert.strictEqual(h29.resistances.indexOf("holy"), -1, "E57/F-01: " + id + " never resists holy (gideon's dead holy resist is gone)");
       assert.ok(RPG.Data.ELEMENTS[h29.weaknesses[0]], "E57: " + id + "'s weakness is a real element id");
     });
     var archs29 = RPG.Data.CHARACTER_PARTS.archetypes;

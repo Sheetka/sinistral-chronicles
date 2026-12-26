@@ -135,9 +135,14 @@
   // and every hero on the live roster is guaranteed to have an entry.
   function normalize(raw, partyState) {
     var out = {};
+    var canon = RPG.Data.canonHeroId || function (id) { return id; };
     var add = function (heroId) {
       if (!heroId || typeof heroId !== "string") return;
-      out[heroId] = normalizeHero(raw && typeof raw === "object" ? raw[heroId] : null);
+      // T0116: a pre-rename key (lyra …) reads from its canon id first, then its legacy slot.
+      var cid = canon(heroId);
+      var src = null;
+      if (raw && typeof raw === "object") src = raw[cid] !== undefined ? raw[cid] : raw[heroId];
+      out[cid] = normalizeHero(src);
     };
     if (raw && typeof raw === "object") {
       Object.keys(raw).forEach(add);

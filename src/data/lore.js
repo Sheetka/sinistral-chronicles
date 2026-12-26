@@ -245,16 +245,16 @@
       blurb: "The first name on Elcid's watch-roll. Kael took the Lantern Wardens' oath the year the Peak's braziers lit themselves, and has been walking toward them ever since — fire holds no fear for him.",
       unredacted: "Virgil never logged Oren as dead. In Sister Cassia's sealed chapel register, Oren's soul-weight is still marked \"drawn, unreturned\" somewhere inside Sheol.",
     },
-    hero_lyra: {
-      id: "hero_lyra",
+    hero_mirabel: {
+      id: "hero_mirabel",
       name: "Mirabel",
       kind: "hero",
       parent: "elcid_village",
       blurb: "An Arcanist who studied the noumena in Elcid's back room until the books stopped being enough. She reads the hum of Sinistral Crystal the way other people read weather.",
       unredacted: "The night she was barred from the vault, Mirabel tore three pages from Cassia's Blue Chest manifest. One lists a Cipher Seed and a delivery date three weeks in the future.",
     },
-    hero_torin: {
-      id: "hero_torin",
+    hero_halvard: {
+      id: "hero_halvard",
       name: "Halvard",
       kind: "hero",
       parent: "highland_pass",
@@ -269,16 +269,16 @@
       blurb: "A tactician who mapped the woods' trails before anyone called it a job. Vesper counts the seconds between a foe's footing and its fall — lightning leaves her unbothered.",
       unredacted: "Vesper deliberately misdrew two ravines on the copy she sold Tubal, steering a Foundry survey crew straight into a Thornback nest. She plays both sides and sleeps with her dagger bare.",
     },
-    hero_soren: {
-      id: "hero_soren",
+    hero_gideon: {
+      id: "hero_gideon",
       name: "Gideon",
       kind: "hero",
       parent: "whispering_woods",
       blurb: "A sage archer who learns a beast before he looses at it. His arrows carry the cold of the highlands and a blessing older than the Wardens' lanterns.",
       unredacted: "Years ago, Gideon snuffed an outlying Warden road-lamp on purpose to prove the dead would stay buried without the Beacon. They did not, and he still wears the soot-stained bow-glove from that night.",
     },
-    hero_bram: {
-      id: "hero_bram",
+    hero_astrid: {
+      id: "hero_astrid",
       name: "Astrid",
       kind: "hero",
       parent: "elcid_village",

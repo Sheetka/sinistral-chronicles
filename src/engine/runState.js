@@ -48,10 +48,11 @@
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
     var out = {};
     var any = false;
+    var canon = (RPG.Data && RPG.Data.canonHeroId) ? RPG.Data.canonHeroId : function (id) { return id; };
     Object.keys(raw).forEach(function (heroId) {
       var n = Math.floor(Number(raw[heroId]));
       if (!isFinite(n) || n < 0) return;
-      out[String(heroId)] = Math.min(100, n);
+      out[String(canon(String(heroId)))] = Math.min(100, n); // T0116: legacy ids carry forward
       any = true;
     });
     return any ? out : null;

@@ -308,7 +308,7 @@
     monsterUidCounter = 1;
     var state = {
       roster: {},
-      activeIds: ["kael", "lyra", "torin", "vesper"],
+      activeIds: ["kael", "mirabel", "halvard", "vesper"],
       leaderId: "kael",     // D15: Character 1 = leader = activeIds[0]. The campaign is locked to Kael.
       leaderLocked: true,   // endgame parties are created unlocked (see createEndgameParty)
       companionMonster: null, // 5th party slot: 4 Heroes + 1 Companion Monster (starter Wayay is assigned below)
@@ -483,7 +483,7 @@
   function createRunParty() {
     var state = {
       roster: {},
-      activeIds: ["kael", "lyra", "torin", "vesper"],
+      activeIds: ["kael", "mirabel", "halvard", "vesper"],
       leaderId: "kael",
       leaderLocked: true,
       companionMonster: null,
@@ -904,6 +904,42 @@
     return max;
   }
 
+  // T0116: a snapshot saved before the canon-cast rename (lyra / torin / soren / bram) is
+  // migrated in place to mirabel / halvard / gideon / astrid — roster keys + hero.id,
+  // activeIds, leaderId and every gear instance's equippedBy. Pure, idempotent, no-op for
+  // snapshots that already use canon ids (SAVE_SCHEMA stays 4).
+  function migrateLegacyHeroIds(state) {
+    var canon = (RPG.Data && RPG.Data.canonHeroId) ? RPG.Data.canonHeroId : function (id) { return id; };
+    if (state.roster && typeof state.roster === "object" && !Array.isArray(state.roster)) {
+      var moved = {};
+      Object.keys(state.roster).forEach(function (oldId) {
+        var hero = state.roster[oldId];
+        var newId = canon(oldId);
+        if (newId !== oldId) {
+          if (state.roster[newId]) return; // canon entry already present — keep it, drop the stale one
+          if (hero && typeof hero === "object") hero.id = newId;
+        }
+        moved[newId] = hero;
+      });
+      state.roster = moved;
+    }
+    if (Array.isArray(state.activeIds)) {
+      var seen = {};
+      state.activeIds = state.activeIds.map(canon).filter(function (id) {
+        if (seen[id]) return false;
+        seen[id] = true;
+        return true;
+      });
+    }
+    if (typeof state.leaderId === "string") state.leaderId = canon(state.leaderId);
+    if (Array.isArray(state.inventory)) {
+      state.inventory.forEach(function (g) {
+        if (g && typeof g.equippedBy === "string") g.equippedBy = canon(g.equippedBy);
+      });
+    }
+    return state;
+  }
+
   // Rebuilds a party state from a saved snapshot, merged over fresh defaults so
   // fields added in later releases are always present instead of undefined.
   function rehydrateParty(raw) {
@@ -912,6 +948,7 @@
     PARTY_DURABLE_KEYS.forEach(function (key) {
       if (raw[key] !== undefined && raw[key] !== null) state[key] = JSON.parse(JSON.stringify(raw[key]));
     });
+    migrateLegacyHeroIds(state);
 
     // Drop data whose templates no longer exist (renamed/removed heroes, gear or monsters).
     if (!state.roster || typeof state.roster !== "object") state.roster = {};

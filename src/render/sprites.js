@@ -88,11 +88,11 @@
   // Fallback only (E10a): palette.archetype is authoritative now. This keeps the
   // 6 lore sprite keys working for callers that pass no palette.
   function inferArchetype(spriteKey) {
-    if (spriteKey === "hero_lyra") return "staff_mage";
-    if (spriteKey === "hero_torin") return "heavy_blade";
+    if (spriteKey === "hero_mirabel") return "staff_mage";
+    if (spriteKey === "hero_halvard") return "heavy_blade";
     if (spriteKey === "hero_vesper") return "dual_dagger";
-    if (spriteKey === "hero_soren") return "archer";
-    if (spriteKey === "hero_bram") return "spear_knight";
+    if (spriteKey === "hero_gideon") return "archer";
+    if (spriteKey === "hero_astrid") return "spear_knight";
     return "sword_shield";
   }
 

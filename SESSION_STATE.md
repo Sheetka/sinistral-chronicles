@@ -1,5 +1,16 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act (PARALLEL, Dev 1 lane): T0116 Canon Cast (v0.8.87-alpha.001)
+- **T0116** ✅ — hero ids renamed to the canon cast: `lyra`→`mirabel`, `torin`→`halvard`, `soren`→`gideon`, `bram`→`astrid` (kael / vesper unchanged).
+  - `src/data/heroes.js`: HEROES keys/ids/spriteKeys are the six canon ids; new `RPG.Data.LEGACY_HERO_IDS` map + `RPG.Data.canonHeroId(id)` (created avatars pass through).
+  - `src/engine/party.js` + `src/engine/runState.js`: rehydrate migrates a pre-rename snapshot through the alias map (roster keys, activeIds, leaderId, gear holders) — `SAVE_SCHEMA` stays 4.
+  - `src/data/lifeSkills.js`, `src/data/lore.js`: hero-keyed tables/lore entries follow the canon ids.
+  - `src/render/spriteAssets.js` + `src/render/sprites.js`: every `hero_*` sprite / bust path points at the canon ids; sprite folders renamed on disk (`assets/sprites/{kael,mirabel,halvard,vesper,gideon,astrid}/`).
+  - `scripts/smoke-test.js`: existing hero asserts re-cut to the canon ids + a new T0116 block (six HEROES keys, alias map + `canonHeroId`, `id`/`spriteKey` per hero).
+  - Verify: `node scripts/smoke-test.js` **PASS (EXIT 0, v0.8.87-alpha.001)**.
+  - Bump: `node scripts/bump-version.js v0.8.87-alpha.001 "Canon Cast"` (89 `?v=` spots + `#version-tag`); README changelog line added.
+- **Next ▶:** T0112 (party screen: painterly busts + paper-doll gear board + window redesign) → T0113 → T0111.
+
 ## 2026-12-26 — Act (SOLO, Dev 2 paused): dev2-media merge + T0109 One-Tile Roads (v0.8.86-alpha.001)
 - **Merge `89c98b5`** (`origin/dev2-media` → `main`): commit `0ba9608` on dev2 had swept ~190 stale main-owned files into the branch, so a plain merge conflicted on 12 files. Resolved: `--ours` (main) for `README.md`, `index.html`, `scripts/smoke-test.js`, `src/data/worldMaps.js`, `src/render3d/world3dRenderer.js`, `src/version.js`, `docs/QUEUE.md`, `SESSION_STATE.md`, `tools/progress/dev1-status.js` + progress html/txt; `--theirs` for `tools/progress/dev2-status.js`. Net import: `town_elcid.glb/.js` v2 (32,884 B, 544 tris, `convert-3d-model.js --check` up to date) + `scripts/blender/town_elcid.py` + dev2-status.
 - **T0109** ✅ — `src/data/worldMaps.js` `paintRow` post-pass: roads 1 tile (col 27 north rows 12–17 / south rows 20–39; row 40 cols 27–58; col 58 rows 20–39; causeway row 20 cols 48–57); south crossing (rows 28–31) + east causeway (rows 19–23) become natural meadow isthmuses (no `=` left); `V` block → cols 26–28 × rows 18–19, portal `w:3` + `mount {u:27, v:18.5}`; spawn / South Gate return `(27,20)`; north door `(27,16)` 1×1; `sceneWorld.build` reads the optional portal `mount` (worldX/worldZ frame). Verified `town_elcid.glb` bounds x ±1.5, z −1..+1.07 → covers the 3×2 block exactly.

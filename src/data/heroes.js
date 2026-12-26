@@ -3,9 +3,11 @@
 
   // 6 original recruitable heroes (4 active in battle + 2 in Reserve).
   // D113: every hero rides one of TWO shared base bodies — baseBody "a" (male:
-  // kael · torin · soren · bram) or "b" (female: lyra · vesper); the six painted
+  // kael · halvard · gideon · astrid) or "b" (female: mirabel · vesper); the six painted
   // per-hero bodies are retired. baseBody rides on the visual palette
   // (Avatar.getHeroVisual) and keys the sprite cache (sprites.js paletteHash).
+  // T0116: canon ids — mirabel (was lyra) · halvard (was torin) · gideon (was soren) ·
+  // astrid (was bram). RPG.Data.LEGACY_HERO_IDS maps the old ids for old saves.
   RPG.Data.HEROES = {
     kael: {
       id: "kael",
@@ -34,12 +36,12 @@
         accessory: "lion_crest"
       }
     },
-    lyra: {
-      id: "lyra",
+    mirabel: {
+      id: "mirabel",
       name: "Mirabel",
       role: "Arcanist",
-      lore: "hero_lyra",
-      spriteKey: "hero_lyra",
+      lore: "hero_mirabel",
+      spriteKey: "hero_mirabel",
       archetype: "staff_mage",
       baseBody: "b",
       palette: { hair: "#cbd5e1", hairHi: "#e2e8f0", cloak: "#4c1d3d", armor: "#6b7280", armorShade: "#374151", accent: "#d4af63", hood: false },
@@ -63,12 +65,12 @@
         accessory: "silver_charm"
       }
     },
-    torin: {
-      id: "torin",
+    halvard: {
+      id: "halvard",
       name: "Halvard",
       role: "Bruiser",
-      lore: "hero_torin",
-      spriteKey: "hero_torin",
+      lore: "hero_halvard",
+      spriteKey: "hero_halvard",
       archetype: "heavy_blade",
       baseBody: "a",
       palette: { hair: "#785a3a", hairHi: "#a37d52", cloak: "#2d4034", armor: "#8b949e", armorShade: "#464f5a", accent: "#b88940", hood: false },
@@ -117,12 +119,12 @@
         accessory: "volt_ring"
       }
     },
-    soren: {
-      id: "soren",
+    gideon: {
+      id: "gideon",
       name: "Gideon",
       role: "Sage Archer",
-      lore: "hero_soren",
-      spriteKey: "hero_soren",
+      lore: "hero_gideon",
+      spriteKey: "hero_gideon",
       archetype: "archer",
       baseBody: "a",
       palette: { hair: "#3d2f28", hairHi: "#614c41", cloak: "#273549", armor: "#7a8694", armorShade: "#434c59", accent: "#c9a25e", hood: true },
@@ -144,12 +146,12 @@
         accessory: null
       }
     },
-    bram: {
-      id: "bram",
+    astrid: {
+      id: "astrid",
       name: "Astrid",
       role: "Sentinel",
-      lore: "hero_bram",
-      spriteKey: "hero_bram",
+      lore: "hero_astrid",
+      spriteKey: "hero_astrid",
       archetype: "spear_knight",
       baseBody: "b",
       palette: { hair: "#5b6470", hairHi: "#8b95a3", cloak: "#5c1d24", armor: "#9aa3ad", armorShade: "#454d59", accent: "#c2934c", hood: false },
@@ -169,5 +171,22 @@
         accessory: null
       }
     }
+  };
+
+  // T0116: the pre-rename hero ids -> canon ids. Used by Party.rehydrate to migrate an old
+  // snapshot (roster keys, activeIds, leaderId, gear holders) so no save loses its heroes.
+  RPG.Data.LEGACY_HERO_IDS = {
+    lyra: "mirabel",
+    torin: "halvard",
+    soren: "gideon",
+    bram: "astrid"
+  };
+
+  // Canon id for any hero id (legacy ids map forward; everything else — including created
+  // avatars such as "custom_3" — passes through untouched).
+  RPG.Data.canonHeroId = function (id) {
+    return (typeof id === "string" && Object.prototype.hasOwnProperty.call(RPG.Data.LEGACY_HERO_IDS, id))
+      ? RPG.Data.LEGACY_HERO_IDS[id]
+      : id;
   };
 })((window.RPG = window.RPG || {}));
