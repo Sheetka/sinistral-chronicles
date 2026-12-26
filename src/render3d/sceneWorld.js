@@ -177,10 +177,10 @@
     if (k === "highland") return STEP.HIGHLAND;
     if (k === "canopy") return STEP.RIDGE;
     if (k === "mountain") {
-      // T0103 (Spires Return): mountain tiles are part of the water body — the
-      // flat tile sits at sea level so the merged water quad (waterMesh) lies
-      // flush and the faceted spires rise straight out of the rippling sea.
-      return STEP.WATER;
+      // T0103 (Spires Return): mountain tiles are normally part of the water body,
+      // but after T0107 they become land (see T102b peak massif). Emit the peak prop
+      // at y = STEP.WATER while the tile itself stands on the land.
+      return STEP.PLAIN;
     }
     if (k === "wall") return STEP.WALL;
     if (k === "dungeonWall") return STEP.DUNGEON_WALL;

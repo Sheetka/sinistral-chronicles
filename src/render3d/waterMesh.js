@@ -36,7 +36,7 @@
   function isWater(cells, tx, ty, cols, rows) {
     if (!inGrid(tx, ty, cols, rows)) return true;   // outside the grid = open sea
     var t = cells[tx + "," + ty];
-    return !!t && (t.kind === "water" || t.kind === "mountain");
+    return !!t && t.kind === "water";
   }
   function isLand(cells, tx, ty, cols, rows) {
     if (!inGrid(tx, ty, cols, rows)) return false;
@@ -101,7 +101,7 @@
   function waterMesh(desc) {
     var cols = desc.cols, rows = desc.rows, cells = cellsOf(desc);
     var field = shoreField(desc);
-    var tiles = (desc.tiles || []).filter(function (t) { return t.kind === "water" || t.kind === "mountain"; });
+    var tiles = (desc.tiles || []).filter(function (t) { return t.kind === "water"; });
     var n = tiles.length;
     var positions = new Float32Array(n * 12);
     var shores = new Float32Array(n * 4);

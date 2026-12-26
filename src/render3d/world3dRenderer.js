@@ -1311,36 +1311,11 @@
     return drew;
   };
 
-  // --- E72 batch 2 (D264 ✅, signed off 2026-12-19): the 2D framing + drift -----
-  // The dead-pine silhouettes on the near ridge column and the streak drift —
-  // drawn on the 2D pass beside the name plates (D218 — never fogged, zero WebGL
-  // cost, no PNG; the ridge band itself + the caps + the anchors are scene data,
-  // dressed by worldMotion.dress). The two roadside signposts are gone (Ticket 45).
-  World3DRenderer.prototype._drawMotionFraming = function (ctx, world, ts) {
-    if (!this._map || !this._camPreset) return;
-    var R3 = RPG.Render3D, Pj = R3.Projection, Pal = R3.Palette, WM = R3.WorldMotion;
-    if (!Pj || !Pal || !WM || typeof WM.pineModels !== "function") return;
-    var preset = this._camPreset;
-    var pines = WM.pineModels(this._map);
-    ctx.save();
-    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";     // Palette.INK — the silhouette tone
-    for (var i = 0; i < pines.length; i++) {
-      var m = pines[i];
-      var p = Pj.project([m.x, m.base, m.z], preset, Pj.STAGE);
-      var hgt = m.h, wdt = m.w;
-      ctx.fillRect(Math.round(p.x - 1), Math.round(p.y - hgt * 0.34), 2, Math.round(hgt * 0.6));
-      [0.42, 0.95].forEach(function (k) {
-        ctx.beginPath();
-        ctx.moveTo(p.x + m.lean * k, p.y - hgt * k);
-        ctx.lineTo(p.x - wdt * (1 - k * 0.35), p.y - hgt * (k - 0.42));
-        ctx.lineTo(p.x + wdt * (1 - k * 0.35), p.y - hgt * (k - 0.42));
-        ctx.closePath();
-        ctx.fill();
-      });
-    }
-    // Ticket 45 — the two roadside signposts are removed (no post / board / ink arrow)
-    ctx.restore();
-  };
+  // --- E72 batch 2 (D264 ✅) / T0107 pass 4 — the 2D framing is retired ---------
+  // The dead-pine silhouettes (and the two signposts, Ticket 45) are gone with
+  // the north silhouette ridge band: the real north-rim `^` tiles now render as
+  // T0107 merged mountains. The pure helpers (worldMotion.applyRidge / pineModels)
+  // stay for the historical docs/samples/e72-diegetic-motion-sample.html.
 
   // the streak drift — DRIFT.count pale dashes scrolling on a DRIFT.period loop,
   // drawn ON the 2D pass over the live frame (no WebGL cost, never fogged — D218)
@@ -1493,8 +1468,6 @@
       this._drawNamePlate(ctx, wlabels);
       // D218: the landmark PNG floats as a small icon ABOVE the plate
       this._drawGateIcons(ctx, wlabels, this.time);
-      // E72 batch 2 (D264 ✅): the dead pines + the two signposts
-      this._drawMotionFraming(ctx, world, ts);
     }
     this._drawActorTags(ctx, world, ts);
     this._drawToasts(ctx, world, ts);
