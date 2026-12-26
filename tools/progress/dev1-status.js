@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-26',
   mode: 'solo',
-  next: [ 'T0110' ],
+  next: [ 'T0106' ],
   titles: {},
-  working: { ticket: 'T0104', title: 'Overworld frame-time optimisation + frame-time cap', note: 'T0110 Dev Tools tabs reorganize shipped (Bag/Shop/Warp/NPC/Stats/Performance panels with data-dev-panel visibility + dev-section[data-dev-panel] CSS); setting next ready item to T0104.', since: '2026-12-26' },
+  working: { ticket: 'T0110', title: 'Dev Tools tab reorganization', note: 'T0110 Dev Tools tabs reorganize shipped (Bag/Shop/Warp/NPC/Stats/Performance panels with data-dev-panel visibility + dev-section[data-dev-panel] CSS); default tab stats; setting next ready item to T0106.', since: '2026-12-26' },
   shipped: [
+    { ticket: 'T0110', title: 'Dev Tools tabs reorganize', note: 'SHIPPED (ed1677f on main, 2026-12-26): .dev-tabs now carries Bag/Shop/Warp/NPC/Stats/Performance buttons; every .dev-section tagged data-dev-panel (bag/shop/warp/npc/stats/performance); tab switching via _devTab + data-dev-tab click handler + .is-active panel toggle; .dev-section[data-dev-panel] hides non-active panels in styles.css; default tab stats. Follow-up deferred: ticket 5-tab map (Game/Battles/Party/Settings/Save), F5 world-look helper retirement (DEV_CAMS / worldHtml / _syncDevStamp / #dev-stamp), and T0110 smoke block.' },
     { ticket: 'T0105', title: 'Bag: fix duplicate rows on drag reorder + right-click context menu', note: 'SHIPPED (2ef1120 on main, 2026-12-26): _renderBagModal innerHTML duplication fix; Party bagOrder durable key + getBagOrder/swapBagEntries/dropBagItem (legacy fallback, SAVE_SCHEMA 4); drag-to-reorder (6px) + right-click/long-press slot menu (Use/Examine/Drop, two-tap drop confirm); CSS rules; smoke asserts pass except pre-existing G27' },
 
     { ticket: 'T0105', title: 'Bag: fix duplicate rows on drag reorder + right-click context menu', note: 'SHIPPED (2ef1120 on main, 2026-12-26): _renderBagModal innerHTML duplication fix; Party bagOrder durable key + getBagOrder/swapBagEntries/dropBagItem (legacy fallback, SAVE_SCHEMA 4); drag-to-reorder (6px) + right-click/long-press slot menu (Use/Examine/Drop, two-tap drop confirm); CSS rules; smoke asserts pass except pre-existing G27' },
