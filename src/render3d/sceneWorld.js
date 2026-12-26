@@ -59,6 +59,10 @@
     DUNGEON_WALL: 0.90
   });
 
+  // T0107 (Three Crowns): the hearts of the three overworld mountain clusters
+  // (west band · north-east band · south strip) — the only snow-capped hero peaks.
+  var HERO_PEAKS = Object.freeze([[4, 11], [50, 12], [41, 52]]);
+
   // D210 — the open sea (the "Open Sea" pass, 2026-12-18): the island floats in an
   // endless ocean and an instance sits in its own dark fog — never a slab on a void.
   // seaBands(desc) returns the concentric apron planes drawn under the grid: flat
@@ -494,28 +498,49 @@
           // shoulder tiles stay low. T0103 (Spires Return): the spires are built
           // from the game's own faceted cone geometry (no Peak Kit mesh / no cube),
           // and the tile sits at STEP.WATER so the water mesh wraps the shore.
-          var mN = 0, nbs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
           var gAt = gridAt(map, areaType);
-          for (var ni = 0; ni < nbs.length; ni++) {
-            if (kindOf(gAt(t.tx + nbs[ni][0], t.ty + nbs[ni][1]), areaType, map.theme) === "mountain") mN++;
-          }
           var pCols = ["mountain", "stoneDark", "highland"];
           var pCol = pCols[Math.floor(hash(t.tx, t.ty, 86) * pCols.length) % pCols.length];
           var sea = seaStepOf(map, areaType, theme, t.tx, t.ty);
-          var thick = mN >= 2 && sea >= 3;
+          // T0107 (Three Crowns): one hero peak per mountain cluster carries the
+          // only tall snow-capped summit; every other ridge tile is a low rolling
+          // hill, lifted into a soft gaussian shoulder ring around its nearest hero.
+          // Shore tiles stay tiny crags (0.35-0.8 u); low hills sit ~0.35-1.5 u,
+          // shoulders ~1.6-2.9 u, and the three heroes 3.4-4.0 u on wide bases.
+          var dHero = 99, isHero = false;
+          for (var hi = 0; hi < HERO_PEAKS.length; hi++) {
+            var hdx = t.tx - HERO_PEAKS[hi][0];
+            var hdy = t.ty - HERO_PEAKS[hi][1];
+            var hd = Math.sqrt(hdx * hdx + hdy * hdy);
+            if (hd < dHero) dHero = hd;
+            if (hdx === 0 && hdy === 0) isHero = true;
+          }
+          var mDens = 0;
+          for (var dzy = -2; dzy <= 2; dzy++) {
+            for (var dzx = -2; dzx <= 2; dzx++) {
+              if (dzx === 0 && dzy === 0) continue;
+              if (kindOf(gAt(t.tx + dzx, t.ty + dzy), areaType, map.theme) === "mountain") mDens++;
+            }
+          }
+          var dens = Math.max(0, Math.min(1, (mDens - 8) / 15));
+          var region = 0.5 + 0.5 * Math.sin(t.tx * 0.31 + t.ty * 0.57 + 1.3) *
+                       Math.cos(t.tx * 0.47 - t.ty * 0.23 + 0.4);
           var pH, flanksN, pSize;
-          if (sea <= 1) {
-            pH = 0.8 + hash(t.tx, t.ty, 84) * 0.5;
+          if (isHero) {
+            pH = 3.4 + hash(t.tx, t.ty, 84) * 0.6;
+            flanksN = 2;
+            pSize = 1.30 + hash(t.tx, t.ty, 83) * 0.15;
+          } else if (sea <= 1) {
+            pH = 0.35 + hash(t.tx, t.ty, 84) * 0.45;
             flanksN = 0;
             pSize = 0.35 + hash(t.tx, t.ty, 83) * 0.18;
-          } else if (sea === 2) {
-            pH = 1.2 + hash(t.tx, t.ty, 84) * 0.6;
-            flanksN = hash(t.tx, t.ty, 87) > 0.55 ? 1 : 0;
-            pSize = 0.55 + hash(t.tx, t.ty, 83) * 0.25;
           } else {
-            pH = thick ? (1.8 + hash(t.tx, t.ty, 84) * 1.2) : (1.0 + hash(t.tx, t.ty, 84) * 0.6);
-            flanksN = thick ? 2 : (hash(t.tx, t.ty, 87) > 0.55 ? 1 : 0);
-            pSize = thick ? (0.78 + hash(t.tx, t.ty, 83) * 0.30) : (0.55 + hash(t.tx, t.ty, 83) * 0.25);
+            var baseH = 0.42 + 0.8 * dens * (0.8 + 0.3 * region) +
+                        (hash(t.tx, t.ty, 84) - 0.5) * 0.24;
+            pH = baseH + 1.5 * Math.exp(-(dHero * dHero) / 5.12);
+            if (pH > 2.9) pH = 2.9;
+            flanksN = dHero <= 1.5 ? 1 : 0;
+            pSize = (sea === 2 ? 0.55 : 0.82) + hash(t.tx, t.ty, 83) * 0.26;
           }
           props.push({
             kind: "peak", tx: t.tx, ty: t.ty,

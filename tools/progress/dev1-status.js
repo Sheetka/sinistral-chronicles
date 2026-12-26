@@ -3,8 +3,9 @@ window.F5_STATUS_DEV1 = {
   mode: 'solo',
   next: [ 'T0090', 'T0077' ],
   titles: {},
-  working: { ticket: 'T0107', title: 'Wide mountain massifs → Broad Massifs (v0.8.73-alpha.001)', note: 'shipped: 8×8 heightfield multi-summit massifs; verify in-game via F5', since: '2026-12-26' },
+  working: { ticket: 'T0107', title: 'Alpine Foothills — Three Crowns (v0.8.75-alpha.001)', note: 'shipped: flat rolling hills + 3 hero snow peaks (west/NE/south cluster hearts); verify in-game via F5', since: '2026-12-26' },
   shipped: [
+    { ticket: 'T0107', title: 'Alpine Foothills (v0.8.74-alpha.001): peak heights now vary by mountain density (5×5 density count + low-frequency regional wave → ~0.35–4.8 u; tall ≥3.0 u summits only in dense cluster centres) and peakGeometry gains a colour tier (peakTier: ≥3.0 u snow, ≥1.5 u rocky, else green foothills); vertex colour ramp grassy (moss → meadowLight) → rock → rockLight, snow/snowShade only on tier 2; main mesh uses peakTier(p.height), flanks peakTier(fh)', note: 'smoke passes to pre-existing G27; bump-version v0.8.74-alpha.001 "Alpine Foothills"' },
     { ticket: 'T0107', title: 'Wide Range → Broad Massifs (v0.8.73-alpha.001): peakGeometry rebuilt as 8×8 heightfield multi-summit massifs (2–3 rounded summits + saddle, flat-shaded), main footprint ~3–4 tiles wide & ~1.8–3.0 u tall, flanks as low wide shoulders, extra second spire removed', note: 'smoke passes to pre-existing G27; bump-version v0.8.73-alpha.001 "Broad Massifs"' },
     { ticket: 'T0103', title: 'Spires Return → Snowline (v0.8.71-alpha.001): Spires Return out; faceted 8×3 jagged horns with ridged jitter, per-vertex rock→snow colour layer capped by snow/snowShade/rockLight palette tones, white vertex-coloured toon material; Snowline smoke asserts added', note: 'smoke + validate-art pass (G27 pre-existing excluded); bump-version v0.8.71-alpha.001 "Snowline"' },
     { ticket: 'T0102', title: 'Peak kit mount fallback fix', note: 'mountPeakDressing + peak height scaling' },

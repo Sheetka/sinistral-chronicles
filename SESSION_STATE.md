@@ -1,7 +1,20 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
-# Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Three Crowns" cut (v0.8.75-alpha.001 "Alpine Foothills")
 
+- **T0107** ✅ — flat rolling hills + one snow-capped hero peak per mountain cluster:
+  - `src/render3d/sceneWorld.js`: new `HERO_PEAKS` table at module scope — the three cluster hearts `(4,11)` west, `(50,12)` north-east, `(41,52)` south. Hero tiles: `pH 3.4–4.0`, `pSize 1.30–1.45` (~4.0–4.5 tiles across), `flanks 2`. Every other mountain tile is a low rolling hill: `base = 0.42 + 0.8·dens·(0.8+0.3·region) ± 0.24`, plus a gaussian shoulder `1.5·exp(−dHero²/5.12)` capped at 2.9 u (so no other tile reaches snow); flank 1 only within 1.5 tiles of a hero, else 0; shore tiles stay tiny crags 0.35–0.8 u.
+  - `src/render3d/world3d.js`: `peakTier(h)` thresholds tightened (≥3.0 → 2 snow, ≥1.6 → 1 rocky, else 0). `peakGeometry` now shapes per tier: tier 0 = one broad soft dome (jitter 0.012), tier 1 = two broad bumps, tier 2 = 2–3 wider summits (jitter 0.030). Colour ramp lines are tier-dependent (foothills stay green up to ~55 % local height, shoulders rock out at ~42 %, heroes 34 %); snow/snowShade only on tier 2. `peakGeometry(variant, rockHex)` signature + `setAttribute("color"` pins preserved.
+  - Version bump `v0.8.75-alpha.001` "Alpine Foothills" (`src/version.js`, `index.html ?v=` + `#version-tag`, via `bump-version.js`); README changelog updated; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on both files; `node scripts/smoke-test.js` stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`).
+
+## 2026-12-26 — Act: T0107 Alpine Foothills (v0.8.74-alpha.001 "Alpine Foothills")
+
+- **T0107** ✅ — density-tiered mountain massifs + green→rock→snow colour tiers:
+  - `src/render3d/sceneWorld.js`: peak heights now derive from a 5×5 mountain-density count (`mDens`) + a low-frequency regional wave; `dens = clamp((mDens-8)/15)`, `elev = dens * (0.35 + 0.65*region)`, `pH = 0.5 + 4.2*elev ± hash jitter` (shore tiles stay tiny crags, 0.35–0.8 u). Measured on the overworld: 460 peaks spanning 0.36–4.79 u (183 low <1.5, 186 mid 1.5–3.0, 91 tall ≥3.0), all at `STEP.WATER`, one peak per mountain tile, 223 with 2 flanks.
+  - `src/render3d/world3d.js`: `peakGeometry(variant, rockHex)` keeps its pinned signature (a tier is taken via `arguments[2]`; cache key gains `|tN`); new `peakTier(h)` (≥3.0 u → tier 2 snow, ≥1.5 u → tier 1 rocky, else tier 0); per-vertex ramp now grassy (`moss` → `meadowLight`) below 0.34 → rock (0.34–0.58) → rockLight (0.58–0.74), and only tier 2 reaches snowShade (>0.74) → snow (>0.86); main mesh uses `peakTier(p.height)`, flanks `peakTier(fh)` so low shoulders never read as snow.
+  - Version bump `v0.8.74-alpha.001` "Alpine Foothills" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on both files; `node scripts/smoke-test.js` runs through the mountain checks and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`).
 
 ## 2026-12-26 — Act: T0107 Wide Range → Broad Massifs (v0.8.73-alpha.001)
 

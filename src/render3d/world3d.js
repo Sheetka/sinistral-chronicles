@@ -632,36 +632,61 @@
     if (!MR || typeof MR.load !== "function") MR = null;
     var modelProps = [];
     var propTint = propTintFor(Pal);
-    // T0107 (Wide Range): broad low-poly mountain massifs — an 8×8 heightfield
+    // T0107 (Three Crowns): how tall a peak is decides its shape + colour tier —
+    // 2 = hero/snow-capped (>= 3.0 u), 1 = rocky shoulder (1.6-3.0 u),
+    // 0 = low green rolling foothill (< 1.6 u).
+    function peakTier(h) {
+      return h >= 3.0 ? 2 : (h >= 1.6 ? 1 : 0);
+    }
+    // T0107 (Alpine Foothills): broad low-poly mountain massifs — an 8×8 heightfield
     // built non-indexed so every facet gets its own flat normal (the toon
     // gradient steps on those normals), 2–3 rounded summits strung along a
-    // ridge with a per-vertex colour layer: rock → rockLight → snowShade → snow
-    // with azimuth streaks, cached per variant + rock tone and shared.
+    // ridge. Per-vertex colour ramp: grassy base (meadow → moss) → rock →
+    // rockLight; only tier 2 (tall peaks) carries snowShade → snow. Cached
+    // per variant + rock tone + tier and shared.
     var peakGeoCache = {};
     function peakGeometry(variant, rockHex) {
-      var key = variant + "|" + (rockHex || "mountain");
+      var tier = arguments.length > 2 ? arguments[2] : 1;
+      var key = variant + "|" + (rockHex || "mountain") + "|t" + tier;
       if (peakGeoCache[key]) return peakGeoCache[key];
       var v = variant || 0;
       var rock = Pal.parse(rockHex || Pal.COLORS.mountain);
       var rockLit = Pal.parse(Pal.COLORS.rockLight || "#7a8394");
       var snow = Pal.parse(Pal.COLORS.snow || "#d6e0ea");
       var snowSh = Pal.parse(Pal.COLORS.snowShade || "#8fa3b8");
+      var grassLo = Pal.parse(Pal.COLORS.moss || "#3b4a2f");
+      var grassHi = Pal.parse(Pal.COLORS.meadowLight || "#334232");
       function h01(k) {
         var n = Math.sin(v * 91.7 + k * 47.3 + 13.1) * 43758.5453;
         return n - Math.floor(n);
       }
       var az = h01(1) * Math.PI * 2;
       var sums = [];
-      var mainOff = 0.16 + h01(2) * 0.12;
-      sums.push({ x: Math.cos(az) * mainOff, z: Math.sin(az) * mainOff, a: 1.0, r: 0.66 + h01(3) * 0.10 });
-      var side = h01(4) > 0.5 ? 1 : -1;
-      var a2 = az + side * (1.9 + h01(5) * 0.7);
-      var d2 = 0.36 + h01(6) * 0.14;
-      sums.push({ x: Math.cos(a2) * d2, z: Math.sin(a2) * d2, a: 0.58 + h01(7) * 0.18, r: 0.50 + h01(8) * 0.10 });
-      if (h01(9) > 0.35) {
-        var a3 = az - side * (1.8 + h01(10) * 0.7);
-        var d3 = 0.30 + h01(11) * 0.14;
-        sums.push({ x: Math.cos(a3) * d3, z: Math.sin(a3) * d3, a: 0.44 + h01(12) * 0.16, r: 0.44 + h01(13) * 0.10 });
+      if (tier === 0) {
+        // Tier 0 (low rolling foothill): one wide, soft dome — no summit spikes.
+        var o0 = 0.08 + h01(2) * 0.10;
+        sums.push({ x: Math.cos(az) * o0, z: Math.sin(az) * o0, a: 1.0, r: 1.00 + h01(3) * 0.10 });
+      } else if (tier === 1) {
+        // Tier 1 (hero shoulder): two broad rounded bumps.
+        var m1 = 0.12 + h01(2) * 0.10;
+        sums.push({ x: Math.cos(az) * m1, z: Math.sin(az) * m1, a: 0.96, r: 0.82 + h01(3) * 0.10 });
+        var side1 = h01(4) > 0.5 ? 1 : -1;
+        var a21 = az + side1 * (1.9 + h01(5) * 0.7);
+        var d21 = 0.34 + h01(6) * 0.12;
+        sums.push({ x: Math.cos(a21) * d21, z: Math.sin(a21) * d21, a: 0.36 + h01(7) * 0.12, r: 0.60 + h01(8) * 0.10 });
+      } else {
+        // Tier 2 (hero peak): 2–3 broader rounded summits along a ridge.
+        var mainOff = 0.16 + h01(2) * 0.12;
+        sums.push({ x: Math.cos(az) * mainOff, z: Math.sin(az) * mainOff, a: 1.0, r: 0.72 + h01(3) * 0.10 });
+        var side = h01(4) > 0.5 ? 1 : -1;
+        var a2 = az + side * (1.9 + h01(5) * 0.7);
+        var d2 = 0.36 + h01(6) * 0.14;
+        sums.push({ x: Math.cos(a2) * d2, z: Math.sin(a2) * d2, a: 0.56 + h01(7) * 0.16, r: 0.54 + h01(8) * 0.10 });
+        if (h01(9) > 0.35) {
+          var a3 = az - side * (1.8 + h01(10) * 0.7);
+          var d3 = 0.30 + h01(11) * 0.14;
+          sums.push({ x: Math.cos(a3) * d3, z: Math.sin(a3) * d3, a: 0.42 + h01(12) * 0.14, r: 0.46 + h01(13) * 0.10 });
+        }
       }
       var N = 8;
       var SKIRT = 0.06;
@@ -678,11 +703,13 @@
         var r = Math.sqrt(x * x + z * z);
         var edge = r >= 1 ? 0 : (r > 0.72 ? (1 - r) / 0.28 : 1);
         n *= edge;
-        var jit = Math.sin(x * 37.1 + z * 71.3 + v * 5.7) * 0.035;
+        var jitAmp = tier >= 2 ? 0.030 : (tier === 1 ? 0.020 : 0.012);
+        var jit = Math.sin(x * 37.1 + z * 71.3 + v * 5.7) * jitAmp;
         n = Math.max(0, Math.min(1, n + jit * Math.min(1, n * 3)));
         return n;
       }
       var G = N + 1;
+      var xyJit = tier >= 2 ? 0.035 : 0.022;
       var gx = new Float32Array(G * G), gz = new Float32Array(G * G), gy = new Float32Array(G * G);
       for (var iz = 0; iz < G; iz++) {
         for (var ix = 0; ix < G; ix++) {
@@ -690,8 +717,8 @@
           var x = -1 + 2 * ix / N;
           var z = -1 + 2 * iz / N;
           var n = heightAt(x, z);
-          gx[gi] = x + Math.sin(z * 13.1 + ix * 2.3 + v) * 0.035 * (n > 0.02 ? 1 : 0);
-          gz[gi] = z + Math.sin(x * 17.7 + iz * 1.9 + v * 1.3) * 0.035 * (n > 0.02 ? 1 : 0);
+          gx[gi] = x + Math.sin(z * 13.1 + ix * 2.3 + v) * xyJit * (n > 0.02 ? 1 : 0);
+          gz[gi] = z + Math.sin(x * 17.7 + iz * 1.9 + v * 1.3) * xyJit * (n > 0.02 ? 1 : 0);
           gy[gi] = Y0 + n * 1.0;
         }
       }
@@ -702,10 +729,19 @@
         var h = py - Y0;
         var a = Math.atan2(pz, px);
         var streak = 0.10 * Math.sin(a * 5 + v * 2.1);
+        var hs = h + streak;
+        // T0107 (Three Crowns): low foothills stay green up to ~55 % of their
+        // local height, shoulders rock out at ~42 %, hero peaks at ~34 % and only
+        // tier 2 (>= 3.0 u) reaches the snowShade / snow cap.
+        var gLine = tier === 0 ? 0.55 : (tier === 1 ? 0.42 : 0.34);
+        var rLine = tier === 0 ? 0.80 : (tier === 1 ? 0.64 : 0.58);
+        var lLine = tier === 0 ? 0.94 : (tier === 1 ? 0.78 : 0.74);
         var c;
-        if (h + streak > 0.66) c = (h + streak > 0.86) ? snow : snowSh;
-        else if (h + streak > 0.46) c = rockLit;
-        else c = rock;
+        if (hs < gLine) c = (hs < gLine * 0.55) ? grassLo : grassHi;
+        else if (hs < rLine) c = rock;
+        else if (hs < lLine) c = rockLit;
+        else if (tier >= 2) c = (hs > 0.86) ? snow : snowSh;
+        else c = rockLit;
         colArr.push(c.r / 255, c.g / 255, c.b / 255);
       }
       for (var iz2 = 0; iz2 < N; iz2++) {
@@ -759,7 +795,7 @@
           // T0103 (Snowline): the white vertex-coloured toon material — the
           // geometry's own `color` layer carries the rock → snow ramp.
           var peakMat = surf("#ffffff", true);
-          var spire = new T.Mesh(peakGeometry(0, colMain), peakMat);
+          var spire = new T.Mesh(peakGeometry(0, colMain, peakTier(p.height)), peakMat);
           // T0107 (Wide Range): broad massif — footprint radius ~1.55 * size
           // (~3-4 tiles across) and height ~p.height (1.8-3.0 u), so the
           // range reads as overlapping mountains instead of needles.
@@ -776,7 +812,7 @@
             var fs = p.size * (0.42 + peakHash(ptx, pty, 31 + fi) * 0.14);
             var fpx = p.x + Math.cos(fa) * p.size * 0.42;
             var fpz = p.z + Math.sin(fa) * p.size * 0.42;
-            var flank = new T.Mesh(peakGeometry(2 + fi, colMain), peakMat);
+            var flank = new T.Mesh(peakGeometry(2 + fi, colMain, peakTier(fh)), peakMat);
             flank.scale.set(fs * 2.5, fh, fs * 2.5);
             flank.position.set(fpx, baseY + fh * 0.5, fpz);
             flank.rotation.y = fa * 1.3;
