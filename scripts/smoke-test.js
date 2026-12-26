@@ -202,6 +202,19 @@ assert.strictEqual(party.companionMonster.monsterId, "wayay", "Starter companion
 assert.strictEqual(party.monsterStable.length, 0, "Monster stable should start empty");
 assert.ok(RPG.Engine.Party.getBagEntries(party).length >= 3, "Global Bag should start with starter provisions");
 
+// T0105: bagOrder / swapBagEntries / dropBagItem + legacy fallback
+var order0 = RPG.Engine.Party.getBagOrder(party);
+assert.ok(Array.isArray(order0) && order0.length >= 3, "getBagOrder returns the seeded bag order");
+assert.ok(order0.indexOf("healing_herb") !== -1, "getBagOrder contains seeded ids");
+assert.strictEqual(RPG.Engine.Party.swapBagEntries(party, "healing_herb", "mana_tonic"), true, "swapBagEntries swaps two ids");
+var order1 = RPG.Engine.Party.getBagOrder(party);
+assert.strictEqual(order1[0], "mana_tonic", "first entry should now be mana_tonic");
+assert.strictEqual(order1[1], "healing_herb", "second entry should now be healing_herb");
+assert.strictEqual(RPG.Engine.Party.dropBagItem(party, "mana_tonic", 1), true, "dropBagItem removes 1 unit");
+var legacyState = { bag: { healing_herb: 1 } };
+var legacyEntries = RPG.Engine.Party.getBagEntries(legacyState);
+assert.strictEqual(legacyEntries.length, 1, "legacy save without bagOrder still lists bag");
+
 party.roster.kael.hp = 40;
 var usedItem = RPG.Engine.Party.useBagItem(party, "healing_herb");
 assert.ok(usedItem && party.roster.kael.hp > 40, "Using Healing Herb from Global Bag should heal party");

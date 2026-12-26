@@ -294,6 +294,8 @@
     if (this.els.forgeModal) this.els.forgeModal.classList.add("hidden");
     if (this.els.runSummaryModal) this.els.runSummaryModal.classList.add("hidden");
     if (this._unitInfoEl) this._unitInfoEl.classList.add("hidden");
+    // T0105: any floating bag slot menu closes with the modals.
+    if (RPG.UI && RPG.UI.BagUI && RPG.UI.BagUI.closeMenu) RPG.UI.BagUI.closeMenu();
     this.setNavDrawerOpen(false);
   };
 
@@ -1981,27 +1983,80 @@
       html += '<div class="empty-hint">Your bag is currently empty.</div>';
     }
 
+    self.els.bagModalBody.innerHTML = html;
     if (entries.length > 0) {
       var BagUI = RPG.UI.BagUI;
       if (BagUI && BagUI.renderGrid) {
         var gridHost = document.createElement('div');
         gridHost.className = 'bag-grid';
         var slots = BagUI.bagSlotsFromEntries(entries);
+        var menuArmDrop = false;
+
         BagUI.renderGrid(gridHost, slots, function (idx) {
           if (idx == null || idx < 0 || idx >= slots.length) return true;
           var slot = slots[idx];
           if (slot.usable && !inCombat) {
             var used = RPG.Engine.Party.useBagItem(self.app.partyState, slot.id);
             if (used) {
-              self.app.world._addLog("Used " + used.name + " from Global Bag.", "heal");
+              self.app.world._addLog("Used " + escapeHtml(used.name) + " from Global Bag.", "heal");
               var l = self.app.world.getLeader();
               self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
               self._renderBagModal();
               self.renderAll();
+              if (self.app._autosave) self.app._autosave("bag");
               return;
             }
           }
           return true;
+        }, {
+          // T0105: drag-to-reorder (swap entries)
+          onReorder: function (fromIdx, toIdx) {
+            var a = slots[fromIdx], b = slots[toIdx];
+            if (!a || !b || !a.id || !b.id || a.id === b.id) return;
+            RPG.Engine.Party.swapBagEntries(self.app.partyState, a.id, b.id);
+            self._renderBagModal();
+            self.renderAll();
+            if (self.app._autosave) self.app._autosave("bag");
+          },
+          // T0105: right-click / long-press slot menu — Use / Examine / Drop
+          onMenu: function (idx, x, y) {
+            var slot = slots[idx];
+            if (!slot) return;
+            var actions = [];
+            var usable = slot.usable && !inCombat;
+            actions.push({ label: usable ? "Use" : "Use — " + (inCombat ? "In battle — Field-Kit" : "Not usable out of battle"),
+                           disabled: !usable, reason: usable ? "" : (inCombat ? "In battle — Field-Kit" : "Not usable out of battle"),
+                           onPick: function () {
+                             if (!usable) return;
+                             var used = RPG.Engine.Party.useBagItem(self.app.partyState, slot.id);
+                             if (used) {
+                               self.app.world._addLog("Used " + escapeHtml(used.name) + " from Global Bag.", "heal");
+                               var l = self.app.world.getLeader();
+                               self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
+                               self._renderBagModal();
+                               self.renderAll();
+                               if (self.app._autosave) self.app._autosave("bag");
+                             }
+                           }});
+            actions.push({ label: "Examine", disabled: false,
+                           onPick: function () {
+                             var strip = self.els.bagModalBody.querySelector(".bag-examine");
+                             if (!strip) { strip = document.createElement("div"); strip.className = "bag-examine"; self.els.bagModalBody.appendChild(strip); }
+                             var price = RPG.Data.ITEMS && RPG.Data.ITEMS[slot.id] && RPG.Data.ITEMS[slot.id].price;
+                             strip.innerHTML = '<strong>' + escapeHtml(slot.name) + '</strong> · qty ' + slot.qty + ' · ' + escapeHtml(slot.category || "(uncategorized)") + '<br>' + escapeHtml(slot.desc || "") + (price ? ' · sell ' + RPG.Engine.Party.sellValue(price) + ' G' : '');
+                           }});
+            actions.push({ label: menuArmDrop ? "Drop 1 — sure?" : "Drop 1", disabled: false,
+                           onPick: function () {
+                             if (!menuArmDrop) { menuArmDrop = true; onMenu(idx, x, y); return; }
+                             menuArmDrop = false;
+                             RPG.Engine.Party.dropBagItem(self.app.partyState, slot.id, 1);
+                             self.app.world._addLog("Dropped 1 × " + escapeHtml(slot.name) + " from Global Bag.", "item");
+                             self._renderBagModal();
+                             self.renderAll();
+                             if (self.app._autosave) self.app._autosave("bag");
+                           }});
+            BagUI.openMenu(x, y, slot, actions);
+          }
         });
         self.els.bagModalBody.appendChild(gridHost);
       }

@@ -326,7 +326,8 @@
         healing_herb: 3,
         mana_tonic: 2,
         camp_ration: 2
-      }
+      },
+      bagOrder: ["healing_herb", "mana_tonic", "camp_ration"]
     };
 
     Object.keys(RPG.Data.HEROES).forEach(function (heroId) {
@@ -464,7 +465,8 @@
         healing_herb: 3,
         mana_tonic: 2,
         camp_ration: 2
-      }
+      },
+      bagOrder: []
     };
     if (!joinCreatedHero(state, avatar, { silent: true })) return null;
     state.companionMonster = createMonsterInstance("wayay", 1, "starter");
@@ -492,7 +494,8 @@
       achievements: [],
       talents: [],
       bestiary: {},           // E56 (S-03): a run starts with nothing earned
-      bag: {}
+      bag: {},
+      bagOrder: []
     };
 
     Object.keys(RPG.Data.HEROES).forEach(function (heroId) {
@@ -757,6 +760,8 @@
     var amount = Math.max(1, qty || 1);
     partyState.bag = partyState.bag || {};
     partyState.bag[itemId] = (partyState.bag[itemId] || 0) + amount;
+    if (!partyState.bagOrder || !Array.isArray(partyState.bagOrder)) partyState.bagOrder = [];
+    if (partyState.bagOrder.indexOf(itemId) === -1) partyState.bagOrder.push(itemId);
     return partyState.bag[itemId];
   }
 
@@ -766,7 +771,13 @@
     if (!item || (!item.healHp && !item.healMp)) return null;
 
     partyState.bag[itemId] -= 1;
-    if (partyState.bag[itemId] <= 0) delete partyState.bag[itemId];
+    if (partyState.bag[itemId] <= 0) {
+      delete partyState.bag[itemId];
+      if (partyState.bagOrder) {
+        var idx = partyState.bagOrder.indexOf(itemId);
+        if (idx !== -1) partyState.bagOrder.splice(idx, 1);
+      }
+    }
 
     partyState.activeIds.forEach(function (hid) {
       var hero = partyState.roster[hid];
@@ -786,10 +797,23 @@
     return item;
   }
 
+  function getBagOrder(partyState) {
+    var bag = partyState.bag || {};
+    var order = partyState.bagOrder || [];
+    var out = [];
+    order.forEach(function (id) {
+      if (bag && bag[id] !== undefined && bag[id] > 0) out.push(id);
+    });
+    Object.keys(bag).forEach(function (id) {
+      if (out.indexOf(id) === -1) out.push(id);
+    });
+    return out;
+  }
+
   function getBagEntries(partyState) {
     var bag = partyState.bag || {};
     var entries = [];
-    Object.keys(bag).forEach(function (itemId) {
+    getBagOrder(partyState).forEach(function (itemId) {
       var qty = bag[itemId];
       var def = RPG.Data.ITEMS && RPG.Data.ITEMS[itemId];
       if (qty > 0 && def) {
@@ -797,6 +821,30 @@
       }
     });
     return entries;
+  }
+
+  function swapBagEntries(partyState, idA, idB) {
+    var order = getBagOrder(partyState);
+    var ia = order.indexOf(idA);
+    var ib = order.indexOf(idB);
+    if (ia === -1 || ib === -1) return false;
+    var tmp = order[ia];
+    order[ia] = order[ib];
+    order[ib] = tmp;
+    partyState.bagOrder = order;
+    return true;
+  }
+
+  function dropBagItem(partyState, itemId, qty) {
+    if (!partyState.bag || !partyState.bag[itemId] || partyState.bag[itemId] <= 0) return false;
+    var remove = Math.min(Math.max(1, qty || 1), partyState.bag[itemId]);
+    partyState.bag[itemId] -= remove;
+    if (partyState.bag[itemId] <= 0) delete partyState.bag[itemId];
+    if (partyState.bagOrder) {
+      var idx = partyState.bagOrder.indexOf(itemId);
+      if (idx !== -1) partyState.bagOrder.splice(idx, 1);
+    }
+    return true;
   }
 
   // --- E26 Vendors: gold (D41/D43) -------------------------------------------
@@ -836,7 +884,7 @@
 
   // --- Save/Load helpers: durable-only party snapshot -------------------------
   // Everything the player would lose on refresh; nothing transient.
-  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag", "gold", "stats", "achievements", "talents", "bestiary"];
+  var PARTY_DURABLE_KEYS = ["activeIds", "roster", "leaderId", "leaderLocked", "companionMonster", "monsterStable", "inventory", "bag", "bagOrder", "gold", "stats", "achievements", "talents", "bestiary"];
 
   function serializeParty(partyState) {
     var out = {};
@@ -967,6 +1015,9 @@
     addBagItem: addBagItem,
     useBagItem: useBagItem,
     getBagEntries: getBagEntries,
+    getBagOrder: getBagOrder,
+    swapBagEntries: swapBagEntries,
+    dropBagItem: dropBagItem,
     // Vendors (E26 — D41/D43)
     getGold: getGold,
     addGold: addGold,
