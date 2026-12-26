@@ -10180,6 +10180,20 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "T54: the dialogue bust path (portraits.js) is untouched");
   })
 
+
+  .then(function () {
+    // T0114 (2026-12-26) — revert NPCs to the shared hero_rig placeholder (undo the
+    // broken T0075 npc_* wiring; every npc_*.glb carries Blender's factory Cube).
+    var w3r114 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    var npc114 = w3r114.indexOf("World3DRenderer.prototype._spawnNpc");
+    assert.ok(npc114 !== -1 && w3r114.indexOf("NPC_MODEL_MAP", npc114) === -1,
+      "T0114: _spawnNpc no longer references NPC_MODEL_MAP");
+    assert.ok(npc114 !== -1 && w3r114.indexOf('model = "hero_rig"', npc114) !== -1,
+      "T0114: _spawnNpc assigns model = \"hero_rig\"");
+    assert.ok(npc114 !== -1 && w3r114.indexOf("npc_selina", npc114) === -1,
+      "T0114: _spawnNpc performs no npc_* model lookup");
+  })
+
   .then(function () {
     // G31b. Ticket 44 (2026-12-22) — the gathering animations are restored to
     // world3dRenderer.js after the dev2-media merge dropped them: the node glyph ->

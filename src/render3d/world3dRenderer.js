@@ -1037,17 +1037,7 @@
     }
     var Units = RPG.Render3D.Units;
     if (!Units || typeof Units.makeHero !== "function") { fallback(); return; }
-    // Ticket T0075: dedicated npc_* silhouette meshes — load per-NPC model
-    // when an matching mesh is registered; fall back to the shared hero_rig.
-    var NPC_MODEL_MAP = {
-      "npc_villager": "npc_villager",
-      "npc_hooded": "npc_hooded",
-      "npc_selina": "npc_selina",
-      "npc_innkeeper": "npc_innkeeper",
-      "npc_smith": "npc_smith",
-      "npc_paracels": "npc_paracels"
-    };
-    var model = NPC_MODEL_MAP[npc.id] || "hero_rig";  // fallback to shared rig
+    var model = "hero_rig";  // shared hero_rig body for every NPC (reverted from T0075 by T0114)
     var def = { id: npc.id || "npc", name: npc.name || "", palette: npc.palette || {} };
     Units.makeHero(def, {
       model: model,

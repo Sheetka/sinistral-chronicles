@@ -5,7 +5,7 @@
 
 | Order | Ticket | Tags | State | Depends On | Notes / Locked Decisions |
 |------:|--------|------|-------|------------|--------------------------|
-| 0-A | **T0114** | `[code]` | ▶ | — | Revert NPCs to shared `hero_rig` placeholder (undo T0075 npc_* wiring; cream-box fix); T54 smoke assert green; bump v0.8.84. **New row.** |
+| 0-A | **T0114** | `[code]` | ✅ | — | Revert NPCs to shared `hero_rig` placeholder (undo T0075 npc_* wiring; cream-box fix); T54 smoke assert green; bump v0.8.84-alpha.001. SHIPPED (`world3dRenderer.js` NPC_MODEL_MAP removed, every NPC mounts `hero_rig`, new T0114 smoke assert added). |
 | 0-B | **T0103** | `[code]` | ▶ | — | Elcid north square 6×6 plateau + 2-tile north road + watchtower light; fixes pre-existing G27 `rift_sealed` smoke failure. |
 | 0-C | **T0109** | `[code]` | ▶ | T0108 (soft) | 1-tile paths, natural-land isthmuses, Elcid 3×2 `town_elcid` mount (fallback allowed). |
 | 0-D | **T0116** | `[code]` | ▶ | — | Rename hero ids & bust paths: lyra→mirabel, torin→halvard, soren→gideon, bram→astrid (kael/vesper unchanged). **New ticket T0116.** |

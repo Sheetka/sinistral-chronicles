@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 83,
+    patch: 84,
     stage: "alpha",
     build: "001",
     codename: "Turn Strip Right",
-    tag: "v0.8.83-alpha.001",
-    label: "v0.8.83-alpha.001 (Alpha)"
+    tag: "v0.8.84-alpha.001",
+    label: "v0.8.84-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
