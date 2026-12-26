@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 78,
+    patch: 79,
     stage: "alpha",
     build: "001",
-    codename: "Solid Ground",
-    tag: "v0.8.78-alpha.001",
-    label: "v0.8.78-alpha.001 (Alpha)"
+    codename: "Raised Crowns",
+    tag: "v0.8.79-alpha.001",
+    label: "v0.8.79-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

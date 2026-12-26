@@ -1,5 +1,14 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Raised Crowns" (v0.8.79-alpha.001)
+
+- **T0107** ✅ — raise mountain heights for the new land floor + remove remaining mountain-in-water tiles:
+  - `src/render3d/sceneWorld.js`: removed `SEA_CRAG_BLOCKS` / `isSeaCragBlock` / `t.seaCrag`; `heightOf` returns `STEP.PLAIN` for every mountain tile; `isWaterCell` is water-only; peak bases now `y: STEP.PLAIN`; heights raised (hero 6.6–7.8 u, interior ×1.35 cap 5.2 u, shore 0.8–1.5 u; flank threshold 3.60 u).
+  - `src/render3d/waterMesh.js` + `groundMesh.js`: no `seaCrag` references — only `kind === "water"` counts as water; all mountain tiles are ground.
+  - `scripts/smoke-test.js` + `scripts/validate-art.js`: pins re-cut (0 sea-crag tiles, all mountain heights `STEP.PLAIN`, all peak bases `STEP.PLAIN`, water mesh 1556, peaks tall ≥4.2 u).
+  - Version bump `v0.8.79-alpha.001` "Raised Crowns" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean; `node scripts/validate-art.js` PASS; `node scripts/smoke-test.js` stops only at the pre-existing G27 `rift_sealed` failure.
+
 ## 2026-12-26 — Act: T0107 Alpine Foothills, "Solid Ground" (v0.8.78-alpha.001)
 
 - **T0107** ✅ — land under mountains + retired E72 silhouette ridge band:

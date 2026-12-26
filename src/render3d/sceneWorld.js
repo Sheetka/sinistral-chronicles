@@ -129,17 +129,8 @@
     wall: "tex_quay_wetstone",
     dungeonWall: "tex_quay_wetstone"
   };
-  // T0107 (Solid Ground, v0.8.78): the three aligned 2x2 mountain blocks that stay
-  // in the sea as offshore crag tips — one per band (west · north-east · south).
-  // Block coords are aligned (bx = floor(tx / 2), by = floor(ty / 2)); the other
-  // mountain blocks are solid land, so the ground mesh carries them (STEP.PLAIN).
-  var SEA_CRAG_BLOCKS = Object.freeze([[11, 13], [26, 8], [13, 25]]);
-  function isSeaCragBlock(bx, by) {
-    for (var i = 0; i < SEA_CRAG_BLOCKS.length; i++) {
-      if (SEA_CRAG_BLOCKS[i][0] === bx && SEA_CRAG_BLOCKS[i][1] === by) return true;
-    }
-    return false;
-  }
+  // T0107 (Solid Ground, v0.8.78): every mountain tile is solid land now — the
+  // ground mesh carries all of them at STEP.PLAIN (no offshore crag tips).
   // the shoreline / canal-edge bevel texture (T55-A) — a thin wet-stone ring on
   // the terrace that touches water, so land never cuts to water as a hard edge
   var SHORE_SURFACE = "tex_quay_wetstone";
@@ -187,14 +178,7 @@
     if (k === "water") return STEP.WATER;
     if (k === "highland") return STEP.HIGHLAND;
     if (k === "canopy") return STEP.RIDGE;
-    if (k === "mountain") {
-      // T0107 (Solid Ground, v0.8.78): the merged 2x2 mountain blocks are solid
-      // land (STEP.PLAIN) except the few offshore crag tips, which stay at sea
-      // level so the merged water quad still wraps them (see T0103 pass 1).
-      var bx = Math.floor(tx / 2), by = Math.floor(ty / 2);
-      if (isSeaCragBlock(bx, by)) return STEP.WATER;
-      return STEP.PLAIN;
-    }
+    if (k === "mountain") return STEP.PLAIN;
     if (k === "wall") return STEP.WALL;
     if (k === "dungeonWall") return STEP.DUNGEON_WALL;
     return STEP.PLAIN;
@@ -365,9 +349,6 @@
           height: steps ? heightOf(glyph, areaType, theme, tx, ty) : STEP.PLAIN,
           surface: surfaceOf(kind)
         };
-        // T0107 (Solid Ground): the offshore crag blocks stay in the water body —
-        // waterMesh seeds them, groundMesh skips them (the peak prop still rises).
-        if (kind === "mountain") t.seaCrag = isSeaCragBlock(Math.floor(tx / 2), Math.floor(ty / 2));
         t.color = P.COLORS[colorKeyOf(t, tileAt)] || P.COLORS.meadow;
         delete t.theme;
         tiles.push(t);
@@ -398,7 +379,7 @@
     }
     function isWaterCell(tx, ty) {
       var t = byCell[tx + "," + ty];
-      return !!t && (t.kind === "water" || t.seaCrag === true);
+      return !!t && t.kind === "water";
     }
     // E69 Patch #2 (D237): a `=` tile — the bridge rail mask below looks across
     // each side to see whether a neighbouring span continues the crossing
@@ -552,21 +533,21 @@
                        Math.cos((bx * 2 + 0.5) * 0.47 - (by * 2 + 0.5) * 0.23 + 0.4);
           var pH, flanksN, pSize;
           if (isHero) {
-            pH = 5.2 + hash(bx, by, 84) * 1.0;
+            pH = 6.6 + hash(bx, by, 84) * 1.2;
             flanksN = 2;
             pSize = 1.70 + hash(bx, by, 83) * 0.25;
           } else if (sea <= 1) {
-            pH = 0.55 + hash(bx, by, 84) * 0.60;
+            pH = 0.80 + hash(bx, by, 84) * 0.70;
             flanksN = 0;
             pSize = 0.62 + hash(bx, by, 83) * 0.22;
           } else {
-            var baseH = 0.95 + 1.15 * bd + 0.95 * region +
-                        (hash(bx, by, 84) - 0.5) * 1.15;
-            if (hash(bx, by, 88) > 0.84) baseH += 0.8;
-            pH = baseH + 0.50 * Math.exp(-(dHeroB * dHeroB) / 1.8);
-            if (pH < 0.95) pH = 0.95;
-            if (pH > 3.95) pH = 3.95;
-            flanksN = (pH >= 2.95) ? 1 : 0;
+            var baseH = (0.95 + 1.15 * bd + 0.95 * region +
+                        (hash(bx, by, 84) - 0.5) * 1.15) * 1.35;
+            if (hash(bx, by, 88) > 0.84) baseH += 1.0;
+            pH = baseH + 0.65 * Math.exp(-(dHeroB * dHeroB) / 1.8);
+            if (pH < 1.25) pH = 1.25;
+            if (pH > 5.20) pH = 5.20;
+            flanksN = (pH >= 3.60) ? 1 : 0;
             pSize = (sea === 2 ? 0.82 : 0.92) + hash(bx, by, 83) * 0.30;
           }
           peakEmitted[cKey] = 1;
@@ -574,7 +555,7 @@
             kind: "peak", tx: bx * 2, ty: by * 2, span: 4,
             x: worldX(bx * 2 + 0.5, cols) + (hash(bx, by, 81) - 0.5) * 0.16,
             z: worldZ(by * 2 + 0.5, rows) + (hash(bx, by, 82) - 0.5) * 0.16,
-            y: STEP.WATER,
+            y: STEP.PLAIN,
             size: pSize,
             height: pH,
             flanks: flanksN,
