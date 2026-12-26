@@ -4,7 +4,7 @@ Current build: v0.8.83-alpha.001 - Turn Strip Right
 
 Locked Nightrun Order (top 30):
   1. T0105 - T0105: ship bag fixes; mark T0110 as next ready item in Dev 1 status
-  2. T0110 - T0110: Dev Tools tabs reorganize - split Dev Tools into logical tabs (Bag/Shop/Warp/NPC/Stats/Performance)...
+  2. T0110 - T0110: queue row + Dev 1 status sync - mark T0110
   3. T0104 - T0104 overworld frame-time optimisation
   4. T0106
   5. T0108
@@ -35,7 +35,9 @@ Locked Nightrun Order (top 30):
   30. T34 - Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ~ 0.22 (Recommended).
 
 Dev 1 - main (code/UI/lore)
-  Now: T55-B - Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...
+  Now: T0110 - Dev Tools tab reorganization
+  Note: T0110 Dev Tools tabs reorganize shipped (Bag/Shop/Warp/NPC/Stats/Performance panels with data-dev-panel visibility + dev-section[data-dev-panel] CSS); default tab stats; setting next ready item to T0106.
+  Next up: T0106
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:
@@ -80,10 +82,10 @@ Recently shipped builds (last 10):
   0.8.70-alpha.001 (2026-12-26): T0103 Spires Return (v0.8.70-alpha.001): cubes out, faceted spires in 
 
 Tooling-only shipped:
+  T0110: T0110: queue row + Dev 1 status sync - mark T0110 shipped (ed1677f), set next ready item T0106, regenerate progress report; follow-up deferred: ticket 5-tab map + F5 world-look helper retirement + T0110 smoke block. (2026-12-26)
   T0110: T0110: Dev Tools tabs reorganize - split Dev Tools into logical tabs (Bag/Shop/Warp/NPC/Stats/Performance) with tab-switching state preserved; .dev-tabs bar, data-dev-panel on every .dev-section, _renderDevModal toggling .is-active, styles.css .dev-tabs/.dev-tab/.dev-section[data-dev-panel]; default tab stats. (2026-12-26)
   T0104: T0104 overworld frame-time optimisation (2026-12-26)
   T0105: T0105: ship bag fixes; mark T0110 as next ready item in Dev 1 status (2026-12-26)
   T0105: T0105: fix bag render duplication; add bagOrder durable key + swapBagEntries/dropBagItem engine APIs; add drag-to-reorder + right-click/long-press slot menu; smoke asserts (2026-12-26)
-  T0107: T0107 Shore Clip: clip green peak bases + heightfield base at island edge; added peakWaterCells/peakLandAt/clipPeakGeometry; block bounds on each massif; smoke + validate-art pass (only G27 failure unchanged) (2026-12-26)
 
 Counts: 21 open / 25 total (4 blocked)
