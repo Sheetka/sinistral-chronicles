@@ -1604,6 +1604,47 @@
     return null;
   }
 
+  // T0113 — gear attribute text ("+12 STR · +3% Crit") for the picker rows and
+  // the bag examine strip.
+  var STAT_LABEL = {
+    str: "STR", dex: "DEX", int: "INT", armour: "Armour", crit: "Crit", res: "Res",
+    block: "Block", dodge: "Dodge", parry: "Parry", maxHp: "HP", maxMp: "MP"
+  };
+  var STAT_PCT = { crit: 1, res: 1, block: 1, dodge: 1, parry: 1 };
+  function gearStatsText(statsObj) {
+    if (!statsObj) return "";
+    return Object.keys(statsObj).map(function (k) {
+      var label = STAT_LABEL[k] || k;
+      return "+" + statsObj[k] + (STAT_PCT[k] ? "% " : " ") + label;
+    }).join(" · ");
+  }
+
+  // T0113 — the PRIMARY (STR · DEX · INT) + SECONDARY (Critical Strike · Armour ·
+  // Resistance · Block · Dodge · Parry) blocks shared by the hero sheet and the
+  // monster detail card. Monsters carry no secondary stats: crit defaults to the
+  // legacy 8 %, the rest read 0.
+  function primarySecondaryHtml(stats) {
+    stats = stats || {};
+    function n(v) { return (typeof v === "number" && isFinite(v)) ? Math.round(v) : 0; }
+    function pct(v) { return n(v) + "%"; }
+    var crit = (typeof stats.crit === "number" && isFinite(stats.crit)) ? stats.crit : 8;
+    return '<div class="section-label">Primary</div>' +
+      '<div class="stat-grid stat-grid-primary">' +
+        "<div><span>STR</span><strong>" + n(stats.str) + "</strong></div>" +
+        "<div><span>DEX</span><strong>" + n(stats.dex) + "</strong></div>" +
+        "<div><span>INT</span><strong>" + n(stats.int) + "</strong></div>" +
+      "</div>" +
+      '<div class="section-label">Secondary</div>' +
+      '<div class="stat-grid stat-grid-secondary">' +
+        "<div><span>Critical Strike</span><strong>" + pct(crit) + "</strong></div>" +
+        "<div><span>Armour</span><strong>" + n(stats.armour) + "</strong></div>" +
+        "<div><span>Resistance</span><strong>" + pct(stats.res) + "</strong></div>" +
+        "<div><span>Block</span><strong>" + pct(stats.block) + "</strong></div>" +
+        "<div><span>Dodge</span><strong>" + pct(stats.dodge) + "</strong></div>" +
+        "<div><span>Parry</span><strong>" + pct(stats.parry) + "</strong></div>" +
+      "</div>";
+  }
+
   // The board itself: 11 <button class="doll-slot"> tiles. Live slots carry
   // data-slot (weapon/armor/accessory); reserved tiles carry data-slot-locked.
   function dollBoardHtml(selHero, ps, opts) {
@@ -1663,11 +1704,13 @@
       var holder = inst.equippedBy && inst.equippedBy !== selHero.id && ps.roster[inst.equippedBy]
         ? " (on " + ps.roster[inst.equippedBy].name + ")"
         : "";
+      var statLine = gearStatsText(g.stats);
       rows +=
         '<button type="button" class="gear-picker-row' + (isEq ? " is-equipped" : "") + '" data-pick-gear="' + inst.uid + '">' +
           (g.icon ? '<img class="gear-picker-icon" src="' + g.icon + '" alt="" />' : "") +
           '<span class="gear-picker-name">' + escapeHtml(g.name) +
-            (sk ? " [" + escapeHtml(sk.name) + " · " + sk.ipCost + " IP]" : "") + escapeHtml(holder) + "</span>" +
+            (sk ? " [" + escapeHtml(sk.name) + " · " + sk.ipCost + " IP]" : "") +
+            (statLine ? " · " + escapeHtml(statLine) : "") + escapeHtml(holder) + "</span>" +
           (isEq ? '<span class="gear-picker-check">✓</span>' : "") +
         "</button>";
     });
@@ -1824,14 +1867,7 @@
               '<div class="hero-sheet-bar is-mp"><span>MP</span><div class="bar-track"><div class="bar-fill" style="width:' + mpPct + '%"></div></div><span>' + selHero.mp + "/" + stats.maxMp + "</span></div>" +
             "</div>" +
           "</div>" +
-          '<div class="stat-grid">' +
-            "<div><span>HP</span><strong>" + selHero.hp + "/" + stats.maxHp + "</strong></div>" +
-            "<div><span>MP</span><strong>" + selHero.mp + "/" + stats.maxMp + "</strong></div>" +
-            "<div><span>ATK</span><strong>" + stats.atk + "</strong></div>" +
-            "<div><span>DEF</span><strong>" + stats.def + "</strong></div>" +
-            "<div><span>MAG</span><strong>" + stats.mag + "</strong></div>" +
-            "<div><span>AGI</span><strong>" + stats.agi + "</strong></div>" +
-          "</div>" +
+          primarySecondaryHtml(stats) +
           '<div class="section-label">Equipment (Each piece grants an IP Skill)</div>' +
           boardHtml +
           pickerHtml +
@@ -2092,12 +2128,7 @@
         "</div>" +
         '<div class="roster-sub">EXP ' + monster.exp + "/" + nextLevelExp + " to next level" +
           (monster.caughtLevel ? " · Caught at Lv " + monster.caughtLevel : "") + "</div>" +
-        '<div class="stat-grid">' +
-          "<div><span>ATK</span><strong>" + stats.atk + "</strong></div>" +
-          "<div><span>DEF</span><strong>" + stats.def + "</strong></div>" +
-          "<div><span>MAG</span><strong>" + stats.mag + "</strong></div>" +
-          "<div><span>AGI</span><strong>" + stats.agi + "</strong></div>" +
-        "</div>" +
+        primarySecondaryHtml(stats) +
         abilityHtml +
         stanceHtml +
         '<div class="section-label">Moves</div>' +
@@ -2206,7 +2237,9 @@
                              var strip = self.els.bagModalBody.querySelector(".bag-examine");
                              if (!strip) { strip = document.createElement("div"); strip.className = "bag-examine"; self.els.bagModalBody.appendChild(strip); }
                              var price = RPG.Data.ITEMS && RPG.Data.ITEMS[slot.id] && RPG.Data.ITEMS[slot.id].price;
-                             strip.innerHTML = '<strong>' + escapeHtml(slot.name) + '</strong> · qty ' + slot.qty + ' · ' + escapeHtml(slot.category || "(uncategorized)") + '<br>' + escapeHtml(slot.desc || "") + (price ? ' · sell ' + RPG.Engine.Party.sellValue(price) + ' G' : '');
+                             var gearDef = RPG.Data.GEAR && RPG.Data.GEAR[slot.id];
+                             var gearLine = gearDef ? gearStatsText(gearDef.stats) : "";
+                             strip.innerHTML = '<strong>' + escapeHtml(slot.name) + '</strong> · qty ' + slot.qty + ' · ' + escapeHtml(slot.category || "(uncategorized)") + '<br>' + escapeHtml(slot.desc || "") + (gearLine ? '<br>' + escapeHtml(gearLine) : '') + (price ? ' · sell ' + RPG.Engine.Party.sellValue(price) + ' G' : '');
                            }});
             actions.push({ label: menuArmDrop ? "Drop 1 — sure?" : "Drop 1", disabled: false,
                            onPick: function () {

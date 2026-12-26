@@ -42,61 +42,61 @@ The 10-element affinity chart (E57).
 
 | ID | Name | Kind | MP | IP | Element | Category | Stat | Power | Target | Description |
 |---|---|---|---|---|---|---|---|---|---|---|
-| spark_bolt | Spark | magic | 6 | 0 | fire | attack | mag | 1.4 | enemy_single | Hurls a bolt of fire at one enemy. |
-| flame_wave | Flame Wave | magic | 13 | 0 | fire | attack | mag | 1.15 | enemy_all | Scorches all enemies with sweeping fire. |
-| frost_lance | Frost Lance | magic | 6 | 0 | ice | attack | mag | 1.4 | enemy_single | Pierces one enemy with a lance of ice. |
-| blizzard | Blizzard | magic | 13 | 0 | ice | attack | mag | 1.15 | enemy_all | Engulfs all enemies in freezing wind. |
-| volt_arc | Volt Arc | magic | 7 | 0 | lightning | attack | mag | 1.32 | enemy_single | Strikes one enemy with lightning. 30% chance to Stun. |
-| toxic_mist | Toxic Mist | magic | 6 | 0 | blight | attack | mag | 0.85 | enemy_single | Deals light damage and has an 80% chance to Poison. |
-| mend | Mend | magic | 6 | 0 | holy | heal | mag | 1.6 | ally_single | Restores HP to one ally. |
-| sanctuary | Sanctuary | magic | 14 | 0 | holy | heal | mag | 1.15 | ally_all | Restores HP to the entire active party. |
+| spark_bolt | Spark | magic | 6 | 0 | fire | attack | int | 1.4 | enemy_single | Hurls a bolt of fire at one enemy. |
+| flame_wave | Flame Wave | magic | 13 | 0 | fire | attack | int | 1.15 | enemy_all | Scorches all enemies with sweeping fire. |
+| frost_lance | Frost Lance | magic | 6 | 0 | ice | attack | int | 1.4 | enemy_single | Pierces one enemy with a lance of ice. |
+| blizzard | Blizzard | magic | 13 | 0 | ice | attack | int | 1.15 | enemy_all | Engulfs all enemies in freezing wind. |
+| volt_arc | Volt Arc | magic | 7 | 0 | lightning | attack | int | 1.32 | enemy_single | Strikes one enemy with lightning. 30% chance to Stun. |
+| toxic_mist | Toxic Mist | magic | 6 | 0 | blight | attack | int | 0.85 | enemy_single | Deals light damage and has an 80% chance to Poison. |
+| mend | Mend | magic | 6 | 0 | holy | heal | int | 1.6 | ally_single | Restores HP to one ally. |
+| sanctuary | Sanctuary | magic | 14 | 0 | holy | heal | int | 1.15 | ally_all | Restores HP to the entire active party. |
 | valor_hymn | Valor | magic | 7 | 0 | holy | buff | - | - | ally_single | Grants ATK Up (+35% damage) to one ally for 3 turns. |
 | iron_chant | Barrier | magic | 10 | 0 | holy | buff | - | - | ally_all | Grants DEF Up (-30% damage taken) to all allies for 3 turns. |
-| ip_blaze_cleave | Blaze Cleave | ip | 0 | 35 | fire | attack | atk | 1.95 | enemy_single | Unleashes a flaming sword strike for heavy Fire damage. |
-| ip_frostbite_edge | Frostbite Edge | ip | 0 | 35 | ice | attack | atk | 1.8 | enemy_single | Freezing slash for heavy Ice damage with a 40% Stun chance. |
-| ip_venom_fang | Venom Fang | ip | 0 | 25 | blight | attack | atk | 1.5 | enemy_single | Swift envenomed strike with a 90% chance to Poison. |
-| ip_thunder_judgment | Thunder Judgment | ip | 0 | 50 | lightning | attack | mag | 1.6 | enemy_all | Calls lightning upon all enemies. 40% chance to Stun each. |
-| ip_radiant_lance | Radiant Thrust | ip | 0 | 40 | holy | attack | atk | 1.85 | enemy_single | Holy lance strike that heals the user for 30% of damage dealt. |
-| ip_twin_shot | Twin Volley | ip | 0 | 30 | physical | attack | atk | 1 | enemy_single | Fires two rapid arrows at a single target. |
+| ip_blaze_cleave | Blaze Cleave | ip | 0 | 35 | fire | attack | str | 1.95 | enemy_single | Unleashes a flaming sword strike for heavy Fire damage. |
+| ip_frostbite_edge | Frostbite Edge | ip | 0 | 35 | ice | attack | str | 1.8 | enemy_single | Freezing slash for heavy Ice damage with a 40% Stun chance. |
+| ip_venom_fang | Venom Fang | ip | 0 | 25 | blight | attack | str | 1.5 | enemy_single | Swift envenomed strike with a 90% chance to Poison. |
+| ip_thunder_judgment | Thunder Judgment | ip | 0 | 50 | lightning | attack | int | 1.6 | enemy_all | Calls lightning upon all enemies. 40% chance to Stun each. |
+| ip_radiant_lance | Radiant Thrust | ip | 0 | 40 | holy | attack | str | 1.85 | enemy_single | Holy lance strike that heals the user for 30% of damage dealt. |
+| ip_twin_shot | Twin Volley | ip | 0 | 30 | physical | attack | str | 1 | enemy_single | Fires two rapid arrows at a single target. |
 | ip_aegis_wall | Aegis Wall | ip | 0 | 35 | holy | buff | - | - | ally_all | Raises a protective aura granting DEF Up to the whole party. |
-| ip_ember_cloak | Ember Nova | ip | 0 | 40 | fire | attack | mag | 1.4 | enemy_all | Releases a wave of stored fire energy across all foes. |
+| ip_ember_cloak | Ember Nova | ip | 0 | 40 | fire | attack | int | 1.4 | enemy_all | Releases a wave of stored fire energy across all foes. |
 | ip_wind_step | Battle Cadence | ip | 0 | 35 | holy | buff | - | - | ally_all | Inspires the whole party with ATK Up for 3 turns. |
-| ip_frost_ward | Glacial Ward | ip | 0 | 40 | ice | heal | mag | 1 | ally_all | Restores party HP and grants DEF Up for 3 turns. |
-| ip_soothing_aria | Soothing Aria | ip | 0 | 30 | holy | heal | mag | 1.15 | ally_all | Heals the party and cures Poison and Stun. |
-| ip_spark_surge | Volt Surge | ip | 0 | 40 | lightning | attack | mag | 1.9 | enemy_single | Concentrated thunder strike with a 55% Stun chance. |
-| ip_berserk_roar | Lion's Resolve | ip | 0 | 30 | holy | heal | atk | 1.25 | self | Heals the user and grants ATK Up for 3 turns. |
+| ip_frost_ward | Glacial Ward | ip | 0 | 40 | ice | heal | int | 1 | ally_all | Restores party HP and grants DEF Up for 3 turns. |
+| ip_soothing_aria | Soothing Aria | ip | 0 | 30 | holy | heal | int | 1.15 | ally_all | Heals the party and cures Poison and Stun. |
+| ip_spark_surge | Volt Surge | ip | 0 | 40 | lightning | attack | int | 1.9 | enemy_single | Concentrated thunder strike with a 55% Stun chance. |
+| ip_berserk_roar | Lion's Resolve | ip | 0 | 30 | holy | heal | str | 1.25 | self | Heals the user and grants ATK Up for 3 turns. |
 | ip_sinistral_breaker | Sinistral Breaker | ip | 0 | 65 | lightning | attack | hybrid | 2.05 | enemy_all | Channels ancient energy to devastate all foes. |
-| ip_aether_elixir | Aether Elixir | ip | 0 | 35 | holy | heal | mag | 1.2 | ally_all | Alchemical tonic that heals, cures debuffs, and boosts ATK. |
+| ip_aether_elixir | Aether Elixir | ip | 0 | 35 | holy | heal | int | 1.2 | ally_all | Alchemical tonic that heals, cures debuffs, and boosts ATK. |
 | ip_glacial_dive | Valkyrie Dive | ip | 0 | 40 | ice | attack | hybrid | 2 | enemy_single | Soaring frost-halberd strike with a 45% Stun chance. |
-| ip_phantom_flurry | Phantom Flurry | ip | 0 | 45 | physical | attack | atk | 0.78 | enemy_single | Three lightning-fast shadow slashes against one foe. |
-| wayay_splash | Splash | magic | 4 | 0 | water | attack | mag | 1.25 | enemy_single | A curling ribbon of water strikes one foe. |
+| ip_phantom_flurry | Phantom Flurry | ip | 0 | 45 | physical | attack | str | 0.78 | enemy_single | Three lightning-fast shadow slashes against one foe. |
+| wayay_splash | Splash | magic | 4 | 0 | water | attack | int | 1.25 | enemy_single | A curling ribbon of water strikes one foe. |
 | wayay_phase | Phase Shift | magic | 8 | 0 | phantom | buff | - | - | self | Wayay half-shifts into the noumenal: direct damage taken is reduced by 50% for 2 turns. |
-| wayay_echo | Noumenal Echo | magic | 7 | 0 | phantom | attack | mag | 1.5 | enemy_single | An afterimage strikes from the reality behind reality. |
-| wayay_mending_rain | Mending Rain | magic | 12 | 0 | water | heal | mag | 1 | ally_all | A soft rain of living water restores HP to the whole party. |
-| wayay_tide | Phenomenal Tide | magic | 14 | 0 | water | attack | mag | 1.05 | enemy_all | A swelling tide washes over every foe. |
-| monster_acid_spit | Acid Spit | magic | 4 | 0 | blight | attack | atk | 1.05 | enemy_single | Corrosive spit that can Poison. |
-| monster_rot_bite | Rot Bite | magic | 3 | 0 | physical | attack | atk | 1.2 | enemy_single | A gnawing bite of rotten teeth. |
-| monster_plague_burst | Plague Burst | magic | 11 | 0 | blight | attack | mag | 0.95 | enemy_all | Bursts a cloud of blight over all foes. May Poison. |
-| monster_bone_slash | Bone Slash | magic | 3 | 0 | physical | attack | atk | 1.25 | enemy_single | A ragged claw swipe with splintered bone. |
+| wayay_echo | Noumenal Echo | magic | 7 | 0 | phantom | attack | int | 1.5 | enemy_single | An afterimage strikes from the reality behind reality. |
+| wayay_mending_rain | Mending Rain | magic | 12 | 0 | water | heal | int | 1 | ally_all | A soft rain of living water restores HP to the whole party. |
+| wayay_tide | Phenomenal Tide | magic | 14 | 0 | water | attack | int | 1.05 | enemy_all | A swelling tide washes over every foe. |
+| monster_acid_spit | Acid Spit | magic | 4 | 0 | blight | attack | str | 1.05 | enemy_single | Corrosive spit that can Poison. |
+| monster_rot_bite | Rot Bite | magic | 3 | 0 | physical | attack | str | 1.2 | enemy_single | A gnawing bite of rotten teeth. |
+| monster_plague_burst | Plague Burst | magic | 11 | 0 | blight | attack | int | 0.95 | enemy_all | Bursts a cloud of blight over all foes. May Poison. |
+| monster_bone_slash | Bone Slash | magic | 3 | 0 | physical | attack | str | 1.25 | enemy_single | A ragged claw swipe with splintered bone. |
 | monster_war_howl | War Howl | magic | 6 | 0 | physical | buff | - | - | self | A hollow howl that grants ATK Up to the user for 3 turns. |
-| monster_grave_dash | Grave Dash | magic | 9 | 0 | physical | attack | atk | 0.8 | enemy_single | Two blinding slashes from beyond the grave. |
-| monster_static_claw | Static Claw | magic | 4 | 0 | lightning | attack | atk | 1.2 | enemy_single | An electrified talon strike. May Stun. |
-| monster_wing_gale | Wing Gale | magic | 10 | 0 | physical | attack | mag | 1 | enemy_all | A bone-rattling beat of spectral wings hits all foes. |
-| monster_overcharge | Overcharge | magic | 12 | 0 | lightning | attack | mag | 1.5 | enemy_single | A concentrated arc of lightning. May Stun. |
-| monster_frost_breath | Frost Breath | magic | 9 | 0 | ice | attack | mag | 0.95 | enemy_all | Sweeps all foes with freezing air. |
-| monster_bone_crush | Bone Crush | magic | 4 | 0 | physical | attack | atk | 1.3 | enemy_single | A crushing blow from a massive ossified arm. |
-| monster_dread_flare | Dread Flare | magic | 12 | 0 | fire | attack | mag | 1.15 | enemy_all | Blasts all foes with crimson Sinistral fire. |
-| monster_sinister_claw | Sinistral Claw | magic | 6 | 0 | lightning | attack | atk | 1.35 | enemy_single | A claw wreathed in hollow lightning. May Stun. |
-| enemy_acid_spit | Acid Spit | enemy | 0 | 0 | blight | attack | atk | 1.05 | enemy_single | Corrosive spit that can Poison. |
-| enemy_frost_breath | Frost Breath | enemy | 0 | 0 | ice | attack | mag | 0.95 | enemy_all | Sweeps the party with freezing air. |
-| enemy_thunder_claw | Shock Claw | enemy | 0 | 0 | lightning | attack | atk | 1.25 | enemy_single | Electrified strike that can Stun. |
-| enemy_dark_flare | Crimson Flare | enemy | 0 | 0 | blight | attack | mag | 1.15 | enemy_all | Blasts the entire party with Sinistral fire. |
+| monster_grave_dash | Grave Dash | magic | 9 | 0 | physical | attack | str | 0.8 | enemy_single | Two blinding slashes from beyond the grave. |
+| monster_static_claw | Static Claw | magic | 4 | 0 | lightning | attack | str | 1.2 | enemy_single | An electrified talon strike. May Stun. |
+| monster_wing_gale | Wing Gale | magic | 10 | 0 | physical | attack | int | 1 | enemy_all | A bone-rattling beat of spectral wings hits all foes. |
+| monster_overcharge | Overcharge | magic | 12 | 0 | lightning | attack | int | 1.5 | enemy_single | A concentrated arc of lightning. May Stun. |
+| monster_frost_breath | Frost Breath | magic | 9 | 0 | ice | attack | int | 0.95 | enemy_all | Sweeps all foes with freezing air. |
+| monster_bone_crush | Bone Crush | magic | 4 | 0 | physical | attack | str | 1.3 | enemy_single | A crushing blow from a massive ossified arm. |
+| monster_dread_flare | Dread Flare | magic | 12 | 0 | fire | attack | int | 1.15 | enemy_all | Blasts all foes with crimson Sinistral fire. |
+| monster_sinister_claw | Sinistral Claw | magic | 6 | 0 | lightning | attack | str | 1.35 | enemy_single | A claw wreathed in hollow lightning. May Stun. |
+| enemy_acid_spit | Acid Spit | enemy | 0 | 0 | blight | attack | str | 1.05 | enemy_single | Corrosive spit that can Poison. |
+| enemy_frost_breath | Frost Breath | enemy | 0 | 0 | ice | attack | int | 0.95 | enemy_all | Sweeps the party with freezing air. |
+| enemy_thunder_claw | Shock Claw | enemy | 0 | 0 | lightning | attack | str | 1.25 | enemy_single | Electrified strike that can Stun. |
+| enemy_dark_flare | Crimson Flare | enemy | 0 | 0 | blight | attack | int | 1.15 | enemy_all | Blasts the entire party with Sinistral fire. |
 | enemy_warcry | Battle Cry | enemy | 0 | 0 | physical | buff | - | - | self | Raises attack power. |
 | enemy_gather_tether | Gather Tether | enemy | 0 | 0 | phantom | buff | - | - | enemy_all | Pulls at every hero's tether — all foes gain Tether Fray (takes 25% more phantom and holy, gains 30% more IP). |
-| enemy_false_intent_strike | False Intent Strike | enemy | 0 | 0 | lightning | attack | atk | 1.75 | enemy_single | A telegraphed heavy blow. A weakness hit before it lands breaks the tell. |
-| enemy_rot_edict | Rot Edict | enemy | 0 | 0 | blight | attack | mag | 1.05 | enemy_single | A blighted writ that can Rot its target (healing received -50%). |
-| tree_sunder | Sunder | ip | 0 | 35 | physical | attack | atk | 1.45 | enemy_all | Scar ability: a sweeping blow that strikes every enemy. |
-| tree_aether_font | Aether Font | ip | 0 | 35 | holy | heal | mag | 0.85 | ally_all | Scar ability: mends the whole party and washes away Poison and Stun. |
+| enemy_false_intent_strike | False Intent Strike | enemy | 0 | 0 | lightning | attack | str | 1.75 | enemy_single | A telegraphed heavy blow. A weakness hit before it lands breaks the tell. |
+| enemy_rot_edict | Rot Edict | enemy | 0 | 0 | blight | attack | int | 1.05 | enemy_single | A blighted writ that can Rot its target (healing received -50%). |
+| tree_sunder | Sunder | ip | 0 | 35 | physical | attack | str | 1.45 | enemy_all | Scar ability: a sweeping blow that strikes every enemy. |
+| tree_aether_font | Aether Font | ip | 0 | 35 | holy | heal | int | 0.85 | ally_all | Scar ability: mends the whole party and washes away Poison and Stun. |
 
 ---
 
@@ -137,23 +137,23 @@ The 10-element affinity chart (E57).
 
 | ID | Name | Price | Slot | Stats | IP Skill | Description | Lore |
 |---|---|---|---|---|---|---|---|
-| flame_brand | Flame Brand | 380 | weapon | ATK 12, MAG 4 | ip_blaze_cleave | Forged in volcanic embers. Grants Blaze Cleave. | sinistral_peak |
-| glacier_blade | Glacier Blade | 420 | weapon | ATK 13, DEF 2 | ip_frostbite_edge | Cold-tempered greatsword. Grants Frostbite Edge. | highland_pass |
-| viper_dagger | Viper Dagger | 280 | weapon | ATK 9, AGI 6 | ip_venom_fang | Quick curved blade coated in toxin. Grants Venom Fang. | whispering_woods |
-| storm_staff | Storm Rod | 460 | weapon | ATK 5, MAG 14 | ip_thunder_judgment | Crackles with static charge. Grants Thunder Judgment. | sinistral_blight |
-| hunters_bow | Gale Bow | 320 | weapon | ATK 11, AGI 5 | ip_twin_shot | Balanced recurve bow. Grants Twin Volley. | whispering_woods |
-| sunlit_spear | Sunlit Spear | 520 | weapon | ATK 14, MAXHP 15 | ip_radiant_lance | Blessed pike that restores vigor. Grants Radiant Thrust. | lantern_wardens |
-| alchemist_flask | Aether Censer | 440 | weapon | ATK 7, MAG 13, MAXMP 10 | ip_aether_elixir | Distills glowing mana mist. Grants Aether Elixir. | elcid_village |
-| valkyrie_halberd | Frost Halberd | 640 | weapon | ATK 14, MAG 7, DEF 3 | ip_glacial_dive | Northern polearm etched in rime. Grants Valkyrie Dive. | highland_pass |
-| eclipse_katana | Eclipse Blade | 760 | weapon | ATK 15, AGI 7 | ip_phantom_flurry | Dark-forged katana of blinding speed. Grants Phantom Flurry. | companion_rift |
-| knights_plate | Aegis Plate | 560 | armor | DEF 11, MAXHP 18 | ip_aegis_wall | Heavy steel cuirass. Grants Aegis Wall. | lantern_wardens |
-| crimson_robe | Ember Vestment | 340 | armor | DEF 6, MAG 8, MAXMP 10 | ip_ember_cloak | Woven with fire threads. Grants Ember Nova. | sinistral_peak |
-| ranger_vest | Scout Brigandine | 300 | armor | DEF 7, AGI 5, ATK 3 | ip_wind_step | Light armored coat. Grants Battle Cadence. | whispering_woods |
-| glacial_mail | Glacial Mail | 460 | armor | DEF 10, MAXHP 12, MAG 4 | ip_frost_ward | Frost-engraved chainmail. Grants Glacial Ward. | highland_pass |
-| silver_charm | Silver Harp | 220 | accessory | MAG 5, MAXMP 8 | ip_soothing_aria | Resonates with restorative chimes. Grants Soothing Aria. | elcid_village |
-| volt_ring | Volt Ring | 260 | accessory | MAG 6, AGI 4 | ip_spark_surge | Stores high-voltage arcs. Grants Volt Surge. | sinistral_blight |
-| lion_crest | Lion Crest | 360 | accessory | ATK 5, DEF 4, MAXHP 12 | ip_berserk_roar | Emblem of steadfast warriors. Grants Lion's Resolve. | lantern_wardens |
-| sinistral_sigil | Sinistral Sigil | 900 | accessory | ATK 8, MAG 8, AGI 5 | ip_sinistral_breaker | Rare boss relic. Grants Sinistral Breaker. | hollow_sovereign |
+| flame_brand | Flame Brand | 380 | weapon | STR 12, INT 4, CRIT 3 | ip_blaze_cleave | Forged in volcanic embers. Grants Blaze Cleave. | sinistral_peak |
+| glacier_blade | Glacier Blade | 420 | weapon | STR 13, ARMOUR 2, PARRY 3 | ip_frostbite_edge | Cold-tempered greatsword. Grants Frostbite Edge. | highland_pass |
+| viper_dagger | Viper Dagger | 280 | weapon | STR 9, DEX 6, DODGE 4 | ip_venom_fang | Quick curved blade coated in toxin. Grants Venom Fang. | whispering_woods |
+| storm_staff | Storm Rod | 460 | weapon | STR 5, INT 14, RES 3 | ip_thunder_judgment | Crackles with static charge. Grants Thunder Judgment. | sinistral_blight |
+| hunters_bow | Gale Bow | 320 | weapon | STR 11, DEX 5, CRIT 2, DODGE 2 | ip_twin_shot | Balanced recurve bow. Grants Twin Volley. | whispering_woods |
+| sunlit_spear | Sunlit Spear | 520 | weapon | STR 14, MAXHP 15, PARRY 4 | ip_radiant_lance | Blessed pike that restores vigor. Grants Radiant Thrust. | lantern_wardens |
+| alchemist_flask | Aether Censer | 440 | weapon | STR 7, INT 13, MAXMP 10, RES 3 | ip_aether_elixir | Distills glowing mana mist. Grants Aether Elixir. | elcid_village |
+| valkyrie_halberd | Frost Halberd | 640 | weapon | STR 14, INT 7, ARMOUR 3, PARRY 3, RES 2 | ip_glacial_dive | Northern polearm etched in rime. Grants Valkyrie Dive. | highland_pass |
+| eclipse_katana | Eclipse Blade | 760 | weapon | STR 15, DEX 7, CRIT 4 | ip_phantom_flurry | Dark-forged katana of blinding speed. Grants Phantom Flurry. | companion_rift |
+| knights_plate | Aegis Plate | 560 | armor | ARMOUR 11, MAXHP 18, BLOCK 5, RES 2 | ip_aegis_wall | Heavy steel cuirass. Grants Aegis Wall. | lantern_wardens |
+| crimson_robe | Ember Vestment | 340 | armor | ARMOUR 6, INT 8, MAXMP 10, RES 4 | ip_ember_cloak | Woven with fire threads. Grants Ember Nova. | sinistral_peak |
+| ranger_vest | Scout Brigandine | 300 | armor | ARMOUR 7, DEX 5, STR 3, DODGE 4 | ip_wind_step | Light armored coat. Grants Battle Cadence. | whispering_woods |
+| glacial_mail | Glacial Mail | 460 | armor | ARMOUR 10, MAXHP 12, INT 4, BLOCK 3, RES 3 | ip_frost_ward | Frost-engraved chainmail. Grants Glacial Ward. | highland_pass |
+| silver_charm | Silver Harp | 220 | accessory | INT 5, MAXMP 8, RES 3 | ip_soothing_aria | Resonates with restorative chimes. Grants Soothing Aria. | elcid_village |
+| volt_ring | Volt Ring | 260 | accessory | INT 6, DEX 4, CRIT 2, DODGE 2 | ip_spark_surge | Stores high-voltage arcs. Grants Volt Surge. | sinistral_blight |
+| lion_crest | Lion Crest | 360 | accessory | STR 5, ARMOUR 4, MAXHP 12, BLOCK 3, PARRY 2 | ip_berserk_roar | Emblem of steadfast warriors. Grants Lion's Resolve. | lantern_wardens |
+| sinistral_sigil | Sinistral Sigil | 900 | accessory | STR 8, INT 8, DEX 5, CRIT 3, DODGE 3, PARRY 3 | ip_sinistral_breaker | Rare boss relic. Grants Sinistral Breaker. | hollow_sovereign |
 
 ---
 
@@ -574,8 +574,8 @@ The body remembers every blow — the whole party stands longer and hits harder.
 | ID | Name | Tier | Kind | Cost | Effect |
 |---|---|---|---|---|---|
 | f_iron_skin | Iron Skin | 1 | stat | 1 | Every hero gains +10 % maximum HP. |
-| f_keen_edge | Keen Edge | 2 | stat | 1 | Every hero gains +8 % ATK. |
-| f_bulwark | Bulwark | 3 | stat | 1 | Every hero gains +12 % DEF. |
+| f_keen_edge | Keen Edge | 2 | stat | 1 | Every hero gains +8 % STR. |
+| f_bulwark | Bulwark | 3 | stat | 1 | Every hero gains +12 % Armour. |
 | f_sunder | Sunder | 4 | ability | 1 | Ability — Sunder (35 IP): a sweeping blow that strikes every enemy. |
 | f_iron_blood | Iron Blood | 5 | stat | 6 | Deep Scar — every hero gains +20 % maximum HP. Stacks with Iron Skin. |
 
@@ -586,8 +586,8 @@ What the mind keeps — mana, spells and speed for the whole party.
 | ID | Name | Tier | Kind | Cost | Effect |
 |---|---|---|---|---|---|
 | m_deep_well | Deep Well | 1 | stat | 1 | Every hero gains +15 % maximum MP. |
-| m_arcane_focus | Arcane Focus | 2 | stat | 1 | Every hero gains +8 % MAG. |
-| m_swift_mind | Swift Mind | 3 | stat | 1 | Every hero gains +8 % AGI. |
+| m_arcane_focus | Arcane Focus | 2 | stat | 1 | Every hero gains +8 % INT. |
+| m_swift_mind | Swift Mind | 3 | stat | 1 | Every hero gains +8 % DEX. |
 | m_aether_font | Aether Font | 4 | ability | 1 | Ability — Aether Font (35 IP): mends the whole party and cures Poison and Stun. |
 | m_still_well | Still Well | 5 | stat | 6 | Deep Scar — every hero gains +20 % maximum MP. Stacks with Deep Well. |
 

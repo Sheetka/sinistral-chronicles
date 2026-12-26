@@ -242,10 +242,10 @@
         maxIp: 100,
         stats: {
           maxHp: e73Stats.maxHp,
-          atk: e73Stats.atk,
-          def: e73Stats.def,
-          mag: e73Stats.mag,
-          agi: e73Stats.agi
+          str: e73Stats.str,
+          dex: e73Stats.dex,
+          int: e73Stats.int,
+          armour: e73Stats.armour
         },
         weaknesses: tmpl.weaknesses.slice(),
         resistances: tmpl.resistances.slice(),
@@ -345,7 +345,7 @@
   // later. `consume` resets the counters at round start; the turn-bar preview passes false.
   BattleEngine.prototype._roundOrder = function (list, consume) {
     var sorted = list.slice().sort(function (a, b) {
-      var diff = b.stats.agi - a.stats.agi;
+      var diff = b.stats.dex - a.stats.dex;
       if (diff !== 0) return diff;
       if (a.side !== b.side) return a.side === "hero" ? -1 : 1;
       return a.slotIndex - b.slotIndex;
@@ -450,7 +450,7 @@
         events.push({ type: "announce", unitId: unit.id, text: atkMsg });
         events.push({ type: "lunge", unitId: unit.id, targetId: target.id, pose: "attack", element: "physical" });
         events.push({ type: "vfx", effect: "physical", casterId: unit.id, targetIds: [target.id], isMagic: false });
-        this._applyAttackHit(unit, target, { stat: "atk", power: 1.0, element: "physical" }, events);
+        this._applyAttackHit(unit, target, { stat: "str", power: 1.0, element: "physical" }, events);
         if (unit.side === "hero") {
           unit.ip = RPG.Engine.Formulas.clamp(unit.ip + 8, 0, unit.maxIp);
         }
@@ -597,7 +597,7 @@
 
     if (targets.length === 0) return;
 
-    var isMagicCast = skill.kind === "magic" || skill.stat === "mag" || skill.category === "heal" || skill.category === "buff";
+    var isMagicCast = skill.kind === "magic" || skill.stat === "int" || skill.category === "heal" || skill.category === "buff";
     var skillEl = skill.element || (skill.category === "heal" ? "holy" : skill.category === "buff" ? "buff" : "physical");
     if (skill.statusEffect && skill.statusEffect.id === "poison" && skillEl === "physical") {
       skillEl = "poison";
@@ -631,7 +631,7 @@
           var dmg = this._applyAttackHit(
             unit,
             t,
-            { stat: skill.stat || "mag", power: skill.power || 1.0, element: skill.element || "physical" },
+            { stat: skill.stat || "int", power: skill.power || 1.0, element: skill.element || "physical" },
             events
           );
           totalDealt += dmg;
@@ -673,7 +673,7 @@
       for (var j = 0; j < targets.length; j++) {
         var ally = targets[j];
         if (!ally.alive) continue;
-        var amount = RPG.Engine.Formulas.calculateHeal(unit, { stat: skill.stat || "mag", power: skill.power || 1.0 });
+        var amount = RPG.Engine.Formulas.calculateHeal(unit, { stat: skill.stat || "int", power: skill.power || 1.0 });
         // E53 (M-03): Rot halves the healing received — the log + float show what actually lands.
         amount = Math.max(1, RPG.Engine.Formulas.adjustHealingReceived(ally, amount));
         ally.hp = Math.min(ally.maxHp, ally.hp + amount);
@@ -894,20 +894,28 @@
       return 0;
     }
 
-    // Gated behind Settings.enableCounterplay so the default attack path stays deterministic;
-    // flipped on once counterplay options (skills / traits / settings) are added.
-    var counterplayEnabled = !!(RPG.Engine.Settings && RPG.Engine.Settings.enableCounterplay);
-    var dodgeChance = counterplayEnabled && RPG.Engine.Formulas.calculateDodgeChance(target);
+    // T0113 — Counterplay reads the target's secondary attributes directly (1 pt = 1 %):
+    // Dodge on any attack, Parry only on physical / ballistic, Block halves a hero's hit.
+    // Ungeared units sit at 0 %, so a zero chance consumes no RNG and changes nothing.
+    var dodgeChance = RPG.Engine.Formulas.calculateDodgeChance(target);
     if (dodgeChance > 0 && RPG.Rand.chance(dodgeChance)) {
       this._addLog(target.name + " dodged!", "status");
       events.push({ type: "float_text", targetId: target.id, text: "DODGE", subtext: "the blow missed", color: "#94a3b8" });
       return 0;
     }
-    var parryChance = counterplayEnabled && RPG.Engine.Formulas.calculateParryChance(target);
+    var hitElement = (opts && opts.element) || "physical";
+    var parryChance = (hitElement === "physical" || hitElement === "ballistic")
+      ? RPG.Engine.Formulas.calculateParryChance(target)
+      : 0;
     if (parryChance > 0 && RPG.Rand.chance(parryChance)) {
       this._addLog(target.name + " parried!", "status");
       events.push({ type: "float_text", targetId: target.id, text: "PARRY", subtext: "the blow was deflected", color: "#d4af37" });
       return 0;
+    }
+    var blocked = false;
+    if (target.side === "hero") {
+      var blockChance = (target.stats.block || 0) / 100;
+      if (blockChance > 0 && RPG.Rand.chance(blockChance)) blocked = true;
     }
 
     var result = RPG.Engine.Formulas.calculateDamage(attacker, target, opts);
@@ -946,8 +954,14 @@
       return 0;
     }
 
-    target.hp = Math.max(0, target.hp - result.amount);
+    // T0113 — a successful Block halves the incoming hit.
+    if (blocked) {
+      result.amount = Math.max(1, Math.round(result.amount * 0.5));
+      this._addLog(target.name + " blocked!", "status");
+      events.push({ type: "float_text", targetId: target.id, text: "BLOCK", subtext: "the hit was halved", color: "#d4af37" });
+    }
 
+    target.hp = Math.max(0, target.hp - result.amount);
     var tag = "";
     var color = "#f8fafc";
     if (result.affinity === "weak") {

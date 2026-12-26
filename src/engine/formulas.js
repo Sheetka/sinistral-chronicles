@@ -59,20 +59,22 @@
   }
 
   function calculateDamage(attacker, target, opts) {
-    var stat = (opts && opts.stat) || "atk";
+    // T0113 — Primary stats: str (default) / int / hybrid ((str + int) * 0.62),
+    // read against the target's single Armour value (INT skills pierce 25 %).
+    var stat = (opts && opts.stat) || "str";
     var power = (opts && opts.power) || 1.0;
     var element = (opts && opts.element) || "physical";
 
-    var offense = attacker.stats.atk;
-    if (stat === "mag") {
-      offense = attacker.stats.mag;
+    var offense = attacker.stats.str;
+    if (stat === "int") {
+      offense = attacker.stats.int;
     } else if (stat === "hybrid") {
-      offense = (attacker.stats.atk + attacker.stats.mag) * 0.62;
+      offense = (attacker.stats.str + attacker.stats.int) * 0.62;
     }
 
-    var defense = target.stats.def;
-    if (stat === "mag") {
-      defense = target.stats.def * 0.75;
+    var defense = target.stats.armour;
+    if (stat === "int") {
+      defense = target.stats.armour * 0.75;
     }
 
     var raw = Math.max(6, offense * 1.95 - defense * 0.78) * power;
@@ -112,8 +114,21 @@
       raw *= 1 + STATUS_TUNING.auditedDamageBonus;
     }
 
+    // T0113 — flat Resistance: one % value subtracted from every element after
+    // the affinity chart and the status consumers (100 % -> 0 damage).
+    var resist = clamp((target.stats && target.stats.res) || 0, 0, 100);
+    if (resist > 0) {
+      raw *= 1 - resist / 100;
+      if (raw <= 0) {
+        return { amount: 0, affinity: affinity.type, isCrit: false };
+      }
+    }
+
+    // T0113 — Critical Strike reads the attacker's crit % (heroes: base 8 + gear;
+    // enemies have no crit stat -> the legacy 8 % keeps their behaviour). Not on INT.
     var isCrit = false;
-    if (stat !== "mag" && RPG.Rand.chance(0.08)) {
+    var critPct = (attacker.stats && typeof attacker.stats.crit === "number") ? attacker.stats.crit : 8;
+    if (stat !== "int" && RPG.Rand.chance(critPct / 100)) {
       isCrit = true;
       raw *= 1.38;
     }
@@ -128,9 +143,10 @@
   }
 
   function calculateHeal(caster, opts) {
-    var stat = (opts && opts.stat) || "mag";
+    // T0113 — heals scale off STR (old atk) or INT (old mag, the default).
+    var stat = (opts && opts.stat) || "int";
     var power = (opts && opts.power) || 1.0;
-    var baseStat = stat === "atk" ? caster.stats.atk : caster.stats.mag;
+    var baseStat = stat === "str" ? caster.stats.str : caster.stats.int;
     var raw = (baseStat * 1.85 + 22) * power * randomVariance(0.96, 1.04);
     return Math.max(10, Math.round(raw));
   }
@@ -246,18 +262,15 @@
     };
   }
 
-  // E70 Counterplay — passive dodge / parry chances (dodge / parry clips wired on hero_rig).
-  // Base chance scales with the relevant hero stat plus a small resistance kicker.
+  // E70 Counterplay + T0113 — Dodge / Parry read the hero's secondary attributes
+  // directly (1 point = 1 %); ungeared heroes sit at 0 %.
   function calculateDodgeChance(unit) {
     if (!unit || !unit.stats) return 0;
-    var agiBonus = Math.min((unit.stats.agi || 0) * 0.002, 0.30);
-    var resistBonus = Math.min(((unit.resistances && unit.resistances.length) || 0) * 0.03, 0.20);
-    return clamp(0.05 + agiBonus + resistBonus, 0, 0.80);
+    return clamp((unit.stats.dodge || 0) / 100, 0, 0.80);
   }
   function calculateParryChance(unit) {
     if (!unit || !unit.stats) return 0;
-    var defBonus = Math.min((unit.stats.def || 0) * 0.001, 0.25);
-    return clamp(0.05 + defBonus, 0, 0.50);
+    return clamp((unit.stats.parry || 0) / 100, 0, 0.50);
   }
   RPG.Engine.Formulas = {
     STATUS_TUNING: STATUS_TUNING,

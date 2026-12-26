@@ -36,18 +36,18 @@
           name: "Keen Edge",
           tier: 2,
           kind: "stat",
-          stat: "atk",
+          stat: "str",
           pct: 0.08,
-          description: "Every hero gains +8 % ATK."
+          description: "Every hero gains +8 % STR."
         },
         {
           id: "f_bulwark",
           name: "Bulwark",
           tier: 3,
           kind: "stat",
-          stat: "def",
+          stat: "armour",
           pct: 0.12,
-          description: "Every hero gains +12 % DEF."
+          description: "Every hero gains +12 % Armour."
         },
         {
           id: "f_sunder",
@@ -90,18 +90,18 @@
           name: "Arcane Focus",
           tier: 2,
           kind: "stat",
-          stat: "mag",
+          stat: "int",
           pct: 0.08,
-          description: "Every hero gains +8 % MAG."
+          description: "Every hero gains +8 % INT."
         },
         {
           id: "m_swift_mind",
           name: "Swift Mind",
           tier: 3,
           kind: "stat",
-          stat: "agi",
+          stat: "dex",
           pct: 0.08,
-          description: "Every hero gains +8 % AGI."
+          description: "Every hero gains +8 % DEX."
         },
         {
           id: "m_aether_font",

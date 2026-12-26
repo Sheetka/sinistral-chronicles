@@ -177,9 +177,9 @@ assert.match(RPG.VERSION.tag, /^v\d+\.\d+\.\d+-(alpha|beta)\.\d{3}$/, "Version t
     var amounts = [];
     for (var i = 0; i < 4; i++) {
       amounts.push(RPG.Engine.Formulas.calculateDamage(
-        { stats: { atk: 40, mag: 20 } },
-        { stats: { def: 12 } },
-        { stat: "atk", power: 1, element: "physical" }
+        { stats: { str: 40, int: 20 } },
+        { stats: { armour: 12 } },
+        { stat: "str", power: 1, element: "physical" }
       ).amount);
     }
     return amounts;
@@ -5638,17 +5638,17 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var plainStats26 = P26.computeHeroStats(plain26.roster.kael, plain26);
     var boostedStats26 = P26.computeHeroStats(p26.roster.kael, p26);
     assert.strictEqual(boostedStats26.maxHp, Math.round(plainStats26.maxHp * 1.10), "E13: Iron Skin = +10 % max HP");
-    assert.strictEqual(boostedStats26.atk, Math.round(plainStats26.atk * 1.08), "E13: Keen Edge = +8 % ATK");
-    assert.strictEqual(boostedStats26.def, Math.round(plainStats26.def * 1.12), "E13: Bulwark = +12 % DEF");
-    assert.strictEqual(boostedStats26.mag, plainStats26.mag, "E13: an unbought stat stays exactly as computed");
+    assert.strictEqual(boostedStats26.str, Math.round(plainStats26.str * 1.08), "E13: Keen Edge = +8 % STR");
+    assert.strictEqual(boostedStats26.armour, Math.round(plainStats26.armour * 1.12), "E13: Bulwark = +12 % Armour");
+    assert.strictEqual(boostedStats26.int, plainStats26.int, "E13: an unbought stat stays exactly as computed");
     assert.strictEqual(boostedStats26.maxMp, plainStats26.maxMp, "E13: Mystic nodes do not touch a Fighter build");
     var pMy26 = P26.createInitialPartyState();
     pMy26.talents = ["m_deep_well", "m_arcane_focus", "m_swift_mind"];
     var baseLyra26 = P26.computeHeroStats(plain26.roster.mirabel, plain26);
     var myStats26 = P26.computeHeroStats(pMy26.roster.mirabel, pMy26);
     assert.strictEqual(myStats26.maxMp, Math.round(baseLyra26.maxMp * 1.15), "E13: Deep Well = +15 % max MP");
-    assert.strictEqual(myStats26.mag, Math.round(baseLyra26.mag * 1.08), "E13: Arcane Focus = +8 % MAG");
-    assert.strictEqual(myStats26.agi, Math.round(baseLyra26.agi * 1.08), "E13: Swift Mind = +8 % AGI");
+    assert.strictEqual(myStats26.int, Math.round(baseLyra26.int * 1.08), "E13: Arcane Focus = +8 % INT");
+    assert.strictEqual(myStats26.dex, Math.round(baseLyra26.dex * 1.08), "E13: Swift Mind = +8 % DEX");
 
     // The two battle abilities: granted as IP skills to every hero and executed for real.
     var pAb26 = P26.createInitialPartyState();
@@ -6178,7 +6178,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(battleKo28.heroKos, 0, "E52: a fresh battle has no hero down");
     var koVictim28 = battleKo28.getHeroes()[1];
     koVictim28.hp = 1;
-    battleKo28._applyAttackHit(battleKo28.getEnemies()[0], koVictim28, { stat: "atk", power: 3, element: "physical" }, []);
+    battleKo28._applyAttackHit(battleKo28.getEnemies()[0], koVictim28, { stat: "str", power: 3, element: "physical" }, []);
     assert.strictEqual(koVictim28.alive, false, "E52: the heavy hit downs the hero");
     assert.strictEqual(battleKo28.heroKos, 1, "E52/D151 scan: a downed hero bumps heroKos (voids the flawless floor)");
 
@@ -6378,12 +6378,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(F29.getElementAffinity({ weaknesses: ["holy"] }, "holy").type, "weak", "E57: holy still lands a weakness where one is listed");
 
     // (d) calculateDamage resolves the two new tiers before the roll.
-    var atk29 = { stats: { atk: 40, mag: 40 }, statuses: {} };
-    var immTarget29 = { stats: { def: 10, mag: 10 }, statuses: {}, weaknesses: [], resistances: [], immunities: ["blight"] };
+    var atk29 = { stats: { str: 40, int: 40 }, statuses: {} };
+    var immTarget29 = { stats: { armour: 10, int: 10 }, statuses: {}, weaknesses: [], resistances: [], immunities: ["blight"] };
     var immRes29 = F29.calculateDamage(atk29, immTarget29, { element: "blight", power: 1.2 });
     assert.strictEqual(immRes29.amount, 0, "E57: an immune hit deals 0 damage");
     assert.strictEqual(immRes29.affinity, "immune", "E57: calculateDamage reports the immune affinity");
-    var absTarget29 = { stats: { def: 10, mag: 10 }, statuses: {}, weaknesses: [], resistances: [], absorbs: ["fire"] };
+    var absTarget29 = { stats: { armour: 10, int: 10 }, statuses: {}, weaknesses: [], resistances: [], absorbs: ["fire"] };
     var absRes29 = F29.calculateDamage(atk29, absTarget29, { element: "fire", power: 1.2 });
     assert.strictEqual(absRes29.amount, 0, "E57: an absorbed hit deals 0 damage");
     assert.strictEqual(absRes29.affinity, "absorb", "E57: calculateDamage reports the absorb affinity");
@@ -6450,7 +6450,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(behemoth29.immunities.indexOf("blight") !== -1, true, "E57: the immune showcase unit carries immunities[]");
     var hpBefore29 = behemoth29.hp;
     var immEvs29 = [];
-    var immDealt29 = bImm29._applyAttackHit(bImm29.getHeroes()[0], behemoth29, { stat: "mag", power: 1.0, element: "blight" }, immEvs29);
+    var immDealt29 = bImm29._applyAttackHit(bImm29.getHeroes()[0], behemoth29, { stat: "int", power: 1.0, element: "blight" }, immEvs29);
     assert.strictEqual(immDealt29, 0, "E57: the immune hit deals nothing");
     assert.strictEqual(behemoth29.hp, hpBefore29, "E57: an immune target keeps every HP");
     assert.ok(bImm29.log.some(function (l) { return /immune/i.test(typeof l === "string" ? l : (l && l.text) || ""); }), "E57: the battle log names the immunity");
@@ -6466,7 +6466,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     boss29.hp = Math.floor(boss29.maxHp / 2);
     var bossHp29 = boss29.hp;
     var absEvs29 = [];
-    var absDealt29 = bAbs29._applyAttackHit(bAbs29.getHeroes()[0], boss29, { stat: "mag", power: 1.0, element: "blight" }, absEvs29);
+    var absDealt29 = bAbs29._applyAttackHit(bAbs29.getHeroes()[0], boss29, { stat: "int", power: 1.0, element: "blight" }, absEvs29);
     assert.strictEqual(absDealt29, 0, "E57: the absorbed hit deals nothing");
     assert.ok(boss29.hp > bossHp29, "E57: an absorb heals its target instead");
     assert.ok(boss29.hp <= boss29.maxHp, "E57: the absorb heal clamps at max HP");
@@ -6478,7 +6478,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var bWeak29 = new B29(pWeak29, RPG.Data.ENCOUNTERS[0]);
     var slime29 = bWeak29.getEnemies().filter(function (u) { return u.enemyId === "emerald_slime"; })[0];
     var slimeHp29 = slime29.hp;
-    bWeak29._applyAttackHit(bWeak29.getHeroes()[0], slime29, { stat: "mag", power: 1.0, element: "fire" }, []);
+    bWeak29._applyAttackHit(bWeak29.getHeroes()[0], slime29, { stat: "int", power: 1.0, element: "fire" }, []);
     assert.ok(slime29.hp < slimeHp29, "E57: the fire weakness hits for real damage");
     assert.strictEqual(pWeak29.stats.weakHits, 1, "E57/D151 scan: a hero weakness hit bumps the weakHits counter");
 
@@ -6616,14 +6616,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var brkHero30 = brkEngine30.getHeroes()[0];
     brkBoss30.bossCycleIndex = 1; // the tell is up (False Intent Strike)
     var brkEvs30 = [];
-    brkEngine30._applyAttackHit(brkHero30, brkBoss30, { stat: "mag", power: 1.0, element: "ice" }, brkEvs30);
+    brkEngine30._applyAttackHit(brkHero30, brkBoss30, { stat: "int", power: 1.0, element: "ice" }, brkEvs30);
     assert.strictEqual(brkBoss30.bossCycleIndex, 0, "E53/M-03: a weak hit breaks the tell — the cycle steps back");
     assert.strictEqual(brkEngine30.getEnemyIntent(brkBoss30).skillId, "enemy_gather_tether", "E53: the boss falls back to Gather Tether");
     assert.ok(brkEvs30.some(function (e) { return e.type === "float_text" && e.text === "TELL BROKEN"; }), "E53: TELL BROKEN floats over the boss");
     assert.strictEqual(brkParty30.stats.heaviesBroken, 1, "E53/D151 scan: the first broken tell bumps heaviesBroken");
     assert.ok(brkEngine30.log.some(function (l) { return /is broken/.test(l.text); }), "E53: the log names the broken heavy");
     var brkHp30 = brkBoss30.hp;
-    brkEngine30._applyAttackHit(brkHero30, brkBoss30, { stat: "mag", power: 1.0, element: "ice" }, []);
+    brkEngine30._applyAttackHit(brkHero30, brkBoss30, { stat: "int", power: 1.0, element: "ice" }, []);
     assert.strictEqual(brkParty30.stats.heaviesBroken, 1, "E53: with the tell already broken a second weak hit does not credit it again");
     assert.ok(brkBoss30.hp < brkHp30, "E53: the boss still takes the weakness damage");
 
@@ -6638,12 +6638,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     stgEngine30.turnQueue = stgOrder30.slice();
     var stgHp30 = stgGolem30.hp;
     var stgEvs30 = [];
-    stgEngine30._applyAttackHit(stgHero30, stgGolem30, { stat: "mag", power: 1.0, element: "fire" }, stgEvs30);
+    stgEngine30._applyAttackHit(stgHero30, stgGolem30, { stat: "int", power: 1.0, element: "fire" }, stgEvs30);
     assert.ok(stgGolem30.hp < stgHp30, "E53: the fire weakness hits the Ossuary Behemoth");
     assert.strictEqual(stgEngine30.turnQueue.indexOf(stgGolem30.id), 2, "E53/M-03: the weak hit pushes the golem one slot later in the turn queue");
     assert.ok(stgEvs30.some(function (e) { return e.type === "float_text" && e.text === "STAGGER"; }), "E53: a STAGGER float is pushed");
     assert.strictEqual(stgParty30.stats.staggers, 1, "E53/D151 scan: the first Stagger bumps the staggers counter");
-    stgEngine30._applyAttackHit(stgHero30, stgGolem30, { stat: "mag", power: 1.0, element: "fire" }, []);
+    stgEngine30._applyAttackHit(stgHero30, stgGolem30, { stat: "int", power: 1.0, element: "fire" }, []);
     assert.strictEqual(stgEngine30.turnQueue.indexOf(stgGolem30.id), 2, "E53: a second weak hit in the same round does not push it again");
     assert.strictEqual(stgParty30.stats.staggers, 1, "E53: and it never double-counts the Stagger");
     stgGolem30.staggerRound = 0;
@@ -6660,7 +6660,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     carryEngine30._maybeStaggerEnemy(carryEngine30.getHeroes()[0], carryGolem30, { affinity: "weak", isCrit: false }, []);
     assert.strictEqual(carryGolem30.staggerPush, 1, "E53: an enemy that already acted banks the pushback for the next round");
     var aliveCarry30 = carryEngine30.units.filter(function (u) { return u.alive; }).slice().sort(function (a, b) {
-      if (b.stats.agi !== a.stats.agi) return b.stats.agi - a.stats.agi;
+      if (b.stats.dex !== a.stats.dex) return b.stats.dex - a.stats.dex;
       if (a.side !== b.side) return a.side === "hero" ? -1 : 1;
       return a.slotIndex - b.slotIndex;
     });
@@ -6672,14 +6672,14 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var roundEngine30 = new B30(P30.createInitialPartyState(), RPG.Data.ENCOUNTERS[1]);
     var roundGolem30 = roundEngine30.getEnemies().filter(function (u) { return u.enemyId === "frost_golem"; })[0];
     var roundHero30 = roundEngine30.getHeroes()[0];
-    roundGolem30.stats.agi = 100;   // the fastest unit by a mile
-    roundHero30.stats.agi = 99;     // the runner-up
+    roundGolem30.stats.dex = 100;   // the fastest unit by a mile
+    roundHero30.stats.dex = 99;     // the runner-up
     roundGolem30.staggerPush = 1;   // carried from last round
     var roundOrder30 = roundEngine30._roundOrder(roundEngine30.units.filter(function (u) { return u.alive; }), true);
     assert.strictEqual(roundOrder30[0].id, roundHero30.id, "E53: a staggered fastest enemy drops behind the runner-up");
     assert.strictEqual(roundOrder30[1].id, roundGolem30.id, "E53: the carried pushback slides it exactly one slot");
     assert.strictEqual(roundGolem30.staggerPush, 0, "E53: the pushback is spent once");
-    roundHero30.stats.agi = 1;      // now the golem is the clear first
+    roundHero30.stats.dex = 1;      // now the golem is the clear first
     roundGolem30.staggerPush = 1;
     roundEngine30.turnQueue = [];
     roundEngine30._startNextRound();
@@ -6761,7 +6761,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var immPick30 = immEngine30._companionAttackAction(immEngine30.getCompanionUnit(), [blightBomb30], [immGolem30]);
     assert.ok(immPick30 && immPick30.skillId !== "test_blight_bomb", "E53/M-05: a blight-immune behemoth is never fed blight either");
     var ccEvs30 = [];
-    ccEngine30._applyAttackHit(ccWayay30, ccBoss30, { stat: "mag", power: 1.0, element: "ice" }, ccEvs30);
+    ccEngine30._applyAttackHit(ccWayay30, ccBoss30, { stat: "int", power: 1.0, element: "ice" }, ccEvs30);
     assert.strictEqual(ccParty30.stats.companionWeakHits, 1, "E53/D151 scan: a Companion weakness hit bumps companionWeakHits");
     // (g) the three E57 status consumers (D188 · Formulas.STATUS_TUNING). The RNG is pinned
     // to its midpoint for the damage comparisons so every number is exact.
@@ -6770,10 +6770,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(T30.tetherFrayIpBonus, 0.30, "E53: Tether Fray is +30 % IP on hit");
     assert.strictEqual(T30.auditedDamageBonus, 0.25, "E53: Audited is +25 % ballistic/physical damage taken");
     assert.strictEqual(T30.rotHealMult, 0.5, "E53: Rot is -50 % healing received");
-    var atk30 = { stats: { atk: 40, mag: 40 }, statuses: {} };
+    var atk30 = { stats: { str: 40, int: 40 }, statuses: {} };
     function dmg30(statuses, element) {
-      var tgt = { stats: { def: 10, mag: 10 }, statuses: statuses || {}, weaknesses: [], resistances: [] };
-      return F30.calculateDamage(atk30, tgt, { stat: "mag", power: 1.2, element: element }).amount;
+      var tgt = { stats: { armour: 10, int: 10 }, statuses: statuses || {}, weaknesses: [], resistances: [] };
+      return F30.calculateDamage(atk30, tgt, { stat: "int", power: 1.2, element: element }).amount;
     }
     var realNext30 = RPG.Rand.next;
     RPG.Rand.next = function () { return 0.5; }; // variance midpoint -> 1.0x, no crit (stat mag)
@@ -6801,7 +6801,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     ipHero30.ip = 0;
     ipHero30.statuses.tether_fray = 3;
     var ipEvs30 = [];
-    ipEngine30._applyAttackHit(ipFoe30, ipHero30, { stat: "atk", power: 0.6, element: "physical" }, ipEvs30);
+    ipEngine30._applyAttackHit(ipFoe30, ipHero30, { stat: "str", power: 0.6, element: "physical" }, ipEvs30);
     var ipDmg30 = ipEvs30.filter(function (e) { return e.type === "damage"; })[0];
     var ipGain30 = ipEvs30.filter(function (e) { return e.type === "ip_gain"; })[0];
     assert.ok(ipDmg30 && ipGain30, "E53: the hit deals damage and charges IP");
@@ -8410,8 +8410,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var baseStats13 = RPG.Data.ENEMIES.emerald_slime.stats;
     var scaled13 = ES.scaleStats(baseStats13, 6);
     assert.strictEqual(scaled13.maxHp, Math.round(baseStats13.maxHp * 1.36), "G13: maxHp scales by the stat scalar");
-    assert.strictEqual(scaled13.atk, Math.round(baseStats13.atk * 1.36), "G13: atk scales by the stat scalar");
-    assert.strictEqual(scaled13.agi, Math.round(baseStats13.agi * 1.36), "G13: agi scales by the stat scalar");
+    assert.strictEqual(scaled13.str, Math.round(baseStats13.str * 1.36), "G13: str scales by the stat scalar");
+    assert.strictEqual(scaled13.dex, Math.round(baseStats13.dex * 1.36), "G13: dex scales by the stat scalar");
   })
 
   .then(function () {
@@ -8676,12 +8676,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(Best16.isKnown(ps16c, "blighted_carrion", "weak", "holy"), false,
       "E56: the scan stops at one weakness — holy is still unearned");
     var weakBefore16 = ps16c.stats.weakDiscovered;
-    eng16._applyAttackHit(eng16.getHeroes()[0], slime16, { stat: "mag", power: 1.0, element: "holy" }, []);
+    eng16._applyAttackHit(eng16.getHeroes()[0], slime16, { stat: "int", power: 1.0, element: "holy" }, []);
     assert.strictEqual(Best16.isKnown(ps16c, "blighted_carrion", "weak", "holy"), true,
       "E56/S-03: the holy hit teaches holy");
     assert.strictEqual(ps16c.stats.weakDiscovered, weakBefore16 + 1,
       "E56/D151 scan: a newly learned weakness bumps weakDiscovered");
-    eng16._applyAttackHit(eng16.getHeroes()[0], slime16, { stat: "mag", power: 1.0, element: "holy" }, []);
+    eng16._applyAttackHit(eng16.getHeroes()[0], slime16, { stat: "int", power: 1.0, element: "holy" }, []);
     assert.strictEqual(ps16c.stats.weakDiscovered, weakBefore16 + 1,
       "E56: the same weakness never counts twice");
 
@@ -9166,8 +9166,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(Cr22.statAt(0, 2), 0, "E38: a stat the piece does not grant stays 0");
     var fb22 = RPG.Data.GEAR.flame_brand;
     assert.strictEqual(JSON.stringify(Cr22.gearStats(fb22, 0)), JSON.stringify(fb22.stats), "E38: temper 0 is the plain gear stats");
-    assert.strictEqual(JSON.stringify(Cr22.gearStats(fb22, 1)), JSON.stringify({ atk: 14, mag: 5 }), "E38: Flame Brand +1 -> ATK 14 · MAG 5");
-    assert.strictEqual(JSON.stringify(Cr22.gearStats(fb22, 2)), JSON.stringify({ atk: 17, mag: 6 }), "E38: Flame Brand +2 -> ATK 17 · MAG 6");
+    assert.strictEqual(JSON.stringify(Cr22.gearStats(fb22, 1)), JSON.stringify({ str: 14, int: 5, crit: 4 }), "E38: Flame Brand +1 -> STR 14 · INT 5 · Crit 4");
+    assert.strictEqual(JSON.stringify(Cr22.gearStats(fb22, 2)), JSON.stringify({ str: 17, int: 6, crit: 4 }), "E38: Flame Brand +2 -> STR 17 · INT 6 · Crit 4");
     var cost22 = Cr22.upgradeCost(fb22, 0);
     assert.strictEqual(cost22.nextLevel, 1, "E38: the first temper goes to +1");
     assert.strictEqual(cost22.gold, 95, "E38: the +1 fee is 25 % of the 380 G price");
@@ -9190,16 +9190,16 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     P22.addBagItem(ps22c, "bronze_ingot", 1);
     assert.strictEqual(Cr22.canUpgrade(ps22c, kaelW22).reason, "no_gold", "E38: no gold -> no temper");
     P22.addGold(ps22c, 3000);
-    var before22 = P22.computeHeroStats(ps22c.roster.kael, ps22c).atk;
+    var before22 = P22.computeHeroStats(ps22c.roster.kael, ps22c).str;
     var up22 = Cr22.upgrade(ps22c, kaelW22);
     assert.strictEqual(up22.ok, true, "E38: the +1 temper succeeds");
     assert.strictEqual(inst22.level, 1, "E38/D169: the level is stored on the gear instance");
     assert.strictEqual(Cr22.have(ps22c, "bronze_ingot"), 0, "E38: the Bronze Ingot was spent");
     assert.strictEqual(ps22c.stats.gearUpgrades, 1, "E38/D151: gearUpgrades counts the temper");
     var wdef22 = RPG.Data.GEAR[inst22.gearId];
-    var delta22 = Cr22.statAt(wdef22.stats.atk, 1) - wdef22.stats.atk;
-    assert.strictEqual(P22.computeHeroStats(ps22c.roster.kael, ps22c).atk, before22 + delta22,
-      "E38: the hero's ATK rises by the tempered weapon's bonus (+" + delta22 + ")");
+    var delta22 = Cr22.statAt(wdef22.stats.str, 1) - wdef22.stats.str;
+    assert.strictEqual(P22.computeHeroStats(ps22c.roster.kael, ps22c).str, before22 + delta22,
+      "E38: the hero's STR rises by the tempered weapon's bonus (+" + delta22 + ")");
     P22.addBagItem(ps22c, "crucible_steel_bar", 1);
     var up22b = Cr22.upgrade(ps22c, kaelW22);
     assert.strictEqual(up22b.ok, true, "E38: the +2 temper succeeds");
@@ -9353,7 +9353,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(body22.innerHTML.indexOf("+2") !== -1 && body22.innerHTML.indexOf("MAX") !== -1,
       "E38: a +2 piece reads MAX in the temper list");
     assert.ok(body22.innerHTML.indexOf("Bring me ore.") !== -1, "E38: the first-visit greeting renders");
-    assert.strictEqual(RPG.UI.CraftUI.statsLine({ atk: 14, mag: 5 }), "ATK 14 · MAG 5",
+    assert.strictEqual(RPG.UI.CraftUI.statsLine({ str: 14, int: 5 }), "STR 14 · INT 5",
       "E38: the stats helper prints the tempered line");
   })
 
@@ -10677,6 +10677,165 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
 
+
+  .then(function () {
+    // T0113 — Item Attributes: atk/agi/mag/def retire; primary str/dex/int +
+    // secondary crit/armour/res/block/dodge/parry (data, formulas, engine wiring).
+    var P11 = RPG.Engine.Party;
+    var B11 = RPG.Engine.BattleEngine;
+    var F11 = RPG.Engine.Formulas;
+
+    // (a) data: the legacy stat keys are gone from every template bag.
+    function noLegacyStatKeys11(obj) {
+      if (!obj) return false;
+      return !("atk" in obj) && !("agi" in obj) && !("mag" in obj) && !("def" in obj);
+    }
+    ["kael", "mirabel", "halvard", "vesper", "gideon", "astrid"].forEach(function (id) {
+      var t11 = RPG.Data.HEROES[id];
+      assert.ok(noLegacyStatKeys11(t11.baseStats), "T0113: " + id + " baseStats has no atk/agi/mag/def");
+      assert.ok(noLegacyStatKeys11(t11.growth), "T0113: " + id + " growth has no atk/agi/mag/def");
+    });
+    Object.keys(RPG.Data.CHARACTER_PARTS.archetypes).forEach(function (id) {
+      var a11 = RPG.Data.CHARACTER_PARTS.archetypes[id];
+      assert.ok(noLegacyStatKeys11(a11.baseStats) && noLegacyStatKeys11(a11.growth), "T0113: archetype " + id + " has no legacy stat keys");
+    });
+    Object.keys(RPG.Data.ENEMIES).forEach(function (id) {
+      assert.ok(noLegacyStatKeys11(RPG.Data.ENEMIES[id].stats), "T0113: enemy " + id + " stats has no legacy keys");
+    });
+    Object.keys(RPG.Data.MONSTERS).forEach(function (id) {
+      var m11 = RPG.Data.MONSTERS[id];
+      assert.ok(noLegacyStatKeys11(m11.baseStats) && noLegacyStatKeys11(m11.growth), "T0113: monster " + id + " baseStats/growth has no legacy keys");
+    });
+
+    // (b) the computeHeroStats baseline (kael Lv 1, no gear).
+    var kaelBase11 = P11.computeHeroStats({ id: "kael", level: 1, equipment: {} }, null);
+    assert.strictEqual(kaelBase11.str, 24, "T0113: kael Lv 1 str 24");
+    assert.strictEqual(kaelBase11.dex, 16, "T0113: kael Lv 1 dex 16");
+    assert.strictEqual(kaelBase11.int, 16, "T0113: kael Lv 1 int 16");
+    assert.strictEqual(kaelBase11.armour, 16, "T0113: kael Lv 1 armour 16");
+    assert.strictEqual(kaelBase11.crit, 8, "T0113: heroes carry the crit base 8");
+    assert.strictEqual(kaelBase11.block, 0, "T0113: block defaults to 0");
+    assert.strictEqual(kaelBase11.dodge, 0, "T0113: dodge defaults to 0");
+    assert.strictEqual(kaelBase11.parry, 0, "T0113: parry defaults to 0");
+    assert.strictEqual(kaelBase11.res, 0, "T0113: res defaults to 0");
+
+    // (c) a legacy created-avatar template (old keys) computes identical stats.
+    var legacyTmpl11 = { baseStats: { maxHp: 100, maxMp: 10, atk: 5, def: 3, mag: 4, agi: 2 }, growth: { maxHp: 2, maxMp: 1, atk: 1, def: 1, mag: 1, agi: 1 } };
+    var legacyHero11 = { template: legacyTmpl11, level: 1, equipment: {} };
+    var legacyStats11 = P11.computeHeroStats(legacyHero11, null);
+    assert.strictEqual(legacyStats11.str, 5, "T0113: legacy template str = atk (5)");
+    assert.strictEqual(legacyStats11.dex, 2, "T0113: legacy template dex = agi (2)");
+    assert.strictEqual(legacyStats11.int, 4, "T0113: legacy template int = mag (4)");
+    assert.strictEqual(legacyStats11.armour, 3, "T0113: legacy template armour = def (3)");
+    var newTmpl11 = { baseStats: { maxHp: 100, maxMp: 10, str: 5, dex: 2, int: 4, armour: 3 }, growth: { maxHp: 2, maxMp: 1, str: 1, dex: 1, int: 1, armour: 1 } };
+    var newHero11 = { template: newTmpl11, level: 1, equipment: {} };
+    assert.deepStrictEqual(P11.computeHeroStats(newHero11, null), legacyStats11, "T0113: a legacy created-avatar template computes identical stats");
+
+    // (d) gear: the 17 items carry the migrated + secondary stats.
+    var gearTable11 = {
+      flame_brand: { str: 12, int: 4, crit: 3 },
+      glacier_blade: { str: 13, armour: 2, parry: 3 },
+      viper_dagger: { str: 9, dex: 6, dodge: 4 },
+      storm_staff: { str: 5, int: 14, res: 3 },
+      hunters_bow: { str: 11, dex: 5, crit: 2, dodge: 2 },
+      sunlit_spear: { str: 14, maxHp: 15, parry: 4 },
+      alchemist_flask: { str: 7, int: 13, maxMp: 10, res: 3 },
+      valkyrie_halberd: { str: 14, int: 7, armour: 3, parry: 3, res: 2 },
+      eclipse_katana: { str: 15, dex: 7, crit: 4 },
+      knights_plate: { armour: 11, maxHp: 18, block: 5, res: 2 },
+      crimson_robe: { armour: 6, int: 8, maxMp: 10, res: 4 },
+      ranger_vest: { armour: 7, dex: 5, str: 3, dodge: 4 },
+      glacial_mail: { armour: 10, maxHp: 12, int: 4, block: 3, res: 3 },
+      silver_charm: { int: 5, maxMp: 8, res: 3 },
+      volt_ring: { int: 6, dex: 4, crit: 2, dodge: 2 },
+      lion_crest: { str: 5, armour: 4, maxHp: 12, block: 3, parry: 2 },
+      sinistral_sigil: { str: 8, int: 8, dex: 5, crit: 3, dodge: 3, parry: 3 }
+    };
+    Object.keys(gearTable11).forEach(function (id) {
+      assert.strictEqual(JSON.stringify(RPG.Data.GEAR[id].stats), JSON.stringify(gearTable11[id]), "T0113: gear " + id + " stats (migrated + secondaries)");
+    });
+
+    // (e) formulas: flat Resistance (100 % -> 0 damage) + crit from stats.crit.
+    var resHit11 = F11.calculateDamage({ stats: { str: 40 } }, { stats: { armour: 10, res: 100 } }, { stat: "str", power: 1.0, element: "fire" });
+    assert.strictEqual(resHit11.amount, 0, "T0113: 100 % flat Resistance deals 0 damage");
+    var realChance11 = RPG.Rand.chance;
+    RPG.Rand.chance = function () { return true; };
+    try {
+      var critHit11 = F11.calculateDamage({ stats: { str: 40, crit: 50 } }, { stats: { armour: 10 } }, { stat: "str", power: 1.0, element: "physical" });
+      assert.strictEqual(critHit11.isCrit, true, "T0113: the crit stat rolls a crit");
+      var defCritHit11 = F11.calculateDamage({ stats: { str: 40 } }, { stats: { armour: 10 } }, { stat: "str", power: 1.0, element: "physical" });
+      assert.strictEqual(defCritHit11.isCrit, true, "T0113: the default crit (8 %) still rolls");
+      var intCritHit11 = F11.calculateDamage({ stats: { int: 40, crit: 100 } }, { stats: { armour: 10 } }, { stat: "int", power: 1.0, element: "physical" });
+      assert.strictEqual(intCritHit11.isCrit, false, "T0113: crit never applies to INT skills");
+    } finally {
+      RPG.Rand.chance = realChance11;
+    }
+
+    // (f) battleEngine wiring: Dodge on any attack, Parry on physical/ballistic only,
+    // Block on hero targets (halving the hit). The dodge/parry caps (80 % / 50 %)
+    // are exceeded by these values, so the RNG roll is forced for the wiring check.
+    var dP11 = P11.createInitialPartyState();
+    var dB11 = new B11(dP11, RPG.Data.ENCOUNTERS[0]);
+    var dHero11 = dB11.getHeroes()[0];
+    var dEnemy11 = dB11.getEnemies()[0];
+    dEnemy11.stats.dodge = 100;
+    dEnemy11.stats.parry = 100;
+    var realChanceD11 = RPG.Rand.chance;
+    RPG.Rand.chance = function () { return true; };
+    var dEvs11 = [];
+    var dDealt11 = dB11._applyAttackHit(dHero11, dEnemy11, { stat: "str", power: 1.0, element: "fire" }, dEvs11);
+    assert.strictEqual(dDealt11, 0, "T0113: a 100 % Dodge misses the attack");
+    assert.ok(dEvs11.some(function (e) { return e.type === "float_text" && e.text === "DODGE"; }), "T0113: the DODGE float is pushed");
+    dEnemy11.stats.dodge = 0;
+    var pEvs11 = [];
+    var pDealt11 = dB11._applyAttackHit(dHero11, dEnemy11, { stat: "str", power: 1.0, element: "physical" }, pEvs11);
+    assert.strictEqual(pDealt11, 0, "T0113: a 100 % Parry (physical) deflects the attack");
+    assert.ok(pEvs11.some(function (e) { return e.type === "float_text" && e.text === "PARRY"; }), "T0113: the PARRY float is pushed");
+    var p2Evs11 = [];
+    var p2Dealt11 = dB11._applyAttackHit(dHero11, dEnemy11, { stat: "str", power: 1.0, element: "fire" }, p2Evs11);
+    assert.ok(p2Dealt11 > 0, "T0113: parry does not apply to non-physical elements");
+    assert.ok(!p2Evs11.some(function (e) { return e.type === "float_text" && e.text === "PARRY"; }), "T0113: no PARRY for a fire attack");
+    RPG.Rand.chance = realChanceD11;
+    var blkP11 = P11.createInitialPartyState();
+    var blkB11 = new B11(blkP11, RPG.Data.ENCOUNTERS[0]);
+    var blkH11 = blkB11.getHeroes()[0];
+    blkH11.stats.block = 100;
+    var blkEvs11 = [];
+    blkB11._applyAttackHit(blkH11, blkH11, { stat: "str", power: 1.0, element: "physical" }, blkEvs11);
+    assert.ok(blkEvs11.some(function (e) { return e.type === "float_text" && e.text === "BLOCK"; }), "T0113: a Block roll pushes a BLOCK float");
+    assert.ok(blkB11.log.some(function (l) { return /blocked!/.test(typeof l === "string" ? l : (l && l.text) || ""); }), "T0113: the log names the block");
+    // the Block must halve the hit: compare the HP loss with and without block.
+    function blockHpDrop11(blockPct) {
+      var p11b = P11.createInitialPartyState();
+      var b11b = new B11(p11b, RPG.Data.ENCOUNTERS[0]);
+      var h11b = b11b.getHeroes()[0];
+      if (blockPct) h11b.stats.block = blockPct;
+      var hpBefore11 = h11b.hp;
+      b11b._applyAttackHit(h11b, h11b, { stat: "str", power: 1.0, element: "physical" }, []);
+      return hpBefore11 - h11b.hp;
+    }
+    var dropPlain11 = blockHpDrop11(0);
+    var dropBlocked11 = blockHpDrop11(100);
+    assert.ok(dropBlocked11 < dropPlain11, "T0113: Block halves the hit (" + dropBlocked11 + " < " + dropPlain11 + ")");
+
+    // (g) turn order sorts on DEX.
+    var torA11 = { id: "a", side: "hero", slotIndex: 0, stats: { dex: 1 } };
+    var torB11 = { id: "b", side: "hero", slotIndex: 1, stats: { dex: 9 } };
+    var torSorted11 = B11.prototype._roundOrder([torA11, torB11], false);
+    assert.strictEqual(torSorted11[0].id, "b", "T0113: turn order sorts on DEX (higher dex first)");
+
+    // (h) UI wiring + no legacy stat.* reads in src.
+    var b11src = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(b11src.indexOf("function primarySecondaryHtml") !== -1, "T0113: battleUI exposes the PRIMARY/SECONDARY block helper");
+    assert.ok(b11src.indexOf("function gearStatsText") !== -1, "T0113: battleUI exposes the gear attribute text helper");
+    assert.ok(b11src.indexOf('section-label">Primary') !== -1, "T0113: the hero sheet / monster card show the Primary block");
+    assert.ok(b11src.indexOf('section-label">Secondary') !== -1, "T0113: the hero sheet / monster card show the Secondary block");
+    var srcFiles11 = ["src/engine/party.js", "src/engine/formulas.js", "src/engine/battleEngine.js", "src/ui/battleUI.js", "src/data/gear.js", "src/data/heroes.js", "src/data/enemies.js", "src/data/monsters.js", "src/data/skills.js", "src/data/talentTree.js", "src/engine/encounterScaling.js"];
+    srcFiles11.forEach(function (f) {
+      var s = fs.readFileSync(path.join(rootDir, f), "utf8");
+      assert.ok(/\.stats\.(atk|agi|mag|def)\b/.test(s) === false, "T0113: no stats.<legacy> in " + f);
+    });
+  })
 
   .then(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");

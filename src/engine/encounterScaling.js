@@ -46,7 +46,7 @@
     return 1 + EXP_PER_STEP * clampBonus(bonus);
   }
 
-  // Scale a stats bag ({ maxHp, atk, def, mag, agi }) — every key rounded, floor 1.
+  // Scale a stats bag ({ maxHp, maxMp, str, dex, int, armour }) — every key rounded, floor 1.
   function scaleStats(stats, bonus) {
     var s = statScale(bonus);
     var out = {};

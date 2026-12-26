@@ -1,5 +1,14 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act (PARALLEL, Dev 1 lane): T0113 Item Attributes (v0.8.89-alpha.001)
+- **T0113** ✅ — Item attributes: primary `str`/`dex`/`int` + secondary `crit`/`armour`/`res`/`block`/`dodge`/`parry`; `atk`/`agi`/`mag`/`def` retired.
+  - **Data:** heroes.js + characterParts.js archetypes, enemies.js, monsters.js baseStats/growth, gear.js (17 items, secondaries added per the ticket table), skills.js stat selectors (`str`/`int`/`hybrid`), talentTree.js node `stat` + descriptions (`+8 % STR` / `+12 % Armour` / `+8 % INT` / `+8 % DEX`); `EncounterScaling.scaleStats` comment updated.
+  - **Engine:** `Party.computeHeroStats`/`computeMonsterStats` emit the new keys (+ heroes `crit: 8`, `block/dodge/parry/res: 0`) with `statRead` legacy fallbacks for old created-avatar templates; `formulas.calculateDamage` (STR/INT/hybrid offense, armour defense with the INT ×0.75 rule, crit from `stats.crit` default 8 %, flat Resistance 100 % → 0 dmg); `calculateDodgeChance`/`calculateParryChance` read `stats.dodge`/`stats.parry`; `_applyAttackHit` drops the dead `enableCounterplay` gate (Dodge any attack, Parry physical/ballistic only, Block halves a hero hit); turn order on `dex`; no `stats.atk/agi/mag/def` reads remain in `src/` (except legacy fallbacks).
+  - **UI:** battleUI.js `primarySecondaryHtml` (Primary STR/DEX/INT + Secondary Critical Strike %/Armour/Resistance %/Block %/Dodge %/Parry %) for the party hero sheet + monster detail card; `gearStatsText` for gear picker rows + bag examine; styles.css `.stat-grid-primary`/`.stat-grid-secondary`.
+  - **Smoke:** new T0113 block (legacy keys gone from data bags, kael Lv 1 baseline lock, legacy created-avatar template computes identical stats, 17 gear stat tables, 100 % Resistance → 0 dmg, crit wiring incl. the no-crit-on-INT rule, Dodge/Parry/Block wiring, turn order on DEX, battleUI source wiring); smoke PASS.
+  - Verify: `node scripts/smoke-test.js` **PASS**; version bumped to `v0.8.89-alpha.001` "Item Attributes"; GENERAL_BIBLE wording synced; wiki regenerated.
+- **Next ▶:** T0111.
+
 ## 2026-12-26 — Act (PARALLEL, Dev 1 lane): T0112 Hero Sheet (v0.8.88-alpha.001)
 - **T0112** ✅ — Party Setup & Gear (`P`) rebuilt into a dark-fantasy hero sheet.
   - **Busts:** the six 1024×1024 `Bust_Hero_0X` masters (legacy file names: 02_Lyra → mirabel, 03_Torin → halvard, 04_Vesper, 05_Soren → gideon, 06_Bram → astrid) downscaled with ffmpeg `scale=512:512:flags=lanczos` and overwritten in place at `assets/sprites/<id>/hero_<id>_bust.png` — 512×512 RGBA (colour type 6).

@@ -5199,3 +5199,16 @@ button.gather-pill:hover {
     height: 132px;
   }
 }
+
+/* =========================================================================
+   T0113 — attribute blocks: PRIMARY (STR · DEX · INT, 3-up) and SECONDARY
+   (Critical Strike · Armour · Resistance · Block · Dodge · Parry, 3 x 2).
+   ========================================================================= */
+.stat-grid-primary,
+.stat-grid-secondary {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.stat-grid-secondary strong {
+  font-size: 13px;
+}

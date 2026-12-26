@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 88,
+    patch: 89,
     stage: "alpha",
     build: "001",
-    codename: "Hero Sheet",
-    tag: "v0.8.88-alpha.001",
-    label: "v0.8.88-alpha.001 (Alpha)"
+    codename: "Item Attributes",
+    tag: "v0.8.89-alpha.001",
+    label: "v0.8.89-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

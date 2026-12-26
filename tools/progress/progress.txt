@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-26
-Current build: v0.8.88-alpha.001 - Hero Sheet
+Current build: v0.8.89-alpha.001 - Item Attributes
 
 Locked Nightrun Order (top 30):
   1. T0114 - T0114 wrap-up: mark
@@ -35,9 +35,9 @@ Locked Nightrun Order (top 30):
   30. T35 - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0113 - Item attributes - str/dex/int + crit/armour/res/block/dodge/parry (retire atk/agi/mag/def)
-  Note: Starting after T0112 shipped (v0.8.88-alpha.001 "Hero Sheet").
-  Next up: T0113, T0111
+  Now: T0111 - First live BGM set (5 WAVs verified, ffmpeg)
+  Note: Next after T0113 (v0.8.89-alpha.001 "Item Attributes").
+  Next up: T0111
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:
@@ -72,6 +72,7 @@ Queue tickets (top 25, locked order):
   50. T11 [dev1] X - Blocked
 
 Recently shipped builds (last 10):
+  0.8.88-alpha.001 (2026-12-26): T0112: Hero Sheet - painterly 512x512 hero busts (is-painterly), 11-ti
   0.8.87-alpha.001 (2026-12-26): T0116: Canon Cast - rename hero ids to the canon cast (lyra->mirabel, 
   0.8.86-alpha.001 (2026-12-26): T0109: One-Tile Roads - every overworld road 1 tile wide (col 27), no 
   0.8.85-alpha.001 (2026-12-26): T0103: Plateau Square - one 6x6 highland plateau with rift gate centre
@@ -81,7 +82,6 @@ Recently shipped builds (last 10):
   0.8.81-alpha.001 (2026-12-26): T0075 Wintersun: wire npc_* silhouette meshes into _spawnNpc via NPC_M
   0.8.79-alpha.001 (2026-12-26): T0107 Raised Crowns: taller mountains on solid floor, remove all mount
   0.8.78-alpha.001 (2026-12-26): T0107 Solid Ground: land under mountains, retire E72 silhouette ridge 
-  0.8.75-alpha.001 (2026-12-26): docs: regenerate progress report for T0107 Alpine Foothills v0.8.75-al
 
 Tooling-only shipped:
   T0108: T0108 v2: town_elcid rebuilt per user review (Option A walled town gate) - exact 3.0x2.0 u footprint, 544 tris, gable roofs, fixed half-size bug; T0109 map requirements (3-wide portal, 1-tile road col 27, 1-tile bridge) noted for Dev 1 (2026-12-26)

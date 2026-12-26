@@ -25,17 +25,37 @@
     return (RPG.Data.HEROES && RPG.Data.HEROES[hero.id]) || hero.template || null;
   }
 
+  // T0113 — the attribute layer. Primary: str / dex / int. Secondary: crit (%),
+  // armour, res (%), block (%), dodge (%), parry (%). A legacy created-avatar
+  // template in an old save still carries atk/agi/mag/def -> each read falls back
+  // (str ?? atk, dex ?? agi, int ?? mag, armour ?? def) so SAVE_SCHEMA stays 4.
+  function statRead(obj, key, legacyKey) {
+    if (!obj) return 0;
+    if (typeof obj[key] === "number") return obj[key];
+    if (typeof obj[legacyKey] === "number") return obj[legacyKey];
+    return 0;
+  }
+
   function computeHeroStats(hero, partyState) {
     var tmpl = heroTemplate(hero);
-    if (!tmpl) return { maxHp: 1, maxMp: 0, atk: 1, def: 1, mag: 1, agi: 1 };
+    if (!tmpl) {
+      return { maxHp: 1, maxMp: 0, str: 1, dex: 1, int: 1, armour: 1, crit: 8, block: 0, dodge: 0, parry: 0, res: 0 };
+    }
     var lvlOffset = hero.level - 1;
+    var b = tmpl.baseStats, g = tmpl.growth;
     var stats = {
-      maxHp: tmpl.baseStats.maxHp + tmpl.growth.maxHp * lvlOffset,
-      maxMp: tmpl.baseStats.maxMp + tmpl.growth.maxMp * lvlOffset,
-      atk: tmpl.baseStats.atk + tmpl.growth.atk * lvlOffset,
-      def: tmpl.baseStats.def + tmpl.growth.def * lvlOffset,
-      mag: tmpl.baseStats.mag + tmpl.growth.mag * lvlOffset,
-      agi: tmpl.baseStats.agi + tmpl.growth.agi * lvlOffset
+      maxHp: b.maxHp + g.maxHp * lvlOffset,
+      maxMp: b.maxMp + g.maxMp * lvlOffset,
+      str: statRead(b, "str", "atk") + statRead(g, "str", "atk") * lvlOffset,
+      dex: statRead(b, "dex", "agi") + statRead(g, "dex", "agi") * lvlOffset,
+      int: statRead(b, "int", "mag") + statRead(g, "int", "mag") * lvlOffset,
+      armour: statRead(b, "armour", "def") + statRead(g, "armour", "def") * lvlOffset,
+      // Secondary attributes: heroes carry crit (base 8 %) + the gear-granted ones.
+      crit: 8,
+      block: 0,
+      dodge: 0,
+      parry: 0,
+      res: 0
     };
 
     ["weapon", "armor", "accessory"].forEach(function (slot) {
@@ -132,15 +152,16 @@
 
   function computeMonsterStats(monster) {
     var species = getMonsterSpecies(monster);
-    if (!species) return { maxHp: 1, maxMp: 0, atk: 1, def: 1, mag: 1, agi: 1 };
+    if (!species) return { maxHp: 1, maxMp: 0, str: 1, dex: 1, int: 1, armour: 1 };
     var lvlOffset = Math.max(0, monster.level - 1);
+    var b = species.baseStats, g = species.growth;
     return {
-      maxHp: Math.round(species.baseStats.maxHp + species.growth.maxHp * lvlOffset),
-      maxMp: Math.round(species.baseStats.maxMp + species.growth.maxMp * lvlOffset),
-      atk: Math.round(species.baseStats.atk + species.growth.atk * lvlOffset),
-      def: Math.round(species.baseStats.def + species.growth.def * lvlOffset),
-      mag: Math.round(species.baseStats.mag + species.growth.mag * lvlOffset),
-      agi: Math.round(species.baseStats.agi + species.growth.agi * lvlOffset)
+      maxHp: Math.round(b.maxHp + g.maxHp * lvlOffset),
+      maxMp: Math.round(b.maxMp + g.maxMp * lvlOffset),
+      str: Math.round(statRead(b, "str", "atk") + statRead(g, "str", "atk") * lvlOffset),
+      dex: Math.round(statRead(b, "dex", "agi") + statRead(g, "dex", "agi") * lvlOffset),
+      int: Math.round(statRead(b, "int", "mag") + statRead(g, "int", "mag") * lvlOffset),
+      armour: Math.round(statRead(b, "armour", "def") + statRead(g, "armour", "def") * lvlOffset)
     };
   }
 
