@@ -35,8 +35,8 @@ Locked Nightrun Order (top 30):
   30. T30 - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
 
 Dev 1 - main (code/UI/lore)
-  Now: T0107 - Alpine Foothills (v0.8.74-alpha.001)
-  Note: shipped: density-tiered peak heights + grass->rock->snow colour tiers; verify in-game via F5
+  Now: T0107 - Alpine Foothills - Three Crowns (v0.8.75-alpha.001)
+  Note: shipped: flat rolling hills + 3 hero snow peaks (west/NE/south cluster hearts); verify in-game via F5
   Next up: T0090, T0077
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
@@ -70,6 +70,7 @@ Queue tickets (top 25, locked order):
   48. T05 [dev1] X - E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.
 
 Recently shipped builds (last 10):
+  0.8.75-alpha.001 (2026-12-26): T0107 Alpine Foothills v0.8.75-alpha.001: flat rolling hills + 3 hero 
   0.8.73-alpha.001 (2026-12-26): T0107 Broad Massifs: multi-summit heightfield massifs replace cone pea
   0.8.72-alpha.001 (2026-12-26): T0107 Wide Range: widen mountain massif cone geometry (2.5x4, 14x5), b
   0.8.71-alpha.001 (2026-12-26): T0103 Snowline: snow-capped vertex-coloured peak spires (v0.8.71-alpha
@@ -79,7 +80,6 @@ Recently shipped builds (last 10):
   0.8.66-alpha.001 (2026-12-25): T0097: overworld environmental props (edge trees, plain bushes/stones,
   0.8.65-alpha.001 (2026-12-25): T0098: instance environmental props (woods bushes/stones/perimeter tre
   0.8.64-alpha.001 (2026-12-25): T099 icon palette migration (partial, held) + T100 Smooth Surfaces (v0
-  0.8.62-alpha.001 (2026-12-25): T0079 follow-up: index.html version bump + progress regenerated (v0.8.
 
 Tooling-only shipped:
   T0103: T0103: mountainshore elevation trim - seastep heightOf + tiered peak props (2026-12-25)
