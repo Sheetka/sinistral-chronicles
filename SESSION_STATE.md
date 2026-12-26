@@ -1,5 +1,13 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Jagged Crowns" pass 2 (v0.8.76-alpha.001 "Jagged Crowns")
+
+- **T0107** ✅ — raised rocky ranges + sharp wedge-faceted peaks:
+  - `src/render3d/sceneWorld.js`: non-hero height base raised to `0.85 + 1.55·dens·(0.70+0.35·region) ± 0.30` plus hero gaussian `1.35·exp(−dHero²/5.12)`, capped 2.95 u; real-map tally median **1.63 u**, p75 **2.03**, p90 **2.37**, 238 mid / 219 low / 3 tall (heroes unchanged). Shore crags 0.45–0.95 u; interior `pSize = 0.86 + hash·0.26`; dense cores (`dens ≥ 0.65`, hash > 0.6) get 1 low spur flank alongside the hero ring.
+  - `src/render3d/world3d.js`: `peakGeometry` now uses sharp ridge bumps — `Math.pow(1−d, 1.3)` falloff, per-bump axis + aspect wedges (~0.62–0.82), tier 0 = 2 bumps, tier 1 = 3 bumps, tier 2 = 3 wider summits; grid `N = 6` for tier 0/1 and `8` for tier 2; jitter 0.045 (tier 0/1) + ridged crease term `0.06·|sin(...)|`; `xyJit` 0.045; tier-0 grass line 0.48.
+  - Version bump `v0.8.76-alpha.001` "Jagged Crowns" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on both files; `node scripts/smoke-test.js` stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`).
+
 ## 2026-12-26 — Act: T0107 Alpine Foothills, "Three Crowns" cut (v0.8.75-alpha.001 "Alpine Foothills")
 
 - **T0107** ✅ — flat rolling hills + one snow-capped hero peak per mountain cluster:

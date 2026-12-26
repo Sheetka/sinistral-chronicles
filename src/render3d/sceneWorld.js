@@ -502,11 +502,11 @@
           var pCols = ["mountain", "stoneDark", "highland"];
           var pCol = pCols[Math.floor(hash(t.tx, t.ty, 86) * pCols.length) % pCols.length];
           var sea = seaStepOf(map, areaType, theme, t.tx, t.ty);
-          // T0107 (Three Crowns): one hero peak per mountain cluster carries the
-          // only tall snow-capped summit; every other ridge tile is a low rolling
-          // hill, lifted into a soft gaussian shoulder ring around its nearest hero.
-          // Shore tiles stay tiny crags (0.35-0.8 u); low hills sit ~0.35-1.5 u,
-          // shoulders ~1.6-2.9 u, and the three heroes 3.4-4.0 u on wide bases.
+          // T0107 (Three Crowns, pass 2 — Jagged Crowns): one hero peak per mountain
+          // cluster carries the only snow-capped summit; every other ridge tile is a
+          // proper rocky mountain (median ~1.6 u, up to 2.95 u) lifted into a gaussian
+          // shoulder ring around its nearest hero. Shore tiles stay small crags
+          // (0.45-0.95 u); dense cores may carry one low spur flank.
           var dHero = 99, isHero = false;
           for (var hi = 0; hi < HERO_PEAKS.length; hi++) {
             var hdx = t.tx - HERO_PEAKS[hi][0];
@@ -531,16 +531,16 @@
             flanksN = 2;
             pSize = 1.30 + hash(t.tx, t.ty, 83) * 0.15;
           } else if (sea <= 1) {
-            pH = 0.35 + hash(t.tx, t.ty, 84) * 0.45;
+            pH = 0.45 + hash(t.tx, t.ty, 84) * 0.50;
             flanksN = 0;
             pSize = 0.35 + hash(t.tx, t.ty, 83) * 0.18;
           } else {
-            var baseH = 0.42 + 0.8 * dens * (0.8 + 0.3 * region) +
-                        (hash(t.tx, t.ty, 84) - 0.5) * 0.24;
-            pH = baseH + 1.5 * Math.exp(-(dHero * dHero) / 5.12);
-            if (pH > 2.9) pH = 2.9;
-            flanksN = dHero <= 1.5 ? 1 : 0;
-            pSize = (sea === 2 ? 0.55 : 0.82) + hash(t.tx, t.ty, 83) * 0.26;
+            var baseH = 0.85 + 1.55 * dens * (0.70 + 0.35 * region) +
+                        (hash(t.tx, t.ty, 84) - 0.5) * 0.30;
+            pH = baseH + 1.35 * Math.exp(-(dHero * dHero) / 5.12);
+            if (pH > 2.95) pH = 2.95;
+            flanksN = (dHero <= 1.5 || (dens >= 0.65 && hash(t.tx, t.ty, 87) > 0.6)) ? 1 : 0;
+            pSize = (sea === 2 ? 0.58 : 0.86) + hash(t.tx, t.ty, 83) * 0.26;
           }
           props.push({
             kind: "peak", tx: t.tx, ty: t.ty,

@@ -632,9 +632,9 @@
     if (!MR || typeof MR.load !== "function") MR = null;
     var modelProps = [];
     var propTint = propTintFor(Pal);
-    // T0107 (Three Crowns): how tall a peak is decides its shape + colour tier —
-    // 2 = hero/snow-capped (>= 3.0 u), 1 = rocky shoulder (1.6-3.0 u),
-    // 0 = low green rolling foothill (< 1.6 u).
+    // T0107 (Three Crowns, pass 2 — Jagged Crowns): how tall a peak is decides
+    // its shape + colour tier — 2 = hero/snow-capped (>= 3.0 u),
+    // 1 = rocky mountain (1.6-3.0 u), 0 = low green foothill (< 1.6 u).
     function peakTier(h) {
       return h >= 3.0 ? 2 : (h >= 1.6 ? 1 : 0);
     }
@@ -662,33 +662,51 @@
       }
       var az = h01(1) * Math.PI * 2;
       var sums = [];
+      function bump(x, z, a, r, ang, asp) {
+        sums.push({ x: x, z: z, a: a, r: r, ang: ang, asp: asp });
+      }
       if (tier === 0) {
-        // Tier 0 (low rolling foothill): one wide, soft dome — no summit spikes.
+        // Tier 0 (foothill crag): 2 sharp wedge bumps — main summit + spur.
         var o0 = 0.08 + h01(2) * 0.10;
-        sums.push({ x: Math.cos(az) * o0, z: Math.sin(az) * o0, a: 1.0, r: 1.00 + h01(3) * 0.10 });
+        bump(Math.cos(az) * o0, Math.sin(az) * o0, 1.0,
+             0.72 + h01(3) * 0.14, az, 0.66 + h01(14) * 0.14);
+        var s0 = h01(4) > 0.5 ? 1 : -1;
+        var a01 = az + s0 * (1.7 + h01(5) * 0.6);
+        var d01 = 0.30 + h01(6) * 0.14;
+        bump(Math.cos(a01) * d01, Math.sin(a01) * d01, 0.45 + h01(7) * 0.15,
+             0.45 + h01(8) * 0.13, a01, 0.70 + h01(15) * 0.15);
       } else if (tier === 1) {
-        // Tier 1 (hero shoulder): two broad rounded bumps.
+        // Tier 1 (rocky mountain): 3 sharp bumps strung along a ridge.
         var m1 = 0.12 + h01(2) * 0.10;
-        sums.push({ x: Math.cos(az) * m1, z: Math.sin(az) * m1, a: 0.96, r: 0.82 + h01(3) * 0.10 });
+        bump(Math.cos(az) * m1, Math.sin(az) * m1, 1.0,
+             0.68 + h01(3) * 0.12, az, 0.62 + h01(14) * 0.16);
         var side1 = h01(4) > 0.5 ? 1 : -1;
         var a21 = az + side1 * (1.9 + h01(5) * 0.7);
         var d21 = 0.34 + h01(6) * 0.12;
-        sums.push({ x: Math.cos(a21) * d21, z: Math.sin(a21) * d21, a: 0.36 + h01(7) * 0.12, r: 0.60 + h01(8) * 0.10 });
+        bump(Math.cos(a21) * d21, Math.sin(a21) * d21, 0.55 + h01(7) * 0.15,
+             0.50 + h01(8) * 0.10, a21, 0.66 + h01(15) * 0.15);
+        var a31 = az - side1 * (1.8 + h01(10) * 0.7);
+        var d31 = 0.30 + h01(11) * 0.14;
+        bump(Math.cos(a31) * d31, Math.sin(a31) * d31, 0.40 + h01(12) * 0.14,
+             0.44 + h01(13) * 0.10, a31, 0.68 + h01(16) * 0.14);
       } else {
-        // Tier 2 (hero peak): 2–3 broader rounded summits along a ridge.
+        // Tier 2 (hero peak): 3 wider sharp summits along a ridge.
         var mainOff = 0.16 + h01(2) * 0.12;
-        sums.push({ x: Math.cos(az) * mainOff, z: Math.sin(az) * mainOff, a: 1.0, r: 0.72 + h01(3) * 0.10 });
+        bump(Math.cos(az) * mainOff, Math.sin(az) * mainOff, 1.0,
+             0.70 + h01(3) * 0.10, az, 0.68 + h01(14) * 0.14);
         var side = h01(4) > 0.5 ? 1 : -1;
         var a2 = az + side * (1.9 + h01(5) * 0.7);
         var d2 = 0.36 + h01(6) * 0.14;
-        sums.push({ x: Math.cos(a2) * d2, z: Math.sin(a2) * d2, a: 0.56 + h01(7) * 0.16, r: 0.54 + h01(8) * 0.10 });
+        bump(Math.cos(a2) * d2, Math.sin(a2) * d2, 0.56 + h01(7) * 0.16,
+             0.52 + h01(8) * 0.10, a2, 0.70 + h01(15) * 0.14);
         if (h01(9) > 0.35) {
           var a3 = az - side * (1.8 + h01(10) * 0.7);
           var d3 = 0.30 + h01(11) * 0.14;
-          sums.push({ x: Math.cos(a3) * d3, z: Math.sin(a3) * d3, a: 0.42 + h01(12) * 0.14, r: 0.46 + h01(13) * 0.10 });
+          bump(Math.cos(a3) * d3, Math.sin(a3) * d3, 0.42 + h01(12) * 0.14,
+               0.44 + h01(13) * 0.10, a3, 0.70 + h01(16) * 0.14);
         }
       }
-      var N = 8;
+      var N = tier >= 2 ? 8 : 6;
       var SKIRT = 0.06;
       var Y0 = -0.5 - SKIRT;
       function heightAt(x, z) {
@@ -696,20 +714,24 @@
         for (var j = 0; j < sums.length; j++) {
           var s = sums[j];
           var dx = x - s.x, dz = z - s.z;
-          var d = Math.sqrt(dx * dx + dz * dz) / s.r;
-          if (d < 1) n += s.a * 0.5 * (1 + Math.cos(Math.PI * d));
+          var ca = Math.cos(s.ang), sa = Math.sin(s.ang);
+          var u = dx * ca + dz * sa;
+          var w = (-dx * sa + dz * ca) / s.asp;
+          var d = Math.sqrt(u * u + w * w) / s.r;
+          if (d < 1) n += s.a * Math.pow(1 - d, 1.3);
         }
         if (n > 1) n = 1;
         var r = Math.sqrt(x * x + z * z);
         var edge = r >= 1 ? 0 : (r > 0.72 ? (1 - r) / 0.28 : 1);
         n *= edge;
-        var jitAmp = tier >= 2 ? 0.030 : (tier === 1 ? 0.020 : 0.012);
+        var jitAmp = tier >= 2 ? 0.035 : 0.045;
         var jit = Math.sin(x * 37.1 + z * 71.3 + v * 5.7) * jitAmp;
-        n = Math.max(0, Math.min(1, n + jit * Math.min(1, n * 3)));
+        var crease = 0.06 * Math.abs(Math.sin(x * 21.7 + z * 43.1 + v * 3.3));
+        n = Math.max(0, Math.min(1, n + (jit + crease) * Math.min(1, n * 3)));
         return n;
       }
       var G = N + 1;
-      var xyJit = tier >= 2 ? 0.035 : 0.022;
+      var xyJit = tier >= 2 ? 0.035 : 0.045;
       var gx = new Float32Array(G * G), gz = new Float32Array(G * G), gy = new Float32Array(G * G);
       for (var iz = 0; iz < G; iz++) {
         for (var ix = 0; ix < G; ix++) {
@@ -730,10 +752,10 @@
         var a = Math.atan2(pz, px);
         var streak = 0.10 * Math.sin(a * 5 + v * 2.1);
         var hs = h + streak;
-        // T0107 (Three Crowns): low foothills stay green up to ~55 % of their
-        // local height, shoulders rock out at ~42 %, hero peaks at ~34 % and only
+        // T0107 (Jagged Crowns): low foothills stay green up to ~48 % of their
+        // local height, rocky mountains out at ~42 %, hero peaks at ~34 % and only
         // tier 2 (>= 3.0 u) reaches the snowShade / snow cap.
-        var gLine = tier === 0 ? 0.55 : (tier === 1 ? 0.42 : 0.34);
+        var gLine = tier === 0 ? 0.48 : (tier === 1 ? 0.42 : 0.34);
         var rLine = tier === 0 ? 0.80 : (tier === 1 ? 0.64 : 0.58);
         var lLine = tier === 0 ? 0.94 : (tier === 1 ? 0.78 : 0.74);
         var c;
