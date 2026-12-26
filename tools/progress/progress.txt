@@ -12,7 +12,7 @@ Locked Nightrun Order (top 30):
   7. T0084
   8. T0089
   9. T0091
-  10. T0108 - T0108: Elcid 32 town model - generated bld_elcid_town/light/rock GLBs + embedded JS; updated dev2-status...
+  10. T0108 - T0108: town_elcid 3x2 walled town block - 504 tris, slots stone/stone_dark/wood/ember, --check PASS; removed...
   11. T0115
   12. T0090 - Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.
   13. T0085 - Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle  walk  attack ...
@@ -84,10 +84,10 @@ Recently shipped builds (last 10):
   0.8.48-alpha.001 (2026-12-24): Session state: T65 True Measure shipped v0.8.48-alpha.001
 
 Tooling-only shipped:
+  T0108: T0108: town_elcid 3x2 walled town block - 504 tris, slots stone/stone_dark/wood/ember, --check PASS; removed misplaced elcid_3x2/bld_elcid_* drafts (2026-12-26)
   T0108: T0108: Elcid 32 town model - generated bld_elcid_town/light/rock GLBs + embedded JS; updated dev2-status progress; no code changes on main. (2026-12-26)
   T102: T102 Mountain Massif Rebuild: per-tile height hash + peak silhouettes (2026-12-25)
   T088: T088: narrow south road & stone bridge to 2-tile width (cols 13-14 -> dd and ==) in ORIG 36x28 map; updated smoke-test asserts G26/G31 road counts 168->200, caps 10->18, shoulders 137->147 (2026-12-25)
   T68: T68: master-bgm-loops.js CLI tool + F5 dev-tools block (tooling-only) (2026-12-25)
-  T074: T074 finish: setGear asserts + downed KO visuals + E70 dodge/parry gate + F5 audit PASS (2026-12-25)
 
 Counts: 19 open / 25 total (6 blocked)
