@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 71,
+    patch: 72,
     stage: "alpha",
     build: "001",
-    codename: "Snowline",
-    tag: "v0.8.71-alpha.001",
-    label: "v0.8.71-alpha.001 (Alpha)"
+    codename: "Wide Range",
+    tag: "v0.8.72-alpha.001",
+    label: "v0.8.72-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

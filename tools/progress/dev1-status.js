@@ -3,7 +3,7 @@ window.F5_STATUS_DEV1 = {
   mode: 'solo',
   next: [ 'T0090', 'T0077' ],
   titles: {},
-  working: { ticket: 'T0082', title: '3D armor tiers (cloth / leather / plate arm_* meshes)', note: 'next ready solo queue row; T0103 Snowline shipped, Dev 2 T0106 snow peak kit filed', since: '2026-12-26' },
+  working: { ticket: 'T0107', title: 'Wide mountain massifs (overlap + multi-summit + lower snowline)', note: 'user request: mountains wider, overlapping into neighbouring tiles, photo-like snow range', since: '2026-12-26' },
   shipped: [
     { ticket: 'T0103', title: 'Spires Return → Snowline (v0.8.71-alpha.001): Spires Return out; faceted 8×3 jagged horns with ridged jitter, per-vertex rock→snow colour layer capped by snow/snowShade/rockLight palette tones, white vertex-coloured toon material; Snowline smoke asserts added', note: 'smoke + validate-art pass (G27 pre-existing excluded); bump-version v0.8.71-alpha.001 "Snowline"' },
     { ticket: 'T0102', title: 'Peak kit mount fallback fix', note: 'mountPeakDressing + peak height scaling' },

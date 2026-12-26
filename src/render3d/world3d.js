@@ -641,7 +641,7 @@
     function peakGeometry(variant, rockHex) {
       var key = variant + "|" + (rockHex || "mountain");
       if (peakGeoCache[key]) return peakGeoCache[key];
-      var g = new T.ConeGeometry(1, 1, 8, 3);
+      var g = new T.ConeGeometry(2.5, 4, 14, 5);
       if (g.toNonIndexed) g = g.toNonIndexed();
       var pos = g.attributes.position;
       var rock = Pal.parse(rockHex || Pal.COLORS.mountain);
