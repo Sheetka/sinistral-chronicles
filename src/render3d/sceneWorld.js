@@ -403,6 +403,14 @@
     (map.portals || []).forEach(function (prt) {
       var gx = worldX((prt.tx | 0) + ((prt.w || 1) - 1) * 0.5, cols);
       var gz = worldZ((prt.ty | 0) + (prt.h || 1) * 0.65 - 0.5, rows);
+      // T0109: an optional per-portal anchor override (tile-centre coordinates, the same
+      // frame as worldX / worldZ) — the Elcid V block's 3 u x 2 u town_elcid mesh must sit
+      // EXACTLY over its cols 26-28 x rows 18-19 footprint; the G / D gates carry no
+      // `mount` and keep the 0.65-row cutout anchor above.
+      if (prt.mount && typeof prt.mount.u === "number" && typeof prt.mount.v === "number") {
+        gx = worldX(prt.mount.u, cols);
+        gz = worldZ(prt.mount.v, rows);
+      }
       var gy = groundOf(prt);
       function rel(dxPx, dyPx, radiusPx, color, intensity) {
         lights.push({ x: gx + dxPx / tilePx, z: gz + dyPx / tilePx, y: gy,

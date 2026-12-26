@@ -137,6 +137,39 @@
     overworld.grid[nR] = rowN.substring(0, 26) + '.' + rowN.substring(27, 29) + '.' + rowN.substring(30);
   }
 
+  // T0109 — 1-tile paths, no overworld bridges, natural-land isthmuses, 3x2 Elcid block.
+  // Supersedes the T096 / T0103 2-tile roads and the two `=` crossings: every `d` road is
+  // ONE tile wide, the south bridge (rows 28-31) and the east causeway (rows 20-21) become
+  // natural meadow isthmuses (the water `~` stays wherever it already was), and the Elcid
+  // `V` block shrinks to cols 26-28 x rows 18-19 (6 tiles) under the 3 u x 2 u town_elcid.
+  function paintRow(r, c0, glyphs) {
+    var row = overworld.grid[r];
+    if (!row) return;
+    overworld.grid[r] = row.substring(0, c0) + glyphs + row.substring(c0 + glyphs.length);
+  }
+  var tR;
+  for (tR = 12; tR <= 17; tR++) paintRow(tR, 26, '.d..');      // north road -> col 27
+  for (tR = 20; tR <= 27; tR++) paintRow(tR, 26, '.d..');      // south road -> col 27
+  for (tR = 32; tR <= 39; tR++) paintRow(tR, 26, '.d..');
+  paintRow(18, 29, '.');                                       // V block 4 -> 3 wide (cols 26-28)
+  paintRow(19, 29, '.');
+  // south crossing: flared natural isthmus (waist 4 wide), road on col 27
+  paintRow(28, 25, '..d...');
+  paintRow(29, 26, '.d...');
+  paintRow(30, 26, '.d..');
+  paintRow(31, 25, '..d...');
+  // east causeway: diamond natural isthmus, the road row is row 20
+  paintRow(19, 50, '....');
+  paintRow(20, 48, 'dddddddddd');
+  paintRow(21, 48, '..........');
+  paintRow(22, 48, '.......');
+  paintRow(23, 49, '.....');
+  // east road: col 58 rows 20-39 `d`, col 59 rows 20-41 plain land
+  for (tR = 20; tR <= 41; tR++) paintRow(tR, 58, tR <= 39 ? 'd.' : '..');
+  // east-west road: row 40 cols 27-58 `d` (closes the old 1-tile gap at (29,40)), row 41 plain
+  paintRow(40, 27, 'dddddddddddddddddddddddddddddddd');         // cols 27-58 (32 tiles)
+  paintRow(41, 27, '.................................');       // cols 27-59 (33 tiles)
+
   RPG.Data.OVERWORLD_MAP = {
     id: "overworld_main",
     // E51 (D249) — display names only: The Vestibule (id/region ids unchanged); the world is Malkuth.
@@ -152,7 +185,7 @@
     // (worldX / worldZ) is simply twice the 36 × 28 centre.
     cols: 72,
     rows: 56,
-    spawn: { tx: 26, ty: 20 },
+    spawn: { tx: 27, ty: 20 },   // T0109: the surviving 1-tile road column, directly below the town gate
     wildTiles: {
       // E73 "Outward Pressure" (D239 · D241) — the open plains outside Elcid are no longer a
       // safe buffer: every '.' tile rolls at 0.12 per step. Only 'd' roads, the '=' stone
@@ -171,8 +204,12 @@
         nodeId: "vestibule_elcid_south",
         tx: 26,
         ty: 18,
-        w: 4,
+        w: 3,
         h: 2,
+        // T0109: the 3 x 2 town_elcid mesh (3.0 u x 2.0 u, door on its +Z face) is centred
+        // EXACTLY on the cols 26-28 x rows 18-19 block — u 27 = the centre of tile 27, v 18.5 =
+        // the seam between rows 18 and 19 (sceneWorld.build reads `mount`; G / D keep their anchors)
+        mount: { u: 27, v: 18.5 },
         tileChar: "V",
         targetInstanceId: "instance_elcid",
         targetRef: { mapId: "instance_elcid", nodeId: "elcid_south_gate" },
@@ -183,12 +220,12 @@
       {
         id: "vestibule_elcid_north",
         nodeId: "vestibule_elcid_north",
-        // the silent north door: the 2-wide road pair at the spawn row only — like the
-        // original 1 x 1 door (which sat ON the spawn tile), the tile below stays free so
-        // the spawn's south walk reaches the V door (Elcid South) without an early entry.
+        // the silent north door: ONE tile on the 1-wide road column (T0109) — like the
+        // original 1 x 1 door, the tile below stays free so a walk down the road reaches the
+        // V door (Elcid South) without an early entry.
         tx: 27,
         ty: 16,
-        w: 2,
+        w: 1,
         h: 1,
         targetInstanceId: "instance_elcid",
         targetRef: { mapId: "instance_elcid", nodeId: "elcid_north_gate" },
@@ -394,7 +431,7 @@
           nodeId: "elcid_south_gate",
           tx: 30, ty: 54, w: 3, h: 1,
           targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_south" },
-          arriveAt: { tx: 26, ty: 20 },
+          arriveAt: { tx: 27, ty: 20 },
           label: "South Gate",
           typeLabel: "To Grishard & Misty Pier"
         },
@@ -518,7 +555,7 @@
         cols: t.cols,
         rows: t.rows,
         spawn: { tx: 31, ty: 53 },  // just inside the South Gate
-        returnOverworldPos: { tx: 26, ty: 20 },
+        returnOverworldPos: { tx: 27, ty: 20 },   // T0109: the road column below the 3x2 town gate
         grid: t.grid,
         districts: t.districts,
         buildings: t.buildings,

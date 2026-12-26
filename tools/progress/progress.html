@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.85-alpha.001</b> — Plateau Square · generated 2026-12-26</p>
+<p>Current build: <b>v0.8.86-alpha.001</b> — One-Tile Roads · generated 2026-12-26</p>
 <h2>Locked Nightrun Order (top 30)</h2><ol>
 <li><b>T0114</b> — T0114 wrap-up: mark</li>
 <li><b>T0103</b> — T0103: mountain‑shore elevation trim – sea‑step heightOf + tiered peak props</li>
@@ -12,7 +12,7 @@
 <li><b>T0084</b></li>
 <li><b>T0089</b></li>
 <li><b>T0091</b> — T0091 close-out: mark</li>
-<li><b>T0108</b></li>
+<li><b>T0108</b> — T0108 v2: town_elcid rebuilt per user review (Option A walled town gate) - exact 3.0x2.0 u footprint, 544...</li>
 <li><b>T0115</b></li>
 <li><b>T0090</b> — Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.</li>
 <li><b>T0085</b> — Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle · walk · attack ·...</li>
@@ -35,13 +35,14 @@
 <li><b>T35</b> — Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...</li>
 </ol>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
-<div class="p-row">Now: T0109 — 1-tile paths, natural-land isthmuses, Elcid 3×2 town_elcid mount</div>
-<div class="p-row">Note: T0103 shipped (v0.8.85-alpha.001 &quot;Plateau Square&quot;); T0108 town_elcid mesh delivered on dev2-media (mergeRecommended) — m</div>
-<div class="p-row">Next up: T0109, T0116, T0112</div>
+<div class="p-row">Now: T0116 — Rename hero ids &amp; bust paths (lyra→mirabel, torin→halvard, soren→gideon, bram→astrid)</div>
+<div class="p-row">Note: T0109 shipped (v0.8.86-alpha.001 &quot;One-Tile Roads&quot;); dev2-media merged (89c98b5) so town_elcid v2 is on main.</div>
+<div class="p-row">Next up: T0116, T0112, T0113</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
 <div class="p-row">Now: T01 — Dev 2 mesh half SHIPPED on dev2-media:</div>
-<div class="p-row">⇄ Merge dev2-media → main recommended</div>
+<div class="p-row">Next up: T0115</div>
+<div class="p-row">⇄ Merge dev2-media → main recommended — T0108: town_elcid model delivered; T0109 mount awaiting integration on main</div>
 </div>
 <h2>Queue tickets — 19 open / 25 shown (6 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
@@ -72,6 +73,7 @@
 <tr><td>50</td><td><b>T11</b></td><td>dev1</td><td>blocked</td><td>Blocked</td></tr>
 </table>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.85-alpha.001</b> · 2026-12-26: T0103: Plateau Square - one 6x6 highland plateau with rift gate centred, delete </li>
 <li><b>0.8.84-alpha.001</b> · 2026-12-26: T0114: revert NPCs to shared hero_rig placeholder — remove NPC_MODEL_MAP from _s</li>
 <li><b>0.8.83-alpha.001</b> · 2026-12-26: T0087 Turn Strip Right: battle turn-order strip anchors top-right in .stage-wrap</li>
 <li><b>0.8.82-alpha.001</b> · 2026-12-26: T0108 Shore Melt: fix Shore Clip artifacts - clipPeakGeometry wrote clipped worl</li>
@@ -81,14 +83,13 @@
 <li><b>0.8.75-alpha.001</b> · 2026-12-26: docs: regenerate progress report for T0107 Alpine Foothills v0.8.75-alpha.001</li>
 <li><b>0.8.73-alpha.001</b> · 2026-12-26: T0107 Broad Massifs: multi-summit heightfield massifs replace cone peaks (v0.8.7</li>
 <li><b>0.8.72-alpha.001</b> · 2026-12-26: T0107 Wide Range: widen mountain massif cone geometry (2.5x4, 14x5), bump v0.8.7</li>
-<li><b>0.8.71-alpha.001</b> · 2026-12-26: T0103 Snowline: snow-capped vertex-coloured peak spires (v0.8.71-alpha.001)</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
-<li><b>T0114</b>: T0114 wrap-up: mark shipped in dev1-status, working T0103 next, regenerate progress report (2026-12-26)</li>
-<li><b>T0110</b>: T0110 wrap-up: record T0110 ship in SESSION_STATE.md (tabs committed as ed1677f, status sync as 15ab5fc, dev1-status comma fix as deb80cd; deferred: 5-tab map, world-look retirement, T0110 smoke block) (2026-12-26)</li>
-<li><b>T0110</b>: T0110 wrap-up: fix pre-existing missing comma in dev1-status.js shipped array (script previously failed node --check / browser parse), regenerate progress report. (2026-12-26)</li>
-<li><b>T0110</b>: T0110: queue row + Dev 1 status sync — mark T0110 shipped (ed1677f), set next ready item T0106, regenerate progress report; follow-up deferred: ticket 5-tab map + F5 world-look helper retirement + T0110 smoke block. (2026-12-26)</li>
-<li><b>T0110</b>: T0110: Dev Tools tabs reorganize — split Dev Tools into logical tabs (Bag/Shop/Warp/NPC/Stats/Performance) with tab-switching state preserved; .dev-tabs bar, data-dev-panel on every .dev-section, _renderDevModal toggling .is-active, styles.css .dev-tabs/.dev-tab/.dev-section[data-dev-panel]; default tab stats. (2026-12-26)</li>
+<li><b>T0108</b>: T0108 v2: town_elcid rebuilt per user review (Option A walled town gate) - exact 3.0x2.0 u footprint, 544 tris, gable roofs, fixed half-size bug; T0109 map requirements (3-wide portal, 1-tile road col 27, 1-tile bridge) noted for Dev 1 (2026-12-26)</li>
+<li><b>T0108</b>: T0108: session state note (2026-12-26)</li>
+<li><b>T0108</b>: T0108: regenerate progress report (2026-12-26)</li>
+<li><b>T0108</b>: T0108: town_elcid 3x2 walled town block - 504 tris, slots stone/stone_dark/wood/ember, --check PASS; removed misplaced elcid_3x2/bld_elcid_* drafts (2026-12-26)</li>
+<li><b>T0108</b>: T0108: Elcid 3×2 town model - generated bld_elcid_town/light/rock GLBs + embedded JS; updated dev2-status progress; no code changes on main. (2026-12-26)</li>
 </ol>
 <footer>Generated 2026-12-26 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
 </body></html>

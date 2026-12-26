@@ -250,18 +250,38 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
   var m = RPG.Data.OVERWORLD_MAP;
   assert.strictEqual(m.cols, 72, "Ticket 52: 72 tiles wide (exact 2x)");
   assert.strictEqual(m.rows, 56, "Ticket 52: 56 tiles tall (exact 2x)");
-  assert.strictEqual(m.spawn.tx, 26, "Ticket 52: the spawn tile is at tx=26 (13 x2)");
-  assert.strictEqual(m.spawn.ty, 20, "Ticket 62: the new-game spawn is at (26, 20) in front of Elcid South Gate");
-  // Bridge tiles (2x of the originals): the east causeway (rows 20-21, cols 48-55) and the
-  // south stone bridge (rows 28-31, cols 27-28 — T096 narrowed from 4 tiles wide to 2: cols
-  // 26 & 29 are water '~' now). T0103 deleted the north ridge-bridge stub (rows 8-9) — it
-  // sat in meadow, not over water — so rows 8-9 are plain grass again (asserted below).
-  [[48, 20], [49, 20], [50, 20], [51, 20], [52, 20], [53, 20], [54, 20], [55, 20],
-    [48, 21], [49, 21], [50, 21], [51, 21], [52, 21], [53, 21], [54, 21], [55, 21],
-    [27, 28], [28, 28], [27, 29], [28, 29], [27, 30], [28, 30], [27, 31], [28, 31]].forEach(function (c) {
-    assert.strictEqual(m.grid[c[1]].charAt(c[0]), "=",
-      "Ticket 52: the bridge tile (" + c[0] + "," + c[1] + ") is walkable stone");
+  assert.strictEqual(m.spawn.tx, 27, "T0109: the spawn tile is on the 1-tile road column tx=27");
+  assert.strictEqual(m.spawn.ty, 20, "Ticket 62/T0109: the new-game spawn is at (27, 20) in front of Elcid South Gate");
+  // T0109: the overworld has NO `=` bridge tiles at all — the south crossing (rows 28-31) and
+  // the east causeway (rows 20-21, cols 48-55) became natural meadow isthmuses (T0103 had
+  // already deleted the north stub, rows 8-9). Each former crossing is solid land now.
+  m.grid.forEach(function (row, ry) {
+    assert.ok(row.indexOf("=") === -1, "T0109: no `=` bridge tile on row " + ry + " (every crossing is natural land)");
   });
+  [[27, 28], [27, 29], [27, 30], [27, 31], [26, 28], [26, 29], [26, 30], [26, 31],
+    [48, 20], [51, 20], [55, 20], [48, 21], [51, 21], [55, 21]].forEach(function (c) {
+    assert.ok(m.grid[c[1]].charAt(c[0]) !== "~" && m.grid[c[1]].charAt(c[0]) !== "=",
+      "T0109: the former crossing tile (" + c[0] + "," + c[1] + ") is natural land");
+  });
+  // T0109: every road is ONE tile wide — the cols 26 / 28 / 29 beside the south + north road,
+  // the second row beside the east-west road (row 41) and the second column beside the east road
+  [[26, 14], [28, 14], [26, 24], [28, 24], [28, 36], [30, 36], [40, 41], [59, 30]].forEach(function (c) {
+    assert.ok(m.grid[c[1]].charAt(c[0]) !== "d", "T0109: (" + c[0] + "," + c[1] + ") is not road (1-tile roads)");
+  });
+  for (var rr = 12; rr <= 17; rr++) assert.strictEqual(m.grid[rr].charAt(27), "d", "T0109: north road (27," + rr + ") is `d`");
+  for (var rs = 20; rs <= 39; rs++) {
+    if (rs >= 28 && rs <= 31) continue;
+    assert.strictEqual(m.grid[rs].charAt(27), "d", "T0109: south road (27," + rs + ") is `d`");
+  }
+  // the isthmus road tiles on col 27 rows 28-31 are `d` too (flared natural land around them)
+  for (var rb = 28; rb <= 31; rb++) assert.strictEqual(m.grid[rb].charAt(27), "d", "T0109: the south isthmus carries the road (27," + rb + ")");
+  for (var cx = 27; cx <= 58; cx++) assert.strictEqual(m.grid[40].charAt(cx), "d", "T0109: the east-west road (" + cx + ",40) is `d` (closes the old (29,40) gap)");
+  for (var ce = 48; ce <= 58; ce++) assert.strictEqual(m.grid[20].charAt(ce), "d", "T0109: the east causeway road (" + ce + ",20) is `d`");
+  for (var cr = 20; cr <= 39; cr++) assert.strictEqual(m.grid[cr].charAt(58), "d", "T0109: the east road (58," + cr + ") is `d`");
+  // T0109: the Elcid V block is 3 x 2 (cols 26-28 x rows 18-19) and nothing else
+  assert.strictEqual(m.grid[18].substr(25, 5), ".VVV.", "T0109: row 18 carries a 3-wide V block (cols 26-28)");
+  assert.strictEqual(m.grid[19].substr(25, 5), ".VVV.", "T0109: row 19 carries a 3-wide V block (cols 26-28)");
+  assert.strictEqual(m.grid.join("").split("V").length - 1, 6, "T0109: exactly 6 V tiles (3 x 2)");
   assert.strictEqual(m.grid[35].charAt(40), ".", "Ticket 52: the southern landmass carries land (40, 35)");
   // T0103 — the north bridge stub is gone: no `=` anywhere in rows 0-11, rows 8-9 are meadow
   for (var nb = 0; nb <= 11; nb++) {
@@ -287,15 +307,15 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
       seen[k] = true; q.push([nx, ny]);
     });
   }
-  assert.strictEqual(total, 2016, "Ticket 47: 2016 walkable tiles (the exact 2x island + the 8-tile Whispering Woods front-edge clearing, minus 8 bridge cols narrowed to water '~'), got " + total);
-  assert.strictEqual(reached, 2016, "Ticket 47: all 2016 walkable tiles reachable from spawn (the exact 2x island is connected, minus 8 bridge cols narrowed to water '~'), got " + reached);
+  assert.strictEqual(total, 2045, "T0109: 2045 walkable tiles (the two former crossings are natural land now), got " + total);
+  assert.strictEqual(reached, 2045, "T0109: all 2045 walkable tiles reachable from spawn (the isthmuses keep the island connected), got " + reached);
 })();
 
 // 4a-T62. Ticket 62 (2026-12-23): Elcid east exit → overworld (30,19);
 // woods west door → overworld (45,12); new-game spawn (26,20) north.
 (function () {
   var m = RPG.Data.OVERWORLD_MAP;
-  assert.strictEqual(m.spawn.tx, 26, "T62: spawn tx=26");
+  assert.strictEqual(m.spawn.tx, 27, "T62/T0109: spawn tx=27 (the 1-tile road column)");
   assert.strictEqual(m.spawn.ty, 20, "T62: spawn ty=20 (in front of Elcid South Gate)");
 
   // Elcid east exit (elcid_woods_gate) now points to overworld at (30,19)
@@ -339,24 +359,24 @@ assert.strictEqual(world.partyChain.length, 5, "Should track 4 hero followers + 
 // Test village-only party follower rendering rule
 assert.strictEqual(world.shouldRenderPartyFollowers(), false, "Overworld should render single lead hero only (no party snake)");
 
-// Test tap/click BFS pathing — 1 step left from spawn (26,20) -> (25,20)
+// Test tap/click BFS pathing — 1 step left from spawn (27,20) -> (26,20)  (T0109: spawn on the 1-tile road col 27)
 world.safeSteps = 10;
-var okPath = world.setTileWalkTarget(25, 20);
+var okPath = world.setTileWalkTarget(26, 20);
 assert.strictEqual(okPath, true, "Tap-to-walk should compute a 4-directional tile path");
 assert.strictEqual(world.autoPath.length, 1, "1 step left should be a 1-step tile path");
 for (var s = 0; s < 1; s++) {
   world.update(0.01, {});
   world.update(0.2, {});
 }
-assert.strictEqual(world.getLeader().tx, 25, "Leader should reach target tx=25");
+assert.strictEqual(world.getLeader().tx, 26, "Leader should reach target tx=26");
 assert.strictEqual(world.getLeader().ty, 20, "Leader should reach target ty=20");
 
-// Reset to spawn and walk north onto the 4-tile Elcid Village portal (rows 18-19)
+// Reset to spawn and walk north onto the 3-tile Elcid Village portal (cols 26-28, rows 18-19)
 world.enterOverworld(RPG.Data.OVERWORLD_MAP.spawn);
 world.update(0.5, {}); // drain the portal transition lock (no direction key held)
-world.setTileWalkTarget(26, 18); // move leader adjacent to the V portal tile
+world.setTileWalkTarget(27, 18); // move leader adjacent to the V portal tile
 var enterEv = world.update(0.2, {});
-assert.strictEqual(world.getLeader().tx, 26, "Leader tx=26");
+assert.strictEqual(world.getLeader().tx, 27, "Leader tx=27");
 assert.strictEqual(world.getLeader().ty, 19, "Leader ty=19 (adjacent to portal)");
 world.update(0.01, { up: true }); // step onto portal tile (row 18)
 var enterEv = world.update(0.2, {});
@@ -390,7 +410,7 @@ assert.strictEqual(world.areaType, "overworld", "Should be back on Overworld");
   locked.safeSteps = 99;
 
   // Stand on the Elcid Village south portal tile and let that step complete -> enter the village.
-  locked.getLeader().tx = 26;
+  locked.getLeader().tx = 27;
   locked.getLeader().ty = 18;
   locked.stepProgress = 1;
   var enterEvent = locked._onStepComplete();
@@ -421,8 +441,8 @@ assert.strictEqual(world.areaType, "overworld", "Should be back on Overworld");
   }
   assert.ok(exitEvent && exitEvent.type === "exit_instance", "after releasing, a fresh press steps onto the exit and returns to the overworld");
   assert.strictEqual(locked.areaType, "overworld", "the exit tile still returns to the overworld");
-  assert.strictEqual(locked.getLeader().tx, 26, "exit returns to the South Gate's paired overworld door (tx)");
-  assert.strictEqual(locked.getLeader().ty, 20, "E81/T52: the South Gate lands just south of the V door (26, 20) — its arriveAt");
+  assert.strictEqual(locked.getLeader().tx, 27, "exit returns to the South Gate's paired overworld door (tx)");
+  assert.strictEqual(locked.getLeader().ty, 20, "E81/T52/T0109: the South Gate lands just south of the V door on the road column (27, 20) — its arriveAt");
   assert.ok(locked.transitionLock > 0, "enterOverworld must re-arm the lock for the next transition");
 })();
 
@@ -468,7 +488,7 @@ assert.strictEqual(owLabels[0].label, "Elcid Village", "Overworld label 0 must b
 assert.strictEqual(owLabels[1].label, "Whispering Woods", "POI revert: overworld label 1 is Whispering Woods");
 assert.strictEqual(owLabels[2].label, "Sinistral Peak", "POI revert: overworld label 2 is Sinistral Peak");
 assert.strictEqual(owLabels[0].topSc, 43, "Elcid Village label must anchor above the village art (43 sc)");
-assert.strictEqual(owLabels[0].wx, (26 + 2) * 32, "Label anchor wx must match the landmark's own projection point (T52: the 4-wide V portal)");
+assert.strictEqual(owLabels[0].wx, (26 + 1.5) * 32, "Label anchor wx must match the landmark's own projection point (T0109: the 3-wide V portal, cols 26-28)");
 assert.strictEqual(owLabels[0].wy, (18 + 1.3) * 32, "Label anchor wy must match the landmark's own projection point (T52: the 2-tall V portal)");
 assert.strictEqual(LabelCtor.prototype._collectWorldLabels(RPG.Data.INSTANCES.instance_elcid, 32).length, 0, "Maps without V/G/D landmark portals must register no labels");
 assert.strictEqual(typeof LabelCtor.prototype._drawNamePlate, "function", "The _drawNamePlate post-pass must exist");
@@ -4904,11 +4924,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(gate23.targetInstanceId, undefined, "E3-B: the gate is not an instance door (no targetInstanceId)");
     assert.strictEqual(gate23.label, "Phenomenon Gate", "E3-B: the gate carries its label");
     assert.strictEqual(gate23.tileChar, undefined, "E3-B: the gate has no tileChar (its art is the D217 rift_gate mesh)");
-    // T0103: the north road is 2 tiles wide (cols 27-28); cols 26 + 29 revert to meadow
-    assert.strictEqual(OW23.grid[12].charAt(27), "d", "E3-B/T0103: the north road stays road terrain at tx 27");
-    assert.strictEqual(OW23.grid[13].charAt(28), "d", "E3-B/T0103: the north road stays road terrain at tx 28");
-    assert.strictEqual(OW23.grid[12].charAt(26), ".", "E3-B/T0103: tx 26 beside the north road is meadow (road narrowed to 2 tiles)");
-    assert.strictEqual(OW23.grid[13].charAt(29), ".", "E3-B/T0103: tx 29 beside the north road is meadow (road narrowed to 2 tiles)");
+    // T0109: the north road is ONE tile wide (col 27); cols 26 + 28 + 29 are meadow
+    assert.strictEqual(OW23.grid[12].charAt(27), "d", "E3-B/T0109: the north road stays road terrain at tx 27");
+    assert.strictEqual(OW23.grid[13].charAt(27), "d", "E3-B/T0109: the north road stays road terrain at tx 27 (row 13)");
+    assert.strictEqual(OW23.grid[12].charAt(26), ".", "E3-B/T0109: tx 26 beside the north road is meadow (1-tile road)");
+    assert.strictEqual(OW23.grid[13].charAt(28), ".", "E3-B/T0109: tx 28 beside the north road is meadow (1-tile road)");
+    assert.strictEqual(OW23.grid[13].charAt(29), ".", "E3-B/T0109: tx 29 beside the north road is meadow (1-tile road)");
     assert.strictEqual(OW23.grid[0].charAt(26), "s", "E3-B/E74: the north-edge pair stays `s` highland (the ridge socket anchor)");
     assert.strictEqual(OW23.grid[0].charAt(27), "s", "E3-B/E74: the north-edge pair stays `s` highland (the ridge socket anchor)");
     OW23.portals.forEach(function (p) {
@@ -7250,14 +7271,15 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var gates6 = desc6.props.filter(function (p) { return p.kind === "gate"; });
     assert.strictEqual(gates6.length, 3, "the 3 overworld gates become cutout props");
     var v6 = gates6.filter(function (g) { return g.glyph === "V"; })[0];
-    // Ticket 52 (exact 2x): worldX/worldZ centre on cols/rows, so the anchors shifted
-    // to -8 in x and -8.7 in z (the V portal rect centre is 27.5 / 18.8) — V sits at -8, -8.7
-    assert.ok(Math.abs(v6.x + 8) < 1e-9 && Math.abs(v6.z + 8.7) < 1e-9,
-      "the Elcid gate anchor matches the 2D portal anchor on the exact 2x grid (-8, -8.7), got " + v6.x + ", " + v6.z);
+    // T0109: the V portal is the 3 x 2 block cols 26-28 x rows 18-19 and carries a `mount`
+    // anchor (u 27 = the centre of tile 27, v 18.5 = the row 18/19 seam), so the 3 u x 2 u
+    // town_elcid mesh covers it EXACTLY — worldX(27) = -8.5, worldZ(18.5) = -9
+    assert.ok(Math.abs(v6.x + 8.5) < 1e-9 && Math.abs(v6.z + 9) < 1e-9,
+      "T0109: the Elcid gate anchor sits at the centre of the 3x2 portal block (-8.5, -9), got " + v6.x + ", " + v6.z);
     assert.strictEqual(v6.texture, "gate_village_0", "the gate cutout reads the packed gate_village_0 picture");
     assert.strictEqual(desc6.props.filter(function (p) { return p.kind === "rift"; }).length, 1, "the Phenomenon Gate is an anchor prop");
     assert.strictEqual(desc6.lights.length, 8, "V x2 + D x2 + G x1 + the rift pool + the Watchtower's 2 door pools = 8 lights (E74)");
-    assert.strictEqual(desc6.hero.tx, 26, "the hero spawns on the map's own spawn tile");
+    assert.strictEqual(desc6.hero.tx, 27, "the hero spawns on the map's own spawn tile (T0109: the 1-tile road col 27)");
     assert.strictEqual(desc6.labels.length, 4, "the 3 gates + the rift carry a label plate");
     // the pack set the runtime reads equals the files on disk (D156 rule)
     var TS6 = R6.TextureStore;
@@ -7545,9 +7567,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var d8 = SW8.build(map8);
     var sf8 = WM8.shoreField(d8), wm8 = WM8.waterMesh(d8), ap8 = WM8.apronMesh(d8);
     // --- D222 · the merged water mesh + the per-corner shore field -----------
-    assert.strictEqual(sf8.tiles, 1556, "E69/D222/T52/T0107: the shore field covers the 1556 `~` tiles of the exact 2x overworld (Solid Ground: all mountains are land)");
+    assert.strictEqual(sf8.tiles, 1527, "E69/D222/T52/T0107/T0109: the shore field covers the 1527 `~` tiles of the exact 2x overworld (all mountains are land; the two isthmuses took 29 water tiles)");
     assert.ok(sf8.max >= WM8.SHORE_DEEP, "E69/D222: the shore field reaches the open sea (max >= SHORE_DEEP " + WM8.SHORE_DEEP + ", got " + sf8.max + ")");
-    assert.strictEqual(wm8.tileCount, 1556, "E69/D222/T0107: the merged water mesh covers only the water tiles (no mountains); T096: +8 from the narrowed south bridge");
+    assert.strictEqual(wm8.tileCount, 1527, "E69/D222/T0107/T0109: the merged water mesh covers only the water tiles (no mountains); T0109: the two natural isthmuses are land, 1556 -> 1527");
     assert.strictEqual(wm8.verts, wm8.tileCount * 4, "E69/D222: one quad (4 verts) per water tile");
     assert.strictEqual(wm8.tris, wm8.tileCount * 2, "E69/D222: one quad (2 tris) per water tile");
     assert.strictEqual(wm8.positions.length, wm8.verts * 3, "E69/D222: one position per vertex");
@@ -7620,19 +7642,13 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E69/D226: the shipped build (no bridges flag) keeps the placeholder bridge boxes — no bridge props");
     var d8b = SW8.build(map8, { bridges: true });
     var br8 = d8b.props.filter(function (p) { return p.kind === "bridge"; });
-    assert.strictEqual(br8.length, 24, "E69/D226/T52/T096/T0103: every `=` tile of the overworld becomes a bridge prop (T0103 deleted the north stub at rows 8-9), got " + br8.length);
-    assert.ok(br8.every(function (b) { return b.model === "bridge_span" && b.meshScale === 1 && b.size === 1 && b.height === 0.40 && b.color === "bridge"; }),
-      "E69/D226: every bridge prop carries model bridge_span, size 1, height 0.40, color bridge, meshScale 1");
-    var brEW8 = br8.filter(function (b) { return b.tx >= 48; }), brNS8 = br8.filter(function (b) { return b.tx < 48; });
-    assert.strictEqual(brEW8.length, 16, "Ticket 52: the east causeway (rows 20-21, cols 48-55) is 16 spans");
-    assert.ok(brEW8.every(function (b) { return b.rotY === Math.PI / 2; }),
-      "Ticket 52: the causeway spans cross the N-S bay water — rotY pi/2");
-    assert.strictEqual(brNS8.length, 8, "Ticket 52/T096/T0103: only the south bridge (rows 28-31, 2-tile) is left on the N-S axis — 8 spans (the north stub is deleted)");
-    assert.ok(brNS8.every(function (b) { return b.rotY === 0; }),
-      "Ticket 52: the ridge + south bridge spans run along the N-S walk axis — rotY 0");
+    // T0109: the overworld has NO `=` tiles any more — the south crossing + east causeway are
+    // natural land isthmuses (the T0103 north stub was already gone) — so the bridges flag
+    // adds ZERO bridge props; the bridge_span mesh itself still ships (instances' timber bridges).
+    assert.strictEqual(br8.length, 0, "E69/D226/T0109: the overworld carries no `=` bridge tile — no bridge props, got " + br8.length);
     assert.ok(d8b.props.filter(function (p) { return p.model; }).length ===
-      d8.props.filter(function (p) { return p.model; }).length + 24,
-      "Ticket 52/T096/T0103: the bridges flag adds only the 24 bridge model props — no other prop moves");
+      d8.props.filter(function (p) { return p.model; }).length,
+      "T0109: the bridges flag adds no model props on the bridge-free overworld");
     assert.ok(W8.PROP_BLOB.bridge > 0, "E69/D226: the bridge prop carries a blob shadow radius");
     assert.ok(W8.PROP_TINT_KEYS.stone === "stone" && W8.PROP_TINT_KEYS.stone_dark === "stoneDark" && W8.PROP_TINT_KEYS.wood === "timberBridge",
       "E69/D226: the bridge_span slots (stone · stone_dark · wood) resolve to stone · stoneDark · timberBridge");
@@ -7751,26 +7767,21 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       var r = masks8[k];
       return r ? [r.w, r.e, r.n, r.s].map(function (v) { return v ? 1 : 0; }).join("") : "none";
     }
-    assert.strictEqual(mask8("26,28"), "none", "Ticket 52/T096: south bridge NW span (col 26) is water '~', got " + mask8("26,28"));
-    assert.strictEqual(mask8("29,28"), "none", "Ticket 52/T096: south bridge NE span (col 29) is water '~', got " + mask8("29,28"));
-    assert.strictEqual(mask8("26,31"), "none", "Ticket 52/T096: south bridge SW span (col 26) is water '~', got " + mask8("26,31"));
-    assert.strictEqual(mask8("29,31"), "none", "Ticket 52/T096: south bridge SE span (col 29) is water '~', got " + mask8("29,31"));
-    assert.strictEqual(mask8("27,8"), "none", "T0103: the north ridge-bridge stub is deleted — no span at (27,8), got " + mask8("27,8"));
-    assert.strictEqual(mask8("28,9"), "none", "T0103: the north ridge-bridge stub is deleted — no span at (28,9), got " + mask8("28,9"));
-    assert.strictEqual(mask8("48,21"), "1010", "Ticket 52: the causeway NW span, got " + mask8("48,21"));
-    assert.strictEqual(mask8("49,20"), "0100", "Ticket 52: a causeway west-middle span keeps its east rail, got " + mask8("49,20"));
-    assert.strictEqual(mask8("50,21"), "1000", "Ticket 52: a causeway east-middle span keeps its west rail, got " + mask8("50,21"));
-    assert.strictEqual(mask8("55,20"), "0101", "Ticket 52: the causeway SE span, got " + mask8("55,20"));
-    function keep8(tx, ty) {
-      var b = br8.filter(function (p) { return p.tx === tx && p.ty === ty; })[0];
-      if (!b) return "none";
-      return Object.keys(W8.BRIDGE_TRIMS).filter(function (n) { return W8.bridgeTrimVisible(n, b.rails); }).join(",");
+    // T0109: every overworld crossing is natural land now, so NO overworld tile carries a rails
+    // mask (the old south-bridge / north-stub / causeway span lookups all answer "none")...
+    assert.strictEqual(mask8("27,28"), "none", "T0109: the former south bridge (27,28) is natural land — no span, got " + mask8("27,28"));
+    assert.strictEqual(mask8("27,8"), "none", "T0103/T0109: the north ridge-bridge stub is deleted — no span at (27,8), got " + mask8("27,8"));
+    assert.strictEqual(mask8("48,21"), "none", "T0109: the former east causeway (48,21) is natural land — no span, got " + mask8("48,21"));
+    assert.strictEqual(mask8("55,20"), "none", "T0109: the former east causeway (55,20) is natural land — no span, got " + mask8("55,20"));
+    // ...while the D237 trim cull itself stays covered through pure rail-mask fixtures (the
+    // shapes the removed causeway used to produce; the timber bridges of the instances still
+    // run the same bridgeTrimVisible()). Mask order = { w, e, n, s } in the mesh's own frame.
+    function keepMask8(r) {
+      return Object.keys(W8.BRIDGE_TRIMS).filter(function (n) { return W8.bridgeTrimVisible(n, r); }).join(",");
     }
-    assert.strictEqual(keep8(26, 28), "none", "Ticket 52/T096: south bridge col-26 span is water '~', no trims, got " + keep8(26, 28));
-    assert.strictEqual(keep8(29, 31), "none", "Ticket 52/T096: south bridge col-29 span is water '~', no trims, got " + keep8(29, 31));
-    assert.strictEqual(keep8(48, 20), "rail_e,post_en", "Ticket 52: the causeway west-middle span = 1 rail + its north post, got " + keep8(48, 20));
-    assert.strictEqual(keep8(50, 21), "rail_w", "Ticket 52: a causeway middle span keeps just the one rail (the neighbouring spans hold the posts), got " + keep8(50, 21));
-    assert.strictEqual(keep8(27, 8), "none", "T0103: no ridge-bridge span (and so no trims) at (27,8) — the north stub is deleted, got " + keep8(27, 8));
+    assert.strictEqual(keepMask8({ w: false, e: true, n: true, s: false }), "rail_e,post_en", "D237: an end span (1 rail + its end post) keeps rail_e + post_en");
+    assert.strictEqual(keepMask8({ w: true, e: false, n: false, s: false }), "rail_w", "D237: a middle span keeps just the one rail (the neighbouring spans hold the posts)");
+    assert.strictEqual(keepMask8({ w: false, e: false, n: false, s: false }), "", "D237: a span walled in by bridge tiles on every side keeps no trims");
     assert.strictEqual(W8.bridgeTrimVisible("bridge_span", { w: false, e: false, n: false, s: false }), null,
       "D237: the deck is never a trim (bridgeTrimVisible returns null)");
     assert.strictEqual(Object.keys(W8.BRIDGE_TRIMS).length, 6, "D237: BRIDGE_TRIMS names the six trim nodes");
@@ -7909,14 +7920,15 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G10: four camera snaps — locked default + west bridge / east causeway / northern ridges");
     var grid10 = sb10.RPG.Data.OVERWORLD_MAP.grid;
     var wb10 = L10.DEV_CAMS.westbridge, ec10 = L10.DEV_CAMS.eastcauseway, nr10 = L10.DEV_CAMS.northridges;
-    assert.strictEqual(grid10[Math.floor(wb10.ty)][Math.floor(wb10.tx)], "=",
-      "G10/T52: the west bridge snap lands on a bridge tile (the south stone bridge, rows 28-31 cols 26-29)");
-    assert.ok(grid10[28][26] === "~" && grid10[28][29] === "~",
-      "G10/T52: the south stone bridge (T096) narrows to 2 x 4 tiles: cols 26 & 29 are water '~'");
-    assert.ok(grid10[28][27] === "=" && grid10[28][28] === "=" && grid10[31][27] === "=" && grid10[31][28] === "=",
-      "G10/T52: the south stone bridge really is a 2 x 4 block of `=` tiles (cols 27-28)");
-    assert.strictEqual(grid10[Math.floor(ec10.ty)][Math.floor(ec10.tx)], "=",
-      "G10/T52: the east causeway snap lands on the causeway (rows 20-21, cols 48-55)");
+    // T0109: the two crossings are natural land isthmuses now (the snap names stay — they are
+    // URL presets + Dev Tools labels): each snap still lands on the former crossing, on land
+    assert.strictEqual(grid10[Math.floor(wb10.ty)][Math.floor(wb10.tx)], "d",
+      "G10/T0109: the west-bridge snap lands on the south isthmus road (27, 28) — natural land, no bridge");
+    assert.ok(grid10[28][27] === "d" && grid10[29][27] === "d" && grid10[30][27] === "d" && grid10[31][27] === "d" &&
+      grid10[28][26] === "." && grid10[31][26] === "." && grid10[28][28] === "." && grid10[31][28] === ".",
+      "G10/T0109: the south isthmus is a flared meadow neck around the 1-tile road column 27 (rows 28-31)");
+    assert.ok(grid10[Math.floor(ec10.ty)][Math.floor(ec10.tx)] !== "~" && grid10[Math.floor(ec10.ty)][Math.floor(ec10.tx)] !== "=",
+      "G10/T0109: the east-causeway snap lands on the diamond natural isthmus (rows 19-23, cols 48-57)");
     assert.ok(nr10 && isFinite(nr10.tx) && isFinite(nr10.ty) && nr10.ty <= 3,
       "G10: the northern ridges snap parks on the northern band of the map");
     // --- the URL presets --------------------------------------------------------
@@ -8337,7 +8349,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G13/T93: the Phenomenon Gate sits at (26,2) on the top highland plateau");
     var v13 = ow13.portals.filter(function (p) { return p.targetInstanceId === "instance_elcid"; })[0];
     assert.ok(v13 && v13.tx === 26 && v13.ty === 18, "G13/T52: Elcid's V portal sits at (26,18) — the scaling anchor");
-    assert.ok(ow13.spawn.tx === 26 && ow13.spawn.ty === 20, "G13/T52: the spawn is at (26,16); T62 moved to (26,20)");
+    assert.ok(ow13.spawn.tx === 27 && ow13.spawn.ty === 20, "G13/T52: the spawn was (26,16); T62 moved it to (26,20); T0109 onto the 1-tile road column (27,20)");
     assert.ok(ES.ANCHOR.tx === 26 && ES.ANCHOR.ty === 18, "G13/T52: the anchor is Elcid's door (26, 18)");
     // D240 — Manhattan tile distance: +1 level per 8 tiles, cap +6 (the anchor followed the 2x map)
     assert.strictEqual(ES.distance(26, 18), 0, "G13: distance 0 at the door");
@@ -8376,8 +8388,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(wildEv13.encounterId, "meadow_patrol", "G13: the plains encounter is meadow_patrol");
     assert.strictEqual(wildEv13.levelBonus, 2, "G13/D240: the battle event carries the distance bonus (+2 at 9 tiles)");
     assert.strictEqual(w13.safeSteps, 4, "G13: the 4-step cooldown after a fight is unchanged");
-    w13.getLeader().tx = 28;
-    w13.getLeader().ty = 15;     // T0103: (28, 16) is now the silent north door (cols 27-28) — (28, 15) is plain road
+    w13.getLeader().tx = 27;
+    w13.getLeader().ty = 15;     // T0109: (27, 16) is the silent 1-tile north door — (27, 15) is plain road
     w13.safeSteps = 0;
     var roadEv13 = w13._onStepComplete();
     RPG.Rand.chance = originalChance13;
@@ -8511,12 +8523,13 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(rift15.w, 4, "Ticket 52: the rift portal is the 4-tile pair (cols 26-29)");
     assert.strictEqual(OW15.cols, 72, "Ticket 52: the map is 72 tiles wide");
     assert.strictEqual(OW15.rows, 56, "Ticket 52: the map is 56 tiles tall");
-    assert.ok(OW15.spawn.tx === 26 && OW15.spawn.ty === 20, "Ticket 52: the spawn is at (26, 16); T62 moved to (26, 20)");
-    assert.strictEqual(OW15.grid[16].substr(26, 4), ".dd.", "Ticket 52/T0103: the spawn row at cols 26-29 is the 2-tile road (.dd.)");
-    assert.strictEqual(OW15.grid[18].substr(26, 4), "VVVV", "Ticket 52: Elcid's door V is at (26-29, 18-19)");
+    assert.ok(OW15.spawn.tx === 27 && OW15.spawn.ty === 20, "Ticket 52: the spawn was (26, 16); T62 moved it to (26, 20); T0109 onto the 1-tile road (27, 20)");
+    assert.strictEqual(OW15.grid[16].substr(26, 4), ".d..", "Ticket 52/T0109: the spawn row at cols 26-29 is the 1-tile road (.d..)");
+    assert.strictEqual(OW15.grid[18].substr(26, 4), "VVV.", "T0109: Elcid's door V is the 3-wide block at (26-28, 18-19)");
+    assert.strictEqual(OW15.grid[19].substr(26, 4), "VVV.", "T0109: Elcid's door V is the 3-wide block at (26-28, 18-19) (row 19)");
     [12, 13, 14, 15, 17].forEach(function (r) {
-      assert.strictEqual(OW15.grid[r].substr(26, 4), ".dd.",
-        "Ticket 52/T0103: the north road row " + r + " at cols 26-29 is the 2-tile road (.dd.) — mirrors the T096 south road");
+      assert.strictEqual(OW15.grid[r].substr(26, 4), ".d..",
+        "Ticket 52/T0109: the north road row " + r + " at cols 26-29 is the 1-tile road (.d..)");
     });
     assert.strictEqual(OW15.grid[8].substr(26, 4), "....", "T0103: the north bridge stub at row 8 is deleted (meadow at cols 26-29)");
     assert.strictEqual(OW15.grid[9].substr(26, 4), "....", "T0103: the north bridge stub at row 9 is deleted (meadow at cols 26-29)");
@@ -9609,7 +9622,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     });
     // the overworld: lanterns on the two crossings + the woods motes
     var lnw25 = WM25.lanternAnchors(dw25);
-    assert.strictEqual(lnw25.length, 8, "G25/T0103: the south bridge + east causeway keep 8 end-post lanterns (4 + 4) — the north stub is deleted");
+    assert.strictEqual(lnw25.length, 0, "G25/T0109: lanterns hang off bridge posts only — the overworld has no bridges any more (natural isthmuses), so 0 (T0103 had 8)");
     assert.ok(lnw25.length <= WM25.LANTERN.max, "G25: the lantern list stops at LANTERN.max");
     assert.strictEqual(WM25.motesOf(dv25).length, 0, "G25: no motes at Elcid");
     var mo25 = WM25.motesOf(SW25.build(INST25.instance_woods, { steps: true }));
@@ -9684,33 +9697,63 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(rim26.length * 2, 88, "G26/T52: the ridge band is 88 columns (44 x depth 2)");
     var road26 = [];
     for (j26 = 0; j26 < MAP26.rows; j26++) for (i26 = 0; i26 < MAP26.cols; i26++) if (g26(i26, j26) === "d") road26.push([i26, j26]);
-    // Ticket 52 exact 2x: the whole road network scales ×2, so every count doubles-ish —
-    // 168 road tiles (the 2-wide roads), 10 road caps (the V / gate + the two bridge
-    // elbows), 137 worn shoulders, and no dead ends (the 2x roads all loop back).
-    assert.strictEqual(road26.length, 152, "G26/T52/T0103: 152 road tiles after the north road narrowed to 2 tiles (164 → 152)");
+    // T0109: every road is ONE tile wide — 88 road tiles (north road 6 · the main network 82:
+    // south road col 27 rows 20-39 + the row-40 east-west road cols 27-58 + the east road col 58
+    // rows 20-39 + the causeway road row 20 cols 48-57), 2 road caps (the only road tiles that
+    // meet a gate: the V door's north and south mouths — there are no `=` bridges any more) and
+    // 169 worn shoulders.
+    assert.strictEqual(road26.length, 88, "G26/T0109: 88 road tiles once every road is 1 tile wide (152 → 88)");
     var caps26 = road26.filter(function (t) {
       return N426.some(function (d) { var g = g26(t[0] + d[0], t[1] + d[1]); return g === "=" || "VGD".indexOf(g) >= 0; });
     });
-    assert.strictEqual(caps26.length, 10, "G26/T52/T0103: 10 road caps (south bridge + east causeway + gates after the north stub was deleted)");
+    assert.strictEqual(caps26.length, 2, "G26/T0109: 2 road caps (the V door's two mouths (27,17) + (27,20); no bridges left)");
     var sh26 = [];
     for (j26 = 0; j26 < MAP26.rows; j26++) for (i26 = 0; i26 < MAP26.cols; i26++) {
       var gg26 = g26(i26, j26);
       if ("d~^=VGD".indexOf(gg26) >= 0) continue;
       if (N426.some(function (d) { return g26(i26 + d[0], j26 + d[1]) === "d"; })) sh26.push([i26, j26]);
     }
-    assert.strictEqual(sh26.length, 152, "G26/T52/T0103: 152 worn-shoulder tiles touch the road (154 → 152 after the north road narrowed)");
-    var dead26 = road26.filter(function (t) {
+    assert.strictEqual(sh26.length, 169, "G26/T0109: 169 worn-shoulder tiles touch the 1-tile roads (152 → 169: more road edge per road tile)");
+    // T0109: a 1-wide road has real ends (the old "no tile with <= 1 road neighbour" test only held
+    // because every road was 2 wide). The honest invariants now: no orphan tile (every road tile
+    // touches another road tile), the network is exactly TWO connected components — the 6-tile
+    // north road and the 82-tile main network (the V door sits between them: the town is the link)
+    // — and the only open ends are the four deliberate termini below.
+    var roadSet26 = {};
+    road26.forEach(function (t) { roadSet26[t[0] + "," + t[1]] = true; });
+    var ends26 = [], orphans26 = 0;
+    road26.forEach(function (t) {
       var n = 0;
       N426.forEach(function (d) { if (g26(t[0] + d[0], t[1] + d[1]) === "d") n++; });
-      return n <= 1;
+      if (n === 0) orphans26++;
+      if (n === 1) ends26.push(t[0] + "," + t[1]);
     });
-    assert.strictEqual(dead26.length, 0, "G26/T52: no dead-end road tiles on the exact 2x map (the roads all loop back)");
+    assert.strictEqual(orphans26, 0, "G26/T0109: no orphan road tile (every road tile touches another road tile)");
+    assert.strictEqual(ends26.sort().join(" "), "27,12 27,17 27,20 48,20",
+      "G26/T0109: the only road ends are the north road's tip (27,12), the V door's two mouths (27,17) + (27,20) and the causeway isthmus' west bank (48,20), got " + ends26.join(" "));
+    var comps26 = [], seenR26 = {};
+    road26.forEach(function (t) {
+      var k0 = t[0] + "," + t[1];
+      if (seenR26[k0]) return;
+      var stack = [t], size = 0;
+      seenR26[k0] = true;
+      while (stack.length) {
+        var c = stack.pop(); size++;
+        N426.forEach(function (d) {
+          var nk = (c[0] + d[0]) + "," + (c[1] + d[1]);
+          if (roadSet26[nk] && !seenR26[nk]) { seenR26[nk] = true; stack.push([c[0] + d[0], c[1] + d[1]]); }
+        });
+      }
+      comps26.push(size);
+    });
+    assert.strictEqual(comps26.sort(function (a, b) { return a - b; }).join(","), "6,82",
+      "G26/T0109: the road network is exactly two connected pieces (north road 6 + main network 82), got " + comps26.join(","));
     // the two gate anchors the sheet hangs its boxes on
     var dw26 = SW26.build(MAP26, { bridges: true, steps: true });
     var gates26 = dw26.props.filter(function (p) { return p.kind === "gate"; });
     var gv26 = gates26.filter(function (p) { return p.glyph === "V"; })[0];
     var gc26 = gates26.filter(function (p) { return p.glyph === "G"; })[0];
-    assert.ok(gv26 && Math.abs(gv26.x - (27.5 - 35.5)) < 1e-9, "G26/T52: the Elcid gate stands at the (26-29, 18-19) portal (x -8)");
+    assert.ok(gv26 && Math.abs(gv26.x - (27 - 35.5)) < 1e-9, "G26/T0109: the Elcid gate stands at the 3x2 (26-28, 18-19) portal (x -8.5)");
     assert.ok(gc26 && Math.abs(gc26.x - (45.5 - 35.5)) < 1e-9, "G26/T52: the Whispering Woods gate stands at the (44-47, 10-11) portal (x 10)");
     // the sheet's constants agree with the Asset Bible §14.15
     ["**24** north-rim columns", "**7** road tiles", "**67** ground tiles", "**26** pale dashes",
@@ -10299,9 +10342,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var by31 = { "^": 0, ".": 0, "s": 0 };
     rim31.forEach(function (r) { by31[r.glyph] = (by31[r.glyph] || 0) + 1; });
     assert.ok(by31["^"] === 28 && by31["s"] === 6 && by31["."] === 10, "G31/Ticket 52/T0103: 28 mountain · 6 highland (the 6x6 plateau) · 10 plain rim columns");
-    assert.strictEqual(WM31.roadTiles(MAP31).length, 152, "G31/Ticket 52/T0103: 152 road tiles (164 → 152, north road narrowed to 2)");
-    assert.strictEqual(WM31.roadCaps(MAP31).length, 10, "G31/Ticket 52/T0103: 10 road caps (12 → 10, north bridge stub deleted)");
-    assert.strictEqual(WM31.roadShoulders(MAP31).length, 152, "G31/Ticket 52/T0103: 152 worn shoulder tiles (154 → 152)");
+    assert.strictEqual(WM31.roadTiles(MAP31).length, 88, "G31/T0109: 88 road tiles (152 → 88, every road is 1 tile wide)");
+    assert.strictEqual(WM31.roadCaps(MAP31).length, 2, "G31/T0109: 2 road caps (10 → 2, no bridges left — only the V door's two mouths)");
+    assert.strictEqual(WM31.roadShoulders(MAP31).length, 169, "G31/T0109: 169 worn shoulder tiles (152 → 169)");
     var pines31 = WM31.pineModels(MAP31);
     assert.strictEqual(pines31.length, 8, "G31: 8 dead-pine models (RIDGE.pines)");
     assert.ok(pines31.every(function (p) { return p.h >= 16 && p.h < 34 && Math.abs(p.w - p.h * 0.36) < 1e-9; }),
@@ -10313,9 +10356,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(clean31.tiles.length, MAP31.cols * MAP31.rows, "G31: without `diegetic` the desc is the clean 48 x 36 grid");
     assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
     var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
-    assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 10 &&
-      d31.diegetic.shoulders === 152 && d31.diegetic.anchors === 4,
-      "G31/Ticket 52/T0103: dress() reports 0 ridge columns · 10 caps · 152 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
+    assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 2 &&
+      d31.diegetic.shoulders === 169 && d31.diegetic.anchors === 4,
+      "G31/T0109: dress() reports 0 ridge columns · 2 caps · 169 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
     assert.strictEqual(d31.tiles.length, clean31.tiles.length, "G31/T0107: no ridge ground columns are added on the live overworld");
     var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
     assert.strictEqual(ridge31.length, 0, "G31/T0107: no `ridge` tiles on the live overworld (the pure applyRidge helper stays for the sample sheet)");
@@ -10325,8 +10368,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     }
     assert.strictEqual(cell31(d31, 27, 17).color, Pal31.mix(C31.road, C31.meadow, 0.5),
       "G31/T52: the Elcid door cap (27, 17) blends 50 % road -> meadow");
-    assert.strictEqual(cell31(d31, 56, 20).color, Pal31.mix(C31.road, C31.bridge, 0.5),
-      "G31/T52: the east causeway elbow cap (56, 20) blends 50 % road -> bridge");
+    assert.strictEqual(cell31(d31, 27, 20).color, Pal31.mix(C31.road, C31.meadow, 0.5),
+      "G31/T0109: the Elcid south mouth cap (27, 20) blends 50 % road -> meadow (the causeway elbow cap is gone with the bridges)");
+    assert.notStrictEqual(cell31(d31, 56, 20).color, Pal31.mix(C31.road, C31.bridge, 0.5),
+      "G31/T0109: the old east causeway elbow (56, 20) is no longer a road->bridge cap");
     var sh31 = WM31.roadShoulders(MAP31)[0];
     var shClean31 = cell31(clean31, sh31[0], sh31[1]);
     assert.strictEqual(cell31(d31, sh31[0], sh31[1]).color, Pal31.mix(shClean31.color, C31.road, 0.30),
@@ -10494,9 +10539,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var evS33 = w33._onStepComplete();
     assert.ok(evS33 && evS33.type === "exit_instance" && evS33.portalId === "elcid_south_gate",
       "G33/E81: the South Gate doorway returns to the overworld");
-    assert.ok(w33.areaType === "overworld" && w33.getLeader().tx === 26 && w33.getLeader().ty === 20,
-      "G33/E81/T52: the South Gate lands at the paired overworld tile (26, 20)");
-    w33.getLeader().tx = 27; w33.getLeader().ty = 16;      // the overworld's silent north door (T0103: the 2-tile road pair, cols 27-28)
+    assert.ok(w33.areaType === "overworld" && w33.getLeader().tx === 27 && w33.getLeader().ty === 20,
+      "G33/E81/T52/T0109: the South Gate lands at the paired overworld tile on the road column (27, 20)");
+    w33.getLeader().tx = 27; w33.getLeader().ty = 16;      // the overworld's silent north door (T0109: ONE tile on the 1-tile road column 27)
     var evN33 = w33._onStepComplete();
     assert.ok(evN33 && evN33.type === "enter_instance" && evN33.instanceId === "instance_elcid" &&
       evN33.portalId === "vestibule_elcid_north", "G33/E81: the overworld's north door steps into the town");
@@ -10507,7 +10552,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(evN33b && evN33b.type === "exit_instance" && evN33b.portalId === "elcid_north_gate",
       "G33/E81: the town's North Gate steps back out");
     assert.ok(w33.areaType === "overworld" && w33.getLeader().tx === 27 && w33.getLeader().ty === 14,
-      "G33/E81/T0103: the North Gate arrives ON the 2-tile north road (27, 14)");
+      "G33/E81/T0109: the North Gate arrives ON the 1-tile north road (27, 14)");
     w33.enterInstance("instance_elcid");
     w33.getLeader().tx = 58; w33.getLeader().ty = 29;      // the East Gate (58-59, 29-31)
     var evW33 = w33._onStepComplete();
