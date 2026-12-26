@@ -1,5 +1,13 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act: T0105 Bag duplicate-row fix + drag reorder + right-click/long-press menu (commit 2ef1120)
+- **T0105** ✅ — root cause fixed: `BattleUI._renderBagModal` now writes `self.els.bagModalBody.innerHTML = html` before building the grid, so repeated uses/re-opens no longer append duplicate `.bag-grid` rows; the intro paragraph, `Gold: N G` line and empty-state hint render again.
+- **Party engine:** added `"bagOrder"` to `PARTY_DURABLE_KEYS` (additive D16 policy — SAVE_SCHEMA stays 4), seeded `bagOrder` in all three party factories, `addBagItem` appends new ids, `useBagItem`/`dropBagItem` prune emptied stacks, new exports `getBagOrder`, `swapBagEntries`, `dropBagItem`; `getBagEntries` iterates `bagOrder` with legacy `Object.keys(bag)` fallback.
+- **Bag UI:** `renderGrid` accepts `opts.onReorder`/`opts.onMenu`; slots gain `data-item-id`/`data-idx`/`role="button"`/`tabindex="0"`; pointer drag (6 px threshold, `.slot-ghost`, `.dragging`, `.drop-target`) swaps entries; right-click / touch long-press (550 ms) opens a floating `.slot-menu` with Use / Examine / Drop (two-tap confirm), closed by outside click, Escape or `closeAllModals()`.
+- **Styles:** `.slot.dragging`, `.slot.drop-target`, `.slot-ghost`, `.slot-menu`, `.slot-menu-btn`, `.bag-examine`, `.empty-grid` rules added.
+- **Smoke:** new asserts for `swapBagEntries`, `getBagOrder` legacy fallback and `dropBagItem`; test reaches the pre-existing G27 `rift_sealed` failure only (unrelated to T0105). `?v=` remains 89, SAVE_SCHEMA 4.
+- **Next ready item:** T0110 (Dev Tools tabs reorganize + F5 world-look helper retirement).
+
 ## 2026-12-26 — Ticket sync (docs/QUEUE.md)
 
 - **2026-12-26 sync (Plan → Act):** `docs/QUEUE.md` rewritten for SOLO mode (2026-12-26 sync):

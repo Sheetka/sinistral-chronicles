@@ -1,10 +1,13 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-26',
   mode: 'solo',
-  next: [ 'T0105', 'T0110' ],
+  next: [ 'T0110' ],
   titles: {},
-  working: { ticket: 'T0105', title: 'Bag: fix duplicate rows on drag reorder + right-click context menu', note: '2026-12-26 ticket sync: 2026-12-26 SOLO queue locked (T0105 first, T0110 next)', since: '2026-12-26' },
+  working: { ticket: 'T0110', title: 'Dev Tools tabs reorganize + F5 world-look full retirement', note: 'T0105 shipped (2ef1120); T0110 next; parked pending new chat', since: '2026-12-26' },
   shipped: [
+    { ticket: 'T0105', title: 'Bag: fix duplicate rows on drag reorder + right-click context menu', note: 'SHIPPED (2ef1120 on main, 2026-12-26): _renderBagModal innerHTML duplication fix; Party bagOrder durable key + getBagOrder/swapBagEntries/dropBagItem (legacy fallback, SAVE_SCHEMA 4); drag-to-reorder (6px) + right-click/long-press slot menu (Use/Examine/Drop, two-tap drop confirm); CSS rules; smoke asserts pass except pre-existing G27' },
+
+    { ticket: 'T0105', title: 'Bag: fix duplicate rows on drag reorder + right-click context menu', note: 'SHIPPED (2ef1120 on main, 2026-12-26): _renderBagModal innerHTML duplication fix; Party bagOrder durable key + getBagOrder/swapBagEntries/dropBagItem (legacy fallback, SAVE_SCHEMA 4); drag-to-reorder (6px) + right-click/long-press slot menu (Use/Examine/Drop, two-tap drop confirm); CSS rules; smoke asserts pass except pre-existing G27' },
     { ticket: 'T0087', title: 'Move battle turn bar to top right', note: 'T0087 Turn Strip Right shipped (v0.8.83-alpha.001 "Turn Strip Right") — #app-shell.mode-battle .turn-bar anchored top-right (top 12 / right 12 / left auto); .banner-stack realigned top-left 12 / 12; CSS comments updated; D145/Stage-Left messages corrected; smoke asserts added; SAVE_SCHEMA stays 4', since: '2026-12-26' },
     { ticket: 'T0108', title: 'Shore Melt (v0.8.82-alpha.001): fix Shore Clip peak artifacts — clipPeakGeometry wrote the clipped world point as LOCAL vertex coords (giant green wedges + black shadow streaks); now writes back in mesh-local space (inverse of position → rotation.y → scale) + over.length guard so inland massifs share cached geometry; T0108 smoke pins', note: 'smoke passes to pre-existing G27; bump-version v0.8.82-alpha.001 "Shore Melt"' },
     { ticket: 'T0107', title: 'Alpine Foothills (v0.8.74-alpha.001): peak heights now vary by mountain density (5×5 density count + low-frequency regional wave → ~0.35–4.8 u; tall ≥3.0 u summits only in dense cluster centres) and peakGeometry gains a colour tier (peakTier: ≥3.0 u snow, ≥1.5 u rocky, else green foothills); vertex colour ramp grassy (moss → meadowLight) → rock → rockLight, snow/snowShade only on tier 2; main mesh uses peakTier(p.height), flanks peakTier(fh)', note: 'smoke passes to pre-existing G27; bump-version v0.8.74-alpha.001 "Alpine Foothills"' },
