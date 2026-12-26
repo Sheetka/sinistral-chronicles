@@ -813,7 +813,6 @@
         var wx = tr.px + cos * lx + sin * lz;
         var wz = tr.pz - sin * lx + cos * lz;
         if (peakLandAt(wx, wz)) continue;
-        if (!over) over = [];
         // binary-search the shoreline along the ray from the block centre to the vertex
         // until it crosses the first non-land cell (t=1 is wet)
         var lo = 0, hi = 1;
@@ -824,7 +823,7 @@
         }
         over.push({ i: i, t: lo * 0.985 });   // leave ~1.5% clear of the water edge
       }
-      if (!over) return baseGeo;   // fully inland — share cached geometry
+      if (!over.length) return baseGeo;   // fully inland — share cached geometry
       var geo = baseGeo.clone();
       var p2 = geo.attributes.position;
       for (var j = 0; j < over.length; j++) {
@@ -835,8 +834,12 @@
         var wz = tr.pz - sin * lx + cos * lz;
         var nx = tr.cx + (wx - tr.cx) * o.t;
         var nz = tr.cz + (wz - tr.cz) * o.t;
-        p2.setX(o.i, tr.cx + cos * (nx - tr.cx) + sin * (nz - tr.cz));
-        p2.setZ(o.i, tr.cz - sin * (nx - tr.cx) + cos * (nz - tr.cz));
+        // T0108 fix: the clipped point is in WORLD space — write it back in the
+        // mesh's LOCAL space (inverse of position → rotation.y → scale), so the
+        // base vertex is pulled back onto the shore instead of flung across the map.
+        var dx = nx - tr.px, dz = nz - tr.pz;
+        p2.setX(o.i, (cos * dx - sin * dz) / tr.sx);
+        p2.setZ(o.i, (sin * dx + cos * dz) / tr.sz);
       }
       p2.needsUpdate = true;
       geo.computeVertexNormals();
@@ -894,9 +897,8 @@
           propGroup.add(spire);
           var flanks = p.flanks || 0;
           // T0107 (Shore Clip): each flank shoulder inherits the same 2×2 land‑block
-          // centre as the main massif, so its base also respects the island edge.
-          var bCx = (p.block || null) ? (p.block[0] + p.block[1]) * 0.5 : p.x;
-          var bCz = (p.block || null) ? (p.block[2] + p.block[3]) * 0.5 : p.z;
+          // centre (bCx / bCz, computed above) as the main massif, so its base also
+          // respects the island edge.
           for (var fi = 0; fi < flanks; fi++) {
             var fa = peakHash(ptx, pty, 11 + fi) * Math.PI * 2;
             var fh = p.height * (0.40 + peakHash(ptx, pty, 21 + fi) * 0.28);

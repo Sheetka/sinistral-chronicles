@@ -7200,6 +7200,16 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var w3src6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
     assert.ok(w3src6.indexOf("mountPeakDressing") === -1,
       "T0103 (Spires Return): world3d.js no longer mounts mountPeakDressing on peaks");
+    // T0108 fix: the Shore Clip must write the clipped vertex back in the mesh's
+    // LOCAL space (inverse of position → rotation.y → scale). A world-space write
+    // flung coastal peak bases across the map (giant green wedges + black streaks).
+    assert.ok(w3src6.indexOf("clipPeakGeometry") !== -1,
+      "T0108: world3d.js must keep clipPeakGeometry (Shore Clip)");
+    assert.ok(w3src6.indexOf("(cos * dx - sin * dz) / tr.sx") !== -1 &&
+      w3src6.indexOf("(sin * dx + cos * dz) / tr.sz") !== -1,
+      "T0108: clipPeakGeometry write-back must convert the clipped world point to mesh-local space (/ tr.sx · / tr.sz)");
+    assert.ok(w3src6.indexOf("if (!over.length) return baseGeo") !== -1,
+      "T0108: clipPeakGeometry must share the cached geometry when no vertex is over water (over.length guard)");
     var wmsrc6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "waterMesh.js"), "utf8");
     assert.ok(wmsrc6.indexOf("seaCrag") === -1,
       "T0107 (Solid Ground): waterMesh.js does not treat mountain tiles as water");

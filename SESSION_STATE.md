@@ -1,5 +1,15 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act: T0108 Shore Clip artifact fix (v0.8.82-alpha.001 "Shore Melt")
+
+- **T0108** ✅ — fix the map-wide visual artifacts (giant olive-green wedges + black diagonal streaks) introduced by the T0107 Shore Clip pass:
+  - `src/render3d/world3d.js` (`clipPeakGeometry`): the clipped world point `(nx, nz)` was written back into the geometry with world-space numbers as LOCAL vertex positions — the mesh then scales/rotates/translates it again, flinging coastal peak-base vertices 15–40 u across the map (giant grass-coloured triangles + huge shadow-map streaks). The write-back now converts the clipped world point to mesh-local space (exact inverse of position → `rotation.y` → scale): `lx = (cos·dx − sin·dz) / tr.sx`, `lz = (sin·dx + cos·dz) / tr.sz`.
+  - `src/render3d/world3d.js`: `if (!over) return baseGeo;` could never trigger (an empty array is truthy) → `if (!over.length) return baseGeo;` (fully-inland massifs share the cached geometry again); removed the dead `if (!over) over = [];` line and the duplicated `var bCx`/`var bCz` declarations in the flank block.
+  - `scripts/smoke-test.js`: T0108 pins added in the T0107 block (clipPeakGeometry present · local-space write-back `/ tr.sx` · `/ tr.sz` · `over.length` guard).
+  - Version bump `v0.8.82-alpha.001` "Shore Melt" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node scripts/smoke-test.js` runs through the T0107/T0108 block and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9759`, T0093 rift fallout — unrelated).
+  - Pending in-game check: F5 the overworld — the diagonal black streaks and green wedges must be gone; coastal massif bases hug the shoreline; islands/peaks otherwise unchanged.
+
 ## 2026-12-26 — Act: T0107 Alpine Foothills, "Raised Crowns" (v0.8.79-alpha.001)
 
 - **T0107** ✅ — raise mountain heights for the new land floor + remove remaining mountain-in-water tiles:
