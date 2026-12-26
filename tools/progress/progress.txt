@@ -40,10 +40,8 @@ Dev 1 - main (code/UI/lore)
   Next up: T0116, T0112, T0113
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0101 - Bevel + smooth normals for characters & trees
-  Note: scripts/blender/bevel.py + convert-3d-model.js; depends T0092 [done]
-  Next up: T0101
-  <-> Merge dev2-media -> main recommended - T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); merging brings only finished work - T0077/T0082 wiring + prop mounting are Dev 1 src/ lane
+  Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:
+  <-> Merge dev2-media -> main recommended - T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); T0101 bevel + smooth normals (hero_rig, char_male/char_female, tree_oak, rock_boulder) shipped; merging brings only finished work - T0077/T0082 wiring + prop mounting are Dev 1 src/ lane
 
 Queue tickets (top 25, locked order):
   71. T090 [dev2] > - Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.
@@ -85,10 +83,10 @@ Recently shipped builds (last 10):
   0.8.73-alpha.001 (2026-12-26): T0107 Broad Massifs: multi-summit heightfield massifs replace cone pea
 
 Tooling-only shipped:
+  T0092: T0092 dev2-media: prop_banner + 4 hanging signs (prop_sign_scales/inn/foundry/apothecary) - bld_kit flat-shaded .glb/.js via convert-3d-model.js --check PASS; QUEUE row [done], dev2-status working->T0101, mergeNote updated (2026-12-26)
   T0085: T0085: battle_idle stance clip on hero_rig (11->12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -> convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)
   T0085: T0085: battle_idle stance clip on hero_rig (11->12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -> convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)
   T0090: T0090: riverboat + arched canal bridge + prop_* village props - 8 meshes (prop_riverboat 216, prop_canal_bridge 192 w/ 0.80u arch clearance, prop_market_stall 192, prop_crates 232, prop_bench 84, prop_planter 120, prop_fence 72, prop_cottage 200 tris); tint slots wood/stone/stone_dark/cloth/leaf; convert --check PASS (48 models) (2026-12-26)
   T0115: T0115: char_male + char_female modular rigs (char_kit.py) - 17-bone CharRig (D128 sockets), 12 LINEAR clips incl. battle_idle stance loop, 6 id_* pieces per body via identity_matrix, 7 wp_*/shield meshes on scaled hand sockets, 6 toggleable eq_* slot nodes with eq_slot glTF extras, 9 hero tint slots; male 1,438 tris (body 284), female 1,426 (body 272, ~1.48 u); convert --check PASS all 40 models (2026-12-26)
-  T0108: T0108 v2: town_elcid rebuilt per user review (Option A walled town gate) - exact 3.0x2.0 u footprint, 544 tris, gable roofs, fixed half-size bug; T0109 map requirements (3-wide portal, 1-tile road col 27, 1-tile bridge) noted for Dev 1 (2026-12-26)
 
 Counts: 19 open / 25 total (6 blocked)

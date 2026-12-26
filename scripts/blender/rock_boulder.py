@@ -27,6 +27,7 @@ import json
 import math
 import os
 import struct
+import sys
 
 import bpy
 import bmesh
@@ -36,6 +37,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DIR = os.path.join(ROOT, "assets", "models")
 OUT_GLB = os.path.join(DIR, "rock_boulder.glb")
+
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import bevel  # T0101 - 1-segment bevel + smooth normals
+
+# T0101: the boulder is four icospheres (41.8-degree facets, no 90-degree box
+# corners) - a geometry chamfer on 120 sphere edges would cost ~5x the tris
+# for the same silhouette, so this one runs the smooth + weighted-normal half
+# only (width 0) and stays at the 150-tri budget.
+BEVEL_WIDTH = 0.0
+BEVEL_ANGLE = 45.0
 
 NAME = "rock_boulder"
 SLOTS = ("rock", "rock_light")
@@ -163,7 +175,8 @@ def report():
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = build_materials()
-    build_boulder().to_object(mats)
+    obj = build_boulder().to_object(mats)
+    bevel.soften(obj, width=BEVEL_WIDTH, angle=BEVEL_ANGLE)   # T0101
     if not os.path.isdir(DIR):
         os.makedirs(DIR)
     bpy.ops.export_scene.gltf(filepath=OUT_GLB, export_format="GLB",

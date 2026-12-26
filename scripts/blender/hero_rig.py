@@ -30,6 +30,7 @@ Blender axes: X = the hero's LEFT, -Y = the hero's FRONT, +Z = up.
 
 import math
 import os
+import sys
 
 import bpy
 import bmesh
@@ -39,6 +40,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DIR = os.path.join(ROOT, "assets", "models")
 OUT_GLB = os.path.join(DIR, "hero_rig.glb")
+
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import bevel  # T0101 - 1-segment bevel + smooth normals
+
+# T0101: 45 deg chamfers the 90-degree box corners of the body and leaves the
+# 41.8-degree icosphere head facets alone.  1 tile = 1 unit -> 8 mm chamfer.
+BEVEL_WIDTH = 0.008
+BEVEL_ANGLE = 45.0
 
 FPS = 50  # 1 frame = 0.02 s -> 0.30 / 0.48 / 0.56 s clips land on whole frames
 X = (1.0, 0.0, 0.0)
@@ -803,7 +813,8 @@ def main():
     scn.render.fps_base = 1.0
     arm = build_armature()
     mats = build_materials()
-    build_body().to_object(mats, arm=arm)
+    body = build_body().to_object(mats, arm=arm)
+    bevel.soften(body, width=BEVEL_WIDTH, angle=BEVEL_ANGLE)   # T0101
     for name in IDENTITIES:
         build_identity(name).to_object(mats, arm=arm, bone="head",
                                        world=Matrix.Identity(4))

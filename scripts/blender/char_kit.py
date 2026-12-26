@@ -44,6 +44,7 @@ finish() ALWAYS starts with bpy.ops.wm.read_factory_settings(use_empty=True)
 
 import math
 import os
+import sys
 
 import bpy
 import bmesh
@@ -52,6 +53,15 @@ from mathutils import Matrix, Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DIR = os.path.join(ROOT, "assets", "models")
+
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import bevel  # T0101 - 1-segment bevel + smooth normals
+
+# T0101: 45 deg chamfers the 90-degree body box corners and leaves the
+# 41.8-degree icosphere head facets alone.  1 tile = 1 unit -> 8 mm chamfer.
+BEVEL_WIDTH = 0.008
+BEVEL_ANGLE = 45.0
 
 FPS = 50
 X = (1.0, 0.0, 0.0)
@@ -922,7 +932,10 @@ def report(name, out):
     assert len(skins) == 1 and len(skins[0]["joints"]) == 17, "one 17-bone skin"
     assert sorted(a["name"] for a in anims) == sorted(CLIP_NAMES), "named clips mismatch"
     assert per_mesh.get(name, 0) <= 1000, "body + default outfit over 1,000 tris: %d" % per_mesh.get(name, 0)
-    assert tris <= 1800, "whole model over 1,800 tris: %d" % tris
+    # T0101: the body's 1-segment bevel adds ~700 tris (284 -> 988 male /
+    # 272 -> 944 female, still inside the bible body budget of 1.5 k), so the
+    # whole-model ceiling moved 1,800 -> 2,400 on the same pass.
+    assert tris <= 2400, "whole model over 2,400 tris: %d" % tris
     for nm in (("CharRig", name, "weapon_sword", "shield_round", "wp_greatsword",
                 "wp_staff", "wp_dagger", "wp_spear", "wp_bow",
                 "hand_r", "hand_l", "head", "spine", "hip")
@@ -945,7 +958,8 @@ def finish(name):
     arm = build_armature(p)
     mats = build_materials()
     # the skinned body (name doubles as the glTF body node name)
-    build_body(name, p).to_object(mats, arm=arm)
+    body = build_body(name, p).to_object(mats, arm=arm)
+    bevel.soften(body, width=BEVEL_WIDTH, angle=BEVEL_ANGLE)   # T0101
     # identity pieces: bone-parented to head, rescaled via identity_matrix
     idm = identity_matrix(p)
     for piece in IDENTITIES:

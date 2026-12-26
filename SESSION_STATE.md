@@ -1,5 +1,14 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act (Dev 2, `dev2-media`, Parallel): T0101 bevel + smooth normals shipped
+
+- **T0101** ✅ — new `scripts/blender/bevel.py`: 1-segment chamfer (`bevel.soften(obj, width=0.008, angle=45)`, `segments=1`, `offset_type=OFFSET`, `clamp_overlap=True`) on hard two-faced edges, then shade-smooth all faces + baked WEIGHTED_NORMAL (weight 50, `keep_sharp=True`) applied to the top of the modifier stack; `rock_boulder` runs the smooth+weighted-normal half only (`BEVEL_WIDTH=0.0` — its icosphere facets sit under the 45° cut, budget unchanged 80/150). Wired into `hero_rig.py`, `char_kit.py`, `tree_oak.py`, `rock_boulder.py` (body calls after the object exists, before export).
+- **Re-exports:** tree_oak 236/300 tris (3 meshes: bark/leaf/leaf_dark), rock_boulder 80/150, hero_rig 1706 tris (17 joints, 12 clips incl. battle_idle), char_male 2142 / char_female 2098 tris (within char_kit ≤2400 assert) → `.glb`+`.js` via `convert-3d-model.js`; `node scripts/convert-3d-model.js --check` PASS across all 51 models.
+- **Fix found this pass:** the weighted-normal modifier must be moved to index 0 *after* making `obj` the active/selected object — `bpy.ops.object.modifier_move_to_index` failed silently otherwise, leaving "Applied modifier was not first" in the logs and an unapplied weighted normal on the rigged body. Re-ran all four affected Blender scripts (tree_oak, rock_boulder, hero_rig, char_kit) with the fixed bevel.py; no "Applied modifier" warnings remain.
+- `docs/QUEUE.md` rows 0-M + T0101 → ✅; `tools/progress/dev2-status.js` T0101 → shipped, working → null, `next: []`, `mergeRecommended: true` (merge brings T0115 char pair + T0090 props + T0092 banner/signs; Dev 1 merge to-dos: T0077/T0082 wiring + prop mounting remain).
+- **Next ▶ (Dev 2):** none — Dev 2 ready lane drained.
+
+
 ## 2026-12-26 — Act (Dev 2, `dev2-media`, Parallel): T0085 battle_idle shipped
 - **T0085** ✅ — `battle_idle` combat stance clip added to `scripts/blender/hero_rig.py` (11→12 clips): the pose was ported 1:1 from `char_kit.py` `_BI_A`/`_BI_B` (bent knees with planted staggered feet — thigh+shin+foot X sum ≈ 0, hips yaw 6° chest countered, weapon arm (`hand_r`) raised/angled forward, off-hand (`hand_l`) held defensively forward); two-beat taut combat breathing on a 1.00 s loop, frames 0/14/25/39/50 with frame 0 == last frame (seamless), LINEAR tangents via `set_smooth`, same-hemisphere quaternions.
 - **Export:** Blender 5.3.1 headless → `assets/models/hero_rig.glb` (123,648 B, 1066 tris, 17 joints, 12 clips — `attack 0.48 · battle_idle 1.00 · cast 0.56 · chop 0.40 · dodge 0.20 · downed 0.64 · fish 0.56 · hit 0.30 · idle 1.00 · mine 0.32 · parry 0.16 · walk 0.60 s`) → `node scripts/convert-3d-model.js assets/models/hero_rig.glb` regenerated `hero_rig.js` (166,788 B); `--check` PASS across all 48 shipped models.
