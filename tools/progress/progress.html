@@ -3,20 +3,19 @@
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
 <p>Current build: <b>v0.8.83-alpha.001</b> — Turn Strip Right · generated 2026-12-26</p>
 <h2>Locked Nightrun Order (top 30)</h2><ol>
-<li><b>T0098</b></li>
-<li><b>T0097</b></li>
-<li><b>T0093</b></li>
-<li><b>T0094</b></li>
-<li><b>T0095</b></li>
-<li><b>T0075</b></li>
-<li><b>T0087</b></li>
+<li><b>T0105</b></li>
+<li><b>T0110</b></li>
+<li><b>T0104</b></li>
+<li><b>T0106</b></li>
+<li><b>T0108</b></li>
+<li><b>T0103</b> — T0103: mountain‑shore elevation trim – sea‑step heightOf + tiered peak props</li>
+<li><b>T0111</b></li>
 <li><b>T0090</b> — Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.</li>
 <li><b>T0101</b> — Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).</li>
 <li><b>T0076</b> — Four modular character rig variants (villager / hooded / robed / apron / choir) → assets/models/npc_*.js via...</li>
 <li><b>T0082</b> — 3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...</li>
 <li><b>T0084</b></li>
 <li><b>T0081</b></li>
-<li><b>T0085</b> — Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle · walk · attack ·...</li>
 <li><b>T0077</b></li>
 <li><b>T0092</b> — Mesh half: prop_banner + 4 hanging signs (sign meshes) — needs T090 props.</li>
 <li><b>T55-B</b> — Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</li>
@@ -33,6 +32,7 @@
 <li><b>T28</b> — Diegetic Seasonal Cosmic Audit / Forced Redraft wipe cycle preserving soul-bound Heirlooms &amp; Codex unlocks.</li>
 <li><b>T29</b> — 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).</li>
 <li><b>T30</b> — 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).</li>
+<li><b>T34</b> — Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ≈ 0.22 (Recommended).</li>
 </ol>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
 <div class="p-row">Now: T55-B — Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</div>
@@ -46,7 +46,6 @@
 <tr><td>73</td><td><b>T101</b></td><td>dev2</td><td>ready</td><td>Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).</td></tr>
 <tr><td>68</td><td><b>T076</b></td><td>dev2</td><td>ready</td><td>Four modular character rig variants (villager / hooded / robed / apron / choir) → assets/models/npc_*.js via...</td></tr>
 <tr><td>70</td><td><b>T082</b></td><td>dev2</td><td>ready</td><td>3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...</td></tr>
-<tr><td>69</td><td><b>T085</b></td><td>dev2</td><td>blocked</td><td>Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle · walk · attack ·...</td></tr>
 <tr><td>72</td><td><b>T092</b></td><td>dev2</td><td>blocked</td><td>Mesh half: prop_banner + 4 hanging signs (sign meshes) — needs T090 props.</td></tr>
 <tr><td>27</td><td><b>T55-B</b></td><td>dev1</td><td>ready</td><td>Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</td></tr>
 <tr><td>30</td><td><b>T22</b></td><td>dev1</td><td>ready</td><td>Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...</td></tr>
@@ -67,8 +66,10 @@
 <tr><td>7</td><td><b>T66</b></td><td>dev2</td><td>paused</td><td>Audio lane parked</td></tr>
 <tr><td>26</td><td><b>T61-lore</b></td><td>dev1</td><td>blocked</td><td>Yesod&#39;s Relay &amp; Cave Projection lore</td></tr>
 <tr><td>48</td><td><b>T05</b></td><td>dev1</td><td>blocked</td><td>E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.</td></tr>
+<tr><td>49</td><td><b>T06</b></td><td>dev1</td><td>blocked</td><td>Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath.</td></tr>
 </table>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.83-alpha.001</b> · 2026-12-26: T0087 Turn Strip Right: battle turn-order strip anchors top-right in .stage-wrap</li>
 <li><b>0.8.82-alpha.001</b> · 2026-12-26: T0108 Shore Melt: fix Shore Clip artifacts - clipPeakGeometry wrote clipped worl</li>
 <li><b>0.8.81-alpha.001</b> · 2026-12-26: T0075 Wintersun: wire npc_* silhouette meshes into _spawnNpc via NPC_MODEL_MAP (</li>
 <li><b>0.8.79-alpha.001</b> · 2026-12-26: T0107 Raised Crowns: taller mountains on solid floor, remove all mountain-in-wat</li>
@@ -78,7 +79,6 @@
 <li><b>0.8.72-alpha.001</b> · 2026-12-26: T0107 Wide Range: widen mountain massif cone geometry (2.5x4, 14x5), bump v0.8.7</li>
 <li><b>0.8.71-alpha.001</b> · 2026-12-26: T0103 Snowline: snow-capped vertex-coloured peak spires (v0.8.71-alpha.001)</li>
 <li><b>0.8.70-alpha.001</b> · 2026-12-26: T0103 Spires Return (v0.8.70-alpha.001): cubes out, faceted spires in the sea, m</li>
-<li><b>0.8.68-alpha.001</b> · 2026-12-25: T0102: peak kit mount fallback fix - mountPeakDressing + peak height scaling (v0</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
 <li><b>T0107</b>: T0107 Shore Clip: clip green peak bases + heightfield base at island edge; added peakWaterCells/peakLandAt/clipPeakGeometry; block bounds on each massif; smoke + validate-art pass (only G27 failure unchanged) (2026-12-26)</li>

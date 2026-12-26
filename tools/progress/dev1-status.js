@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-26',
-  mode: 'parallel',
-  next: [ 'T0090' ],
+  mode: 'solo',
+  next: [ 'T0105', 'T0110' ],
   titles: {},
-  working: { ticket: 'T0090', title: 'Riverboat + arched canal bridge + prop_* props via scripts/blender/prop_*.py.', note: 'T0087 Turn Strip Right shipped (v0.8.83-alpha.001); next T0090', since: '2026-12-26' },
+  working: { ticket: 'T0105', title: 'Bag: fix duplicate rows on drag reorder + right-click context menu', note: '2026-12-26 ticket sync: 2026-12-26 SOLO queue locked (T0105 first, T0110 next)', since: '2026-12-26' },
   shipped: [
     { ticket: 'T0087', title: 'Move battle turn bar to top right', note: 'T0087 Turn Strip Right shipped (v0.8.83-alpha.001 "Turn Strip Right") — #app-shell.mode-battle .turn-bar anchored top-right (top 12 / right 12 / left auto); .banner-stack realigned top-left 12 / 12; CSS comments updated; D145/Stage-Left messages corrected; smoke asserts added; SAVE_SCHEMA stays 4', since: '2026-12-26' },
     { ticket: 'T0108', title: 'Shore Melt (v0.8.82-alpha.001): fix Shore Clip peak artifacts — clipPeakGeometry wrote the clipped world point as LOCAL vertex coords (giant green wedges + black shadow streaks); now writes back in mesh-local space (inverse of position → rotation.y → scale) + over.length guard so inland massifs share cached geometry; T0108 smoke pins', note: 'smoke passes to pre-existing G27; bump-version v0.8.82-alpha.001 "Shore Melt"' },

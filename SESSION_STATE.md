@@ -1,5 +1,17 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Ticket sync (docs/QUEUE.md)
+
+- **2026-12-26 sync (Plan → Act):** `docs/QUEUE.md` rewritten for SOLO mode (2026-12-26 sync):
+  - New rows queued `▶`: T0105 (Bag duplicate-row/drag-reorder/right-click menu), T0110 (Dev Tools tabs), T0104 (overworld frame-time optimisation, acceptance criteria written into the row per ticket root cause), T0106 (high-poly snow-peak kit, `[3d-blender]`), T0108 (Elcid 3×2 town model, `[3d-blender]`), T0103 (+T0109 merged map pass), T0111 (first live BGM set, `[sound-creation]`).
+  - Backfilled shipped rows: T0074 ✅ (v0.8.56 gen-f5-status repair + bump-version.js F5 hook), T0088 ✅ (v0.8.57 south road narrowing), T0096 ✅ (v0.8.58 south bridge narrowing).
+  - De-duplicated rows: T0078 (kept ✅ version), T0079 (kept detailed version), T0099 (kept first ⏸ version).
+  - T0077 flipped ⛔ (dep T0076).
+  - Locked nightrun order updated: T0105 → T0110 → T0104 → T0106 → T0108 → T0103+T0109 → T0111 → T0090 → T0101 → T0076 → T0082 → then T0089 → T0084 → T0081 → T0077 (after T0076) → T0092 → T55-B rest → T22 → T01 → T03 → T04 → T07 → T10 → T16-Boss → T23 → T24 → T26 → T28 → T29 → T30 → T34 → T35.
+  - Dev 2 progress: zero un-merged commits on `origin/dev2-media` (last activity 2026-12-25; no dev2-status.js on origin).
+  - `tools/progress/dev1-status.js` refreshed (next: T0105, T0110).
+
+
 ## 2026-12-26 — Act: T0087 Turn Strip Right (v0.8.83-alpha.001)
 
 - **T0087** ✅ — move the battle turn-order strip (`#turn-bar`) to the **top-right** inside `<main class="stage-wrap">`:

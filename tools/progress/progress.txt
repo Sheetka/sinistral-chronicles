@@ -3,36 +3,36 @@ Generated: 2026-12-26
 Current build: v0.8.83-alpha.001 - Turn Strip Right
 
 Locked Nightrun Order (top 30):
-  1. T0098
-  2. T0097
-  3. T0093
-  4. T0094
-  5. T0095
-  6. T0075
-  7. T0087
+  1. T0105
+  2. T0110
+  3. T0104
+  4. T0106
+  5. T0108
+  6. T0103 - T0103: mountainshore elevation trim - seastep heightOf + tiered peak props
+  7. T0111
   8. T0090 - Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.
   9. T0101 - Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).
   10. T0076 - Four modular character rig variants (villager / hooded / robed / apron / choir) -> assets/models/npc_*.js via...
   11. T0082 - 3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...
   12. T0084
   13. T0081
-  14. T0085 - Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle  walk  attack ...
-  15. T0077
-  16. T0092 - Mesh half: prop_banner + 4 hanging signs (sign meshes) - needs T090 props.
-  17. T55-B - Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...
-  18. T22 - Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...
-  19. T01 - Dev 2 mesh half SHIPPED on dev2-media:
-  20. T03 - E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...
-  21. T04 - E50 right-click/long-press Active/Idle/Examine; E46 9 new life skills; E44 Warden's Task Board.
-  22. T07 - Codex, banter, essences, gamepad/keys, humor, Babel's Spine, Madness of Alifia.
-  23. T10 - Slice A: music.js crossfader + jingle ducking; Slice B: diegetic Sheol stems. Slice C parked (Android...
-  24. T16-Boss - 26 living human bosses & mini-bosses wired into lore.js & enemies.js.
-  25. T23 - Code half ready for Dev 1; bust completed via ComfyUI (ASSET-NPC-LARA-BUST).
-  26. T24 - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
-  27. T26 - Unblocked (Ticket 25 [done]): 5-spot Elcid routine + Pet/Playful Mode + lore L-15; SFX queued in SOUND-ELCID-CAT.
-  28. T28 - Diegetic Seasonal Cosmic Audit / Forced Redraft wipe cycle preserving soul-bound Heirlooms & Codex unlocks.
-  29. T29 - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
-  30. T30 - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
+  14. T0077
+  15. T0092 - Mesh half: prop_banner + 4 hanging signs (sign meshes) - needs T090 props.
+  16. T55-B - Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...
+  17. T22 - Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...
+  18. T01 - Dev 2 mesh half SHIPPED on dev2-media:
+  19. T03 - E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...
+  20. T04 - E50 right-click/long-press Active/Idle/Examine; E46 9 new life skills; E44 Warden's Task Board.
+  21. T07 - Codex, banter, essences, gamepad/keys, humor, Babel's Spine, Madness of Alifia.
+  22. T10 - Slice A: music.js crossfader + jingle ducking; Slice B: diegetic Sheol stems. Slice C parked (Android...
+  23. T16-Boss - 26 living human bosses & mini-bosses wired into lore.js & enemies.js.
+  24. T23 - Code half ready for Dev 1; bust completed via ComfyUI (ASSET-NPC-LARA-BUST).
+  25. T24 - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
+  26. T26 - Unblocked (Ticket 25 [done]): 5-spot Elcid routine + Pet/Playful Mode + lore L-15; SFX queued in SOUND-ELCID-CAT.
+  27. T28 - Diegetic Seasonal Cosmic Audit / Forced Redraft wipe cycle preserving soul-bound Heirlooms & Codex unlocks.
+  28. T29 - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
+  29. T30 - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
+  30. T34 - Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ~ 0.22 (Recommended).
 
 Dev 1 - main (code/UI/lore)
   Now: T55-B - Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...
@@ -45,7 +45,6 @@ Queue tickets (top 25, locked order):
   73. T101 [dev2] > - Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).
   68. T076 [dev2] > - Four modular character rig variants (villager / hooded / robed / apron / choir) -> assets/models/npc_*.js via...
   70. T082 [dev2] > - 3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...
-  69. T085 [dev2] X - Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle  walk  attack ...
   72. T092 [dev2] X - Mesh half: prop_banner + 4 hanging signs (sign meshes) - needs T090 props.
   27. T55-B [dev1] > - Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...
   30. T22 [dev1] > - Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...
@@ -66,8 +65,10 @@ Queue tickets (top 25, locked order):
   7. T66 [dev2] || - Audio lane parked
   26. T61-lore [dev1] X - Yesod's Relay & Cave Projection lore
   48. T05 [dev1] X - E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.
+  49. T06 [dev1] X - Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath.
 
 Recently shipped builds (last 10):
+  0.8.83-alpha.001 (2026-12-26): T0087 Turn Strip Right: battle turn-order strip anchors top-right in .
   0.8.82-alpha.001 (2026-12-26): T0108 Shore Melt: fix Shore Clip artifacts - clipPeakGeometry wrote cl
   0.8.81-alpha.001 (2026-12-26): T0075 Wintersun: wire npc_* silhouette meshes into _spawnNpc via NPC_M
   0.8.79-alpha.001 (2026-12-26): T0107 Raised Crowns: taller mountains on solid floor, remove all mount
@@ -77,7 +78,6 @@ Recently shipped builds (last 10):
   0.8.72-alpha.001 (2026-12-26): T0107 Wide Range: widen mountain massif cone geometry (2.5x4, 14x5), b
   0.8.71-alpha.001 (2026-12-26): T0103 Snowline: snow-capped vertex-coloured peak spires (v0.8.71-alpha
   0.8.70-alpha.001 (2026-12-26): T0103 Spires Return (v0.8.70-alpha.001): cubes out, faceted spires in 
-  0.8.68-alpha.001 (2026-12-25): T0102: peak kit mount fallback fix - mountPeakDressing + peak height s
 
 Tooling-only shipped:
   T0107: T0107 Shore Clip: clip green peak bases + heightfield base at island edge; added peakWaterCells/peakLandAt/clipPeakGeometry; block bounds on each massif; smoke + validate-art pass (only G27 failure unchanged) (2026-12-26)
