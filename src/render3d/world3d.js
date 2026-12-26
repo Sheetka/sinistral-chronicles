@@ -789,6 +789,61 @@
       return n - Math.floor(n);
     }
 
+    // T0107 (Shore Clip): the merged massifs are 2×2-block centred, but the flat square
+    // heightfield base can extend beyond the block into the sea — green skirt floats over
+    // water at edge tiles. A per-vertex ray-clip pulls any vertex landing on a water tile
+    // back along the ray to its own 2×2 land block centre until it sits over land again.
+    var peakWaterCells = {};
+    (desc.tiles || []).forEach(function (t) {
+      if (t.kind === "water") peakWaterCells[t.tx + "," + t.ty] = 1;
+    });
+    function peakLandAt(wx, wz) {
+      var tx = Math.round(wx + (desc.cols - 1) * 0.5);
+      var ty = Math.round(wz + (desc.rows - 1) * 0.5);
+      if (tx < 0 || ty < 0 || tx >= desc.cols || ty >= desc.rows) return false;
+      return peakWaterCells[tx + "," + ty] !== 1;
+    }
+    function clipPeakGeometry(baseGeo, tr) {
+      var pos = baseGeo.attributes.position;
+      if (!pos) return baseGeo;
+      var cos = Math.cos(tr.rot || 0), sin = Math.sin(tr.rot || 0);
+      var over = [];
+      for (var i = 0; i < pos.count; i++) {
+        var lx = pos.getX(i) * tr.sx, lz = pos.getZ(i) * tr.sz;
+        var wx = tr.px + cos * lx + sin * lz;
+        var wz = tr.pz - sin * lx + cos * lz;
+        if (peakLandAt(wx, wz)) continue;
+        if (!over) over = [];
+        // binary-search the shoreline along the ray from the block centre to the vertex
+        // until it crosses the first non-land cell (t=1 is wet)
+        var lo = 0, hi = 1;
+        for (var k = 0; k < 12; k++) {
+          var mid = (lo + hi) * 0.5;
+          if (peakLandAt(tr.cx + (wx - tr.cx) * mid, tr.cz + (wz - tr.cz) * mid)) lo = mid;
+          else hi = mid;
+        }
+        over.push({ i: i, t: lo * 0.985 });   // leave ~1.5% clear of the water edge
+      }
+      if (!over) return baseGeo;   // fully inland — share cached geometry
+      var geo = baseGeo.clone();
+      var p2 = geo.attributes.position;
+      for (var j = 0; j < over.length; j++) {
+        var o = over[j];
+        var lx = pos.getX(o.i) * tr.sx;
+        var lz = pos.getZ(o.i) * tr.sz;
+        var wx = tr.px + cos * lx + sin * lz;
+        var wz = tr.pz - sin * lx + cos * lz;
+        var nx = tr.cx + (wx - tr.cx) * o.t;
+        var nz = tr.cz + (wz - tr.cz) * o.t;
+        p2.setX(o.i, tr.cx + cos * (nx - tr.cx) + sin * (nz - tr.cz));
+        p2.setZ(o.i, tr.cz - sin * (nx - tr.cx) + cos * (nz - tr.cz));
+      }
+      p2.needsUpdate = true;
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
     desc.props.forEach(function (p) {
       if (p.kind === "gate" || p.kind === "node" || p.kind === "chest") {
         // E35-L4 (D217): a gate with a Blender mesh mounts the mesh instead of
@@ -817,24 +872,41 @@
           // T0103 (Snowline): the white vertex-coloured toon material — the
           // geometry's own `color` layer carries the rock → snow ramp.
           var peakMat = surf("#ffffff", true);
-          var spire = new T.Mesh(peakGeometry(0, colMain, peakTier(p.height)), peakMat);
+          // T0107 (Shore Clip): the massif owns a 2×2‑block of solid land;
+          // clip the heightfield base to the island edge so the green base never
+          // hangs past the shore into the water.
+          var blk = p.block || null;
+          var bCx = blk ? (blk[0] + blk[1]) * 0.5 : p.x;
+          var bCz = blk ? (blk[2] + blk[3]) * 0.5 : p.z;
+          var sS = p.size * 1.55;
           // T0107 (Wide Range): broad massif — footprint radius ~1.55 * size
-          // (~3-4 tiles across) and height ~p.height (1.8-3.0 u), so the
-          // range reads as overlapping mountains instead of needles.
-          spire.scale.set(p.size * 1.55, p.height, p.size * 1.55);
+          // (~3-4 tiles across) and height ~p.height, so the range reads as
+          // overlapping mountains instead of needles.
+          var spire = new T.Mesh(
+            clipPeakGeometry(peakGeometry(0, colMain, peakTier(p.height)),
+              { sx: sS, sz: sS, rot: rot, px: p.x, pz: p.z, cx: bCx, cz: bCz }),
+            peakMat);
+          spire.scale.set(sS, p.height, sS);
           spire.position.set(p.x, baseY + p.height * 0.5, p.z);
           spire.rotation.y = rot;
           spire.castShadow = true;
           spire.receiveShadow = true;
           propGroup.add(spire);
           var flanks = p.flanks || 0;
+          // T0107 (Shore Clip): each flank shoulder inherits the same 2×2 land‑block
+          // centre as the main massif, so its base also respects the island edge.
+          var bCx = (p.block || null) ? (p.block[0] + p.block[1]) * 0.5 : p.x;
+          var bCz = (p.block || null) ? (p.block[2] + p.block[3]) * 0.5 : p.z;
           for (var fi = 0; fi < flanks; fi++) {
             var fa = peakHash(ptx, pty, 11 + fi) * Math.PI * 2;
             var fh = p.height * (0.40 + peakHash(ptx, pty, 21 + fi) * 0.28);
             var fs = p.size * (0.42 + peakHash(ptx, pty, 31 + fi) * 0.14);
             var fpx = p.x + Math.cos(fa) * p.size * 0.42;
             var fpz = p.z + Math.sin(fa) * p.size * 0.42;
-            var flank = new T.Mesh(peakGeometry(2 + fi, colMain, peakTier(fh)), peakMat);
+            var flank = new T.Mesh(
+              clipPeakGeometry(peakGeometry(2 + fi, colMain, peakTier(fh)),
+                { sx: fs * 2.5, sz: fs * 2.5, rot: fa * 1.3, px: fpx, pz: fpz, cx: bCx, cz: bCz }),
+              peakMat);
             flank.scale.set(fs * 2.5, fh, fs * 2.5);
             flank.position.set(fpx, baseY + fh * 0.5, fpz);
             flank.rotation.y = fa * 1.3;

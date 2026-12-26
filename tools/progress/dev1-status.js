@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-26',
-  mode: 'solo',
+  mode: 'parallel',
   next: [ 'T0090', 'T0077' ],
   titles: {},
-  working: { ticket: 'T0107', title: 'Alpine Foothills — Raised Crowns (v0.8.79-alpha.001 "Raised Crowns")', note: 'raised mountain heights for the solid ground floor (hero 6.6–7.8 u, interior ×1.35 cap 5.2 u, shore 0.8–1.5 u; peak bases now STEP.PLAIN); removed the sea-crag exception so every mountain tile is land and the water mesh only covers water (1556); smoke + validate pins re-cut; bump-version v0.8.79-alpha.001 "Raised Crowns"', since: '2026-12-26' },
+  working: { ticket: 'T0107', title: 'Alpine Foothills — Shore Clip (v0.8.80-alpha.001 "Tidecut")', note: 'green peak bases + heightfield base clipped at island edge (block bounds on each massif; main spire + flanks clipped via peakLandAt/clipPeakGeometry)', since: '2026-12-26' },
   shipped: [
     { ticket: 'T0107', title: 'Alpine Foothills (v0.8.74-alpha.001): peak heights now vary by mountain density (5×5 density count + low-frequency regional wave → ~0.35–4.8 u; tall ≥3.0 u summits only in dense cluster centres) and peakGeometry gains a colour tier (peakTier: ≥3.0 u snow, ≥1.5 u rocky, else green foothills); vertex colour ramp grassy (moss → meadowLight) → rock → rockLight, snow/snowShade only on tier 2; main mesh uses peakTier(p.height), flanks peakTier(fh)', note: 'smoke passes to pre-existing G27; bump-version v0.8.74-alpha.001 "Alpine Foothills"' },
     { ticket: 'T0107', title: 'Wide Range → Broad Massifs (v0.8.73-alpha.001): peakGeometry rebuilt as 8×8 heightfield multi-summit massifs (2–3 rounded summits + saddle, flat-shaded), main footprint ~3–4 tiles wide & ~1.8–3.0 u tall, flanks as low wide shoulders, extra second spire removed', note: 'smoke passes to pre-existing G27; bump-version v0.8.73-alpha.001 "Broad Massifs"' },

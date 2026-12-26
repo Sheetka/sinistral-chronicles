@@ -553,6 +553,12 @@
           peakEmitted[cKey] = 1;
           props.push({
             kind: "peak", tx: bx * 2, ty: by * 2, span: 4,
+            block: [
+              worldX(bx * 2, cols) - 0.5,
+              worldX(bx * 2 + 1, cols) + 0.5,
+              worldZ(by * 2, rows) - 0.5,
+              worldZ(by * 2 + 1, rows) + 0.5
+            ],
             x: worldX(bx * 2 + 0.5, cols) + (hash(bx, by, 81) - 0.5) * 0.16,
             z: worldZ(by * 2 + 0.5, rows) + (hash(bx, by, 82) - 0.5) * 0.16,
             y: STEP.PLAIN,

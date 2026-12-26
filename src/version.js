@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 79,
+    patch: 80,
     stage: "alpha",
     build: "001",
-    codename: "Raised Crowns",
-    tag: "v0.8.79-alpha.001",
-    label: "v0.8.79-alpha.001 (Alpha)"
+    codename: "Tidecut",
+    tag: "v0.8.80-alpha.001",
+    label: "v0.8.80-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
