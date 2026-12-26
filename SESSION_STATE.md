@@ -1,7 +1,186 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
-# Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-26 — Act: T0105 Bag duplicate-row fix + drag reorder + right-click/long-press menu (commit 2ef1120)
+- **T0105** ✅ — root cause fixed: `BattleUI._renderBagModal` now writes `self.els.bagModalBody.innerHTML = html` before building the grid, so repeated uses/re-opens no longer append duplicate `.bag-grid` rows; the intro paragraph, `Gold: N G` line and empty-state hint render again.
+- **Party engine:** added `"bagOrder"` to `PARTY_DURABLE_KEYS` (additive D16 policy — SAVE_SCHEMA stays 4), seeded `bagOrder` in all three party factories, `addBagItem` appends new ids, `useBagItem`/`dropBagItem` prune emptied stacks, new exports `getBagOrder`, `swapBagEntries`, `dropBagItem`; `getBagEntries` iterates `bagOrder` with legacy `Object.keys(bag)` fallback.
+- **Bag UI:** `renderGrid` accepts `opts.onReorder`/`opts.onMenu`; slots gain `data-item-id`/`data-idx`/`role="button"`/`tabindex="0"`; pointer drag (6 px threshold, `.slot-ghost`, `.dragging`, `.drop-target`) swaps entries; right-click / touch long-press (550 ms) opens a floating `.slot-menu` with Use / Examine / Drop (two-tap confirm), closed by outside click, Escape or `closeAllModals()`.
+- **Styles:** `.slot.dragging`, `.slot.drop-target`, `.slot-ghost`, `.slot-menu`, `.slot-menu-btn`, `.bag-examine`, `.empty-grid` rules added.
+- **Smoke:** new asserts for `swapBagEntries`, `getBagOrder` legacy fallback and `dropBagItem`; test reaches the pre-existing G27 `rift_sealed` failure only (unrelated to T0105). `?v=` remains 89, SAVE_SCHEMA 4.
+- **Next ready item:** T0110 (Dev Tools tabs reorganize + F5 world-look helper retirement).
 
+## 2026-12-26 — Ticket sync (docs/QUEUE.md)
+
+- **2026-12-26 sync (Plan → Act):** `docs/QUEUE.md` rewritten for SOLO mode (2026-12-26 sync):
+  - New rows queued `▶`: T0105 (Bag duplicate-row/drag-reorder/right-click menu), T0110 (Dev Tools tabs), T0104 (overworld frame-time optimisation, acceptance criteria written into the row per ticket root cause), T0106 (high-poly snow-peak kit, `[3d-blender]`), T0108 (Elcid 3×2 town model, `[3d-blender]`), T0103 (+T0109 merged map pass), T0111 (first live BGM set, `[sound-creation]`).
+  - Backfilled shipped rows: T0074 ✅ (v0.8.56 gen-f5-status repair + bump-version.js F5 hook), T0088 ✅ (v0.8.57 south road narrowing), T0096 ✅ (v0.8.58 south bridge narrowing).
+  - De-duplicated rows: T0078 (kept ✅ version), T0079 (kept detailed version), T0099 (kept first ⏸ version).
+  - T0077 flipped ⛔ (dep T0076).
+  - Locked nightrun order updated: T0105 → T0110 → T0104 → T0106 → T0108 → T0103+T0109 → T0111 → T0090 → T0101 → T0076 → T0082 → then T0089 → T0084 → T0081 → T0077 (after T0076) → T0092 → T55-B rest → T22 → T01 → T03 → T04 → T07 → T10 → T16-Boss → T23 → T24 → T26 → T28 → T29 → T30 → T34 → T35.
+  - Dev 2 progress: zero un-merged commits on `origin/dev2-media` (last activity 2026-12-25; no dev2-status.js on origin).
+  - `tools/progress/dev1-status.js` refreshed (next: T0105, T0110).
+
+
+## 2026-12-26 — Act: T0087 Turn Strip Right (v0.8.83-alpha.001)
+
+- **T0087** ✅ — move the battle turn-order strip (`#turn-bar`) to the **top-right** inside `<main class="stage-wrap">`:
+  - `styles.css`: `#app-shell.mode-battle .turn-bar` now anchors `top: 12px; right: 12px; left: auto;` (was `top: calc(var(--b-tab) + 12px); left: 12px;`), keeping `max-width: calc(100% - 24px)`; comments realigned top-left → top-right (frame-layout comment + Ticket 15 block comment); `#turn-bar` global rule gains `position: relative;`.
+  - `styles.css`: `.banner-stack` (Achievement/Ledger toasts) stays top-left inside `.stage-wrap` — `top: 68px` → `top: 12px` (left 12px unchanged; the ≤640px media rule `top: 64px` → `top: 12px`).
+  - `index.html` unchanged (`#turn-bar` already inside `<main class="stage-wrap">` since T071); `#party-strip` (left) and `#bottom-dock`/`#combat-log` (right) untouched.
+  - `scripts/smoke-test.js`: new T087 asserts (top-right anchor `top:12px; right:12px; left:auto;` + `.banner-stack` `position:absolute; top:12px; left:12px;`), D145 message corrected (top-left → top-right), Stage-Left message text updated.
+  - Version bump `v0.8.83-alpha.001` "Turn Strip Right" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog line added; `tools/progress/dev1-status.js` refreshed (T0087 shipped; next T0090).
+  - Verify: `node scripts/smoke-test.js` PASS except the pre-existing G27 `rift_sealed` failure (T0093 rift fallout, unrelated).
+  - Pending in-game check: F5 the battle — the turn-order strip sits at the top-right corner of the battle frame, clear of the party cards (left) and toasts (top-left).
+
+
+## 2026-12-26 — Act: T0108 Shore Clip artifact fix (v0.8.82-alpha.001 "Shore Melt")
+
+- **T0108** ✅ — fix the map-wide visual artifacts (giant olive-green wedges + black diagonal streaks) introduced by the T0107 Shore Clip pass:
+  - `src/render3d/world3d.js` (`clipPeakGeometry`): the clipped world point `(nx, nz)` was written back into the geometry with world-space numbers as LOCAL vertex positions — the mesh then scales/rotates/translates it again, flinging coastal peak-base vertices 15–40 u across the map (giant grass-coloured triangles + huge shadow-map streaks). The write-back now converts the clipped world point to mesh-local space (exact inverse of position → `rotation.y` → scale): `lx = (cos·dx − sin·dz) / tr.sx`, `lz = (sin·dx + cos·dz) / tr.sz`.
+  - `src/render3d/world3d.js`: `if (!over) return baseGeo;` could never trigger (an empty array is truthy) → `if (!over.length) return baseGeo;` (fully-inland massifs share the cached geometry again); removed the dead `if (!over) over = [];` line and the duplicated `var bCx`/`var bCz` declarations in the flank block.
+  - `scripts/smoke-test.js`: T0108 pins added in the T0107 block (clipPeakGeometry present · local-space write-back `/ tr.sx` · `/ tr.sz` · `over.length` guard).
+  - Version bump `v0.8.82-alpha.001` "Shore Melt" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node scripts/smoke-test.js` runs through the T0107/T0108 block and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9759`, T0093 rift fallout — unrelated).
+  - Pending in-game check: F5 the overworld — the diagonal black streaks and green wedges must be gone; coastal massif bases hug the shoreline; islands/peaks otherwise unchanged.
+
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Raised Crowns" (v0.8.79-alpha.001)
+
+- **T0107** ✅ — raise mountain heights for the new land floor + remove remaining mountain-in-water tiles:
+  - `src/render3d/sceneWorld.js`: removed `SEA_CRAG_BLOCKS` / `isSeaCragBlock` / `t.seaCrag`; `heightOf` returns `STEP.PLAIN` for every mountain tile; `isWaterCell` is water-only; peak bases now `y: STEP.PLAIN`; heights raised (hero 6.6–7.8 u, interior ×1.35 cap 5.2 u, shore 0.8–1.5 u; flank threshold 3.60 u).
+  - `src/render3d/waterMesh.js` + `groundMesh.js`: no `seaCrag` references — only `kind === "water"` counts as water; all mountain tiles are ground.
+  - `scripts/smoke-test.js` + `scripts/validate-art.js`: pins re-cut (0 sea-crag tiles, all mountain heights `STEP.PLAIN`, all peak bases `STEP.PLAIN`, water mesh 1556, peaks tall ≥4.2 u).
+  - Version bump `v0.8.79-alpha.001` "Raised Crowns" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean; `node scripts/validate-art.js` PASS; `node scripts/smoke-test.js` stops only at the pre-existing G27 `rift_sealed` failure.
+
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Solid Ground" (v0.8.78-alpha.001)
+
+- **T0107** ✅ — land under mountains + retired E72 silhouette ridge band:
+  - `src/render3d/sceneWorld.js`: `heightOf` returns STEP.PLAIN (land) except three offshore crag blocks `(11,13)`, `(26,8)`, `(13,25)` at STEP.WATER; tiles carry `t.seaCrag`; peak bases sit on land for massifs and on water for crags.
+  - `src/render3d/waterMesh.js`: `isLand` excludes seaCrag only; `shoreField` / `waterMesh` count water + sea-crag tiles (1556 + 12).
+  - `src/render3d/groundMesh.js`: `landTiles` now carries mountain tiles (`t.kind !== "water" && !t.seaCrag`); `neighborHeight` treats seaCrag as water.
+  - `src/render3d/worldMotion.js`: `dress()` returns `ridge: 0` — no live ridge columns; pure `applyRidge` / helpers stay for the sample sheet.
+  - `scripts/smoke-test.js` + `scripts/validate-art.js`: pins re-cut (land mountain plinth STEP.PLAIN, sea crag STEP.WATER, 115 massifs, water mesh 1556+12, G31 `ridge === 0`, no `ridge` tiles).
+  - Version bump `v0.8.78-alpha.001` "Solid Ground" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on edited files; `node scripts/smoke-test.js` stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9753`, T0093 rift fallout — unrelated to T0107).
+
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Colossal Crowns" pass 3 (v0.8.77-alpha.001 "Colossal Crowns")
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Colossal Crowns" pass 3 (v0.8.77-alpha.001 "Colossal Crowns")
+
+- **T0107** ✅ — aligned 2×2 mountain blocks merge into ONE peak prop each (115 merged massifs instead of 460 per-tile spires):
+  - `src/render3d/sceneWorld.js`: `peakEmitted` map declared at the overworld `tiles.forEach` scope; the mountain branch keys blocks by `bx = floor(tx/2), by = floor(ty/2)` and emits ONE block-centred peak prop per 2×2 block (`span: 4`, `x = worldX(bx*2+0.5)`, `z = worldZ(by*2+0.5)`, `y = STEP.WATER`). Heights: hero blocks 5.2–6.2 u snow-capped (`flanks 2`, `pSize 1.70–1.95`), shore blocks 0.55–1.15 u crags (`flanks 0`), other blocks `0.95 + 1.15·bd + 0.95·region ± 0.575` (+0.8 density spike when `hash(bx,by,88) > 0.84`) + hero gaussian `0.50·exp(−dHeroB²/1.8)`, clamped 0.95–3.95 u (`flanks 1` at ≥2.95 u). Colour / variant / rotY hashed per block. `world3d.js` needed no change (it already sizes peaks off `p.size`/`p.height`/`p.flanks`; `span` is descriptive).
+  - `scripts/smoke-test.js`: T102b pin re-cut from "one peak per mountain tile" to the merged block count (`peaks6.length === 115`).
+  - Version bump `v0.8.77-alpha.001` "Colossal Crowns" (`src/version.js`, `index.html ?v=` + `#version-tag`, via `bump-version.js`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on `sceneWorld.js`; `node scripts/smoke-test.js` runs through all mountain/peak asserts (115 massifs, `STEP.WATER` bases, varied heights, flanks, no model) and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`, T0093 rift fallout — unrelated to T0107).
+
+
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Jagged Crowns" pass 2 (v0.8.76-alpha.001 "Jagged Crowns")
+
+- **T0107** ✅ — raised rocky ranges + sharp wedge-faceted peaks:
+  - `src/render3d/sceneWorld.js`: non-hero height base raised to `0.85 + 1.55·dens·(0.70+0.35·region) ± 0.30` plus hero gaussian `1.35·exp(−dHero²/5.12)`, capped 2.95 u; real-map tally median **1.63 u**, p75 **2.03**, p90 **2.37**, 238 mid / 219 low / 3 tall (heroes unchanged). Shore crags 0.45–0.95 u; interior `pSize = 0.86 + hash·0.26`; dense cores (`dens ≥ 0.65`, hash > 0.6) get 1 low spur flank alongside the hero ring.
+  - `src/render3d/world3d.js`: `peakGeometry` now uses sharp ridge bumps — `Math.pow(1−d, 1.3)` falloff, per-bump axis + aspect wedges (~0.62–0.82), tier 0 = 2 bumps, tier 1 = 3 bumps, tier 2 = 3 wider summits; grid `N = 6` for tier 0/1 and `8` for tier 2; jitter 0.045 (tier 0/1) + ridged crease term `0.06·|sin(...)|`; `xyJit` 0.045; tier-0 grass line 0.48.
+  - Version bump `v0.8.76-alpha.001` "Jagged Crowns" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on both files; `node scripts/smoke-test.js` stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`).
+
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Three Crowns" cut (v0.8.75-alpha.001 "Alpine Foothills")
+
+- **T0107** ✅ — flat rolling hills + one snow-capped hero peak per mountain cluster:
+  - `src/render3d/sceneWorld.js`: new `HERO_PEAKS` table at module scope — the three cluster hearts `(4,11)` west, `(50,12)` north-east, `(41,52)` south. Hero tiles: `pH 3.4–4.0`, `pSize 1.30–1.45` (~4.0–4.5 tiles across), `flanks 2`. Every other mountain tile is a low rolling hill: `base = 0.42 + 0.8·dens·(0.8+0.3·region) ± 0.24`, plus a gaussian shoulder `1.5·exp(−dHero²/5.12)` capped at 2.9 u (so no other tile reaches snow); flank 1 only within 1.5 tiles of a hero, else 0; shore tiles stay tiny crags 0.35–0.8 u.
+  - `src/render3d/world3d.js`: `peakTier(h)` thresholds tightened (≥3.0 → 2 snow, ≥1.6 → 1 rocky, else 0). `peakGeometry` now shapes per tier: tier 0 = one broad soft dome (jitter 0.012), tier 1 = two broad bumps, tier 2 = 2–3 wider summits (jitter 0.030). Colour ramp lines are tier-dependent (foothills stay green up to ~55 % local height, shoulders rock out at ~42 %, heroes 34 %); snow/snowShade only on tier 2. `peakGeometry(variant, rockHex)` signature + `setAttribute("color"` pins preserved.
+  - Version bump `v0.8.75-alpha.001` "Alpine Foothills" (`src/version.js`, `index.html ?v=` + `#version-tag`, via `bump-version.js`); README changelog updated; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on both files; `node scripts/smoke-test.js` stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`).
+
+## 2026-12-26 — Act: T0107 Alpine Foothills (v0.8.74-alpha.001 "Alpine Foothills")
+
+- **T0107** ✅ — density-tiered mountain massifs + green→rock→snow colour tiers:
+  - `src/render3d/sceneWorld.js`: peak heights now derive from a 5×5 mountain-density count (`mDens`) + a low-frequency regional wave; `dens = clamp((mDens-8)/15)`, `elev = dens * (0.35 + 0.65*region)`, `pH = 0.5 + 4.2*elev ± hash jitter` (shore tiles stay tiny crags, 0.35–0.8 u). Measured on the overworld: 460 peaks spanning 0.36–4.79 u (183 low <1.5, 186 mid 1.5–3.0, 91 tall ≥3.0), all at `STEP.WATER`, one peak per mountain tile, 223 with 2 flanks.
+  - `src/render3d/world3d.js`: `peakGeometry(variant, rockHex)` keeps its pinned signature (a tier is taken via `arguments[2]`; cache key gains `|tN`); new `peakTier(h)` (≥3.0 u → tier 2 snow, ≥1.5 u → tier 1 rocky, else tier 0); per-vertex ramp now grassy (`moss` → `meadowLight`) below 0.34 → rock (0.34–0.58) → rockLight (0.58–0.74), and only tier 2 reaches snowShade (>0.74) → snow (>0.86); main mesh uses `peakTier(p.height)`, flanks `peakTier(fh)` so low shoulders never read as snow.
+  - Version bump `v0.8.74-alpha.001` "Alpine Foothills" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on both files; `node scripts/smoke-test.js` runs through the mountain checks and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`).
+
+## 2026-12-26 — Act: T0107 Wide Range → Broad Massifs (v0.8.73-alpha.001)
+
+- **T0107** ✅ — mountain massifs rebuilt as broad multi-summit heightfield meshes:
+  - `src/render3d/world3d.js`: `peakGeometry(variant, rockHex)` now builds an 8×8 non-indexed heightfield (~128 flat-shaded tris) with 2–3 rounded summits (raised-cosine bumps summed + clamped) and an edge skirt; same per-vertex rock→rockLight→snowShade→snow colour layer; main mesh footprint radius `1.55 × p.size` (~3–4 tiles across) and height `p.height` (~1.8–3.0 u, was ~12 u); flanks `2.5 × fs` low shoulders; second spire mesh removed (the multi-summit geometry covers it).
+  - Version bump `v0.8.73-alpha.001` "Broad Massifs"; README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check src/render3d/world3d.js` clean; `node scripts/smoke-test.js` runs through the mountain checks and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`).
+
+## 2026-12-26 — Act: T0103 Snowline (v0.8.71-alpha.001 "Snowline")
+
+- **T0103** ✅ — "Snowline" (snow-capped jagged spires on top of Spires Return):
+  - `src/render3d/palette.js`: high-mountain tones — `rockLight #7a8394`, `snow #d6e0ea`, `snowShade #8fa3b8`.
+  - `src/render3d/world3d.js`: `peakGeometry(variant, rockHex)` rebuilt — jittered 8×3 faceted horn built non-indexed (flat facets) with a per-vertex `color` layer: rock → rockLight → snowShade → snow up the horn with angular snow streaks; the `kind === "peak"` no-model branch now uses a white vertex-coloured toon material `surf("#ffffff", true)` and passes `colMain` as the rock tone to the main spire, the hashed flank shoulders (`peakGeometry(2 + fi, colMain)`) and the ~40 % second interior spire (`peakGeometry(3, colMain)`).
+  - `scripts/smoke-test.js`: Snowline asserts (~7534) — palette gains `snow` / `snowShade` / `rockLight`; `world3d.js` source carries `peakGeometry(variant, rockHex)` + `setAttribute("color"`.
+  - Version bump `v0.8.71-alpha.001` "Snowline" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog line added by hand; `tools/progress/dev1-status.js` + `progress.txt/.html` regenerated.
+  - Verify: `node scripts/smoke-test.js` runs through the Snowline asserts (pass) and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`, T0093 rift fallout — unrelated); `node scripts/validate-art.js` PASS (36 sprites).
+
+## 2026-12-25 — Act: T0103 Spires Return (v0.8.70-alpha.001 "Spires Return")
+
+- **T0103** ✅ — "Spires Return" (supersedes the flat-shelf "Rock from the Sea" look):
+  - `src/render3d/sceneWorld.js`: peak props drop the `model: peak_a|b|c` line (blocky cubes gone); mountain tile height is now `STEP.WATER` (−0.35) instead of `STEP.WATER − 0.10`.
+  - `src/render3d/world3d.js`: removed `mountPeakDressing` (function + call) and the dead peak-mesh scaling block; the no-model peak branch keeps the faceted spire + flank shoulders, drops the rock skirt and tip cap, and adds a second smaller spire on ~40 % of interior massifs (hash 95–99, `peakGeometry(3)`).
+  - `src/render3d/waterMesh.js`: `isWater()` and `shoreField()` now include `mountain` tiles, `isLand()` excludes them; `waterMesh()` emits one quad per water OR mountain tile at sea level → rippling water + foam along the real grass/woods bank.
+  - `scripts/smoke-test.js`: mountain plinth pin re-cut to `STEP.WATER`; E69 shore-field / water-mesh pins now `1556 + mountain tiles`; source asserts added (no peak `model`, no `mountPeakDressing`, waterMesh includes `mountain`).
+  - `scripts/validate-art.js`: mountain plinth pin re-cut to `STEP.WATER`.
+  - Version bump `v0.8.70-alpha.001` "Spires Return"; `tools/progress/dev1-status.js` + `progress.txt/.html` regenerated.
+  - Verify: `node scripts/smoke-test.js` PASS except pre-existing G27; `node scripts/validate-art.js` PASS.
+
+
+## 2026-12-25 — Act: SOLO Nightrun start (whole queue, code + Dev 2 3D) + T0098 (v0.8.65-alpha.001 "Instance Props")
+
+- **T0097** ✅ — Overworld environmental props in `src/render3d/sceneWorld.js` (inside the `areaType === "overworld"` block, after the bridge branch):
+  - Forest Edge Breakup: meadow/tallgrass tiles 4-adjacent to `w` woods get hashed `edge_tree` (`tree_oak` meshScale 0.55–0.85) — the dense woods box tapers into the plain.
+  - Open Plain accents: low sunken bushes (`tree_oak` 0.32–0.45, y −0.12) + small mossy stones (`rock_boulder` 0.28–0.48) on meadow/tallgrass, sparse hashed thresholds.
+  - Roadside: `mile_marker` (`pillar_stone` meshScale 0.35–0.50) on meadow 4-adjacent to a road/bridge tile.
+  - Highland: occasional `pillar_ruin` (`pillar_stone` 0.55–0.85) on non-boulder highland tiles.
+  - Clearance: the new scatter only runs on `meadow`/`tallgrass`/`highland` tiles (never `d` roads, `=` bridges, `~` water, portal glyph tiles — those kinds are excluded by the branch conditions) and uses hashed seeds 5–28 independent of the canopy/boulder seeds.
+  - Version bump `v0.8.66-alpha.001` "WildAccents" (`src/version.js`, `index.html ?v=` + `#version-tag`).
+  - Verify: `node scripts/smoke-test.js` PASS (v0.8.66-alpha.001).
+  - F5: verify in-game via F5 (overworld) — shot key `t97_overworld_props` per ticket (apparatus retired).
+
+## 2026-12-25 — Act: SOLO Nightrun start (whole queue, code + Dev 2 3D) + T0098 (v0.8.65-alpha.001 "Instance Props")
+
+- **Scope change:** flipped `docs/QUEUE.md` scope header PARALLEL → SOLO (Dev 1 owns all `[code]`/`[lore]` + `[3d-blender]` rows; everything ships on `main`; `dev2-media` has zero un-merged commits). Media queue fully drained — T066 Soundbox BGM and T0099 icon-art stay parked.
+- **T0098** ✅ — Instance environmental props in `src/render3d/sceneWorld.js` (`areaType !== "overworld"` block):
+  - Whispering Woods (`theme === "woods"`): low woodland bushes (hashed `tree_oak` meshes, meshScale ~0.30–0.42, sunk −0.15), small mossy stones (`rock_boulder`, ~0.25–0.45), and dense perimeter trees (tree_oak ~0.70–0.95) on `#` border tiles that touch the map edge.
+  - Sinistral Peak / dungeon (`theme === "dungeon"`): crumbled rubble (`rock_boulder` ~0.25–0.45) and weathered ruin/broken pillars (`pillar_stone`, varied meshScale/rotY) near edge/corner tiles.
+  - Clearance rule: no props on `,` `=` `~` `E` nodes (O/C/X/F), `P` pillars, spawn/chest/npc/monster tiles; a shared `onPerimeter(tx,ty)` helper serves the woods and dungeon branches.
+  - Version bump `v0.8.65-alpha.001` "Instance Props" (`src/version.js` codename corrected to "Instance Props").
+  - Verify: `node scripts/smoke-test.js` PASS (v0.8.65-alpha.001); existing instance asserts (E51 instance name/portal label checks) untouched.
+  - F5: verify in-game via F5 (instance views) — shot key `t98_instance_props` per ticket (apparatus retired).
+- Dev 1 status (`tools/progress/dev1-status.js`) moved T0098 to `shipped`, working → T0097.
+
+## 2026-12-25 — Act: T0103 Rock from the Sea (v0.8.69-alpha.001, commit a996b69)
+
+- **T0103** ✅ — Mountain shore blend / elevation trim:
+  - `src/render3d/sceneWorld.js`: `heightOf` now returns `STEP.WATER - 0.10` (flat shelf sunk under the water apron — no ground box, no plinth, no terraces); added `seaStepOf(map, areaType, theme, tx, ty)` (1 = touches water, 2 = one ring inland, 3+ = deeper inland); peak props sit at `STEP.WATER` with sea-step-scaled heights — shore crags 0.8–1.3 (no flanks), mid shoulder 1.2–1.8 (0–1 flank), full massif 1.8–3.0 thick interior + 2 flanks / 1.0–1.6 thin + 0–1 flank — tip cap dropped; removed T070 boulder scatter on mountain tiles.
+  - `src/render3d/groundMesh.js`: mountains excluded from terrain-box emission (their tile stays in `cells` so neighbours still cliff down to water).
+  - `scripts/smoke-test.js` + `scripts/validate-art.js`: mountain plinth pinned to flat `STEP.WATER - 0.10`; added peak sea-level base + height-variance asserts.
+  - Version bump `v0.8.69-alpha.001` "Rock from the Sea" (`src/version.js`, `index.html ?v=` + `#version-tag`); `tools/progress/dev1-status.js` moved T0103 to working/shipped; `tools/progress/progress.txt/.html` regenerated.
+  - Verify: `node scripts/smoke-test.js` PASS except pre-existing G27 (rift_sealed); `node scripts/validate-art.js` PASS.
+  - Commit a996b69 pushed to origin/main.
+- **Pending follow-up (next ready item):** finish the T0102 clean-up in `src/render3d/world3d.js` — stop mounting `mountPeakDressing` on modelled peaks (keep the code-built spire/skirt/flanks only as the mesh-load fallback), clamp the peak blob radius to ≤0.7 u; optional: extend `waterMesh.js` `isWater()` to include mountain tiles so rippling water + foam runs between the spires instead of the dark apron.
+- Dev Queue 1 next: `T0082` / `T0090` / `T0077` per `tools/progress/dev1-status.js`.
+
+## 2026-12-25 — Act: T0078 Quiet Bags (solo nightrun opening wave)
+
+- **T0078** ✅ — Bag & Shop slot grid polish (first wave of bags):
+  - `styles.css`: `.slot` gets the framed dark-fantasy box (`background: var(--surface-2, #1b1815)`, `border: 1px solid var(--border, #4a3f2d)`, `border-radius: 6px`, `cursor: pointer`) + `.slot:hover` / `.slot.selected` gold `#d6b25e` border.
+  - `src/ui/bagUI.js`: `renderGrid()` drops the last inline height override (CSS grid drives geometry), `.slot-qty` stack badge appends to `slotEl` (not `iconArea`), icon-less slots show a readable 2–3 char abbreviation (`slotAbbrev`) instead of the `String.fromCharCode(0x25a1…)` boxes, and every slot sets `data-tip` with name + ` — ` + description (tipUI.js delegation covers dynamic slots).
+  - Version bump `v0.8.61-alpha.001` "Quiet Bags" (`src/version.js`, `index.html ?v=` + `#version-tag`).
+  - Note: ticket AC asked to update `docs/f5-latest.js` with `t78_bag`, but the F5 checklist apparatus (`docs/f5-latest.js`, `f5shots/`) was retired (eb095ec) — verified in-game via F5 (Bag `B` / shop) instead.
+  - Verify: `node scripts/smoke-test.js` PASS (v0.8.61-alpha.001).
+  - Commit `d92936c` pushed to `origin/main` (10 files, +156/−122).
+
+
+## 2026-12-25 — Act: T102 Stone Spires (mountain peak rebuild)
+
+- **T102/T102b** ✅ — Mountain blocks replaced by neighbour-aware faceted peak massifs:
+  - `src/render3d/sceneWorld.js`: plinth lowered to `0.55–0.85 u` with deterministic per-tile `hash(tx,ty,41)`; `heightOf` now receives `tx, ty` at the `build()` call site; peak props neighbour-aware — thick tiles (≥2 mountain neighbours) spawn a tall main spire (1.25–2.25 u) + 2 flank shoulders, thinner tiles spawn shorter spires (0.45–0.90 u) + 0–1 flanks; rock skirt covers tile seams; pale cap on tallest peaks; hashed tip colour slot.
+  - `src/render3d/world3d.js`: cached `peakGeometry()` / `peakHash()` + facade builders so every mountain tile spawns its peak cluster without duplicating meshes.
+  - `scripts/smoke-test.js` + `scripts/validate-art.js`: T70 re-pinned to T102 — heights 0.55–0.85, vary across tiles, every mountain tile spawns a `peak` prop with `flanks ≥ 2` somewhere.
+  - Bump `v0.8.60-alpha.001` \"Stone Spires\" (`src/version.js`, `index.html ?v=` + `#version-tag`).
+  - F5: new unique shot key `t102b_massif` captured → `docs/f5shots/t102b_massif.png`; build row prepended to `docs/f5-latest.js`; `docs/f5-status.js` regenerated (`rows:78 open:33`); `node scripts/f5-shots.js --audit` PASS (86 builds).
+  - Verify: `node scripts/smoke-test.js` PASS (v0.8.60-alpha.001).
+  - Commit `cb6c192` pushed to `origin/main` (11 files, +251/−128; new `docs/f5shots/t102b_massif.png`).
 
 ## 2026-12-25 — Act: T68 Master BGM loop-wrap & mastering CLI
 
@@ -251,3 +430,50 @@
 - Smoke-test PASS (v0.8.58-alpha.001 “South Bridge Narrowing”): road tiles 200→164, road caps 18→12, worn shoulders 147→154, walkable tiles 2024→2016, bridge spans 40→32, shore tiles 1548→1556; every other G26/G31 assert re-pinned; f5-shots audit PASS (84 builds).
 - Version bumped to v0.8.58-alpha.001 “South Bridge Narrowing”; `index.html` ?v= spots + `#version-tag` refreshed; `docs/f5-status.js` regenerated; `docs/f5-latest.js` T096 build block prepended; README changelog line added; `docs/QUEUE.md` T55-B row updated.
 - `SAVE_SCHEMA` stays 4.
+
+
+## 2026-12-25 — Act: Progress pipeline consolidation follow-up
+
+- **Follow-up to the progress-pipeline consolidation (`eb095ec`)** — finished the unshipped work:
+  - `scripts/gen-progress.js` added (untracked) and committed; it writes `tools/progress/progress.txt` + `tools/progress/progress.html`; `bump-version.js` already calls it after every bump (comment paths corrected from `docs/progress.*` to `tools/progress/progress.*`).
+  - `tools/progress/dev1-status.js` refreshed: `working` → T55-B (next ready Dev 1 row), `next` → T55-B, T22, T34, T35, T01, T03, T04; `shipped` now includes T102/T102b (Stone Spires).
+  - `tools/progress/dev2-status.js`: `mergeRecommended: false` + empty `mergeNote` (dev2-media is 0 ahead of `main`; merge already done), `updated: '2026-12-25'`.
+  - `.clinerules/01-core.md`: Dev 2 progress readout → `tools/progress/dev2-status.js`; shared-files list → `docs/QUEUE.md`, `tools/progress/*`, `SESSION_STATE.md`; HTML-only hand-off → `Progress.bat` / `tools/progress/progress.html`; the `## F5 Checklist Rule` block replaced with `## Progress Report Rule`; headless-browser exception removed (f5-shots.js retired).
+  - `.clinerules/02-3d-art-audio.md`: Dev 2 Progress Contract → `tools/progress/dev2-status.js`; read path updated.
+  - `.clinerules/03-afk-release.md`: per-item step 5 → regenerate the progress report via `node scripts/gen-progress.js` (also inside `bump-version.js`); end-of-run hand-off wording ("pending in-game checks").
+  - `.clineignore`: dropped retired `docs/f5-archive.js`, `docs/f5shots/`, `docs/timelapse/` entries.
+  - `docs/AI_CHEATSHEET.md`: `f5-shots.js` commands replaced with the progress report recipe; the "F5 Progress panel" section replaced with "Progress Report".
+  - Scratch cleanup: `tools/tmp_stage_all.js` and `tools/tmp-fix-status.js` removed; `.cursorignore`, `.geminiignore`, `cline workspace/…code-workspace`, `docs/timelapse/*.png` deletions staged (G19 asserts `docs/timelapse` is gone).
+- **Verify:** `node scripts/gen-progress.js` → wrote `tools/progress/progress.txt` + `tools/progress/progress.html` (current build v0.8.60-alpha.001 "Stone Spires"; Dev 1 working T55-B; no dev2 merge recommendation since dev2-media is 0 ahead); `node scripts/smoke-test.js` PASS incl. G19 (gen-progress runs, progress.txt carries the tag, retired files gone, `SAVE_SCHEMA` 4).
+- **Docs/tooling only — no version bump, no `SAVE_SCHEMA` change.**
+- **Next:** T55-B remaining scope → T22 → T34 → T35 → T01 → T03 → T04 → … (ready rows per `docs/QUEUE.md`).
+
+## 2026-12-25 — Act: T0102 Peak Spires (peak kit mount fallback fix)
+
+- **Ticket created first**: `G:\My Drive\Tickets\T0102-peak-kit-massif-mount-fix-overworld.md` (next free id above T0101) records the approved plan — every overworld `^` peak prop carries `model: peak_a|b|c` (T0091), so `world3d.js` took the generic mesh path and skipped the T102b faceted branch; the fix mounts the massif dressing around the mesh and scales it to the tile's own height.
+- **Shipped `v0.8.68-alpha.001` "Peak Spires"**: `src/render3d/world3d.js` gains `mountPeakDressing(p)` (hashed flank shoulders variant 2+ / rock skirt variant 1 / tip cap variant 4, sized off `p.size`/`p.height`, tinted `propTint.rock`/`propTint.peak`/`propTint.peak_light` = highland/highland/stone per the acceptance mapping), called for every `peak` prop whose `model && MR` takes the model branch; the model mount block scales `peak` meshes to `p.height` against the GLB native bounds (`T.Box3().setFromObject(root)`, origin at feet, `s = p.height / natH`, falls back to `meshScale || 1` otherwise). Peak models keep default `propTint` → slots `rock`→highland `peak`→highland `peak_light`→stone (exact acceptance mapping, no new tint variant needed). Non-model peaks keep the untouched T102b faceted branch.
+- **Verify**: `node scripts/smoke-test.js` — all world3d/T102b/G31 asserts PASS up to the **pre-existing G27 gate/rift_sealed failure** (`scripts/smoke-test.js:9726`, the T0093 rift-portal move fallout already documented in the T0094 queue row + README v0.8.67 line) — unrelated block, unchanged by this ticket; noted, not fixed here. Progress report regenerated (`v0.8.68-alpha.001 - Peak`, Dev 1 working T0102 → next T0082/T0090/T0077). Queue row T0102 marked ✅; README changelog line added by hand per bump-version note; `SAVE_SCHEMA` stays 4; no new script tag (bump re-stamped `?v=` 89 spots).
+- **Pending in-game check**: F5 the overworld mountains — peaks should read as tall Peak Kit spires with flank shoulders/skirt/tip at the T102b massif silhouette, tinted highland/stone; shot key `t102_mountains` reserved (PNG capture retired).
+
+## 2026-12-26 — Act: T0104 Overworld frame-time optimisation
+
+- **T0104** ✅ — frame-time optimisation across the 3D render path:
+  - `src/render3d/materials.js` (`createRenderer`): `preserveDrawingBuffer: !!o.preserveDrawingBuffer` removed from the `WebGLRenderer` options (the overworld blits `glCanvas` → stage canvas inside the same rAF task via `_blit3D`, and battle's `_blit3D` likewise draws synchronously — no buffer preservation needed; saves a per-frame copy stall).
+  - `src/render3d/world3dRenderer.js` (`_init3D`): renderer created without `preserveDrawingBuffer`; `renderer.shadowMap.autoUpdate = false` — the static shadow map no longer re-renders every frame; `SHADOW_MAP` 2048 → 1024 (quarter memory/bandwidth; `world3d.js` `shadowMapSize` default likewise 1024).
+  - `src/render3d/world3dRenderer.js` (`render()`): shadow map refreshed only when actors move (`_lastShadowMoved` gate, `renderer.shadowMap.needsUpdate = true`).
+  - `src/render3d/battle3d.js`: renderer created without `preserveDrawingBuffer`.
+  - `src/render3d/materials.js` (`createOutlinePass`): the tilt path's dead **ink→rt2** pass trimmed — `tiltMat` samples `rt.texture` (the raw scene render), never rt2, so the rt2 clear + ink quad blit was discarded work every frame; now the tilt quad alone blits to the canvas. (Discovery note: the ink→rt2 output was never consumed — likely intended to be rt2.texture in tiltMat; kept output-identical, recorded for a later visual decision.)
+  - `src/main.js` (`_startLoop`): the rAF loop is capped at 60 FPS (`_minLoopMs = 1000/60`; duplicate sub-cap frames return early, re-scheduling the next rAF).
+- **Verify:** `node scripts/smoke-test.js` — runs to the **pre-existing G27 `rift_sealed` failure only** (`scripts/smoke-test.js:9782`, T0093 rift fallout — unrelated, unchanged by this ticket); all other blocks pass.
+- **Scope note:** the instance/static prop *geometry* merge (blob-shadow / placeholder consolidation) was surveyed (world3d.js:565-611, 850-999 prop loop; three `blobs.add(Mat.makeBlobShadow(...))` sites + `_addBlob` in world3dRenderer.js) but not taken this session — blob merge via InstancedMesh is the safe next slice; the frame-time win this pass comes from the shadow-freeze, shadow-map shrink, dead-pass trim, buffer-copy drop and rAF cap.
+- **Docs:** `docs/QUEUE.md` T0104 row → ✅ with SHIPPED note; `tools/progress/dev1-status.js` next → T0110; progress regenerated.
+- **Next ▶ in Dev Queue 1:** per locked nightrun order after T0104: T0106 `[3d-blender]` snow-peak kit → T0108 `[3d-blender]` Elcid town → **T0103+T0109 `[code]` map pass** (first Dev 1 code row), T0111 `[sound-creation]` BGM set.
+
+## 2026-12-26 — Act: T0110 ship (Dev Tools tabs) + status sync
+
+- **T0110 ✅ (`ed1677f`)** — Dev Tools tabs reorganize: the working-tree tab UI (built in the pre-T0104 session but never committed — the ✅ QUEUE row had shipped ahead of the code) committed to `main`: `.dev-tabs` bar (Bag/Shop/Warp/NPC/Stats/Performance), `data-dev-panel` on every `.dev-section`, `_renderDevModal` toggling `.is-active` via `data-dev-panel === _devTab`, `styles.css` `.dev-tabs`/`.dev-tab`/`.dev-section[data-dev-panel]` rules; default tab `stats`.
+- **Status sync (`15ab5fc`):** `docs/QUEUE.md` T0110 row keeps ✅ + gains the deferred follow-up note; `tools/progress/dev1-status.js` next → **T0106** (fixing the previous `next: T0110`), working → T0110, `shipped` gains the T0110 entry (hash `ed1677f`); progress report regenerated.
+- **Wrap-up (`deb80cd`):** fixed a pre-existing missing comma in `dev1-status.js`'s `shipped` array — the file failed `node --check` / browser parse before this fix; progress report regenerated again.
+- **Verify:** `node scripts/smoke-test.js` — pre-existing G27 `rift_sealed` failure only (`scripts/smoke-test.js:9782`, T0093 rift fallout, documented + unchanged); `node --check tools/progress/dev1-status.js` clean; working tree clean.
+- **Deferred follow-up (user-approved Option A):** ticket's 5-tab map (Game/Battles/Party/Settings/Save), F5 world-look helper retirement (DEV_CAMS / worldHtml / _syncDevStamp / #dev-stamp), T0110 smoke block replacement, and a T0110 version bump — all parked for a follow-up ticket if wanted.
+- **Next ▶ in Dev Queue 1:** per locked nightrun order: **T0106 `[3d-blender]` high-poly snow-peak kit** → T0108 `[3d-blender]` Elcid 3×2 town model → T0103+T0109 `[code]` map pass → T0111 `[sound-creation]` BGM set.

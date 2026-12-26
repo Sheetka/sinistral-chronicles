@@ -11,7 +11,8 @@
       category: "consumable",
       color: "#4ade80",
       healHp: 55,
-      description: "Restores 55 HP to all active party members outside battle."
+      description: "Restores 55 HP to all active party members outside battle.",
+      icon: "assets/icons/healing_herb.svg"
     },
     mana_tonic: {
       id: "mana_tonic",
@@ -20,7 +21,8 @@
       category: "consumable",
       color: "#38bdf8",
       healMp: 20,
-      description: "Restores 20 MP to all active party members outside battle."
+      description: "Restores 20 MP to all active party members outside battle.",
+      icon: "assets/icons/mana_tonic.svg"
     },
     camp_ration: {
       id: "camp_ration",
@@ -30,7 +32,8 @@
       color: "#fbbf24",
       healHp: 35,
       healMp: 10,
-      description: "Hearty provisions for crossing wild overworld routes."
+      description: "Hearty provisions for crossing wild overworld routes.",
+      icon: "assets/icons/camp_ration.svg"
     },
 
     // --- E52 (F-04 · M-01 · D182–D183) — Sheol Field-Kit: battle-only consumables ---
@@ -45,7 +48,8 @@
       color: "#a7f3d0",
       fieldKit: true,
       cures: "poison",
-      description: "Field-Kit: cures Poison on one ally in battle."
+      description: "Field-Kit: cures Poison on one ally in battle.",
+      icon: "assets/icons/viper_gall_antidote.svg"
     },
     smelling_salts: {
       id: "smelling_salts",
@@ -55,7 +59,8 @@
       color: "#fde68a",
       fieldKit: true,
       cures: "stun",
-      description: "Field-Kit: clears Stun on one ally in battle."
+      description: "Field-Kit: clears Stun on one ally in battle.",
+      icon: "assets/icons/smelling_salts.svg"
     },
     brass_lamp_oil: {
       id: "brass_lamp_oil",
@@ -65,7 +70,8 @@
       color: "#f59e0b",
       fieldKit: true,
       revivePct: 0.25,
-      description: "Field-Kit: Tether Pull — revives one fallen hero at 25 % HP in battle."
+      description: "Field-Kit: Tether Pull — revives one fallen hero at 25 % HP in battle.",
+      icon: "assets/icons/brass_lamp_oil.svg"
     },
     silver_tipped_cartridge: {
       id: "silver_tipped_cartridge",
@@ -78,7 +84,8 @@
       element: "physical",
       damage: 60,
       ignoresPhased: true,
-      description: "Field-Kit: fixed 60 damage to one foe — Phased cannot slip it."
+      description: "Field-Kit: fixed 60 damage to one foe — Phased cannot slip it.",
+      icon: "assets/icons/silver_tipped_cartridge.svg"
     },
     crystal_powder_charge: {
       id: "crystal_powder_charge",
@@ -90,7 +97,8 @@
       targetType: "enemy_all",
       element: "fire",
       damageAll: 45,
-      description: "Field-Kit: fixed 45 damage to every foe."
+      description: "Field-Kit: fixed 45 damage to every foe.",
+      icon: "assets/icons/crystal_powder_charge.svg"
     },
 
     // --- E8 Life Skills resources (category "resource"; not consumed yet) ---
@@ -222,7 +230,8 @@
       color: "#60a5fa",
       healHp: 30,
       healMp: 10,
-      description: "Restores 30 HP and 10 MP to all active party members outside battle."
+      description: "Restores 30 HP and 10 MP to all active party members outside battle.",
+      icon: "assets/icons/smoked_trout.svg"
     },
     salted_ration: {
       id: "salted_ration",
@@ -232,7 +241,8 @@
       color: "#fbbf24",
       healHp: 60,
       healMp: 20,
-      description: "Restores 60 HP and 20 MP to all active party members outside battle."
+      description: "Restores 60 HP and 20 MP to all active party members outside battle.",
+      icon: "assets/icons/salted_ration.svg"
     },
     bitter_draught: {
       id: "bitter_draught",
@@ -241,7 +251,8 @@
       category: "consumable",
       color: "#fde68a",
       healMp: 45,
-      description: "Restores 45 MP to all active party members outside battle."
+      description: "Restores 45 MP to all active party members outside battle.",
+      icon: "assets/icons/bitter_draught.svg"
     },
     ether_tincture: {
       id: "ether_tincture",
@@ -250,7 +261,8 @@
       category: "consumable",
       color: "#38bdf8",
       healMp: 60,
-      description: "Restores 60 MP to all active party members outside battle."
+      description: "Restores 60 MP to all active party members outside battle.",
+      icon: "assets/icons/ether_tincture.svg"
     }
   };
 })((window.RPG = window.RPG || {}));

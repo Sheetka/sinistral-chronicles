@@ -44,6 +44,11 @@
     mossDark: "#253022",
     stone: "#5b6472",
     stoneDark: "#333b47",
+    // T0103 (Snowline) — the high-mountain tones from the reference peak:
+    // pale sunlit rock, snow caps, and the blue-grey shaded snow
+    rockLight: "#7a8394",
+    snow: "#d6e0ea",
+    snowShade: "#8fa3b8",
     // D215 (2026-12-18) — the monster placeholder tones: pale bone, a sickly
     // blight green and the cold spectre blue-violet (code-built stand-ins only)
     bone: "#cdc3ab",

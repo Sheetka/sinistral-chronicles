@@ -59,6 +59,10 @@
     DUNGEON_WALL: 0.90
   });
 
+  // T0107 (Three Crowns): the hearts of the three overworld mountain clusters
+  // (west band · north-east band · south strip) — the only snow-capped hero peaks.
+  var HERO_PEAKS = Object.freeze([[4, 11], [50, 12], [41, 52]]);
+
   // D210 — the open sea (the "Open Sea" pass, 2026-12-18): the island floats in an
   // endless ocean and an instance sits in its own dark fog — never a slab on a void.
   // seaBands(desc) returns the concentric apron planes drawn under the grid: flat
@@ -98,7 +102,7 @@
   var COLOR_KEY = {
     water: "water", meadow: "meadow", turf: "woodsTurf", road: "road",
     tallgrass: "tallGrass", woods: "woodsFloor", highland: "highland",
-    mountain: "mountain", bridge: "bridge", canopy: "woodsFloor",
+    mountain: "meadow", bridge: "bridge", canopy: "woodsFloor",
     lane: "lane", timberBridge: "timberBridge", dungeonFloor: "dungeonFloor",
     dungeonWall: "dungeonWall", wall: "stoneDark"
   };
@@ -116,7 +120,7 @@
     woods: "tex_forest_leaflet",
     canopy: "tex_forest_leaflet",
     highland: "tex_quay_wetstone",
-    mountain: "tex_quay_wetstone",
+    mountain: "tex_grass_moss",
     road: "tex_plaza_slab",
     lane: "tex_plaza_slab",
     bridge: "tex_plaza_slab",
@@ -125,6 +129,8 @@
     wall: "tex_quay_wetstone",
     dungeonWall: "tex_quay_wetstone"
   };
+  // T0107 (Solid Ground, v0.8.78): every mountain tile is solid land now — the
+  // ground mesh carries all of them at STEP.PLAIN (no offshore crag tips).
   // the shoreline / canal-edge bevel texture (T55-A) — a thin wet-stone ring on
   // the terrace that touches water, so land never cuts to water as a hard edge
   var SHORE_SURFACE = "tex_quay_wetstone";
@@ -172,12 +178,34 @@
     if (k === "water") return STEP.WATER;
     if (k === "highland") return STEP.HIGHLAND;
     if (k === "canopy") return STEP.RIDGE;
-    if (k === "mountain") {
-      return 0.80 + hash(tx, ty, 41) * 0.38;
-    }
+    if (k === "mountain") return STEP.PLAIN;
     if (k === "wall") return STEP.WALL;
     if (k === "dungeonWall") return STEP.DUNGEON_WALL;
     return STEP.PLAIN;
+  }
+
+  // T0103 — how many land rings separate a tile from the sea: 1 = touches water,
+  // 2 = one ring inland, 3 = deeper inland. Small bounded BFS, pure + deterministic.
+  function seaStepOf(map, areaType, theme, tx, ty) {
+    var g = gridAt(map, areaType);
+    function wet(x, y) { return kindOf(g(x, y), areaType, theme) === "water"; }
+    var frontier = [[tx, ty]];
+    var seen = {};
+    seen[tx + "," + ty] = true;
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (var d = 1; d <= 2; d++) {
+      var next = [];
+      for (var i = 0; i < frontier.length; i++) {
+        for (var k = 0; k < 4; k++) {
+          var nx = frontier[i][0] + dirs[k][0], ny = frontier[i][1] + dirs[k][1];
+          if (wet(nx, ny)) return d;
+          var key = nx + "," + ny;
+          if (!seen[key]) { seen[key] = true; next.push([nx, ny]); }
+        }
+      }
+      frontier = next;
+    }
+    return 3;
   }
 
   // the colour key of one tile (water picks its depth by its neighbours, and
@@ -318,7 +346,7 @@
           tx: tx, ty: ty,
           x: worldX(tx, cols), z: worldZ(ty, rows),
           glyph: glyph, kind: kind, theme: theme,
-          height: steps ? heightOf(glyph, areaType, theme) : STEP.PLAIN,
+          height: steps ? heightOf(glyph, areaType, theme, tx, ty) : STEP.PLAIN,
           surface: surfaceOf(kind)
         };
         t.color = P.COLORS[colorKeyOf(t, tileAt)] || P.COLORS.meadow;
@@ -439,6 +467,9 @@
     // with the code-built placeholder box kept as the D129 fallback (size /
     // height / color); the tall-grass tufts on `g` are still placeholders only
     if (areaType === "overworld") {
+      // T0107 (Colossal Crowns, pass 3): tracks which aligned 2x2 mountain blocks
+      // have already emitted their merged peak prop (one massif per block).
+      var peakEmitted = {};
       tiles.forEach(function (t) {
         if (t.kind === "woods") {
           props.push({
@@ -461,31 +492,84 @@
             meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
-                } else if (t.kind === "mountain") {
-          // T102: every ridge tile gets a peak massif — neighbour-aware: interior
-          // peaks rise tall, edge tiles stay low shoulders so the range reads as a
-          // connected massif rather than a row of identical boxes.
-          var edgePeak = t.tx === 0 || t.ty === 0 || t.tx === map.cols - 1 || t.ty === map.rows - 1;
+          } else if (t.kind === "mountain") {
+          // T102b: every ridge tile gets a faceted peak massif — neighbour-aware:
+          // tiles with 2+ mountain neighbours are interior (tall spire + 2 flanks),
+          // shoulder tiles stay low. T0103 (Spires Return): the spires are built
+          // from the game's own faceted cone geometry (no Peak Kit mesh / no cube),
+          // and the tile sits at STEP.WATER so the water mesh wraps the shore.
+          var gAt = gridAt(map, areaType);
+          var bx = Math.floor(t.tx / 2), by = Math.floor(t.ty / 2);
+          var cKey = bx + "," + by;
+          if (!peakEmitted[cKey]) {
+          var pCols = ["mountain", "stoneDark", "highland"];
+          var pCol = pCols[Math.floor(hash(bx, by, 86) * pCols.length) % pCols.length];
+          var sea = Math.min(seaStepOf(map, areaType, theme, bx * 2, by * 2),
+                             seaStepOf(map, areaType, theme, bx * 2 + 1, by * 2),
+                             seaStepOf(map, areaType, theme, bx * 2, by * 2 + 1),
+                             seaStepOf(map, areaType, theme, bx * 2 + 1, by * 2 + 1));
+          // T0107 (Three Crowns, pass 2 — Jagged Crowns): one hero peak per mountain
+          // cluster carries the only snow-capped summit; every other ridge tile is a
+          // proper rocky mountain (median ~1.6 u, up to 2.95 u) lifted into a gaussian
+          // shoulder ring around its nearest hero. Shore tiles stay small crags
+          // (0.45-0.95 u); dense cores may carry one low spur flank.
+          var dHeroB = 99, isHero = false;
+          for (var hi = 0; hi < HERO_PEAKS.length; hi++) {
+            var hbx = Math.floor(HERO_PEAKS[hi][0] / 2), hby = Math.floor(HERO_PEAKS[hi][1] / 2);
+            var hdx = bx - hbx, hdy = by - hby;
+            var hd = Math.sqrt(hdx * hdx + hdy * hdy);
+            if (hd < dHeroB) dHeroB = hd;
+            if (hdx === 0 && hdy === 0) isHero = true;
+          }
+          var mDens = 0;
+          for (var dzy = -2; dzy <= 2; dzy++) {
+            for (var dzx = -2; dzx <= 2; dzx++) {
+              if (dzx === 0 && dzy === 0) continue;
+              if (kindOf(gAt(t.tx + dzx, t.ty + dzy), areaType, map.theme) === "mountain") mDens++;
+            }
+          }
+          var bd = Math.max(0, Math.min(1, (mDens - 8) / 15));
+          var region = 0.5 + 0.5 * Math.sin((bx * 2 + 0.5) * 0.31 + (by * 2 + 0.5) * 0.57 + 1.3) *
+                       Math.cos((bx * 2 + 0.5) * 0.47 - (by * 2 + 0.5) * 0.23 + 0.4);
+          var pH, flanksN, pSize;
+          if (isHero) {
+            pH = 6.6 + hash(bx, by, 84) * 1.2;
+            flanksN = 2;
+            pSize = 1.70 + hash(bx, by, 83) * 0.25;
+          } else if (sea <= 1) {
+            pH = 0.80 + hash(bx, by, 84) * 0.70;
+            flanksN = 0;
+            pSize = 0.62 + hash(bx, by, 83) * 0.22;
+          } else {
+            var baseH = (0.95 + 1.15 * bd + 0.95 * region +
+                        (hash(bx, by, 84) - 0.5) * 1.15) * 1.35;
+            if (hash(bx, by, 88) > 0.84) baseH += 1.0;
+            pH = baseH + 0.65 * Math.exp(-(dHeroB * dHeroB) / 1.8);
+            if (pH < 1.25) pH = 1.25;
+            if (pH > 5.20) pH = 5.20;
+            flanksN = (pH >= 3.60) ? 1 : 0;
+            pSize = (sea === 2 ? 0.82 : 0.92) + hash(bx, by, 83) * 0.30;
+          }
+          peakEmitted[cKey] = 1;
           props.push({
-            kind: "peak", tx: t.tx, ty: t.ty,
-            x: t.x + (hash(t.tx, t.ty, 81) - 0.5) * 0.22, z: t.z + (hash(t.tx, t.ty, 82) - 0.5) * 0.22,
-            y: t.height,
-            size: 0.60 + hash(t.tx, t.ty, 83) * 0.30,
-            height: (edgePeak ? 0.45 : 0.85) + hash(t.tx, t.ty, 84) * (edgePeak ? 0.35 : 0.85),
-            color: "mountain",
-            model: null, rotY: hash(t.tx, t.ty, 85) * Math.PI * 2
+            kind: "peak", tx: bx * 2, ty: by * 2, span: 4,
+            block: [
+              worldX(bx * 2, cols) - 0.5,
+              worldX(bx * 2 + 1, cols) + 0.5,
+              worldZ(by * 2, rows) - 0.5,
+              worldZ(by * 2 + 1, rows) + 0.5
+            ],
+            x: worldX(bx * 2 + 0.5, cols) + (hash(bx, by, 81) - 0.5) * 0.16,
+            z: worldZ(by * 2 + 0.5, rows) + (hash(bx, by, 82) - 0.5) * 0.16,
+            y: STEP.PLAIN,
+            size: pSize,
+            height: pH,
+            flanks: flanksN,
+            tip: false,
+            color: pCol,
+            variant: Math.floor(hash(bx, by, 89) * 4) % 4,
+            rotY: hash(bx, by, 85) * Math.PI * 2
           });
-// T070: sparse scatter of rock_boulder on mountain tiles
-          if (hash(t.tx, t.ty, 41) > 0.84) {
-            props.push({
-              kind: "boulder", tx: t.tx, ty: t.ty,
-            x: t.x + (hash(t.tx, t.ty, 42) - 0.5) * 0.5, z: t.z + (hash(t.tx, t.ty, 43) - 0.5) * 0.5,
-            y: t.height, size: 0.42 + hash(t.tx, t.ty, 44) * 0.22,
-            height: 0.30 + hash(t.tx, t.ty, 45) * 0.18, color: "stone",
-            model: "rock_boulder",
-            meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
-            rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
-            });
           }
                 } else if (t.kind === "bridge" && o.bridges) {
           // E69 (D226): the bridge span mesh — rails run along the walking axis:
@@ -514,6 +598,56 @@
               s: !isBridgeCell(t.tx - az[0], t.ty - az[1])
             }
           });
+        }
+        // T0097 — Overworld environmental props: forest-edge taper, plain/highland accents, roadside markers
+        if ((t.kind === "meadow" || t.kind === "tallgrass") && hash(t.tx, t.ty, 5) < 0.70) {
+          var g = gridAt(map, areaType);
+          var neighborIsWoods = g(t.tx-1,t.ty) === "w" || g(t.tx+1,t.ty) === "w" || g(t.tx,t.ty-1) === "w" || g(t.tx,t.ty+1) === "w";
+          var neighborIsRoad = g(t.tx-1,t.ty) === "d" || g(t.tx+1,t.ty) === "d" || g(t.tx,t.ty-1) === "d" || g(t.tx,t.ty+1) === "d";
+          if (neighborIsWoods && hash(t.tx, t.ty, 6) > 0.55) {
+            // Forest Edge Breakup: sparse varied-scale tree_oak just outside the woods edge
+            props.push({
+              kind: "edge_tree", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 7) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 8) - 0.5) * 0.3,
+              y: t.height - 0.05, model: "tree_oak", meshScale: 0.55 + hash(t.tx, t.ty, 9) * 0.30,
+              rotY: hash(t.tx, t.ty, 10) * Math.PI * 2, color: "mossDark"
+            });
+          } else if (!neighborIsRoad && hash(t.tx, t.ty, 11) > 0.92) {
+            // Open Plain & Highland Accents: low sunken bushes
+            props.push({
+              kind: "plain_bush", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 12) - 0.5) * 0.2, z: t.z + (hash(t.tx, t.ty, 13) - 0.5) * 0.2,
+              y: t.height - 0.12, model: "tree_oak", meshScale: 0.32 + hash(t.tx, t.ty, 14) * 0.13,
+              rotY: hash(t.tx, t.ty, 15) * Math.PI * 2
+            });
+          } else if (hash(t.tx, t.ty, 16) > 0.93) {
+            // Open Plain mossy stones
+            props.push({
+              kind: "plain_stone", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 17) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 18) - 0.5) * 0.3,
+              y: t.height - 0.1, model: "rock_boulder", meshScale: 0.28 + hash(t.tx, t.ty, 19) * 0.20,
+              rotY: hash(t.tx, t.ty, 20) * Math.PI * 2, color: "stone"
+            });
+          }
+          // Roadside milestone marker: meadow near a road or bridge tile
+          if (neighborIsRoad && hash(t.tx, t.ty, 21) > 0.90) {
+            props.push({
+              kind: "mile_marker", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 22) - 0.5) * 0.2, z: t.z + (hash(t.tx, t.ty, 23) - 0.5) * 0.2,
+              y: t.height - 0.1, model: "pillar_stone", meshScale: 0.35 + hash(t.tx, t.ty, 24) * 0.15,
+              rotY: hash(t.tx, t.ty, 25) * Math.PI * 2, color: "stoneDark"
+            });
+          }
+        } else if (t.kind === "highland" && hash(t.tx, t.ty, 5) < 0.70 && hash(t.tx, t.ty, 41) <= 0.84) {
+          // T0097: occasional weathered ruin pillars on highland passes (non-boulder highland tiles)
+          if (hash(t.tx, t.ty, 26) > 0.93) {
+            props.push({
+              kind: "pillar_ruin", tx: t.tx, ty: t.ty,
+              x: t.x, z: t.z, y: t.height,
+              model: "pillar_stone", meshScale: 0.55 + hash(t.tx, t.ty, 27) * 0.30,
+              rotY: hash(t.tx, t.ty, 28) * Math.PI * 2, color: "stoneDark"
+            });
+          }
         }
       });
     }
@@ -565,6 +699,96 @@
         });
       });
     }
+    // --- instance environmental props (T0098): Whispering Woods & Sinistral Peak
+    if (areaType !== "overworld") {
+      var instSize = propSize(), instK2 = propK();
+      var ipw = instSize.w / instK2 / tilePx, iph = instSize.h / instK2 / tilePx;
+      function instIsRestricted(tx, ty) {
+        var t = byCell[tx + "," + ty];
+        if (!t) return true;
+        // lanes, bridges, water, exit portals, gathering nodes, pillars, spawn, chests, npcs, monsters
+        var g = t.glyph;
+        if (g === "," || g === "=" || g === "~" || g === "E") return true;
+        if (g === "O" || g === "C" || g === "X" || g === "F" || g === "P") return true;
+        if (g === "S" || g === "spawn") return true;  // spawn tile guard
+        return false;
+      }
+      function instNeighborIsWater(tx, ty) {
+        // check 4-neighbour for water kind (avoid placing decor adjacent to water in ways that block)
+        var dx = [1, -1, 0, 0], dy = [0, 0, 1, -1];
+        for (var k = 0; k < 4; k++) {
+          var nx = tx + dx[k], ny = ty + dy[k];
+          if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
+          var nt = gridAt(map, areaType)(nx, ny);
+          if (nt === "~") return true;  // water neighbor
+        }
+        return false;
+      }
+      // Dense perimeter trees along `#` border tiles
+      function onPerimeter(tx, ty) {
+        return tx === 0 || tx === cols - 1 || ty === 0 || ty === rows - 1;
+      }
+      // Whispering Woods: theme === "woods"
+      if (theme === "woods") {
+        tiles.forEach(function (t) {
+          if (instIsRestricted(t.tx, t.ty)) return;
+          // Low woodland bushes/ferns: on most walkable tiles, small sunken tree_oak
+          if (hash(t.tx, t.ty, 37) < 0.65) {
+            props.push({
+              kind: "bush", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 38) - 0.5) * 0.2, z: t.z + (hash(t.tx, t.ty, 39) - 0.5) * 0.2,
+              y: t.height - 0.15, model: "tree_oak", meshScale: 0.30 + hash(t.tx, t.ty, 40) * 0.12,
+              rotY: hash(t.tx, t.ty, 41) * Math.PI * 2, color: "mossDark"
+            });
+          }
+          // Small mossy stones
+          if (hash(t.tx, t.ty, 42) < 0.55) {
+            props.push({
+              kind: "stone", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 43) - 0.5) * 0.4, z: t.z + (hash(t.tx, t.ty, 44) - 0.5) * 0.4,
+              y: t.height - 0.1, model: "rock_boulder", meshScale: 0.25 + hash(t.tx, t.ty, 45) * 0.20,
+              rotY: hash(t.tx, t.ty, 46) * Math.PI * 2, color: "stone"
+            });
+          }
+        });
+        // Dense perimeter trees along `#` border tiles
+        // Map perimeter = tiles on the edge (tx=0, tx=cols-1, ty=0, ty=rows-1) that are `#` kind
+        tiles.forEach(function (t) {
+          if (t.kind !== "#" || !onPerimeter(t.tx, t.ty) || instIsRestricted(t.tx, t.ty)) return;
+          // Perimeter tree on the map edge, slightly inward
+          props.push({
+            kind: "perimeter_tree", tx: t.tx, ty: t.ty,
+            x: t.x + (hash(t.tx, t.ty, 47) - 0.5) * 0.15, z: t.z + (hash(t.tx, t.ty, 48) - 0.5) * 0.15,
+            y: t.height, model: "tree_oak", meshScale: 0.70 + hash(t.tx, t.ty, 49) * 0.25,
+            rotY: hash(t.tx, t.ty, 50) * Math.PI * 2, color: "mossDark"
+          });
+        });
+      }
+      // Sinistral Peak / Dungeons: theme === "dungeon"
+      if (theme === "dungeon") {
+        tiles.forEach(function (t) {
+          if (instIsRestricted(t.tx, t.ty)) return;
+          // Crumbled dungeon rubble
+          if (hash(t.tx, t.ty, 51) < 0.60) {
+            props.push({
+              kind: "rubble", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 52) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 53) - 0.5) * 0.3,
+              y: t.height - 0.1, model: "rock_boulder", meshScale: 0.25 + hash(t.tx, t.ty, 54) * 0.25,
+              rotY: hash(t.tx, t.ty, 55) * Math.PI * 2, color: "stone"
+            });
+          }
+          // Weathered ruin / broken pillars near map edges/corners
+          if (hash(t.tx, t.ty, 56) < 0.35 && (onPerimeter(t.tx, t.ty) || hash(t.tx, t.ty, 57) > 0.8)) {
+            props.push({
+              kind: "pillar_ruin", tx: t.tx, ty: t.ty,
+              x: t.x, z: t.z, y: t.height,
+              model: "pillar_stone", meshScale: 0.60 + hash(t.tx, t.ty, 58) * 0.30,
+              rotY: hash(t.tx, t.ty, 59) * Math.PI * 2, color: "stoneDark"
+            });
+          }
+        });
+      }
+    }
     // --- buildings: every map (E74: the overworld's Watchtower beside the Phenomenon Gate;
     // Elcid's inn is an instance building) — a placeholder box + roof with the optional
     // per-building look keys `height` / `color` / `roof`; the defaults (1.5 u · stoneDark ·
@@ -586,7 +810,7 @@
         building.rotY = typeof b.rotY === "number" ? b.rotY : 0;
         building.tintVariant = b.tintVariant;
       }
-      var doorX = worldX((b.doorTx === undefined ? b.tx : b.doorTx) + 0.5, cols);
+      var doorX = worldX((b.doorTx === undefined ? b.tx + (b.w || 1) * 0.5 : b.doorTx) + (b.doorTx === undefined ? 0 : 0.5), cols);
       var doorZ = worldZ((b.doorTy === undefined ? (b.ty | 0) + bh : b.doorTy) + 0.5, rows);
       [-28, 28].forEach(function (dx) {
         lights.push({ x: doorX + dx / tilePx, z: doorZ, y: STEP.PLAIN, radius: 110 / tilePx,

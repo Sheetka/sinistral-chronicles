@@ -423,7 +423,7 @@
     // the battle rig passes nothing → the D143 default, untouched.
     var rigOpts = {
       target: preset.target, extent: o.extent || 18,
-      shadowMapSize: o.shadowMapSize || 2048,
+      shadowMapSize: o.shadowMapSize || 1024,
       yawDeg: preset.yawDeg - LIGHT_BASE_YAW
     };
     if (polish) {
@@ -632,6 +632,221 @@
     if (!MR || typeof MR.load !== "function") MR = null;
     var modelProps = [];
     var propTint = propTintFor(Pal);
+    // T0107 (Three Crowns, pass 2 — Jagged Crowns): how tall a peak is decides
+    // its shape + colour tier — 2 = hero/snow-capped (>= 3.0 u),
+    // 1 = rocky mountain (1.6-3.0 u), 0 = low green foothill (< 1.6 u).
+    function peakTier(h) {
+      return h >= 3.0 ? 2 : (h >= 1.6 ? 1 : 0);
+    }
+    // T0107 (Alpine Foothills): broad low-poly mountain massifs — an 8×8 heightfield
+    // built non-indexed so every facet gets its own flat normal (the toon
+    // gradient steps on those normals), 2–3 rounded summits strung along a
+    // ridge. Per-vertex colour ramp: grassy base (meadow → moss) → rock →
+    // rockLight; only tier 2 (tall peaks) carries snowShade → snow. Cached
+    // per variant + rock tone + tier and shared.
+    var peakGeoCache = {};
+    function peakGeometry(variant, rockHex) {
+      var tier = arguments.length > 2 ? arguments[2] : 1;
+      var key = variant + "|" + (rockHex || "mountain") + "|t" + tier;
+      if (peakGeoCache[key]) return peakGeoCache[key];
+      var v = variant || 0;
+      var rock = Pal.parse(rockHex || Pal.COLORS.mountain);
+      var rockLit = Pal.parse(Pal.COLORS.rockLight || "#7a8394");
+      var snow = Pal.parse(Pal.COLORS.snow || "#d6e0ea");
+      var snowSh = Pal.parse(Pal.COLORS.snowShade || "#8fa3b8");
+      var grassLo = Pal.parse(Pal.COLORS.moss || "#3b4a2f");
+      var grassHi = Pal.parse(Pal.COLORS.meadowLight || "#334232");
+      function h01(k) {
+        var n = Math.sin(v * 91.7 + k * 47.3 + 13.1) * 43758.5453;
+        return n - Math.floor(n);
+      }
+      var az = h01(1) * Math.PI * 2;
+      var sums = [];
+      function bump(x, z, a, r, ang, asp) {
+        sums.push({ x: x, z: z, a: a, r: r, ang: ang, asp: asp });
+      }
+      if (tier === 0) {
+        // Tier 0 (foothill crag): 2 sharp wedge bumps — main summit + spur.
+        var o0 = 0.08 + h01(2) * 0.10;
+        bump(Math.cos(az) * o0, Math.sin(az) * o0, 1.0,
+             0.72 + h01(3) * 0.14, az, 0.66 + h01(14) * 0.14);
+        var s0 = h01(4) > 0.5 ? 1 : -1;
+        var a01 = az + s0 * (1.7 + h01(5) * 0.6);
+        var d01 = 0.30 + h01(6) * 0.14;
+        bump(Math.cos(a01) * d01, Math.sin(a01) * d01, 0.45 + h01(7) * 0.15,
+             0.45 + h01(8) * 0.13, a01, 0.70 + h01(15) * 0.15);
+      } else if (tier === 1) {
+        // Tier 1 (rocky mountain): 3 sharp bumps strung along a ridge.
+        var m1 = 0.12 + h01(2) * 0.10;
+        bump(Math.cos(az) * m1, Math.sin(az) * m1, 1.0,
+             0.68 + h01(3) * 0.12, az, 0.62 + h01(14) * 0.16);
+        var side1 = h01(4) > 0.5 ? 1 : -1;
+        var a21 = az + side1 * (1.9 + h01(5) * 0.7);
+        var d21 = 0.34 + h01(6) * 0.12;
+        bump(Math.cos(a21) * d21, Math.sin(a21) * d21, 0.55 + h01(7) * 0.15,
+             0.50 + h01(8) * 0.10, a21, 0.66 + h01(15) * 0.15);
+        var a31 = az - side1 * (1.8 + h01(10) * 0.7);
+        var d31 = 0.30 + h01(11) * 0.14;
+        bump(Math.cos(a31) * d31, Math.sin(a31) * d31, 0.40 + h01(12) * 0.14,
+             0.44 + h01(13) * 0.10, a31, 0.68 + h01(16) * 0.14);
+      } else {
+        // Tier 2 (hero peak): 3 wider sharp summits along a ridge.
+        var mainOff = 0.16 + h01(2) * 0.12;
+        bump(Math.cos(az) * mainOff, Math.sin(az) * mainOff, 1.0,
+             0.70 + h01(3) * 0.10, az, 0.68 + h01(14) * 0.14);
+        var side = h01(4) > 0.5 ? 1 : -1;
+        var a2 = az + side * (1.9 + h01(5) * 0.7);
+        var d2 = 0.36 + h01(6) * 0.14;
+        bump(Math.cos(a2) * d2, Math.sin(a2) * d2, 0.56 + h01(7) * 0.16,
+             0.52 + h01(8) * 0.10, a2, 0.70 + h01(15) * 0.14);
+        if (h01(9) > 0.35) {
+          var a3 = az - side * (1.8 + h01(10) * 0.7);
+          var d3 = 0.30 + h01(11) * 0.14;
+          bump(Math.cos(a3) * d3, Math.sin(a3) * d3, 0.42 + h01(12) * 0.14,
+               0.44 + h01(13) * 0.10, a3, 0.70 + h01(16) * 0.14);
+        }
+      }
+      var N = tier >= 2 ? 8 : 6;
+      var SKIRT = 0.06;
+      var Y0 = -0.5 - SKIRT;
+      function heightAt(x, z) {
+        var n = 0;
+        for (var j = 0; j < sums.length; j++) {
+          var s = sums[j];
+          var dx = x - s.x, dz = z - s.z;
+          var ca = Math.cos(s.ang), sa = Math.sin(s.ang);
+          var u = dx * ca + dz * sa;
+          var w = (-dx * sa + dz * ca) / s.asp;
+          var d = Math.sqrt(u * u + w * w) / s.r;
+          if (d < 1) n += s.a * Math.pow(1 - d, 1.3);
+        }
+        if (n > 1) n = 1;
+        var r = Math.sqrt(x * x + z * z);
+        var edge = r >= 1 ? 0 : (r > 0.72 ? (1 - r) / 0.28 : 1);
+        n *= edge;
+        var jitAmp = tier >= 2 ? 0.035 : 0.045;
+        var jit = Math.sin(x * 37.1 + z * 71.3 + v * 5.7) * jitAmp;
+        var crease = 0.06 * Math.abs(Math.sin(x * 21.7 + z * 43.1 + v * 3.3));
+        n = Math.max(0, Math.min(1, n + (jit + crease) * Math.min(1, n * 3)));
+        return n;
+      }
+      var G = N + 1;
+      var xyJit = tier >= 2 ? 0.035 : 0.045;
+      var gx = new Float32Array(G * G), gz = new Float32Array(G * G), gy = new Float32Array(G * G);
+      for (var iz = 0; iz < G; iz++) {
+        for (var ix = 0; ix < G; ix++) {
+          var gi = iz * G + ix;
+          var x = -1 + 2 * ix / N;
+          var z = -1 + 2 * iz / N;
+          var n = heightAt(x, z);
+          gx[gi] = x + Math.sin(z * 13.1 + ix * 2.3 + v) * xyJit * (n > 0.02 ? 1 : 0);
+          gz[gi] = z + Math.sin(x * 17.7 + iz * 1.9 + v * 1.3) * xyJit * (n > 0.02 ? 1 : 0);
+          gy[gi] = Y0 + n * 1.0;
+        }
+      }
+      var posArr = [], colArr = [];
+      function pushVert(gi) {
+        var px = gx[gi], py = gy[gi], pz = gz[gi];
+        posArr.push(px, py, pz);
+        var h = py - Y0;
+        var a = Math.atan2(pz, px);
+        var streak = 0.10 * Math.sin(a * 5 + v * 2.1);
+        var hs = h + streak;
+        // T0107 (Jagged Crowns): low foothills stay green up to ~48 % of their
+        // local height, rocky mountains out at ~42 %, hero peaks at ~34 % and only
+        // tier 2 (>= 3.0 u) reaches the snowShade / snow cap.
+        var gLine = tier === 0 ? 0.48 : (tier === 1 ? 0.42 : 0.34);
+        var rLine = tier === 0 ? 0.80 : (tier === 1 ? 0.64 : 0.58);
+        var lLine = tier === 0 ? 0.94 : (tier === 1 ? 0.78 : 0.74);
+        var c;
+        if (hs < gLine) c = (hs < gLine * 0.55) ? grassLo : grassHi;
+        else if (hs < rLine) c = rock;
+        else if (hs < lLine) c = rockLit;
+        else if (tier >= 2) c = (hs > 0.86) ? snow : snowSh;
+        else c = rockLit;
+        colArr.push(c.r / 255, c.g / 255, c.b / 255);
+      }
+      for (var iz2 = 0; iz2 < N; iz2++) {
+        for (var ix2 = 0; ix2 < N; ix2++) {
+          var a0 = iz2 * G + ix2;
+          var b0 = a0 + 1;
+          var c0 = a0 + G;
+          var d0 = c0 + 1;
+          pushVert(a0); pushVert(c0); pushVert(b0);
+          pushVert(b0); pushVert(c0); pushVert(d0);
+        }
+      }
+      var g = new T.BufferGeometry();
+      g.setAttribute("position", new T.Float32BufferAttribute(posArr, 3));
+      g.setAttribute("color", new T.Float32BufferAttribute(colArr, 3));
+      g.computeVertexNormals();
+      g.computeBoundingSphere();
+      peakGeoCache[key] = g;
+      return g;
+    }
+    function peakHash(x, y, k) {
+      var n = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453;
+      return n - Math.floor(n);
+    }
+
+    // T0107 (Shore Clip): the merged massifs are 2×2-block centred, but the flat square
+    // heightfield base can extend beyond the block into the sea — green skirt floats over
+    // water at edge tiles. A per-vertex ray-clip pulls any vertex landing on a water tile
+    // back along the ray to its own 2×2 land block centre until it sits over land again.
+    var peakWaterCells = {};
+    (desc.tiles || []).forEach(function (t) {
+      if (t.kind === "water") peakWaterCells[t.tx + "," + t.ty] = 1;
+    });
+    function peakLandAt(wx, wz) {
+      var tx = Math.round(wx + (desc.cols - 1) * 0.5);
+      var ty = Math.round(wz + (desc.rows - 1) * 0.5);
+      if (tx < 0 || ty < 0 || tx >= desc.cols || ty >= desc.rows) return false;
+      return peakWaterCells[tx + "," + ty] !== 1;
+    }
+    function clipPeakGeometry(baseGeo, tr) {
+      var pos = baseGeo.attributes.position;
+      if (!pos) return baseGeo;
+      var cos = Math.cos(tr.rot || 0), sin = Math.sin(tr.rot || 0);
+      var over = [];
+      for (var i = 0; i < pos.count; i++) {
+        var lx = pos.getX(i) * tr.sx, lz = pos.getZ(i) * tr.sz;
+        var wx = tr.px + cos * lx + sin * lz;
+        var wz = tr.pz - sin * lx + cos * lz;
+        if (peakLandAt(wx, wz)) continue;
+        // binary-search the shoreline along the ray from the block centre to the vertex
+        // until it crosses the first non-land cell (t=1 is wet)
+        var lo = 0, hi = 1;
+        for (var k = 0; k < 12; k++) {
+          var mid = (lo + hi) * 0.5;
+          if (peakLandAt(tr.cx + (wx - tr.cx) * mid, tr.cz + (wz - tr.cz) * mid)) lo = mid;
+          else hi = mid;
+        }
+        over.push({ i: i, t: lo * 0.985 });   // leave ~1.5% clear of the water edge
+      }
+      if (!over.length) return baseGeo;   // fully inland — share cached geometry
+      var geo = baseGeo.clone();
+      var p2 = geo.attributes.position;
+      for (var j = 0; j < over.length; j++) {
+        var o = over[j];
+        var lx = pos.getX(o.i) * tr.sx;
+        var lz = pos.getZ(o.i) * tr.sz;
+        var wx = tr.px + cos * lx + sin * lz;
+        var wz = tr.pz - sin * lx + cos * lz;
+        var nx = tr.cx + (wx - tr.cx) * o.t;
+        var nz = tr.cz + (wz - tr.cz) * o.t;
+        // T0108 fix: the clipped point is in WORLD space — write it back in the
+        // mesh's LOCAL space (inverse of position → rotation.y → scale), so the
+        // base vertex is pulled back onto the shore instead of flung across the map.
+        var dx = nx - tr.px, dz = nz - tr.pz;
+        p2.setX(o.i, (cos * dx - sin * dz) / tr.sx);
+        p2.setZ(o.i, (sin * dx + cos * dz) / tr.sz);
+      }
+      p2.needsUpdate = true;
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      return geo;
+    }
+
     desc.props.forEach(function (p) {
       if (p.kind === "gate" || p.kind === "node" || p.kind === "chest") {
         // E35-L4 (D217): a gate with a Blender mesh mounts the mesh instead of
@@ -646,14 +861,61 @@
         // did not load keeps the D161 look (its own ground box, no extra prop)
         if (p.model && MR) modelProps.push(p);
       } else if (p.kind === "canopy" || p.kind === "tuft" || p.kind === "boulder" || p.kind === "pillar" || p.kind === "peak") {
-        if (p.model && MR) modelProps.push(p);   // a Blender mesh — mounted below
+        if (p.model && MR) {
+          modelProps.push(p);   // a Blender mesh — mounted below
+        }
         else if (p.kind === "peak") {
-          // T102: procedural peak silhouette on every ^ tile — neighbour-aware, per-tile height
-          var pk = new T.Mesh(new T.BoxGeometry(p.size, p.height, p.size), surf(Pal.COLORS[p.color] || Pal.COLORS.stone));
-          pk.position.set(p.x, (p.y || 0) + p.height * 0.5, p.z);
-          pk.castShadow = true;
-          pk.receiveShadow = true;
-          propGroup.add(pk);
+          // T102b / T0103 (Spires Return): faceted mountain massif — main spire
+          // + hashed flank shoulders (no skirt, no tip cap: the spires stand
+          // straight out of the water; sizes vary via the sea-step hash).
+          var ptx = p.tx || 0, pty = p.ty || 0;
+          var baseY = p.y || 0;
+          var colMain = Pal.COLORS[p.color] || Pal.COLORS.mountain || Pal.COLORS.stone;
+          var rot = p.rotY || 0;
+          // T0103 (Snowline): the white vertex-coloured toon material — the
+          // geometry's own `color` layer carries the rock → snow ramp.
+          var peakMat = surf("#ffffff", true);
+          // T0107 (Shore Clip): the massif owns a 2×2‑block of solid land;
+          // clip the heightfield base to the island edge so the green base never
+          // hangs past the shore into the water.
+          var blk = p.block || null;
+          var bCx = blk ? (blk[0] + blk[1]) * 0.5 : p.x;
+          var bCz = blk ? (blk[2] + blk[3]) * 0.5 : p.z;
+          var sS = p.size * 1.55;
+          // T0107 (Wide Range): broad massif — footprint radius ~1.55 * size
+          // (~3-4 tiles across) and height ~p.height, so the range reads as
+          // overlapping mountains instead of needles.
+          var spire = new T.Mesh(
+            clipPeakGeometry(peakGeometry(0, colMain, peakTier(p.height)),
+              { sx: sS, sz: sS, rot: rot, px: p.x, pz: p.z, cx: bCx, cz: bCz }),
+            peakMat);
+          spire.scale.set(sS, p.height, sS);
+          spire.position.set(p.x, baseY + p.height * 0.5, p.z);
+          spire.rotation.y = rot;
+          spire.castShadow = true;
+          spire.receiveShadow = true;
+          propGroup.add(spire);
+          var flanks = p.flanks || 0;
+          // T0107 (Shore Clip): each flank shoulder inherits the same 2×2 land‑block
+          // centre (bCx / bCz, computed above) as the main massif, so its base also
+          // respects the island edge.
+          for (var fi = 0; fi < flanks; fi++) {
+            var fa = peakHash(ptx, pty, 11 + fi) * Math.PI * 2;
+            var fh = p.height * (0.40 + peakHash(ptx, pty, 21 + fi) * 0.28);
+            var fs = p.size * (0.42 + peakHash(ptx, pty, 31 + fi) * 0.14);
+            var fpx = p.x + Math.cos(fa) * p.size * 0.42;
+            var fpz = p.z + Math.sin(fa) * p.size * 0.42;
+            var flank = new T.Mesh(
+              clipPeakGeometry(peakGeometry(2 + fi, colMain, peakTier(fh)),
+                { sx: fs * 2.5, sz: fs * 2.5, rot: fa * 1.3, px: fpx, pz: fpz, cx: bCx, cz: bCz }),
+              peakMat);
+            flank.scale.set(fs * 2.5, fh, fs * 2.5);
+            flank.position.set(fpx, baseY + fh * 0.5, fpz);
+            flank.rotation.y = fa * 1.3;
+            flank.castShadow = true;
+            flank.receiveShadow = true;
+            propGroup.add(flank);
+          }
         }
         else placeholder(p, p.size, p.height, p.size,
           Pal.COLORS[p.color] || (p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone));

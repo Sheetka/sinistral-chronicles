@@ -772,6 +772,10 @@
 
       if (self.mode === "world") {
         canvas.style.cursor = "pointer";
+        // T095: track the hover point so distant NPC plaques reveal on hover
+        if (self.worldRenderer && typeof self.worldRenderer.setHoverPoint === "function") {
+          self.worldRenderer.setHoverPoint(cx, cy);
+        }
       } else {
         var unitId = self.battleRenderer.getUnitAtPoint(cx, cy);
         canvas.style.cursor = unitId ? "pointer" : "default";
@@ -780,6 +784,10 @@
 
     canvas.addEventListener("mouseleave", function () {
       self.battleRenderer.setPointerNormalized(0, 0);
+      // T095: clear the world hover point so plaques hide when the pointer leaves
+      if (self.worldRenderer && typeof self.worldRenderer.clearHoverPoint === "function") {
+        self.worldRenderer.clearHoverPoint();
+      }
     });
   };
 
@@ -1321,8 +1329,17 @@
 
   GameApp.prototype._startLoop = function () {
     var self = this;
+    var _maxLoopFps = 60;
+    var _minLoopMs = 1000 / _maxLoopFps;
     function frame(ts) {
-      if (!self._lastFrame) self._lastFrame = ts;
+      // T0104: cap the rAF loop to 60 FPS so frame-time/GPU load stays bounded
+      if (self._lastFrame && ts - self._lastFrame < _minLoopMs && ts > self._lastFrame) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      if (!self._lastFrame) {
+        self._lastFrame = ts;
+      }
       var dt = Math.min(0.05, (ts - self._lastFrame) / 1000);
       self._lastFrame = ts;
 

@@ -294,6 +294,8 @@
     if (this.els.forgeModal) this.els.forgeModal.classList.add("hidden");
     if (this.els.runSummaryModal) this.els.runSummaryModal.classList.add("hidden");
     if (this._unitInfoEl) this._unitInfoEl.classList.add("hidden");
+    // T0105: any floating bag slot menu closes with the modals.
+    if (RPG.UI && RPG.UI.BagUI && RPG.UI.BagUI.closeMenu) RPG.UI.BagUI.closeMenu();
     this.setNavDrawerOpen(false);
   };
 
@@ -639,6 +641,31 @@
     this.pendingAction = null;
     this.app.battleRenderer.setTargetState([], []);
     this.renderAll();
+  };
+
+  // T0079 — Dev Tools "Fill Test Bag": stocks the global bag with one of each of the
+  // 12 consumables (items.js) and drops the 9 weapons (gear.js) into the inventory,
+  // so the bag / shop slot grids can be icon-checked in one press. F2 opens this panel.
+  BattleUI.prototype.fillTestBag = function () {
+    var party = RPG.Engine.Party;
+    var state = this.app.partyState;
+    if (!party || !state) return null;
+    var itemIds = [
+      "healing_herb", "mana_tonic", "camp_ration",
+      "viper_gall_antidote", "smelling_salts", "brass_lamp_oil",
+      "silver_tipped_cartridge", "crystal_powder_charge",
+      "smoked_trout", "salted_ration", "bitter_draught", "ether_tincture"
+    ];
+    var weaponIds = [
+      "flame_brand", "glacier_blade", "viper_dagger", "storm_staff", "hunters_bow",
+      "sunlit_spear", "alchemist_flask", "valkyrie_halberd", "eclipse_katana"
+    ];
+    itemIds.forEach(function (id) { party.addBagItem(state, id, 1); });
+    weaponIds.forEach(function (id) { party.addGearToInventory(state, id); });
+    this.app.world._addLog("[Dev] Test bag filled — 12 consumables + 9 weapons.", "status");
+    this.renderAll();
+    this._renderDevModal();
+    return { items: itemIds.length, weapons: weaponIds.length };
   };
 
   BattleUI.prototype.renderAll = function () {
@@ -1956,27 +1983,80 @@
       html += '<div class="empty-hint">Your bag is currently empty.</div>';
     }
 
+    self.els.bagModalBody.innerHTML = html;
     if (entries.length > 0) {
       var BagUI = RPG.UI.BagUI;
       if (BagUI && BagUI.renderGrid) {
         var gridHost = document.createElement('div');
         gridHost.className = 'bag-grid';
         var slots = BagUI.bagSlotsFromEntries(entries);
+        var menuArmDrop = false;
+
         BagUI.renderGrid(gridHost, slots, function (idx) {
           if (idx == null || idx < 0 || idx >= slots.length) return true;
           var slot = slots[idx];
           if (slot.usable && !inCombat) {
             var used = RPG.Engine.Party.useBagItem(self.app.partyState, slot.id);
             if (used) {
-              self.app.world._addLog("Used " + used.name + " from Global Bag.", "heal");
+              self.app.world._addLog("Used " + escapeHtml(used.name) + " from Global Bag.", "heal");
               var l = self.app.world.getLeader();
               self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
               self._renderBagModal();
               self.renderAll();
+              if (self.app._autosave) self.app._autosave("bag");
               return;
             }
           }
           return true;
+        }, {
+          // T0105: drag-to-reorder (swap entries)
+          onReorder: function (fromIdx, toIdx) {
+            var a = slots[fromIdx], b = slots[toIdx];
+            if (!a || !b || !a.id || !b.id || a.id === b.id) return;
+            RPG.Engine.Party.swapBagEntries(self.app.partyState, a.id, b.id);
+            self._renderBagModal();
+            self.renderAll();
+            if (self.app._autosave) self.app._autosave("bag");
+          },
+          // T0105: right-click / long-press slot menu — Use / Examine / Drop
+          onMenu: function (idx, x, y) {
+            var slot = slots[idx];
+            if (!slot) return;
+            var actions = [];
+            var usable = slot.usable && !inCombat;
+            actions.push({ label: usable ? "Use" : "Use — " + (inCombat ? "In battle — Field-Kit" : "Not usable out of battle"),
+                           disabled: !usable, reason: usable ? "" : (inCombat ? "In battle — Field-Kit" : "Not usable out of battle"),
+                           onPick: function () {
+                             if (!usable) return;
+                             var used = RPG.Engine.Party.useBagItem(self.app.partyState, slot.id);
+                             if (used) {
+                               self.app.world._addLog("Used " + escapeHtml(used.name) + " from Global Bag.", "heal");
+                               var l = self.app.world.getLeader();
+                               self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
+                               self._renderBagModal();
+                               self.renderAll();
+                               if (self.app._autosave) self.app._autosave("bag");
+                             }
+                           }});
+            actions.push({ label: "Examine", disabled: false,
+                           onPick: function () {
+                             var strip = self.els.bagModalBody.querySelector(".bag-examine");
+                             if (!strip) { strip = document.createElement("div"); strip.className = "bag-examine"; self.els.bagModalBody.appendChild(strip); }
+                             var price = RPG.Data.ITEMS && RPG.Data.ITEMS[slot.id] && RPG.Data.ITEMS[slot.id].price;
+                             strip.innerHTML = '<strong>' + escapeHtml(slot.name) + '</strong> · qty ' + slot.qty + ' · ' + escapeHtml(slot.category || "(uncategorized)") + '<br>' + escapeHtml(slot.desc || "") + (price ? ' · sell ' + RPG.Engine.Party.sellValue(price) + ' G' : '');
+                           }});
+            actions.push({ label: menuArmDrop ? "Drop 1 — sure?" : "Drop 1", disabled: false,
+                           onPick: function () {
+                             if (!menuArmDrop) { menuArmDrop = true; onMenu(idx, x, y); return; }
+                             menuArmDrop = false;
+                             RPG.Engine.Party.dropBagItem(self.app.partyState, slot.id, 1);
+                             self.app.world._addLog("Dropped 1 × " + escapeHtml(slot.name) + " from Global Bag.", "item");
+                             self._renderBagModal();
+                             self.renderAll();
+                             if (self.app._autosave) self.app._autosave("bag");
+                           }});
+            BagUI.openMenu(x, y, slot, actions);
+          }
         });
         self.els.bagModalBody.appendChild(gridHost);
       }
@@ -2120,6 +2200,7 @@
 
   BattleUI.prototype._renderDevModal = function () {
     var self = this;
+    var _devTab = self._devTab || "stats";
     var gameMode = this.app.getGameMode ? this.app.getGameMode() : "campaign";
     var riftOpen = this.app.getRiftOpen ? this.app.getRiftOpen() : false; // E3 layer B (D16)
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
@@ -2179,7 +2260,7 @@
         '" data-dev-cam="' + key + '">' + escapeHtml(camLabels[key] || key) + "</button>";
     }).join("");
     var worldHtml =
-      '<div class="dev-section" id="dev-world-section">' +
+      '<div class="dev-section" id="dev-world-section" data-dev-panel="performance">' +
         '<div class="section-label">World Look (F5 checks) — dev-only, session-only</div>' +
         (devLive
           ? '<div class="dev-btn-grid">' + camBtns + "</div>" +
@@ -2205,15 +2286,23 @@
 
     this.els.devModalBody.innerHTML =
       '<p class="overlay-sub">Build: <code>' + escapeHtml(ver) + "</code></p>" +
+      '<div class="dev-tabs">' +
+        '<button class="dev-tab" data-dev-tab="bag">Bag</button>' +
+        '<button class="dev-tab" data-dev-tab="shop">Shop</button>' +
+        '<button class="dev-tab" data-dev-tab="warp">Warp</button>' +
+        '<button class="dev-tab" data-dev-tab="npc">NPC</button>' +
+        '<button class="dev-tab" data-dev-tab="stats">Stats</button>' +
+        '<button class="dev-tab" data-dev-tab="performance">Performance</button>' +
+      '</div>' +
       worldHtml +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="stats">' +
         '<div class="section-label">Game Mode (dev) — both parties stay saved</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="primary-btn" id="dev-toggle-mode">Current: ' + (gameMode === "endgame" ? "Endgame (Switch to Campaign)" : "Campaign (Switch to Endgame)") + "</button>" +
           '<button class="secondary-btn" id="dev-toggle-rift">Rift: ' + (riftOpen ? "Open (Seal the Rift)" : "Sealed (Open the Rift)") + "</button>" +
         "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="stats">' +
         '<div class="section-label">Encounters (dev) — session only</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-wild">Overworld wild encounters: ' + (noWild ? "OFF — no ambush battles" : "ON — normal wild rolls") + "</button>" +
@@ -2221,14 +2310,14 @@
         "</div>" +
         '<div class="roster-sub">Off: the wild grass / woods / highland / plains tiles never roll a fight, and the roaming monsters in Whispering Woods, Sinistral Peak and the Phenomenon floors never start one — you simply walk past them (they stay visible and keep roaming). Manual test battles above still launch.</div>' +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="stats">' +
         '<div class="section-label">Ideological Weight (dev) — session only</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-faction-bars">Faction bars: ' + (showBars ? "ON — showing the four meters" : "OFF — hidden") + "</button>" +
         "</div>" +
         '<div class="roster-sub">On: the four Ideological Weight bars (Lantern Wardens · Ashbound Foundry · Covenant Choir · Verdant Canopy) show at the bottom of the screen — numeric 0–100 meters, tier marks at 10 / 25 / 50 (D204 canon). Off by default; never saved.</div>' +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="warp">' +
         '<div class="section-label">Teleport to Area</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" data-dev-jump="overworld">The Vestibule Overworld</button>' +
@@ -2237,17 +2326,17 @@
           '<button class="secondary-btn" data-dev-jump="instance_tower">Sinistral Peak (1F)</button>' +
         "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="stats">' +
         '<div class="section-label">Launch Manual Test Battle</div>' +
         '<div class="dev-btn-grid">' + encBtns + "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="npc">' +
         '<div class="section-label">Companion Tuning (session only)</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-easy-catch">Easy Catch: ' + (easyCatch ? "ON — every Catch succeeds" : "OFF — normal tension-first odds") + "</button>" +
         "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="performance">' +
         '<div class="section-label">Audio / SFX — saved in sinistral.settings.v1</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-sfx">Sound: ' + (sfxOn ? "ON" : "MUTED") + "</button>" +
@@ -2257,14 +2346,14 @@
           '<input type="range" id="dev-sfx-volume" min="0" max="100" step="5" value="' + sfxVolPct + '" />' +
         "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="performance">' +
         '<div class="section-label">Graphics — saved in sinistral.settings.v1</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-game-size">Game size: ' + (vmSmall ? "Small (frame 85%)" : "Normal") + "</button>" +
         "</div>" +
         '<div class="roster-sub">Small shrinks the whole frame to 85% (handy on small laptops). Fullscreen: F11 for now — a real toggle is on the roadmap.</div>' +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="performance">' +
         '<div class="section-label">Save Data <span id="dev-save-meta" class="dev-save-meta">— checking…</span></div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-save-now">Save Now</button>' +
@@ -2275,14 +2364,35 @@
         '<textarea id="dev-save-code" rows="3" placeholder="Save Code (SC1:...) — copy out or paste in here" ' +
           'style="width:100%;min-height:62px;margin-top:8px;font-family:monospace;font-size:11px;"></textarea>' +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="bag">' +
         '<div class="section-label">Utilities</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-heal">Full Heal Party</button>' +
+          '<button class="secondary-btn" id="dev-fill-test-bag">Fill Test Bag</button>' +
           '<button class="secondary-btn" id="dev-respawn">Respawn Instance Monsters</button>' +
           (this.app.mode === "battle" ? '<button class="secondary-btn" id="dev-restart-fight">Restart Current Battle</button>' : "") +
         "</div>" +
+      "</div>" +
+      '<div class="dev-section" data-dev-panel="shop">' +
+        '<div class="section-label">Shop (dev)</div>' +
+        '<div class="roster-sub">No shop-specific dev tools yet — use the Shop modal in town for testing.</div>' +
       "</div>";
+
+    // --- Dev Tools tab switching (T0110): click a tab → session-only _devTab ---
+    this.els.devModalBody.querySelectorAll(".dev-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        self._devTab = btn.getAttribute("data-dev-tab");
+        self._renderDevModal();
+      });
+    });
+    this.els.devModalBody.querySelectorAll(".dev-tab").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-dev-tab") === _devTab);
+    });
+
+    // T0110: only the active dev-panel section stays visible.
+    this.els.devModalBody.querySelectorAll("[data-dev-panel]").forEach(function (sec) {
+      sec.classList.toggle("is-active", sec.getAttribute("data-dev-panel") === _devTab);
+    });
 
     // E10a — dev-only game mode switch: campaign party goes into the save drawer,
     // a fresh endgame party (one random avatar) starts; switching back restores it.
@@ -2389,17 +2499,30 @@
       });
     });
 
-    document.getElementById("dev-heal").addEventListener("click", function () {
-      RPG.Engine.Party.restParty(self.app.partyState);
-      self.app.world._addLog("[Dev] Party fully healed.", "heal");
-      self.renderAll();
-      self._renderDevModal();
-    });
+    var healBtn = document.getElementById("dev-heal");
+    if (healBtn) {
+      healBtn.addEventListener("click", function () {
+        RPG.Engine.Party.restParty(self.app.partyState);
+        self.app.world._addLog("[Dev] Party fully healed.", "heal");
+        self.renderAll();
+        self._renderDevModal();
+      });
+    }
 
-    document.getElementById("dev-respawn").addEventListener("click", function () {
-      self.app.world.respawnInstanceMonsters();
-      self.renderAll();
-    });
+    var fillBagBtn = document.getElementById("dev-fill-test-bag");
+    if (fillBagBtn) {
+      fillBagBtn.addEventListener("click", function () {
+        self.fillTestBag();
+      });
+    }
+
+    var respawnBtn = document.getElementById("dev-respawn");
+    if (respawnBtn) {
+      respawnBtn.addEventListener("click", function () {
+        self.app.world.respawnInstanceMonsters();
+        self.renderAll();
+      });
+    }
 
     var restartFightBtn = document.getElementById("dev-restart-fight");
     if (restartFightBtn) {

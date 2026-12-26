@@ -971,9 +971,13 @@ if (RDSW && RDW) {
   ow.tiles.forEach(function (t) { hs[t.kind] = t.height; });
   ok(hs.water === -0.35, "sceneWorld/D161: water recessed 0.35 u, got " + hs.water);
   ok(hs.highland === 0.3, "sceneWorld/D161: the highland pass plateau is +0.30 u, got " + hs.highland);
-  var mountainHs = ow.tiles.filter(function (t) { return t.kind === "mountain"; }).map(function (t) { return t.height; });
-  ok(mountainHs.length > 0 && mountainHs.every(function (h) { return h >= 0.80 && h <= 1.18; }),
-    "sceneWorld/T70: the mountain ridge steps 0.80-1.18 u with hash variation, got " + JSON.stringify(mountainHs.slice(0, 6)));
+  var mountainTiles = ow.tiles.filter(function (t) { return t.kind === "mountain"; });
+  var mountainHs = mountainTiles.map(function (t) { return t.height; });
+  var seaCragTiles = mountainTiles.filter(function (t) { return t.seaCrag === true; });
+  ok(seaCragTiles.length === 0,
+    "sceneWorld/T0107 (Solid Ground): no mountain tile remains in the water, got " + seaCragTiles.length);
+  ok(mountainHs.length > 0 && mountainHs.every(function (h) { return Math.abs(h - (RDSW.STEP.PLAIN)) < 1e-9; }),
+    "sceneWorld/T0107 (Solid Ground): every mountain plinth sits at STEP.PLAIN, got " + JSON.stringify(mountainHs.slice(0, 6)));
   ok(hs.meadow === 0 && hs.road === 0 && hs.woods === 0 && hs.bridge === 0, "sceneWorld/D161: the walkable plains stay at 0");
   var flat = RDSW.build(owMap, { steps: false });
   ok(flat.tiles.every(function (t) { return t.height === 0; }), "sceneWorld: { steps: false } must flatten every tile");

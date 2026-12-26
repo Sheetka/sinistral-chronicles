@@ -207,8 +207,9 @@
       mat.map.wrapS = T.RepeatWrapping;
       mat.map.wrapT = T.RepeatWrapping;
       mat.map.repeat.set(o.repeatU || 1, o.repeatV || 1);
-      mat.map.magFilter = T.NearestFilter;
-      mat.map.minFilter = T.NearestFilter;
+      mat.map.magFilter = T.LinearFilter;
+      mat.map.minFilter = T.LinearMipmapLinearFilter;
+      mat.map.generateMipmaps = true;
       mat.map.needsUpdate = true;
     }
     // E69 D224: inject the dot(normal, up) step read into the fragment shader
@@ -513,8 +514,7 @@
     var r = new T.WebGLRenderer({
       canvas: canvas,
       antialias: false,
-      alpha: false,
-      preserveDrawingBuffer: !!o.preserveDrawingBuffer
+      alpha: false
     });
     r.setPixelRatio(1);
     // updateStyle = false: canvas.width / height become the drawing buffer
@@ -718,9 +718,9 @@
           renderer.render(quadScene, quadCamera);
           return;
         }
-        renderer.setRenderTarget(rt2);
-        renderer.clear();
-        renderer.render(quadScene, quadCamera);
+        // T0104 (trimmed post chain): the ink quad into rt2 was dead work —
+        // tiltMat samples rt.texture (the raw scene render), never rt2, so its
+        // output was discarded every frame. Skip it; the tilt quad alone blits.
         renderer.setRenderTarget(null);
         renderer.render(tiltScene, quadCamera);
       },
@@ -749,8 +749,9 @@
     var tex = new T.Texture(img);
     tex.wrapS = T.RepeatWrapping;
     tex.wrapT = T.RepeatWrapping;
-    tex.magFilter = T.NearestFilter;
-    tex.minFilter = T.NearestFilter;
+    tex.magFilter = T.LinearFilter;
+    tex.minFilter = T.LinearMipmapLinearFilter;
+    tex.generateMipmaps = true;
     tex.needsUpdate = true;
     // the data: URL image decodes asynchronously — a texture whose image is not
     // loaded yet can upload blank, so re-mark it as changed once it lands

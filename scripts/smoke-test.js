@@ -202,6 +202,19 @@ assert.strictEqual(party.companionMonster.monsterId, "wayay", "Starter companion
 assert.strictEqual(party.monsterStable.length, 0, "Monster stable should start empty");
 assert.ok(RPG.Engine.Party.getBagEntries(party).length >= 3, "Global Bag should start with starter provisions");
 
+// T0105: bagOrder / swapBagEntries / dropBagItem + legacy fallback
+var order0 = RPG.Engine.Party.getBagOrder(party);
+assert.ok(Array.isArray(order0) && order0.length >= 3, "getBagOrder returns the seeded bag order");
+assert.ok(order0.indexOf("healing_herb") !== -1, "getBagOrder contains seeded ids");
+assert.strictEqual(RPG.Engine.Party.swapBagEntries(party, "healing_herb", "mana_tonic"), true, "swapBagEntries swaps two ids");
+var order1 = RPG.Engine.Party.getBagOrder(party);
+assert.strictEqual(order1[0], "mana_tonic", "first entry should now be mana_tonic");
+assert.strictEqual(order1[1], "healing_herb", "second entry should now be healing_herb");
+assert.strictEqual(RPG.Engine.Party.dropBagItem(party, "mana_tonic", 1), true, "dropBagItem removes 1 unit");
+var legacyState = { bag: { healing_herb: 1 } };
+var legacyEntries = RPG.Engine.Party.getBagEntries(legacyState);
+assert.strictEqual(legacyEntries.length, 1, "legacy save without bagOrder still lists bag");
+
 party.roster.kael.hp = 40;
 var usedItem = RPG.Engine.Party.useBagItem(party, "healing_herb");
 assert.ok(usedItem && party.roster.kael.hp > 40, "Using Healing Herb from Global Bag should heal party");
@@ -239,10 +252,11 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
   assert.strictEqual(m.rows, 56, "Ticket 52: 56 tiles tall (exact 2x)");
   assert.strictEqual(m.spawn.tx, 26, "Ticket 52: the spawn tile is at tx=26 (13 x2)");
   assert.strictEqual(m.spawn.ty, 20, "Ticket 62: the new-game spawn is at (26, 20) in front of Elcid South Gate");
-  // Bridge tiles (2x of the originals): the ridge bridge (rows 8-9, cols 26-29), the east
+  // Bridge tiles (2x of the originals): the ridge bridge (rows 8-9, cols 27-28 — T093
+  // narrowed the north path from 4 tiles wide to 2: cols 26 & 29 revert to grass '.'), the east
   // causeway (rows 20-21, cols 48-55), the south stone bridge (rows 28-31, cols 27-28 —
   // T096 narrowed from 4 tiles wide to 2: cols 26 & 29 are water '~' now)
-  [[26, 8], [27, 8], [28, 8], [29, 8], [26, 9], [27, 9], [28, 9], [29, 9],
+  [[27, 8], [28, 8], [27, 9], [28, 9],
     [48, 20], [49, 20], [50, 20], [51, 20], [52, 20], [53, 20], [54, 20], [55, 20],
     [48, 21], [49, 21], [50, 21], [51, 21], [52, 21], [53, 21], [54, 21], [55, 21],
     [27, 28], [28, 28], [27, 29], [28, 29], [27, 30], [28, 30], [27, 31], [28, 31]].forEach(function (c) {
@@ -983,6 +997,36 @@ assert.ok(catalog.byCategory("consumable").length >= 3, "Catalog should list the
 assert.strictEqual(catalog.getName("flame_brand"), "Flame Brand", "getName should look up gear names");
 assert.strictEqual(catalog.get("nope"), null, "Unknown catalog ids should return null");
 assert.strictEqual(catalog.getName("nope"), "nope", "getName should fall back to the raw id");
+
+// 7k. Icon paths (T0079) — every starter consumable + gear entry carries an SVG icon path
+[
+  "healing_herb", "mana_tonic", "camp_ration", "viper_gall_antidote", "smelling_salts",
+  "brass_lamp_oil", "silver_tipped_cartridge", "crystal_powder_charge",
+  "smoked_trout", "salted_ration", "bitter_draught", "ether_tincture"
+].forEach(function (iid) {
+  var itemDef = RPG.Data.ITEMS[iid];
+  assert.ok(itemDef, iid + " starter consumable missing from RPG.Data.ITEMS");
+  assert.ok(itemDef.icon, iid + " item missing icon");
+});
+Object.keys(RPG.Data.GEAR).forEach(function (gid) {
+  var gearDef = RPG.Data.GEAR[gid];
+  assert.ok(gearDef.icon, gid + " gear missing icon");
+});
+
+// 7k-b. Dev Tools Fill Test Bag (T0079) — button markup + click wiring in battleUI.js
+(function () {
+  var battleSrc = fs.readFileSync(path.join(rootDir, "src/ui/battleUI.js"), "utf8");
+  assert.ok(battleSrc.indexOf("fillTestBag = function") !== -1,
+    "battleUI.js must define fillTestBag()");
+  assert.ok(battleSrc.indexOf('id="dev-fill-test-bag"') !== -1,
+    "Dev Tools must render the Fill Test Bag button");
+  assert.ok(battleSrc.indexOf('getElementById("dev-fill-test-bag")') !== -1 &&
+    battleSrc.indexOf("self.fillTestBag()") !== -1,
+    "the Fill Test Bag button click must call self.fillTestBag()");
+  assert.ok(battleSrc.indexOf("party.addBagItem(state, id, 1);") !== -1 &&
+    battleSrc.indexOf("party.addGearToInventory(state, id);") !== -1,
+    "fillTestBag() must stock bag items + gear via the party APIs");
+})();
 
 // 7j. Gear layers (E11) — equipped gear rides on the palette + draws per slot
 var GL = RPG.Render.GearLayers;
@@ -3922,11 +3966,21 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       cssSrc3.indexOf("#app-shell.mode-battle .party-strip") !== -1 &&
       cssSrc3.indexOf("#app-shell.mode-battle .bottom-dock") !== -1 &&
       cssSrc3.indexOf("#app-shell.mode-battle .turn-bar") !== -1,
-      "D145: styles.css must carry the desktop-only battle-frame block (left cards, right dock, top-left turn bar)");
+      "D145: styles.css must carry the desktop-only battle-frame block (left cards, right dock, top-right turn bar)");
     assert.ok(mainSrc3.indexOf("GameApp.prototype._syncStageScale") !== -1 &&
       mainSrc3.indexOf("_syncStageScale()") !== -1 &&
       mainSrc3.indexOf("getBoundingClientRect") !== -1,
       "D145: main.js must measure the battle frame and sync the stage backing-store scale to it");
+
+    // T087 — the battle turn-order strip moves to the TOP-RIGHT of .stage-wrap
+    // (top: 12px; right: 12px; left: auto;) so it clears the left party cards and
+    // the top-left achievement toasts (.banner-stack keeps top: 12px; left: 12px;).
+    var tb87 = cssSrc3.slice(cssSrc3.indexOf("#app-shell.mode-battle .turn-bar"));
+    assert.ok(/top:\s*12px;\s*right:\s*12px;\s*left:\s*auto;/.test(tb87),
+      "T087: #app-shell.mode-battle .turn-bar is anchored top-right (top 12 / right 12 / left auto)");
+    var bs87 = cssSrc3.slice(cssSrc3.indexOf(".banner-stack"));
+    assert.ok(/\.banner-stack\s*\{\s*position:\s*absolute;\s*top:\s*12px;\s*left:\s*12px;/.test(bs87),
+      "T087: .banner-stack stays top-left inside .stage-wrap (top 12 / left 12)");
 
     // D146 — the bottom-centre command bar (CSS only, no DOM change): the dock
     // becomes a pass-through layer, the 1st panel (Command) centres bottom in a
@@ -4298,6 +4352,25 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "T63: surfaceTexture re-marks the texture once the data-URL image decodes (async needsUpdate)");
     assert.strictEqual(TS.url("battle_meadow"), "assets/textures/battle_meadow.js?v=" + RPG.VERSION.tag.replace(/^v/, ""),
       "the injected script carries the same ?v= cache-buster as index.html");
+
+    // T100 (v0.8.64): surface texture filtering switched from NearestFilter to
+    // linear so the painted 512x512 terrain reads smooth, while the toon
+    // gradient DataTextures (the 6-step cel band ramp) stay on NearestFilter.
+    assert.ok(matSrc5.indexOf("mat.map.magFilter = T.LinearFilter;") !== -1,
+      "T100: makeToonMaterial sets LinearFilter on the surface map (magFilter)");
+    assert.ok(matSrc5.indexOf("mat.map.minFilter = T.LinearMipmapLinearFilter;") !== -1,
+      "T100: makeToonMaterial sets LinearMipmapLinearFilter on the surface map (minFilter)");
+    assert.ok(matSrc5.indexOf("mat.map.generateMipmaps = true;") !== -1,
+      "T100: makeToonMaterial enables mipmaps on the surface map");
+    assert.ok(matSrc5.indexOf("tex.magFilter = T.LinearFilter;") !== -1 &&
+      matSrc5.indexOf("tex.minFilter = T.LinearMipmapLinearFilter;") !== -1 &&
+      matSrc5.indexOf("tex.generateMipmaps = true;") !== -1,
+      "T100: surfaceTexture builds its THREE.Texture with LinearFilter + LinearMipmapLinearFilter + mipmaps");
+    // the cel-shading DataTexture ramp must NOT follow the linear migration
+    assert.ok(matSrc5.indexOf("tex.magFilter = T.NearestFilter;") !== -1 &&
+      matSrc5.indexOf("tex.minFilter = T.NearestFilter;") !== -1 &&
+      matSrc5.indexOf("tex.generateMipmaps = false;") !== -1,
+      "T100: the toonGradient DataTextures stay on NearestFilter with no mipmaps (crisp cel bands)");
 
     // T55-B (v0.8.53): the black-ground chain fixed at every link —
     // (1) colorMode "multiply" reaches groundMesh as the OPTIONS object (arg 2),
@@ -4820,7 +4893,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var gate23 = null;
     OW23.portals.forEach(function (p) { if (p.kind === "rift") gate23 = p; });
     assert.ok(gate23, "E3-B: the overworld carries a kind: \"rift\" portal");
-    assert.deepStrictEqual([gate23.tx, gate23.ty], [26, 12], "E3-B/T52: the gate starts at tile (26, 12) (13,6 x2)");
+    assert.deepStrictEqual([gate23.tx, gate23.ty], [26, 2], "E3-B/T93: the gate starts at tile (26, 2) on the top highland plateau");
     assert.strictEqual(gate23.w, 4, "E3-B/T52: the gate is four tiles wide (x2)");
     assert.strictEqual(gate23.h, 2, "E3-B/T52: the gate is two tiles tall (x2)");
     assert.strictEqual(gate23.targetInstanceId, undefined, "E3-B: the gate is not an instance door (no targetInstanceId)");
@@ -4844,30 +4917,29 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var metaGate23 = { campaignComplete: false };
     wGate23.campaignState = metaGate23;
     wGate23.safeSteps = 0;
-    wGate23._initPartyChain(26, 14, "up"); // the road, one tile south of the gate (rect rows 12-13)
+    wGate23._initPartyChain(26, 3, "up"); // one tile south of the gate (rect row 3)
     assert.strictEqual(wGate23._tryStartStep("up"), null, "E3-B/E74: stepping onto the gate starts a normal step");
-    assert.strictEqual(wGate23.getLeader().ty, 13, "E3-B/T52: the leader is on the gate row (13)");
+    assert.strictEqual(wGate23.getLeader().ty, 2, "E3-B/T93: the leader is on the gate row (2)");
     var sealedEv23 = wGate23._onStepComplete();
-    assert.ok(sealedEv23 && sealedEv23.type === "rift_sealed", "E3-B: a sealed gate answers rift_sealed on foot");
+    assert.ok(sealedEv23 && sealedEv23.type === "rift_sealed", "E3-B/T93: a sealed gate answers rift_sealed on foot");
     assert.strictEqual(sealedEv23.open, false, "E3-B: the sealed event carries open: false");
     assert.strictEqual(sealedEv23.label, "Phenomenon Gate", "E3-B: the sealed event names the gate");
     assert.strictEqual(wGate23.areaType, "overworld", "E3-B: a sealed gate never teleports into an instance");
     assert.strictEqual(wGate23.currentInstanceId, null, "E3-B: the world stays on the overworld");
     assert.strictEqual(wGate23.getLeader().tx, 26, "E3-B: the party stays on the gate tile (tx)");
-    wGate23._tryStartStep("right"); // (27,13) — the second column of the same gate
+    wGate23._tryStartStep("right"); // (27,2) — the second column of the same gate
     assert.strictEqual(wGate23._onStepComplete(), null, "E3-B: moving across the gate does not repeat the answer");
-    wGate23._tryStartStep("down"); // (27,14) — off the gate onto the road row
-    // E73 (D239): the road tile answers nothing gate-related.
-    var plainEv23 = wGate23._onStepComplete();
-    assert.strictEqual(plainEv23, null, "E3-B/E73: the road tile beside the gate answers nothing gate-related");
-    wGate23._tryStartStep("up"); // back onto (27,13)
+    wGate23.safeSteps = 999; // leave the gate onto plain highland without triggering wild
+    wGate23._tryStartStep("up"); // off the gate row 2 to row 1
+    assert.strictEqual(wGate23._onStepComplete(), null, "E3-B: stepping off the gate answers nothing");
+    wGate23._tryStartStep("down"); // back onto (27,2) gate tile
     var sealedAgain23 = wGate23._onStepComplete();
     assert.ok(sealedAgain23 && sealedAgain23.type === "rift_sealed", "E3-B: stepping off and back on answers the gate again");
 
     // The gate is only the portal: a plain `s` highland tile elsewhere still rolls wild.
-    wGate23._initPartyChain(25, 2, "right");
+    wGate23._initPartyChain(25, 1, "right");
     wGate23.safeSteps = 0;
-    wGate23._tryStartStep("right"); // (26,2) — `s`, not a gate tile
+    wGate23._tryStartStep("right"); // (26,1) — `s`, not a gate tile
     assert.strictEqual(wGate23.getLeader().tx, 26, "E3-B: the leader stands on a plain highland tile");
     var wildEv23 = null;
     for (var wi23 = 0; wi23 < 60 && !wildEv23; wi23++) wildEv23 = wGate23._onStepComplete();
@@ -4876,17 +4948,17 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(wGate23.areaType, "overworld", "E3-B: a wild highland battle leaves the terrain alone");
 
     // A deliberate interact (E) answers the gate too — facing it, and standing on it.
-    wGate23._initPartyChain(25, 13, "right"); // facing (26,13) = the gate
+    wGate23._initPartyChain(25, 2, "right"); // facing (26,2) = the gate
     var sealedInteract23 = wGate23.interact();
     assert.ok(sealedInteract23 && sealedInteract23.type === "rift_sealed", "E3-B: interacting with the sealed gate facing it answers rift_sealed");
-    wGate23._initPartyChain(26, 13, "up"); // standing on the gate
+    wGate23._initPartyChain(26, 2, "up"); // standing on the gate
     var sealedInteractB23 = wGate23.interact();
     assert.ok(sealedInteractB23 && sealedInteractB23.type === "rift_sealed", "E3-B: interacting while standing on the gate answers rift_sealed");
 
     // Open gate (meta.campaignComplete === true): rift_gate, still no teleport — the
     // generated floors arrive with E4, so the party stays on the tile here too.
     metaGate23.campaignComplete = true;
-    wGate23._initPartyChain(26, 14, "up");
+    wGate23._initPartyChain(26, 4, "up");
     wGate23.safeSteps = 0;
     wGate23._tryStartStep("up");
     var openEv23 = wGate23._onStepComplete();
@@ -4894,13 +4966,13 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(openEv23.open, true, "E3-B: the open event carries open: true");
     assert.strictEqual(wGate23.areaType, "overworld", "E3-B: even an open gate never teleports (the floors are E4)");
     assert.strictEqual(wGate23.currentInstanceId, null, "E3-B: the open gate leaves the party on the overworld");
-    assert.strictEqual(wGate23.getLeader().ty, 13, "E3-B/T52: the leader stays on the gate tile when it is open");
-    wGate23._initPartyChain(25, 13, "right");
+    assert.strictEqual(wGate23.getLeader().ty, 3, "E3-B/T93: the leader stays on the gate row (3)");
+    wGate23._initPartyChain(25, 3, "right");
     var openInteract23 = wGate23.interact();
     assert.ok(openInteract23 && openInteract23.type === "rift_gate", "E3-B: interacting with the open gate facing it answers rift_gate");
     // No campaignState reference at all = sealed (a fresh engine never crashes on the gate).
     var wNoMeta23 = new RPG.Engine.TileWorldEngine(Party23.createInitialPartyState());
-    wNoMeta23._initPartyChain(26, 13, "left");
+    wNoMeta23._initPartyChain(26, 3, "left");
     var noMetaEv23 = wNoMeta23._onStepComplete();
     assert.ok(noMetaEv23 && noMetaEv23.type === "rift_sealed", "E3-B: without a campaignState the gate defaults to sealed");
 
@@ -7128,9 +7200,42 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     desc6.tiles.forEach(function (t) { height6[t.kind] = t.height; });
     assert.strictEqual(height6.water, -0.35, "D161: water sits 0.35 u below the plains");
     assert.strictEqual(height6.highland, 0.30, "D161: the highland pass steps up 0.30 u");
-    var mountains6 = desc6.tiles.filter(function (t) { return t.kind === "mountain"; }).map(function (t) { return t.height; });
-    assert.ok(mountains6.length > 0 && mountains6.every(function (h) { return h >= 0.80 && h <= 1.18; }),
-      "T70: the mountain ridge steps up 0.80-1.18 u with deterministic hash variation, got " + JSON.stringify(mountains6.slice(0, 6)));
+    var mountains6 = desc6.tiles.filter(function (t) { return t.kind === "mountain"; });
+    var mHeights6 = mountains6.map(function (t) { return t.height; });
+    var crag6 = mountains6.filter(function (t) { return t.seaCrag === true; });
+    assert.strictEqual(crag6.length, 0,
+      "T0107 (Solid Ground): no mountain tile remains in the water, got " + crag6.length + " sea-crag tiles");
+    assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return Math.abs(h - SW6.STEP.PLAIN) < 1e-9; }),
+      "T0107 (Solid Ground): all mountain tiles sit on land at STEP.PLAIN, got " + JSON.stringify(mHeights6.slice(0, 6)));
+    var peaks6 = desc6.props.filter(function (p) { return p.kind === "peak"; });
+    assert.strictEqual(peaks6.length, 115, "T0107 (Colossal Crowns): 115 merged mountain massifs on the overworld");
+    assert.ok(peaks6.every(function (p) { return p.y === SW6.STEP.PLAIN; }),
+      "T0107: every peak base sits on the land floor (STEP.PLAIN), got " + JSON.stringify(peaks6.slice(0, 3).map(function (p) { return p.y; })));
+    assert.ok(peaks6.some(function (p) { return p.height !== peaks6[0].height; }),
+      "T0103: peak heights must vary from tile to tile");
+    assert.ok(peaks6.some(function (p) { return p.height >= 4.2; }),
+      "T0107: peaks are tall enough for the raised land floor (>= 4.2 u)");
+    assert.ok(peaks6.some(function (p) { return p.flanks === 2; }), "T102b: interior mountain peaks carry flank shoulders");
+    // T0103 (Spires Return): the blocky Peak Kit meshes are gone — peaks render
+    // as the game's own faceted spires standing in the water body.
+    assert.ok(peaks6.every(function (p) { return !p.model; }),
+      "T0103 (Spires Return): peak props carry no Peak Kit model (the peak_a/b/c cubes are gone)");
+    var w3src6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3src6.indexOf("mountPeakDressing") === -1,
+      "T0103 (Spires Return): world3d.js no longer mounts mountPeakDressing on peaks");
+    // T0108 fix: the Shore Clip must write the clipped vertex back in the mesh's
+    // LOCAL space (inverse of position → rotation.y → scale). A world-space write
+    // flung coastal peak bases across the map (giant green wedges + black streaks).
+    assert.ok(w3src6.indexOf("clipPeakGeometry") !== -1,
+      "T0108: world3d.js must keep clipPeakGeometry (Shore Clip)");
+    assert.ok(w3src6.indexOf("(cos * dx - sin * dz) / tr.sx") !== -1 &&
+      w3src6.indexOf("(sin * dx + cos * dz) / tr.sz") !== -1,
+      "T0108: clipPeakGeometry write-back must convert the clipped world point to mesh-local space (/ tr.sx · / tr.sz)");
+    assert.ok(w3src6.indexOf("if (!over.length) return baseGeo") !== -1,
+      "T0108: clipPeakGeometry must share the cached geometry when no vertex is over water (over.length guard)");
+    var wmsrc6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "waterMesh.js"), "utf8");
+    assert.ok(wmsrc6.indexOf("seaCrag") === -1,
+      "T0107 (Solid Ground): waterMesh.js does not treat mountain tiles as water");
     assert.strictEqual(height6.meadow, 0, "the plains stay on the floor");
     var flat6 = SW6.build(map6, { steps: false });
     assert.ok(flat6.tiles.every(function (t) { return t.height === 0; }), "the flat A/B puts every tile on the floor");
@@ -7432,9 +7537,9 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var d8 = SW8.build(map8);
     var sf8 = WM8.shoreField(d8), wm8 = WM8.waterMesh(d8), ap8 = WM8.apronMesh(d8);
     // --- D222 · the merged water mesh + the per-corner shore field -----------
-    assert.strictEqual(sf8.tiles, 1556, "E69/D222/T52: the shore field covers the 1556 `~` tiles of the exact 2x overworld (T096: +8 from the narrowed south bridge)");
+    assert.strictEqual(sf8.tiles, 1556, "E69/D222/T52/T0107: the shore field covers the 1556 `~` tiles of the exact 2x overworld (Solid Ground: all mountains are land)");
     assert.ok(sf8.max >= WM8.SHORE_DEEP, "E69/D222: the shore field reaches the open sea (max >= SHORE_DEEP " + WM8.SHORE_DEEP + ", got " + sf8.max + ")");
-    assert.strictEqual(wm8.tileCount, 1556, "E69/D222: the merged water mesh covers every water tile (T096: +8 from the narrowed south bridge)");
+    assert.strictEqual(wm8.tileCount, 1556, "E69/D222/T0107: the merged water mesh covers only the water tiles (no mountains); T096: +8 from the narrowed south bridge");
     assert.strictEqual(wm8.verts, wm8.tileCount * 4, "E69/D222: one quad (4 verts) per water tile");
     assert.strictEqual(wm8.tris, wm8.tileCount * 2, "E69/D222: one quad (2 tris) per water tile");
     assert.strictEqual(wm8.positions.length, wm8.verts * 3, "E69/D222: one position per vertex");
@@ -7463,6 +7568,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     }
     assert.ok(Pal8.COLORS.waterShore && Pal8.COLORS.foam, "E69/D222: the palette gains waterShore + foam");
+    // T0103 (Snowline): the high-mountain rock/snow tones + the vertex-colour peak layer
+    assert.ok(Pal8.COLORS.snow && Pal8.COLORS.snowShade && Pal8.COLORS.rockLight,
+      "T0103 (Snowline): the palette gains snow · snowShade · rockLight");
+    var w3snow = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3snow.indexOf("peakGeometry(variant, rockHex)") !== -1 && w3snow.indexOf('setAttribute("color"') !== -1,
+      "T0103 (Snowline): peak geometry carries a per-vertex rock/snow colour layer");
     assert.ok(lum8(Pal8.COLORS.waterShore) > lum8(Pal8.COLORS.water) && lum8(Pal8.COLORS.water) > lum8(Pal8.COLORS.waterDeep),
       "E69/D222: the depth ramp runs waterShore > water > waterDeep in luma");
     assert.ok(lum8(Pal8.COLORS.foam) > lum8(Pal8.COLORS.waterShore), "E69/D222: the foam rim is the lightest water tone");
@@ -7501,19 +7612,19 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "E69/D226: the shipped build (no bridges flag) keeps the placeholder bridge boxes — no bridge props");
     var d8b = SW8.build(map8, { bridges: true });
     var br8 = d8b.props.filter(function (p) { return p.kind === "bridge"; });
-    assert.strictEqual(br8.length, 32, "E69/D226/T52/T096: every `=` tile of the overworld becomes a bridge prop (32 after the south bridge narrowed to 2 tiles), got " + br8.length);
+    assert.strictEqual(br8.length, 28, "E69/D226/T52/T096/T093: every `=` tile of the overworld becomes a bridge prop (T093 north bridge narrowed to 2 tiles at rows 8-9), got " + br8.length);
     assert.ok(br8.every(function (b) { return b.model === "bridge_span" && b.meshScale === 1 && b.size === 1 && b.height === 0.40 && b.color === "bridge"; }),
       "E69/D226: every bridge prop carries model bridge_span, size 1, height 0.40, color bridge, meshScale 1");
     var brEW8 = br8.filter(function (b) { return b.tx >= 48; }), brNS8 = br8.filter(function (b) { return b.tx < 48; });
     assert.strictEqual(brEW8.length, 16, "Ticket 52: the east causeway (rows 20-21, cols 48-55) is 16 spans");
     assert.ok(brEW8.every(function (b) { return b.rotY === Math.PI / 2; }),
       "Ticket 52: the causeway spans cross the N-S bay water — rotY pi/2");
-    assert.strictEqual(brNS8.length, 16, "Ticket 52/T096: the ridge bridge (rows 8-9) + the south bridge (rows 28-31, 2-tile) are 16 spans");
+    assert.strictEqual(brNS8.length, 12, "Ticket 52/T096/T093: the ridge bridge (rows 8-9, 2-tile) + the south bridge (rows 28-31, 2-tile) are 12 spans");
     assert.ok(brNS8.every(function (b) { return b.rotY === 0; }),
       "Ticket 52: the ridge + south bridge spans run along the N-S walk axis — rotY 0");
     assert.ok(d8b.props.filter(function (p) { return p.model; }).length ===
-      d8.props.filter(function (p) { return p.model; }).length + 32,
-      "Ticket 52/T096: the bridges flag adds only the 32 bridge model props — no other prop moves");
+      d8.props.filter(function (p) { return p.model; }).length + 28,
+      "Ticket 52/T096/T093: the bridges flag adds only the 28 bridge model props — no other prop moves");
     assert.ok(W8.PROP_BLOB.bridge > 0, "E69/D226: the bridge prop carries a blob shadow radius");
     assert.ok(W8.PROP_TINT_KEYS.stone === "stone" && W8.PROP_TINT_KEYS.stone_dark === "stoneDark" && W8.PROP_TINT_KEYS.wood === "timberBridge",
       "E69/D226: the bridge_span slots (stone · stone_dark · wood) resolve to stone · stoneDark · timberBridge");
@@ -7636,8 +7747,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(mask8("29,28"), "none", "Ticket 52/T096: south bridge NE span (col 29) is water '~', got " + mask8("29,28"));
     assert.strictEqual(mask8("26,31"), "none", "Ticket 52/T096: south bridge SW span (col 26) is water '~', got " + mask8("26,31"));
     assert.strictEqual(mask8("29,31"), "none", "Ticket 52/T096: south bridge SE span (col 29) is water '~', got " + mask8("29,31"));
-    assert.strictEqual(mask8("26,8"), "1010", "Ticket 52: the ridge bridge NW span, got " + mask8("26,8"));
-    assert.strictEqual(mask8("29,9"), "0101", "Ticket 52: the ridge bridge SE span, got " + mask8("29,9"));
+    assert.strictEqual(mask8("27,8"), "1010", "Ticket 52/T093: the ridge bridge NW span (2-tile), got " + mask8("27,8"));
+    assert.strictEqual(mask8("28,9"), "0101", "Ticket 52/T093: the ridge bridge SE span (2-tile), got " + mask8("28,9"));
     assert.strictEqual(mask8("48,21"), "1010", "Ticket 52: the causeway NW span, got " + mask8("48,21"));
     assert.strictEqual(mask8("49,20"), "0100", "Ticket 52: a causeway west-middle span keeps its east rail, got " + mask8("49,20"));
     assert.strictEqual(mask8("50,21"), "1000", "Ticket 52: a causeway east-middle span keeps its west rail, got " + mask8("50,21"));
@@ -7651,7 +7762,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(keep8(29, 31), "none", "Ticket 52/T096: south bridge col-29 span is water '~', no trims, got " + keep8(29, 31));
     assert.strictEqual(keep8(48, 20), "rail_e,post_en", "Ticket 52: the causeway west-middle span = 1 rail + its north post, got " + keep8(48, 20));
     assert.strictEqual(keep8(50, 21), "rail_w", "Ticket 52: a causeway middle span keeps just the one rail (the neighbouring spans hold the posts), got " + keep8(50, 21));
-    assert.strictEqual(keep8(26, 8), "rail_w,post_wn", "Ticket 52: the ridge bridge NW corner span keeps its outer rail + north post, got " + keep8(26, 8));
+    assert.strictEqual(keep8(27, 8), "rail_w,post_wn", "Ticket 52/T093: the ridge bridge NW corner span (2-tile) keeps its outer rail + north post, got " + keep8(27, 8));
     assert.strictEqual(W8.bridgeTrimVisible("bridge_span", { w: false, e: false, n: false, s: false }), null,
       "D237: the deck is never a trim (bridgeTrimVisible returns null)");
     assert.strictEqual(Object.keys(W8.BRIDGE_TRIMS).length, 6, "D237: BRIDGE_TRIMS names the six trim nodes");
@@ -8214,8 +8325,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // Ticket 52 scaled the map to the exact 2x: the Phenomenon Gate sits at (26, 12), Elcid's V
     // portal at (26, 18), the spawn at (26, 16), and the scaling anchor at (26, 18).
     var rift13 = ow13.portals.filter(function (p) { return p.kind === "rift"; })[0];
-    assert.ok(rift13 && rift13.tx === 26 && rift13.ty === 12,
-      "G13/T52: the Phenomenon Gate sits at (26,12) on the exact 2x island");
+    assert.ok(rift13 && rift13.tx === 26 && rift13.ty === 2,
+      "G13/T93: the Phenomenon Gate sits at (26,2) on the top highland plateau");
     var v13 = ow13.portals.filter(function (p) { return p.targetInstanceId === "instance_elcid"; })[0];
     assert.ok(v13 && v13.tx === 26 && v13.ty === 18, "G13/T52: Elcid's V portal sits at (26,18) — the scaling anchor");
     assert.ok(ow13.spawn.tx === 26 && ow13.spawn.ty === 20, "G13/T52: the spawn is at (26,16); T62 moved to (26,20)");
@@ -8388,7 +8499,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var rift15 = OW15.portals.filter(function (p) { return p.kind === "rift"; })[0];
     assert.ok(!!rift15, "E74: the map carries the kind: rift Phenomenon Gate portal");
     assert.strictEqual(rift15.tx, 26, "Ticket 52: the gate portal is at tx 26 (cols 26-29)");
-    assert.strictEqual(rift15.ty, 12, "Ticket 52: the gate portal sits on row 12 (rows 12-13)");
+    assert.strictEqual(rift15.ty, 2, "T93: the gate portal sits on row 2 (rows 2-3) — top highland plateau");
     assert.strictEqual(rift15.w, 4, "Ticket 52: the rift portal is the 4-tile pair (cols 26-29)");
     assert.strictEqual(OW15.cols, 72, "Ticket 52: the map is 72 tiles wide");
     assert.strictEqual(OW15.rows, 56, "Ticket 52: the map is 56 tiles tall");
@@ -8399,8 +8510,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       assert.strictEqual(OW15.grid[r].substr(26, 4), "dddd",
         "Ticket 52: the road stub rows " + r + " at cols 26-29 stays road (dddd) — below the gate rows 12-13");
     });
-    assert.strictEqual(OW15.grid[8].substr(26, 4), "====", "Ticket 52: the ridge bridge at row 8 is ====");
-    assert.strictEqual(OW15.grid[9].substr(26, 4), "====", "Ticket 52: the ridge bridge at row 9 is ====");
+    assert.strictEqual(OW15.grid[8].substr(26, 4), ".==.", "Ticket 52/T093: the ridge bridge at row 8 has 2 bridge tiles at cols 27-28");
+    assert.strictEqual(OW15.grid[9].substr(26, 4), ".==.", "Ticket 52/T093: the ridge bridge at row 9 has 2 bridge tiles at cols 27-28");
     assert.strictEqual(OW15.grid[0].substr(26, 2), "ss",
       "Ticket 52: the highland pair at row 0 is ss (the north ridge socket)");
     // the Watchtower flanks stay open terrain — the tower is a buildings[] entry (props, not glyphs)
@@ -8629,7 +8740,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(css17.indexOf('"STAGE LEFT"') !== -1, "Stage Left: styles.css carries the append-only layout block");
     var st17 = css17.slice(css17.indexOf('"STAGE LEFT"'));
     assert.ok(/\.party-strip\s*\{\s*top:\s*calc\(var\(--b-tab\) \+ 46px\);\s*bottom:\s*auto;/.test(st17),
-      "Stage Left: the unit frames move to the TOP-LEFT (top under the turn bar, bottom auto)");
+      "Stage Left: the unit frames move to the TOP-LEFT (top clears the menu tab — the turn bar now sits top-right, bottom auto)");
     assert.ok(st17.indexOf('"attack magic catch"') !== -1 && st17.indexOf('"defend ip    flee"') !== -1 &&
       st17.indexOf('"item   item  item"') === -1 && st17.indexOf("grid-area: item") === -1,
       "Stage Left: the command grid is 3 x 2 only — no Field-Kit row");
@@ -8715,88 +8826,38 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
 
 
   .then(function () {
-    // G19. F5 checklist picture rules (user instruction 2026-12-19) — a screenshot
-    // rides ONLY the line where the change is visible (docs/f5-rules.js): no picture
-    // on non-visual lines, no duplicate thumbnail in one build (the primary line
-    // keeps it), no generic fallback for a missing shot. Docs/tooling only.
-    var vm19 = require("vm");
-    var F5R = require(path.join(rootDir, "docs", "f5-rules.js"));
-    var F5S = require(path.join(rootDir, "scripts", "f5-shots.js"));
-    assert.strictEqual(typeof F5R.plan, "function", "G19: docs/f5-rules.js must export plan()");
-    assert.strictEqual(typeof F5R.isNonVisual, "function", "G19: docs/f5-rules.js must export isNonVisual()");
-    var box19 = { window: {} };
-    vm19.runInNewContext(fs.readFileSync(path.join(rootDir, "docs", "f5-latest.js"), "utf8"), box19, { filename: "f5-latest.js" });
-    var D19 = box19.window.F5_LATEST;
-    assert.ok(D19 && D19.builds && D19.builds.length >= 30, "G19: f5-latest.js must load its builds");
-    // the shipped list passes the audit — no non-visual picture, no duplicate thumbnail, every shot exists
-    var probs19 = F5S.audit(D19);
-    assert.strictEqual(probs19.length, 0, "G19: f5-latest.js must pass the picture audit — " + probs19.slice(0, 3).join(" ; "));
-    // the audit really catches the three breaks (proves the effect, not just that the function exists)
-    var bad19 = { shots: { world: { src: "f5shots/world.png", w: 960, h: 460 } }, builds: [{ tag: "t", name: "t", items: [
-      ["t01", "World", "Everything else unchanged: ?v= 1, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4).", "world"],
-      ["t02", "World", "The bridge is rebuilt.", "world"],
-      ["t03", "World", "The shore got a new rim.", "world"],
-      ["t04", "World", "A hover state opens a new tooltip.", "nope"]
-    ] }] };
-    var bp19 = F5S.audit(bad19);
-    assert.strictEqual(bp19.length, 4, "G19: audit must catch non-visual + duplicate + missing-shot pictures (got " + bp19.length + ")");
-    assert.ok(bp19.some(function (p) { return p.indexOf("t01") !== -1 && p.indexOf("rule 1") !== -1; }), "G19: audit flags the non-visual line (rule 1)");
-    assert.ok(bp19.some(function (p) { return p.indexOf("t03") !== -1 && p.indexOf("duplicate") !== -1; }), "G19: audit flags the duplicate thumbnail (rules 2/3)");
-    assert.ok(bp19.some(function (p) { return p.indexOf("t04") !== -1 && p.indexOf("rule 5") !== -1; }), "G19: audit flags the missing shot (rule 5 — no fallback)");
-    // the per-line plan: skip non-visual, keep the primary only, no fallback
-    var pl19 = F5R.plan(bad19.builds[0], bad19.shots);
-    assert.deepStrictEqual(pl19, [null, "world", null, null], "G19: plan = [null, world, null, null]");
-    // the shipped builds: one thumbnail per view, none on the "everything else unchanged" line
-    function b19(tag) { for (var i = 0; i < D19.builds.length; i++) if (D19.builds[i].tag === tag) return D19.builds[i]; return null; }
-    function picsOf(b) { var p = F5R.plan(b, D19.shots); return b.items.map(function (r, i) { return r[0] + ":" + (p[i] || "-"); }).join(" "); }
-    assert.strictEqual(picsOf(b19("v0.8.15-alpha.009")), "wf03:- wf02:battle wf01:-", "G19: Wide Floor — the battle picture rides the primary line only");
-    assert.strictEqual(picsOf(b19("v0.8.15-alpha.008")), "sl03:battle sl02:- sl01:-", "G19: Stage Left — one battle picture, not three");
-    assert.strictEqual(picsOf(b19("v0.8.15-alpha.010")), "rs03:- rs02:world rs01:woods", "G19: Roaming Shapes — no picture on the regression line");
-    // every build: no thumbnail is shown twice, and no picture sits on a non-visual line
-    D19.builds.forEach(function (b) {
-      var p = F5R.plan(b, D19.shots);
-      var seen = {};
-      p.forEach(function (spec, i) {
-        if (!spec) return;
-        assert.ok(!seen[spec], "G19: " + b.tag + " shows " + spec + " twice");
-        seen[spec] = true;
-        assert.ok(!F5R.isNonVisual(b.items[i][2]), "G19: " + b.tag + " " + b.items[i][0] + " is non-visual but carries a picture");
-      });
+    // G19. Single-pipeline progress (Progress.bat / scripts/gen-progress.js).
+    // Retired F5 checklist apparatus is gone: docs/f5-checklist.html,
+    // docs/f5-latest.js, docs/f5-rules.js, docs/f5-status.js,
+    // scripts/f5-shots.js, scripts/capture-shot.js, scripts/f5-review.js,
+    // scripts/gen-f5-status.js, Review.bat, docs/f5shots/, docs/timelapse/.
+    var tag19 = (/tag:\s*"([^"]+)"/.exec(fs.readFileSync(path.join(rootDir, "src", "version.js"), "utf8")) || [])[1] || "";
+    assert.ok(tag19, "G19: src/version.js carries a version tag");
+    // gen-progress.js must run cleanly and write both views
+    require(path.join(rootDir, "scripts", "gen-progress.js"));
+    assert.ok(fs.existsSync(path.join(rootDir, "tools", "progress", "progress.txt")), "G19: tools/progress/progress.txt exists");
+    assert.ok(fs.existsSync(path.join(rootDir, "tools", "progress", "progress.html")), "G19: tools/progress/progress.html exists");
+    // progress.txt carries the current build tag
+    var pg19 = fs.readFileSync(path.join(rootDir, "tools", "progress", "progress.txt"), "utf8");
+    assert.ok(pg19.indexOf(tag19) !== -1, "G19: progress.txt carries the current build tag (" + tag19 + ")");
+    // merge flag recomputed from git rev-list (dev2-media ahead of main)
+    var ahead19 = require("child_process").execSync("git rev-list --count main..origin/dev2-media", { cwd: rootDir, encoding: "utf8" }).trim();
+    var mergeRecommended19 = parseInt(ahead19, 10) > 0;
+    var pgHtml19 = fs.readFileSync(path.join(rootDir, "tools", "progress", "progress.html"), "utf8");
+    if (mergeRecommended19) {
+      assert.ok(pgHtml19.indexOf("Merge dev2-media → main recommended") !== -1, "G19: progress.html carries the merge recommendation when dev2-media is ahead");
+    }
+    // retired F5 checklist files are gone from the repo
+    ["docs/f5-checklist.html", "docs/f5-latest.js", "docs/f5-rules.js", "docs/f5-status.js",
+     "scripts/f5-shots.js", "scripts/capture-shot.js", "scripts/f5-review.js",
+     "scripts/gen-f5-status.js", "Review.bat"].forEach(function (retired) {
+      assert.ok(!fs.existsSync(path.join(rootDir, retired)), "G19: retired " + retired + " is gone from the repo");
     });
-    // the UI honours the plan (page source + no fallback)
-    var pg19 = fs.readFileSync(path.join(rootDir, "docs", "f5-checklist.html"), "utf8");
-    assert.ok(pg19.indexOf('src="f5-rules.js"') !== -1, "G19: the checklist page must load docs/f5-rules.js");
-    assert.ok(pg19.indexOf("RULES.plan(b, SHOTS)") !== -1 && pg19.indexOf("makeItem(row, plan ? plan[ri] : undefined)") !== -1,
-      "G19: the checklist page must pass the picture plan into makeItem");
-    assert.ok(pg19.indexOf("if (!s) return null;") !== -1, "G19: makeThumb still returns null for a missing shot (no fallback)");
-    // T073: release tooling — bump-version runs gen-f5-status after every bump
-    // (failing loudly when the generator breaks); gen-f5-status compiles and keeps
-    // the vm/escape/order guards; the v0.8.51-alpha.001 blocks exist for T069–T072
-    var bump73 = fs.readFileSync(path.join(rootDir, "scripts", "bump-version.js"), "utf8");
-    assert.ok(bump73.indexOf("gen-f5-status.js") !== -1 && bump73.indexOf("spawnSync") !== -1,
-      "T073: bump-version.js must run scripts/gen-f5-status.js after a bump");
-    assert.ok(bump73.indexOf("docs/f5-status.js is stale") !== -1,
-      "T073: a failed gen-f5-status run must fail the bump loudly");
-    var gen73 = fs.readFileSync(path.join(rootDir, "scripts", "gen-f5-status.js"), "utf8");
-    new vm19.Script(gen73, { filename: "gen-f5-status.js" });
-    assert.ok(gen73.indexOf("vm.runInNewContext") !== -1 && gen73.indexOf("escapeRe") !== -1,
-      "T073: gen-f5-status.js must eval the status files in a vm sandbox and escape the fallback regex");
-    assert.ok(gen73.indexOf("allTickets.length") !== -1,
-      "T073: the dev2 SESSION_STATE fallback must guard an empty ticket list");
-    assert.ok(gen73.indexOf("parseFloat(ord.replace(") !== -1,
-      "T073: gen-f5-status.js must accept the dashed 0-x queue orders");
-    ["T069", "T070", "T071", "T072"].forEach(function (code) {
-      var has73 = D19.builds.some(function (b) { return b.tag === "v0.8.51-alpha.001" && b.code === code; });
-      assert.ok(has73, "T073: docs/f5-latest.js must carry the v0.8.51-alpha.001 build block for " + code);
-    });
-    var box73 = { window: {} };
-    vm19.runInNewContext(fs.readFileSync(path.join(rootDir, "docs", "f5-status.js"), "utf8"), box73, { filename: "f5-status.js" });
-    assert.ok(box73.window.F5_STATUS && box73.window.F5_STATUS.newestBuild && box73.window.F5_STATUS.newestBuild.tag === D19.builds[0].tag,
-      "T073: docs/f5-status.js must be freshly generated (newestBuild matches the first f5-latest build)");
-    assert.ok((box73.window.F5_STATUS.queue || []).some(function (r) { return /73/.test(r.t || ""); }),
-      "T073: the generated queue must include the Ticket 073 row (dashed 0-x orders parse)");
-    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G19: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (docs/tooling only)");
+    assert.ok(!fs.existsSync(path.join(rootDir, "docs", "f5shots")), "G19: docs/f5shots is gone");
+    assert.ok(!fs.existsSync(path.join(rootDir, "docs", "timelapse")), "G19: docs/timelapse is gone");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G19: SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4) (tooling/docs only)");
   })
+
 
 
   .then(function () {
@@ -10011,11 +10072,26 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     // stop stacking over the village / overworld.
     assert.ok(tags30.indexOf("world.getLeader") !== -1 &&
       tags30.indexOf("var dist = Math.abs(ltx - (npc.tx + 0.5)) + Math.abs(lty - (npc.ty + 0.5));") !== -1 &&
-      tags30.indexOf("if (dist <= 2) {") !== -1,
-      "T55-B: nameplate declutter gates the full plaque on the 2-tile leader distance");
+      tags30.indexOf("if (hovered || dist <= 2) {") !== -1,
+      "T55-B/T095: nameplate declutter gates the full plaque on the 2-tile leader distance or hovers");
     assert.ok(tags30.indexOf("rgba(163, 131, 74, 0.9)") !== -1 &&
       tags30.indexOf("ctx.arc(base.x, by - 3, Math.max(2, 2.5 * sc), 0, Math.PI * 2);") !== -1,
       "T55-B: far NPCs keep the always-on brass badge dot");
+    assert.ok(tags30.indexOf("rgba(163, 131, 74, 0.9)") !== -1 &&
+      tags30.indexOf("ctx.arc(base.x, by - 3, Math.max(2, 2.5 * sc), 0, Math.PI * 2);") !== -1,
+      "T55-B: far NPCs keep the always-on brass badge dot");
+
+    // T095: the full plaque also renders for a hovered (not near-leader) NPC;
+    // the world3dRenderer has hover plumbing (_hoverNpcHit / setHoverPoint / clearHoverPoint)
+    // and main.js routes mousemove / mouseleave through those methods.
+    var w3rSrc99 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3rSrc99.indexOf("_hoverNpcHit") !== -1 && w3rSrc99.indexOf("setHoverPoint") !== -1 && w3rSrc99.indexOf("clearHoverPoint") !== -1,
+      "T095: world3dRenderer has the hover plumbing (_hoverNpcHit / setHoverPoint / clearHoverPoint)");
+    var mainSrc99 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(mainSrc99.indexOf("self.worldRenderer.setHoverPoint") !== -1 && mainSrc99.indexOf("self.worldRenderer.clearHoverPoint") !== -1,
+      "T095: main.js routes hover tracking through worldRenderer.setHoverPoint / clearHoverPoint");
+
+    // the maths: the actor lands exactly on sceneWorld's tile centre
 
     // the maths: the actor lands exactly on sceneWorld's tile centre
     var ts30 = 32, cols30 = 72, rows30 = 56;
@@ -10183,22 +10259,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(clean31.tiles.length, MAP31.cols * MAP31.rows, "G31: without `diegetic` the desc is the clean 48 x 36 grid");
     assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
     var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
-    assert.ok(d31.diegetic && d31.diegetic.ridge === 88 && d31.diegetic.caps === 12 &&
+    assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 12 &&
       d31.diegetic.shoulders === 154 && d31.diegetic.anchors === 4,
-      "G31/Ticket 52/T096: dress() reports 88 ridge columns · 12 caps · 154 shoulders · 4 anchor props, got " + JSON.stringify(d31.diegetic));
-    assert.strictEqual(d31.tiles.length, clean31.tiles.length + 88, "G31/Ticket 52: 88 ridge ground columns added (44 x depth 2)");
+      "G31/Ticket 52/T096: dress() reports 0 ridge columns · 12 caps · 154 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
+    assert.strictEqual(d31.tiles.length, clean31.tiles.length, "G31/T0107: no ridge ground columns are added on the live overworld");
     var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
-    assert.ok(ridge31.length === 88 && ridge31.every(function (t) { return t.glyph === "^" && t.height > 0.28 && t.height < 1.42; }),
-      "G31/Ticket 52: 88 ridge tiles, kind `ridge`, 0.28-1.42 u tall behind the north rim (mountain 1.30 · highland 1.10 · plain 0.82, minus the 0.42 step)");
-    // the height steps off the rim tile's own kind: a mountain rim column's near tile ~1.30, its far tile ~0.88
-    var mRim31 = rim31.filter(function (r) { return r.glyph === "^"; })[0];
-    var mNear31 = ridge31.filter(function (t) { return t.tx === mRim31.tx && t.ty === mRim31.ty - 1; })[0];
-    var mFar31 = ridge31.filter(function (t) { return t.tx === mRim31.tx && t.ty === mRim31.ty - 2; })[0];
-    assert.ok(mNear31 && Math.abs(mNear31.height - 1.30) <= 0.12 && mFar31 && Math.abs(mFar31.height - 0.88) <= 0.12,
-      "G31: a mountain rim column carries a ~1.30 u near column and a ~0.88 u far column");
-    var near31 = ridge31.filter(function (t) { return t.color === Pal31.mix(C31.mountain, C31.night, 0.40); });
-    var far31 = ridge31.filter(function (t) { return t.color === Pal31.mix(C31.mountain, C31.night, 0.68); });
-    assert.ok(near31.length === 44 && far31.length === 44, "G31/Ticket 52: the near band is 40 % toward night, the far band 68 % (44 + 44)");
+    assert.strictEqual(ridge31.length, 0, "G31/T0107: no `ridge` tiles on the live overworld (the pure applyRidge helper stays for the sample sheet)");
     // the caps + shoulders recolour existing tiles only (no new mesh, position kept)
     function cell31(desc, tx, ty) {
       return desc.tiles.filter(function (t) { return t.kind !== "ridge" && t.tx === tx && t.ty === ty; })[0];
@@ -10239,13 +10305,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G31: sceneWorld.build calls WorldMotion.dress when `diegetic`");
     var w3r31 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
     assert.ok(w3r31.indexOf("diegetic: true") !== -1, "G31: the world renderer builds the overworld with `diegetic: true`");
-    assert.ok(w3r31.indexOf("World3DRenderer.prototype._drawMotionFraming = function") !== -1 &&
-      w3r31.indexOf("World3DRenderer.prototype._drawDrift = function") !== -1,
-      "G31: the 2D pass carries the framing + drift overlays");
-    var iF31 = w3r31.indexOf("this._drawMotionFraming(ctx, world, ts);");
-    assert.ok(iF31 !== -1 && iF31 > w3r31.indexOf("this._drawGateIcons(ctx, wlabels, this.time);") &&
-      w3r31.indexOf("this._drawDrift(ctx, this.time);") > w3r31.indexOf("this._drawWeatherAndAtmosphere(ctx, world);"),
-      "G31/T45: the dead pines draw after the gate icons, the drift after the weather pass (signposts removed)");
+    assert.ok(w3r31.indexOf("World3DRenderer.prototype._drawMotionFraming") === -1,
+      "G31/T0107: the dead-pine motion framing is retired from the live game");
+    assert.ok(w3r31.indexOf("World3DRenderer.prototype._drawDrift = function") !== -1,
+      "G31: the 2D pass keeps the drift overlay");
+    assert.ok(w3r31.indexOf("this._drawDrift(ctx, this.time);") > w3r31.indexOf("this._drawWeatherAndAtmosphere(ctx, world);"),
+      "G31: the drift still draws after the weather pass");
     assert.ok(w3r31.indexOf("fetch(") === -1 && w3r31.indexOf("TextureLoader") === -1,
       "G31: the overlays add no fetch / texture loader");
     var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");

@@ -63,7 +63,7 @@
 
   var GL_SCALE = 2;                          // D142 / D145: the 2x style-sheet default (1920 x 920)
   var GL_SCALE_MAX = 3;                      // D210: the ceiling = CanvasScale.MAX_SCALE
-  var SHADOW_MAP = 2048;                     // the layer-A style sheet's shadow map
+  var SHADOW_MAP = 1024;                     // the layer-A style sheet's shadow map (shrunk for frame time, T0104)
   var TARGET_LIFT = 0.4;                     // the locked worldDiorama target height
 
   // the rigs stand 1.55 u (D136) at world scale x1.3; the PNG actors are sized
@@ -376,6 +376,7 @@
     this._gen = 0;
     this._actorGroup = null;
     this._actors = {};
+    this._hoverPoint = null; // T095: {x, y} logical canvas px from mousemove, cleared on mouseleave
     this._camPreset = null;
     this._3dLive = false;
     this._lastT = 0;
@@ -430,7 +431,9 @@
     var glCanvas = document.createElement("canvas");
     glCanvas.width = width;
     glCanvas.height = height;
-    var renderer = Mat.createRenderer(glCanvas, { width: width, height: height, preserveDrawingBuffer: true });
+    var renderer = Mat.createRenderer(glCanvas, { width: width, height: height });
+    // T0104: freeze the shadow map — no per-frame auto-updates; refreshed only when actors move
+    renderer.shadowMap.autoUpdate = false;
     // the corner status stamp sums ONE frame across the scene + ink (+ tilt) passes
     renderer.info.autoReset = false;
     var oo = W3.outlineOptions({ width: width, height: height, far: W3.farFor(W3.lens()) });
@@ -441,6 +444,7 @@
     this._player = { renderer: renderer, outline: outline };
     this._glScaleNow = scale;
     this.ready = true;
+    this._lastShadowMoved = false;
   };
 
   // D210: the backing-store scale changed (window resized onto a bigger buffer) —
@@ -788,6 +792,37 @@
     if (hit.tx < 0 || hit.tx >= m.cols || hit.ty < 0 || hit.ty >= m.rows) return null;
     return { tx: hit.tx, ty: hit.ty };
   };
+  // T095: the world-canvas hover point — set from main.js mousemove (logical
+  // canvas px), cleared on mouseleave. _drawActorTags reads it so a distant
+  // NPC reveals its full plaque when the pointer rests on its tile or within
+  // HOVER_RADIUS px of its projected head/badge.
+  World3DRenderer.prototype.setHoverPoint = function (x, y) {
+    this._hoverPoint = (typeof x === "number" && typeof y === "number") ? { x: x, y: y } : null;
+  };
+
+  World3DRenderer.prototype.clearHoverPoint = function () {
+    this._hoverPoint = null;
+  };
+
+  // T095: is the hover pointer resting on this NPC? Two forgiving tests:
+  //   1) the pointer's ground tile is the NPC's tile (the tile hit through
+  //      the live 3D lens, same as tap-to-walk), or
+  //   2) the pointer is within HOVER_RADIUS logical px of the NPC's projected
+  //      head/badge point (the same spot the brass dot is pinned to).
+  World3DRenderer.prototype._hoverNpcHit = function (npc, nwx, nwy, ts) {
+    var h = this._hoverPoint;
+    if (!h) return false;
+    var hit = this._groundHit3D(h.x, h.y);
+    if (hit && hit.tx === npc.tx && hit.ty === npc.ty) return true;
+    var base = this.camera.project(nwx, nwy, 0);
+    var sc = base.scale || 1;
+    var drawH = (SIZE.npc || 1) * ts * sc;
+    var hy = base.y - drawH - 13 * sc;      // where the badge dot is pinned
+    var dx = h.x - base.x, dy = h.y - hy;
+    return dx * dx + dy * dy <= 24 * 24;    // HOVER_RADIUS: ~24 px around head/badge
+  };
+
+
 
 
   // =========================================================================
@@ -1002,9 +1037,20 @@
     }
     var Units = RPG.Render3D.Units;
     if (!Units || typeof Units.makeHero !== "function") { fallback(); return; }
+    // Ticket T0075: dedicated npc_* silhouette meshes — load per-NPC model
+    // when an matching mesh is registered; fall back to the shared hero_rig.
+    var NPC_MODEL_MAP = {
+      "npc_villager": "npc_villager",
+      "npc_hooded": "npc_hooded",
+      "npc_selina": "npc_selina",
+      "npc_innkeeper": "npc_innkeeper",
+      "npc_smith": "npc_smith",
+      "npc_paracels": "npc_paracels"
+    };
+    var model = NPC_MODEL_MAP[npc.id] || "hero_rig";  // fallback to shared rig
     var def = { id: npc.id || "npc", name: npc.name || "", palette: npc.palette || {} };
     Units.makeHero(def, {
-      model: "hero_rig",                       // Ticket 54: the shared rig (npc_*.js meshes queued)
+      model: model,
       identity: (npc.id && NPC_IDENTITY[npc.id]) || "id_hair_short",
       gear: { weapon: (npc.id && NPC_IDENTITY[npc.id] === "npc_virgil" || npc.id && NPC_IDENTITY[npc.id] === "npc_town_scout" || npc.id && NPC_IDENTITY[npc.id] === "npc_ranger") ? "wp_spear" : false, shield: (npc.id && NPC_IDENTITY[npc.id] === "npc_virgil" || npc.id && NPC_IDENTITY[npc.id] === "npc_town_scout" || npc.id && NPC_IDENTITY[npc.id] === "npc_ranger") ? "shield_round" : false },
       castShadow: true
@@ -1279,36 +1325,11 @@
     return drew;
   };
 
-  // --- E72 batch 2 (D264 ✅, signed off 2026-12-19): the 2D framing + drift -----
-  // The dead-pine silhouettes on the near ridge column and the streak drift —
-  // drawn on the 2D pass beside the name plates (D218 — never fogged, zero WebGL
-  // cost, no PNG; the ridge band itself + the caps + the anchors are scene data,
-  // dressed by worldMotion.dress). The two roadside signposts are gone (Ticket 45).
-  World3DRenderer.prototype._drawMotionFraming = function (ctx, world, ts) {
-    if (!this._map || !this._camPreset) return;
-    var R3 = RPG.Render3D, Pj = R3.Projection, Pal = R3.Palette, WM = R3.WorldMotion;
-    if (!Pj || !Pal || !WM || typeof WM.pineModels !== "function") return;
-    var preset = this._camPreset;
-    var pines = WM.pineModels(this._map);
-    ctx.save();
-    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";     // Palette.INK — the silhouette tone
-    for (var i = 0; i < pines.length; i++) {
-      var m = pines[i];
-      var p = Pj.project([m.x, m.base, m.z], preset, Pj.STAGE);
-      var hgt = m.h, wdt = m.w;
-      ctx.fillRect(Math.round(p.x - 1), Math.round(p.y - hgt * 0.34), 2, Math.round(hgt * 0.6));
-      [0.42, 0.95].forEach(function (k) {
-        ctx.beginPath();
-        ctx.moveTo(p.x + m.lean * k, p.y - hgt * k);
-        ctx.lineTo(p.x - wdt * (1 - k * 0.35), p.y - hgt * (k - 0.42));
-        ctx.lineTo(p.x + wdt * (1 - k * 0.35), p.y - hgt * (k - 0.42));
-        ctx.closePath();
-        ctx.fill();
-      });
-    }
-    // Ticket 45 — the two roadside signposts are removed (no post / board / ink arrow)
-    ctx.restore();
-  };
+  // --- E72 batch 2 (D264 ✅) / T0107 pass 4 — the 2D framing is retired ---------
+  // The dead-pine silhouettes (and the two signposts, Ticket 45) are gone with
+  // the north silhouette ridge band: the real north-rim `^` tiles now render as
+  // T0107 merged mountains. The pure helpers (worldMotion.applyRidge / pineModels)
+  // stay for the historical docs/samples/e72-diegetic-motion-sample.html.
 
   // the streak drift — DRIFT.count pale dashes scrolling on a DRIFT.period loop,
   // drawn ON the 2D pass over the live frame (no WebGL cost, never fogged — D218)
@@ -1361,8 +1382,10 @@
   };
 
   // T55-B: nameplate declutter — every NPC keeps an always-on badge; the full
-  // name renders only for the nearest 1-2 NPCs (within 2 tiles of the leader)
-  // so clustered plates stop stacking over the village/overworld.
+  // name renders only for the nearest 1-2 NPCs (within 2 tiles of the leader).
+  // T095: hovering an NPC's tile or its projected head/badge (~24 px radius)
+  // always reveals the full plaque, even when farther than 2 tiles from the
+  // leader; non-hovered distant NPCs keep the small brass dot.
   World3DRenderer.prototype._drawActorTags = function (ctx, world, ts) {
     if (!this._desc || !this._map) return;
     var npcs = world.npcs || [];
@@ -1376,11 +1399,12 @@
       var nwx = (npc.tx + 0.5) * ts;
       var nwy = (npc.ty + 0.5) * ts;
       var dist = Math.abs(ltx - (npc.tx + 0.5)) + Math.abs(lty - (npc.ty + 0.5));
-      if (dist <= 2) {
-        // nearest / adjacent: the full plaque
+      var hovered = this._hoverNpcHit(npc, nwx, nwy, ts);
+      if (hovered || dist <= 2) {
+        // nearest / adjacent, or hovered (T095): the full plaque
         this._drawActorTag(ctx, npc.name, nwx, nwy, SIZE.npc, false);
       } else {
-        // far: the always-on badge only — a small brass dot pinned over the head
+        // far and not hovered: the always-on badge only — a small brass dot pinned over the head
         var base = this.camera.project(nwx, nwy, 0);
         var sc = base.scale || 1;
         var drawH = SIZE.npc * ts * sc;
@@ -1446,6 +1470,11 @@
     this._lastT = this.time;
     built.update(dt);
     this._updateActors(dt);
+    // T0104: shadow map frozen — refresh only when actors moved since last frame
+    if (!pl.renderer.shadowMap.needsUpdate && this._lastShadowMoved) {
+      this._lastShadowMoved = true;
+      pl.renderer.shadowMap.needsUpdate = true;
+    }
     pl.renderer.info.reset();   // the dev stamp sums this whole frame (scene + ink + tilt)
     pl.outline.render(pl.renderer, built.scene, built.camera);
     this._blit3D(ctx);
@@ -1458,8 +1487,6 @@
       this._drawNamePlate(ctx, wlabels);
       // D218: the landmark PNG floats as a small icon ABOVE the plate
       this._drawGateIcons(ctx, wlabels, this.time);
-      // E72 batch 2 (D264 ✅): the dead pines + the two signposts
-      this._drawMotionFraming(ctx, world, ts);
     }
     this._drawActorTags(ctx, world, ts);
     this._drawToasts(ctx, world, ts);

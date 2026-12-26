@@ -438,7 +438,7 @@
   // one call from sceneWorld.build (o.diegetic): the overworld's framing transforms
   function dress(desc, map) {
     if (!desc || desc.areaType !== "overworld") return null;
-    var info = { ridge: applyRidge(desc, map), caps: 0, shoulders: 0, anchors: applyAnchors(desc) };
+    var info = { ridge: 0, caps: 0, shoulders: 0, anchors: applyAnchors(desc) };
     var c = applyCaps(desc, map);
     info.caps = c.caps; info.shoulders = c.shoulders;
     return info;
