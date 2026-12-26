@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-26',
   mode: 'parallel',
-  next: [ 'T0103', 'T0109' ],
+  next: [ 'T0109', 'T0116', 'T0112' ],
   titles: {},
-  working: { ticket: 'T0103', title: 'Elcid north square 6×6 plateau + 2-tile north road + watchtower light', note: 'T0114 shipped (d68826c on main, v0.8.84-alpha.001); locked order continues T0103+T0109 after T0114.', since: '2026-12-26' },
+  working: { ticket: 'T0109', title: '1-tile paths, natural-land isthmuses, Elcid 3×2 town_elcid mount', note: 'T0103 shipped (v0.8.85-alpha.001 "Plateau Square"); T0108 town_elcid mesh delivered on dev2-media (mergeRecommended) — merge first, then mount.', since: '2026-12-26' },
   shipped: [
+    { ticket: 'T0103', title: 'Plateau Square — Elcid north square: one 6×6 highland plateau with the rift gate centred, north bridge stub deleted, 2-tile north road (cols 27–28), watchtower light on the tower', note: 'SHIPPED (v0.8.85-alpha.001 "Plateau Square"): worldMaps.js plateau/stub/road post-passes + portal (27,16) + North Gate arriveAt (27,14) + Watchtower doorTx 31/doorTy 12; smoke re-pinned (bridges 24, lanterns 8, road 152, caps 10, shoulders 152) and the pre-existing G27 rift_sealed failure fixed — full smoke PASS.', since: '2026-12-26' },
     { ticket: 'T0110', title: 'Dev Tools tabs reorganize', note: 'SHIPPED (ed1677f on main, 2026-12-26): .dev-tabs now carries Bag/Shop/Warp/NPC/Stats/Performance buttons; every .dev-section tagged data-dev-panel (bag/shop/warp/npc/stats/performance); tab switching via _devTab + data-dev-tab click handler + .is-active panel toggle; .dev-section[data-dev-panel] hides non-active panels in styles.css; default tab stats. Follow-up deferred: ticket 5-tab map (Game/Battles/Party/Settings/Save), F5 world-look helper retirement (DEV_CAMS / worldHtml / _syncDevStamp / #dev-stamp), and T0110 smoke block.' },
     { ticket: 'T0105', title: 'Bag: fix duplicate rows on drag reorder + right-click context menu', note: 'SHIPPED (2ef1120 on main, 2026-12-26): _renderBagModal innerHTML duplication fix; Party bagOrder durable key + getBagOrder/swapBagEntries/dropBagItem (legacy fallback, SAVE_SCHEMA 4); drag-to-reorder (6px) + right-click/long-press slot menu (Use/Examine/Drop, two-tap drop confirm); CSS rules; smoke asserts pass except pre-existing G27' },
 

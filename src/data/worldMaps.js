@@ -20,11 +20,14 @@
   //   'D' 2-tile Dungeon Mountain/Tower portal -> Sinistral Tower
   //   E3 layer B (D16): the overworld `portals` array also carries the Phenomenon Gate —
   //   { tx: 13, ty: 6, w: 2, h: 1, kind: "rift" }, NO targetInstanceId.
-  //   E74 "The Nine Blocks" (D242, 2026-12-19): the gate moved from the north edge (13, 0)
-  //   down against Elcid's northern edge — on the road pair (13-14, 6), gate tile B of the
-  //   D89 sheet; the road above it (row 5) reverted to plain, so the road north is a short
-  //   stub (rows 6-8); the Watchtower stands on the east flank (cols 15-16, row 6). The freed
-  //   highland pair (13-14, 0) is the north ridge socket (src/data/worldBlocks.js).
+  //   E74 "The Nine Blocks" (D242, 2026-12-19) first moved the Phenomenon Gate down against
+  //   Elcid's northern edge; T0093 then lifted it onto the top highland plateau, and T0103
+  //   (2026-12-26) finished the job on the exact 2x map: the plateau is ONE clean 6x6 square
+  //   (cols 25-30 x rows 0-5) with the rift portal { tx: 26, ty: 2, w: 4, h: 2 } centred on it
+  //   and the ridge socket pair (26-27, 0) kept (src/data/worldBlocks.js); the leftover north
+  //   bridge stub (rows 8-9) is deleted (it sat in meadow, not over water); the north road
+  //   (rows 12-17) is 2 tiles wide (cols 27-28), matching the 2-tile south road (T096); the
+  //   Watchtower (cols 30-33, rows 12-13) lights its door pools ON the tower (doorTx/doorTy).
   //   Instances also carry E8 gathering nodes (blocked tiles, interact to gather):
   //   'O' Oak Tree (Woodcutting) · 'C' Copper Vein (Mining) · 'X' Sinistral Crystal Vein (Mining) · 'F' Fishing Spot (Fishing)
   //   And E24 objects (not glyphs — each instance lists them in `objects[]`):
@@ -38,9 +41,10 @@
   // so the 72 × 56 grid replays the 5add334 island tile-for-tile (0 / 4,032
   // drift). This supersedes Ticket 42's hand-authored 72 × 56 organic island
   // wholesale. Shared objects keep their geometry:
-  //   spawn  (13, 8)  -> (26, 16)   — the north road south of the Phenomenon Gate
+  //   spawn  (13, 8)  -> (26, 16)   — the north road (T0103: now the 2-tile road, cols 27-28)
   //   VV Elcid (13,9) -> portal (26, 18, w4 h2)   · GG Woods (22,5) -> (44, 10, w4 h2)
-  //   DD Peak (6,1)   -> portal (12, 2,  w4 h2)   · rift (13,6) -> (26, 12, w4 h2)
+  //   DD Peak (6,1)   -> portal (12, 2,  w4 h2)   · rift (13,6) -> (26, 12, w4 h2) — T0093 moved
+  //   it to (26, 2, w4 h2) on the highland plateau (T0103: one 6x6 square, cols 25-30 x rows 0-5)
   //   Watchtower (15,6,2x1) -> building (30, 12, w4 h2)
   //   vestibule_north ridge socket (13-14, 0) -> ss pair at (26-27, 0)
   //   Ticket 47 (2026-12-22): the 8 ridge tiles directly in FRONT of the
@@ -106,11 +110,31 @@
 
   var overworld = buildOverworld();
 
-  // T0093 — narrow north road from 4-wide to 2-wide (cols 27-28); cols 26 + 29 revert to plain grass
-  for (var r93 = 4; r93 <= 9; r93++) {
-    if (overworld.grid[r93]) {
-      overworld.grid[r93] = overworld.grid[r93].substring(0, 26) + '.' + overworld.grid[r93].substring(27, 29) + '.' + overworld.grid[r93].substring(30);
-    }
+  // T0103 — one clean 6x6 highland plateau above Elcid (cols 25-30 x rows 0-5):
+  // clear stray 's' on rows 0-7 cols 24-31, then fill the plateau.
+  for (var pR = 0; pR <= 7; pR++) {
+    if (!overworld.grid[pR]) continue;
+    var rowP = overworld.grid[pR];
+    overworld.grid[pR] = rowP.substring(0, 24) + rowP.substring(24, 32).replace(/s/g, '.') + rowP.substring(32);
+  }
+  for (var fR = 0; fR <= 5; fR++) {
+    if (!overworld.grid[fR]) continue;
+    var rowF = overworld.grid[fR];
+    overworld.grid[fR] = rowF.substring(0, 25) + 'ssssss' + rowF.substring(31);
+  }
+  // T0103 — delete the north bridge stub entirely: rows 8-9 cols 26-29 '=' -> '.'
+  // (the retired T0093 post-pass used to narrow it to cols 27-28; with that pass gone
+  // the raw 2x block is the full 4-wide stub, so all four columns revert to meadow).
+  for (var bR = 8; bR <= 9; bR++) {
+    if (!overworld.grid[bR]) continue;
+    var rowB = overworld.grid[bR];
+    overworld.grid[bR] = rowB.substring(0, 26) + '....' + rowB.substring(30);
+  }
+  // T0103 — narrow the north road rows 12-17 to cols 27-28 (mirror T096 south road)
+  for (var nR = 12; nR <= 17; nR++) {
+    if (!overworld.grid[nR]) continue;
+    var rowN = overworld.grid[nR];
+    overworld.grid[nR] = rowN.substring(0, 26) + '.' + rowN.substring(27, 29) + '.' + rowN.substring(30);
   }
 
   RPG.Data.OVERWORLD_MAP = {
@@ -162,7 +186,7 @@
         // the silent north door: the 2-wide road pair at the spawn row only — like the
         // original 1 x 1 door (which sat ON the spawn tile), the tile below stays free so
         // the spawn's south walk reaches the V door (Elcid South) without an early entry.
-        tx: 26,
+        tx: 27,
         ty: 16,
         w: 2,
         h: 1,
@@ -219,6 +243,8 @@
         ty: 12,
         w: 4,
         h: 2,
+        doorTx: 31,
+        doorTy: 12,
         sign: "Watchtower",
         model: "bld_watchtower",
         height: 2.4,
@@ -377,7 +403,7 @@
           nodeId: "elcid_north_gate",
           tx: 30, ty: 4, w: 3, h: 1,
           targetRef: { mapId: "overworld_main", nodeId: "vestibule_elcid_north" },
-          arriveAt: { tx: 26, ty: 14 },
+          arriveAt: { tx: 27, ty: 14 },
           label: "North Gate",
           typeLabel: "To the Phenomenon Gate"
         },

@@ -1,5 +1,17 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act: T0103 Plateau Square (v0.8.85-alpha.001)
+- **T0103** ✅ — Elcid north area on the exact 2× overworld (`src/data/worldMaps.js`):
+  - **Plateau:** one clean 6×6 `s` square (`cols 25–30 × rows 0–5`); the rift portal `(26,2,4×2)` sits centred on it; `(26,0)`/`(27,0)` stay `s` (ridge socket). Replaces the retired T0093 `r93` strokes.
+  - **Bridge stub deleted:** rows 8–9 `=` → `.` — the raw 2× block was 4 wide (cols 26–29), so the post-pass clears all four columns (the ticket said cols 27–28; the old T0093 narrowing pass is gone so the full stub had to go).
+  - **North road:** rows 12–17 narrowed to cols 27–28; `vestibule_elcid_north` → `(27,16)`; `elcid_north_gate.arriveAt` → `(27,14)`.
+  - **Watchtower light:** `doorTx: 31, doorTy: 12` → both amber pools on the tower footprint (`worldZ(12.5)`), none left on row 14.5; `sceneWorld.js` unchanged (already honoured `doorTx`/`doorTy`).
+  - **Comment blocks** (`worldMaps.js` header + T52 table) refreshed.
+- **Smoke (`scripts/smoke-test.js`) re-pinned to measured values:** bridge props 28→24 (N-S 12→8), lanterns 12→8, road 164→152, caps 12→10, shoulders 154→152, rim mix 28 `^`·6 `s`·10 `.`; `4a` bridge list loses the 4 stub tiles + new "no `=` in rows 0–11" asserts; `E3-B` road-tile asserts → cols 27–28; `G15` rows 8–9 `....` + plateau `.ssssss.` rows 0–5; `G13b` road probe → `(28,15)`; `G27` rewritten for the plateau gate (walk from the road, flood to `(27,3)`, `rift_sealed` on the gate tile, `rift27.z = 2.8 − 27.5`, Watchtower pools at `worldZ(12.5)`); `G29` highland probe `(26,2)` → `(25,2)` (26–29 × 2–3 is now the gate); `G31` rim/road/caps/shoulders; `G33` north door `(27,16)` / return `(27,14)`; T54 assert aligned to the T0114 `var model = "hero_rig"` shape (was failing after T0114).
+- **Result:** the pre-existing G27 `rift_sealed` failure is FIXED — `node scripts/smoke-test.js` is fully PASS (first time since T0093). `node scripts/validate-art.js` PASS.
+- **Dev 2 readout:** `origin/dev2-media` @ `739994e` — T0108 `town_elcid` 3u×2u mesh delivered (504 tris), `mergeRecommended: true`, next T0115. Merge is queued for the start of T0109 (needs `town_elcid` on main).
+- **Next ▶ (Dev 1):** T0109 (1-tile paths + natural isthmuses + Elcid 3×2 mount; supersedes T0103's 2-tile road → 1 tile), then T0116 → T0112 → T0113 → T0111.
+
 ## 2026-12-26 — Act: T0105 Bag duplicate-row fix + drag reorder + right-click/long-press menu (commit 2ef1120)
 - **T0105** ✅ — root cause fixed: `BattleUI._renderBagModal` now writes `self.els.bagModalBody.innerHTML = html` before building the grid, so repeated uses/re-opens no longer append duplicate `.bag-grid` rows; the intro paragraph, `Gold: N G` line and empty-state hint render again.
 - **Party engine:** added `"bagOrder"` to `PARTY_DURABLE_KEYS` (additive D16 policy — SAVE_SCHEMA stays 4), seeded `bagOrder` in all three party factories, `addBagItem` appends new ids, `useBagItem`/`dropBagItem` prune emptied stacks, new exports `getBagOrder`, `swapBagEntries`, `dropBagItem`; `getBagEntries` iterates `bagOrder` with legacy `Object.keys(bag)` fallback.
