@@ -28,6 +28,10 @@
   - `index.html` unchanged (`#turn-bar` already inside `<main class="stage-wrap">` since T071); `#party-strip` (left) and `#bottom-dock`/`#combat-log` (right) untouched.
   - `scripts/smoke-test.js`: new T087 asserts (top-right anchor `top:12px; right:12px; left:auto;` + `.banner-stack` `position:absolute; top:12px; left:12px;`), D145 message corrected (top-left → top-right), Stage-Left message text updated.
   - Version bump `v0.8.83-alpha.001` "Turn Strip Right" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog line added; `tools/progress/dev1-status.js` refreshed (T0087 shipped; next T0090).
+
+## 2026-12-26 — Act: T0108 town_elcid walled town block
+- **T0108 ✅** — `scripts/blender/town_elcid.py` rewritten `build_town()` as a proper 3 u wide × 2 u deep walled town block (front gatehouse with `wood` double door + 2 flanking towers + ember windows, side/back curtain walls, roof massing behind); exported `town_elcid.glb` → `assets/models/town_elcid.js`; 504 tris (≤2000 budget), slots stone/stone_dark/wood/ember, no clips, `--check` PASS. SHIPPED (`dev2-media`, 2026-12-26).
+
   - Verify: `node scripts/smoke-test.js` PASS except the pre-existing G27 `rift_sealed` failure (T0093 rift fallout, unrelated).
   - Pending in-game check: F5 the battle — the turn-order strip sits at the top-right corner of the battle frame, clear of the party cards (left) and toasts (top-left).
 
