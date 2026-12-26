@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-26
-Current build: v0.8.72-alpha.001 - Wide Range
+Current build: v0.8.73-alpha.001 - Broad Massifs
 
 Locked Nightrun Order (top 30):
   1. T0098
@@ -35,8 +35,8 @@ Locked Nightrun Order (top 30):
   30. T30 - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
 
 Dev 1 - main (code/UI/lore)
-  Now: T0107 - Wide mountain massifs (overlap + multi-summit + lower snowline)
-  Note: user request: mountains wider, overlapping into neighbouring tiles, photo-like snow range
+  Now: T0107 - Wide mountain massifs -> Broad Massifs (v0.8.73-alpha.001)
+  Note: shipped: 88 heightfield multi-summit massifs; verify in-game via F5
   Next up: T0090, T0077
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
@@ -70,6 +70,7 @@ Queue tickets (top 25, locked order):
   48. T05 [dev1] X - E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.
 
 Recently shipped builds (last 10):
+  0.8.72-alpha.001 (2026-12-26): T0107 Wide Range: widen mountain massif cone geometry (2.5x4, 14x5), b
   0.8.71-alpha.001 (2026-12-26): T0103 Snowline: snow-capped vertex-coloured peak spires (v0.8.71-alpha
   0.8.70-alpha.001 (2026-12-26): T0103 Spires Return (v0.8.70-alpha.001): cubes out, faceted spires in 
   0.8.68-alpha.001 (2026-12-25): T0102: peak kit mount fallback fix - mountPeakDressing + peak height s
@@ -79,7 +80,6 @@ Recently shipped builds (last 10):
   0.8.64-alpha.001 (2026-12-25): T099 icon palette migration (partial, held) + T100 Smooth Surfaces (v0
   0.8.62-alpha.001 (2026-12-25): T0079 follow-up: index.html version bump + progress regenerated (v0.8.
   0.8.60-alpha.001 (2026-12-25): SESSION_STATE: T102 Stone Spires entry (cb6c192, v0.8.60-alpha.001)
-  0.8.59-alpha.001 (2026-12-25): T102 Mountain Massif Rebuild: per-tile peak silhouettes, height hash, 
 
 Tooling-only shipped:
   T0103: T0103: mountainshore elevation trim - seastep heightOf + tiered peak props (2026-12-25)

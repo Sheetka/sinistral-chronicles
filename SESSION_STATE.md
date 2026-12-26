@@ -3,6 +3,13 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
 
+## 2026-12-26 — Act: T0107 Wide Range → Broad Massifs (v0.8.73-alpha.001)
+
+- **T0107** ✅ — mountain massifs rebuilt as broad multi-summit heightfield meshes:
+  - `src/render3d/world3d.js`: `peakGeometry(variant, rockHex)` now builds an 8×8 non-indexed heightfield (~128 flat-shaded tris) with 2–3 rounded summits (raised-cosine bumps summed + clamped) and an edge skirt; same per-vertex rock→rockLight→snowShade→snow colour layer; main mesh footprint radius `1.55 × p.size` (~3–4 tiles across) and height `p.height` (~1.8–3.0 u, was ~12 u); flanks `2.5 × fs` low shoulders; second spire mesh removed (the multi-summit geometry covers it).
+  - Version bump `v0.8.73-alpha.001` "Broad Massifs"; README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check src/render3d/world3d.js` clean; `node scripts/smoke-test.js` runs through the mountain checks and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`).
+
 ## 2026-12-26 — Act: T0103 Snowline (v0.8.71-alpha.001 "Snowline")
 
 - **T0103** ✅ — "Snowline" (snow-capped jagged spires on top of Spires Return):

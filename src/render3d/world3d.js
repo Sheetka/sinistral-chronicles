@@ -632,44 +632,95 @@
     if (!MR || typeof MR.load !== "function") MR = null;
     var modelProps = [];
     var propTint = propTintFor(Pal);
-    // T102b / T0103 (Snowline): faceted low-poly mountain horns — a jittered
-    // 8×3 cone built non-indexed so every facet gets its own flat normal (the
-    // toon gradient steps on those normals), with a per-vertex colour layer:
-    // rock below, snow caps + streaks above (vertex colours multiply the white
-    // base), cached per variant + rock tone and shared across the scene.
+    // T0107 (Wide Range): broad low-poly mountain massifs — an 8×8 heightfield
+    // built non-indexed so every facet gets its own flat normal (the toon
+    // gradient steps on those normals), 2–3 rounded summits strung along a
+    // ridge with a per-vertex colour layer: rock → rockLight → snowShade → snow
+    // with azimuth streaks, cached per variant + rock tone and shared.
     var peakGeoCache = {};
     function peakGeometry(variant, rockHex) {
       var key = variant + "|" + (rockHex || "mountain");
       if (peakGeoCache[key]) return peakGeoCache[key];
-      var g = new T.ConeGeometry(2.5, 4, 14, 5);
-      if (g.toNonIndexed) g = g.toNonIndexed();
-      var pos = g.attributes.position;
+      var v = variant || 0;
       var rock = Pal.parse(rockHex || Pal.COLORS.mountain);
       var rockLit = Pal.parse(Pal.COLORS.rockLight || "#7a8394");
       var snow = Pal.parse(Pal.COLORS.snow || "#d6e0ea");
       var snowSh = Pal.parse(Pal.COLORS.snowShade || "#8fa3b8");
-      var colors = new Float32Array(pos.count * 3);
-      for (var i = 0; i < pos.count; i++) {
-        var px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
-        var a = Math.atan2(pz, px);
-        var rad = Math.sqrt(px * px + pz * pz);
-        if (rad > 0.001) {
-          var j = 1 + 0.26 * Math.sin(a * 3 + variant * 1.7) + 0.16 * Math.sin(a * 5 + variant * 2.3)
-                    + 0.10 * Math.sin(a * 2 + variant * 0.9);
-          pos.setX(i, px * j);
-          pos.setZ(i, pz * j);
-          pos.setY(i, py + 0.12 * Math.sin(a * 4 + variant) + 0.06 * Math.sin(a * 7 + variant * 1.3));
+      function h01(k) {
+        var n = Math.sin(v * 91.7 + k * 47.3 + 13.1) * 43758.5453;
+        return n - Math.floor(n);
+      }
+      var az = h01(1) * Math.PI * 2;
+      var sums = [];
+      var mainOff = 0.16 + h01(2) * 0.12;
+      sums.push({ x: Math.cos(az) * mainOff, z: Math.sin(az) * mainOff, a: 1.0, r: 0.66 + h01(3) * 0.10 });
+      var side = h01(4) > 0.5 ? 1 : -1;
+      var a2 = az + side * (1.9 + h01(5) * 0.7);
+      var d2 = 0.36 + h01(6) * 0.14;
+      sums.push({ x: Math.cos(a2) * d2, z: Math.sin(a2) * d2, a: 0.58 + h01(7) * 0.18, r: 0.50 + h01(8) * 0.10 });
+      if (h01(9) > 0.35) {
+        var a3 = az - side * (1.8 + h01(10) * 0.7);
+        var d3 = 0.30 + h01(11) * 0.14;
+        sums.push({ x: Math.cos(a3) * d3, z: Math.sin(a3) * d3, a: 0.44 + h01(12) * 0.16, r: 0.44 + h01(13) * 0.10 });
+      }
+      var N = 8;
+      var SKIRT = 0.06;
+      var Y0 = -0.5 - SKIRT;
+      function heightAt(x, z) {
+        var n = 0;
+        for (var j = 0; j < sums.length; j++) {
+          var s = sums[j];
+          var dx = x - s.x, dz = z - s.z;
+          var d = Math.sqrt(dx * dx + dz * dz) / s.r;
+          if (d < 1) n += s.a * 0.5 * (1 + Math.cos(Math.PI * d));
         }
-        var h = py + 0.5;                     // 0 base … 1 summit
-        var streak = 0.10 * Math.sin(a * 5 + variant * 2.1);
+        if (n > 1) n = 1;
+        var r = Math.sqrt(x * x + z * z);
+        var edge = r >= 1 ? 0 : (r > 0.72 ? (1 - r) / 0.28 : 1);
+        n *= edge;
+        var jit = Math.sin(x * 37.1 + z * 71.3 + v * 5.7) * 0.035;
+        n = Math.max(0, Math.min(1, n + jit * Math.min(1, n * 3)));
+        return n;
+      }
+      var G = N + 1;
+      var gx = new Float32Array(G * G), gz = new Float32Array(G * G), gy = new Float32Array(G * G);
+      for (var iz = 0; iz < G; iz++) {
+        for (var ix = 0; ix < G; ix++) {
+          var gi = iz * G + ix;
+          var x = -1 + 2 * ix / N;
+          var z = -1 + 2 * iz / N;
+          var n = heightAt(x, z);
+          gx[gi] = x + Math.sin(z * 13.1 + ix * 2.3 + v) * 0.035 * (n > 0.02 ? 1 : 0);
+          gz[gi] = z + Math.sin(x * 17.7 + iz * 1.9 + v * 1.3) * 0.035 * (n > 0.02 ? 1 : 0);
+          gy[gi] = Y0 + n * 1.0;
+        }
+      }
+      var posArr = [], colArr = [];
+      function pushVert(gi) {
+        var px = gx[gi], py = gy[gi], pz = gz[gi];
+        posArr.push(px, py, pz);
+        var h = py - Y0;
+        var a = Math.atan2(pz, px);
+        var streak = 0.10 * Math.sin(a * 5 + v * 2.1);
         var c;
         if (h + streak > 0.66) c = (h + streak > 0.86) ? snow : snowSh;
         else if (h + streak > 0.46) c = rockLit;
         else c = rock;
-        colors[i * 3] = c.r / 255; colors[i * 3 + 1] = c.g / 255; colors[i * 3 + 2] = c.b / 255;
+        colArr.push(c.r / 255, c.g / 255, c.b / 255);
       }
-      pos.needsUpdate = true;
-      g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+      for (var iz2 = 0; iz2 < N; iz2++) {
+        for (var ix2 = 0; ix2 < N; ix2++) {
+          var a0 = iz2 * G + ix2;
+          var b0 = a0 + 1;
+          var c0 = a0 + G;
+          var d0 = c0 + 1;
+          pushVert(a0); pushVert(c0); pushVert(b0);
+          pushVert(b0); pushVert(c0); pushVert(d0);
+        }
+      }
+      var g = new T.BufferGeometry();
+      g.setAttribute("position", new T.Float32BufferAttribute(posArr, 3));
+      g.setAttribute("color", new T.Float32BufferAttribute(colArr, 3));
       g.computeVertexNormals();
       g.computeBoundingSphere();
       peakGeoCache[key] = g;
@@ -709,7 +760,10 @@
           // geometry's own `color` layer carries the rock → snow ramp.
           var peakMat = surf("#ffffff", true);
           var spire = new T.Mesh(peakGeometry(0, colMain), peakMat);
-          spire.scale.set(p.size * 0.62, p.height, p.size * 0.62);
+          // T0107 (Wide Range): broad massif — footprint radius ~1.55 * size
+          // (~3-4 tiles across) and height ~p.height (1.8-3.0 u), so the
+          // range reads as overlapping mountains instead of needles.
+          spire.scale.set(p.size * 1.55, p.height, p.size * 1.55);
           spire.position.set(p.x, baseY + p.height * 0.5, p.z);
           spire.rotation.y = rot;
           spire.castShadow = true;
@@ -723,28 +777,12 @@
             var fpx = p.x + Math.cos(fa) * p.size * 0.42;
             var fpz = p.z + Math.sin(fa) * p.size * 0.42;
             var flank = new T.Mesh(peakGeometry(2 + fi, colMain), peakMat);
-            flank.scale.set(fs, fh, fs);
+            flank.scale.set(fs * 2.5, fh, fs * 2.5);
             flank.position.set(fpx, baseY + fh * 0.5, fpz);
             flank.rotation.y = fa * 1.3;
             flank.castShadow = true;
             flank.receiveShadow = true;
             propGroup.add(flank);
-          }
-          // T0103 (Spires Return): interior massifs (~40% of tiles) carry a
-          // second, smaller faceted spire beside the main one so the ridge
-          // reads as a cluster of differently sized peaks instead of one
-          // repeated cone.
-          if ((p.flanks || 0) >= 2 && peakHash(ptx, pty, 95) < 0.40) {
-            var h2 = p.height * (0.55 + peakHash(ptx, pty, 96) * 0.35);
-            var sz2 = p.size * (0.60 + peakHash(ptx, pty, 97) * 0.20);
-            var s2 = new T.Mesh(peakGeometry(3, colMain), peakMat);
-            s2.scale.set(sz2 * 0.62, h2, sz2 * 0.62);
-            s2.position.set(p.x + (peakHash(ptx, pty, 98) - 0.5) * p.size * 0.85,
-              baseY + h2 * 0.5, p.z + (peakHash(ptx, pty, 99) - 0.5) * p.size * 0.85);
-            s2.rotation.y = rot;
-            s2.castShadow = true;
-            s2.receiveShadow = true;
-            propGroup.add(s2);
           }
         }
         else placeholder(p, p.size, p.height, p.size,

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 72,
+    patch: 73,
     stage: "alpha",
     build: "001",
-    codename: "Wide Range",
-    tag: "v0.8.72-alpha.001",
-    label: "v0.8.72-alpha.001 (Alpha)"
+    codename: "Broad Massifs",
+    tag: "v0.8.73-alpha.001",
+    label: "v0.8.73-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
