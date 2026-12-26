@@ -1,5 +1,17 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act: T0087 Turn Strip Right (v0.8.83-alpha.001)
+
+- **T0087** ✅ — move the battle turn-order strip (`#turn-bar`) to the **top-right** inside `<main class="stage-wrap">`:
+  - `styles.css`: `#app-shell.mode-battle .turn-bar` now anchors `top: 12px; right: 12px; left: auto;` (was `top: calc(var(--b-tab) + 12px); left: 12px;`), keeping `max-width: calc(100% - 24px)`; comments realigned top-left → top-right (frame-layout comment + Ticket 15 block comment); `#turn-bar` global rule gains `position: relative;`.
+  - `styles.css`: `.banner-stack` (Achievement/Ledger toasts) stays top-left inside `.stage-wrap` — `top: 68px` → `top: 12px` (left 12px unchanged; the ≤640px media rule `top: 64px` → `top: 12px`).
+  - `index.html` unchanged (`#turn-bar` already inside `<main class="stage-wrap">` since T071); `#party-strip` (left) and `#bottom-dock`/`#combat-log` (right) untouched.
+  - `scripts/smoke-test.js`: new T087 asserts (top-right anchor `top:12px; right:12px; left:auto;` + `.banner-stack` `position:absolute; top:12px; left:12px;`), D145 message corrected (top-left → top-right), Stage-Left message text updated.
+  - Version bump `v0.8.83-alpha.001` "Turn Strip Right" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog line added; `tools/progress/dev1-status.js` refreshed (T0087 shipped; next T0090).
+  - Verify: `node scripts/smoke-test.js` PASS except the pre-existing G27 `rift_sealed` failure (T0093 rift fallout, unrelated).
+  - Pending in-game check: F5 the battle — the turn-order strip sits at the top-right corner of the battle frame, clear of the party cards (left) and toasts (top-left).
+
+
 ## 2026-12-26 — Act: T0108 Shore Clip artifact fix (v0.8.82-alpha.001 "Shore Melt")
 
 - **T0108** ✅ — fix the map-wide visual artifacts (giant olive-green wedges + black diagonal streaks) introduced by the T0107 Shore Clip pass:

@@ -2145,6 +2145,7 @@
 
   BattleUI.prototype._renderDevModal = function () {
     var self = this;
+    var _devTab = self._devTab || "game";
     var gameMode = this.app.getGameMode ? this.app.getGameMode() : "campaign";
     var riftOpen = this.app.getRiftOpen ? this.app.getRiftOpen() : false; // E3 layer B (D16)
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
@@ -2415,12 +2416,15 @@
       });
     });
 
-    document.getElementById("dev-heal").addEventListener("click", function () {
-      RPG.Engine.Party.restParty(self.app.partyState);
-      self.app.world._addLog("[Dev] Party fully healed.", "heal");
-      self.renderAll();
-      self._renderDevModal();
-    });
+    var healBtn = document.getElementById("dev-heal");
+    if (healBtn) {
+      healBtn.addEventListener("click", function () {
+        RPG.Engine.Party.restParty(self.app.partyState);
+        self.app.world._addLog("[Dev] Party fully healed.", "heal");
+        self.renderAll();
+        self._renderDevModal();
+      });
+    }
 
     var fillBagBtn = document.getElementById("dev-fill-test-bag");
     if (fillBagBtn) {
@@ -2429,10 +2433,13 @@
       });
     }
 
-    document.getElementById("dev-respawn").addEventListener("click", function () {
-      self.app.world.respawnInstanceMonsters();
-      self.renderAll();
-    });
+    var respawnBtn = document.getElementById("dev-respawn");
+    if (respawnBtn) {
+      respawnBtn.addEventListener("click", function () {
+        self.app.world.respawnInstanceMonsters();
+        self.renderAll();
+      });
+    }
 
     var restartFightBtn = document.getElementById("dev-restart-fight");
     if (restartFightBtn) {

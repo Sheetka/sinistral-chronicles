@@ -3045,7 +3045,7 @@ button.gather-pill:hover {
    diorama instead of stacking above/below it:
      · the shell itself is the frame — sized to the canvas ratio (960 : 460 =
        2.087) so the stage is as big as the viewport allows, never letterboxed;
-     · #turn-bar  → a pill bar tucked into the top-left corner of the frame;
+     · #turn-bar  → a pill bar tucked into the top-right corner of the frame;
      · #party-strip → hero cards down the LEFT edge, anchored bottom;
      · #bottom-dock → command buttons + log down the RIGHT edge, anchored
        bottom, the log sitting ABOVE the commands (column-reverse) and growing
@@ -3080,11 +3080,12 @@ button.gather-pill:hover {
     margin: 0;
   }
 
-  /* --- Turn order: top-left pill bar ------------------------------------- */
+  /* --- Turn order: top-right pill bar ------------------------------------- */
   #app-shell.mode-battle .turn-bar {
     position: absolute;
-    top: calc(var(--b-tab) + 12px);
-    left: 12px;
+    top: 12px;
+    right: 12px;
+    left: auto;
     z-index: 6;
     max-width: calc(100% - 24px);
     padding: 4px 10px;
@@ -3763,7 +3764,7 @@ button.gather-pill:hover {
 
 .banner-stack {
   position: absolute;
-  top: 68px;
+  top: 12px;
   left: 12px;
   z-index: 4000;
   display: flex;
@@ -3800,7 +3801,7 @@ button.gather-pill:hover {
 
 @media (max-width: 640px) {
   .banner-stack {
-    top: 64px;
+    top: 12px;
     left: 10px;
     max-width: none;
   }
@@ -4727,12 +4728,13 @@ button.gather-pill:hover {
 
 /* ==========================================================================
    Ticket 15 (2026-12-22) - the combat turn-order strip reads at a glance.
-   #turn-bar sits top-left over the battle backdrop, so it gets a solid
+   #turn-bar sits top-right over the battle backdrop, so it gets a solid
    slate-charcoal backing, crisp hairline borders and high-contrast labels:
    the acting unit in bright gold, next-round preview turns muted.
    Append-only: nothing above this block changes.
    ========================================================================== */
 #turn-bar {
+  position: relative;
   background: rgba(15, 18, 24, 0.88);
   border: 1px solid rgba(201, 162, 94, 0.55);
   border-radius: 3px;

@@ -93,7 +93,7 @@
 | **T0083** | `[code]` | ⛔ | Ticket 0081 | Armor grafting mechanic — blocked until T0081 armor sets ship. |
 | **T0084** | `[code]` | ▶ | — | Battlefield cyclorama parallax props + fog. |
 | **T0086** | `[code]` | ⛔ | Ticket 0085 | Wire battle stance in battle3d — needs T0085 `battle_idle` clip first. |
-| **T0087** | `[code]` | ▶ | — | Move battle turn bar to top right. |
+| **T0087** | `[code]` | ✅ | — | Move battle turn bar to top right. SHIPPED (`v0.8.83-alpha.001` "Turn Strip Right"): `styles.css` `#app-shell.mode-battle .turn-bar` → `position:absolute; top:12px; right:12px; left:auto;` (clear of `#party-strip` left / `#main-bar-wrap`); `.banner-stack` top-left realigned `top:12px; left:12px` (mobile rule too); `#turn-bar` global block gains `position:relative`; comments realigned top-left → top-right; new T087 smoke asserts (top-right anchor + banner-stack top-left) + D145/Stage-Left messages corrected; `SAVE_SCHEMA` stays 4. |
 | **T0089** | `[code]` | ▶ | — | Elcid connected canals + arched bridges + prop band. |
 | **T0091** | `[code]` | ▶ | — | Elcid distant valley skyline ring — powered by peak kit (T102 Dev 2 mesh row). |
 | **T0093** | `[code]` | ✅ | — | Move rift portal to top plateau (rift `(26, 2)`) + narrow path; return anchor at `(27, 4)`. |

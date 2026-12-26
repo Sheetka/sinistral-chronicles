@@ -3953,11 +3953,21 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       cssSrc3.indexOf("#app-shell.mode-battle .party-strip") !== -1 &&
       cssSrc3.indexOf("#app-shell.mode-battle .bottom-dock") !== -1 &&
       cssSrc3.indexOf("#app-shell.mode-battle .turn-bar") !== -1,
-      "D145: styles.css must carry the desktop-only battle-frame block (left cards, right dock, top-left turn bar)");
+      "D145: styles.css must carry the desktop-only battle-frame block (left cards, right dock, top-right turn bar)");
     assert.ok(mainSrc3.indexOf("GameApp.prototype._syncStageScale") !== -1 &&
       mainSrc3.indexOf("_syncStageScale()") !== -1 &&
       mainSrc3.indexOf("getBoundingClientRect") !== -1,
       "D145: main.js must measure the battle frame and sync the stage backing-store scale to it");
+
+    // T087 — the battle turn-order strip moves to the TOP-RIGHT of .stage-wrap
+    // (top: 12px; right: 12px; left: auto;) so it clears the left party cards and
+    // the top-left achievement toasts (.banner-stack keeps top: 12px; left: 12px;).
+    var tb87 = cssSrc3.slice(cssSrc3.indexOf("#app-shell.mode-battle .turn-bar"));
+    assert.ok(/top:\s*12px;\s*right:\s*12px;\s*left:\s*auto;/.test(tb87),
+      "T087: #app-shell.mode-battle .turn-bar is anchored top-right (top 12 / right 12 / left auto)");
+    var bs87 = cssSrc3.slice(cssSrc3.indexOf(".banner-stack"));
+    assert.ok(/\.banner-stack\s*\{\s*position:\s*absolute;\s*top:\s*12px;\s*left:\s*12px;/.test(bs87),
+      "T087: .banner-stack stays top-left inside .stage-wrap (top 12 / left 12)");
 
     // D146 — the bottom-centre command bar (CSS only, no DOM change): the dock
     // becomes a pass-through layer, the 1st panel (Command) centres bottom in a
@@ -8717,7 +8727,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(css17.indexOf('"STAGE LEFT"') !== -1, "Stage Left: styles.css carries the append-only layout block");
     var st17 = css17.slice(css17.indexOf('"STAGE LEFT"'));
     assert.ok(/\.party-strip\s*\{\s*top:\s*calc\(var\(--b-tab\) \+ 46px\);\s*bottom:\s*auto;/.test(st17),
-      "Stage Left: the unit frames move to the TOP-LEFT (top under the turn bar, bottom auto)");
+      "Stage Left: the unit frames move to the TOP-LEFT (top clears the menu tab — the turn bar now sits top-right, bottom auto)");
     assert.ok(st17.indexOf('"attack magic catch"') !== -1 && st17.indexOf('"defend ip    flee"') !== -1 &&
       st17.indexOf('"item   item  item"') === -1 && st17.indexOf("grid-area: item") === -1,
       "Stage Left: the command grid is 3 x 2 only — no Field-Kit row");

@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-26',
   mode: 'parallel',
-  next: [ 'T0087', 'T0090' ],
+  next: [ 'T0090' ],
   titles: {},
-  working: { ticket: 'T0087', title: 'Move battle turn bar to top right', note: 'T0108 Shore Clip artifact fix shipped at v0.8.82-alpha.001 Shore Melt (clipPeakGeometry local-space write-back + over.length guard)', since: '2026-12-26' },
+  working: { ticket: 'T0090', title: 'Riverboat + arched canal bridge + prop_* props via scripts/blender/prop_*.py.', note: 'T0087 Turn Strip Right shipped (v0.8.83-alpha.001); next T0090', since: '2026-12-26' },
   shipped: [
+    { ticket: 'T0087', title: 'Move battle turn bar to top right', note: 'T0087 Turn Strip Right shipped (v0.8.83-alpha.001 "Turn Strip Right") — #app-shell.mode-battle .turn-bar anchored top-right (top 12 / right 12 / left auto); .banner-stack realigned top-left 12 / 12; CSS comments updated; D145/Stage-Left messages corrected; smoke asserts added; SAVE_SCHEMA stays 4', since: '2026-12-26' },
     { ticket: 'T0108', title: 'Shore Melt (v0.8.82-alpha.001): fix Shore Clip peak artifacts — clipPeakGeometry wrote the clipped world point as LOCAL vertex coords (giant green wedges + black shadow streaks); now writes back in mesh-local space (inverse of position → rotation.y → scale) + over.length guard so inland massifs share cached geometry; T0108 smoke pins', note: 'smoke passes to pre-existing G27; bump-version v0.8.82-alpha.001 "Shore Melt"' },
     { ticket: 'T0107', title: 'Alpine Foothills (v0.8.74-alpha.001): peak heights now vary by mountain density (5×5 density count + low-frequency regional wave → ~0.35–4.8 u; tall ≥3.0 u summits only in dense cluster centres) and peakGeometry gains a colour tier (peakTier: ≥3.0 u snow, ≥1.5 u rocky, else green foothills); vertex colour ramp grassy (moss → meadowLight) → rock → rockLight, snow/snowShade only on tier 2; main mesh uses peakTier(p.height), flanks peakTier(fh)', note: 'smoke passes to pre-existing G27; bump-version v0.8.74-alpha.001 "Alpine Foothills"' },
     { ticket: 'T0107', title: 'Wide Range → Broad Massifs (v0.8.73-alpha.001): peakGeometry rebuilt as 8×8 heightfield multi-summit massifs (2–3 rounded summits + saddle, flat-shaded), main footprint ~3–4 tiles wide & ~1.8–3.0 u tall, flanks as low wide shoulders, extra second spire removed', note: 'smoke passes to pre-existing G27; bump-version v0.8.73-alpha.001 "Broad Massifs"' },
