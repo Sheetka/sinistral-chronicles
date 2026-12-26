@@ -18,7 +18,7 @@ What it builds (bible 14):
     (every vertex weight 1.0 on exactly one bone -> the toy look, D126)
   * 6 identity pieces, bone-parented to `head`, picked per hero by the renderer
   * `weapon_sword` (hand_r) and `shield_round` (hand_l), bone-parented on the hand
-  * 11 actions: idle - walk - attack - cast - hit - chop - mine - fish - downed -
+  * 12 actions: idle - battle_idle - walk - attack - cast - hit - chop - mine - fish - downed -
  *   dodge - parry (Ticket 03 E70 counterplay).
     Key poses only, CONSTANT interpolation -> glTF STEP samplers (holds, no
     in-between smoothing)
@@ -445,6 +445,29 @@ def split(v):
 # loop, attack 0.48 s, cast 0.56 s, hit 0.30 s.
 # Arm swing per Ticket 58: symmetric ±ARM_SWING around single axis X.
 ARM_SWING = 30.0
+
+# T0085 battle_idle stance loop ported from char_kit.py (_BI_A / _BI_B).
+# Bent knees, staggered feet, weapon arm up ready, off-hand forward;
+# two-beat combat breathing, frame 0 == last frame -> seamless loop.
+_BI_A = {
+    "root": ([], (0.0, 0.0, -0.035)),
+    "hip": [(Z, 6)],
+    "spine": [(X, 7)], "chest": [(X, 4), (Z, -6)], "head": [(X, -7)],
+    "thigh_l": [(X, -24)], "shin_l": [(X, 20)], "foot_l": [(X, -4)],
+    "thigh_r": [(X, 14)], "shin_r": [(X, 26)], "foot_r": [(X, -32)],
+    "upperarm_r": [(X, -34), (Y, -8)], "lowerarm_r": [(X, -58)], "hand_r": [(X, 18)],
+    "upperarm_l": [(X, -18), (Y, -6)], "lowerarm_l": [(X, -44)], "hand_l": [(X, 26)],
+}
+_BI_B = {
+    "root": ([], (0.0, 0.0, -0.020)),
+    "hip": [(Z, 6)],
+    "spine": [(X, 9)], "chest": [(X, 6), (Z, -6)], "head": [(X, -9)],
+    "thigh_l": [(X, -24)], "shin_l": [(X, 20)], "foot_l": [(X, -4)],
+    "thigh_r": [(X, 14)], "shin_r": [(X, 26)], "foot_r": [(X, -32)],
+    "upperarm_r": [(X, -30), (Y, -8)], "lowerarm_r": [(X, -54)], "hand_r": [(X, 16)],
+    "upperarm_l": [(X, -16), (Y, -6)], "lowerarm_l": [(X, -40)], "hand_l": [(X, 24)],
+}
+
 _WALK_A = {
     "thigh_l": [(X, -28)], "shin_l": [(X, 16)], "foot_l": [(X, -8)],
     "thigh_r": [(X, 22)], "shin_r": [(X, 26)], "foot_r": [(X, 14)],
@@ -573,8 +596,17 @@ CLIPS = {
              "root": ([], (0.0, 0.0, 0.010))}),
         (8, {}),
     ],
+    # T0085 battle_idle - a taut ready stance: bent knees, staggered feet,
+    # weapon arm up, off-hand forward; two-beat combat breathing, 1.00 s loop.
+    "battle_idle": [
+        (0, _BI_A),
+        (14, _BI_B),
+        (25, _BI_A),
+        (39, _BI_B),
+        (50, _BI_A),
+    ],
 }
-CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry")
+CLIP_NAMES = ("idle", "battle_idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry")
 
 
 # --- actions -----------------------------------------------------------------

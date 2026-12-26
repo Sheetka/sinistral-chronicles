@@ -13,7 +13,7 @@
 <li><b>T0089</b></li>
 <li><b>T0091</b> — T0091 close-out: mark</li>
 <li><b>T0108</b> — T0108 v2: town_elcid rebuilt per user review (Option A walled town gate) - exact 3.0x2.0 u footprint, 544...</li>
-<li><b>T0115</b></li>
+<li><b>T0115</b> — T0115: char_male + char_female modular rigs (char_kit.py) - 17-bone CharRig (D128 sockets), 12 LINEAR clips...</li>
 <li><b>T0090</b> — Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.</li>
 <li><b>T0085</b> — Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle · walk · attack ·...</li>
 <li><b>T0092</b> — Mesh half: prop_banner + 4 hanging signs (sign meshes) — needs T090 props.</li>
@@ -40,9 +40,10 @@
 <div class="p-row">Next up: T0116, T0112, T0113</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
-<div class="p-row">Now: T01 — Dev 2 mesh half SHIPPED on dev2-media:</div>
-<div class="p-row">Next up: T0115</div>
-<div class="p-row">⇄ Merge dev2-media → main recommended — T0108: town_elcid model delivered; T0109 mount awaiting integration on main</div>
+<div class="p-row">Now: T0092 — prop_banner + 4 hanging signs (prop_sign_scales / inn / foundry / apothecary)</div>
+<div class="p-row">Note: scripts/blender/prop_*.py on bld_kit pattern + factory-reset finish → .glb/.js via convert-3d-model.js; depends T0090</div>
+<div class="p-row">Next up: T0092, T0101</div>
+<div class="p-row">⇄ Merge dev2-media → main recommended — T0115 char_male/char_female rigs + char_kit.py AND the T0090 prop set (8 meshes) shipped (complete, --check PASS); merging brings only finished work — T0077/T0082 wiring + prop mounting are Dev 1 src/ lane</div>
 </div>
 <h2>Queue tickets — 19 open / 25 shown (6 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
@@ -85,11 +86,11 @@
 <li><b>0.8.73-alpha.001</b> · 2026-12-26: T0107 Broad Massifs: multi-summit heightfield massifs replace cone peaks (v0.8.7</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
+<li><b>T0090</b>: T0090: riverboat + arched canal bridge + prop_* village props - 8 meshes (prop_riverboat 216, prop_canal_bridge 192 w/ 0.80u arch clearance, prop_market_stall 192, prop_crates 232, prop_bench 84, prop_planter 120, prop_fence 72, prop_cottage 200 tris); tint slots wood/stone/stone_dark/cloth/leaf; convert --check PASS (48 models) (2026-12-26)</li>
+<li><b>T0115</b>: T0115: char_male + char_female modular rigs (char_kit.py) - 17-bone CharRig (D128 sockets), 12 LINEAR clips incl. battle_idle stance loop, 6 id_* pieces per body via identity_matrix, 7 wp_*/shield meshes on scaled hand sockets, 6 toggleable eq_* slot nodes with eq_slot glTF extras, 9 hero tint slots; male 1,438 tris (body 284), female 1,426 (body 272, ~1.48 u); convert --check PASS all 40 models (2026-12-26)</li>
 <li><b>T0108</b>: T0108 v2: town_elcid rebuilt per user review (Option A walled town gate) - exact 3.0x2.0 u footprint, 544 tris, gable roofs, fixed half-size bug; T0109 map requirements (3-wide portal, 1-tile road col 27, 1-tile bridge) noted for Dev 1 (2026-12-26)</li>
 <li><b>T0108</b>: T0108: session state note (2026-12-26)</li>
 <li><b>T0108</b>: T0108: regenerate progress report (2026-12-26)</li>
-<li><b>T0108</b>: T0108: town_elcid 3x2 walled town block - 504 tris, slots stone/stone_dark/wood/ember, --check PASS; removed misplaced elcid_3x2/bld_elcid_* drafts (2026-12-26)</li>
-<li><b>T0108</b>: T0108: Elcid 3×2 town model - generated bld_elcid_town/light/rock GLBs + embedded JS; updated dev2-status progress; no code changes on main. (2026-12-26)</li>
 </ol>
 <footer>Generated 2026-12-26 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
 </body></html>
