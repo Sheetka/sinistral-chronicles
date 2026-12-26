@@ -7179,12 +7179,20 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(height6.highland, 0.30, "D161: the highland pass steps up 0.30 u");
     var mountains6 = desc6.tiles.filter(function (t) { return t.kind === "mountain"; });
     var mHeights6 = mountains6.map(function (t) { return t.height; });
-    assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return Math.abs(h - (SW6.STEP.WATER)) < 1e-9; }),
-      "T0103 (Spires Return): the mountain plinth sits at sea level (STEP.WATER) so the merged water quad lies flush and the spires rise out of the sea, got " + JSON.stringify(mHeights6.slice(0, 6)));
+    var crag6 = mountains6.filter(function (t) { return t.seaCrag === true; });
+    var land6 = mountains6.filter(function (t) { return t.seaCrag !== true; });
+    assert.ok(mHeights6.length > 0 && land6.length > 0 && crag6.length > 0,
+      "T0107 (Solid Ground): both land mountains and sea crags exist, got land " + land6.length + " crags " + crag6.length);
+    assert.ok(land6.every(function (t) { return Math.abs(t.height - SW6.STEP.PLAIN) < 1e-9; }),
+      "T0107 (Solid Ground): land mountain tiles sit at STEP.PLAIN, got " + JSON.stringify(land6.slice(0, 6).map(function (t) { return t.height; })));
+    assert.ok(crag6.every(function (t) { return Math.abs(t.height - SW6.STEP.WATER) < 1e-9; }),
+      "T0107 (Solid Ground): sea crag tiles sit at sea level (STEP.WATER), got " + JSON.stringify(crag6.map(function (t) { return t.height; })));
     var peaks6 = desc6.props.filter(function (p) { return p.kind === "peak"; });
     assert.strictEqual(peaks6.length, 115, "T0107 (Colossal Crowns): 115 merged mountain massifs on the overworld");
-    assert.ok(peaks6.every(function (p) { return p.y === SW6.STEP.WATER; }),
-      "T0103: every peak base sits at sea level (STEP.WATER), got " + JSON.stringify(peaks6.slice(0, 3).map(function (p) { return p.y; })));
+    assert.ok(peaks6.every(function (p) { return p.y === SW6.STEP.PLAIN || p.y === SW6.STEP.WATER; }),
+      "T0107: every peak base sits on land (STEP.PLAIN) or on a sea crag (STEP.WATER), got " + JSON.stringify(peaks6.slice(0, 3).map(function (p) { return p.y; })));
+    assert.ok(peaks6.some(function (p) { return p.y === SW6.STEP.WATER; }),
+      "T0107: at least one peak base sits on a sea crag (STEP.WATER)");
     assert.ok(peaks6.some(function (p) { return p.height !== peaks6[0].height; }),
       "T0103: peak heights must vary from tile to tile");
     assert.ok(peaks6.some(function (p) { return p.flanks === 2; }), "T102b: interior mountain peaks carry flank shoulders");
@@ -7196,8 +7204,8 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(w3src6.indexOf("mountPeakDressing") === -1,
       "T0103 (Spires Return): world3d.js no longer mounts mountPeakDressing on peaks");
     var wmsrc6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "waterMesh.js"), "utf8");
-    assert.ok(wmsrc6.indexOf("t.kind === \"mountain\"") !== -1,
-      "T0103 (Spires Return): waterMesh.js treats mountain tiles as part of the water body");
+    assert.ok(wmsrc6.indexOf("t.seaCrag") !== -1,
+      "T0107 (Solid Ground): waterMesh.js keeps the sea-crag tiles in the water body");
     assert.strictEqual(height6.meadow, 0, "the plains stay on the floor");
     var flat6 = SW6.build(map6, { steps: false });
     assert.ok(flat6.tiles.every(function (t) { return t.height === 0; }), "the flat A/B puts every tile on the floor");
@@ -7499,10 +7507,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     var d8 = SW8.build(map8);
     var sf8 = WM8.shoreField(d8), wm8 = WM8.waterMesh(d8), ap8 = WM8.apronMesh(d8);
     // --- D222 · the merged water mesh + the per-corner shore field -----------
-    var m8 = d8.tiles.filter(function (t) { return t.kind === "mountain"; });
-    assert.strictEqual(sf8.tiles, 1556 + m8.length, "E69/D222/T52/T0103: the shore field covers the 1556 `~` tiles + the sunken mountain tiles of the exact 2x overworld (Spires Return: mountain tiles are part of the water body)");
+    var m8 = d8.tiles.filter(function (t) { return t.seaCrag === true; });
+    assert.strictEqual(sf8.tiles, 1556 + m8.length, "E69/D222/T52/T0107: the shore field covers the 1556 `~` tiles + the sea-crag mountain tiles of the exact 2x overworld (Solid Ground: land mountains are ground, crags stay water)");
     assert.ok(sf8.max >= WM8.SHORE_DEEP, "E69/D222: the shore field reaches the open sea (max >= SHORE_DEEP " + WM8.SHORE_DEEP + ", got " + sf8.max + ")");
-    assert.strictEqual(wm8.tileCount, 1556 + m8.length, "E69/D222/T0103: the merged water mesh covers every water tile + the sea-level mountain tiles (T096: +8 from the narrowed south bridge)");
+    assert.strictEqual(wm8.tileCount, 1556 + m8.length, "E69/D222/T0107: the merged water mesh covers every water tile + the sea-crag mountain tiles (T096: +8 from the narrowed south bridge)");
     assert.strictEqual(wm8.verts, wm8.tileCount * 4, "E69/D222: one quad (4 verts) per water tile");
     assert.strictEqual(wm8.tris, wm8.tileCount * 2, "E69/D222: one quad (2 tris) per water tile");
     assert.strictEqual(wm8.positions.length, wm8.verts * 3, "E69/D222: one position per vertex");
@@ -10222,22 +10230,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.strictEqual(clean31.tiles.length, MAP31.cols * MAP31.rows, "G31: without `diegetic` the desc is the clean 48 x 36 grid");
     assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
     var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
-    assert.ok(d31.diegetic && d31.diegetic.ridge === 88 && d31.diegetic.caps === 12 &&
+    assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 12 &&
       d31.diegetic.shoulders === 154 && d31.diegetic.anchors === 4,
-      "G31/Ticket 52/T096: dress() reports 88 ridge columns · 12 caps · 154 shoulders · 4 anchor props, got " + JSON.stringify(d31.diegetic));
-    assert.strictEqual(d31.tiles.length, clean31.tiles.length + 88, "G31/Ticket 52: 88 ridge ground columns added (44 x depth 2)");
+      "G31/Ticket 52/T096: dress() reports 0 ridge columns · 12 caps · 154 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
+    assert.strictEqual(d31.tiles.length, clean31.tiles.length, "G31/T0107: no ridge ground columns are added on the live overworld");
     var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
-    assert.ok(ridge31.length === 88 && ridge31.every(function (t) { return t.glyph === "^" && t.height > 0.28 && t.height < 1.42; }),
-      "G31/Ticket 52: 88 ridge tiles, kind `ridge`, 0.28-1.42 u tall behind the north rim (mountain 1.30 · highland 1.10 · plain 0.82, minus the 0.42 step)");
-    // the height steps off the rim tile's own kind: a mountain rim column's near tile ~1.30, its far tile ~0.88
-    var mRim31 = rim31.filter(function (r) { return r.glyph === "^"; })[0];
-    var mNear31 = ridge31.filter(function (t) { return t.tx === mRim31.tx && t.ty === mRim31.ty - 1; })[0];
-    var mFar31 = ridge31.filter(function (t) { return t.tx === mRim31.tx && t.ty === mRim31.ty - 2; })[0];
-    assert.ok(mNear31 && Math.abs(mNear31.height - 1.30) <= 0.12 && mFar31 && Math.abs(mFar31.height - 0.88) <= 0.12,
-      "G31: a mountain rim column carries a ~1.30 u near column and a ~0.88 u far column");
-    var near31 = ridge31.filter(function (t) { return t.color === Pal31.mix(C31.mountain, C31.night, 0.40); });
-    var far31 = ridge31.filter(function (t) { return t.color === Pal31.mix(C31.mountain, C31.night, 0.68); });
-    assert.ok(near31.length === 44 && far31.length === 44, "G31/Ticket 52: the near band is 40 % toward night, the far band 68 % (44 + 44)");
+    assert.strictEqual(ridge31.length, 0, "G31/T0107: no `ridge` tiles on the live overworld (the pure applyRidge helper stays for the sample sheet)");
     // the caps + shoulders recolour existing tiles only (no new mesh, position kept)
     function cell31(desc, tx, ty) {
       return desc.tiles.filter(function (t) { return t.kind !== "ridge" && t.tx === tx && t.ty === ty; })[0];
@@ -10278,13 +10276,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       "G31: sceneWorld.build calls WorldMotion.dress when `diegetic`");
     var w3r31 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
     assert.ok(w3r31.indexOf("diegetic: true") !== -1, "G31: the world renderer builds the overworld with `diegetic: true`");
-    assert.ok(w3r31.indexOf("World3DRenderer.prototype._drawMotionFraming = function") !== -1 &&
-      w3r31.indexOf("World3DRenderer.prototype._drawDrift = function") !== -1,
-      "G31: the 2D pass carries the framing + drift overlays");
-    var iF31 = w3r31.indexOf("this._drawMotionFraming(ctx, world, ts);");
-    assert.ok(iF31 !== -1 && iF31 > w3r31.indexOf("this._drawGateIcons(ctx, wlabels, this.time);") &&
-      w3r31.indexOf("this._drawDrift(ctx, this.time);") > w3r31.indexOf("this._drawWeatherAndAtmosphere(ctx, world);"),
-      "G31/T45: the dead pines draw after the gate icons, the drift after the weather pass (signposts removed)");
+    assert.ok(w3r31.indexOf("World3DRenderer.prototype._drawMotionFraming") === -1,
+      "G31/T0107: the dead-pine motion framing is retired from the live game");
+    assert.ok(w3r31.indexOf("World3DRenderer.prototype._drawDrift = function") !== -1,
+      "G31: the 2D pass keeps the drift overlay");
+    assert.ok(w3r31.indexOf("this._drawDrift(ctx, this.time);") > w3r31.indexOf("this._drawWeatherAndAtmosphere(ctx, world);"),
+      "G31: the drift still draws after the weather pass");
     assert.ok(w3r31.indexOf("fetch(") === -1 && w3r31.indexOf("TextureLoader") === -1,
       "G31: the overlays add no fetch / texture loader");
     var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");

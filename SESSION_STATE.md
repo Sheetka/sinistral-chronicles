@@ -1,5 +1,17 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Solid Ground" (v0.8.78-alpha.001)
+
+- **T0107** ✅ — land under mountains + retired E72 silhouette ridge band:
+  - `src/render3d/sceneWorld.js`: `heightOf` returns STEP.PLAIN (land) except three offshore crag blocks `(11,13)`, `(26,8)`, `(13,25)` at STEP.WATER; tiles carry `t.seaCrag`; peak bases sit on land for massifs and on water for crags.
+  - `src/render3d/waterMesh.js`: `isLand` excludes seaCrag only; `shoreField` / `waterMesh` count water + sea-crag tiles (1556 + 12).
+  - `src/render3d/groundMesh.js`: `landTiles` now carries mountain tiles (`t.kind !== "water" && !t.seaCrag`); `neighborHeight` treats seaCrag as water.
+  - `src/render3d/worldMotion.js`: `dress()` returns `ridge: 0` — no live ridge columns; pure `applyRidge` / helpers stay for the sample sheet.
+  - `scripts/smoke-test.js` + `scripts/validate-art.js`: pins re-cut (land mountain plinth STEP.PLAIN, sea crag STEP.WATER, 115 massifs, water mesh 1556+12, G31 `ridge === 0`, no `ridge` tiles).
+  - Version bump `v0.8.78-alpha.001` "Solid Ground" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on edited files; `node scripts/smoke-test.js` stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9753`, T0093 rift fallout — unrelated to T0107).
+
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Colossal Crowns" pass 3 (v0.8.77-alpha.001 "Colossal Crowns")
 ## 2026-12-26 — Act: T0107 Alpine Foothills, "Colossal Crowns" pass 3 (v0.8.77-alpha.001 "Colossal Crowns")
 
 - **T0107** ✅ — aligned 2×2 mountain blocks merge into ONE peak prop each (115 merged massifs instead of 460 per-tile spires):

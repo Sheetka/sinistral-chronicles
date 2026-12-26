@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-26
-Current build: v0.8.77-alpha.001 - Colossal Crowns
+Current build: v0.8.78-alpha.001 - Solid Ground
 
 Locked Nightrun Order (top 30):
   1. T0098
@@ -82,10 +82,10 @@ Recently shipped builds (last 10):
   0.8.64-alpha.001 (2026-12-25): T099 icon palette migration (partial, held) + T100 Smooth Surfaces (v0
 
 Tooling-only shipped:
+  T0107-v0: T0107-v0.8.78-ColossalCrowns: land under mountains, drop E72 silhouette ridge band (2026-12-26)
+  T0107-v0: T0107-v0.8.77-ColossalCrowns pass-3 block merge (2026-12-26)
   T0107-v0: T0107-v0.8.76-JaggedCrowns (2026-12-26)
   T0103: T0103: mountainshore elevation trim - seastep heightOf + tiered peak props (2026-12-25)
   T095-npc-nameplaque-hover-reveal: T095-npc-nameplaque-hover-reveal (2026-12-25)
-  T0094-watchtower-door-light-pool-centered-on-building-footprint: T0094-watchtower-door-light-pool-centered-on-building-footprint (2026-12-25)
-  T0091: T0091 close-out: mark shipped in dev1-status + progress regenerated (2026-12-25)
 
 Counts: 21 open / 25 total (4 blocked)

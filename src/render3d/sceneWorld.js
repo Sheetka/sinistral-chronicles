@@ -102,7 +102,7 @@
   var COLOR_KEY = {
     water: "water", meadow: "meadow", turf: "woodsTurf", road: "road",
     tallgrass: "tallGrass", woods: "woodsFloor", highland: "highland",
-    mountain: "mountain", bridge: "bridge", canopy: "woodsFloor",
+    mountain: "meadow", bridge: "bridge", canopy: "woodsFloor",
     lane: "lane", timberBridge: "timberBridge", dungeonFloor: "dungeonFloor",
     dungeonWall: "dungeonWall", wall: "stoneDark"
   };
@@ -120,7 +120,7 @@
     woods: "tex_forest_leaflet",
     canopy: "tex_forest_leaflet",
     highland: "tex_quay_wetstone",
-    mountain: "tex_quay_wetstone",
+    mountain: "tex_grass_moss",
     road: "tex_plaza_slab",
     lane: "tex_plaza_slab",
     bridge: "tex_plaza_slab",
@@ -129,6 +129,17 @@
     wall: "tex_quay_wetstone",
     dungeonWall: "tex_quay_wetstone"
   };
+  // T0107 (Solid Ground, v0.8.78): the three aligned 2x2 mountain blocks that stay
+  // in the sea as offshore crag tips — one per band (west · north-east · south).
+  // Block coords are aligned (bx = floor(tx / 2), by = floor(ty / 2)); the other
+  // mountain blocks are solid land, so the ground mesh carries them (STEP.PLAIN).
+  var SEA_CRAG_BLOCKS = Object.freeze([[11, 13], [26, 8], [13, 25]]);
+  function isSeaCragBlock(bx, by) {
+    for (var i = 0; i < SEA_CRAG_BLOCKS.length; i++) {
+      if (SEA_CRAG_BLOCKS[i][0] === bx && SEA_CRAG_BLOCKS[i][1] === by) return true;
+    }
+    return false;
+  }
   // the shoreline / canal-edge bevel texture (T55-A) — a thin wet-stone ring on
   // the terrace that touches water, so land never cuts to water as a hard edge
   var SHORE_SURFACE = "tex_quay_wetstone";
@@ -177,9 +188,11 @@
     if (k === "highland") return STEP.HIGHLAND;
     if (k === "canopy") return STEP.RIDGE;
     if (k === "mountain") {
-      // T0103 (Spires Return): mountain tiles are normally part of the water body,
-      // but after T0107 they become land (see T102b peak massif). Emit the peak prop
-      // at y = STEP.WATER while the tile itself stands on the land.
+      // T0107 (Solid Ground, v0.8.78): the merged 2x2 mountain blocks are solid
+      // land (STEP.PLAIN) except the few offshore crag tips, which stay at sea
+      // level so the merged water quad still wraps them (see T0103 pass 1).
+      var bx = Math.floor(tx / 2), by = Math.floor(ty / 2);
+      if (isSeaCragBlock(bx, by)) return STEP.WATER;
       return STEP.PLAIN;
     }
     if (k === "wall") return STEP.WALL;
@@ -352,6 +365,9 @@
           height: steps ? heightOf(glyph, areaType, theme, tx, ty) : STEP.PLAIN,
           surface: surfaceOf(kind)
         };
+        // T0107 (Solid Ground): the offshore crag blocks stay in the water body —
+        // waterMesh seeds them, groundMesh skips them (the peak prop still rises).
+        if (kind === "mountain") t.seaCrag = isSeaCragBlock(Math.floor(tx / 2), Math.floor(ty / 2));
         t.color = P.COLORS[colorKeyOf(t, tileAt)] || P.COLORS.meadow;
         delete t.theme;
         tiles.push(t);
@@ -382,7 +398,7 @@
     }
     function isWaterCell(tx, ty) {
       var t = byCell[tx + "," + ty];
-      return !!t && t.kind === "water";
+      return !!t && (t.kind === "water" || t.seaCrag === true);
     }
     // E69 Patch #2 (D237): a `=` tile — the bridge rail mask below looks across
     // each side to see whether a neighbouring span continues the crossing

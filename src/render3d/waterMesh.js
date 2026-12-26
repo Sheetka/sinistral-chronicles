@@ -41,7 +41,7 @@
   function isLand(cells, tx, ty, cols, rows) {
     if (!inGrid(tx, ty, cols, rows)) return false;
     var t = cells[tx + "," + ty];
-    return !!t && t.kind !== "water" && t.kind !== "mountain";
+    return !!t && t.kind !== "water" && !t.seaCrag;
   }
 
   // the BFS shore field: { cols, rows, dist: { "tx,ty": n } (water only),
@@ -50,7 +50,7 @@
     var cols = desc.cols, rows = desc.rows, cells = cellsOf(desc);
     var dist = {}, queue = [], max = 0;
     (desc.tiles || []).forEach(function (t) {
-      if (t.kind !== "water" && t.kind !== "mountain") return;
+      if (t.kind !== "water" && !t.seaCrag) return;
       var near = false;
       for (var d = 0; d < DIRS.length && !near; d++) {
         if (isLand(cells, t.tx + DIRS[d][0], t.ty + DIRS[d][1], cols, rows)) near = true;
@@ -101,7 +101,7 @@
   function waterMesh(desc) {
     var cols = desc.cols, rows = desc.rows, cells = cellsOf(desc);
     var field = shoreField(desc);
-    var tiles = (desc.tiles || []).filter(function (t) { return t.kind === "water"; });
+    var tiles = (desc.tiles || []).filter(function (t) { return t.kind === "water" || t.seaCrag === true; });
     var n = tiles.length;
     var positions = new Float32Array(n * 12);
     var shores = new Float32Array(n * 4);

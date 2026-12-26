@@ -34,7 +34,7 @@
   function neighborHeight(cells, cols, rows, tx, ty) {
     if (!inGrid(tx, ty, cols, rows)) return BASE_Y;
     var t = cells[tx + "," + ty];
-    return !!t && t.kind !== "water" ? t.height : BASE_Y;
+    return !!t && t.kind !== "water" && !t.seaCrag ? t.height : BASE_Y;
   }
 
   // AO at a corner (tx,ty): the 4 tiles sharing this corner
@@ -58,7 +58,7 @@
     var o = opts || {};
     var cols = desc.cols, rows = desc.rows;
     var cells = cellsOf(desc);
-    var landTiles = (desc.tiles || []).filter(function (t) { return t.kind !== "water" && t.kind !== "mountain"; });
+    var landTiles = (desc.tiles || []).filter(function (t) { return t.kind !== "water" && !t.seaCrag; });
 
     var posArr = [], colArr = [], norArr = [], uvArr = [], idxArr = [];
     var vertIndex = 0;
