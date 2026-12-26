@@ -510,3 +510,19 @@
 - **Verify:** both Blender runs `report()` → **OK** (17-joint skin, 12 named clips, all node names, eq extras, tri budgets asserted); `node scripts/convert-3d-model.js char_male.glb + char_female.glb` wrote the 219,676 / 218,300-byte `.js` modules; `node scripts/convert-3d-model.js --check` — **all 40 models up to date** (branch-wide PASS). Scratch Cycles previews rendered (10 PNGs, `scripts/blender/_preview_char_*.png`, untracked — view then delete).
 - **Not done (Dev 1 src/ lane — never touched by Dev 2):** `modelRegistry.js` entries are NOT needed (the lazy loader resolves `assets/models/<name>.js` by name); T0077 must wire `makeHero({model})` + eq toggling; smoke-test asserts for the pair (12 clips, eq extras, `--check` freshness) — all recorded in the T0115 QUEUE row as merge to-dos.
 - **Next ▶ Dev Queue 2:** T0090 (riverboat + arched canal bridge + prop_* village props) → T0085 (`battle_idle` on hero_rig.py proper, 11→12 clips) → T0092 (prop_banner + 4 signs) → T0101 (bevel + smooth normals). `mergeRecommended: true` set for the T0115 drop.
+
+## 2026-12-26 — Dev 2 Nightrun: T0090 riverboat + canal bridge + prop_* set (SHIPPED)
+
+- **T0090 ✅** — 8 village/canal prop meshes following the `bld_kit.py` + wrapper convention (factory-reset `finish`, ONE mesh per GLB, tint slots, tri-budget assert, no clips), authored in `scripts/blender/prop_*.py` and embedded via `convert-3d-model.js`:
+  - **prop_riverboat** (216/260 tris) — 1.72 u × 0.52 u passenger skiff: hull floor/sides/stern + V-prow, gunwale trim, 2 thwarts, 2 oars with blades, stern lantern (top 0.58 u), rolled cloth tarp. Low freeboard deliberately clears the canal-bridge arch.
+  - **prop_canal_bridge** (192/240) — stone abutments, 6-segment arch ring (interior crown **0.80 u** above the origin — well over the 0.55 u spec), keystone, deck slab (walk surface 0.97), stone parapets + caps, timber kerbs.
+  - **prop_market_stall** (192/240) — 4 posts, counter + skirt, tilted striped awning (cloth/wood/cloth), crates + leaf herb bundles + cloth sack on the counter, iron tie-rods. Wellmarket.
+  - **prop_crates** (232/300) — 2 iron-banded 8-sided barrels, 2 rotated crates, 2 slumped icosphere sacks.
+  - **prop_bench** (84/140) — stone plinths, plank seat, tilted backrest. Chapel Close.
+  - **prop_planter** (120/200) — stone box + timber rim + soil + 6 leaf herb cones + bean trellis. Selina's.
+  - **prop_fence** (72/100) — 2 capped posts + 2 rails, 1 u long so segments butt flush. Crofts.
+  - **prop_cottage** (200/320) — rubble ground floor, oversailing jetty beam, timber-framed upper storey, slate gable (ridge X), iron-strapped door, shuttered window, lit upper window (cloth), ridge chimney + cap, corner ivy. Reusable 3-4× with rotations.
+  - Tint slots exactly per ticket: `wood`/`stone`/`stone_dark`/`cloth`/`leaf` (subsets per model).
+- **Verify:** all 8 Blender `report()` → **OK**; `convert-3d-model.js` wrote the 8 `.js` modules; `--check` sweep clean (48 models, zero STALE).
+- **Tooling note:** a `Start-Sleep` probe killed the first props loop mid-bench (foreground commands close the running one) — reran the remaining 4 in a fresh loop; all exports verified on disk afterwards.
+- **Next ▶ Dev Queue 2:** T0085 (`battle_idle` on hero_rig.py proper, 11→12 clips) → T0092 (prop_banner + 4 hanging signs) → T0101 (bevel + smooth normals). Session wrapped at the ~80% context ceiling with T0085/T0092/T0101 still ready.
