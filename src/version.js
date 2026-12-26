@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 87,
+    patch: 88,
     stage: "alpha",
     build: "001",
-    codename: "Canon Cast",
-    tag: "v0.8.87-alpha.001",
-    label: "v0.8.87-alpha.001 (Alpha)"
+    codename: "Hero Sheet",
+    tag: "v0.8.88-alpha.001",
+    label: "v0.8.88-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

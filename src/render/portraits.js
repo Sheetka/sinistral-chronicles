@@ -128,10 +128,15 @@
   }
 
   // <img> only — the brass frame is the caller's .portrait-frame wrapper (CSS).
+  // T0112: the six delivered busts are 512x512 painterly PNGs, so they carry the
+  // `is-painterly` modifier (image-rendering: auto); the created-avatar canvas
+  // crop keeps the plain `hero-portrait` class (pixelated, crisp-edges).
+  var PNG_BUST_RE = /^assets\/sprites\/[a-z]+\/hero_[a-z]+_bust\.png$/;
   function heroPortraitHtml(hero, partyState) {
     var src = heroPortraitUrl(hero, partyState);
     if (!src) return "";
-    return '<img class="hero-portrait" src="' + src + '" alt="' + escapeHtml((hero && hero.name) || "Hero") + '" />';
+    var cls = "hero-portrait" + (PNG_BUST_RE.test(src) ? " is-painterly" : "");
+    return '<img class="' + cls + '" src="' + src + '" alt="' + escapeHtml((hero && hero.name) || "Hero") + '" />';
   }
 
   // -------------------------------------------------------------------------

@@ -4885,3 +4885,317 @@ button.gather-pill:hover {
   text-shadow: none;
   box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 0 10px rgba(251, 191, 36, 0.35);
 }
+
+/* =========================================================================
+   T0112 — Party Setup & Gear: two-column hero sheet, painterly busts and the
+   paper-doll gear board (11 slot tiles; Main / Chest / Ring are live).
+   ========================================================================= */
+#party-modal .modal-window {
+  max-width: 1040px;
+}
+
+/* T0112: the delivered hero busts are 512x512 painterly PNGs — no pixelated
+   upscale; the created-avatar canvas crop keeps the pixelated rule below. */
+.hero-portrait.is-painterly {
+  image-rendering: auto;
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+
+.party-sheet {
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.party-sheet-right {
+  min-width: 0;
+}
+
+.hero-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.hero-sheet-portrait {
+  flex: 0 0 auto;
+  width: 180px;
+  height: 180px;
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 28%, rgba(214, 178, 94, 0.16), var(--surface-2) 68%);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.hero-sheet-portrait .hero-portrait {
+  display: block;
+  width: 180px;
+  height: 180px;
+}
+
+.hero-sheet-id {
+  min-width: 0;
+}
+
+.hero-sheet-id h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.hero-sheet-id h3 span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.hero-sheet-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.hero-sheet-bar .bar-track {
+  flex: 1;
+  height: 8px;
+}
+
+.hero-sheet-bar .bar-fill {
+  background: linear-gradient(90deg, #b91c1c, #f87171);
+}
+
+.hero-sheet-bar.is-mp .bar-fill {
+  background: linear-gradient(90deg, #1d4ed8, #60a5fa);
+}
+
+/* roster rows inside the sheet carry smaller painterly busts */
+.party-sheet .roster-main .portrait-frame {
+  width: 72px;
+  height: 72px;
+  border-radius: 3px;
+}
+
+.party-sheet .roster-main .portrait-frame .hero-portrait {
+  width: 72px;
+  height: 72px;
+}
+
+/* --- paper-doll gear board: 11 tiles in 3 columns joined by rail lines --- */
+.doll-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-areas:
+    ". head ."
+    "back neck wrists"
+    "main chest offhand"
+    ". legs ."
+    "hands feet ring";
+  gap: 12px 26px;
+  justify-content: center;
+  padding: 10px 0 6px;
+  margin-bottom: 8px;
+}
+
+/* connector rails drawn behind the tiles */
+.doll-board::before,
+.doll-board::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--border);
+}
+
+.doll-board::before {
+  top: 14px;
+  bottom: 14px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+}
+
+.doll-board::after {
+  top: 50%;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.doll-slot {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.doll-slot[data-doll="head"] { grid-area: head; }
+.doll-slot[data-doll="back"] { grid-area: back; }
+.doll-slot[data-doll="neck"] { grid-area: neck; }
+.doll-slot[data-doll="wrists"] { grid-area: wrists; }
+.doll-slot[data-doll="main"] { grid-area: main; }
+.doll-slot[data-doll="chest"] { grid-area: chest; }
+.doll-slot[data-doll="offhand"] { grid-area: offhand; }
+.doll-slot[data-doll="legs"] { grid-area: legs; }
+.doll-slot[data-doll="hands"] { grid-area: hands; }
+.doll-slot[data-doll="feet"] { grid-area: feet; }
+.doll-slot[data-doll="ring"] { grid-area: ring; }
+
+.doll-slot:hover:not(:disabled),
+.doll-slot:focus-visible {
+  border-color: #d6b25e;
+  box-shadow: 0 0 0 2px rgba(214, 178, 94, 0.35);
+  outline: none;
+}
+
+.doll-slot.is-active-slot {
+  border-color: #d6b25e;
+}
+
+.doll-slot.is-locked,
+.doll-slot.is-readonly {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.doll-slot.is-locked {
+  color: var(--border-hi);
+}
+
+.doll-slot-icon {
+  display: block;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+}
+
+.doll-slot-sil {
+  display: block;
+  width: 26px;
+  height: 26px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.doll-slot-temper {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  padding: 0 4px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  color: #1f1300;
+  background: linear-gradient(180deg, #f6d27a, #c9973c);
+  border: 1px solid #8a6421;
+  border-radius: 8px;
+}
+
+/* --- compact gear picker (replaces the three <select class="gear-select">) --- */
+.gear-picker {
+  margin-top: 6px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  border-radius: 6px;
+}
+
+.gear-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.gear-picker-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gear-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  text-align: left;
+  font-size: 12px;
+  color: #cbd5e1;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.gear-picker-row:hover {
+  border-color: #d6b25e;
+}
+
+.gear-picker-row.is-equipped {
+  border-color: var(--accent);
+  color: #f8fafc;
+}
+
+.gear-picker-row.is-unequip {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.gear-picker-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+
+.gear-picker-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.gear-picker-holder {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.gear-picker-check {
+  font-weight: 700;
+  color: #d6b25e;
+}
+
+@media (max-width: 760px) {
+  .party-sheet {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-sheet-portrait {
+    width: 132px;
+    height: 132px;
+  }
+
+  .hero-sheet-portrait .hero-portrait {
+    width: 132px;
+    height: 132px;
+  }
+}

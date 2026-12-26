@@ -296,6 +296,8 @@
     if (this._unitInfoEl) this._unitInfoEl.classList.add("hidden");
     // T0105: any floating bag slot menu closes with the modals.
     if (RPG.UI && RPG.UI.BagUI && RPG.UI.BagUI.closeMenu) RPG.UI.BagUI.closeMenu();
+    // T0112: the paper-doll gear picker closes with the modals too.
+    this._partyPickerSlot = null;
     this.setNavDrawerOpen(false);
   };
 
@@ -535,6 +537,15 @@
       self.renderAll();
     });
 
+    // T0112: a click anywhere outside the paper-doll board / picker closes the gear picker.
+    this.els.partyModalBody.addEventListener("click", function (ev) {
+      if (!self._partyPickerSlot) return;
+      var t = ev.target;
+      if (t && t.closest && (t.closest(".gear-picker") || t.closest(".doll-slot"))) return;
+      self._partyPickerSlot = null;
+      self._renderPartyModal();
+    });
+
     document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var id = btn.getAttribute("data-close-modal");
@@ -564,6 +575,12 @@
       if (self.isAnyModalOpen()) {
         if (e.key === "Escape") {
           e.preventDefault();
+          // T0112: an open gear picker closes on the first Escape (modal stays up).
+          if (self._partyPickerSlot) {
+            self._partyPickerSlot = null;
+            self._renderPartyModal();
+            return;
+          }
           self.closeAllModals();
         }
         return;
@@ -1540,9 +1557,134 @@
     }
   };
 
+  // --- T0112: PAPER-DOLL GEAR BOARD (11 tiles, mock layout) -----------------
+  // Three slots are live (the only ones the game has): Main -> weapon,
+  // Chest -> armor, Ring -> accessory. The other eight are reserved placeholder
+  // tiles (disabled, data-slot-locked) and never accept items.
+  var DOLL_TILES = [
+    { key: "head", label: "Head", slot: null },
+    { key: "back", label: "Back", slot: null },
+    { key: "neck", label: "Neck", slot: null },
+    { key: "wrists", label: "Wrists", slot: null },
+    { key: "main", label: "Main", slot: "weapon" },
+    { key: "chest", label: "Chest", slot: "armor" },
+    { key: "offhand", label: "Off-hand", slot: null },
+    { key: "legs", label: "Legs", slot: null },
+    { key: "hands", label: "Hands", slot: null },
+    { key: "feet", label: "Feet", slot: null },
+    { key: "ring", label: "Ring", slot: "accessory" }
+  ];
+
+  // Inline silhouettes for the empty / reserved tiles (no bitmap art).
+  var DOLL_SILHOUETTES = {
+    head: '<path d="M5 13a7 7 0 0 1 14 0v4H5z"/><path d="M12 6v11"/>',
+    back: '<path d="M8 6h8l3 14H5z"/>',
+    neck: '<circle cx="12" cy="14" r="4"/><path d="M8 5l4 4 4-4"/>',
+    wrists: '<rect x="4" y="9" width="6" height="6" rx="1"/><rect x="14" y="9" width="6" height="6" rx="1"/>',
+    main: '<path d="M12 3v14"/><path d="M8 12h8"/><path d="M9 21h6"/>',
+    chest: '<path d="M6 5h12v6c0 4-3 7-6 7s-6-3-6-7z"/>',
+    offhand: '<path d="M12 4l7 3v6c0 4-3 6-7 8-4-2-7-4-7-8V7z"/>',
+    legs: '<path d="M7 4h4v10l-1 6H6l1-6z"/><path d="M13 4h4v10l1 6h-4l-1-6z"/>',
+    hands: '<path d="M8 9h8v5a4 4 0 0 1-8 0z"/><path d="M8 9V5m4 4V4m4 5V6"/>',
+    feet: '<path d="M8 5h4v8l3 2v4H6v-6z"/>',
+    ring: '<circle cx="12" cy="14" r="5"/><path d="M10 6h4l1 3-3 2-3-2z"/>'
+  };
+
+  function dollSilhouetteHtml(key) {
+    return '<svg class="doll-slot-sil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (DOLL_SILHOUETTES[key] || "") + "</svg>";
+  }
+
+  function findGearInstance(ps, uid) {
+    if (!uid) return null;
+    var inv = (ps && Array.isArray(ps.inventory)) ? ps.inventory : [];
+    for (var i = 0; i < inv.length; i++) {
+      if (inv[i] && inv[i].uid === uid) return inv[i];
+    }
+    return null;
+  }
+
+  // The board itself: 11 <button class="doll-slot"> tiles. Live slots carry
+  // data-slot (weapon/armor/accessory); reserved tiles carry data-slot-locked.
+  function dollBoardHtml(selHero, ps, opts) {
+    opts = opts || {};
+    var inCombat = !!opts.inCombat;
+    var activeSlot = opts.activeSlot || null;
+    var html = '<div class="doll-board">';
+    DOLL_TILES.forEach(function (t) {
+      if (!t.slot) {
+        html +=
+          '<button type="button" class="doll-slot is-locked" data-doll="' + t.key + '" data-slot-locked="' + t.key + '"' +
+            ' disabled data-tip="' + t.label + " — no gear yet\">" +
+            dollSilhouetteHtml(t.key) +
+          "</button>";
+        return;
+      }
+      var uid = selHero.equipment[t.slot];
+      var inst = findGearInstance(ps, uid);
+      var g = inst ? RPG.Data.GEAR[inst.gearId] : null;
+      var tip, inner;
+      if (inst && g) {
+        var sk = RPG.Data.SKILLS[g.ipSkillId];
+        var lvl = Number(inst.level) || 0;
+        tip = g.name + (sk ? " — " + sk.name + " (" + sk.ipCost + " IP)" : "") + (lvl > 0 ? " · +" + lvl : "");
+        inner = (g.icon ? '<img class="doll-slot-icon" src="' + g.icon + '" alt="" />' : dollSilhouetteHtml(t.key)) +
+          (lvl > 0 ? '<span class="doll-slot-temper">+' + lvl + "</span>" : "");
+      } else {
+        tip = t.label + " — empty";
+        inner = dollSilhouetteHtml(t.key);
+      }
+      html +=
+        '<button type="button" class="doll-slot' + (activeSlot === t.slot ? " is-active-slot" : "") + (inCombat ? " is-readonly" : "") + '"' +
+          ' data-doll="' + t.key + '" data-slot="' + t.slot + '"' + (inCombat ? " disabled" : "") +
+          ' data-tip="' + escapeHtml(tip) + '">' +
+          inner +
+        "</button>";
+    });
+    html += "</div>";
+    return html;
+  }
+
+  // Compact gear picker anchored under the board (replaces the <select>).
+  function gearPickerHtml(selHero, ps, slot) {
+    var equippedUid = selHero.equipment[slot];
+    var rows = "";
+    if (equippedUid) {
+      rows +=
+        '<button type="button" class="gear-picker-row is-unequip" data-unequip-slot="' + slot + '">— Unequip —</button>';
+    }
+    var count = 0;
+    (ps.inventory || []).forEach(function (inst) {
+      var g = RPG.Data.GEAR[inst.gearId];
+      if (!g || g.slot !== slot) return;
+      count += 1;
+      var sk = RPG.Data.SKILLS[g.ipSkillId];
+      var isEq = inst.uid === equippedUid;
+      var holder = inst.equippedBy && inst.equippedBy !== selHero.id && ps.roster[inst.equippedBy]
+        ? " (on " + ps.roster[inst.equippedBy].name + ")"
+        : "";
+      rows +=
+        '<button type="button" class="gear-picker-row' + (isEq ? " is-equipped" : "") + '" data-pick-gear="' + inst.uid + '">' +
+          (g.icon ? '<img class="gear-picker-icon" src="' + g.icon + '" alt="" />' : "") +
+          '<span class="gear-picker-name">' + escapeHtml(g.name) +
+            (sk ? " [" + escapeHtml(sk.name) + " · " + sk.ipCost + " IP]" : "") + escapeHtml(holder) + "</span>" +
+          (isEq ? '<span class="gear-picker-check">✓</span>' : "") +
+        "</button>";
+    });
+    if (!count && !equippedUid) {
+      rows = '<div class="empty-hint">No ' + slot + " gear in the pack.</div>";
+    }
+    return '<div class="gear-picker" data-picker-slot="' + slot + '">' +
+      '<div class="gear-picker-head"><strong>Choose ' + slot.toUpperCase() + " gear</strong>" +
+        '<button type="button" class="link-btn gear-picker-close" data-close-picker="1">Close</button></div>' +
+      '<div class="gear-picker-rows">' + rows + "</div>" +
+    "</div>";
+  }
+
   // --- CENTERED MODAL 1: PARTY & GEAR (READ-ONLY DURING COMBAT) ---
   BattleUI.prototype.openPartyModal = function () {
     this.closeAllModals();
+    this._partyPickerSlot = null;
     this.els.partyModal.classList.remove("hidden");
     this._renderPartyModal();
   };
@@ -1595,30 +1737,11 @@
     var ipSkills = RPG.Engine.Party.getHeroIpSkills(selHero, ps);
     var magicSkills = RPG.Engine.Party.getHeroMagicSkills(selHero);
 
-    var slotHtml = "";
-    ["weapon", "armor", "accessory"].forEach(function (slot) {
-      var equippedUid = selHero.equipment[slot];
-      var options = '<option value="">— Unequipped —</option>';
-      ps.inventory.forEach(function (inst) {
-        var g = RPG.Data.GEAR[inst.gearId];
-        if (!g || g.slot !== slot) return;
-        var sk = RPG.Data.SKILLS[g.ipSkillId];
-        var holder = inst.equippedBy && inst.equippedBy !== selHero.id
-          ? " (on " + ps.roster[inst.equippedBy].name + ")"
-          : "";
-        var selectedAttr = inst.uid === equippedUid ? " selected" : "";
-        options +=
-          '<option value="' + inst.uid + '"' + selectedAttr + ">" +
-            escapeHtml(g.name) + (sk ? " [" + escapeHtml(sk.name) + " · " + sk.ipCost + " IP]" : "") + escapeHtml(holder) +
-          "</option>";
-      });
-
-      slotHtml +=
-        '<div class="gear-slot-row">' +
-          '<label>' + slot.toUpperCase() + "</label>" +
-          '<select class="gear-select" data-slot="' + slot + '"' + (inCombat ? " disabled" : "") + ">" + options + "</select>" +
-        "</div>";
-    });
+    // T0112: the paper-doll gear board replaces the three legacy gear dropdowns.
+    // Clicking a live slot opens the compact picker under the board.
+    var openSlot = this._partyPickerSlot || null;
+    var boardHtml = dollBoardHtml(selHero, ps, { inCombat: inCombat, activeSlot: openSlot });
+    var pickerHtml = (!inCombat && openSlot) ? gearPickerHtml(selHero, ps, openSlot) : "";
 
     var ipSummary = ipSkills.length > 0
       ? ipSkills.map(function (entry) {
@@ -1677,18 +1800,29 @@
       ? '<button type="button" class="secondary-btn creator-open-btn" data-open-creator="1">Create Hero…</button>'
       : "";
 
+    // T0112 — hero sheet: big painterly bust beside the name / HP-MP bars, then
+    // the stat grid, the paper-doll gear board (+ picker), IP skills and spells.
+    var sheetPortrait = RPG.Render && RPG.Render.Portraits ? RPG.Render.Portraits.heroPortraitHtml(selHero, ps) : "";
+    var hpPct = Math.max(0, Math.min(100, Math.round((selHero.hp / Math.max(1, stats.maxHp)) * 100)));
+    var mpPct = Math.max(0, Math.min(100, Math.round((selHero.mp / Math.max(1, stats.maxMp)) * 100)));
+
     this.els.partyModalBody.innerHTML =
       readOnlyBanner +
-      '<div class="modal-grid">' +
-        '<div class="modal-col">' +
+      '<div class="party-sheet">' +
+        '<div class="party-sheet-left">' +
           creatorHtml +
           '<div class="section-label">Heroes (' + ps.activeIds.length + "/4 Active)</div>" +
           '<div class="roster-list">' + rosterHtml + "</div>" +
           monsterSlotHtml +
         "</div>" +
-        '<div class="modal-col detail-col">' +
-          '<div class="detail-header">' +
-            "<h3>" + escapeHtml(selHero.name) + " <span>Lv " + selHero.level + " " + escapeHtml(selHero.role) + "</span></h3>" +
+        '<div class="party-sheet-right">' +
+          '<div class="hero-sheet-head">' +
+            (sheetPortrait ? '<div class="hero-sheet-portrait">' + sheetPortrait + "</div>" : "") +
+            '<div class="hero-sheet-id">' +
+              "<h3>" + escapeHtml(selHero.name) + " <span>Lv " + selHero.level + " · " + escapeHtml(selHero.role) + "</span></h3>" +
+              '<div class="hero-sheet-bar"><span>HP</span><div class="bar-track"><div class="bar-fill" style="width:' + hpPct + '%"></div></div><span>' + selHero.hp + "/" + stats.maxHp + "</span></div>" +
+              '<div class="hero-sheet-bar is-mp"><span>MP</span><div class="bar-track"><div class="bar-fill" style="width:' + mpPct + '%"></div></div><span>' + selHero.mp + "/" + stats.maxMp + "</span></div>" +
+            "</div>" +
           "</div>" +
           '<div class="stat-grid">' +
             "<div><span>HP</span><strong>" + selHero.hp + "/" + stats.maxHp + "</strong></div>" +
@@ -1699,7 +1833,8 @@
             "<div><span>AGI</span><strong>" + stats.agi + "</strong></div>" +
           "</div>" +
           '<div class="section-label">Equipment (Each piece grants an IP Skill)</div>' +
-          slotHtml +
+          boardHtml +
+          pickerHtml +
           '<div class="section-label">Active IP Skills</div>' +
           ipSummary +
           '<div class="section-label">Learned Spells</div>' +
@@ -1711,6 +1846,7 @@
       el.addEventListener("click", function (ev) {
         if (ev.target && ev.target.hasAttribute("data-toggle-hero")) return;
         self.selectedRosterHeroId = el.getAttribute("data-select-hero");
+        self._partyPickerSlot = null;
         self._renderPartyModal();
       });
     });
@@ -1720,6 +1856,7 @@
         btn.addEventListener("click", function (ev) {
           ev.stopPropagation();
           RPG.Engine.Party.toggleActiveParty(ps, btn.getAttribute("data-toggle-hero"));
+          self._partyPickerSlot = null;
           self._renderPartyModal();
         });
       });
@@ -1730,16 +1867,42 @@
           ev.stopPropagation();
           var heroId = btn.getAttribute("data-set-leader");
           if (RPG.Engine.Party.setLeader(ps, heroId)) self.selectedRosterHeroId = heroId;
+          self._partyPickerSlot = null;
           self._renderPartyModal();
         });
       });
 
-      this.els.partyModalBody.querySelectorAll(".gear-select").forEach(function (sel) {
-        sel.addEventListener("change", function () {
-          var slot = sel.getAttribute("data-slot");
-          var uid = sel.value;
-          if (uid) RPG.Engine.Party.equipGear(ps, selHero.id, uid);
-          else RPG.Engine.Party.unequipSlot(ps, selHero.id, slot);
+      // T0112 — clicking a live paper-doll slot opens / closes the gear picker.
+      this.els.partyModalBody.querySelectorAll(".doll-slot[data-slot]").forEach(function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var slot = btn.getAttribute("data-slot");
+          self._partyPickerSlot = (self._partyPickerSlot === slot) ? null : slot;
+          self._renderPartyModal();
+        });
+      });
+
+      // T0112 — picker rows equip / unequip, then close the picker.
+      this.els.partyModalBody.querySelectorAll("[data-pick-gear]").forEach(function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          RPG.Engine.Party.equipGear(ps, selHero.id, btn.getAttribute("data-pick-gear"));
+          self._partyPickerSlot = null;
+          self._renderPartyModal();
+        });
+      });
+      this.els.partyModalBody.querySelectorAll("[data-unequip-slot]").forEach(function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          RPG.Engine.Party.unequipSlot(ps, selHero.id, btn.getAttribute("data-unequip-slot"));
+          self._partyPickerSlot = null;
+          self._renderPartyModal();
+        });
+      });
+      this.els.partyModalBody.querySelectorAll("[data-close-picker]").forEach(function (btn) {
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          self._partyPickerSlot = null;
           self._renderPartyModal();
         });
       });

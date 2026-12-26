@@ -1,5 +1,16 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act (PARALLEL, Dev 1 lane): T0112 Hero Sheet (v0.8.88-alpha.001)
+- **T0112** ✅ — Party Setup & Gear (`P`) rebuilt into a dark-fantasy hero sheet.
+  - **Busts:** the six 1024×1024 `Bust_Hero_0X` masters (legacy file names: 02_Lyra → mirabel, 03_Torin → halvard, 04_Vesper, 05_Soren → gideon, 06_Bram → astrid) downscaled with ffmpeg `scale=512:512:flags=lanczos` and overwritten in place at `assets/sprites/<id>/hero_<id>_bust.png` — 512×512 RGBA (colour type 6).
+  - `src/render/portraits.js`: `heroPortraitHtml` adds the `is-painterly` modifier for PNG busts (`PNG_BUST_RE`), the created-avatar canvas crop keeps the plain pixelated class.
+  - `src/ui/battleUI.js`: new `DOLL_TILES` / `DOLL_SILHOUETTES` / `dollBoardHtml` / `gearPickerHtml` / `findGearInstance`; `_renderPartyModal` is now the `.party-sheet` two-column layout (left roster + companion card, right hero sheet with a 180 px bust, HP/MP bars, stat grid, paper-doll board, IP skills, spells); the three `<select class="gear-select">` dropdowns are gone; handlers for `.doll-slot[data-slot]` (open/toggle picker), `[data-pick-gear]`, `[data-unequip-slot]`, `[data-close-picker]`; `_partyPickerSlot` cleared on hero switch / toggle / leader / equip / re-render / `closeAllModals`; first Escape closes the picker, second closes the modal; outside click closes the picker; board tiles inert (`is-readonly` + disabled) in combat.
+  - `styles.css`: T0112 block appended — `.hero-portrait.is-painterly`, `.party-sheet` (minmax(250px,300px) 1fr, 1 col ≤ 760px), `.hero-sheet-*`, `.doll-board` grid areas (11 tiles in 3 columns) + rail pseudo-elements, `.doll-slot*`, `.gear-picker*`; `#party-modal .modal-window` max-width 1040px.
+  - `scripts/smoke-test.js`: Kael HTML assert re-cut to the painterly `<img>`; new T0112 block (six 512×512 RGBA busts, `is-painterly` class, no `gear-select`, `doll-slot` + `gear-picker` + `data-slot-locked` + `_partyPickerSlot`, `.party-sheet`/`.doll-board`/`.hero-portrait.is-painterly` CSS).
+  - Verify: `node scripts/smoke-test.js` **PASS (EXIT 0, v0.8.88-alpha.001)**; `node --check` clean on battleUI.js / portraits.js / smoke-test.js.
+  - Bump: `node scripts/bump-version.js v0.8.88-alpha.001 "Hero Sheet"`; README changelog line added.
+- **Next ▶:** T0113 (item attributes — str/dex/int + crit/armour/res/block/dodge/parry) → T0111.
+
 ## 2026-12-26 — Act (PARALLEL, Dev 1 lane): T0116 Canon Cast (v0.8.87-alpha.001)
 - **T0116** ✅ — hero ids renamed to the canon cast: `lyra`→`mirabel`, `torin`→`halvard`, `soren`→`gideon`, `bram`→`astrid` (kael / vesper unchanged).
   - `src/data/heroes.js`: HEROES keys/ids/spriteKeys are the six canon ids; new `RPG.Data.LEGACY_HERO_IDS` map + `RPG.Data.canonHeroId(id)` (created avatars pass through).

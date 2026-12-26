@@ -1304,11 +1304,34 @@ assert.strictEqual(Portraits.BUST.crop * Portraits.BUST.scale, Portraits.BUST.ou
 var portraitParty = RPG.Engine.Party.createInitialPartyState();
 var kaelBustHtml = Portraits.heroPortraitHtml(portraitParty.roster.kael, portraitParty);
 assert.strictEqual(kaelBustHtml,
-  '<img class="hero-portrait" src="assets/sprites/kael/hero_kael_bust.png" alt="Kael" />',
-  "Kael's portrait is the delivered 90x90 bust PNG (no canvas, file:// safe)");
+  '<img class="hero-portrait is-painterly" src="assets/sprites/kael/hero_kael_bust.png" alt="Kael" />',
+  "Kael's portrait is the delivered 512x512 painterly bust PNG (no canvas, file:// safe)");
 assert.strictEqual(Portraits.monsterPortraitHtml({ spriteKey: "mon_wayay", name: "Wayay" }, "front"),
   '<img class="monster-portrait" src="assets/sprites/monsters/mon_wayay.png" alt="Wayay" />',
   "a delivered monster PNG is the portrait URL (no canvas)");
+
+// T0112 — painterly hero busts (512x512 RGBA PNGs) + the paper-doll gear board /
+// compact gear picker that replaced the <select class="gear-select"> dropdowns.
+["kael", "mirabel", "halvard", "vesper", "gideon", "astrid"].forEach(function (id) {
+  var rel = "assets/sprites/" + id + "/hero_" + id + "_bust.png";
+  var b = fs.readFileSync(path.join(rootDir, rel));
+  assert.strictEqual(b.readUInt32BE(16), 512, "T0112: " + rel + " must be 512 px wide");
+  assert.strictEqual(b.readUInt32BE(20), 512, "T0112: " + rel + " must be 512 px tall");
+  assert.strictEqual(b[25], 6, "T0112: " + rel + " must be RGBA (PNG colour type 6)");
+});
+assert.ok(kaelBustHtml.indexOf('class="hero-portrait is-painterly"') !== -1,
+  "T0112: the PNG bust carries the is-painterly modifier class");
+var battleUiSrc12 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+assert.strictEqual(battleUiSrc12.indexOf("gear-select"), -1, "T0112: no gear-select remains in battleUI.js");
+assert.ok(battleUiSrc12.indexOf("doll-slot") !== -1, "T0112: the paper-doll board renders doll-slot tiles");
+assert.ok(battleUiSrc12.indexOf("gear-picker") !== -1, "T0112: the compact gear picker is wired");
+assert.ok(battleUiSrc12.indexOf("data-slot-locked") !== -1, "T0112: the 8 reserved tiles are locked placeholders");
+assert.ok(battleUiSrc12.indexOf("_partyPickerSlot") !== -1, "T0112: picker open/close state is tracked");
+var cssSrc12 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
+assert.ok(cssSrc12.indexOf(".party-sheet") !== -1 && cssSrc12.indexOf(".doll-board") !== -1,
+  "T0112: the two-column hero sheet + paper-doll board CSS is present");
+assert.ok(cssSrc12.indexOf(".hero-portrait.is-painterly") !== -1,
+  "T0112: the painterly bust drops the pixelated rendering rule");
 assert.strictEqual(Portraits.monsterPortraitHtml({ spriteKey: "mon_wayay", name: "Wayay" }, "back"),
   '<img class="monster-portrait" src="assets/sprites/monsters/mon_wayay_back.png" alt="Wayay" />',
   "the back view uses the delivered _back PNG");
