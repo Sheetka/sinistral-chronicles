@@ -12,19 +12,20 @@ then embed it for the no-server game (D125):
 
   node scripts/convert-3d-model.js assets/models/town_elcid.glb
 
-What it builds (bible 14.5):
-  * `town_elcid` - ONE flat-shaded mesh, origin on the ground at the middle of
-    the portal, +Z up (the glTF exporter turns it +Y), 1 tile = 1 unit: a small
-    walled citadel - a curtain wall with 7 merlons, two flanking towers with
-    crowns, merlons and pyramid roofs (an `ember` window glows on each), and a
-    central gatehouse with its own crown + 3 merlons and a dark framed doorway
-    holding a `wood` double door - 2.20 u wide x 2.38 u tall (the 2-tile portal
-    is 2 u wide; the shipped 2D art is 2.08 x 2.0 u)
+What it builds (bible 14.5, T0108): `town_elcid` - ONE flat-shaded mesh,
+origin on the ground at footprint centre (0, 0, 0), +Z up (the glTF exporter
+turns it +Y), 1 tile = 1 unit: a walled town block exactly 3 u wide (X) x 2 u
+deep (Y) on a dark plinth. Front face on Blender -Y (glTF +Z, south down
+col 27): crenellated curtain wall (1.1 u front, 1.0 u sides + back), central
+gatehouse (to 1.58 u) with a dark-framed 0.9 u `wood` double door and two
+`ember` sconces, two flanking towers (to 2.05 u) with pointed dark roofs and
+`ember` slits, and two steep pitched-roof halls (ridges 1.32 / 1.18 u) rising
+behind the wall.
   * named materials = the renderer's tint slots: `stone` - `stone_dark` -
     `wood` - `ember` (the game swaps every material by name for the palette
     colour)
 
-Blender axes: X = the town's LEFT, -Y = its FRONT, +Z = up.
+Blender axes: X = width (left-right), -Y = FRONT (south, door side), +Z = up.
 """
 
 import json
@@ -84,6 +85,19 @@ def prism(r0, r1, z0, z1, sides, cx=0.0, cy=0.0):
 def at(x, y, z, sx=1.0, sy=1.0, sz=1.0):
     """Translate + scale."""
     return Matrix.Translation((x, y, z)) @ Matrix.Diagonal((sx, sy, sz, 1.0))
+
+
+def gable(hx, hy, z0, z1):
+    """A pitched ridge roof along X: base x +/-hx, y +/-hy at z0, ridge at y=0
+    and height z1 (a watertight 5-face shell: soffit, two slopes, two gables)."""
+    v = [(-hx, -hy, z0), (hx, -hy, z0), (hx, hy, z0), (-hx, hy, z0),
+         (-hx, 0.0, z1), (hx, 0.0, z1)]
+    f = [(3, 2, 1, 0),        # soffit (faces down)
+         (0, 1, 5, 4),        # south slope (Blender -Y, the camera side)
+         (2, 3, 4, 5),        # north slope
+         (1, 2, 5),           # east gable triangle
+         (3, 0, 4)]           # west gable triangle
+    return v, f
 
 
 # --- the mesh builder --------------------------------------------------------
@@ -146,33 +160,63 @@ def build_materials():
 
 # --- the town ------------------------------------------------------------------
 def build_town():
-    """A curtain wall + two towers + a gatehouse with a wood door and lit windows."""
+    """A walled town block 3 u wide (X) x 2 u deep (Y) - T0108 (user pick:
+    Option A, the refined walled town gate). Crenellated curtain wall all
+    round (1.1 u front / 1.0 u sides + back), central gatehouse (to 1.58 u)
+    with a dark-framed 0.9 u wood double door, two flanking towers (to
+    2.05 u) with pointed dark roofs + ember slits, and two steep pitched-roof
+    halls (ridges 1.32 / 1.18 u) rising behind the wall. Origin at footprint
+    centre (0, 0, 0), ground level; nothing outside x -1.5..1.5,
+    y -1.0..1.0, z >= 0."""
     b = Builder(NAME)
     rot45 = Matrix.Rotation(math.radians(45.0), 4, "Z")
-    b.add(cube(1.05, 0.18, 0.45), "stone", at(0.0, 0.0, 0.45))            # curtain wall
-    for i in range(7):                                                     # wall merlons
-        b.add(cube(0.09, 0.16, 0.08), "stone", at(-0.96 + i * 0.32, 0.0, 0.98))
+
+    # ground plinth + the curtain wall ring (front y=-1, sides x=+/-1.5, back y=+1)
+    b.add(cube(1.5, 1.0, 0.03), "stone_dark", at(0.0, 0.0, 0.03))
+    b.add(cube(1.5, 0.07, 0.55), "stone", at(0.0, -0.93, 0.55))      # front wall
     for s in (-1.0, 1.0):
-        tx = s * 0.88
-        b.add(cube(0.19, 0.19, 0.85), "stone", at(tx, 0.0, 0.85))         # tower shaft
-        b.add(cube(0.22, 0.22, 0.08), "stone_dark", at(tx, 0.0, 1.74))    # crown
-        for mx in (-0.15, 0.15):
-            for my in (-0.15, 0.15):
-                b.add(cube(0.05, 0.05, 0.05), "stone", at(tx + mx, my, 1.87))  # merlons
-        b.add(prism(0.34, 0.0, 1.90, 2.38, 4), "stone_dark",
-              Matrix.Translation((tx, 0.0, 0.0)) @ rot45)                  # pyramid roof
-        b.add(cube(0.045, 0.02, 0.07), "ember", at(tx, -0.20, 1.20))       # windows
-        b.add(cube(0.045, 0.02, 0.07), "ember", at(tx, -0.20, 0.80))
-    # the gatehouse: block + crown + 3 merlons + dark frame + wood door + arch
-    b.add(cube(0.42, 0.24, 0.62), "stone", at(0.0, -0.04, 0.62))
-    b.add(cube(0.46, 0.26, 0.06), "stone_dark", at(0.0, -0.04, 1.29))
-    for mx in (-0.34, 0.0, 0.34):
-        b.add(cube(0.09, 0.24, 0.08), "stone", at(mx, -0.04, 1.42))
-    b.add(cube(0.20, 0.03, 0.40), "stone_dark", at(0.0, -0.285, 0.40))   # door frame
-    b.add(cube(0.13, 0.03, 0.06), "stone_dark", at(0.0, -0.285, 0.84))   # arch
-    b.add(cube(0.15, 0.035, 0.36), "wood", at(0.0, -0.29, 0.36))         # door
-    b.add(cube(0.035, 0.02, 0.07), "ember", at(-0.56, -0.185, 0.62))     # wall slits
-    b.add(cube(0.035, 0.02, 0.07), "ember", at(0.56, -0.185, 0.62))
+        b.add(cube(0.07, 1.0, 0.50), "stone", at(s * 1.43, 0.0, 0.50))  # side walls
+    b.add(cube(1.5, 0.07, 0.50), "stone", at(0.0, 0.93, 0.50))      # back wall
+
+    # crenellations: front (beside gatehouse + towers), sides, back
+    for mx in (-0.65, -1.35, 0.65, 1.35):
+        b.add(cube(0.11, 0.06, 0.07), "stone", at(mx, -0.93, 1.135))
+    for s in (-1.0, 1.0):
+        for my in (-0.6, 0.0, 0.6):
+            b.add(cube(0.06, 0.09, 0.06), "stone", at(s * 1.43, my, 1.03))
+    for mx in (-1.2, -0.6, 0.0, 0.6, 1.2):
+        b.add(cube(0.11, 0.06, 0.06), "stone", at(mx, 0.93, 1.03))
+
+    # two flanking towers on the front face (pointed dark roofs + ember slits)
+    for s in (-1.0, 1.0):
+        tx = s * 1.05
+        b.add(cube(0.17, 0.17, 0.65), "stone", at(tx, -0.78, 0.65))        # shaft
+        b.add(cube(0.20, 0.20, 0.05), "stone_dark", at(tx, -0.78, 1.32))   # crown
+        b.add(prism(0.30, 0.0, 1.37, 2.05, 4), "stone_dark",
+              Matrix.Translation((tx, -0.78, 0.0)) @ rot45)                # roof
+        b.add(cube(0.045, 0.02, 0.075), "ember", at(tx, -0.96, 0.92))      # slits
+        b.add(cube(0.045, 0.02, 0.075), "ember", at(tx, -0.96, 0.60))
+
+    # the gatehouse: block + crown + merlons + dark frame + wood double door
+    b.add(cube(0.45, 0.12, 0.50), "stone", at(0.0, -0.90, 0.90))
+    b.add(cube(0.49, 0.14, 0.05), "stone_dark", at(0.0, -0.90, 1.43))
+    for mx in (-0.28, 0.0, 0.28):
+        b.add(cube(0.05, 0.12, 0.05), "stone", at(mx, -0.90, 1.53))
+    b.add(cube(0.47, 0.025, 0.47), "stone_dark", at(0.0, -1.01, 0.50))     # door recess
+    b.add(cube(0.50, 0.025, 0.06), "stone_dark", at(0.0, -1.03, 0.97))     # arch band
+    for dx in (-0.21, 0.21):                                              # double door
+        b.add(cube(0.20, 0.04, 0.33), "wood", at(dx, -1.03, 0.33))
+    b.add(cube(0.055, 0.03, 0.09), "ember", at(-0.60, -1.01, 0.75))        # sconces
+    b.add(cube(0.055, 0.03, 0.09), "ember", at(0.60, -1.01, 0.75))
+
+    # roof massing behind the wall: two halls with steep pitched roofs
+    b.add(cube(0.50, 0.33, 0.35), "stone", at(-0.50, 0.08, 0.35))
+    b.add(gable(0.53, 0.36, 0.68, 1.32), "stone_dark", at(-0.50, 0.08, 0.0))
+    b.add(cube(0.50, 0.36, 0.32), "stone", at(0.52, 0.12, 0.32))
+    b.add(gable(0.53, 0.39, 0.62, 1.18), "stone_dark", at(0.52, 0.12, 0.0))
+    b.add(cube(0.07, 0.02, 0.08), "ember", at(-0.50, -0.26, 0.42))         # hall windows
+    b.add(cube(0.07, 0.02, 0.08), "ember", at(0.52, -0.25, 0.40))
+
     return b
 
 
