@@ -4,15 +4,15 @@ Current build: v0.8.83-alpha.001 - Turn Strip Right
 
 Locked Nightrun Order (top 30):
   1. T0114
-  2. T0103 - T0103: mountainshore elevation trim - seastep heightOf + tiered peak props
+  2. T0103
   3. T0116
   4. T0112
   5. T0113
   6. T0111
   7. T0084
   8. T0089
-  9. T0091 - T0091 close-out: mark
-  10. T0108
+  9. T0091
+  10. T0108 - T0108: Elcid 32 town model - generated bld_elcid_town/light/rock GLBs + embedded JS; updated dev2-status...
   11. T0115
   12. T0090 - Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.
   13. T0085 - Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle  walk  attack ...
@@ -41,6 +41,8 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:
+  Next up: T0115
+  <-> Merge dev2-media -> main recommended - T0108: town_elcid model delivered; T0109 mount awaiting integration on main
 
 Queue tickets (top 25, locked order):
   71. T090 [dev2] > - Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.
@@ -70,22 +72,22 @@ Queue tickets (top 25, locked order):
   50. T11 [dev1] X - Blocked
 
 Recently shipped builds (last 10):
-  0.8.83-alpha.001 (2026-12-26): T0087 Turn Strip Right: battle turn-order strip anchors top-right in .
-  0.8.82-alpha.001 (2026-12-26): T0108 Shore Melt: fix Shore Clip artifacts - clipPeakGeometry wrote cl
-  0.8.81-alpha.001 (2026-12-26): T0075 Wintersun: wire npc_* silhouette meshes into _spawnNpc via NPC_M
-  0.8.79-alpha.001 (2026-12-26): T0107 Raised Crowns: taller mountains on solid floor, remove all mount
-  0.8.78-alpha.001 (2026-12-26): T0107 Solid Ground: land under mountains, retire E72 silhouette ridge 
-  0.8.75-alpha.001 (2026-12-26): docs: regenerate progress report for T0107 Alpine Foothills v0.8.75-al
-  0.8.73-alpha.001 (2026-12-26): T0107 Broad Massifs: multi-summit heightfield massifs replace cone pea
-  0.8.72-alpha.001 (2026-12-26): T0107 Wide Range: widen mountain massif cone geometry (2.5x4, 14x5), b
-  0.8.71-alpha.001 (2026-12-26): T0103 Snowline: snow-capped vertex-coloured peak spires (v0.8.71-alpha
-  0.8.70-alpha.001 (2026-12-26): T0103 Spires Return (v0.8.70-alpha.001): cubes out, faceted spires in 
+  0.8.58-alpha.001 (2026-12-25): v0.8.58-alpha.001 South Road & South Bridge Narrowing (T096)
+  0.8.57-alpha.001 (2026-12-25): v0.8.57-alpha.001 South Road Narrowing
+  0.8.56-alpha.001 (2026-12-25): T074 complete v0.8.56-alpha.001\n- Wire unique weapon models for all 6
+  0.8.55-alpha.001 (2026-12-25): v0.8.55-alpha.001 Ink and Iron: version bump + regenerated F5 status
+  0.8.54-alpha.001 (2026-12-24): E78 rollback flat mountain scatter; bump v0.8.54-alpha.001 Stepped Rid
+  0.8.53-alpha.001 (2026-12-24): v0.8.53-alpha.001 Ground Surface Color: colorMode multiply reaches gro
+  0.8.51-alpha.001 (2026-12-24): T073: gen-f5-status repair + bump-version hook + F5 backfill (T069-T07
+  0.8.50-alpha.001 (2026-12-24): T55-B: nameplate declutter (v0.8.50-alpha.001 Quiet Plates) - full pla
+  0.8.49-alpha.001 (2026-12-24): T67 music engine stub + version bump v0.8.49-alpha.001
+  0.8.48-alpha.001 (2026-12-24): Session state: T65 True Measure shipped v0.8.48-alpha.001
 
 Tooling-only shipped:
-  T0110: T0110 wrap-up: record T0110 ship in SESSION_STATE.md (tabs committed as ed1677f, status sync as 15ab5fc, dev1-status comma fix as deb80cd; deferred: 5-tab map, world-look retirement, T0110 smoke block) (2026-12-26)
-  T0110: T0110 wrap-up: fix pre-existing missing comma in dev1-status.js shipped array (script previously failed node --check / browser parse), regenerate progress report. (2026-12-26)
-  T0110: T0110: queue row + Dev 1 status sync - mark T0110 shipped (ed1677f), set next ready item T0106, regenerate progress report; follow-up deferred: ticket 5-tab map + F5 world-look helper retirement + T0110 smoke block. (2026-12-26)
-  T0110: T0110: Dev Tools tabs reorganize - split Dev Tools into logical tabs (Bag/Shop/Warp/NPC/Stats/Performance) with tab-switching state preserved; .dev-tabs bar, data-dev-panel on every .dev-section, _renderDevModal toggling .is-active, styles.css .dev-tabs/.dev-tab/.dev-section[data-dev-panel]; default tab stats. (2026-12-26)
-  T0104: T0104 overworld frame-time optimisation (2026-12-26)
+  T0108: T0108: Elcid 32 town model - generated bld_elcid_town/light/rock GLBs + embedded JS; updated dev2-status progress; no code changes on main. (2026-12-26)
+  T102: T102 Mountain Massif Rebuild: per-tile height hash + peak silhouettes (2026-12-25)
+  T088: T088: narrow south road & stone bridge to 2-tile width (cols 13-14 -> dd and ==) in ORIG 36x28 map; updated smoke-test asserts G26/G31 road counts 168->200, caps 10->18, shoulders 137->147 (2026-12-25)
+  T68: T68: master-bgm-loops.js CLI tool + F5 dev-tools block (tooling-only) (2026-12-25)
+  T074: T074 finish: setGear asserts + downed KO visuals + E70 dodge/parry gate + F5 audit PASS (2026-12-25)
 
 Counts: 19 open / 25 total (6 blocked)
