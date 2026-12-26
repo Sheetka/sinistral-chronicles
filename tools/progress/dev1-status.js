@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-26',
   mode: 'parallel',
-  next: [ 'T0114', 'T0116' ],
+  next: [ 'T0103', 'T0109' ],
   titles: {},
-  working: { ticket: 'T0114', title: 'Revert NPCs to shared hero_rig placeholder', note: 'Undo broken T0075 npc_* wiring; pre-T0115 stopgap; then T0116 hero-id rename (mirabel/halvard/gideon/astrid).', since: '2026-12-26' },
+  working: { ticket: 'T0103', title: 'Elcid north square 6×6 plateau + 2-tile north road + watchtower light', note: 'T0114 shipped (d68826c on main, v0.8.84-alpha.001); locked order continues T0103+T0109 after T0114.', since: '2026-12-26' },
   shipped: [
     { ticket: 'T0110', title: 'Dev Tools tabs reorganize', note: 'SHIPPED (ed1677f on main, 2026-12-26): .dev-tabs now carries Bag/Shop/Warp/NPC/Stats/Performance buttons; every .dev-section tagged data-dev-panel (bag/shop/warp/npc/stats/performance); tab switching via _devTab + data-dev-tab click handler + .is-active panel toggle; .dev-section[data-dev-panel] hides non-active panels in styles.css; default tab stats. Follow-up deferred: ticket 5-tab map (Game/Battles/Party/Settings/Save), F5 world-look helper retirement (DEV_CAMS / worldHtml / _syncDevStamp / #dev-stamp), and T0110 smoke block.' },
     { ticket: 'T0105', title: 'Bag: fix duplicate rows on drag reorder + right-click context menu', note: 'SHIPPED (2ef1120 on main, 2026-12-26): _renderBagModal innerHTML duplication fix; Party bagOrder durable key + getBagOrder/swapBagEntries/dropBagItem (legacy fallback, SAVE_SCHEMA 4); drag-to-reorder (6px) + right-click/long-press slot menu (Use/Examine/Drop, two-tap drop confirm); CSS rules; smoke asserts pass except pre-existing G27' },
@@ -34,6 +34,7 @@ window.F5_STATUS_DEV1 = {
     { ticket: 'T0107', title: 'Colossal Crowns (v0.8.77-alpha.001): aligned 2x2 mountain blocks merge into ONE peak prop each (115 merged massifs instead of 460 per-tile spires) - hero blocks tower 5.2-6.2 u snow-capped with 2 flanks, other blocks 0.95-3.95 u by block density + regional wave, shore blocks small crags; peak props block-centred (span 4) at STEP.WATER; smoke pins re-cut to 115', note: 'T0107 pass 3 shipped via bump-version v0.8.77-alpha.001 "Colossal Crowns"; pre-existing G27 smoke failure unrelated (T0093 rift portal move) noted; T0107 smoke asserts pass' },
     { ticket: 'T0107', title: 'Solid Ground (v0.8.78-alpha.001): land under mountains - ground columns under mountain tiles (except three offshore crag tips at STEP.WATER); E72 silhouette ridge band retired from live play; sea-crag tips stay at sea level so water quad still wraps them; grassy-meadow surface under mountain peaks; smoke pins updated to 115 land-mountain / 12 sea-crag counts', note: 'T0107 Solid Ground shipped via bump-version v0.8.78-alpha.001 "Solid Ground"; pre-existing G27 smoke failure unrelated (T0093 rift portal move) noted' },
     { ticket: 'T0107', title: 'Raised Crowns (v0.8.79-alpha.001): mountain heights raised for the solid land floor (hero 6.6–7.8 u, interior ×1.35 cap 5.2 u, shore 0.8–1.5 u; peak bases STEP.PLAIN); sea-crag exception removed — all mountain tiles are solid land, water mesh 1556 only water tiles; smoke/validate pins re-cut', note: 'T0107 Raised Crowns shipped via bump-version v0.8.79-alpha.001 "Raised Crowns"; pre-existing G27 smoke failure unrelated noted' },
-    { ticket: 'T0075', title: 'Wire NPC silhouette meshes into _spawnNpc at v0.881-alpha.001 Wintersun', note: 'npc_*.js meshes keyed by npc id (villager/hooded/selina/innkeeper/smith/paracels), hero_rig fallback', since: '2026-12-26' }
+    { ticket: 'T0075', title: 'Wire NPC silhouette meshes into _spawnNpc at v0.881-alpha.001 Wintersun', note: 'npc_*.js meshes keyed by npc id (villager/hooded/selina/innkeeper/smith/paracels), hero_rig fallback', since: '2026-12-26' },
+    { ticket: 'T0114', title: 'Revert NPCs to shared hero_rig placeholder', note: 'SHIPPED (d68826c on main, v0.8.84-alpha.001): NPC_MODEL_MAP removed from _spawnNpc — every NPC mounts hero_rig again (undo broken T0075 npc_* wiring); npc_*.js assets left on disk untouched; new T0114 smoke assert added; progress regenerated.', since: '2026-12-26' }
   ]
 };

@@ -35,9 +35,9 @@ Locked Nightrun Order (top 30):
   30. T35 - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0114 - Revert NPCs to shared hero_rig placeholder
-  Note: Undo broken T0075 npc_* wiring; pre-T0115 stopgap; then T0116 hero-id rename (mirabel/halvard/gideon/astrid).
-  Next up: T0114, T0116
+  Now: T0103 - Elcid north square 66 plateau + 2-tile north road + watchtower light
+  Note: T0114 shipped (d68826c on main, v0.8.84-alpha.001); locked order continues T0103+T0109 after T0114.
+  Next up: T0103, T0109
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:
@@ -70,6 +70,7 @@ Queue tickets (top 25, locked order):
   50. T11 [dev1] X - Blocked
 
 Recently shipped builds (last 10):
+  0.8.84-alpha.001 (2026-12-26): T0114: revert NPCs to shared hero_rig placeholder - remove NPC_MODEL_M
   0.8.83-alpha.001 (2026-12-26): T0087 Turn Strip Right: battle turn-order strip anchors top-right in .
   0.8.82-alpha.001 (2026-12-26): T0108 Shore Melt: fix Shore Clip artifacts - clipPeakGeometry wrote cl
   0.8.81-alpha.001 (2026-12-26): T0075 Wintersun: wire npc_* silhouette meshes into _spawnNpc via NPC_M
@@ -79,7 +80,6 @@ Recently shipped builds (last 10):
   0.8.73-alpha.001 (2026-12-26): T0107 Broad Massifs: multi-summit heightfield massifs replace cone pea
   0.8.72-alpha.001 (2026-12-26): T0107 Wide Range: widen mountain massif cone geometry (2.5x4, 14x5), b
   0.8.71-alpha.001 (2026-12-26): T0103 Snowline: snow-capped vertex-coloured peak spires (v0.8.71-alpha
-  0.8.70-alpha.001 (2026-12-26): T0103 Spires Return (v0.8.70-alpha.001): cubes out, faceted spires in 
 
 Tooling-only shipped:
   T0110: T0110 wrap-up: record T0110 ship in SESSION_STATE.md (tabs committed as ed1677f, status sync as 15ab5fc, dev1-status comma fix as deb80cd; deferred: 5-tab map, world-look retirement, T0110 smoke block) (2026-12-26)
