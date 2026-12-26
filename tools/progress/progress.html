@@ -3,22 +3,21 @@
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
 <p>Current build: <b>v0.8.83-alpha.001</b> — Turn Strip Right · generated 2026-12-26</p>
 <h2>Locked Nightrun Order (top 30)</h2><ol>
-<li><b>T0105</b> — T0105: ship bag fixes; mark T0110 as next ready item in Dev 1 status</li>
-<li><b>T0110</b> — T0110: queue row + Dev 1 status sync — mark T0110</li>
-<li><b>T0104</b> — T0104 overworld frame-time optimisation</li>
-<li><b>T0106</b></li>
-<li><b>T0108</b></li>
+<li><b>T0114</b></li>
 <li><b>T0103</b> — T0103: mountain‑shore elevation trim – sea‑step heightOf + tiered peak props</li>
+<li><b>T0116</b></li>
+<li><b>T0112</b></li>
+<li><b>T0113</b></li>
 <li><b>T0111</b></li>
-<li><b>T0090</b> — Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.</li>
-<li><b>T0101</b> — Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).</li>
-<li><b>T0076</b> — Four modular character rig variants (villager / hooded / robed / apron / choir) → assets/models/npc_*.js via...</li>
-<li><b>T0082</b> — 3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...</li>
 <li><b>T0084</b></li>
-<li><b>T0081</b></li>
-<li><b>T0077</b></li>
+<li><b>T0089</b></li>
+<li><b>T0091</b> — T0091 close-out: mark</li>
+<li><b>T0108</b></li>
+<li><b>T0115</b></li>
+<li><b>T0090</b> — Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.</li>
+<li><b>T0085</b> — Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle · walk · attack ·...</li>
 <li><b>T0092</b> — Mesh half: prop_banner + 4 hanging signs (sign meshes) — needs T090 props.</li>
-<li><b>T55-B</b> — Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</li>
+<li><b>T0101</b> — Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).</li>
 <li><b>T22</b> — Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...</li>
 <li><b>T01</b> — Dev 2 mesh half SHIPPED on dev2-media:</li>
 <li><b>T03</b> — E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...</li>
@@ -33,23 +32,22 @@
 <li><b>T29</b> — 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).</li>
 <li><b>T30</b> — 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).</li>
 <li><b>T34</b> — Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ≈ 0.22 (Recommended).</li>
+<li><b>T35</b> — Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...</li>
 </ol>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
-<div class="p-row">Now: T0110 — Dev Tools tab reorganization</div>
-<div class="p-row">Note: T0110 Dev Tools tabs reorganize shipped (Bag/Shop/Warp/NPC/Stats/Performance panels with data-dev-panel visibility + dev</div>
-<div class="p-row">Next up: T0106</div>
+<div class="p-row">Now: T0114 — Revert NPCs to shared hero_rig placeholder</div>
+<div class="p-row">Note: Undo broken T0075 npc_* wiring; pre-T0115 stopgap; then T0116 hero-id rename (mirabel/halvard/gideon/astrid).</div>
+<div class="p-row">Next up: T0114, T0116</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
 <div class="p-row">Now: T01 — Dev 2 mesh half SHIPPED on dev2-media:</div>
 </div>
-<h2>Queue tickets — 21 open / 25 shown (4 blocked)</h2>
+<h2>Queue tickets — 19 open / 25 shown (6 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
 <tr><td>71</td><td><b>T090</b></td><td>dev2</td><td>ready</td><td>Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.</td></tr>
-<tr><td>73</td><td><b>T101</b></td><td>dev2</td><td>ready</td><td>Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).</td></tr>
-<tr><td>68</td><td><b>T076</b></td><td>dev2</td><td>ready</td><td>Four modular character rig variants (villager / hooded / robed / apron / choir) → assets/models/npc_*.js via...</td></tr>
-<tr><td>70</td><td><b>T082</b></td><td>dev2</td><td>ready</td><td>3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...</td></tr>
+<tr><td>69</td><td><b>T085</b></td><td>dev2</td><td>blocked</td><td>Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle · walk · attack ·...</td></tr>
 <tr><td>72</td><td><b>T092</b></td><td>dev2</td><td>blocked</td><td>Mesh half: prop_banner + 4 hanging signs (sign meshes) — needs T090 props.</td></tr>
-<tr><td>27</td><td><b>T55-B</b></td><td>dev1</td><td>ready</td><td>Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</td></tr>
+<tr><td>73</td><td><b>T101</b></td><td>dev2</td><td>ready</td><td>Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).</td></tr>
 <tr><td>30</td><td><b>T22</b></td><td>dev1</td><td>ready</td><td>Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...</td></tr>
 <tr><td>31</td><td><b>T01</b></td><td>dev1+dev2</td><td>ready</td><td>Dev 2 mesh half SHIPPED on dev2-media:</td></tr>
 <tr><td>32</td><td><b>T03</b></td><td>dev1+dev2</td><td>ready</td><td>E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...</td></tr>
@@ -67,8 +65,10 @@
 <tr><td>46</td><td><b>T35</b></td><td>dev1</td><td>ready</td><td>Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...</td></tr>
 <tr><td>7</td><td><b>T66</b></td><td>dev2</td><td>paused</td><td>Audio lane parked</td></tr>
 <tr><td>26</td><td><b>T61-lore</b></td><td>dev1</td><td>blocked</td><td>Yesod&#39;s Relay &amp; Cave Projection lore</td></tr>
+<tr><td>27</td><td><b>T55-B</b></td><td>dev1</td><td>ready</td><td>Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</td></tr>
 <tr><td>48</td><td><b>T05</b></td><td>dev1</td><td>blocked</td><td>E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.</td></tr>
 <tr><td>49</td><td><b>T06</b></td><td>dev1</td><td>blocked</td><td>Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath.</td></tr>
+<tr><td>50</td><td><b>T11</b></td><td>dev1</td><td>blocked</td><td>Blocked</td></tr>
 </table>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
 <li><b>0.8.83-alpha.001</b> · 2026-12-26: T0087 Turn Strip Right: battle turn-order strip anchors top-right in .stage-wrap</li>
@@ -83,11 +83,11 @@
 <li><b>0.8.70-alpha.001</b> · 2026-12-26: T0103 Spires Return (v0.8.70-alpha.001): cubes out, faceted spires in the sea, m</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
+<li><b>T0110</b>: T0110 wrap-up: record T0110 ship in SESSION_STATE.md (tabs committed as ed1677f, status sync as 15ab5fc, dev1-status comma fix as deb80cd; deferred: 5-tab map, world-look retirement, T0110 smoke block) (2026-12-26)</li>
+<li><b>T0110</b>: T0110 wrap-up: fix pre-existing missing comma in dev1-status.js shipped array (script previously failed node --check / browser parse), regenerate progress report. (2026-12-26)</li>
 <li><b>T0110</b>: T0110: queue row + Dev 1 status sync — mark T0110 shipped (ed1677f), set next ready item T0106, regenerate progress report; follow-up deferred: ticket 5-tab map + F5 world-look helper retirement + T0110 smoke block. (2026-12-26)</li>
 <li><b>T0110</b>: T0110: Dev Tools tabs reorganize — split Dev Tools into logical tabs (Bag/Shop/Warp/NPC/Stats/Performance) with tab-switching state preserved; .dev-tabs bar, data-dev-panel on every .dev-section, _renderDevModal toggling .is-active, styles.css .dev-tabs/.dev-tab/.dev-section[data-dev-panel]; default tab stats. (2026-12-26)</li>
 <li><b>T0104</b>: T0104 overworld frame-time optimisation (2026-12-26)</li>
-<li><b>T0105</b>: T0105: ship bag fixes; mark T0110 as next ready item in Dev 1 status (2026-12-26)</li>
-<li><b>T0105</b>: T0105: fix bag render duplication; add bagOrder durable key + swapBagEntries/dropBagItem engine APIs; add drag-to-reorder + right-click/long-press slot menu; smoke asserts (2026-12-26)</li>
 </ol>
 <footer>Generated 2026-12-26 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
 </body></html>
