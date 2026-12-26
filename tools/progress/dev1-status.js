@@ -3,7 +3,7 @@ window.F5_STATUS_DEV1 = {
   mode: 'solo',
   next: [ 'T0090', 'T0077' ],
   titles: {},
-  working: { ticket: 'T0107', title: 'Alpine Foothills — Jagged Crowns (v0.8.76-alpha.001)', note: 'shipped: raised rocky ranges (median ~1.6 u) + sharp wedge-faceted multi-summit peaks; verify in-game via F5', since: '2026-12-26' },
+  working: { ticket: 'T0107', title: 'Alpine Foothills — Colossal Crowns (v0.8.77-alpha.001)', note: 'pass 3 applied: aligned 2×2 mountain blocks merge into ONE peak prop each (115 merged massifs); hero blocks tower 5.2–6.2 u snow-capped + 2 flanks, other blocks 0.95–3.95 u by block density + regional wave, shore blocks small crags; smoke pins re-cut to 115; T0107 smoke asserts pass', since: '2026-12-26' },
   shipped: [
     { ticket: 'T0107', title: 'Alpine Foothills (v0.8.74-alpha.001): peak heights now vary by mountain density (5×5 density count + low-frequency regional wave → ~0.35–4.8 u; tall ≥3.0 u summits only in dense cluster centres) and peakGeometry gains a colour tier (peakTier: ≥3.0 u snow, ≥1.5 u rocky, else green foothills); vertex colour ramp grassy (moss → meadowLight) → rock → rockLight, snow/snowShade only on tier 2; main mesh uses peakTier(p.height), flanks peakTier(fh)', note: 'smoke passes to pre-existing G27; bump-version v0.8.74-alpha.001 "Alpine Foothills"' },
     { ticket: 'T0107', title: 'Wide Range → Broad Massifs (v0.8.73-alpha.001): peakGeometry rebuilt as 8×8 heightfield multi-summit massifs (2–3 rounded summits + saddle, flat-shaded), main footprint ~3–4 tiles wide & ~1.8–3.0 u tall, flanks as low wide shoulders, extra second spire removed', note: 'smoke passes to pre-existing G27; bump-version v0.8.73-alpha.001 "Broad Massifs"' },
@@ -24,6 +24,7 @@ window.F5_STATUS_DEV1 = {
     { ticket: 'T070', title: 'Mountain wetstone texture + height variation + crag scatter' },
     { ticket: 'T071', title: 'Battle turn bar and toast stack inside the stage frame' },
     { ticket: 'T072', title: 'Bag and shop square slot grid' },
-    { ticket: 'T55-B', title: 'Ground rendering (surface textures)' }
+    { ticket: 'T55-B', title: 'Ground rendering (surface textures)' },
+    { ticket: 'T0107', title: 'Colossal Crowns (v0.8.77-alpha.001): aligned 2x2 mountain blocks merge into ONE peak prop each (115 merged massifs instead of 460 per-tile spires) - hero blocks tower 5.2-6.2 u snow-capped with 2 flanks, other blocks 0.95-3.95 u by block density + regional wave, shore blocks small crags; peak props block-centred (span 4) at STEP.WATER; smoke pins re-cut to 115', note: 'T0107 pass 3 shipped via bump-version v0.8.77-alpha.001 "Colossal Crowns"; pre-existing G27 smoke failure unrelated (T0093 rift portal move) noted; T0107 smoke asserts pass' }
   ]
 };

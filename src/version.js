@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 76,
+    patch: 77,
     stage: "alpha",
     build: "001",
-    codename: "Jagged Crowns",
-    tag: "v0.8.76-alpha.001",
-    label: "v0.8.76-alpha.001 (Alpha)"
+    codename: "Colossal Crowns",
+    tag: "v0.8.77-alpha.001",
+    label: "v0.8.77-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

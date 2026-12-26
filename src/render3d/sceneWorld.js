@@ -470,6 +470,9 @@
     // with the code-built placeholder box kept as the D129 fallback (size /
     // height / color); the tall-grass tufts on `g` are still placeholders only
     if (areaType === "overworld") {
+      // T0107 (Colossal Crowns, pass 3): tracks which aligned 2x2 mountain blocks
+      // have already emitted their merged peak prop (one massif per block).
+      var peakEmitted = {};
       tiles.forEach(function (t) {
         if (t.kind === "woods") {
           props.push({
@@ -492,27 +495,33 @@
             meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
-                } else if (t.kind === "mountain") {
+          } else if (t.kind === "mountain") {
           // T102b: every ridge tile gets a faceted peak massif — neighbour-aware:
           // tiles with 2+ mountain neighbours are interior (tall spire + 2 flanks),
           // shoulder tiles stay low. T0103 (Spires Return): the spires are built
           // from the game's own faceted cone geometry (no Peak Kit mesh / no cube),
           // and the tile sits at STEP.WATER so the water mesh wraps the shore.
           var gAt = gridAt(map, areaType);
+          var bx = Math.floor(t.tx / 2), by = Math.floor(t.ty / 2);
+          var cKey = bx + "," + by;
+          if (!peakEmitted[cKey]) {
           var pCols = ["mountain", "stoneDark", "highland"];
-          var pCol = pCols[Math.floor(hash(t.tx, t.ty, 86) * pCols.length) % pCols.length];
-          var sea = seaStepOf(map, areaType, theme, t.tx, t.ty);
+          var pCol = pCols[Math.floor(hash(bx, by, 86) * pCols.length) % pCols.length];
+          var sea = Math.min(seaStepOf(map, areaType, theme, bx * 2, by * 2),
+                             seaStepOf(map, areaType, theme, bx * 2 + 1, by * 2),
+                             seaStepOf(map, areaType, theme, bx * 2, by * 2 + 1),
+                             seaStepOf(map, areaType, theme, bx * 2 + 1, by * 2 + 1));
           // T0107 (Three Crowns, pass 2 — Jagged Crowns): one hero peak per mountain
           // cluster carries the only snow-capped summit; every other ridge tile is a
           // proper rocky mountain (median ~1.6 u, up to 2.95 u) lifted into a gaussian
           // shoulder ring around its nearest hero. Shore tiles stay small crags
           // (0.45-0.95 u); dense cores may carry one low spur flank.
-          var dHero = 99, isHero = false;
+          var dHeroB = 99, isHero = false;
           for (var hi = 0; hi < HERO_PEAKS.length; hi++) {
-            var hdx = t.tx - HERO_PEAKS[hi][0];
-            var hdy = t.ty - HERO_PEAKS[hi][1];
+            var hbx = Math.floor(HERO_PEAKS[hi][0] / 2), hby = Math.floor(HERO_PEAKS[hi][1] / 2);
+            var hdx = bx - hbx, hdy = by - hby;
             var hd = Math.sqrt(hdx * hdx + hdy * hdy);
-            if (hd < dHero) dHero = hd;
+            if (hd < dHeroB) dHeroB = hd;
             if (hdx === 0 && hdy === 0) isHero = true;
           }
           var mDens = 0;
@@ -522,40 +531,43 @@
               if (kindOf(gAt(t.tx + dzx, t.ty + dzy), areaType, map.theme) === "mountain") mDens++;
             }
           }
-          var dens = Math.max(0, Math.min(1, (mDens - 8) / 15));
-          var region = 0.5 + 0.5 * Math.sin(t.tx * 0.31 + t.ty * 0.57 + 1.3) *
-                       Math.cos(t.tx * 0.47 - t.ty * 0.23 + 0.4);
+          var bd = Math.max(0, Math.min(1, (mDens - 8) / 15));
+          var region = 0.5 + 0.5 * Math.sin((bx * 2 + 0.5) * 0.31 + (by * 2 + 0.5) * 0.57 + 1.3) *
+                       Math.cos((bx * 2 + 0.5) * 0.47 - (by * 2 + 0.5) * 0.23 + 0.4);
           var pH, flanksN, pSize;
           if (isHero) {
-            pH = 3.4 + hash(t.tx, t.ty, 84) * 0.6;
+            pH = 5.2 + hash(bx, by, 84) * 1.0;
             flanksN = 2;
-            pSize = 1.30 + hash(t.tx, t.ty, 83) * 0.15;
+            pSize = 1.70 + hash(bx, by, 83) * 0.25;
           } else if (sea <= 1) {
-            pH = 0.45 + hash(t.tx, t.ty, 84) * 0.50;
+            pH = 0.55 + hash(bx, by, 84) * 0.60;
             flanksN = 0;
-            pSize = 0.35 + hash(t.tx, t.ty, 83) * 0.18;
+            pSize = 0.62 + hash(bx, by, 83) * 0.22;
           } else {
-            var baseH = 0.85 + 1.55 * dens * (0.70 + 0.35 * region) +
-                        (hash(t.tx, t.ty, 84) - 0.5) * 0.30;
-            pH = baseH + 1.35 * Math.exp(-(dHero * dHero) / 5.12);
-            if (pH > 2.95) pH = 2.95;
-            flanksN = (dHero <= 1.5 || (dens >= 0.65 && hash(t.tx, t.ty, 87) > 0.6)) ? 1 : 0;
-            pSize = (sea === 2 ? 0.58 : 0.86) + hash(t.tx, t.ty, 83) * 0.26;
+            var baseH = 0.95 + 1.15 * bd + 0.95 * region +
+                        (hash(bx, by, 84) - 0.5) * 1.15;
+            if (hash(bx, by, 88) > 0.84) baseH += 0.8;
+            pH = baseH + 0.50 * Math.exp(-(dHeroB * dHeroB) / 1.8);
+            if (pH < 0.95) pH = 0.95;
+            if (pH > 3.95) pH = 3.95;
+            flanksN = (pH >= 2.95) ? 1 : 0;
+            pSize = (sea === 2 ? 0.82 : 0.92) + hash(bx, by, 83) * 0.30;
           }
+          peakEmitted[cKey] = 1;
           props.push({
-            kind: "peak", tx: t.tx, ty: t.ty,
-            x: t.x + (hash(t.tx, t.ty, 81) - 0.5) * 0.16, z: t.z + (hash(t.tx, t.ty, 82) - 0.5) * 0.16,
+            kind: "peak", tx: bx * 2, ty: by * 2, span: 4,
+            x: worldX(bx * 2 + 0.5, cols) + (hash(bx, by, 81) - 0.5) * 0.16,
+            z: worldZ(by * 2 + 0.5, rows) + (hash(bx, by, 82) - 0.5) * 0.16,
             y: STEP.WATER,
             size: pSize,
             height: pH,
             flanks: flanksN,
             tip: false,
             color: pCol,
-            // T0103 (Spires Return): NO Peak Kit model — the blocky 48-tri
-            // peak_a/b/c cubes are gone; the peak renders as the game's own
-            // faceted cone spire cluster (world3d.js, kind === "peak" no-model).
-            rotY: hash(t.tx, t.ty, 85) * Math.PI * 2
+            variant: Math.floor(hash(bx, by, 89) * 4) % 4,
+            rotY: hash(bx, by, 85) * Math.PI * 2
           });
+          }
                 } else if (t.kind === "bridge" && o.bridges) {
           // E69 (D226): the bridge span mesh — rails run along the walking axis:
           // water to the east / west means walking north / south (rotY 0), water

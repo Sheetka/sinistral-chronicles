@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-26
-Current build: v0.8.76-alpha.001 - Jagged Crowns
+Current build: v0.8.77-alpha.001 - Colossal Crowns
 
 Locked Nightrun Order (top 30):
   1. T0098
@@ -35,8 +35,8 @@ Locked Nightrun Order (top 30):
   30. T30 - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
 
 Dev 1 - main (code/UI/lore)
-  Now: T0107 - Alpine Foothills - Jagged Crowns (v0.8.76-alpha.001)
-  Note: shipped: raised rocky ranges (median ~1.6 u) + sharp wedge-faceted multi-summit peaks; verify in-game via F5
+  Now: T0107 - Alpine Foothills - Colossal Crowns (v0.8.77-alpha.001)
+  Note: pass 3 applied: aligned 22 mountain blocks merge into ONE peak prop each (115 merged massifs); hero blocks tower 5.2-6.2 u snow-capped + 2 flanks, other blocks 0.95-3.95 u by block density + regional wave, shore blocks small crags; smoke pins re-cut to 115; T0107 smoke asserts pass
   Next up: T0090, T0077
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
@@ -82,10 +82,10 @@ Recently shipped builds (last 10):
   0.8.64-alpha.001 (2026-12-25): T099 icon palette migration (partial, held) + T100 Smooth Surfaces (v0
 
 Tooling-only shipped:
+  T0107-v0: T0107-v0.8.76-JaggedCrowns (2026-12-26)
   T0103: T0103: mountainshore elevation trim - seastep heightOf + tiered peak props (2026-12-25)
   T095-npc-nameplaque-hover-reveal: T095-npc-nameplaque-hover-reveal (2026-12-25)
   T0094-watchtower-door-light-pool-centered-on-building-footprint: T0094-watchtower-door-light-pool-centered-on-building-footprint (2026-12-25)
   T0091: T0091 close-out: mark shipped in dev1-status + progress regenerated (2026-12-25)
-  T0091: T0091 Peak Kit: peak.py + peak_a/b/c GLB/JS + sceneWorld skyline ring peak model mounts (2026-12-25)
 
 Counts: 21 open / 25 total (4 blocked)

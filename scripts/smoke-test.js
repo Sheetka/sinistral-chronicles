@@ -7182,7 +7182,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return Math.abs(h - (SW6.STEP.WATER)) < 1e-9; }),
       "T0103 (Spires Return): the mountain plinth sits at sea level (STEP.WATER) so the merged water quad lies flush and the spires rise out of the sea, got " + JSON.stringify(mHeights6.slice(0, 6)));
     var peaks6 = desc6.props.filter(function (p) { return p.kind === "peak"; });
-    assert.strictEqual(peaks6.length, mountains6.length, "T102b: every mountain tile spawns a peak prop");
+    assert.strictEqual(peaks6.length, 115, "T0107 (Colossal Crowns): 115 merged mountain massifs on the overworld");
     assert.ok(peaks6.every(function (p) { return p.y === SW6.STEP.WATER; }),
       "T0103: every peak base sits at sea level (STEP.WATER), got " + JSON.stringify(peaks6.slice(0, 3).map(function (p) { return p.y; })));
     assert.ok(peaks6.some(function (p) { return p.height !== peaks6[0].height; }),

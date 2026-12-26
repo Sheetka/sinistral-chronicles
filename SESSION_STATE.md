@@ -1,5 +1,14 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-26 — Act: T0107 Alpine Foothills, "Colossal Crowns" pass 3 (v0.8.77-alpha.001 "Colossal Crowns")
+
+- **T0107** ✅ — aligned 2×2 mountain blocks merge into ONE peak prop each (115 merged massifs instead of 460 per-tile spires):
+  - `src/render3d/sceneWorld.js`: `peakEmitted` map declared at the overworld `tiles.forEach` scope; the mountain branch keys blocks by `bx = floor(tx/2), by = floor(ty/2)` and emits ONE block-centred peak prop per 2×2 block (`span: 4`, `x = worldX(bx*2+0.5)`, `z = worldZ(by*2+0.5)`, `y = STEP.WATER`). Heights: hero blocks 5.2–6.2 u snow-capped (`flanks 2`, `pSize 1.70–1.95`), shore blocks 0.55–1.15 u crags (`flanks 0`), other blocks `0.95 + 1.15·bd + 0.95·region ± 0.575` (+0.8 density spike when `hash(bx,by,88) > 0.84`) + hero gaussian `0.50·exp(−dHeroB²/1.8)`, clamped 0.95–3.95 u (`flanks 1` at ≥2.95 u). Colour / variant / rotY hashed per block. `world3d.js` needed no change (it already sizes peaks off `p.size`/`p.height`/`p.flanks`; `span` is descriptive).
+  - `scripts/smoke-test.js`: T102b pin re-cut from "one peak per mountain tile" to the merged block count (`peaks6.length === 115`).
+  - Version bump `v0.8.77-alpha.001` "Colossal Crowns" (`src/version.js`, `index.html ?v=` + `#version-tag`, via `bump-version.js`); README changelog added; `tools/progress/dev1-status.js` + progress regenerated.
+  - Verify: `node --check` clean on `sceneWorld.js`; `node scripts/smoke-test.js` runs through all mountain/peak asserts (115 massifs, `STEP.WATER` bases, varied heights, flanks, no model) and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`, T0093 rift fallout — unrelated to T0107).
+
+
 ## 2026-12-26 — Act: T0107 Alpine Foothills, "Jagged Crowns" pass 2 (v0.8.76-alpha.001 "Jagged Crowns")
 
 - **T0107** ✅ — raised rocky ranges + sharp wedge-faceted peaks:
