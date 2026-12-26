@@ -7531,6 +7531,12 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
       return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
     }
     assert.ok(Pal8.COLORS.waterShore && Pal8.COLORS.foam, "E69/D222: the palette gains waterShore + foam");
+    // T0103 (Snowline): the high-mountain rock/snow tones + the vertex-colour peak layer
+    assert.ok(Pal8.COLORS.snow && Pal8.COLORS.snowShade && Pal8.COLORS.rockLight,
+      "T0103 (Snowline): the palette gains snow · snowShade · rockLight");
+    var w3snow = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3snow.indexOf("peakGeometry(variant, rockHex)") !== -1 && w3snow.indexOf('setAttribute("color"') !== -1,
+      "T0103 (Snowline): peak geometry carries a per-vertex rock/snow colour layer");
     assert.ok(lum8(Pal8.COLORS.waterShore) > lum8(Pal8.COLORS.water) && lum8(Pal8.COLORS.water) > lum8(Pal8.COLORS.waterDeep),
       "E69/D222: the depth ramp runs waterShore > water > waterDeep in luma");
     assert.ok(lum8(Pal8.COLORS.foam) > lum8(Pal8.COLORS.waterShore), "E69/D222: the foam rim is the lightest water tone");

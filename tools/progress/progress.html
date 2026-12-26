@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.70-alpha.001</b> — Spires Return · generated 2026-12-25</p>
+<p>Current build: <b>v0.8.71-alpha.001</b> — Snowline · generated 2026-12-26</p>
 <h2>Locked Nightrun Order (top 30)</h2><ol>
 <li><b>T0098</b></li>
 <li><b>T0097</b></li>
@@ -35,9 +35,9 @@
 <li><b>T30</b> — 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).</li>
 </ol>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
-<div class="p-row">Now: T0103 — Snowline — snow-capped jagged peaks</div>
-<div class="p-row">Note: procedural horn geometry (8x3 facets, stronger jitter), snow vertex colours at the top, rock strata below — closer to th</div>
-<div class="p-row">Next up: T0082, T0090, T0077</div>
+<div class="p-row">Now: T0082 — 3D armor tiers (cloth / leather / plate arm_* meshes)</div>
+<div class="p-row">Note: next ready solo queue row; T0103 Snowline shipped, Dev 2 T0106 snow peak kit filed</div>
+<div class="p-row">Next up: T0090, T0077</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
 <div class="p-row">Now: T01 — Dev 2 mesh half SHIPPED on dev2-media:</div>
@@ -71,6 +71,7 @@
 <tr><td>48</td><td><b>T05</b></td><td>dev1</td><td>blocked</td><td>E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.</td></tr>
 </table>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.70-alpha.001</b> · 2026-12-26: T0103 Spires Return (v0.8.70-alpha.001): cubes out, faceted spires in the sea, m</li>
 <li><b>0.8.68-alpha.001</b> · 2026-12-25: T0102: peak kit mount fallback fix - mountPeakDressing + peak height scaling (v0</li>
 <li><b>0.8.67-alpha.001</b> · 2026-12-25: T095-npc-nameplate-hover-reveal (v0.8.67-alpha.001)</li>
 <li><b>0.8.66-alpha.001</b> · 2026-12-25: T0097: overworld environmental props (edge trees, plain bushes/stones, roadside </li>
@@ -80,7 +81,6 @@
 <li><b>0.8.60-alpha.001</b> · 2026-12-25: SESSION_STATE: T102 Stone Spires entry (cb6c192, v0.8.60-alpha.001)</li>
 <li><b>0.8.59-alpha.001</b> · 2026-12-25: T102 Mountain Massif Rebuild: per-tile peak silhouettes, height hash, queue sync</li>
 <li><b>0.8.58-alpha.001</b> · 2026-12-25: v0.8.58-alpha.001 South Road &amp; South Bridge Narrowing (T096)</li>
-<li><b>0.8.57-alpha.001</b> · 2026-12-25: v0.8.57-alpha.001 South Road Narrowing</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
 <li><b>T0103</b>: T0103: mountain‑shore elevation trim – sea‑step heightOf + tiered peak props (2026-12-25)</li>
@@ -89,5 +89,5 @@
 <li><b>T0091</b>: T0091 close-out: mark shipped in dev1-status + progress regenerated (2026-12-25)</li>
 <li><b>T0091</b>: T0091 Peak Kit: peak.py + peak_a/b/c GLB/JS + sceneWorld skyline ring peak model mounts (2026-12-25)</li>
 </ol>
-<footer>Generated 2026-12-25 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
+<footer>Generated 2026-12-26 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
 </body></html>

@@ -3,6 +3,15 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
 
+## 2026-12-26 — Act: T0103 Snowline (v0.8.71-alpha.001 "Snowline")
+
+- **T0103** ✅ — "Snowline" (snow-capped jagged spires on top of Spires Return):
+  - `src/render3d/palette.js`: high-mountain tones — `rockLight #7a8394`, `snow #d6e0ea`, `snowShade #8fa3b8`.
+  - `src/render3d/world3d.js`: `peakGeometry(variant, rockHex)` rebuilt — jittered 8×3 faceted horn built non-indexed (flat facets) with a per-vertex `color` layer: rock → rockLight → snowShade → snow up the horn with angular snow streaks; the `kind === "peak"` no-model branch now uses a white vertex-coloured toon material `surf("#ffffff", true)` and passes `colMain` as the rock tone to the main spire, the hashed flank shoulders (`peakGeometry(2 + fi, colMain)`) and the ~40 % second interior spire (`peakGeometry(3, colMain)`).
+  - `scripts/smoke-test.js`: Snowline asserts (~7534) — palette gains `snow` / `snowShade` / `rockLight`; `world3d.js` source carries `peakGeometry(variant, rockHex)` + `setAttribute("color"`.
+  - Version bump `v0.8.71-alpha.001` "Snowline" (`src/version.js`, `index.html ?v=` + `#version-tag`); README changelog line added by hand; `tools/progress/dev1-status.js` + `progress.txt/.html` regenerated.
+  - Verify: `node scripts/smoke-test.js` runs through the Snowline asserts (pass) and stops only at the pre-existing G27 `rift_sealed` failure (`scripts/smoke-test.js:9745`, T0093 rift fallout — unrelated); `node scripts/validate-art.js` PASS (36 sprites).
+
 ## 2026-12-25 — Act: T0103 Spires Return (v0.8.70-alpha.001 "Spires Return")
 
 - **T0103** ✅ — "Spires Return" (supersedes the flat-shelf "Rock from the Sea" look):

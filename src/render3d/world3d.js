@@ -632,30 +632,47 @@
     if (!MR || typeof MR.load !== "function") MR = null;
     var modelProps = [];
     var propTint = propTintFor(Pal);
-    // T102b: faceted low-poly mountain peaks — a jittered cone built non-indexed
-    // so every facet gets its own flat normal (the toon gradient steps on those
-    // normals), cached per variant and shared across every peak in the scene.
+    // T102b / T0103 (Snowline): faceted low-poly mountain horns — a jittered
+    // 8×3 cone built non-indexed so every facet gets its own flat normal (the
+    // toon gradient steps on those normals), with a per-vertex colour layer:
+    // rock below, snow caps + streaks above (vertex colours multiply the white
+    // base), cached per variant + rock tone and shared across the scene.
     var peakGeoCache = {};
-    function peakGeometry(variant) {
-      if (peakGeoCache[variant]) return peakGeoCache[variant];
-      var g = new T.ConeGeometry(1, 1, 6, 2);
+    function peakGeometry(variant, rockHex) {
+      var key = variant + "|" + (rockHex || "mountain");
+      if (peakGeoCache[key]) return peakGeoCache[key];
+      var g = new T.ConeGeometry(1, 1, 8, 3);
       if (g.toNonIndexed) g = g.toNonIndexed();
       var pos = g.attributes.position;
+      var rock = Pal.parse(rockHex || Pal.COLORS.mountain);
+      var rockLit = Pal.parse(Pal.COLORS.rockLight || "#7a8394");
+      var snow = Pal.parse(Pal.COLORS.snow || "#d6e0ea");
+      var snowSh = Pal.parse(Pal.COLORS.snowShade || "#8fa3b8");
+      var colors = new Float32Array(pos.count * 3);
       for (var i = 0; i < pos.count; i++) {
         var px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
         var a = Math.atan2(pz, px);
         var rad = Math.sqrt(px * px + pz * pz);
         if (rad > 0.001) {
-          var j = 1 + 0.18 * Math.sin(a * 3 + variant * 1.7) + 0.10 * Math.sin(a * 5 + variant * 2.3);
+          var j = 1 + 0.26 * Math.sin(a * 3 + variant * 1.7) + 0.16 * Math.sin(a * 5 + variant * 2.3)
+                    + 0.10 * Math.sin(a * 2 + variant * 0.9);
           pos.setX(i, px * j);
           pos.setZ(i, pz * j);
-          pos.setY(i, py + 0.08 * Math.sin(a * 4 + variant));
+          pos.setY(i, py + 0.12 * Math.sin(a * 4 + variant) + 0.06 * Math.sin(a * 7 + variant * 1.3));
         }
+        var h = py + 0.5;                     // 0 base … 1 summit
+        var streak = 0.10 * Math.sin(a * 5 + variant * 2.1);
+        var c;
+        if (h + streak > 0.66) c = (h + streak > 0.86) ? snow : snowSh;
+        else if (h + streak > 0.46) c = rockLit;
+        else c = rock;
+        colors[i * 3] = c.r / 255; colors[i * 3 + 1] = c.g / 255; colors[i * 3 + 2] = c.b / 255;
       }
       pos.needsUpdate = true;
+      g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
       g.computeVertexNormals();
       g.computeBoundingSphere();
-      peakGeoCache[variant] = g;
+      peakGeoCache[key] = g;
       return g;
     }
     function peakHash(x, y, k) {
@@ -688,7 +705,10 @@
           var baseY = p.y || 0;
           var colMain = Pal.COLORS[p.color] || Pal.COLORS.mountain || Pal.COLORS.stone;
           var rot = p.rotY || 0;
-          var spire = new T.Mesh(peakGeometry(0), surf(colMain));
+          // T0103 (Snowline): the white vertex-coloured toon material — the
+          // geometry's own `color` layer carries the rock → snow ramp.
+          var peakMat = surf("#ffffff", true);
+          var spire = new T.Mesh(peakGeometry(0, colMain), peakMat);
           spire.scale.set(p.size * 0.62, p.height, p.size * 0.62);
           spire.position.set(p.x, baseY + p.height * 0.5, p.z);
           spire.rotation.y = rot;
@@ -702,7 +722,7 @@
             var fs = p.size * (0.42 + peakHash(ptx, pty, 31 + fi) * 0.14);
             var fpx = p.x + Math.cos(fa) * p.size * 0.42;
             var fpz = p.z + Math.sin(fa) * p.size * 0.42;
-            var flank = new T.Mesh(peakGeometry(2 + fi), surf(colMain));
+            var flank = new T.Mesh(peakGeometry(2 + fi, colMain), peakMat);
             flank.scale.set(fs, fh, fs);
             flank.position.set(fpx, baseY + fh * 0.5, fpz);
             flank.rotation.y = fa * 1.3;
@@ -717,7 +737,7 @@
           if ((p.flanks || 0) >= 2 && peakHash(ptx, pty, 95) < 0.40) {
             var h2 = p.height * (0.55 + peakHash(ptx, pty, 96) * 0.35);
             var sz2 = p.size * (0.60 + peakHash(ptx, pty, 97) * 0.20);
-            var s2 = new T.Mesh(peakGeometry(3), surf(colMain));
+            var s2 = new T.Mesh(peakGeometry(3, colMain), peakMat);
             s2.scale.set(sz2 * 0.62, h2, sz2 * 0.62);
             s2.position.set(p.x + (peakHash(ptx, pty, 98) - 0.5) * p.size * 0.85,
               baseY + h2 * 0.5, p.z + (peakHash(ptx, pty, 99) - 0.5) * p.size * 0.85);

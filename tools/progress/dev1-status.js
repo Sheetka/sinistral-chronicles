@@ -1,11 +1,11 @@
 window.F5_STATUS_DEV1 = {
-  updated: '2026-12-25',
+  updated: '2026-12-26',
   mode: 'solo',
-  next: [ 'T0082', 'T0090', 'T0077' ],
+  next: [ 'T0090', 'T0077' ],
   titles: {},
-  working: { ticket: 'T0103', title: 'Snowline — snow-capped jagged peaks', note: 'procedural horn geometry (8x3 facets, stronger jitter), snow vertex colours at the top, rock strata below — closer to the reference photo; hybrid option C (code now + Blender peak kit ticket)', since: '2026-12-25' },
+  working: { ticket: 'T0082', title: '3D armor tiers (cloth / leather / plate arm_* meshes)', note: 'next ready solo queue row; T0103 Snowline shipped, Dev 2 T0106 snow peak kit filed', since: '2026-12-26' },
   shipped: [
-    { ticket: 'T0103', title: 'Spires Return (v0.8.70-alpha.001): blocky peak_a/b/c cubes out, faceted spires in water; mountain tiles at STEP.WATER, waterMesh covers mountain tiles, foam along the real bank; second smaller spire on ~40% of interior massifs', note: 'smoke + validate-art pins re-cut to STEP.WATER; source asserts: no peak model, no mountPeakDressing, waterMesh includes mountain' },
+    { ticket: 'T0103', title: 'Spires Return → Snowline (v0.8.71-alpha.001): Spires Return out; faceted 8×3 jagged horns with ridged jitter, per-vertex rock→snow colour layer capped by snow/snowShade/rockLight palette tones, white vertex-coloured toon material; Snowline smoke asserts added', note: 'smoke + validate-art pass (G27 pre-existing excluded); bump-version v0.8.71-alpha.001 "Snowline"' },
     { ticket: 'T0102', title: 'Peak kit mount fallback fix', note: 'mountPeakDressing + peak height scaling' },
     { ticket: 'T0097', title: 'Overworld environmental props: forest-edge taper (edge_tree near woods), open-plain bush (tree_oak 0.32-0.45 sunk), plain stone (rock_boulder), roadside mile markers (pillar_stone), highland ruin pillars' },
     { ticket: 'T0098', title: 'Instance environmental props: woods + peak', note: 'Whispering Woods: perimeter trees on # border tiles, low tree_oak bushes (0.30-0.42) and rock_boulder stones (0.25-0.42) on walkable tiles; Sinistral Peak/dungeon: rubble + ruin pillar_stone near walls; clearance on , = ~ E O/C/X/F P spawn objects npcs monsters' },

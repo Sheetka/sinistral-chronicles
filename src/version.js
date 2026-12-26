@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 70,
+    patch: 71,
     stage: "alpha",
     build: "001",
-    codename: "Spires Return",
-    tag: "v0.8.70-alpha.001",
-    label: "v0.8.70-alpha.001 (Alpha)"
+    codename: "Snowline",
+    tag: "v0.8.71-alpha.001",
+    label: "v0.8.71-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
