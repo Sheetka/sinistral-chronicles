@@ -85,7 +85,7 @@
 | 72 | **Ticket 092** | `[3d-blender]` | ⛔ | Ticket 090 | Mesh half: `prop_banner` + 4 hanging signs (sign meshes) — needs T090 props. |
 | 73 | **Ticket 101** | `[3d-blender]` | ▶ | — | Bevel + smooth normals for characters and trees (`scripts/blender/bevel.py` + `convert-3d-model.js`). |
 | **T0014** | `[code]` | ❌ superseded | — | Absorbed into T070/T0097/T0084: fog-behind-Peak + contact AO folded into the mountain build; obsolete reference. |
-| **T0075** | `[code]` | ▶ | — | Wire NPC silhouette meshes into `world3dRenderer._spawnNpc` with per-role palette. |
+| **T0075** | `[code]` | ✅ | — | Wire NPC silhouette meshes into `world3dRenderer._spawnNpc` with per-role palette. SHIPPED (v0.8.81-alpha.001 "Wintersun"): `NPC_MODEL_MAP` keys the six npc ids (villager/hooded/selina/innkeeper/smith/paracels) to their dedicated `npc_*.js` meshes; `hero_rig` kept as the fallback for unmapped ids; per-role palette via `def.palette` + `NPC_IDENTITY` unchanged. |
 | **T0078** | `[code]` | ▶ | — | Polish bag slot boxes & item readability (stack badge inside slot, crisp icon boxes). |
 | **T0079** | `[code]` | ✅ | — | Starter items: weapons, icon paths, test bag contents. SHIPPED (`v0.8.62-alpha.001` "Starter Bag"): icon paths on 12 consumables + 17 gear entries (icons exist in `assets/icons/`), Dev Tools Fill Test Bag button (`battleUI.fillTestBag()`), smoke asserts added; missing-icon fallback to label/colour tile. |
 | **T0080** | `[code]` | ✅ | — | Melvor-style SVG item & gear icons — shipped via `f72b90a` (`T080`); `dev2-media` `cf42670` byte-identical, merged into main `e93f710`. |

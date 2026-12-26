@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-26
-Current build: v0.8.79-alpha.001 - Raised Crowns
+Current build: v0.8.81-alpha.001 - Wintersun
 
 Locked Nightrun Order (top 30):
   1. T0098
@@ -35,9 +35,7 @@ Locked Nightrun Order (top 30):
   30. T30 - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
 
 Dev 1 - main (code/UI/lore)
-  Now: T0107 - Alpine Foothills - Raised Crowns (v0.8.79-alpha.001 "Raised Crowns")
-  Note: raised mountain heights for the solid ground floor (hero 6.6-7.8 u, interior 1.35 cap 5.2 u, shore 0.8-1.5 u; peak bases now STEP.PLAIN); removed the sea-crag exception so every mountain tile is land and the water mesh only covers water (1556); smoke + validate pins re-cut; bump-version v0.8.79-alpha.001 "Raised Crowns"
-  Next up: T0090, T0077
+  Now: T55-B - Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T01 - Dev 2 mesh half SHIPPED on dev2-media:
@@ -70,6 +68,7 @@ Queue tickets (top 25, locked order):
   48. T05 [dev1] X - E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.
 
 Recently shipped builds (last 10):
+  0.8.79-alpha.001 (2026-12-26): T0107 Raised Crowns: taller mountains on solid floor, remove all mount
   0.8.78-alpha.001 (2026-12-26): T0107 Solid Ground: land under mountains, retire E72 silhouette ridge 
   0.8.75-alpha.001 (2026-12-26): docs: regenerate progress report for T0107 Alpine Foothills v0.8.75-al
   0.8.73-alpha.001 (2026-12-26): T0107 Broad Massifs: multi-summit heightfield massifs replace cone pea
@@ -79,13 +78,12 @@ Recently shipped builds (last 10):
   0.8.68-alpha.001 (2026-12-25): T0102: peak kit mount fallback fix - mountPeakDressing + peak height s
   0.8.67-alpha.001 (2026-12-25): T095-npc-nameplate-hover-reveal (v0.8.67-alpha.001)
   0.8.66-alpha.001 (2026-12-25): T0097: overworld environmental props (edge trees, plain bushes/stones,
-  0.8.65-alpha.001 (2026-12-25): T0098: instance environmental props (woods bushes/stones/perimeter tre
 
 Tooling-only shipped:
+  T0107: T0107 Shore Clip: clip green peak bases + heightfield base at island edge; added peakWaterCells/peakLandAt/clipPeakGeometry; block bounds on each massif; smoke + validate-art pass (only G27 failure unchanged) (2026-12-26)
   T0107-v0: T0107-v0.8.78-ColossalCrowns: land under mountains, drop E72 silhouette ridge band (2026-12-26)
   T0107-v0: T0107-v0.8.77-ColossalCrowns pass-3 block merge (2026-12-26)
   T0107-v0: T0107-v0.8.76-JaggedCrowns (2026-12-26)
   T0103: T0103: mountainshore elevation trim - seastep heightOf + tiered peak props (2026-12-25)
-  T095-npc-nameplaque-hover-reveal: T095-npc-nameplaque-hover-reveal (2026-12-25)
 
 Counts: 21 open / 25 total (4 blocked)

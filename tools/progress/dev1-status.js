@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-26',
   mode: 'parallel',
-  next: [ 'T0090', 'T0077' ],
+  next: [ 'T0087', 'T0090' ],
   titles: {},
-  working: { ticket: 'T0107', title: 'Alpine Foothills — Shore Clip (v0.8.80-alpha.001 "Tidecut")', note: 'green peak bases + heightfield base clipped at island edge (block bounds on each massif; main spire + flanks clipped via peakLandAt/clipPeakGeometry)', since: '2026-12-26' },
+  working: { ticket: 'T0087', title: 'Move battle turn bar to top right', note: 'T0075 wired NPC silhouette meshes into _spawnNpc at v0.881-alpha.001 Wintersun', since: '2026-12-26' },
   shipped: [
     { ticket: 'T0107', title: 'Alpine Foothills (v0.8.74-alpha.001): peak heights now vary by mountain density (5×5 density count + low-frequency regional wave → ~0.35–4.8 u; tall ≥3.0 u summits only in dense cluster centres) and peakGeometry gains a colour tier (peakTier: ≥3.0 u snow, ≥1.5 u rocky, else green foothills); vertex colour ramp grassy (moss → meadowLight) → rock → rockLight, snow/snowShade only on tier 2; main mesh uses peakTier(p.height), flanks peakTier(fh)', note: 'smoke passes to pre-existing G27; bump-version v0.8.74-alpha.001 "Alpine Foothills"' },
     { ticket: 'T0107', title: 'Wide Range → Broad Massifs (v0.8.73-alpha.001): peakGeometry rebuilt as 8×8 heightfield multi-summit massifs (2–3 rounded summits + saddle, flat-shaded), main footprint ~3–4 tiles wide & ~1.8–3.0 u tall, flanks as low wide shoulders, extra second spire removed', note: 'smoke passes to pre-existing G27; bump-version v0.8.73-alpha.001 "Broad Massifs"' },
@@ -28,5 +28,6 @@ window.F5_STATUS_DEV1 = {
     { ticket: 'T0107', title: 'Colossal Crowns (v0.8.77-alpha.001): aligned 2x2 mountain blocks merge into ONE peak prop each (115 merged massifs instead of 460 per-tile spires) - hero blocks tower 5.2-6.2 u snow-capped with 2 flanks, other blocks 0.95-3.95 u by block density + regional wave, shore blocks small crags; peak props block-centred (span 4) at STEP.WATER; smoke pins re-cut to 115', note: 'T0107 pass 3 shipped via bump-version v0.8.77-alpha.001 "Colossal Crowns"; pre-existing G27 smoke failure unrelated (T0093 rift portal move) noted; T0107 smoke asserts pass' },
     { ticket: 'T0107', title: 'Solid Ground (v0.8.78-alpha.001): land under mountains - ground columns under mountain tiles (except three offshore crag tips at STEP.WATER); E72 silhouette ridge band retired from live play; sea-crag tips stay at sea level so water quad still wraps them; grassy-meadow surface under mountain peaks; smoke pins updated to 115 land-mountain / 12 sea-crag counts', note: 'T0107 Solid Ground shipped via bump-version v0.8.78-alpha.001 "Solid Ground"; pre-existing G27 smoke failure unrelated (T0093 rift portal move) noted' },
     { ticket: 'T0107', title: 'Raised Crowns (v0.8.79-alpha.001): mountain heights raised for the solid land floor (hero 6.6–7.8 u, interior ×1.35 cap 5.2 u, shore 0.8–1.5 u; peak bases STEP.PLAIN); sea-crag exception removed — all mountain tiles are solid land, water mesh 1556 only water tiles; smoke/validate pins re-cut', note: 'T0107 Raised Crowns shipped via bump-version v0.8.79-alpha.001 "Raised Crowns"; pre-existing G27 smoke failure unrelated noted' }
+    { ticket: 'T0075', title: 'Wire NPC silhouette meshes into _spawnNpc at v0.881-alpha.001 Wintersun', note: 'npc_*.js meshes keyed by npc id (villager/hooded/selina/innkeeper/smith/paracels), hero_rig fallback', since: '2026-12-26' }
   ]
 };

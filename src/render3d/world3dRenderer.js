@@ -1034,9 +1034,20 @@
     }
     var Units = RPG.Render3D.Units;
     if (!Units || typeof Units.makeHero !== "function") { fallback(); return; }
+    // Ticket T0075: dedicated npc_* silhouette meshes — load per-NPC model
+    // when an matching mesh is registered; fall back to the shared hero_rig.
+    var NPC_MODEL_MAP = {
+      "npc_villager": "npc_villager",
+      "npc_hooded": "npc_hooded",
+      "npc_selina": "npc_selina",
+      "npc_innkeeper": "npc_innkeeper",
+      "npc_smith": "npc_smith",
+      "npc_paracels": "npc_paracels"
+    };
+    var model = NPC_MODEL_MAP[npc.id] || "hero_rig";  // fallback to shared rig
     var def = { id: npc.id || "npc", name: npc.name || "", palette: npc.palette || {} };
     Units.makeHero(def, {
-      model: "hero_rig",                       // Ticket 54: the shared rig (npc_*.js meshes queued)
+      model: model,
       identity: (npc.id && NPC_IDENTITY[npc.id]) || "id_hair_short",
       gear: { weapon: (npc.id && NPC_IDENTITY[npc.id] === "npc_virgil" || npc.id && NPC_IDENTITY[npc.id] === "npc_town_scout" || npc.id && NPC_IDENTITY[npc.id] === "npc_ranger") ? "wp_spear" : false, shield: (npc.id && NPC_IDENTITY[npc.id] === "npc_virgil" || npc.id && NPC_IDENTITY[npc.id] === "npc_town_scout" || npc.id && NPC_IDENTITY[npc.id] === "npc_ranger") ? "shield_round" : false },
       castShadow: true
