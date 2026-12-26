@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.89-alpha.001</b> — Item Attributes · generated 2026-12-26</p>
+<p>Current build: <b>v0.8.90-alpha.001</b> — Dev2 Merge · generated 2026-12-26</p>
 <h2>Locked Nightrun Order (top 30)</h2><ol>
 <li><b>T0114</b> — T0114 wrap-up: mark</li>
 <li><b>T0103</b> — T0103: mountain‑shore elevation trim – sea‑step heightOf + tiered peak props</li>
@@ -9,15 +9,13 @@
 <li><b>T0112</b></li>
 <li><b>T0113</b></li>
 <li><b>T0111</b></li>
+<li><b>T0086</b></li>
+<li><b>T0082</b> — 3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...</li>
 <li><b>T0084</b></li>
 <li><b>T0089</b></li>
 <li><b>T0091</b> — T0091 close-out: mark</li>
-<li><b>T0108</b> — T0108 v2: town_elcid rebuilt per user review (Option A walled town gate) - exact 3.0x2.0 u footprint, 544...</li>
-<li><b>T0115</b></li>
-<li><b>T0090</b> — Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.</li>
-<li><b>T0085</b> — Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle · walk · attack ·...</li>
-<li><b>T0092</b> — Mesh half: prop_banner + 4 hanging signs (sign meshes) — needs T090 props.</li>
-<li><b>T0101</b> — Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).</li>
+<li><b>T0081</b></li>
+<li><b>T0077</b></li>
 <li><b>T22</b> — Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...</li>
 <li><b>T01</b> — Dev 2 mesh half SHIPPED on dev2-media:</li>
 <li><b>T03</b> — E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...</li>
@@ -36,20 +34,16 @@
 </ol>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
 <div class="p-row">Now: T0111 — First live BGM set (5 WAVs verified, ffmpeg)</div>
-<div class="p-row">Note: Next after T0113 (v0.8.89-alpha.001 &quot;Item Attributes&quot;).</div>
-<div class="p-row">Next up: T0111</div>
+<div class="p-row">Note: Next after the dev2 merge (v0.8.90-alpha.001 &quot;Dev2 Merge&quot;); solo mode — Dev 1 owns all lanes.</div>
+<div class="p-row">Next up: T0086, T0082</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
 <div class="p-row">Now: T01 — Dev 2 mesh half SHIPPED on dev2-media:</div>
-<div class="p-row">Next up: T0115</div>
-<div class="p-row">⇄ Merge dev2-media → main recommended — T0108: town_elcid model delivered; T0109 mount awaiting integration on main</div>
+<div class="p-row">⇄ Merge dev2-media → main recommended — T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); T0101 bevel + smooth normals (hero_rig, char_male/char_female, tree_oak, rock_boulder) shipped; merging brings only finished work — T0077/T0082 wiring + prop mounting are Dev 1 src/ lane</div>
 </div>
 <h2>Queue tickets — 19 open / 25 shown (6 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
-<tr><td>71</td><td><b>T090</b></td><td>dev2</td><td>ready</td><td>Riverboat + arched canal bridge + prop_* props (canals, bridges, village props) via scripts/blender/prop_*.py.</td></tr>
-<tr><td>69</td><td><b>T085</b></td><td>dev2</td><td>blocked</td><td>Battle stance clip: battle_idle clip on the modular rigs (12 clips after T076 rebuild: idle · walk · attack ·...</td></tr>
-<tr><td>72</td><td><b>T092</b></td><td>dev2</td><td>blocked</td><td>Mesh half: prop_banner + 4 hanging signs (sign meshes) — needs T090 props.</td></tr>
-<tr><td>73</td><td><b>T101</b></td><td>dev2</td><td>ready</td><td>Bevel + smooth normals for characters and trees (scripts/blender/bevel.py + convert-3d-model.js).</td></tr>
+<tr><td>70</td><td><b>T082</b></td><td>dev2</td><td>ready</td><td>3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...</td></tr>
 <tr><td>30</td><td><b>T22</b></td><td>dev1</td><td>ready</td><td>Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...</td></tr>
 <tr><td>31</td><td><b>T01</b></td><td>dev1+dev2</td><td>ready</td><td>Dev 2 mesh half SHIPPED on dev2-media:</td></tr>
 <tr><td>32</td><td><b>T03</b></td><td>dev1+dev2</td><td>ready</td><td>E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...</td></tr>
@@ -71,8 +65,12 @@
 <tr><td>48</td><td><b>T05</b></td><td>dev1</td><td>blocked</td><td>E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.</td></tr>
 <tr><td>49</td><td><b>T06</b></td><td>dev1</td><td>blocked</td><td>Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath.</td></tr>
 <tr><td>50</td><td><b>T11</b></td><td>dev1</td><td>blocked</td><td>Blocked</td></tr>
+<tr><td>51</td><td><b>T12</b></td><td>dev1</td><td>blocked</td><td>Blocked</td></tr>
+<tr><td>52</td><td><b>T13</b></td><td>dev1</td><td>blocked</td><td>Blocked</td></tr>
+<tr><td>53</td><td><b>T38</b></td><td>dev1</td><td>paused</td><td>Yesods discovery gate</td></tr>
 </table>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.89-alpha.001</b> · 2026-12-26: T0113: Item Attributes - str/dex/int + crit/armour/res/block/dodge/parry; retire</li>
 <li><b>0.8.88-alpha.001</b> · 2026-12-26: T0112: Hero Sheet - painterly 512x512 hero busts (is-painterly), 11-tile paper-d</li>
 <li><b>0.8.87-alpha.001</b> · 2026-12-26: T0116: Canon Cast - rename hero ids to the canon cast (lyra-&gt;mirabel, torin-&gt;hal</li>
 <li><b>0.8.86-alpha.001</b> · 2026-12-26: T0109: One-Tile Roads - every overworld road 1 tile wide (col 27), no = bridges </li>
@@ -82,7 +80,6 @@
 <li><b>0.8.82-alpha.001</b> · 2026-12-26: T0108 Shore Melt: fix Shore Clip artifacts - clipPeakGeometry wrote clipped worl</li>
 <li><b>0.8.81-alpha.001</b> · 2026-12-26: T0075 Wintersun: wire npc_* silhouette meshes into _spawnNpc via NPC_MODEL_MAP (</li>
 <li><b>0.8.79-alpha.001</b> · 2026-12-26: T0107 Raised Crowns: taller mountains on solid floor, remove all mountain-in-wat</li>
-<li><b>0.8.78-alpha.001</b> · 2026-12-26: T0107 Solid Ground: land under mountains, retire E72 silhouette ridge band, sea-</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
 <li><b>T0108</b>: T0108 v2: town_elcid rebuilt per user review (Option A walled town gate) - exact 3.0x2.0 u footprint, 544 tris, gable roofs, fixed half-size bug; T0109 map requirements (3-wide portal, 1-tile road col 27, 1-tile bridge) noted for Dev 1 (2026-12-26)</li>

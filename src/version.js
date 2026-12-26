@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 89,
+    patch: 90,
     stage: "alpha",
     build: "001",
-    codename: "Item Attributes",
-    tag: "v0.8.89-alpha.001",
-    label: "v0.8.89-alpha.001 (Alpha)"
+    codename: "Dev2 Merge",
+    tag: "v0.8.90-alpha.001",
+    label: "v0.8.90-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

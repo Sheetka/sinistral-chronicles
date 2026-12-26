@@ -26,6 +26,7 @@ import json
 import math
 import os
 import struct
+import sys
 
 import bpy
 import bmesh
@@ -35,6 +36,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DIR = os.path.join(ROOT, "assets", "models")
 OUT_GLB = os.path.join(DIR, "tree_oak.glb")
+
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import bevel  # T0101 - 1-segment bevel + smooth normals
+
+# T0101: 50 deg chamfers the 60-degree hex trunk sides + the 90-degree caps and
+# leaves the 41.8-degree crown facets alone.  1 tile = 1 unit -> 2 cm chamfer.
+BEVEL_WIDTH = 0.020
+BEVEL_ANGLE = 50.0
 
 NAME = "tree_oak"
 SLOTS = ("bark", "leaf", "leaf_dark")
@@ -188,7 +198,8 @@ def report():
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = build_materials()
-    build_tree().to_object(mats)
+    obj = build_tree().to_object(mats)
+    bevel.soften(obj, width=BEVEL_WIDTH, angle=BEVEL_ANGLE)   # T0101
     if not os.path.isdir(DIR):
         os.makedirs(DIR)
     bpy.ops.export_scene.gltf(filepath=OUT_GLB, export_format="GLB",

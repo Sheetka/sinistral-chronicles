@@ -1,0 +1,1108 @@
+"""
+scripts/blender/char_kit.py - T0115 - the modular character rigs (char_male + char_female).
+
+Shared authoring kit for assets/models/char_male.glb / char_female.glb.
+Scripted modelling only (D140). Run headless from the repo root:
+
+  "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" ^
+      --background --python scripts/blender/char_male.py
+  "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" ^
+      --background --python scripts/blender/char_female.py
+
+then embed for the no-server game (D125):
+
+  node scripts/convert-3d-model.js assets/models/char_male.glb
+  node scripts/convert-3d-model.js assets/models/char_female.glb
+
+What it builds (T0115, bible 14):
+  * armature `CharRig` - the SAME 17 bones as hero_rig (identical names +
+    D128 sockets hand_r - hand_l - spine - head - hip), scaled per body
+    profile. Rest pose = arms down, origin at the feet, 1 tile = 1 unit.
+  * ONE skinned body mesh per gender (rigid weights -> the toy look, D126)
+    wearing a default outfit. male: broader shoulders/chest, square jaw;
+    female: slimmer waist, fuller hips, ~1.48 u tall.
+  * the 6 identity pieces, bone-parented to `head` (D128) - existing
+    heroIdentity / NPC_IDENTITY code keeps working unchanged.
+  * the 7 weapon/shield meshes of hero_rig (weapon_sword, wp_staff,
+    wp_greatsword, wp_dagger, wp_spear, wp_bow on hand_r; shield_round on
+    hand_l) - Units.setGear / GEAR_MESHES keep working unchanged.
+  * 6 toggleable eq_* gear slot nodes (T0076 naming): eq_head_helm,
+    eq_chest_plate, eq_legs_greaves, eq_boots_plate, eq_hands_gauntlets,
+    eq_cloak_cape - each node carries an `eq_slot` glTF extra so the
+    T0077/T0082 wiring can toggle them by name.
+  * 12 actions: idle - battle_idle - walk - attack - cast - hit - chop -
+    mine - fish - downed - dodge - parry (LINEAR tangents, loop clips
+    frame 0 == last frame, 50 FPS). Future clips drop into CLIPS below
+    without re-rigging.
+  * materials = the renderer's 9 tint slots (skin, hair, cloak, armor,
+    accent, blade, grip, guard, shield) so Units.heroTint / applyTint
+    work unchanged (T0115 recommended pick - NOT npc_* outfit/trim).
+
+finish() ALWAYS starts with bpy.ops.wm.read_factory_settings(use_empty=True)
+- the factory-Cube export bug that blighted the npc_* models cannot recur.
+"""
+
+import math
+import os
+import sys
+
+import bpy
+import bmesh
+from mathutils import Matrix, Quaternion, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+DIR = os.path.join(ROOT, "assets", "models")
+
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import bevel  # T0101 - 1-segment bevel + smooth normals
+
+# T0101: 45 deg chamfers the 90-degree body box corners and leaves the
+# 41.8-degree icosphere head facets alone.  1 tile = 1 unit -> 8 mm chamfer.
+BEVEL_WIDTH = 0.008
+BEVEL_ANGLE = 45.0
+
+FPS = 50
+X = (1.0, 0.0, 0.0)
+Y = (0.0, 1.0, 0.0)
+Z = (0.0, 0.0, 1.0)
+
+# The tint slots (bible 14.2). diffuse_color is a neutral grey - the game
+# replaces every material by name, so the GLB only carries the NAME.
+SLOTS = ("skin", "hair", "cloak", "armor", "accent", "blade", "grip", "guard", "shield")
+SLOT_GREY = {
+    "skin": 0.80, "hair": 0.30, "cloak": 0.36, "armor": 0.62, "accent": 0.74,
+    "blade": 0.82, "grip": 0.26, "guard": 0.68, "shield": 0.56,
+}
+
+
+# --- primitives: (verts, faces) with outward winding -------------------------
+def box(x0, x1, y0, y1, z0, z1):
+    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+         (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    f = [(3, 2, 1, 0), (4, 5, 6, 7),
+         (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return v, f
+
+
+def taper(cx, cy, z0, z1, bot, top, dx0=0.0, dx1=0.0, dy0=0.0, dy1=0.0):
+    """A box whose bottom half-size is `bot` (hx, hy) and top is `top`,
+    centred on (cx + dx, cy + dy) at each end - the chunky tapered limb."""
+    bx, by = bot
+    tx, ty = top
+    cx0, cy0 = cx + dx0, cy + dy0
+    cx1, cy1 = cx + dx1, cy + dy1
+    v = [(cx0 - bx, cy0 - by, z0), (cx0 + bx, cy0 - by, z0),
+         (cx0 + bx, cy0 + by, z0), (cx0 - bx, cy0 + by, z0),
+         (cx1 - tx, cy1 - ty, z1), (cx1 + tx, cy1 - ty, z1),
+         (cx1 + tx, cy1 + ty, z1), (cx1 - tx, cy1 + ty, z1)]
+    f = [(3, 2, 1, 0), (4, 5, 6, 7),
+         (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return v, f
+
+
+def prism(r0, r1, z0, z1, sides, cx=0.0, cy=0.0):
+    """An n-gon prism / cone along +Z (r0 at z0, r1 at z1; r1 = 0 -> a point)."""
+    v = []
+    for i in range(sides):
+        a = 2.0 * math.pi * i / sides
+        v.append((cx + r0 * math.cos(a), cy + r0 * math.sin(a), z0))
+    f = [tuple(reversed(range(sides)))]
+    if r1 <= 0.0:
+        v.append((cx, cy, z1))
+        apex = len(v) - 1
+        for i in range(sides):
+            f.append((i, (i + 1) % sides, apex))
+        return v, f
+    for i in range(sides):
+        a = 2.0 * math.pi * i / sides
+        v.append((cx + r1 * math.cos(a), cy + r1 * math.sin(a), z1))
+    f.append(tuple(range(sides, 2 * sides)))
+    for i in range(sides):
+        j = (i + 1) % sides
+        f.append((i, j, sides + j, sides + i))
+    return v, f
+
+
+def ball(r, subdiv=1):
+    """A low-poly icosphere (subdiv 1 = 20 tris -> the faceted toy head)."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=r)
+    bm.verts.index_update()
+    v = [tuple(p.co) for p in bm.verts]
+    f = [tuple(p.index for p in fc.verts) for fc in bm.faces]
+    bm.free()
+    return v, f
+
+
+# --- the mesh builder --------------------------------------------------------
+class Builder(object):
+    """Accumulates flat-shaded parts into ONE mesh: vertices, faces, a material
+    slot name per face and a bone group name per vertex (rigid weights)."""
+
+    def __init__(self, name):
+        self.name = name
+        self.verts = []
+        self.faces = []
+        self.face_mat = []
+        self.vert_group = []
+
+    def add(self, part, material, group=None, matrix=None):
+        verts, faces = part
+        base = len(self.verts)
+        for p in verts:
+            q = Vector(p)
+            if matrix is not None:
+                q = matrix @ q
+            self.verts.append((q.x, q.y, q.z))
+            self.vert_group.append(group)
+        for fc in faces:
+            self.faces.append(tuple(base + i for i in fc))
+            self.face_mat.append(material)
+        return self
+
+    def to_object(self, mats, arm=None, bone=None, world=None):
+        """Build the Blender object.  arm + bone -> a bone-parented prop placed
+        at `world`;  arm only -> the skinned body;  no arm -> a plain object."""
+        me = bpy.data.meshes.new(self.name)
+        me.from_pydata(self.verts, [], self.faces)
+        me.update()
+        used = []
+        for m in self.face_mat:
+            if m not in used:
+                used.append(m)
+        for m in used:
+            me.materials.append(mats[m])
+        for poly, m in zip(me.polygons, self.face_mat):
+            poly.material_index = used.index(m)
+            poly.use_smooth = False
+        # safety net on winding: every part is its own island, so recalc gives
+        # each shell outward normals whatever its local orientation
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(me)
+        bm.free()
+        obj = bpy.data.objects.new(self.name, me)
+        bpy.context.collection.objects.link(obj)
+        if arm is None:
+            return obj
+        if bone is None:
+            obj.parent = arm
+            mod = obj.modifiers.new("Armature", "ARMATURE")
+            mod.object = arm
+            for gname in dict.fromkeys(self.vert_group):
+                vg = obj.vertex_groups.new(name=gname)
+                vg.add([i for i, g in enumerate(self.vert_group) if g == gname],
+                       1.0, "REPLACE")
+            return obj
+        obj.parent = arm
+        obj.parent_type = "BONE"
+        obj.parent_bone = bone
+        bpy.context.view_layer.update()
+        obj.matrix_world = world if world is not None else Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        return obj
+
+
+# sz scales every rest-space Z (height), sx scales the lateral bone/part
+# centres (shoulder + hip widths).  The *_w multipliers slim the limb
+# shells; the torso (hx, hy) pairs are authored per gender in final units.
+MALE = {
+    "sz": 1.00, "sx": 1.06, "head_sx": 1.03,
+    "leg_w": 1.00, "arm_w": 1.00, "jaw": True, "capex": 0.003,
+    "neck": (0.078, 0.072),
+    "hip_bot": (0.158, 0.104), "hip_top": (0.170, 0.110),
+    "belt_bot": (0.180, 0.118), "belt_top": (0.178, 0.116),
+    "waist_bot": (0.166, 0.104), "waist_top": (0.190, 0.116),
+    "chest_bot": (0.200, 0.122), "chest_top": (0.222, 0.130),
+    "pauldron_bot": (0.108, 0.138), "pauldron_top": (0.086, 0.112),
+    "cape_w": (0.170, 0.052, 0.198, 0.046),
+}
+
+FEMALE = {
+    "sz": 0.955, "sx": 0.93, "head_sx": 0.93,
+    "leg_w": 0.88, "arm_w": 0.88, "jaw": False, "capex": 0.016,
+    "neck": (0.062, 0.058),
+    "hip_bot": (0.162, 0.100), "hip_top": (0.128, 0.086),
+    "belt_bot": (0.140, 0.094), "belt_top": (0.138, 0.092),
+    "waist_bot": (0.132, 0.088), "waist_top": (0.156, 0.098),
+    "chest_bot": (0.172, 0.106), "chest_top": (0.168, 0.100),
+    "pauldron_bot": (0.094, 0.122), "pauldron_top": (0.076, 0.100),
+    "cape_w": (0.152, 0.047, 0.176, 0.042),
+}
+
+PROFILES = {"char_male": MALE, "char_female": FEMALE}
+
+
+# --- the armature (D128: 17 bones, sockets hand_r - hand_l - spine - head - hip)
+def BONES(p):
+    sz, sx = p["sz"], p["sx"]
+
+    def q(x, y, z):
+        return (x * sx, y, z * sz)
+
+    return [
+        # name,          head,                  tail,                    parent,        connected
+        ("root",       (0.000, 0.000, 0.00),  q(0.000, 0.000, 0.16),  None,         False),
+        ("hip",        q(0.000, 0.000, 0.76), q(0.000, 0.000, 0.88),  "root",       False),
+        ("spine",      q(0.000, 0.000, 0.88), q(0.000, 0.000, 1.06),  "hip",        True),
+        ("chest",      q(0.000, 0.000, 1.06), q(0.000, 0.000, 1.24),  "spine",      True),
+        ("head",       q(0.000, 0.000, 1.24), q(0.000, 0.000, 1.55),  "chest",      True),
+        ("upperarm_l", q(0.245, 0.000, 1.14), q(0.285, 0.000, 0.90),  "chest",      False),
+        ("lowerarm_l", q(0.285, 0.000, 0.90), q(0.300, 0.000, 0.68),  "upperarm_l", True),
+        ("hand_l",     q(0.300, 0.000, 0.68), q(0.310, 0.000, 0.58),  "lowerarm_l", True),
+        ("upperarm_r", q(-0.245, 0.000, 1.14), q(-0.285, 0.000, 0.90), "chest",     False),
+        ("lowerarm_r", q(-0.285, 0.000, 0.90), q(-0.300, 0.000, 0.68), "upperarm_r", True),
+        ("hand_r",     q(-0.300, 0.000, 0.68), q(-0.310, 0.000, 0.58), "lowerarm_r", True),
+        ("thigh_l",    q(0.105, 0.000, 0.74), q(0.105, 0.000, 0.40),  "hip",        False),
+        ("shin_l",     q(0.105, 0.000, 0.40), q(0.105, 0.000, 0.10),  "thigh_l",    True),
+        ("foot_l",     q(0.105, 0.000, 0.10), (0.105 * sx, -0.20, 0.04 * sz), "shin_l", True),
+        ("thigh_r",    q(-0.105, 0.000, 0.74), q(-0.105, 0.000, 0.40), "hip",       False),
+        ("shin_r",     q(-0.105, 0.000, 0.40), q(-0.105, 0.000, 0.10), "thigh_r",   True),
+        ("foot_r",     q(-0.105, 0.000, 0.10), (-0.105 * sx, -0.20, 0.04 * sz), "shin_r", True),
+    ]
+
+
+def build_armature(p):
+    ad = bpy.data.armatures.new("CharRig")
+    arm = bpy.data.objects.new("CharRig", ad)
+    bpy.context.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, head, tail, parent, connect in BONES(p):
+        eb = ad.edit_bones.new(name)
+        eb.head = head
+        eb.tail = tail
+        if parent:
+            eb.parent = ad.edit_bones[parent]
+            eb.use_connect = connect
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+    return arm
+
+
+def build_materials():
+    mats = {}
+    for name in SLOTS:
+        m = bpy.data.materials.new(name)
+        g = SLOT_GREY[name]
+        m.diffuse_color = (g, g, g, 1.0)
+        mats[name] = m
+    return mats
+
+
+def identity_matrix(p):
+    """Hero-head-space -> this-body head-space: the hero head centre is
+    (0, 0.005, 1.375); each body's head is `head_sx` times bigger/smaller
+    about its own centre, so every id_* piece and the eq helm reposition
+    AND rescale with the single bone-parented world matrix."""
+    k = p["head_sx"]
+    c = (0.0, 0.005, 1.375)
+    n = (0.0, 0.005 * p["sz"], 1.375 * p["sz"])
+    t = (n[0] - k * c[0], n[1] - k * c[1], n[2] - k * c[2])
+    return Matrix.Translation(t) @ Matrix.Diagonal((k, k, k, 1.0))
+
+
+def build_body(name, p):
+    """The gendered body in its DEFAULT OUTFIT (tunic, trousers, boots, belt -
+    no baked cape; cloaks are the eq_cloak_* slot's job).  Materials: cloak
+    (tunic + sleeves), armor (trousers + bracers), grip (boots), accent
+    (belt + collar), skin (hands + neck + head).  Every part overlaps its
+    neighbour a little so a bent joint shows no gap (rigid weights, D126)."""
+    sz, sx = p["sz"], p["sx"]
+    lw, aw = p["leg_w"], p["arm_w"]
+    lx = 0.105 * sx   # leg centre x
+    ax = 0.245 * sx   # shoulder / upper-arm centre x
+    fx = 0.288 * sx   # forearm centre x
+    hx = 0.302 * sx   # hand centre x
+
+    def z(v):
+        return v * sz
+
+    b = Builder(name)
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        # boots + trousers
+        b.add(box(s * lx - 0.072 * lw, s * lx + 0.072 * lw, -0.215, 0.080, 0.0, z(0.115)),
+              "grip", "foot_" + side)
+        b.add(taper(s * lx, 0.0, z(0.115), z(0.240),
+                    (0.070 * lw, 0.076 * lw), (0.066 * lw, 0.070 * lw)), "grip", "shin_" + side)
+        b.add(taper(s * lx, 0.0, z(0.240), z(0.420),
+                    (0.064 * lw, 0.070 * lw), (0.080 * lw, 0.086 * lw)), "armor", "shin_" + side)
+        b.add(taper(s * lx, 0.0, z(0.420), z(0.760),
+                    (0.080 * lw, 0.088 * lw), (0.100 * lw, 0.104 * lw)), "armor", "thigh_" + side)
+        # arms: hand + bracer + sleeve
+        b.add(taper(s * hx, 0.0, z(0.560), z(0.700),
+                    (0.046 * aw, 0.050 * aw), (0.052 * aw, 0.056 * aw)), "skin", "hand_" + side)
+        b.add(taper(s * fx, 0.0, z(0.680), z(0.920),
+                    (0.056 * aw, 0.056 * aw), (0.062 * aw, 0.062 * aw)), "armor", "lowerarm_" + side)
+        b.add(taper(s * ax, 0.0, z(0.900), z(1.145),
+                    (0.060 * aw, 0.060 * aw), (0.072 * aw, 0.072 * aw)), "cloak", "upperarm_" + side)
+    # hips, belt, tunic waist, tunic chest, bust, collar, neck
+    b.add(taper(0.0, 0.0, z(0.700), z(0.880), p["hip_bot"], p["hip_top"]), "cloak", "hip")
+    b.add(taper(0.0, 0.0, z(0.860), z(0.925), p["belt_bot"], p["belt_top"]), "accent", "hip")
+    b.add(taper(0.0, 0.0, z(0.900), z(1.080), p["waist_bot"], p["waist_top"]), "cloak", "spine")
+    b.add(taper(0.0, 0.0, z(1.060), z(1.235), p["chest_bot"], p["chest_top"]), "cloak", "chest")
+    b.add(taper(0.0, p["capex"], z(1.055), z(1.190),
+                (p["chest_bot"][0] * 0.84, 0.050), (p["chest_bot"][0] * 0.78, 0.044)),
+          "cloak", "chest")
+    n0, n1 = p["neck"]
+    b.add(taper(0.0, 0.0, z(1.200), z(1.268), (n0 + 0.020, n1 + 0.018), (n0 + 0.020, n1 + 0.018)),
+          "accent", "chest")
+    b.add(taper(0.0, 0.0, z(1.200), z(1.300), (n0, n1), (n0 - 0.004, n1 - 0.004)), "skin", "chest")
+    # head: faceted ball, scaled per profile; male keeps a square jaw block
+    hm = (Matrix.Translation((0.0, 0.005 * sz, 1.375 * sz))
+          @ Matrix.Diagonal((p["head_sx"], 0.96 * p["head_sx"], 1.02 * p["head_sx"], 1.0)))
+    b.add(ball(0.175, 1), "skin", "head", hm)
+    if p["jaw"]:
+        b.add(box(-0.148, 0.148, -0.152, 0.180, 1.250, 1.345), "skin", "head", identity_matrix(p))
+    return b
+
+
+def helm_parts(b, with_guard=True):
+    b.add(taper(0.0, 0.005, 1.440, 1.600, (0.190, 0.190), (0.130, 0.130)), "armor")
+    b.add(box(-0.198, 0.198, -0.200, 0.200, 1.395, 1.455), "armor")
+    b.add(box(-0.192, 0.192, 0.150, 0.210, 1.240, 1.450), "armor")
+    if with_guard:
+        b.add(box(-0.028, 0.028, -0.208, -0.170, 1.270, 1.450), "armor")
+
+
+def hair_cap(b):
+    b.add(box(-0.180, 0.180, -0.170, 0.190, 1.470, 1.580), "hair")
+    b.add(box(-0.180, 0.180, 0.150, 0.205, 1.250, 1.530), "hair")
+    b.add(box(-0.160, 0.160, -0.190, -0.150, 1.470, 1.540), "hair")
+    b.add(box(0.165, 0.200, -0.120, 0.170, 1.330, 1.530), "hair")
+    b.add(box(-0.200, -0.165, -0.120, 0.170, 1.330, 1.530), "hair")
+
+
+def build_identity(name):
+    """One identity piece, built in hero head rest coordinates.  It is
+    bone-parented to `head` with the body's identity_matrix as its world
+    matrix, so it rides the skull AND rescales with the profile."""
+    b = Builder(name)
+    if name == "id_hood":
+        b.add(box(-0.185, 0.185, -0.150, 0.215, 1.470, 1.585), "cloak")     # top
+        b.add(box(0.170, 0.212, -0.110, 0.190, 1.230, 1.520), "cloak")      # left
+        b.add(box(-0.212, -0.170, -0.110, 0.190, 1.230, 1.520), "cloak")    # right
+        b.add(box(-0.185, 0.185, 0.170, 0.225, 1.200, 1.560), "cloak")      # back
+        b.add(box(-0.170, 0.170, -0.218, -0.140, 1.520, 1.585), "cloak")    # brow
+        b.add(taper(0.0, 0.195, 1.090, 1.240, (0.150, 0.040), (0.185, 0.055)), "cloak")
+    elif name == "id_helm":
+        helm_parts(b, with_guard=True)
+    elif name == "id_horned":
+        helm_parts(b, with_guard=False)
+        for s in (1.0, -1.0):
+            m = (Matrix.Translation((s * 0.160, 0.020, 1.470))
+                 @ Matrix.Rotation(math.radians(s * 58.0), 4, "Y")
+                 @ Matrix.Rotation(math.radians(-12.0), 4, "X"))
+            b.add(prism(0.058, 0.0, 0.0, 0.300, 5), "armor", None, m)
+    elif name == "id_hair_short":
+        hair_cap(b)
+        b.add(box(-0.150, 0.150, -0.185, -0.140, 1.540, 1.600), "hair")     # quiff
+    elif name == "id_hair_long":
+        hair_cap(b)
+        b.add(box(-0.170, 0.170, 0.160, 0.230, 1.020, 1.320), "hair")      # fall
+        b.add(box(0.150, 0.200, 0.040, 0.180, 1.060, 1.400), "hair")        # left lock
+        b.add(box(-0.200, -0.150, 0.040, 0.180, 1.060, 1.400), "hair")      # right lock
+    elif name == "id_circlet":
+        b.add(box(-0.186, 0.186, -0.190, -0.160, 1.410, 1.470), "accent")   # front
+        b.add(box(-0.186, 0.186, 0.150, 0.180, 1.410, 1.470), "accent")     # back
+        b.add(box(0.160, 0.190, -0.170, 0.160, 1.410, 1.470), "accent")     # left
+        b.add(box(-0.190, -0.160, -0.170, 0.160, 1.410, 1.470), "accent")   # right
+        b.add(box(-0.048, 0.048, -0.206, -0.170, 1.420, 1.510), "armor")    # gem
+    else:
+        raise ValueError("unknown identity piece: " + name)
+    return b
+
+
+IDENTITIES = ("id_hood", "id_helm", "id_horned", "id_hair_short", "id_hair_long", "id_circlet")
+
+
+def build_sword():
+    """`weapon_sword` - origin at the grip centre, blade along +Z."""
+    b = Builder("weapon_sword")
+    b.add(prism(0.030, 0.030, -0.100, 0.100, 6), "grip")
+    b.add(box(-0.048, 0.048, -0.048, 0.048, -0.160, -0.100), "guard")           # pommel
+    b.add(box(-0.118, 0.118, -0.028, 0.028, 0.100, 0.142), "guard")             # crossguard
+    b.add(taper(0.0, 0.0, 0.142, 0.720, (0.050, 0.015), (0.036, 0.011)), "blade")
+    b.add(taper(0.0, 0.0, 0.720, 0.810, (0.036, 0.011), (0.004, 0.004)), "blade")
+    return b
+
+
+def build_greatsword():
+    b = Builder("wp_greatsword")
+    b.add(prism(0.040, 0.040, -0.100, 0.100, 6), "grip")
+    b.add(box(-0.055, 0.055, -0.055, 0.055, -0.160, -0.100), "guard")
+    b.add(box(-0.150, 0.150, -0.028, 0.028, 0.100, 0.170), "guard")
+    b.add(taper(0.0, 0.0, 0.170, 1.100, (0.070, 0.030), (0.026, 0.014)), "blade")
+    b.add(taper(0.0, 0.0, 1.100, 1.300, (0.026, 0.014), (0.006, 0.006)), "blade")
+    return b
+
+
+def build_staff():
+    b = Builder("wp_staff")
+    b.add(prism(0.020, 0.020, -0.100, 0.100, 6), "grip")
+    b.add(prism(0.035, 0.035, 0.100, 0.950, 6), "guard")
+    b.add(box(-0.060, 0.060, -0.060, 0.060, 0.950, 1.010), "blade")
+    return b
+
+
+def build_dagger():
+    b = Builder("wp_dagger")
+    b.add(prism(0.024, 0.024, -0.100, 0.100, 6), "grip")
+    b.add(box(-0.038, 0.038, -0.040, 0.040, -0.120, -0.100), "guard")
+    b.add(taper(0.0, 0.0, -0.100, 0.260, (0.050, 0.016), (0.020, 0.008)), "blade")
+    return b
+
+
+def build_spear():
+    b = Builder("wp_spear")
+    b.add(prism(0.022, 0.022, -0.100, 0.100, 6), "grip")
+    b.add(prism(0.030, 0.030, 0.100, 1.450, 6), "guard")
+    b.add(prism(0.055, 0.000, 1.450, 1.750, 6), "blade")
+    return b
+
+
+def build_bow():
+    b = Builder("wp_bow")
+    b.add(prism(0.026, 0.026, -0.100, 0.100, 6), "grip")
+    b.add(prism(0.045, 0.000, 0.100, 0.550, 6), "blade")
+    b.add(prism(0.045, 0.000, -0.550, -0.100, 6), "blade")
+    return b
+
+
+def build_shield():
+    """`shield_round` - an 8-sided board in the XZ plane, facing -Y (forward)."""
+    b = Builder("shield_round")
+    face = Matrix.Rotation(math.radians(90.0), 4, "X")
+    b.add(prism(0.250, 0.250, -0.022, 0.022, 8), "shield", None, face)
+    b.add(prism(0.272, 0.272, -0.016, 0.016, 8), "guard", None, face)           # rim
+    b.add(prism(0.080, 0.050, 0.020, 0.078, 8), "guard", None, face)            # boss
+    return b
+
+
+def weapon_rests(p):
+    """SWORD_REST / SHIELD_REST re-anchored on this body's hand bones (the
+    hero rests sit at (-0.300, -0.060, 0.605) / (0.335, -0.075, 0.640) around
+    the hero hand heads; here the same offsets ride the scaled sockets)."""
+    sx, sz = p["sx"], p["sz"]
+    hand_r = (-0.300 * sx, 0.68 * sz)
+    hand_l = (0.300 * sx, 0.68 * sz)
+    sword = (Matrix.Translation((hand_r[0], -0.060, hand_r[1] - 0.075))
+             @ Matrix.Rotation(math.radians(-20.0), 4, "X")
+             @ Matrix.Rotation(math.radians(-28.0), 4, "Y"))
+    shield = (Matrix.Translation((hand_l[0], -0.075, hand_l[1] - 0.04))
+              @ Matrix.Rotation(math.radians(-6.0), 4, "Z"))
+    return sword, shield
+
+
+# One base piece per T0076 slot ships with T0115 (eq_head_helm,
+# eq_chest_plate, eq_legs_greaves, eq_boots_plate, eq_hands_gauntlets,
+# eq_cloak_cape).  The cloth/leather tier variants are T0082's, authored as
+# additional eq_* nodes on this same pair.  Skinned pieces ride the same
+# bones as the body parts they cover; the helm is bone-parented to `head`.
+def build_eq_helm():
+    """Great-helm shell in hero head coordinates (rescales via identity_matrix)."""
+    b = Builder("eq_head_helm")
+    b.add(taper(0.0, 0.005, 1.430, 1.620, (0.205, 0.205), (0.142, 0.142)), "armor")
+    b.add(box(-0.210, 0.210, -0.212, 0.212, 1.385, 1.450), "armor")           # brow band
+    b.add(box(-0.200, 0.200, 0.150, 0.235, 1.150, 1.430), "armor")           # nape
+    b.add(box(0.150, 0.205, -0.185, 0.150, 1.220, 1.430), "armor")           # cheek l
+    b.add(box(-0.205, -0.150, -0.185, 0.150, 1.220, 1.430), "armor")         # cheek r
+    b.add(box(-0.032, 0.032, -0.215, -0.172, 1.260, 1.460), "accent")        # nose guard
+    b.add(box(-0.018, 0.018, -0.130, 0.130, 1.600, 1.660), "accent")         # crest
+    return b
+
+
+def build_eq_chest(p):
+    sz = p["sz"]
+    cw0, cd0 = p["chest_bot"]
+    cw1, cd1 = p["chest_top"]
+    bw0, bd0 = p["belt_bot"]
+    n0, n1 = p["neck"]
+    ax = 0.245 * p["sx"]
+
+    def z(v):
+        return v * sz
+
+    b = Builder("eq_chest_plate")
+    b.add(taper(0.0, 0.0, z(1.050), z(1.240),
+                (cw0 + 0.016, cd0 + 0.010), (cw1 + 0.020, cd1 + 0.012)), "armor", "chest")
+    b.add(taper(0.0, 0.0, z(0.860), z(1.055),
+                (bw0 + 0.014, bd0 + 0.008), (cw0 + 0.014, cd0 + 0.008)), "armor", "spine")
+    b.add(taper(0.0, 0.0, z(1.235), z(1.300),
+                (n0 + 0.026, n1 + 0.024), (n0 + 0.022, n1 + 0.020)), "armor", "chest")
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        b.add(taper(s * ax * 0.88, 0.0, z(1.095), z(1.255),
+                    p["pauldron_bot"], p["pauldron_top"]), "armor", "upperarm_" + side)
+    front = cd0 + 0.010
+    b.add(box(-(cw1 + 0.018), cw1 + 0.018, -(front + 0.008), -(front - 0.040),
+              z(1.070), z(1.230)), "accent", "chest")                        # trim stripe
+    return b
+
+
+def build_eq_legs(p):
+    sz, lw = p["sz"], p["leg_w"]
+    lx = 0.105 * p["sx"]
+
+    def z(v):
+        return v * sz
+
+    b = Builder("eq_legs_greaves")
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        b.add(taper(s * lx, 0.0, z(0.480), z(0.750),
+                    (0.092 * lw + 0.012, 0.098 * lw + 0.012),
+                    (0.104 * lw + 0.012, 0.108 * lw + 0.012)), "armor", "thigh_" + side)
+        b.add(taper(s * lx, -0.010, z(0.400), z(0.480),
+                    (0.062 * lw + 0.012, 0.064 * lw + 0.012),
+                    (0.058 * lw + 0.012, 0.058 * lw + 0.012)), "armor", "shin_" + side)
+        b.add(taper(s * lx, 0.0, z(0.150), z(0.405),
+                    (0.060 * lw + 0.012, 0.066 * lw + 0.012),
+                    (0.072 * lw + 0.012, 0.076 * lw + 0.012)), "armor", "shin_" + side)
+    return b
+
+
+def build_eq_boots(p):
+    sz, lw = p["sz"], p["leg_w"]
+    lx = 0.105 * p["sx"]
+
+    def z(v):
+        return v * sz
+
+    b = Builder("eq_boots_plate")
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        b.add(box(s * lx - 0.082 * lw - 0.010, s * lx + 0.082 * lw + 0.010,
+                  -0.225, 0.070, 0.0, z(0.118)), "armor", "foot_" + side)
+        b.add(taper(s * lx, 0.0, z(0.118), z(0.245),
+                    (0.076 * lw + 0.012, 0.082 * lw + 0.012),
+                    (0.070 * lw + 0.012, 0.074 * lw + 0.012)), "armor", "shin_" + side)
+    return b
+
+
+def build_eq_hands(p):
+    sz, aw = p["sz"], p["arm_w"]
+    hx = 0.302 * p["sx"]
+    fx = 0.288 * p["sx"]
+
+    def z(v):
+        return v * sz
+
+    b = Builder("eq_hands_gauntlets")
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        b.add(box(s * hx - 0.054 * aw - 0.008, s * hx + 0.054 * aw + 0.008,
+                  -0.052 * aw - 0.006, 0.052 * aw + 0.006,
+                  z(0.552), z(0.640)), "armor", "hand_" + side)
+        b.add(taper(s * fx, 0.0, z(0.640), z(0.760),
+                    (0.058 * aw + 0.010, 0.058 * aw + 0.010),
+                    (0.060 * aw + 0.010, 0.060 * aw + 0.010)), "armor", "lowerarm_" + side)
+    return b
+
+
+def build_eq_cloak(p):
+    sz = p["sz"]
+    cw = p["cape_w"]
+
+    def z(v):
+        return v * sz
+
+    b = Builder("eq_cloak_cape")
+    b.add(taper(0.0, 0.250, z(0.580), z(1.255), (cw[0], cw[1]), (cw[2], cw[3])),
+          "cloak", "spine")
+    b.add(box(-0.075, 0.075, -0.150, -0.095, z(1.190), z(1.242)), "accent", "chest")
+    return b
+
+
+EQ_NODES = ("eq_head_helm", "eq_chest_plate", "eq_legs_greaves",
+            "eq_boots_plate", "eq_hands_gauntlets", "eq_cloak_cape")
+
+
+# A pose maps bone -> (rotations, location).  Rotations are (WORLD axis, deg)
+# pairs applied in order, so the signs read the same on any bone whatever its
+# roll:  +X leans an upright bone FORWARD (-Y) and swings a hanging limb BACK;
+# +Z yaws to the hero's right;  +Y tilts an upright bone to the hero's LEFT.
+# A location is an armature-space offset in units (root = whole body bob).
+def split(v):
+    """A bone entry: [rots] or ([rots], loc)."""
+    return v if isinstance(v, tuple) else (v, None)
+
+
+def mirror(pose):
+    """Swap _l / _r and flip the sideways axes - the other half of a walk cycle."""
+    out = {}
+    for name, entry in pose.items():
+        rots, loc = split(entry)
+        if name.endswith("_l"):
+            name = name[:-2] + "_r"
+        elif name.endswith("_r"):
+            name = name[:-2] + "_l"
+        out[name] = ([(ax, d if ax is X else -d) for ax, d in rots],
+                     (-loc[0], loc[1], loc[2]) if loc else None)
+    return out
+
+
+# Frames at FPS 50.  Arm swing per Ticket 58: symmetric +/-ARM_SWING on X.
+ARM_SWING = 30.0
+_WALK_A = {
+    "thigh_l": [(X, -28)], "shin_l": [(X, 16)], "foot_l": [(X, -8)],
+    "thigh_r": [(X, 22)], "shin_r": [(X, 26)], "foot_r": [(X, 14)],
+    "upperarm_r": [(X, -22)], "lowerarm_r": [(X, -18)],
+    "upperarm_l": [(X, 18)], "lowerarm_l": [(X, -12)],
+    "hand_r": [(X, -ARM_SWING)], "hand_l": [(X, ARM_SWING)],
+    "spine": [(X, 5)], "chest": [(Z, 6)], "head": [(X, -2)],
+    "root": ([], (0.0, 0.0, -0.015)),
+}
+_WALK_B = {
+    "thigh_l": [(X, -4)], "shin_l": [(X, 24)], "foot_l": [(X, 6)],
+    "thigh_r": [(X, 4)], "shin_r": [(X, 10)], "foot_r": [(X, 0)],
+    "upperarm_r": [(X, -4)], "lowerarm_r": [(X, -14)],
+    "upperarm_l": [(X, 4)], "lowerarm_l": [(X, -14)],
+    "hand_r": [(X, ARM_SWING)], "hand_l": [(X, -ARM_SWING)],
+    "spine": [(X, 4)], "head": [(X, -1)],
+    "root": ([], (0.0, 0.0, 0.020)),
+}
+# T0085 battle_idle key poses: A = low guard (exhale), B = high (inhale).
+# Feet stay planted (thigh+shin+foot X sum to ~0 so the soles stay flat);
+# the left foot leads, the right trails, hips yaw 6 deg with chest countered.
+_BI_A = {
+    "root": ([], (0.0, 0.0, -0.035)),
+    "hip": [(Z, 6)],
+    "spine": [(X, 7)], "chest": [(X, 4), (Z, -6)], "head": [(X, -7)],
+    "thigh_l": [(X, -24)], "shin_l": [(X, 20)], "foot_l": [(X, -4)],
+    "thigh_r": [(X, 14)], "shin_r": [(X, 26)], "foot_r": [(X, -32)],
+    "upperarm_r": [(X, -34), (Y, -8)], "lowerarm_r": [(X, -58)], "hand_r": [(X, 18)],
+    "upperarm_l": [(X, -18), (Y, -6)], "lowerarm_l": [(X, -44)], "hand_l": [(X, 26)],
+}
+_BI_B = {
+    "root": ([], (0.0, 0.0, -0.020)),
+    "hip": [(Z, 6)],
+    "spine": [(X, 9)], "chest": [(X, 6), (Z, -6)], "head": [(X, -9)],
+    "thigh_l": [(X, -24)], "shin_l": [(X, 20)], "foot_l": [(X, -4)],
+    "thigh_r": [(X, 14)], "shin_r": [(X, 26)], "foot_r": [(X, -32)],
+    "upperarm_r": [(X, -30), (Y, -8)], "lowerarm_r": [(X, -54)], "hand_r": [(X, 16)],
+    "upperarm_l": [(X, -16), (Y, -6)], "lowerarm_l": [(X, -40)], "hand_l": [(X, 24)],
+}
+
+
+CLIPS = {
+    "idle": [
+        (0, {"spine": [(X, 1)], "head": [(X, -1)]}),
+        (12, {"spine": [(X, -1)], "chest": [(X, -2)], "head": [(X, 1.5)],
+              "upperarm_l": [(Y, -3)], "upperarm_r": [(Y, 3)],
+              "root": ([], (0.0, 0.0, 0.012))}),
+        (25, {"spine": [(X, 1)], "head": [(X, -0.5)]}),
+        (37, {"spine": [(X, 2)], "chest": [(X, 1.5)], "head": [(X, -1.5)],
+              "upperarm_l": [(Y, -1)], "upperarm_r": [(Y, 1)],
+              "root": ([], (0.0, 0.0, -0.012))}),
+        (50, {"spine": [(X, 1)], "head": [(X, -1)]}),
+    ],
+    "walk": [
+        (0, _WALK_A), (8, _WALK_B),
+        (15, mirror(_WALK_A)), (23, mirror(_WALK_B)),
+        (30, _WALK_A),
+    ],
+    "attack": [
+        (0, {}),
+        (5, {"upperarm_r": [(X, 104), (Y, 24)], "lowerarm_r": [(X, -34)],
+             "chest": [(Z, -14)], "spine": [(X, -7), (Z, -6)], "head": [(X, -4)],
+             "upperarm_l": [(X, -14)], "lowerarm_l": [(X, -20)],
+             "root": ([], (0.0, 0.020, 0.012))}),
+        (11, {"upperarm_r": [(X, -72), (Y, 6)], "lowerarm_r": [(X, -6)],
+              "hand_r": [(X, -22)],
+              "chest": [(Z, 12)], "spine": [(X, 13), (Z, 8)], "head": [(X, 5)],
+              "upperarm_l": [(X, 22)], "lowerarm_l": [(X, -18)],
+              "thigh_r": [(X, -16)], "shin_r": [(X, 14)], "thigh_l": [(X, 14)],
+              "root": ([], (0.0, -0.070, -0.030))}),
+        (15, {"upperarm_r": [(X, -44)], "lowerarm_r": [(X, -16)],
+              "chest": [(Z, 8)], "spine": [(X, 9), (Z, 5)],
+              "upperarm_l": [(X, 14)], "lowerarm_l": [(X, -14)],
+              "thigh_r": [(X, -10)], "shin_r": [(X, 10)], "thigh_l": [(X, 8)],
+              "root": ([], (0.0, -0.060, -0.015))}),
+        (24, {}),
+    ],
+    "cast": [
+        (0, {}),
+        (7, {"upperarm_r": [(X, -58), (Y, 10)], "lowerarm_r": [(X, -52)],
+             "hand_r": [(X, 80)],
+             "upperarm_l": [(X, -8), (Y, -10)], "lowerarm_l": [(X, -8)],
+             "spine": [(X, -5)], "head": [(X, -5)],
+             "root": ([], (0.0, 0.0, 0.010))}),
+        (14, {"upperarm_r": [(X, -88), (Y, 12)], "lowerarm_r": [(X, -64)],
+              "hand_r": [(X, 112)],
+              "upperarm_l": [(X, -12), (Y, -14)], "lowerarm_l": [(X, -12)],
+              "spine": [(X, -9)], "chest": [(X, -4)], "head": [(X, -8)],
+              "root": ([], (0.0, 0.0, 0.026))}),
+        (21, {"upperarm_r": [(X, -66), (Y, 14)], "lowerarm_r": [(X, -40)],
+              "hand_r": [(X, 80)],
+              "upperarm_l": [(X, -9), (Y, -16)], "lowerarm_l": [(X, -8)],
+              "spine": [(X, -3)], "head": [(X, -4)],
+              "root": ([], (0.0, 0.0, 0.012))}),
+        (28, {}),
+    ],
+    "hit": [
+        (0, {}),
+        (3, {"spine": [(X, -15)], "chest": [(X, -6)], "head": [(X, -14)],
+             "upperarm_l": [(X, -16), (Y, -12)], "lowerarm_l": [(X, -12)],
+             "upperarm_r": [(X, -18), (Y, 14)], "lowerarm_r": [(X, -22)],
+             "root": ([], (0.0, 0.060, -0.012))}),
+        (7, {"spine": [(X, -9)], "head": [(X, -8)],
+             "upperarm_l": [(X, -9), (Y, -8)], "lowerarm_l": [(X, -8)],
+             "upperarm_r": [(X, -9), (Y, 8)], "lowerarm_r": [(X, -12)],
+             "root": ([], (0.0, 0.045, -0.006))}),
+        (11, {"spine": [(X, 4)], "head": [(X, 4)],
+              "root": ([], (0.0, 0.012, 0.0))}),
+        (15, {}),
+    ],
+    "chop": [
+        (0, {"spine": [(X, -6)], "upperarm_l": [(X, -30)], "upperarm_r": [(X, -30)], "root": ([], (0.0, 0.0, -0.010))}),
+        (8, {"spine": [(X, 14)], "upperarm_l": [(X, 18)], "upperarm_r": [(X, 18)], "root": ([], (0.0, -0.010, 0.012))}),
+        (12, {"spine": [(X, 2)], "root": ([], (0.0, 0.0, 0.006))}),
+        (20, {"spine": [(X, -6)], "upperarm_l": [(X, -30)], "upperarm_r": [(X, -30)], "root": ([], (0.0, 0.0, -0.010))}),
+    ],
+    "mine": [
+        (0, {"spine": [(X, 0)], "upperarm_l": [(X, -8)], "upperarm_r": [(X, -8)], "root": ([], (0.0, 0.0, 0.0))}),
+        (6, {"spine": [(X, -12)], "upperarm_l": [(X, -60)], "upperarm_r": [(X, -60)], "root": ([], (0.0, -0.015, 0.0))}),
+        (10, {"spine": [(X, 6)], "root": ([], (0.0, 0.008, 0.010))}),
+        (16, {"spine": [(X, 0)], "upperarm_l": [(X, -8)], "upperarm_r": [(X, -8)], "root": ([], (0.0, 0.0, 0.0))}),
+    ],
+    "fish": [
+        (0, {"spine": [(X, 1)], "upperarm_l": [(X, -2)], "upperarm_r": [(X, -2)], "root": ([], (0.0, 0.0, 0.005))}),
+        (14, {"spine": [(X, 0)], "root": ([], (0.0, 0.0, 0.002))}),
+        (28, {"spine": [(X, 1)], "upperarm_l": [(X, -2)], "upperarm_r": [(X, -2)], "root": ([], (0.0, 0.0, 0.005))}),
+    ],
+    "downed": [
+        (0, {"spine": [(X, 1)], "head": [(X, -1)]}),
+        (6, {"spine": [(X, 0)], "upperarm_r": [(X, -22)], "lowerarm_r": [(X, -16)], "hand_r": [(X, 112)], "upperarm_l": [(X, -8)], "lowerarm_l": [(X, -8)], "root": ([], (0.0, -0.070, -0.030))}),
+        (12, {"spine": [(X, -9)], "head": [(X, -8)], "upperarm_l": [(X, -9)], "upperarm_r": [(X, -9)], "hand_r": [(X, 80)], "upperarm_l": [(X, -9)], "lowerarm_l": [(X, -8)], "root": ([], (0.0, -0.060, -0.015))}),
+        (20, {"spine": [(X, 4)], "head": [(X, 5)], "upperarm_r": [(X, -44)], "lowerarm_r": [(X, -16)], "hand_r": [(X, 80)], "upperarm_l": [(X, -14)], "lowerarm_l": [(X, -14)], "thigh_r": [(X, -10)], "shin_r": [(X, 10)], "foot_r": [(X, 0)], "root": ([], (0.0, -0.060, -0.015))}),
+        (28, {"spine": [(X, 1)], "upperarm_l": [(X, -2)], "upperarm_r": [(X, -2)], "hand_r": [(X, 112)], "upperarm_l": [(X, -8)], "lowerarm_l": [(X, -8)], "thigh_r": [(X, -16)], "shin_r": [(X, 14)], "foot_r": [(X, 14)], "root": ([], (0.0, 0.0, -0.026))}),
+        (32, {"spine": [(X, 0)], "root": ([], (0.0, -0.010, 0.0))}),
+    ],
+    "dodge": [
+        (0, {}),
+        (5, {"root": ([], (0.0, 0.0, -0.030)), "spine": [(X, -14)],
+             "upperarm_l": [(X, -20)], "upperarm_r": [(X, 20)],
+             "head": [(X, -2)]}),
+        (10, {}),
+    ],
+    "parry": [
+        (0, {}),
+        (4, {"upperarm_l": [(X, 24)], "upperarm_r": [(X, -24)],
+             "chest": [(Z, -10)], "spine": [(X, 8)],
+             "root": ([], (0.0, 0.0, 0.010))}),
+        (8, {}),
+    ],
+    # T0085 battle_idle - a taut ready stance: bent knees, staggered feet,
+    # weapon arm up, off-hand forward; two-beat combat breathing, 1.00 s loop.
+    "battle_idle": [
+        (0, _BI_A),
+        (14, _BI_B),
+        (25, _BI_A),
+        (39, _BI_B),
+        (50, _BI_A),
+    ],
+}
+CLIP_NAMES = ("idle", "battle_idle", "walk", "attack", "cast", "hit",
+              "chop", "mine", "fish", "downed", "dodge", "parry")
+# Clips that must loop seamlessly (frame 0 == last frame, asserted pre-export;
+# mirrors Units.LOOP_CLIPS + the T0085 battle_idle stance loop).
+LOOP_CHECK = {"idle", "battle_idle", "walk", "chop", "mine", "fish", "dodge", "parry"}
+
+
+# --- actions -----------------------------------------------------------------
+def set_smooth(act):
+    """Linear interpolation so limbs blend smoothly between keyframes."""
+    try:
+        curves = act.layers[0].strips[0].channelbag(act.slots[0]).fcurves
+    except Exception:
+        curves = act.fcurves
+    for fc in curves:
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+
+
+def apply_pose(arm, pose, q_prev):
+    """Pose the rig; `q_prev` keeps consecutive keyframes in the same
+    quaternion hemisphere (shortest-path slerp - Ticket 58)."""
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
+        pb.location = Vector((0.0, 0.0, 0.0))
+    for name, entry in pose.items():
+        rots, loc = split(entry)
+        pb = arm.pose.bones[name]
+        inv = pb.bone.matrix_local.to_3x3().inverted()
+        q = Quaternion((1.0, 0.0, 0.0, 0.0))
+        for axis, deg in rots:
+            q = Quaternion(inv @ Vector(axis), math.radians(deg)) @ q
+        prev_q = q_prev.get(name)
+        if prev_q is not None and prev_q.dot(q) < 0:
+            q = -q
+        q_prev[name] = q.copy()
+        pb.rotation_quaternion = q
+        if loc:
+            pb.location = inv @ Vector(loc)
+
+
+def check_loop_frames(act, clip):
+    """Loop clips must key an identical pose at frame 0 and the last frame
+    (D140 / T0085) - asserted BEFORE the export."""
+    if clip not in LOOP_CHECK:
+        return
+    try:
+        curves = act.layers[0].strips[0].channelbag(act.slots[0]).fcurves
+    except Exception:
+        curves = act.fcurves
+    for fc in curves:
+        pts = fc.keyframe_points
+        if len(pts) < 2:
+            continue
+        first = pts[0].co[1]
+        last = pts[len(pts) - 1].co[1]
+        assert abs(first - last) <= 1e-4, (
+            "loop clip %s: frame 0 != last key on %s" % (clip, fc.data_path))
+
+
+def build_actions(arm):
+    arm.animation_data_create()
+    for clip in CLIP_NAMES:
+        keys = CLIPS[clip]
+        rot_bones, move_bones = [], []
+        for _frame, pose in keys:
+            for name, entry in pose.items():
+                rots, loc = split(entry)
+                if rots and name not in rot_bones:
+                    rot_bones.append(name)
+                if loc and name not in move_bones:
+                    move_bones.append(name)
+        act = bpy.data.actions.new(clip)
+        act.use_fake_user = True
+        arm.animation_data.action = act
+        q_prev = {}
+        for frame, pose in keys:
+            apply_pose(arm, pose, q_prev)
+            for name in rot_bones:
+                arm.pose.bones[name].keyframe_insert("rotation_quaternion", frame=frame)
+            for name in move_bones:
+                arm.pose.bones[name].keyframe_insert("location", frame=frame)
+        set_smooth(act)
+        check_loop_frames(act, clip)
+        print("  clip %-12s %d keys  rot %d  loc %d" %
+              (clip, len(keys), len(rot_bones), len(move_bones)))
+    arm.animation_data.action = None
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
+        pb.location = Vector((0.0, 0.0, 0.0))
+
+
+def report(name, out):
+    import json
+    import struct
+
+    with open(out, "rb") as fh:
+        data = fh.read()
+    clen = struct.unpack_from("<I", data, 12)[0]
+    js = json.loads(data[20:20 + clen].decode("utf-8"))
+    nodes = js["nodes"]
+    index = dict((n.get("name"), i) for i, n in enumerate(nodes))
+    anims = js.get("animations", [])
+    skins = js.get("skins", [])
+    tris = 0
+    per_mesh = {}
+    for mesh in js["meshes"]:
+        t = 0
+        for prim in mesh["primitives"]:
+            t += js["accessors"][prim["indices"]]["count"] // 3
+        per_mesh[mesh["name"]] = t
+        tris += t
+    print("GLB %s  %.1f KB  %d tris" % (os.path.basename(out), len(data) / 1024.0, tris))
+    print("  meshes %s" % [(m["name"], per_mesh[m["name"]]) for m in js["meshes"]])
+    print("  mats   %s" % [m["name"] for m in js.get("materials", [])])
+    print("  skin   joints %d" % len(skins[0]["joints"]))
+    for a in anims:
+        acc = js["accessors"][a["samplers"][0]["input"]]
+        interp = sorted(set(s.get("interpolation") for s in a["samplers"]))
+        print("  clip   %-12s ch %2d  keys %d  %.2f..%.2f s  %s" %
+              (a["name"], len(a["channels"]), acc["count"],
+               acc["min"][0], acc["max"][0], ",".join(interp)))
+    eq = [n["name"] for n in nodes if (n.get("extras") or {}).get("eq_slot")]
+    print("  eq     %s" % sorted(eq))
+    # --- the T0115 contract ---
+    assert len(skins) == 1 and len(skins[0]["joints"]) == 17, "one 17-bone skin"
+    assert sorted(a["name"] for a in anims) == sorted(CLIP_NAMES), "named clips mismatch"
+    assert per_mesh.get(name, 0) <= 1000, "body + default outfit over 1,000 tris: %d" % per_mesh.get(name, 0)
+    # T0101: the body's 1-segment bevel adds ~700 tris (284 -> 988 male /
+    # 272 -> 944 female, still inside the bible body budget of 1.5 k), so the
+    # whole-model ceiling moved 1,800 -> 2,400 on the same pass.
+    assert tris <= 2400, "whole model over 2,400 tris: %d" % tris
+    for nm in (("CharRig", name, "weapon_sword", "shield_round", "wp_greatsword",
+                "wp_staff", "wp_dagger", "wp_spear", "wp_bow",
+                "hand_r", "hand_l", "head", "spine", "hip")
+               + IDENTITIES + EQ_NODES):
+        assert nm in index, "missing node " + nm
+    assert sorted(eq) == sorted(EQ_NODES), "eq_* nodes missing their eq_slot extras"
+    print("  OK")
+
+
+def finish(name):
+    """Build one gendered rig from scratch and export assets/models/<name>.glb.
+    ALWAYS resets to an empty factory scene first (T0115 - the factory-Cube
+    export bug that blighted the npc_* models cannot recur)."""
+    p = PROFILES[name]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"
+    scn = bpy.context.scene
+    scn.render.fps = FPS
+    scn.render.fps_base = 1.0
+    arm = build_armature(p)
+    mats = build_materials()
+    # the skinned body (name doubles as the glTF body node name)
+    body = build_body(name, p).to_object(mats, arm=arm)
+    bevel.soften(body, width=BEVEL_WIDTH, angle=BEVEL_ANGLE)   # T0101
+    # identity pieces: bone-parented to head, rescaled via identity_matrix
+    idm = identity_matrix(p)
+    for piece in IDENTITIES:
+        build_identity(piece).to_object(mats, arm=arm, bone="head", world=idm)
+    # weapons + shield on the D128 hand sockets
+    sword_rest, shield_rest = weapon_rests(p)
+    build_sword().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
+    build_greatsword().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
+    build_staff().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
+    build_dagger().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
+    build_spear().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
+    build_bow().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
+    build_shield().to_object(mats, arm=arm, bone="hand_l", world=shield_rest)
+    # the eq_* slot nodes - skinned shells + the bone-parented helm
+    eq_helm = build_eq_helm().to_object(mats, arm=arm, bone="head", world=idm)
+    eq_chest = build_eq_chest(p).to_object(mats, arm=arm)
+    eq_legs = build_eq_legs(p).to_object(mats, arm=arm)
+    eq_boots = build_eq_boots(p).to_object(mats, arm=arm)
+    eq_hands = build_eq_hands(p).to_object(mats, arm=arm)
+    eq_cloak = build_eq_cloak(p).to_object(mats, arm=arm)
+    for obj, slot in ((eq_helm, "head"), (eq_chest, "chest"), (eq_legs, "legs"),
+                      (eq_boots, "boots"), (eq_hands, "hands"), (eq_cloak, "cloak")):
+        obj["eq_slot"] = slot
+    # the 12 clips
+    build_actions(arm)
+    if not os.path.isdir(DIR):
+        os.makedirs(DIR)
+    out = os.path.join(DIR, name + ".glb")
+    bpy.ops.export_scene.gltf(
+        filepath=out, export_format="GLB", export_animation_mode="ACTIONS",
+        export_force_sampling=False, export_optimize_animation_size=False,
+        export_nla_strips=False, export_anim_slide_to_zero=True,
+        export_morph=False, export_texcoords=False, export_extras=True)
+    report(name, out)
+    if os.environ.get("CHAR_KIT_PREVIEW") == "1":
+        preview(name)
+    return out
+
+
+PREVIEW_TINTS = {
+    "skin": (0.85, 0.66, 0.50), "hair": (0.25, 0.20, 0.18), "cloak": (0.24, 0.30, 0.42),
+    "armor": (0.62, 0.64, 0.70), "accent": (0.85, 0.70, 0.30), "blade": (0.80, 0.82, 0.86),
+    "grip": (0.30, 0.22, 0.18), "guard": (0.70, 0.68, 0.60), "shield": (0.45, 0.50, 0.60),
+}
+
+
+def preview(name):
+    """Scratch stills for the Dev 2 log only (never wired, never shipped):
+    default civilian look + fully equipped battle stance + walk quarter."""
+    scn = bpy.context.scene
+    scn.render.engine = "CYCLES"
+    scn.cycles.device = "CPU"
+    scn.cycles.samples = 16
+    scn.cycles.use_denoising = False
+    scn.render.resolution_x = 300
+    scn.render.resolution_y = 400
+    scn.render.film_transparent = False
+    scn.view_settings.view_transform = "Standard"
+    world = bpy.data.worlds.new("PreviewWorld")
+    scn.world = world
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.74, 0.76, 0.80, 1.0)
+    for nm, col in PREVIEW_TINTS.items():
+        m = bpy.data.materials[nm]
+        m.use_nodes = True
+        bsdf = m.node_tree.nodes.get("Principled BSDF")
+        bsdf.inputs["Base Color"].default_value = (col[0], col[1], col[2], 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.85
+    sun = bpy.data.lights.new("Sun", "SUN")
+    sun.energy = 3.2
+    sun.angle = math.radians(6.0)
+    sun_obj = bpy.data.objects.new("Sun", sun)
+    bpy.context.collection.objects.link(sun_obj)
+    sun_obj.rotation_euler = Vector((0.55, -0.78, -0.45)).to_track_quat("-Z", "Y").to_euler()
+    cam = bpy.data.cameras.new("Cam")
+    cam.type = "ORTHO"
+    cam.ortho_scale = 2.35
+    cam_obj = bpy.data.objects.new("Cam", cam)
+    bpy.context.collection.objects.link(cam_obj)
+    scn.camera = cam_obj
+    arm = bpy.data.objects["CharRig"]
+
+    def only_id(keep):
+        for n in IDENTITIES:
+            bpy.data.objects[n].hide_render = (n != keep)
+
+    def gear(on):
+        for n in ("weapon_sword", "wp_staff", "wp_greatsword", "wp_dagger",
+                  "wp_spear", "wp_bow", "shield_round"):
+            bpy.data.objects[n].hide_render = not on
+
+    def eq_on(on):
+        for n in EQ_NODES:
+            bpy.data.objects[n].hide_render = not on
+
+    def shoot(tag, yaw, clip, frame):
+        look = Vector((math.sin(yaw), -math.cos(yaw), 0.22)).normalized()
+        cam_obj.location = Vector((0.0, 0.0, 0.95)) + look * 4.0
+        cam_obj.rotation_euler = (Vector((0.0, 0.0, 0.90)) - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
+        act = bpy.data.actions[clip]
+        arm.animation_data.action = act
+        try:
+            arm.animation_data.action_slot = act.slots[0]
+        except Exception:
+            pass
+        scn.frame_set(frame)
+        scn.render.filepath = os.path.join(HERE, "_preview_%s_%s.png" % (name, tag))
+        bpy.ops.render.render(write_still=True)
+
+    only_id("id_hair_short" if name == "char_male" else "id_hair_long")
+    gear(False)
+    eq_on(False)
+    shoot("idle_front", 0.0, "idle", 0)
+    shoot("idle_q34", 0.62, "idle", 0)
+    only_id("id_helm")
+    gear(True)
+    eq_on(True)
+    shoot("battle_front", 0.0, "battle_idle", 0)
+    shoot("battle_q34", 0.62, "battle_idle", 0)
+    only_id("id_hair_short" if name == "char_male" else "id_hair_long")
+    gear(False)
+    eq_on(False)
+    shoot("walk_q34", 0.62, "walk", 8)
+    arm.animation_data.action = None
+
+
+def main():
+    for nm in ("char_male", "char_female"):
+        finish(nm)
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+
+
+
+
+
+
+
+
+
+

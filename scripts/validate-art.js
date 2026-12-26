@@ -612,15 +612,15 @@ if (RDM) {
       ok(hInfo.materials.indexOf("blade") >= 0 && hInfo.materials.indexOf("cloak") >= 0,
         "hero_rig: materials must survive as the palette names — " + hInfo.materials.join(","));
       var clipNames = hInfo.clips.map(function (c) { return c.name; }).join(",");
-      ok(clipNames === "attack,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
-        "hero_rig: clips are the 11 rig clips attack · cast · chop · dodge · downed · fish · hit · idle · mine · parry · walk, got " + clipNames);
-      ok(hInfo.clips.length === 11,
-        "hero_rig: expected 11 clips, got " + hInfo.clips.length);
+      ok(clipNames === "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
+        "hero_rig: clips are the 12 rig clips attack · battle_idle · cast · chop · dodge · downed · fish · hit · idle · mine · parry · walk, got " + clipNames);
+      ok(hInfo.clips.length === 12,
+        "hero_rig: expected 12 clips, got " + hInfo.clips.length);
       var durOf = {};
       hInfo.clips.forEach(function (c) { durOf[c.name] = c.duration; });
       ok(Math.abs(durOf.idle - 1.0) < 0.011 && Math.abs(durOf.walk - 0.6) < 0.011 && Math.abs(durOf.attack - 0.48) < 0.011 &&
-        Math.abs(durOf.cast - 0.56) < 0.011 && Math.abs(durOf.hit - 0.3) < 0.011,
-        "hero_rig: clip durations are off (idle 1.00 · walk 0.60 · attack 0.48 · cast 0.56 · hit 0.30 s), got " + JSON.stringify(durOf));
+        Math.abs(durOf.cast - 0.56) < 0.011 && Math.abs(durOf.hit - 0.3) < 0.011 && Math.abs(durOf.battle_idle - 1.0) < 0.011,
+        "hero_rig: clip durations are off (idle 1.00 · walk 0.60 · attack 0.48 · cast 0.56 · hit 0.30 · battle_idle 1.00 s), got " + JSON.stringify(durOf));
       // D125: the embedded .js is CURRENT — the converter reproduces it byte-for-byte
       var conv3d = require(path.join(ROOT, "scripts", "convert-3d-model.js"));
       var chk3d = conv3d.convert("assets/models/hero_rig.glb", { check: true });

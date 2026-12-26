@@ -18,7 +18,7 @@ What it builds (bible 14):
     (every vertex weight 1.0 on exactly one bone -> the toy look, D126)
   * 6 identity pieces, bone-parented to `head`, picked per hero by the renderer
   * `weapon_sword` (hand_r) and `shield_round` (hand_l), bone-parented on the hand
-  * 11 actions: idle - walk - attack - cast - hit - chop - mine - fish - downed -
+  * 12 actions: idle - battle_idle - walk - attack - cast - hit - chop - mine - fish - downed -
  *   dodge - parry (Ticket 03 E70 counterplay).
     Key poses only, CONSTANT interpolation -> glTF STEP samplers (holds, no
     in-between smoothing)
@@ -30,6 +30,7 @@ Blender axes: X = the hero's LEFT, -Y = the hero's FRONT, +Z = up.
 
 import math
 import os
+import sys
 
 import bpy
 import bmesh
@@ -39,6 +40,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DIR = os.path.join(ROOT, "assets", "models")
 OUT_GLB = os.path.join(DIR, "hero_rig.glb")
+
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import bevel  # T0101 - 1-segment bevel + smooth normals
+
+# T0101: 45 deg chamfers the 90-degree box corners of the body and leaves the
+# 41.8-degree icosphere head facets alone.  1 tile = 1 unit -> 8 mm chamfer.
+BEVEL_WIDTH = 0.008
+BEVEL_ANGLE = 45.0
 
 FPS = 50  # 1 frame = 0.02 s -> 0.30 / 0.48 / 0.56 s clips land on whole frames
 X = (1.0, 0.0, 0.0)
@@ -445,6 +455,29 @@ def split(v):
 # loop, attack 0.48 s, cast 0.56 s, hit 0.30 s.
 # Arm swing per Ticket 58: symmetric ±ARM_SWING around single axis X.
 ARM_SWING = 30.0
+
+# T0085 battle_idle stance loop ported from char_kit.py (_BI_A / _BI_B).
+# Bent knees, staggered feet, weapon arm up ready, off-hand forward;
+# two-beat combat breathing, frame 0 == last frame -> seamless loop.
+_BI_A = {
+    "root": ([], (0.0, 0.0, -0.035)),
+    "hip": [(Z, 6)],
+    "spine": [(X, 7)], "chest": [(X, 4), (Z, -6)], "head": [(X, -7)],
+    "thigh_l": [(X, -24)], "shin_l": [(X, 20)], "foot_l": [(X, -4)],
+    "thigh_r": [(X, 14)], "shin_r": [(X, 26)], "foot_r": [(X, -32)],
+    "upperarm_r": [(X, -34), (Y, -8)], "lowerarm_r": [(X, -58)], "hand_r": [(X, 18)],
+    "upperarm_l": [(X, -18), (Y, -6)], "lowerarm_l": [(X, -44)], "hand_l": [(X, 26)],
+}
+_BI_B = {
+    "root": ([], (0.0, 0.0, -0.020)),
+    "hip": [(Z, 6)],
+    "spine": [(X, 9)], "chest": [(X, 6), (Z, -6)], "head": [(X, -9)],
+    "thigh_l": [(X, -24)], "shin_l": [(X, 20)], "foot_l": [(X, -4)],
+    "thigh_r": [(X, 14)], "shin_r": [(X, 26)], "foot_r": [(X, -32)],
+    "upperarm_r": [(X, -30), (Y, -8)], "lowerarm_r": [(X, -54)], "hand_r": [(X, 16)],
+    "upperarm_l": [(X, -16), (Y, -6)], "lowerarm_l": [(X, -40)], "hand_l": [(X, 24)],
+}
+
 _WALK_A = {
     "thigh_l": [(X, -28)], "shin_l": [(X, 16)], "foot_l": [(X, -8)],
     "thigh_r": [(X, 22)], "shin_r": [(X, 26)], "foot_r": [(X, 14)],
@@ -573,8 +606,17 @@ CLIPS = {
              "root": ([], (0.0, 0.0, 0.010))}),
         (8, {}),
     ],
+    # T0085 battle_idle - a taut ready stance: bent knees, staggered feet,
+    # weapon arm up, off-hand forward; two-beat combat breathing, 1.00 s loop.
+    "battle_idle": [
+        (0, _BI_A),
+        (14, _BI_B),
+        (25, _BI_A),
+        (39, _BI_B),
+        (50, _BI_A),
+    ],
 }
-CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry")
+CLIP_NAMES = ("idle", "battle_idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry")
 
 
 # --- actions -----------------------------------------------------------------
@@ -771,7 +813,8 @@ def main():
     scn.render.fps_base = 1.0
     arm = build_armature()
     mats = build_materials()
-    build_body().to_object(mats, arm=arm)
+    body = build_body().to_object(mats, arm=arm)
+    bevel.soften(body, width=BEVEL_WIDTH, angle=BEVEL_ANGLE)   # T0101
     for name in IDENTITIES:
         build_identity(name).to_object(mats, arm=arm, bone="head",
                                        world=Matrix.Identity(4))
