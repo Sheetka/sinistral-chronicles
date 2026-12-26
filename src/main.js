@@ -1329,8 +1329,17 @@
 
   GameApp.prototype._startLoop = function () {
     var self = this;
+    var _maxLoopFps = 60;
+    var _minLoopMs = 1000 / _maxLoopFps;
     function frame(ts) {
-      if (!self._lastFrame) self._lastFrame = ts;
+      // T0104: cap the rAF loop to 60 FPS so frame-time/GPU load stays bounded
+      if (self._lastFrame && ts - self._lastFrame < _minLoopMs && ts > self._lastFrame) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      if (!self._lastFrame) {
+        self._lastFrame = ts;
+      }
       var dt = Math.min(0.05, (ts - self._lastFrame) / 1000);
       self._lastFrame = ts;
 

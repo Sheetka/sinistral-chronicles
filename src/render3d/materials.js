@@ -514,8 +514,7 @@
     var r = new T.WebGLRenderer({
       canvas: canvas,
       antialias: false,
-      alpha: false,
-      preserveDrawingBuffer: !!o.preserveDrawingBuffer
+      alpha: false
     });
     r.setPixelRatio(1);
     // updateStyle = false: canvas.width / height become the drawing buffer
@@ -719,9 +718,9 @@
           renderer.render(quadScene, quadCamera);
           return;
         }
-        renderer.setRenderTarget(rt2);
-        renderer.clear();
-        renderer.render(quadScene, quadCamera);
+        // T0104 (trimmed post chain): the ink quad into rt2 was dead work —
+        // tiltMat samples rt.texture (the raw scene render), never rt2, so its
+        // output was discarded every frame. Skip it; the tilt quad alone blits.
         renderer.setRenderTarget(null);
         renderer.render(tiltScene, quadCamera);
       },

@@ -3,7 +3,7 @@ window.F5_STATUS_DEV1 = {
   mode: 'solo',
   next: [ 'T0110' ],
   titles: {},
-  working: { ticket: 'T0110', title: 'Dev Tools tabs reorganize + F5 world-look full retirement', note: 'T0105 shipped (2ef1120); T0110 next; parked pending new chat', since: '2026-12-26' },
+  working: { ticket: 'T0104', title: 'Overworld frame-time optimisation + frame-time cap', note: 'T0110 Dev Tools tabs reorganize shipped (Bag/Shop/Warp/NPC/Stats/Performance panels with data-dev-panel visibility + dev-section[data-dev-panel] CSS); setting next ready item to T0104.', since: '2026-12-26' },
   shipped: [
     { ticket: 'T0105', title: 'Bag: fix duplicate rows on drag reorder + right-click context menu', note: 'SHIPPED (2ef1120 on main, 2026-12-26): _renderBagModal innerHTML duplication fix; Party bagOrder durable key + getBagOrder/swapBagEntries/dropBagItem (legacy fallback, SAVE_SCHEMA 4); drag-to-reorder (6px) + right-click/long-press slot menu (Use/Examine/Drop, two-tap drop confirm); CSS rules; smoke asserts pass except pre-existing G27' },
 

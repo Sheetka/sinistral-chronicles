@@ -373,7 +373,7 @@
     // stage (1920 x 920); _blit3D maps that onto the 960 x 460 logical rect.
     var gw = w * GL_SCALE, gh = h * GL_SCALE;
     this.glCanvas = document.createElement("canvas");
-    this.renderer = Mat.createRenderer(this.glCanvas, { width: gw, height: gh, preserveDrawingBuffer: true });
+    this.renderer = Mat.createRenderer(this.glCanvas, { width: gw, height: gh });
     this.scene = new T.Scene();
     // D213: the frame is cleared to the horizon tone (moss -> slate haze), never
     // to a plain backdrop slate — nothing may read as black above the hedge line

@@ -63,7 +63,7 @@
 
   var GL_SCALE = 2;                          // D142 / D145: the 2x style-sheet default (1920 x 920)
   var GL_SCALE_MAX = 3;                      // D210: the ceiling = CanvasScale.MAX_SCALE
-  var SHADOW_MAP = 2048;                     // the layer-A style sheet's shadow map
+  var SHADOW_MAP = 1024;                     // the layer-A style sheet's shadow map (shrunk for frame time, T0104)
   var TARGET_LIFT = 0.4;                     // the locked worldDiorama target height
 
   // the rigs stand 1.55 u (D136) at world scale x1.3; the PNG actors are sized
@@ -431,7 +431,9 @@
     var glCanvas = document.createElement("canvas");
     glCanvas.width = width;
     glCanvas.height = height;
-    var renderer = Mat.createRenderer(glCanvas, { width: width, height: height, preserveDrawingBuffer: true });
+    var renderer = Mat.createRenderer(glCanvas, { width: width, height: height });
+    // T0104: freeze the shadow map — no per-frame auto-updates; refreshed only when actors move
+    renderer.shadowMap.autoUpdate = false;
     // the corner status stamp sums ONE frame across the scene + ink (+ tilt) passes
     renderer.info.autoReset = false;
     var oo = W3.outlineOptions({ width: width, height: height, far: W3.farFor(W3.lens()) });
@@ -442,6 +444,7 @@
     this._player = { renderer: renderer, outline: outline };
     this._glScaleNow = scale;
     this.ready = true;
+    this._lastShadowMoved = false;
   };
 
   // D210: the backing-store scale changed (window resized onto a bigger buffer) —
@@ -1467,6 +1470,11 @@
     this._lastT = this.time;
     built.update(dt);
     this._updateActors(dt);
+    // T0104: shadow map frozen — refresh only when actors moved since last frame
+    if (!pl.renderer.shadowMap.needsUpdate && this._lastShadowMoved) {
+      this._lastShadowMoved = true;
+      pl.renderer.shadowMap.needsUpdate = true;
+    }
     pl.renderer.info.reset();   // the dev stamp sums this whole frame (scene + ink + tilt)
     pl.outline.render(pl.renderer, built.scene, built.camera);
     this._blit3D(ctx);

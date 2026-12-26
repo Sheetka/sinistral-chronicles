@@ -3,7 +3,7 @@ Generated: 2026-12-26
 Current build: v0.8.83-alpha.001 - Turn Strip Right
 
 Locked Nightrun Order (top 30):
-  1. T0105
+  1. T0105 - T0105: ship bag fixes; mark T0110 as next ready item in Dev 1 status
   2. T0110
   3. T0104
   4. T0106
@@ -80,10 +80,10 @@ Recently shipped builds (last 10):
   0.8.70-alpha.001 (2026-12-26): T0103 Spires Return (v0.8.70-alpha.001): cubes out, faceted spires in 
 
 Tooling-only shipped:
+  T0105: T0105: ship bag fixes; mark T0110 as next ready item in Dev 1 status (2026-12-26)
+  T0105: T0105: fix bag render duplication; add bagOrder durable key + swapBagEntries/dropBagItem engine APIs; add drag-to-reorder + right-click/long-press slot menu; smoke asserts (2026-12-26)
   T0107: T0107 Shore Clip: clip green peak bases + heightfield base at island edge; added peakWaterCells/peakLandAt/clipPeakGeometry; block bounds on each massif; smoke + validate-art pass (only G27 failure unchanged) (2026-12-26)
   T0107-v0: T0107-v0.8.78-ColossalCrowns: land under mountains, drop E72 silhouette ridge band (2026-12-26)
   T0107-v0: T0107-v0.8.77-ColossalCrowns pass-3 block merge (2026-12-26)
-  T0107-v0: T0107-v0.8.76-JaggedCrowns (2026-12-26)
-  T0103: T0103: mountainshore elevation trim - seastep heightOf + tiered peak props (2026-12-25)
 
 Counts: 21 open / 25 total (4 blocked)
