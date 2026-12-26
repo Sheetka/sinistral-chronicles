@@ -6,6 +6,12 @@
 - `docs/QUEUE.md` row 0-K → ✅; `tools/progress/dev2-status.js` T0085 → shipped, working → T0092, `mergeRecommended: true` (unblocks Dev 1 T0086 battle-stance wiring on merge).
 - **Next ▶ (Dev 2):** T0092 `prop_banner` + 4 hanging signs (prop_sign_scales/inn/foundry/apothecary, bld_kit pattern), then T0101 bevel + smooth normals.
 
+## 2026-12-26 — Act (Dev 2, `dev2-media`, Parallel): T0092 prop_banner + 4 hanging signs shipped
+- **T0092** ✅ — `prop_banner` + `prop_sign_scales` / `prop_sign_inn` / `prop_sign_foundry` / `prop_sign_apothecary` via new `scripts/blender/prop_*.py` (bld_kit `K.Builder`/`K.cube`/`K.at`/`K.finish` pattern, factory-reset finish): 84 / 48 / 60 / 36 / 48 tris (0 joints, 0 clips); purple/gold covenant banner for chapel + gatehouse walls; scalehouse golden balance scales, Lamp Inn lantern tavern sign, Foundry anvil/hammer sign, Apothecary mortar/herb sign.
+- **Export:** Blender 5.3.1 headless → `assets/models/prop_banner.glb` (4,396 B, 48 tris), `prop_sign_scales.glb` (6,392 B, 84), `prop_sign_inn.glb` (3,660 B, 48), `prop_sign_foundry.glb` (5,096 B, 60), `prop_sign_apothecary.glb` (3,784 B, 36) → `node scripts/convert-3d-model.js` regenerated the matching `assets/models/prop_*.js`; `node scripts/convert-3d-model.js --check` PASS across all models.
+- `docs/QUEUE.md` row 0-L → ✅; `tools/progress/dev2-status.js` T0092 → shipped, working → T0101, `mergeRecommended: true`.
+- **Next ▶ (Dev 2):** T0101 bevel + smooth normals for characters & trees.
+
 
 ## 2026-12-26 — Act (SOLO, Dev 2 paused): dev2-media merge + T0109 One-Tile Roads (v0.8.86-alpha.001)
 - **Merge `89c98b5`** (`origin/dev2-media` → `main`): commit `0ba9608` on dev2 had swept ~190 stale main-owned files into the branch, so a plain merge conflicted on 12 files. Resolved: `--ours` (main) for `README.md`, `index.html`, `scripts/smoke-test.js`, `src/data/worldMaps.js`, `src/render3d/world3dRenderer.js`, `src/version.js`, `docs/QUEUE.md`, `SESSION_STATE.md`, `tools/progress/dev1-status.js` + progress html/txt; `--theirs` for `tools/progress/dev2-status.js`. Net import: `town_elcid.glb/.js` v2 (32,884 B, 544 tris, `convert-3d-model.js --check` up to date) + `scripts/blender/town_elcid.py` + dev2-status.
