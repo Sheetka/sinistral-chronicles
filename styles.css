@@ -4252,6 +4252,39 @@ button.gather-pill:hover {
   text-align: center;
 }
 
+/* Dev Tools tab bar — reuses the E54 disc-tab primitives, keyed by data-dev-tab */
+.dev-tabs {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+}
+.dev-tab {
+  flex: 1 1 0;
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-align: center;
+  background: var(--surface-2, #1b1815);
+  border: 1px solid var(--border, #4a3f2d);
+  border-bottom: none;
+  color: var(--muted);
+  padding: 6px 8px;
+  cursor: pointer;
+  font-size: 11px;
+  border-radius: 4px 4px 0 0;
+}
+.dev-tab.is-active {
+  color: var(--text);
+  background: var(--surface-1, #0f1014);
+  border-color: var(--border-hi, #d6b25e);
+  border-bottom: 1px solid var(--surface-1, #0f1014);
+  margin-bottom: -1px;
+}
+
+.dev-tab:not(.is-active) + .dev-section:not(.tab-active) { display: none; }
+/* T0110 — dev tab panels: only the selected panel stays visible */
+.dev-section[data-dev-panel] { display: none; }
+.dev-section[data-dev-panel].is-active { display: block; }
+
 .disc-status {
   display: flex;
   flex-wrap: wrap;

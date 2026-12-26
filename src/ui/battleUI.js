@@ -2200,7 +2200,7 @@
 
   BattleUI.prototype._renderDevModal = function () {
     var self = this;
-    var _devTab = self._devTab || "game";
+    var _devTab = self._devTab || "stats";
     var gameMode = this.app.getGameMode ? this.app.getGameMode() : "campaign";
     var riftOpen = this.app.getRiftOpen ? this.app.getRiftOpen() : false; // E3 layer B (D16)
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
@@ -2260,7 +2260,7 @@
         '" data-dev-cam="' + key + '">' + escapeHtml(camLabels[key] || key) + "</button>";
     }).join("");
     var worldHtml =
-      '<div class="dev-section" id="dev-world-section">' +
+      '<div class="dev-section" id="dev-world-section" data-dev-panel="performance">' +
         '<div class="section-label">World Look (F5 checks) — dev-only, session-only</div>' +
         (devLive
           ? '<div class="dev-btn-grid">' + camBtns + "</div>" +
@@ -2286,15 +2286,23 @@
 
     this.els.devModalBody.innerHTML =
       '<p class="overlay-sub">Build: <code>' + escapeHtml(ver) + "</code></p>" +
+      '<div class="dev-tabs">' +
+        '<button class="dev-tab" data-dev-tab="bag">Bag</button>' +
+        '<button class="dev-tab" data-dev-tab="shop">Shop</button>' +
+        '<button class="dev-tab" data-dev-tab="warp">Warp</button>' +
+        '<button class="dev-tab" data-dev-tab="npc">NPC</button>' +
+        '<button class="dev-tab" data-dev-tab="stats">Stats</button>' +
+        '<button class="dev-tab" data-dev-tab="performance">Performance</button>' +
+      '</div>' +
       worldHtml +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="stats">' +
         '<div class="section-label">Game Mode (dev) — both parties stay saved</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="primary-btn" id="dev-toggle-mode">Current: ' + (gameMode === "endgame" ? "Endgame (Switch to Campaign)" : "Campaign (Switch to Endgame)") + "</button>" +
           '<button class="secondary-btn" id="dev-toggle-rift">Rift: ' + (riftOpen ? "Open (Seal the Rift)" : "Sealed (Open the Rift)") + "</button>" +
         "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="stats">' +
         '<div class="section-label">Encounters (dev) — session only</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-wild">Overworld wild encounters: ' + (noWild ? "OFF — no ambush battles" : "ON — normal wild rolls") + "</button>" +
@@ -2302,14 +2310,14 @@
         "</div>" +
         '<div class="roster-sub">Off: the wild grass / woods / highland / plains tiles never roll a fight, and the roaming monsters in Whispering Woods, Sinistral Peak and the Phenomenon floors never start one — you simply walk past them (they stay visible and keep roaming). Manual test battles above still launch.</div>' +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="stats">' +
         '<div class="section-label">Ideological Weight (dev) — session only</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-faction-bars">Faction bars: ' + (showBars ? "ON — showing the four meters" : "OFF — hidden") + "</button>" +
         "</div>" +
         '<div class="roster-sub">On: the four Ideological Weight bars (Lantern Wardens · Ashbound Foundry · Covenant Choir · Verdant Canopy) show at the bottom of the screen — numeric 0–100 meters, tier marks at 10 / 25 / 50 (D204 canon). Off by default; never saved.</div>' +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="warp">' +
         '<div class="section-label">Teleport to Area</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" data-dev-jump="overworld">The Vestibule Overworld</button>' +
@@ -2318,17 +2326,17 @@
           '<button class="secondary-btn" data-dev-jump="instance_tower">Sinistral Peak (1F)</button>' +
         "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="stats">' +
         '<div class="section-label">Launch Manual Test Battle</div>' +
         '<div class="dev-btn-grid">' + encBtns + "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="npc">' +
         '<div class="section-label">Companion Tuning (session only)</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-easy-catch">Easy Catch: ' + (easyCatch ? "ON — every Catch succeeds" : "OFF — normal tension-first odds") + "</button>" +
         "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="performance">' +
         '<div class="section-label">Audio / SFX — saved in sinistral.settings.v1</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-sfx">Sound: ' + (sfxOn ? "ON" : "MUTED") + "</button>" +
@@ -2338,14 +2346,14 @@
           '<input type="range" id="dev-sfx-volume" min="0" max="100" step="5" value="' + sfxVolPct + '" />' +
         "</div>" +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="performance">' +
         '<div class="section-label">Graphics — saved in sinistral.settings.v1</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-game-size">Game size: ' + (vmSmall ? "Small (frame 85%)" : "Normal") + "</button>" +
         "</div>" +
         '<div class="roster-sub">Small shrinks the whole frame to 85% (handy on small laptops). Fullscreen: F11 for now — a real toggle is on the roadmap.</div>' +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="performance">' +
         '<div class="section-label">Save Data <span id="dev-save-meta" class="dev-save-meta">— checking…</span></div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-save-now">Save Now</button>' +
@@ -2356,7 +2364,7 @@
         '<textarea id="dev-save-code" rows="3" placeholder="Save Code (SC1:...) — copy out or paste in here" ' +
           'style="width:100%;min-height:62px;margin-top:8px;font-family:monospace;font-size:11px;"></textarea>' +
       "</div>" +
-      '<div class="dev-section">' +
+      '<div class="dev-section" data-dev-panel="bag">' +
         '<div class="section-label">Utilities</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-heal">Full Heal Party</button>' +
@@ -2364,7 +2372,27 @@
           '<button class="secondary-btn" id="dev-respawn">Respawn Instance Monsters</button>' +
           (this.app.mode === "battle" ? '<button class="secondary-btn" id="dev-restart-fight">Restart Current Battle</button>' : "") +
         "</div>" +
+      "</div>" +
+      '<div class="dev-section" data-dev-panel="shop">' +
+        '<div class="section-label">Shop (dev)</div>' +
+        '<div class="roster-sub">No shop-specific dev tools yet — use the Shop modal in town for testing.</div>' +
       "</div>";
+
+    // --- Dev Tools tab switching (T0110): click a tab → session-only _devTab ---
+    this.els.devModalBody.querySelectorAll(".dev-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        self._devTab = btn.getAttribute("data-dev-tab");
+        self._renderDevModal();
+      });
+    });
+    this.els.devModalBody.querySelectorAll(".dev-tab").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-dev-tab") === _devTab);
+    });
+
+    // T0110: only the active dev-panel section stays visible.
+    this.els.devModalBody.querySelectorAll("[data-dev-panel]").forEach(function (sec) {
+      sec.classList.toggle("is-active", sec.getAttribute("data-dev-panel") === _devTab);
+    });
 
     // E10a — dev-only game mode switch: campaign party goes into the save drawer,
     // a fresh endgame party (one random avatar) starts; switching back restores it.
