@@ -1,10 +1,20 @@
 window.F5_STATUS_DEV2 = {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "mode": "parallel",
   "working": null,
   "next": [],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "SOUND-BGM-OVERWORLD-5",
+      "title": "5 overworld BGM candidates (Soundbox, same mood 5 seeds)",
+      "note": "5 overworld march candidates ow_overworld_c1..c5 (seeds 4501-4505) via Soundbox audiocpp-stable-audio-3-small-music (ACE-Step timed out -> stable-audio-3-small-music default); media-autopilot/out/bgm_variants/overworld/ow_overworld_c1..c5.ogg; ~40 s seamless loops, stereo 44.1 kHz Vorbis; c1 40.9 s / c2 40.0 s / c3 40.0 s / c4 39.2 s / c5 40.2 s"
+    },
+    {
+      "ticket": "SOUND-BGM-BATTLE-5",
+      "title": "5 distinct battle tracks (bt_skirmish / bt_industrial / bt_elite / bt_sinistral / bt_final)",
+      "note": "5 distinct battle tracks bt_skirmish/bt_industrial/bt_elite/bt_sinistral/bt_final (skirmish 150 BPM D minor, industrial 122 BPM D phrygian, elite 155 BPM E phrygian, sinistral 163 BPM G minor, final 170 BPM C minor) via Soundbox model audiocpp-stable-audio-3-small-music, seeds 4511-4515; media-autopilot/out/bgm_variants/battle/bt_*.ogg; ~39.3-40.3 s seamless loops, stereo 44.1 kHz Vorbis, ~640-700 KB each"
+    },
     {
       "ticket": "T0101",
       "title": "Bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder)",
