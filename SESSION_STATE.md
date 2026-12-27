@@ -1,5 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-27 — Act (Dev 2, `dev2-media`, Parallel): Soundbox overworld BGM batch wrap-up
+
+- **SOUND-BGM-OVERWORLD-5** ✅ — 5 overworld march candidates (ow_overworld_c1..c5, seeds 4501-4505, out/bgm_variants/overworld/): first attempt on `audiocpp-ace-step` failed (Soundbox job error "fetch failed" at ~33 % progress, ~5 min); after the user updated `sound-worker.js` (BGM/BGM_intro now default to `audiocpp-stable-audio-3-small-music`, overriding `audiocpp-ace-step`; 1× auto-retry on transient fetch-failed/timeout), ticket re-upserted via `_add-bgm-overworld-5.js` (model switched) and re-run — all 5 completed in ~60 s each (c1 61 s · c2 58 s · c3 57 s · c4 59 s · c5 ~60 s). Files: c1 630 KB/40.9 s, c2 598 KB/40.0 s, c3 613 KB/40.0 s, c4 606 KB/39.2 s, c5 613 KB/40.2 s (stereo 44.1 kHz Vorbis, seamless ~40 s loops, −16 LUFS master).
+- **SOUND-BGM-BATTLE-5** ✅ — 5 distinct battle tracks via `SOUND-BGM-BATTLE-5`: bt_skirmish (150 BPM, D minor), bt_industrial (122 BPM, D phrygian, `_alice` percussion-first horror), bt_elite (155 BPM, E phrygian), bt_sinistral (163 BPM, G minor, gothic symphonic metal) and bt_final (170 BPM, C minor) — all via Soundbox model `audiocpp-stable-audio-3-small-music`, seeds 4511-4515; outputs out/bgm_variants/battle/bt_skirmish..bt_final.ogg (~39.3-40.3 s seamless loops, stereo 44.1 kHz Vorbis, ~640-700 KB each). All 5 jobs completed in ~60 s each; ticket status completed.
+- **Merge note (Dev 1, 2026-12-27):** these candidates are NOT wired into the game — music was subsequently cancelled in Plan mode (11 BGM tickets dropped); the files stay in `media-autopilot/out/` as reference audio only.
+
 ## 2026-12-27 - Act (SOLO, Dev 1 lane): T0126 Loop Handoff (v0.8.94-alpha.001 "Loop Handoff")
 - **T0126** — Fix `music.js` Loop Handoff Glitch & Add One-Time Intro Support:
   - **checkLoopHandoff() fix:** `remainingMs = (el.duration - el.currentTime) * 1000` now feeds the `remainingMs > 0` / `remainingMs > LOOP_HANDOFF_MS` (1200 ms) guard; `rampTo()` durations use `Math.max(10, remainingMs)` instead of the raw seconds value (the old code compared seconds against ms and passed seconds to `rampTo()`, so the handoff fired immediately and every non-seamless BGM restarted from `0:00` every 250 ms).

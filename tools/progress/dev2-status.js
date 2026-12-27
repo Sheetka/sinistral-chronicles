@@ -1,29 +1,19 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-27",
-  "mode": "solo",
-  "working": null,
-  "next": [],
+  "mode": "parallel",
+  "working": { "ticket": "T0082", "title": "3D modular armor tiers (on hold: new player model pending)", "note": "T0082 held until char_male/char_female player model lands; T0083 armor grafting paused. T0127 NPC bust/backdrop compression complete (18.2 MB → 1.3 MB, WebP)." },
+  "next": ["T0127 documented", "T0082 unblocked after model merge"],
   "titles": {},
   "shipped": [
     {
-      "ticket": "T0115",
-      "title": "char_male/char_female modular rigs (char_kit.py + wrappers)",
-      "note": "17-bone CharRig (identical bone names + D128 sockets), 12 LINEAR clips incl. battle_idle (T0085 pose), 6 id_* pieces rescaled per body, 7 wp_*/shield_round meshes re-anchored; male 1438 / female 1426 tris (body 284/272)"
+      "ticket": "SOUND-BGM-OVERWORLD-5",
+      "title": "5 overworld BGM candidates (Soundbox, same mood 5 seeds)",
+      "note": "5 overworld march candidates ow_overworld_c1..c5 (seeds 4501-4505) via Soundbox audiocpp-stable-audio-3-small-music (ACE-Step timed out -> stable-audio-3-small-music default); media-autopilot/out/bgm_variants/overworld/ow_overworld_c1..c5.ogg; ~40 s seamless loops, stereo 44.1 kHz Vorbis; c1 40.9 s / c2 40.0 s / c3 40.0 s / c4 39.2 s / c5 40.2 s"
     },
     {
-      "ticket": "T0090",
-      "title": "Riverboat + arched canal bridge + prop_* village props (8 meshes)",
-      "note": "prop_riverboat 216, prop_canal_bridge 192, prop_market_stall 192, prop_crates 232, prop_bench 84, prop_planter 120, prop_fence 72, prop_cottage 200 tris"
-    },
-    {
-      "ticket": "T0085",
-      "title": "battle_idle clip on hero_rig (11→12 clips)",
-      "note": "1.00 s stance loop, LINEAR tangents, frame 0 == last frame; hero_rig 1066 tris, 17 joints, 12 clips"
-    },
-    {
-      "ticket": "T0092",
-      "title": "prop_banner + 4 hanging sign meshes (5 meshes)",
-      "note": "prop_sign_scales 84, prop_sign_inn 48, prop_sign_foundry 60, prop_sign_apothecary 36, prop_banner 48 tris"
+      "ticket": "SOUND-BGM-BATTLE-5",
+      "title": "5 distinct battle tracks (bt_skirmish / bt_industrial / bt_elite / bt_sinistral / bt_final)",
+      "note": "5 distinct battle tracks bt_skirmish/bt_industrial/bt_elite/bt_sinistral/bt_final (skirmish 150 BPM D minor, industrial 122 BPM D phrygian, elite 155 BPM E phrygian, sinistral 163 BPM G minor, final 170 BPM C minor) via Soundbox model audiocpp-stable-audio-3-small-music, seeds 4511-4515; media-autopilot/out/bgm_variants/battle/bt_*.ogg; ~39.3-40.3 s seamless loops, stereo 44.1 kHz Vorbis, ~640-700 KB each"
     },
     {
       "ticket": "T0101",
@@ -32,5 +22,5 @@ window.F5_STATUS_DEV2 = {
     }
   ],
   "mergeRecommended": false,
-  "mergeNote": "Merged into main via merge commit 657a541 on 2026-12-27; Dev 1 solo mode picks up T0077/T0082 wiring + prop mounting"
+  "mergeNote": "T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); T0101 bevel + smooth normals (hero_rig, char_male/char_female, tree_oak, rock_boulder) shipped; merging brings only finished work — T0077/T0082 wiring + prop mounting are Dev 1 src/ lane; music cancelled in Plan mode (11 BGM tickets cancelled, SOUND-01/SOUND-ELCID-CAT remain completed with SFX in-game); T0082 armor on hold until player model resolves."
 };
