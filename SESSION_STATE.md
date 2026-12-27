@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-27 - Act (SOLO, Dev 1 lane): T0119 Chamfered & Sloped Shorelines (v0.8.93-alpha.001 "Shorelines")
+- **T0119** ✅ — Chamfered & sloped shorelines: `src/render3d/groundMesh.js` gains a pure (no THREE) shore pass: `GM.isCoastal`, `GM.shoreMaskAt` (cardinal/diagonal water mask) and `GM.shoreBank` (Marching-Squares coastal banks: chamfered top outline with 45° `CHAMFER` cuts at convex corners, sloped bank strips (top -> waterline stone -> toe stoneDark) with the toe dipping below the water plane at y = -0.51, bevel strips at convex corners, diagonal wedges at concave corners, inland side quads where a non-water neighbour is lower, deterministic rock scatter).
+- **sceneWorld.js:** the T55-A shore loop also stores `st.shoreMask` (cardinal water neighbours).
+- **world3d.js:** `POLISH.shores = true`; the merged ground (both the merged and per-tile branches) skips coastal tiles; a merged "ShoreBanks" mesh is mounted (BufferGeometry from `GM.shoreBank`, `Mat.makeToonMaterial({ color: "#ffffff", vertexColors: true })`, castShadow/receiveShadow, `userData.polish = "shore"`) plus the optional per-scene `InstancedMesh` rocks.
+- **smoke-test.js:** new T0119 block (source pins + headless groundMesh load + synthetic 3x3 map: isCoastal rules, tileCount 4, array lengths, determinism, toe y = -0.51 below the water plane y = -0.35, ramp top > waterline > toe, rocks list); `?v=` stays 89.
+- **Verify:** `node scripts/smoke-test.js` **PASS**; `node scripts/validate-art.js` PASS; version bumped to `v0.8.93-alpha.001` "Shorelines".
+
 ## 2026-12-27 - Act (SOLO, Dev 1 lane): progress report - Nightrun overview removed (nightrun = queue; queue table only)
 - **scripts/gen-progress.js:** removed the generated Nightrun overview from both views (`tools/progress/progress.txt` + `tools/progress/progress.html`) and the now-dead `nightrunOrder` / `ticketTitles` data; the queue table (Order / Ticket / Lane / State / Title) is hoisted to the top of both views and no longer capped (42 rows: 30 ready top-down, then 4 paused / 8 blocked; counts now read "34 open / 42 total (8 blocked)").
 - **scripts/smoke-test.js (G19):** added asserts that progress.txt/progress.html no longer contain the Nightrun overview and that progress.html shows the queue table.

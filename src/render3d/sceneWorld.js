@@ -369,6 +369,12 @@
             isWaterCell(sx, sy - 1) || isWaterCell(sx, sy + 1)) {
           st.surface = SHORE_SURFACE;
           st.shore = true;
+          // T0119 — the cardinal water mask of this shore tile (the ground
+          // mesh's shore bank reads the same neighbours).
+          st.shoreMask = {
+            N: isWaterCell(sx, sy - 1), S: isWaterCell(sx, sy + 1),
+            W: isWaterCell(sx - 1, sy), E: isWaterCell(sx + 1, sy)
+          };
         }
       }
     }

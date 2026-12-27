@@ -181,5 +181,243 @@
   }
 
   GM.groundMesh = groundMesh;
+
+  // =========================================================================
+  // T0119 — chamfered & sloped shorelines (Marching-Squares coastal banks).
+  // Pure, no THREE: same output contract as groundMesh() (positions/colors/
+  // normals/uvs/index) plus a deterministic `rocks` scatter list.
+  // =========================================================================
+  var WATER_Y = -0.35;   // SceneWorld.STEP.WATER (replicated; see sceneWorld.js)
+  var TOE_DROP = 0.16;  // the bank toe dips this far below the water plane
+  var TOE_Y = WATER_Y - TOE_DROP;
+  var OUT_MAX = 0.46;   // max toe run past the tile edge (1-tile canals stay gap-free)
+  var INSET_CAP = 0.30; // max top-edge inset for tall tiles
+  var CHAMFER = 0.24;  // 45 deg chamfer length
+  var TOP_DARKEN = 0.92;
+  var BANK_WET = [0x5b / 255, 0x64 / 255, 0x72 / 255];  // stone #5b6472
+  var BANK_TOE = [0x33 / 255, 0x3b / 255, 0x47 / 255]; // stoneDark #333b47
+
+  function openSeaOfDesc(desc) {
+    return !!(desc && desc.areaType === "overworld");
+  }
+
+  function isWaterAt(cells, cols, rows, tx, ty, openSea) {
+    if (!inGrid(tx, ty, cols, rows)) return !!openSea;
+    var t = cells[tx + "," + ty];
+    return !!(t && t.kind === "water");
+  }
+
+  function shoreMaskAt(cells, cols, rows, tx, ty, openSea) {
+    return {
+      N: isWaterAt(cells, cols, rows, tx, ty - 1, openSea),
+      S: isWaterAt(cells, cols, rows, tx, ty + 1, openSea),
+      W: isWaterAt(cells, cols, rows, tx - 1, ty, openSea),
+      E: isWaterAt(cells, cols, rows, tx + 1, ty, openSea),
+      NW: isWaterAt(cells, cols, rows, tx - 1, ty - 1, openSea),
+      NE: isWaterAt(cells, cols, rows, tx + 1, ty - 1, openSea),
+      SW: isWaterAt(cells, cols, rows, tx - 1, ty + 1, openSea),
+      SE: isWaterAt(cells, cols, rows, tx + 1, ty + 1, openSea)
+    };
+  }
+
+  function isCoastalTileOf(cells, cols, rows, t, openSea) {
+    if (!t || t.kind === "water" || t.kind === "bridge" || t.kind === "timberBridge") return false;
+    if (!t || typeof t.tx !== "number" || typeof t.ty !== "number") return false;
+    var m = shoreMaskAt(cells, cols, rows, t.tx, t.ty, openSea);
+    return !!(m.N || m.S || m.W || m.E);
+  }
+
+  function isCoastal(desc, t) {
+    if (!t || t.kind === "water" || t.kind === "bridge" || t.kind === "timberBridge") return false;
+    if (!t || typeof t.tx !== "number" || typeof t.ty !== "number") return false;
+    var cells = cellsOf(desc);
+    return isCoastalTileOf(cells, desc.cols, desc.rows, t, openSeaOfDesc(desc));
+  }
+
+  // one merged "ShoreBanks" geometry for every coastal land tile: chamfered
+  // top outline + sloped bank strips (top -> waterline -> toe), bevel strips
+  // at convex corners and diagonal wedges at concave corners.
+  function shoreBank(desc, opts) {
+    var o = opts || {};
+    var cols = desc.cols, rows = desc.rows;
+    var cells = cellsOf(desc);
+    var openSea = openSeaOfDesc(desc);
+    var pos = [], col = [], nor = [], uv = [], idx = [];
+    var nv = 0;
+
+    function addV(x, y, z, c, u, v) {
+      pos.push(x, y, z);
+      col.push(c[0], c[1], c[2]);
+      nor.push(0, 1, 0);
+      uv.push(u, v);
+      return nv++;
+    }
+    function addT(a, b, c) { idx.push(a, b, c); idx.push(a, c, b); }
+    function topCol(t) {
+      var rgb = hexRgb(t.color) || [1, 1, 1];
+      return [rgb[0] * TOP_DARKEN, rgb[1] * TOP_DARKEN, rgb[2] * TOP_DARKEN];
+    }
+    function uAlong(p, a, b) {
+      var dx = b[0] - a[0], dz = b[1] - a[1];
+      if (dx === 0 && dz === 0) return 0;
+      var tt = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz);
+      return Math.max(0, Math.min(1, tt));
+    }
+
+    var tiles = (desc.tiles || []).filter(function (t) {
+      return isCoastalTileOf(cells, cols, rows, t, openSea);
+    });
+
+    tiles.forEach(function (t) {
+      var x = t.x, z = t.z, half = 0.5, h = t.height;
+      var m = shoreMaskAt(cells, cols, rows, t.tx, t.ty, openSea);
+      var tc = topCol(t);
+
+      // top outline: side insets (tall tiles) + 45 deg convex corner cuts
+      var c = [[x - half, z - half], [x + half, z - half], [x + half, z + half], [x - half, z + half]];
+      var runTotal = h - TOE_Y;
+      var inset = 0;
+      if (runTotal > OUT_MAX) { inset = runTotal - OUT_MAX; if (inset > INSET_CAP) inset = INSET_CAP; }
+      if (m.S) { c[0][1] += inset; c[1][1] += inset; }
+      if (m.E) { c[1][0] -= inset; c[2][0] -= inset; }
+      if (m.N) { c[2][1] -= inset; c[3][1] -= inset; }
+      if (m.W) { c[3][0] += inset; c[0][0] += inset; }
+      var pts = [], ptv = [], bevels = [];
+      for (var i = 0; i < 4; i++) {
+        var p = c[i];
+        var convex = (i === 1 && m.S && m.E) || (i === 2 && m.E && m.N) || (i === 3 && m.N && m.W) || (i === 0 && m.W && m.S);
+        if (!convex) { pts.push(p); ptv.push(addV(p[0], h, p[1], tc, 0, 0)); continue; }
+        var p1, p2, d1, d2;
+        if (i === 1) { p1 = [p[0] - CHAMFER, p[1]]; p2 = [p[0], p[1] + CHAMFER]; d1 = 'S'; d2 = 'E'; }
+        else if (i === 2) { p1 = [p[0] - CHAMFER, p[1]]; p2 = [p[0], p[1] - CHAMFER]; d1 = 'N'; d2 = 'E'; }
+        else if (i === 3) { p1 = [p[0] + CHAMFER, p[1]]; p2 = [p[0], p[1] - CHAMFER]; d1 = 'N'; d2 = 'W'; }
+        else { p1 = [p[0] + CHAMFER, p[1]]; p2 = [p[0], p[1] + CHAMFER]; d1 = 'S'; d2 = 'W'; }
+        pts.push(p1); pts.push(p2);
+        ptv.push(addV(p1[0], h, p1[1], tc, 0, 0));
+        ptv.push(addV(p2[0], h, p2[1], tc, 0, 0));
+        bevels.push({ p1: p1, p2: p2, d1: d1, d2: d2, i1: ptv[ptv.length - 2], i2: ptv[ptv.length - 1] });
+      }
+      // top fan (CCW from above)
+      for (var fi = 1; fi < ptv.length - 1; fi++) addT(ptv[0], ptv[fi], ptv[fi + 1]);
+
+      // side strips for the water-facing sides
+      function sideStrip(dir, A, B, iA, iB) {
+        var ox = (dir === 'E') ? OUT_MAX : (dir === 'W') ? -OUT_MAX : 0;
+        var oz = (dir === 'S') ? OUT_MAX : (dir === 'N') ? -OUT_MAX : 0;
+        var A2 = [A[0] + ox, A[1] + oz, TOE_Y];
+        var B2 = [B[0] + ox, B[1] + oz, TOE_Y];
+        var tt = (h - WATER_Y) / (h - TOE_Y);
+        var Aw = [A[0] + (A2[0] - A[0]) * tt, A[1] + (A2[1] - A[1]) * tt, WATER_Y];
+        var Bw = [B[0] + (B2[0] - B[0]) * tt, B[1] + (B2[1] - B[1]) * tt, WATER_Y];
+        var iAw = addV(Aw[0], Aw[2], Aw[1], BANK_WET, uAlong(Aw, A, B), 1);
+        var iBw = addV(Bw[0], Bw[2], Bw[1], BANK_WET, uAlong(Bw, A, B), 1);
+        var iA2 = addV(A2[0], A2[2], A2[1], BANK_TOE, uAlong(A2, A, B), 1);
+        var iB2 = addV(B2[0], B2[2], B2[1], BANK_TOE, uAlong(B2, A, B), 1);
+        addT(iA, iB, iBw);
+        addT(iA, iBw, iAw);
+        addT(iAw, iBw, iB2);
+        addT(iAw, iB2, iA2);
+      }
+      if (m.S && ptv.length > 1) sideStrip('S', pts[0], pts[1], ptv[0], ptv[1]);
+      if (m.E && ptv.length > 2) sideStrip('E', pts[1], pts[2], ptv[1], ptv[2]);
+      if (m.N && ptv.length > 3) sideStrip('N', pts[2], pts[3], ptv[2], ptv[3]);
+      if (m.W && ptv.length > 0) sideStrip('W', pts[pts.length - 1], pts[0], ptv[ptv.length - 1], ptv[0]);
+
+      // bevel strips at convex corners (cut segments p1 -> p2)
+      bevels.forEach(function (bp) {
+        var ox1 = (bp.d1 === 'E') ? OUT_MAX : (bp.d1 === 'W') ? -OUT_MAX : 0;
+        var oz1 = (bp.d1 === 'S') ? OUT_MAX : (bp.d1 === 'N') ? -OUT_MAX : 0;
+        var ox2 = (bp.d2 === 'E') ? OUT_MAX : (bp.d2 === 'W') ? -OUT_MAX : 0;
+        var oz2 = (bp.d2 === 'S') ? OUT_MAX : (bp.d2 === 'N') ? -OUT_MAX : 0;
+        var A2 = [bp.p1[0] + ox1, bp.p1[1] + oz1, TOE_Y];
+        var B2 = [bp.p2[0] + ox2, bp.p2[1] + oz2, TOE_Y];
+        var tt = (h - WATER_Y) / (h - TOE_Y);
+        var Aw1 = [bp.p1[0] + (A2[0] - bp.p1[0]) * tt, bp.p1[1] + (A2[1] - bp.p1[1]) * tt, WATER_Y];
+        var Bw1 = [bp.p2[0] + (B2[0] - bp.p2[0]) * tt, bp.p2[1] + (B2[1] - bp.p2[1]) * tt, WATER_Y];
+        var iAw1 = addV(Aw1[0], Aw1[2], Aw1[1], BANK_WET, uAlong(Aw1, bp.p1, bp.p2), 1);
+        var iBw1 = addV(Bw1[0], Bw1[2], Bw1[1], BANK_WET, uAlong(Bw1, bp.p1, bp.p2), 1);
+        var iA2 = addV(A2[0], A2[2], A2[1], BANK_TOE, uAlong(A2, bp.p1, bp.p2), 1);
+        var iB2 = addV(B2[0], B2[2], B2[1], BANK_TOE, uAlong(B2, bp.p1, bp.p2), 1);
+        addT(bp.i1, bp.i2, iBw1);
+        addT(bp.i1, iBw1, iAw1);
+        addT(iAw1, iBw1, iB2);
+        addT(iAw1, iB2, iA2);
+      });
+
+      // concave corner wedges (diagonal water, both cardinals land)
+      var wedgeInfo = null;
+      if (m.NE && !m.E && !m.N) wedgeInfo = { ax: x + half, az: z + half, sz: 1 };
+      else if (m.SE && !m.S && !m.E) wedgeInfo = { ax: x + half, az: z - half, sz: -1 };
+      else if (m.SW && !m.W && !m.S) wedgeInfo = { ax: x - half, az: z - half, sz: -1 };
+      else if (m.NW && !m.W && !m.N) wedgeInfo = { ax: x - half, az: z + half, sz: 1 };
+      if (wedgeInfo) {
+        var wa = addV(wedgeInfo.ax, h, wedgeInfo.az, tc, 0, 0);
+        var w1v = [wedgeInfo.ax + OUT_MAX, wedgeInfo.az, TOE_Y];
+        var w2v = [wedgeInfo.ax, wedgeInfo.az + (wedgeInfo.sz > 0 ? OUT_MAX : -OUT_MAX), TOE_Y];
+        var w1 = addV(w1v[0], w1v[2], w1v[1], BANK_TOE, 1, 1);
+        var w2 = addV(w2v[0], w2v[2], w2v[1], BANK_TOE, 1, 1);
+        addT(wa, w1, w2);
+      }
+
+      // vertical side quads on non-water sides where the neighbour is lower
+      var dirsSide = [['S', 0, 1], ['N', 0, -1], ['E', 1, 0], ['W', -1, 0]];
+      for (var di = 0; di < 4; di++) {
+        var sdx = dirsSide[di][0], sdy = dirsSide[di][1], sname = dirsSide[di][2];
+        if (m[sname]) continue;
+        var nh = neighborHeight(cells, cols, rows, t.tx + sdx, t.ty + sdy);
+        if (h <= nh + 0.01) continue;
+        var sqA, sqB;
+        if (sname === 'S') { sqA = [x - half, z + half]; sqB = [x + half, z + half]; }
+        else if (sname === 'N') { sqA = [x - half, z - half]; sqB = [x + half, z - half]; }
+        else if (sname === 'E') { sqA = [x + half, z - half]; sqB = [x + half, z + half]; }
+        else { sqA = [x - half, z - half]; sqB = [x - half, z + half]; }
+        var sc = [tc[0] * 0.85, tc[1] * 0.85, tc[2] * 0.85];
+        var q0 = addV(sqA[0], h, sqA[1], sc, 0, 0);
+        var q1 = addV(sqB[0], h, sqB[1], sc, 1, 0);
+        var q2 = addV(sqB[0], nh, sqB[1], sc, 1, 1);
+        var q3 = addV(sqA[0], nh, sqA[1], sc, 0, 1);
+        addT(q0, q1, q2);
+        addT(q0, q2, q3);
+      }
+    });   // tiles.forEach
+
+    return {
+      tileCount: tiles.length,
+      verts: pos.length / 3,
+      tris: idx.length / 3,
+      positions: new Float32Array(pos),
+      colors: new Float32Array(col),
+      normals: new Float32Array(nor),
+      uvs: new Float32Array(uv),
+      index: idx.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx),
+      rocks: rockScatter(desc, o)
+    };
+  }
+
+  // deterministic small coastal rocks/reeds (optional T0119 AC)
+  function rockScatter(desc, opts) {
+    var cells = cellsOf(desc);
+    var openSea = openSeaOfDesc(desc);
+    var out = [];
+    (desc.tiles || []).forEach(function (t) {
+      if (!isCoastalTileOf(cells, desc.cols, desc.rows, t, openSea)) return;
+      var s = hashPos(t.x * 1.7 + 7, t.z * 1.3 + 14);
+      if (s < 0.35) {
+        out.push({
+          kind: "rock",
+          x: t.x + (hashPos(t.x + 1, t.z + 2) - 0.5) * 0.6,
+          z: t.z + (hashPos(t.x + 2, t.z + 1) - 0.5) * 0.6,
+          y: t.height - 0.15,
+          rotY: Math.floor(hashPos(t.x + 3, t.z + 4) * 6),
+          scale: 0.5 + (hashPos(t.x + 4, t.z + 5) - 0.5) * 0.5
+        });
+      }
+    });
+    return out;
+  }
+
+  GM.isCoastal = isCoastal;
+  GM.shoreMaskAt = shoreMaskAt;
+  GM.shoreBank = shoreBank;
 })((window.RPG = window.RPG || {}));
 

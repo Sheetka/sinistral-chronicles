@@ -142,7 +142,10 @@
     // ~600 boxes); `stepRead` = the ground toon material's dot(normal, up)
     // step (top faces lit, side faces snapped a band darker).
     mergedGround: true,
-    stepRead: false
+    stepRead: false,
+    // T0119: chamfered & sloped shorelines — coastal land tiles are owned by
+    // the merged ShoreBanks mesh (GM.shoreBank) instead of the merged ground.
+    shores: true
   });
   function polishOf(o) {
     if (!o.polish) return null;
@@ -452,6 +455,7 @@
       var bySurface = {};
       desc.tiles.forEach(function (t) {
         if (polish && polish.water && t.kind === "water") return;
+        if (polish && polish.shores && GMr && GMr.isCoastal && GMr.isCoastal(desc, t)) return; // T0119: the ShoreBanks mesh owns coastal tiles
         if (!t.color && !t.surface) return;
         var surfKey = t.surface || "";
         (bySurface[surfKey] = bySurface[surfKey] || []).push(t);
@@ -490,6 +494,7 @@
     } else {
       desc.tiles.forEach(function (t) {
         if (polish && polish.water && t.kind === "water") return;
+        if (polish && polish.shores && GMr && GMr.isCoastal && GMr.isCoastal(desc, t)) return; // T0119: the ShoreBanks mesh owns coastal tiles
         var span = Math.max(0.01, t.height - baseY);
         var m = new T.Mesh(box, surf(t.color, false, { map: surfaceTexOf(t.surface), surfaceName: t.surface || null, repeatU: 1, repeatV: 1 }));
         m.scale.set(1, span, 1);
@@ -500,6 +505,47 @@
       });
     }
     scene.add(ground);
+
+    // T0119 — chamfered & sloped shorelines: one merged "ShoreBanks" mesh for
+    // every coastal land tile (GM.shoreBank: chamfered top outline + sloped
+    // bank strips, bevel strips at convex corners, diagonal wedges at
+    // concave corners, contact rim colour ramp). Coastal tiles are skipped
+    // above, so the bank mesh is their only ground surface.
+    if (polish && polish.shores && GMr && GMr.shoreBank) {
+      var sb = GMr.shoreBank(desc);
+      if (sb && sb.tileCount) {
+        var sg = new T.BufferGeometry();
+        sg.setAttribute("position", new T.BufferAttribute(sb.positions, 3));
+        sg.setAttribute("normal", new T.BufferAttribute(sb.normals, 3));
+        sg.setAttribute("color", new T.BufferAttribute(sb.colors, 3));
+        sg.setAttribute("uv", new T.BufferAttribute(sb.uvs, 2));
+        sg.setIndex(new T.BufferAttribute(sb.index, 1));
+        // vertex colours ARE the ramp (top -> waterline stone -> toe stoneDark)
+        var smat = Mat.makeToonMaterial({ color: "#ffffff", vertexColors: true });
+        var smesh = new T.Mesh(sg, smat);
+        smesh.name = "ShoreBanks";
+        smesh.castShadow = true;
+        smesh.receiveShadow = true;
+        smesh.userData.polish = "shore";
+        ground.add(smesh);
+        // optional T0119 rocks: deterministic scatter -> one per-scene
+        // InstancedMesh so disposeBuilt() disposes them with the scene.
+        if (sb.rocks && sb.rocks.length && T.InstancedMesh) {
+          var rockGeo = new T.BoxGeometry(1, 1, 1);
+          var ig = new T.InstancedMesh(rockGeo, smat, sb.rocks.length);
+          sb.rocks.forEach(function (r, i) {
+            var m4 = new T.Matrix4();
+            m4.compose(new T.Vector3(r.x, r.y, r.z), new T.Quaternion(),
+              new T.Vector3(r.scale, r.scale, r.scale));
+            ig.setMatrixAt(i, m4);
+            if (typeof ig.setColorAt === "function") {
+              ig.setColorAt(i, new T.Color(0.45, 0.45, 0.45));
+            }
+          });
+          ground.add(ig);
+        }
+      }
+    }
 
     // 1a) E69 (D222): the merged water mesh — ONE mesh for every `~` tile with a
     // per-vertex aShore attribute; the shader does the depth tint, the 3-tone

@@ -1,9 +1,8 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-27
-Current build: v0.8.92-alpha.001 - BGM Transitions
+Current build: v0.8.93-alpha.001 - Shorelines
 
 Queue tickets (ready rows top-down, then paused/blocked):
-  0-N. T0119 [dev1] > - Chamfered & sloped shorelines: Marching-Squares bevel of coastal corners + sloped submerged banks (~35-50...
   0-O. T0120 [dev1] > - Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...
   0-P. T0121 [dev1] > - Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...
   0-Q. T0122 [dev1] > - Procedural seeded connected-ridge mountains (ridged multifractal noise, neighbor-connectivity mask,...
@@ -47,8 +46,7 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0077 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship (T0115 modular rigs landed via dev2 merge;...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0119 - Chamfered & sloped shorelines (Marching-Squares bevel of coastal corners + sloped submerged banks)
-  Note: Next in the visual-first queue order (2026-12-27 reorder); T0120 (water/animations/horizon fog) ships next.
+  Now: T0120 - Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...
   Next up: T0120, T0121, T0122
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
@@ -73,4 +71,4 @@ Tooling-only shipped:
   T0085: T0085: battle_idle stance clip on hero_rig (11->12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -> convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)
   T0090: T0090: riverboat + arched canal bridge + prop_* village props - 8 meshes (prop_riverboat 216, prop_canal_bridge 192 w/ 0.80u arch clearance, prop_market_stall 192, prop_crates 232, prop_bench 84, prop_planter 120, prop_fence 72, prop_cottage 200 tris); tint slots wood/stone/stone_dark/cloth/leaf; convert --check PASS (48 models) (2026-12-26)
 
-Counts: 34 open / 42 total (8 blocked)
+Counts: 33 open / 41 total (8 blocked)

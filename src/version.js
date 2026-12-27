@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 92,
+    patch: 93,
     stage: "alpha",
     build: "001",
-    codename: "BGM Transitions",
-    tag: "v0.8.92-alpha.001",
-    label: "v0.8.92-alpha.001 (Alpha)"
+    codename: "Shorelines",
+    tag: "v0.8.93-alpha.001",
+    label: "v0.8.93-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
