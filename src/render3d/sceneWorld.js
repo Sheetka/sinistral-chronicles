@@ -551,9 +551,12 @@
             flanksN = 2;
             pSize = 1.70 + hash(bx, by, 83) * 0.25;
           } else if (sea <= 1) {
-            pH = 0.80 + hash(bx, by, 84) * 0.70;
-            flanksN = 0;
-            pSize = 0.62 + hash(bx, by, 83) * 0.22;
+            // T0132: no crag peaks on the shore — a 2x2 mountain block with
+            // water within one tile emits NO peak prop at all (the old
+            // 0.80-1.50 u low-crag branch stood cones on the shoreline).
+            // Inland peaks, HERO_PEAKS and the peak geometry are unchanged.
+            peakEmitted[cKey] = 1;
+            return;
           } else {
             var baseH = (0.95 + 1.15 * bd + 0.95 * region +
                         (hash(bx, by, 84) - 0.5) * 1.15) * 1.35;

@@ -1,9 +1,8 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-27
-Current build: v0.8.97-alpha.001 - Tide and Wind
+Current build: v0.8.98-alpha.001 - Shoreline Blend
 
 Queue tickets (ready rows top-down, then paused/blocked):
-  0-P1. T0132 [dev1] > - Shoreline corner blending & no mountains on shore pieces (follow-up to T0131): shared cornerWet(cx, cy)...
   0-P2. T0129 [dev1] > - Decouple legacy 2D canvas renderers from the 3D boot path: extract the shared state/camera/bounds helpers...
   0-P3. T0128 [dev1] > - Throttle 3D render loop when hidden / modal open & move music sync: _startLoop() (main.js ~L1348-1453) skips...
   0-P. T0121 [dev1] > - Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...
@@ -47,9 +46,9 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0077 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship (T0115 modular rigs landed via dev2 merge;...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0132 - Shoreline corner blending & no mountains on shore pieces (shared cornerWet height, rounded corner arcs, colour ramp, no shore peaks/rocks)
-  Note: Head ready row after the 2026-12-28 ticket sync (new ready rows T0132 -> T0129 -> T0128 -> T0121; T0126/T0127/T0074 synced retroactively as shipped; T0126 sound-creation duplicate cancelled).
-  Next up: T0132, T0129, T0128, T0121
+  Now: T0129 - Decouple legacy 2D canvas renderers from the 3D boot path (extract shared base modules, drop worldCanvas/battleCanvas/sprites script tags)
+  Note: Next ready row after T0132 shipped (v0.8.98-alpha.001 "Shoreline Blend").
+  Next up: T0129, T0128, T0121, T0122
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0082 - 3D modular armor tiers (on hold: new player model pending)
@@ -75,4 +74,4 @@ Tooling-only shipped:
   T0120: T0120: fix water shader compile errors (2026-12-27)
   T0120: T0120: animated water, wind sway, torch flicker & atmospheric fog v0.8.97 (2026-12-27)
 
-Counts: 34 open / 42 total (8 blocked)
+Counts: 33 open / 41 total (8 blocked)

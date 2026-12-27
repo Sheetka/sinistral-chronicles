@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 97,
+    patch: 98,
     stage: "alpha",
     build: "001",
-    codename: "Tide and Wind",
-    tag: "v0.8.97-alpha.001",
-    label: "v0.8.97-alpha.001 (Alpha)"
+    codename: "Shoreline Blend",
+    tag: "v0.8.98-alpha.001",
+    label: "v0.8.98-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

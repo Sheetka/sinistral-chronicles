@@ -6,6 +6,7 @@
   var BASE_Y = -1.2;   // SceneWorld.BASE_Y — columns start here
   var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];   // N,S,W,E offsets
   var WET_Y = -0.44;   // T0131: in-tile embankment dip, just below the -0.35 water plane
+  var CORNER_R = 0.26; // T0132: rounded wet-corner arc radius (3-point quarter arc)
 
   function cellsOf(desc) {
     var m = {};
@@ -85,7 +86,19 @@
       var embankable = t.kind !== "road" && t.kind !== "lane"
         && t.kind !== "bridge" && t.kind !== "timberBridge";
       var mm = embankable ? shoreMaskAt(cells, cols, rows, tx, ty, openSea) : null;
-      var coastal = !!(mm && (mm.N || mm.S || mm.W || mm.E));
+      // T0132: the corner height is SHARED — a grid corner is wet when ANY of
+      // the four tiles touching it is water, and every tile touching that
+      // corner uses the same wet corner, so the diagonal-only land tile joins
+      // the same rounded ring as its neighbours (no tear, notch or floating
+      // flat corner at 1x1 water corners).
+      var cWet = embankable ? {
+        NW: cornerWetAt(cells, cols, rows, tx, ty, openSea),
+        NE: cornerWetAt(cells, cols, rows, tx + 1, ty, openSea),
+        SW: cornerWetAt(cells, cols, rows, tx, ty + 1, openSea),
+        SE: cornerWetAt(cells, cols, rows, tx + 1, ty + 1, openSea)
+      } : null;
+      var coastal = !!(mm && cWet &&
+        (mm.N || mm.S || mm.W || mm.E || cWet.NW || cWet.NE || cWet.SW || cWet.SE));
 
       // per-tile local sink: positions/colors/normals/uvs + index
       var lpos = [], lcol = [], lnor = [], luv = [], lidx = [];
@@ -110,14 +123,34 @@
       function ltri(a, b, c) { lidx.push(a, b, c); }
 
       function topShade(y) {
-        // height blend: dry top (y == h) keeps the base colour, dipped wet
-        // corners/mids read the stone bank colour; anything in between lerps.
-        var t = y >= h - 0.001 ? 0.0 : 1.0;
-        return [
-          baseRGB[0] * (1.0 - t) + BANK_WET[0] * t,
-          baseRGB[1] * (1.0 - t) + BANK_WET[1] * t,
-          baseRGB[2] * (1.0 - t) + BANK_WET[2] * t
+        // T0132: continuous height ramp down the bank — base -> damp earth ->
+        // bank stone -> wet stone toe (2 intermediate stops), so the rounded
+        // corners read as the same band as the straight banks. The old binary
+        // dry/wet colour switch (t = y >= h - 0.001 ? 0 : 1) is gone.
+        var dip = h > WET_Y ? WET_Y : h;
+        var t = dip < h ? (h - y) / (h - dip) : (y < h ? 1 : 0);
+        if (t < 0) t = 0;
+        if (t > 1) t = 1;
+        var damp = [
+          (baseRGB[0] * 0.65 + BANK_WET[0] * 0.35) * 0.88,
+          (baseRGB[1] * 0.65 + BANK_WET[1] * 0.35) * 0.88,
+          (baseRGB[2] * 0.65 + BANK_WET[2] * 0.35) * 0.88
         ];
+        var stops = [
+          [0.00, baseRGB], [0.30, damp], [0.65, BANK_WET], [1.00, BANK_TOE]
+        ];
+        for (var ri = 1; ri < stops.length; ri++) {
+          if (t <= stops[ri][0]) {
+            var s0 = stops[ri - 1], s1 = stops[ri];
+            var u = (t - s0[0]) / (s1[0] - s0[0]);
+            return [
+              s0[1][0] + (s1[1][0] - s0[1][0]) * u,
+              s0[1][1] + (s1[1][1] - s0[1][1]) * u,
+              s0[1][2] + (s1[1][2] - s0[1][2]) * u
+            ];
+          }
+        }
+        return [BANK_TOE[0], BANK_TOE[1], BANK_TOE[2]];
       }
       function sideShade(y) {
         var t = h > WET_Y ? (h - y) / (h - WET_Y) : (y <= WET_Y ? 1.0 : 0.0);
@@ -130,44 +163,60 @@
         ];
       }
       if (coastal) {
-        // 3x3 ring around the centre, CCW: NW, W, SW, S, SE, E, NE, N
-        var ringPos = [
-          [x - half, z - half], [x - half, z], [x - half, z + half],
-          [x, z + half], [x + half, z + half], [x + half, z],
-          [x + half, z - half], [x, z - half]
-        ];
-        var ringWet = [
-          mm.N || mm.W || mm.NW, mm.W,
-          mm.S || mm.W || mm.SW, mm.S,
-          mm.S || mm.E || mm.SE, mm.E,
-          mm.N || mm.E || mm.NE, mm.N
-        ];
-        var ringUv = [
-          [0, 0], [0, 0.5], [0, 1], [0.5, 1],
-          [1, 1], [1, 0.5], [1, 0], [0.5, 0]
-        ];
-        var ringAo = [
-          cornerAO(cells, cols, rows, tx, ty),        // NW corner
-          0,                                           // W mid
-          cornerAO(cells, cols, rows, tx, ty + 1),     // SW corner
-          0,                                           // S mid
-          cornerAO(cells, cols, rows, tx + 1, ty + 1), // SE corner
-          0,                                           // E mid
-          cornerAO(cells, cols, rows, tx + 1, ty),     // NE corner
-          0                                            // N mid
-        ];
+        // T0132 rounded ring: each dry corner keeps one vertex at h; each wet
+        // corner is resolved with a 3-point quarter arc (radius CORNER_R in
+        // from the corner), all at the one SHARED bank dip height, so every
+        // tile touching that corner agrees (no dark wedge / tear). Ring order
+        // is the same CCW walk: NW group, W mid, SW group, S mid, SE group,
+        // E mid, NE group, N mid.
         var dipY = h > WET_Y ? WET_Y : h;
+        var cornerAoT = {
+          NW: cornerAO(cells, cols, rows, tx, ty),
+          NE: cornerAO(cells, cols, rows, tx + 1, ty),
+          SW: cornerAO(cells, cols, rows, tx, ty + 1),
+          SE: cornerAO(cells, cols, rows, tx + 1, ty + 1)
+        };
+        var cornerUvT = { NW: [0, 0], SW: [0, 1], SE: [1, 1], NE: [1, 0] };
+        var ringVid = [], ringPos = [];
+        var midIdx = {}, cEntryIdx = {}, cExitIdx = {};
+        function ringAdd(px, pz, ry, ao, u, v) {
+          ringVid.push(ladd(px, ry, pz, topShade(ry), ao, u, v));
+          ringPos.push([px, pz]);
+          return ringVid.length - 1;
+        }
+        // one corner: a single vertex when dry, a 3-point rounded arc when wet.
+        // enterH = the ring traversal enters this corner along the horizontal
+        // edge (H) first, else along the vertical edge (V).
+        function cornerGroup(name, X, Z, sx, sz, enterH) {
+          var ao = cornerAoT[name], uv = cornerUvT[name];
+          if (!cWet[name]) {
+            var id0 = ringAdd(X, Z, h, ao, uv[0], uv[1]);
+            cEntryIdx[name] = id0; cExitIdx[name] = id0;
+            return;
+          }
+          var H = [X - CORNER_R * sx, Z];   // on the horizontal edge
+          var V = [X, Z - CORNER_R * sz];   // on the vertical edge
+          var q = CORNER_R * (1 - Math.SQRT1_2);
+          var M = [X - q * sx, Z - q * sz]; // the 45 deg arc mid
+          var pts = enterH ? [H, M, V] : [V, M, H];
+          var first = ringVid.length;
+          for (var pi = 0; pi < 3; pi++) ringAdd(pts[pi][0], pts[pi][1], dipY, ao, uv[0], uv[1]);
+          cEntryIdx[name] = first; cExitIdx[name] = first + 2;
+        }
+        cornerGroup('NW', x - half, z - half, -1, -1, true);
+        midIdx.W = ringAdd(x - half, z, mm.W ? dipY : h, 0, 0, 0.5);
+        cornerGroup('SW', x - half, z + half, -1, 1, false);
+        midIdx.S = ringAdd(x, z + half, mm.S ? dipY : h, 0, 0.5, 1);
+        cornerGroup('SE', x + half, z + half, 1, 1, true);
+        midIdx.E = ringAdd(x + half, z, mm.E ? dipY : h, 0, 1, 0.5);
+        cornerGroup('NE', x + half, z - half, 1, -1, false);
+        midIdx.N = ringAdd(x, z - half, mm.N ? dipY : h, 0, 0.5, 0);
 
         // tile centre: always dry, always at h
         var ci = ladd(x, h, z, topShade(h), 0, 0.5, 0.5);
-        var ringVid = [];
-        for (var k = 0; k < 8; k++) {
-          var ry = ringWet[k] ? dipY : h;
-          ringVid.push(ladd(ringPos[k][0], ry, ringPos[k][1],
-            topShade(ry), ringAo[k], ringUv[k][0], ringUv[k][1]));
-        }
         // top fan, CCW (normal +Y when flat)
-        for (var k = 0; k < 8; k++) ltri(ci, ringVid[k], ringVid[(k + 1) % 8]);
+        var ringN = ringVid.length;
+        for (var k = 0; k < ringN; k++) ltri(ci, ringVid[k], ringVid[(k + 1) % ringN]);
       } else {
         // flat top quad (at tile height y=h): CCW winding, normal +Y
         var cornersTop = [
@@ -189,13 +238,17 @@
       }
 
       // T0131 coastal side quads: non-water neighbours lower than h;
-      // water sides are skipped - the embankment / ShoreBanks cover them
+      // water sides are skipped - the embankment covers them
       if (coastal) {
+        // T0131/T0132 coastal side quads: non-water neighbours lower than h;
+        // water sides are skipped - the embankment covers them. The endpoints
+        // come from the rounded ring (a dry corner's entry/exit vertex IS the
+        // corner; a wet corner's is the arc endpoint on that edge).
         var sideDefs = [
-          ['N', mm.N, [0, 7, 6], [0, -1]],
-          ['S', mm.S, [4, 3, 2], [0, 1]],
-          ['W', mm.W, [2, 1, 0], [-1, 0]],
-          ['E', mm.E, [6, 5, 4], [1, 0]]
+          ['N', mm.N, [cEntryIdx.NW, midIdx.N, cExitIdx.NE], [0, -1]],
+          ['S', mm.S, [cEntryIdx.SE, midIdx.S, cExitIdx.SW], [0, 1]],
+          ['W', mm.W, [cEntryIdx.SW, midIdx.W, cExitIdx.NW], [-1, 0]],
+          ['E', mm.E, [cEntryIdx.NE, midIdx.E, cExitIdx.SE], [1, 0]]
         ];
         for (var si = 0; si < 4; si++) {
           if (sideDefs[si][1]) continue;
@@ -209,7 +262,7 @@
             var a = ringVid[i], b = ringVid[j];
             var ax = ringPos[i][0], az = ringPos[i][1];
             var bx = ringPos[j][0], bz = ringPos[j][1];
-            var ua = ringUv[i][0], ub = ringUv[j][0];
+            var ua = qi * 0.5, ub = (qi + 1) * 0.5;
             var ba = laddRaw(ax, bottomY, az, sideShade(bottomY), ua, 0);
             var bb = laddRaw(bx, bottomY, bz, sideShade(bottomY), ub, 0);
             // top edge at v = 1, bottom at v = 0; outward winding
@@ -320,8 +373,8 @@
 
   // =========================================================================
   // T0119 — chamfered & sloped shorelines (Marching-Squares coastal banks).
-  // Pure, no THREE: same output contract as groundMesh() (positions/colors/
-  // normals/uvs/index) plus a deterministic `rocks` scatter list.
+  // Pure, no THREE: same output contract as groundMesh() plus an (always
+  // empty) `rocks` list — the T0132 pass removed the shore scatter.
   // =========================================================================
   var WATER_Y = -0.35;   // SceneWorld.STEP.WATER (replicated; see sceneWorld.js)
   var TOE_DROP = 0.16;  // the bank toe dips this far below the water plane
@@ -354,6 +407,16 @@
       SW: isWaterAt(cells, cols, rows, tx - 1, ty + 1, openSea),
       SE: isWaterAt(cells, cols, rows, tx + 1, ty + 1, openSea)
     };
+  }
+
+  // T0132 — shared grid-corner wetness: corner (cx, cy) is wet when ANY of the
+  // four tiles sharing it is water. Every tile touching the corner computes
+  // the same value, so the embankment corner height is shared (no seam).
+  function cornerWetAt(cells, cols, rows, cx, cy, openSea) {
+    return isWaterAt(cells, cols, rows, cx - 1, cy - 1, openSea) ||
+           isWaterAt(cells, cols, rows, cx, cy - 1, openSea) ||
+           isWaterAt(cells, cols, rows, cx - 1, cy, openSea) ||
+           isWaterAt(cells, cols, rows, cx, cy, openSea);
   }
 
   function isCoastalTileOf(cells, cols, rows, t, openSea) {
@@ -526,34 +589,13 @@
       normals: new Float32Array(nor),
       uvs: new Float32Array(uv),
       index: idx.length > 65535 ? new Uint32Array(idx) : new Uint16Array(idx),
-      rocks: rockScatter(desc, o)
+      rocks: []   // T0132: the shore rock scatter is removed — always empty
     };
-  }
-
-  // deterministic small coastal rocks/reeds (optional T0119 AC)
-  function rockScatter(desc, opts) {
-    var cells = cellsOf(desc);
-    var openSea = openSeaOfDesc(desc);
-    var out = [];
-    (desc.tiles || []).forEach(function (t) {
-      if (!isCoastalTileOf(cells, desc.cols, desc.rows, t, openSea)) return;
-      var s = hashPos(t.x * 1.7 + 7, t.z * 1.3 + 14);
-      if (s < 0.35) {
-        out.push({
-          kind: "rock",
-          x: t.x + (hashPos(t.x + 1, t.z + 2) - 0.5) * 0.6,
-          z: t.z + (hashPos(t.x + 2, t.z + 1) - 0.5) * 0.6,
-          y: t.height - 0.15,
-          rotY: Math.floor(hashPos(t.x + 3, t.z + 4) * 6),
-          scale: 0.5 + (hashPos(t.x + 4, t.z + 5) - 0.5) * 0.5
-        });
-      }
-    });
-    return out;
   }
 
   GM.isCoastal = isCoastal;
   GM.shoreMaskAt = shoreMaskAt;
+  GM.cornerWet = cornerWetAt;
   GM.shoreBank = shoreBank;
 })((window.RPG = window.RPG || {}));
 

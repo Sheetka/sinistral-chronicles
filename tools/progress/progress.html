@@ -1,10 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.97-alpha.001</b> — Tide and Wind · generated 2026-12-27</p>
-<h2>Queue tickets — 34 open / 42 shown (8 blocked)</h2>
+<p>Current build: <b>v0.8.98-alpha.001</b> — Shoreline Blend · generated 2026-12-27</p>
+<h2>Queue tickets — 33 open / 41 shown (8 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
-<tr><td>0-P1</td><td><b>T0132</b></td><td>dev1</td><td>ready</td><td>Shoreline corner blending &amp; no mountains on shore pieces (follow-up to T0131): shared cornerWet(cx, cy)...</td></tr>
 <tr><td>0-P2</td><td><b>T0129</b></td><td>dev1</td><td>ready</td><td>Decouple legacy 2D canvas renderers from the 3D boot path: extract the shared state/camera/bounds helpers...</td></tr>
 <tr><td>0-P3</td><td><b>T0128</b></td><td>dev1</td><td>ready</td><td>Throttle 3D render loop when hidden / modal open &amp; move music sync: _startLoop() (main.js ~L1348–1453) skips...</td></tr>
 <tr><td>0-P</td><td><b>T0121</b></td><td>dev1</td><td>ready</td><td>Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...</td></tr>
@@ -48,9 +47,9 @@
 <tr><td>900</td><td><b>T0077</b></td><td>dev1</td><td>blocked</td><td>Armor grafting mechanic — blocked until T0081 armor sets ship (T0115 modular rigs landed via dev2 merge;...</td></tr>
 </table>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
-<div class="p-row">Now: T0132 — Shoreline corner blending &amp; no mountains on shore pieces (shared cornerWet height, rounded corner arcs, colour ramp, no shore peaks/rocks)</div>
-<div class="p-row">Note: Head ready row after the 2026-12-28 ticket sync (new ready rows T0132 -&gt; T0129 -&gt; T0128 -&gt; T0121; T0126/T0127/T0074 sync</div>
-<div class="p-row">Next up: T0132, T0129, T0128, T0121</div>
+<div class="p-row">Now: T0129 — Decouple legacy 2D canvas renderers from the 3D boot path (extract shared base modules, drop worldCanvas/battleCanvas/sprites script tags)</div>
+<div class="p-row">Note: Next ready row after T0132 shipped (v0.8.98-alpha.001 &quot;Shoreline Blend&quot;).</div>
+<div class="p-row">Next up: T0129, T0128, T0121, T0122</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
 <div class="p-row">Now: T0082 — 3D modular armor tiers (on hold: new player model pending)</div>

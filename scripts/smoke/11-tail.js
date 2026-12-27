@@ -17,8 +17,14 @@
   var w3Src19 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
   assert.ok(w3Src19.indexOf("shores: true") !== -1, "T0119: POLISH.shores = true");
   assert.ok(!(w3Src19.indexOf("ShoreBanks") !== -1), "T0131: ShoreBanks mesh removed (replaced by groundMesh embankment)");
-  assert.ok(w3Src19.indexOf('userData.polish = "shore"') !== -1, "T0119: the shore mesh carries userData.polish = \"shore\"");
-  assert.ok(w3Src19.indexOf("InstancedMesh") !== -1, "T0119: the rock scatter is an InstancedMesh (per-scene)");
+  assert.ok(w3Src19.indexOf('userData.polish = "shore"') === -1, "T0132: no shore-polish mesh on the shoreline (WaterlineRocks scatter removed)");
+  assert.ok(w3Src19.indexOf("InstancedMesh") === -1, "T0132: world3d.js mounts no InstancedMesh rock scatter");
+  assert.ok(w3Src19.indexOf("WaterlineRocks") === -1, "T0132: the T0131 WaterlineRocks mesh is gone");
+  assert.ok(w3Src19.indexOf("IcosahedronGeometry") === -1, "T0132: no IcosahedronGeometry rock cones on the shore");
+  assert.ok(gmSrc19.indexOf("rockScatter") === -1, "T0132: groundMesh.js rockScatter() is removed");
+  assert.ok(gmSrc19.indexOf("function cornerWetAt(") !== -1, "T0132: the shared corner-wetness helper cornerWetAt()");
+  assert.ok(gmSrc19.indexOf("GM.cornerWet = cornerWetAt;") !== -1, "T0132: GM.cornerWet is exported");
+  assert.ok(gmSrc19.indexOf("CORNER_R") !== -1, "T0132: the rounded wet-corner arc radius constant");
   assert.ok(w3Src19.indexOf("allTiles: desc.tiles") !== -1, "T0131: allTiles passed to groundMesh");
   assert.ok(w3Src19.indexOf("areaType: desc.areaType") !== -1, "T0131: areaType passed to groundMesh");
   var scwSrc19 = fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8");
@@ -74,8 +80,74 @@
   }
   assert.ok(topSum19 > toeSum19, "T0119: the ramp darkens toward the toe (top > toe)");
   assert.ok(wetSum19 > toeSum19, "T0119: the waterline is darker than the toe");
-  // rocks: deterministic scatter list on coastal tiles
-  assert.ok(Array.isArray(sbA19.rocks), "T0119: shoreBank returns a rocks list");
+  // T0132: the rock scatter is gone — shoreBank returns an EMPTY rocks list
+  assert.ok(Array.isArray(sbA19.rocks), "T0132: shoreBank still returns a rocks list (contract)");
+  assert.strictEqual(sbA19.rocks.length, 0, "T0132: the rocks list is empty (no shore scatter)");
+
+  // T0132 — one shared height per grid corner + rounded wet-corner arcs
+  var gm132 = GM19.groundMesh(desc19);
+  assert.ok(gm132 && gm132.tileCount === 8, "T0132: groundMesh builds the 8 land tiles of the 3x3 pool map");
+  assert.ok(gm132.tris > 0 && gm132.verts > 0, "T0132: the embankment geometry is non-empty");
+  var WET_Y132 = -0.44, R132 = 0.26;
+  function ysAt132(px, pz) {
+    var out = [];
+    for (var vi132 = 0; vi132 < gm132.positions.length; vi132 += 3) {
+      if (Math.abs(gm132.positions[vi132] - px) < 1e-6 &&
+          Math.abs(gm132.positions[vi132 + 2] - pz) < 1e-6) out.push(gm132.positions[vi132 + 1]);
+    }
+    return out;
+  }
+  // the two tiles sharing the wet corner's edge both place the SAME arc
+  // endpoint vertex at the one shared wet height (corner-sharing, no tear)
+  var edgeA132 = ysAt132(0.5, 0.5 - R132);        // tiles (0,0) + (1,0)
+  var edgeB132 = ysAt132(0.5 - R132, 0.5);        // tiles (0,0) + (0,1)
+  assert.ok(edgeA132.length >= 2, "T0132: both tiles sharing the wet corner's edge place the arc endpoint (0.5, 0.24)");
+  assert.ok(edgeB132.length >= 2, "T0132: both tiles sharing the wet corner's edge place the arc endpoint (0.24, 0.5)");
+  [edgeA132, edgeB132].forEach(function (ys) {
+    ys.forEach(function (y) {
+      assert.ok(Math.abs(y - WET_Y132) < 1e-5, "T0132: the shared corner arc endpoints agree on the one wet height -0.44, got " + y);
+    });
+  });
+  // the diagonal-only land tile (0,0) joins the ring: its rounded arc mid dips
+  // below the water plane (before T0132 it stayed a flat top and tore)
+  var q132 = R132 * (1 - Math.SQRT1_2);
+  var mid132 = ysAt132(0.5 - q132, 0.5 - q132);
+  assert.ok(mid132.length >= 1 && Math.abs(mid132[0] - WET_Y132) < 1e-5,
+    "T0132: the diagonal-only tile dips its rounded 3-point corner arc (45 deg mid at the wet height)");
+  // geometry sanity: no non-finite values, indices in range
+  for (var fi132 = 0; fi132 < gm132.positions.length; fi132++)
+    assert.ok(isFinite(gm132.positions[fi132]), "T0132: every position is finite");
+  for (var ii132 = 0; ii132 < gm132.index.length; ii132++)
+    assert.ok(gm132.index[ii132] < gm132.verts, "T0132: every index is in range");
+
+  // T0132 — no peak props on shore pieces (sceneWorld drops the sea<=1 crag branch)
+  var sb132 = createSandbox();
+  ["src/version.js", "src/render/spriteAssets.js", "src/data/heroes.js", "src/data/worldMaps.js",
+   "src/render3d/palette.js", "src/render3d/projection.js", "src/render3d/textures.js",
+   "src/render3d/sceneWorld.js"].forEach(function (f) { loadScript(sb132, f); });
+  var SW132 = sb132.RPG.Render3D.SceneWorld;
+  assert.ok(SW132 && typeof SW132.build === "function", "T0132: sceneWorld.js loads headless for the shore-peak check");
+  function peakMap132(grid) {
+    return { id: "t132", name: "T0132", kind: "overworld", theme: "overworld",
+      cols: grid[0].length, rows: grid.length, grid: grid,
+      portals: [], buildings: [], objects: [] };
+  }
+  var shoreDesc132 = SW132.build(peakMap132(["^^~~", "^^~~"]));
+  var shorePeaks132 = shoreDesc132.props.filter(function (p) { return p.kind === "peak"; });
+  assert.strictEqual(shorePeaks132.length, 0,
+    "T0132: a ^ mountain block adjacent to ~ water emits NO peak prop (no mountains on shore pieces)");
+  var grid132 = [];
+  for (var gy132 = 0; gy132 < 10; gy132++) {
+    var row132 = "";
+    for (var gx132 = 0; gx132 < 12; gx132++) row132 += (gx132 === 11) ? "~" : "^";
+    grid132.push(row132);
+  }
+  var inlandDesc132 = SW132.build(peakMap132(grid132));
+  var inlandPeaks132 = inlandDesc132.props.filter(function (p) { return p.kind === "peak"; });
+  assert.strictEqual(inlandPeaks132.length, 12,
+    "T0132: the inland ^ blocks keep their peaks (12 inland blocks; the water-adjacent + border blocks are skipped)");
+  assert.ok(inlandPeaks132.every(function (p) { return p.tx < 10; }),
+    "T0132: no peak prop from the water-adjacent block column");
   })();
 
 

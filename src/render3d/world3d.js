@@ -145,12 +145,10 @@
     stepRead: false,
     // T0119: chamfered & sloped shorelines — coastal land tiles are owned by
     // the in-tile embankment inside groundMesh() (bevel / toe ramp /
-    // height-blended vertex colours) rather than a separate shore‑bank mesh.
-    // Optional WaterlineRocks scatter (per‑scene InstancedMesh) may be placed
-    // on non-water/non-road/non-lane/non-bridge tiles at waterline for
-    // decorative rocky outcrops; see the if‑block after groundMesh().
+    // height-blended vertex colours) rather than a separate shore-bank mesh.
     // T0131: coastal tiles still skip the merged ground so the embankment
-    // is their only ground surface.
+    // is their only ground surface. T0132: the T0131 waterline rock scatter
+    // is removed — no rock props on the shoreline.
     shores: true,
     // T0120: subtle horizon fog (exp2, low density, behind the 4-band Bayer fog)
     fogExp2: true
@@ -514,45 +512,9 @@
     }
     scene.add(ground);
 
-// T0131: coastal rocky outcrops at the waterline — low-poly IcosahedronGeometry
-// (detail 0), rotated, squashed Y, darker stone tone, fewer instances at waterline
-if (polish && polish.shores && GMr) {
-  var coastalTiles = (desc.tiles || []).filter(function (t) {
-    return t.kind !== "water" && t.kind !== "road" && t.kind !== "lane"
-      && t.kind !== "bridge" && t.kind !== "timberBridge";
-  });
-  var rockPositions = [];
-  for (var i = 0; i < coastalTiles.length; i++) {
-    var t = coastalTiles[i];
-    // ~18-20% of coastal tiles get a rock at the waterline
-    if (Math.random() < 0.2) {
-      var rockY = -0.42; // just below water plane, at embankment dip
-      rockPositions.push({
-        x: t.x, y: rockY, z: t.z,
-        rotY: Math.floor(Math.random() * 6) * Math.PI / 3,
-        tilt: Math.random() * 0.3 - 0.15,
-        scaleY: 0.6 + Math.random() * 0.2
-      });
-    }
-  }
-  if (rockPositions.length && T.InstancedMesh) {
-    var rockGeo = new T.IcosahedronGeometry(0.5, 0); // detail 0
-    var rockMat = Mat.makeToonMaterial({ color: "#5b6472" }); // stone tone
-    var ir = new T.InstancedMesh(rockGeo, rockMat, rockPositions.length);
-    ir.name = "WaterlineRocks";
-    ir.userData.polish = "shore";
-    rockPositions.forEach(function (r, i) {
-      var m4 = new T.Matrix4();
-      m4.compose(
-        new T.Vector3(r.x, r.y, r.z),
-        new T.Quaternion().setFromEuler(new T.Euler(0, r.rotY, 0, 'YXZ')),
-        new T.Vector3(1, r.scaleY, 1) // squashed Y scale
-      );
-      ir.setMatrixAt(i, m4);
-    });
-    ground.add(ir);
-  }
-}
+    // T0132: the T0131 waterline rock scatter (icosahedron cones at the
+    // waterline) is removed — no rock/cone props on the shoreline (the
+    // embankment + colour ramp carry the shore look now).
 
     // 1a) E69 (D222): the merged water mesh — ONE mesh for every `~` tile with a
     // per-vertex aShore attribute; the shader does the depth tint, the 3-tone
