@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.95-alpha.001</b> — Rounded Embankment · generated 2026-12-27</p>
+<p>Current build: <b>v0.8.96-alpha.001</b> — Rounded Embankment v2 · generated 2026-12-27</p>
 <h2>Queue tickets — 33 open / 41 shown (8 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
 <tr><td>0-O</td><td><b>T0120</b></td><td>dev1</td><td>ready</td><td>Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...</td></tr>
@@ -55,6 +55,7 @@
 <div class="p-row">⇄ Merge dev2-media → main recommended — Merged into main via merge commit 657a541 on 2026-12-27; Dev 1 solo mode picks up T0077/T0082 wiring + prop mounting</div>
 </div>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.95-alpha.001</b> · 2026-12-27: T0131: in-tile 3x3 rounded embankment shoreline + rock material fix (v0.8.95-alp</li>
 <li><b>0.8.94-alpha.001</b> · 2026-12-27: T0126: fix music loop handoff ms bug + one-time intro support (v0.8.94-alpha.001</li>
 <li><b>0.8.93-alpha.001</b> · 2026-12-27: T0119: chamfered &amp; sloped shorelines (Marching-Squares banks, ShoreBanks mesh, v</li>
 <li><b>0.8.92-alpha.001</b> · 2026-12-27: T0111 transition polish: BGM fades/crossfades + engine loop-restart crossfade (v</li>
@@ -64,7 +65,6 @@
 <li><b>0.8.87-alpha.001</b> · 2026-12-26: T0116: Canon Cast - rename hero ids to the canon cast (lyra-&gt;mirabel, torin-&gt;hal</li>
 <li><b>0.8.86-alpha.001</b> · 2026-12-26: T0109: One-Tile Roads - every overworld road 1 tile wide (col 27), no = bridges </li>
 <li><b>0.8.85-alpha.001</b> · 2026-12-26: T0103: Plateau Square - one 6x6 highland plateau with rift gate centred, delete </li>
-<li><b>0.8.84-alpha.001</b> · 2026-12-26: T0114: revert NPCs to shared hero_rig placeholder — remove NPC_MODEL_MAP from _s</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
 <li><b>T0101</b>: T0101 dev2-media: bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder) - new scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); rock_boulder width 0; tree_oak 236/300, rock_boulder 80/150, hero_rig 1706, char_male 2142 / char_female 2098 tris; convert-3d-model.js --check PASS (51 models) (2026-12-26)</li>

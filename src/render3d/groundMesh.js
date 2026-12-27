@@ -9,7 +9,7 @@
 
   function cellsOf(desc) {
     var m = {};
-    var tiles = desc.tiles || [];
+    var tiles = (desc.allTiles || desc.tiles) || [];
     for (var i = 0; i < tiles.length; i++) m[tiles[i].tx + "," + tiles[i].ty] = tiles[i];
     return m;
   }

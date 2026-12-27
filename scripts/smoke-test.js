@@ -10923,10 +10923,11 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   assert.ok(gmSrc19.indexOf("CHAMFER") !== -1, "T0119: the 45 deg chamfer constant");
   var w3Src19 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
   assert.ok(w3Src19.indexOf("shores: true") !== -1, "T0119: POLISH.shores = true");
-  assert.ok(w3Src19.indexOf("ShoreBanks") !== -1, "T0119: world3d mounts the ShoreBanks mesh");
+  assert.ok(!(w3Src19.indexOf("ShoreBanks") !== -1), "T0131: ShoreBanks mesh removed (replaced by groundMesh embankment)");
   assert.ok(w3Src19.indexOf('userData.polish = "shore"') !== -1, "T0119: the shore mesh carries userData.polish = \"shore\"");
   assert.ok(w3Src19.indexOf("InstancedMesh") !== -1, "T0119: the rock scatter is an InstancedMesh (per-scene)");
-  assert.ok(w3Src19.indexOf("GMr.isCoastal(desc, t)) return;") !== -1, "T0119: the merged ground skips coastal tiles");
+  assert.ok(w3Src19.indexOf("allTiles: desc.tiles") !== -1, "T0131: allTiles passed to groundMesh");
+  assert.ok(w3Src19.indexOf("areaType: desc.areaType") !== -1, "T0131: areaType passed to groundMesh");
   var scwSrc19 = fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8");
   assert.ok(scwSrc19.indexOf("st.shoreMask") !== -1, "T0119: sceneWorld stores st.shoreMask on shore tiles");
   var html19 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");

@@ -144,7 +144,13 @@
     mergedGround: true,
     stepRead: false,
     // T0119: chamfered & sloped shorelines — coastal land tiles are owned by
-    // the merged ShoreBanks mesh (GM.shoreBank) instead of the merged ground.
+    // the in-tile embankment inside groundMesh() (bevel / toe ramp /
+    // height-blended vertex colours) rather than a separate shore‑bank mesh.
+    // Optional WaterlineRocks scatter (per‑scene InstancedMesh) may be placed
+    // on non-water/non-road/non-lane/non-bridge tiles at waterline for
+    // decorative rocky outcrops; see the if‑block after groundMesh().
+    // T0131: coastal tiles still skip the merged ground so the embankment
+    // is their only ground surface.
     shores: true
   });
   function polishOf(o) {
@@ -455,7 +461,6 @@
       var bySurface = {};
       desc.tiles.forEach(function (t) {
         if (polish && polish.water && t.kind === "water") return;
-        if (polish && polish.shores && GMr && GMr.isCoastal && GMr.isCoastal(desc, t)) return; // T0119: the ShoreBanks mesh owns coastal tiles
         if (!t.color && !t.surface) return;
         var surfKey = t.surface || "";
         (bySurface[surfKey] = bySurface[surfKey] || []).push(t);
@@ -473,7 +478,9 @@
         var gm = GMr.groundMesh({
           cols: desc.cols, rows: desc.rows,
           tiles: group,
-          surface: surface
+          surface: surface,
+          allTiles: desc.tiles,
+          areaType: desc.areaType
         }, { colorMode: "multiply" });
         if (!gm.tileCount) return;
         var gg = new T.BufferGeometry();
@@ -494,7 +501,6 @@
     } else {
       desc.tiles.forEach(function (t) {
         if (polish && polish.water && t.kind === "water") return;
-        if (polish && polish.shores && GMr && GMr.isCoastal && GMr.isCoastal(desc, t)) return; // T0119: the ShoreBanks mesh owns coastal tiles
         var span = Math.max(0.01, t.height - baseY);
         var m = new T.Mesh(box, surf(t.color, false, { map: surfaceTexOf(t.surface), surfaceName: t.surface || null, repeatU: 1, repeatV: 1 }));
         m.scale.set(1, span, 1);
@@ -506,49 +512,45 @@
     }
     scene.add(ground);
 
-    // T0119 — chamfered & sloped shorelines: one merged "ShoreBanks" mesh for
-    // every coastal land tile (GM.shoreBank: chamfered top outline + sloped
-    // bank strips, bevel strips at convex corners, diagonal wedges at
-    // concave corners, contact rim colour ramp). Coastal tiles are skipped
-    // above, so the bank mesh is their only ground surface.
-    if (polish && polish.shores && GMr && GMr.shoreBank) {
-      var sb = GMr.shoreBank(desc);
-      if (sb && sb.tileCount) {
-        var sg = new T.BufferGeometry();
-        sg.setAttribute("position", new T.BufferAttribute(sb.positions, 3));
-        sg.setAttribute("normal", new T.BufferAttribute(sb.normals, 3));
-        sg.setAttribute("color", new T.BufferAttribute(sb.colors, 3));
-        sg.setAttribute("uv", new T.BufferAttribute(sb.uvs, 2));
-        sg.setIndex(new T.BufferAttribute(sb.index, 1));
-        // vertex colours ARE the ramp (top -> waterline stone -> toe stoneDark)
-        var smat = Mat.makeToonMaterial({ color: "#ffffff", vertexColors: true });
-        var smesh = new T.Mesh(sg, smat);
-        smesh.name = "ShoreBanks";
-        smesh.castShadow = true;
-        smesh.receiveShadow = true;
-        smesh.userData.polish = "shore";
-        ground.add(smesh);
-        // optional T0119 rocks: deterministic scatter -> one per-scene
-        // InstancedMesh so disposeBuilt() disposes them with the scene.
-        // T0131: the rocks get their own stone material (#5b6472) - smat carries
-        // vertexColors: true but rockGeo has no colour attribute, so sharing it
-        // rendered every rock pitch black.
-        if (sb.rocks && sb.rocks.length && T.InstancedMesh) {
-          var rockGeo = new T.BoxGeometry(1, 1, 1);
-          var rockMat = Mat.makeToonMaterial({ color: "#5b6472" }); // stone, matches the BANK_WET bank ramp
-          var ig = new T.InstancedMesh(rockGeo, rockMat, sb.rocks.length);
-          ig.name = "ShoreRocks";
-          ig.userData.polish = "shore";
-          sb.rocks.forEach(function (r, i) {
-            var m4 = new T.Matrix4();
-            m4.compose(new T.Vector3(r.x, r.y, r.z), new T.Quaternion(),
-              new T.Vector3(r.scale, r.scale, r.scale));
-            ig.setMatrixAt(i, m4);
-          });
-          ground.add(ig);
-        }
-      }
+// T0131: coastal rocky outcrops at the waterline — low-poly IcosahedronGeometry
+// (detail 0), rotated, squashed Y, darker stone tone, fewer instances at waterline
+if (polish && polish.shores && GMr) {
+  var coastalTiles = (desc.tiles || []).filter(function (t) {
+    return t.kind !== "water" && t.kind !== "road" && t.kind !== "lane"
+      && t.kind !== "bridge" && t.kind !== "timberBridge";
+  });
+  var rockPositions = [];
+  for (var i = 0; i < coastalTiles.length; i++) {
+    var t = coastalTiles[i];
+    // ~18-20% of coastal tiles get a rock at the waterline
+    if (Math.random() < 0.2) {
+      var rockY = -0.42; // just below water plane, at embankment dip
+      rockPositions.push({
+        x: t.x, y: rockY, z: t.z,
+        rotY: Math.floor(Math.random() * 6) * Math.PI / 3,
+        tilt: Math.random() * 0.3 - 0.15,
+        scaleY: 0.6 + Math.random() * 0.2
+      });
     }
+  }
+  if (rockPositions.length && T.InstancedMesh) {
+    var rockGeo = new T.IcosahedronGeometry(0.5, 0); // detail 0
+    var rockMat = Mat.makeToonMaterial({ color: "#5b6472" }); // stone tone
+    var ir = new T.InstancedMesh(rockGeo, rockMat, rockPositions.length);
+    ir.name = "WaterlineRocks";
+    ir.userData.polish = "shore";
+    rockPositions.forEach(function (r, i) {
+      var m4 = new T.Matrix4();
+      m4.compose(
+        new T.Vector3(r.x, r.y, r.z),
+        new T.Quaternion().setFromEuler(new T.Euler(0, r.rotY, 0, 'YXZ')),
+        new T.Vector3(1, r.scaleY, 1) // squashed Y scale
+      );
+      ir.setMatrixAt(i, m4);
+    });
+    ground.add(ir);
+  }
+}
 
     // 1a) E69 (D222): the merged water mesh — ONE mesh for every `~` tile with a
     // per-vertex aShore attribute; the shader does the depth tint, the 3-tone

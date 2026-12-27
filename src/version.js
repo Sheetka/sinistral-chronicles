@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 95,
+    patch: 96,
     stage: "alpha",
     build: "001",
-    codename: "Rounded Embankment",
-    tag: "v0.8.95-alpha.001",
-    label: "v0.8.95-alpha.001 (Alpha)"
+    codename: "Rounded Embankment v2",
+    tag: "v0.8.96-alpha.001",
+    label: "v0.8.96-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

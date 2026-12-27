@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-27
-Current build: v0.8.95-alpha.001 - Rounded Embankment
+Current build: v0.8.96-alpha.001 - Rounded Embankment v2
 
 Queue tickets (ready rows top-down, then paused/blocked):
   0-O. T0120 [dev1] > - Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...
@@ -54,6 +54,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended - Merged into main via merge commit 657a541 on 2026-12-27; Dev 1 solo mode picks up T0077/T0082 wiring + prop mounting
 
 Recently shipped builds (last 10):
+  0.8.95-alpha.001 (2026-12-27): T0131: in-tile 3x3 rounded embankment shoreline + rock material fix (v
   0.8.94-alpha.001 (2026-12-27): T0126: fix music loop handoff ms bug + one-time intro support (v0.8.94
   0.8.93-alpha.001 (2026-12-27): T0119: chamfered & sloped shorelines (Marching-Squares banks, ShoreBan
   0.8.92-alpha.001 (2026-12-27): T0111 transition polish: BGM fades/crossfades + engine loop-restart cr
@@ -63,7 +64,6 @@ Recently shipped builds (last 10):
   0.8.87-alpha.001 (2026-12-26): T0116: Canon Cast - rename hero ids to the canon cast (lyra->mirabel, 
   0.8.86-alpha.001 (2026-12-26): T0109: One-Tile Roads - every overworld road 1 tile wide (col 27), no 
   0.8.85-alpha.001 (2026-12-26): T0103: Plateau Square - one 6x6 highland plateau with rift gate centre
-  0.8.84-alpha.001 (2026-12-26): T0114: revert NPCs to shared hero_rig placeholder - remove NPC_MODEL_M
 
 Tooling-only shipped:
   T0101: T0101 dev2-media: bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder) - new scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); rock_boulder width 0; tree_oak 236/300, rock_boulder 80/150, hero_rig 1706, char_male 2142 / char_female 2098 tris; convert-3d-model.js --check PASS (51 models) (2026-12-26)
