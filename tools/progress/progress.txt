@@ -53,6 +53,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0001 - Dev 2 mesh half SHIPPED on dev2-media:
 
 Recently shipped builds (last 10):
+  0.8.94-alpha.001 (2026-12-27): T0126: fix music loop handoff ms bug + one-time intro support (v0.8.94
   0.8.93-alpha.001 (2026-12-27): T0119: chamfered & sloped shorelines (Marching-Squares banks, ShoreBan
   0.8.92-alpha.001 (2026-12-27): T0111 transition polish: BGM fades/crossfades + engine loop-restart cr
   0.8.91-alpha.001 (2026-12-27): T0111 First live BGM set (v0.8.91-alpha.001)
@@ -62,7 +63,6 @@ Recently shipped builds (last 10):
   0.8.86-alpha.001 (2026-12-26): T0109: One-Tile Roads - every overworld road 1 tile wide (col 27), no 
   0.8.85-alpha.001 (2026-12-26): T0103: Plateau Square - one 6x6 highland plateau with rift gate centre
   0.8.84-alpha.001 (2026-12-26): T0114: revert NPCs to shared hero_rig placeholder - remove NPC_MODEL_M
-  0.8.83-alpha.001 (2026-12-26): T0087 Turn Strip Right: battle turn-order strip anchors top-right in .
 
 Tooling-only shipped:
   T0101: T0101 dev2-media: bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder) - new scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); rock_boulder width 0; tree_oak 236/300, rock_boulder 80/150, hero_rig 1706, char_male 2142 / char_female 2098 tris; convert-3d-model.js --check PASS (51 models) (2026-12-26)
