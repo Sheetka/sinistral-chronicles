@@ -5,7 +5,7 @@
 //   - current build   -> src/version.js
 //   - shipped builds  -> git log (vX.Y.Z-alpha.NNN subjects)
 //   - shipped tooling -> git log (T-ticket subjects, no bump)
-//   - queue / in-flight -> docs/QUEUE.md (state column + locked nightrun order)
+//   - queue / in-flight -> docs/QUEUE.md (state column + row order = the nightrun order)
 // Output: tools/progress/progress.txt (plain text) and the same text on stdout.
 // bump-version.js runs this after every bump; Progress.bat regenerates + shows it.
 //
@@ -377,3 +377,4 @@ fs.writeFileSync(OUT_TXT, txt, 'utf8');
 fs.writeFileSync(OUT_HTML, renderHTML(data), 'utf8');
 if (mode !== '--quiet') console.log(txt);
 console.log('\nWrote ' + OUT_TXT + ' and ' + OUT_HTML);
+
