@@ -151,7 +151,9 @@
     // decorative rocky outcrops; see the if‑block after groundMesh().
     // T0131: coastal tiles still skip the merged ground so the embankment
     // is their only ground surface.
-    shores: true
+    shores: true,
+    // T0120: subtle horizon fog (exp2, low density, behind the 4-band Bayer fog)
+    fogExp2: true
   });
   function polishOf(o) {
     if (!o.polish) return null;
@@ -1071,6 +1073,29 @@ if (polish && polish.shores && GMr) {
       pools.push(pool);
       scene.add(pool);
     });
+    // T0120: gatehouse torch flicker — add warm PointLights at the Elcid village gate
+    if (polish && polish.torchLights !== false) {
+      var torchLights = [];
+      // find torches near the Elcid village gate (roughly x in [25,35], z in [−2,2])
+      desc.lights.forEach(function (L) {
+        if (L.x >= 25 && L.x <= 35 && L.z >= -2 && L.z <= 2) {
+          torchLights.push(L);
+        }
+      });
+      // add PointLights for each torch (amber, small radius, flickering intensity)
+      torchLights.forEach(function (L, ti) {
+        var amp = 0.15 + Math.random() * 0.05; // jitter intensity
+        var tw = 0.8 + Math.random() * 0.4;     // jitter width
+        var pl = new T.PointLight(0xFFD596, L.intensity * (0.9 + amp), L.radius * (0.7 + tw));
+        pl.position.set(L.x, (L.y || 0) + 0.5, L.z);
+        pl.castShadow = false;
+        pl.userData.torchNum = ti;
+        scene.add(pl);
+        // store a reference for the organic flicker in the update loop
+        if (!window.RPG || !RPG.Render3D || !RPG.Render3D.TorchPl) RPG.Render3D.TorchPl = [];
+        RPG.Render3D.TorchPl.push(pl);
+      });
+    }
 
     // 3b) E72 "Diegetic Motion" (batch 1, D236, 2026-12-19) — the cheap overworld
     //     life: the Elcid beacon breath, the chimney smoke, the bridge-post
@@ -1119,9 +1144,27 @@ if (polish && polish.shores && GMr) {
           time += dt || 0;
           if (hero) hero.update(dt || 0);
           if (waterMat) waterMat.uniforms.uTime.value = time;
+          // Organic torch flicker for tagged warm pools (replaces single sin(7.5t))
           for (var i = 0; i < pools.length; i++) {
-            var flick = 0.92 + Math.sin(time * 7.5 + i * 2.1) * 0.08;
-            pools[i].material.opacity = pools[i].userData.baseIntensity * flick;
+            if (pools[i].userData.flicker === "torch") {
+              var phase = time * 0.3 + i * 0.7;
+              var flick = 0.9 + Math.sin(phase) * 0.04 + Math.sin(phase * 1.33) * 0.02;
+              pools[i].material.opacity = pools[i].userData.baseIntensity * flick;
+            } else {
+              var flick = 0.92 + Math.sin(time * 7.5 + i * 2.1) * 0.08;
+              pools[i].material.opacity = pools[i].userData.baseIntensity * flick;
+            }
+          }
+          // T0120: organic flicker for gatehouse torches
+          if (window.RPG && RPG.Render3D && RPG.Render3D.TorchPl) {
+            var baseTime = time * 0.4; // slower flicker for torches
+            RPG.Render3D.TorchPl.forEach(function (pl, ti) {
+              // each torch was created with intensity L.intensity * (0.9 + amp);
+              // restore the base and add a gentle pulse
+ var base = pl.userData.baseIntensity || pl.intensity;
+              var intensity = base + Math.sin(baseTime * 0.7 + ti * 0.3) * 0.1 * base + Math.sin(baseTime * 1.1 + ti * 0.55) * 0.08 * base;
+              pl.intensity = Math.max(0.5, Math.min(1.5, intensity));
+            });
           }
           if (motion) motion.update(time);   // E72 batch 1: the diegetic motion clock
         }

@@ -66,10 +66,10 @@ Recently shipped builds (last 10):
   0.8.85-alpha.001 (2026-12-26): T0103: Plateau Square - one 6x6 highland plateau with rift gate centre
 
 Tooling-only shipped:
+  T0131: T0131: waterline rock scatter + embankment shoreline v0.8.96 (2026-12-27)
   T0101: T0101 dev2-media: bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder) - new scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); rock_boulder width 0; tree_oak 236/300, rock_boulder 80/150, hero_rig 1706, char_male 2142 / char_female 2098 tris; convert-3d-model.js --check PASS (51 models) (2026-12-26)
   T0092: T0092 dev2-media: prop_banner + 4 hanging signs (prop_sign_scales/inn/foundry/apothecary) - bld_kit flat-shaded .glb/.js via convert-3d-model.js --check PASS; QUEUE row [done], dev2-status working->T0101, mergeNote updated (2026-12-26)
   T0085: T0085: battle_idle stance clip on hero_rig (11->12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -> convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)
   T0085: T0085: battle_idle stance clip on hero_rig (11->12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -> convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)
-  T0090: T0090: riverboat + arched canal bridge + prop_* village props - 8 meshes (prop_riverboat 216, prop_canal_bridge 192 w/ 0.80u arch clearance, prop_market_stall 192, prop_crates 232, prop_bench 84, prop_planter 120, prop_fence 72, prop_cottage 200 tris); tint slots wood/stone/stone_dark/cloth/leaf; convert --check PASS (48 models) (2026-12-26)
 
 Counts: 33 open / 41 total (8 blocked)
