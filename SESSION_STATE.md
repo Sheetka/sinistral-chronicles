@@ -1,5 +1,13 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-27 - Act (SOLO, Dev 1 lane): T0126 Loop Handoff (v0.8.94-alpha.001 "Loop Handoff")
+- **T0126** — Fix `music.js` Loop Handoff Glitch & Add One-Time Intro Support:
+  - **checkLoopHandoff() fix:** `remainingMs = (el.duration - el.currentTime) * 1000` now feeds the `remainingMs > 0` / `remainingMs > LOOP_HANDOFF_MS` (1200 ms) guard; `rampTo()` durations use `Math.max(10, remainingMs)` instead of the raw seconds value (the old code compared seconds against ms and passed seconds to `rampTo()`, so the handoff fired immediately and every non-seamless BGM restarted from `0:00` every 250 ms).
+  - **Seamless tracks:** `isSeamlessKey()` (TRACKS entry `seamless: true`, or any entry with an `intro` whose main part is mastered with a built-in crossfade) makes `checkLoopHandoff()` return early — those tracks rely on `el.loop = true`.
+  - **One-time intro support:** TRACKS entries may declare an optional `intro` file (e.g. `intro: "bgm_battle_2_intro.ogg"`); the intro plays once (`loop = false`) on the target pool element and, on `ended`, the same element immediately starts the main track file (`loop = true`) via `startMainOn()`; `switchTrack()` and `stopExploration()` cancel a pending intro-to-loop handoff via `cancelPendingIntro()`; `loadTrackSrc()` routes `setSrc()` for intro tracks.
+  - **smoke-test.js:** new T0126 block (remainingMs conversion, ms-only `LOOP_HANDOFF_MS` guard, no leftover `var remaining = ...`, seamless skip pin, intro helpers / `loop = false` / `loop = true` / `ended` listener / `cancelPendingIntro()` pins).
+  - **Verify:** `node scripts/smoke-test.js` PASS; version bumped to `v0.8.94-alpha.001` "Loop Handoff"; README changelog line; dev1-status shipped entry; progress regenerated.
+
 ## 2026-12-27 - Act (SOLO, Dev 1 lane): T0119 Chamfered & Sloped Shorelines (v0.8.93-alpha.001 "Shorelines")
 - **T0119** ✅ — Chamfered & sloped shorelines: `src/render3d/groundMesh.js` gains a pure (no THREE) shore pass: `GM.isCoastal`, `GM.shoreMaskAt` (cardinal/diagonal water mask) and `GM.shoreBank` (Marching-Squares coastal banks: chamfered top outline with 45° `CHAMFER` cuts at convex corners, sloped bank strips (top -> waterline stone -> toe stoneDark) with the toe dipping below the water plane at y = -0.51, bevel strips at convex corners, diagonal wedges at concave corners, inland side quads where a non-water neighbour is lower, deterministic rock scatter).
 - **sceneWorld.js:** the T55-A shore loop also stores `st.shoreMask` (cardinal water neighbours).

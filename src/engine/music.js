@@ -10,6 +10,15 @@
   // with file + title; playExploration("bgm_selva_oscura") picks v1 or v2 at
   // random per entry. API (stub-compatible): init / playExploration /
   // stopExploration / playCombat / setVolume / setEnabled / getState.
+  // T0126: checkLoopHandoff() now converts the remaining time to
+  // milliseconds (it compared seconds against LOOP_HANDOFF_MS and
+  // passed seconds to rampTo(), causing a 250 ms restart/stutter
+  // glitch); seamless tracks (seamless: true, or intro tracks whose
+  // main part is mastered with a built-in loop crossfade) rely on
+  // el.loop = true without the handoff; TRACKS entries may declare an
+  // optional one-time `intro` file that plays once (loop = false)
+  // and immediately starts the main looping track (loop = true) on
+  // `ended`.
 
   var TRACKS = {
     "bgm_selva_oscura_v1": { file: "bgm_selva_oscura_v1.ogg", title: "The Wildgrove Path" },
@@ -165,6 +174,112 @@
 
   }
 
+  // --- seamless + one-time intro support (T0126) ------------------------
+  // A TRACKS entry may declare `seamless: true` (mastered with a built-in
+  // loop crossfade) or an optional `intro` file (e.g.
+  // `intro: "bgm_battle_2_intro.ogg"`). An intro track's main part is
+  // mastered with a built-in crossfade, so intro tracks count as
+  // seamless for checkLoopHandoff() (el.loop = true, no handoff).
+
+  function isSeamlessKey(key) {
+
+    if (typeof key !== "string" || !Object.prototype.hasOwnProperty.call(TRACKS, key)) return false;
+
+    var e = TRACKS[key];
+
+    return !!(e && (e.seamless || e.intro));
+
+  }
+
+  var pendingIntro = null;
+
+  function cancelPendingIntro() {
+
+    if (!pendingIntro) return;
+
+    var p = pendingIntro;
+
+    pendingIntro = null;
+
+    if (p.el && typeof p.el.removeEventListener === "function") {
+
+      try { p.el.removeEventListener("ended", p.handler); } catch (e) { /* ignore */ }
+
+    }
+
+    stopEl(p.el);
+
+  }
+
+  function startMainOn(el, key) {
+
+    var entry = TRACKS[key];
+
+    if (!entry || !entry.file) return;
+
+    try { el.src = "assets/audio/bgm/" + entry.file; } catch (e) { /* ignore */ }
+
+    try { if (typeof el.load === "function") el.load(); } catch (e) { /* ignore */ }
+
+    // the main track of an intro track is a seamless loop
+    el.loop = true;
+
+    playEl(el);
+
+  }
+
+  function startIntroOn(el, key) {
+
+    var entry = TRACKS[key];
+
+    if (!entry || !entry.intro) return false;
+
+    try { el.src = "assets/audio/bgm/" + entry.intro; } catch (e) { return false; }
+
+    try { if (typeof el.load === "function") el.load(); } catch (e) { /* ignore */ }
+
+    // the intro is a one-time clip: play it once (loop = false), then
+    // hand over to the main looping track (loop = true) when it ends
+    el.loop = false;
+
+    var handler = function () {
+
+      if (pendingIntro && pendingIntro.el === el && pendingIntro.key === key) {
+
+        pendingIntro = null;
+
+        if (typeof el.removeEventListener === "function") {
+
+          try { el.removeEventListener("ended", handler); } catch (e) { /* ignore */ }
+
+        }
+
+        startMainOn(el, key);
+
+      }
+
+    };
+
+    if (typeof el.addEventListener === "function") el.addEventListener("ended", handler);
+
+    pendingIntro = { el: el, key: key, handler: handler };
+
+    return true;
+
+  }
+
+  function loadTrackSrc(el, key) {
+
+    var entry = TRACKS[key];
+
+    if (!entry) return false;
+
+    if (entry.intro) return startIntroOn(el, key);
+
+    return setSrc(el, key);
+
+  }
+
   // --- gain envelope machinery ---
   // envs[i] is the fade envelope for els[i] (0..1). The element's real
   // volume is envs[i] * currentMaster(), so fades and volume/mute both work
@@ -268,13 +383,16 @@
 
     if (curKey === key) return; // silent no-op if same key
 
+    // switching away cancels any pending intro-to-loop handoff
+    cancelPendingIntro();
+
     if (!ensureEls()) return;
 
     if (curIdx < 0) {
 
       curIdx = 0;
 
-      if (!setSrc(els[0], key)) { curIdx = -1; return; }
+      if (!loadTrackSrc(els[0], key)) { curIdx = -1; return; }
 
       curKey = key;
 
@@ -301,7 +419,7 @@
 
     stopEl(toEl);
 
-    if (!setSrc(toEl, key)) { curKey = null; curIdx = -1; return; }
+    if (!loadTrackSrc(toEl, key)) { curKey = null; curIdx = -1; return; }
 
     curKey = key;
 
@@ -328,6 +446,9 @@
   function stopExploration() {
 
     if (curKey === null) return; // already stopped
+
+    // cancel any pending intro-to-loop handoff
+    cancelPendingIntro();
 
     if (curIdx >= 0 && els[curIdx]) {
 
@@ -456,10 +577,17 @@
   // track reaches its last LOOP_HANDOFF_MS, start the same track on the
   // other pool element and equal-power crossfade into it; stop the
   // outgoing element once its fade-out finishes.
+  // Seamless tracks (seamless: true, or intro tracks whose main part is
+  // mastered with a built-in crossfade) loop natively (el.loop = true)
+  // and skip this handoff.
 
   function checkLoopHandoff() {
 
     if (curIdx < 0 || curKey === null) return;
+
+    // Seamless-loop tracks rely on el.loop = true and must not
+    // double-trigger the handoff.
+    if (isSeamlessKey(curKey)) return;
 
     if (envs[curIdx] < 1) return; // still fading, don't steal the element
 
@@ -467,9 +595,10 @@
 
     if (!el || typeof el.duration !== "number" || !isFinite(el.duration)) return;
 
-    var remaining = el.duration - el.currentTime;
+    // el.duration - el.currentTime is in SECONDS; LOOP_HANDOFF_MS is in ms.
+    var remainingMs = (el.duration - el.currentTime) * 1000;
 
-    if (!(remaining > 0) || remaining > LOOP_HANDOFF_MS) return;
+    if (!(remainingMs > 0) || remainingMs > LOOP_HANDOFF_MS) return;
 
     var fromIdx = curIdx;
 
@@ -494,7 +623,7 @@
 
     applyGain();
 
-    var dur = Math.max(10, remaining);
+    var dur = Math.max(10, remainingMs);
 
     rampTo(toIdx, 1, dur, null);
 

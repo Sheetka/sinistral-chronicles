@@ -10353,6 +10353,40 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+
+    // T0126 — checkLoopHandoff ms fix + seamless skip + one-time intro support
+    var t126music = fs.readFileSync(path.join(rootDir, "src", "engine", "music.js"), "utf8");
+    assert.ok(t126music.indexOf("var remainingMs = (el.duration - el.currentTime) * 1000;") !== -1,
+      "T0126: checkLoopHandoff converts remaining seconds to ms");
+    assert.ok(t126music.indexOf("if (!(remainingMs > 0) || remainingMs > LOOP_HANDOFF_MS) return;") !== -1,
+      "T0126: the handoff only fires within the last LOOP_HANDOFF_MS (ms)");
+    assert.ok(t126music.indexOf("var dur = Math.max(10, remainingMs);") !== -1,
+      "T0126: rampTo() gets milliseconds (Math.max(10, remainingMs))");
+    assert.strictEqual(t126music.indexOf("var remaining = el.duration - el.currentTime;"), -1,
+      "T0126: no seconds left over in checkLoopHandoff");
+    assert.strictEqual(t126music.indexOf("remaining > LOOP_HANDOFF_MS"), -1,
+      "T0126: LOOP_HANDOFF_MS is only compared in milliseconds");
+    assert.ok(t126music.indexOf("if (isSeamlessKey(curKey)) return;") !== -1,
+      "T0126: checkLoopHandoff skips seamless tracks (no double-trigger)");
+    assert.ok(t126music.indexOf("function isSeamlessKey(key)") !== -1,
+      "T0126: isSeamlessKey() (seamless flag or intro) exists");
+    assert.ok(t126music.indexOf("function startIntroOn(el, key)") !== -1 &&
+      t126music.indexOf("function startMainOn(el, key)") !== -1 &&
+      t126music.indexOf("function loadTrackSrc(el, key)") !== -1 &&
+      t126music.indexOf("function cancelPendingIntro()") !== -1,
+      "T0126: intro start/cancel/load helpers exist");
+    assert.ok(t126music.indexOf("el.loop = false;") !== -1 && t126music.indexOf("el.loop = true;") !== -1,
+      "T0126: the intro plays once (loop = false) and the main track loops (loop = true)");
+    assert.ok(t126music.indexOf("entry.intro") !== -1,
+      "T0126: TRACKS entries support an optional intro file");
+    assert.ok(t126music.indexOf("addEventListener(\"ended\"") !== -1 &&
+      t126music.indexOf("removeEventListener(\"ended\"") !== -1,
+      "T0126: the intro hands over to the main track on ended");
+    assert.ok(t126music.indexOf("cancelPendingIntro()") !== -1,
+      "T0126: switchTrack/stopExploration cancel a pending intro-to-loop handoff");
+  })
+
+  .then(function () {
     // G31b. Ticket 44 (2026-12-22) — the gathering animations are restored to
     // world3dRenderer.js after the dev2-media merge dropped them: the node glyph ->
     // clip map, the live-gather clip chooser, the node facing and the shortest-angle

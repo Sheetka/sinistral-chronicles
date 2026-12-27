@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 93,
+    patch: 94,
     stage: "alpha",
     build: "001",
-    codename: "Shorelines",
-    tag: "v0.8.93-alpha.001",
-    label: "v0.8.93-alpha.001 (Alpha)"
+    codename: "Loop Handoff",
+    tag: "v0.8.94-alpha.001",
+    label: "v0.8.94-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
