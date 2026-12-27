@@ -8915,6 +8915,10 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     if (mergeRecommended19) {
       assert.ok(pgHtml19.indexOf("Merge dev2-media → main recommended") !== -1, "G19: progress.html carries the merge recommendation when dev2-media is ahead");
     }
+    // no separate Nightrun overview: the nightrun is the queue (the queue table is the single list)
+    assert.ok(pg19.indexOf("Nightrun = queue top-down") === -1, "G19: progress.txt has no Nightrun overview (nightrun = queue)");
+    assert.ok(pgHtml19.indexOf("Nightrun = queue top-down") === -1, "G19: progress.html has no Nightrun overview (nightrun = queue)");
+    assert.ok(pgHtml19.indexOf("<h2>Queue tickets") !== -1, "G19: progress.html shows the queue table");
     // retired F5 checklist files are gone from the repo
     ["docs/f5-checklist.html", "docs/f5-latest.js", "docs/f5-rules.js", "docs/f5-status.js",
      "scripts/f5-shots.js", "scripts/capture-shot.js", "scripts/f5-review.js",

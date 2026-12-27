@@ -178,17 +178,10 @@ function buildData() {
       if (!exists) shipList.push({ tag: s.ticket, name: s.title || s.ticket, date: s.date || TODAY });
     });
   }
-  var ticketTitles = {};
-  rows.forEach(function (r) { ticketTitles[normKey(r.key)] = r.title || ''; });
-  shipped.tooling.forEach(function (t) {
-    var nk = normKey(t.ticket);
-    if (t.ticket && !ticketTitles[nk]) ticketTitles[nk] = titleOf(t.subject);
-  });
   var locked = order;
   var lockedNorm = locked.map(normKey);
   var queueItems = [];
   locked.forEach(function (tkey) {
-    if (queueItems.length >= 25) return;
     var row = rows.find(function (r) { return normKey(r.key) === normKey(tkey); });
     if (!row) return;
     if (row.state === 'ready' || row.state === 'paused' || row.state === 'blocked') {
@@ -197,14 +190,12 @@ function buildData() {
   });
   var extra = rows.filter(function (r) { return (r.state === 'ready' || r.state === 'paused' || r.state === 'blocked') && lockedNorm.indexOf(normKey(r.key)) < 0; });
   extra.sort(function (a, b) { return a.n - b.n; });
-  extra.slice(0, 25 - queueItems.length).forEach(function (r) {
+  extra.forEach(function (r) {
     queueItems.push({ order: r.order, ticket: r.ticket, lane: r.lane, state: r.state, title: r.title || '' });
   });
   return {
     generatedAt: TODAY,
     version: { tag: v.tag, codename: v.codename, label: v.label },
-    nightrunOrder: order,
-    ticketTitles: ticketTitles,
     dev1: { lane: 'code/UI/lore', branch: 'main', mode: 'parallel', updated: (d1 && d1.updated) || TODAY, working: { ticket: dev1Working || '—', title: dev1WorkingTitle || '—', note: dev1WorkingNote }, next: dev1NextList || [], titles: (d1 && d1.titles) || {}, shipped: (d1 && d1.shipped) || [] },
     dev2: { lane: '3D, Audio & Backdrops', branch: (d2 && d2.branch) || 'dev2-media', mode: (d2 && d2.mode) || 'dev2-media', updated: (d2 && d2.updated) || TODAY, working: { ticket: dev2Working || '—', title: dev2WorkingTitle || '—', note: dev2WorkingNote }, next: dev2NextList || [], titles: (d2 && d2.titles) || {}, shipped: (d2 && d2.shipped) || [], mergeRecommended: (!!d2 && d2.mergeRecommended) || gitMergeAhead(), mergeNote: d2 && d2.mergeNote || '' },
     queue: queueItems,
@@ -274,10 +265,10 @@ function renderProgressTxt(data) {
   L.push('Generated: ' + data.generatedAt);
   L.push('Current build: ' + data.version.tag + ' — ' + data.version.codename);
   L.push('');
-  L.push('Nightrun = queue top-down (ready rows, top 30):');
-  data.nightrunOrder.slice(0, 30).forEach(function (t, i) {
-    var tt = (data.ticketTitles && data.ticketTitles[normKey(t)]) || '';
-    L.push('  ' + (i + 1) + '. ' + t + (tt ? ' - ' + tt : ''));
+  L.push('Queue tickets (ready rows top-down, then paused/blocked):');
+  data.queue.forEach(function (r) {
+    var st = r.state === 'ready' ? '▶' : (r.state === 'paused' ? '⏸' : (r.state === 'blocked' ? '⛔' : r.state));
+    L.push('  ' + (r.order || '') + '. ' + r.ticket + ' [' + r.lane + '] ' + st + ' — ' + (r.title || ''));
   });
   L.push('');
   L.push('Dev 1 — main (code/UI/lore)');
@@ -290,12 +281,6 @@ function renderProgressTxt(data) {
   if (data.dev2.working && data.dev2.working.note) L.push('  Note: ' + data.dev2.working.note);
   if (data.dev2.next && data.dev2.next.length) L.push('  Next up: ' + data.dev2.next.join(', '));
   if (data.dev2.mergeRecommended) L.push('  ⇄ Merge dev2-media → main recommended' + (data.dev2.mergeNote ? ' — ' + data.dev2.mergeNote : ''));
-  L.push('');
-  L.push('Queue tickets (top 25, queue order):');
-  data.queue.slice(0, 25).forEach(function (r) {
-    var st = r.state === 'ready' ? '▶' : (r.state === 'paused' ? '⏸' : (r.state === 'blocked' ? '⛔' : r.state));
-    L.push('  ' + (r.order || '') + '. ' + r.ticket + ' [' + r.lane + '] ' + st + ' — ' + (r.title || ''));
-  });
   L.push('');
   L.push('Recently shipped builds (last 10):');
   data.shippedBuilds.slice(0, 10).forEach(function (b) {
@@ -326,12 +311,12 @@ function renderHTML(data) {
   h.push('<header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>');
   h.push('<p>Current build: <b>' + escapeHtml(data.version.tag) + '</b>' + (data.version.codename ? ' — ' + escapeHtml(data.version.codename) : '') + ' · generated ' + escapeHtml(data.generatedAt) + '</p>');
 
-  h.push('<h2>Nightrun = queue top-down (ready rows, top 30)</h2><ol>');
-  data.nightrunOrder.slice(0, 30).forEach(function (t) {
-    var tt = (data.ticketTitles && data.ticketTitles[normKey(t)]) || '';
-    h.push('<li><b>' + escapeHtml(t) + '</b>' + (tt ? ' — ' + escapeHtml(tt) : '') + '</li>');
+  h.push('<h2>Queue tickets — ' + openCount + ' open / ' + (openCount + blockedCount) + ' shown (' + blockedCount + ' blocked)</h2>');
+  h.push('<table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>');
+  data.queue.forEach(function (r) {
+    h.push('<tr><td>' + escapeHtml(r.order || '') + '</td><td><b>' + escapeHtml(r.ticket || '') + '</b></td><td>' + escapeHtml(r.lane || '') + '</td><td>' + escapeHtml(r.state || '') + '</td><td>' + escapeHtml(r.title || '') + '</td></tr>');
   });
-  h.push('</ol>');
+  h.push('</table>');
 
   h.push('<h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>');
   h.push('<div class="p-row">Now: ' + (data.dev1.working && data.dev1.working.ticket ? escapeHtml(data.dev1.working.ticket) + ' — ' + escapeHtml(data.dev1.working.title || '—') : 'No current ticket') + '</div>');
@@ -345,13 +330,6 @@ function renderHTML(data) {
   if (data.dev2.next && data.dev2.next.length) h.push('<div class="p-row">Next up: ' + escapeHtml(data.dev2.next.join(', ')) + '</div>');
   if (data.dev2.mergeRecommended) h.push('<div class="p-row">⇄ Merge dev2-media → main recommended' + (data.dev2.mergeNote ? ' — ' + escapeHtml(data.dev2.mergeNote) : '') + '</div>');
   h.push('</div>');
-
-  h.push('<h2>Queue tickets — ' + openCount + ' open / ' + (openCount + blockedCount) + ' shown (' + blockedCount + ' blocked)</h2>');
-  h.push('<table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>');
-  data.queue.slice(0, 25).forEach(function (r) {
-    h.push('<tr><td>' + escapeHtml(r.order || '') + '</td><td><b>' + escapeHtml(r.ticket || '') + '</b></td><td>' + escapeHtml(r.lane || '') + '</td><td>' + escapeHtml(r.state || '') + '</td><td>' + escapeHtml(r.title || '') + '</td></tr>');
-  });
-  h.push('</table>');
 
   h.push('<h2>Recently Shipped (last 10 builds)</h2><ol>');
   data.shippedBuilds.slice(0, 10).forEach(function (b) {

@@ -1,9 +1,16 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-27 - Act (SOLO, Dev 1 lane): progress report - Nightrun overview removed (nightrun = queue; queue table only)
+- **scripts/gen-progress.js:** removed the generated Nightrun overview from both views (`tools/progress/progress.txt` + `tools/progress/progress.html`) and the now-dead `nightrunOrder` / `ticketTitles` data; the queue table (Order / Ticket / Lane / State / Title) is hoisted to the top of both views and no longer capped (42 rows: 30 ready top-down, then 4 paused / 8 blocked; counts now read "34 open / 42 total (8 blocked)").
+- **scripts/smoke-test.js (G19):** added asserts that progress.txt/progress.html no longer contain the Nightrun overview and that progress.html shows the queue table.
+- **Regenerated** `tools/progress/progress.txt` + `tools/progress/progress.html` via `node scripts/gen-progress.js --quiet`.
+- **Docs:** `.clinerules/01-core.md` wording updated; the SESSION_STATE "Next" pointer now points at the queue section.
+- **Version:** tooling-only, no bump; SAVE_SCHEMA stays 4.
+
 ## 2026-12-27 - Act (SOLO, Dev 1 lane): queue cleanup - nightrun = queue top-down (no separate list)
 - **docs/QUEUE.md:** removed the separate "Locked nightrun order" header enumeration (replaced with a one-line nightrun definition); dropped stale duplicate rows (Ticket 082/085/090/092/101, T0082/T0090/T0085/T0101/T0103/T0108/T0109/T0111 dups) and merged the two Ticket 58 rows into one; fixed `scripts/gen-progress.js` to derive the nightrun order from the queue rows (parseQueue now accepts dashed/named order tokens, `lockedOrder()` removed, labels updated); regenerated `tools/progress/progress.txt` + `progress.html` (nightrun list now = ready rows top-down).
 - **Definition (locked):** Nightrun = follow the queue top-down - the table order IS the nightrun order; unattended, zero questions, use the "Recommended:" pick on minor choices.
-- **Next:** see `tools/progress/progress.txt` "Nightrun = queue top-down (ready rows, top 30)".
+- **Next:** see `tools/progress/progress.txt` "Queue tickets (ready rows top-down, then paused/blocked)".
 
 ## 2026-12-27 — Act (SOLO, Dev 1 lane): dev2-media merge + queue prep (v0.8.90-alpha.001 "Dev2 Merge")
 - **Merge `origin/dev2-media` @ `8202b13`** (6 commits, Dev 2 stopped; `mergeRecommended: true`): T0115 `char_male`/`char_female` modular rigs (17-bone `CharRig`, 12 clips incl. `battle_idle`), T0090 8 prop meshes (`prop_riverboat`, `prop_canal_bridge`, `prop_market_stall`, `prop_crates`, `prop_bench`, `prop_planter`, `prop_fence`, `prop_cottage`), T0085 `battle_idle` stance clip on `hero_rig` (11→12 clips), T0092 `prop_banner` + 4 hanging signs (5 meshes), T0101 bevel + smooth normals (`hero_rig` 1706 tris, `char_male` 2142, `char_female` 2098, `tree_oak` 236, `rock_boulder` 80). Resolved `SESSION_STATE.md` `--ours`; `docs/QUEUE.md` auto-merged Dev 2's row notes (0-I/0-J/0-K/0-L/0-M ✅). Merge fallout fixed: smoke-test.js + validate-art.js hero_rig clip asserts widened 11→12 (`battle_idle` 1.00 s @ LINEAR) + `battle_idle` duration pin; `convert-3d-model.js --check` PASS (51 models), `node scripts/validate-art.js` PASS (36 sprites), `node scripts/smoke-test.js` PASS; version bumped to `v0.8.90-alpha.001` "Dev2 Merge"; README changelog line added; dev1-status mode flipped `parallel` → `solo`.
@@ -549,3 +556,9 @@
 - **OGG verify (ffprobe/ffmpeg ebur128 filter):** all 5 files (bgm_selva_oscura_v1/v2, bgm_town, bgm_battle_1, bgm_battle_2) are vorbis, 44100 Hz, stereo; durations 63.8 / 81.2 / 89.5 / 94.8 / 78.0 s; Integrated LUFS: v1 -15.2, v2 -13.9, town -14.4, battle_1 -14.2, battle_2 -14.2 (target ~-15); true peak not measured (no ebur128 binary on PATH; max sample peak ~ -0.7 dBFS); seamless-loop seam check (last 0.1 s vs first 0.1 s) NOT seamless for 4/5 files (v2: 26/4410 mismatch).
 - **Battle-end hook:** `returnToWorld` now calls `this._syncMusicForArea()` after clearing `activeBattleMeta`/setting `mode = "world"`, so battle end resumes the area exploration track.
 - **Verify:** smoke test re-run after OGG check: STATUS 0 (pass).
+
+## 2026-12-27 - Act: T0111 transition polish (BGM fades/crossfades + engine loop-restart crossfade)
+
+- **T0111 follow-up (v0.8.92-alpha.001 "BGM Transitions")** - `src/engine/music.js`: `setGain` now writes `el.volume` (it previously wrote the nonexistent `el.gain`, so every fade was a silent no-op); per-element gain envelopes (`envs[0..1]` x current master) with a `rampTo` equal-power helper (sin(t*pi/2) for fade-in, cos(t*pi/2) for fade-out, 40 ms steps, stale-ramp cancel); `switchTrack(key, fadeInMs, fadeOutMs)` crossfades between the two pool elements (first play 1000 ms fade-in, exploration crossfade 1500 ms, combat 250 ms in / 400 ms out, `stopExploration` 700 ms fade-out then stop); loop restart: `checkLoopHandoff` (250 ms tick) starts the same track on the other pool element when <= 1.2 s remains and equal-power crossfades into it, stopping the outgoing element after its fade-out.
+- **Verify:** stub harnesses confirmed first-play volume ramp (0,1) at t=120 ms, combat-entry crossfade (both elements audible), stop fade to 0, loop handoff (second element gets the same track src, outgoing element src cleared after its fade-out); `node scripts/smoke-test.js` PASS (exit 0).
+- **Docs:** `docs/QUEUE.md` T0111 row, `tools/progress/dev1-status.js` shipped entry, README changelog line; version bumped via `bump-version.js v0.8.92-alpha.001 "BGM Transitions" (89 ?v= spots).
