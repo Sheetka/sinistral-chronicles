@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
-  updated: '2026-12-27',
+  updated: '2026-12-28',
   mode: 'solo',
-  next: [ 'T0121', 'T0122' ],
+  next: [ 'T0132', 'T0129', 'T0128', 'T0121' ],
   titles: {},
-  working: { ticket: 'T0121', title: 'Forest variety (per-tree rotation/scale/jitter, ground colour noise, scatter, feathered road edges)', note: 'Next ready row per docs/QUEUE.md after the dev2-media merge (95be94b) + T0130 smoke split shipped.', since: '2026-12-27' },
+  working: { ticket: 'T0132', title: 'Shoreline corner blending & no mountains on shore pieces (shared cornerWet height, rounded corner arcs, colour ramp, no shore peaks/rocks)', note: 'Head ready row after the 2026-12-28 ticket sync (new ready rows T0132 -> T0129 -> T0128 -> T0121; T0126/T0127/T0074 synced retroactively as shipped; T0126 sound-creation duplicate cancelled).', since: '2026-12-28' },
   shipped: [
     { ticket: 'T0130', title: 'Split smoke-test.js into domain suites (scripts/smoke/*) + --only prefix runs', note: 'SHIPPED (tooling-only, no bump): the 10,988-line monolith split into harness.js + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites 04-save-world..10-latest-tickets (89 .then links extracted verbatim into __smokeSteps step functions) + 11-tail + _chain-tail.js + order.json; thin runner concatenates selected suites into ONE function body; --only=<name> = dependency-safe prefix run, --list shows the map. Verified: assert parity 4067=4067, all files compile, full-run stdout byte-identical to pre-split baseline (fc /b clean), prefix spot runs PASS, validate-art PASS. Supersedes Ticket 22 smoke half (Cinzel CSS isolation remains).', since: '2026-12-27' },
     { ticket: 'dev2-merge-2', title: 'dev2-media merge: T0127 WebP masters, music cancelled, T0082 on hold', note: 'SHIPPED (merge commit 95be94b, pushed): T0127 NPC bust + backdrop WebP compression (18.2 MB -> 1.3 MB, unwired masters), music cancelled in Plan mode (11 BGM tickets dropped, Ticket 66 row cancelled), T0082 armor held until the char pair is the player model; dev2 webp test asserts reverted to .png (in-game plates stayed PNG); queue flags folded into main rows; dev2-status mergeRecommendation consumed.', since: '2026-12-27' },

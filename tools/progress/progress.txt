@@ -3,6 +3,9 @@ Generated: 2026-12-27
 Current build: v0.8.97-alpha.001 - Tide and Wind
 
 Queue tickets (ready rows top-down, then paused/blocked):
+  0-P1. T0132 [dev1] > - Shoreline corner blending & no mountains on shore pieces (follow-up to T0131): shared cornerWet(cx, cy)...
+  0-P2. T0129 [dev1] > - Decouple legacy 2D canvas renderers from the 3D boot path: extract the shared state/camera/bounds helpers...
+  0-P3. T0128 [dev1] > - Throttle 3D render loop when hidden / modal open & move music sync: _startLoop() (main.js ~L1348-1453) skips...
   0-P. T0121 [dev1] > - Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...
   0-Q. T0122 [dev1] > - Procedural seeded connected-ridge mountains (ridged multifractal noise, neighbor-connectivity mask,...
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
@@ -44,9 +47,9 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0077 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship (T0115 modular rigs landed via dev2 merge;...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0121 - Forest variety (per-tree rotation/scale/jitter, ground colour noise, scatter, feathered road edges)
-  Note: Next ready row per docs/QUEUE.md after the dev2-media merge (95be94b) + T0130 smoke split shipped.
-  Next up: T0121, T0122
+  Now: T0132 - Shoreline corner blending & no mountains on shore pieces (shared cornerWet height, rounded corner arcs, colour ramp, no shore peaks/rocks)
+  Note: Head ready row after the 2026-12-28 ticket sync (new ready rows T0132 -> T0129 -> T0128 -> T0121; T0126/T0127/T0074 synced retroactively as shipped; T0126 sound-creation duplicate cancelled).
+  Next up: T0132, T0129, T0128, T0121
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0082 - 3D modular armor tiers (on hold: new player model pending)
@@ -66,10 +69,10 @@ Recently shipped builds (last 10):
   0.8.85-alpha.001 (2026-12-26): T0103: Plateau Square - one 6x6 highland plateau with rift gate centre
 
 Tooling-only shipped:
+  T0130: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=<name> prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)
   T0120: T0120 wrap-up: v0.8.97 Tide and Wind - water shader compile fix + waterShaderProblems validator; queue/session/progress sync; scratch files removed (2026-12-27)
   T0127: T0127 NPC bust/backdrop WebP compression; music cancelled; T0082 on hold; queue flags updated (2026-12-27)
   T0120: T0120: fix water shader compile errors (2026-12-27)
   T0120: T0120: animated water, wind sway, torch flicker & atmospheric fog v0.8.97 (2026-12-27)
-  T0131: T0131: waterline rock scatter + embankment shoreline v0.8.96 (2026-12-27)
 
-Counts: 31 open / 39 total (8 blocked)
+Counts: 34 open / 42 total (8 blocked)
