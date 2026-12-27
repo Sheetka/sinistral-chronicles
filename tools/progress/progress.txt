@@ -55,6 +55,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0082 - Cloth/leather/plate eq_* armor on the char pair (char_male/char_female rigs landed via dev2 merge 8202b13);...
 
 Recently shipped builds (last 10):
+  0.8.92-alpha.001 (2026-12-27): T0111 transition polish: BGM fades/crossfades + engine loop-restart cr
   0.8.91-alpha.001 (2026-12-27): T0111 First live BGM set (v0.8.91-alpha.001)
   0.8.89-alpha.001 (2026-12-26): T0113: Item Attributes - str/dex/int + crit/armour/res/block/dodge/par
   0.8.88-alpha.001 (2026-12-26): T0112: Hero Sheet - painterly 512x512 hero busts (is-painterly), 11-ti
@@ -64,7 +65,6 @@ Recently shipped builds (last 10):
   0.8.84-alpha.001 (2026-12-26): T0114: revert NPCs to shared hero_rig placeholder - remove NPC_MODEL_M
   0.8.83-alpha.001 (2026-12-26): T0087 Turn Strip Right: battle turn-order strip anchors top-right in .
   0.8.82-alpha.001 (2026-12-26): T0108 Shore Melt: fix Shore Clip artifacts - clipPeakGeometry wrote cl
-  0.8.81-alpha.001 (2026-12-26): T0075 Wintersun: wire npc_* silhouette meshes into _spawnNpc via NPC_M
 
 Tooling-only shipped:
   T0101: T0101 dev2-media: bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder) - new scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); rock_boulder width 0; tree_oak 236/300, rock_boulder 80/150, hero_rig 1706, char_male 2142 / char_female 2098 tris; convert-3d-model.js --check PASS (51 models) (2026-12-26)
