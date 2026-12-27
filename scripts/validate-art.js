@@ -678,9 +678,9 @@ ok(e35.indexOf("BB.loadTexture") >= 0, "e35 page: must use Billboards.loadTextur
 });
 ok(e35.indexOf("makeBlobShadow") >= 0 && e35.indexOf("makeCutout") >= 0 && e35.indexOf("WORLD_HERO_SCALE") >= 0,
   "e35 page: the second-pass bands must call the real modules (makeBlobShadow / makeCutout / WORLD_HERO_SCALE)");
-ok(e35.indexOf("battle_meadow.png") >= 0 && e35.indexOf("enemy_goblin.png") >= 0,
+ok(e35.indexOf("battle_meadow.webp") >= 0 && e35.indexOf("enemy_goblin.png") >= 0,
   "e35 page: the backdrop / cutout bands must reference the shipped PNGs");
-["assets/sprites/backdrops/battle_meadow.png", "assets/sprites/monsters/enemy_goblin.png",
+["assets/sprites/backdrops/battle_meadow.webp", "assets/sprites/monsters/enemy_goblin.png",
   "assets/sprites/kael/dir_hero_kael_down_0.png", "assets/sprites/kael/hero_kael.png"].forEach(function (f) {
   ok(fs.existsSync(path.join(ROOT, f)), "e35 page: referenced PNG missing on disk — " + f);
 });

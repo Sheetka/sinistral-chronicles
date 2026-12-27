@@ -724,7 +724,7 @@ assert.strictEqual(typeof LabelCtor.prototype._drawNamePlate, "function", "The _
   ["meadow", "cavern", "shrine"].forEach(function (theme) {
     assert.ok(disk(SA.backdropUrl(theme)), "backdrop PNG missing: " + SA.backdropUrl(theme));
   });
-  assert.strictEqual(SA.backdropUrl("meadow"), "assets/sprites/backdrops/battle_meadow.png", "meadow backdrop path");
+  assert.strictEqual(SA.backdropUrl("meadow"), "assets/sprites/backdrops/battle_meadow.webp", "meadow backdrop path");
   assert.strictEqual(SA.backdropUrl("nope"), null, "unknown theme has no backdrop PNG");
 
   // headless: no Image -> the image helpers degrade to null (vector fallback)

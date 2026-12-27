@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-27",
   "mode": "parallel",
-  "working": null,
-  "next": [],
+  "working": { "ticket": "T0082", "title": "3D modular armor tiers (on hold: new player model pending)", "note": "T0082 held until char_male/char_female player model lands; T0083 armor grafting paused. T0127 NPC bust/backdrop compression complete (18.2 MB → 1.3 MB, WebP)." },
+  "next": ["T0127 documented", "T0082 unblocked after model merge"],
   "titles": {},
   "shipped": [
     {
@@ -22,5 +22,5 @@ window.F5_STATUS_DEV2 = {
     }
   ],
   "mergeRecommended": true,
-  "mergeNote": "T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); T0101 bevel + smooth normals (hero_rig, char_male/char_female, tree_oak, rock_boulder) shipped; merging brings only finished work — T0077/T0082 wiring + prop mounting are Dev 1 src/ lane"
+  "mergeNote": "T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); T0101 bevel + smooth normals (hero_rig, char_male/char_female, tree_oak, rock_boulder) shipped; merging brings only finished work — T0077/T0082 wiring + prop mounting are Dev 1 src/ lane; music cancelled in Plan mode (11 BGM tickets cancelled, SOUND-01/SOUND-ELCID-CAT remain completed with SFX in-game); T0082 armor on hold until player model resolves."
 };
