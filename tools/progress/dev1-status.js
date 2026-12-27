@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-27',
   mode: 'solo',
-  next: [ 'T0086', 'T0082' ],
+  next: [ 'T0120', 'T0121', 'T0122' ],
   titles: {},
-  working: { ticket: 'T0086', title: 'Wire battle_idle stance clip into battle3d.js', note: 'Next in the locked nightrun order (T0111 shipped); battle_idle 1.00 s @ LINEAR landed via dev2 merge.', since: '2026-12-27' },
+  working: { ticket: 'T0119', title: 'Chamfered & sloped shorelines (Marching-Squares bevel of coastal corners + sloped submerged banks)', note: 'Next in the visual-first queue order (2026-12-27 reorder); T0120 (water/animations/horizon fog) ships next.', since: '2026-12-27' },
   shipped: [
     { ticket: 'T0111', title: 'BGM transition polish (equal-power envelope fades, real crossfades, engine loop-restart handoff)', note: 'SHIPPED (v0.8.92-alpha.001 "BGM Transitions"): src/engine/music.js setGain writes el.volume (was the nonexistent el.gain); per-element gain envelopes (envs[0..1] x currentMaster) + equal-power rampTo (sin fade-in / cos fade-out, 40 ms steps, stale-ramp cancel); switchTrack crossfades (first play 1 s fade-in, exploration 1.5 s, combat 250 ms in / 400 ms out, stopExploration 0.7 s fade-out then stop); checkLoopHandoff swaps the track to the other pool element in the last 1.2 s and equal-power crossfades into it (outgoing element stopped after fade-out); verified via stub harnesses + full smoke PASS.', since: '2026-12-27' },
     { ticket: 'T0111', title: 'First live BGM set (5 WAVs verified, ffmpeg)', note: 'SHIPPED (v0.8.91-alpha.001 "First BGM"): 5 oggs in assets/audio/bgm/ (bgm_selva_oscura v1/v2, bgm_town, bgm_battle_1, bgm_battle_2); src/engine/music.js TRACKS map (5 keys, file+title) + <audio> player (playExploration/playCombat/stopExploration, ~1 s equal-power crossfade, v1/v2 random pick, Sfx volume/mute); src/main.js hooks (instance_woods -> playExploration("bgm_selva_oscura"), instance_elcid -> playExploration("bgm_town"), overworld stop, startEncounter -> playCombat (boss -> bgm_battle_2), battle end resume); T0111 smoke asserts; full smoke PASS.', since: '2026-12-27' },
