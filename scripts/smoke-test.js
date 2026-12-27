@@ -10320,6 +10320,35 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
   })
 
   .then(function () {
+
+    // T0111 — first live BGM set: the 5 mastered oggs in assets/audio/bgm/,
+    // the music.js TRACKS map + player API, and the main.js playback hooks.
+    var t11music = fs.readFileSync(path.join(rootDir, "src", "engine", "music.js"), "utf8");
+    ["bgm_selva_oscura_v1", "bgm_selva_oscura_v2", "bgm_town", "bgm_battle_1", "bgm_battle_2"].forEach(function (k) {
+      assert.ok(t11music.indexOf('"' + k + '": { file: "') !== -1,
+        "T0111: TRACKS lists " + k + " with file + title");
+    });
+    assert.ok(t11music.indexOf("RPG.Engine.Music = {") !== -1, "T0111: the Music API object is exposed");
+    assert.ok(t11music.indexOf("playExploration") !== -1 && t11music.indexOf("playCombat") !== -1 &&
+      t11music.indexOf("stopExploration") !== -1 && t11music.indexOf("setVolume") !== -1 &&
+      t11music.indexOf("setEnabled") !== -1 && t11music.indexOf("getState") !== -1,
+      "T0111: the Music API (init/playExploration/stopExploration/playCombat/setVolume/setEnabled/getState) exists");
+    assert.ok(t11music.indexOf("assets/audio/bgm/") !== -1, "T0111: track files resolve under assets/audio/bgm/");
+    var t11main = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(t11main.indexOf("Music.playCombat(battleMeta || encounter)") !== -1, "T0111: startEncounter snaps in combat music");
+    assert.ok(t11main.indexOf('Music.playExploration("bgm_selva_oscura")') !== -1, "T0111: instance_woods plays the Whispering Woods pair");
+    assert.ok(t11main.indexOf('Music.playExploration("bgm_town")') !== -1, "T0111: instance_elcid plays bgm_town");
+    assert.ok(t11main.indexOf("_syncMusicForArea") !== -1, "T0111: the area->BGM sync helper exists");
+    ["bgm_selva_oscura_v1.ogg", "bgm_selva_oscura_v2.ogg", "bgm_town.ogg", "bgm_battle_1.ogg", "bgm_battle_2.ogg"].forEach(function (f) {
+      assert.ok(fs.existsSync(path.join(rootDir, "assets", "audio", "bgm", f)), "T0111: assets/audio/bgm/" + f + " exists");
+    });
+    assert.ok(fs.readFileSync(path.join(rootDir, "src", "engine", "saveManager.js"), "utf8").indexOf("SAVE_SCHEMA = 4") !== -1,
+      "T0111: SAVE_SCHEMA stays 4");
+    var t11html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    assert.strictEqual((t11html.match(/\?v=/g) || []).length, 89, "T0111: ?v= stays 89 (no new script tag)");
+  })
+
+  .then(function () {
     // G31b. Ticket 44 (2026-12-22) — the gathering animations are restored to
     // world3dRenderer.js after the dev2-media merge dropped them: the node glyph ->
     // clip map, the live-gather clip chooser, the node facing and the shortest-angle

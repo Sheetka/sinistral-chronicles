@@ -73,6 +73,7 @@ function asciiOnly(s) {
 function ticketKey(t) {
   var s = String(t || '').replace(/\*\*/g, '').trim();
   if (/^T[\w\-]*$/.test(s)) return s;
+  if (/^ticket-/i.test(s)) return s;
   return 'T' + s.replace(/^Ticket\s*/i, '');
 }
 
@@ -86,7 +87,7 @@ function parseQueue(raw) {
     var l = ls[j].trim();
     if (l.charAt(0) !== '|') continue;
     var c = l.split('|').map(function (x) { return x.trim(); });
-    if (c.length < 6 || !/^\d+(?:-\d+)?$/.test(c[1])) continue;
+    if (c.length < 6 || !c[1]) continue;
     var t = c[2].replace(/\*\*/g, '').trim();
     var key = ticketKey(t);
     var tags = (c[3].match(/\[[^\]]+\]/g) || []);
@@ -99,10 +100,11 @@ function parseQueue(raw) {
     else if (/▶/.test(st)) state = 'ready';
     else if (/⏸/.test(st)) state = 'paused';
     else if (/⛔/.test(st)) state = 'blocked';
+    else if (st.charAt(0) === String.fromCharCode(10060)) state = 'superseded';
     else state = 'ready';
     rows.push({
       order: c[1],
-      n: parseFloat(c[1].replace('-', '.')) || 0,
+      n: rows.length,
       ticket: key,
       key: key,
       state: state,
@@ -114,24 +116,6 @@ function parseQueue(raw) {
   }
   if (!rows.length) throw new Error('QUEUE.md has no rows');
   return rows;
-}
-
-function lockedOrder(raw) {
-  var ls = raw.split(/\r?\n/);
-  for (var i = 0; i < ls.length; i++) {
-    if (ls[i].indexOf('Locked nightrun order') < 0) continue;
-    var m = /Locked nightrun order[^:]*:\s*(.+)$/.exec(ls[i].replace(/\*\*/g, ''));
-    if (!m || !m[1]) continue;
-    var chain = m[1].replace(/\.\s*\(.*\)\s*\.?\s*$/, '');
-    var out = [];
-    chain.split('→').forEach(function (tok) {
-      var s = tok.replace(/[*`_]/g, '').replace(/\.+$/, '').trim();
-      var tm = /^T[\w\-]+/.exec(s);
-      if (tm) out.push(tm[0]);
-    });
-    return out;
-  }
-  return [];
 }
 
 function readVersion() {
@@ -166,7 +150,9 @@ function buildData() {
   var v = readVersion();
   var qmd = fs.readFileSync(QMD, 'utf8');
   var rows = parseQueue(qmd);
-  var order = lockedOrder(qmd);
+  var order = rows.filter(function (r) { return r.state === 'ready'; })
+    .sort(function (a, b) { return a.n - b.n; })
+    .map(function (r) { return r.ticket; });
   var shipped = collectShipped();
   var d1 = dev1Status();
   var d2 = dev2Status();
@@ -198,7 +184,7 @@ function buildData() {
     var nk = normKey(t.ticket);
     if (t.ticket && !ticketTitles[nk]) ticketTitles[nk] = titleOf(t.subject);
   });
-  var locked = order.filter(function (t) { return t.indexOf('T') === 0; });
+  var locked = order;
   var lockedNorm = locked.map(normKey);
   var queueItems = [];
   locked.forEach(function (tkey) {
@@ -288,7 +274,7 @@ function renderProgressTxt(data) {
   L.push('Generated: ' + data.generatedAt);
   L.push('Current build: ' + data.version.tag + ' — ' + data.version.codename);
   L.push('');
-  L.push('Locked Nightrun Order (top 30):');
+  L.push('Nightrun = queue top-down (ready rows, top 30):');
   data.nightrunOrder.slice(0, 30).forEach(function (t, i) {
     var tt = (data.ticketTitles && data.ticketTitles[normKey(t)]) || '';
     L.push('  ' + (i + 1) + '. ' + t + (tt ? ' - ' + tt : ''));
@@ -305,7 +291,7 @@ function renderProgressTxt(data) {
   if (data.dev2.next && data.dev2.next.length) L.push('  Next up: ' + data.dev2.next.join(', '));
   if (data.dev2.mergeRecommended) L.push('  ⇄ Merge dev2-media → main recommended' + (data.dev2.mergeNote ? ' — ' + data.dev2.mergeNote : ''));
   L.push('');
-  L.push('Queue tickets (top 25, locked order):');
+  L.push('Queue tickets (top 25, queue order):');
   data.queue.slice(0, 25).forEach(function (r) {
     var st = r.state === 'ready' ? '▶' : (r.state === 'paused' ? '⏸' : (r.state === 'blocked' ? '⛔' : r.state));
     L.push('  ' + (r.order || '') + '. ' + r.ticket + ' [' + r.lane + '] ' + st + ' — ' + (r.title || ''));
@@ -340,7 +326,7 @@ function renderHTML(data) {
   h.push('<header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>');
   h.push('<p>Current build: <b>' + escapeHtml(data.version.tag) + '</b>' + (data.version.codename ? ' — ' + escapeHtml(data.version.codename) : '') + ' · generated ' + escapeHtml(data.generatedAt) + '</p>');
 
-  h.push('<h2>Locked Nightrun Order (top 30)</h2><ol>');
+  h.push('<h2>Nightrun = queue top-down (ready rows, top 30)</h2><ol>');
   data.nightrunOrder.slice(0, 30).forEach(function (t) {
     var tt = (data.ticketTitles && data.ticketTitles[normKey(t)]) || '';
     h.push('<li><b>' + escapeHtml(t) + '</b>' + (tt ? ' — ' + escapeHtml(tt) : '') + '</li>');

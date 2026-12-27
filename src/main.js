@@ -113,6 +113,8 @@
     // Volume: the top-bar mute glyph + slider (src/ui/audioUI.js) — binds the Sfx settings
     // (the same volume / enabled Dev Tools -> Audio edits; sinistral.settings.v1, no save field)
     if (RPG.UI && RPG.UI.AudioUI && typeof RPG.UI.AudioUI.init === "function") RPG.UI.AudioUI.init();
+    // T0111: first live BGM set — create the music player (no-op without audio).
+    if (RPG.Engine.Music && typeof RPG.Engine.Music.init === "function") RPG.Engine.Music.init();
     this.ui.renderAll();
     this._startLoop();
     this._initPersistence();
@@ -968,6 +970,8 @@
     if (this.engine && this.engine.heroKos > 0) this._runFloorKo = true;
     this.activeBattleMeta = null;
     this.mode = "world";
+    // T0111: battle end resumes the area's exploration track (frame sync also does).
+    if (RPG.Engine.Music && typeof RPG.Engine.Music.playExploration === "function") this._syncMusicForArea();
     this.world.safeSteps = 4;
     this._updateGatherPill(true);
     this._syncRunHud();
@@ -1015,6 +1019,8 @@
         break;
       }
     }
+    // T0111: instant combat snap-in music (boss → bgm_battle_2, standard → bgm_battle_1).
+    if (RPG.Engine.Music && typeof RPG.Engine.Music.playCombat === "function") RPG.Engine.Music.playCombat(battleMeta || encounter);
 
     if (healBeforeStart) {
       RPG.Engine.Party.restParty(this.partyState);
@@ -1187,6 +1193,18 @@
 
   GameApp.prototype._areaKey = function () {
     return this.world.areaType + ":" + (this.world.currentInstanceId || "");
+  };
+
+  // T0111 — map the current area to its exploration BGM: instance_woods plays
+  // the Whispering Woods pair (bgm_selva_oscura, v1/v2 picked at random),
+  // instance_elcid plays bgm_town; the overworld has no track yet (stop).
+  GameApp.prototype._syncMusicForArea = function () {
+    var Music = RPG.Engine && RPG.Engine.Music;
+    if (!Music || typeof Music.playExploration !== "function") return;
+    var key = String(this._areaKey() || "");
+    if (key.indexOf("instance_woods") !== -1) { Music.playExploration("bgm_selva_oscura"); return; }
+    if (key.indexOf("instance_elcid") !== -1) { Music.playExploration("bgm_town"); return; }
+    if (typeof Music.stopExploration === "function") Music.stopExploration();
   };
 
   // Silent autosave. Never runs before the boot decision is made and never mid-battle.
@@ -1416,6 +1434,8 @@
             self._lastAreaKey = areaKey;
             self._autosave("area_change");
           }
+          // T0111: keep the exploration BGM in sync with the current area.
+          if (typeof self._syncMusicForArea === "function") self._syncMusicForArea();
 
           var nextTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
           // handleWorldEvent() already re-rendered for events; a bare step still refreshes the HUD.

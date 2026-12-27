@@ -1,21 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.90-alpha.001</b> — Dev2 Merge · generated 2026-12-26</p>
-<h2>Locked Nightrun Order (top 30)</h2><ol>
-<li><b>T0114</b> — T0114 wrap-up: mark</li>
-<li><b>T0103</b> — T0103: mountain‑shore elevation trim – sea‑step heightOf + tiered peak props</li>
-<li><b>T0116</b></li>
-<li><b>T0112</b></li>
-<li><b>T0113</b></li>
-<li><b>T0111</b></li>
-<li><b>T0086</b></li>
-<li><b>T0082</b> — 3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...</li>
-<li><b>T0084</b></li>
-<li><b>T0089</b></li>
-<li><b>T0091</b> — T0091 close-out: mark</li>
-<li><b>T0081</b></li>
-<li><b>T0077</b></li>
+<p>Current build: <b>v0.8.91-alpha.001</b> — First BGM · generated 2026-12-27</p>
+<h2>Nightrun = queue top-down (ready rows, top 30)</h2><ol>
+<li><b>T0082</b> — Cloth/leather/plate eq_* armor on the char pair (char_male/char_female rigs landed via dev2 merge 8202b13);...</li>
+<li><b>ticket-2026-12-26-sloped-chamfered-shorelines</b> — Chamfered &amp; sloped shorelines: Marching-Squares bevel of coastal corners + sloped submerged banks (~35-50°...</li>
+<li><b>ticket-2026-12-26-water-atmosphere-animations</b> — Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...</li>
+<li><b>ticket-2026-12-26-forest-ground-road-polish</b> — Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...</li>
+<li><b>ticket-2026-12-26-connected-ridge-mountains</b> — Procedural seeded connected-ridge mountains (ridged multifractal noise, neighbor-connectivity mask,...</li>
+<li><b>ticket-2026-12-26-global-bag-ui-overhaul</b> — Global Bag modal: header Gold + CLOSE, category filter tabs (All/Consumables/Resources/Chests-Key), 2-column...</li>
+<li><b>ticket-2026-12-26-disciplines-labors-scars-ui</b> — Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...</li>
+<li><b>ticket-2026-12-26-split-monsters-and-bestiary</b> — Bestiary moved into a tab inside JOURNAL [J]; MONSTERS redesigned as 2-column Companion &amp; Stable manager...</li>
+<li><b>T58</b> — Dev 2 lane</li>
+<li><b>T55-B</b> — Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</li>
 <li><b>T22</b> — Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...</li>
 <li><b>T01</b> — Dev 2 mesh half SHIPPED on dev2-media:</li>
 <li><b>T03</b> — E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...</li>
@@ -31,18 +28,32 @@
 <li><b>T30</b> — 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).</li>
 <li><b>T34</b> — Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ≈ 0.22 (Recommended).</li>
 <li><b>T35</b> — Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...</li>
+<li><b>T0081</b> — Three-tier cloth / leather / plate armor sets (arm_* JSON entries).</li>
+<li><b>T0084</b> — Battlefield cyclorama parallax props + fog.</li>
+<li><b>T0086</b> — Wire battle_idle stance clip (1.00 s loop, LINEAR tangents) into battle3d.js (new clip landed via dev2 merge;...</li>
+<li><b>T0089</b> — Elcid connected canals + arched bridges + prop band.</li>
+<li><b>T0091</b> — Elcid distant valley skyline ring — dead-tree silhouettes + distant ridge band around instance_elcid (no...</li>
 </ol>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
-<div class="p-row">Now: T0111 — First live BGM set (5 WAVs verified, ffmpeg)</div>
-<div class="p-row">Note: Next after the dev2 merge (v0.8.90-alpha.001 &quot;Dev2 Merge&quot;); solo mode — Dev 1 owns all lanes.</div>
+<div class="p-row">Now: T0086 — Wire battle_idle stance clip into battle3d.js</div>
+<div class="p-row">Note: Next in the locked nightrun order (T0111 shipped); battle_idle 1.00 s @ LINEAR landed via dev2 merge.</div>
 <div class="p-row">Next up: T0086, T0082</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
-<div class="p-row">Now: T01 — Dev 2 mesh half SHIPPED on dev2-media:</div>
+<div class="p-row">Now: T0082 — Cloth/leather/plate eq_* armor on the char pair (char_male/char_female rigs landed via dev2 merge 8202b13);...</div>
 </div>
-<h2>Queue tickets — 19 open / 25 shown (6 blocked)</h2>
+<h2>Queue tickets — 25 open / 25 shown (0 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
-<tr><td>70</td><td><b>T082</b></td><td>dev2</td><td>ready</td><td>3D armor tiers: cloth / leather / plate armor sets on the modular rigs (arm_* mesh variants) via...</td></tr>
+<tr><td>0-N</td><td><b>T0082</b></td><td>dev2</td><td>ready</td><td>Cloth/leather/plate eq_* armor on the char pair (char_male/char_female rigs landed via dev2 merge 8202b13);...</td></tr>
+<tr><td>0-O</td><td><b>ticket-2026-12-26-sloped-chamfered-shorelines</b></td><td>dev1</td><td>ready</td><td>Chamfered &amp; sloped shorelines: Marching-Squares bevel of coastal corners + sloped submerged banks (~35-50°...</td></tr>
+<tr><td>0-P</td><td><b>ticket-2026-12-26-water-atmosphere-animations</b></td><td>dev1</td><td>ready</td><td>Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...</td></tr>
+<tr><td>0-Q</td><td><b>ticket-2026-12-26-forest-ground-road-polish</b></td><td>dev1</td><td>ready</td><td>Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...</td></tr>
+<tr><td>0-R</td><td><b>ticket-2026-12-26-connected-ridge-mountains</b></td><td>dev1</td><td>ready</td><td>Procedural seeded connected-ridge mountains (ridged multifractal noise, neighbor-connectivity mask,...</td></tr>
+<tr><td>0-S</td><td><b>ticket-2026-12-26-global-bag-ui-overhaul</b></td><td>dev1</td><td>ready</td><td>Global Bag modal: header Gold + CLOSE, category filter tabs (All/Consumables/Resources/Chests-Key), 2-column...</td></tr>
+<tr><td>0-T</td><td><b>ticket-2026-12-26-disciplines-labors-scars-ui</b></td><td>dev1</td><td>ready</td><td>Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...</td></tr>
+<tr><td>0-U</td><td><b>ticket-2026-12-26-split-monsters-and-bestiary</b></td><td>dev1</td><td>ready</td><td>Bestiary moved into a tab inside JOURNAL [J]; MONSTERS redesigned as 2-column Companion &amp; Stable manager...</td></tr>
+<tr><td>14</td><td><b>T58</b></td><td>dev1+dev2</td><td>ready</td><td>Dev 2 lane</td></tr>
+<tr><td>27</td><td><b>T55-B</b></td><td>dev1</td><td>ready</td><td>Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</td></tr>
 <tr><td>30</td><td><b>T22</b></td><td>dev1</td><td>ready</td><td>Split scripts/smoke-test.js into scripts/smoke/*.js; isolate base64 Cinzel font into...</td></tr>
 <tr><td>31</td><td><b>T01</b></td><td>dev1+dev2</td><td>ready</td><td>Dev 2 mesh half SHIPPED on dev2-media:</td></tr>
 <tr><td>32</td><td><b>T03</b></td><td>dev1+dev2</td><td>ready</td><td>E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...</td></tr>
@@ -58,15 +69,6 @@
 <tr><td>42</td><td><b>T30</b></td><td>dev1</td><td>ready</td><td>8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).</td></tr>
 <tr><td>45</td><td><b>T34</b></td><td>dev1</td><td>ready</td><td>Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ≈ 0.22 (Recommended).</td></tr>
 <tr><td>46</td><td><b>T35</b></td><td>dev1</td><td>ready</td><td>Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...</td></tr>
-<tr><td>7</td><td><b>T66</b></td><td>dev2</td><td>paused</td><td>Audio lane parked</td></tr>
-<tr><td>26</td><td><b>T61-lore</b></td><td>dev1</td><td>blocked</td><td>Yesod&#39;s Relay &amp; Cave Projection lore</td></tr>
-<tr><td>27</td><td><b>T55-B</b></td><td>dev1</td><td>ready</td><td>Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</td></tr>
-<tr><td>48</td><td><b>T05</b></td><td>dev1</td><td>blocked</td><td>E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.</td></tr>
-<tr><td>49</td><td><b>T06</b></td><td>dev1</td><td>blocked</td><td>Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath.</td></tr>
-<tr><td>50</td><td><b>T11</b></td><td>dev1</td><td>blocked</td><td>Blocked</td></tr>
-<tr><td>51</td><td><b>T12</b></td><td>dev1</td><td>blocked</td><td>Blocked</td></tr>
-<tr><td>52</td><td><b>T13</b></td><td>dev1</td><td>blocked</td><td>Blocked</td></tr>
-<tr><td>53</td><td><b>T38</b></td><td>dev1</td><td>paused</td><td>Yesods discovery gate</td></tr>
 </table>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
 <li><b>0.8.89-alpha.001</b> · 2026-12-26: T0113: Item Attributes - str/dex/int + crit/armour/res/block/dodge/parry; retire</li>
@@ -87,5 +89,5 @@
 <li><b>T0085</b>: T0085: battle_idle stance clip on hero_rig (11-&gt;12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -&gt; convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)</li>
 <li><b>T0090</b>: T0090: riverboat + arched canal bridge + prop_* village props - 8 meshes (prop_riverboat 216, prop_canal_bridge 192 w/ 0.80u arch clearance, prop_market_stall 192, prop_crates 232, prop_bench 84, prop_planter 120, prop_fence 72, prop_cottage 200 tris); tint slots wood/stone/stone_dark/cloth/leaf; convert --check PASS (48 models) (2026-12-26)</li>
 </ol>
-<footer>Generated 2026-12-26 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
+<footer>Generated 2026-12-27 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
 </body></html>
