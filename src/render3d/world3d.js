@@ -530,17 +530,20 @@
         ground.add(smesh);
         // optional T0119 rocks: deterministic scatter -> one per-scene
         // InstancedMesh so disposeBuilt() disposes them with the scene.
+        // T0131: the rocks get their own stone material (#5b6472) - smat carries
+        // vertexColors: true but rockGeo has no colour attribute, so sharing it
+        // rendered every rock pitch black.
         if (sb.rocks && sb.rocks.length && T.InstancedMesh) {
           var rockGeo = new T.BoxGeometry(1, 1, 1);
-          var ig = new T.InstancedMesh(rockGeo, smat, sb.rocks.length);
+          var rockMat = Mat.makeToonMaterial({ color: "#5b6472" }); // stone, matches the BANK_WET bank ramp
+          var ig = new T.InstancedMesh(rockGeo, rockMat, sb.rocks.length);
+          ig.name = "ShoreRocks";
+          ig.userData.polish = "shore";
           sb.rocks.forEach(function (r, i) {
             var m4 = new T.Matrix4();
             m4.compose(new T.Vector3(r.x, r.y, r.z), new T.Quaternion(),
               new T.Vector3(r.scale, r.scale, r.scale));
             ig.setMatrixAt(i, m4);
-            if (typeof ig.setColorAt === "function") {
-              ig.setColorAt(i, new T.Color(0.45, 0.45, 0.45));
-            }
           });
           ground.add(ig);
         }

@@ -5,6 +5,7 @@
 
   var BASE_Y = -1.2;   // SceneWorld.BASE_Y — columns start here
   var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];   // N,S,W,E offsets
+  var WET_Y = -0.44;   // T0131: in-tile embankment dip, just below the -0.35 water plane
 
   function cellsOf(desc) {
     var m = {};
@@ -59,6 +60,7 @@
     var cols = desc.cols, rows = desc.rows;
     var cells = cellsOf(desc);
     var landTiles = (desc.tiles || []).filter(function (t) { return t.kind !== "water"; });
+    var openSea = openSeaOfDesc(desc);
 
     var posArr = [], colArr = [], norArr = [], uvArr = [], idxArr = [];
     var vertIndex = 0;
@@ -72,94 +74,228 @@
       var x = t.x, z = t.z;
       var h = t.height;
       var baseRGB = multiplyMode ? [1, 1, 1] : hexRgb(t.color);
-
-      // top quad (at tile height y=h): CCW winding, normal +Y
       var half = 0.5;
-      var cornersTop = [
-        [x - half, z - half, tx, ty],
-        [x + half, z - half, tx + 1, ty],
-        [x + half, z + half, tx + 1, ty + 1],
-        [x - half, z + half, tx, ty + 1]
-      ];
 
-      for (var ci = 0; ci < 4; ci++) {
-        var cx = cornersTop[ci][0], cz = cornersTop[ci][1];
-        var ctx = cornersTop[ci][2], cty = cornersTop[ci][3];
+      // T0131 — in-tile 3x3 rounded embankment: coastal land tiles (not
+      // road/lane/bridge) round each water-touching corner/mid down to WET_Y
+      // (-0.44, just below the -0.35 water plane); the tile centre and every
+      // dry corner/mid stay at h. Wetness includes diagonal water; road,
+      // lane and bridge neighbours never count as water. Non-coastal tiles
+      // keep the previous flat-top output unchanged.
+      var embankable = t.kind !== "road" && t.kind !== "lane"
+        && t.kind !== "bridge" && t.kind !== "timberBridge";
+      var mm = embankable ? shoreMaskAt(cells, cols, rows, tx, ty, openSea) : null;
+      var coastal = !!(mm && (mm.N || mm.S || mm.W || mm.E));
 
-        posArr.push(cx, h, cz);
-        norArr.push(0, 1, 0);
-
-        // baked AO at this corner
-        var ao = cornerAO(cells, cols, rows, ctx, cty);
-        // grain: per-vertex Bayer dither
-        var gx = Math.floor(cx * 1000) & 255;
-        var gz = Math.floor(cz * 1000) & 255;
+      // per-tile local sink: positions/colors/normals/uvs + index
+      var lpos = [], lcol = [], lnor = [], luv = [], lidx = [];
+      function ladd(x, y, z, c, ao, u, v, nx, ny, nz) {
+        lpos.push(x, y, z);
+        var gx = Math.floor(x * 1000) & 255;
+        var gz = Math.floor(z * 1000) & 255;
         var grain = (bayer4(gx, gz) - 0.5) * 0.06;
-
         var aoDarken = 1.0 - ao * 0.35;
-        colArr.push(baseRGB[0] * aoDarken + grain);
-        colArr.push(baseRGB[1] * aoDarken + grain);
-        colArr.push(baseRGB[2] * aoDarken + grain);
+        lcol.push(c[0] * aoDarken + grain, c[1] * aoDarken + grain, c[2] * aoDarken + grain);
+        lnor.push(nx == null ? 0 : nx, ny == null ? 0 : ny, nz == null ? 0 : nz);
+        luv.push(u, v);
+        return lpos.length / 3 - 1;
+      }
+      function laddRaw(x, y, z, c, u, v, nx, ny, nz) {   // side vertices: c pre-shaded
+        lpos.push(x, y, z);
+        lcol.push(c[0], c[1], c[2]);
+        lnor.push(nx == null ? 0 : nx, ny == null ? 0 : ny, nz == null ? 0 : nz);
+        luv.push(u, v);
+        return lpos.length / 3 - 1;
+      }
+      function ltri(a, b, c) { lidx.push(a, b, c); }
 
+      function topShade(y) {
+        // height blend: dry top (y == h) keeps the base colour, dipped wet
+        // corners/mids read the stone bank colour; anything in between lerps.
+        var t = y >= h - 0.001 ? 0.0 : 1.0;
+        return [
+          baseRGB[0] * (1.0 - t) + BANK_WET[0] * t,
+          baseRGB[1] * (1.0 - t) + BANK_WET[1] * t,
+          baseRGB[2] * (1.0 - t) + BANK_WET[2] * t
+        ];
+      }
+      function sideShade(y) {
+        var t = h > WET_Y ? (h - y) / (h - WET_Y) : (y <= WET_Y ? 1.0 : 0.0);
+        if (t < 0.0) t = 0.0;
+        if (t > 1.0) t = 1.0;
+        return [
+          (baseRGB[0] * (1.0 - t) + BANK_WET[0] * t) * 0.85,
+          (baseRGB[1] * (1.0 - t) + BANK_WET[1] * t) * 0.85,
+          (baseRGB[2] * (1.0 - t) + BANK_WET[2] * t) * 0.85
+        ];
+      }
+      if (coastal) {
+        // 3x3 ring around the centre, CCW: NW, W, SW, S, SE, E, NE, N
+        var ringPos = [
+          [x - half, z - half], [x - half, z], [x - half, z + half],
+          [x, z + half], [x + half, z + half], [x + half, z],
+          [x + half, z - half], [x, z - half]
+        ];
+        var ringWet = [
+          mm.N || mm.W || mm.NW, mm.W,
+          mm.S || mm.W || mm.SW, mm.S,
+          mm.S || mm.E || mm.SE, mm.E,
+          mm.N || mm.E || mm.NE, mm.N
+        ];
+        var ringUv = [
+          [0, 0], [0, 0.5], [0, 1], [0.5, 1],
+          [1, 1], [1, 0.5], [1, 0], [0.5, 0]
+        ];
+        var ringAo = [
+          cornerAO(cells, cols, rows, tx, ty),        // NW corner
+          0,                                           // W mid
+          cornerAO(cells, cols, rows, tx, ty + 1),     // SW corner
+          0,                                           // S mid
+          cornerAO(cells, cols, rows, tx + 1, ty + 1), // SE corner
+          0,                                           // E mid
+          cornerAO(cells, cols, rows, tx + 1, ty),     // NE corner
+          0                                            // N mid
+        ];
+        var dipY = h > WET_Y ? WET_Y : h;
+
+        // tile centre: always dry, always at h
+        var ci = ladd(x, h, z, topShade(h), 0, 0.5, 0.5);
+        var ringVid = [];
+        for (var k = 0; k < 8; k++) {
+          var ry = ringWet[k] ? dipY : h;
+          ringVid.push(ladd(ringPos[k][0], ry, ringPos[k][1],
+            topShade(ry), ringAo[k], ringUv[k][0], ringUv[k][1]));
+        }
+        // top fan, CCW (normal +Y when flat)
+        for (var k = 0; k < 8; k++) ltri(ci, ringVid[k], ringVid[(k + 1) % 8]);
+      } else {
+        // flat top quad (at tile height y=h): CCW winding, normal +Y
+        var cornersTop = [
+          [x - half, z - half, tx, ty, 0, 0],
+          [x + half, z - half, tx + 1, ty, 1, 0],
+          [x + half, z + half, tx + 1, ty + 1, 1, 1],
+          [x - half, z + half, tx, ty + 1, 0, 1]
+        ];
+
+        for (var ci = 0; ci < 4; ci++) {
+          var ct = cornersTop[ci];
+          ladd(ct[0], h, ct[1], baseRGB,
+            cornerAO(cells, cols, rows, ct[2], ct[3]), ct[4], ct[5], 0, 1, 0);
+        }
+
+        // top quad indices (CCW): 0,3,2 / 0,2,1
+        ltri(0, 3, 2);
+        ltri(0, 2, 1);
+      }
+
+      // T0131 coastal side quads: non-water neighbours lower than h;
+      // water sides are skipped - the embankment / ShoreBanks cover them
+      if (coastal) {
+        var sideDefs = [
+          ['N', mm.N, [0, 7, 6], [0, -1]],
+          ['S', mm.S, [4, 3, 2], [0, 1]],
+          ['W', mm.W, [2, 1, 0], [-1, 0]],
+          ['E', mm.E, [6, 5, 4], [1, 0]]
+        ];
+        for (var si = 0; si < 4; si++) {
+          if (sideDefs[si][1]) continue;
+          var nh = neighborHeight(cells, cols, rows,
+            tx + sideDefs[si][3][0], ty + sideDefs[si][3][1]);
+          if (h <= nh + 0.01) continue;
+          var bottomY = nh < dipY ? nh : dipY;
+          var ids = sideDefs[si][2];
+          for (var qi = 0; qi < 2; qi++) {
+            var i = ids[qi], j = ids[qi + 1];
+            var a = ringVid[i], b = ringVid[j];
+            var ax = ringPos[i][0], az = ringPos[i][1];
+            var bx = ringPos[j][0], bz = ringPos[j][1];
+            var ua = ringUv[i][0], ub = ringUv[j][0];
+            var ba = laddRaw(ax, bottomY, az, sideShade(bottomY), ua, 0);
+            var bb = laddRaw(bx, bottomY, bz, sideShade(bottomY), ub, 0);
+            // top edge at v = 1, bottom at v = 0; outward winding
+            ltri(a, b, bb);
+            ltri(a, bb, ba);
+          }
+        }
+
+        // real area-weighted vertex normals (cross product magnitude = 2 x area)
+        var nCount = lpos.length / 3;
+        var norms = [];
+        for (var k = 0; k < nCount; k++) norms.push([0, 0, 0]);
+        for (var k = 0; k < lidx.length; k += 3) {
+          var a = lidx[k], b = lidx[k + 1], c = lidx[k + 2];
+          var ax = lpos[a * 3], ay = lpos[a * 3 + 1], az = lpos[a * 3 + 2];
+          var bx = lpos[b * 3], by = lpos[b * 3 + 1], bz = lpos[b * 3 + 2];
+          var cx = lpos[c * 3], cy = lpos[c * 3 + 1], cz = lpos[c * 3 + 2];
+          var nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
+          var ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+          var nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+          norms[a][0] += nx; norms[a][1] += ny; norms[a][2] += nz;
+          norms[b][0] += nx; norms[b][1] += ny; norms[b][2] += nz;
+          norms[c][0] += nx; norms[c][1] += ny; norms[c][2] += nz;
+        }
+        for (var k = 0; k < nCount; k++) {
+          var n = norms[k];
+          var len = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+          lnor[k * 3] = len ? n[0] / len : 0;
+          lnor[k * 3 + 1] = len ? n[1] / len : 1;
+          lnor[k * 3 + 2] = len ? n[2] / len : 0;
+        }
+      } else {
+        // side quads where a neighbour is lower (cliff faces)
+        var sideNormals = [[0,0,-1],[0,0,1],[-1,0,0],[1,0,0]];
+        for (var dir = 0; dir < 4; dir++) {
+          var nhx = tx + DIRS[dir][0], nhy = ty + DIRS[dir][1];
+          var nh = neighborHeight(cells, cols, rows, nhx, nhy);
+          if (h <= nh + 0.01) continue;
+
+          var sn = sideNormals[dir];
+          var cornersSide;
+          if (dir === 0) {      // north (-Z)
+            cornersSide = [
+              [x - half, h, z - half], [x + half, h, z - half],
+              [x + half, nh, z - half], [x - half, nh, z - half]
+            ];
+          } else if (dir === 1) { // south (+Z)
+            cornersSide = [
+              [x + half, h, z + half], [x - half, h, z + half],
+              [x - half, nh, z + half], [x + half, nh, z + half]
+            ];
+          } else if (dir === 2) { // west (-X)
+            cornersSide = [
+              [x - half, h, z + half], [x - half, h, z - half],
+              [x - half, nh, z - half], [x - half, nh, z + half]
+            ];
+          } else {             // east (+X)
+            cornersSide = [
+              [x + half, h, z - half], [x + half, h, z + half],
+              [x + half, nh, z + half], [x + half, nh, z - half]
+            ];
+          }
+
+          var s = lpos.length / 3;
+          var sc = [baseRGB[0] * 0.85, baseRGB[1] * 0.85, baseRGB[2] * 0.85];
+          for (var vi = 0; vi < 4; vi++) {
+            var cs = cornersSide[vi];
+            var u = (vi === 0 || vi === 3) ? 0 : 1;
+            var v = (vi < 2) ? 1 : 0;
+            laddRaw(cs[0], cs[1], cs[2], sc, u, v, sn[0], sn[1], sn[2]);
+          }
+          ltri(s, s + 1, s + 2);
+          ltri(s, s + 2, s + 3);
+        }
+      }
+
+      // append this tile's vertices (top + sides) to the merged buffers
+      var baseVid = vertIndex;
+      for (var k = 0; k < lpos.length / 3; k++) {
+        posArr.push(lpos[k * 3], lpos[k * 3 + 1], lpos[k * 3 + 2]);
+        colArr.push(lcol[k * 3], lcol[k * 3 + 1], lcol[k * 3 + 2]);
+        norArr.push(lnor[k * 3], lnor[k * 3 + 1], lnor[k * 3 + 2]);
+        uvArr.push(luv[k * 2], luv[k * 2 + 1]);
         vertIndex++;
       }
-
-      // top quad indices (CCW): 0,3,2 / 0,2,1
-      var v = vertIndex - 4;
-      idxArr.push(v, v + 3, v + 2);
-      idxArr.push(v, v + 2, v + 1);
-
-      // top UVs — 0..1 across each tile so a tileable surface texture sits
-      // flush on the terrace (u across +X, v across +Z)
-      uvArr.push(0, 0, 1, 0, 1, 1, 0, 1);
-
-      // side quads where a neighbour is lower (cliff faces)
-      var sideNormals = [[0,0,-1],[0,0,1],[-1,0,0],[1,0,0]];
-      for (var dir = 0; dir < 4; dir++) {
-        var nx = tx + DIRS[dir][0], ny = ty + DIRS[dir][1];
-        var nh = neighborHeight(cells, cols, rows, nx, ny);
-        if (h <= nh + 0.01) continue;
-
-        var sn = sideNormals[dir];
-        var cornersSide;
-        if (dir === 0) {      // north (-Z)
-          cornersSide = [
-            [x - half, h, z - half], [x + half, h, z - half],
-            [x + half, nh, z - half], [x - half, nh, z - half]
-          ];
-        } else if (dir === 1) { // south (+Z)
-          cornersSide = [
-            [x + half, h, z + half], [x - half, h, z + half],
-            [x - half, nh, z + half], [x + half, nh, z + half]
-          ];
-        } else if (dir === 2) { // west (-X)
-          cornersSide = [
-            [x - half, h, z + half], [x - half, h, z - half],
-            [x - half, nh, z - half], [x - half, nh, z + half]
-          ];
-        } else {             // east (+X)
-          cornersSide = [
-            [x + half, h, z - half], [x + half, h, z + half],
-            [x + half, nh, z + half], [x + half, nh, z - half]
-          ];
-        }
-
-        var s = vertIndex;
-        for (var vi = 0; vi < 4; vi++) {
-          posArr.push(cornersSide[vi][0], cornersSide[vi][1], cornersSide[vi][2]);
-          norArr.push(sn[0], sn[1], sn[2]);
-          colArr.push(baseRGB[0] * 0.85);
-          colArr.push(baseRGB[1] * 0.85);
-          colArr.push(baseRGB[2] * 0.85);
-          // side UV: u across the edge (0..1), v from base (0) to top (1)
-          var u = (vi === 0 || vi === 3) ? 0 : 1;
-          var v = (vi < 2) ? 1 : 0;
-          uvArr.push(u, v);
-          vertIndex++;
-        }
-        idxArr.push(s, s + 1, s + 2);
-        idxArr.push(s, s + 2, s + 3);
-      }
+      for (var k = 0; k < lidx.length; k++) idxArr.push(baseVid + lidx[k]);
     });
 
     var posOut = new Float32Array(posArr);
