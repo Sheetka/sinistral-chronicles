@@ -70,11 +70,30 @@ function asciiOnly(s) {
     .replace(/[^\x00-\x7F]/g, '');
 }
 
-function ticketKey(t) {
+function padTicketNo(n) {
+  var s = String(n);
+  while (s.length < 4) s = '0' + s;
+  return s;
+}
+
+// Canonical Ticket id: always T#### (4-digit zero-padded); suffixes stay.
+//   T58          -> T0058
+//   Ticket 22   -> T0022
+//   Ticket 55-B -> T0055-B
+//   Ticket 16-Boss -> T0016-Boss
+//   Ticket 33 (code half) -> T0033
+// Returns null when the cell carries no ticket number at all.
+function ticketId(t) {
   var s = String(t || '').replace(/\*\*/g, '').trim();
-  if (/^T[\w\-]*$/.test(s)) return s;
-  if (/^ticket-/i.test(s)) return s;
-  return 'T' + s.replace(/^Ticket\s*/i, '');
+  var m = /^(?:T|Ticket)\s*0*(\d+)(.*)$/i.exec(s);
+  if (!m) return null;
+  var rest = m[2].replace(/\s*\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  return 'T' + padTicketNo(m[1]) + rest;
+}
+
+function ticketNoOf(id) {
+  var m = /^T0*(\d+)/.exec(String(id || ''));
+  return m ? parseInt(m[1], 10) : null;
 }
 
 function parseQueue(raw) {
@@ -89,7 +108,7 @@ function parseQueue(raw) {
     var c = l.split('|').map(function (x) { return x.trim(); });
     if (c.length < 6 || !c[1]) continue;
     var t = c[2].replace(/\*\*/g, '').trim();
-    var key = ticketKey(t);
+    var key = ticketId(t);
     var tags = (c[3].match(/\[[^\]]+\]/g) || []);
     var has3d = tags.indexOf('[3d-blender]') >= 0;
     var hasCode = tags.some(function (tag) { return /\[code\]|\[lore\]|\[bosses\]|\[combat\]/.test(tag); });
@@ -113,6 +132,21 @@ function parseQueue(raw) {
       title: titleOf(c.slice(6).join(' ')),
       lane: lane
     });
+  }
+  // Rows whose Ticket cell has no number (e.g. ticket-2026-12-26-…)
+  // take the next free number after the highest T#### in the queue.
+  var usedMax = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var n = ticketNoOf(rows[i].ticket);
+    if (n != null && n > usedMax) usedMax = n;
+  }
+  var nextNo = usedMax + 1;
+  for (var j = 0; j < rows.length; j++) {
+    if (!rows[j].ticket && (rows[j].state === 'ready' || rows[j].state === 'paused' || rows[j].state === 'blocked')) {
+      rows[j].ticket = 'T' + padTicketNo(nextNo);
+      rows[j].key = rows[j].ticket;
+      nextNo++;
+    }
   }
   if (!rows.length) throw new Error('QUEUE.md has no rows');
   return rows;
