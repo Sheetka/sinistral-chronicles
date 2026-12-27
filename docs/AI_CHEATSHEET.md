@@ -22,7 +22,7 @@ Compact project map for routine tasks. **Do not read full `docs/QUEUE.md` (15 KB
 - `src/ui/`: `achievementsUI`, `audioUI`, `bagUI`, `battleUI`, `commandIcons`, `craftUI`, `creatorUI`, `factionUI`, `journalUI`, `mapUI`, `runUI`, `shopUI`, `skillsUI`, `tipUI`, `transitionUI`, `victoryReveal`, `viewMode`.
 
 ## Key Commands
-- **Smoke test (required after edits):** `node scripts/smoke-test.js`
+- **Smoke test (required after edits):** `node scripts/smoke-test.js` (full suite; T0130 split it into domain suites under `scripts/smoke/` — manifest `scripts/smoke/order.json`; `--list` shows them, `--only=<name>` runs the prefix harness..<name>; new ticket asserts go in `scripts/smoke/10-latest-tickets.js` or a new `12-*` suite + `order.json` row)
 - **Version bump:** `node scripts/bump-version.js <tag> ["Codename"]`
 - **Progress report:** `node scripts/gen-progress.js` → `tools/progress/progress.txt` + `progress.html` (also runs inside `bump-version.js`); `Progress.bat` regenerates + shows it.
 - **Art validation / Wiki regen:** `node scripts/validate-art.js` · `node scripts/generate-wiki.js`

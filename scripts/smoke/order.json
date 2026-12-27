@@ -1,0 +1,93 @@
+[
+  {
+    "name": "harness",
+    "file": "harness.js",
+    "kind": "sync",
+    "lines": "1-196",
+    "desc": "sandbox + coreScripts loader + version guard + seeded RNG spine"
+  },
+  {
+    "name": "01-core",
+    "file": "01-core.js",
+    "kind": "sync",
+    "lines": "197-591",
+    "desc": "party fixture, bag, battle basics, world engine, camera, labels"
+  },
+  {
+    "name": "02-data-ui",
+    "file": "02-data-ui.js",
+    "kind": "sync",
+    "lines": "592-1470",
+    "desc": "heroes, portraits & doll board, gear, companion AI, creator"
+  },
+  {
+    "name": "03-save-head",
+    "file": "03-save-head.js",
+    "kind": "sync",
+    "lines": "1471-1493",
+    "desc": "memory storage + save fixtures + chain head"
+  },
+  {
+    "name": "04-save-world",
+    "file": "04-save-world.js",
+    "kind": "chain",
+    "lines": "1494-2418",
+    "steps": 18,
+    "desc": "save/load round-trips, sfx stubs, meta block, E3/E74/E81 portals & gates"
+  },
+  {
+    "name": "05-engine-mid",
+    "file": "05-engine-mid.js",
+    "kind": "chain",
+    "lines": "2419-3568",
+    "steps": 10,
+    "desc": "mid engine blocks + D113/D114 base-body tooling & mannequins"
+  },
+  {
+    "name": "06-render3d-core",
+    "file": "06-render3d-core.js",
+    "kind": "chain",
+    "lines": "3569-5824",
+    "steps": 13,
+    "desc": "G1-G5 renderer core / model registry / battle3d / packed textures + E4/E5 + T0109 roads"
+  },
+  {
+    "name": "07-talent-conviction",
+    "file": "07-talent-conviction.js",
+    "kind": "chain",
+    "lines": "5829-7417",
+    "steps": 7,
+    "desc": "E54/E68 scars & goals, E53 companion updates, E64 conviction ladder"
+  },
+  {
+    "name": "08-world3d-water",
+    "file": "08-world3d-water.js",
+    "kind": "chain",
+    "lines": "7419-8931",
+    "steps": 16,
+    "desc": "G6-G8 3D world scene & props, E69 water pins, T0103/T0108/T0109"
+  },
+  {
+    "name": "09-ui-tooling",
+    "file": "09-ui-tooling.js",
+    "kind": "chain",
+    "lines": "8935-10324",
+    "steps": 15,
+    "desc": "G9-G30 tooltips, dev tools, placeholders, plains, names, battle UI, progress, lens, crafting, quests, motion, gate, volume, switches"
+  },
+  {
+    "name": "10-latest-tickets",
+    "file": "10-latest-tickets.js",
+    "kind": "chain",
+    "lines": "10326-10909",
+    "steps": 10,
+    "desc": "T0114 NPC revert, T0111/T0126 BGM, G31 motion, G32 faction bars, G33 Elcid, T0113 attributes + the final PASS log"
+  },
+  {
+    "name": "11-tail",
+    "file": "11-tail.js",
+    "kind": "sync",
+    "lines": "10913-10988",
+    "desc": "sync tail (T0119 shoreline block)"
+  }
+]
