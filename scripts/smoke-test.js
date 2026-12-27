@@ -7766,7 +7766,7 @@ saves.save({ party: RPG.Engine.Party.serialize(saveParty), world: saveWorld.seri
     ["function makeWaterMaterial(", "function makeFogUniforms(", "uniform float uGradeAmt;",
       "uniform vec3 uGradeShadow;", "uniform vec3 uGradeHi;",
       "o.ambientIntensity === undefined ? 0.24 : o.ambientIntensity",
-      "GRADE_SHADOW"].forEach(function (needle) {
+      "GRADE_SHADOW", "function waterShaderProblems("].forEach(function (needle) {
       assert.ok(mat8.indexOf(needle) !== -1, "E69: materials.js must carry: " + needle);
     });
     var w3r8 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");

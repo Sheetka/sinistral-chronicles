@@ -19,6 +19,7 @@ assets/models/*.js
 assets/models/*.glb
 assets/sprites/
 assets/sfx/
+assets/audio/
 
 # Large generated / archived docs (Node scripts still access these normally)
 docs/archive/

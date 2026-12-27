@@ -434,12 +434,10 @@
     "varying vec3 vWorld;",
     "varying float vFogDepth;",
     "varying float vFogY;",
-    "varying vec3 vViewDir;",
     "void main() {",
     "  vec4 wp = modelMatrix * vec4(position, 1.0);",
     "  vWorld = wp.xyz;",
     "  vShore = aShore;",
-    "  vViewDir = -normalize(viewMatrix * wp);",
     "  vFogDepth = -(viewMatrix * wp).z;",
     "  vFogY = wp.y;",
     "  gl_Position = projectionMatrix * viewMatrix * wp;",
@@ -457,45 +455,18 @@
     "uniform float uFoamWidth;",
     "uniform float uFoamAmt;",
     "uniform float uFoamDither;",
-    "uniform vec3 uMoonColor;",
-    "uniform float uGlint;",
-    "uniform float uRing;",
-    "uniform float uFoamPulse;",
-    "uniform float uWarmLights;",
-    "uniform vec3 uWarm[4];",
     "varying float vShore;",
     "varying vec3 vWorld;",
     "void main() {",
     "  float d = vShore;",
     "  vec3 c = mix(uShoreTone, uWater, smoothstep(0.0, 0.35, d));",
     "  c = mix(c, uDeep, smoothstep(0.45, 0.85, d));",
-    "  // two-layer scrolling wave normals (analytic, D122‑compatible)",
-    "  float wA = sin(vWorld.x * 1.1 + vWorld.z * 1.9 + uTime * uWaveA);",
-    "  // ripple controlled by uRipple uniform (existing D122 geometry)",
+    "  float w = sin(vWorld.x * 1.7 + vWorld.z * 2.3 + uTime * 1.1);",
     "  float step3 = floor(w * 1.5 + 0.5 + 1.5);",
     "  c = step3 > 1.5 ? mix(c, uShoreTone, uRipple) : (step3 > 0.5 ? c : mix(c, uDeep, uRipple));",
-    "  // Fresnel glints for moonlight (roughness ≈ 0.2, k≈48)",
-    "  vec3 H = normalize(vViewDir + vec3(0,0,1));",
-    "  float moonSpec = pow(max(dot(H, normalize(uMoonColor)), 0.0), uGlint);",
-    "  c = mix(c, uMoonColor, moonSpec * 0.15);",
-    "  // foam rim pulsing with time",
     "  float dr = d + (bayer4(gl_FragCoord.xy) - 0.5) * uFoamDither;",
     "  float rim = 1.0 - smoothstep(0.0, uFoamWidth, dr);",
-    "  rim *= 0.8 + 0.2 * sin(uTime * uFoamPulse);",
     "  c = mix(c, uFoam, rim * uFoamAmt);",
-    "  // rain‑splash rings (hashed grid, zero geometry)",
-    "  float cell = floor(vWorld.xz * 1.4);",
-    "  float phase = cell.x * 7.3 + cell.y * 11.7 + uTime * 0.618;",
-    "  float ring = smoothstep(0.3, 0.0, fract(phase) - 0.5) * smoothstep(0.5, 0.0, abs(fract(phase + 3.14) - 0.5));",
-    "  c = mix(c, uDeep, ring * uRing);",
-    "  // warm lantern glints (up to 4 warm point‑light slots)",
-    "  float warmSum = 0.0;",
-    "  for (int i = 0; i < 4; i++) {",
-    "    float dW = distance(vWorld, uWarm[i]);",
-    "    float iW = smoothstep(0.8, 0.0, dW - 0.2) * uWarmLights;",
-    "    warmSum += iW;",
-    "  }",
-    "  c = mix(c, vec3(1.0, 0.85, 0.7), warmSum * 0.08);",
     "  c = applyFog(c, vFogDepth, vFogY, gl_FragCoord.xy);",
     "  gl_FragColor = vec4(c, 1.0);",
     "}"
@@ -534,6 +505,34 @@
       if (uniforms[k]) material.uniforms[k] = uniforms[k];
     });
     return material;
+  }
+
+  // E69 water shader validation — check for common water shader problems
+  function waterShaderProblems() {
+    var T = three();
+    if (typeof window === "undefined" || !window.THREE) {
+      return "Render3D.Materials needs window.THREE (vendor/three.min.js r147)";
+    }
+    var issues = [];
+    // Check that water material uniforms have valid values
+    var waterMat = RPG.Render3D && RPG.Render3D.Materials && RPG.Render3D.Materials.makeWaterMaterial
+      ? RPG.Render3D.Materials.makeWaterMaterial()
+      : null;
+    if (waterMat) {
+      if (!waterMat.uniforms) {
+        issues.push('makeWaterMaterial has no uniforms');
+      } else {
+        var uniforms = ['uShoreTone', 'uWater', 'uDeep', 'uFoam', 'uFoamWidth', 'uFoamAmt', 'uFoamDither', 'uTime', 'uRipple'];
+        uniforms.forEach(function (name) {
+          if (waterMat.uniforms[name] === undefined || waterMat.uniforms[name] === null) {
+            issues.push('missing uniform: ' + name);
+          }
+        });
+      }
+    } else {
+      issues.push('makeWaterMaterial function not found');
+    }
+    return issues.length > 0 ? issues.join(', ') : 'no problems';
   }
 
   // --- the crisp stage renderer (D142) --------------------------------------
@@ -807,6 +806,7 @@
     fogWater: fogWater,
     FOG_BITS: FOG_BITS,
     GRADE_SHADOW: GRADE_SHADOW,
+    waterShaderProblems: waterShaderProblems,
     createRenderer: createRenderer,
     createOutlinePass: createOutlinePass
   };

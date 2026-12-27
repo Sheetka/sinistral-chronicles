@@ -1,10 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.96-alpha.001</b> — Rounded Embankment v2 · generated 2026-12-27</p>
-<h2>Queue tickets — 33 open / 41 shown (8 blocked)</h2>
+<p>Current build: <b>v0.8.97-alpha.001</b> — Tide and Wind · generated 2026-12-27</p>
+<h2>Queue tickets — 32 open / 40 shown (8 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
-<tr><td>0-O</td><td><b>T0120</b></td><td>dev1</td><td>ready</td><td>Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...</td></tr>
 <tr><td>0-P</td><td><b>T0121</b></td><td>dev1</td><td>ready</td><td>Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...</td></tr>
 <tr><td>0-Q</td><td><b>T0122</b></td><td>dev1</td><td>ready</td><td>Procedural seeded connected-ridge mountains (ridged multifractal noise, neighbor-connectivity mask,...</td></tr>
 <tr><td>0-R</td><td><b>T0024</b></td><td>dev1</td><td>ready</td><td>11 overworld diorama effects — now keeps only animated effects (cloud shadows, Kael lantern glow, mist...</td></tr>
@@ -47,8 +46,8 @@
 <tr><td>900</td><td><b>T0077</b></td><td>dev1</td><td>blocked</td><td>Armor grafting mechanic — blocked until T0081 armor sets ship (T0115 modular rigs landed via dev2 merge;...</td></tr>
 </table>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
-<div class="p-row">Now: T0120 — Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...</div>
-<div class="p-row">Next up: T0120, T0121, T0122</div>
+<div class="p-row">Now: T0121 — Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...</div>
+<div class="p-row">Next up: T0121, T0122</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
 <div class="p-row">Now: T0001 — Dev 2 mesh half SHIPPED on dev2-media:</div>
@@ -67,11 +66,11 @@
 <li><b>0.8.85-alpha.001</b> · 2026-12-26: T0103: Plateau Square - one 6x6 highland plateau with rift gate centred, delete </li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
+<li><b>T0120</b>: T0120: fix water shader compile errors (2026-12-27)</li>
+<li><b>T0120</b>: T0120: animated water, wind sway, torch flicker &amp; atmospheric fog v0.8.97 (2026-12-27)</li>
 <li><b>T0131</b>: T0131: waterline rock scatter + embankment shoreline v0.8.96 (2026-12-27)</li>
 <li><b>T0101</b>: T0101 dev2-media: bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder) - new scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); rock_boulder width 0; tree_oak 236/300, rock_boulder 80/150, hero_rig 1706, char_male 2142 / char_female 2098 tris; convert-3d-model.js --check PASS (51 models) (2026-12-26)</li>
 <li><b>T0092</b>: T0092 dev2-media: prop_banner + 4 hanging signs (prop_sign_scales/inn/foundry/apothecary) — bld_kit flat-shaded .glb/.js via convert-3d-model.js --check PASS; QUEUE row ✅, dev2-status working→T0101, mergeNote updated (2026-12-26)</li>
-<li><b>T0085</b>: T0085: battle_idle stance clip on hero_rig (11-&gt;12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -&gt; convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)</li>
-<li><b>T0085</b>: T0085: battle_idle stance clip on hero_rig (11-&gt;12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -&gt; convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)</li>
 </ol>
 <footer>Generated 2026-12-27 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
 </body></html>

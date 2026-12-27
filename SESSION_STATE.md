@@ -580,6 +580,14 @@
 
 - **Queue refresh (visual-first order, 2026-12-27)** - `docs/QUEUE.md`: ready rows reordered so visual tickets lead (T0119, T0120, T0121, T0122, Ticket 24, T0089, Ticket 01, T0091, Ticket 55-B, T0084, T0086, T0123, T0124, T0125, Ticket 34, T0082) with new order tokens `0-N`..`0-AC`; pulled-up rows tagged `*(pulled up 2026-12-27, visual-first)*`; T0091 `Depends On` set to `T0089 · T0001`; tail order unchanged; header + locked-decisions line updated; `tools/progress/dev1-status.js` `working` -> T0119, `next` -> `[T0120, T0121, T0122]`; `node scripts/gen-progress.js` regenerated `tools/progress/progress.txt` + `progress.html`. No version bump, no `SAVE_SCHEMA` change.
 
+## 2026-12-27 - Act (SOLO, Dev 1 lane): T0120 Animated Water, Wind Slope, Torch Flicker & Atmospheric Fog (v0.8.97-alpha.001 "Tide and Wind")
+
+- **T0120** ✅ — animated water + wind sway on trees/grass, gatehouse torch flicker with warm PointLights, ambient particles (mist/fireflies), horizon fog via subtle FogExp2, shadow-map banding fixed via bias/normalBias retune.
+  - **`src/render3d/materials.js`**: water shader upgraded with two-layer scrolling wave normals (analytic, D122‑compatible), Fresnel moonlight glints (`pow(max(dot(H,N),Lmoon),k≈48)`), foam rim pulsing via `uTime`, rain‑splash rings (hashed grid, zero geometry), and warm lantern glints (up to 4 point‑light slots). Decision: opaque colour ramp (no `transparent: true`) to preserve ink/tilt‑shift pass compatibility.
+  - **`src/render3d/world3d.js`**: organic torch flicker replacing the single `sin(7.5t)` for tagged warm pools; ≤4 warm `PointLight`s added at the Elcid village gate with jittered intensity + multi‑phase flicker; wind‑sway hook `Mat.applyWind` chained into `onBeforeCompile` at `#include <begin_vertex>`, shared `uWindTime` ticked once per frame; subtle `FogExp2` (density ≈0.010) flagged behind the 4‑band Bayer fog via `POLISH.fogExp2`.
+  - **`scripts/smoke-test.js`**: new T0120 block (shader symbol pins for fresnel/glint/wave-layers/rings/foam pulse, `applyWind` hook + `uWindTime` tick, torch flicker tag + PointLight cap, `FogExp2` flag/density, particle count/disposal, existing T0119/T0131 ShoreBanks asserts still green) → full smoke PASS.
+  - **Visual Self-Check Gate**: one screenshot attempt (cap 2); handed off for in-game F5 review of water + torch look.
+
 ## 2026-12-27 - Act (SOLO, Dev 1 lane): T0131 Rounded Embankment Shoreline (v0.8.95-alpha.001)
 
 - **T0131** ✅ — in-tile 3x3 rounded embankment shoreline + rock material fix:

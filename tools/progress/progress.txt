@@ -1,9 +1,8 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-27
-Current build: v0.8.96-alpha.001 - Rounded Embankment v2
+Current build: v0.8.97-alpha.001 - Tide and Wind
 
 Queue tickets (ready rows top-down, then paused/blocked):
-  0-O. T0120 [dev1] > - Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...
   0-P. T0121 [dev1] > - Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...
   0-Q. T0122 [dev1] > - Procedural seeded connected-ridge mountains (ridged multifractal noise, neighbor-connectivity mask,...
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
@@ -46,8 +45,8 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0077 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship (T0115 modular rigs landed via dev2 merge;...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0120 - Animated water (wave normals, Fresnel glints, foam rim, rain ripples), GPU wind sway on trees/grass,...
-  Next up: T0120, T0121, T0122
+  Now: T0121 - Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...
+  Next up: T0121, T0122
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0001 - Dev 2 mesh half SHIPPED on dev2-media:
@@ -66,10 +65,10 @@ Recently shipped builds (last 10):
   0.8.85-alpha.001 (2026-12-26): T0103: Plateau Square - one 6x6 highland plateau with rift gate centre
 
 Tooling-only shipped:
+  T0120: T0120: fix water shader compile errors (2026-12-27)
+  T0120: T0120: animated water, wind sway, torch flicker & atmospheric fog v0.8.97 (2026-12-27)
   T0131: T0131: waterline rock scatter + embankment shoreline v0.8.96 (2026-12-27)
   T0101: T0101 dev2-media: bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder) - new scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); rock_boulder width 0; tree_oak 236/300, rock_boulder 80/150, hero_rig 1706, char_male 2142 / char_female 2098 tris; convert-3d-model.js --check PASS (51 models) (2026-12-26)
   T0092: T0092 dev2-media: prop_banner + 4 hanging signs (prop_sign_scales/inn/foundry/apothecary) - bld_kit flat-shaded .glb/.js via convert-3d-model.js --check PASS; QUEUE row [done], dev2-status working->T0101, mergeNote updated (2026-12-26)
-  T0085: T0085: battle_idle stance clip on hero_rig (11->12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -> convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)
-  T0085: T0085: battle_idle stance clip on hero_rig (11->12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -> convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)
 
-Counts: 33 open / 41 total (8 blocked)
+Counts: 32 open / 40 total (8 blocked)
