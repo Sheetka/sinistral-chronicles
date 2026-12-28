@@ -447,6 +447,18 @@ names exactly the six above · clips present under the D128 names · a failed lo
 D215 placeholder, then the PNG cutout (D129) · a world actor keeps its face from `mon.facing`
 (`_placeActor`), the blob shadow, and the boss keeps its crimson pool.
 
+**The T0137 monster mesh v2 look pass (2026-12-28, `dev2-media`).** All six `mon_*` meshes rebuilt via the new shared `scripts/blender/mon_kit.py` kit — 17-bone `MonsterRig` (identical bone names, so `Units.cloneRig` keeps working), `loft()` ring-loft silhouettes, rigid weights, `bevel.py` smooth + weighted-normal finish, the 5 STEP clips at the shipped durations, and per-species tint-slot subsets (the degenerate carrier triangles of the Ticket 36 batch are gone; `meshTint()` still maps every used slot):
+
+| mesh v2 | tris (budget 2000) | finish | tint slots used | silhouette |
+|---|---|---|---|---|
+| `mon_carrion` | 1576 | chamfer 0.008 | `blight`+`bone`+`dark`+`spectre` | Severed Husk blight heap: puddle skirt, stacked mound lofts, exposed rib bars, back bone shards, hunched skull + dark maw |
+| `mon_wraith` | 1940 | chamfer 0.008 | `spectre`+`dark` | Torn Cherub floater: ghost tail taper, ragged wing blades + spars + tatters, dark hood over a pale mask, chest hollow + core |
+| `mon_behemoth` | 1340 | width=0 smooth | `bone`+`blight`+`dark` | Calcified Choir hunch brute: ossuary slabs on the hump, blight gut + sacs, rib spikes, knuckle-walking fists |
+| `mon_sovereign` | 1200 | width=0 smooth | `dark`+`crown`+`blight`+`bone`+`spectre` | False Demiurge boss (~2.35 u): floor-length robe, brass belt + shoulder crowns + collar, long cloak, skull-mask, 5-spike crown, raised right arm |
+| `mon_wayay` | 492 | width=0 smooth | `spectre`+`body`+`crown`+`dark` | the Wayay spirit (~1.05 u class): wisp tail, two-ring body orb, two swept fins, 8-block brass halo, dark eyes |
+| `mon_revenant` | 876 | width=0 smooth | `bone`+`dark` | Unclaimed Frame: thin bone frame, rib bars + sternum + dark hollow, spiked dark shoulder plate, 9-gon saw-blade on the left hand |
+
+`convert-3d-model.js --check` PASS. Dev 1 merge to-dos: re-enable the `wayay` + `skeletal_revenant` species→model mapping in `monsterPlaceholders.js` (the T43 revert) and re-pin any G11/D216 smoke/validate asserts naming the mesh set; visual sign-off per species in-game F5 (world + battle).
 **Open questions for development.** (1) Whether the roaming glide needs a real `walk` clip on the
 six (recommended: yes for the three batch-1 walkers — the carrion, revenant and wraith slide/step
 across `stepInterval` 0.65–0.72 s — and `idle` only for the others). (2) Whether the placeholder
@@ -628,4 +640,14 @@ backdrop only. **D264 ✅ signed off 2026-12-19** — the wiring lands as one pa
 *(For audio/SFX specs and BGM track sheets, see `docs/SFX_BIBLE.md`. For Blender/ComfyUI asset sheets, see `docs/ASSET_BIBLE.md`.)*
 
 ---
+
+
+### 14.15 High arched canal bridge pair (T0142, 2026-12-28)
+
+The T0090 canal bridge rebuilt as a TALL two-mesh crossing. One script (`scripts/blender/prop_canal_bridge.py`, `bld_kit` `K.cube/at/taper/Builder` primitives), two exports:
+
+- **`prop_canal_bridge`** (mid-span tile) — **240 tris**. Battered stone_dark abutment footings rise out of the water (−0.35) at both walk ends, stone shaft piers to the soffit, a **7-segment barrel arch ring** (interior radius 0.62, springing z +0.02, dark keystone) whose **interior crown is +0.64 u → 0.99 u clearance over the −0.35 water plane** (acceptance ≥ 0.95), stone spandrel side walls, a flat **stone deck at walk surface +0.70 u**, stone parapets with sloped caps, timber kerbs.
+- **`prop_canal_bridge_ramp`** (end tile) — **84 tris**. A 35° sloped stone slab ramping the walk surface **0 u at the LOW bank end (Blender −Y, front) → +0.70 u at the inner edge** (its inner edge rests on the mid-span pier, top 0.64 ≈ ramp underside), sloped stone_dark parapet walls + timber kerbs riding the slab, a stone_dark bank footing at the foot, one arch springer under the inner edge.
+- **Geometry auto-pick (logged):** the ticket's "+0.40 u walk surface" and "≥0.95 u interior crown over −0.35 water" are mutually exclusive (a +0.40 deck maxes at ~0.69 u of opening). The ≥0.95 u acceptance number (also what T0144's boat math cites) wins: deck +0.70, ramp 0 → +0.70. **T0143 derives its mount offsets from the mesh**, so nothing downstream pins +0.40.
+- Slots `stone / stone_dark / wood`, origin tile-centre at ground level, front Blender −Y, walk axis Y, no clips; `convert-3d-model.js --check` PASS (58 models).
 
