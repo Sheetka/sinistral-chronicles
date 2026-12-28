@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-28 21:30
-Current build: v0.8.118-alpha.002 - Carved Nameplates
+Generated: 2026-12-28 22:28
+Current build: v0.8.119-alpha.001 - Hotfix: Battle Cyclorama
 
 Dev 1 - main (code/UI/lore)
   Now: No current ticket
@@ -12,6 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended - T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36->28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143; (6) T0153 mesh half SHIPPED: 4 new bg_* meshes (bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris, GLB + embedded .js) plus the T0135 five = 9 bg_* total - Dev 1 code half queue 0-W (T0084/T0153): sky gradient replaces the 6 arena plates + THEME_PROPS mounts all 9 bg_* + bg_ridge z -17.5 (haze-mixed) + per-layer parallax; (7) F0004: char-pair tri re-pin in smoke 05 (8000 -> 12000) + validate-art asserts (T0082 precedent) - hero_rig 2222 tris / 12 LINEAR clips, char pair re-exported under raised budgets.
 
 Recently shipped builds (last 10):
+  0.8.119-alpha.001 (2026-12-28): v0.8.119-alpha.001 "Hotfix: Battle Cyclorama" (current build)
   0.8.118-alpha.002 (2026-12-28): v0.8.118-alpha.002 - Landmark Medallions + nameplate declutter
   0.8.117-alpha.001 (2026-12-28): T0138/T0146 Gate v2 + bust wiring: landmark_* packs, 28px medallion pi
   0.8.116-alpha.001 (2026-12-28): F0001 Elcid east road across the hero's meadow (v0.8.116-alpha.001)
@@ -21,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.112-alpha.001 (2026-12-28): B0001 Live Mute: top-bar mute/slider silences the LIVE BGM (v0.8.112-a
   0.8.111-alpha.001 (2026-12-28): T0136 wiring Biome Plates (v0.8.111-alpha.001): the battle backdrop ma
   0.8.110-alpha.001 (2026-12-28): T0140 Soft Shadows (v0.8.110-alpha.001): the stray dark square on the 
-  0.8.109-alpha.001 (2026-12-28): Gate v2 wiring (v0.8.109-alpha.001 Ember Medallions): worldMaps.js G p
 
 Tooling-only shipped:
   T0153: T0153 battle cyclorama pass-2 silhouette kit (dev2-media): bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris + 3D_BIBLE 14.5 + QUEUE 0-W1/0-W + dev2-status + SESSION_STATE (2026-12-28)

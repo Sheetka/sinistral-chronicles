@@ -154,6 +154,18 @@
     picAspect: 576 / 294               // every arena backdrop PNG is 576 x 294 (D134)
   };
 
+  // B0003 hotfix: the cyclorama sky ramps - 4 steps per encounter theme, bottom
+  // (horizon glow) -> top (night). Entries are palette colour names; skyRampFor()
+  // resolves them to hex. Without this table _buildHorizon() threw inside
+  // _init3D() and the whole 3D battle pass fell back to the no-WebGL notice.
+  var SKY_BY_THEME = {
+    meadow:  ["line", "slate", "hazeDeep", "night"],
+    woods:   ["mossDark", "slate", "hazeDeep", "night"],
+    cavern:  ["stoneDark", "hazeDeep", "night", "ink"],
+    peak:    ["haze", "slate", "hazeDeep", "night"],
+    elcid:   ["stoneDark", "hazeDeep", "night", "ink"],
+    shrine:  ["crimson", "hazeDeep", "night", "ink"]
+  };
   // T0153: per-theme sky ramp as hexes (bottom -> ... -> night)
   function skyRampFor(theme) {
     var Pal = RPG.Render3D.Palette;
@@ -162,7 +174,6 @@
     for (var i = 0; i < t.length; i++) out.push(Pal.COLORS[t[i]]);
     return out;
   }
-
   // T0153: keep the PNG plate path off by default — the cyclorama sky wall renders
   // instead. Flip to true for a one-line revert to the old picture-on-wall layer.
   var USE_PLATE = false;
@@ -170,15 +181,6 @@
   // T0153: THEME_PROPS — deterministic per-theme cyclorama midground prop sets.
   // Each entry: { model, count, zmin, zmax } — models mount between z -9..-15
   // (slab far edge -8 → far wall -16.10), feet sunk 0.1-0.3 u, seed-hashed scale
-
-  // T0153: per-theme sky ramp as hexes (bottom -> ... -> night)
-  function skyRampFor(theme) {
-    var Pal = RPG.Render3D.Palette;
-    var t = SKY_BY_THEME[theme] || SKY_BY_THEME.meadow;
-    var out = [];
-    for (var i = 0; i < t.length; i++) out.push(Pal.COLORS[t[i]]);
-    return out;
-  }
 
   // 0.75-1.35, rotY ±0.5 rad, no shadow casters, no ink. tint via PROP_TINT_KEYS.
   var THEME_PROPS = {
@@ -596,6 +598,7 @@
     var ramp = skyRampFor(theme);
     var stripH = w.height / Math.max(1, ramp.length);
     var baseY = w.bottomY;
+    this._skyStrips = [];
     for (var i = 0; i < ramp.length; i++) {
       var strip = new T.Mesh(
         new T.PlaneGeometry(w.width, stripH),
@@ -605,6 +608,7 @@
       strip.userData.noInk = true;
       strip.userData.skyStrip = i;
       g.add(strip);
+      this._skyStrips.push(strip);
     }
     // T0153: midground prop scaffolding groups, populated _ensureCyclorama(theme) each frame
     this._bgProps = new T.Group(); this._bgProps.name = "BgProps"; g.add(this._bgProps);
@@ -694,7 +698,6 @@
   Battle3DRenderer.prototype._draw3D = function (engine) {
     var Pj = RPG.Render3D.Projection;
     this._ensurePlate(engine.encounter && engine.encounter.theme);
-    this._ensurePlate(engine.encounter && engine.encounter.theme);
     this._ensureCyclorama(engine.encounter && engine.encounter.theme);
 
     this._syncUnits(engine);
@@ -735,58 +738,112 @@
     });
   };
 
-  // T0153: mount cyclorama midground props per theme (bg_* meshes in z -9..-15 band,
-  // bg_ridge at z ~ -17.5 tinted Pal.mix(rock->haze, ~0.5), THEME_PROPS sets).
+  // B0003 hotfix (T0153): mount the cyclorama per theme - the sky strips recolour
+  // from SKY_BY_THEME, then the far ridge + the THEME_PROPS bg_* silhouettes mount
+  // through ModelRegistry.load (async; every failure is swallowed so a missing
+  // mesh never throws and never blanks the frame).
   Battle3DRenderer.prototype._ensureCyclorama = function (theme) {
     if (!theme || this._cycloramaTheme === theme) return;
     this._cycloramaTheme = theme;
-    var Pj = RPG.Render3D.Projection, BB = RPG.Render3D.Billboards;
-    var SA = RPG.Render.SpriteAssets;
-    if (this._bgProps) { this._bgProps.children = []; }
-    if (this._ridge) { this._ridge.children = []; }
-    // bg_ridge far ridge strip at z ~ -17.5, tinted rock -> haze mix (~0.5)
-    var self = this;
-    var w = horizonWall(Pj.CAMERAS.battleDiorama);
-    var Pal = RPG.Render3D.Palette;
-    var ridgeTint = [Pal.mix(Pal.COLORS.highland, Pal.COLORS.haze, 0.5),
-                     Pal.mix(Pal.COLORS.stone, Pal.COLORS.haze, 0.5)];
-    var rg = MR.load("bg_ridge");
-    if (rg && rg.root) {
-      var root = rg.root.clone(true);
-      root.traverse(function (o) {
-        if (o.isMesh) o.userData.noInk = true;
-      });
-      var i = 0;
-      root.traverse(function (o) {
-        if (o.isMesh && o.material && (!Array.isArray(o.material) || o.material.length === 1)) {
-          var name = o.material[0] && o.material[0].name;
-          if (name === "rock" || name === "rock_light") {
-            o.material = [Pal.mix(ridgeTint[name === "rock" ? 0 : 1], null, 0)];
-          }
-        }
-      });
-      var pos = new T.Mesh(new T.PlaneGeometry(w.width, 1), new T.MeshBasicMaterial({ color: ridgeTint[0] }));
-      pos.position.set(w.x, -17.5, w.z - 17.5);
-      pos.userData.noInk = true;
-      pos.userData.horizonRidge = true;
-      this._ridge.add(pos);
-    }
-    // THEME_PROPS midground prop sets (bg_* per theme)
-    var sets = THEME_PROPS[theme] || THEME_PROPS.meadow;
-    for (var tkey in sets) {
-      var entry = sets[tkey];
-      for (var j = 0; j < entry.count; j++) {
-        var x = -16 + (j + 1) * (w.width / Math.max(1, entry.count));
-        var zmax = entry.zmax;
-        var pos = new T.Mesh(new T.PlaneGeometry(w.width, 1), new T.MeshBasicMaterial({ color: Pal.COLORS.clay }));
-        pos.position.set(x, -0.2, zmax);
-        pos.userData.noInk = true;
-        pos.userData.horizonProp = true;
-        this._bgProps.add(pos);
+    this._theme = theme;
+    var Pj = RPG.Render3D.Projection, Pal = RPG.Render3D.Palette;
+    var MR = RPG.Render3D.ModelRegistry;
+    var Units = RPG.Render3D.Units;
+    // 1) recolour the sky strips for the encounter theme
+    var ramp = skyRampFor(theme);
+    if (this._skyStrips) {
+      for (var si = 0; si < this._skyStrips.length; si++) {
+        this._skyStrips[si].material.color.set(ramp[si % ramp.length]);
       }
     }
-  };
+    // 2) clear the previous theme's silhouettes (registry geometry is shared, so
+    //    a registry-flagged mesh keeps its buffers - same rule as world3dRenderer)
+    function clearGroup(grp) {
+      if (!grp) return;
+      while (grp.children.length) {
+        var c = grp.children[grp.children.length - 1];
+        grp.remove(c);
+        c.traverse(function (o) {
+          var shared = o.userData && o.userData.registry;
+          if (o.isMesh && !shared && o.geometry && o.geometry.dispose) o.geometry.dispose();
+          if (o.material && o.material.dispose) {
+            var mats = Array.isArray(o.material) ? o.material : [o.material];
+            for (var mi = 0; mi < mats.length; mi++) if (mats[mi] && mats[mi].dispose) mats[mi].dispose();
+          }
+        });
+      }
+    }
+    clearGroup(this._bgProps);
+    clearGroup(this._ridge);
+    if (!MR || typeof MR.load !== "function" || !Units || typeof Units.applyTint !== "function") return;
 
+    var self = this;
+    var cam = Pj.CAMERAS.battleDiorama;
+    var w = horizonWall(cam);
+    // silhouette tints: BG_TINT_KEYS slot -> palette tone, mixed a touch toward the
+    // haze so the props read as distance rather than foreground scenery
+    var tint = {};
+    for (var slot in BG_TINT_KEYS) {
+      if (!Object.prototype.hasOwnProperty.call(BG_TINT_KEYS, slot)) continue;
+      var base = Pal.COLORS[BG_TINT_KEYS[slot]] || Pal.COLORS.clay;
+      tint[slot] = Pal.mix(base, Pal.COLORS.haze, 0.30);
+    }
+    var ridgeTint = {
+      rock: Pal.mix(Pal.COLORS.highland, Pal.COLORS.haze, 0.5),
+      rock_light: Pal.mix(Pal.COLORS.stone, Pal.COLORS.haze, 0.5)
+    };
+    // bg_ridge stands just in front of the sky wall - derived from the D263 wall z
+    // (~ -14.3), never the stale -17.5 that would sit behind the wall
+    var ridgeZ = w.z + 0.6;
+    var sets = THEME_PROPS[theme] || THEME_PROPS.meadow;
+    var wanted = ["bg_ridge"];
+    sets.forEach(function (e2) { if (wanted.indexOf(e2.model) < 0) wanted.push(e2.model); });
+    function place(gltf, opts) {
+      if (!gltf || !gltf.root) return null;
+      var root = gltf.root.clone(true);
+      root.traverse(function (o) {
+        if (o.isMesh) o.userData.registry = true;
+      });
+      Units.applyTint(root, opts.tint, { castShadow: false, receiveShadow: false });
+      root.traverse(function (o) {
+        if (!o.isMesh) return;
+        o.userData.noInk = true;
+        o.castShadow = false;
+        o.receiveShadow = false;
+      });
+      root.scale.setScalar(opts.scale);
+      root.rotation.y = opts.rotY;
+      root.position.set(opts.x, opts.y, opts.z);
+      opts.parent.add(root);
+      return root;
+    }
+    Promise.all(wanted.map(function (name) {
+      return MR.load(name).then(function (g) { return g; }, function () { return null; });
+    })).then(function (list) {
+      if (self._cycloramaTheme !== theme) return;
+      var byName = {};
+      wanted.forEach(function (name, i) { byName[name] = list[i]; });
+      place(byName.bg_ridge, { tint: ridgeTint, scale: 1, rotY: 0, x: w.x, y: 0, z: ridgeZ, parent: self._ridge });
+      sets.forEach(function (entry, ei) {
+        for (var j = 0; j < entry.count; j++) {
+          var seed = (ei + 1) * 101 + j * 17;
+          // zmin = nearest bound, zmax = farthest bound (see THEME_PROPS)
+          var zi = entry.zmin + (entry.zmax - entry.zmin) * cycHash(seed, 3);
+          var fr = frameAtZ(cam, zi);
+          var tx = (j + 0.5 + (cycHash(seed, 5) - 0.5) * 0.6) / entry.count;
+          place(byName[entry.model], {
+            tint: tint,
+            scale: 0.75 + cycHash(seed, 7) * 0.60,          // 0.75 - 1.35
+            rotY: (cycHash(seed, 11) - 0.5),                 // +/- 0.25 rad
+            x: fr.x0 + (fr.x1 - fr.x0) * tx,
+            y: -0.2,                                         // feet sunk ~0.2 u
+            z: zi,
+            parent: self._bgProps
+          });
+        }
+      });
+    }, function () { /* the cyclorama never throws */ });
+  };
   // ---- the blit + the 2D layers the 3D frame replaces ----------------------
   // D145: the GL canvas is GL_SCALE x the logical stage (1920 x 920). The 2D
   // context is pre-scaled by CanvasScale's stage scale s, so the destination

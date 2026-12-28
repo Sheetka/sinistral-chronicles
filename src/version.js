@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 118,
+    patch: 119,
     stage: "alpha",
-    build: "002",
-    codename: "Carved Nameplates",
-    tag: "v0.8.118-alpha.002",
-    label: "v0.8.118-alpha.002 (Alpha)"
+    build: "001",
+    codename: "Hotfix: Battle Cyclorama",
+    tag: "v0.8.119-alpha.001",
+    label: "v0.8.119-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

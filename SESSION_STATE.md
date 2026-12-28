@@ -1,6 +1,15 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
 
+## 2026-12-28 — Act (Dev 1 lane, `main`): B0003 hotfix — battle cyclorama crash (v0.8.119-alpha.001 "Hotfix: Battle Cyclorama")
+
+- **B0003** ✅ — the T0153 cyclorama half (commit 28d848c) crashed the 3D battle pass at `_init3D()`: `skyRampFor(theme)` read `SKY_BY_THEME[theme]`, which was never defined → `ReferenceError`, so the game fell back to the "3D battle view unavailable — WebGL required" notice.
+  - **`src/render3d/battle3d.js`:** added the `SKY_BY_THEME` table (4-step ramps per encounter theme: meadow/woods/cavern/peak/elcid/shrine, palette colour names resolved by `skyRampFor`); removed the duplicate `skyRampFor` definition; `_buildHorizon()` now stores its strips on `this._skyStrips` (init + push); removed the duplicated `_ensurePlate()` call in `_draw3D()`; rewrote `_ensureCyclorama(theme)` — sets `this._theme` + `this._cycloramaTheme`, recolours the sky strips from `skyRampFor(theme)`, clears the previous theme's silhouette groups, mounts `bg_ridge` just in front of the sky wall (`w.z + 0.6`, derived from the wall z, not the stale -17.5) and mounts every `THEME_PROPS` `bg_*` per theme asynchronously through `ModelRegistry.load` (registry-flagged clones, `noInk`, no shadow casters, tinted via `BG_TINT_KEYS` → haze-mixed, scale 0.75–1.35, rotY ±0.25, feet sunk ~0.2 u), all failures swallowed so a missing mesh never blanks the frame.
+  - **Verify:** `node --check src/render3d/battle3d.js` OK; **full smoke PASS** at `v0.8.119-alpha.001`; `SAVE_SCHEMA` 4, 88 `?v=` spots.
+  - **Docs:** `docs/QUEUE.md` new row 0-BE **B0003 ✅** (and the T0084 0-W note); `tools/progress/dev1-status.js` working + shipped updated; progress regenerated via `bump-version.js`.
+- **Next ▶ Dev 1:** continue queue from `docs/QUEUE.md`.
+
+
 ## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): F0003 shipped — Dark Ink & Wash UI restyle (Dev 2 lane exception)
 
 - **F0003** ✅ — the dark charcoal/ink + bone + muted crimson/sage/plum UI restyle (user-authorized Dev 2 lane exception; code landed earlier in commit `4052ebb`, wrapped + verified now):
