@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 109,
+    patch: 110,
     stage: "alpha",
     build: "001",
-    codename: "Ember Medallions",
-    tag: "v0.8.109-alpha.001",
-    label: "v0.8.109-alpha.001 (Alpha)"
+    codename: "Soft Shadows",
+    tag: "v0.8.110-alpha.001",
+    label: "v0.8.110-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

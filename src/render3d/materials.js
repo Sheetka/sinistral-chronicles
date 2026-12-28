@@ -314,14 +314,41 @@
   // lower-right offset of the 2D art (D97/D98) is (+X, +Z).
   var BLOB_OFFSET = Object.freeze({ x: 0.16, z: 0.11 });
 
+  // T0140: the blob rides as a SOFT radial-gradient alpha disc. The old look —
+  // an OPAQUE 12-gon in flat `night` (#0d1016, hard edge, zero falloff) — read
+  // at map zoom as a stray ~1-tile flat dark SQUARE sitting at the lower-right
+  // of every actor / prop (the D97/D98 BLOB_OFFSET peeks it out from under the
+  // body), most glaring on the bright Wellmarket plaza. A white->transparent
+  // falloff texture tinted `night` + 24 segments keeps it a shadow.
+  var BLOB_GRADIENT = null;
+  function blobGradientTexture(T) {
+    if (BLOB_GRADIENT) return BLOB_GRADIENT;
+    if (typeof document === "undefined" || !document.createElement) return null;  // headless (smoke)
+    var c = document.createElement("canvas");
+    c.width = 64; c.height = 64;
+    var g = c.getContext("2d");
+    var grad = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.55, "rgba(255,255,255,0.85)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    BLOB_GRADIENT = new T.CanvasTexture(c);
+    return BLOB_GRADIENT;
+  }
+
   function makeBlobShadow(opts) {
     var T = three();
     var o = opts || {};
     var radius = o.radius || 0.34;
-    var mesh = new T.Mesh(
-      new T.CircleGeometry(radius, 12),
-      new T.MeshBasicMaterial({ color: o.color || Pal.COLORS.night, depthWrite: false })
-    );
+    var tex = blobGradientTexture(T);
+    // T0140: always transparent — over the gradient texture the alpha falls off
+    // to nothing at the rim; headless (no DOM) keeps the same material shape.
+    var mat = new T.MeshBasicMaterial({
+      map: tex || null, color: o.color || Pal.COLORS.night,
+      transparent: true, opacity: 0.92, depthWrite: false
+    });
+    var mesh = new T.Mesh(new T.CircleGeometry(radius, 24), mat);
     // lay the disc flat on the ground; after the -90 deg X turn its local Y is
     // world Z, so the Y scale squashes it into an ellipse along the depth axis
     mesh.rotation.x = -Math.PI / 2;

@@ -749,6 +749,11 @@
         mountCutout(p);
         return;
       }
+      // T0140: a prop record without explicit dimensions (the T0089 town_prop
+      // dressing carries no size/height) must never reach placeholder() — an
+      // undefined size/height scales the box to NaN and parks a bogus box prop.
+      // Draw nothing instead: a missing mesh stays a gap, never a stray quad.
+      if (!(p.size > 0) || !(p.height > 0)) return;
       var fallback = p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone;
       placeholder(p, p.size, p.height, p.size, Pal.COLORS[p.color] || fallback);
     }
