@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-28
-Current build: v0.8.111-alpha.001 - Biome Plates
+Current build: v0.8.112-alpha.001 - Live Mute
 
 Queue tickets (ready rows top-down, then paused/blocked):
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
@@ -17,7 +17,6 @@ Queue tickets (ready rows top-down, then paused/blocked):
   0-AN. T0139 [dev1] > - Overworld POI integration
   0-AQ. T0141 [dev1] > - Elcid waterway widening - RE-CUT (user pick 2026-12-28): expand the whole village to make room for a wider...
   0-AR. T0142 [dev2] > - High arched bridge meshes
-  0-AV. B0001 [dev1] > - LIVE
   0-AW. B0002 [dev1] > - Battle action banner overlaps the turn-order strip. Fix: styles.css #app-shell.mode-battle .turn-bar ->...
   0-AX. T0147 [dev1] > - Instance prop thinning + big elder trees: INSTANCE_OAK_SCALE = 1.6 for every non-overworld O oak (Whispering...
   0-AY. T0148 [dev1] > - T0140 "Soft Shadows"
@@ -51,9 +50,9 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0139 - Overworld POI integration (fog / tints / aprons / footprint AO / label tops)
-  Note: Parallel mode, Dev 1 on main. Ticket sync #2 (2026-12-28) queued B0001 (live BGM mute/volume bug) + B0002 (action banner vs turn-order strip) at the TOP of the Dev 1 ready lane, plus T0147 (instance prop thinning + elder oaks) and T0148 (town_prop blob radii + thin-prop skip, the T0139-soft-prop-blob-shadows leftover) after 0-AN; T0149 (wire music + Now Playing popup) parked until the two named tracks are placed. Dev 1 ready lane: B0001 -> B0002 -> 0-AN T0139 (soften noFogGates - user pick) -> T0147 -> T0148 -> 0-AQ T0141 (village EXPANDED for the wider river - user pick, re-cut) -> (0-AS T0143 once T0142 merges) -> 0-AT T0144 -> 0-AU T0145 -> 0-W T0084 / 0-X T0086 / 0-Y..0-AB.
-  Next up: B0001, B0002, T0139, T0147, T0148, T0141, T0084, T0086, T0123, T0124, T0125
+  Now: B0002 - Battle action banner overlaps the turn-order strip (styles.css + bannerTop wiring)
+  Note: Parallel mode, Dev 1 on main. B0001 (live BGM mute/volume) SHIPPED as v0.8.112-alpha.001 "Live Mute". Dev 1 ready lane: B0002 -> 0-AN T0139 (soften noFogGates - user pick) -> T0147 -> T0148 -> 0-AQ T0141 (village EXPANDED for the wider river - user pick, re-cut) -> (0-AS T0143 once T0142 merges) -> 0-AT T0144 -> 0-AU T0145 -> 0-W T0084 / 0-X T0086 / 0-Y..0-AB. T0149 (wire music + Now Playing popup) parked until the two named tracks are placed.
+  Next up: B0002, T0139, T0147, T0148, T0141, T0084, T0086, T0123, T0124, T0125
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0137 - Monster mesh v2 look pass (mon_carrion/wraith/behemoth/sovereign)
@@ -79,4 +78,4 @@ Tooling-only shipped:
   T0082: T0082 armor tiers: 54 eq_<slot>_<class>_t<n> nodes (cloth/leather/plate x t1..t3 x 6 slots) on the v2 char pair - char_kit.py new ARMOR_CLASSES/TIERS/SLOTS + CLASS_MAT tables + 6 tier builders (head bone-parented via identity_matrix; chest mantles/pauldron plates; cloth legs rigid robe-skirt loft on hip; boots sabatons/cuffs; hands wraps/bracers/gauntlets; cloak capes) on the same v1/v2 envelope, each eq_slot extra kept; 24-96 tris per node, 3,166 tier tris (avg 58.6), both models re-exported 7,292 tris / 17 joints / 12 clips / 60 eq nodes; report() asserts 60 eq nodes + tier_tris<=3800; convert-3d-model.js --check PASS (51 models); QUEUE 0-N + 3D_BIBLE 14.2 + dev2-status (mergeRecommended true) + SESSION_STATE updated; unparked for Dev 2 by Patrick this session; no src/ edits, no version bump (2026-12-28)
   T0130: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=<name> prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)
 
-Counts: 36 open / 46 total (10 blocked)
+Counts: 35 open / 45 total (10 blocked)

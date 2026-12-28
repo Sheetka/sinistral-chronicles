@@ -70,9 +70,16 @@
 
     var s = readSettingsStore();
 
+    // B0001 — the shared `enabled` key (what the top-bar mute glyph and the
+    // Dev Tools row write through Sfx.setEnabled) is the single source of
+    // truth; the legacy `musicEnabled` key is only honoured when `enabled`
+    // was never written, so a stray musicEnabled:true can no longer
+    // override the top-bar mute.
+    if (typeof s.enabled !== "undefined") return s.enabled !== false;
+
     if (typeof s.musicEnabled !== "undefined") return !!s.musicEnabled;
 
-    return s.enabled !== false;
+    return true;
 
   }
 
@@ -80,9 +87,11 @@
 
     var s = readSettingsStore();
 
-    if (typeof s.musicVolume === "number") return clamp01(s.musicVolume);
-
+    // B0001 — the shared `volume` key (the top-bar slider / Dev Tools row
+    // write it through Sfx.setVolume) wins; legacy `musicVolume` fallback.
     if (typeof s.volume === "number") return clamp01(s.volume);
+
+    if (typeof s.musicVolume === "number") return clamp01(s.musicVolume);
 
     return 1;
 
@@ -305,7 +314,14 @@
 
   function applyGain() {
 
-    if (curIdx >= 0 && els[curIdx]) setGain(els[curIdx], envs[curIdx]);
+    // B0001 — re-apply on BOTH pooled elements, not just els[curIdx]: during
+    // a crossfade / loop handoff the outgoing element is still audible, so a
+    // live mute must silence it too.
+    for (var i = 0; i < els.length; i++) {
+
+      if (els[i]) setGain(els[i], envs[i]);
+
+    }
 
   }
 
@@ -539,7 +555,11 @@
 
     var store = readSettingsStore();
 
+    // B0001 — write the shared `volume` key (the slider the whole UI drives)
+    // and mirror it into the legacy `musicVolume` slot so old blobs stay sane.
     store.musicVolume = clamp01(v);
+
+    store.volume = store.musicVolume;
 
     saveSettings(store);
 
@@ -555,7 +575,12 @@
 
     var store = readSettingsStore();
 
+    // B0001 — write the shared `enabled` key (the master switch the top-bar
+    // glyph owns) and mirror it into legacy `musicEnabled` so the two flags
+    // can never diverge again.
     store.musicEnabled = on;
+
+    store.enabled = on;
 
     saveSettings(store);
 
@@ -666,6 +691,11 @@
     setEnabled: setEnabled,
 
     getState: getState,
+
+    // B0001 — live-sync entry: re-applies env * currentMaster() on BOTH
+    // pooled elements right now (mute/unmute/slider must control the track
+    // that is already playing, not just the next one).
+    refresh: applyGain,
 
     TRACKS: TRACKS
 

@@ -479,6 +479,35 @@
     storageSet(JSON.stringify(store));
   }
 
+  // B0001 — the live BGM must follow the shared master switch / slider
+  // instantly: the top-bar glyph + slider AND the Dev Tools Audio row all
+  // write through Sfx.setEnabled/setVolume, so this is the one choke point
+  // that pings Music.refresh() (guarded — music.js may not be loaded yet).
+  function notifyMusic() {
+    var M = RPG.Engine && RPG.Engine.Music;
+    if (M && typeof M.refresh === "function") {
+      try { M.refresh(); } catch (e) { /* never block a volume change */ }
+    }
+  }
+
+  // B0001 — a mute silences any one-shot clip element still playing (the
+  // pool sets el.volume once at play time); unmute restores the play-time
+  // level (playClip re-writes it on the next play anyway).
+  function syncClipMute() {
+    for (var key in clipPool) {
+      var list = clipPool[key];
+      if (!list || !list.length) continue;
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (!el || el.__dead) continue;
+        try {
+          if (!settings.enabled) el.volume = 0;
+          else if (typeof el.__clipVol === "number") el.volume = el.__clipVol;
+        } catch (e) { /* ignore */ }
+      }
+    }
+  }
+
   function isEnabled() {
     return settings.enabled !== false;
   }
@@ -489,7 +518,9 @@
       try { master.gain.value = settings.enabled ? settings.volume : 0; } catch (e) { /* ignore */ }
     }
     if (settings.enabled) unlock();   // un-muting resumes the context
+    syncClipMute();                    // B0001 — silence/restore still-playing one-shot clips
     saveSettings();
+    notifyMusic();                     // B0001 — the live BGM follows the master switch instantly
     return settings.enabled;
   }
 
@@ -505,6 +536,7 @@
       try { master.gain.value = settings.enabled ? settings.volume : 0; } catch (e) { /* ignore */ }
     }
     saveSettings();
+    notifyMusic();                     // B0001 — the live BGM follows the slider instantly
     return settings.volume;
   }
 
@@ -770,6 +802,7 @@
     var pitch = (options.pitch || 1) * (1 + (Math.random() * 2 - 1) * FILE_JITTER);
     try {
       el.volume = clamp01(settings.volume * bus);
+      el.__clipVol = el.volume;        // B0001 — remembered so a mid-clip mute can restore it
       el.playbackRate = Math.max(0.5, Math.min(2, pitch));
       el.currentTime = 0;
     } catch (e) { /* browser defaults are fine */ }

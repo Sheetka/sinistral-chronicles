@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 111,
+    patch: 112,
     stage: "alpha",
     build: "001",
-    codename: "Biome Plates",
-    tag: "v0.8.111-alpha.001",
-    label: "v0.8.111-alpha.001 (Alpha)"
+    codename: "Live Mute",
+    tag: "v0.8.112-alpha.001",
+    label: "v0.8.112-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
