@@ -22,6 +22,10 @@
   //      skiffs on the ONE connected waterway — two glide it (ping-pong drift,
   //      under the arched canal bridges), three stay moored aligned to the
   //      channel; `boats` is the count parameter (clamped 0..BOATS.max).
+  //   6. T0091 — the Elcid distant valley skyline ring: dark-slate silhouette
+  //      cones (ONE InstancedMesh) + sparse dead-tree silhouettes beyond the
+  //      perimeter walls; presentation only (never written into desc.tiles),
+  //      no shadow casters, fogged like the rest of the scene.
   //
   // Headless-safe: THREE + the canvas are only touched INSIDE build(), so Node
   // (smoke-test) runs the pure half — the layouts and the wave functions.
@@ -35,6 +39,7 @@
   //  - lanternAnchors(desc)        [{ x, y, z, phase }]  (every kept bridge post)
   //  - moteTiles(desc) / motesOf(desc)   the drift seeds
   //  - boatsOf(desc, count)        [{ x, y, z, rotY, phase }]
+  //  - skylineOf(desc)             T0091: { peaks: [{x,z,h,r,mix}], trees: [{x,z,h,lean,mix}] }  (Elcid only)
   //  - build(scene, desc, { camera, opts }) -> { group, update(time), counts } | null
   //      (adds ONE "Motion" group; nothing is added for a map with no anchors,
   //       e.g. the dungeon, so the frame costs nothing there)
@@ -128,6 +133,30 @@
       Object.freeze({ mode: "moored", axis: Math.PI / 2, spot: Object.freeze({ tx: 18, ty: 11 }) })
     ]),
     hull: "timberBridge", thwart: "ochre"
+  });
+
+  // T0091 — the Elcid distant valley skyline ring: a low-cost silhouette ridge
+  // band + sparse dead-tree silhouettes beyond the town's 64x60 perimeter
+  // walls, so the view past the North Gate / Chapel towers reads as a misty
+  // mountain valley instead of the flat dark apron. Presentation only: the
+  // ring is NEVER written into desc.tiles, so walkability, the flood fill and
+  // world3d.landBounds (the camera soft clamp) never see it.
+  var SKYLINE = Object.freeze({
+    id: "instance_elcid",    // the one town that sits in a valley
+    peaks: 24,               // silhouette cones around the ring
+    ringNear: 2.0,           // u beyond the map edge — the near low band
+    ringFar: 8.5,            // u beyond the map edge — the far tall band
+    hNear: 1.3, hFar: 3.8,   // the crown span, rising with distance
+    radius: 1.9,             // the far band's cone footprint (u)
+    toneNear: 0.34,          // Pal.mix(mountain, night) — near band
+    toneFar: 0.68,           // Pal.mix(mountain, night) — far band (melts into the fog)
+    trees: 10,               // sparse dead-tree silhouettes on the near band
+    treeH: Object.freeze([1.1, 1.9]),   // trunk height span (u)
+    treeTrunk: 0.07,         // trunk box edge (u)
+    treeBranch: 0.05,        // branch box edge (u)
+    southArc: 0.45,          // dz > this cosine window = the south band
+    southDip: 0.58,          // the south band reads lower (the canal outlet stays the way out)
+    baseY: -0.5              // below the apron bands (-0.37 .. -0.40) so nothing floats
   });
 
   // --- the pure wave functions (shared by build() and the smoke test) --------
@@ -313,6 +342,52 @@
           axis: c.axis
         });
       }
+    }
+    return out;
+  }
+
+  // T0091 — the valley skyline layout (PURE, headless-safe): where a ray from
+  // the map centre crosses the rectangle edge, the ring stands ringNear..
+  // ringFar u BEYOND it, so every entry is strictly outside desc.bounds.
+  // Heights rise with distance (near band low, far band tall) and the south
+  // band dips so the canal outlet / South Gate still read as the way out.
+  function skylineOf(desc) {
+    var out = { peaks: [], trees: [] };
+    if (!desc || desc.id !== SKYLINE.id || !desc.bounds) return out;
+    var hx = Math.max(1, (desc.bounds.maxX - desc.bounds.minX) * 0.5);
+    var hz = Math.max(1, (desc.bounds.maxZ - desc.bounds.minZ) * 0.5);
+    function edgeT(dx, dz) {
+      var tx = Math.abs(dx) > 1e-6 ? hx / Math.abs(dx) : 1e9;
+      var tz = Math.abs(dz) > 1e-6 ? hz / Math.abs(dz) : 1e9;
+      return Math.min(tx, tz);
+    }
+    for (var i = 0; i < SKYLINE.peaks; i++) {
+      var ang = (i / SKYLINE.peaks) * TAU + hash(i, 1, 51) * 0.12;
+      var dx = Math.cos(ang), dz = Math.sin(ang);
+      var k = hash(i, 2, 52);                     // 0..1 along the near -> far band
+      var off = SKYLINE.ringNear + k * (SKYLINE.ringFar - SKYLINE.ringNear);
+      var h = SKYLINE.hNear + k * (SKYLINE.hFar - SKYLINE.hNear);
+      h *= 0.86 + hash(i, 3, 53) * 0.28;          // +-14 % silhouette jitter
+      var south = dz > SKYLINE.southArc;
+      if (south) h *= SKYLINE.southDip;
+      out.peaks.push({
+        x: dx * (edgeT(dx, dz) + off), z: dz * (edgeT(dx, dz) + off),
+        h: Math.round(h * 100) / 100,
+        r: Math.round(SKYLINE.radius * (0.55 + k * 0.45) * (0.85 + hash(i, 4, 54) * 0.3) * 100) / 100,
+        mix: SKYLINE.toneNear + k * (SKYLINE.toneFar - SKYLINE.toneNear),
+        south: south
+      });
+    }
+    for (var j = 0; j < SKYLINE.trees; j++) {
+      var tang = ((j + 0.5) / SKYLINE.trees) * TAU + hash(j, 5, 55) * 0.18;
+      var tdx = Math.cos(tang), tdz = Math.sin(tang);
+      var toff = SKYLINE.ringNear * 0.45 + hash(j, 6, 56) * SKYLINE.ringNear * 0.8;
+      out.trees.push({
+        x: tdx * (edgeT(tdx, tdz) + toff), z: tdz * (edgeT(tdx, tdz) + toff),
+        h: Math.round((SKYLINE.treeH[0] + hash(j, 7, 57) * (SKYLINE.treeH[1] - SKYLINE.treeH[0])) * 100) / 100,
+        lean: (hash(j, 8, 58) - 0.5) * 0.5,
+        mix: SKYLINE.toneNear
+      });
     }
     return out;
   }
@@ -563,7 +638,7 @@
     var group = new T.Group();
     group.name = "Motion";
     var ticks = [];
-    var counts = { beacon: 0, smoke: 0, lanterns: 0, motes: 0, boats: 0 };
+    var counts = { beacon: 0, smoke: 0, lanterns: 0, motes: 0, boats: 0, skyline: 0 };
     var glow = radialTexture(T, "rgba(255,255,255,1)", "rgba(255,255,255,0.35)", "rgba(255,255,255,0)");
     var puff = radialTexture(T, "rgba(226,224,218,0.9)", "rgba(186,184,178,0.40)", "rgba(150,150,148,0)");
 
@@ -784,6 +859,95 @@
       }
     });
 
+    // 6) T0091 — the distant valley skyline ring (Elcid only): dark-slate
+    //    silhouette cones + sparse dead trees beyond the perimeter walls. The
+    //    peaks ride ONE InstancedMesh, each tree is a tiny box build; no shadow
+    //    casters (D220 budget), noInk (pure silhouettes), and the scene's fog
+    //    pass (world3d applies it AFTER Motion builds) hazes them into the
+    //    misty twilight horizon behind the North Gate / Chapel towers.
+    var sky = skylineOf(desc);
+    if (sky.peaks.length || sky.trees.length) {
+      var sGroup = new T.Group();
+      sGroup.name = "Skyline";
+      sGroup.userData.polish = "skyline";
+      var sC = (Pal && Pal.COLORS) || {};
+      function skyHex(mix) {
+        return (Pal && typeof Pal.mix === "function")
+          ? Pal.mix(sC.mountain || "#262d38", sC.night || "#0d1016", mix)
+          : "#1a212c";
+      }
+      if (sky.peaks.length) {
+        var peakGeo = new T.ConeGeometry(1, 1, 5);
+        if (T.InstancedMesh) {
+          var pim = new T.InstancedMesh(peakGeo,
+            Mat.makeToonMaterial({ color: "#ffffff" }), sky.peaks.length);
+          pim.name = "SkylinePeaks";
+          var pm4 = new T.Matrix4(), pq = new T.Quaternion(),
+              pv = new T.Vector3(), ps = new T.Vector3(), pc = new T.Color();
+          sky.peaks.forEach(function (p, i) {
+            pv.set(p.x, SKYLINE.baseY + p.h * 0.5, p.z);
+            ps.set(p.r, p.h, p.r);
+            pm4.compose(pv, pq, ps);
+            pim.setMatrixAt(i, pm4);
+            pc.set(skyHex(p.mix));
+            pim.setColorAt(i, pc);
+          });
+          pim.castShadow = false;
+          pim.receiveShadow = false;
+          pim.userData.noInk = true;
+          sGroup.add(pim);
+        } else {
+          // the no-InstancedMesh fallback: one cone per peak, same numbers
+          sky.peaks.forEach(function (p, i) {
+            var cone = new T.Mesh(peakGeo, Mat.makeToonMaterial({ color: skyHex(p.mix) }));
+            cone.scale.set(p.r, p.h, p.r);
+            cone.position.set(p.x, SKYLINE.baseY + p.h * 0.5, p.z);
+            cone.rotation.y = hash(i, 9, 59) * TAU;
+            cone.castShadow = false;
+            cone.receiveShadow = false;
+            cone.userData.noInk = true;
+            sGroup.add(cone);
+          });
+        }
+        counts.skyline += sky.peaks.length;
+      }
+      if (sky.trees.length) {
+        var trunkMat = Mat.makeToonMaterial({ color: skyHex(SKYLINE.toneNear) });
+        var twigGeo = new T.BoxGeometry(1, 1, 1);
+        sky.trees.forEach(function (tr, i) {
+          var tg = new T.Group();
+          tg.name = "DeadTree" + i;
+          tg.position.set(tr.x, SKYLINE.baseY, tr.z);
+          var trunk = new T.Mesh(twigGeo, trunkMat);
+          trunk.scale.set(SKYLINE.treeTrunk, tr.h, SKYLINE.treeTrunk);
+          trunk.position.y = tr.h * 0.5;
+          tg.add(trunk);
+          for (var b = 0; b < 3; b++) {
+            var bh = tr.h * (0.34 + b * 0.18);          // the branch's height on the trunk
+            var bl = tr.h * (0.16 + hash(i, 10 + b, 60) * 0.2);   // its reach
+            var ba = b * 2.1 + hash(i, b, 61) * TAU;     // its heading
+            var br = new T.Mesh(twigGeo, trunkMat);
+            br.scale.set(SKYLINE.treeBranch, bl, SKYLINE.treeBranch);
+            br.position.set(Math.cos(ba) * bl * 0.5, bh, Math.sin(ba) * bl * 0.5);
+            br.rotation.z = Math.cos(ba) * (0.55 + hash(i, b, 62) * 0.35);
+            br.rotation.x = -Math.sin(ba) * (0.55 + hash(i, b, 62) * 0.35);
+            tg.add(br);
+          }
+          tg.rotation.y = hash(i, 13, 63) * TAU;
+          tg.rotation.z = tr.lean * 0.3;
+          tg.traverse(function (m) {
+            if (!m.isMesh) return;
+            m.castShadow = false;
+            m.receiveShadow = false;
+            m.userData.noInk = true;
+          });
+          sGroup.add(tg);
+          counts.skyline++;
+        });
+      }
+      group.add(sGroup);
+    }
+
     if (!group.children.length) return null;
     scene.add(group);
     function update(t) {
@@ -796,6 +960,7 @@
 
   RPG.Render3D.WorldMotion = {
     BEACON: BEACON, SMOKE: SMOKE, LANTERN: LANTERN, MOTES: MOTES, BOATS: BOATS,
+    SKYLINE: SKYLINE, skylineOf: skylineOf,
     breath: breath, sway: sway, bob: bob, smokeOf: smokeOf, hash: hash,
     beaconOf: beaconOf, lampsOf: lampsOf, smokeAnchors: smokeAnchors, lanternAnchors: lanternAnchors,
     moteTiles: moteTiles, motesOf: motesOf, boatsOf: boatsOf,

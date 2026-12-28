@@ -997,6 +997,65 @@ __smokeSteps.push(function () {
   });
 
   __smokeSteps.push(function () {
+    // T0091 — the Elcid distant valley skyline ring: a low-cost dark-slate
+    // silhouette ridge band + sparse dead trees beyond the perimeter walls.
+    // Presentation only: the ring is never written into desc.tiles, so
+    // walkability, the flood fill and world3d.landBounds never see it.
+    var src91 = fs.readFileSync(path.join(rootDir, "src", "render3d", "worldMotion.js"), "utf8");
+    assert.ok(src91.indexOf("var SKYLINE = Object.freeze") !== -1 && src91.indexOf("function skylineOf") !== -1,
+      "T0091: worldMotion carries the SKYLINE knob + the skylineOf layout");
+    assert.ok(src91.indexOf('sGroup.name = "Skyline"') !== -1 && src91.indexOf("SkylinePeaks") !== -1,
+      "T0091: the THREE half mounts the Skyline group (peaks ride ONE InstancedMesh)");
+    assert.ok(src91.indexOf("SKYLINE.baseY + p.h * 0.5") !== -1,
+      "T0091: the cones stand on the sunk skyline base (no floating bases)");
+    assert.ok(src91.indexOf("SKYLINE.toneNear") !== -1 && src91.indexOf("SKYLINE.toneFar") !== -1,
+      "T0091: the ring tones mix mountain -> night (melts into the misty horizon)");
+    var sb91 = createSandbox();
+    ["src/version.js", "src/data/worldMaps.js", "src/render3d/palette.js",
+     "src/render3d/sceneWorld.js", "src/render3d/waterMesh.js", "src/render3d/worldMotion.js"]
+      .forEach(function (f) { loadScript(sb91, f); });
+    var SW91 = sb91.RPG.Render3D.SceneWorld, WM91 = sb91.RPG.Render3D.WorldMotion;
+    var el91 = sb91.RPG.Data.INSTANCES.instance_elcid;
+    var d91 = SW91.build(el91, { steps: true });
+    var tilesBefore91 = d91.tiles.length;
+    var sky91 = WM91.skylineOf(d91);
+    var S91 = WM91.SKYLINE;
+    assert.strictEqual(tilesBefore91, d91.tiles.length,
+      "T0091: skylineOf never appends to desc.tiles (collision + camera bounds untouched)");
+    assert.ok(d91.tiles.every(function (t) {
+      return t.tx >= 0 && t.tx < d91.cols && t.ty >= 0 && t.ty < d91.rows;
+    }), "T0091: every desc tile stays inside the 64x60 grid (no skyline tiles leaked in)");
+    assert.strictEqual(sky91.peaks.length, S91.peaks, "T0091: the ring carries the full peak band");
+    assert.strictEqual(sky91.trees.length, S91.trees, "T0091: the sparse dead-tree band");
+    var b91 = d91.bounds;
+    assert.ok(sky91.peaks.concat(sky91.trees).every(function (p) {
+      return p.x < b91.minX - 0.5 || p.x > b91.maxX + 0.5 ||
+             p.z < b91.minZ - 0.5 || p.z > b91.maxZ + 0.5;
+    }), "T0091: every silhouette stands strictly outside the map bounds");
+    assert.ok(sky91.peaks.every(function (p) {
+      return p.h >= S91.hNear * 0.86 * S91.southDip - 1e-9 && p.h <= S91.hFar * 1.14 + 1e-9;
+    }), "T0091: peak heights stay inside the clamped band (south-dipped floor, jittered ceiling)");
+    assert.ok(sky91.trees.every(function (p) {
+      return p.h >= S91.treeH[0] - 1e-9 && p.h <= S91.treeH[1] + 1e-9;
+    }), "T0091: dead-tree heights stay inside the trunk span");
+    var south91 = sky91.peaks.filter(function (p) { return p.south; });
+    assert.ok(south91.length > 0 && south91.every(function (p) { return p.h <= S91.hFar * S91.southDip * 1.15 + 1e-9; }),
+      "T0091: the south band reads lower (the canal outlet stays the way out)");
+    var north91 = sky91.peaks.filter(function (p) { return !p.south; });
+    assert.ok(north91.length > 0 && north91.every(function (p) { return p.h >= S91.hNear * 0.86 - 1e-9; }),
+      "T0091: the north/east/west band keeps the full silhouette range");
+    var sky91b = WM91.skylineOf(SW91.build(el91, { steps: true }));
+    assert.strictEqual(JSON.stringify(sky91), JSON.stringify(sky91b),
+      "T0091: the ring layout is deterministic (two builds agree)");
+    var none91 = WM91.skylineOf(SW91.build(sb91.RPG.Data.INSTANCES.instance_woods, { steps: true }));
+    assert.strictEqual(none91.peaks.length + none91.trees.length, 0,
+      "T0091: the woods instance costs nothing (the ring is Elcid only)");
+    var noneOw91 = WM91.skylineOf(SW91.build(sb91.RPG.Data.OVERWORLD_MAP, { steps: true }));
+    assert.strictEqual(noneOw91.peaks.length + noneOw91.trees.length, 0,
+      "T0091: the overworld keeps its own framing (no instance ring there)");
+  });
+
+  __smokeSteps.push(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   });
 
