@@ -31,18 +31,24 @@ function sh(cmd) {
 
 function titleOf(n) {
   if (!n) return '—';
-  var cell = String(n);
-  var bm = /(?:^|\s)\*\*([^*]{3,140})\*\*/.exec(cell);
-  var s = bm ? bm[1] : cell;
-  s = s.replace(/`/g, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
-  if (!bm) {
+  // 2026-12-28: the title is the note's FIRST PLAIN SENTENCE, not the first
+  // `**bold**` fragment anywhere in the cell (that used to render "PARKED:"
+  // or `T0140 "Soft Shadows"` as a row title).
+  var s = String(n).replace(/`/g, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+  var re = /[.:;]\s/g, m, cutAt = -1;
+  while ((m = re.exec(s))) {
+    if (m.index >= 24) { cutAt = m.index + 1; break; }
+  }
+  if (cutAt > 0) {
+    s = s.slice(0, cutAt);
+  } else {
     var cuts = [/Version bump/i, /SHIPPED/i, /Smoke asserts?/i];
     for (var i = 0; i < cuts.length; i++) {
-      var m = s.match(cuts[i]);
-      if (m && m.index > 4) { s = s.slice(0, m.index); break; }
+      var mm = s.match(cuts[i]);
+      if (mm && mm.index > 4) { s = s.slice(0, mm.index); break; }
     }
   }
-  s = s.replace(/\s+/g, ' ').trim();
+  s = s.replace(/\s+/g, ' ').replace(/[\s:;,]+$/, '').trim();
   if (s.length > 110) s = s.slice(0, 110).replace(/\s+\S*$/, '') + '...';
   return s || '—';
 }
@@ -64,6 +70,7 @@ function asciiOnly(s) {
     .replace(/\u23F8/g, '||')
     .replace(/\u26D4/g, 'X')
     .replace(/\u2705/g, '[done]')
+    .replace(/\u270B/g, '[waiting]')
     .replace(/\u2248/g, '~')
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
@@ -121,6 +128,7 @@ function parseQueue(raw) {
     else if (/⏸/.test(st)) state = 'paused';
     else if (/⛔/.test(st)) state = 'blocked';
     else if (st.charAt(0) === String.fromCharCode(10060)) state = 'superseded';
+    else if (st.indexOf(String.fromCharCode(9995)) >= 0) state = 'waiting';   // U+270B hand: parked / waiting on the user, NOT runnable
     else state = 'ready';
     rows.push({
       order: c[1],
@@ -219,11 +227,11 @@ function buildData() {
   locked.forEach(function (tkey) {
     var row = rows.find(function (r) { return normKey(r.key) === normKey(tkey); });
     if (!row) return;
-    if (row.state === 'ready' || row.state === 'paused' || row.state === 'blocked') {
+    if (row.state === 'ready' || row.state === 'paused' || row.state === 'blocked' || row.state === 'waiting') {
       queueItems.push({ order: row.order, ticket: row.ticket, lane: row.lane, state: row.state, title: row.title || '' });
     }
   });
-  var extra = rows.filter(function (r) { return (r.state === 'ready' || r.state === 'paused' || r.state === 'blocked') && lockedNorm.indexOf(normKey(r.key)) < 0; });
+  var extra = rows.filter(function (r) { return (r.state === 'ready' || r.state === 'paused' || r.state === 'blocked' || r.state === 'waiting') && lockedNorm.indexOf(normKey(r.key)) < 0; });
   extra.sort(function (a, b) { return a.n - b.n; });
   extra.forEach(function (r) {
     queueItems.push({ order: r.order, ticket: r.ticket, lane: r.lane, state: r.state, title: r.title || '' });
@@ -294,15 +302,26 @@ function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
 }
 
+// 2026-12-28: split the header counts — parked/waiting rows are NOT open work
+function countsOf(data) {
+  var c = { ready: 0, wait: 0, blocked: 0 };
+  data.queue.forEach(function (r) {
+    if (r.state === 'ready') c.ready++;
+    else if (r.state === 'paused' || r.state === 'waiting') c.wait++;
+    else if (r.state === 'blocked') c.blocked++;
+  });
+  return c;
+}
+
 function renderProgressTxt(data) {
   var L = [];
   L.push('=== Progress Report - Sinistral Chronicles ===');
   L.push('Generated: ' + data.generatedAt);
   L.push('Current build: ' + data.version.tag + ' — ' + data.version.codename);
   L.push('');
-  L.push('Queue tickets (ready rows top-down, then paused/blocked):');
+  L.push('Queue tickets (ready rows top-down, then waiting/paused/blocked):');
   data.queue.forEach(function (r) {
-    var st = r.state === 'ready' ? '▶' : (r.state === 'paused' ? '⏸' : (r.state === 'blocked' ? '⛔' : r.state));
+    var st = r.state === 'ready' ? '▶' : (r.state === 'paused' ? '⏸' : (r.state === 'blocked' ? '⛔' : (r.state === 'waiting' ? '✋' : r.state)));
     L.push('  ' + (r.order || '') + '. ' + r.ticket + ' [' + r.lane + '] ' + st + ' — ' + (r.title || ''));
   });
   L.push('');
@@ -330,23 +349,21 @@ function renderProgressTxt(data) {
       L.push('  ' + t.ticket + ': ' + (t.title || '') + ' (' + (t.date || TODAY) + ')');
     });
   }
-  var openCount = data.queue.filter(function (r) { return r.state === 'ready' || r.state === 'paused'; }).length;
-  var blockedCount = data.queue.filter(function (r) { return r.state === 'blocked'; }).length;
+  var cc = countsOf(data);
   L.push('');
-  L.push('Counts: ' + openCount + ' open / ' + (openCount + blockedCount) + ' total (' + blockedCount + ' blocked)');
+  L.push('Counts: ' + cc.ready + ' ready / ' + cc.wait + ' waiting-paused / ' + cc.blocked + ' blocked');
   return asciiOnly(L.join('\n'));
 }
 
 function renderHTML(data) {
-  var openCount = data.queue.filter(function (r) { return r.state === 'ready' || r.state === 'paused'; }).length;
-  var blockedCount = data.queue.filter(function (r) { return r.state === 'blocked'; }).length;
+  var cc = countsOf(data);
   var h = [];
   h.push('<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>');
   h.push('<style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>');
   h.push('<header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>');
   h.push('<p>Current build: <b>' + escapeHtml(data.version.tag) + '</b>' + (data.version.codename ? ' — ' + escapeHtml(data.version.codename) : '') + ' · generated ' + escapeHtml(data.generatedAt) + '</p>');
 
-  h.push('<h2>Queue tickets — ' + openCount + ' open / ' + (openCount + blockedCount) + ' shown (' + blockedCount + ' blocked)</h2>');
+  h.push('<h2>Queue tickets — ' + cc.ready + ' ready · ' + cc.wait + ' waiting/paused · ' + cc.blocked + ' blocked</h2>');
   h.push('<table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>');
   data.queue.forEach(function (r) {
     h.push('<tr><td>' + escapeHtml(r.order || '') + '</td><td><b>' + escapeHtml(r.ticket || '') + '</b></td><td>' + escapeHtml(r.lane || '') + '</td><td>' + escapeHtml(r.state || '') + '</td><td>' + escapeHtml(r.title || '') + '</td></tr>');

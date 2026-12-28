@@ -2,58 +2,57 @@
 Generated: 2026-12-28
 Current build: v0.8.116-alpha.001 - Elder Oaks
 
-Queue tickets (ready rows top-down, then paused/blocked):
+Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
-  0-T. T0001 [dev1+dev2] > - Dev 2 mesh half SHIPPED on dev2-media:
+  0-T. T0001 [dev1+dev2] > - Instance street-level camera + DD2 toon ramp & lantern fog (Dev 1 code half, still >).
   0-V. T0055-B [dev1] > - Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...
-  0-W. T0084 [dev1] > - T0135 kit merged + ready to mount (2026-12-28):
-  0-X. T0086 [dev1] > - Wire battle_idle stance clip (1.00 s loop, LINEAR tangents) into battle3d.js (new clip landed via dev2 merge;...
+  0-W. T0084 [dev1] > - Battlefield cyclorama parallax props + fog.
+  0-X. T0086 [dev1] > - Wire battle_idle stance clip (1.00 s loop, LINEAR tangents) into battle3d.js (new clip landed via dev2 merge
   0-Y. T0123 [dev1] > - Global Bag modal: header Gold + CLOSE, category filter tabs (All/Consumables/Resources/Chests-Key), 2-column...
   0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
-  0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]; MONSTERS redesigned as 2-column Companion & Stable manager...
-  0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ~ 0.22 (Recommended). *(pulled up...
-  0-AQ. T0141 [dev1] > - Elcid waterway widening - RE-CUT (user pick 2026-12-28): expand the whole village to make room for a wider...
-  0-AY. T0148 [dev1] > - T0140 "Soft Shadows"
-  0-AZ. T0149 [dev1] > - PARKED:
-  0-BA. T0146 [dev2] > - Round overworld POI landmark icons
-  0-BC. T0150 [dev1] > - Carved gothic nameplates (instances + NPCs)
-  14. T0058 [dev1+dev2] > - Dev 2 lane
-  30. T0022 [dev1] > - T0130
-  32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...
-  33. T0004 [dev1] > - E50 right-click/long-press Active/Idle/Examine; E46 9 new life skills; E44 Warden's Task Board.
+  0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]
+  0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended)
+  0-AQ. T0141 [dev1] > - Elcid waterway widening - RE-CUT (user pick 2026-12-28)
+  0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
+  0-BA. T0146 [dev2] > - Round overworld POI landmark icons - Step 1
+  0-BC. T0150 [dev1] > - Carved gothic nameplates (instances + NPCs) - shared _drawPlaque helper (chamfered dark gradient plate, ink...
+  14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
+  30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
+  32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
+  33. T0004 [dev1] > - E50 right-click/long-press Active/Idle/Examine
   34. T0007 [dev1+dev2] > - Codex, banter, essences, gamepad/keys, humor, Babel's Spine, Madness of Alifia.
-  35. T0010 [dev1] > - Slice A: music.js crossfader + jingle ducking; Slice B: diegetic Sheol stems. Slice C parked (Android...
+  35. T0010 [dev1] > - Slice A: music.js crossfader + jingle ducking
   36. T0016-Boss [dev1] > - 26 living human bosses & mini-bosses wired into lore.js & enemies.js.
-  37. T0023 [dev1] > - Code half ready for Dev 1; bust completed via ComfyUI (ASSET-NPC-LARA-BUST).
-  39. T0026 [dev1] > - Unblocked (Ticket 25 [done]): 5-spot Elcid routine + Pet/Playful Mode + lore L-15; SFX queued in SOUND-ELCID-CAT.
+  37. T0023 [dev1] > - Code half ready for Dev 1
+  39. T0026 [dev1] > - Unblocked (Ticket 25 [done]): 5-spot Elcid routine + Pet/Playful Mode + lore L-15
   40. T0028 [dev1] > - Diegetic Seasonal Cosmic Audit / Forced Redraft wipe cycle preserving soul-bound Heirlooms & Codex unlocks.
-  41. T0029 [dev1] > - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
-  42. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
-  46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...
-  0-AS. T0143 [dev1] X - Mount the arched bridges: ramps on crossing ends, raised deck inside
-  0-AT. T0144 [dev1] X - Elcid boats readable at map scale
-  0-AU. T0145 [dev1] X - Kerbside streetlamps
-  26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore
-  48. T0005 [dev1] X - E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.
-  49. T0006 [dev1] X - Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath.
-  50. T0011 [dev1] X - Blocked
-  51. T0012 [dev1] X - Blocked
-  52. T0013 [dev1] X - Blocked
-  53. T0038 [dev1] || - Yesods discovery gate
-  54. T0018 [dev1] || - Noumena vs. phenomena epistemic lexicon (Iconoclast, Aporia, Doxa, Velum, Skepsis). Reference seed for...
+  41. T0029 [dev1] > - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40
+  42. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40
+  46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
+  0-AS. T0143 [dev1] X - Mount the arched bridges
+  0-AT. T0144 [dev1] X - Elcid boats readable at map scale - BOATS.scale 0.40 -> 0.80 (~1.38 u skiff, lantern top ~0.48 clears the...
+  0-AU. T0145 [dev1] X - Kerbside streetlamps - move all 10 BEACON.lamps posts off the paved lanes onto the shoulder/seam
+  0-AZ. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
+  26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
+  48. T0005 [dev1] X - E45/E64 conviction mutations
+  49. T0006 [dev1] X - Lantern fuel + Tether Dial
+  50. T0011 [dev1] X - Blocked until T07 + Pre-1 ship.
+  51. T0012 [dev1] X - Blocked until T05 + T06 ship.
+  52. T0013 [dev1] X - Blocked until T04 + T07 ship.
+  53. T0038 [dev1] || - Yesods discovery gate: 4 investigative clues, one per major faction
+  54. T0018 [dev1] || - Noumena vs. phenomena epistemic lexicon (Iconoclast, Aporia, Doxa, Velum, Skepsis).
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
-  900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished...
+  900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
 Dev 1 - main (code/UI/lore)
   Now: T0024 - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0146 - Round POI landmark icons (step 1 candidates rendered; auto-pick + IP-Adapter regen next)
-  Note: T0137 + T0138 + T0142 SHIPPED on dev2-media 2026-12-28 (mergeRecommended: true). T0137: all six mon_* rebuilt on shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris; stretch pair shipped; --check PASS 58 models) - Dev 1 re-enables wayay/revenant mapping + re-pins on merge. T0138: 19 painterly busts (ASSET-NPC-BUSTS-V2, IP-Adapter per job, seeds 5300-5318; hero plates in place, NPC plates new family) - Dev 1 wires portraits.js NPC hook + bust-file asserts. T0142: bridge 240 / ramp 84 tris, arch crown 0.99 u, deck walk +0.70 u (auto-pick: +0.40 deck and >=0.95 clearance were mutually exclusive; T0143 mounts derive from the mesh). Now on T0146 step 2: pick best candidate, IP-Adapter regen landmark_{village,woods,peak}.png 128x128 RGBA + circular mask + embed pack.
-  Next up: T0146 step 2: pick best-reading landmark candidate, re-upload as IP-Adapter reference, regenerate landmark_{village,woods,peak}.png 128x128 RGBA + circular mask + embed pack, Dev 1 merge to-dos: T0137 mon_* v2 (monsterPlaceholders.js mapping + assert re-pins), T0138 busts (portraits.js NPC hook + bust-file asserts), T0142 bridge (T0143 mount math from the mesh, not the old STEP.WATER-0.53 hardcode)
-  <-> Merge dev2-media -> main recommended - Consumed in the main merge of 948aa85 (T0135 midground kit + T0136 backdrop set 2) on 2026-12-28: 5 bg_* silhouette meshes + embedded .js + 3D_BIBLE 14.5 sheet merged (Dev 1 mounts them in battle3d.js during 0-W T0084 - mounting note in QUEUE 0-AJ/0-W), 3 painted biome battle backdrops (WebP masters + 576x294 plates, ASSET_BIBLE section 16) merged with the Dev 1 wiring following in the same pass (spriteAssets BACKDROPS + battle theme mapping + embed-textures pack, v0.8.111-alpha.001 'Biome Plates'). No src/ conflicts. Dev 2 continues on T0137. UPDATE (sync #3, 2026-12-28): T0137 (six mon_* v2 incl. stretch pair) + T0138 (19 painterly busts) + T0142 (bridge 240 / ramp 84 tris, deck +0.70 u, arch 0.99 u) SHIPPED on dev2-media commits bae8866 + 939991f - merge into main and wire the Dev 1 merge to-dos (mon_* wayay/revenant mapping re-enable + assert re-pins; portraits.js NPC hook + bust-file asserts; T0143 bridge mounts derived from the mesh). Dev 2 continues on T0146 step 2.
+  Now: T0001 - Instance street-level camera + DD2 toon ramp & lantern fog (Dev 1 code half, still >).
+  <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
+  0.8.116-alpha.001 (2026-12-28): F0001 Elcid east road across the hero's meadow (v0.8.116-alpha.001)
   0.8.115-alpha.001 (2026-12-28): T0147 docs + v0.8.115-alpha.001 'Elder Oaks' bump: QUEUE 0-AX [done], SESSI
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
   0.8.113-alpha.001 (2026-12-28): B0002 Clear Banner: action banner shrinks and clears the turn-order st
@@ -63,7 +62,6 @@ Recently shipped builds (last 10):
   0.8.109-alpha.001 (2026-12-28): Gate v2 wiring (v0.8.109-alpha.001 Ember Medallions): worldMaps.js G p
   0.8.108-alpha.001 (2026-12-28): T0082 wiring Tier Wires (v0.8.108-alpha.001): units.js armorEquipment(
   0.8.107-alpha.001 (2026-12-28): T0081 Bronze Plate (v0.8.107-alpha.001): the Bronze Plate tier-1 6-pie
-  0.8.106-alpha.001 (2026-12-28): T0091 Valley Skyline (v0.8.106-alpha.001): Elcid distant valley skylin
 
 Tooling-only shipped:
   T0146: T0146 round POI landmark icons shipped (Dev 2 steps 1-2): three round medallion icons (seeds 5210-5212 candidates + 5230-5232 final IP-Adapter set, fixed 7px ring + circular alpha cut-out, verified identical borders) installed at assets/sprites/icons/landmark_{village,woods,peak}.png; ASSET_BIBLE 18, QUEUE 0-BA done, dev2-status shipped + working step 3, SESSION_STATE entry, progress regenerated (2026-12-28)
@@ -72,4 +70,4 @@ Tooling-only shipped:
   T0137: T0137 monster mesh v2 look pass: all six mon_* rebuilt on new shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris, stretch pair shipped; --check PASS; 3D_BIBLE 14.12 v2 sheet; dev2-status mergeRecommended) (2026-12-28)
   T0136: T0136 painted battle backdrop set 2: 3 biome plates via ComfyUI (ASSET-BACKDROPS-SET-2, SDXL 1344x768 28 steps CFG 6.5 euler/normal, seeds 5200 battle_woods / 5201 battle_peak / 5202 battle_elcid, same bold-ink DD2 painted-diorama family as Ticket 33, pixel art locked out); ffmpeg post -> WebP masters assets/backdrops/battle_*.webp (118-234 KB) + 576x294 opaque plates assets/sprites/backdrops/battle_*.png (89-113 KB, centre crop 1344:686 + bilinear + 256-colour quantise, no keying needed); ASSET_BIBLE new section 16; QUEUE 0-AK done + dev2-status (working -> T0137, mergeRecommended true) + SESSION_STATE; Dev 1 wires spriteAssets BACKDROPS + battle3d biome mapping + embed-textures pack on merge; no src/ edits, no version bump (2026-12-28)
 
-Counts: 30 open / 40 total (10 blocked)
+Counts: 26 ready / 4 waiting-paused / 10 blocked
