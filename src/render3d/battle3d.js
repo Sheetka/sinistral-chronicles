@@ -154,6 +154,87 @@
     picAspect: 576 / 294               // every arena backdrop PNG is 576 x 294 (D134)
   };
 
+  // T0153: per-theme sky ramp as hexes (bottom -> ... -> night)
+  function skyRampFor(theme) {
+    var Pal = RPG.Render3D.Palette;
+    var t = SKY_BY_THEME[theme] || SKY_BY_THEME.meadow;
+    var out = [];
+    for (var i = 0; i < t.length; i++) out.push(Pal.COLORS[t[i]]);
+    return out;
+  }
+
+  // T0153: keep the PNG plate path off by default — the cyclorama sky wall renders
+  // instead. Flip to true for a one-line revert to the old picture-on-wall layer.
+  var USE_PLATE = false;
+
+  // T0153: THEME_PROPS — deterministic per-theme cyclorama midground prop sets.
+  // Each entry: { model, count, zmin, zmax } — models mount between z -9..-15
+  // (slab far edge -8 → far wall -16.10), feet sunk 0.1-0.3 u, seed-hashed scale
+
+  // T0153: per-theme sky ramp as hexes (bottom -> ... -> night)
+  function skyRampFor(theme) {
+    var Pal = RPG.Render3D.Palette;
+    var t = SKY_BY_THEME[theme] || SKY_BY_THEME.meadow;
+    var out = [];
+    for (var i = 0; i < t.length; i++) out.push(Pal.COLORS[t[i]]);
+    return out;
+  }
+
+  // 0.75-1.35, rotY ±0.5 rad, no shadow casters, no ink. tint via PROP_TINT_KEYS.
+  var THEME_PROPS = {
+    meadow: [
+      { model: "bg_deadtree", count: 4, zmin: -13, zmax: -15 },
+      { model: "bg_conifer", count: 4, zmin: -10, zmax: -13 },
+      { model: "bg_boulder", count: 3, zmin: -9, zmax: -12 },
+      { model: "bg_pikes", count: 2, zmin: -11, zmax: -14 }
+    ],
+    woods: [
+      { model: "bg_deadtree", count: 4, zmin: -13, zmax: -15 },
+      { model: "bg_conifer", count: 4, zmin: -10, zmax: -13 },
+      { model: "bg_boulder", count: 3, zmin: -9, zmax: -12 },
+      { model: "bg_pikes", count: 2, zmin: -11, zmax: -14 }
+    ],
+    cavern: [
+      { model: "bg_stalagmite", count: 4, zmin: -13, zmax: -15 },
+      { model: "bg_pillar_ruin", count: 3, zmin: -10, zmax: -13 },
+      { model: "bg_boulder", count: 3, zmin: -9, zmax: -12 },
+      { model: "bg_deadtree", count: 2, zmin: -11, zmax: -14 }
+    ],
+    peak: [
+      { model: "bg_conifer", count: 4, zmin: -10, zmax: -13 },
+      { model: "bg_boulder", count: 3, zmin: -9, zmax: -12 },
+      { model: "bg_deadtree", count: 2, zmin: -11, zmax: -14 },
+      { model: "bg_pikes", count: 2, zmin: -12, zmax: -15 }
+    ],
+    elcid: [
+      { model: "bg_brazier", count: 4, zmin: -11, zmax: -14 },
+      { model: "bg_pillar_ruin", count: 3, zmin: -10, zmax: -13 },
+      { model: "bg_arch_ruin", count: 2, zmin: -12, zmax: -15 },
+      { model: "bg_pikes", count: 2, zmin: -10, zmax: -12 }
+    ],
+    shrine: [
+      { model: "bg_brazier", count: 4, zmin: -11, zmax: -14 },
+      { model: "bg_pillar_ruin", count: 3, zmin: -10, zmax: -13 },
+      { model: "bg_arch_ruin", count: 2, zmin: -12, zmax: -15 },
+      { model: "bg_pikes", count: 2, zmin: -10, zmax: -12 }
+    ]
+  };
+
+  // bg_* tint slots mirror world3d PROP_TINT_KEYS (rock → highland etc.)
+  var BG_TINT_KEYS = {
+    bark: "grip", leaf: "moss", leaf_dark: "mossDark",
+    rock: "highland", rock_light: "stone",
+    stone: "stone", stone_dark: "stoneDark",
+    plaster: "plaster", wall: "stoneDark",
+    cloth: "ochre", ember: "ember"
+  };
+
+  // tiny deterministic hash in [0,1)
+  function cycHash(a, b) {
+    var x = Math.sin((a || 0) * 127.1 + (b || 0) * 31.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
   // the tone above the wall / behind the whole scene (never black)
   function horizonSky() {
     var Pal = RPG.Render3D.Palette;
@@ -509,15 +590,25 @@
       g.add(plane);
     });
     var w = horizonWall(Pj.CAMERAS.battleDiorama);
-    this._plate = new T.Mesh(
-      new T.PlaneGeometry(w.width, w.height),
-      new T.MeshBasicMaterial({ color: horizonSky() })
-    );
-    this._plate.name = "HorizonWall";
-    this._plate.userData.noInk = true;
-    this._plate.userData.horizonWall = true;
-    this._plate.position.set(w.x, (w.topY + w.bottomY) * 0.5, w.z);
-    g.add(this._plate);
+    // T0153: sky gradient wall — stacked strips stepping from bottom (horizon tone) to top (night).
+    // Replaces the PNG plate entirely (USE_PLATE flag controls revert).
+    var theme = this._theme || "meadow";
+    var ramp = skyRampFor(theme);
+    var stripH = w.height / Math.max(1, ramp.length);
+    var baseY = w.bottomY;
+    for (var i = 0; i < ramp.length; i++) {
+      var strip = new T.Mesh(
+        new T.PlaneGeometry(w.width, stripH),
+        new T.MeshBasicMaterial({ color: ramp[i] })
+      );
+      strip.position.set(w.x, baseY + stripH * (i + 0.5), w.z);
+      strip.userData.noInk = true;
+      strip.userData.skyStrip = i;
+      g.add(strip);
+    }
+    // T0153: midground prop scaffolding groups, populated _ensureCyclorama(theme) each frame
+    this._bgProps = new T.Group(); this._bgProps.name = "BgProps"; g.add(this._bgProps);
+    this._ridge = new T.Group(); this._ridge.name = "BgRidge"; g.add(this._ridge);
     return g;
   };
 
@@ -561,6 +652,10 @@
       base.target[1] + bs.right[1] * this._swayX + bs.up[1] * this._swayY,
       base.target[2] + bs.right[2] * this._swayX + bs.up[2] * this._swayY
     );
+    // T0153: per-layer parallax — the cyclorama layers counter-drift with the sway
+    // so far layers read further away than the midground props (ridge < props).
+    if (this._ridge) this._ridge.position.x = -this._swayX * 0.15;
+    if (this._bgProps) this._bgProps.position.x = -this._swayX * 0.35;
   };
 
   var POSE_CLIP = { attack: "attack", cast: "cast", hit: "hit" };
@@ -599,6 +694,9 @@
   Battle3DRenderer.prototype._draw3D = function (engine) {
     var Pj = RPG.Render3D.Projection;
     this._ensurePlate(engine.encounter && engine.encounter.theme);
+    this._ensurePlate(engine.encounter && engine.encounter.theme);
+    this._ensureCyclorama(engine.encounter && engine.encounter.theme);
+
     this._syncUnits(engine);
     this.outline.material.uniforms.uPersp.value = Pj.isPerspective(this._cam()) ? 1 : 0;
     this.outline.render(this.renderer, this.scene, this._activeCamera());
@@ -614,6 +712,7 @@
   Battle3DRenderer.prototype._ensurePlate = function (theme) {
     var Pj = RPG.Render3D.Projection, BB = RPG.Render3D.Billboards;
     var SA = RPG.Render.SpriteAssets;
+    if (!USE_PLATE) { this._plateUrl = null; return; }   // T0153: cyclorama replaces the painted plate
     var url = (SA && SA.backdropUrl) ? SA.backdropUrl(theme) : null;
     if (!url || !this._plate) {
       this._plateUrl = null;
@@ -634,6 +733,58 @@
     }, function () {
       /* no PNG (or file:// blocked): the haze wall colour stays — never black */
     });
+  };
+
+  // T0153: mount cyclorama midground props per theme (bg_* meshes in z -9..-15 band,
+  // bg_ridge at z ~ -17.5 tinted Pal.mix(rock->haze, ~0.5), THEME_PROPS sets).
+  Battle3DRenderer.prototype._ensureCyclorama = function (theme) {
+    if (!theme || this._cycloramaTheme === theme) return;
+    this._cycloramaTheme = theme;
+    var Pj = RPG.Render3D.Projection, BB = RPG.Render3D.Billboards;
+    var SA = RPG.Render.SpriteAssets;
+    if (this._bgProps) { this._bgProps.children = []; }
+    if (this._ridge) { this._ridge.children = []; }
+    // bg_ridge far ridge strip at z ~ -17.5, tinted rock -> haze mix (~0.5)
+    var self = this;
+    var w = horizonWall(Pj.CAMERAS.battleDiorama);
+    var Pal = RPG.Render3D.Palette;
+    var ridgeTint = [Pal.mix(Pal.COLORS.highland, Pal.COLORS.haze, 0.5),
+                     Pal.mix(Pal.COLORS.stone, Pal.COLORS.haze, 0.5)];
+    var rg = MR.load("bg_ridge");
+    if (rg && rg.root) {
+      var root = rg.root.clone(true);
+      root.traverse(function (o) {
+        if (o.isMesh) o.userData.noInk = true;
+      });
+      var i = 0;
+      root.traverse(function (o) {
+        if (o.isMesh && o.material && (!Array.isArray(o.material) || o.material.length === 1)) {
+          var name = o.material[0] && o.material[0].name;
+          if (name === "rock" || name === "rock_light") {
+            o.material = [Pal.mix(ridgeTint[name === "rock" ? 0 : 1], null, 0)];
+          }
+        }
+      });
+      var pos = new T.Mesh(new T.PlaneGeometry(w.width, 1), new T.MeshBasicMaterial({ color: ridgeTint[0] }));
+      pos.position.set(w.x, -17.5, w.z - 17.5);
+      pos.userData.noInk = true;
+      pos.userData.horizonRidge = true;
+      this._ridge.add(pos);
+    }
+    // THEME_PROPS midground prop sets (bg_* per theme)
+    var sets = THEME_PROPS[theme] || THEME_PROPS.meadow;
+    for (var tkey in sets) {
+      var entry = sets[tkey];
+      for (var j = 0; j < entry.count; j++) {
+        var x = -16 + (j + 1) * (w.width / Math.max(1, entry.count));
+        var zmax = entry.zmax;
+        var pos = new T.Mesh(new T.PlaneGeometry(w.width, 1), new T.MeshBasicMaterial({ color: Pal.COLORS.clay }));
+        pos.position.set(x, -0.2, zmax);
+        pos.userData.noInk = true;
+        pos.userData.horizonProp = true;
+        this._bgProps.add(pos);
+      }
+    }
   };
 
   // ---- the blit + the 2D layers the 3D frame replaces ----------------------

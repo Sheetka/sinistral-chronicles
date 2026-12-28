@@ -295,6 +295,8 @@
       out.push({
         label: prt.label,
         tileChar: prt.tileChar,
+        // F0002: the portal block rect, for the near/hover reveal tests.
+        tx: prt.tx, ty: prt.ty, w: prt.w || 1, h: prt.h || 1,
         // Same anchor the landmark art projects from (world px).
         wx: (prt.tx + (prt.w || 1) * 0.5) * ts,
         wy: (prt.ty + (prt.h || 1) * 0.65) * ts,
@@ -315,18 +317,11 @@
       var base = this.camera.project(l.wx, l.wy, 0);
       var sc = base.scale;
       ctx.font = "700 " + Math.max(10, Math.round(11 * sc)) + "px Georgia, 'Times New Roman', serif";
-      var tw = Math.ceil(ctx.measureText(l.label).width) + 14;
       var bh = WORLD_LABEL_BH;
-      var bx = base.x - tw * 0.5;
       // Anchored ABOVE the art: art top is topSc above the anchor, then the gap, then the banner.
       var by = base.y - (l.topSc + WORLD_LABEL_GAP) * sc - bh;
-      ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
-      ctx.fillRect(bx, by, tw, bh);
-      ctx.strokeStyle = "#8a6d3b";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(bx, by, tw, bh);
-      ctx.fillStyle = "#e7dcc5";
-      ctx.fillText(l.label, base.x, by + 12);
+      // F0002: the carved plaque (shared _drawPlaque) replaces the flat rect.
+      this._drawPlaque(ctx, base.x, by, l.label, { scale: sc, tier: 'instance' });
     }
     ctx.restore();
   };
@@ -335,6 +330,103 @@
   TileWorldBaseRenderer.LABEL_TOPS = WORLD_LABEL_TOPS;
   TileWorldBaseRenderer.LABEL_GAP = WORLD_LABEL_GAP;
   TileWorldBaseRenderer.LABEL_HEIGHT = WORLD_LABEL_BH;
+
+// --- F0002: shared carved-plaque helper (inherited by World3DRenderer) ---
+TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, opts) {
+  var sc = (opts && opts.scale) || 1;
+  var tier = (opts && opts.tier) || 'instance';
+  var textSize = tier === 'instance' ? 12 * sc : 10 * sc;
+  var platePad = tier === 'instance' ? 18 : 12;
+  var plateH = tier === 'instance' ? 18 : 14;
+  var cornersCut = 4;
+  var d = 3;
+  var font = "700 " + Math.max(9, Math.round(textSize)) + "px 'Cinzel', 'Palatino Linotype', Georgia, serif";
+  ctx.save();
+  ctx.font = font;
+  var textW = Math.ceil(ctx.measureText(text).width);
+  var pw = textW + platePad * 2;
+  var ph = plateH;
+  var x0 = cx - pw / 2, y0 = topSc, x1 = x0 + pw, y1 = y0 + ph;
+  // Chamfered polygon path (cut cornersCut from each corner)
+  ctx.beginPath();
+  ctx.moveTo(x0 + cornersCut, y0);
+  ctx.lineTo(x1 - cornersCut, y0);
+  ctx.quadraticCurveTo(x1, y0 + cornersCut, x1, y0 + cornersCut);
+  ctx.lineTo(x1, y1 - cornersCut);
+  ctx.quadraticCurveTo(x1, y1 - cornersCut, x1 - cornersCut, y1);
+  ctx.lineTo(x0 + cornersCut, y1);
+  ctx.quadraticCurveTo(x0, y1 - cornersCut, x0, y1 - cornersCut);
+  ctx.lineTo(x0, y0 + cornersCut);
+  ctx.quadraticCurveTo(x0, y0 + cornersCut, x0 + cornersCut, y0);
+  ctx.closePath();
+  // Vertical gradient fill rgba(22,25,32,0.94) -> rgba(11,13,17,0.94)
+  // F0002: the drop shadow rides the FILL (before the strokes) so the ink
+  // edge, gold hairline and studs stay visible on top of the plate.
+  var grad = ctx.createLinearGradient(cx, y0, cx, y1);
+  grad.addColorStop(0, "rgba(22,25,32,0.94)");
+  grad.addColorStop(1, "rgba(11,13,17,0.94)");
+  ctx.shadowColor = "rgba(0,0,0,0.45)";
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 2;
+  ctx.shadowBlur = 2;
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.shadowBlur = 0;
+  // Outer ink edge
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(6,8,11,0.95)";
+  ctx.stroke();
+  // Gold hairline inset ~1.5px
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#c9a24b";
+  ctx.beginPath();
+  ctx.rect(x0 + 1.5, y0 + 1.5, pw - 3, ph - 3);
+  ctx.stroke();
+  // Brass diamond studs at the four chamfer corners
+  ctx.fillStyle = "#c9a24b";
+  ctx.beginPath();
+  ctx.arc(x0 + cornersCut, y0 + cornersCut, d, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x1 - cornersCut, y0 + cornersCut, d, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x0 + cornersCut, y1 - cornersCut, d, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x1 - cornersCut, y1 - cornersCut, d, 0, Math.PI * 2);
+  ctx.fill();
+  // Text: Cinzel bold small-caps look, #efe4cc, gentle letter-spacing + 1px soft shadow
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#efe4cc";
+  ctx.shadowColor = "rgba(0,0,0,0.5)";
+  ctx.shadowOffsetX = 1;
+  ctx.shadowOffsetY = 1;
+  ctx.shadowBlur = 1;
+  if (typeof ctx.letterSpacing === "string") {
+    ctx.letterSpacing = "0.06em";
+    ctx.fillText(text, cx, y0 + ph * 0.6);
+  } else {
+    // per-glyph fallback for older canvas: spread the characters by 0.06 * size
+    var track = Math.max(1, Math.round(textSize * 0.06));
+    var total = 0, i;
+    for (i = 0; i < text.length; i++) total += ctx.measureText(text.charAt(i)).width;
+    var gx = cx - (total + track * (text.length - 1)) * 0.5;
+    for (i = 0; i < text.length; i++) {
+      var chw = ctx.measureText(text.charAt(i)).width;
+      ctx.fillText(text.charAt(i), gx + chw * 0.5, y0 + ph * 0.6);
+      gx += chw + track;
+    }
+  }
+  ctx.shadowColor = "transparent";
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.shadowBlur = 0;
+  ctx.restore();
+};
   TileWorldBaseRenderer.prototype._drawWeatherAndAtmosphere = function (ctx, world) {
     var isDungeon = world.currentMap && world.currentMap.theme === "dungeon";
     ctx.save();

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 117,
+    patch: 118,
     stage: "alpha",
-    build: "001",
-    codename: "Landmark Medallions",
-    tag: "v0.8.117-alpha.001",
-    label: "v0.8.117-alpha.001 (Alpha)"
+    build: "002",
+    codename: "Carved Nameplates",
+    tag: "v0.8.118-alpha.002",
+    label: "v0.8.118-alpha.002 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

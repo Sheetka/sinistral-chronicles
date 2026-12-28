@@ -174,11 +174,26 @@ __smokeSteps.push(function () {
     assert.strictEqual(WR7.layout.GATE_ICON.width, 28, "D218/T0146: the round landmark medallion icon is 28 logical px wide");
     assert.strictEqual(WR7.layout.GATE_ICON.bob, 3, "D218: the landmark icon bobs 3 logical px");
     assert.strictEqual(WR7.layout.GATE_ICON.period, 2.4, "D218: the landmark icon bob period is 2.4 s");
-    assert.ok(w3r7.indexOf("this._drawNamePlate(ctx, wlabels);") !== -1 &&
-      w3r7.indexOf("this._drawGateIcons(ctx, wlabels, this.time);") !== -1,
+    assert.ok(w3r7.indexOf("this._drawNamePlate(ctx, visLabels);") !== -1 &&
+      w3r7.indexOf("this._drawGateIcons(ctx, wlabels, this.time, visLabels);") !== -1,
       "D218: the icon is drawn on the 2D overlay pass right after the name plate (plate underneath)");
-    assert.ok(w3r7.indexOf("this._drawNamePlate(ctx, wlabels);") < w3r7.indexOf("this._drawGateIcons(ctx, wlabels, this.time);"),
+    assert.ok(w3r7.indexOf("this._drawNamePlate(ctx, visLabels);") < w3r7.indexOf("this._drawGateIcons(ctx, wlabels, this.time, visLabels);"),
       "D218: the name plate is drawn BEFORE the icon (it stays underneath)");
+    // F0002: shared carved-plaque helper asserts
+    var wbaseF2 = fs.readFileSync(path.join(rootDir, "src", "render3d", "worldBase.js"), "utf8");
+    assert.ok(wbaseF2.indexOf("TileWorldBaseRenderer.prototype._drawPlaque = function") !== -1,
+      "F0002: TileWorldBaseRenderer.prototype._drawPlaque must exist (the shared carved-plaque helper)");
+    assert.ok(wbaseF2.indexOf("this._drawPlaque(ctx, base.x, by, l.label") !== -1,
+      "F0002: _drawNamePlate must delegate to the shared _drawPlaque helper (instance tier)");
+    assert.ok(w3r7.indexOf("this._drawPlaque(ctx, base.x, topSc, text") !== -1,
+      "F0002: _drawNamePlate must delegate to _drawPlaque with topSc position");
+    assert.ok(w3r7.indexOf("_hoverGateHit") !== -1,
+      "F0002: _hoverGateHit must exist (pointer hover reveal for instances/NPCs)");
+    assert.ok(w3r7.indexOf("visLabels") !== -1,
+      "F0002: instance plates reveal only near/hovered via _drawNamePlate(visLabels)");
+    // hard scope: boss banner keeps crimson look & colours untouched
+    assert.ok(w3r7.indexOf("rgba(42, 10, 16, 0.9)") !== -1 && w3r7.indexOf("#b91c1c") !== -1 && w3r7.indexOf("#fecaca") !== -1,
+      "F0002: the crimson BOSS banner keeps its current look and colours untouched");
     // the style sheet page shows the batch (D89)
     var wpg7 = fs.readFileSync(path.join(rootDir, "docs", "samples", "e35-world-style-sample.html"), "utf8");
     MODELS7.forEach(function (m) {
