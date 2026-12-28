@@ -745,7 +745,7 @@ __smokeSteps.push(function () {
     var oak11 = nodes11.filter(function (p) { return p.glyph === "O"; })[0];
     assert.ok(oak11, "G11: the Elcid instance carries an oak node");
     assert.strictEqual(oak11.model, "tree_oak", "G11/D219: the oak node mounts the shipped tree_oak mesh");
-    assert.strictEqual(oak11.meshScale, 0.92, "G11/D219 + Ticket 47: the choppable oak is back to 0.92 scale (~1.0 — Ticket 14b's 1.45 reverted)");
+    assert.strictEqual(oak11.meshScale, SW11.INSTANCE_OAK_SCALE, "G11/D219 + T0147: the choppable oak is a big elder at INSTANCE_OAK_SCALE 1.6 (~4 u tall, ~2.4x the hero)");
     assert.strictEqual(oak11.tintVariant, "choppable", "G11/D219: the choppable oak carries the tint variant");
     assert.strictEqual(oak11.texture, "node_oak", "G11: the oak node keeps its node_oak texture (the cutout fallback)");
     nodes11.forEach(function (p) {

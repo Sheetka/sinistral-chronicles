@@ -60,6 +60,7 @@
 <div class="p-row">⇄ Merge dev2-media → main recommended — Consumed in the main merge of 948aa85 (T0135 midground kit + T0136 backdrop set 2) on 2026-12-28: 5 bg_* silhouette meshes + embedded .js + 3D_BIBLE 14.5 sheet merged (Dev 1 mounts them in battle3d.js during 0-W T0084 - mounting note in QUEUE 0-AJ/0-W), 3 painted biome battle backdrops (WebP masters + 576x294 plates, ASSET_BIBLE section 16) merged with the Dev 1 wiring following in the same pass (spriteAssets BACKDROPS + battle theme mapping + embed-textures pack, v0.8.111-alpha.001 &#39;Biome Plates&#39;). No src/ conflicts. Dev 2 continues on T0137.</div>
 </div>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.114-alpha.001</b> · 2026-12-28: T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)</li>
 <li><b>0.8.113-alpha.001</b> · 2026-12-28: B0002 Clear Banner: action banner shrinks and clears the turn-order strip (v0.8.</li>
 <li><b>0.8.112-alpha.001</b> · 2026-12-28: B0001 Live Mute: top-bar mute/slider silences the LIVE BGM (v0.8.112-alpha.001)</li>
 <li><b>0.8.111-alpha.001</b> · 2026-12-28: T0136 wiring Biome Plates (v0.8.111-alpha.001): the battle backdrop matches the </li>
@@ -69,7 +70,6 @@
 <li><b>0.8.107-alpha.001</b> · 2026-12-28: T0081 Bronze Plate (v0.8.107-alpha.001): the Bronze Plate tier-1 6-piece per-slo</li>
 <li><b>0.8.106-alpha.001</b> · 2026-12-28: T0091 Valley Skyline (v0.8.106-alpha.001): Elcid distant valley skyline ring - w</li>
 <li><b>0.8.105-alpha.001</b> · 2026-12-28: T0089 Bridges and Boats (v0.8.105-alpha.001): Elcid ONE connected waterway - can</li>
-<li><b>0.8.104-alpha.001</b> · 2026-12-28: T0122 Ridge and Pine (v0.8.104-alpha.001): sceneWorld vn2/ridgeAt ridged multifr</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
 <li><b>T0136</b>: T0136 painted battle backdrop set 2: 3 biome plates via ComfyUI (ASSET-BACKDROPS-SET-2, SDXL 1344x768 28 steps CFG 6.5 euler/normal, seeds 5200 battle_woods / 5201 battle_peak / 5202 battle_elcid, same bold-ink DD2 painted-diorama family as Ticket 33, pixel art locked out); ffmpeg post -&gt; WebP masters assets/backdrops/battle_*.webp (118-234 KB) + 576x294 opaque plates assets/sprites/backdrops/battle_*.png (89-113 KB, centre crop 1344:686 + bilinear + 256-colour quantise, no keying needed); ASSET_BIBLE new section 16; QUEUE 0-AK done + dev2-status (working -&gt; T0137, mergeRecommended true) + SESSION_STATE; Dev 1 wires spriteAssets BACKDROPS + battle3d biome mapping + embed-textures pack on merge; no src/ edits, no version bump (2026-12-28)</li>

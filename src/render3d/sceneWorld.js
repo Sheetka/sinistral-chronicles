@@ -109,6 +109,11 @@
   var NODE_FILES = { O: "node_oak", C: "node_copper", X: "node_crystal", F: "node_fishing" };
   var PROP_SIZE = { w: 64, h: 72 };
   var PROP_K = 1.5;
+  // T0147 - big elder oaks: every INSTANCE oak (the woods gather-oaks + the
+  // 24 Elcid village oaks) mounts tree_oak at 1.6 (~4 u tall, ~2.4x the hero)
+  // with the choppable tint + notch kept. The overworld canopy band (T0121,
+  // 0.75-1.30) is untouched.
+  var INSTANCE_OAK_SCALE = 1.6;
 
   // kind → Palette.COLORS key (the world ramp added for E35-L4)
   var COLOR_KEY = {
@@ -809,6 +814,8 @@
     }
 
     // --- the instances: nodes (PNG cutouts), chests, pillars (buildings: every map, below)
+    // T0147 - big elder oaks: the module-level INSTANCE_OAK_SCALE (constants
+    // block above) drives every INSTANCE oak.
     if (areaType !== "overworld") {
       var size = propSize(), k2 = propK();
       var pw = size.w / k2 / tilePx, ph = size.h / k2 / tilePx;
@@ -828,7 +835,7 @@
           // placeholder mirrors the same look as the D129 fallback
           if (t.glyph === "O") {
             node.model = "tree_oak";
-            node.meshScale = 0.92;
+            node.meshScale = INSTANCE_OAK_SCALE;
             node.tintVariant = "choppable";
           }
           props.push(node);
@@ -864,6 +871,9 @@
         if (!t) return true;
         // lanes, bridges, water, exit portals, gathering nodes, pillars, spawn, chests, npcs, monsters
         var g = t.glyph;
+        // T0147 - no instance decor ever sits on a # wall tile (walls read as
+        // clean stone coping; only authored content lives on them).
+        if (t.kind === "wall" || t.kind === "dungeonWall") return true;
         if (g === "," || g === "=" || g === "~" || g === "E") return true;
         if (g === "O" || g === "C" || g === "X" || g === "F" || g === "P") return true;
         if (g === "S" || g === "spawn") return true;  // spawn tile guard
@@ -885,20 +895,14 @@
         return tx === 0 || tx === cols - 1 || ty === 0 || ty === rows - 1;
       }
       // Whispering Woods: theme === "woods"
+      // T0147 - the tiny-tree `bush` loop and the `perimeter_tree` rim loop are
+      // GONE: the only trees left in the woods are the 3 big elder oaks (the
+      // walls read as clean stone coping, matching the Peak). A sparse 1-in-10
+      // mossy-stone scatter stays - floor tiles only, never on # walls.
       if (theme === "woods") {
         tiles.forEach(function (t) {
           if (instIsRestricted(t.tx, t.ty)) return;
-          // Low woodland bushes/ferns: on most walkable tiles, small sunken tree_oak
-          if (hash(t.tx, t.ty, 37) < 0.65) {
-            props.push({
-              kind: "bush", tx: t.tx, ty: t.ty,
-              x: t.x + (hash(t.tx, t.ty, 38) - 0.5) * 0.2, z: t.z + (hash(t.tx, t.ty, 39) - 0.5) * 0.2,
-              y: t.height - 0.15, model: "tree_oak", meshScale: 0.30 + hash(t.tx, t.ty, 40) * 0.12,
-              rotY: hash(t.tx, t.ty, 41) * Math.PI * 2, color: "mossDark"
-            });
-          }
-          // Small mossy stones
-          if (hash(t.tx, t.ty, 42) < 0.55) {
+          if (hash(t.tx, t.ty, 42) < 0.10) {
             props.push({
               kind: "stone", tx: t.tx, ty: t.ty,
               x: t.x + (hash(t.tx, t.ty, 43) - 0.5) * 0.4, z: t.z + (hash(t.tx, t.ty, 44) - 0.5) * 0.4,
@@ -907,25 +911,13 @@
             });
           }
         });
-        // Dense perimeter trees along `#` border tiles
-        // Map perimeter = tiles on the edge (tx=0, tx=cols-1, ty=0, ty=rows-1) that are `#` kind
-        tiles.forEach(function (t) {
-          if (t.kind !== "#" || !onPerimeter(t.tx, t.ty) || instIsRestricted(t.tx, t.ty)) return;
-          // Perimeter tree on the map edge, slightly inward
-          props.push({
-            kind: "perimeter_tree", tx: t.tx, ty: t.ty,
-            x: t.x + (hash(t.tx, t.ty, 47) - 0.5) * 0.15, z: t.z + (hash(t.tx, t.ty, 48) - 0.5) * 0.15,
-            y: t.height, model: "tree_oak", meshScale: 0.70 + hash(t.tx, t.ty, 49) * 0.25,
-            rotY: hash(t.tx, t.ty, 50) * Math.PI * 2, color: "mossDark"
-          });
-        });
       }
       // Sinistral Peak / Dungeons: theme === "dungeon"
       if (theme === "dungeon") {
         tiles.forEach(function (t) {
           if (instIsRestricted(t.tx, t.ty)) return;
-          // Crumbled dungeon rubble
-          if (hash(t.tx, t.ty, 51) < 0.60) {
+          // Crumbled dungeon rubble (T0147: thinned to ~1 in 10 floor tiles)
+          if (hash(t.tx, t.ty, 51) < 0.10) {
             props.push({
               kind: "rubble", tx: t.tx, ty: t.ty,
               x: t.x + (hash(t.tx, t.ty, 52) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 53) - 0.5) * 0.3,
@@ -933,8 +925,8 @@
               rotY: hash(t.tx, t.ty, 55) * Math.PI * 2, color: "stone"
             });
           }
-          // Weathered ruin / broken pillars near map edges/corners
-          if (hash(t.tx, t.ty, 56) < 0.35 && (onPerimeter(t.tx, t.ty) || hash(t.tx, t.ty, 57) > 0.8)) {
+          // Weathered ruin / broken pillars (T0147: floor only, ~1 in 25 tiles)
+          if (hash(t.tx, t.ty, 56) < 0.04) {
             props.push({
               kind: "pillar_ruin", tx: t.tx, ty: t.ty,
               x: t.x, z: t.z, y: t.height,
@@ -1073,6 +1065,7 @@
   SW.POI_LABEL_LIFT = POI_LABEL_LIFT;
   SW.GATE_TINT_VARIANT = GATE_TINT_VARIANT;
   SW.POI_APRON = POI_APRON;
+  SW.INSTANCE_OAK_SCALE = INSTANCE_OAK_SCALE;
   SW.APRON = APRON;
   SW.seaBands = seaBands;
   SW.skyColor = skyColor;
