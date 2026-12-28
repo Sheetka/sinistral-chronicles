@@ -12,14 +12,16 @@ then embed it for the no-server game (D125):
 
   node scripts/convert-3d-model.js assets/models/grove_woods.glb
 
-What it builds (bible 14.5):
+What it builds (bible 14.5, v2 2026-12-28 - the 3x2 redesign):
   * `grove_woods` - ONE flat-shaded mesh, origin on the ground at the middle of
-    the grove, +Z up (the glTF exporter turns it +Y), 1 tile = 1 unit: a special
-    wood - one great elder tree (a flared trunk with three roots, four faceted
-    canopy lobes in the cool grove greens, a dark `hollow` at the base and three
-    floating `wisp` motes) flanked by two younger leaning teal-leaved trees -
-    2.23 u wide x 2.40 u tall (the 2-tile portal is 2 u wide; the shipped 2D
-    art is 2.17 x 1.83 u)
+    the grove, +Z up (the glTF exporter turns it +Y), 1 tile = 1 unit: a 3.0 u
+    wide x 2.0 u deep living doorway - a broad root mound with flaring bark
+    roots, TWO great elder trunks leaning in to knit a living arch (a dark
+    `hollow` heart doorway between them + a face knot on each trunk), the
+    faceted canopy lobes in the cool grove greens overhead, moss patches, six
+    drifting `wisp` motes, two younger leaning trees flanking the grove - the
+    trees ~2.35 u tall, plus the floating wisp leaf-sigil (diamond + two
+    motes) hovering above the canopy to ~2.74 u
   * named materials = the renderer's tint slots: `bark` - `grove_leaf` -
     `grove_leaf_dark` - `hollow` - `wisp` (the game swaps every material by
     name for the palette colour; the cooler grove greens are what set this
@@ -151,31 +153,51 @@ def build_materials():
 
 # --- the grove -----------------------------------------------------------------
 def build_grove():
-    """One great elder tree + a dark hollow + three wisps, flanked by two saplings."""
+    """The 3x2 living doorway: twin elder trunks, heart hollow, wisps, leaf sigil."""
     b = Builder(NAME)
-    # the elder: a flared trunk with three roots
-    b.add(taper(0.0, 0.0, 0.0, 1.15, (0.27, 0.24), (0.17, 0.16)), "bark")
-    b.add(cube(0.10, 0.14, 0.06), "bark", at(-0.30, -0.05, 0.06))
-    b.add(cube(0.10, 0.14, 0.06), "bark", at(0.30, -0.05, 0.06))
-    b.add(cube(0.14, 0.09, 0.06), "bark", at(0.0, 0.24, 0.06))
-    # its canopy: four faceted lobes in the cool grove greens
-    b.add(ball(0.52), "grove_leaf", at(0.0, 0.0, 1.72, 1.15, 1.05, 0.85))
-    b.add(ball(0.36), "grove_leaf_dark", at(-0.44, 0.02, 1.52, 1.0, 1.0, 0.90))
-    b.add(ball(0.36), "grove_leaf_dark", at(0.44, 0.02, 1.52, 1.0, 1.0, 0.90))
-    b.add(ball(0.28), "grove_leaf", at(0.05, 0.0, 2.16, 1.0, 1.0, 0.85))
-    # the hollow: a dark mouth at the base, with an arched head
-    b.add(cube(0.11, 0.03, 0.15), "hollow", at(0.0, -0.20, 0.52))
-    b.add(cube(0.07, 0.03, 0.05), "hollow", at(0.0, -0.20, 0.64))
-    # the wisps that give the wood its name: three floating motes
-    b.add(cube(0.05, 0.05, 0.07), "wisp", at(-0.24, -0.34, 1.02))
-    b.add(cube(0.05, 0.05, 0.07), "wisp", at(0.24, -0.34, 1.02))
-    b.add(cube(0.035, 0.035, 0.05), "wisp", at(-0.12, -0.30, 1.24))
-    # the two younger trees that flank it
+    # the root mound filling the 3.0 x 2.0 footprint
+    b.add(taper(0.0, 0.08, 0.0, 0.32, (1.45, 0.92), (1.20, 0.72)), "bark")
+    # roots flaring out of the mound
     for s in (-1.0, 1.0):
-        b.add(taper(s * 0.88, 0.02, 0.0, 0.95, (0.13, 0.12), (0.09, 0.085),
-                    dx1=-s * 0.06), "bark")
-        b.add(ball(0.30), "grove_leaf", at(s * 0.80, 0.02, 1.20, 1.05, 1.0, 0.90))
-        b.add(ball(0.22), "grove_leaf_dark", at(s * 0.72, 0.04, 1.50, 1.0, 1.0, 0.85))
+        b.add(taper(s * 0.92, -0.28, 0.0, 0.20, (0.17, 0.09), (0.05, 0.04), dx1=s * 0.16), "bark")
+        b.add(taper(s * 0.80, 0.34, 0.0, 0.16, (0.14, 0.08), (0.04, 0.03), dx1=s * 0.10), "bark")
+    b.add(cube(0.30, 0.09, 0.07), "bark", at(0.0, -0.52, 0.10))            # the front root
+    # the twin elder trunks, leaning in to knit the doorway
+    for s in (-1.0, 1.0):
+        b.add(taper(s * 0.52, -0.06, 0.24, 1.42, (0.21, 0.17), (0.15, 0.12), dx1=-s * 0.20), "bark")
+        b.add(cube(0.055, 0.035, 0.11), "hollow", at(s * 0.50, -0.215, 0.78))  # face knot
+    # the lintel branch knitting the two crowns
+    b.add(taper(0.0, 0.0, 1.30, 1.50, (0.55, 0.11), (0.34, 0.07)), "bark")
+    # the heart hollow: the dark doorway between the trunks
+    b.add(cube(0.19, 0.045, 0.48), "hollow", at(0.0, -0.14, 0.52))
+    b.add(cube(0.13, 0.045, 0.07), "hollow", at(0.0, -0.14, 0.97))
+    # the canopy: faceted lobes in the cool grove greens
+    b.add(ball(0.62), "grove_leaf", at(0.0, 0.06, 1.80, 1.30, 1.05, 0.85))
+    b.add(ball(0.40), "grove_leaf_dark", at(-0.62, 0.05, 1.58))
+    b.add(ball(0.40), "grove_leaf_dark", at(0.62, 0.05, 1.58))
+    b.add(ball(0.30), "grove_leaf", at(0.0, -0.04, 2.10, 1.0, 1.0, 0.8))
+    b.add(ball(0.26), "grove_leaf_dark", at(-0.30, 0.12, 2.16))
+    # moss on the mound and the trunk feet
+    b.add(cube(0.22, 0.14, 0.03), "grove_leaf_dark", at(-0.62, -0.34, 0.32))
+    b.add(cube(0.20, 0.12, 0.03), "grove_leaf_dark", at(0.70, 0.30, 0.31))
+    b.add(cube(0.10, 0.16, 0.025), "grove_leaf_dark", at(-0.52, -0.21, 0.30))
+    # the wisps that give the wood its name: six drifting motes
+    b.add(cube(0.05, 0.05, 0.065), "wisp", at(-0.34, -0.42, 0.92))
+    b.add(cube(0.05, 0.05, 0.065), "wisp", at(0.36, -0.40, 0.86))
+    b.add(cube(0.04, 0.04, 0.05), "wisp", at(-0.58, -0.30, 1.22))
+    b.add(cube(0.04, 0.04, 0.05), "wisp", at(0.60, -0.28, 1.18))
+    b.add(cube(0.032, 0.032, 0.042), "wisp", at(0.02, -0.36, 1.32))
+    b.add(cube(0.032, 0.032, 0.042), "wisp", at(-0.10, -0.44, 0.62))
+    # the two younger trees that flank the grove
+    for s in (-1.0, 1.0):
+        b.add(taper(s * 1.16, -0.18, 0.0, 0.88, (0.10, 0.09), (0.06, 0.05), dx1=-s * 0.05), "bark")
+        b.add(ball(0.26), "grove_leaf", at(s * 1.10, -0.16, 1.10))
+        b.add(ball(0.17), "grove_leaf_dark", at(s * 1.02, -0.12, 1.34))
+    # the floating sigil above the canopy: a wisp leaf-diamond + two motes
+    b.add(taper(0.0, 0.02, 2.42, 2.58, (0.03, 0.02), (0.13, 0.09)), "wisp")
+    b.add(taper(0.0, 0.02, 2.58, 2.74, (0.13, 0.09), (0.02, 0.015)), "wisp")
+    b.add(cube(0.035, 0.035, 0.045), "wisp", at(-0.24, 0.02, 2.50))
+    b.add(cube(0.03, 0.03, 0.04), "wisp", at(0.25, 0.02, 2.62))
     return b
 
 

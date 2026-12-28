@@ -1,10 +1,20 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": { "ticket": "T0082", "title": "3D modular armor tiers (on hold: new player model pending)", "note": "T0082 held until char_male/char_female player model lands; T0083 armor grafting paused. T0127 NPC bust/backdrop compression complete (18.2 MB → 1.3 MB, WebP)." },
-  "next": ["T0127 documented", "T0082 unblocked after model merge"],
+  "working": { "ticket": "Gate v2", "title": "3x2 portal redesign + gate icons (done, awaiting Dev 1 wiring)", "note": "grove_woods v2 (516 tris) + dungeon_peak v2 (444 tris) re-exported, --check PASS; ASSET-GATE-ICONS ComfyUI run complete, keyed 128x128 icons in assets/sprites/icons/.", "since": "2026-12-28" },
+  "next": ["T0082 armor (parked until char model merge)"],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "Gate v2 (user request)",
+      "title": "3x2 portal redesign + new gate icons",
+      "note": "grove_woods v2 (516 tris, twin-trunk living doorway + heart hollow + 6 wisps + wisp leaf-sigil) and dungeon_peak v2 (444 tris, obsidian crag + crypt arch + ruined spire crown + ember sigil), 3.0x2.0 u footprints, same tint slots; Blender 5.3.1 -> convert-3d-model.js --check PASS (51 models). ComfyUI ASSET-GATE-ICONS: 2 painted 512x512 emblem icons (seeds 1811/1812), flood-fill keyed to transparency + 128x128 -> assets/sprites/icons/gate_icon_{peak,woods}.png. Dev 1 wiring pending: G/D mount {u,v} in worldMaps.js + icon pack (spriteAssets manifest -> embed-textures.js) + _drawGateIcons."
+    },
+    {
+      "ticket": "T0127",
+      "title": "NPC bust/backdrop WebP compression",
+      "note": "9 NPC busts + 3 battle backdrops PNG -> WebP (18.2 MB -> 1.3 MB); validate-art + smoke re-pinned."
+    },
     {
       "ticket": "SOUND-BGM-OVERWORLD-5",
       "title": "5 overworld BGM candidates (Soundbox, same mood 5 seeds)",
@@ -21,6 +31,6 @@ window.F5_STATUS_DEV2 = {
       "note": "New scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); tree_oak 236/300, rock_boulder 80/150, hero_rig 1706 tris, char_male 2142 / char_female 2098 tris (within char_kit <=2400 assert); convert-3d-model.js --check PASS all 51 models"
     }
   ],
-  "mergeRecommended": false,
-  "mergeNote": "Consumed in main merge c77b39b (2026-12-28, session-log-only merge 7dd4693): T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); T0101 bevel + smooth normals (hero_rig, char_male/char_female, tree_oak, rock_boulder) shipped; T0077/T0082 wiring + prop mounting are Dev 1 src/ lane; music cancelled in Plan mode (11 BGM tickets cancelled, SOUND-01/SOUND-ELCID-CAT remain completed with SFX in-game); T0082 armor unblocks once Dev 1 wires the char pair as the player model (T0077)."
+  "mergeRecommended": true,
+  "mergeNote": "T0115 char pair + char_kit.py, T0090 props, T0092 banner/signs, T0101 bevel pass, T0127 WebP compression AND the Gate v2 3x2 portal redesign + gate icon sprites all shipped (complete, --check PASS). Dev 1 merge to-dos: T0077 char mounting + eq_* toggling, prop mounting, G/D portal mount {u,v} overrides, icon pack + _drawGateIcons wiring, then smoke asserts. Music cancelled in Plan mode; T0082 armor on hold until the char model is merged and wired."
 };
