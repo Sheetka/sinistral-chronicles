@@ -67,6 +67,8 @@
   asserts). The v1 chamfer is dropped for them (`bevel.soften(width=0)` — smooth shading +
   baked weighted normals only); every other model keeps the T0101 body ≤ 1.5 k rule.
 
+- **T0082 armor tier nodes (2026-12-28):** both char models also carry 54 `eq_<slot>_<class>_t<n>` tier meshes (Cloth Linen / Runed Silk / Voidweave - Leather Rawhide / Studded / Shadowhide - Plate Bronze / Iron / Steel, each class x 3 tiers x head/chest/legs/boots/hands/cloak), each with the `eq_slot` glTF extra, 24-96 tris per node - 3,166 tier tris total (avg 58.6), whole model 7,292 tris, still under the 8 k whole-model ceiling (base 4,126). Class materials reuse the 9 tint slots: cloth `cloak`+`accent`, leather `grip`+`armor`, plate `armor`+`accent`; cloth legs are a rigid robe-skirt loft on `hip`. The 6 base `eq_*` nodes stay as the T0077 default set; tier nodes stay hidden until `Units.setEquipment` is widened to exact mesh names (T0081 `eqModel` wiring, Dev 1).
+
 ### 14.3 Gear meshes (D127)
 
 - **Weapon families**, one mesh each, parented to `hand_r`, origin at the grip: `wp_wand` ·

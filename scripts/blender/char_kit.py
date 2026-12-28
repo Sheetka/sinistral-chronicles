@@ -747,6 +747,416 @@ def build_eq_cloak(p):
     return b
 
 
+# --- T0082 armor tiers: Cloth / Leather / Plate x T1..T3 x 6 slots ----------
+# Each tier node is named eq_<slot>_<class>_t<n> and carries the same
+# `eq_slot` glTF extra as the base eq_* nodes, so the T0077 setEquipment wiring
+# can toggle them by exact mesh name.  Every shell sits in the same v1/v2 body
+# envelope as the base eq_* pieces (male + female dims come from the profile),
+# and each node lands around 24-96 tris so the whole model stays under the
+# report() 8,000-tri ceiling (base model 4,126 + ~3.1 k tier tris).
+ARMOR_CLASSES = ("cloth", "leather", "plate")
+ARMOR_TIERS = (1, 2, 3)
+ARMOR_SLOTS = ("head", "chest", "legs", "boots", "hands", "cloak")
+
+
+# Primary / trim material per class - the existing 9 tint slots only (no new
+# slots, Units.heroTint keeps working): cloth -> cloak robe + accent trim,
+# leather -> grip cured hide + armor studs, plate -> armor steel + accent trim.
+CLASS_MAT = {"cloth": ("cloak", "accent"),
+             "leather": ("grip", "armor"),
+             "plate": ("armor", "accent")}
+
+
+def tier_node_names():
+    out = []
+    for slot in ARMOR_SLOTS:
+        for cls in ARMOR_CLASSES:
+            for t in ARMOR_TIERS:
+                out.append("eq_%s_%s_t%d" % (slot, cls, t))
+    return tuple(out)
+
+
+TIER_NODES = tier_node_names()
+
+
+def build_eq_head_tier(cls, t):
+    """eq_head_<class>_t<n> - hero head space, bone-parented to `head` with
+    identity_matrix (rescales with the profile like eq_head_helm).  Cloth =
+    hoods / pointed mage hats; leather = ranger cowl-hoods; plate = helms."""
+    pri, trim = CLASS_MAT[cls]
+    b = Builder("eq_head_%s_t%d" % (cls, t))
+    if cls == "cloth":
+        if t == 1:      # Linen: soft cap + short hood tail
+            b.add(taper(0.0, 0.005, 1.435, 1.575, (0.198, 0.200), (0.152, 0.154)), pri)
+            b.add(prism(0.152, 0.0, 1.575, 1.705, 6), pri)
+            b.add(box(-0.100, 0.100, 0.150, 0.238, 1.270, 1.440), pri)
+        elif t == 2:    # Runed Silk: pointed mage hat + brim + rune band
+            b.add(taper(0.0, 0.005, 1.430, 1.560, (0.200, 0.202), (0.148, 0.150)), pri)
+            tipm = (Matrix.Translation((0.0, 0.005, 1.560))
+                    @ Matrix.Rotation(math.radians(16.0), 4, "X"))
+            b.add(prism(0.148, 0.0, 0.0, 0.330, 6), pri, None, tipm)
+            b.add(prism(0.292, 0.292, 0.0, 0.030, 8), pri, None,
+                  Matrix.Translation((0.0, 0.005, 1.500)))
+            b.add(taper(0.0, 0.005, 1.522, 1.558, (0.206, 0.208), (0.200, 0.202)), trim)
+        else:           # Voidweave: hooded crown + side drapes + twin spikes
+            b.add(taper(0.0, 0.005, 1.430, 1.560, (0.200, 0.202), (0.154, 0.156)), pri)
+            tipm = (Matrix.Translation((0.0, 0.005, 1.560))
+                    @ Matrix.Rotation(math.radians(18.0), 4, "X"))
+            b.add(prism(0.154, 0.0, 0.0, 0.400, 6), pri, None, tipm)
+            b.add(box(0.150, 0.245, 0.080, 0.215, 1.180, 1.520), pri)
+            b.add(box(-0.245, -0.150, 0.080, 0.215, 1.180, 1.520), pri)
+            b.add(taper(0.0, 0.005, 1.470, 1.505, (0.210, 0.212), (0.204, 0.206)), trim)
+            for s in (1.0, -1.0):
+                b.add(prism(0.030, 0.0, 0.0, 0.170, 4), trim, None,
+                      Matrix.Translation((s * 0.150, 0.060, 1.560)))
+    elif cls == "leather":
+        if t == 1:      # Rawhide cowl
+            b.add(taper(0.0, 0.005, 1.430, 1.570, (0.200, 0.202), (0.150, 0.152)), pri)
+            b.add(box(-0.110, 0.110, 0.150, 0.240, 1.250, 1.440), pri)
+            b.add(box(-0.196, 0.196, -0.212, -0.160, 1.450, 1.520), pri)
+        elif t == 2:    # Studded hood + cowl collar
+            b.add(taper(0.0, 0.005, 1.430, 1.570, (0.202, 0.204), (0.152, 0.154)), pri)
+            b.add(box(-0.130, 0.130, 0.150, 0.245, 1.210, 1.440), pri)
+            b.add(box(-0.200, 0.200, -0.214, -0.160, 1.450, 1.525), pri)
+            b.add(taper(0.0, 0.020, 1.180, 1.300, (0.215, 0.150), (0.190, 0.140)), trim)
+        else:           # Shadowhide hood + pointed tail + cowl collar
+            b.add(taper(0.0, 0.005, 1.430, 1.575, (0.204, 0.206), (0.150, 0.152)), pri)
+            b.add(box(-0.140, 0.140, 0.150, 0.250, 1.170, 1.440), pri)
+            tailm = (Matrix.Translation((0.0, 0.200, 1.180))
+                     @ Matrix.Rotation(math.radians(180.0), 4, "X"))
+            b.add(prism(0.110, 0.0, 0.0, 0.230, 5), pri, None, tailm)
+            b.add(taper(0.0, 0.020, 1.200, 1.320, (0.210, 0.150), (0.180, 0.132)), trim)
+    else:               # plate
+        if t == 1:      # Bronze open helm
+            b.add(taper(0.0, 0.005, 1.425, 1.600, (0.202, 0.202), (0.142, 0.142)), pri)
+            b.add(box(-0.206, 0.206, -0.208, 0.208, 1.385, 1.448), pri)
+            b.add(box(-0.196, 0.196, 0.150, 0.230, 1.180, 1.432), pri)
+            b.add(box(-0.030, 0.030, -0.214, -0.172, 1.270, 1.452), trim)
+        elif t == 2:    # Iron horned helm
+            b.add(taper(0.0, 0.005, 1.425, 1.600, (0.204, 0.204), (0.144, 0.144)), pri)
+            b.add(box(-0.208, 0.208, -0.210, 0.210, 1.385, 1.450), pri)
+            b.add(box(-0.198, 0.198, 0.150, 0.232, 1.180, 1.432), pri)
+            for s in (1.0, -1.0):
+                hm = (Matrix.Translation((s * 0.160, 0.020, 1.480))
+                      @ Matrix.Rotation(math.radians(s * 58.0), 4, "Y")
+                      @ Matrix.Rotation(math.radians(-12.0), 4, "X"))
+                b.add(prism(0.050, 0.0, 0.0, 0.250, 5), trim, None, hm)
+            b.add(box(-0.020, 0.020, -0.130, 0.130, 1.596, 1.656), trim)
+        else:           # Steel great-helm + cheeks + nose guard + crest
+            b.add(taper(0.0, 0.005, 1.420, 1.610, (0.206, 0.206), (0.146, 0.146)), pri)
+            b.add(box(-0.212, 0.212, -0.214, 0.214, 1.382, 1.452), pri)
+            b.add(box(-0.202, 0.202, 0.150, 0.236, 1.150, 1.432), pri)
+            b.add(box(0.152, 0.208, -0.190, 0.150, 1.215, 1.432), pri)
+            b.add(box(-0.208, -0.152, -0.190, 0.150, 1.215, 1.432), pri)
+            b.add(box(-0.032, 0.032, -0.218, -0.174, 1.255, 1.462), trim)
+            b.add(box(-0.018, 0.018, -0.130, 0.130, 1.606, 1.672), trim)
+    return b
+
+def build_eq_chest_tier(cls, t, p):
+    """eq_chest_<class>_t<n> - breastplate / jerkin / robe torso shells over the
+    v2 loft chest (chest + spine + upperarm_* groups, same envelope as
+    eq_chest_plate).  Tiers add mantles, studs, pauldron plates, trim."""
+    sz = p["sz"]
+    cw0, cd0 = p["chest_bot"]
+    cw1, cd1 = p["chest_top"]
+    bw0, bd0 = p["belt_bot"]
+    n0, n1 = p["neck"]
+    ax = 0.245 * p["sx"]
+    pri, trim = CLASS_MAT[cls]
+
+    def z(v):
+        return v * sz
+
+    thick = {"cloth": 0.010, "leather": 0.014, "plate": 0.017}[cls] + 0.003 * (t - 1)
+    dep = thick * 0.68
+    front = cd0 + dep
+    b = Builder("eq_chest_%s_t%d" % (cls, t))
+    b.add(taper(0.0, 0.0, z(1.050), z(1.240),
+                (cw0 + thick, cd0 + dep), (cw1 + thick, cd1 + dep)), pri, "chest")
+    b.add(taper(0.0, 0.0, z(0.860), z(1.055),
+                (bw0 + thick, bd0 + dep * 0.8), (cw0 + thick * 0.8, cd0 + dep * 0.8)),
+          pri, "spine")
+    if cls == "cloth":
+        b.add(taper(0.0, 0.0, z(1.235), z(1.305),
+                    (n0 + 0.030, n1 + 0.028), (n0 + 0.026, n1 + 0.024)),
+              trim if t > 1 else pri, "chest")
+        if t == 1:      # Linen: plain sash over the belt line
+            b.add(taper(0.0, 0.0, z(0.862), z(0.940),
+                        (bw0 + thick + 0.006, bd0 + dep + 0.004),
+                        (bw0 + thick + 0.006, bd0 + dep + 0.004)), trim, "hip")
+        else:           # shoulder mantle + front trim panel (t2/t3)
+            for side, s in (("l", 1.0), ("r", -1.0)):
+                b.add(taper(s * ax * 0.86, 0.0, z(1.070), z(1.258),
+                            (p["pauldron_bot"][0] * 0.94, p["pauldron_bot"][1] * 0.94),
+                            (p["pauldron_top"][0] * 0.94, p["pauldron_top"][1] * 0.94)),
+                      pri, "upperarm_" + side)
+            b.add(box(-(cw1 + thick) * 0.45, (cw1 + thick) * 0.45,
+                      -(front + 0.008), -(front - 0.036), z(1.070), z(1.230)),
+                  trim, "chest")
+            if t == 3:  # tall rune mantle collar
+                b.add(taper(0.0, 0.010, z(1.240), z(1.345),
+                            (n0 + 0.040, n1 + 0.038), (n0 + 0.052, n1 + 0.048)),
+                      trim, "chest")
+    elif cls == "leather":
+        b.add(taper(0.0, 0.0, z(1.235), z(1.295),
+                    (n0 + 0.026, n1 + 0.024), (n0 + 0.022, n1 + 0.020)), pri, "chest")
+        if t >= 2:      # studded shoulder caps + chest strap
+            for side, s in (("l", 1.0), ("r", -1.0)):
+                b.add(taper(s * ax * 0.86, 0.0, z(1.100), z(1.250),
+                            (p["pauldron_bot"][0] * 0.72, p["pauldron_bot"][1] * 0.72),
+                            (p["pauldron_top"][0] * 0.72, p["pauldron_top"][1] * 0.72)),
+                      trim, "upperarm_" + side)
+            b.add(box(-(cw1 + thick) * 0.72, (cw1 + thick) * 0.72,
+                      -(front + 0.008), -(front - 0.030), z(1.100), z(1.190)),
+                  trim, "chest")
+            if t == 3:  # cross strap + buckle
+                b.add(box(-0.036, 0.036, -(front + 0.010), -(front - 0.028),
+                          z(1.060), z(1.232)), trim, "chest")
+                b.add(box(-0.052, 0.052, -(front + 0.014), -(front - 0.022),
+                          z(1.140), z(1.186)), pri, "chest")
+    else:               # plate
+        b.add(taper(0.0, 0.0, z(1.235), z(1.300),
+                    (n0 + 0.028, n1 + 0.026), (n0 + 0.024, n1 + 0.022)), pri, "chest")
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(taper(s * ax * 0.88, 0.0, z(1.095), z(1.255),
+                        p["pauldron_bot"], p["pauldron_top"]), pri, "upperarm_" + side)
+            if t == 3:  # upper pauldron plates
+                b.add(taper(s * ax * 0.78, 0.0, z(1.235), z(1.315),
+                            (p["pauldron_top"][0] * 0.92, p["pauldron_top"][1] * 0.92),
+                            (p["pauldron_top"][0] * 0.62, p["pauldron_top"][1] * 0.62)),
+                      trim, "upperarm_" + side)
+        if t >= 2:      # trim stripe across the breastplate
+            b.add(box(-(cw1 + thick) * 0.9, (cw1 + thick) * 0.9,
+                      -(front + 0.008), -(front - 0.040), z(1.070), z(1.230)),
+                  trim, "chest")
+    return b
+
+
+def build_eq_legs_tier(cls, t, p):
+    """eq_legs_<class>_t<n> - Cloth = rigid robe skirt (hip group loft, hem at
+    knee height so the walk swing stays inside the cloth); Leather = strapped
+    trousers; Plate = greaves + knee cops + tassets."""
+    sz, lw = p["sz"], p["leg_w"]
+    lx = 0.105 * p["sx"]
+    pri, trim = CLASS_MAT[cls]
+
+    def z(v):
+        return v * sz
+
+    b = Builder("eq_legs_%s_t%d" % (cls, t))
+    if cls == "cloth":
+        top_rx = p["hip_top"][0] + 0.026 + 0.004 * (t - 1)
+        top_ry = p["hip_top"][1] + 0.018 + 0.003 * (t - 1)
+        bot_rx = top_rx + 0.066
+        bot_ry = top_ry + 0.062
+        b.add(loft([(z(0.500), bot_rx, bot_ry, 0.0, 0.0),
+                    (z(0.620), (bot_rx + top_rx) * 0.51, (bot_ry + top_ry) * 0.51, 0.0, 0.0),
+                    (z(0.870), top_rx, top_ry, 0.0, 0.0)], sides=10),
+              pri, "hip")
+        if t == 2:      # front sash panel
+            b.add(taper(0.0, -bot_ry * 0.62, z(0.500), z(0.860),
+                        (0.062, 0.030), (0.070, 0.034)), trim, "hip")
+        elif t == 3:    # over-robe front + back panels
+            b.add(taper(0.0, -bot_ry * 0.58, z(0.470), z(0.870),
+                        (0.090, 0.034), (0.082, 0.038)), trim, "hip")
+            b.add(taper(0.0, bot_ry * 0.58, z(0.520), z(0.870),
+                        (0.086, 0.032), (0.080, 0.036)), pri, "hip")
+    elif cls == "leather":
+        th = 0.006 + 0.002 * (t - 1)
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(taper(s * lx, 0.0, z(0.425), z(0.775),
+                        (0.090 * lw + th, 0.094 * lw + th),
+                        (0.104 * lw + th, 0.108 * lw + th)), pri, "thigh_" + side)
+            b.add(taper(s * lx, 0.0, z(0.250), z(0.430),
+                        (0.070 * lw + th, 0.076 * lw + th),
+                        (0.080 * lw + th, 0.086 * lw + th)), pri, "shin_" + side)
+            if t == 2:  # thigh strap
+                b.add(box(s * lx - 0.098 * lw - th, s * lx + 0.098 * lw + th,
+                          -0.102 * lw - th, 0.102 * lw + th,
+                          z(0.590), z(0.632)), trim, "thigh_" + side)
+            elif t == 3:  # studded knee pad
+                b.add(taper(s * lx, -0.006, z(0.380), z(0.470),
+                            (0.076 * lw + th + 0.008, 0.080 * lw + th + 0.008),
+                            (0.072 * lw + th + 0.008, 0.076 * lw + th + 0.008)),
+                      trim, "shin_" + side)
+    else:               # plate
+        th = 0.010 + 0.003 * (t - 1)
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(taper(s * lx, 0.0, z(0.470), z(0.750),
+                        (0.094 * lw + th, 0.100 * lw + th),
+                        (0.104 * lw + th, 0.108 * lw + th)), pri, "thigh_" + side)
+            b.add(taper(s * lx, 0.0, z(0.150), z(0.415),
+                        (0.062 * lw + th, 0.068 * lw + th),
+                        (0.074 * lw + th, 0.080 * lw + th)), pri, "shin_" + side)
+            if t >= 2:  # knee cop
+                b.add(taper(s * lx, -0.010, z(0.395), z(0.480),
+                            (0.064 * lw + th, 0.066 * lw + th),
+                            (0.060 * lw + th, 0.060 * lw + th)), trim, "shin_" + side)
+            if t == 3:  # front tasset plate
+                b.add(box(s * lx - 0.062 * lw - th, s * lx + 0.062 * lw + th,
+                          -0.112 * lw - th, -0.060 * lw - th,
+                          z(0.500), z(0.760)), pri, "thigh_" + side)
+    return b
+
+
+def build_eq_boots_tier(cls, t, p):
+    """eq_boots_<class>_t<n> - foot box + shaft over the body boot/boot-shaft
+    (foot_* + shin_* groups); cloth = soft cuffed boots, leather = tall cuffed
+    boots + strap, plate = sabatons + toe caps + ankle guards."""
+    sz, lw = p["sz"], p["leg_w"]
+    lx = 0.105 * p["sx"]
+    pri, trim = CLASS_MAT[cls]
+
+    def z(v):
+        return v * sz
+
+    pad = {"cloth": 0.004, "leather": 0.008, "plate": 0.011}[cls] + 0.002 * (t - 1)
+    shaft_top = {"cloth": (0.195, 0.235, 0.255),
+                 "leather": (0.225, 0.265, 0.290),
+                 "plate": (0.240, 0.255, 0.265)}[cls][t - 1]
+    b = Builder("eq_boots_%s_t%d" % (cls, t))
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        b.add(box(s * lx - 0.082 * lw - pad, s * lx + 0.082 * lw + pad,
+                  -0.228, 0.070, 0.0, z(0.118)), pri, "foot_" + side)
+        b.add(taper(s * lx, 0.0, z(0.118), z(shaft_top),
+                    (0.076 * lw + pad, 0.082 * lw + pad),
+                    (0.070 * lw + pad, 0.074 * lw + pad)), pri, "shin_" + side)
+        if cls == "cloth":
+            if t >= 2:  # folded cuff
+                b.add(taper(s * lx, 0.0, z(shaft_top - 0.030), z(shaft_top + 0.020),
+                            (0.082 * lw + pad + 0.008, 0.088 * lw + pad + 0.008),
+                            (0.078 * lw + pad + 0.008, 0.082 * lw + pad + 0.008)),
+                      trim if t == 3 else pri, "shin_" + side)
+        elif cls == "leather":
+            if t >= 2:  # tall boot cuff
+                b.add(taper(s * lx, 0.0, z(shaft_top - 0.034), z(shaft_top + 0.030),
+                            (0.082 * lw + pad + 0.008, 0.086 * lw + pad + 0.008),
+                            (0.078 * lw + pad + 0.008, 0.080 * lw + pad + 0.008)),
+                      trim, "shin_" + side)
+            if t == 3:  # shin strap
+                b.add(box(s * lx - 0.084 * lw - pad, s * lx + 0.084 * lw + pad,
+                          -0.088 * lw - pad, 0.088 * lw + pad,
+                          z(0.160), z(0.196)), trim, "shin_" + side)
+        else:           # plate
+            if t >= 2:  # steel toe cap
+                b.add(taper(s * lx, -0.170, 0.0, z(0.098),
+                            (0.076 * lw + pad + 0.004, 0.062),
+                            (0.070 * lw + pad + 0.004, 0.040)), pri, "foot_" + side)
+            if t == 3:  # ankle guard
+                b.add(taper(s * lx, 0.0, z(0.100), z(0.150),
+                            (0.082 * lw + pad + 0.008, 0.088 * lw + pad + 0.008),
+                            (0.080 * lw + pad + 0.008, 0.086 * lw + pad + 0.008)),
+                      trim, "shin_" + side)
+    return b
+
+
+def build_eq_hands_tier(cls, t, p):
+    """eq_hands_<class>_t<n> - hand wraps / bracers / gauntlets + forearm
+    cuffs (hand_* + lowerarm_* groups)."""
+    sz, aw = p["sz"], p["arm_w"]
+    hx = 0.302 * p["sx"]
+    fx = 0.288 * p["sx"]
+    pri, trim = CLASS_MAT[cls]
+
+    def z(v):
+        return v * sz
+
+    pad = {"cloth": 0.004, "leather": 0.007, "plate": 0.009}[cls] + 0.002 * (t - 1)
+    b = Builder("eq_hands_%s_t%d" % (cls, t))
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        if cls == "cloth":
+            b.add(box(s * hx - 0.054 * aw - pad, s * hx + 0.054 * aw + pad,
+                      -0.052 * aw - pad, 0.052 * aw + pad,
+                      z(0.556), z(0.640)), pri, "hand_" + side)
+            if t >= 2:  # wrist wrap
+                b.add(taper(s * fx, 0.0, z(0.640), z(0.660 + 0.045 * t),
+                            (0.056 * aw + pad, 0.056 * aw + pad),
+                            (0.058 * aw + pad, 0.058 * aw + pad)),
+                      trim if t == 3 else pri, "lowerarm_" + side)
+        elif cls == "leather":
+            b.add(taper(s * fx, 0.0, z(0.620), z(0.800),
+                        (0.056 * aw + pad, 0.058 * aw + pad),
+                        (0.060 * aw + pad, 0.062 * aw + pad)), pri, "lowerarm_" + side)
+            if t >= 2:  # hand strap
+                b.add(box(s * hx - 0.054 * aw - pad, s * hx + 0.054 * aw + pad,
+                          -0.052 * aw - pad, 0.052 * aw + pad,
+                          z(0.600), z(0.636)), trim, "hand_" + side)
+            if t == 3:  # upper bracer guard
+                b.add(taper(s * fx, 0.0, z(0.790), z(0.920),
+                            (0.060 * aw + pad + 0.004, 0.062 * aw + pad + 0.004),
+                            (0.062 * aw + pad + 0.004, 0.064 * aw + pad + 0.004)),
+                      trim, "lowerarm_" + side)
+        else:
+            b.add(box(s * hx - 0.054 * aw - pad, s * hx + 0.054 * aw + pad,
+                      -0.052 * aw - pad, 0.052 * aw + pad,
+                      z(0.550), z(0.640)), pri, "hand_" + side)
+            b.add(taper(s * fx, 0.0, z(0.640), z(0.800 if t == 1 else 0.860),
+                        (0.058 * aw + pad, 0.058 * aw + pad),
+                        (0.060 * aw + pad, 0.060 * aw + pad)), pri, "lowerarm_" + side)
+            if t >= 2:  # knuckle plate
+                b.add(box(s * hx - 0.050 * aw - pad, s * hx + 0.050 * aw + pad,
+                          -0.056 * aw - pad - 0.010, -0.056 * aw - pad + 0.020,
+                          z(0.590), z(0.640)), trim, "hand_" + side)
+            if t == 3:  # elbow cuff
+                b.add(taper(s * fx, 0.0, z(0.800), z(0.900),
+                            (0.064 * aw + pad, 0.064 * aw + pad),
+                            (0.068 * aw + pad, 0.068 * aw + pad)),
+                      trim, "lowerarm_" + side)
+    return b
+
+
+def build_eq_cloak_tier(cls, t, p):
+    """eq_cloak_<class>_t<n> - back cloak panel (spine) + clasp (chest).
+    Cloth = flowing mage cloak -> mantled cloak; leather = travel cape ->
+    hooded shadow cloak; plate = heavy war cloak -> fur collar -> inner cape."""
+    sz = p["sz"]
+    cw = p["cape_w"]
+    pri, trim = CLASS_MAT[cls]
+
+    def z(v):
+        return v * sz
+
+    b = Builder("eq_cloak_%s_t%d" % (cls, t))
+    if cls == "cloth":
+        grow = 0.010 * (t - 1)
+        b.add(taper(0.0, 0.250 + 0.004 * (t - 1),
+                    z(0.640 - 0.045 * (t - 1)), z(1.255),
+                    (cw[0] * (0.94 + 0.04 * (t - 1)) + grow, cw[1] + 0.006 + grow * 0.4),
+                    (cw[2] * (0.96 + 0.02 * (t - 1)) + grow, cw[3] + 0.006 + grow * 0.4)),
+              pri, "spine")
+        if t >= 2:      # shoulder mantle drape
+            b.add(taper(0.0, 0.170, z(1.170), z(1.258),
+                        (0.198 + grow, 0.090), (0.150 + grow, 0.062)), pri, "chest")
+        b.add(box(-0.078 - grow * 2, 0.078 + grow * 2, -0.154 - grow, -0.096,
+                  z(1.188), z(1.244)), trim, "chest")
+        if t == 3:      # rune trim down the back
+            b.add(box(-0.026, 0.026, 0.250 + 0.012, 0.250 + 0.034,
+                      z(0.660), z(1.220)), trim, "spine")
+    elif cls == "leather":
+        b.add(taper(0.0, 0.252, z(0.700 - 0.050 * (t - 1)), z(1.252),
+                    (cw[0] * (0.86 + 0.04 * (t - 1)), cw[1] + 0.004),
+                    (cw[2] * (0.90 + 0.02 * (t - 1)), cw[3] + 0.004)), pri, "spine")
+        if t >= 2:      # cowl roll at the neck
+            b.add(taper(0.0, 0.180, z(1.190), z(1.268),
+                        (0.176, 0.074), (0.140, 0.050)), pri, "chest")
+        if t == 3:      # hood drape hanging over the back
+            b.add(taper(0.0, 0.268, z(1.020), z(1.250),
+                        (0.132, 0.030), (0.150, 0.036)), pri, "spine")
+        b.add(box(-0.070, 0.070, -0.150, -0.096, z(1.190), z(1.242)), trim, "chest")
+    else:               # plate
+        b.add(taper(0.0, 0.256, z(0.620 - 0.040 * (t - 1)), z(1.255),
+                    (cw[0] * (1.02 + 0.05 * (t - 1)), cw[1] + 0.012 + 0.004 * (t - 1)),
+                    (cw[2] * 1.01 + 0.010 * (t - 1), cw[3] + 0.008)), pri, "spine")
+        if t >= 2:      # fur / steel collar roll
+            b.add(taper(0.0, 0.176, z(1.186), z(1.268),
+                        (0.190, 0.080), (0.152, 0.054)), trim, "chest")
+        if t == 3:      # inner shoulder cape
+            b.add(taper(0.0, 0.238, z(0.980), z(1.250),
+                        (0.150, 0.030), (0.176, 0.040)), pri, "spine")
+        b.add(box(-0.086, 0.086, -0.156, -0.094, z(1.186), z(1.244)), trim, "chest")
+    return b
+
+
 EQ_NODES = ("eq_head_helm", "eq_chest_plate", "eq_legs_greaves",
             "eq_boots_plate", "eq_hands_gauntlets", "eq_cloak_cape")
 
@@ -1072,9 +1482,12 @@ def report(name, out):
     for nm in (("CharRig", name, "weapon_sword", "shield_round", "wp_greatsword",
                 "wp_staff", "wp_dagger", "wp_spear", "wp_bow",
                 "hand_r", "hand_l", "head", "spine", "hip")
-               + IDENTITIES + EQ_NODES):
+               + IDENTITIES + EQ_NODES + TIER_NODES):
         assert nm in index, "missing node " + nm
-    assert sorted(eq) == sorted(EQ_NODES), "eq_* nodes missing their eq_slot extras"
+    assert sorted(eq) == sorted(EQ_NODES + TIER_NODES), "eq_* nodes missing their eq_slot extras"
+    tier_tris = sum(per_mesh.get(nm, 0) for nm in TIER_NODES)
+    print("  tiers  %d nodes, %d tris (avg %.1f)" % (len(TIER_NODES), tier_tris, tier_tris / float(len(TIER_NODES))))
+    assert tier_tris <= 3800, "tier nodes over the 3,800-tri T0082 budget: %d" % tier_tris
     print("  OK")
 
 
@@ -1118,6 +1531,20 @@ def finish(name):
     eq_cloak = build_eq_cloak(p).to_object(mats, arm=arm)
     for obj, slot in ((eq_helm, "head"), (eq_chest, "chest"), (eq_legs, "legs"),
                       (eq_boots, "boots"), (eq_hands, "hands"), (eq_cloak, "cloak")):
+        obj["eq_slot"] = slot
+    # T0082 - the armor tier nodes: 3 classes x 3 tiers x 6 slots
+    # (eq_<slot>_<class>_t<n>), each tagged with the same eq_slot extra.
+    tier_objs = []
+    for cls in ARMOR_CLASSES:
+        for tn in ARMOR_TIERS:
+            tier_objs.append((build_eq_head_tier(cls, tn).to_object(
+                mats, arm=arm, bone="head", world=idm), "head"))
+            tier_objs.append((build_eq_chest_tier(cls, tn, p).to_object(mats, arm=arm), "chest"))
+            tier_objs.append((build_eq_legs_tier(cls, tn, p).to_object(mats, arm=arm), "legs"))
+            tier_objs.append((build_eq_boots_tier(cls, tn, p).to_object(mats, arm=arm), "boots"))
+            tier_objs.append((build_eq_hands_tier(cls, tn, p).to_object(mats, arm=arm), "hands"))
+            tier_objs.append((build_eq_cloak_tier(cls, tn, p).to_object(mats, arm=arm), "cloak"))
+    for obj, slot in tier_objs:
         obj["eq_slot"] = slot
     # the 12 clips
     build_actions(arm)
@@ -1187,9 +1614,15 @@ def preview(name):
                   "wp_spear", "wp_bow", "shield_round"):
             bpy.data.objects[n].hide_render = not on
 
-    def eq_on(on):
-        for n in EQ_NODES:
-            bpy.data.objects[n].hide_render = not on
+    def eq_on(on, tier=None):
+        # T0082: hide every eq_* node (base + 54 tier nodes); on=True shows
+        # the base EQ_NODES set, or exactly one class/tier set with tier.
+        show = set(EQ_NODES)
+        if tier is not None:
+            show = set("eq_%s_%s_t%d" % (slot, tier[0], tier[1]) for slot in ARMOR_SLOTS)
+        for o in bpy.data.objects:
+            if o.name.startswith("eq_") or o.get("eq_slot"):
+                o.hide_render = (o.name not in show) if on else True
 
     def shoot(tag, yaw, clip, frame):
         look = Vector((math.sin(yaw), -math.cos(yaw), 0.22)).normalized()
@@ -1219,6 +1652,9 @@ def preview(name):
     gear(False)
     eq_on(False)
     shoot("walk_q34", 0.62, "walk", 8)
+    for cls, tn in (("cloth", 1), ("leather", 2), ("plate", 3)):
+        eq_on(True, (cls, tn))
+        shoot("tier_%s_t%d" % (cls, tn), 0.0, "battle_idle", 0)
     arm.animation_data.action = None
 
 
