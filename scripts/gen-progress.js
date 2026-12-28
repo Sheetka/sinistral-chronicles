@@ -47,9 +47,9 @@ function titleOf(n) {
   return s || '—';
 }
 
-// Canonical comparison key: T069 and T69 are the same ticket; suffixes stay intact.
+// Canonical comparison key: T069 and T69 are the same ticket; B#### bug ids keep their B prefix; suffixes stay intact.
 function normKey(k) {
-  return String(k || '').toUpperCase().replace(/^T0*(\d+)/, 'T$1');
+  return String(k || '').toUpperCase().replace(/^([TB])0*(\d+)/, '$1$2');
 }
 
 // Replace Unicode glyphs with ASCII so cmd.exe/type (OEM code page) never shows
@@ -76,23 +76,24 @@ function padTicketNo(n) {
   return s;
 }
 
-// Canonical Ticket id: always T#### (4-digit zero-padded); suffixes stay.
+// Canonical Ticket id: always T#### / B#### (4-digit zero-padded, prefix kept); suffixes stay.
 //   T58          -> T0058
 //   Ticket 22   -> T0022
 //   Ticket 55-B -> T0055-B
 //   Ticket 16-Boss -> T0016-Boss
 //   Ticket 33 (code half) -> T0033
+//   B0001       -> B0001 (bug ids keep the B prefix, 2026-12-28)
 // Returns null when the cell carries no ticket number at all.
 function ticketId(t) {
   var s = String(t || '').replace(/\*\*/g, '').trim();
-  var m = /^(?:T|Ticket)\s*0*(\d+)(.*)$/i.exec(s);
+  var m = /^(?:([TB])|Ticket)\s*0*(\d+)(.*)$/i.exec(s);
   if (!m) return null;
-  var rest = m[2].replace(/\s*\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
-  return 'T' + padTicketNo(m[1]) + rest;
+  var rest = m[3].replace(/\s*\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  return (m[1] ? m[1].toUpperCase() : 'T') + padTicketNo(m[2]) + rest;
 }
 
 function ticketNoOf(id) {
-  var m = /^T0*(\d+)/.exec(String(id || ''));
+  var m = /^[TB]0*(\d+)/.exec(String(id || ''));
   return m ? parseInt(m[1], 10) : null;
 }
 
@@ -174,7 +175,7 @@ function collectShipped() {
       if (!seen[vm[0]]) { seen[vm[0]] = 1; builds.push({ tag: vm[0], date: date, commit: commit, subject: subject }); }
       return;
     }
-    var tm = /^(T\d[\w\-]*)\b/.exec(subject);
+    var tm = /^([TB]\d[\w\-]*)\b/.exec(subject);
     if (tm) tooling.push({ ticket: tm[1], date: date, commit: commit, subject: subject });
   });
   return { builds: builds, tooling: tooling };
