@@ -1,15 +1,15 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-28 18:18
+Generated: 2026-12-28 18:46
 Current build: v0.8.117-alpha.001 - Landmark Medallions
 
 Dev 1 - main (code/UI/lore)
   Now: No current ticket
-  Next up (queue order): T0024, T0001, T0055-B, T0084, T0086, T0123, T0124, T0125, T0034, T0141, T0148, T0150, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Next up (queue order): T0024, T0001, T0055-B, T0084, T0086, T0123, T0124, T0125, T0034, T0141, T0148, T0153, B0003, T0154, T0156, T0150, T0151, T0152, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: lane drained - nothing ready
   Note: Tier 1 mounts complete (T0137: wayay + skeletal_revenant -> mon_wayay / mon_revenant in monsterPlaceholders.js BY_SPECIES; T0138: npcBustUrl + npcPortraitHtml hook in portraits.js + npcBustUrl export in spriteAssets.js; T0146: LANDMARK_ICONS table + landmarkIconUrl + worldTextures pack entries in spriteAssets.js + embed-textures.js repack 32->38 pictures). --check PASS; full smoke PASS (v0.8.113-alpha.001). No version bump (Dev 1 lane). Dev 1 merge to-dos: (1) T0143 bridge mount math from the shipped mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin +0.40) + re-pin bridge mesh asserts; (2) world3dRenderer._drawGateIcons width 36->28 + swap to landmarkIconUrl + smoke pins (landmark icons already on disk + packed); (3) dialogue-UI consumer for npc_*_bust.png plates (portraits.js npcPortraitHtml hook + NPC bust files ready); (4) T0144 boats + T0145 streetlamps; (5) F5 Elcid NPCs + bridges after T0143.
-  Next up (queue order): T0001, T0058, T0003, T0007
+  Next up (queue order): T0001, T0155, T0058, T0003, T0007
   <-> Merge dev2-media -> main recommended - T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36->28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143.
 
 Recently shipped builds (last 10):
@@ -25,11 +25,11 @@ Recently shipped builds (last 10):
   0.8.108-alpha.001 (2026-12-28): T0082 wiring Tier Wires (v0.8.108-alpha.001): units.js armorEquipment(
 
 Tooling-only shipped:
+  T0137: T0137/T0138/T0146 Dev 2 asset-registration mounts (Tier 1): re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js; register landmark icons + npc bust path family in spriteAssets.js (worldTextures pack 32->38 pictures via embed-textures.js); npcPortraitHtml hook + NPC_BUST_RE in portraits.js; smoke G11/D216 re-pins (mon_revenant/mon_wayay). dev2-status: lane drained, mergeRecommended true (Dev 1 to-dos: T0143 bridge mounts from mesh, _drawGateIcons 36->28 + landmarkIconUrl swap, dialogue NPC-bust consumer, T0144/T0145, F5 NPCs+bridges) (2026-12-28)
   T0138: T0138/T0146 Dev 1 wiring: NPC bust hooks + landmark icon wiring (2026-12-28)
   T0146: T0146 round POI landmark icons shipped (Dev 2 steps 1-2): three round medallion icons (seeds 5210-5212 candidates + 5230-5232 final IP-Adapter set, fixed 7px ring + circular alpha cut-out, verified identical borders) installed at assets/sprites/icons/landmark_{village,woods,peak}.png; ASSET_BIBLE 18, QUEUE 0-BA done, dev2-status shipped + working step 3, SESSION_STATE entry, progress regenerated (2026-12-28)
   T0147: T0147 Instance prop thinning + big elder oaks: INSTANCE_OAK_SCALE 1.6 for every non-overworld O oak (Whispering Woods 3 + Elcid 24; overworld T0121 canopy untouched); remove the woods bush + perimeter_tree loops; thin stone/rubble to hash < 0.10, pillar_ruin to hash < 0.04 (floor only, never on # wall tiles); re-pin smoke 08 oak11.meshScale to INSTANCE_OAK_SCALE; 3D_BIBLE 1.6 wording; module-level INSTANCE_OAK_SCALE const + export (2026-12-28)
   T0138: T0138 + T0142: 19 painterly dialogue busts (ASSET-NPC-BUSTS-V2, IP-Adapter Mirabel/Lyra) + high arched bridge pair (240/84 tris, deck +0.70, 0.99u clearance); --check PASS; ASSET_BIBLE 17 + 3D_BIBLE 14.15; dev2-status mergeRecommended (2026-12-28)
-  T0137: T0137 monster mesh v2 look pass: all six mon_* rebuilt on new shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris, stretch pair shipped; --check PASS; 3D_BIBLE 14.12 v2 sheet; dev2-status mergeRecommended) (2026-12-28)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
@@ -43,7 +43,14 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended)
   0-AQ. T0141 [dev1] > - Elcid waterway widening - RE-CUT (user pick 2026-12-28)
   0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
-  0-BC. T0150 [dev1] > - Carved gothic nameplates (instances + NPCs) - shared _drawPlaque helper (chamfered dark gradient plate, ink...
+  0-BC. T0153 [dev1] > - Carved gothic nameplates (instances + NPCs) - shared _drawPlaque helper (chamfered dark gradient plate, ink...
+  0-BD. B0003 [dev1] > - Wire resource item icons and coverage asserts - add 14 RPG.Data.RESOURCE entries (wood, stone, iron, steel,...
+  0-BE. T0154 [dev1] > - Restyle UI dark ink + Cinzel font - replace default UI fonts with Cinzel bold, implement dark-ink aesthetic...
+  0-BF. T0155 [dev2] > - Equipment v2 weapons and armor tiers - look pass.
+  0-BG. T0156 [dev1] > - Iron and steel plate armor sets - define 3-tier plate armor JSON (arm_* entries for tier 1 iron, tier 2...
+  0-BH. T0150 [dev1] > - Save lifecycle classes - implement SaveLifecycle class hierarchy (load, normalize, save,...
+  0-BI. T0151 [dev1] > - File BTS decisions into bible and rules - log buildtool decisions (genrules version, assetregistration...
+  0-BJ. T0152 [dev1] > - Generation rules version stamp - add explicit GEN_RULES_VERSION constant to mapGen.js and all randomworld...
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
@@ -72,4 +79,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 25 ready / 4 waiting-paused / 10 blocked
+Counts: 32 ready / 4 waiting-paused / 10 blocked
