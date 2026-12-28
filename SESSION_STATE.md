@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 - Act (PARALLEL, Dev 1 lane): T0082 wiring Tier Wires (v0.8.108-alpha.001)
+- **T0082 wiring** ✅ — the T0081 metadata reaches the rig:
+  - **`src/render3d/units.js` `armorEquipment(gearId)`:** now reads `RPG.Data.GEAR[gearId]` — a piece with `armorClass` + `tier` resolves the **exact T0082 tier node** per slot (`eqModel.<slot>` first, else the `eq_<slot>_<class>_t<n>` convention, tier clamped 1–3; a class piece naming no slot falls back to its chest node). Every value stays a mesh-name **string** — `true` would stack the 9 tier variants of a slot. Legacy ids (`knights_plate`/`glacial_mail`/`ranger_vest`/`crimson_robe`) keep the base-name `ARMOR_EQ` map; unknown → base chest; nothing → all hidden.
+  - **Smoke:** the T0077 block's T0082 section in `10-latest-tickets.js` widened — each of the six `plate_t1_*` pieces lights exactly its `eq_<slot>_plate_t1` node with every other slot dark, plus the unknown-id chest fallback pin. **Full smoke PASS + validate-art PASS (36 sprites)** at `v0.8.108-alpha.001` "Tier Wires"; `?v=` 88, `SAVE_SCHEMA` 4.
+  - **Docs:** README title + changelog line; QUEUE 0-AG ✅; dev1-status shipped + working flipped to Gate v2 wiring (next). Unblocks T0083 armor grafting.
+- **Next ▶ Dev 1:** 0-AH Gate v2 wiring (G/D `mount {u,v}` + `gate_icon_{village,woods,peak}` pack via spriteAssets → embed-textures + `_drawGateIcons`) → 0-W T0084 → 0-X T0086 → 0-Y..0-AB.
+
 ## 2026-12-28 - Act (PARALLEL, Dev 1 lane): ticket sync + T0081 Bronze Plate (v0.8.107-alpha.001)
 - **Ticket sync (docs only, no bump):** QUEUE gains ready row `0-AN T0139` — the unsynced `ticket-2026-12-28-overworld-poi-integration.md` (kill the POI "pasted-on" look: noFogGates soften, weathered stone tints, woods pad blend, stone aprons, footprint AO, label tops, Peak decal) — plus retroactive ✅ row `0-AO` for `ticket-2026-12-28-fix-world3d-units-reference.md` (already shipped in `8e928d4`, verified against the ticket text). `dev1-status.js` refreshed.
 - **T0081** ✅ — the Bronze Plate tier-1 6-piece per-slot set (*scope re-cut this session, user pick: one set proves the per-slot pipeline end to end; cloth/leather + t2/t3 stay queued*):

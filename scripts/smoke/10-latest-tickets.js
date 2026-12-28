@@ -755,6 +755,22 @@ __smokeSteps.push(function () {
       "T0082 merge: armorEquipment resolves slots to exact base mesh names");
     assert.strictEqual(unknown77.chest, "eq_chest_plate",
       "T0082 merge: an unknown armor resolves the chest to its exact base mesh");
+    // T0082 wiring (2026-12-28): a T0081 piece (armorClass + tier + eqModel)
+    // resolves the EXACT tier node — one lit slot per per-slot piece, never
+    // stacking the 9 variants of a slot; a class piece with no slot named
+    // falls back to its chest node.
+    ["head", "chest", "legs", "boots", "hands", "cloak"].forEach(function (slot) {
+      var piece = Units77.armorEquipment("plate_t1_" + slot);
+      assert.strictEqual(piece[slot], "eq_" + slot + "_plate_t1",
+        "T0082 wiring: plate_t1_" + slot + " lights exactly eq_" + slot + "_plate_t1");
+      ["head", "chest", "legs", "boots", "hands", "cloak"].forEach(function (other) {
+        if (other !== slot) {
+          assert.ok(!piece[other], "T0082 wiring: plate_t1_" + slot + " leaves the " + other + " slot dark");
+        }
+      });
+    });
+    assert.strictEqual(Units77.armorEquipment("unheard_armor").chest, "eq_chest_plate",
+      "T0082 wiring: an unknown id still falls back to the base chest mesh");
     // setEquipment behavioral: only the active piece per slot is visible
     function eqNode77(name, extra) {
       return { name: name, userData: extra ? { eq_slot: extra } : {}, visible: true,

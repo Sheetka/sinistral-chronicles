@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.107-alpha.001</b> — Bronze Plate · generated 2026-12-28</p>
+<p>Current build: <b>v0.8.108-alpha.001</b> — Tier Wires · generated 2026-12-28</p>
 <h2>Queue tickets — 33 open / 40 shown (7 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
 <tr><td>0-R</td><td><b>T0024</b></td><td>dev1</td><td>ready</td><td>11 overworld diorama effects — now keeps only animated effects (cloud shadows, Kael lantern glow, mist...</td></tr>
@@ -56,6 +56,7 @@
 <div class="p-row">Next up: T0135 battlefield midground prop kit, T0136 painted battle backdrops set 2, T0137 monster mesh v2 look pass, T0138 Elcid NPC dialogue busts v2</div>
 </div>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.107-alpha.001</b> · 2026-12-28: T0081 Bronze Plate (v0.8.107-alpha.001): the Bronze Plate tier-1 6-piece per-slo</li>
 <li><b>0.8.106-alpha.001</b> · 2026-12-28: T0091 Valley Skyline (v0.8.106-alpha.001): Elcid distant valley skyline ring - w</li>
 <li><b>0.8.105-alpha.001</b> · 2026-12-28: T0089 Bridges and Boats (v0.8.105-alpha.001): Elcid ONE connected waterway - can</li>
 <li><b>0.8.104-alpha.001</b> · 2026-12-28: T0122 Ridge and Pine (v0.8.104-alpha.001): sceneWorld vn2/ridgeAt ridged multifr</li>
@@ -65,7 +66,6 @@
 <li><b>0.8.100-alpha.001</b> · 2026-12-28: T0128 Quiet Loop (v0.8.100-alpha.001): _startLoop frame() skips render+simulatio</li>
 <li><b>0.8.99-alpha.001</b> · 2026-12-28: T0129 Decoupled Boot (v0.8.99-alpha.001): new worldBase.js (TileWorldBaseRendere</li>
 <li><b>0.8.98-alpha.001</b> · 2026-12-28: T0132 Shoreline Blend (v0.8.98-alpha.001): shared cornerWet corner height + roun</li>
-<li><b>0.8.95-alpha.001</b> · 2026-12-27: T0131: in-tile 3x3 rounded embankment shoreline + rock material fix (v0.8.95-alp</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
 <li><b>T0082</b>: T0082 armor tiers: 54 eq_&lt;slot&gt;_&lt;class&gt;_t&lt;n&gt; nodes (cloth/leather/plate x t1..t3 x 6 slots) on the v2 char pair - char_kit.py new ARMOR_CLASSES/TIERS/SLOTS + CLASS_MAT tables + 6 tier builders (head bone-parented via identity_matrix; chest mantles/pauldron plates; cloth legs rigid robe-skirt loft on hip; boots sabatons/cuffs; hands wraps/bracers/gauntlets; cloak capes) on the same v1/v2 envelope, each eq_slot extra kept; 24-96 tris per node, 3,166 tier tris (avg 58.6), both models re-exported 7,292 tris / 17 joints / 12 clips / 60 eq nodes; report() asserts 60 eq nodes + tier_tris&lt;=3800; convert-3d-model.js --check PASS (51 models); QUEUE 0-N + 3D_BIBLE 14.2 + dev2-status (mergeRecommended true) + SESSION_STATE updated; unparked for Dev 2 by Patrick this session; no src/ edits, no version bump (2026-12-28)</li>

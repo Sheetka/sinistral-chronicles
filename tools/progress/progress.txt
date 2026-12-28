@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-28
-Current build: v0.8.107-alpha.001 - Bronze Plate
+Current build: v0.8.108-alpha.001 - Tier Wires
 
 Queue tickets (ready rows top-down, then paused/blocked):
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
@@ -55,6 +55,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up: T0135 battlefield midground prop kit, T0136 painted battle backdrops set 2, T0137 monster mesh v2 look pass, T0138 Elcid NPC dialogue busts v2
 
 Recently shipped builds (last 10):
+  0.8.107-alpha.001 (2026-12-28): T0081 Bronze Plate (v0.8.107-alpha.001): the Bronze Plate tier-1 6-pie
   0.8.106-alpha.001 (2026-12-28): T0091 Valley Skyline (v0.8.106-alpha.001): Elcid distant valley skylin
   0.8.105-alpha.001 (2026-12-28): T0089 Bridges and Boats (v0.8.105-alpha.001): Elcid ONE connected wate
   0.8.104-alpha.001 (2026-12-28): T0122 Ridge and Pine (v0.8.104-alpha.001): sceneWorld vn2/ridgeAt ridg
@@ -64,7 +65,6 @@ Recently shipped builds (last 10):
   0.8.100-alpha.001 (2026-12-28): T0128 Quiet Loop (v0.8.100-alpha.001): _startLoop frame() skips render
   0.8.99-alpha.001 (2026-12-28): T0129 Decoupled Boot (v0.8.99-alpha.001): new worldBase.js (TileWorldB
   0.8.98-alpha.001 (2026-12-28): T0132 Shoreline Blend (v0.8.98-alpha.001): shared cornerWet corner hei
-  0.8.95-alpha.001 (2026-12-27): T0131: in-tile 3x3 rounded embankment shoreline + rock material fix (v
 
 Tooling-only shipped:
   T0082: T0082 armor tiers: 54 eq_<slot>_<class>_t<n> nodes (cloth/leather/plate x t1..t3 x 6 slots) on the v2 char pair - char_kit.py new ARMOR_CLASSES/TIERS/SLOTS + CLASS_MAT tables + 6 tier builders (head bone-parented via identity_matrix; chest mantles/pauldron plates; cloth legs rigid robe-skirt loft on hip; boots sabatons/cuffs; hands wraps/bracers/gauntlets; cloak capes) on the same v1/v2 envelope, each eq_slot extra kept; 24-96 tris per node, 3,166 tier tris (avg 58.6), both models re-exported 7,292 tris / 17 joints / 12 clips / 60 eq nodes; report() asserts 60 eq nodes + tier_tris<=3800; convert-3d-model.js --check PASS (51 models); QUEUE 0-N + 3D_BIBLE 14.2 + dev2-status (mergeRecommended true) + SESSION_STATE updated; unparked for Dev 2 by Patrick this session; no src/ edits, no version bump (2026-12-28)

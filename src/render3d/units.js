@@ -188,16 +188,35 @@
     return eq;
   }
   // The equipped armor item id -> the eq_* visibility map (see ARMOR_EQ).
-  // T0082 merge note: the char pair now carries 60 eq nodes — the 6 base pieces
-  // PLUS the 54 tier variants `eq_<slot>_<class>_t<n>`. `true` shows EVERY node
-  // of a slot, so the 9 tier variants would stack; the legacy armor ids therefore
-  // resolve to the exact BASE mesh names until the T0081 armorClass/tier wiring
-  // picks the tier node per equipped piece.
+  // T0082 wiring (2026-12-28): a piece carrying `armorClass` + `tier` (T0081
+  // metadata) resolves the EXACT tier node per slot — `eqModel.<slot>` when
+  // the piece names it, else the `eq_<slot>_<class>_t<n>` convention (the
+  // char pair's 54 tier variants). The legacy ids keep the base-name map
+  // (they predate the metadata) and an unknown armor still reads on the chest;
+  // `true` would stack the 9 tier variants of a slot, so every value is a
+  // mesh-name string.
   function armorEquipment(gearId) {
     var eq = emptyEquipment();
-    var slots = ARMOR_EQ[gearId];
-    if (slots) {
-      for (var i = 0; i < slots.length; i++) eq[slots[i]] = EQ_NODES[slots[i]];
+    var def = (RPG.Data && RPG.Data.GEAR && RPG.Data.GEAR[gearId]) || null;
+    if (def && def.armorClass && def.tier) {
+      var tier = Math.max(1, Math.min(3, Math.floor(Number(def.tier) || 1)));
+      var cls = String(def.armorClass);
+      var slots = [];
+      if (def.eqModel) slots = Object.keys(def.eqModel);
+      else if (def.eqSlot) slots = [def.eqSlot];
+      var lit = 0;
+      for (var t = 0; t < slots.length; t++) {
+        var s = slots[t];
+        if (EQ_SLOTS.indexOf(s) === -1) continue;
+        eq[s] = (def.eqModel && def.eqModel[s]) || ("eq_" + s + "_" + cls + "_t" + tier);
+        lit++;
+      }
+      if (lit === 0) eq.chest = "eq_chest_" + cls + "_t" + tier; // a class piece with no slot named
+      return eq;
+    }
+    var legacy = ARMOR_EQ[gearId];
+    if (legacy) {
+      for (var i = 0; i < legacy.length; i++) eq[legacy[i]] = EQ_NODES[legacy[i]];
     } else if (gearId) {
       eq.chest = EQ_NODES.chest; // an unknown armor piece at least reads on the chest
     }
