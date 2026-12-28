@@ -2,7 +2,7 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
   "working": { "ticket": "T0137", "title": "Monster mesh v2 look pass (mon_carrion/wraith/behemoth/sovereign)", "note": "T0135 + T0136 shipped, merged into main on 2026-12-28: 5 bg_* battlefield midground silhouettes (--check PASS 56 models) and 3 painted biome battle backdrops (battle_woods/peak/elcid, SDXL seeds 5200-5202, WebP masters + 576x294 plates). Core 4 first, stretch (mon_wayay + mon_revenant) only if session has room (user pick 2026-12-28); if shipped, Dev 1 re-enables wayay/revenant mapping + re-pins smoke/validate on merge. Dev 2 ready lane: T0137 -> T0138.", "since": "2026-12-28" },
-  "next": ["T0138 Elcid NPC dialogue busts v2", "T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143)"],
+  "next": ["T0138 Elcid NPC dialogue busts v2", "T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143)", "T0146 round POI landmark icons (ComfyUI; 3 candidates then auto-pick + IP-Adapter set; media queue ASSET-LANDMARK-ICONS queued)"],
   "titles": {},
   "shipped": [
     {
