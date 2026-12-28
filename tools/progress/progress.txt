@@ -12,14 +12,12 @@ Queue tickets (ready rows top-down, then paused/blocked):
   0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
   0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]; MONSTERS redesigned as 2-column Companion & Stable manager...
   0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ~ 0.22 (Recommended). *(pulled up...
-  0-AL. T0137 [dev2] > - Monster mesh v2 look pass
-  0-AM. T0138 [dev2] > - Elcid NPC dialogue busts v2 (ComfyUI)
   0-AQ. T0141 [dev1] > - Elcid waterway widening - RE-CUT (user pick 2026-12-28): expand the whole village to make room for a wider...
-  0-AR. T0142 [dev2] > - High arched bridge meshes
-  0-AX. T0147 [dev1] > - Instance prop thinning + big elder trees: INSTANCE_OAK_SCALE = 1.6 for every non-overworld O oak (Whispering...
   0-AY. T0148 [dev1] > - T0140 "Soft Shadows"
   0-AZ. T0149 [dev1] > - PARKED:
   0-BA. T0146 [dev2] > - Round overworld POI landmark icons
+  0-BB. T0150 [dev1] > - Elcid east road across the hero's meadow
+  0-BC. T0151 [dev1] > - Carved gothic nameplates (instances + NPCs)
   14. T0058 [dev1+dev2] > - Dev 2 lane
   30. T0022 [dev1] > - T0130
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...
@@ -48,17 +46,18 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0147 - Instance prop thinning + big elder oaks (INSTANCE_OAK_SCALE 1.6, bush/perimeter loops removed, floor-only 1-in-10 decor)
-  Note: Parallel mode, Dev 1 on main. T0139 Overworld POI integration SHIPPED v0.8.114-alpha.001 "Rooted Gates". Dev 1 ready lane: T0147 (elder oaks + thinning) -> T0148 -> 0-AQ T0141 (village EXPANDED for the wider river - user pick, re-cut) -> (0-AS T0143 once T0142 merges) -> 0-AT T0144 -> 0-AU T0145 -> 0-W T0084 / 0-X T0086 / 0-Y..0-AB. T0149 (wire music + Now Playing popup) parked until the two named tracks are placed.
-  Next up: T0147, T0148, T0141, T0084, T0086, T0123, T0124, T0125
+  Now: F0001 - Elcid east road across the hero's meadow (1-tile d road, cols 29-47 row 19 + (47,20) into the east causeway)
+  Note: Parallel mode, Dev 1 on main. Sync #3 done: dev2-media merge accepted (T0137 mon_* v2 + T0138 busts + T0142 bridge on main queue rows). Dev 1 lane: F0001 -> F0002 (carved gothic nameplates) -> T0148 (prop blob radii) -> 0-AQ T0141 (village EXPANDED for the wider river - user pick, re-cut) -> T0143 (bridge mounts from the shipped mesh, deck +0.70) -> T0144 -> T0145 -> 0-W T0084 / 0-X T0086 / 0-Y..0-AB. Dev 1 merge to-dos from dev2: T0137 wayay/revenant mapping re-enable + assert re-pins, T0138 portraits.js NPC hook + bust-file asserts. T0149 (wire music + Now Playing popup) parked until the two named tracks are placed.
+  Next up: F0001, F0002, T0148, T0141, T0143, T0144, T0145, T0084, T0086, T0123, T0124, T0125
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0137 - Monster mesh v2 look pass (mon_carrion/wraith/behemoth/sovereign)
-  Note: T0135 + T0136 shipped, merged into main on 2026-12-28: 5 bg_* battlefield midground silhouettes (--check PASS 56 models) and 3 painted biome battle backdrops (battle_woods/peak/elcid, SDXL seeds 5200-5202, WebP masters + 576x294 plates). Core 4 first, stretch (mon_wayay + mon_revenant) only if session has room (user pick 2026-12-28); if shipped, Dev 1 re-enables wayay/revenant mapping + re-pins smoke/validate on merge. Dev 2 ready lane: T0137 -> T0138.
-  Next up: T0138 Elcid NPC dialogue busts v2, T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143), T0146 round POI landmark icons (ComfyUI; 3 candidates then auto-pick + IP-Adapter set; media queue ASSET-LANDMARK-ICONS queued)
-  <-> Merge dev2-media -> main recommended - Consumed in the main merge of 948aa85 (T0135 midground kit + T0136 backdrop set 2) on 2026-12-28: 5 bg_* silhouette meshes + embedded .js + 3D_BIBLE 14.5 sheet merged (Dev 1 mounts them in battle3d.js during 0-W T0084 - mounting note in QUEUE 0-AJ/0-W), 3 painted biome battle backdrops (WebP masters + 576x294 plates, ASSET_BIBLE section 16) merged with the Dev 1 wiring following in the same pass (spriteAssets BACKDROPS + battle theme mapping + embed-textures pack, v0.8.111-alpha.001 'Biome Plates'). No src/ conflicts. Dev 2 continues on T0137.
+  Now: T0146 - Round POI landmark icons (step 1 candidates rendered; auto-pick + IP-Adapter regen next)
+  Note: T0137 + T0138 + T0142 SHIPPED on dev2-media 2026-12-28 (mergeRecommended: true). T0137: all six mon_* rebuilt on shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris; stretch pair shipped; --check PASS 58 models) - Dev 1 re-enables wayay/revenant mapping + re-pins on merge. T0138: 19 painterly busts (ASSET-NPC-BUSTS-V2, IP-Adapter per job, seeds 5300-5318; hero plates in place, NPC plates new family) - Dev 1 wires portraits.js NPC hook + bust-file asserts. T0142: bridge 240 / ramp 84 tris, arch crown 0.99 u, deck walk +0.70 u (auto-pick: +0.40 deck and >=0.95 clearance were mutually exclusive; T0143 mounts derive from the mesh). Now on T0146 step 2: pick best candidate, IP-Adapter regen landmark_{village,woods,peak}.png 128x128 RGBA + circular mask + embed pack.
+  Next up: T0146 step 2: pick best-reading landmark candidate, re-upload as IP-Adapter reference, regenerate landmark_{village,woods,peak}.png 128x128 RGBA + circular mask + embed pack, Dev 1 merge to-dos: T0137 mon_* v2 (monsterPlaceholders.js mapping + assert re-pins), T0138 busts (portraits.js NPC hook + bust-file asserts), T0142 bridge (T0143 mount math from the mesh, not the old STEP.WATER-0.53 hardcode)
+  <-> Merge dev2-media -> main recommended - Consumed in the main merge of 948aa85 (T0135 midground kit + T0136 backdrop set 2) on 2026-12-28: 5 bg_* silhouette meshes + embedded .js + 3D_BIBLE 14.5 sheet merged (Dev 1 mounts them in battle3d.js during 0-W T0084 - mounting note in QUEUE 0-AJ/0-W), 3 painted biome battle backdrops (WebP masters + 576x294 plates, ASSET_BIBLE section 16) merged with the Dev 1 wiring following in the same pass (spriteAssets BACKDROPS + battle theme mapping + embed-textures pack, v0.8.111-alpha.001 'Biome Plates'). No src/ conflicts. Dev 2 continues on T0137. UPDATE (sync #3, 2026-12-28): T0137 (six mon_* v2 incl. stretch pair) + T0138 (19 painterly busts) + T0142 (bridge 240 / ramp 84 tris, deck +0.70 u, arch 0.99 u) SHIPPED on dev2-media commits bae8866 + 939991f - merge into main and wire the Dev 1 merge to-dos (mon_* wayay/revenant mapping re-enable + assert re-pins; portraits.js NPC hook + bust-file asserts; T0143 bridge mounts derived from the mesh). Dev 2 continues on T0146 step 2.
 
 Recently shipped builds (last 10):
+  0.8.115-alpha.001 (2026-12-28): T0147 docs + v0.8.115-alpha.001 'Elder Oaks' bump: QUEUE 0-AX [done], SESSI
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
   0.8.113-alpha.001 (2026-12-28): B0002 Clear Banner: action banner shrinks and clears the turn-order st
   0.8.112-alpha.001 (2026-12-28): B0001 Live Mute: top-bar mute/slider silences the LIVE BGM (v0.8.112-a
@@ -68,7 +67,6 @@ Recently shipped builds (last 10):
   0.8.108-alpha.001 (2026-12-28): T0082 wiring Tier Wires (v0.8.108-alpha.001): units.js armorEquipment(
   0.8.107-alpha.001 (2026-12-28): T0081 Bronze Plate (v0.8.107-alpha.001): the Bronze Plate tier-1 6-pie
   0.8.106-alpha.001 (2026-12-28): T0091 Valley Skyline (v0.8.106-alpha.001): Elcid distant valley skylin
-  0.8.105-alpha.001 (2026-12-28): T0089 Bridges and Boats (v0.8.105-alpha.001): Elcid ONE connected wate
 
 Tooling-only shipped:
   T0147: T0147 Instance prop thinning + big elder oaks: INSTANCE_OAK_SCALE 1.6 for every non-overworld O oak (Whispering Woods 3 + Elcid 24; overworld T0121 canopy untouched); remove the woods bush + perimeter_tree loops; thin stone/rubble to hash < 0.10, pillar_ruin to hash < 0.04 (floor only, never on # wall tiles); re-pin smoke 08 oak11.meshScale to INSTANCE_OAK_SCALE; 3D_BIBLE 1.6 wording; module-level INSTANCE_OAK_SCALE const + export (2026-12-28)
@@ -77,4 +75,4 @@ Tooling-only shipped:
   T0134: T0134 Elcid Building Set v2 look pass: all 10 bld_* rebuilt to the T0133 citadel grammar - bld_kit.py new taper() + merlon/buttress/frame_win/arch/moss_tuft helpers; battered plinths, string courses + eaves cornices, sloped-cap merlons/buttresses/corner piers, framed ember windows with sills, voussoir-arch doorways with keystones + threshold steps, corbelled crowns/chimney caps, ridge caps, moss bases; tris 452-1046 / budget 2000 (chapel 1046, inn 656, foundry 860, apothecary 584, watermill 500, scalehouse 572, watchpost 804, gatehouse 684, woods_gate 452, watchtower 634); bld_inn.py converted to the K.finish() pattern; footprints/door anchors/tint slots kept (+ legal moss/metal superset), roofTerracotta/roofGreen variants still resolve; no src/ edits, no version bump; convert-3d-model.js --check PASS (51 models); 3D_BIBLE 14.5 first building-set sheet + QUEUE 0-AI done + dev2-status (mergeRecommended true) + SESSION_STATE updated (2026-12-28)
   T0082: T0082 armor tiers: 54 eq_<slot>_<class>_t<n> nodes (cloth/leather/plate x t1..t3 x 6 slots) on the v2 char pair - char_kit.py new ARMOR_CLASSES/TIERS/SLOTS + CLASS_MAT tables + 6 tier builders (head bone-parented via identity_matrix; chest mantles/pauldron plates; cloth legs rigid robe-skirt loft on hip; boots sabatons/cuffs; hands wraps/bracers/gauntlets; cloak capes) on the same v1/v2 envelope, each eq_slot extra kept; 24-96 tris per node, 3,166 tier tris (avg 58.6), both models re-exported 7,292 tris / 17 joints / 12 clips / 60 eq nodes; report() asserts 60 eq nodes + tier_tris<=3800; convert-3d-model.js --check PASS (51 models); QUEUE 0-N + 3D_BIBLE 14.2 + dev2-status (mergeRecommended true) + SESSION_STATE updated; unparked for Dev 2 by Patrick this session; no src/ edits, no version bump (2026-12-28)
 
-Counts: 33 open / 43 total (10 blocked)
+Counts: 31 open / 41 total (10 blocked)

@@ -1,10 +1,25 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": { "ticket": "T0137", "title": "Monster mesh v2 look pass (mon_carrion/wraith/behemoth/sovereign)", "note": "T0135 + T0136 shipped, merged into main on 2026-12-28: 5 bg_* battlefield midground silhouettes (--check PASS 56 models) and 3 painted biome battle backdrops (battle_woods/peak/elcid, SDXL seeds 5200-5202, WebP masters + 576x294 plates). Core 4 first, stretch (mon_wayay + mon_revenant) only if session has room (user pick 2026-12-28); if shipped, Dev 1 re-enables wayay/revenant mapping + re-pins smoke/validate on merge. Dev 2 ready lane: T0137 -> T0138.", "since": "2026-12-28" },
-  "next": ["T0138 Elcid NPC dialogue busts v2", "T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143)", "T0146 round POI landmark icons (ComfyUI; 3 candidates then auto-pick + IP-Adapter set; media queue ASSET-LANDMARK-ICONS queued)"],
+  "working": { "ticket": "T0146", "title": "Round POI landmark icons (step 1 candidates rendered; auto-pick + IP-Adapter regen next)", "note": "T0137 + T0138 + T0142 SHIPPED on dev2-media 2026-12-28 (mergeRecommended: true). T0137: all six mon_* rebuilt on shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris; stretch pair shipped; --check PASS 58 models) - Dev 1 re-enables wayay/revenant mapping + re-pins on merge. T0138: 19 painterly busts (ASSET-NPC-BUSTS-V2, IP-Adapter per job, seeds 5300-5318; hero plates in place, NPC plates new family) - Dev 1 wires portraits.js NPC hook + bust-file asserts. T0142: bridge 240 / ramp 84 tris, arch crown 0.99 u, deck walk +0.70 u (auto-pick: +0.40 deck and >=0.95 clearance were mutually exclusive; T0143 mounts derive from the mesh). Now on T0146 step 2: pick best candidate, IP-Adapter regen landmark_{village,woods,peak}.png 128x128 RGBA + circular mask + embed pack.", "since": "2026-12-28" },
+  "next": ["T0146 step 2: pick best-reading landmark candidate, re-upload as IP-Adapter reference, regenerate landmark_{village,woods,peak}.png 128x128 RGBA + circular mask + embed pack", "Dev 1 merge to-dos: T0137 mon_* v2 (monsterPlaceholders.js mapping + assert re-pins), T0138 busts (portraits.js NPC hook + bust-file asserts), T0142 bridge (T0143 mount math from the mesh, not the old STEP.WATER-0.53 hardcode)"],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "T0142",
+      "title": "High arched bridge meshes - tall span + ramp (two meshes)",
+      "note": "prop_canal_bridge.py rebuilt: bridge 240 tris (raised mid-span) + ramp 84 tris (0 -> +0.70); arch interior crown 0.99 u over the -0.35 water plane; slots stone/stone_dark/wood; logged auto-pick: the ticket's +0.40 deck and >=0.95 clearance were mutually exclusive, so the deck walk is +0.70 u and T0143 must derive mounts from the mesh. convert-3d-model.js --check PASS (58 models); 3D_BIBLE 14.15."
+    },
+    {
+      "ticket": "T0138",
+      "title": "Elcid NPC dialogue busts v2 + hero bust refresh (19 painterly busts)",
+      "note": "ASSET-NPC-BUSTS-V2 via ComfyUI (SDXL + fp16 fix VAE, 1024x1024, 28 steps, CFG 6.5, per-job IP-Adapter), seeds 5300-5318: 13 NPC busts (npc_villager/hooded/selina/innkeeper/smith/paracels + v2 of sera/virgil/cassia/tubal/yael/jonah/lara) + 6 hero busts. Node+ffmpeg raw-RGBA post (edge flood-fill white key + largest-blob + 2x2 downscale); installed assets/sprites/npc/npc_<name>_bust.png 512x512 RGBA plates + keyed .webp masters; hero plates overwritten in place. hero_mirabel_bust + npc_virgil_bust keyed smallest (regen candidates, seeds in ASSET_BIBLE 17)."
+    },
+    {
+      "ticket": "T0137",
+      "title": "Monster mesh v2 look pass (all six mon_* incl. the stretch pair)",
+      "note": "mon_carrion 1576 / mon_wraith 1940 / mon_behemoth 1340 / mon_sovereign 1200 / mon_wayay 492 / mon_revenant 876 tris on the new shared mon_kit.py (char-pair v2 standard: loft silhouettes, 17-bone rig, 12 clips incl. cast/hit, tint slots kept); --check PASS (58 models); 3D_BIBLE 14.12 v2 sheet. Dev 1 re-enables wayay/revenant species mapping + re-pins smoke/validate on merge."
+    },
     {
       "ticket": "T0136",
       "title": "Painted battle backdrop set 2 (3 biome plates: woods clearing, mountain pass, Elcid canal dusk)",
@@ -56,6 +71,6 @@ window.F5_STATUS_DEV2 = {
       "note": "New scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals); tree_oak 236/300, rock_boulder 80/150, hero_rig 1706 tris."
     }
   ],
-  "mergeRecommended": false,
-  "mergeNote": "Consumed in the main merge of 948aa85 (T0135 midground kit + T0136 backdrop set 2) on 2026-12-28: 5 bg_* silhouette meshes + embedded .js + 3D_BIBLE 14.5 sheet merged (Dev 1 mounts them in battle3d.js during 0-W T0084 - mounting note in QUEUE 0-AJ/0-W), 3 painted biome battle backdrops (WebP masters + 576x294 plates, ASSET_BIBLE section 16) merged with the Dev 1 wiring following in the same pass (spriteAssets BACKDROPS + battle theme mapping + embed-textures pack, v0.8.111-alpha.001 'Biome Plates'). No src/ conflicts. Dev 2 continues on T0137."
+  "mergeRecommended": true,
+  "mergeNote": "Consumed in the main merge of 948aa85 (T0135 midground kit + T0136 backdrop set 2) on 2026-12-28: 5 bg_* silhouette meshes + embedded .js + 3D_BIBLE 14.5 sheet merged (Dev 1 mounts them in battle3d.js during 0-W T0084 - mounting note in QUEUE 0-AJ/0-W), 3 painted biome battle backdrops (WebP masters + 576x294 plates, ASSET_BIBLE section 16) merged with the Dev 1 wiring following in the same pass (spriteAssets BACKDROPS + battle theme mapping + embed-textures pack, v0.8.111-alpha.001 'Biome Plates'). No src/ conflicts. Dev 2 continues on T0137. UPDATE (sync #3, 2026-12-28): T0137 (six mon_* v2 incl. stretch pair) + T0138 (19 painterly busts) + T0142 (bridge 240 / ramp 84 tris, deck +0.70 u, arch 0.99 u) SHIPPED on dev2-media commits bae8866 + 939991f — merge into main and wire the Dev 1 merge to-dos (mon_* wayay/revenant mapping re-enable + assert re-pins; portraits.js NPC hook + bust-file asserts; T0143 bridge mounts derived from the mesh). Dev 2 continues on T0146 step 2."
 };

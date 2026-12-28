@@ -1,5 +1,10 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 - Act (PARALLEL, Dev 1 lane): ticket sync #3 — dev2-media merge accepted + F0001/F0002 queued
+- **Sync scan:** top level of `G:\My Drive\Tickets\` — 2 unsynced items: `F0001-elcid-east-road-past-hero.md` + `F0002-carved-gothic-nameplates-instances-and-npcs.md` (both `[code]`, Dev 1) — queued as ready rows **0-BB** + **0-BC** (top of the Dev 1 ready lane).
+- **Dev 2 progress (origin/dev2-media, mergeRecommended true):** T0137 (six mon_* v2 incl. wayay/revenant stretch pair), T0138 (19 painterly busts, scope widened to 'do all'), T0142 (bridge 240 / ramp 84 tris, arch 0.99 u, deck +0.70 u) SHIPPED → QUEUE 0-AL/0-AM/0-AR ✅; 0-AS T0143 re-cut to the mesh-derived +0.70 deck; 0-AT T0144 arch note 0.99 u; Dev 2 now on T0146 step 2; Dev 2 lane drains after it.
+- **Dev 1 merge to-dos (next act):** re-enable `mon_wayay`/`mon_revenant` species mapping + assert re-pins (T0137), `portraits.js` NPC bust hook + bust-file asserts (T0138), T0143 bridge mount math from the shipped mesh (not the old `STEP.WATER - 0.53` hardcode).
+- **Next ▶ Dev 1:** F0001 → F0002 → T0148 → T0141 → T0143 → T0144 → T0145 → T0084. **Next ▶ Dev 2:** T0146 step 2.
 ## 2026-12-28 - Act (PARALLEL, Dev 1 lane): T0139 Overworld POI integration (v0.8.114-alpha.001 "Rooted Gates")
 - **T0139** ✅ - the three overworld POI gates stop reading pasted-on:
   - **world3d.js:** `POLISH.noFogGates: false` + new `gateFog: 0.50` (the soften user pick) - gate meshes carry `userData.fogScale` and `materials.applyFog` injects `mix(rgb, applyFog(...), 0.500)`, so the gates take HALF the haze (same atmospheric depth as the terrain, a little presence kept). `PROP_TINT_VARIANTS` gains `poiWeathered` (stone/plaster -> highland) + `grovePoi` (bark -> mossDark - the grove root mound loses its tan read). Multi-tile gate props (`foot`) mount a FOOTPRINT AO grid (soft discs r 0.58 per tile, squash 1) instead of the single circular `PROP_BLOB.gate` blob.
