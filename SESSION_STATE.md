@@ -1,5 +1,14 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): "continue dev 2" — lane drained, no ready work
+
+- **Dev 2 ready lane is EMPTY** (hard stop per 03-afk-release). Verified top-down:
+  - `docs/QUEUE.md` `[3d-blender]` rows: all shipped (T0115 char pair, T0090 props, T0092 banner/signs, T0101 bevel, T0085 battle_idle, T0108 town_elcid, T0055-C massing, T032 props, T031b buildings, T025 cat). Only **T0082** (3D armor tiers) remains — explicitly parked `⏸` until the char_male/char_female player model is merged into `main` and wired by Dev 1 (T0077/T0083 chain); not unparked here.
+  - `media-autopilot/queue.json`: every entry is `completed` or `cancelled` — 0 runnable jobs (music lane cancelled in Plan mode; SOUND-01/SOUND-ELCID-CAT delivered; overworld+battle BGM candidates delivered 2026-12-27).
+  - Unsynced tickets T0119–T0132 checked: all `[code]` Dev 1-lane except `T0126-five-overworld-pieces` `[sound-creation]` — already delivered as `ow_overworld_c1..c5` (SOUND-BGM-OVERWORLD-5, 2026-12-27) and covered by the music cancellation. **Dev 1 needs a `sync all tickets` Plan pass for T0119–T0125, T0128–T0132.**
+- No files changed this session (temp helper `_tmp-queue-dump.js` created + deleted; untracked `palette.png` / `sera_compressed.webp` scratch from a prior session left in place — Dev 1 may want to delete or commit them).
+- `mergeRecommended` stays **true**: `dev2-media` holds finished, `--check`-passing work Dev 1 should merge (T0115 char pair + T0090 props + T0092 signs + T0101 bevel + T0127 WebP compression). Merging unblocks T0082 (armor meshes) as the next Dev 2 ticket.
+
 ## 2026-12-27 — Act (Dev 2, `dev2-media`, Parallel): Soundbox overworld BGM batch wrap-up
 
 - **SOUND-BGM-OVERWORLD-5** ✅ — 5 overworld march candidates (ow_overworld_c1..c5, seeds 4501-4505, out/bgm_variants/overworld/): first attempt on `audiocpp-ace-step` failed (Soundbox job error "fetch failed" at ~33 % progress, ~5 min) ; after the user updated `sound-worker.js` (BGM/BGM_intro now default to `audiocpp-stable-audio-3-small-music`, overriding `audiocpp-ace-step`; 1× auto-retry on transient fetch-failed/timeout), ticket re-upserted via `_add-bgm-overworld-5.js` (model switched) and re-run — all 5 completed in ~60 s each (c1 61 s · c2 58 s · c3 57 s · c4 59 s · c5 ~60 s). Files: c1 630 KB/40.9 s, c2 598 KB/40.0 s, c3 613 KB/40.0 s, c4 606 KB/39.2 s, c5 613 KB/40.2 s (stereo 44.1 kHz Vorbis, seamless ~40 s loops, −16 LUFS master). The pending 26-job `SOUND-BGM-CLEAR-MELODY-1X` ticket untouched (queued/eligible; targeted runs used `--ticket`).
