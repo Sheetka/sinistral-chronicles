@@ -677,6 +677,7 @@
     var LONG_PRESS_MS = 550;   // touch long-press on a battle unit -> monster info window
     var pendingTap = null;
     var longPressTimer = null;
+    var middleDrag = null; // middle-button drag / click state for camera pan
     function cancelLongPress() {
       if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
     }
@@ -766,6 +767,24 @@
       }
     });
 
+    // middle-button: click toggles edge-peek, drag pans the camera target
+    canvas.addEventListener("mousedown", function (e) {
+      if (e.button !== 1) return;
+      if (self.ui.isAnyModalOpen()) return;
+      e.preventDefault();
+      middleDrag = { x: e.clientX, y: e.clientY };
+    });
+    canvas.addEventListener("mouseup", function (e) {
+      if (e.button !== 1) return;
+      if (middleDrag && Math.abs(e.clientX - middleDrag.x) < 4 && Math.abs(e.clientY - middleDrag.y) < 4) {
+        if (self.worldRenderer && typeof self.worldRenderer.toggleEdgePan === "function") {
+          self.worldRenderer.toggleEdgePan();
+        }
+      }
+      middleDrag = null;
+      e.preventDefault();
+    });
+
     canvas.addEventListener("mousemove", function (e) {
       var rect = canvas.getBoundingClientRect();
       var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -782,6 +801,18 @@
         if (self.worldRenderer && typeof self.worldRenderer.setHoverPoint === "function") {
           self.worldRenderer.setHoverPoint(cx, cy);
         }
+        // feed the normalized pointer so the edge-peek pan can read it
+        if (self.worldRenderer && typeof self.worldRenderer.setPointerNormalized === "function") {
+          self.worldRenderer.setPointerNormalized(nx, ny);
+        }
+        // middle-button drag pans the camera target
+        if (middleDrag && self.worldRenderer && typeof self.worldRenderer.panByScreen === "function") {
+          var pdx = e.clientX - middleDrag.x;
+          var pdy = e.clientY - middleDrag.y;
+          self.worldRenderer.panByScreen(pdx, pdy);
+          middleDrag.x = e.clientX;
+          middleDrag.y = e.clientY;
+        }
       } else {
         var unitId = self.battleRenderer.getUnitAtPoint(cx, cy);
         canvas.style.cursor = unitId ? "pointer" : "default";
@@ -794,7 +825,19 @@
       if (self.worldRenderer && typeof self.worldRenderer.clearHoverPoint === "function") {
         self.worldRenderer.clearHoverPoint();
       }
+      if (self.worldRenderer && typeof self.worldRenderer.setPointerNormalized === "function") {
+        self.worldRenderer.setPointerNormalized(0, 0);
+      }
     });
+
+    // wheel zoom on the world canvas: scroll up zooms in, scroll down zooms out
+    canvas.addEventListener("wheel", function (e) {
+      if (self.mode !== "world" || !self.worldRenderer) return;
+      e.preventDefault();
+      if (typeof self.worldRenderer.zoomBy === "function") {
+        self.worldRenderer.zoomBy(-e.deltaY * 0.001);
+      }
+    }, { passive: false });
   };
 
   // Nearest battle unit within a forgiving radius (canvas pixels) around a touch point.

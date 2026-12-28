@@ -462,15 +462,16 @@ if (RDProj) {
   ok(!!cb && !!cw && cb.yawDeg === 0 && cw.yawDeg === 0, "projection: both locked cameras must have yaw 0 (D121)");
   ok(cw.pitchDeg === 55, "projection: the world camera must sit at the 55 deg down-tilt (D136), got " + (cw && cw.pitchDeg));
   ok(Math.abs(cw.viewHeight - 10.65) < 1e-9, "projection: the world viewHeight must be 10.65 u (the real game zoom, D136), got " + (cw && cw.viewHeight));
-  ok(RDProj.WORLD_HERO_SCALE === 1.7, "projection: WORLD_HERO_SCALE must be 1.7 (D136), got " + RDProj.WORLD_HERO_SCALE);
+  ok(RDProj.WORLD_HERO_SCALE === 1.15, "projection: WORLD_HERO_SCALE must be 1.15 (overworld scale D136), got " + RDProj.WORLD_HERO_SCALE);
   // D136: the numbers the style-sheet band prints — 1 tile ~21.6 buffer px wide,
-  // the world hero (1.55 u x 1.3) ~32 buffer px tall, ~13 tile rows in view
+  // the world hero (1.55 u x 1.15) ~27 buffer px tall, ~13 tile rows in view
   var wTile = Math.abs(RDProj.project([0.5, 0, 0], cw).x - RDProj.project([0, 0, 0], cw).x) * 2;
   ok(Math.abs(wTile - 21.6) < 0.1, "projection: a 1-unit world tile must be ~21.6 buffer px wide, got " + wTile.toFixed(2));
   var wHero = RDProj.project([0, 0, 0], cw).y - RDProj.project([0, 1.55 * RDProj.WORLD_HERO_SCALE, 0], cw).y;
-  ok(wHero > 30 && wHero < 35, "projection: the world hero must read ~32 buffer px tall (D136), got " + wHero.toFixed(2));
+  ok(wHero > 20 && wHero < 30, "projection: the world hero must read ~25 buffer px tall (D136 with scale 1.15), got " + wHero.toFixed(2));
   var wVisRows = cw.viewHeight / Math.sin(cw.pitchDeg * Math.PI / 180);
   ok(wVisRows > 12 && wVisRows < 14, "projection: the world view must show ~13 tile rows, got " + wVisRows.toFixed(1));
+  ok(RDProj.TOWN_HERO_SCALE === 1.7, "projection: TOWN_HERO_SCALE must be 1.7 (instance scale), got " + RDProj.TOWN_HERO_SCALE);
   ["battle", "world"].forEach(function (name) {
     var cam = RDProj.CAMERAS[name], b = RDProj.orthoBounds(cam, RDProj.BUFFER);
     ok(Math.abs((b.right - b.left) / (b.top - b.bottom) - 480 / 230) < 1e-9, "projection: " + name + " ortho aspect must match the buffer");
@@ -1211,7 +1212,8 @@ if (RDProj) {
     "e79 page: the sheet's TODAY column stays the old lens (45 / 26 / 30) as the record");
   ok(wd79.pitchDeg === 40 && wd79.distance === 42 && wd79.fovDeg === 30 && wd79.yawDeg === 0,
     "e79 page: the shipped worldDiorama is the D253 pick (40 / 42 / 30 / yaw 0) — the E79 lens wiring");
-  ok(RDProj.WORLD_HERO_SCALE === 1.7, "e79 page: the world hero scale is still 1.7 (D136)");
+  ok(RDProj.WORLD_HERO_SCALE === 1.15, "e79 page: the world hero scale is now 1.15 (overworld scale)");
+  ok(RDProj.TOWN_HERO_SCALE === 1.7, "e79 page: the town/instance hero scale is 1.7");
 }
 var e79Inline = e79pg.match(/<script>([\s\S]*?)<\/script>/);
 ok(!!e79Inline, "e79 page: inline script not found");
