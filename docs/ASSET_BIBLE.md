@@ -2813,3 +2813,24 @@ All nineteen dialogue busts repainted in the locked dialogue-bust class (bold he
 - **Dev 1 wiring (src/ lane, pending on merge):** `portraits.js` only reads hero busts today - an `npcBustUrl()`/dialogue-bust hook for the new `assets/sprites/npc/npc_*_bust.png` plates (party/journal/dialogue UI) is Dev 1 work; no `src/` edits from this lane. Re-pin any smoke/validate-art asserts naming the bust files on merge.
 - **In-game F5:** talk to each Elcid NPC (Selina, Innkeeper, Sera, Scout, Tubal, Virgil, Cassia, Paracels, Jonah, Lara) + open the party sheet for the six hero busts; seeds recorded above for cheap regeneration if a bust misses the character.
 
+
+
+## 18. ROUND POI LANDMARK ICONS (T0146, 2026-12-28)
+
+- **Ticket:** `ASSET-LANDMARK-ICONS` step 1 (3 round-medallion candidates, seeds 5210-5212) + `ASSET-LANDMARK-ICONS-FINAL-R2` step 2 (final set, seeds 5230-5232) - ComfyUI, SDXL 512x512, 28 steps, CFG 6.5, euler/normal; **IP-Adapter on the village candidate** (`landmark_icon_village.png`, uploaded via `POST /upload/image`), preset PLUS, **weight 0.55**, `weight_type "style transfer"`. Same dark-gothic medallion treatment as the shipped `gate_icon_*` family; pixel art locked out.
+- **Post (`_landmark-final-frame.js`, deterministic):** fixed **7 px ring** (light 54.5-56 px, dark 56-60 px, outer 60-61.5 px) + **circular alpha cut-out** (corners transparent, cut-out radius 61.5 px, 1 px feather) - identical border construction on every icon.
+- **Verified (all three icons):** corner alpha `0/0/0/0` - outer radius `61/62/61/62` identical on the 4 cardinals - ring band **7 px** - opaque coverage **72.29 %** - preview strip (64 px + 28 px rows) generated and checked; raw 128 finals staged in `media-autopilot/out/`.
+- **Installed:** `assets/sprites/icons/landmark_village.png`, `landmark_woods.png`, `landmark_peak.png` (512 → 128 RGBA, round cut-out). Old `gate_icon_*.png` untouched until Dev 1 swaps wiring.
+- **Dev 1 wiring (src/ lane, pending):** add PNGs to `spriteAssets.js` world manifest → `node scripts/embed-textures.js` packs `landmark_*.js`; `_drawGateIcons` draws them in D218 slot (width 36 → 28 px); smoke pins; version bump + F5.
+- **In-game F5 (overworld):** three POI nameplates (village / woods / peak) should read as round painted medallions with identical borders, corners transparent.
+
+
+## 18. ROUND POI LANDMARK ICONS (T0146, 2026-12-28)
+
+- **Ticket:** `ASSET-LANDMARK-ICONS` step 1 (3 round-medallion candidates, seeds 5210-5212) + `ASSET-LANDMARK-ICONS-FINAL-R2` step 2 (final set, seeds 5230-5232) - ComfyUI, SDXL 512x512, 28 steps, CFG 6.5, euler/normal; **IP-Adapter on the village candidate** (`landmark_icon_village.png`, uploaded via `POST /upload/image`), preset PLUS, **weight 0.55**, `weight_type "style transfer"`. Same dark-gothic medallion treatment as the shipped `gate_icon_*` family; pixel art locked out.
+- **Post (`_landmark-final-frame.js`, deterministic):** fixed **7 px ring** (light 54.5-56 px, dark 56-60 px, outer 60-61.5 px) + **circular alpha cut-out** (corners transparent, cut-out radius 61.5 px, 1 px feather) - the ring is identical by construction on every icon, so the three medallions share one exact border.
+- **Verified (all three icons):** corner alpha `0/0/0/0` - outer radius `61/62/61/62` identical on the 4 cardinals - ring band **7 px** - opaque coverage **72.29 %** - preview strip (64 px + 28 px rows) generated and checked; raw 128 finals + preview staged in `media-autopilot/out/`.
+- **Installed:** `assets/sprites/icons/landmark_village.png`, `landmark_woods.png`, `landmark_peak.png` (512 -> 128 RGBA, round cut-out). Old `gate_icon_*.png` untouched until Dev 1 swaps the wiring.
+- **Dev 1 wiring (src/ lane, pending):** add the three PNGs to the `spriteAssets.js` world manifest -> `node scripts/embed-textures.js` packs `landmark_*.js`; `_drawGateIcons` draws them in the D218 slot (width 36 -> 28 px); smoke pins; version bump + F5.
+- **In-game F5 (overworld):** the three POI nameplates (village / woods / peak) should read as round painted medallions with identical borders, corners transparent.
+
