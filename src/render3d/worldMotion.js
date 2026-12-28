@@ -66,7 +66,7 @@
       Object.freeze({ tx: 27, ty: 30, ox: -0.42 }),   // the market, west corner
       Object.freeze({ tx: 36, ty: 30, ox: 0.42 }),    // the market, east corner
       Object.freeze({ tx: 31, ty: 24, ox: 1.15 }),    // the avenue, by the Scalehouse — east curb
-      Object.freeze({ tx: 31, ty: 44, ox: -1.15 }),   // the avenue, below the canal bridge — west curb
+      Object.freeze({ tx: 31, ty: 46, ox: -1.15 }),   // the avenue, below the outlet — west curb
       Object.freeze({ tx: 31, ty: 49, ox: 1.15 }),    // the avenue, above the South Gate — east curb
       Object.freeze({ tx: 31, ty: 8, ox: 1.15 }),     // the avenue, below the North Gate — east curb
       Object.freeze({ tx: 49, ty: 26, ox: 0.42 }),    // the chapel path — east curb
@@ -125,7 +125,7 @@
     // east-west canal, pi/2 = the north-south river.
     craft: Object.freeze([
       Object.freeze({ mode: "glide", axis: 0,
-        path: Object.freeze([Object.freeze({ tx: 13, ty: 41 }), Object.freeze({ tx: 36, ty: 41 })]) }),
+        path: Object.freeze([Object.freeze({ tx: 15, ty: 41 }), Object.freeze({ tx: 38, ty: 41 })]) }),
       Object.freeze({ mode: "glide", axis: Math.PI / 2,
         path: Object.freeze([Object.freeze({ tx: 18, ty: 20 }), Object.freeze({ tx: 18, ty: 36 })]) }),
       Object.freeze({ mode: "moored", axis: 0, spot: Object.freeze({ tx: 11, ty: 41 }) }),

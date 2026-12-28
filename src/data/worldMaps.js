@@ -354,12 +354,12 @@
     // the south outlet (cols 41-43, rows 43-59) with a true 4-connected seam at
     // (41,42)/(41,43) — before, the canal stopped at col 40 and the outlet only
     // touched it diagonally, so the town read as two separate ponds.
-    fill(17, 0, 4, 42, "~");        // north river: cols 17-20, rows 0-41
-    fill(10, 40, 34, 3, "~");       // canal + west basin: cols 10-43, rows 40-42
-    fill(41, 43, 3, 17, "~");       // outlet: cols 41-43, rows 43-59 (out through the south wall)
+    fill(17, 0, 6, 42, "~");        // north river: cols 17-22, rows 0-41 (widened 4→6 cols)
+    fill(10, 40, 34, 5, "~");       // canal + west basin: cols 10-43, rows 40-44 (widened 3→5 rows)
+    fill(41, 45, 3, 17, "~");       // outlet: cols 41-43, rows 45-59 (out through the south wall)
 
     // --- bridges + dock piers ---
-    fill(17, 29, 4, 3, "=");        // the river bridge on the east-west road
+    fill(17, 29, 6, 3, "=");        // the river bridge on the east-west road (widened 4→6)
     fill(17, 12, 2, 2, "=");        // the Foundry Annex pier
     fill(39, 40, 2, 1, "=");        // the Canal Docks pier — T0089: a 2x1 dock off the north bank (was 2x3, which dammed the canal; rows 41-42 stay open so the boats sail past)
 
@@ -374,7 +374,7 @@
     fill(48, 17, 2, 5, ",");        // Chapel Close inner walk: cols 48-49, rows 17-21
     fill(48, 23, 2, 6, ",");        // chapel gate path: cols 48-49, rows 23-28
     fill(34, 37, 11, 3, ",");       // Canal Docks walk: cols 34-44, rows 37-39
-    fill(30, 40, 3, 3, "=");        // the avenue's bridge over the canal (cols 30-32, rows 40-42)
+    fill(30, 40, 3, 5, "=");        // the avenue's bridge over the canal (cols 30-32, rows 40-44) (widened 3→5 rows)
 
     return finishElcidTown(cells, fill, outline);
   }
@@ -450,8 +450,8 @@
     // two dock piers (Foundry 2x2 + Canal Docks 2x3) are NOT crossings: they keep
     // their solid flush decks.
     var CANAL_BRIDGES = [
-      { tx: 17, ty: 29, w: 4, h: 3, walk: "ew" },
-      { tx: 30, ty: 40, w: 3, h: 3, walk: "ns" }
+      { tx: 17, ty: 29, w: 6, h: 3, walk: "ew" },
+      { tx: 30, ty: 40, w: 3, h: 5, walk: "ns" }
     ];
     // T0089 — the village dressing: the T0090/T0092 Blender props mounted by the
     // sceneWorld instance lane. Every spot is clear of building footprints, door
