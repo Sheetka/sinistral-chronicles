@@ -2,7 +2,7 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
   "working": { "ticket": "T0134", "title": "Elcid Building Set v2 look pass (bld_* to the T0133 citadel grammar)", "note": "Parallel mode resumed 2026-12-28: dev2-media fast-forwarded to main 2ebed18 (char v2 + T0082 merged). Dev 2 ready lane: T0134 -> T0135 -> T0136 -> T0137 -> T0138 (authored in G:\\My Drive\\Tickets\\).", "since": "2026-12-28" },
-  "next": ["T0135 battlefield midground prop kit", "T0136 painted battle backdrops set 2", "T0137 monster mesh v2 look pass", "T0138 Elcid NPC dialogue busts v2"],
+  "next": ["T0136 painted battle backdrops set 2", "T0137 monster mesh v2 look pass", "T0138 Elcid NPC dialogue busts v2", "T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143)"],
   "titles": {},
   "shipped": [
     {
