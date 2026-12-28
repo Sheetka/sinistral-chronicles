@@ -12,6 +12,14 @@ Queue tickets (ready rows top-down, then paused/blocked):
   0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
   0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]; MONSTERS redesigned as 2-column Companion & Stable manager...
   0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ~ 0.22 (Recommended). *(pulled up...
+  0-AF. T0081 [dev1] > - 3-Tier Cloth/Leather/Plate armor sets
+  0-AG. T0082wiring [dev1] > - Wire the T0082 tier meshes:
+  0-AH. T0139 [dev1] > - The standing Gate v2 Dev 1 to-dos
+  0-AI. T0134 [dev2] > - Elcid Building Set v2 look pass
+  0-AJ. T0135 [dev2] > - Battlefield midground prop kit
+  0-AK. T0136 [dev2] > - Painted battle backdrop set 2 (ComfyUI)
+  0-AL. T0137 [dev2] > - Monster mesh v2 look pass
+  0-AM. T0138 [dev2] > - Elcid NPC dialogue busts v2 (ComfyUI)
   14. T0058 [dev1+dev2] > - Dev 2 lane
   30. T0022 [dev1] > - T0130
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...
@@ -25,7 +33,6 @@ Queue tickets (ready rows top-down, then paused/blocked):
   41. T0029 [dev1] > - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
   42. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).
   46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...
-  900. T0081 [dev1] > - Three-tier cloth / leather / plate armor sets (arm_* JSON entries).
   26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore
   48. T0005 [dev1] X - E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.
   49. T0006 [dev1] X - Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath.
@@ -39,12 +46,13 @@ Queue tickets (ready rows top-down, then paused/blocked):
 
 Dev 1 - main (code/UI/lore)
   Now: T0084 - Battlefield cyclorama parallax props + fog
-  Note: Nightrun 2026-12-28 (solo): T0091 Valley Skyline (v0.8.106) shipped; continuing with T0084 -> T0086 -> T0123 -> T0124 -> T0125 -> T0081 -> Gate v2 to-dos.
-  Next up: T0086, T0123
+  Note: Parallel mode resumed 2026-12-28: dev2 merge 2ebed18 landed (char pair v2 + T0082 armor tiers, full smoke + validate-art PASS, both lanes on one commit). Dev 1 ready lane: 0-AF T0081 -> 0-AG T0082 wiring -> 0-AH Gate v2 wiring, then the visual rows 0-R/0-W/0-X/0-Y..0-AB.
+  Next up: T0081, T0082 wiring, Gate v2 wiring
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0001 - Dev 2 mesh half SHIPPED on dev2-media:
-  <-> Merge dev2-media -> main recommended - dev2-media holds T0082 armor tiers (54 eq_<slot>_<class>_t<n> tier nodes on the char pair; char_male/char_female 7,292 tris, 17 joints, 12 clips, 60 eq nodes each; --check PASS; NO src/ edits needed to land) PLUS the char-models-upgrade v2 humanoids and the Gate v2 portal meshes + gate icons. Dev 1 merge to-dos: (1) widen Units.setEquipment to exact eq mesh names - equipment[slot] === true currently shows EVERY node of a slot, so the 9 tier variants of a slot would stack until the T0081 eqModel wiring lands; (2) re-pin the T0077 smoke/validate-art char-pair asserts (<=2400 tris / 6 eq_* meshes -> whole model <=8000 / 60 eq_* nodes with eq_slot extras); (3) QUEUE.md row-id drift - main row 0-AC vs dev2 row 0-N, keep the shipped state; (4) Gate v2 to-dos unchanged: G/D portal mount {u,v} in worldMaps.js + gate icon pack + _drawGateIcons; (5) assets/models/town_elcid.* + scripts/blender/town_elcid.py: keep main's T0133 v2 (1,396 tris), discard dev2's old 544-tri copy.
+  Now: T0134 - Elcid Building Set v2 look pass (bld_* to the T0133 citadel grammar)
+  Note: Parallel mode resumed 2026-12-28: dev2-media fast-forwarded to main 2ebed18 (char v2 + T0082 merged). Dev 2 ready lane: T0134 -> T0135 -> T0136 -> T0137 -> T0138 (authored in G:\My Drive\Tickets\).
+  Next up: T0135 battlefield midground prop kit, T0136 painted battle backdrops set 2, T0137 monster mesh v2 look pass, T0138 Elcid NPC dialogue busts v2
 
 Recently shipped builds (last 10):
   0.8.106-alpha.001 (2026-12-28): T0091 Valley Skyline (v0.8.106-alpha.001): Elcid distant valley skylin
@@ -59,10 +67,10 @@ Recently shipped builds (last 10):
   0.8.95-alpha.001 (2026-12-27): T0131: in-tile 3x3 rounded embankment shoreline + rock material fix (v
 
 Tooling-only shipped:
+  T0082: T0082 armor tiers: 54 eq_<slot>_<class>_t<n> nodes (cloth/leather/plate x t1..t3 x 6 slots) on the v2 char pair - char_kit.py new ARMOR_CLASSES/TIERS/SLOTS + CLASS_MAT tables + 6 tier builders (head bone-parented via identity_matrix; chest mantles/pauldron plates; cloth legs rigid robe-skirt loft on hip; boots sabatons/cuffs; hands wraps/bracers/gauntlets; cloak capes) on the same v1/v2 envelope, each eq_slot extra kept; 24-96 tris per node, 3,166 tier tris (avg 58.6), both models re-exported 7,292 tris / 17 joints / 12 clips / 60 eq nodes; report() asserts 60 eq nodes + tier_tris<=3800; convert-3d-model.js --check PASS (51 models); QUEUE 0-N + 3D_BIBLE 14.2 + dev2-status (mergeRecommended true) + SESSION_STATE updated; unparked for Dev 2 by Patrick this session; no src/ edits, no version bump (2026-12-28)
   T0130: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=<name> prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)
   T0120: T0120 wrap-up: v0.8.97 Tide and Wind - water shader compile fix + waterShaderProblems validator; queue/session/progress sync; scratch files removed (2026-12-27)
   T0127: T0127 NPC bust/backdrop WebP compression; music cancelled; T0082 on hold; queue flags updated (2026-12-27)
   T0120: T0120: fix water shader compile errors (2026-12-27)
-  T0120: T0120: animated water, wind sway, torch flicker & atmospheric fog v0.8.97 (2026-12-27)
 
-Counts: 26 open / 33 total (7 blocked)
+Counts: 33 open / 40 total (7 blocked)

@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": null,
-  "next": [],
+  "working": { "ticket": "T0134", "title": "Elcid Building Set v2 look pass (bld_* to the T0133 citadel grammar)", "note": "Parallel mode resumed 2026-12-28: dev2-media fast-forwarded to main 2ebed18 (char v2 + T0082 merged). Dev 2 ready lane: T0134 -> T0135 -> T0136 -> T0137 -> T0138 (authored in G:\\My Drive\\Tickets\\).", "since": "2026-12-28" },
+  "next": ["T0135 battlefield midground prop kit", "T0136 painted battle backdrops set 2", "T0137 monster mesh v2 look pass", "T0138 Elcid NPC dialogue busts v2"],
   "titles": {},
   "shipped": [
     {
@@ -41,6 +41,6 @@ window.F5_STATUS_DEV2 = {
       "note": "New scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals); tree_oak 236/300, rock_boulder 80/150, hero_rig 1706 tris."
     }
   ],
-  "mergeRecommended": true,
-  "mergeNote": "dev2-media holds T0082 armor tiers (54 eq_<slot>_<class>_t<n> tier nodes on the char pair; char_male/char_female 7,292 tris, 17 joints, 12 clips, 60 eq nodes each; --check PASS; NO src/ edits needed to land) PLUS the char-models-upgrade v2 humanoids and the Gate v2 portal meshes + gate icons. Dev 1 merge to-dos: (1) widen Units.setEquipment to exact eq mesh names - equipment[slot] === true currently shows EVERY node of a slot, so the 9 tier variants of a slot would stack until the T0081 eqModel wiring lands; (2) re-pin the T0077 smoke/validate-art char-pair asserts (<=2400 tris / 6 eq_* meshes -> whole model <=8000 / 60 eq_* nodes with eq_slot extras); (3) QUEUE.md row-id drift - main row 0-AC vs dev2 row 0-N, keep the shipped state; (4) Gate v2 to-dos unchanged: G/D portal mount {u,v} in worldMaps.js + gate icon pack + _drawGateIcons; (5) assets/models/town_elcid.* + scripts/blender/town_elcid.py: keep main's T0133 v2 (1,396 tris), discard dev2's old 544-tri copy."
+  "mergeRecommended": false,
+  "mergeNote": "Consumed in main merge 2ebed18 (2026-12-28): char-models-upgrade v2 humanoids + T0082 armor tiers (54 eq_<slot>_<class>_t<n> nodes, 60 eq nodes / 7,292 tris per model) + the gate icon touch-ups incl. the new gate_icon_village.png all shipped and verified (full smoke + validate-art PASS; Dev 1 landed the merge fallout in the same commit: Units.armorEquipment resolves exact base mesh names so tier variants never stack, smoke 05 char-pair asserts re-pinned 2400/6 -> 8000/60 + 54 tier-name coverage, validate-art tier check). Remaining Dev 1 wiring rows: T0081 armor sets + T0082 armorClass/tier map + Gate v2 mount {u,v}/icon pack/_drawGateIcons. Clean slate: both worktrees sit on 2ebed18; dev2-f5/dev2-code stale refs deleted; media queue ALICE-5 job cancelled. New Dev 2 tickets T0134-T0138 authored 2026-12-28."
 };
