@@ -139,7 +139,9 @@
   failed mesh load draws the PNG). **D218:** the PNG also floats as a small always-visible icon
   (28 logical px, 4 px above the plate, bob 3 px / 2.4 s — `world3dRenderer.js` `GATE_ICON` ·
   `_drawGateIcons`, drawn on the 2D overlay pass right after `_drawNamePlate` so the plate stays
-  underneath) — crisp pixel art, not palette-quantised, never tilt-shifted.
+  underneath) — crisp pixel art, not palette-quantised, never tilt-shifted. **F0002 (v0.8.118-alpha.002):**
+  a revealed (near/hovered) instance plaque lets the medallion dip ~6 px onto its top edge as a crest;
+  far icons keep the full D218 gap.
 
 - **Elcid building set v2 (T0134 look pass, 2026-12-28 — the 10 `bld_*` village models rebuilt to
   the T0133 citadel grammar; Ticket 31b's first sheet):** battered plinths, proud string courses +

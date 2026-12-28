@@ -7,7 +7,7 @@
     patch: 118,
     stage: "alpha",
     build: "002",
-    codename: "Landmark Medallions",
+    codename: "Carved Nameplates",
     tag: "v0.8.118-alpha.002",
     label: "v0.8.118-alpha.002 (Alpha)"
   };

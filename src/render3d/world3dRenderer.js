@@ -896,6 +896,23 @@
     return dx * dx + dy * dy <= 24 * 24;    // HOVER_RADIUS: ~24 px around head/badge
   };
 
+  // F0002: is the hover pointer resting on this instance label? Two tests:
+  //   1) the pointer's ground tile falls inside the label's portal rect, or
+  //   2) the pointer is within HOVER_RADIUS (~24 px) of the projected
+  //      medallion / plate centre.
+  World3DRenderer.prototype._hoverGateHit = function (label, ts) {
+    var h = this._hoverPoint;
+    if (!h || !label) return false;
+    // 1) pointer ground tile inside the portal block rect
+    var hit = this._groundHit3D(h.x, h.y);
+    if (hit && hit.tx >= (label.tx || 0) && hit.tx < (label.tx || 0) + (label.w || 1) &&
+      hit.ty >= (label.ty || 0) && hit.ty < (label.ty || 0) + (label.h || 1)) return true;
+    // 2) pointer within 24 px of the projected medallion/plate centre
+    var base = this.camera.project(label.wx, label.wy, 0);
+    var sc = base.scale || 1;
+    var dx = h.x - base.x, dy = h.y - base.y;
+    return dx * dx + dy * dy <= 24 * 24;    // HOVER_RADIUS
+  };
 
 
 
@@ -1385,7 +1402,7 @@
   // (the 2D overlay pass beside _drawNamePlate: the plate is UNDER, the icon
   //  floats above it with a gentle bob. LandmarkSprites.gate returns the shipped
   //  PNG once it is loaded — its own procedural sprite stands in until then.)
-  World3DRenderer.prototype._drawGateIcons = function (ctx, labels, time) {
+  World3DRenderer.prototype._drawGateIcons = function (ctx, labels, time, revealedLabels) {
     if (!labels || !labels.length) return;
     var LS = RPG.Render && RPG.Render.LandmarkSprites;
     if (!LS || typeof LS.gate !== "function") return;
@@ -1410,10 +1427,15 @@
       var base = this.camera.project(l.wx, l.wy, 0);
       var sc = base.scale;
       var plateTop = base.y - (l.topSc + gap) * sc - bh;   // where _drawNamePlate put the plate
+      // F0002: crest overlap — a revealed (near/hovered) instance plate lets
+      // the medallion dip ~6 px onto the plaque's top edge as its crest; the
+      // far always-visible icon keeps the full D218 gap.
+      var revealed = !!(revealedLabels && revealedLabels.indexOf(l) !== -1);
+      var crestOverlap = revealed ? 6 : 0;
       var w = GATE_ICON.width;
       var h = Math.round(w * art.height / art.width);
       ctx.drawImage(art, Math.round(base.x - w * 0.5),
-        Math.round(plateTop - GATE_ICON.gap - h + bob), w, h);
+        Math.round(plateTop - GATE_ICON.gap - h + bob + crestOverlap), w, h);
       drew = true;
     }
     ctx.restore();
@@ -1459,21 +1481,28 @@
     var base = this.camera.project(wx, wy, 0);
     var sc = base.scale, ts = this._map.tileSize;
     var drawH = height * ts * sc;
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.font = boss ? "700 10px Georgia, serif"
-      : "600 " + Math.max(9, Math.round(10 * sc)) + "px Georgia, serif";
-    var pad = boss ? 12 : 10, bh = boss ? 15 : 14;
-    var tw = Math.ceil(ctx.measureText(text).width) + pad;
-    var bx = base.x - tw * 0.5, by = base.y - drawH - 13 * sc;
-    ctx.fillStyle = boss ? "rgba(42, 10, 16, 0.9)" : "rgba(14, 17, 24, 0.84)";
-    ctx.fillRect(bx, by, tw, bh);
-    ctx.strokeStyle = boss ? "#b91c1c" : "rgba(163, 131, 74, 0.6)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(bx, by, tw, bh);
-    ctx.fillStyle = boss ? "#fecaca" : "#e8dcc4";
-    ctx.fillText(text, base.x, by + 11);
-    ctx.restore();
+    if (boss) {
+      // BOSS BANNER: current look and colours untouched (crimson).
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.font = "700 10px Georgia, serif";
+      var pad = 12, bh = 15;
+      var tw = Math.ceil(ctx.measureText(text).width) + pad;
+      var bx = base.x - tw * 0.5, by = base.y - drawH - 13 * sc;
+      ctx.fillStyle = "rgba(42, 10, 16, 0.9)";
+      ctx.fillRect(bx, by, tw, bh);
+      ctx.strokeStyle = "#b91c1c";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx, by, tw, bh);
+      ctx.fillStyle = "#fecaca";
+      ctx.fillText(text, base.x, by + 11);
+      ctx.restore();
+      return;
+    }
+    // F0002: the NPC full plate uses the shared carved plaque (compact tier).
+    // by (plate top) matches the old banner placement.
+    var topSc = base.y - drawH - 13 * sc;
+    this._drawPlaque(ctx, base.x, topSc, text, { scale: sc, tier: 'npc' });
   };
 
   // T55-B: nameplate declutter — every NPC keeps an always-on badge; the full
@@ -1579,9 +1608,22 @@
     if (this.renderMode === "debug") this._drawDebugTileOverlay(ctx, world, m, ts);
     if (world.areaType === "overworld") {
       var wlabels = this._collectWorldLabels(m, ts);
-      this._drawNamePlate(ctx, wlabels);
+      // F0002: instance plates reveal only near/hovered (T55-B/T095 mirror);
+      // the D218 medallion icon stays always-visible via _drawGateIcons below.
+      var leaderG = (typeof world.getLeader === "function") ? world.getLeader() : null;
+      var gl = this;
+      var visLabels = wlabels.filter(function (l) {
+        if (!leaderG) return false;
+        var ltx = leaderG.tx, lty = leaderG.ty;
+        var dxr = Math.max(0, (l.tx || 0) - ltx) + Math.max(0, ltx - ((l.tx || 0) + (l.w || 1) - 1));
+        var dyr = Math.max(0, (l.ty || 0) - lty) + Math.max(0, lty - ((l.ty || 0) + (l.h || 1) - 1));
+        var near = (dxr + dyr) <= 2;
+        var hovered = gl._hoverGateHit(l, ts);
+        return near || hovered;
+      });
+      this._drawNamePlate(ctx, visLabels);
       // D218: the landmark PNG floats as a small icon ABOVE the plate
-      this._drawGateIcons(ctx, wlabels, this.time);
+      this._drawGateIcons(ctx, wlabels, this.time, visLabels);
     }
     this._drawActorTags(ctx, world, ts);
     this._drawToasts(ctx, world, ts);
