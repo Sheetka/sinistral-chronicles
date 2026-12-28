@@ -8,8 +8,9 @@ window.F5_STATUS_DEV2 = {
     {
       "ticket": "F0016",
       "title": "Biome Trees & Plants Pack",
-      "note": "9 new blender scripts authored under scripts/blender/: trees tree_pine_tall / tree_willow / tree_dead_twisted / tree_birch (<=300 tris each); plants plant_fern_cluster / plant_reeds / plant_bramble / plant_wildflowers / plant_tall_grass (<=200 tris each, all PROP_TINT_KEYS slots, origin at ground contact, +Z up). Headless Blender exports and convert-3d-model.js embeds pending (Blender output capture failed mid-session); then docs/3D_BIBLE.md 14.5 gets the 9 new rows. Following the pattern of shipped tree_oak/rock_boulder rows with size/tint-slot/where-it-spawns columns."
+      "note": "9 new blender scripts authored under scripts/blender/: trees tree_pine_tall / tree_willow / tree_dead_twisted / tree_birch (<=300 tris each); plants plant_fern_cluster / plant_reeds / plant_bramble / plant_wildflowers / plant_tall_grass (<=200 tris each, all PROP_TINT_KEYS slots, origin at ground contact, +Z up). Headless Blender exports and convert-3d-model.js embeds complete (all GLB + embedded .js present; convert-3d-model.js --check PASS, all tris within budget). docs/3D_BIBLE.md 14.5 gains the 9 new rows."
     },
+    {
       "ticket": "F0004",
       "title": "Equipment v2 look pass: rebuilt 7 weapon/shield meshes + enriched 54 tier shells",
       "note": "hero_rig.glb re-exported 2222 tris (17 joints, 12 clips); char_male/char_female re-exported with 54 enriched eq_<slot>_<class>_t<n> tier shells; report() budgets raised (body <=5000, tier <=6200, whole <=12000); convert-3d-model.js --check PASS; docs/3D_BIBLE.md 14.2-14.3 budgets sheet updated. Dev 1 merge to-dos: re-pin char-pair tri smoke asserts (8000 -> 12000) + validate-art asserts; Dev 2 cannot touch src/. No src/ edits, no version bump."
@@ -88,11 +89,6 @@ window.F5_STATUS_DEV2 = {
       "ticket": "T0101",
       "title": "Bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder)",
       "note": "New scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals); tree_oak 236/300, rock_boulder 80/150, hero_rig 1706 tris."
-    },
-    {
-      "ticket": "F0016",
-      "title": "Biome Trees & Plants Pack",
-      "note": "9 new blender scripts authored under scripts/blender/: trees tree_pine_tall / tree_willow / tree_dead_twisted / tree_birch (<=300 tris each); plants plant_fern_cluster / plant_reeds / plant_bramble / plant_wildflowers / plant_tall_grass (<=200 tris each, all PROP_TINT_KEYS slots, origin at ground contact, +Z up). Headless Blender exports and convert-3d-model.js embeds pending (Blender output capture failed mid-session); then docs/3D_BIBLE.md 14.5 gets the 9 new rows. Following the pattern of shipped tree_oak/rock_boulder rows with size/tint-slot/where-it-spawns columns."
     }
   ],
   "mergeRecommended": true,

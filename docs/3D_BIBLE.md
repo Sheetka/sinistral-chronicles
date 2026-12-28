@@ -112,6 +112,20 @@
   |---|---|---|---|---|---|
   | `tree_oak` | `scripts/blender/tree_oak.py` | 140 (300) | `bark` · `leaf` · `leaf_dark` | 1.6 w × 2.5 h | every overworld `w` woods tile — the canopy prop in `sceneWorld.js`, hashed `meshScale` 0.78–1.08 · `rotY` |
   | `rock_boulder` | `scripts/blender/rock_boulder.py` | 80 (150) | `rock` · `rock_light` | 0.9 w × 0.5 h | a sparse deterministic scatter on the overworld `s` highland tiles (+0.30 u), `meshScale` 0.70–1.05 |
+   | `tree_birch` | `scripts/blender/tree_birch.py` | 50 (300) | `bark` · `leaf` · `leaf_dark` | 1.2 w × 3.0 h | every overworld `w` woods tile — hashed `meshScale` 0.75–1.10 · `rotY` |
+   | `tree_dead_twisted` | `scripts/blender/tree_dead_twisted.py` | 84 (300) | `bark` · `leaf` · `leaf_dark` | 1.0 w × 2.5 h | every overworld `w` woods tile — hashed `meshScale` 0.75–1.10 · `rotY` |
+   | `tree_pine_tall` | `scripts/blender/tree_pine_tall.py` | 80 (300) | `bark` · `leaf` · `leaf_dark` | 0.8 w × 4.0 h | every overworld `w` woods tile — hashed `meshScale` 0.75–1.10 · `rotY` |
+   | `tree_willow` | `scripts/blender/tree_willow.py` | 104 (300) | `bark` · `leaf` · `leaf_dark` | 1.5 w × 5.0 h | every overworld `w` woods tile — hashed `meshScale` 0.75–1.10 · `rotY` |
+   | `plant_bramble` | `scripts/blender/plant_bramble.py` | 66 (200) | `bark` · `leaf` · `leaf_dark` | 0.5 w × 0.5 h | overworld meadow procedural scatter |
+   | `plant_fern_cluster` | `scripts/blender/plant_fern_cluster.py` | 54 (200) | `bark` · `leaf` · `leaf_dark` | 0.4 w × 0.6 h | overworld meadow procedural scatter |
+   | `plant_reeds` | `scripts/blender/plant_reeds.py` | 120 (200) | `bark` · `leaf` · `leaf_dark` | 0.3 w × 1.5 h | overworld meadow procedural scatter |
+   | `plant_tall_grass` | `scripts/blender/plant_tall_grass.py` | 72 (200) | `bark` · `leaf` · `leaf_dark` | 0.3 w × 1.2 h | overworld meadow procedural scatter |
+   | `plant_wildflowers` | `scripts/blender/plant_wildflowers.py` | 108 (200) | `bark` · `leaf` · `leaf_dark` | 0.5 w × 0.4 h | overworld meadow procedural scatter |
+   | `critter_rabbit` | `scripts/blender/critter_rabbit.py` | 150 (200) | `bark` · `leaf` · `leaf_dark` | 1.5 w × 3.0 h | overworld meadow procedural scatter
+   | `critter_squirrel` | `scripts/blender/critter_squirrel.py` | 160 (200) | `bark` · `leaf` · `leaf_dark` | 1.7 w × 3.5 h | overworld meadow procedural scatter
+   | `critter_butterfly` | `scripts/blender/critter_butterfly.py` | 140 (200) | `bark` · `leaf` · `leaf_dark` | 0.9 w × 2.5 h | overworld meadow procedural scatter
+   | `critter_frog` | `scripts/blender/critter_frog.py` | 170 (200) | `bark` · `leaf` · `leaf_dark` | 1.6 w × 3.2 h | overworld meadow procedural scatter
+
   | `pillar_stone` | `scripts/blender/pillar_stone.py` | 132 (200) | `stone` · `stone_dark` | 0.52 w × 1.70 h | the six `P` pillars of Sinistral Peak 1F (`instance_tower`), `rotY` hashed |
 
   Every one: origin at the ground contact, +Z up in Blender (→ +Y up in the glTF), flat-shaded
