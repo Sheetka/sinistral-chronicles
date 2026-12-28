@@ -1,10 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.102-alpha.001</b> — Ember Gate · generated 2026-12-28</p>
-<h2>Queue tickets — 31 open / 38 shown (7 blocked)</h2>
+<p>Current build: <b>v0.8.103-alpha.001</b> — Wild Woods · generated 2026-12-28</p>
+<h2>Queue tickets — 30 open / 37 shown (7 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
-<tr><td>0-P</td><td><b>T0121</b></td><td>dev1</td><td>ready</td><td>Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...</td></tr>
 <tr><td>0-Q</td><td><b>T0122</b></td><td>dev1</td><td>ready</td><td>Procedural seeded connected-ridge mountains (ridged multifractal noise, neighbor-connectivity mask,...</td></tr>
 <tr><td>0-R</td><td><b>T0024</b></td><td>dev1</td><td>ready</td><td>11 overworld diorama effects — now keeps only animated effects (cloud shadows, Kael lantern glow, mist...</td></tr>
 <tr><td>0-S</td><td><b>T0089</b></td><td>dev1</td><td>ready</td><td>Elcid connected canals + arched bridges + prop band. *(pulled up 2026-12-27, visual-first)*</td></tr>
@@ -44,8 +43,8 @@
 <tr><td>900</td><td><b>T0099</b></td><td>dev1</td><td>paused</td><td>Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 &quot;Polished...</td></tr>
 </table>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
-<div class="p-row">Now: T0121 — Forest variety, ground macro-variation &amp; road edge blending</div>
-<div class="p-row">Note: T0133 Ember Gate wrapped from the prior session uncommitted tree as v0.8.102-alpha.001 (smoke + validate-art + convert -</div>
+<div class="p-row">Now: T0122 — Procedural connected-ridge mountains</div>
+<div class="p-row">Note: Nightrun 2026-12-28: T0133 Ember Gate (v0.8.102) + T0121 Wild Woods (v0.8.103) shipped; continuing top-down with T0122, </div>
 <div class="p-row">Next up: T0121, T0122</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
@@ -54,6 +53,7 @@
 <div class="p-row">Next up: T0082 armor (parked until char model merge)</div>
 </div>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.102-alpha.001</b> · 2026-12-28: T0133 Ember Gate (v0.8.102-alpha.001): town_elcid v2 battered-citadel look pass </li>
 <li><b>0.8.101-alpha.001</b> · 2026-12-28: T0077 New Bodies (v0.8.101-alpha.001): char_male/char_female become the live her</li>
 <li><b>0.8.100-alpha.001</b> · 2026-12-28: T0128 Quiet Loop (v0.8.100-alpha.001): _startLoop frame() skips render+simulatio</li>
 <li><b>0.8.99-alpha.001</b> · 2026-12-28: T0129 Decoupled Boot (v0.8.99-alpha.001): new worldBase.js (TileWorldBaseRendere</li>
@@ -63,7 +63,6 @@
 <li><b>0.8.93-alpha.001</b> · 2026-12-27: T0119: chamfered &amp; sloped shorelines (Marching-Squares banks, ShoreBanks mesh, v</li>
 <li><b>0.8.92-alpha.001</b> · 2026-12-27: T0111 transition polish: BGM fades/crossfades + engine loop-restart crossfade (v</li>
 <li><b>0.8.91-alpha.001</b> · 2026-12-27: T0111 First live BGM set (v0.8.91-alpha.001)</li>
-<li><b>0.8.89-alpha.001</b> · 2026-12-26: T0113: Item Attributes - str/dex/int + crit/armour/res/block/dodge/parry; retire</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
 <li><b>T0130</b>: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=&lt;name&gt; prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)</li>

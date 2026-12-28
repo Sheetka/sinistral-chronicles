@@ -70,11 +70,27 @@ __smokeSteps.push(function () {
     var R7w = sb7w.RPG.Render3D, SW7 = R7w.SceneWorld, W7 = R7w.World3D, Pal7 = R7w.Palette;
     var d7 = SW7.build(sb7w.RPG.Data.OVERWORLD_MAP);
     var canopy7 = d7.props.filter(function (p) { return p.kind === "canopy"; });
+    var woodsTiles7 = d7.tiles.filter(function (t) { return t.kind === "woods"; });
     assert.ok(canopy7.length > 0 && canopy7.every(function (p) { return p.model === "tree_oak"; }),
-      "sceneWorld: every overworld woods tile becomes a canopy prop with model tree_oak (D140)");
+      "sceneWorld: every surviving overworld canopy prop keeps model tree_oak (D140)");
+    assert.strictEqual(canopy7.length, 275,
+      "T0121: the 328 overworld woods tiles thin to 275 canopy props (77 edge tiles kept of ~128, 198 interior)");
+    assert.ok(canopy7.length <= woodsTiles7.length,
+      "T0121: edge thinning never ADDS canopy props (275 of 328 woods tiles)");
     assert.ok(canopy7.every(function (p) { return typeof p.size === "number" && typeof p.height === "number" &&
       p.color === "mossDark" && typeof p.meshScale === "number" && typeof p.rotY === "number" && p.rotY >= 0 && p.rotY < Math.PI * 2; }),
       "sceneWorld: a canopy keeps its D129 placeholder size / height / color plus a deterministic meshScale + rotY");
+    var inner7 = canopy7.filter(function (p) { return !p.forestEdge; });
+    var edge7 = canopy7.filter(function (p) { return p.forestEdge === 1; });
+    assert.ok(inner7.every(function (p) { return p.meshScale >= 0.75 && p.meshScale <= 1.30; }),
+      "T0121: interior trees use the full 0.75-1.30 scale band");
+    assert.ok(edge7.every(function (p) { return p.meshScale >= 0.62 && p.meshScale <= 0.95; }),
+      "T0121: edge-of-woods survivors stay small (0.62-0.95) so the forest tapers");
+    var variants7 = { none: 0, treeGrove: 0, treeDark: 0 };
+    canopy7.forEach(function (p) { variants7[p.tintVariant || "none"]++; });
+    assert.strictEqual(variants7.none, 97, "T0121: 97 canopies keep the default moss shade");
+    assert.strictEqual(variants7.treeGrove, 104, "T0121: 104 canopies carry the treeGrove (grove greens) shade");
+    assert.strictEqual(variants7.treeDark, 74, "T0121: 74 canopies carry the treeDark (darker pine) shade");
     var hl7 = d7.tiles.filter(function (t) { return t.kind === "highland"; }).length;
     var boulder7 = d7.props.filter(function (p) { return p.kind === "boulder"; });
     assert.ok(boulder7.length > 0 && boulder7.length <= Math.max(1, Math.floor(hl7 * 0.61)),

@@ -486,14 +486,28 @@
       var peakEmitted = {};
       tiles.forEach(function (t) {
         if (t.kind === "woods") {
+          // T0121 — seeded per-tree variety + thinned outer forest edges:
+          // edge tiles (any 4-neighbour not woods) drop ~40 % of their trees
+          // and shrink the survivors so the woods taper into the meadow
+          // instead of ending in a hard wall; interior trees get the full
+          // 0.75-1.30 scale band + one of 3 deterministic shades (the default
+          // moss tone, the grove greens, a darker pine read).
+          var gAtw = gridAt(map, areaType);
+          var edgeW = gAtw(t.tx - 1, t.ty) !== "w" || gAtw(t.tx + 1, t.ty) !== "w" ||
+                      gAtw(t.tx, t.ty - 1) !== "w" || gAtw(t.tx, t.ty + 1) !== "w";
+          if (edgeW && hash(t.tx, t.ty, 71) < 0.40) return;   // thinned edge tile
+          var v121 = Math.floor(hash(t.tx, t.ty, 72) * 3) % 3;
           props.push({
             kind: "canopy", tx: t.tx, ty: t.ty,
             x: t.x + (hash(t.tx, t.ty, 5) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 6) - 0.5) * 0.3,
             y: t.height, size: 0.58 + hash(t.tx, t.ty, 7) * 0.24,
             height: 0.55 + hash(t.tx, t.ty, 8) * 0.32, color: "mossDark",
             model: "tree_oak",
-            meshScale: 0.78 + hash(t.tx, t.ty, 7) * 0.30,   // T47: back to the crisp pre-14b diorama scale (~1.0)
-            rotY: hash(t.tx, t.ty, 9) * Math.PI * 2
+            meshScale: edgeW ? 0.62 + hash(t.tx, t.ty, 7) * 0.33
+                             : 0.75 + hash(t.tx, t.ty, 7) * 0.55,
+            rotY: hash(t.tx, t.ty, 9) * Math.PI * 2,
+            tintVariant: v121 === 1 ? "treeGrove" : (v121 === 2 ? "treeDark" : null),
+            forestEdge: edgeW ? 1 : 0
           });
         } else if (t.kind === "highland" && hash(t.tx, t.ty, 41) > 0.84) {
           // a sparse, deterministic scatter of boulders on the first plateau

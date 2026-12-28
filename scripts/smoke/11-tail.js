@@ -18,8 +18,14 @@
   assert.ok(w3Src19.indexOf("shores: true") !== -1, "T0119: POLISH.shores = true");
   assert.ok(!(w3Src19.indexOf("ShoreBanks") !== -1), "T0131: ShoreBanks mesh removed (replaced by groundMesh embankment)");
   assert.ok(w3Src19.indexOf('userData.polish = "shore"') === -1, "T0132: no shore-polish mesh on the shoreline (WaterlineRocks scatter removed)");
-  assert.ok(w3Src19.indexOf("InstancedMesh") === -1, "T0132: world3d.js mounts no InstancedMesh rock scatter");
   assert.ok(w3Src19.indexOf("WaterlineRocks") === -1, "T0132: the T0131 WaterlineRocks mesh is gone");
+  // T0121 re-pin: world3d.js mounts InstancedMeshes again (the GroundTufts /
+  // GroundPebbles ground scatter on wild tiles) — the T0132 invariant is that
+  // the SHORELINE keeps no scatter, so pin the retired shore block + the empty
+  // shoreBank rocks list below instead of a blanket no-InstancedMesh token.
+  assert.ok(w3Src19.indexOf("waterline rock scatter") !== -1, "T0132: the retired waterline scatter block stays documented in world3d.js");
+  assert.ok(w3Src19.indexOf("GroundTufts") !== -1 && w3Src19.indexOf("GroundPebbles") !== -1, "T0121: the instanced ground scatter (GroundTufts / GroundPebbles) is mounted");
+  assert.ok(w3Src19.indexOf("keeps ZERO scatter") !== -1, "T0132/T0121: the ground scatter explicitly excludes the shoreline");
   assert.ok(w3Src19.indexOf("IcosahedronGeometry") === -1, "T0132: no IcosahedronGeometry rock cones on the shore");
   assert.ok(gmSrc19.indexOf("rockScatter") === -1, "T0132: groundMesh.js rockScatter() is removed");
   assert.ok(gmSrc19.indexOf("function cornerWetAt(") !== -1, "T0132: the shared corner-wetness helper cornerWetAt()");

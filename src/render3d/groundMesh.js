@@ -22,6 +22,23 @@
     return n - Math.floor(n);
   }
 
+  // T0121 — low-frequency world-space value noise (2 octaves, periods ~7 and
+  // ~3.5 tiles). Sampled in WORLD coordinates so the tint flows across tile
+  // seams with zero visible repetition; deterministic, pure, no THREE.
+  function fieldNoise(x, z) {
+    function v(px, pz) {
+      var xi = Math.floor(px), zi = Math.floor(pz);
+      var xf = px - xi, zf = pz - zi;
+      var u = xf * xf * (3 - 2 * xf), w = zf * zf * (3 - 2 * zf);
+      var a = hashPos(xi, zi), b = hashPos(xi + 1, zi);
+      var c = hashPos(xi, zi + 1), d = hashPos(xi + 1, zi + 1);
+      return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+    }
+    return 0.68 * v(x / 7, z / 7) + 0.32 * v(x / 3.5 + 17.3, z / 3.5 - 9.1);
+  }
+  GM.fieldNoise = fieldNoise;
+
+
   // 4x4 Bayer matrix (D164) for grain dither
   var BAYER4 = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
   function bayer4(x, y) { return BAYER4[(y & 3) * 4 + (x & 3)] / 15.0; }
@@ -76,6 +93,50 @@
       var h = t.height;
       var baseRGB = multiplyMode ? [1, 1, 1] : hexRgb(t.color);
       var half = 0.5;
+
+      // T0121 — the grass macro-variation + road-edge feathering helpers.
+      // isGrass tiles get a low-frequency world-space tint (damp moss <-> warm
+      // olive) sampled per vertex, and the CORNERS touching a road/lane drift
+      // warm-dust so trodden edges read (the tile-interior interpolation
+      // feathers the blend). Road tiles feather back: corners touching grass
+      // pick up a grassy multiplier, so the seam reads painted, not ruled.
+      var isGrass = t.kind === "meadow" || t.kind === "tallgrass";
+      var isRoad = t.kind === "road" || t.kind === "lane";
+      function cornerTouches(ctx, cty, wantKind) {
+        for (var dx = -1; dx <= 0; dx++) {
+          for (var dy = -1; dy <= 0; dy++) {
+            var c = cells[(ctx + dx) + "," + (cty + dy)];
+            if (c && c.kind === wantKind) return true;
+          }
+        }
+        return false;
+      }
+      function grassTint(px, pz) {
+        var n = fieldNoise(px, pz);
+        var f = (n - 0.5) * 0.16;   // +-8 % band
+        if (n > 0.5) return [1 + f * 1.2, 1 + f * 0.5, 1 + f * -0.6];    // warm olive
+        return [1 + f * 0.4, 1 + f * 0.5, 1 + f * -1.1];                  // damp moss
+      }
+      var DUST = [1.05, 0.99, 0.85], GRASSY = [0.95, 1.03, 0.95];
+      function topTintAt(px, pz, ctx, cty) {
+        var c = [baseRGB[0], baseRGB[1], baseRGB[2]];
+        if (isGrass) {
+          var g = grassTint(px, pz);
+          c = [c[0] * g[0], c[1] * g[1], c[2] * g[2]];
+          if (cornerTouches(ctx, cty, "road") || cornerTouches(ctx, cty, "lane")) {
+            c = [c[0] * (1 - 0.5) + c[0] * DUST[0] * 0.5,
+                 c[1] * (1 - 0.5) + c[1] * DUST[1] * 0.5,
+                 c[2] * (1 - 0.5) + c[2] * DUST[2] * 0.5];
+          }
+        } else if (isRoad) {
+          if (cornerTouches(ctx, cty, "meadow") || cornerTouches(ctx, cty, "tallgrass")) {
+            c = [c[0] * (1 - 0.4) + c[0] * GRASSY[0] * 0.4,
+                 c[1] * (1 - 0.4) + c[1] * GRASSY[1] * 0.4,
+                 c[2] * (1 - 0.4) + c[2] * GRASSY[2] * 0.4];
+          }
+        }
+        return c;
+      }
 
       // T0131 — in-tile 3x3 rounded embankment: coastal land tiles (not
       // road/lane/bridge) round each water-touching corner/mid down to WET_Y
@@ -163,6 +224,12 @@
         ];
       }
       if (coastal) {
+        // T0121: coastal grass tops keep the bank ramp (topShade reads
+        // baseRGB), so their macro tint is applied once per tile
+        if (isGrass) {
+          var gT = grassTint(x, z);
+          baseRGB = [baseRGB[0] * gT[0], baseRGB[1] * gT[1], baseRGB[2] * gT[2]];
+        }
         // T0132 rounded ring: each dry corner keeps one vertex at h; each wet
         // corner is resolved with a 3-point quarter arc (radius CORNER_R in
         // from the corner), all at the one SHARED bank dip height, so every
@@ -228,7 +295,7 @@
 
         for (var ci = 0; ci < 4; ci++) {
           var ct = cornersTop[ci];
-          ladd(ct[0], h, ct[1], baseRGB,
+          ladd(ct[0], h, ct[1], topTintAt(ct[0], ct[1], ct[2], ct[3]),
             cornerAO(cells, cols, rows, ct[2], ct[3]), ct[4], ct[5], 0, 1, 0);
         }
 

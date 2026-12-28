@@ -79,7 +79,11 @@
   // the overworld canopies (its leaf / bark slots only; every other slot stays)
   var PROP_TINT_VARIANTS = Object.freeze({
     choppable: Object.freeze({ leaf: "groveLeaf", leaf_dark: "groveLeafDark", bark: "ochre" }),
-    mossDark: Object.freeze({ wall: "mossDark" })
+    mossDark: Object.freeze({ wall: "mossDark" }),
+    // T0121: the overworld forest's 3 canopy shades — the default moss tone,
+    // the grove greens (a broad oak read), and a darker pine read
+    treeGrove: Object.freeze({ leaf: "groveLeaf", leaf_dark: "groveLeafDark", bark: "ochre" }),
+    treeDark: Object.freeze({ leaf: "mossDark", leaf_dark: "night", bark: "grip" })
   });
   function propTintFor(Pal, variant) {
     var t = {};
@@ -536,6 +540,80 @@
       });
     }
     scene.add(ground);
+
+    // T0121 — sparse instanced ground scatter on wild tiles: grass tufts
+    // (4-sided cones) + pebbles (flattened low spheres) on meadow / tallgrass,
+    // plus feather tufts + edge pebbles hugging the grass side of every road
+    // boundary. ONE InstancedMesh per family, per-instance colour variance,
+    // deterministic per (tx, ty, salt) so fixed + random worlds agree; the
+    // shoreline keeps ZERO scatter (T0132: no rocks on the shore). The
+    // renderer's dispose pass frees the geometry with the rest of the scene
+    // when a random world regenerates.
+    var scatter = new T.Group();
+    scatter.name = "GroundScatter";
+    if (T.InstancedMesh) {
+      var scCells = {};
+      (desc.tiles || []).forEach(function (t) { scCells[t.tx + "," + t.ty] = t; });
+      function scHash(tx, ty, salt) {
+        var n = Math.sin(tx * 127.1 + ty * 311.7 + salt * 74.7) * 43758.5453;
+        return n - Math.floor(n);
+      }
+      function scKind(tx, ty) {
+        var c = scCells[tx + "," + ty];
+        return c ? c.kind : "water";   // off-map = the open sea: never scatters
+      }
+      var tufts121 = [], pebbles121 = [];
+      (desc.tiles || []).forEach(function (t) {
+        if (t.kind !== "meadow" && t.kind !== "tallgrass") return;
+        var h121 = scHash(t.tx, t.ty, 201);
+        if (h121 < 0.42) tufts121.push({ t: t, s: 1 });
+        else if (h121 < 0.62) { pebbles121.push({ t: t, s: 1 }); tufts121.push({ t: t, s: 0.8 }); }
+        // road-edge feathering: a tuft (often + pebble) hugging each grass
+        // side of a road/lane boundary, inset from the seam
+        var dirs121 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (var di = 0; di < 4; di++) {
+          var nk = scKind(t.tx + dirs121[di][0], t.ty + dirs121[di][1]);
+          if (nk === "road" || nk === "lane") {
+            var fx = t.x - dirs121[di][0] * (0.18 + scHash(t.tx, t.ty, 202 + di) * 0.14);
+            var fz = t.z - dirs121[di][1] * (0.18 + scHash(t.tx, t.ty, 212 + di) * 0.14);
+            tufts121.push({ t: t, x: fx, z: fz, s: 0.8 });
+            if (scHash(t.tx, t.ty, 222 + di) > 0.5) {
+              pebbles121.push({ t: t, x: fx + 0.09 * dirs121[di][0], z: fz + 0.09 * dirs121[di][1], s: 0.7 });
+            }
+          }
+        }
+      });
+      function mountScatter121(list, geo, baseHex, kindName, sink) {
+        if (!list.length) return;
+        var im = new T.InstancedMesh(geo, Mat.makeToonMaterial({ color: baseHex }), list.length);
+        im.name = kindName;
+        var m4 = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler();
+        var pos = new T.Vector3(), scl = new T.Vector3(), col = new T.Color();
+        for (var i = 0; i < list.length; i++) {
+          var e = list[i];
+          var px = (e.x !== undefined ? e.x : e.t.x) + (scHash(e.t.tx, e.t.ty, 301 + i) - 0.5) * 0.5 * e.s;
+          var pz = (e.z !== undefined ? e.z : e.t.z) + (scHash(e.t.tx, e.t.ty, 401 + i) - 0.5) * 0.5 * e.s;
+          eu.set(0, scHash(e.t.tx, e.t.ty, 501 + i) * Math.PI * 2, 0);
+          q.setFromEuler(eu);
+          var sv = (0.7 + scHash(e.t.tx, e.t.ty, 601 + i) * 0.5) * e.s;
+          pos.set(px, (e.t.height || 0) - (sink || 0.03), pz);
+          scl.set(sv, sv * (0.85 + scHash(e.t.tx, e.t.ty, 701 + i) * 0.3), sv);
+          m4.compose(pos, q, scl);
+          im.setMatrixAt(i, m4);
+          col.set(baseHex);
+          col.multiplyScalar(0.85 + scHash(e.t.tx, e.t.ty, 801 + i) * 0.3);
+          im.setColorAt(i, col);
+        }
+        im.castShadow = false;
+        im.receiveShadow = false;
+        im.userData.polish = "scatter";
+        im.userData.noInk = true;   // D139: tiny scatter pieces skip the ink pass
+        scatter.add(im);
+      }
+      mountScatter121(tufts121, new T.ConeGeometry(0.10, 0.34, 4), Pal.COLORS.moss, "GroundTufts", 0.05);
+      mountScatter121(pebbles121, new T.SphereGeometry(0.08, 5, 4), Pal.COLORS.stone, "GroundPebbles", 0.03);
+      scene.add(scatter);
+    }
 
     // T0132: the T0131 waterline rock scatter (icosahedron cones at the
     // waterline) is removed — no rock/cone props on the shoreline (the

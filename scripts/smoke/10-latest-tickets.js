@@ -784,6 +784,62 @@ __smokeSteps.push(function () {
   });
 
   __smokeSteps.push(function () {
+    // T0121 — Forest variety, ground macro-variation & road edge blending
+    var src121 = {
+      gm: fs.readFileSync(path.join(rootDir, "src", "render3d", "groundMesh.js"), "utf8"),
+      scw: fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8"),
+      w3: fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8")
+    };
+    assert.ok(src121.gm.indexOf("GM.fieldNoise = fieldNoise;") !== -1,
+      "T0121: groundMesh exports the world-space fieldNoise");
+    assert.ok(src121.gm.indexOf("function topTintAt(") !== -1,
+      "T0121: the per-vertex top tint (grass noise + road-edge feathering) exists");
+    assert.ok(src121.gm.indexOf('cornerTouches(ctx, cty, "road")') !== -1,
+      "T0121: grass corners touching a road drift worn-dust");
+    assert.ok(src121.gm.indexOf('cornerTouches(ctx, cty, "meadow")') !== -1,
+      "T0121: road corners touching grass feather green back");
+    assert.ok(src121.scw.indexOf("thinned outer forest edges") !== -1,
+      "T0121: sceneWorld documents the forest edge thinning");
+    assert.ok(src121.scw.indexOf("forestEdge") !== -1,
+      "T0121: canopy props carry the forestEdge flag");
+    assert.ok(src121.scw.indexOf('"treeGrove"') !== -1 && src121.scw.indexOf('"treeDark"') !== -1,
+      "T0121: the 3 canopy shade variants are picked deterministically");
+    assert.ok(src121.w3.indexOf("GroundTufts") !== -1 && src121.w3.indexOf("GroundPebbles") !== -1,
+      "T0121: the instanced ground scatter meshes (GroundTufts / GroundPebbles) exist");
+    assert.ok(src121.w3.indexOf("if (T.InstancedMesh)") !== -1,
+      "T0121: the scatter degrades cleanly without InstancedMesh support");
+    assert.ok(src121.w3.indexOf("noInk = true") !== -1,
+      "T0121: scatter pieces skip the ink pass (D139)");
+    // behavioral: fieldNoise is deterministic + continuous across seams
+    var sb121 = createSandbox();
+    loadScript(sb121, "src/render3d/groundMesh.js");
+    var GM121 = sb121.RPG.Render3D.GroundMesh;
+    assert.strictEqual(GM121.fieldNoise(3.2, -7.7), GM121.fieldNoise(3.2, -7.7),
+      "T0121: fieldNoise is deterministic");
+    assert.ok(Math.abs(GM121.fieldNoise(0, 0) - GM121.fieldNoise(0.01, 0.01)) < 0.05,
+      "T0121: fieldNoise is continuous (no tile-seam steps)");
+    // behavioral: a road tile's grass-touching corner is worn, the far corner is clean
+    var tiles121 = [];
+    for (var ty121 = 0; ty121 < 2; ty121++) for (var tx121 = 0; tx121 < 2; tx121++)
+      tiles121.push({ x: tx121, z: ty121, tx: tx121, ty: ty121,
+        kind: (tx121 === 1 && ty121 === 0) ? "road" : "meadow", height: 0, color: "#334232" });
+    var gm121 = GM121.groundMesh({ cols: 2, rows: 2, tiles: tiles121, allTiles: tiles121 }, { colorMode: "multiply" });
+    var wornC121 = null, cleanC121 = null;
+    for (var v121 = 0; v121 < gm121.positions.length; v121 += 3) {
+      if (Math.abs(gm121.positions[v121] - 0.5) < 1e-6 && Math.abs(gm121.positions[v121 + 2] - 0.5) < 1e-6)
+        wornC121 = [gm121.colors[v121], gm121.colors[v121 + 1], gm121.colors[v121 + 2]];
+      if (Math.abs(gm121.positions[v121] + 0.5) < 1e-6 && Math.abs(gm121.positions[v121 + 2] - 1.5) < 1e-6)
+        cleanC121 = [gm121.colors[v121], gm121.colors[v121 + 1], gm121.colors[v121 + 2]];
+    }
+    assert.ok(wornC121 && cleanC121, "T0121: the worn + clean reference corners exist");
+    assert.ok(wornC121[2] / wornC121[0] < cleanC121[2] / cleanC121[0],
+      "T0121: the road-touching grass corner reads warm-dust (blue drops relative to red)");
+    var gm121b = GM121.groundMesh({ cols: 2, rows: 2, tiles: tiles121, allTiles: tiles121 }, { colorMode: "multiply" });
+    assert.strictEqual(JSON.stringify(Array.from(gm121.colors)), JSON.stringify(Array.from(gm121b.colors)),
+      "T0121: the macro-tinted + feathered ground is deterministic");
+  });
+
+  __smokeSteps.push(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   });
 
