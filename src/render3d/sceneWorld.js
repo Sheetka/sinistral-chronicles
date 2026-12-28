@@ -93,6 +93,18 @@
     D: { w: 104, h: 80, ax: 52, ay: 56 }
   };
   var GATE_K = 1.5;   // sprite px per old sc unit (D90)
+  // T0139 - Overworld POI integration: the real Blender mesh heights (u), the
+  // name-plate clearance above them, the per-gate weather tint variant and the
+  // terrain apron under each gate block (surface + colour keys; the tile KIND
+  // is never touched, so walkability / heights / tile-count pins stay valid).
+  var GATE_MESH_TOP = { V: 2.00, G: 1.84, D: 1.98 };
+  var POI_LABEL_LIFT = 0.55;
+  var GATE_TINT_VARIANT = { V: 'poiWeathered', G: 'grovePoi', D: 'poiWeathered' };
+  var POI_APRON = Object.freeze({
+    V: Object.freeze({ surface: 'tex_plaza_slab', color: 'road', ring: 1 }),
+    G: Object.freeze({ surface: 'tex_forest_leaflet', color: 'woodsFloor', color2: 'woodsTurf', ring: 1 }),
+    D: Object.freeze({ surface: 'tex_quay_wetstone', color: 'highland', ring: 1 })
+  });
   // instance node + chest props (spriteAssets.js PROP_SIZE / PROP_K / NODE_PROPS)
   var NODE_FILES = { O: "node_oak", C: "node_copper", X: "node_crystal", F: "node_fishing" };
   var PROP_SIZE = { w: 64, h: 72 };
@@ -402,6 +414,32 @@
       }
     }
 
+    // T0139 - POI terrain aprons: the tiles under and around each overworld
+    // gate pick up the apron surface + colour so the landmark model sits on
+    // matching ground (Elcid cobbles, Peak wetstone, Woods leaf litter)
+    // instead of raw meadow. Presentation only: tile KIND / height stay.
+    if (areaType === 'overworld') {
+      (map.portals || []).forEach(function (prt) {
+        var apT39 = prt.tileChar && POI_APRON[prt.tileChar];
+        if (!apT39) return;
+        var ringT39 = apT39.ring || 0;
+        var ax0 = (prt.tx | 0) - ringT39, ax1 = (prt.tx | 0) + (prt.w || 1) - 1 + ringT39;
+        var ay0 = (prt.ty | 0) - ringT39, ay1 = (prt.ty | 0) + (prt.h || 1) - 1 + ringT39;
+        for (var apy = ay0; apy <= ay1; apy++) {
+          for (var apx = ax0; apx <= ax1; apx++) {
+            var atT39 = byCell[apx + ',' + apy];
+            if (!atT39) continue;
+            if (atT39.kind === 'water' || atT39.kind === 'mountain' || atT39.kind === 'bridge' ||
+                atT39.kind === 'timberBridge' || atT39.kind === 'canopy') continue;
+            atT39.surface = apT39.surface;
+            atT39.apron = prt.tileChar;
+            var ckeyT39 = (apT39.color2 && hash(apx, apy, 31) > 0.5) ? apT39.color2 : apT39.color;
+            atT39.color = P.COLORS[ckeyT39] || atT39.color;
+          }
+        }
+      });
+    }
+
     function heightAtTile(tx, ty) {
       var t = byCell[tx + "," + ty];
       return t ? t.height : STEP.PLAIN;
@@ -455,18 +493,70 @@
           texture: gateName(pg) + "_0", url: gateUrl(pg, 0),
           altTexture: gateName(pg) + "_1", altUrl: gateUrl(pg, 1),
           model: GATE_MODELS[pg], meshScale: 1, rotY: 0,
+          tintVariant: GATE_TINT_VARIANT[pg] || null,
+          foot: { w: prt.w || 1, d: prt.h || 1 },
           label: prt.label || null, portal: prt
         });
-        labels.push({ text: prt.label || "", x: gx, z: gz, top: gy + gh, kind: "gate", glyph: pg });
+        // T0139 - the name plate clears the model roof / battlement top
+        // (the Blender mesh height), not just the old 2D sprite height.
+        var lTopT39 = Math.max(gh, GATE_MESH_TOP[pg] || gh) + POI_LABEL_LIFT;
+        labels.push({ text: prt.label || "", x: gx, z: gz, top: gy + lTopT39, kind: "gate", glyph: pg });
         // the 2D pass's own lantern / brazier / wisp pools (worldCanvas.js:848–856)
         if (pg === "V") {
           rel(-10, -4, 74, [245, 172, 72], 0.36);
           rel(12, -2, 66, [245, 165, 65], 0.32);
         } else if (pg === "D") {
-          rel(-18, 0, 64, [249, 115, 22], 0.45);
-          rel(18, 0, 64, [249, 115, 22], 0.45);
+          // T0139 - the Peak orange brazier wash is softened (smaller + fainter)
+          rel(-18, 0, 46, [249, 115, 22], 0.28);
+          rel(18, 0, 46, [249, 115, 22], 0.28);
         } else if (pg === "G") {
           rel(0, -6, 72, [96, 185, 210], 0.28);
+        }
+        // T0139 - Whispering Woods transition props: a deterministic ring of
+        // edge trees, low bushes and mossy stones around the grove gate so it
+        // melts into the meadow + leaf-litter apron instead of ending on a hard
+        // tile edge. Pure dressing (the T0097 model-prop kinds), never on the
+        // gate block itself, water, mountains or roads.
+        if (pg === "G") {
+          var gtT39 = gridAt(map, areaType);
+          var gwT39 = prt.w || 1, gdT39 = prt.h || 1;
+          var gq0 = (prt.tx | 0) - 1, gq1 = (prt.tx | 0) + gwT39;
+          var gr0 = (prt.ty | 0) - 1, gr1 = (prt.ty | 0) + gdT39;
+          for (var gzy = gr0; gzy <= gr1; gzy++) {
+            for (var gzx = gq0; gzx <= gq1; gzx++) {
+              if (gzx >= (prt.tx | 0) && gzx < (prt.tx | 0) + gwT39 &&
+                  gzy >= (prt.ty | 0) && gzy < (prt.ty | 0) + gdT39) continue;
+              var qgT39 = gtT39(gzx, gzy);
+              if (qgT39 === "~" || qgT39 === "^" || qgT39 === "G" || qgT39 === "d") continue;
+              var qtT39 = byCell[gzx + ',' + gzy];
+              if (!qtT39) continue;
+              // skip tiles the T0097 meadow loop already dresses
+              if (hash(gzx, gzy, 5) < 0.70 && (hash(gzx, gzy, 11) > 0.92 || hash(gzx, gzy, 16) > 0.93)) continue;
+              var qhT39 = hash(gzx, gzy, 131);
+              if (qhT39 < 0.34) {
+                props.push({
+                  kind: "edge_tree", tx: gzx, ty: gzy,
+                  x: qtT39.x + (hash(gzx, gzy, 132) - 0.5) * 0.3, z: qtT39.z + (hash(gzx, gzy, 133) - 0.5) * 0.3,
+                  y: qtT39.height - 0.05, model: "tree_oak", meshScale: 0.58 + hash(gzx, gzy, 134) * 0.28,
+                  rotY: hash(gzx, gzy, 135) * Math.PI * 2, tintVariant: "treeGrove", color: "mossDark"
+                });
+              } else if (qhT39 < 0.56) {
+                props.push({
+                  kind: "plain_bush", tx: gzx, ty: gzy,
+                  x: qtT39.x + (hash(gzx, gzy, 136) - 0.5) * 0.2, z: qtT39.z + (hash(gzx, gzy, 137) - 0.5) * 0.2,
+                  y: qtT39.height - 0.12, model: "tree_oak", meshScale: 0.30 + hash(gzx, gzy, 138) * 0.12,
+                  rotY: hash(gzx, gzy, 139) * Math.PI * 2, tintVariant: "treeGrove", color: "mossDark"
+                });
+              } else if (qhT39 < 0.72) {
+                props.push({
+                  kind: "plain_stone", tx: gzx, ty: gzy,
+                  x: qtT39.x + (hash(gzx, gzy, 140) - 0.5) * 0.3, z: qtT39.z + (hash(gzx, gzy, 141) - 0.5) * 0.3,
+                  y: qtT39.height - 0.10, model: "rock_boulder", meshScale: 0.30 + hash(gzx, gzy, 142) * 0.18,
+                  rotY: hash(gzx, gzy, 143) * Math.PI * 2, color: "stoneDark"
+                });
+              }
+            }
+          }
         }
       } else if (prt.kind === "rift") {
         // E3 layer B's Phenomenon Gate — no 2D art: the D217 mesh (rift_gate —
@@ -979,6 +1069,10 @@
   SW.build = build;
   SW.anchors = anchors;
   SW.SEA = SEA;
+  SW.GATE_MESH_TOP = GATE_MESH_TOP;
+  SW.POI_LABEL_LIFT = POI_LABEL_LIFT;
+  SW.GATE_TINT_VARIANT = GATE_TINT_VARIANT;
+  SW.POI_APRON = POI_APRON;
   SW.APRON = APRON;
   SW.seaBands = seaBands;
   SW.skyColor = skyColor;

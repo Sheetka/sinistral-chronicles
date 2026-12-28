@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 113,
+    patch: 114,
     stage: "alpha",
     build: "001",
-    codename: "Clear Banner",
-    tag: "v0.8.113-alpha.001",
-    label: "v0.8.113-alpha.001 (Alpha)"
+    codename: "Rooted Gates",
+    tag: "v0.8.114-alpha.001",
+    label: "v0.8.114-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

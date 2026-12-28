@@ -271,7 +271,8 @@ __smokeSteps.push(function () {
     assert.strictEqual(P8.fog.height, 2, "D237/Clear Sight: the fog height term is dialled down to 2");
     assert.strictEqual(P8.foamDither, 0, "D237/Clear Sight: the foam dither is off (the white dots are gone)");
     assert.strictEqual(P8.foamTone, "foamMuted", "D237/Clear Sight: the foam rim tone is the muted tone");
-    assert.strictEqual(P8.noFogGates, true, "D237/Clear Sight: the landmark gates are exempt from the haze");
+    assert.strictEqual(P8.noFogGates, false, "T0139: the landmark gates are no longer exempt from the haze (D237 exemption off)");
+    assert.strictEqual(P8.gateFog, 0.50, "T0139: the gates take a softened half share of the haze (gateFog 0.50)");
     assert.strictEqual(P8.bridgeEdges, true, "D237/Clear Sight: the bridge edge cull is on");
     assert.strictEqual(W8.polishOf({}), null, "E69: buildScene takes the shipped look when no polish flag is passed");
     assert.strictEqual(W8.polishOf({ polish: false }), null, "E69: polish: false keeps the shipped look");
@@ -392,7 +393,7 @@ __smokeSteps.push(function () {
       "E69: scripts/validate-art.js must check the E69 style sheet page");
     // --- D237 · E69 Patch #2: the tune knobs (signed off 2026-12-19 — the wired look) ---
     assert.strictEqual(P8.foamTone, "foamMuted", "D237: the foam rim tone is the signed-off foamMuted");
-    assert.strictEqual(P8.noFogGates, true, "D237: the landmark gates are exempt from the haze (signed off)");
+    assert.strictEqual(P8.noFogGates, false, "T0139: the gates take partial haze instead of the D237 exemption (signed off)");
     assert.strictEqual(P8.bridgeEdges, true, "D237: the bridge edge cull is on (signed off)");
     assert.strictEqual(P8.trimShadows, true, "D237: the bridge trims cast shadows (kept ON)");
     assert.strictEqual(P8.shadowBias, -0.0008, "D237: the shadow bias stays the D143 value");
@@ -443,7 +444,7 @@ __smokeSteps.push(function () {
     assert.ok(mat8.indexOf("o.shadowBias") !== -1 && mat8.indexOf("o.shadowNormalBias") !== -1,
       "D237: makeLightRig must accept the shadowBias / shadowNormalBias overrides");
     var w38p = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
-    ["foamTone: \"foamMuted\"", "noFogGates: true,", "bridgeEdges: true,", "trimShadows: true,",
+    ["foamTone: \"foamMuted\"", "noFogGates: false,", "gateFog: 0.50,", "bridgeEdges: true,", "trimShadows: true,",
       "rigOpts.shadowNormalBias = polish.shadowNormalBias;",
       "var vis = bridgeTrimVisible(o.name, p.rails);",
       "if (polish && polish.noFogGates && p.kind === \"gate\") {"].forEach(function (needle) {
