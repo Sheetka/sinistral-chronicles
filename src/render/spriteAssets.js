@@ -34,6 +34,14 @@
   // (assets/sprites/icons/gate_icon_<x>.png, flood-fill keyed, white bg) drawn by
   // the D218 floating gate-icon slot in world3dRenderer._drawGateIcons.
   var GATE_ICONS = { V: "gate_icon_village", G: "gate_icon_woods", D: "gate_icon_peak" };
+  // T0146 mount: round overworld POI landmark icons (landmark_village/woods/peak)
+  // 128×128 RGBA, circular alpha mask, same disc diameter/rim family.
+  // Old gate_icon_*.png left untouched until Dev 1 swaps wiring on merge.
+  var LANDMARK_ICONS = { V: "landmark_village", G: "landmark_woods", D: "landmark_peak" };
+  function landmarkIconUrl(glyph) {
+    var file = LANDMARK_ICONS[glyph];
+    return file ? BASE + "icons/" + file + ".png" : null;
+  }
   var EXITS = { village: "exit_village", woods: "exit_woods", dungeon: "exit_dungeon" };
 
   // --- asset pass 2 (Rounds 5-7): icons, battle backdrops, world props ------
@@ -78,6 +86,11 @@ var SURFACES = {
     if (!spriteKey || spriteKey.indexOf("hero_") !== 0) return null;
     var id = spriteKey.slice(5);
     return has(HEROES, id) ? id : null; // "hero_avatar" (created avatars) -> null
+  }
+
+  // T0138 mount: NPC dialogue bust family (13 painterly plates).
+  function npcBustUrl(name) {
+    return name ? BASE + "npc/" + name + "_bust.png" : null;
   }
 
   // 90x90 bust PNG (30x30 crop of the down frame, x3) for the six lore heroes.
@@ -153,6 +166,13 @@ var SURFACES = {
     // URL instead of a plain <img> that taints nothing but may lag on boot.
     Object.keys(GATE_ICONS).sort().forEach(function (glyph) {
       out.push({ name: GATE_ICONS[glyph], png: gateIconUrl(glyph) });
+    });
+    // T0146 mount: the three round overworld POI landmark icons ride the same
+    // embedded pack (landmark_village / landmark_woods / landmark_peak). The
+    // old gate_icon_* files keep their GATE_ICONS slot until Dev 1 swaps
+    // _drawGateIcons to landmarkIconUrl + width 36 -> 28 on merge.
+    Object.keys(LANDMARK_ICONS).sort().forEach(function (glyph) {
+      out.push({ name: LANDMARK_ICONS[glyph], png: landmarkIconUrl(glyph) });
     });
     return out;
   }
@@ -268,6 +288,7 @@ var SURFACES = {
     BACKDROPS: BACKDROPS,
     SURFACES: SURFACES,
     heroBustUrl: heroBustUrl,
+    npcBustUrl: npcBustUrl,
     monsterUrl: monsterUrl,
     gateUrl: gateUrl,
     gateIconUrl: gateIconUrl,

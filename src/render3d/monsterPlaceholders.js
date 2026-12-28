@@ -21,19 +21,18 @@
   //                       the real `mon_*` mesh when ModelRegistry has it
   //                       (same contract as Units.makeHero, clips per D128)
   //
-  // Ticket 43 (2026-12-22): `wayay` and `skeletal_revenant` REVERT from their
-  // Ticket 36 rigged meshes (`mon_wayay` / `mon_revenant`) back to these
-  // procedural placeholders — their `model` is null, so makeMesh() rejects and
-  // both renderers keep the code-built shape (never a 2D cutout). The
-  // `assets/models/mon_wayay.js` / `mon_revenant.js` files stay on disk.
+  // Ticket 43 (2026-12-22) originally reverted `wayay` and `skeletal_revenant`
+  // from their Ticket 36 meshes to code-built placeholders; the T0137 v2
+  // stretch meshes now ship, so the BY_SPECIES model mapping is re-enabled:
+  // `mon_wayay` / `mon_revenant` are used by makeMesh() (T0137 mount).
   // =========================================================================
 
   var BY_SPECIES = Object.freeze({
     blighted_carrion: { shape: "ooze", model: "mon_carrion" },
-    skeletal_revenant: { shape: "soldier", model: null },   // T43: procedural placeholder
+    skeletal_revenant: { shape: "soldier", model: "mon_revenant" },
     blightwing_wraith: { shape: "wraith", model: "mon_wraith" },
     ossuary_behemoth: { shape: "brute", model: "mon_behemoth" },
-    wayay: { shape: "spirit", model: null },                // T43: procedural placeholder
+    wayay: { shape: "spirit", model: "mon_wayay" },
     hollow_sovereign: { shape: "sovereign", model: "mon_sovereign" }
   });
   var SPRITE = Object.freeze({
