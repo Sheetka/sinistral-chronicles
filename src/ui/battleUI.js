@@ -677,12 +677,19 @@
       "flame_brand", "glacier_blade", "viper_dagger", "storm_staff", "hunters_bow",
       "sunlit_spear", "alchemist_flask", "valkyrie_halberd", "eclipse_katana"
     ];
+    // T0081 — the Bronze Plate tier-1 per-slot set, so the gear picker / 3D eq_*
+    // node wiring can be icon- and mesh-checked in one press.
+    var armorIds = [
+      "plate_t1_head", "plate_t1_chest", "plate_t1_legs",
+      "plate_t1_boots", "plate_t1_hands", "plate_t1_cloak"
+    ];
     itemIds.forEach(function (id) { party.addBagItem(state, id, 1); });
     weaponIds.forEach(function (id) { party.addGearToInventory(state, id); });
-    this.app.world._addLog("[Dev] Test bag filled — 12 consumables + 9 weapons.", "status");
+    armorIds.forEach(function (id) { party.addGearToInventory(state, id); });
+    this.app.world._addLog("[Dev] Test bag filled — 12 consumables + 9 weapons + 6 armor pieces.", "status");
     this.renderAll();
     this._renderDevModal();
-    return { items: itemIds.length, weapons: weaponIds.length };
+    return { items: itemIds.length, weapons: weaponIds.length, armor: armorIds.length };
   };
 
   BattleUI.prototype.renderAll = function () {

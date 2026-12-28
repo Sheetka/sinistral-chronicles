@@ -56,6 +56,15 @@
     ranger_vest: { slot: "armor", family: "vest", base: "#7c5a3a", light: "#a8845c", dark: "#3f2d1e", trim: "#c9a25e" },
     glacial_mail: { slot: "armor", family: "mail", base: "#7d93a8", light: "#bae6fd", dark: "#334155", trim: "#e0f2fe" },
 
+    // T0081 — the Bronze Plate tier-1 per-slot set: bronze tones on the plate
+    // torso overlay (the 3D rig reads the exact eq_* node per piece instead).
+    plate_t1_head: { slot: "armor", family: "plate", base: "#a97b50", light: "#d9a870", dark: "#6b4a2e", trim: "#c9a25e" },
+    plate_t1_chest: { slot: "armor", family: "plate", base: "#a97b50", light: "#d9a870", dark: "#6b4a2e", trim: "#e0b97a" },
+    plate_t1_legs: { slot: "armor", family: "plate", base: "#a97b50", light: "#d9a870", dark: "#6b4a2e", trim: "#c9a25e" },
+    plate_t1_boots: { slot: "armor", family: "plate", base: "#9c7148", light: "#cf9d68", dark: "#634427", trim: "#c9a25e" },
+    plate_t1_hands: { slot: "armor", family: "plate", base: "#9c7148", light: "#cf9d68", dark: "#634427", trim: "#c9a25e" },
+    plate_t1_cloak: { slot: "armor", family: "plate", base: "#8a6540", light: "#bd8f5c", dark: "#573a20", trim: "#e0b97a" },
+
     // --- ACCESSORIES (belt/shoulder emblem) ---
     silver_charm: { slot: "accessory", family: "harp", base: "#e5e7eb", glow: "#f8fafc" },
     volt_ring: { slot: "accessory", family: "ring", base: "#fde047", glow: "#ffffff" },

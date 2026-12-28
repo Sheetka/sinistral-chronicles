@@ -151,6 +151,105 @@
       icon: "assets/icons/glacial_mail.svg"
     },
 
+    // --- T0081: the Bronze Plate tier-1 per-slot set -------------------------
+    // Scope re-cut 2026-12-28 (user pick): the smallest slice that proves the
+    // per-slot pipeline end to end. One item per eq_* node — `armorClass` +
+    // `tier` + `eqSlot`/`eqModel` let Units.armorEquipment resolve the exact
+    // `eq_<slot>_plate_t1` mesh (the T0082 tier wiring). Cloth/leather and the
+    // t2/t3 tiers stay queued for later tickets. The single `armor` equipment
+    // slot means a hero wears one piece at a time; each piece lights exactly
+    // its own node.
+    plate_t1_head: {
+      id: "plate_t1_head",
+      name: "Bronze Helm",
+      price: 140,
+      slot: "armor",
+      stats: { armour: 3, block: 2, res: 1 },
+      ipSkillId: "ip_aegis_wall",
+      description: "Open bronze casque of the Lantern Wardens. Grants Aegis Wall.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/plate_t1.svg",
+      armorClass: "plate",
+      tier: 1,
+      eqSlot: "head",
+      eqModel: { head: "eq_head_plate_t1" }
+    },
+    plate_t1_chest: {
+      id: "plate_t1_chest",
+      name: "Bronze Cuirass",
+      price: 220,
+      slot: "armor",
+      stats: { armour: 5, maxHp: 8, block: 1 },
+      ipSkillId: "ip_aegis_wall",
+      description: "Hammered bronze breastplate. Grants Aegis Wall.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/plate_t1.svg",
+      armorClass: "plate",
+      tier: 1,
+      eqSlot: "chest",
+      eqModel: { chest: "eq_chest_plate_t1" }
+    },
+    plate_t1_legs: {
+      id: "plate_t1_legs",
+      name: "Bronze Greaves",
+      price: 180,
+      slot: "armor",
+      stats: { armour: 4, maxHp: 5 },
+      ipSkillId: "ip_aegis_wall",
+      description: "Bronze leg guards that turn a low cut. Grants Aegis Wall.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/plate_t1.svg",
+      armorClass: "plate",
+      tier: 1,
+      eqSlot: "legs",
+      eqModel: { legs: "eq_legs_plate_t1" }
+    },
+    plate_t1_boots: {
+      id: "plate_t1_boots",
+      name: "Bronze Sabatons",
+      price: 120,
+      slot: "armor",
+      stats: { armour: 2, dodge: 1 },
+      ipSkillId: "ip_aegis_wall",
+      description: "Articulated bronze boots. Grants Aegis Wall.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/plate_t1.svg",
+      armorClass: "plate",
+      tier: 1,
+      eqSlot: "boots",
+      eqModel: { boots: "eq_boots_plate_t1" }
+    },
+    plate_t1_hands: {
+      id: "plate_t1_hands",
+      name: "Bronze Gauntlets",
+      price: 110,
+      slot: "armor",
+      stats: { armour: 2, parry: 2 },
+      ipSkillId: "ip_aegis_wall",
+      description: "Resin-gripped bronze gauntlets. Grants Aegis Wall.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/plate_t1.svg",
+      armorClass: "plate",
+      tier: 1,
+      eqSlot: "hands",
+      eqModel: { hands: "eq_hands_plate_t1" }
+    },
+    plate_t1_cloak: {
+      id: "plate_t1_cloak",
+      name: "Bronze Cloak",
+      price: 90,
+      slot: "armor",
+      stats: { armour: 1, res: 2, maxMp: 3 },
+      ipSkillId: "ip_aegis_wall",
+      description: "A warden's bronze-clasped mantle. Grants Aegis Wall.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/plate_t1.svg",
+      armorClass: "plate",
+      tier: 1,
+      eqSlot: "cloak",
+      eqModel: { cloak: "eq_cloak_plate_t1" }
+    },
+
     // --- ACCESSORIES ---
     silver_charm: {
       id: "silver_charm",

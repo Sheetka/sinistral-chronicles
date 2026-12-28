@@ -33,7 +33,14 @@
         "ranger_vest",
         "crimson_robe",
         "silver_charm",
-        "volt_ring"
+        "volt_ring",
+        // T0081 — the Bronze Plate tier-1 per-slot set (one piece per eq_* node)
+        "plate_t1_head",
+        "plate_t1_chest",
+        "plate_t1_legs",
+        "plate_t1_boots",
+        "plate_t1_hands",
+        "plate_t1_cloak"
       ]
     }
   };

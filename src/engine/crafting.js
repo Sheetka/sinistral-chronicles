@@ -56,6 +56,17 @@
     return (RPG.Data && RPG.Data.GEAR && RPG.Data.GEAR[gearId]) || null;
   }
 
+  // T0081 — a recipe output can be a GEAR piece as well as a bag item: the
+  // forge's display name comes from whichever catalogue owns the id, and
+  // craft() routes a gear output into the gear inventory (never the bag).
+  function outputDef(itemId) {
+    return itemDef(itemId) || gearDefOf(itemId);
+  }
+  function outputName(itemId) {
+    var def = outputDef(itemId);
+    return def ? def.name : String(itemId || "");
+  }
+
   function resolveInputs(list) {
     return (list || []).map(function (row) {
       return { id: row.id, name: itemName(row.id), qty: Math.max(1, Math.floor(Number(row.qty) || 1)) };
@@ -69,11 +80,11 @@
     var tiers = (RPG.Data && RPG.Data.RECIPE_TIERS) || {};
     return {
       id: raw.id,
-      name: raw.name || itemName(out.id),
+      name: raw.name || outputName(out.id),
       tier: tier,
       tierName: tiers[tier] || "",
       inputs: resolveInputs(raw.inputs),
-      output: { id: out.id, name: itemName(out.id), qty: Math.max(1, Math.floor(Number(out.qty) || 1)) },
+      output: { id: out.id, name: outputName(out.id), qty: Math.max(1, Math.floor(Number(out.qty) || 1)) },
       gold: Math.max(0, Math.floor(Number(raw.gold) || 0)),
       description: raw.description || ""
     };
@@ -155,7 +166,14 @@
       return { ok: false, reason: "no_gold", recipe: recipe, gold: recipe.gold };
     }
     recipe.inputs.forEach(function (row) { takeFromBag(partyState, row.id, row.qty); });
-    Party.addBagItem(partyState, recipe.output.id, recipe.output.qty);
+    // T0081 — a GEAR output lands in the gear inventory (one instance), not the bag.
+    if (gearDefOf(recipe.output.id)) {
+      if (Party && typeof Party.addGearToInventory === "function") {
+        Party.addGearToInventory(partyState, recipe.output.id);
+      }
+    } else {
+      Party.addBagItem(partyState, recipe.output.id, recipe.output.qty);
+    }
     noteCrafted(partyState, recipe.id);
     return {
       ok: true,

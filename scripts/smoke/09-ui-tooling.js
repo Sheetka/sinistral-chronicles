@@ -135,16 +135,19 @@ __smokeSteps.push(function () {
       "E38/D169: a schema-3 envelope is stale now (reset-on-schema-change)");
     assert.strictEqual(RPG.Engine.SaveManager.SAVE_POLICY, "reset-on-schema-change", "E38: the save policy is untouched");
 
-    // (a) the recipe book — 8 rows, every input + output resolves in ITEMS, D167 shapes.
+    // (a) the recipe book — 14 rows: the 8 D167 item rows + the 6 T0081 Bronze
+    // Plate gear rows. Inputs resolve in ITEMS; outputs in ITEMS or GEAR.
     var recipes22 = Cr22.recipes();
-    assert.strictEqual(recipes22.length, 8, "E38/D167: the forge carries 8 recipes (the metal path + the hearth kitchen)");
+    assert.strictEqual(recipes22.length, 14, "E38/D167/T0081: the forge carries 14 recipes (the metal path + the hearth kitchen + the Bronze Plate set)");
     ["charcoal", "smoked_trout", "bitter_draught", "bronze_ingot", "salted_ration", "ether_tincture",
-      "wrought_iron_bar", "crucible_steel_bar"].forEach(function (rid) {
+      "wrought_iron_bar", "crucible_steel_bar", "plate_t1_head", "plate_t1_chest", "plate_t1_legs",
+      "plate_t1_boots", "plate_t1_hands", "plate_t1_cloak"].forEach(function (rid) {
       assert.ok(Cr22.recipeById(rid), "E38: recipe '" + rid + "' exists");
     });
     var metalIds22 = ["charcoal", "bronze_ingot", "wrought_iron_bar", "crucible_steel_bar"];
     recipes22.forEach(function (r) {
-      assert.ok(RPG.Data.ITEMS[r.output.id], "E38: recipe '" + r.id + "' output resolves in ITEMS");
+      var outDef22 = RPG.Data.ITEMS[r.output.id] || RPG.Data.GEAR[r.output.id];
+      assert.ok(outDef22, "E38/T0081: recipe '" + r.id + "' output resolves in ITEMS or GEAR");
       assert.ok(r.tierName, "E38: recipe '" + r.id + "' carries a tier name (" + r.tier + ")");
       assert.ok(r.inputs.length > 0, "E38: recipe '" + r.id + "' has inputs");
       r.inputs.forEach(function (inp) {
@@ -154,7 +157,7 @@ __smokeSteps.push(function () {
       // D43 50 % sell floor — never a money loop: the outputs sell for LESS than the inputs cost.
       var inCost = r.gold;
       r.inputs.forEach(function (inp) { inCost += (RPG.Data.ITEMS[inp.id].price || 0) * inp.qty; });
-      var outSell = P22.sellValue(RPG.Data.ITEMS[r.output.id].price || 0) * r.output.qty;
+      var outSell = P22.sellValue(outDef22.price || 0) * r.output.qty;
       assert.ok(outSell < inCost, "E38: recipe '" + r.id + "' cannot be crafted to sell for a profit (" + outSell + " < " + inCost + ")");
     });
     // the metal path (D167): charcoal -> bronze -> wrought iron -> crucible steel
@@ -311,8 +314,8 @@ __smokeSteps.push(function () {
     assert.strictEqual(Achv22.valueFor("crafted", ach22, {}), 0, "E38: a fresh party has crafted nothing");
     assert.strictEqual(Achv22.valueFor("gearMaxLevel", ach22, {}), 0, "E38: a fresh party owns no tempered gear");
     assert.strictEqual(Achv22.valueFor("recipesCrafted", ach22, {}), 0, "E38: a fresh party knows no recipes");
-    assert.strictEqual(Achv22.targetFor(RPG.Data.getAchievement("hearthkeeper")), 8,
-      "E38: the Hearthkeeper target is every recipe (8)");
+    assert.strictEqual(Achv22.targetFor(RPG.Data.getAchievement("hearthkeeper")), 14,
+      "E38/T0081: the Hearthkeeper target is every recipe (14 — the 8 item rows + the 6 Bronze Plate gear rows)");
     ach22.gold = 100000;
     P22.addBagItem(ach22, "river_trout", 1);
     P22.addBagItem(ach22, "oak_log", 1);
@@ -335,7 +338,8 @@ __smokeSteps.push(function () {
     var all22 = P22.createInitialPartyState();
     all22.gold = 0;
     P22.addGold(all22, 100000);
-    [["oak_log", 10], ["copper_ore", 6], ["sinistral_crystal", 3], ["river_trout", 4], ["pale_carp", 1], ["amber_resin", 1]]
+    [["oak_log", 10], ["copper_ore", 6], ["sinistral_crystal", 3], ["river_trout", 4], ["pale_carp", 1], ["amber_resin", 1],
+      ["bronze_ingot", 11], ["charcoal", 3], ["amber_resin", 3]]
       .forEach(function (pair) { P22.addBagItem(all22, pair[0], pair[1]); });
     Cr22.craft(all22, "charcoal"); Cr22.craft(all22, "charcoal"); Cr22.craft(all22, "charcoal"); Cr22.craft(all22, "charcoal");
     Cr22.craft(all22, "bronze_ingot"); Cr22.craft(all22, "bronze_ingot");
@@ -343,8 +347,10 @@ __smokeSteps.push(function () {
     Cr22.craft(all22, "crucible_steel_bar");
     Cr22.craft(all22, "smoked_trout"); Cr22.craft(all22, "salted_ration");
     Cr22.craft(all22, "bitter_draught"); Cr22.craft(all22, "ether_tincture");
-    assert.strictEqual(all22.stats.recipesCrafted.length, 8, "E38/D151: all 8 recipe ids were recorded");
-    assert.strictEqual(Achv22.valueFor("recipesCrafted", all22, {}), 8, "E38: recipesCrafted reads 8");
+    Cr22.craft(all22, "plate_t1_head"); Cr22.craft(all22, "plate_t1_chest"); Cr22.craft(all22, "plate_t1_legs");
+    Cr22.craft(all22, "plate_t1_boots"); Cr22.craft(all22, "plate_t1_hands"); Cr22.craft(all22, "plate_t1_cloak");
+    assert.strictEqual(all22.stats.recipesCrafted.length, 14, "E38/D151/T0081: all 14 recipe ids were recorded");
+    assert.strictEqual(Achv22.valueFor("recipesCrafted", all22, {}), 14, "E38/T0081: recipesCrafted reads 14");
     assert.ok(Achv22.collect(all22, {}).map(function (r) { return r.id; }).indexOf("hearthkeeper") !== -1,
       "E38/D151: crafting every recipe unlocks Hearthkeeper");
     assert.strictEqual(Achv22.collect(all22, {}).length, 0, "E38: the collect is idempotent");
@@ -416,8 +422,8 @@ __smokeSteps.push(function () {
     var model22 = RPG.UI.CraftUI.render(body22, {
       app: { partyState: ps22c }, npcName: "Master Tubal", greeting: "Bring me ore."
     });
-    assert.ok(model22 && model22.recipes.length === 8 && model22.gold === Cr22.goldOf(ps22c),
-      "E38: CraftUI.render builds the recipe model from the party");
+    assert.ok(model22 && model22.recipes.length === 14 && model22.gold === Cr22.goldOf(ps22c),
+      "E38/T0081: CraftUI.render builds the recipe model from the party (14 recipes)");
     assert.strictEqual(model22.gear.length, ps22c.inventory.length, "E38: CraftUI.render lists every gear instance");
     assert.ok(body22.innerHTML.indexOf("Craft — Master Tubal") !== -1,
       "E38: the recipe section is headed Craft — <smith>");

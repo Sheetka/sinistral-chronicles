@@ -99,6 +99,64 @@
       output: { id: "crucible_steel_bar", qty: 1 },
       gold: 60,
       description: "Wrought iron folded with charcoal until it rings. Feeds the +2 temper."
+    },
+
+    // --- T0081: the Bronze Plate tier-1 per-slot set (forge) -----------------
+    // Gear-output recipes: crafting.js routes an output id that lives in
+    // RPG.Data.GEAR through Party.addGearToInventory instead of the bag.
+    plate_t1_head: {
+      id: "plate_t1_head",
+      name: "Bronze Helm",
+      tier: 2,
+      inputs: [{ id: "bronze_ingot", qty: 2 }, { id: "charcoal", qty: 1 }],
+      output: { id: "plate_t1_head", qty: 1 },
+      gold: 20,
+      description: "Hammered bronze casque — the first plate a warden wears."
+    },
+    plate_t1_chest: {
+      id: "plate_t1_chest",
+      name: "Bronze Cuirass",
+      tier: 2,
+      inputs: [{ id: "bronze_ingot", qty: 3 }, { id: "charcoal", qty: 1 }],
+      output: { id: "plate_t1_chest", qty: 1 },
+      gold: 32,
+      description: "The bronze breastplate — heavy, honest, dent-resistant."
+    },
+    plate_t1_legs: {
+      id: "plate_t1_legs",
+      name: "Bronze Greaves",
+      tier: 2,
+      inputs: [{ id: "bronze_ingot", qty: 2 }, { id: "charcoal", qty: 1 }],
+      output: { id: "plate_t1_legs", qty: 1 },
+      gold: 24,
+      description: "Leg guards that turn a low cut. Knees included."
+    },
+    plate_t1_boots: {
+      id: "plate_t1_boots",
+      name: "Bronze Sabatons",
+      tier: 2,
+      inputs: [{ id: "bronze_ingot", qty: 2 }],
+      output: { id: "plate_t1_boots", qty: 1 },
+      gold: 18,
+      description: "Articulated bronze boots. Heavy steps, whole shins."
+    },
+    plate_t1_hands: {
+      id: "plate_t1_hands",
+      name: "Bronze Gauntlets",
+      tier: 2,
+      inputs: [{ id: "bronze_ingot", qty: 1 }, { id: "amber_resin", qty: 1 }],
+      output: { id: "plate_t1_hands", qty: 1 },
+      gold: 16,
+      description: "Bronze plates over an amber-resin grip."
+    },
+    plate_t1_cloak: {
+      id: "plate_t1_cloak",
+      name: "Bronze Cloak",
+      tier: 2,
+      inputs: [{ id: "bronze_ingot", qty: 1 }, { id: "amber_resin", qty: 2 }],
+      output: { id: "plate_t1_cloak", qty: 1 },
+      gold: 16,
+      description: "A mantle with a bronze clasp — parade wear that still bites back."
     }
   };
 

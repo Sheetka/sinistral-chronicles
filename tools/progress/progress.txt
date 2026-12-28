@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-28
-Current build: v0.8.106-alpha.001 - Valley Skyline
+Current build: v0.8.107-alpha.001 - Bronze Plate
 
 Queue tickets (ready rows top-down, then paused/blocked):
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
@@ -12,14 +12,14 @@ Queue tickets (ready rows top-down, then paused/blocked):
   0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
   0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]; MONSTERS redesigned as 2-column Companion & Stable manager...
   0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ~ 0.22 (Recommended). *(pulled up...
-  0-AF. T0081 [dev1] > - 3-Tier Cloth/Leather/Plate armor sets
   0-AG. T0082wiring [dev1] > - Wire the T0082 tier meshes:
-  0-AH. T0139 [dev1] > - The standing Gate v2 Dev 1 to-dos
+  0-AH. T0140 [dev1] > - The standing Gate v2 Dev 1 to-dos
   0-AI. T0134 [dev2] > - Elcid Building Set v2 look pass
   0-AJ. T0135 [dev2] > - Battlefield midground prop kit
   0-AK. T0136 [dev2] > - Painted battle backdrop set 2 (ComfyUI)
   0-AL. T0137 [dev2] > - Monster mesh v2 look pass
   0-AM. T0138 [dev2] > - Elcid NPC dialogue busts v2 (ComfyUI)
+  0-AN. T0139 [dev1] > - Overworld POI integration
   14. T0058 [dev1+dev2] > - Dev 2 lane
   30. T0022 [dev1] > - T0130
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...
@@ -45,9 +45,9 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0084 - Battlefield cyclorama parallax props + fog
-  Note: Parallel mode resumed 2026-12-28: dev2 merge 2ebed18 landed (char pair v2 + T0082 armor tiers, full smoke + validate-art PASS, both lanes on one commit). Dev 1 ready lane: 0-AF T0081 -> 0-AG T0082 wiring -> 0-AH Gate v2 wiring, then the visual rows 0-R/0-W/0-X/0-Y..0-AB.
-  Next up: T0081, T0082 wiring, Gate v2 wiring
+  Now: T0082 wiring - Wire the T0082 tier meshes: armorClass+tier -> exact eq_<slot>_<class>_t<n> nodes
+  Note: Parallel mode, Dev 1 on main. Ticket sync 2026-12-28: 0-AN T0139 overworld POI integration queued, fix-world3d-units-reference retroactively confirmed shipped (8e928d4). T0081 shipped (v0.8.107-alpha.001 "Bronze Plate": 6-piece plate tier-1 per-slot set + forge GEAR outputs + Sera stock + test-bag grant). Dev 1 ready lane: 0-AG T0082 wiring -> 0-AH Gate v2 wiring -> the visual rows 0-W/0-X/0-Y..0-AB.
+  Next up: T0082 wiring, Gate v2 wiring, T0084
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0134 - Elcid Building Set v2 look pass (bld_* to the T0133 citadel grammar)

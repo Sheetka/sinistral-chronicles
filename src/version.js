@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 106,
+    patch: 107,
     stage: "alpha",
     build: "001",
-    codename: "Valley Skyline",
-    tag: "v0.8.106-alpha.001",
-    label: "v0.8.106-alpha.001 (Alpha)"
+    codename: "Bronze Plate",
+    tag: "v0.8.107-alpha.001",
+    label: "v0.8.107-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
