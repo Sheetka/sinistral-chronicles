@@ -749,6 +749,12 @@ __smokeSteps.push(function () {
     var bare77 = Units77.armorEquipment(null);
     assert.ok(!bare77.head && !bare77.chest && !bare77.legs && !bare77.boots && !bare77.hands && !bare77.cloak,
       "T0077: nothing equipped hides every eq_* node");
+    // T0082 merge (2026-12-28): the 60-node pair means armorEquipment must resolve
+    // to EXACT base mesh names - `true` would stack the 9 tier variants per slot.
+    assert.strictEqual(plate77.chest, "eq_chest_plate",
+      "T0082 merge: armorEquipment resolves slots to exact base mesh names");
+    assert.strictEqual(unknown77.chest, "eq_chest_plate",
+      "T0082 merge: an unknown armor resolves the chest to its exact base mesh");
     // setEquipment behavioral: only the active piece per slot is visible
     function eqNode77(name, extra) {
       return { name: name, userData: extra ? { eq_slot: extra } : {}, visible: true,

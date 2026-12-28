@@ -647,6 +647,12 @@ if (RDM) {
          "eq_hands_gauntlets", "eq_cloak_cape"].forEach(function (m) {
           ok(cInfo.meshes.indexOf(m) >= 0, name + ": missing the " + m + " armor slot mesh (T0077)");
         });
+        // T0082 (merged 2026-12-28): the 54 tier meshes eq_<slot>_<class>_t<n>
+        var tierMeshes = cInfo.meshes.filter(function (m) {
+          return /^eq_(head|chest|legs|boots|hands|cloak)_(cloth|leather|plate)_t[123]$/.test(m);
+        });
+        ok(tierMeshes.length === 54,
+          name + ": the char pair must ship the 54 T0082 tier meshes (3 classes x 3 tiers x 6 slots), got " + tierMeshes.length);
         var cBuf = fs.existsSync(gPath) ? fs.readFileSync(gPath) : null;
         if (cBuf) ok(cInfo.bytes === cBuf.length,
           name + ": the registration says " + cInfo.bytes + " bytes, the .glb is " + cBuf.length);

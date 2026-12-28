@@ -1158,8 +1158,9 @@ __smokeSteps.push(function () {
     });
     assert.ok(chkG.stats.meshes.filter(function (m) { return /^id_/.test(m); }).length >= 4,
       "hero_rig.glb must ship the bone-parented identity pieces (id_*), got " + chkG.stats.meshes.join(","));
-    // T0077/T0115 — the char_male/char_female pair: the same 17-bone rig, the
-    // same 12 clips, the 6 toggleable eq_* armor slot nodes + id_* + 7 weapons.
+    // T0077/T0115 + T0082 — the char_male/char_female pair: the same 17-bone rig,
+    // the same 12 clips, the 6 toggleable eq_* armor slot nodes + id_* + 7 weapons
+    // PLUS the 54 T0082 tier variants (60 eq nodes per model).
     ["char_male", "char_female"].forEach(function (charName) {
       var glbChar = path.join(rootDir, "assets", "models", charName + ".glb");
       assert.ok(fs.existsSync(glbChar), "assets/models/" + charName + ".glb must exist (T0115)");
@@ -1170,8 +1171,8 @@ __smokeSteps.push(function () {
       assert.strictEqual(chkChar.stats.clips.map(function (c) { return c.name; }).join(","),
         "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
         charName + ".glb must carry the same 12 clips as hero_rig (T0115)");
-      assert.ok(chkChar.stats.tris > 0 && chkChar.stats.tris <= 2400,
-        charName + ".glb tri budget: char_kit <= 2400 (T0115), got " + chkChar.stats.tris);
+      assert.ok(chkChar.stats.tris > 0 && chkChar.stats.tris <= 8000,
+        charName + ".glb tri budget: char_kit v2 whole model <= 8000 (T0082 merge), got " + chkChar.stats.tris);
       ["eq_head_helm", "eq_chest_plate", "eq_legs_greaves", "eq_boots_plate",
        "eq_hands_gauntlets", "eq_cloak_cape", "weapon_sword", "wp_staff", "wp_greatsword",
        "wp_dagger", "wp_spear", "wp_bow", "shield_round"].forEach(function (m) {
@@ -1185,12 +1186,25 @@ __smokeSteps.push(function () {
       var jsonLenChar = bufChar.readUInt32LE(12);
       var jsonChar = JSON.parse(bufChar.toString("utf8", 20, 20 + jsonLenChar));
       var eqExtra = (jsonChar.nodes || []).filter(function (n) { return n.extras && n.extras.eq_slot; });
-      assert.strictEqual(eqExtra.length, 6,
-        charName + ".glb must carry exactly 6 eq_slot extras (T0077), got " + eqExtra.length);
+      assert.strictEqual(eqExtra.length, 60,
+        charName + ".glb must carry exactly 60 eq_slot extras (6 base T0077 + 54 T0082 tiers), got " + eqExtra.length);
       ["head", "chest", "legs", "boots", "hands", "cloak"].forEach(function (s) {
         assert.ok(eqExtra.some(function (n) { return n.extras.eq_slot === s; }),
           charName + ".glb: the eq_slot extras must cover " + s);
       });
+      // T0082 (merged 2026-12-28): every slot x class x tier node name is present
+      ["head", "chest", "legs", "boots", "hands", "cloak"].forEach(function (s) {
+        ["cloth", "leather", "plate"].forEach(function (c) {
+          [1, 2, 3].forEach(function (t) {
+            var want = "eq_" + s + "_" + c + "_t" + t;
+            assert.ok(eqExtra.some(function (n) { return n.name === want; }),
+              charName + ".glb: missing the T0082 tier node " + want);
+          });
+        });
+      });
+      var eqMeshCount = chkChar.stats.meshes.filter(function (m) { return /^eq_/.test(m); }).length;
+      assert.strictEqual(eqMeshCount, 60,
+        charName + ".glb must ship exactly 60 eq_* meshes (T0082), got " + eqMeshCount);
     });
     // scratch models never ship: no _*.glb next to the real ones
     var strayG = fs.readdirSync(path.join(rootDir, "assets", "models")).filter(function (f) { return f.charAt(0) === "_"; });

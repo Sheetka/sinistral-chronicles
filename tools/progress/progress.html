@@ -2,7 +2,7 @@
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
 <p>Current build: <b>v0.8.106-alpha.001</b> — Valley Skyline · generated 2026-12-28</p>
-<h2>Queue tickets — 27 open / 34 shown (7 blocked)</h2>
+<h2>Queue tickets — 26 open / 33 shown (7 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
 <tr><td>0-R</td><td><b>T0024</b></td><td>dev1</td><td>ready</td><td>11 overworld diorama effects — now keeps only animated effects (cloud shadows, Kael lantern glow, mist...</td></tr>
 <tr><td>0-T</td><td><b>T0001</b></td><td>dev1+dev2</td><td>ready</td><td>Dev 2 mesh half SHIPPED on dev2-media:</td></tr>
@@ -27,7 +27,6 @@
 <tr><td>42</td><td><b>T0030</b></td><td>dev1</td><td>ready</td><td>8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).</td></tr>
 <tr><td>46</td><td><b>T0035</b></td><td>dev1</td><td>ready</td><td>Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...</td></tr>
 <tr><td>900</td><td><b>T0081</b></td><td>dev1</td><td>ready</td><td>Three-tier cloth / leather / plate armor sets (arm_* JSON entries).</td></tr>
-<tr><td>0-AC</td><td><b>T0082</b></td><td>dev2</td><td>paused</td><td>unblocked (2026-12-28): T0077 wired the char pair as the player/NPC body</td></tr>
 <tr><td>26</td><td><b>T0061-lore</b></td><td>dev1</td><td>blocked</td><td>Yesod&#39;s Relay &amp; Cave Projection lore</td></tr>
 <tr><td>48</td><td><b>T0005</b></td><td>dev1</td><td>blocked</td><td>E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.</td></tr>
 <tr><td>49</td><td><b>T0006</b></td><td>dev1</td><td>blocked</td><td>Lantern fuel + Tether Dial; relics/shrines; nine circles; permadeath.</td></tr>
@@ -45,12 +44,11 @@
 <div class="p-row">Next up: T0086, T0123</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
-<div class="p-row">Now: Gate v2 — 3x2 portal redesign + gate icons (done, awaiting Dev 1 wiring)</div>
-<div class="p-row">Note: grove_woods v2 (516 tris) + dungeon_peak v2 (444 tris) re-exported, --check PASS; ASSET-GATE-ICONS ComfyUI run complete,</div>
-<div class="p-row">Next up: T0082 armor (parked until char model merge)</div>
-<div class="p-row">⇄ Merge dev2-media → main recommended — Consumed in main merge c247961 (2026-12-28, Gate v2 merge f7c2e94): T0115 char pair + char_kit.py, T0090 props, T0092 banner/signs, T0101 bevel pass, T0127 WebP compression AND the Gate v2 3x2 portal redesign + gate icon sprites all shipped (complete, --check PASS). T0077 char mounting + eq_* toggling already wired on main; remaining Dev 1 to-dos: G/D portal mount {u,v} overrides in worldMaps.js, icon pack (spriteAssets manifest -&gt; embed-textures.js) + _drawGateIcons wiring, then smoke asserts. Music cancelled in Plan mode; T0082 armor unblocked (T0077 landed) — purely the Blender armor half.</div>
+<div class="p-row">Now: T0001 — Dev 2 mesh half SHIPPED on dev2-media:</div>
+<div class="p-row">⇄ Merge dev2-media → main recommended — dev2-media holds T0082 armor tiers (54 eq_&lt;slot&gt;_&lt;class&gt;_t&lt;n&gt; tier nodes on the char pair; char_male/char_female 7,292 tris, 17 joints, 12 clips, 60 eq nodes each; --check PASS; NO src/ edits needed to land) PLUS the char-models-upgrade v2 humanoids and the Gate v2 portal meshes + gate icons. Dev 1 merge to-dos: (1) widen Units.setEquipment to exact eq mesh names - equipment[slot] === true currently shows EVERY node of a slot, so the 9 tier variants of a slot would stack until the T0081 eqModel wiring lands; (2) re-pin the T0077 smoke/validate-art char-pair asserts (&lt;=2400 tris / 6 eq_* meshes -&gt; whole model &lt;=8000 / 60 eq_* nodes with eq_slot extras); (3) QUEUE.md row-id drift - main row 0-AC vs dev2 row 0-N, keep the shipped state; (4) Gate v2 to-dos unchanged: G/D portal mount {u,v} in worldMaps.js + gate icon pack + _drawGateIcons; (5) assets/models/town_elcid.* + scripts/blender/town_elcid.py: keep main&#39;s T0133 v2 (1,396 tris), discard dev2&#39;s old 544-tri copy.</div>
 </div>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.106-alpha.001</b> · 2026-12-28: T0091 Valley Skyline (v0.8.106-alpha.001): Elcid distant valley skyline ring - w</li>
 <li><b>0.8.105-alpha.001</b> · 2026-12-28: T0089 Bridges and Boats (v0.8.105-alpha.001): Elcid ONE connected waterway - can</li>
 <li><b>0.8.104-alpha.001</b> · 2026-12-28: T0122 Ridge and Pine (v0.8.104-alpha.001): sceneWorld vn2/ridgeAt ridged multifr</li>
 <li><b>0.8.103-alpha.001</b> · 2026-12-28: T0121 Wild Woods (v0.8.103-alpha.001): canopy edge thinning (40% outer ring, sur</li>
@@ -60,7 +58,6 @@
 <li><b>0.8.99-alpha.001</b> · 2026-12-28: T0129 Decoupled Boot (v0.8.99-alpha.001): new worldBase.js (TileWorldBaseRendere</li>
 <li><b>0.8.98-alpha.001</b> · 2026-12-28: T0132 Shoreline Blend (v0.8.98-alpha.001): shared cornerWet corner height + roun</li>
 <li><b>0.8.95-alpha.001</b> · 2026-12-27: T0131: in-tile 3x3 rounded embankment shoreline + rock material fix (v0.8.95-alp</li>
-<li><b>0.8.94-alpha.001</b> · 2026-12-27: T0126: fix music loop handoff ms bug + one-time intro support (v0.8.94-alpha.001</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
 <li><b>T0130</b>: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=&lt;name&gt; prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)</li>

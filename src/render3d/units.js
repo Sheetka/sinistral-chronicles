@@ -188,13 +188,18 @@
     return eq;
   }
   // The equipped armor item id -> the eq_* visibility map (see ARMOR_EQ).
+  // T0082 merge note: the char pair now carries 60 eq nodes — the 6 base pieces
+  // PLUS the 54 tier variants `eq_<slot>_<class>_t<n>`. `true` shows EVERY node
+  // of a slot, so the 9 tier variants would stack; the legacy armor ids therefore
+  // resolve to the exact BASE mesh names until the T0081 armorClass/tier wiring
+  // picks the tier node per equipped piece.
   function armorEquipment(gearId) {
     var eq = emptyEquipment();
     var slots = ARMOR_EQ[gearId];
     if (slots) {
-      for (var i = 0; i < slots.length; i++) eq[slots[i]] = true;
+      for (var i = 0; i < slots.length; i++) eq[slots[i]] = EQ_NODES[slots[i]];
     } else if (gearId) {
-      eq.chest = true; // an unknown armor piece at least reads on the chest
+      eq.chest = EQ_NODES.chest; // an unknown armor piece at least reads on the chest
     }
     return eq;
   }
