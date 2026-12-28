@@ -1,5 +1,22 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): T0138 + T0142 shipped — 19 painterly busts + the high arched bridge pair
+
+- **T0138 — Elcid NPC dialogue busts v2** ✅ (scope widened per the user's Plan-mode pick **"do all including hero character based on the busts"**, IP-Adapter on **Lyra = Mirabel**):
+  - **Naming reconciliation:** the ticket's six names don't exist on disk (the masters are named after the bench NPCs) — the user approved painting **all busts**: the 6 ticket NPCs (`npc_villager` · `npc_hooded` face-in-shadow · `npc_selina` · `npc_innkeeper` · `npc_smith` · `npc_paracels`) + v2 of the 7 existing masters (`sera`/`virgil`/`cassia`/`tubal`/`yael`/`jonah`/`lara`, same character lines) + the 6 hero busts.
+  - **Queue:** `ASSET-NPC-BUSTS-V2` (19 jobs, seeds 5300–5318) in the locked dialogue-bust class — SDXL base + fp16-fix VAE, no LoRA (never `pixel-art-xl`), 1024², 28 steps, CFG 6.5, euler/normal; **IP-Adapter `Bust_Hero_02_Mirabel.png`** (the white-bg scratch Lyra reference, same set as the old Kael one; registered via `POST /upload/image` — ComfyUI caches the `input/` listing, so plain copies failed validation), preset PLUS, weight 0.55, 0.35–0.85. NPCs use `style transfer`; **hero jobs re-seed IP-Adapter from each hero's own current bust** with `weight_type "standard"` — `linear` is not a valid enum on this IPAdapter build (first hero dispatch 400'd; fixed + relaunched).
+  - **Run:** 19/19 completed via `worker.js` (3 launches: the validation 400, the weight_type 400, then clean). The queued **`ASSET-LANDMARK-ICONS` (T0146 step 1, 3 candidates, seeds 5210–5212) also completed** in the same run. One worker died on a transient Windows `EPERM` renaming `queue.json.tmp` — relaunched clean.
+  - **Post:** first PowerShell keying port (`_busts-v2-post.ps1`) hit a runtime `op_Multiply` bug and was killed; replaced by the **Node+ffmpeg port** (`_busts-v2-post.js`): ffmpeg pipes raw RGBA, JS does the edge-seeded flood-fill white key (tol 14) + largest-opaque-blob + 2×2 alpha-weighted downscale.
+  - **Installed (dev2 repo):** hero plates in place `assets/sprites/<id>/hero_<id>_bust.png` (512×512 RGBA, verified, the `portraits.js` family) + NPC plates `assets/sprites/npc/npc_<name>_bust.png` (512×512 RGBA, new) + keyed 1024² `.webp` masters in the existing family. **No Soundbox, no `src/` edits, no version bump.**
+  - **F5 flags:** `hero_mirabel_bust` (84k px blob) and `npc_virgil_bust` (88k px) keyed much smaller than the rest — check first; seeds recorded in **ASSET_BIBLE §17** for cheap regeneration.
+- **T0142 — high arched bridge meshes** ✅:
+  - **Prep:** `origin/main` merged into `dev2-media` (`5b29e7e`; conflicts: SESSION_STATE both sides kept, generated progress files taken ours).
+  - **Meshes:** `scripts/blender/prop_canal_bridge.py` rebuilt as a two-mesh script — `prop_canal_bridge` **240 tris** (battered water-footed piers, 7-segment barrel arch, interior crown +0.64 → **0.99 u clearance** over the −0.35 water, spandrels, flat deck walk **+0.70**, parapets + caps + timber kerbs) + `prop_canal_bridge_ramp` **84 tris** (35° slab **0 → +0.70**, low end Blender −Y = the bank side, sloped parapets/kerbs, bank footing). Blender 5.3.1 headless → `convert-3d-model.js` → **`--check` PASS (58 models)**; `validate-art` PASS (36 sprites); **3D_BIBLE §14.15**.
+  - **Logged auto-pick:** the ticket's "+0.40 deck" and "≥0.95 clearance" are mutually exclusive (a +0.40 deck maxes at ~0.69 u of opening) — the ≥0.95 acceptance (which T0144's boat math cites) wins: deck +0.70 / ramp 0→+0.70. **T0143 must derive mount offsets from the mesh**, not pin +0.40 or the old `STEP.WATER − 0.53`.
+- **Docs:** ASSET_BIBLE §17 · 3D_BIBLE §14.15 · QUEUE 0-AM ✅ + 0-AR ✅ · dev2-status (shipped ×2, working → T0146, `mergeRecommended: true`) · progress regenerated. ComfyUI stayed up the whole session; Soundbox never touched.
+- **Next ▶ (Dev 2):** T0146 step 2 (auto-pick the best landmark candidate → IP-Adapter regen → 128² RGBA + circular mask + embed pack). **Merge to-dos for Dev 1:** see dev2-status `mergeNote`.
+
+
 ## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): T0137 shipped — monster mesh v2 look pass (all six `mon_*`)
 
 - **T0137** SHIPPED — all six monster meshes rebuilt to the char-pair v2 standard (core 4 + the stretch pair, the session had room):

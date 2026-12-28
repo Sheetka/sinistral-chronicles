@@ -641,3 +641,13 @@ backdrop only. **D264 ✅ signed off 2026-12-19** — the wiring lands as one pa
 
 ---
 
+
+### 14.15 High arched canal bridge pair (T0142, 2026-12-28)
+
+The T0090 canal bridge rebuilt as a TALL two-mesh crossing. One script (`scripts/blender/prop_canal_bridge.py`, `bld_kit` `K.cube/at/taper/Builder` primitives), two exports:
+
+- **`prop_canal_bridge`** (mid-span tile) — **240 tris**. Battered stone_dark abutment footings rise out of the water (−0.35) at both walk ends, stone shaft piers to the soffit, a **7-segment barrel arch ring** (interior radius 0.62, springing z +0.02, dark keystone) whose **interior crown is +0.64 u → 0.99 u clearance over the −0.35 water plane** (acceptance ≥ 0.95), stone spandrel side walls, a flat **stone deck at walk surface +0.70 u**, stone parapets with sloped caps, timber kerbs.
+- **`prop_canal_bridge_ramp`** (end tile) — **84 tris**. A 35° sloped stone slab ramping the walk surface **0 u at the LOW bank end (Blender −Y, front) → +0.70 u at the inner edge** (its inner edge rests on the mid-span pier, top 0.64 ≈ ramp underside), sloped stone_dark parapet walls + timber kerbs riding the slab, a stone_dark bank footing at the foot, one arch springer under the inner edge.
+- **Geometry auto-pick (logged):** the ticket's "+0.40 u walk surface" and "≥0.95 u interior crown over −0.35 water" are mutually exclusive (a +0.40 deck maxes at ~0.69 u of opening). The ≥0.95 u acceptance number (also what T0144's boat math cites) wins: deck +0.70, ramp 0 → +0.70. **T0143 derives its mount offsets from the mesh**, so nothing downstream pins +0.40.
+- Slots `stone / stone_dark / wood`, origin tile-centre at ground level, front Blender −Y, walk axis Y, no clips; `convert-3d-model.js --check` PASS (58 models).
+
