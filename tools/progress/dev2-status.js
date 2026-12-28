@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": null,
+  "working": { "ticket": "F0004", "title": "Equipment v2 look pass: rebuild 7 weapon/shield meshes + enrich 54 tier shells", "note": "Rebuild weapon_sword/wp_greatsword/wp_staff/wp_dagger/wp_spear/wp_bow/shield_round and enrich eq_<slot>_<class>_t<n> tier nodes (3 classes x 3 tiers x 6 slots) on char_kit.py + hero_rig.py; raise report() tri budgets (body <=5000, tier ~6000, whole ~12000 from 7292/8000); bevel finish; --check PASS. Pending Dev 1 merge: re-pin char-pair tri smoke asserts + validate-art asserts.", "since": "2026-12-28" },
   "next": ["Dev 1 merge to-dos (src/ lane — Dev 2 cannot touch src/): T0137 re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; T0138 portraits.js NPC bust hook for npc_*_bust.png plates + bust-file assert re-pins; T0142 T0143 bridge mount math must derive offsets from the mesh (deck +0.70 u / ramp 0->+0.70 — do NOT pin the ticket's +0.40) + re-pin bridge mesh asserts; T0146 install assets/sprites/icons/landmark_{village,woods,peak}.png into spriteAssets.js manifest -> embed-textures.js pack -> _drawGateIcons width 36->28 px + smoke pins; T0153/T0084 (queue 0-W) battle cyclorama code half: sky gradient replaces the 6 arena plates + THEME_PROPS mount of the 9 bg_* meshes (T0135 + T0153 kits) + bg_ridge at z -17.5 + per-layer parallax; F5 Elcid NPCs + bridges after T0141/T0143."],
   "titles": {},
   "shipped": [

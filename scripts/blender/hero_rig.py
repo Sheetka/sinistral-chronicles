@@ -352,6 +352,12 @@ def build_sword():
     b.add(box(-0.118, 0.118, -0.028, 0.028, 0.100, 0.142), "guard")             # crossguard
     b.add(taper(0.0, 0.0, 0.142, 0.720, (0.050, 0.015), (0.036, 0.011)), "blade")
     b.add(taper(0.0, 0.0, 0.720, 0.810, (0.036, 0.011), (0.004, 0.004)), "blade")
+    b.add(taper(0.0, 0.0, 0.142, 0.186, (0.054, 0.018), (0.050, 0.015)), "guard")   # ricasso collar
+    b.add(box(-0.008, 0.008, 0.016, 0.022, 0.190, 0.680), "blade")                   # raised fuller
+    b.add(box(-0.152, -0.116, -0.024, 0.024, 0.094, 0.148), "guard")                # left quillon cap
+    b.add(box(0.116, 0.152, -0.024, 0.024, 0.094, 0.148), "guard")                  # right quillon cap
+    b.add(prism(0.028, 0.000, -0.208, -0.160, 6), "guard")                          # pommel cap
+    b.add(box(-0.022, 0.022, -0.022, 0.022, -0.148, -0.112), "accent")              # pommel gem
     return b
 
 
@@ -362,6 +368,13 @@ def build_shield():
     b.add(prism(0.250, 0.250, -0.022, 0.022, 8), "shield", None, face)
     b.add(prism(0.272, 0.272, -0.016, 0.016, 8), "guard", None, face)           # rim
     b.add(prism(0.080, 0.050, 0.020, 0.078, 8), "guard", None, face)            # boss
+    b.add(prism(0.038, 0.020, 0.078, 0.100, 8), "accent", None, face)           # boss gem
+    b.add(prism(0.166, 0.166, 0.020, 0.034, 8), "guard", None, face)            # inner ring rib
+    for i in range(4):                                                          # rivets on the rim
+        a = 2.0 * math.pi * i / 4.0
+        rm = (Matrix.Translation((0.242 * math.cos(a), 0.026, 0.242 * math.sin(a)))
+              @ Matrix.Rotation(math.radians(90.0), 4, "X"))
+        b.add(prism(0.014, 0.014, -0.010, 0.010, 4), "accent", None, rm)
     return b
 
 
@@ -377,6 +390,12 @@ def build_greatsword():
     b.add(box(-0.150, 0.150, -0.028, 0.028, 0.100, 0.170), "guard")
     b.add(taper(0.0, 0.0, 0.170, 1.100, (0.070, 0.030), (0.026, 0.014)), "blade")
     b.add(taper(0.0, 0.0, 1.100, 1.300, (0.026, 0.014), (0.006, 0.006)), "blade")
+    b.add(taper(0.0, 0.0, 0.170, 0.218, (0.076, 0.034), (0.070, 0.030)), "guard")   # ricasso collar
+    b.add(box(-0.016, 0.016, 0.028, 0.040, 0.260, 1.040), "blade")                   # raised fuller
+    b.add(box(-0.194, -0.148, -0.024, 0.024, 0.102, 0.172), "guard")                # left quillon cap
+    b.add(box(0.148, 0.194, -0.024, 0.024, 0.102, 0.172), "guard")                  # right quillon cap
+    b.add(prism(0.038, 0.000, -0.204, -0.160, 6), "guard")                          # pommel cap
+    b.add(box(-0.026, 0.026, -0.026, 0.026, -0.152, -0.114), "accent")              # pommel gem
     return b
 
 
@@ -386,6 +405,12 @@ def build_staff():
     b.add(prism(0.020, 0.020, -0.100, 0.100, 6), "grip")
     b.add(prism(0.035, 0.035, 0.100, 0.950, 6), "guard")
     b.add(box(-0.060, 0.060, -0.060, 0.060, 0.950, 1.010), "blade")
+    b.add(prism(0.052, 0.000, 1.010, 1.130, 6), "blade")                             # crystal point
+    b.add(prism(0.070, 0.070, 0.920, 0.952, 6), "guard")                             # mount collar
+    b.add(prism(0.040, 0.040, -0.160, -0.100, 6), "guard")                           # lower ferrule
+    b.add(box(-0.046, 0.046, -0.046, 0.046, 0.360, 0.400), "accent")                  # rune ring 1
+    b.add(box(-0.046, 0.046, -0.046, 0.046, 0.560, 0.600), "accent")                  # rune ring 2
+    b.add(box(-0.046, 0.046, -0.046, 0.046, 0.760, 0.800), "accent")                  # rune ring 3
     return b
 
 
@@ -395,6 +420,10 @@ def build_dagger():
     b.add(prism(0.024, 0.024, -0.100, 0.100, 6), "grip")
     b.add(box(-0.038, 0.038, -0.040, 0.040, -0.120, -0.100), "guard")
     b.add(taper(0.0, 0.0, -0.100, 0.260, (0.050, 0.016), (0.020, 0.008)), "blade")
+    b.add(box(-0.066, -0.038, -0.016, 0.016, -0.116, -0.104), "guard")              # left quillon
+    b.add(box(0.038, 0.066, -0.016, 0.016, -0.116, -0.104), "guard")                # right quillon
+    b.add(prism(0.022, 0.000, -0.158, -0.120, 6), "guard")                          # pommel cap
+    b.add(box(-0.006, 0.006, 0.016, 0.022, -0.090, 0.220), "blade")                  # raised midrib
     return b
 
 
@@ -404,6 +433,10 @@ def build_spear():
     b.add(prism(0.022, 0.022, -0.100, 0.100, 6), "grip")
     b.add(prism(0.030, 0.030, 0.100, 1.450, 6), "guard")
     b.add(prism(0.055, 0.000, 1.450, 1.750, 6), "blade")
+    b.add(taper(0.0, 0.0, 1.430, 1.520, (0.048, 0.024), (0.044, 0.020)), "guard")    # socket collar
+    b.add(box(-0.008, 0.008, 0.055, 0.061, 1.500, 1.700), "blade")                  # leaf midrib
+    b.add(prism(0.026, 0.026, -0.160, -0.100, 6), "guard")                           # butt ferrule
+    b.add(box(-0.032, 0.032, -0.032, 0.032, 0.920, 0.960), "accent")                 # binding ring
     return b
 
 
@@ -413,6 +446,11 @@ def build_bow():
     b.add(prism(0.026, 0.026, -0.100, 0.100, 6), "grip")
     b.add(prism(0.045, 0.000, 0.100, 0.550, 6), "blade")
     b.add(prism(0.045, 0.000, -0.550, -0.100, 6), "blade")
+    b.add(prism(0.030, 0.014, 0.520, 0.560, 6), "guard")                             # upper nock
+    b.add(prism(0.030, 0.014, -0.560, -0.520, 6), "guard")                           # lower nock
+    b.add(prism(0.034, 0.034, -0.020, 0.020, 6), "grip")                             # wrapped grip band
+    b.add(box(-0.004, 0.004, -0.050, -0.036, 0.150, 0.520), "accent")                 # upper limb lacing
+    b.add(box(-0.004, 0.004, 0.036, 0.050, -0.520, -0.150), "accent")                 # lower limb lacing
     return b
 
 
