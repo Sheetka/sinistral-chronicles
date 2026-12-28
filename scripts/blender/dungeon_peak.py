@@ -12,14 +12,17 @@ then embed it for the no-server game (D125):
 
   node scripts/convert-3d-model.js assets/models/dungeon_peak.glb
 
-What it builds (bible 14.5):
-  * `dungeon_peak` - ONE flat-shaded mesh, origin on the ground at the middle of
-    the portal, +Z up (the glTF exporter turns it +Y), 1 tile = 1 unit: a crag
-    with a dungeon mouth - two rock shoulders and a stepped ridge behind, a
-    stone arch (two pillars + a heavy dark lintel + a keystone), a deep dark
-    `hollow` doorway, three descending steps and a dark brazier stand with an
-    `ember` coal bed on each side - 2.12 u wide x 2.10 u tall (the 2-tile portal
-    is 2 u wide; the shipped 2D art is 2.17 x 1.67 u)
+What it builds (bible 14.5, v2 2026-12-28 - the 3x2 redesign):
+  * `dungeon_peak` - ONE flat-shaded mesh, origin on the ground at the middle
+    of the portal, +Z up (the glTF exporter turns it +Y), 1 tile = 1 unit: a
+    3.0 u wide x 2.0 u deep obsidian crag filling the portal block - a broad
+    stepped plinth, two rock shoulders and the cliff massif behind, a carved
+    crypt arch (two pillars + a heavy dark lintel + a proud keystone + arch
+    shoulders), a deep dark `hollow` mouth, a wide four-step descending stair,
+    two brazier stands with `ember` coal beds, glowing ember veins in the rock
+    and a RUINED SPIRE CROWN rising behind the arch (the tower the dungeon
+    climbs to) - the whole crag ~2.9 u tall, plus the floating ember sigil
+    (diamond + two motes) hovering above the broken crown to ~3.44 u
   * named materials = the renderer's tint slots: `stone` - `stone_dark` -
     `ember` - `hollow` (the game swaps every material by name for the palette
     colour)
@@ -139,32 +142,53 @@ def build_materials():
 
 # --- the dungeon ---------------------------------------------------------------
 def build_dungeon():
-    """A rocky crag, a stone arch around a dark mouth, steps and two braziers."""
+    """The 3x2 crag: plinth + massif + crypt arch + stair + braziers + ruined spire."""
     b = Builder(NAME)
-    b.add(cube(0.34, 0.24, 0.90), "stone", at(-0.72, 0.06, 0.90))        # rock shoulder L
-    b.add(cube(0.34, 0.24, 0.90), "stone", at(0.72, 0.06, 0.90))         # rock shoulder R
-    b.add(cube(0.44, 0.18, 0.74), "stone", at(0.0, 0.16, 0.74))          # the cliff behind
-    b.add(cube(0.84, 0.20, 0.24), "stone", at(0.0, 0.10, 1.72))          # the ridge
-    b.add(cube(0.30, 0.16, 0.12), "stone_dark", at(-0.34, 0.12, 1.98))   # crag steps
-    b.add(cube(0.22, 0.16, 0.10), "stone", at(0.40, 0.12, 1.94))
-    # the arch frame: two pillars, a heavy dark lintel and a proud keystone
+    # the crag base: a broad stepped plinth filling the 3.0 x 2.0 footprint
+    b.add(taper(0.0, 0.10, 0.0, 0.45, (1.42, 0.90), (1.30, 0.82)), "stone_dark")
+    b.add(taper(0.0, 0.15, 0.45, 0.80, (1.30, 0.82), (1.16, 0.72)), "stone")
+    # the massif: two rock shoulders + the cliff behind the arch
+    b.add(taper(-1.02, 0.10, 0.0, 1.30, (0.46, 0.46), (0.20, 0.26), dx1=0.05), "stone")
+    b.add(taper(1.02, 0.10, 0.0, 1.18, (0.46, 0.46), (0.22, 0.24), dx1=-0.04), "stone")
+    b.add(taper(0.0, 0.42, 0.0, 1.62, (0.92, 0.55), (0.52, 0.34)), "stone")
+    b.add(cube(0.62, 0.20, 0.20), "stone_dark", at(0.0, 0.42, 1.72))      # the ridge crest
+    b.add(cube(0.26, 0.16, 0.12), "stone_dark", at(-0.36, 0.36, 1.84))    # crag step L
+    b.add(cube(0.20, 0.14, 0.10), "stone", at(0.38, 0.34, 1.80))          # crag step R
+    # ember veins glowing in the rock
+    b.add(cube(0.16, 0.03, 0.035), "ember", at(-0.72, -0.28, 0.86))
+    b.add(cube(0.12, 0.03, 0.03), "ember", at(0.78, -0.30, 0.66))
+    # the ruined spire crown: the tower the dungeon climbs to
+    b.add(taper(-0.06, 0.55, 1.55, 2.20, (0.30, 0.22), (0.25, 0.19)), "stone_dark")
+    b.add(taper(-0.08, 0.60, 2.20, 2.86, (0.25, 0.19), (0.17, 0.13)), "stone")
+    b.add(cube(0.16, 0.12, 0.09), "stone_dark", at(-0.16, 0.62, 2.94))    # broken top L
+    b.add(cube(0.10, 0.10, 0.07), "stone_dark", at(0.02, 0.58, 3.02))     # broken top R
+    b.add(cube(0.025, 0.03, 0.10), "hollow", at(-0.08, 0.42, 2.52))       # window slit
+    # the crypt arch: two pillars, a heavy dark lintel, a proud keystone
     for s in (-1.0, 1.0):
-        b.add(cube(0.10, 0.20, 0.52), "stone", at(s * 0.32, -0.06, 0.52))
-    b.add(cube(0.50, 0.22, 0.12), "stone_dark", at(0.0, -0.06, 1.16))
-    b.add(cube(0.09, 0.24, 0.11), "stone", at(0.0, -0.08, 1.17))
-    # the mouth: a dark opening between the pillars, right up to the lintel
-    b.add(cube(0.22, 0.03, 0.50), "hollow", at(0.0, -0.20, 0.50))
-    b.add(cube(0.15, 0.03, 0.04), "hollow", at(0.0, -0.20, 0.99))
-    # three steps down into the dark
-    b.add(cube(0.24, 0.10, 0.045), "stone_dark", at(0.0, -0.30, 0.045))
-    b.add(cube(0.20, 0.09, 0.030), "stone_dark", at(0.0, -0.42, 0.030))
-    b.add(cube(0.16, 0.08, 0.015), "stone_dark", at(0.0, -0.53, 0.015))
+        b.add(taper(s * 0.48, -0.30, 0.0, 1.05, (0.13, 0.15), (0.11, 0.13), dx1=-s * 0.02), "stone")
+    b.add(cube(0.64, 0.17, 0.15), "stone_dark", at(0.0, -0.30, 1.12))     # the lintel
+    b.add(cube(0.11, 0.19, 0.14), "stone", at(0.0, -0.32, 1.14))          # the keystone
+    b.add(cube(0.20, 0.15, 0.11), "stone", at(-0.30, -0.30, 1.02))        # arch shoulder L
+    b.add(cube(0.20, 0.15, 0.11), "stone", at(0.30, -0.30, 1.02))         # arch shoulder R
+    # the mouth: a tall dark opening between the pillars, right up to the lintel
+    b.add(cube(0.36, 0.04, 0.62), "hollow", at(0.0, -0.42, 0.33))
+    b.add(cube(0.28, 0.04, 0.06), "hollow", at(0.0, -0.42, 0.67))
+    # the broad stair: four steps down into the dark
+    b.add(cube(0.62, 0.09, 0.10), "stone_dark", at(0.0, -0.58, 0.05))
+    b.add(cube(0.54, 0.08, 0.08), "stone_dark", at(0.0, -0.70, 0.04))
+    b.add(cube(0.46, 0.075, 0.06), "stone_dark", at(0.0, -0.81, 0.03))
+    b.add(cube(0.40, 0.07, 0.04), "stone_dark", at(0.0, -0.91, 0.02))
     # the braziers: dark stand + widening bowl + an ember coal bed
     for s in (-1.0, 1.0):
-        bx, by = s * 0.50, -0.36
-        b.add(cube(0.05, 0.05, 0.33), "stone_dark", at(bx, by, 0.33))
-        b.add(taper(bx, by, 0.66, 0.80, (0.07, 0.07), (0.14, 0.14)), "stone_dark")
-        b.add(cube(0.11, 0.11, 0.03), "ember", at(bx, by, 0.785))
+        bx, by = s * 0.88, -0.72
+        b.add(cube(0.05, 0.05, 0.32), "stone_dark", at(bx, by, 0.32))
+        b.add(taper(bx, by, 0.64, 0.80, (0.07, 0.07), (0.14, 0.14)), "stone_dark")
+        b.add(cube(0.11, 0.11, 0.03), "ember", at(bx, by, 0.79))
+    # the floating sigil above the broken crown: an ember diamond + two motes
+    b.add(taper(0.0, 0.60, 3.10, 3.26, (0.03, 0.02), (0.13, 0.09)), "ember")
+    b.add(taper(0.0, 0.60, 3.26, 3.42, (0.13, 0.09), (0.02, 0.015)), "ember")
+    b.add(cube(0.035, 0.035, 0.045), "ember", at(-0.24, 0.60, 3.18))
+    b.add(cube(0.03, 0.03, 0.04), "ember", at(0.26, 0.60, 3.30))
     return b
 
 

@@ -2779,3 +2779,13 @@ accepted.
 
 **14.13 Faction Looks** — notes on faction architectural kits (see 3D_BIBLE.md §14.13).
 **14.15 Diegetic Motion — batch 2** — notes on diegetic motion batch-2 spec (see 3D_BIBLE.md §14.15).
+
+## 15. WORLD ICON SPRITES (new ComfyUI class, 2026-12-28)
+
+The user-requested icon that floats above the overworld portal landmarks. A **fourth ComfyUI asset class** alongside painted backdrops / tileable surfaces / dialogue busts — small painted **emblem icons** for the world 2D overlay pass (no pixel art, no 2D monster cutouts; the one exception to "icons are SVG" used by `assets/sprites/icons/`).
+
+- **Ticket:** `ASSET-GATE-ICONS` (media-autopilot, completed 2026-12-28) — SDXL base + fp16 fix VAE, 512×512, 28 steps, CFG 6.5, euler/normal, seeds 1811/1812; style: *dark fantasy game icon emblem, bold heavy black ink outlines, muted Darkest Dungeon 2 cel-painterly shading, gritty ink crosshatching, single centered emblem, flat frontal symmetrical composition*.
+- **Outputs:** `out/gate_icon_peak.png` (Sinistral Peak `D` — keyhole arch in an obsidian crag, ember glow) · `out/gate_icon_woods.png` (Whispering Woods `G` — twin-trunk elder arch, pale-cyan wisp).
+- **Post-process (Dev 2):** the generator ignored "white background" (peak on black, woods on sage), so the alpha comes from an edge-seeded flood-fill key (tolerance 30 RGB), then a content trim + 128×128 centred downscale → **`assets/sprites/icons/gate_icon_peak.png` / `gate_icon_woods.png`** (transparent corners, opaque centres, verified).
+- **Dev 1 wiring (src/ lane, pending):** add the two PNGs to `spriteAssets.js`'s world-texture manifest → `node scripts/embed-textures.js` packs `gate_icon_peak/woods.js`; `world3dRenderer._drawGateIcons` (the D218 slot) draws them instead of the mini gate PNG.
+
