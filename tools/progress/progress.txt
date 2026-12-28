@@ -15,8 +15,7 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AQ. T0141 [dev1] > - Elcid waterway widening - RE-CUT (user pick 2026-12-28)
   0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
   0-BC. T0154 [dev1] > - Carved gothic nameplates (instances + NPCs) - shared _drawPlaque helper (chamfered dark gradient plate, ink...
-  0-BE. T0155 [dev2] > - Equipment v2 look pass: rebuild the 7 weapon/shield meshes (weapon_sword, wp_greatsword, wp_staff, wp_dagger,...
-  0-BF. T0156 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
+  0-BF. T0155 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
   0-BG. B0003 [dev1] > - 14 resource/material items render abbreviation boxes
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
@@ -74,4 +73,4 @@ Tooling-only shipped:
   T0146: T0146 round POI landmark icons shipped (Dev 2 steps 1-2): three round medallion icons (seeds 5210-5212 candidates + 5230-5232 final IP-Adapter set, fixed 7px ring + circular alpha cut-out, verified identical borders) installed at assets/sprites/icons/landmark_{village,woods,peak}.png; ASSET_BIBLE 18, QUEUE 0-BA done, dev2-status shipped + working step 3, SESSION_STATE entry, progress regenerated (2026-12-28)
   T0147: T0147 Instance prop thinning + big elder oaks: INSTANCE_OAK_SCALE 1.6 for every non-overworld O oak (Whispering Woods 3 + Elcid 24; overworld T0121 canopy untouched); remove the woods bush + perimeter_tree loops; thin stone/rubble to hash < 0.10, pillar_ruin to hash < 0.04 (floor only, never on # wall tiles); re-pin smoke 08 oak11.meshScale to INSTANCE_OAK_SCALE; 3D_BIBLE 1.6 wording; module-level INSTANCE_OAK_SCALE const + export (2026-12-28)
 
-Counts: 28 ready / 4 waiting-paused / 10 blocked
+Counts: 27 ready / 4 waiting-paused / 10 blocked
