@@ -217,8 +217,19 @@ function buildData() {
   var dev2Ready = rows.filter(function (r) { return (r.lane === 'dev2' || r.lane === 'dev1+dev2') && r.state === 'ready'; });
   dev1Ready.sort(function (a, b) { return a.n - b.n; });
   dev2Ready.sort(function (a, b) { return a.n - b.n; });
-  var dev1NextList = (d1 && d1.next) ? d1.next : [];
-  var dev2NextList = (d2 && d2.next) ? d2.next : [];
+  // 2026-12-28: "Next up" is DERIVED from the QUEUE's ready rows (file order =
+  // the nightrun top-down order), never the hand-written status array - that
+  // array went stale silently (listed shipped/blocked/parked rows, missed the
+  // real ▶ rows). The status file's `next` is a fallback only when the lane has
+  // no ready rows at all (e.g. Dev 2's drained lane carrying prose notes).
+  function nextList(status, readyRows) {
+    if (readyRows.length) return readyRows.map(function (r) { return r.ticket; });
+    return (status && status.next) || [];
+  }
+  var dev1NextList = nextList(d1, dev1Ready);
+  var dev2NextList = nextList(d2, dev2Ready);
+  var dev1NextDerived = dev1Ready.length > 0;
+  var dev2NextDerived = dev2Ready.length > 0;
   // 2026-12-28: an explicit status file with no working.ticket means the
   // lane is idle/drained - never fabricate "Now" from the first ready row.
   // The ready-row fallback only applies when the status file is missing entirely.
@@ -266,8 +277,8 @@ function buildData() {
     generatedAt: TODAY,
     generatedStamp: STAMP,
     version: { tag: v.tag, codename: v.codename, label: v.label },
-    dev1: { lane: 'code/UI/lore', branch: 'main', mode: 'parallel', updated: (d1 && d1.updated) || TODAY, working: dev1W, next: dev1NextList || [], titles: (d1 && d1.titles) || {}, shipped: (d1 && d1.shipped) || [] },
-    dev2: { lane: '3D, Audio & Backdrops', branch: (d2 && d2.branch) || 'dev2-media', mode: (d2 && d2.mode) || 'dev2-media', updated: (d2 && d2.updated) || TODAY, working: dev2W, next: dev2NextList || [], titles: (d2 && d2.titles) || {}, shipped: (d2 && d2.shipped) || [], mergeRecommended: mergeRecommended, mergeNote: (d2 && d2.mergeNote) || '' },
+    dev1: { lane: 'code/UI/lore', branch: 'main', mode: 'parallel', updated: (d1 && d1.updated) || TODAY, working: dev1W, next: dev1NextList || [], nextDerived: dev1NextDerived, titles: (d1 && d1.titles) || {}, shipped: (d1 && d1.shipped) || [] },
+    dev2: { lane: '3D, Audio & Backdrops', branch: (d2 && d2.branch) || 'dev2-media', mode: (d2 && d2.mode) || 'dev2-media', updated: (d2 && d2.updated) || TODAY, working: dev2W, next: dev2NextList || [], nextDerived: dev2NextDerived, titles: (d2 && d2.titles) || {}, shipped: (d2 && d2.shipped) || [], mergeRecommended: mergeRecommended, mergeNote: (d2 && d2.mergeNote) || '' },
     queue: queueItems,
     shippedBuilds: shipped.builds.slice(0, 10).map(function (b) { return { tag: b.tag, date: b.date, subject: b.subject }; }),
     shippedTooling: shipped.tooling.slice(0, 5).map(function (t) { return { ticket: t.ticket, title: t.subject || '—', date: t.date }; })
@@ -361,13 +372,13 @@ function renderProgressTxt(data) {
   var w1 = data.dev1.working || {};
   L.push('  Now: ' + (w1.ticket ? w1.ticket + ' — ' + (w1.title || '—') : (w1.title || 'No current ticket')));
   if (w1.note) L.push('  Note: ' + w1.note);
-  if (data.dev1.next && data.dev1.next.length) L.push('  Next up: ' + data.dev1.next.join(', '));
+  L.push('  Next up' + (data.dev1.nextDerived ? ' (queue order)' : '') + ': ' + ((data.dev1.next && data.dev1.next.length) ? data.dev1.next.join(', ') : 'lane drained - no ready rows'));
   L.push('');
   L.push('Dev 2 — dev2-media (3D, Audio & Backdrops)');
   var w2 = data.dev2.working || {};
   L.push('  Now: ' + (w2.ticket ? w2.ticket + ' — ' + (w2.title || '—') : (w2.title || 'No current ticket')));
   if (w2.note) L.push('  Note: ' + w2.note);
-  if (data.dev2.next && data.dev2.next.length) L.push('  Next up: ' + data.dev2.next.join(', '));
+  L.push('  Next up' + (data.dev2.nextDerived ? ' (queue order)' : '') + ': ' + ((data.dev2.next && data.dev2.next.length) ? data.dev2.next.join(', ') : 'lane drained - no ready rows'));
   if (data.dev2.mergeRecommended) L.push('  ⇄ Merge dev2-media → main recommended' + (data.dev2.mergeNote ? ' — ' + data.dev2.mergeNote : ''));
   L.push('');
   L.push('Recently shipped builds (last 10):');
@@ -403,43 +414,42 @@ function renderHTML(data) {
     return escapeHtml((w && w.title) || 'No current ticket');
   }
   h.push('<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>');
-  h.push('<style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>');
-  h.push('<header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>');
-  h.push('<p>Current build: <b>' + escapeHtml(data.version.tag) + '</b>' + (data.version.codename ? ' — ' + escapeHtml(data.version.codename) : '') + ' · generated ' + escapeHtml(data.generatedStamp || data.generatedAt) + '</p>');
+  h.push('<style>html,body{height:100%;margin:0;overflow:hidden;background:#0d1016;color:#e7dcc5;font:13px/1.5 "Segoe UI",system-ui,sans-serif}html,body{height:100%;margin:0;overflow:hidden}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}.dash{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%;padding:14px 18px;min-height:0}.dash-main{display:grid;grid-template-columns:minmax(280px,0.85fr) minmax(0,1.2fr);gap:10px;min-height:0}.col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}.panel{display:flex;flex-direction:column;min-height:0;background:#0f141c;border:1px solid #2a323f;border-radius:6px;overflow:hidden}.panel-h{padding:8px 12px;font-weight:600;color:#c9a25e;border-bottom:1px solid #2a323f;display:flex;align-items:baseline;justify-content:space-between;gap:8px}.panel-b{overflow:auto;min-height:0;padding:8px 12px;font-size:12px}.panel-h h2{margin:0;font-size:13px;font-weight:600;color:#c9a25e}.p-row{margin:2px 0}.p-row.meta{color:#93a0b4}.nxt{color:#c9a25e}.meta{color:#93a0b4;font-size:11px}.state-ready{color:#6fbf73}.state-wait{color:#d6b25e}.state-blocked{color:#c25b5b}.state-paused{color:#93a0b4}table.pq{width:100%;border-collapse:collapse}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:4px 6px;border-bottom:1px solid #2a323f;white-space:nowrap}table.pq td{padding:4px 6px;border-bottom:0.5px solid rgba(42,50,63,0.4);vertical-align:top;white-space:nowrap}.footer-strip{display:flex;flex-wrap:wrap;gap:10px 20px;color:#93a0b4;font-size:12px}.footer-strip b{color:#e7dcc5}@media (max-width:1024px),(max-height:640px){html,body{overflow:auto}.dash{height:auto}.panel-b{overflow:visible}}</style></head><body>');
+  h.push('<div class="dash"><div class="dash-row"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1><div class="meta">Build <b>' + escapeHtml(data.version.tag) + '</b>' + (data.version.codename ? ' — ' + escapeHtml(data.version.codename) : '') + ' · generated ' + escapeHtml(data.generatedStamp || data.generatedAt) + '</div></div>');
+  h.push('<div class="dash-main"><div class="col">');
+  h.push('<div class="panel"><div class="panel-h">Dev 1 — main (code/UI/lore) <span class="meta">branch main</span></div><div class="panel-b">');
+  h.push('<div class="p-row"><b>Now:</b> ' + nowLine(data.dev1.working) + '</div>');
+  if (data.dev1.working && data.dev1.working.note) h.push('<div class="p-row meta">Note: ' + escapeHtml(String(data.dev1.working.note).slice(0, 160)) + '</div>');
+  h.push('<div class="p-row">Next up' + (data.dev1.nextDerived ? ' <span class="nxt">(queue order)</span>' : '') + ': <span class="nxt">' + ((data.dev1.next && data.dev1.next.length) ? escapeHtml(data.dev1.next.join(', ')) : 'lane drained - no ready rows') + '</span></div>');
+  h.push('</div></div>');
+  h.push('<div class="panel"><div class="panel-h">Dev 2 — dev2-media (3D, Audio &amp; Backdrops) <span class="meta">branch dev2-media</span></div><div class="panel-b">');
+  h.push('<div class="p-row"><b>Now:</b> ' + nowLine(data.dev2.working) + '</div>');
+  if (data.dev2.working && data.dev2.working.note) h.push('<div class="p-row meta">Note: ' + escapeHtml(String(data.dev2.working.note).slice(0, 160)) + '</div>');
+  h.push('<div class="p-row">Next up' + (data.dev2.nextDerived ? ' <span class="nxt">(queue order)</span>' : '') + ': <span class="nxt">' + ((data.dev2.next && data.dev2.next.length) ? escapeHtml(data.dev2.next.join(', ')) : 'lane drained - no ready rows') + '</span></div>');
+  if (data.dev2.mergeRecommended) h.push('<div class="p-row meta">Merge dev2-media → main recommended' + (data.dev2.mergeNote ? ' — ' + escapeHtml(data.dev2.mergeNote) : '') + '</div>');
+  h.push('</div></div>');
 
-  h.push('<h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>');
-  h.push('<div class="p-row">Now: ' + nowLine(data.dev1.working) + '</div>');
-  if (data.dev1.working && data.dev1.working.note) h.push('<div class="p-row">Note: ' + escapeHtml(String(data.dev1.working.note).slice(0, 120)) + '</div>');
-  if (data.dev1.next && data.dev1.next.length) h.push('<div class="p-row">Next up: ' + escapeHtml(data.dev1.next.join(', ')) + '</div>');
-  h.push('</div>');
-
-  h.push('<h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>');
-  h.push('<div class="p-row">Now: ' + nowLine(data.dev2.working) + '</div>');
-  if (data.dev2.working && data.dev2.working.note) h.push('<div class="p-row">Note: ' + escapeHtml(String(data.dev2.working.note).slice(0, 120)) + '</div>');
-  if (data.dev2.next && data.dev2.next.length) h.push('<div class="p-row">Next up: ' + escapeHtml(data.dev2.next.join(', ')) + '</div>');
-  if (data.dev2.mergeRecommended) h.push('<div class="p-row">⇄ Merge dev2-media → main recommended' + (data.dev2.mergeNote ? ' — ' + escapeHtml(data.dev2.mergeNote) : '') + '</div>');
-  h.push('</div>');
-
-  h.push('<h2>Recently Shipped (last 10 builds)</h2><ol>');
+  h.push('</div></div><div class="col"><div class="panel"><div class="panel-h"><h2>Queue tickets</h2><span class="meta">— ' + cc.ready + ' ready · ' + cc.wait + ' waiting/paused · ' + cc.blocked + ' blocked</span></div><div class="panel-b">');
+  h.push('<table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>');
+  data.queue.forEach(function (r) {
+    var stClass = { ready: 'state-ready', waiting: 'state-wait', blocked: 'state-blocked', paused: 'state-paused' }[r.state] || '';
+    var stGlyph = { ready: '▶', waiting: '✋', blocked: '⛔', paused: '⏸' }[r.state] || r.state;
+    h.push('<tr><td>' + escapeHtml(r.order || '') + '</td><td><b>' + escapeHtml(r.ticket || '') + '</b></td><td>' + escapeHtml(r.lane || '') + '</td><td class="' + stClass + '">' + stGlyph + ' ' + escapeHtml(r.state || '') + '</td><td>' + escapeHtml(r.title || '') + '</td></tr>');
+  });
+  h.push('</table></div></div>');
+  h.push('<div class="panel"><div class="panel-h"><h2>Recently Shipped</h2><span class="meta">last 10 builds</span></div><div class="panel-b"><ol style="margin:0;padding-left:18px">');
   data.shippedBuilds.slice(0, 10).forEach(function (b) {
     h.push('<li><b>' + escapeHtml(b.tag.replace(/^v/, '')) + '</b>' + (b.date ? ' · ' + escapeHtml(b.date) : '') + ': ' + escapeHtml((b.subject || '').slice(0, 80)) + '</li>');
   });
-  h.push('</ol>');
+  h.push('</ol></div></div>');
   if (data.shippedTooling && data.shippedTooling.length) {
-    h.push('<h3>Tooling-only shipped</h3><ol>');
+    h.push('<div class="panel"><div class="panel-h"><h2>Tooling Shipped</h2><span class="meta">last 5</span></div><div class="panel-b"><ol style="margin:0;padding-left:18px">');
     data.shippedTooling.forEach(function (t) {
       h.push('<li><b>' + escapeHtml(t.ticket || '') + '</b>: ' + escapeHtml(t.title || '') + ' (' + escapeHtml(t.date || '') + ')</li>');
     });
-    h.push('</ol>');
+    h.push('</ol></div></div>');
   }
-  h.push('<h2>Queue tickets — ' + cc.ready + ' ready · ' + cc.wait + ' waiting/paused · ' + cc.blocked + ' blocked</h2>');
-  h.push('<table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>');
-  data.queue.forEach(function (r) {
-    h.push('<tr><td>' + escapeHtml(r.order || '') + '</td><td><b>' + escapeHtml(r.ticket || '') + '</b></td><td>' + escapeHtml(r.lane || '') + '</td><td>' + escapeHtml(r.state || '') + '</td><td>' + escapeHtml(r.title || '') + '</td></tr>');
-  });
-  h.push('</table>');
-  h.push('<footer>Generated ' + escapeHtml(data.generatedStamp || data.generatedAt) + ' · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>');
-  h.push('</body></html>');
+  h.push('</div></div><div class="footer-strip">Generated ' + escapeHtml(data.generatedStamp || data.generatedAt) + ' · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></div></div></body></html>');
   return h.join('\n');
 }
 
