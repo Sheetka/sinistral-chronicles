@@ -1,5 +1,15 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 — Act (Dev 2, `dev2-media`): Tier 1 rule upgrade — Dev 2 asset-registration wiring rights
+
+- **Rule shipped (user-approved plan; all 3 `👉 Recommended` picks taken):** Dev 2 may now wire its own assets at a named whitelist of `src/` **asset-registration points** while holding the claim, instead of leaving Dev 1 merge to-dos for every hookup.
+- **Locked decisions (auto-picked per plan):** (1) Dev 2 also re-pins **asset-fact** asserts (`scripts/smoke/*.js` + `scripts/validate-art.js` — mesh names, clip sets, bust paths, manifest counts only; never harness/gameplay asserts, full smoke must pass); (2) the whitelist **includes** `sceneWorld.js`/`world3d.js` prop-record `model:` name mounts; (3) claims live in `tools/progress/dev2-status.js` `claims: []` (Dev 1 mirrors in `dev1-status.js`, read via the existing `origin/dev2-media` status read).
+- **Whitelist (registration/mapping entries only, never geometry/transforms/lights/camera/gameplay/UI/tooling):** `src/render3d/monsterPlaceholders.js` (species→model map) · `src/render3d/units.js` (eq mesh-name tables) · `src/render3d/sceneWorld.js` + `src/render3d/world3d.js` (`model:` name fields on existing prop records) · `src/render/spriteAssets.js` (manifest tables) · `src/render/portraits.js` (bust paths).
+- **Claim protocol:** claim the file in `dev2-status.js` `claims` before the first edit, ticket comment at the top of the edit, small explicit-path commit, `working: null` + `mergeRecommended: true` when done; Dev 1 reviews at merge and runs `bump-version.js`. If Dev 1's claim names the file, Dev 2 backs off and leaves a `Dev 1 mounting note:` queue row. Stale claim (>1 working day or `working: null`) = released. Dev 2 still never runs `bump-version.js` or pushes `main`.
+- **Files edited:** `.clinerules/01-core.md` (Dev 1 exception bullet + Dev 2 wiring bullet + shared-files rule), `.clinerules/02-3d-art-audio.md` (new "Asset-registration wiring" section + `claims: []` in the status template), `.clinerules/03-afk-release.md` (per-▶ step 2: Dev 2 runs smoke too on registration rows), `docs/QUEUE.md` (header: Dev 2 wiring rule — rows close via mount note **or** `wired by Dev 2: <files>`), `tools/progress/dev2-status.js` (`"claims": []` added, syntax verified, `mergeRecommended: true` kept).
+- **Note:** `.clinerules/*` is branch-tracked — Dev 1's running `main` session keeps the old rules until it merges `dev2-media`; this change only *grants* Dev 2 rights so it cannot break Dev 1's run.
+- **Next:** the 5 existing Dev 1 merge to-dos in `mergeNote` still stand (they were queued under the old rule); future Dev 2 rows close via `wired by Dev 2`.
+
 ## 2026-12-28 — Act (Dev 2, `dev2-media`): gen-progress parser fix — parked rows no longer "ready"
 
 ## 2026-12-28 — Dev 2 lane drained (wrap-up): all [3d-blender]/[asset-creation] rows shipped; T0146 step 3 folded into Dev 1 wiring
