@@ -171,7 +171,7 @@ __smokeSteps.push(function () {
     var WR7 = sb7r.RPG.Render3D.World3DRenderer;
     assert.strictEqual(typeof WR7.Renderer.prototype._drawGateIcons, "function",
       "D218: the 2D overlay icon pass (_drawGateIcons) must exist");
-    assert.strictEqual(WR7.layout.GATE_ICON.width, 36, "D218: the landmark icon is 36 logical px wide");
+    assert.strictEqual(WR7.layout.GATE_ICON.width, 28, "D218/T0146: the round landmark medallion icon is 28 logical px wide");
     assert.strictEqual(WR7.layout.GATE_ICON.bob, 3, "D218: the landmark icon bobs 3 logical px");
     assert.strictEqual(WR7.layout.GATE_ICON.period, 2.4, "D218: the landmark icon bob period is 2.4 s");
     assert.ok(w3r7.indexOf("this._drawNamePlate(ctx, wlabels);") !== -1 &&

@@ -1164,29 +1164,29 @@ __smokeSteps.push(function () {
     assert.ok(dAH && dAH.mount && dAH.mount.u === 13.5 && dAH.mount.v === 2.5,
       "Gate v2: the Peak D portal mounts on its block centre (u 13.5, v 2.5)");
     var SA = RPG.Render && RPG.Render.SpriteAssets;
-    assert.ok(SA && SA.GATE_ICONS && SA.GATE_ICONS.V === "gate_icon_village" &&
-      SA.GATE_ICONS.G === "gate_icon_woods" && SA.GATE_ICONS.D === "gate_icon_peak",
-      "Gate v2: GATE_ICONS maps V/G/D to the three painted medallions");
-    assert.strictEqual(SA.gateIconUrl("V"), "assets/sprites/icons/gate_icon_village.png",
-      "Gate v2: gateIconUrl resolves the village medallion PNG");
+    assert.ok(SA && SA.GATE_ICONS && SA.GATE_ICONS.V === "landmark_village" &&
+      SA.GATE_ICONS.G === "landmark_woods" && SA.GATE_ICONS.D === "landmark_peak",
+      "T0146: GATE_ICONS maps V/G/D to the three round landmark medallions");
+    assert.strictEqual(SA.gateIconUrl("V"), "assets/sprites/icons/landmark_village.png",
+      "T0146: gateIconUrl resolves the village landmark medallion PNG");
     ["village", "woods", "peak"].forEach(function (name) {
-      assert.ok(fs.existsSync(path.join(rootDir, "assets", "sprites", "icons", "gate_icon_" + name + ".png")),
-        "Gate v2: gate_icon_" + name + ".png ships on disk");
-      assert.ok(fs.existsSync(path.join(rootDir, "assets", "textures", "gate_icon_" + name + ".js")),
-        "Gate v2: gate_icon_" + name + " is packed as an embedded texture");
+      assert.ok(fs.existsSync(path.join(rootDir, "assets", "sprites", "icons", "landmark_" + name + ".png")),
+        "T0146: landmark_" + name + ".png ships on disk");
+      assert.ok(fs.existsSync(path.join(rootDir, "assets", "textures", "landmark_" + name + ".js")),
+        "T0146: landmark_" + name + " is packed as an embedded texture");
     });
     var embAH = require(path.join(rootDir, "scripts", "embed-textures.js"));
     var chkAH = embAH.check();
     assert.ok(chkAH.upToDate, "Gate v2: assets/textures/*.js up to date after the icon pack");
     var packedAH = embAH.manifest().map(function (e) { return e.name; });
-    ["gate_icon_village", "gate_icon_woods", "gate_icon_peak"].forEach(function (name) {
+    ["landmark_village", "landmark_woods", "landmark_peak"].forEach(function (name) {
       assert.ok(packedAH.indexOf(name) >= 0,
-        "Gate v2: the embed manifest packs " + name);
+        "T0146: the embed manifest packs " + name);
     });
     var wtAH = SA.worldTextures().map(function (e) { return e.name; });
-    ["gate_icon_village", "gate_icon_woods", "gate_icon_peak"].forEach(function (name) {
+    ["landmark_village", "landmark_woods", "landmark_peak"].forEach(function (name) {
       assert.ok(wtAH.indexOf(name) >= 0,
-        "Gate v2: the spriteAssets world manifest lists " + name);
+        "T0146: the spriteAssets world manifest lists " + name);
     });
     assert.strictEqual(typeof SA.gateIconImage, "function",
       "Gate v2: SpriteAssets exposes gateIconImage (packed data: URL first)");
@@ -1198,7 +1198,7 @@ __smokeSteps.push(function () {
       "Gate v2: _drawGateIcons prefers the medallion PNG, LandmarkSprites is the fallback");
     assert.ok(w3rAH.indexOf("SA.preloadGateIcons()") !== -1,
       "Gate v2: _loadTextures preloads the three medallion packs");
-    var w3rIcons = ["gate_icon_village", "gate_icon_woods", "gate_icon_peak"];
+    var w3rIcons = ["landmark_village", "landmark_woods", "landmark_peak"];
     var okIcons = w3rIcons.every(function (n) {
       return fs.readFileSync(path.join(rootDir, "assets", "textures", n + ".js"), "utf8")
         .indexOf('name: "' + n + '"') !== -1;

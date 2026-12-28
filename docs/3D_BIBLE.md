@@ -137,7 +137,7 @@
   `palette.js` — `ember` `#f97316` · `rift` `#3f8ea8` · `groveLeaf` `#2f5a4c` ·
   `groveLeafDark` `#1c3a33`. A landmark prop keeps its shipped PNG as the D129 cutout fallback (a
   failed mesh load draws the PNG). **D218:** the PNG also floats as a small always-visible icon
-  (36 logical px, 4 px above the plate, bob 3 px / 2.4 s — `world3dRenderer.js` `GATE_ICON` ·
+  (28 logical px, 4 px above the plate, bob 3 px / 2.4 s — `world3dRenderer.js` `GATE_ICON` ·
   `_drawGateIcons`, drawn on the 2D overlay pass right after `_drawNamePlate` so the plate stays
   underneath) — crisp pixel art, not palette-quantised, never tilt-shifted.
 

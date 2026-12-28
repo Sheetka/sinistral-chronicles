@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-28
-Current build: v0.8.116-alpha.001 - Elder Oaks
+Current build: v0.8.117-alpha.001 - Landmark Medallions
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
@@ -65,10 +65,10 @@ Recently shipped builds (last 10):
   0.8.107-alpha.001 (2026-12-28): T0081 Bronze Plate (v0.8.107-alpha.001): the Bronze Plate tier-1 6-pie
 
 Tooling-only shipped:
+  T0138: T0138/T0146 Dev 1 wiring: NPC bust hooks + landmark icon wiring (2026-12-28)
   T0146: T0146 round POI landmark icons shipped (Dev 2 steps 1-2): three round medallion icons (seeds 5210-5212 candidates + 5230-5232 final IP-Adapter set, fixed 7px ring + circular alpha cut-out, verified identical borders) installed at assets/sprites/icons/landmark_{village,woods,peak}.png; ASSET_BIBLE 18, QUEUE 0-BA done, dev2-status shipped + working step 3, SESSION_STATE entry, progress regenerated (2026-12-28)
   T0147: T0147 Instance prop thinning + big elder oaks: INSTANCE_OAK_SCALE 1.6 for every non-overworld O oak (Whispering Woods 3 + Elcid 24; overworld T0121 canopy untouched); remove the woods bush + perimeter_tree loops; thin stone/rubble to hash < 0.10, pillar_ruin to hash < 0.04 (floor only, never on # wall tiles); re-pin smoke 08 oak11.meshScale to INSTANCE_OAK_SCALE; 3D_BIBLE 1.6 wording; module-level INSTANCE_OAK_SCALE const + export (2026-12-28)
   T0138: T0138 + T0142: 19 painterly dialogue busts (ASSET-NPC-BUSTS-V2, IP-Adapter Mirabel/Lyra) + high arched bridge pair (240/84 tris, deck +0.70, 0.99u clearance); --check PASS; ASSET_BIBLE 17 + 3D_BIBLE 14.15; dev2-status mergeRecommended (2026-12-28)
   T0137: T0137 monster mesh v2 look pass: all six mon_* rebuilt on new shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris, stretch pair shipped; --check PASS; 3D_BIBLE 14.12 v2 sheet; dev2-status mergeRecommended) (2026-12-28)
-  T0136: T0136 painted battle backdrop set 2: 3 biome plates via ComfyUI (ASSET-BACKDROPS-SET-2, SDXL 1344x768 28 steps CFG 6.5 euler/normal, seeds 5200 battle_woods / 5201 battle_peak / 5202 battle_elcid, same bold-ink DD2 painted-diorama family as Ticket 33, pixel art locked out); ffmpeg post -> WebP masters assets/backdrops/battle_*.webp (118-234 KB) + 576x294 opaque plates assets/sprites/backdrops/battle_*.png (89-113 KB, centre crop 1344:686 + bilinear + 256-colour quantise, no keying needed); ASSET_BIBLE new section 16; QUEUE 0-AK done + dev2-status (working -> T0137, mergeRecommended true) + SESSION_STATE; Dev 1 wires spriteAssets BACKDROPS + battle3d biome mapping + embed-textures pack on merge; no src/ edits, no version bump (2026-12-28)
 
 Counts: 25 ready / 4 waiting-paused / 10 blocked
