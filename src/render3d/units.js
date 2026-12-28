@@ -25,9 +25,11 @@
   //  - pickIdentity(root, piece)  shows exactly ONE of the 6 `id_*` head
   //      pieces (D128); setGear(root, { weapon, shield }) toggles the
   //      weapon_sword / shield_round props.
-  //  - makeHero(heroDef, { identity, gear, model, materialFor, castShadow })
+  //  - makeHero(heroDef, { identity, gear, model, equipment, materialFor, castShadow })
   //      Promise<{ id, root, mixer, actions, tint, play(name, { at }),
-  //      update(dt) }> — `play` starts one of the 8 smooth clips (idle · walk ·
+  //      update(dt) }> — `model` mounts char_male/char_female (T0077, falling
+  //      back to hero_rig) and `equipment` drives the eq_* armor toggles.
+  //      `play` starts one of the 8 smooth clips (idle · walk ·
   //      attack · cast · hit · chop · mine · fish); idle / walk / gathering
   //      clips loop, attack / cast / hit hold on their last key. Clip switches
   //      cross-fade instead of hard-stopping.
@@ -38,6 +40,28 @@
   var GEAR_MESHES = ["weapon_sword", "wp_staff", "wp_greatsword", "wp_dagger", "wp_spear", "wp_bow", "shield_round"];
   var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry"];
   var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true, downed: false, dodge: true, parry: true };
+  // T0077 — the char_male/char_female modular bodies (T0115) ship 6 toggleable
+  // eq_* armor slot nodes, each carrying an `eq_slot` glTF extra (head · chest ·
+  // legs · boots · hands · cloak). They hide by default; only the equipped
+  // piece per slot is visible.
+  var EQ_SLOTS = ["head", "chest", "legs", "boots", "hands", "cloak"];
+  var EQ_NODES = {
+    head: "eq_head_helm",
+    chest: "eq_chest_plate",
+    legs: "eq_legs_greaves",
+    boots: "eq_boots_plate",
+    hands: "eq_hands_gauntlets",
+    cloak: "eq_cloak_cape"
+  };
+  // T0077 — the equipped `armor` item id -> which eq_* slots light up. Plate reads
+  // as the full defensive set, mail/vest drop pieces, the robe swaps the cloak in.
+  // An unknown armor id still shows the chest; nothing equipped hides every eq_*.
+  var ARMOR_EQ = {
+    knights_plate: ["head", "chest", "legs", "boots", "hands"],
+    glacial_mail: ["chest", "legs", "boots", "hands"],
+    ranger_vest: ["chest", "legs", "boots"],
+    crimson_robe: ["chest", "cloak"]
+  };
   // Ticket 58 — hero_rig.py rebuilt walk/chop/mine/fish clips with clean
   // LINEAR tangents; frame 0 is a neutral rest pose, so no warm-start needed:
   // continuous walking swings both arms smoothly forward/back at the sides,
@@ -146,6 +170,53 @@
     });
   }
 
+  // T0077 ---------------------------------------------------------------------
+  // eq_* node helpers: a node is an equipment piece when its name starts with
+  // `eq_` (slot = the segment between the underscores) or it carries the glTF
+  // `eq_slot` extra the char_kit export bakes in.
+  function eqSlotOf(node) {
+    if (node.userData && node.userData.eq_slot) return node.userData.eq_slot;
+    var m = /^eq_([a-z]+)_/.exec(node.name || "");
+    return m ? m[1] : null;
+  }
+  function isEqNode(node) {
+    return /^eq_/.test(node.name || "") || !!(node.userData && node.userData.eq_slot);
+  }
+  function emptyEquipment() {
+    var eq = {};
+    for (var i = 0; i < EQ_SLOTS.length; i++) eq[EQ_SLOTS[i]] = false;
+    return eq;
+  }
+  // The equipped armor item id -> the eq_* visibility map (see ARMOR_EQ).
+  function armorEquipment(gearId) {
+    var eq = emptyEquipment();
+    var slots = ARMOR_EQ[gearId];
+    if (slots) {
+      for (var i = 0; i < slots.length; i++) eq[slots[i]] = true;
+    } else if (gearId) {
+      eq.chest = true; // an unknown armor piece at least reads on the chest
+    }
+    return eq;
+  }
+  // Hides every eq_* node by default and shows only the active piece per slot:
+  // `true` shows the slot's piece; a mesh-name string (future T0082 tier
+  // variants) shows exactly that mesh.
+  function setEquipment(root, equipment) {
+    var eq = equipment || emptyEquipment();
+    root.traverse(function (o) {
+      if (!isEqNode(o)) return;
+      var v = eq[eqSlotOf(o)];
+      o.visible = v === true || (typeof v === "string" && v === o.name);
+    });
+  }
+  // T0077 — which modular body a hero rides: heroes.js baseBody "a" (male) ->
+  // char_male, "b" (female) -> char_female. Created avatars carry their
+  // template's baseBody on the visual palette; default male.
+  function modelFor(def, palette) {
+    var body = (def && def.baseBody) || (palette && palette.baseBody) || "a";
+    return body === "b" ? "char_female" : "char_male";
+  }
+
   function makeHero(heroDef, opts) {
     var T = three();
     var o = opts || {};
@@ -154,13 +225,20 @@
       return Promise.reject(new Error("Render3D.Units.makeHero needs Render3D.ModelRegistry"));
     }
     var model = o.model || "hero_rig";
-    return MR.load(model).then(function (gltf) {
+    // T0077 — a char_male/char_female that fails to load falls back to the
+    // shipped hero_rig placeholder (the PNG cutout only if even hero_rig is gone).
+    var loadPromise = MR.load(model);
+    if (model !== "hero_rig") {
+      loadPromise = loadPromise.catch(function () { return MR.load("hero_rig"); });
+    }
+    return loadPromise.then(function (gltf) {
       var root = cloneRig(gltf.root);
       var def = heroDef || {};
       var tint = heroTint(def.palette);
       applyTint(root, tint, o);
       pickIdentity(root, o.identity || "id_hair_short");
       setGear(root, o.gear);
+      setEquipment(root, o.equipment); // T0077: eq_* hidden unless equipped
       var mixer = new T.AnimationMixer(root);
       var actions = {};
       (gltf.animations || []).forEach(function (clip) {
@@ -238,11 +316,21 @@
     GEAR_MESHES: GEAR_MESHES,
     CLIPS: CLIPS,
     LOOP_CLIPS: LOOP_CLIPS,
+    EQ_SLOTS: EQ_SLOTS,
+    EQ_NODES: EQ_NODES,
+    ARMOR_EQ: ARMOR_EQ,
     heroTint: heroTint,
     cloneRig: cloneRig,
     applyTint: applyTint,
     pickIdentity: pickIdentity,
     setGear: setGear,
+    // T0077 — char_male/char_female mounting + eq_* armor toggles
+    isEqNode: isEqNode,
+    eqSlotOf: eqSlotOf,
+    emptyEquipment: emptyEquipment,
+    armorEquipment: armorEquipment,
+    setEquipment: setEquipment,
+    modelFor: modelFor,
     makeHero: makeHero
   };
 })((window.RPG = window.RPG || {}));

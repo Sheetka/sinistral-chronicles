@@ -82,6 +82,10 @@
     npc_scout: "id_hood", npc_ranger: "id_hood",
     npc_smith: "id_hair_long", npc_paracels: "id_hair_long"
   });
+  // T0077 — which NPCs ride the female body (everyone else char_male).
+  var NPC_FEMALE = Object.freeze({
+    npc_selina: true, npc_merchant: true, npc_cassia: true, npc_paracels: true
+  });
   var NPC_SCALE = 1.15;                         // a touch smaller than the 1.3 party
   var BOSS_KEY = "enemy_sinistral";
   // Walk ticket (restored by Ticket 44 — File 45 / the dev2-media merge fallout):
@@ -960,11 +964,15 @@
     var def = H[heroId] || { id: heroId, palette: palette };
     var scale = (this._desc && this._desc.areaType === "overworld") ? Pj.WORLD_HERO_SCALE : (Pj.TOWN_HERO_SCALE || 1.15);
     Units.makeHero(def, {
-      identity: W3.heroIdentity(heroId), gear: W3.heroGear(heroId), castShadow: true
+      model: W3.heroModel(heroId, palette), // T0077: char_male / char_female
+      identity: W3.heroIdentity(heroId), gear: W3.heroGear(heroId),
+      equipment: W3.heroEquipment(hero, self._partyState), // T0077: eq_* toggles
+      castShadow: true
     }).then(function (rig) {
       if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;
       rec.hero = rig;
       rec.body = rig.root;
+      rec.equipKey = hero && hero.equipment ? (hero.equipment.armor || "") : ""; // T0077
       rig.root.rotation.order = "YXZ";
       rig.root.scale.setScalar(scale);
       rig.root.rotation.y = 0;
@@ -979,6 +987,18 @@
       var O = RPG.Render.SPRITE_OVERRIDES || {};
       self._spawnBillboard(rec, O[key] || null, SIZE.npc, key, palette, "down");
     });
+  };
+
+  // T0077 — equipping / unequipping armor in the party sheet must reach the live
+  // rig without a respawn: the equipped-armor uid is compared on every actor
+  // sync and Units.setEquipment re-applies only when it actually changed.
+  World3DRenderer.prototype._syncHeroEquipment = function (rec, hero) {
+    if (!rec || rec.kind !== "rig" || !rec.hero) return;
+    var uid = hero && hero.equipment ? (hero.equipment.armor || "") : "";
+    if (rec.equipKey === uid) return;
+    rec.equipKey = uid;
+    var W3 = RPG.Render3D.World3D, Units = RPG.Render3D.Units;
+    Units.setEquipment(rec.hero.root, W3.heroEquipment(hero, this._partyState));
   };
 
 
@@ -1016,9 +1036,10 @@
     return ring;
   };
 
-  // the NPC: a low-poly 3D rig first (Ticket 54) — the shared hero_rig body in the
-  // NPC's own palette + role identity (gear off, slightly smaller than the party),
-  // with the 2D canvas billboard kept as the fallback. Dialogue busts stay 2D.
+  // the NPC: a low-poly 3D rig first (Ticket 54) — the char_male/char_female
+  // body (T0077) in the NPC's own palette + role identity (gear off, slightly
+  // smaller than the party), with the 2D canvas billboard kept as the fallback.
+  // Dialogue busts stay 2D.
   World3DRenderer.prototype._spawnNpc = function (rec, npc) {
     rec.kind = "pending";
     var self = this, gen = this._gen;
@@ -1037,7 +1058,9 @@
     }
     var Units = RPG.Render3D.Units;
     if (!Units || typeof Units.makeHero !== "function") { fallback(); return; }
-    var model = "hero_rig";  // shared hero_rig body for every NPC (reverted from T0075 by T0114)
+    // T0077 — NPCs ride the char_male/char_female pair (T0115's shared
+    // pipeline; the T0114 hero_rig placeholder stays as makeHero's fallback).
+    var model = NPC_FEMALE[npc.id] ? "char_female" : "char_male";
     var def = { id: npc.id || "npc", name: npc.name || "", palette: npc.palette || {} };
     Units.makeHero(def, {
       model: model,
@@ -1199,6 +1222,7 @@
         node.facing = gFace;   // keep the 2D canvas (node.facing) in sync
       }
       this._placeActor(rec, wx, wy, moving, gFace, gather);
+      this._syncHeroEquipment(rec, hero); // T0077: live eq_* updates on equip change
       if (rec.kind === "none") {
         this._spawnHero(rec, hero);
         this._addBlob(rec.anchor, 0.5, bo);

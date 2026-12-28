@@ -627,6 +627,32 @@ if (RDM) {
       ok(chk3d.upToDate, "hero_rig.js is STALE — rerun node scripts/convert-3d-model.js assets/models/hero_rig.glb");
     }
   }
+  // T0077/T0115 — the char_male/char_female pair: registered, current, 17 joints,
+  // the 12 clips, and the 6 eq_* armor slot meshes the eq toggles address.
+  ["char_male", "char_female"].forEach(function (name) {
+    var mPath = path.join(ROOT, "assets", "models", name + ".js");
+    var gPath = path.join(ROOT, "assets", "models", name + ".glb");
+    ok(fs.existsSync(mPath), name + ".js missing — run node scripts/convert-3d-model.js assets/models/" + name + ".glb");
+    ok(fs.existsSync(gPath), name + ".glb missing — run scripts/blender/" + name + ".py headless (T0115)");
+    if (fs.existsSync(mPath)) {
+      vm.runInThisContext(fs.readFileSync(mPath, "utf8"), { filename: "assets/models/" + name + ".js" });
+      ok(RDM.has(name), "modelRegistry: assets/models/" + name + ".js did not register \"" + name + "\"");
+      var cInfo = RDM.info(name);
+      if (cInfo) {
+        ok(cInfo.joints === 17, name + ": the rig must carry the 17-bone armature (T0115), got " + cInfo.joints);
+        var cClips = cInfo.clips.map(function (c) { return c.name; }).join(",");
+        ok(cClips === "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
+          name + ": clips must be the 12 rig clips, got " + cClips);
+        ["eq_head_helm", "eq_chest_plate", "eq_legs_greaves", "eq_boots_plate",
+         "eq_hands_gauntlets", "eq_cloak_cape"].forEach(function (m) {
+          ok(cInfo.meshes.indexOf(m) >= 0, name + ": missing the " + m + " armor slot mesh (T0077)");
+        });
+        var cBuf = fs.existsSync(gPath) ? fs.readFileSync(gPath) : null;
+        if (cBuf) ok(cInfo.bytes === cBuf.length,
+          name + ": the registration says " + cInfo.bytes + " bytes, the .glb is " + cBuf.length);
+      }
+    }
+  });
   ok(RDM.url("hero_rig") === "assets/models/hero_rig.js", "modelRegistry: url() must point at the embedded script, got " + RDM.url("hero_rig"));
   ok(RDM.has("goblin") === false && RDM.loaded("hero_rig") === null,
     "modelRegistry: has() must be false for an unregistered name and loaded() null before any parse");

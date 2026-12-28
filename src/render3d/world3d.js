@@ -337,6 +337,21 @@
       shield: shieldMap[a] || (a === "sword_shield" || a === "spear_knight")
     };
   }
+  // T0077 — the modular body: heroes.js baseBody "a" -> char_male, "b" ->
+  // char_female (created avatars ride their template's palette.baseBody).
+  function heroModel(heroId, palette) {
+    return Units.modelFor(heroDefOf(heroId), palette);
+  }
+  // T0077 — the equipped-armor eq_* visibility, read off the roster hero's
+  // equipment uid through Party.findGearInstance (same mapping as battle3d.js).
+  function heroEquipment(hero, partyState) {
+    var uid = hero && hero.equipment ? hero.equipment.armor : null;
+    var inst = null;
+    if (uid && partyState && RPG.Engine && RPG.Engine.Party && typeof RPG.Engine.Party.findGearInstance === "function") {
+      inst = RPG.Engine.Party.findGearInstance(partyState, uid);
+    }
+    return Units.armorEquipment(inst && inst.gearId);
+  }
 
   // the soft radial glow a light pool draws with — a code-made CanvasTexture
   // (no PNG: the D156 picture route stays untouched, nothing to pack)
@@ -1078,6 +1093,7 @@
     var heroDef = hs ? heroDefOf(heroId) : null;
     var heroPromise = heroDef
       ? Units.makeHero(heroDef, {
+          model: heroModel(heroId), // T0077: the char_male/char_female pair
           identity: heroIdentity(heroId), gear: heroGear(heroId), castShadow: true
         })
       : Promise.resolve(null);
@@ -1158,6 +1174,8 @@
     blobOffsetFor: blobOffsetFor,
     heroIdentity: heroIdentity,
     heroGear: heroGear,
+    heroModel: heroModel,
+    heroEquipment: heroEquipment,
     glowTexture: glowTexture,
     buildScene: buildScene
   };

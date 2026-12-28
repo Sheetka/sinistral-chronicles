@@ -307,6 +307,24 @@
     };
   }
 
+  // T0077 — the modular body + the equipped-armor eq_* toggles (same rules as
+  // world3d.js so a hero looks identical on both screens).
+  function heroModel(heroId) {
+    var Units = RPG.Render3D.Units;
+    return (Units && typeof Units.modelFor === "function")
+      ? Units.modelFor(heroDefOf(heroId)) : "hero_rig";
+  }
+  function heroEquipment(hero, partyState) {
+    var uid = hero && hero.equipment ? hero.equipment.armor : null;
+    var inst = null;
+    if (uid && partyState && RPG.Engine && RPG.Engine.Party && typeof RPG.Engine.Party.findGearInstance === "function") {
+      inst = RPG.Engine.Party.findGearInstance(partyState, uid);
+    }
+    var Units = RPG.Render3D.Units;
+    return (Units && typeof Units.armorEquipment === "function")
+      ? Units.armorEquipment(inst && inst.gearId) : {};
+  }
+
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
       throw new Error("Render3D.Battle3D needs window.THREE (vendor/three.min.js r147)");
@@ -658,7 +676,7 @@
     for (var i = 0; i < list.length; i++) {
       var u = list[i];
       seen[u.id] = true;
-      var rec = this._units[u.id] || this._spawnUnit(u);
+      var rec = this._units[u.id] || this._spawnUnit(u, engine);
       this._syncUnit(rec, u, engine);
     }
     var ids = Object.keys(this._units);
@@ -675,7 +693,7 @@
     delete this._units[id];
   };
 
-  Battle3DRenderer.prototype._spawnUnit = function (unit) {
+  Battle3DRenderer.prototype._spawnUnit = function (unit, engine) {
     var T = three(), Mat = RPG.Render3D.Materials;
     var slot = slotFor(unit);
     var anchor = new T.Group();
@@ -717,9 +735,15 @@
       });
       anchor.add(rec.blob);
       var self = this;
+      // T0077 — the char_male/char_female pair + the equipped-armor eq_* toggles,
+      // resolved through the battle engine's party reference.
+      var ps = (engine && engine.partyState) || null;
+      var heroInst = (ps && ps.roster && ps.roster[heroId]) || null;
       RPG.Render3D.Units.makeHero(def, {
+        model: heroModel(heroId),
         identity: heroIdentity(heroId),
         gear: heroGear(heroId),
+        equipment: heroEquipment(heroInst, ps),
         castShadow: true
       }).then(function (hero) {
         if (self._units[unit.id] !== rec) return;   // the encounter changed while it loaded
@@ -1138,6 +1162,7 @@
       HORIZON: HORIZON, horizonSky: horizonSky, horizonBands: horizonBands,
       horizonWall: horizonWall, frameAtZ: frameAtZ,
       cutoutKeys: cutoutKeys, heroIdentity: heroIdentity, heroGear: heroGear,
+  heroModel: heroModel, heroEquipment: heroEquipment,
       stageGeo: function (unit, cam) {
         return stageGeo(unit, cam || RPG.Render3D.Projection.CAMERAS.battleDiorama, RPG.Render3D.Projection.STAGE);
       }

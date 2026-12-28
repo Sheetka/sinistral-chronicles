@@ -711,6 +711,79 @@ __smokeSteps.push(function () {
       "T0128: the _syncMusicForArea helper itself stays");
   });
   __smokeSteps.push(function () {
+    // T0077 (2026-12-28) — wire the char_male/char_female modular pair (T0115) as
+    // the hero/NPC body + Units.setEquipment eq_* armor toggles.
+    var Units77 = RPG.Render3D.Units;
+    var src77 = {
+      units: fs.readFileSync(path.join(rootDir, "src", "render3d", "units.js"), "utf8"),
+      w3: fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8"),
+      w3r: fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8"),
+      b3: fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8")
+    };
+    assert.ok(typeof Units77.setEquipment === "function" && typeof Units77.modelFor === "function" &&
+      typeof Units77.armorEquipment === "function" && typeof Units77.isEqNode === "function",
+      "T0077: Units exports setEquipment / modelFor / armorEquipment / isEqNode");
+    assert.strictEqual(Units77.EQ_SLOTS.join(","), "head,chest,legs,boots,hands,cloak",
+      "T0077: the 6 eq_* slots are head·chest·legs·boots·hands·cloak");
+    assert.strictEqual(Units77.EQ_NODES.chest, "eq_chest_plate",
+      "T0077: EQ_NODES maps the chest slot to the eq_chest_plate mesh");
+    // modelFor: baseBody a/b -> char_male/char_female (palette for created avatars)
+    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "char_male",
+      "T0077: baseBody \"a\" rides char_male");
+    assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "char_female",
+      "T0077: baseBody \"b\" rides char_female");
+    assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "char_female",
+      "T0077: created avatars ride the visual palette's baseBody");
+    assert.strictEqual(Units77.modelFor(null), "char_male",
+      "T0077: an unknown body defaults to char_male");
+    // armorEquipment: per-item mapping, unknown -> chest, nothing -> all hidden
+    var plate77 = Units77.armorEquipment("knights_plate");
+    assert.ok(plate77.head && plate77.chest && plate77.legs && plate77.boots && plate77.hands && !plate77.cloak,
+      "T0077: knights_plate lights the full plate set");
+    var robe77 = Units77.armorEquipment("crimson_robe");
+    assert.ok(robe77.chest && robe77.cloak && !robe77.head && !robe77.boots,
+      "T0077: crimson_robe reads as chest + cloak");
+    var unknown77 = Units77.armorEquipment("unheard_armor");
+    assert.ok(unknown77.chest && !unknown77.hands,
+      "T0077: an unknown armor still shows the chest");
+    var bare77 = Units77.armorEquipment(null);
+    assert.ok(!bare77.head && !bare77.chest && !bare77.legs && !bare77.boots && !bare77.hands && !bare77.cloak,
+      "T0077: nothing equipped hides every eq_* node");
+    // setEquipment behavioral: only the active piece per slot is visible
+    function eqNode77(name, extra) {
+      return { name: name, userData: extra ? { eq_slot: extra } : {}, visible: true,
+        traverse: function (fn) { fn(this); } };
+    }
+    var helm77 = eqNode77("eq_head_helm");
+    var chest77 = eqNode77("eq_chest_plate", "chest");
+    var eqRoot77 = { traverse: function (fn) { fn(helm77); fn(chest77); } };
+    Units77.setEquipment(eqRoot77, { chest: true });
+    assert.ok(!helm77.visible && chest77.visible,
+      "T0077: setEquipment shows only the active piece per slot (eq_slot extra honored)");
+    Units77.setEquipment(eqRoot77, null);
+    assert.ok(!helm77.visible && !chest77.visible,
+      "T0077: a bare setEquipment call hides every eq_* node (default hidden)");
+    // makeHero: hero_rig fallback (never straight to the PNG cutout) + eq_* apply
+    assert.ok(src77.units.indexOf('return MR.load("hero_rig");') !== -1,
+      "T0077: a failed char model falls back to the hero_rig placeholder");
+    assert.ok(src77.units.indexOf("setEquipment(root, o.equipment);") !== -1,
+      "T0077: makeHero applies the eq_* toggles");
+    // wiring pins: overworld party, scene hero, battle, NPCs
+    assert.ok(src77.w3r.indexOf("W3.heroModel(heroId, palette)") !== -1 &&
+      src77.w3r.indexOf("W3.heroEquipment(hero, self._partyState)") !== -1,
+      "T0077: _spawnHero mounts the pair + the eq_* toggles");
+    assert.ok(src77.w3r.indexOf("World3DRenderer.prototype._syncHeroEquipment") !== -1 &&
+      src77.w3r.indexOf("this._syncHeroEquipment(rec, hero);") !== -1,
+      "T0077: equip changes re-apply to the live rig without a respawn");
+    assert.ok(src77.b3.indexOf("model: heroModel(heroId)") !== -1 &&
+      src77.b3.indexOf("equipment: heroEquipment(heroInst, ps)") !== -1,
+      "T0077: battle3d mounts the pair + eq_* toggles via engine.partyState");
+    assert.ok(src77.w3.indexOf("heroModel: heroModel") !== -1 &&
+      src77.w3.indexOf("heroEquipment: heroEquipment") !== -1,
+      "T0077: world3d exports heroModel / heroEquipment");
+  });
+
+  __smokeSteps.push(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   });
 
