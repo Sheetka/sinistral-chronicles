@@ -1,10 +1,15 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": { "ticket": "Gate v2", "title": "3x2 portal redesign + gate icons (done, awaiting Dev 1 wiring)", "note": "grove_woods v2 (516 tris) + dungeon_peak v2 (444 tris) re-exported, --check PASS; ASSET-GATE-ICONS ComfyUI run complete, keyed 128x128 icons in assets/sprites/icons/.", "since": "2026-12-28" },
-  "next": ["T0082 armor (parked until char model merge)"],
+  "working": { "ticket": "T0082", "title": "3D armor tiers (cloth/leather/plate) on the v2 char pair", "note": "UNPARKED - T0077 wiring + char pair live on main. Next Dev 2 ticket: eq_<slot>_<class>_t<n> shells on the v2 loft envelope (fresh session).", "since": "2026-12-28" },
+  "next": ["T0082 armor tiers"],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "char-models-upgrade (2026-12-28 ticket)",
+      "title": "char_male/char_female v2 - detailed stylized humanoids",
+      "note": "char_kit.py v2 body: new loft() elliptical ring-loft primitive (heel-to-toe boots, calf/forearm bulges, tapered thighs, deltoid caps + cuffs, curbed waist, hem-flare skirt, belt + buckle, capex bust/pec shelf, collar, subdiv-3 head + nose + ears + male jaw widen) inside the v1 envelope so eq_*/id_* seat unchanged; 17-bone CharRig, 12 LINEAR clips, 9 tint slots, rigid weights kept; bevel.soften(width=0) smooth + weighted normals. Both models 4,126 tris (body 2,644) / ~218 KB glb / ~299 KB js; report() asserts 5,000 body / 8,000 whole; convert-3d-model.js --check PASS (51 models). No Dev 1 wiring needed (same node/clip/slot names); F5 = organic heroes, not boxes."
+    },
     {
       "ticket": "Gate v2 (user request)",
       "title": "3x2 portal redesign + new gate icons",
@@ -32,5 +37,5 @@ window.F5_STATUS_DEV2 = {
     }
   ],
   "mergeRecommended": true,
-  "mergeNote": "T0115 char pair + char_kit.py, T0090 props, T0092 banner/signs, T0101 bevel pass, T0127 WebP compression AND the Gate v2 3x2 portal redesign + gate icon sprites all shipped (complete, --check PASS). Dev 1 merge to-dos: T0077 char mounting + eq_* toggling, prop mounting, G/D portal mount {u,v} overrides, icon pack + _drawGateIcons wiring, then smoke asserts. Music cancelled in Plan mode; T0082 armor on hold until the char model is merged and wired."
+  "mergeNote": "char-models-upgrade (char_male/char_female v2 detailed humanoids, 4,126 tris each, --check PASS, ZERO wiring needed - same node/clip/slot names) PLUS the prior Gate v2 3x2 portal redesign + gate icon sprites all shipped on dev2-media. Dev 1 merge to-dos remain from Gate v2: G/D portal mount {u,v} overrides in worldMaps.js + icon pack (_drawGateIcons wiring). T0082 armor tiers unparked as the next Dev 2 ticket."
 };

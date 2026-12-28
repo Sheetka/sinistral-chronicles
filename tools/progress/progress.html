@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.86-alpha.001</b> — One-Tile Roads · generated 2026-12-26</p>
+<p>Current build: <b>v0.8.86-alpha.001</b> — One-Tile Roads · generated 2026-12-28</p>
 <h2>Locked Nightrun Order (top 30)</h2><ol>
 <li><b>T0114</b> — T0114 wrap-up: mark</li>
 <li><b>T0103</b> — T0103: mountain‑shore elevation trim – sea‑step heightOf + tiered peak props</li>
@@ -40,8 +40,10 @@
 <div class="p-row">Next up: T0116, T0112, T0113</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
-<div class="p-row">Now: T01 — Dev 2 mesh half SHIPPED on dev2-media:</div>
-<div class="p-row">⇄ Merge dev2-media → main recommended — T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); T0101 bevel + smooth normals (hero_rig, char_male/char_female, tree_oak, rock_boulder) shipped; merging brings only finished work — T0077/T0082 wiring + prop mounting are Dev 1 src/ lane</div>
+<div class="p-row">Now: T0082 — 3D armor tiers (cloth/leather/plate) on the v2 char pair</div>
+<div class="p-row">Note: UNPARKED - T0077 wiring + char pair live on main. Next Dev 2 ticket: eq_&lt;slot&gt;_&lt;class&gt;_t&lt;n&gt; shells on the v2 loft envelo</div>
+<div class="p-row">Next up: T0082 armor tiers</div>
+<div class="p-row">⇄ Merge dev2-media → main recommended — char-models-upgrade (char_male/char_female v2 detailed humanoids, 4,126 tris each, --check PASS, ZERO wiring needed - same node/clip/slot names) PLUS the prior Gate v2 3x2 portal redesign + gate icon sprites all shipped on dev2-media. Dev 1 merge to-dos remain from Gate v2: G/D portal mount {u,v} overrides in worldMaps.js + icon pack (_drawGateIcons wiring). T0082 armor tiers unparked as the next Dev 2 ticket.</div>
 </div>
 <h2>Queue tickets — 19 open / 25 shown (6 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
@@ -64,7 +66,7 @@
 <tr><td>42</td><td><b>T30</b></td><td>dev1</td><td>ready</td><td>8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40; uses 3D mon_* meshes).</td></tr>
 <tr><td>45</td><td><b>T34</b></td><td>dev1</td><td>ready</td><td>Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ≈ 0.22 (Recommended).</td></tr>
 <tr><td>46</td><td><b>T35</b></td><td>dev1</td><td>ready</td><td>Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended). Clock badge in status strip + Dev Tools...</td></tr>
-<tr><td>7</td><td><b>T66</b></td><td>dev2</td><td>paused</td><td>Audio lane parked</td></tr>
+<tr><td>7</td><td><b>T66</b></td><td>dev2</td><td>ready</td><td>Audio lane cancelled</td></tr>
 <tr><td>26</td><td><b>T61-lore</b></td><td>dev1</td><td>blocked</td><td>Yesod&#39;s Relay &amp; Cave Projection lore</td></tr>
 <tr><td>27</td><td><b>T55-B</b></td><td>dev1</td><td>ready</td><td>Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...</td></tr>
 <tr><td>48</td><td><b>T05</b></td><td>dev1</td><td>blocked</td><td>E45/E64 conviction mutations; 3 world lenses; smuggling vs 50% tax.</td></tr>
@@ -84,11 +86,11 @@
 <li><b>0.8.73-alpha.001</b> · 2026-12-26: T0107 Broad Massifs: multi-summit heightfield massifs replace cone peaks (v0.8.7</li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
+<li><b>T0127</b>: T0127 NPC bust/backdrop WebP compression; music cancelled; T0082 on hold; queue flags updated (2026-12-27)</li>
+<li><b>T0101</b>: T0101 dev2-media: bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder) - new scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); rock_boulder width 0; tree_oak 236/300, rock_boulder 80/150, hero_rig 1706, char_male 2142 / char_female 2098 tris; convert-3d-model.js --check PASS (51 models) (2026-12-26)</li>
 <li><b>T0092</b>: T0092 dev2-media: prop_banner + 4 hanging signs (prop_sign_scales/inn/foundry/apothecary) — bld_kit flat-shaded .glb/.js via convert-3d-model.js --check PASS; QUEUE row ✅, dev2-status working→T0101, mergeNote updated (2026-12-26)</li>
 <li><b>T0085</b>: T0085: battle_idle stance clip on hero_rig (11-&gt;12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -&gt; convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)</li>
 <li><b>T0085</b>: T0085: battle_idle stance clip on hero_rig (11-&gt;12 clips) - ported from char_kit.py _BI_A/_BI_B (bent knees, staggered feet, weapon arm ready, shield forward; 1.00 s loop, LINEAR tangents, frame 0 == last frame); hero_rig.glb + hero_rig.js regenerated via Blender 5.3.1 -&gt; convert-3d-model.js --check PASS (1066 tris, 17 joints, 12 clips) (2026-12-26)</li>
-<li><b>T0090</b>: T0090: riverboat + arched canal bridge + prop_* village props - 8 meshes (prop_riverboat 216, prop_canal_bridge 192 w/ 0.80u arch clearance, prop_market_stall 192, prop_crates 232, prop_bench 84, prop_planter 120, prop_fence 72, prop_cottage 200 tris); tint slots wood/stone/stone_dark/cloth/leaf; convert --check PASS (48 models) (2026-12-26)</li>
-<li><b>T0115</b>: T0115: char_male + char_female modular rigs (char_kit.py) - 17-bone CharRig (D128 sockets), 12 LINEAR clips incl. battle_idle stance loop, 6 id_* pieces per body via identity_matrix, 7 wp_*/shield meshes on scaled hand sockets, 6 toggleable eq_* slot nodes with eq_slot glTF extras, 9 hero tint slots; male 1,438 tris (body 284), female 1,426 (body 272, ~1.48 u); convert --check PASS all 40 models (2026-12-26)</li>
 </ol>
-<footer>Generated 2026-12-26 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
+<footer>Generated 2026-12-28 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
 </body></html>

@@ -136,6 +136,38 @@ def ball(r, subdiv=1):
     return v, f
 
 
+def loft(rings, sides=14, cap_bottom=True, cap_top=True):
+    """The v2 body primitive (char-models-upgrade, 2026-12-28): an organic
+    elliptical ring loft stacked along +Z.
+
+    `rings` is a list of (z, rx, ry, cx, cy), bottom -> top - each ring is an
+    ellipse centred on (cx, cy) with radii (rx, ry) at height z.  Consecutive
+    rings stitch into a quad band and the ends close with an n-gon cap, so
+    every loft is its own closed island (Builder.to_object's normal recalc
+    keeps the shells outward).  Stack enough rings per bone segment - with a
+    mid-segment bulge ring for calves/forearms - and the tapered organic
+    silhouette reads once bevel.soften(width=0) shade-smooths it."""
+    verts = []
+    rings_ix = []
+    for (z, rx, ry, cx, cy) in rings:
+        ring = []
+        for i in range(sides):
+            t = 2.0 * math.pi * i / sides
+            ring.append(len(verts))
+            verts.append((cx + rx * math.cos(t), cy + ry * math.sin(t), z))
+        rings_ix.append(ring)
+    faces = []
+    for lo, hi in zip(rings_ix, rings_ix[1:]):
+        for i in range(sides):
+            j = (i + 1) % sides
+            faces.append((lo[i], lo[j], hi[j], hi[i]))
+    if cap_bottom:
+        faces.append(tuple(reversed(rings_ix[0])))
+    if cap_top:
+        faces.append(tuple(rings_ix[-1]))
+    return verts, faces
+
+
 # --- the mesh builder --------------------------------------------------------
 class Builder(object):
     """Accumulates flat-shaded parts into ONE mesh: vertices, faces, a material
@@ -308,11 +340,15 @@ def identity_matrix(p):
 
 
 def build_body(name, p):
-    """The gendered body in its DEFAULT OUTFIT (tunic, trousers, boots, belt -
-    no baked cape; cloaks are the eq_cloak_* slot's job).  Materials: cloak
-    (tunic + sleeves), armor (trousers + bracers), grip (boots), accent
-    (belt + collar), skin (hands + neck + head).  Every part overlaps its
-    neighbour a little so a bent joint shows no gap (rigid weights, D126)."""
+    """The v2 gendered body (char-models-upgrade, 2026-12-28): organic
+    elliptical `loft` shells replace the v1 box/taper primitives - tapered
+    limbs with calf/forearm bulges, a curbed waist, a hem flare, a bust/pec
+    shelf, collar + cuffs, a subdiv-3 head with nose and ears - while every
+    ring stays INSIDE the v1 envelope so the eq_* armor shells and id_*
+    headpieces still seat unchanged.  Same material story (cloak tunic +
+    sleeves, armor trousers + bracers, grip boots, accent belt/collar/cuffs,
+    skin hands/neck/head), same bone groups, and every part still overlaps
+    its neighbour across the joints (rigid weights, D126)."""
     sz, sx = p["sz"], p["sx"]
     lw, aw = p["leg_w"], p["arm_w"]
     lx = 0.105 * sx   # leg centre x
@@ -324,41 +360,137 @@ def build_body(name, p):
         return v * sz
 
     b = Builder(name)
+    # ---- legs: heel-to-toe boot, calf-with-bulge shin, tapered thigh --------
     for side, s in (("l", 1.0), ("r", -1.0)):
-        # boots + trousers
-        b.add(box(s * lx - 0.072 * lw, s * lx + 0.072 * lw, -0.215, 0.080, 0.0, z(0.115)),
-              "grip", "foot_" + side)
-        b.add(taper(s * lx, 0.0, z(0.115), z(0.240),
-                    (0.070 * lw, 0.076 * lw), (0.066 * lw, 0.070 * lw)), "grip", "shin_" + side)
-        b.add(taper(s * lx, 0.0, z(0.240), z(0.420),
-                    (0.064 * lw, 0.070 * lw), (0.080 * lw, 0.086 * lw)), "armor", "shin_" + side)
-        b.add(taper(s * lx, 0.0, z(0.420), z(0.760),
-                    (0.080 * lw, 0.088 * lw), (0.100 * lw, 0.104 * lw)), "armor", "thigh_" + side)
-        # arms: hand + bracer + sleeve
-        b.add(taper(s * hx, 0.0, z(0.560), z(0.700),
-                    (0.046 * aw, 0.050 * aw), (0.052 * aw, 0.056 * aw)), "skin", "hand_" + side)
-        b.add(taper(s * fx, 0.0, z(0.680), z(0.920),
-                    (0.056 * aw, 0.056 * aw), (0.062 * aw, 0.062 * aw)), "armor", "lowerarm_" + side)
-        b.add(taper(s * ax, 0.0, z(0.900), z(1.145),
-                    (0.060 * aw, 0.060 * aw), (0.072 * aw, 0.072 * aw)), "cloak", "upperarm_" + side)
-    # hips, belt, tunic waist, tunic chest, bust, collar, neck
-    b.add(taper(0.0, 0.0, z(0.700), z(0.880), p["hip_bot"], p["hip_top"]), "cloak", "hip")
-    b.add(taper(0.0, 0.0, z(0.860), z(0.925), p["belt_bot"], p["belt_top"]), "accent", "hip")
-    b.add(taper(0.0, 0.0, z(0.900), z(1.080), p["waist_bot"], p["waist_top"]), "cloak", "spine")
-    b.add(taper(0.0, 0.0, z(1.060), z(1.235), p["chest_bot"], p["chest_top"]), "cloak", "chest")
-    b.add(taper(0.0, p["capex"], z(1.055), z(1.190),
-                (p["chest_bot"][0] * 0.84, 0.050), (p["chest_bot"][0] * 0.78, 0.044)),
+        legx = s * lx
+        # boot: rings stacked along local +Z, rotated so +Z runs forward (-Y)
+        # and local +Y stands up (R_x(90): (x,y,z) -> (x,-z,y)).
+        foot = (Matrix.Translation((legx, 0.080, 0.0))
+               @ Matrix.Rotation(math.radians(90.0), 4, "X"))
+        b.add(loft([(0.000, 0.046, 0.050, 0.0, 0.052),
+                    (0.055, 0.062 * lw, 0.056, 0.0, 0.058),
+                    (0.150, 0.068 * lw, 0.054, 0.0, 0.058),
+                    (0.240, 0.054 * lw, 0.042, 0.0, 0.050),
+                    (0.290, 0.026, 0.024, 0.0, 0.042)], sides=14),
+              "grip", "foot_" + side, foot)
+        # boot shaft (grip) up to the knee line
+        b.add(loft([(z(0.100), 0.074 * lw, 0.080 * lw, legx, 0.0),
+                    (z(0.170), 0.072 * lw, 0.078 * lw, legx, 0.0),
+                    (z(0.262), 0.066 * lw, 0.071 * lw, legx, 0.0)], sides=16),
+              "grip", "shin_" + side)
+        # trouser shin (armor): calf bulge -> knee
+        b.add(loft([(z(0.255), 0.064 * lw, 0.070 * lw, legx, 0.0),
+                    (z(0.330), 0.068 * lw, 0.076 * lw, legx, -0.004),
+                    (z(0.420), 0.076 * lw, 0.082 * lw, legx, 0.0)], sides=16),
+              "armor", "shin_" + side)
+        # thigh (armor): knee -> hip, gently tapered
+        b.add(loft([(z(0.415), 0.072 * lw, 0.076 * lw, legx, 0.0),
+                    (z(0.520), 0.086 * lw, 0.092 * lw, legx, 0.0),
+                    (z(0.640), 0.094 * lw, 0.098 * lw, legx, 0.0),
+                    (z(0.780), 0.097 * lw, 0.101 * lw, legx, 0.0)], sides=16),
+              "armor", "thigh_" + side)
+
+    # ---- arms: deltoid sleeve cap, sleeve + cuff, bracer, mitt + thumb ------
+    for side, s in (("l", 1.0), ("r", -1.0)):
+        armx = s * ax
+        fortx = s * fx
+        handx = s * hx
+        # deltoid (cloak) rounding the shoulder into the sleeve
+        b.add(loft([(z(0.985), 0.060 * aw, 0.064 * aw, armx, 0.0),
+                    (z(1.070), 0.073 * aw, 0.079 * aw, armx, 0.0),
+                    (z(1.160), 0.057 * aw, 0.063 * aw, armx, 0.0)], sides=16),
+              "cloak", "upperarm_" + side)
+        # sleeve (cloak) with a slight elbow overlap
+        b.add(loft([(z(0.895), 0.056 * aw, 0.056 * aw, armx, 0.0),
+                    (z(0.960), 0.060 * aw, 0.060 * aw, armx, 0.0),
+                    (z(1.120), 0.065 * aw, 0.069 * aw, armx, 0.0)], sides=16),
+              "cloak", "upperarm_" + side)
+        # cuff band (accent)
+        b.add(loft([(z(0.893), 0.065 * aw, 0.065 * aw, armx, 0.0),
+                    (z(0.930), 0.065 * aw, 0.065 * aw, armx, 0.0)], sides=16),
+              "accent", "upperarm_" + side)
+        # bracer (armor): wrist -> elbow
+        b.add(loft([(z(0.590), 0.046 * aw, 0.048 * aw, fortx, 0.0),
+                    (z(0.700), 0.053 * aw, 0.055 * aw, fortx, 0.0),
+                    (z(0.820), 0.059 * aw, 0.061 * aw, fortx, 0.0),
+                    (z(0.935), 0.061 * aw, 0.061 * aw, fortx, 0.0)], sides=16),
+              "armor", "lowerarm_" + side)
+        # hand (skin): rounded mitt, palm turned slightly forward
+        b.add(loft([(z(0.560), 0.042 * aw, 0.044 * aw, handx, 0.0),
+                    (z(0.620), 0.048 * aw, 0.050 * aw, handx, 0.0),
+                    (z(0.705), 0.044 * aw, 0.046 * aw, handx, 0.006)], sides=14),
+              "skin", "hand_" + side)
+        # thumb (skin): a small cone pointing forward-inward
+        thumb = (Matrix.Translation((handx - s * 0.040 * aw, -0.012, z(0.650)))
+                 @ Matrix.Rotation(math.radians(-s * 22.0), 4, "Z")
+                 @ Matrix.Rotation(math.radians(90.0), 4, "X"))
+        b.add(prism(0.020, 0.006, 0.0, 0.072, 5), "skin", "hand_" + side, thumb)
+
+    # ---- torso: hem-flare skirt, belt + buckle, waisted tunic, chest shelf --
+    # tunic skirt over the hips (cloak) with a hem flare below the v1 start
+    b.add(loft([(z(0.660), p["hip_bot"][0] + 0.014, p["hip_bot"][1] + 0.010, 0.0, 0.0),
+                (z(0.760), p["hip_bot"][0] + 0.010, p["hip_bot"][1] + 0.008, 0.0, 0.0),
+                (z(0.880), p["hip_top"][0] + 0.006, p["hip_top"][1] + 0.006, 0.0, 0.0),
+                (z(0.930), p["belt_bot"][0] + 0.006, p["belt_bot"][1] + 0.006, 0.0, 0.0)], sides=20),
+          "cloak", "hip")
+    # belt band (accent) + buckle (armor)
+    b.add(loft([(z(0.865), p["belt_bot"][0] + 0.012, p["belt_bot"][1] + 0.010, 0.0, 0.0),
+                (z(0.930), p["belt_top"][0] + 0.012, p["belt_top"][1] + 0.010, 0.0, 0.0)], sides=20),
+          "accent", "hip")
+    b.add(box(-0.030, 0.030, -(p["belt_bot"][1] + 0.018), -(p["belt_bot"][1] - 0.012),
+              z(0.872), z(0.922)), "armor", "hip")
+    # waist (cloak, spine group) with the small-of-the-back curve
+    b.add(loft([(z(0.905), p["waist_bot"][0], p["waist_bot"][1], 0.0, 0.0),
+                (z(0.990), (p["waist_bot"][0] + p["waist_top"][0]) * 0.5 - 0.006,
+                 (p["waist_bot"][1] + p["waist_top"][1]) * 0.5 - 0.006, 0.0, 0.0),
+                (z(1.085), p["waist_top"][0], p["waist_top"][1], 0.0, 0.0)], sides=20),
+          "cloak", "spine")
+    # chest (cloak, chest group)
+    b.add(loft([(z(1.060), p["chest_bot"][0] * 0.96, p["chest_bot"][1] * 0.96, 0.0, 0.0),
+                (z(1.150), (p["chest_bot"][0] + p["chest_top"][0]) * 0.51,
+                 (p["chest_bot"][1] + p["chest_top"][1]) * 0.51, 0.0, 0.0),
+                (z(1.240), p["chest_top"][0] * 0.99, p["chest_top"][1] * 0.99, 0.0, 0.0)], sides=20),
           "cloak", "chest")
-    n0, n1 = p["neck"]
-    b.add(taper(0.0, 0.0, z(1.200), z(1.268), (n0 + 0.020, n1 + 0.018), (n0 + 0.020, n1 + 0.018)),
+    # bust / pec shelf (cloak) hugging the chest front - the female `capex`
+    # deepens it, the male stays a subtle pec line
+    lift = 1.0 + p["capex"] * 6.0
+    b.add(loft([(z(1.055), p["chest_bot"][0] * 0.78, 0.046 * lift, 0.0,
+                 -(p["chest_bot"][1] - 0.022)),
+                (z(1.130), p["chest_bot"][0] * 0.72, 0.042 * lift, 0.0,
+                 -(p["chest_bot"][1] - 0.018)),
+                (z(1.190), p["chest_bot"][0] * 0.60, 0.028 * lift, 0.0,
+                 -(p["chest_bot"][1] - 0.034))], sides=16),
+          "cloak", "chest")
+    # shoulder yoke (cloak) rounding the trapezius line into the neck
+    b.add(loft([(z(1.235), p["chest_top"][0] * 0.92, p["chest_top"][1] * 0.92, 0.0, 0.0),
+                (z(1.272), p["chest_top"][0] * 0.70, p["chest_top"][1] * 0.70, 0.0, 0.0),
+                (z(1.295), p["neck"][0] * 1.5, p["neck"][1] * 1.5, 0.0, 0.0)], sides=20),
+          "cloak", "chest")
+    # collar (accent) + neck (skin)
+    b.add(loft([(z(1.205), p["neck"][0] + 0.026, p["neck"][1] + 0.024, 0.0, 0.0),
+                (z(1.268), p["neck"][0] + 0.022, p["neck"][1] + 0.020, 0.0, 0.0)], sides=16),
           "accent", "chest")
-    b.add(taper(0.0, 0.0, z(1.200), z(1.300), (n0, n1), (n0 - 0.004, n1 - 0.004)), "skin", "chest")
-    # head: faceted ball, scaled per profile; male keeps a square jaw block
+    b.add(loft([(z(1.195), p["neck"][0] + 0.004, p["neck"][1] + 0.004, 0.0, 0.0),
+                (z(1.300), p["neck"][0], p["neck"][1], 0.0, 0.004)], sides=14),
+          "skin", "chest")
+
+    # ---- head (skin): smooth subdiv-3 skull, male jaw widen, nose + ears ----
+    hv, hf = ball(0.175, 3)
+    if p["jaw"]:
+        out = []
+        for (vx, vy, vz) in hv:
+            out.append((vx * 1.10, vy, vz) if vz < -0.02 else (vx, vy, vz))
+        hv = out
     hm = (Matrix.Translation((0.0, 0.005 * sz, 1.375 * sz))
           @ Matrix.Diagonal((p["head_sx"], 0.96 * p["head_sx"], 1.02 * p["head_sx"], 1.0)))
-    b.add(ball(0.175, 1), "skin", "head", hm)
-    if p["jaw"]:
-        b.add(box(-0.148, 0.148, -0.152, 0.180, 1.250, 1.345), "skin", "head", identity_matrix(p))
+    b.add((hv, hf), "skin", "head", hm)
+    nose = (hm @ Matrix.Translation((0.0, -0.148, -0.028))
+            @ Matrix.Rotation(math.radians(90.0), 4, "X"))
+    b.add(prism(0.032, 0.004, 0.0, 0.052, 5), "skin", "head", nose)
+    for s2 in (1.0, -1.0):
+        ear = (hm @ Matrix.Translation((s2 * 0.158, 0.008, -0.012))
+               @ Matrix.Rotation(math.radians(s2 * 90.0), 4, "Y"))
+        b.add(prism(0.026, 0.006, 0.0, 0.040, 4), "skin", "head", ear)
     return b
 
 
@@ -931,11 +1063,12 @@ def report(name, out):
     # --- the T0115 contract ---
     assert len(skins) == 1 and len(skins[0]["joints"]) == 17, "one 17-bone skin"
     assert sorted(a["name"] for a in anims) == sorted(CLIP_NAMES), "named clips mismatch"
-    assert per_mesh.get(name, 0) <= 1000, "body + default outfit over 1,000 tris: %d" % per_mesh.get(name, 0)
-    # T0101: the body's 1-segment bevel adds ~700 tris (284 -> 988 male /
-    # 272 -> 944 female, still inside the bible body budget of 1.5 k), so the
-    # whole-model ceiling moved 1,800 -> 2,400 on the same pass.
-    assert tris <= 2400, "whole model over 2,400 tris: %d" % tris
+    # char-models-upgrade (2026-12-28): the v2 loft body is a detailed
+    # stylized humanoid - ~3-5 k tris of body + default outfit (the 2026-12-28
+    # ticket band is 4,000-8,000 for the whole model), shade-smoothed with
+    # baked weighted normals instead of the v1 chamfer (bevel width 0).
+    assert per_mesh.get(name, 0) <= 5000, "v2 body + default outfit over 5,000 tris: %d" % per_mesh.get(name, 0)
+    assert tris <= 8000, "whole model over 8,000 tris: %d" % tris
     for nm in (("CharRig", name, "weapon_sword", "shield_round", "wp_greatsword",
                 "wp_staff", "wp_dagger", "wp_spear", "wp_bow",
                 "hand_r", "hand_l", "head", "spine", "hip")
@@ -959,7 +1092,10 @@ def finish(name):
     mats = build_materials()
     # the skinned body (name doubles as the glTF body node name)
     body = build_body(name, p).to_object(mats, arm=arm)
-    bevel.soften(body, width=BEVEL_WIDTH, angle=BEVEL_ANGLE)   # T0101
+    # char-models-upgrade: the v2 loft body is already organic - skip the v1
+    # chamfer (width 0, the rock_boulder precedent) and keep only the
+    # shade-smooth + baked weighted-normal half of the T0101 pass.
+    bevel.soften(body, width=0.0)
     # identity pieces: bone-parented to head, rescaled via identity_matrix
     idm = identity_matrix(p)
     for piece in IDENTITIES:

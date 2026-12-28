@@ -60,6 +60,12 @@
   animation.
 - **Tri budget:** body ≤ 1.5 k tris · gear mesh ≤ 2 k tris · a full battle scene ≤ 60 k tris
   (phone budget, E33).
+- **Char-pair exception (char-models-upgrade, 2026-12-28):** `char_male` / `char_female`
+  are the *detailed stylized humanoids* — their v2 `loft` body carries ~2.6 k tris of body +
+  default outfit and the whole model (body + 6 `id_*` + 7 `wp_*`/shield + 6 `eq_*` shells)
+  lands at ~4.1 k tris, ceiling **5 k body / 8 k whole model** (`char_kit.py report()`
+  asserts). The v1 chamfer is dropped for them (`bevel.soften(width=0)` — smooth shading +
+  baked weighted normals only); every other model keeps the T0101 body ≤ 1.5 k rule.
 
 ### 14.3 Gear meshes (D127)
 
