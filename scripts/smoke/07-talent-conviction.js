@@ -1511,7 +1511,7 @@ __smokeSteps.push(function () {
     // the instances build too (the world screen covers them)
     var inn6 = SW6.build(sb6.RPG.Data.INSTANCES.instance_elcid);
     assert.strictEqual(inn6.props.filter(function (p) { return p.kind === "building"; }).length, 10, "E81: Elcid's ten landmark buildings become placeholder building props");
-    assert.strictEqual(inn6.props.filter(function (p) { return p.kind === "node"; }).length, 12, "E81: Elcid's 12 gathering nodes (8 oaks + 4 fishing spots) become cutout props");
+    assert.strictEqual(inn6.props.filter(function (p) { return p.kind === "node"; }).length, 28, "E81/T0089: Elcid's 28 gathering nodes (24 oaks + 4 fishing spots) become cutout props");
     assert.strictEqual(inn6.lights.length, 20, "E81: the ten buildings' two warm door pools each = 20");
 
     // layer B (E35-L4, D130): the world modules are wired into the game —

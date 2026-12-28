@@ -352,7 +352,7 @@ __smokeSteps.push(function () {
       "E69/D227: snapTarget is idempotent — a snapped target never moves again");
     // --- the wiring: every polish branch behind the one flag -------------------
     var w38 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
-    ["if (polish && polish.water && t.kind === \"water\") return;",
+    ["if (polish && polish.water && (t.kind === \"water\" || t.overWater)) return;",
       "if (polish && polish.water && WMr && WMr.waterMesh) {",
       "var wm = WMr.waterMesh(desc);",
       "if (polish && polish.apron && WMr && WMr.apronMesh) {",
@@ -740,7 +740,7 @@ __smokeSteps.push(function () {
     // --- sceneWorld: the choppable oak node + hashed rotY (D219) ----------------
     var elcid11 = SW11.build(sb11.RPG.Data.INSTANCES.instance_elcid);
     var nodes11 = elcid11.props.filter(function (p) { return p.kind === "node"; });
-    assert.strictEqual(nodes11.length, 12, "G11/E81: Elcid's 12 gathering nodes build (8 oaks + 4 fishing spots)");
+    assert.strictEqual(nodes11.length, 28, "G11/E81/T0089: Elcid's 28 gathering nodes build (24 oaks + 4 fishing spots)");
     var oak11 = nodes11.filter(function (p) { return p.glyph === "O"; })[0];
     assert.ok(oak11, "G11: the Elcid instance carries an oak node");
     assert.strictEqual(oak11.model, "tree_oak", "G11/D219: the oak node mounts the shipped tree_oak mesh");
@@ -944,8 +944,8 @@ __smokeSteps.push(function () {
     assert.ok(fTile12 && fTile12.kind === "water", "G12: sceneWorld classifies the Elcid F tile as water");
     assert.strictEqual(fTile12.height, cell12["11,41"].height, "G12: the F tile sits at the canal's water height");
     var wm12 = WM12.waterMesh(ed12);
-    assert.strictEqual(wm12.tileCount, ed12.tiles.filter(function (t) { return t.kind === "water"; }).length,
-      "G12: the water mesh covers every water tile, the F tiles included");
+    assert.strictEqual(wm12.tileCount, ed12.tiles.filter(function (t) { return t.kind === "water"; }).length + wm12.bridgeCount,
+      "G12/T0089: the water mesh covers every water tile, the F tiles included (+ the flagged arch decks)");
     var fQuad12 = false;
     for (var qi12 = 0; qi12 < wm12.tileCount; qi12++) {
       var qmx12 = wm12.positions[qi12 * 12] + 0.5, qmz12 = wm12.positions[qi12 * 12 + 2] + 0.5;

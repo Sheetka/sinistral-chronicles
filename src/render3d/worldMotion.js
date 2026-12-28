@@ -18,9 +18,10 @@
   //      = LANTERN.max — the village crossing is flat tiles in the 3D pass).
   //   4. spore / dust motes — MOTES.count additive specks drifting over
   //      Whispering Woods (the instance + the overworld `w` / `g` tiles).
-  //   5. the moored boats — BOATS.count (default 3) low-poly boats bobbing on
-  //      the Elcid village river by the fishing spots; `boats` is the count
-  //      parameter (Mirror-Tax Tier 1 flips it to 4).
+  //   5. the riverboats — T0089: BOATS.count (default 5) compact prop_riverboat
+  //      skiffs on the ONE connected waterway — two glide it (ping-pong drift,
+  //      under the arched canal bridges), three stay moored aligned to the
+  //      channel; `boats` is the count parameter (clamped 0..BOATS.max).
   //
   // Headless-safe: THREE + the canvas are only touched INSIDE build(), so Node
   // (smoke-test) runs the pure half — the layouts and the wave functions.
@@ -44,11 +45,11 @@
   var BEACON = Object.freeze({
     id: "instance_elcid",       // the town the brass lamp streetlamps belong to
     tx: 31, ty: 32,             // the first lamp: the Town Well on the market plaza (E81 · D266)
-    radius: 1.7,                // world units — ONE lamp's pool (was the single 2.6 decal)
+    radius: 1.9,                // T0089: the warm amber pool widened 1.7 -> 1.9 u (the avenue reads lit)
     period: 3.6,                // seconds per breath (slow — apart from the 7.5 rad/s pool flicker)
     amp: 0.16,                  // +-16 % of intensity
     color: Object.freeze([245, 172, 72]),
-    intensity: 0.22,
+    intensity: 0.26,            // T0089: the amber breathe lifted 0.22 -> 0.26
     // E81 (D266) — the beacon is no longer one decal: the town's brass lamp streetlamps stand
     // at these tiles (the Town Well, the market corners, the avenue, the chapel path, the road).
     // Ticket 14b: each lamp is offset off its tile centre onto the road edge / curb (ox / oz
@@ -103,18 +104,28 @@
   });
 
   var BOATS = Object.freeze({
-    count: 3,                   // D236: default 3 (Mirror-Tax Tier 1 flips it to 4)
-    max: 4,
+    count: 5,                   // T0089: two gliding riverboats + three moored (was 3 moored)
+    max: 5,
     period: 2.6,
-    bob: 0.03,
-    rollDeg: 4.5,
-    scale: 2.2,                 // Ticket 14b: hull/bow/thwart footprint scaled 2.2x (reads as a wooden riverboat)
-    // E81 — the town canal (rows 40-42, west of the avenue bridge): four moored boats
-    spots: Object.freeze([
-      Object.freeze({ tx: 12, ty: 41 }),
-      Object.freeze({ tx: 17, ty: 41 }),
-      Object.freeze({ tx: 24, ty: 41 }),
-      Object.freeze({ tx: 38, ty: 41 })
+    bob: 0.015,                 // T0089: small — a gliding boat must keep clearing the arch crowns
+    rollDeg: 3.5,
+    scale: 0.40,                // T0089: the prop_riverboat scale — 0.69 u skiff, lantern top 0.24 u above the water, clear under the 0.27 u arch clearance
+    fallbackScale: 2.2,         // the procedural skiff keeps its Ticket 14b footprint when no registry/model
+    glide: 0.30,                // u/s drift along the patrol path
+    model: "prop_riverboat",    // the T0090 Blender skiff; boatMesh stays the fallback
+    // T0089 — the ONE connected waterway: two boats glide it (the canal row 41
+    // straight through the avenue's arched bridge; the river col 18 under the
+    // river bridge) and three stay moored (the west basin, the Canal Docks
+    // pier, the Foundry Annex pier). `axis` is the channel direction — 0 = the
+    // east-west canal, pi/2 = the north-south river.
+    craft: Object.freeze([
+      Object.freeze({ mode: "glide", axis: 0,
+        path: Object.freeze([Object.freeze({ tx: 13, ty: 41 }), Object.freeze({ tx: 36, ty: 41 })]) }),
+      Object.freeze({ mode: "glide", axis: Math.PI / 2,
+        path: Object.freeze([Object.freeze({ tx: 18, ty: 20 }), Object.freeze({ tx: 18, ty: 36 })]) }),
+      Object.freeze({ mode: "moored", axis: 0, spot: Object.freeze({ tx: 11, ty: 41 }) }),
+      Object.freeze({ mode: "moored", axis: 0, spot: Object.freeze({ tx: 38, ty: 41 }) }),
+      Object.freeze({ mode: "moored", axis: Math.PI / 2, spot: Object.freeze({ tx: 18, ty: 11 }) })
     ]),
     hull: "timberBridge", thwart: "ochre"
   });
@@ -268,22 +279,40 @@
     }
     return out;
   }
+  // T0089 — the connected-waterway boats: `craft` replaces the flat moored-spots
+  // list. A glide craft carries its two path endpoints (world x/z + the water
+  // level from the tiles); a moored craft keeps its spot aligned to the channel
+  // axis (±0.35 rad jitter) instead of the old random yaw, so no hull ever lies
+  // across the channel clipping a quay. The count parameter still clamps 0..max.
   function boatsOf(desc, count) {
     if (!desc || desc.id !== BEACON.id) return [];
     var want = (typeof count === "number" && isFinite(count))
       ? Math.max(0, Math.min(BOATS.max, Math.round(count))) : BOATS.count;
     var by = tileIndex(desc), out = [];
-    for (var i = 0; i < BOATS.spots.length && out.length < want; i++) {
-      var sp = BOATS.spots[i];
-      var t = by[sp.tx + "," + sp.ty];
-      if (!t || t.kind !== "water") continue;
-      out.push({
-        x: t.x + (hash(sp.tx, sp.ty, 71) - 0.5) * 0.16,
-        y: t.height || 0,
-        z: t.z + (hash(sp.tx, sp.ty, 72) - 0.5) * 0.16,
-        rotY: (hash(sp.tx, sp.ty, 73) - 0.5) * 1.1,
-        phase: out.length * 2.1
-      });
+    for (var i = 0; i < BOATS.craft.length && out.length < want; i++) {
+      var c = BOATS.craft[i];
+      if (c.mode === "glide") {
+        var a = by[c.path[0].tx + "," + c.path[0].ty];
+        var b = by[c.path[1].tx + "," + c.path[1].ty];
+        if (!a || !b) continue;
+        out.push({
+          mode: "glide", phase: out.length * 0.37,
+          ax: a.x, az: a.z, ay: a.height || 0,
+          bx: b.x, bz: b.z, byY: b.height || 0,
+          axis: c.axis
+        });
+      } else {
+        var t = by[c.spot.tx + "," + c.spot.ty];
+        if (!t || t.kind !== "water") continue;
+        out.push({
+          mode: "moored", phase: out.length * 2.1,
+          x: t.x + (hash(c.spot.tx, c.spot.ty, 71) - 0.5) * 0.16,
+          y: t.height || 0,
+          z: t.z + (hash(c.spot.tx, c.spot.ty, 72) - 0.5) * 0.16,
+          rotY: c.axis + (hash(c.spot.tx, c.spot.ty, 73) - 0.5) * 0.35,
+          axis: c.axis
+        });
+      }
     }
     return out;
   }
@@ -502,8 +531,9 @@
     function mat(key, fb) { return Mat.makeToonMaterial({ color: C[key] || fb }); }
     var g = new T.Group();
     g.name = name || "Boat";
-    // Ticket 14b: scale the whole skiff (hull, bow wedge, thwart) off the BOATS.scale knob
-    g.scale.setScalar(BOATS.scale || 1);
+    // Ticket 14b / T0089: the procedural skiff keeps its 2.2x footprint when it
+    // stands in for the prop_riverboat mesh (which uses BOATS.scale instead).
+    g.scale.setScalar(BOATS.fallbackScale || BOATS.scale || 1);
     var hull = new T.Mesh(new T.BoxGeometry(0.24, 0.10, 0.50), mat(BOATS.hull, "#4b382a"));
     hull.position.set(0, 0.05, 0);
     var bow = new T.Mesh(new T.ConeGeometry(0.12, 0.22, 4), mat(BOATS.hull, "#4b382a"));
@@ -685,20 +715,73 @@
       group.add(mgroup);
     }
 
-    // 5) the moored boats — count parameter (default 3)
+    // 5) T0089 — the riverboats: the prop_riverboat skiff mounts when a model
+    //    registry is present (two glide the connected waterway — under the
+    //    arched bridges — three stay moored); the procedural skiff is the
+    //    fallback. Every hull bobs and rolls; a glide craft walks its path
+    //    ping-pong with cosine-eased turnarounds and its yaw rides the travel
+    //    direction (bow +X), so the channel axis keeps the hulls in line.
     var boats = boatsOf(desc, prm.boats);
+    var boatHolders = [];
     boats.forEach(function (b, i) {
-      var boat = boatMesh(T, Mat, Pal, "Boat" + i);
-      var baseY = b.y + 0.02;
-      boat.position.set(b.x, baseY, b.z);
-      boat.rotation.y = b.rotY;
-      group.add(boat);
-      ticks.push(function (t) {
-        boat.position.y = baseY + bob(t, b.phase, BOATS.period, BOATS.bob);
-        boat.rotation.z = sway(t, b.phase + 0.9, BOATS.period * 0.8, BOATS.rollDeg);
-        boat.rotation.y = b.rotY + sway(t, b.phase * 0.5, BOATS.period * 2.6, 4);
-      });
+      var holder = new T.Group();
+      holder.name = "Boat" + i;
+      holder.add(boatMesh(T, Mat, Pal, "Boat" + i));
+      group.add(holder);
+      boatHolders.push(holder);
       counts.boats++;
+    });
+    if (boats.length) {
+      var MR = RPG.Render3D.ModelRegistry, Units = RPG.Render3D.Units;
+      if (MR && typeof MR.load === "function") {
+        MR.load(BOATS.model).then(function (gltf) {
+          if (!gltf || !gltf.root) return;   // the fallback skiffs stay
+          boatHolders.forEach(function (holder) {
+            while (holder.children.length) holder.remove(holder.children[0]);
+            var hull = gltf.root.clone(true);
+            hull.traverse(function (o) { if (o.isMesh) o.userData.registry = true; });
+            if (Units && typeof Units.applyTint === "function") {
+              Units.applyTint(hull, {
+                wood: (Pal.COLORS && Pal.COLORS.timberBridge) || "#4b382a",
+                cloth: (Pal.COLORS && Pal.COLORS.ochre) || "#8a6a3c",
+                stone_dark: (Pal.COLORS && Pal.COLORS.stoneDark) || "#333b47"
+              }, { castShadow: true, receiveShadow: true });
+            }
+            hull.scale.setScalar(BOATS.scale || 1);
+            holder.add(hull);
+          });
+        }, function () { /* registry rejected — the fallback skiffs stay */ });
+      }
+    }
+    boats.forEach(function (b, i) {
+      var holder = boatHolders[i];
+      if (b.mode === "glide") {
+        var gLen = Math.sqrt((b.bx - b.ax) * (b.bx - b.ax) + (b.bz - b.az) * (b.bz - b.az)) || 1;
+        var gPeriod = (gLen / (BOATS.glide || 0.3)) * 2;   // seconds for the round trip
+        var gBaseY = (b.ay || 0) + 0.02;
+        ticks.push(function (t) {
+          var trip = frac(num(t) / gPeriod + b.phase);
+          var s = trip < 0.5 ? trip * 2 : 2 - trip * 2;          // ping-pong 0 -> 1 -> 0
+          var eased = 0.5 - 0.5 * Math.cos(Math.PI * s);         // slow drift at the turnarounds
+          var fwd = trip < 0.5 ? 1 : -1;
+          holder.position.set(
+            b.ax + (b.bx - b.ax) * eased,
+            gBaseY + bob(t, b.phase, BOATS.period, BOATS.bob),
+            b.az + (b.bz - b.az) * eased);
+          holder.rotation.z = sway(t, b.phase + 0.9, BOATS.period * 0.8, BOATS.rollDeg);
+          var dx = fwd * (b.bx - b.ax), dz = fwd * (b.bz - b.az);
+          holder.rotation.y = Math.atan2(-dz, dx) + sway(t, b.phase * 0.5, BOATS.period * 2.6, 2);
+        });
+      } else {
+        var mBaseY = (b.y || 0) + 0.02;
+        holder.position.set(b.x, mBaseY, b.z);
+        holder.rotation.y = b.rotY;
+        ticks.push(function (t) {
+          holder.position.y = mBaseY + bob(t, b.phase, BOATS.period, BOATS.bob);
+          holder.rotation.z = sway(t, b.phase + 0.9, BOATS.period * 0.8, BOATS.rollDeg);
+          holder.rotation.y = b.rotY + sway(t, b.phase * 0.5, BOATS.period * 2.6, 3);
+        });
+      }
     });
 
     if (!group.children.length) return null;

@@ -332,14 +332,18 @@
     }
 
     // --- water: the north river, the canal (west -> east), the south outlet ---
+    // T0089 — the ONE connected waterway: the canal now runs to col 43 so it meets
+    // the south outlet (cols 41-43, rows 43-59) with a true 4-connected seam at
+    // (41,42)/(41,43) — before, the canal stopped at col 40 and the outlet only
+    // touched it diagonally, so the town read as two separate ponds.
     fill(17, 0, 4, 42, "~");        // north river: cols 17-20, rows 0-41
-    fill(10, 40, 31, 3, "~");       // canal + west basin: cols 10-40, rows 40-42
+    fill(10, 40, 34, 3, "~");       // canal + west basin: cols 10-43, rows 40-42
     fill(41, 43, 3, 17, "~");       // outlet: cols 41-43, rows 43-59 (out through the south wall)
 
     // --- bridges + dock piers ---
     fill(17, 29, 4, 3, "=");        // the river bridge on the east-west road
     fill(17, 12, 2, 2, "=");        // the Foundry Annex pier
-    fill(39, 40, 2, 3, "=");        // the Canal Docks pier
+    fill(39, 40, 2, 1, "=");        // the Canal Docks pier — T0089: a 2x1 dock off the north bank (was 2x3, which dammed the canal; rows 41-42 stay open so the boats sail past)
 
     // --- cobbled lanes: the main avenue, the market plaza, the east-west road ---
     fill(30, 4, 3, 51, ",");        // N-S avenue: cols 30-32, rows 4-54
@@ -378,6 +382,19 @@
     [[62, 5], [62, 12], [61, 20], [62, 30], [62, 40], [62, 50], [5, 44], [15, 45]].forEach(function (p) {
       cells[p[1]][p[0]] = "O";      // 8 oak trees: 6 on the woods edge + 2 in the crofts
     });
+    // T0089 — many more oaks (24 total): orchard rows along the south wall, a
+    // denser woods-edge border, courtyard trees by the Chapel + Apothecary,
+    // riverbank pairs and croft scatter. Every spot is plain grass, clear of
+    // doors, lanes, portals, walls, water and the other landmarks.
+    [[24, 55], [27, 55], [35, 55], [38, 55],       // the south-wall orchard rows
+     [61, 35], [61, 45], [61, 55],                 // the east Whispering Woods border
+     [45, 17], [53, 18],                           // the Covenant Chapel courtyard
+     [52, 38],                                     // Selina's Apothecary courtyard
+     [21, 10], [16, 35], [21, 20], [21, 25],       // the riverbank pairs
+     [10, 46], [19, 47]                            // the Crofts scatter
+    ].forEach(function (p) {
+      cells[p[1]][p[0]] = "O";
+    });
 
     // --- fishing spots (in the water) ---
     [[19, 12], [10, 41], [37, 40], [43, 45]].forEach(function (p) {
@@ -387,11 +404,13 @@
     // --- the ten landmark buildings (footprints are `H` — they block walking) ---
     var buildings = [
       // the inn is FIRST: the chimney smoke + door pools read the first building prop
-      { tx: 34, ty: 17, w: 6, h: 5, doorTx: 36, doorTy: 21, sign: "Walled Lamp Inn", model: "bld_inn" },
-      { tx: 23, ty: 17, w: 6, h: 4, doorTx: 25, doorTy: 20, sign: "Scalehouse", model: "bld_scalehouse" },
+      // T0089 — tintVariant keys the world3d PROP_TINT_VARIANTS roof pass: the inn +
+      // scalehouse get the warm terracotta-red roofs, the apothecary a muted green.
+      { tx: 34, ty: 17, w: 6, h: 5, doorTx: 36, doorTy: 21, sign: "Walled Lamp Inn", model: "bld_inn", tintVariant: "roofTerracotta" },
+      { tx: 23, ty: 17, w: 6, h: 4, doorTx: 25, doorTy: 20, sign: "Scalehouse", model: "bld_scalehouse", tintVariant: "roofTerracotta" },
       { tx: 47, ty: 9, w: 6, h: 8, doorTx: 49, doorTy: 16, sign: "Covenant Chapel", model: "bld_chapel", height: 2.4, color: "stone", roof: "slate" },
       { tx: 3, ty: 6, w: 7, h: 9, doorTx: 6, doorTy: 14, sign: "Foundry Annex", model: "bld_foundry", height: 1.9, color: "stoneDark", roof: "slate" },
-      { tx: 53, ty: 37, w: 5, h: 5, doorTx: 55, doorTy: 41, sign: "Apothecary", model: "bld_apothecary" },
+      { tx: 53, ty: 37, w: 5, h: 5, doorTx: 55, doorTy: 41, sign: "Apothecary", model: "bld_apothecary", tintVariant: "roofGreen" },
       { tx: 35, ty: 36, w: 3, h: 3, doorTx: 36, doorTy: 38, sign: "Watermill", model: "bld_watermill" },
       { tx: 24, ty: 4, w: 5, h: 3, doorTx: 26, doorTy: 6, sign: "Watchpost", model: "bld_watchpost", height: 1.9, color: "stone", roof: "slate" },
       { tx: 29, ty: 2, w: 5, h: 2, doorTx: 31, doorTy: 3, sign: "North Gate", model: "bld_gatehouse", height: 2.2, color: "stone", roof: "slate" },
@@ -405,10 +424,66 @@
 
   // The town's record: districts, doorway records, the eight townsfolk, the 2D fixtures.
   function elcidTownRecord(cells, buildings, COLS, ROWS) {
+    // T0089 — the two true canal crossings: `=` groups that span water and carry
+    // the arched prop_canal_bridge deck (sceneWorld marks their tiles overWater:
+    // water flows beneath, the ground box gives way to the arch). `walk` is the
+    // crossing's walking axis — "ew" lays the deck east-west (river bridge over
+    // the north-south river), "ns" north-south (the avenue over the canal). The
+    // two dock piers (Foundry 2x2 + Canal Docks 2x3) are NOT crossings: they keep
+    // their solid flush decks.
+    var CANAL_BRIDGES = [
+      { tx: 17, ty: 29, w: 4, h: 3, walk: "ew" },
+      { tx: 30, ty: 40, w: 3, h: 3, walk: "ns" }
+    ];
+    // T0089 — the village dressing: the T0090/T0092 Blender props mounted by the
+    // sceneWorld instance lane. Every spot is clear of building footprints, door
+    // tiles, the three portals, lamps, gathering nodes and the walk lanes' centres
+    // (props are visual only — the tile grid's walkability never changes).
+    var PROPS = [
+      // the Central Market: six striped stalls around the Wellmarket plaza
+      { model: "prop_market_stall", tx: 22, ty: 28 }, { model: "prop_market_stall", tx: 27, ty: 28 },
+      { model: "prop_market_stall", tx: 38, ty: 28 }, { model: "prop_market_stall", tx: 22, ty: 34 },
+      { model: "prop_market_stall", tx: 27, ty: 34 }, { model: "prop_market_stall", tx: 38, ty: 34 },
+      // barrels + crates + sacks: the market corners, the docks walk, the foundry yard
+      { model: "prop_crates", tx: 23, ty: 33 }, { model: "prop_crates", tx: 39, ty: 30 },
+      { model: "prop_crates", tx: 40, ty: 38 }, { model: "prop_crates", tx: 5, ty: 16 },
+      { model: "prop_crates", tx: 9, ty: 16 },
+      // benches: the plaza, the chapel close
+      { model: "prop_bench", tx: 24, ty: 31 }, { model: "prop_bench", tx: 37, ty: 29 },
+      { model: "prop_bench", tx: 49, ty: 20 },
+      // planters: the chapel gate path + the apothecary step
+      { model: "prop_planter", tx: 50, ty: 25 }, { model: "prop_planter", tx: 46, ty: 25 },
+      { model: "prop_planter", tx: 53, ty: 43 },
+      // fenced plots: the two croft fields + the herb plot by the apothecary
+      { model: "prop_fence", tx: 3, ty: 45 }, { model: "prop_fence", tx: 4, ty: 45 },
+      { model: "prop_fence", tx: 5, ty: 45 }, { model: "prop_fence", tx: 6, ty: 45 },
+      { model: "prop_fence", tx: 7, ty: 45 },
+      { model: "prop_fence", tx: 12, ty: 47 }, { model: "prop_fence", tx: 13, ty: 47 },
+      { model: "prop_fence", tx: 14, ty: 47 }, { model: "prop_fence", tx: 15, ty: 47 },
+      { model: "prop_fence", tx: 16, ty: 47 }, { model: "prop_fence", tx: 17, ty: 47 },
+      { model: "prop_fence", tx: 51, ty: 44 }, { model: "prop_fence", tx: 52, ty: 44 },
+      { model: "prop_fence", tx: 53, ty: 44 }, { model: "prop_fence", tx: 54, ty: 44 },
+      { model: "prop_fence", tx: 55, ty: 44 },
+      // croft cottages in the south-west fields
+      { model: "prop_cottage", tx: 9, ty: 49 }, { model: "prop_cottage", tx: 20, ty: 47 },
+      { model: "prop_cottage", tx: 29, ty: 46 },
+      // ore / coal piles in the Foundry Annex yard (boulder mesh, small + dark)
+      { model: "rock_boulder", tx: 4, ty: 17, meshScale: 0.42, color: "stoneDark" },
+      { model: "rock_boulder", tx: 8, ty: 15, meshScale: 0.38, color: "stoneDark" },
+      { model: "rock_boulder", tx: 5, ty: 24, meshScale: 0.40, color: "stoneDark" },
+      // the four hanging guild signs (T0092) at their doors
+      { model: "prop_sign_inn", tx: 34, ty: 22 }, { model: "prop_sign_scales", tx: 24, ty: 21 },
+      { model: "prop_sign_foundry", tx: 5, ty: 15 }, { model: "prop_sign_apothecary", tx: 54, ty: 42 },
+      // banners flanking the avenue at both gates
+      { model: "prop_banner", tx: 29, ty: 53 }, { model: "prop_banner", tx: 33, ty: 53 },
+      { model: "prop_banner", tx: 29, ty: 5 }, { model: "prop_banner", tx: 33, ty: 5 }
+    ];
     return {
       cols: COLS,
       rows: ROWS,
       grid: cells.map(function (row) { return row.join(""); }),
+      canalBridges: CANAL_BRIDGES,
+      props: PROPS,
       // E81 — the quiet district labels (first match wins; the rects never overlap)
       districts: [
         { id: "foundry", name: "Foundry Ward", tx: 2, ty: 4, w: 15, h: 27 },
@@ -559,6 +634,8 @@
         grid: t.grid,
         districts: t.districts,
         buildings: t.buildings,
+        canalBridges: t.canalBridges,   // T0089: the two arched crossings (water flows beneath)
+        props: t.props,                 // T0089: the village dressing (stalls, signs, fences, ...)
         portals: t.portals,
         well: t.well,
         arch: t.arch,

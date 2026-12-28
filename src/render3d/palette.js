@@ -108,6 +108,11 @@
     // tree reads apart from the moss-green `tree_oak` canopies
     groveLeaf: "#2f5a4c",
     groveLeafDark: "#1c3a33",
+    // T0089 — the Elcid roof tints: warm terracotta-red tiles (the inn + the
+    // scalehouse) and the apothecary's muted green slate. Keyed by the bld_*
+    // records' tintVariant -> world3d PROP_TINT_VARIANTS (roof_slate slot).
+    terracotta: "#9a4a30",
+    roofGreen: "#3d5240",
     // steel / sword
     blade: "#c3ccd8",
     grip: "#4a3423"

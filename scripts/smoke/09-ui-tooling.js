@@ -689,8 +689,9 @@ __smokeSteps.push(function () {
     var WM25 = sb25.RPG.Render3D.WorldMotion, SW25 = sb25.RPG.Render3D.SceneWorld;
     var INST25 = sb25.RPG.Data.INSTANCES, MAP25 = sb25.RPG.Data.OVERWORLD_MAP;
     assert.ok(WM25 && typeof WM25.build === "function", "G25: WorldMotion loads headless with build()");
-    assert.ok(WM25.BOATS.count === 3 && WM25.BOATS.max === 4, "G25/D236: the boat count parameter defaults to 3 (max 4)");
-    assert.strictEqual(WM25.BOATS.scale, 2.2, "G25/Ticket 14b: the moored boats are scaled 2.2x (readable as riverboats)");
+    assert.ok(WM25.BOATS.count === 5 && WM25.BOATS.max === 5, "T0089: the boat count parameter defaults to 5 (2 gliding + 3 moored, max 5)");
+    assert.strictEqual(WM25.BOATS.scale, 0.40, "T0089: the prop_riverboat skiff rides at 0.40x (0.69 u hull, lantern clears the arch crown)");
+    assert.strictEqual(WM25.BOATS.fallbackScale, 2.2, "G25/Ticket 14b: the procedural fallback skiff keeps the 2.2x footprint");
     assert.strictEqual(WM25.BEACON.period, 3.6, "G25: the beacon breathes on a slow 3.6 s sine");
     // the pure wave functions
     assert.strictEqual(WM25.breath(0, 3.6, 0.16), 1, "G25: breath(0) = 1");
@@ -708,9 +709,9 @@ __smokeSteps.push(function () {
     var lamps25 = WM25.lampsOf(dv25);
     assert.strictEqual(lamps25.length, 10, "G25/E81: the town carries ten brass lamp streetlamps (D266)");
     var bc25 = WM25.beaconOf(dv25);
-    assert.ok(bc25 && bc25.radius === 1.7 && bc25.tx === 31 && bc25.ty === 32 &&
+    assert.ok(bc25 && bc25.radius === 1.9 && bc25.tx === 31 && bc25.ty === 32 &&
       Math.abs(bc25.x - ((31 - 31.5) - 1.15)) < 1e-9 && Math.abs(bc25.z - (32 - 29.5)) < 1e-9,
-      "G25/E81 + Ticket 14b: the first streetlamp stands at the Town Well (31, 32), offset onto the west curb (x -1.65), at r 1.7, got " + JSON.stringify(bc25));
+      "T0089: the first streetlamp stands at the Town Well (31, 32), offset onto the west curb (x -1.65), at the widened r 1.9, got " + JSON.stringify(bc25));
     assert.strictEqual(WM25.beaconOf(dv25, { beaconRadius: 1.4 }).radius, 1.4,
       "G25/D236: beaconRadius is the radius parameter (the later oil / Mirror-Tax hook)");
     assert.ok(lamps25.every(function (l) {
@@ -726,14 +727,24 @@ __smokeSteps.push(function () {
     var ln25 = WM25.lanternAnchors(dv25);
     assert.strictEqual(ln25.length, 0, "G25: the village crossing is flat tiles in 3D — no post lanterns there");
     var bo25 = WM25.boatsOf(dv25);
-    assert.strictEqual(bo25.length, 3, "G25/D236: three moored boats by default");
-    assert.strictEqual(WM25.boatsOf(dv25, 4).length, 4, "G25/D236: the count parameter flips 3 -> 4");
+    assert.strictEqual(bo25.length, 5, "T0089: five riverboats by default (2 glide the waterway + 3 moored)");
+    assert.strictEqual(WM25.boatsOf(dv25, 2).length, 2, "G25/D236: the count parameter still cuts the fleet down");
+    assert.strictEqual(WM25.boatsOf(dv25, 99).length, 5, "T0089: the count parameter clamps at BOATS.max (5)");
     assert.strictEqual(WM25.boatsOf(dv25, 0).length, 0, "G25: boats 0 = none");
     var wet25 = {};
     dv25.tiles.forEach(function (t) { if (t.kind === "water") wet25[t.tx + "," + t.ty] = true; });
+    assert.ok(bo25[0].mode === "glide" && bo25[1].mode === "glide", "T0089: the first two craft glide the waterway");
+    assert.ok(bo25.slice(2).every(function (b) { return b.mode === "moored"; }), "T0089: the last three craft stay moored");
     bo25.forEach(function (b, i) {
-      var sp = WM25.BOATS.spots[i];
-      assert.ok(wet25[sp.tx + "," + sp.ty], "G25: boat " + i + " is moored on a water tile (" + sp.tx + "," + sp.ty + ")");
+      var c = WM25.BOATS.craft[i];
+      if (b.mode === "glide") {
+        assert.ok(c.path.every(function (p) { return wet25[p.tx + "," + p.ty]; }),
+          "T0089: glide craft " + i + "'s path endpoints sit on water tiles");
+      } else {
+        assert.ok(wet25[c.spot.tx + "," + c.spot.ty],
+          "T0089: moored boat " + i + " sits on a water tile (" + c.spot.tx + "," + c.spot.ty + ")");
+        assert.ok(Math.abs(b.rotY - c.axis) <= 0.35, "T0089: moored boat " + i + " lies along the channel axis (jitter within ±0.35 rad)");
+      }
     });
     // the overworld: lanterns on the two crossings + the woods motes
     var lnw25 = WM25.lanternAnchors(dw25);

@@ -892,6 +892,111 @@ __smokeSteps.push(function () {
   });
 
   __smokeSteps.push(function () {
+    // T0089 — Elcid: the ONE connected waterway, arched sail-under bridges,
+    // gliding prop_riverboat skiffs + the full T0090/T0092 village dressing.
+    var src89 = {
+      maps: fs.readFileSync(path.join(rootDir, "src", "data", "worldMaps.js"), "utf8"),
+      sw: fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8"),
+      wm: fs.readFileSync(path.join(rootDir, "src", "render3d", "waterMesh.js"), "utf8"),
+      w3: fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8"),
+      motion: fs.readFileSync(path.join(rootDir, "src", "render3d", "worldMotion.js"), "utf8"),
+      pal: fs.readFileSync(path.join(rootDir, "src", "render3d", "palette.js"), "utf8")
+    };
+    assert.ok(src89.maps.indexOf('fill(10, 40, 34, 3, "~")') !== -1,
+      "T0089: the canal runs cols 10-43 into the south outlet (one connected waterway)");
+    assert.ok(src89.maps.indexOf("canalBridges") !== -1 && src89.maps.indexOf("roofTerracotta") !== -1,
+      "T0089: worldMaps carries the canalBridges rects + the roof tintVariant keys");
+    assert.ok(src89.sw.indexOf("map.canalBridges") !== -1 && src89.sw.indexOf("prop_canal_bridge") !== -1,
+      "T0089: sceneWorld mounts the arched canal bridges off map.canalBridges");
+    assert.ok(src89.sw.indexOf('kind: "town_prop"') !== -1,
+      "T0089: sceneWorld carries the village dressing lane (town_prop)");
+    assert.ok(src89.w3.indexOf("t.overWater") !== -1 && src89.w3.indexOf("roofTerracotta") !== -1 && src89.w3.indexOf("cloth") !== -1,
+      "T0089: world3d drops the ground box on arch tiles, keys the roof variants + the cloth slot");
+    assert.ok(src89.wm.indexOf("overWater === true") !== -1 && src89.wm.indexOf("bridgeCount") !== -1,
+      "T0089: waterMesh flows beneath the flagged bridge tiles");
+    assert.ok(src89.motion.indexOf("prop_riverboat") !== -1 && src89.motion.indexOf("fallbackScale") !== -1,
+      "T0089: the riverboats mount the T0090 skiff with the procedural fallback");
+    assert.ok(src89.pal.indexOf("terracotta") !== -1 && src89.pal.indexOf("roofGreen") !== -1,
+      "T0089: the palette carries the terracotta + roofGreen tones");
+    ["prop_canal_bridge", "prop_riverboat", "prop_market_stall", "prop_crates", "prop_bench",
+     "prop_planter", "prop_fence", "prop_cottage", "prop_sign_inn", "prop_sign_scales",
+     "prop_sign_foundry", "prop_sign_apothecary", "prop_banner"].forEach(function (m) {
+      assert.ok(fs.existsSync(path.join(rootDir, "assets", "models", m + ".js")),
+        "T0089: assets/models/" + m + ".js exists");
+    });
+    // behavioural: the record data
+    var sb89 = createSandbox();
+    ["src/version.js", "src/data/worldMaps.js", "src/render3d/palette.js",
+     "src/render3d/sceneWorld.js", "src/render3d/waterMesh.js", "src/render3d/worldMotion.js"]
+      .forEach(function (f) { loadScript(sb89, f); });
+    var SW89 = sb89.RPG.Render3D.SceneWorld, WM89 = sb89.RPG.Render3D.WaterMesh;
+    var MO89 = sb89.RPG.Render3D.WorldMotion, PAL89 = sb89.RPG.Render3D.Palette;
+    var el89 = sb89.RPG.Data.INSTANCES.instance_elcid;
+    assert.strictEqual(el89.canalBridges.length, 2, "T0089: the town names its two arched crossings");
+    assert.ok(el89.props.length >= 40, "T0089: the village dressing list carries the full band");
+    ["prop_market_stall", "prop_cottage", "prop_fence", "prop_sign_inn", "prop_banner", "prop_planter"]
+      .forEach(function (m) {
+        assert.ok(el89.props.some(function (p) { return p.model === m; }), "T0089: the dressing includes " + m);
+      });
+    assert.ok(PAL89.COLORS.terracotta === "#9a4a30" && PAL89.COLORS.roofGreen === "#3d5240",
+      "T0089: the two roof palette tones are registered");
+    var o89 = 0;
+    el89.grid.forEach(function (r) { for (var oi = 0; oi < r.length; oi++) if (r.charAt(oi) === "O") o89++; });
+    assert.strictEqual(o89, 24, "T0089: 24 oaks (the 8 E81 trees + the 16 T0089 additions)");
+  });
+
+  __smokeSteps.push(function () {
+    // T0089 (part 2) — the built scene: the 4-connected waterway, the arched
+    // crossings (flags + props + water beneath) and the boats under the arches.
+    var sb89b = createSandbox();
+    ["src/version.js", "src/data/worldMaps.js", "src/render3d/palette.js",
+     "src/render3d/sceneWorld.js", "src/render3d/waterMesh.js", "src/render3d/worldMotion.js"]
+      .forEach(function (f) { loadScript(sb89b, f); });
+    var SW89b = sb89b.RPG.Render3D.SceneWorld, WM89b = sb89b.RPG.Render3D.WaterMesh;
+    var MO89b = sb89b.RPG.Render3D.WorldMotion;
+    var el89b = sb89b.RPG.Data.INSTANCES.instance_elcid;
+    var d89b = SW89b.build(el89b, { steps: true });
+    // the 4-connectivity walk counts the arched deck tiles as wet — that IS the
+    // sail-under: the waterway runs through them (water quads beneath the decks)
+    var wet89b = {};
+    d89b.tiles.forEach(function (t) { if (t.kind === "water" || t.overWater) wet89b[t.tx + "," + t.ty] = true; });
+    assert.ok(wet89b["18,10"] && wet89b["26,41"] && wet89b["42,50"], "T0089: river, canal and outlet all carry water");
+    assert.ok(wet89b["19,12"] && wet89b["10,41"] && wet89b["37,40"] && wet89b["43,45"],
+      "T0089: the four fishing spots still sit on water");
+    var seen89b = {}, q89b = [[18, 10]];
+    while (q89b.length) {
+      var c89b = q89b.shift(), ck89b = c89b[0] + "," + c89b[1];
+      if (seen89b[ck89b] || !wet89b[ck89b]) continue;
+      seen89b[ck89b] = true;
+      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (dd) { q89b.push([c89b[0] + dd[0], c89b[1] + dd[1]]); });
+    }
+    assert.ok(seen89b["42,50"],
+      "T0089: the outlet is 4-connected to the river (before, the canal stopped at col 40 and only touched the outlet diagonally)");
+    var arch89b = d89b.props.filter(function (p) { return p.model === "prop_canal_bridge"; });
+    assert.strictEqual(arch89b.length, 21, "T0089: 21 arched tiles (12 river bridge + 9 avenue bridge)");
+    var over89b = {};
+    d89b.tiles.forEach(function (t) { if (t.overWater) over89b[t.tx + "," + t.ty] = t; });
+    assert.strictEqual(Object.keys(over89b).length, 21, "T0089: exactly the 21 crossing tiles are flagged overWater");
+    assert.ok(over89b["31,41"] && over89b["18,30"], "T0089: the boat-lane tiles ride the arches");
+    assert.ok(!over89b["17,12"] && !over89b["39,41"], "T0089: the two dock piers keep their solid flush decks");
+    assert.ok(arch89b.every(function (p) { return Math.abs(p.y + 0.88) < 1e-9 && p.meshScale === 1; }),
+      "T0089: the arches mount at the waterline deck height (y -0.88, deck flush, 0.27 u clearance)");
+    var archX89b = arch89b.filter(function (p) { return p.tx === 18 && p.ty === 30; })[0];
+    var archZ89b = arch89b.filter(function (p) { return p.tx === 31 && p.ty === 41; })[0];
+    assert.ok(archX89b && Math.abs(archX89b.rotY - Math.PI / 2) < 1e-9,
+      "T0089: the river bridge deck runs east-west (rotY pi/2)");
+    assert.ok(archZ89b && archZ89b.rotY === 0,
+      "T0089: the avenue bridge deck runs north-south (rotY 0)");
+    var wm89b = WM89b.waterMesh(d89b);
+    assert.strictEqual(wm89b.bridgeCount, 21, "T0089: the water mesh emits 21 quads beneath the arch decks");
+    assert.strictEqual(MO89b.BOATS.model, "prop_riverboat", "T0089: the boats mount the T0090 riverboat");
+    var boats89b = MO89b.boatsOf(d89b);
+    assert.strictEqual(boats89b.length, 5, "T0089: five craft on the waterway");
+    assert.ok(boats89b[0].mode === "glide" && Math.abs(boats89b[0].ay + 0.35) < 1e-9,
+      "T0089: the canal glide craft rides the water level");
+  });
+
+  __smokeSteps.push(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   });
 

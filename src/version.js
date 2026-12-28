@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 104,
+    patch: 105,
     stage: "alpha",
     build: "001",
-    codename: "Ridge and Pine",
-    tag: "v0.8.104-alpha.001",
-    label: "v0.8.104-alpha.001 (Alpha)"
+    codename: "Bridges and Boats",
+    tag: "v0.8.105-alpha.001",
+    label: "v0.8.105-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

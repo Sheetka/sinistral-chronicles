@@ -1048,7 +1048,7 @@ if (RDSW && RDW) {
   var inn = elc.props.filter(function (p) { return p.kind === "building"; })[0];
   ok(!!inn && inn.width === 6 && inn.depth === 5, "E81: the inn placeholder matches the 6 x 5 Walled Lamp Inn footprint");
   var elcNodes = elc.props.filter(function (p) { return p.kind === "node"; });
-  ok(elcNodes.length === 12, "E81: Elcid's 12 node glyphs (8 oaks + 4 fishing spots) become cutout props, got " + elcNodes.length);
+  ok(elcNodes.length === 28, "E81/T0089: Elcid's 28 node glyphs (24 oaks + 4 fishing spots) become cutout props, got " + elcNodes.length);
   ok(elcNodes.every(function (p) { return /^node_/.test(p.texture); }), "sceneWorld: the node cutouts use the shipped node_* PNGs");
   ok(elc.lights.length === 20 && elc.lights[0].color[0] === 245, "E81: the ten buildings' two warm door pools each = 20");
   var elcWall = elc.tiles.filter(function (t) { return t.kind === "wall"; })[0];

@@ -72,7 +72,8 @@
     hollow: "night", wisp: "rift", wood: "timberBridge", ember: "ember",
     moss: "moss", rift: "rift",
     grove_leaf: "groveLeaf", grove_leaf_dark: "groveLeafDark",
-    canopy: "mossDark", building: "stone", foundation: "stoneDark"
+    canopy: "mossDark", building: "stone", foundation: "stoneDark",
+    cloth: "ochre"          // T0089: the prop_* awnings / banners / sail cloth
   });
   // D219 — a named per-prop override of the slots above: the choppable oak node
   // mounts tree_oak with the grove greens + a warm trunk, so it reads apart from
@@ -83,7 +84,12 @@
     // T0121: the overworld forest's 3 canopy shades — the default moss tone,
     // the grove greens (a broad oak read), and a darker pine read
     treeGrove: Object.freeze({ leaf: "groveLeaf", leaf_dark: "groveLeafDark", bark: "ochre" }),
-    treeDark: Object.freeze({ leaf: "mossDark", leaf_dark: "night", bark: "grip" })
+    treeDark: Object.freeze({ leaf: "mossDark", leaf_dark: "night", bark: "grip" }),
+    // T0089 — the Elcid roof pass: the bld_* GLBs carry one roof slot
+    // (roof_slate); the inn + scalehouse warm it to terracotta-red, the
+    // apothecary cools it to a muted green (worldMaps tintVariant keys).
+    roofTerracotta: Object.freeze({ roof_slate: "terracotta" }),
+    roofGreen: Object.freeze({ roof_slate: "roofGreen" })
   });
   function propTintFor(Pal, variant) {
     var t = {};
@@ -489,13 +495,16 @@
       // geometry per colour (≈10 draws instead of ≈600 boxes)
       var bySurface = {};
       desc.tiles.forEach(function (t) {
-        if (polish && polish.water && t.kind === "water") return;
+        // T0089: a canal-bridge tile flagged overWater has NO ground box — the
+        // arched prop_canal_bridge deck carries the tile and the water flows
+        // beneath it (same skip the `~` tiles get under the water shader).
+        if (polish && polish.water && (t.kind === "water" || t.overWater)) return;
         if (!t.color && !t.surface) return;
         var surfKey = t.surface || "";
         (bySurface[surfKey] = bySurface[surfKey] || []).push(t);
       });
       Object.keys(bySurface).forEach(function (surface) {
-        var group = bySurface[surface].filter(function (t) { return !(polish && polish.water && t.kind === "water"); });
+        var group = bySurface[surface].filter(function (t) { return !(polish && polish.water && (t.kind === "water" || t.overWater)); });
         if (!group.length) return;
         // Compute the span of this surface group in grid units so we can tile the texture once per tile (repeat = span) instead of once across the whole merged geometry.
         var minTx = Math.min(...group.map(function (t) { return t.tx; })),
@@ -529,7 +538,7 @@
       });
     } else {
       desc.tiles.forEach(function (t) {
-        if (polish && polish.water && t.kind === "water") return;
+        if (polish && polish.water && (t.kind === "water" || t.overWater)) return;   // T0089: arch tiles too
         var span = Math.max(0.01, t.height - baseY);
         var m = new T.Mesh(box, surf(t.color, false, { map: surfaceTexOf(t.surface), surfaceName: t.surface || null, repeatU: 1, repeatV: 1 }));
         m.scale.set(1, span, 1);
@@ -1093,6 +1102,13 @@
         // D217: the Phenomenon Gate's first art — a Blender mesh when it loads;
         // the cold pool light below stays the marker (there is no 2D art)
         if (p.model && MR) modelProps.push(p);
+      } else if (p.model && MR) {
+        // T0089 — the generic mounted-prop branch: any OTHER prop kind that
+        // carries a Blender mesh mounts straight through the shared model path —
+        // the Elcid town_prop dressing (stalls, signs, fences, cottages, boats'
+        // piers) and the T0097/T0098 environmental accents alike. No mesh (or no
+        // registry) renders nothing: these kinds carry no placeholder art.
+        modelProps.push(p);
       }
     });
     scene.add(propGroup);
@@ -1221,10 +1237,14 @@
             nt.rotation.y = root.rotation.y;
             propGroup.add(nt);
           }
-          blobs.add(Mat.makeBlobShadow({
-            radius: (PROP_BLOB[p.kind] || 0.4) * s, x: p.x, y: (p.y || 0) + 0.012, z: p.z,
-            offsetX: bo.offsetX, offsetZ: bo.offsetZ
-          }));
+          // T0089: a canal-bridge arch mounts below the waterline (its deck is
+          // the walk surface) — no blob shadow under the water plane.
+          if (!(p.kind === "bridge" && (p.y || 0) < -0.5)) {
+            blobs.add(Mat.makeBlobShadow({
+              radius: (PROP_BLOB[p.kind] || 0.4) * s, x: p.x, y: (p.y || 0) + 0.012, z: p.z,
+              offsetX: bo.offsetX, offsetZ: bo.offsetZ
+            }));
+          }
         });
       });
     }

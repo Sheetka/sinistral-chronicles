@@ -33,15 +33,19 @@
     return m;
   }
   function inGrid(tx, ty, cols, rows) { return tx >= 0 && ty >= 0 && tx < cols && ty < rows; }
+  // T0089 — a `=` tile flagged `overWater` (the Elcid canal bridges) IS water for
+  // this module: the canal flows beneath the arched deck, so the BFS field and
+  // the emitted quads both treat it as wet. Maps without the flag (everything
+  // except the Elcid crossings) behave exactly as before.
   function isWater(cells, tx, ty, cols, rows) {
     if (!inGrid(tx, ty, cols, rows)) return true;   // outside the grid = open sea
     var t = cells[tx + "," + ty];
-    return !!t && t.kind === "water";
+    return !!t && (t.kind === "water" || t.overWater === true);
   }
   function isLand(cells, tx, ty, cols, rows) {
     if (!inGrid(tx, ty, cols, rows)) return false;
     var t = cells[tx + "," + ty];
-    return !!t && t.kind !== "water";
+    return !!t && t.kind !== "water" && t.overWater !== true;
   }
 
   // the BFS shore field: { cols, rows, dist: { "tx,ty": n } (water only),
@@ -97,17 +101,49 @@
   }
 
   // ONE quad per water tile (4 verts, 6 indices), y = the tile's own height,
-  // `aShore` = clamp(corner tiles / SHORE_DEEP, 0, 1)
+  // `aShore` = clamp(corner tiles / SHORE_DEEP, 0, 1). T0089 — the flagged
+  // canal-bridge tiles join the mesh at the water level of the water they span
+  // (their own `height` is the walk plane, NOT the surface), so the canal reads
+  // as one continuous sheet under the arched decks.
   function waterMesh(desc) {
     var cols = desc.cols, rows = desc.rows, cells = cellsOf(desc);
     var field = shoreField(desc);
-    var tiles = (desc.tiles || []).filter(function (t) { return t.kind === "water"; });
-    var n = tiles.length;
+    var AROUND = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]];
+    // a multi-tile crossing spans the channel completely, so an interior deck
+    // tile has no direct water neighbour — walk the flagged deck tiles (BFS,
+    // depth-capped) out to the first real water tile and take its level.
+    function spannedWaterY(t) {
+      var seenW = {}, queueW = [{ x: t.tx, y: t.ty, d: 0 }];
+      seenW[t.tx + "," + t.ty] = true;
+      while (queueW.length) {
+        var qw = queueW.shift();
+        for (var d = 0; d < AROUND.length; d++) {
+          var nx = qw.x + AROUND[d][0], ny = qw.y + AROUND[d][1], nk = nx + "," + ny;
+          if (seenW[nk]) continue;
+          seenW[nk] = true;
+          var n = cells[nk];
+          if (!n) continue;
+          if (n.kind === "water") return n.height;
+          if (n.overWater === true && qw.d < 6) queueW.push({ x: nx, y: ny, d: qw.d + 1 });
+        }
+      }
+      return null;   // a bridge tile that spans nothing emits no quad
+    }
+    var quads = [], bridgeCount = 0;
+    (desc.tiles || []).forEach(function (t) {
+      var y;
+      if (t.kind === "water") y = t.height;
+      else if (t.overWater === true) { y = spannedWaterY(t); if (y !== null) bridgeCount++; }
+      else return;
+      if (y === null || typeof y !== "number" || !isFinite(y)) return;
+      quads.push({ t: t, y: y });
+    });
+    var n = quads.length;
     var positions = new Float32Array(n * 12);
     var shores = new Float32Array(n * 4);
     var index = n * 4 > 65535 ? new Uint32Array(n * 6) : new Uint16Array(n * 6);
     for (var i = 0; i < n; i++) {
-      var t = tiles[i], y = t.height;
+      var t = quads[i].t, y = quads[i].y;
       var x0 = t.x - 0.5, x1 = t.x + 0.5, z0 = t.z - 0.5, z1 = t.z + 0.5;
       var p = i * 12;
       // a (x0,z0) · b (x1,z0) · c (x1,z1) · d (x0,z1); winding a, d, c / a, c, b = +Y
@@ -127,7 +163,8 @@
     return {
       tileCount: n, verts: n * 4, tris: n * 2,
       positions: positions, shores: shores, index: index,
-      field: field, shoreDeep: SHORE_DEEP
+      field: field, shoreDeep: SHORE_DEEP,
+      bridgeCount: bridgeCount   // T0089: quads emitted beneath canal-bridge decks
     };
   }
 

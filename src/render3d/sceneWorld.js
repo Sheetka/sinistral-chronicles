@@ -884,6 +884,48 @@
       });
     });
 
+    // --- T0089 — the Elcid canal bridges + the village dressing (instance maps) ---
+    // `map.canalBridges` names the `=` groups that truly span water: every tile in
+    // the rect is flagged `overWater` (WaterMesh flows beneath it, world3d drops
+    // its ground box) and mounts ONE arched prop_canal_bridge per tile — the
+    // deck's walk surface lands at +0.07 (flush with the bridge_span decks), the
+    // arch interior crown at -0.08, i.e. 0.27 u of clearance above the -0.35
+    // water for the compact riverboats to sail under. `walk` sets the deck axis:
+    // "ew" = the deck runs east-west (rotY pi/2), "ns" = north-south (rotY 0).
+    // The dock piers stay OUT of the list — they keep their solid flush decks.
+    if (areaType !== "overworld") {
+      (map.canalBridges || []).forEach(function (cb) {
+        var rotY = cb.walk === "ew" ? Math.PI / 2 : 0;
+        for (var cby = cb.ty; cby < cb.ty + (cb.h || 1); cby++) {
+          for (var cbx = cb.tx; cbx < cb.tx + (cb.w || 1); cbx++) {
+            var bt = byCell[cbx + "," + cby];
+            if (!bt || (bt.kind !== "bridge" && bt.kind !== "timberBridge")) continue;
+            bt.overWater = true;
+            props.push({
+              kind: "bridge", tx: bt.tx, ty: bt.ty, x: bt.x, y: STEP.WATER - 0.53, z: bt.z,
+              size: 1, height: 1.15, color: "bridge",
+              model: "prop_canal_bridge", meshScale: 1, rotY: rotY
+            });
+          }
+        }
+      });
+      // the village dressing: one Blender prop per record — market stalls, crates,
+      // benches, planters, fences, cottages, ore piles, hanging signs, banners.
+      // Visual only: the props never touch walkability, nodes or door pools.
+      (map.props || []).forEach(function (dp) {
+        var dt = byCell[dp.tx + "," + dp.ty];
+        if (!dt) return;
+        props.push({
+          kind: "town_prop", tx: dp.tx, ty: dp.ty,
+          x: dt.x + (dp.ox || 0), z: dt.z + (dp.oz || 0), y: dt.height,
+          model: dp.model,
+          meshScale: typeof dp.meshScale === "number" ? dp.meshScale : 1,
+          rotY: typeof dp.rotY === "number" ? dp.rotY : 0,
+          color: dp.color || null, tintVariant: dp.tintVariant || null
+        });
+      });
+    }
+
     // --- the hero's spawn spot (the level the rig stands on)
     var sp = o.hero || map.spawn || { tx: 0, ty: 0 };
     var htx = sp.tx | 0, hty = sp.ty | 0;
