@@ -21,38 +21,48 @@ if HERE not in sys.path:
 import bld_kit as K
 
 NAME = "bld_watchtower"
-SLOTS = ("stone", "stone_dark", "wood", "ember", "roof_slate", "metal", "hollow")
+SLOTS = ("stone", "stone_dark", "wood", "ember", "roof_slate", "metal", "hollow", "moss")
 SLOT_GREY = {"stone": 0.50, "stone_dark": 0.30, "wood": 0.42,
-             "ember": 0.86, "roof_slate": 0.36, "metal": 0.60, "hollow": 0.16}
-TRI_BUDGET = 550
+             "ember": 0.86, "roof_slate": 0.36, "metal": 0.60, "hollow": 0.16,
+             "moss": 0.36}
+TRI_BUDGET = 2000
 
 
 def build():
     b = K.Builder(NAME)
-    # stone plinth (2 wide x 1 deep footprint)
-    b.add(K.cube(0.98, 0.52, 0.1), "stone_dark", K.at(0.0, 0.0, 0.1))
-    # tapered octagonal shaft, squashed to the 2 x 1 footprint
+    # 0) battered plinth (T0134) on the 2 wide x 1 deep footprint
+    b.add(K.taper(1.02, 0.56, 0.98, 0.52, 0.00, 0.12), "stone_dark", K.at(0.0, 0.0, 0.0))
     sx = K.at(0.0, 0.0, 0.0, 1.0, 0.84, 1.0)
-    b.add(K.prism(0.62, 0.5, 0.2, 2.8, 8), "stone", sx)
-    # machicolation lip + pitched slate cap
-    b.add(K.prism(0.7, 0.7, 2.8, 2.98, 8), "stone_dark", sx)
-    b.add(K.prism(0.76, 0.0, 2.98, 4.05, 8), "roof_slate", sx)
-    # crenel blocks around the lip
-    for i in range(4):
-        a = math.pi * 0.25 + i * math.pi * 0.5
-        b.add(K.cube(0.13, 0.1, 0.14), "stone_dark",
-              K.at(0.58 * math.cos(a), 0.48 * math.sin(a), 3.08))
-    # recessed doorway on the front (Blender -Y): stone frame + wood door + lintel
-    b.add(K.cube(0.34, 0.07, 0.55), "stone_dark", K.at(0.0, -0.5, 0.62))
-    b.add(K.cube(0.22, 0.05, 0.46), "wood", K.at(0.0, -0.54, 0.56))
-    b.add(K.cube(0.44, 0.09, 0.08), "stone_dark", K.at(0.0, -0.51, 1.22))
-    # twin warm doorway sconces + arrow slits
+    # 1) battered octagonal shaft, squashed to the 2 x 1 footprint
+    b.add(K.prism(0.66, 0.50, 0.12, 2.80, 8), "stone", sx)
+    # 2) string bands up the shaft
+    b.add(K.prism(0.56, 0.56, 1.20, 1.32, 8), "stone_dark", sx)
+    b.add(K.prism(0.56, 0.56, 2.10, 2.22, 8), "stone_dark", sx)
+    # 3) corbelled crown flare + machicolation lip
+    b.add(K.prism(0.50, 0.62, 2.80, 3.00, 8), "stone_dark", sx)
+    b.add(K.prism(0.64, 0.64, 3.00, 3.10, 8), "stone_dark", sx)
+    # 4) sloped-cap merlons around the crown
+    for i in range(8):
+        a = math.pi * 0.125 + i * math.pi * 0.25
+        K.merlon(b, 0.58 * math.cos(a), 0.48 * math.sin(a), 3.10, 0.11, 0.09, h=0.13)
+    # 5) pitched slate cap + small iron finial
+    b.add(K.prism(0.76, 0.0, 3.16, 4.15, 8), "roof_slate", sx)
+    b.add(K.cube(0.03, 0.03, 0.22), "metal", K.at(0.0, 0.0, 4.26))
+    # 6) recessed doorway on the front: voussoir arch + wood door + step
+    b.add(K.cube(0.42, 0.08, 0.62), "stone_dark", K.at(0.0, -0.50, 0.62))
+    K.arch(b, 0.0, -0.57, 0.60, 0.28, hw=0.07, wy=0.05)
+    b.add(K.cube(0.22, 0.05, 0.46), "wood", K.at(0.0, -0.56, 0.52))
+    b.add(K.taper(0.36, 0.10, 0.32, 0.08, 0.0, 0.06), "stone_dark", K.at(0.0, -0.53, 0.0))
+    # 7) twin warm doorway sconces + framed arrow slits
     for wx in (-0.3, 0.3):
         b.add(K.cube(0.09, 0.09, 0.15), "ember", K.at(wx, -0.52, 1.02))
-        b.add(K.cube(0.05, 0.04, 0.34), "hollow", K.at(wx * 1.6, -0.5, 1.9))
-    b.add(K.cube(0.04, 0.05, 0.34), "hollow", K.at(0.6, 0.0, 1.9))
-    # small iron roof finial
-    b.add(K.cube(0.03, 0.03, 0.22), "metal", K.at(0.0, 0.0, 4.15))
+        b.add(K.cube(0.08, 0.05, 0.40), "stone_dark", K.at(wx * 1.6, -0.50, 1.98))
+        b.add(K.cube(0.05, 0.04, 0.32), "hollow", K.at(wx * 1.6, -0.51, 1.98))
+    b.add(K.cube(0.05, 0.08, 0.40), "stone_dark", K.at(0.6, 0.0, 1.98))
+    b.add(K.cube(0.04, 0.05, 0.32), "hollow", K.at(0.62, 0.0, 1.98))
+    # 8) moss at the base
+    K.moss_tuft(b, -0.8, -0.5, 0.16, 0.14, 0.05, 0.13)
+    K.moss_tuft(b, 0.7, 0.4, 0.14, 0.05, 0.22, 0.11)
     return b
 
 

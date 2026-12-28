@@ -75,6 +75,17 @@ def gable_y(w, d, h):
     return v, f
 
 
+def taper(bx, by, tx, ty, z0, z1):
+    """A tapered box (frustum): bottom half-sizes bx, by at z0, top tx, ty at
+    z1 - the battered bases, tapered shafts, sloped caps and corbelled crowns
+    (T0133 / T0134 citadel grammar, mirrors town_elcid.py)."""
+    v = [(-bx, -by, z0), (bx, -by, z0), (bx, by, z0), (-bx, by, z0),
+         (-tx, -ty, z1), (tx, -ty, z1), (tx, ty, z1), (-tx, ty, z1)]
+    f = [(3, 2, 1, 0), (4, 5, 6, 7),
+         (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return v, f
+
+
 def at(x, y, z, sx=1.0, sy=1.0, sz=1.0):
     return Matrix.Translation((x, y, z)) @ Matrix.Diagonal((sx, sy, sz, 1.0))
 
@@ -120,6 +131,64 @@ class Builder(object):
         obj = bpy.data.objects.new(self.name, me)
         bpy.context.collection.objects.link(obj)
         return obj
+
+
+# --- T0134 citadel grammar helpers (the T0133 town_elcid.py language) ---------
+# Each helper takes the Builder first so the bld_*.py scripts stay declarative;
+# default materials follow the town_elcid greys (stone body / stone_dark trim).
+
+def merlon(b, x, y, z0, hw, hd, h=0.15, cap_h=0.07,
+           body="stone_dark", cap="stone_dark"):
+    """A parapet merlon with a SLOPED cap (a flat merlon never catches a
+    second toon band). z0 = the block base."""
+    b.add(cube(hw, hd, h * 0.5), body, at(x, y, z0 + h * 0.5))
+    b.add(taper(hw + 0.006, hd + 0.006, hw * 0.55, hd * 0.55,
+                z0 + h, z0 + h + cap_h), cap, at(x, y, 0.0))
+
+
+def buttress(b, x, y, z_top, hw=0.085, hd=0.095, z0=0.14, span=0.26,
+             body="stone", dark="stone_dark"):
+    """Battered footing + shaft + sloped cap, rising from z0 to z_top."""
+    zc = z_top - 0.16
+    if zc <= z0 + span:
+        zc = z0 + span
+    b.add(taper(hw + 0.03, hd + 0.03, hw, hd, z0, z0 + span), dark, at(x, y, 0.0))
+    b.add(cube(hw, hd, (zc - (z0 + span)) * 0.5), body,
+          at(x, y, (zc + z0 + span) * 0.5))
+    b.add(taper(hw, hd, hw * 0.55, hd * 0.45, zc, z_top), dark, at(x, y, 0.0))
+
+
+def frame_win(b, x, y, z, hw, hh, frame="stone_dark", glow="ember", depth=0.022):
+    """A framed ember window on the front (-Y) face: frame slab + a slightly
+    prouder glow pane (hw/hh = half sizes)."""
+    b.add(cube(hw, 0.03, hh), frame, at(x, y, z))
+    b.add(cube(hw * 0.7, depth, hh * 0.76), glow, at(x, y - depth * 0.9, z))
+    b.add(cube(hw * 1.15, 0.035, 0.04), frame, at(x, y, z - hh - 0.045))
+
+
+def arch(b, cx, y, z_spring, r, hw=0.09, wy=0.05, n=7,
+         stone="stone_dark", key="stone"):
+    """A voussoir arch facing -Y: n stones around a semicircle of radius r
+    springing at z_spring, the centre one a proud keystone (T0133)."""
+    step = 180.0 / (n - 1)
+    for i in range(n):
+        a = step * i
+        ax = r * math.cos(math.radians(a))
+        az = z_spring + r * math.sin(math.radians(a))
+        if i == (n - 1) // 2:
+            b.add(cube(hw * 1.15, wy + 0.008, 0.105), key, at(cx, y, az + 0.02))
+        else:
+            b.add(cube(hw, wy, 0.075), stone,
+                  Matrix.Translation((cx + ax, y, az)) @
+                  Matrix.Rotation(math.radians(90.0 - a), 4, "Y"))
+    for s in (-1.0, 1.0):
+        b.add(cube(hw * 0.8, wy, z_spring * 0.55), stone,
+              at(cx + s * (r + hw * 0.8), y, z_spring * 0.45))
+
+
+def moss_tuft(b, x, y, z, hx=0.10, hy=0.035, hz=0.11):
+    """Moss / ivy at the wall base - breaks the straight ground seam."""
+    b.add(cube(hx, hy, hz), "moss", at(x, y, z))
 
 
 def build_materials(slots, greys):

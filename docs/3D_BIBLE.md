@@ -141,6 +141,29 @@
   `_drawGateIcons`, drawn on the 2D overlay pass right after `_drawNamePlate` so the plate stays
   underneath) — crisp pixel art, not palette-quantised, never tilt-shifted.
 
+- **Elcid building set v2 (T0134 look pass, 2026-12-28 — the 10 `bld_*` village models rebuilt to
+  the T0133 citadel grammar; Ticket 31b's first sheet):** battered plinths, proud string courses +
+  eaves cornices, battered buttresses / corner piers with sloped caps, framed ember windows with
+  sills, voussoir-arch doorways with keystones + threshold steps, corbelled crowns / chimney caps
+  with sloped capstones, ridge caps, and moss at every base — all via the shared
+  `scripts/blender/bld_kit.py` (its new `taper()` primitive + `merlon` / `buttress` / `frame_win` /
+  `arch` / `moss_tuft` grammar helpers, each building script ≤ 2000 tris, `report()` asserting its
+  own budget; `convert-3d-model.js --check` PASS, 51 models). Footprints, door anchors and the
+  `roof_slate` tint variant keys (`roofTerracotta` / `roofGreen`) are unchanged — no `src/` wiring.
+
+  | model | Blender script | tris (budget) | tint slots | size (w × d × h, u) | where it spawns |
+  |---|---|---|---|---|---|
+  | `bld_chapel` | `bld_chapel.py` | 1046 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `metal` · `hollow` · `moss` | 6.2 × 8.2 × 7.3 | Covenant Chapel — battered-plinth nave, 8 flanking buttresses, framed lancets, corbelled belfry crown + sloped-cap merlons under the pointed spire |
+  | `bld_inn` | `bld_inn.py` | 656 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `metal` · `moss` | 6.2 × 5.3 × 4.3 | Walled Lamp Inn — jetty corbels, slate gable + ridge cap, framed dormers, corbelled chimney, voussoir-arch iron-strapped double door |
+  | `bld_foundry` | `bld_foundry.py` | 860 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `metal` · `hollow` · `moss` | 7.1 × 9.1 × 4.9 | Foundry Annex — battered corner piers, sawtooth roof with ridge caps, corbel-ringed smokestacks with sloped caps, voussoir-arch loading doors, framed furnace grate |
+  | `bld_apothecary` | `bld_apothecary.py` | 584 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `moss` · `hollow` | 5.1 × 5.2 × 4.3 | Apothecary — jettied upper + corbels, crooked roof + ridge cap, corbelled chimney, greenhouse lean-to, herb rack, voussoir-arch door |
+  | `bld_watermill` | `bld_watermill.py` | 500 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `moss` · `metal` | 3.2 × 3.2 × 3.5 | Watermill — string course, jetty corbels, spoked wheel, framed upper windows, voussoir-arch door, water-stained moss |
+  | `bld_scalehouse` | `bld_scalehouse.py` | 572 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `metal` · `hollow` · `moss` | 6.2 × 4.1 × 3.1 | Scalehouse — jetty corbels + posts, ridge-capped gable, barred framed windows, voussoir-arch door under the awning |
+  | `bld_watchpost` | `bld_watchpost.py` | 804 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `metal` · `hollow` · `moss` | 5.1 × 3.2 × 2.4 | Watchpost — cornice band, 14 sloped-cap merlons, door buttresses, framed arrow slits, voussoir-arch door, brass beacon |
+  | `bld_gatehouse` | `bld_gatehouse.py` | 684 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `metal` · `hollow` · `moss` | 5.1 × 2.2 × 2.5 | North/South Gatehouse — battered bastions with corbelled crowns + sloped-cap merlons, voussoir-arch portal, portcullis |
+  | `bld_woods_gate` | `bld_woods_gate.py` | 452 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `metal` · `moss` · `hollow` | 3.2 × 2.2 × 3.0 | Whispering Woods gate — battered piers with corbelled crowns + sloped moss caps, voussoir arch under the lintel, lantern |
+  | `bld_watchtower` | `bld_watchtower.py` | 634 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `metal` · `hollow` · `moss` | 2.0 × 1.1 × 4.4 | Overworld Watchtower — battered octagonal shaft, two string bands, corbelled crown flare + 8 sloped-cap merlons, framed slits, voussoir-arch door |
+
 ### 14.6 Export + convert (D124 / D125)
 
 1. Blender ▸ File ▸ Export ▸ glTF 2.0, format **glb**, +Y up, apply modifiers, no Draco — in the
