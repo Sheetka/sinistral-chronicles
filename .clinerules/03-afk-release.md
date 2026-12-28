@@ -7,7 +7,7 @@
 
 ### Per-`▶` Loop
 1. Read only the single ticket in `G:\My Drive\Tickets\`, `docs/AI_CHEATSHEET.md` (if needed), and cited target files/Bible sections.
-2. Implement strictly within your lane (`node scripts/smoke-test.js` PASS for Dev 1; `convert-3d-model.js --check` for Dev 2).
+2. Implement strictly within your lane (`node scripts/smoke-test.js` PASS for Dev 1; `convert-3d-model.js --check` for Dev 2 — **plus** `node scripts/smoke-test.js` whenever the row touches a Dev 2 asset-registration point or asserts `scripts/smoke/*.js` / `scripts/validate-art.js` asset-fact entries).
 3. **Dev 1 visible changes:** `node scripts/bump-version.js <tag> ["Codename"]` (updates `src/version.js`, `index.html` `?v=`, `#version-tag`, and runs `gen-progress.js`). Dev 2 never runs `bump-version.js`.
 4. Update `docs/QUEUE.md` (`✅`), `SESSION_STATE.md`, and (Dev 1) `README.md` top changelog only.
 5. Delete temp scripts, `git add <exact-paths>` + `git commit` on your own branch, and move to the next `▶` row.
@@ -18,4 +18,4 @@
 - A never-touch / wrong-lane path;
 - Empty ready queue.
 
-Merge `dev2-media` → `main` only when the user asks, at milestone close-out, or when `dev2-status.js` sets `mergeRecommended: true` (never `--force`). Run `build-standalone.js` or `capture-shot.js` only on explicit request.
+Merge `dev2-media` → `main` **automatically at the next Act-mode start** whenever `origin/dev2-media:tools/progress/dev2-status.js` sets `mergeRecommended: true` (no user prompt needed; abort + report on conflict, never `--force`) — or any time the user asks, or at milestone close-out. After the merge, run `node scripts/smoke-test.js` on `main` and abort/report if it fails. Run `build-standalone.js` or `capture-shot.js` only on explicit request.

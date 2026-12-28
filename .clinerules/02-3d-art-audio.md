@@ -25,7 +25,6 @@
   - *Single-take longer BGMs + sliced intro (DEFAULT in `sound-worker.js`):* prefer **single-take `60–96s` `Stable Audio 3.0`** (or 2-part with `2.5s` crossfade if a track drifts past `40s`). When `intro: { duration_s: 3.5 }` is set alongside `parts` (or a single take), slice `0..3.5s` as `<name>_intro.ogg` and `3.5s..end` as `<name>.ogg` so the intro matches the track with zero gap. Vary BPM freely across tracks, and wire the audio player to play `<name>_intro.ogg` once (`loop = false`) → `<name>.ogg` (`loop = true`).
   - *Track naming in Soundbox (OST Album Titles + Category Brackets):* always give every new music track (and each candidate/take) a **unique, memorable 2–4 word OST album title followed by category/mood keywords in brackets**—format: `"<Album Title> [<Area/Role> · <Mood/Style>]"` (e.g. `"Lanterns of Elcid [Elcid Village · Solemn Adagio]"`, `"Iron Litany [Elite Boss · Gothic Battle]"`, `"Ashen Horizon [Overworld · Gothic March]"`). Never use raw IDs (`"overworld"`, `"bt_final"`) or raw prompt sentences. Set `title` on `sound-worker.js` jobs (which auto-renames via `PATCH /api/sounds/:id`), and if calling Soundbox's `POST /api/generate` directly, immediately follow with `PATCH /api/sounds/:id` `{ "name": "<Album Title> [<Category>]" }`.
   - *Always confirm with the user before creating/queuing music:* whenever the user asks to make, change, or queue BGM (in interactive chat or `sync all tickets` Plan mode), **always ask the user to confirm before queuing or generating**—checking structure (4-part A→B→C→D loop + one-time intro vs. shorter loop), climax placement (Part 3 or 4 for battle/high-energy), BPM/key, and mood/instrumentation, with a one-line `👉 Recommended:` pick—so nothing is generated until they approve. (Once approved and marked `queued`, `start audio creation` / Nightruns execute it automatically.)
-  - *Resolving Soundbox track names to `.wav` files:* `C:\Users\patri\.mirli\sounds\` stores files by UUID (`<id>.wav`), while display names live in `C:\Users\patri\.mirli\soundbox.db`. Whenever a ticket or prompt references a Mirli/Soundbox track by display name, query `C:\Users\patri\.mirli\soundbox.db` (e.g., via Python's `sqlite3`) to match the track name to its `id` (UUID) and load `C:\Users\patri\.mirli\sounds\<id>.wav`.
 
 ## 3D & Texture Pipeline (D126–D156, Ticket 40)
 - Blender scripts `scripts/blender/*.py` → `.glb` → embedded `.js` (`node scripts/convert-3d-model.js`). Blender 5.3.1 is installed at `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"` (use this full path if bare `blender` is not in the current terminal's PATH). Universal hero rig sockets: `hand_r`, `hand_l`, `spine`, `head`, `hip`; 1 tile = 1 unit, origin at feet, +Y up.
@@ -38,6 +37,29 @@
 - New art/ComfyUI specs → `docs/ASSET_BIBLE.md`; new Blender/3D specs → `docs/3D_BIBLE.md`; new SFX/BGM specs → `docs/SFX_BIBLE.md` (keep `sfx.js` synth fallback until `.ogg` files land).
 - **Auto-fill media queue (Dev 2, or Dev 1 Solo Mode):** Whenever a queued ticket adds missing backdrops, busts, or SFX/BGM (never 2D monster cutouts), append a ready entry to `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json` (`status: "queued"`, `autopilot: "queued"` — equivalent to `"eligible"` — no pixel art).
 - UI interactions ship with smoke-test asserts proving the effect; all world events route through `GameApp.handleWorldEvent()` in `src/main.js`.
+
+## Asset-registration wiring (Dev 2 Tier 1 mount points)
+
+Dev 2 may edit the following asset-registration points in `src/` **only** when its own asset is ready to be mounted and it holds the claim in `tools/progress/dev2-status.js` `claims`:
+
+| File | Editable entries (registration/mapping only) | Never editable |
+|---|---|---|
+| `src/render3d/monsterPlaceholders.js` | species → model-name map (`BY_SPECIES` / `speciesOf`) | `SPRITE`, shape geometry, `make`/`makeMesh` logic |
+| `src/render3d/units.js` | mesh-name tables: `EQ_SLOTS`, `EQ_NODES`, `ARMOR_EQ`, `armorEquipment()`, `GEAR_MESHES` | rig/scale/animation logic |
+| `src/render3d/sceneWorld.js` | `model:` name fields on existing prop/building records (mount a shipped mesh by name) | positions, sizes, `rotY`, anchor math, lighting, fog, camera |
+| `src/render3d/world3d.js` | `model:` name fields on existing prop/building records | positions, sizes, `rotY`, anchor math, lighting, fog, camera |
+| `src/render/spriteAssets.js` | manifest tables: `SURFACES`, `BACKDROPS`, `GATE_ICONS`, landmark/icon/bust/prop path tables + `worldTextures()` list | draw/layout helpers |
+| `src/render/portraits.js` | bust path resolution (`hero_*_bust.png` / `npc_*_bust.png` + painterly hook) | avatar crop, monster-portrait logic |
+
+**File-claim protocol:**
+1. **Identify** the exact mount-point file that will host the new asset.
+2. **Open** that file on the `dev2-media` branch and add a comment at the top indicating the ticket it serves, e.g. `// T0146 – landmark icon mount (dev2-media)`.
+3. **Edit only** the registration lines needed for the mount (no unrelated changes).
+4. **Commit** with `git commit -m "<ticket> mount-point edit (dev2-media)"` and push `git push origin dev2-media`, staging exact paths (`git add <file>`, never `git add -A`).
+5. **Update** `tools/progress/dev2-status.js`: set `working: null`, `mergeRecommended: true`, and a note like `T0146 landmark icon mount completed – ready for Dev 1 merge`; commit and push with explicit path.
+6. **Dev 1** reviews the commit, merges `dev2-media` into `main`, runs `bump-version.js`, and sets `mergeRecommended: false`.
+
+**Safety guard:** This does **not** allow Dev 2 to edit any other `src/` file, nor to run `bump-version.js` or `git push origin main` directly. All changes flow through the merge-recommended workflow. No Dev 2 edits on `src/` files currently being edited by Dev 1; Dev 2 must wait for Dev 1 to finish that row or for the merge to be completed.
 
 ## Dev 2 Progress Contract (tools/progress/dev2-status.js)
 
@@ -53,6 +75,7 @@ window.F5_STATUS_DEV2 = {
   titles: {},
   shipped: [{ ticket: 'T58', title: 'Hero walk rebuild' }],
   mergeRecommended: false,
+  claims: [],
   mergeNote: ''
 };
 ```
