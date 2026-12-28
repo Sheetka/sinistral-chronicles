@@ -1,10 +1,20 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": { "ticket": "T0135", "title": "Battlefield midground prop kit (5 bg_* silhouettes)", "note": "T0134 shipped this session: the 10 bld_* Elcid buildings rebuilt to the T0133 citadel grammar (bld_kit.py taper + merlon/buttress/frame_win/arch/moss_tuft helpers), 452-1046 tris each, --check PASS 51 models. Dev 2 ready lane: T0135 -> T0136 -> T0137 -> T0138.", "since": "2026-12-28" },
-  "next": ["T0136 painted battle backdrops set 2", "T0137 monster mesh v2 look pass", "T0138 Elcid NPC dialogue busts v2", "T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143)"],
+  "working": { "ticket": "T0137", "title": "Monster mesh v2 look pass (mon_carrion/wraith/behemoth/sovereign)", "note": "T0135 + T0136 shipped, merged into main on 2026-12-28: 5 bg_* battlefield midground silhouettes (--check PASS 56 models) and 3 painted biome battle backdrops (battle_woods/peak/elcid, SDXL seeds 5200-5202, WebP masters + 576x294 plates). Core 4 first, stretch (mon_wayay + mon_revenant) only if session has room (user pick 2026-12-28); if shipped, Dev 1 re-enables wayay/revenant mapping + re-pins smoke/validate on merge. Dev 2 ready lane: T0137 -> T0138.", "since": "2026-12-28" },
+  "next": ["T0138 Elcid NPC dialogue busts v2", "T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143)"],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "T0136",
+      "title": "Painted battle backdrop set 2 (3 biome plates: woods clearing, mountain pass, Elcid canal dusk)",
+      "note": "ASSET-BACKDROPS-SET-2 via ComfyUI 0.49.2 (SDXL base + fp16 fix VAE, 1344x768, 28 steps, CFG 6.5, euler/normal): battle_woods seed 5200, battle_peak 5201, battle_elcid 5202 - same bold-ink DD2 painted-diorama style family as the shipped Ticket 33 trio, pixel art locked out. Post (ffmpeg only, no keying needed): WebP masters assets/backdrops/battle_*.webp (118-234 KB) + 576x294 opaque plates assets/sprites/backdrops/battle_*.png (89-113 KB, centre aspect crop 1344:686 + bilinear scale + 256-colour quantise). Dev 1 wiring pending (src/ lane): spriteAssets.js BACKDROPS + battle3d.js biome mapping + embed-textures.js pack. No src/ edits, no version bump."
+    },
+    {
+      "ticket": "T0135",
+      "title": "Battlefield midground prop kit (5 bg_* silhouettes for the T0084 cyclorama)",
+      "note": "5 low-poly flat-shaded midground silhouettes via scripts/blender/bg_*.py (bld_kit.py K.finish() pattern, no bevel - chunky facets read at distance): bg_deadtree 208 tris (leaning bare tree, bark), bg_pillar_ruin 204 (broken gothic pillar stack, stone/stone_dark), bg_arch_ruin 256 (single-standing ruined arch reusing the T0134 K.arch voussoir ring, stone/stone_dark), bg_boulder 176 (angular rock mass, rock/rock_light), bg_pikes 182 (5 leaning pales + tattered 3-panel banner, bark/cloth). Each script asserts the 150-tri floor + 300 budget; origin at ground contact, +Z up, one mesh per GLB, no lights/cameras/Draco, PROP_TINT_KEYS slots only. convert-3d-model.js --check PASS (56 models). Dev 1 mounting note: parallax band z -9..-15 (slab far edge -8 -> far wall -16.10, near the D213 haze planes), feet sunk 0.1-0.3 u, meshScale 0.75-1.35, rotY +/-0.5, no shadow casters. No src/ edits, no version bump."
+    },
     {
       "ticket": "T0134",
       "title": "Elcid Building Set v2 look pass (bld_* to the T0133 citadel grammar)",
@@ -47,5 +57,5 @@ window.F5_STATUS_DEV2 = {
     }
   ],
   "mergeRecommended": false,
-  "mergeNote": "Consumed in the main merge of aecd835 (T0134 Elcid Building Set v2) on 2026-12-28: all 10 bld_* v2 meshes + embedded .js merged, docs/3D_BIBLE 14.5 building sheet, QUEUE 0-AI done, no src/ conflicts, no wiring needed (identical node/slot names; lazy loader picks up the new .js; moss/metal slots already in world3d PROP_TINT_KEYS). Dev 2 continues on T0135."
+  "mergeNote": "Consumed in the main merge of 948aa85 (T0135 midground kit + T0136 backdrop set 2) on 2026-12-28: 5 bg_* silhouette meshes + embedded .js + 3D_BIBLE 14.5 sheet merged (Dev 1 mounts them in battle3d.js during 0-W T0084 - mounting note in QUEUE 0-AJ/0-W), 3 painted biome battle backdrops (WebP masters + 576x294 plates, ASSET_BIBLE section 16) merged with the Dev 1 wiring following in the same pass (spriteAssets BACKDROPS + battle theme mapping + embed-textures pack, v0.8.111-alpha.001 'Biome Plates'). No src/ conflicts. Dev 2 continues on T0137."
 };
