@@ -1,5 +1,7 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 — Act (Dev 2, `dev2-media`): gen-progress parser fix — parked rows no longer "ready"
+
 ## 2026-12-28 — Dev 2 lane drained (wrap-up): all [3d-blender]/[asset-creation] rows shipped; T0146 step 3 folded into Dev 1 wiring
 
 - **Wrap-up:** no ready `▶` `[3d-blender]`/`[asset-creation]` rows remain; media-autopilot queue fully drained (all asset entries completed/cancelled; Soundbox untouched — audio lane cancelled).
