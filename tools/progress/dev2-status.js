@@ -1,10 +1,15 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": { "ticket": "T0136", "title": "Painted battle backdrop set 2 (ComfyUI, 3 biome plates)", "note": "T0135 shipped this session: the 5 bg_* battlefield midground silhouettes (bg_deadtree 208 / bg_pillar_ruin 204 / bg_arch_ruin 256 / bg_boulder 176 / bg_pikes 182 tris; bld_kit pattern, PROP_TINT_KEYS slots only) - --check PASS 56 models. Dev 2 ready lane: T0136 -> T0137 -> T0138.", "since": "2026-12-28" },
-  "next": ["T0137 monster mesh v2 look pass", "T0138 Elcid NPC dialogue busts v2"],
+  "working": { "ticket": "T0137", "title": "Monster mesh v2 look pass (mon_carrion/wraith/behemoth/sovereign)", "note": "T0135 + T0136 shipped this session: 5 bg_* battlefield midground silhouettes (--check PASS 56 models) and 3 painted biome battle backdrops (battle_woods/peak/elcid, SDXL seeds 5200-5202, WebP masters + 576x294 plates). Dev 2 ready lane: T0137 -> T0138.", "since": "2026-12-28" },
+  "next": ["T0138 Elcid NPC dialogue busts v2"],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "T0136",
+      "title": "Painted battle backdrop set 2 (3 biome plates: woods clearing, mountain pass, Elcid canal dusk)",
+      "note": "ASSET-BACKDROPS-SET-2 via ComfyUI 0.49.2 (SDXL base + fp16 fix VAE, 1344x768, 28 steps, CFG 6.5, euler/normal): battle_woods seed 5200, battle_peak 5201, battle_elcid 5202 - same bold-ink DD2 painted-diorama style family as the shipped Ticket 33 trio, pixel art locked out. Post (ffmpeg only, no keying needed): WebP masters assets/backdrops/battle_*.webp (118-234 KB) + 576x294 opaque plates assets/sprites/backdrops/battle_*.png (89-113 KB, centre aspect crop 1344:686 + bilinear scale + 256-colour quantise). Dev 1 wiring pending (src/ lane): spriteAssets.js BACKDROPS + battle3d.js biome mapping + embed-textures.js pack. No src/ edits, no version bump."
+    },
     {
       "ticket": "T0135",
       "title": "Battlefield midground prop kit (5 bg_* silhouettes for the T0084 cyclorama)",
@@ -52,5 +57,5 @@ window.F5_STATUS_DEV2 = {
     }
   ],
   "mergeRecommended": true,
-  "mergeNote": "T0135 shipped on dev2-media (2026-12-28), on top of the unmerged T0134: the 5 bg_* battlefield midground silhouettes (176-256 tris, budget 300, floor 150 each) + embedded .js, docs/3D_BIBLE 14.5 silhouette-kit sheet, QUEUE 0-AJ done, SESSION_STATE entry. Dev 1 merge: straight git merge of dev2-media - no src/ conflicts expected (no src/ files touched), no wiring needed in this drop (Dev 1 mounts the bg_* meshes in battle3d.js during T0084; mounting note in QUEUE 0-AJ). In-game F5: nothing visible from this drop alone until T0084 wires the cyclorama band."
+  "mergeNote": "T0135 + T0136 shipped on dev2-media (2026-12-28), on top of the unmerged T0134: (1) the 5 bg_* battlefield midground silhouettes (176-256 tris, budget 300, floor 150) + embedded .js, 3D_BIBLE 14.5 sheet, Dev 1 mounts them in battle3d.js during T0084 (mounting note in QUEUE 0-AJ); (2) the 3 painted biome battle backdrops (battle_woods/peak/elcid - WebP masters + 576x294 plates, ASSET_BIBLE section 16, Dev 1 wires spriteAssets.js BACKDROPS + battle3d.js biome mapping + embed-textures.js pack on merge). Dev 1 merge: straight git merge of dev2-media - no src/ conflicts expected (no src/ files touched). In-game F5: the backdrops show once Dev 1 wires them; the bg_* silhouettes show once T0084 lands."
 };

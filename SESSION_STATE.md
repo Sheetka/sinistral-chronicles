@@ -1,5 +1,16 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): T0136 shipped — painted battle backdrop set 2
+
+- **T0136** SHIPPED — 3 new biome battle backdrops for the areas the game actually fights in, in the same bold-ink DD2 painted-diorama family as the shipped Ticket 33 trio:
+  - **Queue:** new `ASSET-BACKDROPS-SET-2` ticket appended to `media-autopilot/queue.json` (`autopilot: queued`), jobs/defaults/style mirroring the completed `ASSET-BACKDROPS-AND-SURFACES` entry exactly (SDXL base + fp16-fix VAE, 1344×768, 28 steps, CFG 6.5, euler/normal, Ticket 33 style prefix + pixel-art-lockout negative).
+  - **Run:** ComfyUI was down — **Comfy Desktop** (`C:\Users\patri\AppData\Local\Programs\Comfy Desktop\Comfy Desktop.exe`, Start Menu `Comfy.lnk`) relaunched detached with redirected stdout/stderr (first attempt attached to the terminal and died when the command returned — the redirect is the fix; the API came up on **127.0.0.1:8188**, ComfyUI 0.49.2, AMD RX 7800 XT native). Worker `node worker.js --trigger "start asset creation"` detached → **3/3 jobs completed** (~28 s each): `battle_woods` seed 5200 (Whispering Woods clearing — black trunks, moss floor, god-rays) · `battle_peak` 5201 (Sinistral Peak pass — basalt ridges, snow line, cold storm sky) · `battle_elcid` 5202 (Elcid canal dusk — dark water, arched-bridge silhouette, amber lanterns). Every prompt keeps the empty lower third for the 3D floor seam. **No Soundbox touched.**
+  - **Post (ffmpeg only, no keying needed — full-bleed opaque plates):** masters `assets/backdrops/battle_{woods,peak,elcid}.webp` (libwebp `-q:v 90`, 118–234 KB) + in-game plates `assets/sprites/backdrops/battle_{woods,peak,elcid}.png` — 576×294 opaque, centre aspect crop (`crop=1344:686:0:41`) → bilinear scale → 256-colour palette quantise (no dither), **89–113 KB** (the small-plate family; nearest-neighbour + bayer-dither variants tried first were 100–310 KB / visibly noisier).
+  - **Verify:** System.Drawing confirms every plate 576×294; mean-RGB probes are sane (no black/blank/inverted output); model image read unavailable in this chat → **visual sign-off hands to in-game F5** (fight in each biome; the D213 far wall shows the plate's top slice). Seeds recorded in ASSET_BIBLE for cheap regeneration if a plate misses the mood.
+  - **Docs:** `docs/ASSET_BIBLE.md` new **§16 — Painted battle backdrops set 2** (model/steps/CFG/seeds, post steps, Dev 1 wiring); `docs/QUEUE.md` row `0-AK` → ✅; `tools/progress/dev2-status.js` T0136 shipped, `working` → T0137, `mergeRecommended: true`. **No `src/` edits, no version bump.**
+  - **Dev 1 wiring (src/ lane, on merge):** add the 3 plates to `spriteAssets.js`'s `BACKDROPS` map + the biome→plate mapping in `battle3d.js`, run `node scripts/embed-textures.js` (packs `battle_{woods,peak,elcid}.js`), re-pin the smoke texture-pack count.
+- **Next ▶ (Dev 2):** T0137 (monster mesh v2 look pass, `[3d-blender]`) → T0138 (Elcid NPC busts v2, ComfyUI).
+
 ## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): T0135 shipped — battlefield midground prop kit
 
 - **T0135** SHIPPED — the 5 `bg_*` low-poly midground silhouettes for the T0084 battle-cyclorama parallax band (chunky flat-shaded forms; detail deliberately absent so they read as dark silhouettes at distance in the `battleDiorama` lens):
