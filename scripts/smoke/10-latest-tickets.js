@@ -131,9 +131,9 @@ __smokeSteps.push(function () {
     var by31 = { "^": 0, ".": 0, "s": 0 };
     rim31.forEach(function (r) { by31[r.glyph] = (by31[r.glyph] || 0) + 1; });
     assert.ok(by31["^"] === 28 && by31["s"] === 6 && by31["."] === 10, "G31/Ticket 52/T0103: 28 mountain · 6 highland (the 6x6 plateau) · 10 plain rim columns");
-    assert.strictEqual(WM31.roadTiles(MAP31).length, 88, "G31/T0109: 88 road tiles (152 → 88, every road is 1 tile wide)");
-    assert.strictEqual(WM31.roadCaps(MAP31).length, 2, "G31/T0109: 2 road caps (10 → 2, no bridges left — only the V door's two mouths)");
-    assert.strictEqual(WM31.roadShoulders(MAP31).length, 169, "G31/T0109: 169 worn shoulder tiles (152 → 169)");
+    assert.strictEqual(WM31.roadTiles(MAP31).length, 108, "G31/T0109/F0001: 108 road tiles (88 + 20 F0001)");
+    assert.strictEqual(WM31.roadCaps(MAP31).length, 3, "G31/T0109/F0001: 3 road caps (10 → 3, V door mouths + F0001 road beside V door)");
+    assert.strictEqual(WM31.roadShoulders(MAP31).length, 198, "G31/T0109/F0001: 198 worn shoulder tiles (169 + F0001 29)");
     var pines31 = WM31.pineModels(MAP31);
     assert.strictEqual(pines31.length, 8, "G31: 8 dead-pine models (RIDGE.pines)");
     assert.ok(pines31.every(function (p) { return p.h >= 16 && p.h < 34 && Math.abs(p.w - p.h * 0.36) < 1e-9; }),
@@ -145,9 +145,9 @@ __smokeSteps.push(function () {
     assert.strictEqual(clean31.tiles.length, MAP31.cols * MAP31.rows, "G31: without `diegetic` the desc is the clean 48 x 36 grid");
     assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
     var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
-    assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 2 &&
-      d31.diegetic.shoulders === 169 && d31.diegetic.anchors === 4,
-      "G31/T0109: dress() reports 0 ridge columns · 2 caps · 169 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
+    assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 3 &&
+      d31.diegetic.shoulders === 198 && d31.diegetic.anchors === 4,
+      "G31/T0109: dress() reports 0 ridge columns · 3 caps · 198 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
     assert.strictEqual(d31.tiles.length, clean31.tiles.length, "G31/T0107: no ridge ground columns are added on the live overworld");
     var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
     assert.strictEqual(ridge31.length, 0, "G31/T0107: no `ridge` tiles on the live overworld (the pure applyRidge helper stays for the sample sheet)");

@@ -169,6 +169,11 @@
   // east-west road: row 40 cols 27-58 `d` (closes the old 1-tile gap at (29,40)), row 41 plain
   paintRow(40, 27, 'dddddddddddddddddddddddddddddddd');         // cols 27-58 (32 tiles)
   paintRow(41, 27, '.................................');       // cols 27-59 (33 tiles)
+  // F0001 — Elcid east road across the hero's meadow: one continuous 1-tile 'd' road
+  // east from Elcid (col 28, row 19) across the meadow, stepping down into the
+  // existing east causeway (row 20 cols 48-57) and the east road (col 58).
+  paintRow(19, 29, "ddddddddddddddddddd");   // cols 29-47, row 19 (row 19 col 29 was '.', col 47 steps down)
+  paintRow(20, 47, "d");                   // col 47, row 20 steps down into the causeway
 
   RPG.Data.OVERWORLD_MAP = {
     id: "overworld_main",

@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-28
-Current build: v0.8.115-alpha.001 - Elder Oaks
+Current build: v0.8.116-alpha.001 - Elder Oaks
 
 Queue tickets (ready rows top-down, then paused/blocked):
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
@@ -16,8 +16,7 @@ Queue tickets (ready rows top-down, then paused/blocked):
   0-AY. T0148 [dev1] > - T0140 "Soft Shadows"
   0-AZ. T0149 [dev1] > - PARKED:
   0-BA. T0146 [dev2] > - Round overworld POI landmark icons
-  0-BB. T0150 [dev1] > - Elcid east road across the hero's meadow
-  0-BC. T0151 [dev1] > - Carved gothic nameplates (instances + NPCs)
+  0-BC. T0150 [dev1] > - Carved gothic nameplates (instances + NPCs)
   14. T0058 [dev1+dev2] > - Dev 2 lane
   30. T0022 [dev1] > - T0130
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances; E40/E49/E63. Dev 1 code half; [3d-blender] dodge/parry clips...
@@ -46,9 +45,7 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished...
 
 Dev 1 - main (code/UI/lore)
-  Now: F0001 - Elcid east road across the hero's meadow (1-tile d road, cols 29-47 row 19 + (47,20) into the east causeway)
-  Note: Parallel mode, Dev 1 on main. Sync #3 done: dev2-media merge accepted (T0137 mon_* v2 + T0138 busts + T0142 bridge on main queue rows). Dev 1 lane: F0001 -> F0002 (carved gothic nameplates) -> T0148 (prop blob radii) -> 0-AQ T0141 (village EXPANDED for the wider river - user pick, re-cut) -> T0143 (bridge mounts from the shipped mesh, deck +0.70) -> T0144 -> T0145 -> 0-W T0084 / 0-X T0086 / 0-Y..0-AB. Dev 1 merge to-dos from dev2: T0137 wayay/revenant mapping re-enable + assert re-pins, T0138 portraits.js NPC hook + bust-file asserts. T0149 (wire music + Now Playing popup) parked until the two named tracks are placed.
-  Next up: F0001, F0002, T0148, T0141, T0143, T0144, T0145, T0084, T0086, T0123, T0124, T0125
+  Now: T0024 - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0146 - Round POI landmark icons (step 1 candidates rendered; auto-pick + IP-Adapter regen next)
@@ -69,10 +66,10 @@ Recently shipped builds (last 10):
   0.8.106-alpha.001 (2026-12-28): T0091 Valley Skyline (v0.8.106-alpha.001): Elcid distant valley skylin
 
 Tooling-only shipped:
+  T0146: T0146 round POI landmark icons shipped (Dev 2 steps 1-2): three round medallion icons (seeds 5210-5212 candidates + 5230-5232 final IP-Adapter set, fixed 7px ring + circular alpha cut-out, verified identical borders) installed at assets/sprites/icons/landmark_{village,woods,peak}.png; ASSET_BIBLE 18, QUEUE 0-BA done, dev2-status shipped + working step 3, SESSION_STATE entry, progress regenerated (2026-12-28)
   T0147: T0147 Instance prop thinning + big elder oaks: INSTANCE_OAK_SCALE 1.6 for every non-overworld O oak (Whispering Woods 3 + Elcid 24; overworld T0121 canopy untouched); remove the woods bush + perimeter_tree loops; thin stone/rubble to hash < 0.10, pillar_ruin to hash < 0.04 (floor only, never on # wall tiles); re-pin smoke 08 oak11.meshScale to INSTANCE_OAK_SCALE; 3D_BIBLE 1.6 wording; module-level INSTANCE_OAK_SCALE const + export (2026-12-28)
+  T0138: T0138 + T0142: 19 painterly dialogue busts (ASSET-NPC-BUSTS-V2, IP-Adapter Mirabel/Lyra) + high arched bridge pair (240/84 tris, deck +0.70, 0.99u clearance); --check PASS; ASSET_BIBLE 17 + 3D_BIBLE 14.15; dev2-status mergeRecommended (2026-12-28)
+  T0137: T0137 monster mesh v2 look pass: all six mon_* rebuilt on new shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris, stretch pair shipped; --check PASS; 3D_BIBLE 14.12 v2 sheet; dev2-status mergeRecommended) (2026-12-28)
   T0136: T0136 painted battle backdrop set 2: 3 biome plates via ComfyUI (ASSET-BACKDROPS-SET-2, SDXL 1344x768 28 steps CFG 6.5 euler/normal, seeds 5200 battle_woods / 5201 battle_peak / 5202 battle_elcid, same bold-ink DD2 painted-diorama family as Ticket 33, pixel art locked out); ffmpeg post -> WebP masters assets/backdrops/battle_*.webp (118-234 KB) + 576x294 opaque plates assets/sprites/backdrops/battle_*.png (89-113 KB, centre crop 1344:686 + bilinear + 256-colour quantise, no keying needed); ASSET_BIBLE new section 16; QUEUE 0-AK done + dev2-status (working -> T0137, mergeRecommended true) + SESSION_STATE; Dev 1 wires spriteAssets BACKDROPS + battle3d biome mapping + embed-textures pack on merge; no src/ edits, no version bump (2026-12-28)
-  T0135: T0135 battlefield midground prop kit: 5 bg_* flat-shaded silhouettes for the T0084 cyclorama (bld_kit K.finish pattern, 150-tri floor + 300 budget asserted per script) - bg_deadtree 208 / bg_pillar_ruin 204 / bg_arch_ruin 256 (T0134 K.arch voussoir ring) / bg_boulder 176 / bg_pikes 182 tris; slots only from PROP_TINT_KEYS (bark, stone/stone_dark, rock/rock_light, cloth); origin at ground contact, +Z up, one mesh per GLB, no lights/cameras/Draco; convert-3d-model.js --check PASS (56 models); 3D_BIBLE 14.5 silhouette-kit sheet + QUEUE 0-AJ done (Dev 1 mounting note: band z -9..-15, scale 0.75-1.35, rotY +/-0.5, sunk feet, no shadow casters) + dev2-status (working -> T0136, mergeRecommended true) + SESSION_STATE; no src/ edits, no version bump (2026-12-28)
-  T0134: T0134 Elcid Building Set v2 look pass: all 10 bld_* rebuilt to the T0133 citadel grammar - bld_kit.py new taper() + merlon/buttress/frame_win/arch/moss_tuft helpers; battered plinths, string courses + eaves cornices, sloped-cap merlons/buttresses/corner piers, framed ember windows with sills, voussoir-arch doorways with keystones + threshold steps, corbelled crowns/chimney caps, ridge caps, moss bases; tris 452-1046 / budget 2000 (chapel 1046, inn 656, foundry 860, apothecary 584, watermill 500, scalehouse 572, watchpost 804, gatehouse 684, woods_gate 452, watchtower 634); bld_inn.py converted to the K.finish() pattern; footprints/door anchors/tint slots kept (+ legal moss/metal superset), roofTerracotta/roofGreen variants still resolve; no src/ edits, no version bump; convert-3d-model.js --check PASS (51 models); 3D_BIBLE 14.5 first building-set sheet + QUEUE 0-AI done + dev2-status (mergeRecommended true) + SESSION_STATE updated (2026-12-28)
-  T0082: T0082 armor tiers: 54 eq_<slot>_<class>_t<n> nodes (cloth/leather/plate x t1..t3 x 6 slots) on the v2 char pair - char_kit.py new ARMOR_CLASSES/TIERS/SLOTS + CLASS_MAT tables + 6 tier builders (head bone-parented via identity_matrix; chest mantles/pauldron plates; cloth legs rigid robe-skirt loft on hip; boots sabatons/cuffs; hands wraps/bracers/gauntlets; cloak capes) on the same v1/v2 envelope, each eq_slot extra kept; 24-96 tris per node, 3,166 tier tris (avg 58.6), both models re-exported 7,292 tris / 17 joints / 12 clips / 60 eq nodes; report() asserts 60 eq nodes + tier_tris<=3800; convert-3d-model.js --check PASS (51 models); QUEUE 0-N + 3D_BIBLE 14.2 + dev2-status (mergeRecommended true) + SESSION_STATE updated; unparked for Dev 2 by Patrick this session; no src/ edits, no version bump (2026-12-28)
 
-Counts: 31 open / 41 total (10 blocked)
+Counts: 30 open / 40 total (10 blocked)
