@@ -240,6 +240,12 @@
         ty: 10,
         w: 4,
         h: 2,
+        // Gate v2 (0-AH): the grove_woods mesh is 2.90 w x 1.84 d — at the default
+        // 0.65-row cutout anchor (v 10.8) the 2-deep body overhangs the rows 10-11
+        // block by ~0.3 tile south. `mount` pins it to the block centre (the same
+        // fix the Elcid V block got in T0109): u 45.5 = centre of cols 44-47,
+        // v 10.5 = the rows 10-11 seam.
+        mount: { u: 45.5, v: 10.5 },
         tileChar: "G",
         targetInstanceId: "instance_woods",
         targetRef: { mapId: "instance_woods", nodeId: "woods_south_door" },
@@ -252,6 +258,10 @@
         ty: 2,
         w: 4,
         h: 2,
+        // Gate v2 (0-AH): dungeon_peak is 2.96 w x 1.98 d — same 0.65-anchor
+        // overhang fix as the G gate: u 13.5 = centre of cols 12-15, v 2.5 = the
+        // rows 2-3 seam, so the 2-deep crag sits flush on its 4x2 block.
+        mount: { u: 13.5, v: 2.5 },
         tileChar: "D",
         targetInstanceId: "instance_tower",
         label: "Sinistral Peak",

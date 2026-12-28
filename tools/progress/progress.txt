@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-28
-Current build: v0.8.108-alpha.001 - Tier Wires
+Current build: v0.8.109-alpha.001 - Ember Medallions
 
 Queue tickets (ready rows top-down, then paused/blocked):
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
@@ -12,7 +12,6 @@ Queue tickets (ready rows top-down, then paused/blocked):
   0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
   0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]; MONSTERS redesigned as 2-column Companion & Stable manager...
   0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ~ 0.22 (Recommended). *(pulled up...
-  0-AH. T0146 [dev1] > - The standing Gate v2 Dev 1 to-dos
   0-AJ. T0135 [dev2] > - Battlefield midground prop kit
   0-AK. T0136 [dev2] > - Painted battle backdrop set 2 (ComfyUI)
   0-AL. T0137 [dev2] > - Monster mesh v2 look pass
@@ -49,15 +48,14 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished...
 
 Dev 1 - main (code/UI/lore)
-  Now: Gate v2 wiring - Gate v2 Dev 1 to-dos: G/D portal mounts + 3 gate icons packed + _drawGateIcons
-  Note: Parallel mode, Dev 1 on main. T0081 shipped (v0.8.107-alpha.001 "Bronze Plate") + T0082 wiring shipped (v0.8.108-alpha.001 "Tier Wires"). Ticket sync 2026-12-28: QUEUE rows 0-AP..0-AU for T0140-T0145 (T0140/T0141 ready; T0143/T0144/T0145 blocked on T0141 + Dev 2 T0142; T0142 is Dev 2 lane). Dev 1 ready lane: 0-AH Gate v2 wiring -> 0-AP T0140 -> 0-AN T0139 -> 0-AQ T0141 -> (0-AS T0143 once T0142 merges) -> 0-AT T0144 -> 0-AU T0145 -> 0-W T0084 / 0-X T0086 / 0-Y..0-AB.
-  Next up: Gate v2 wiring, T0140, T0139, T0141
+  Now: T0140 - Bugfix: stray ~1-tile dark square on the Wellmarket plaza (Elcid)
+  Note: Parallel mode, Dev 1 on main. Gate v2 wiring shipped (v0.8.109-alpha.001 "Ember Medallions": G/D portal mount anchors + the 3 painted medallion gate icons packed + _drawGateIcons) after the T0134 dev2 merge. Dev 1 ready lane: 0-AP T0140 -> 0-AN T0139 -> 0-AQ T0141 -> (0-AS T0143 once Dev 2 T0142 merges) -> 0-AT T0144 -> 0-AU T0145 -> 0-W T0084 / 0-X T0086 / 0-Y..0-AB.
+  Next up: T0140, T0139, T0141, T0084
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0135 - Battlefield midground prop kit (5 bg_* silhouettes)
   Note: T0134 shipped this session: the 10 bld_* Elcid buildings rebuilt to the T0133 citadel grammar (bld_kit.py taper + merlon/buttress/frame_win/arch/moss_tuft helpers), 452-1046 tris each, --check PASS 51 models. Dev 2 ready lane: T0135 -> T0136 -> T0137 -> T0138.
   Next up: T0136 painted battle backdrops set 2, T0137 monster mesh v2 look pass, T0138 Elcid NPC dialogue busts v2, T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143)
-  <-> Merge dev2-media -> main recommended - Consumed in the main merge of aecd835 (T0134 Elcid Building Set v2) on 2026-12-28: all 10 bld_* v2 meshes + embedded .js merged, docs/3D_BIBLE 14.5 building sheet, QUEUE 0-AI done, no src/ conflicts, no wiring needed (identical node/slot names; lazy loader picks up the new .js; moss/metal slots already in world3d PROP_TINT_KEYS). Dev 2 continues on T0135.
 
 Recently shipped builds (last 10):
   0.8.108-alpha.001 (2026-12-28): T0082 wiring Tier Wires (v0.8.108-alpha.001): units.js armorEquipment(
@@ -72,10 +70,10 @@ Recently shipped builds (last 10):
   0.8.99-alpha.001 (2026-12-28): T0129 Decoupled Boot (v0.8.99-alpha.001): new worldBase.js (TileWorldB
 
 Tooling-only shipped:
+  T0134: T0134 Elcid Building Set v2 look pass: all 10 bld_* rebuilt to the T0133 citadel grammar - bld_kit.py new taper() + merlon/buttress/frame_win/arch/moss_tuft helpers; battered plinths, string courses + eaves cornices, sloped-cap merlons/buttresses/corner piers, framed ember windows with sills, voussoir-arch doorways with keystones + threshold steps, corbelled crowns/chimney caps, ridge caps, moss bases; tris 452-1046 / budget 2000 (chapel 1046, inn 656, foundry 860, apothecary 584, watermill 500, scalehouse 572, watchpost 804, gatehouse 684, woods_gate 452, watchtower 634); bld_inn.py converted to the K.finish() pattern; footprints/door anchors/tint slots kept (+ legal moss/metal superset), roofTerracotta/roofGreen variants still resolve; no src/ edits, no version bump; convert-3d-model.js --check PASS (51 models); 3D_BIBLE 14.5 first building-set sheet + QUEUE 0-AI done + dev2-status (mergeRecommended true) + SESSION_STATE updated (2026-12-28)
   T0082: T0082 armor tiers: 54 eq_<slot>_<class>_t<n> nodes (cloth/leather/plate x t1..t3 x 6 slots) on the v2 char pair - char_kit.py new ARMOR_CLASSES/TIERS/SLOTS + CLASS_MAT tables + 6 tier builders (head bone-parented via identity_matrix; chest mantles/pauldron plates; cloth legs rigid robe-skirt loft on hip; boots sabatons/cuffs; hands wraps/bracers/gauntlets; cloak capes) on the same v1/v2 envelope, each eq_slot extra kept; 24-96 tris per node, 3,166 tier tris (avg 58.6), both models re-exported 7,292 tris / 17 joints / 12 clips / 60 eq nodes; report() asserts 60 eq nodes + tier_tris<=3800; convert-3d-model.js --check PASS (51 models); QUEUE 0-N + 3D_BIBLE 14.2 + dev2-status (mergeRecommended true) + SESSION_STATE updated; unparked for Dev 2 by Patrick this session; no src/ edits, no version bump (2026-12-28)
   T0130: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=<name> prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)
   T0120: T0120 wrap-up: v0.8.97 Tide and Wind - water shader compile fix + waterShaderProblems validator; queue/session/progress sync; scratch files removed (2026-12-27)
   T0127: T0127 NPC bust/backdrop WebP compression; music cancelled; T0082 on hold; queue flags updated (2026-12-27)
-  T0120: T0120: fix water shader compile errors (2026-12-27)
 
-Counts: 34 open / 44 total (10 blocked)
+Counts: 33 open / 43 total (10 blocked)

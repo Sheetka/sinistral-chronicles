@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 108,
+    patch: 109,
     stage: "alpha",
     build: "001",
-    codename: "Tier Wires",
-    tag: "v0.8.108-alpha.001",
-    label: "v0.8.108-alpha.001 (Alpha)"
+    codename: "Ember Medallions",
+    tag: "v0.8.109-alpha.001",
+    label: "v0.8.109-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

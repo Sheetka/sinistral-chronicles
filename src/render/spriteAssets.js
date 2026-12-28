@@ -30,6 +30,10 @@
   // procedural back art (mirrored + back-lit shadow, sprites.js:945).
   var MONSTER_BACKS = ["enemy_slime", "enemy_goblin", "enemy_drake", "mon_wayay"];
   var GATES = { V: "gate_village", G: "gate_woods", D: "gate_peak" };
+  // Gate v2 (0-AH / ASSET-GATE-ICONS): the three painted 128x128 medallion PNGs
+  // (assets/sprites/icons/gate_icon_<x>.png, flood-fill keyed, white bg) drawn by
+  // the D218 floating gate-icon slot in world3dRenderer._drawGateIcons.
+  var GATE_ICONS = { V: "gate_icon_village", G: "gate_icon_woods", D: "gate_icon_peak" };
   var EXITS = { village: "exit_village", woods: "exit_woods", dungeon: "exit_dungeon" };
 
   // --- asset pass 2 (Rounds 5-7): icons, battle backdrops, world props ------
@@ -85,6 +89,12 @@ var SURFACES = {
     return file ? BASE + "entrances/" + file + "_" + (frame ? 1 : 0) + ".png" : null;
   }
 
+  // Gate v2: the painted medallion icon per gate glyph (V village · G woods · D peak).
+  function gateIconUrl(glyph) {
+    var file = GATE_ICONS[glyph];
+    return file ? BASE + "icons/" + file + ".png" : null;
+  }
+
   function exitUrl(surface) {
     var file = EXITS[surface];
     return file ? BASE + "entrances/" + file + "_0.png" : null;
@@ -129,6 +139,12 @@ var SURFACES = {
     PROP_FILES.slice().sort().forEach(function (name) {
       out.push({ name: name, png: propUrl(name) });
     });
+    // Gate v2 (0-AH): the three painted medallion icons ride the same embedded
+    // pack — over file:// _drawGateIcons reads them from the TextureStore data:
+    // URL instead of a plain <img> that taints nothing but may lag on boot.
+    Object.keys(GATE_ICONS).sort().forEach(function (glyph) {
+      out.push({ name: GATE_ICONS[glyph], png: gateIconUrl(glyph) });
+    });
     return out;
   }
 
@@ -151,6 +167,34 @@ var SURFACES = {
   // then falls back to its procedural sprite (so the first frames never blank).
   function gateImage(glyph, frame) { return image(gateUrl(glyph, frame)); }
   function exitImage(surface) { return image(exitUrl(surface)); }
+
+  // Gate v2: the loaded medallion PNG, or null while not ready (the renderer
+  // keeps the LandmarkSprites procedural gate sprite as the fallback). Prefers
+  // the embedded-pack data: URL once TextureStore has registered the bytes —
+  // the same D156 route the world gate textures use over file://.
+  function gateIconImage(glyph) {
+    var name = GATE_ICONS[glyph];
+    if (!name) return null;
+    var TS = RPG.Render3D && RPG.Render3D.TextureStore;
+    if (TS && typeof TS.has === "function" && TS.has(name)) {
+      var du = TS.dataUrl(name);
+      if (du) {
+        var packed = image(du);
+        if (packed) return packed;
+      }
+    }
+    return image(gateIconUrl(glyph));
+  }
+
+  // Gate v2: ensure the three medallion packs are registered (lazy classic
+  // script inject) so the data: URL path is live before the first icon draw.
+  function preloadGateIcons() {
+    var TS = RPG.Render3D && RPG.Render3D.TextureStore;
+    if (!TS || typeof TS.load !== "function") return;
+    Object.keys(GATE_ICONS).forEach(function (glyph) {
+      TS.load(gateIconUrl(glyph)).then(function (du) { if (du) image(du); }, function () {});
+    });
+  }
 
   // Loaded prop / icon / backdrop PNGs, or null while not ready (every renderer
   // keeps its vector art / flat bg as the fallback until the PNG is loaded).
@@ -202,6 +246,7 @@ var SURFACES = {
     MONSTER_KEYS: MONSTER_KEYS.slice(),
     MONSTER_BACKS: MONSTER_BACKS.slice(),
     GATES: GATES,
+    GATE_ICONS: GATE_ICONS,
     EXITS: EXITS,
     NODE_PROPS: NODE_PROPS,
     CHEST_PROPS: CHEST_PROPS,
@@ -216,6 +261,7 @@ var SURFACES = {
     heroBustUrl: heroBustUrl,
     monsterUrl: monsterUrl,
     gateUrl: gateUrl,
+    gateIconUrl: gateIconUrl,
     exitUrl: exitUrl,
     propUrl: propUrl,
     nodePropUrl: nodePropUrl,
@@ -225,6 +271,8 @@ var SURFACES = {
     worldTextures: worldTextures,
     image: image,
     gateImage: gateImage,
+    gateIconImage: gateIconImage,
+    preloadGateIcons: preloadGateIcons,
     exitImage: exitImage,
     propImage: propImage,
     nodePropImage: nodePropImage,

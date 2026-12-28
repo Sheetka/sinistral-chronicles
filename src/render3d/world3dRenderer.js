@@ -499,6 +499,9 @@
     // T069: preload every SpriteAssets.SURFACES pack via TextureStore.load before
     // W3.buildScene runs, so the ground materials resolve on the FIRST render.
     var SA = RPG.Render && RPG.Render.SpriteAssets;
+    // Gate v2 (0-AH): make sure the three painted medallion packs are registered
+    // so the D218 gate icons draw from the TextureStore data: URLs (file:// safe).
+    if (SA && typeof SA.preloadGateIcons === "function") SA.preloadGateIcons();
     var surfKeys = SA && SA.SURFACES ? Object.keys(SA.SURFACES).map(function (k) {
       return SA.SURFACES[k].split("/").pop().replace(/\.png$/i, "");
     }) : [];
@@ -1319,13 +1322,20 @@
     var bh = (Base && Base.LABEL_HEIGHT) || 16;
     var t = typeof time === "number" ? time : 0;
     var bob = Math.sin(t * (Math.PI * 2 / GATE_ICON.period)) * GATE_ICON.bob;
+    var SA = RPG.Render && RPG.Render.SpriteAssets;
     var drew = false;
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
     for (var i = 0; i < labels.length; i++) {
       var l = labels[i];
-      var art = LS.gate(l.tileChar, 0);
+      // Gate v2 (0-AH): the painted medallion PNG per glyph (village rides V,
+      // woods G, peak D) replaces the old procedural gate sprite in the D218
+      // icon slot; while it is not loaded the LandmarkSprites sprite stands in.
+      var painted = SA && typeof SA.gateIconImage === "function" ? SA.gateIconImage(l.tileChar) : null;
+      var art = painted || LS.gate(l.tileChar, 0);
       if (!art || !art.width || !art.height) continue;
+      // the medallions are painted art — smooth them down to the 36 px slot;
+      // the procedural pixel sprite keeps its nearest-neighbour crispness.
+      ctx.imageSmoothingEnabled = !!painted;
       var base = this.camera.project(l.wx, l.wy, 0);
       var sc = base.scale;
       var plateTop = base.y - (l.topSc + gap) * sc - bh;   // where _drawNamePlate put the plate
