@@ -382,6 +382,15 @@
     this._actors = {};
     this._hoverPoint = null; // T095: {x, y} logical canvas px from mousemove, cleared on mouseleave
     this._camPreset = null;
+    // 2026-12-28 — instance scroll-zoom + middle-mouse pan (per-area camera)
+    this._camBaseDist = 0;      // the area's base distance (overworld 50 / instance 34)
+    this._zoom = 1;             // zoom factor (1 = base; instances only, up to CAM_ZOOM_MAX)
+    this._zoomCur = 1;          // the eased factor applied to the preset each frame
+    this._pan = { x: 0, z: 0, tx: 0, tz: 0 }; // live + target drag/edge-peek offset (world units)
+    this._edgePan = false;      // middle-mouse click toggle: pointer near a canvas edge peeks
+    this._pointerNx = 0;        // normalized pointer x (-1..1) for edge-peek pan
+    this._pointerNy = 0;        // normalized pointer y (-1..1) for edge-peek pan
+    this._glFar = 0;            // the one shared far plane (camera + ink pass)
     this._3dLive = false;
     this._lastT = 0;
     this._warned = false;
@@ -440,7 +449,12 @@
     renderer.shadowMap.autoUpdate = false;
     // the corner status stamp sums ONE frame across the scene + ink (+ tilt) passes
     renderer.info.autoReset = false;
-    var oo = W3.outlineOptions({ width: width, height: height, far: W3.farFor(W3.lens()) });
+    // one far plane for the camera + the ink pass: size it to the FARTHEST area
+    // lens (overworld 50 u) so a pulled-back overworld never clips the far plane
+    // and the ink depth linearisation always matches the camera's.
+    var farLens = W3.lens(undefined, { distance: Math.max(W3.WORLD_CAM_DIST, W3.INSTANCE_CAM_DIST) });
+    this._glFar = W3.farFor(farLens);
+    var oo = W3.outlineOptions({ width: width, height: height, far: this._glFar });
     oo.sampleScale = scale;                    // D145: the ink ring stays 1 LOGICAL px
     if (WORLD_POLISH) oo.grade = W3.POLISH.grade;   // E69 (D227): the luma-split grade
     var outline = Mat.createOutlinePass(oo);
@@ -534,7 +548,9 @@
     var desc = SW.build(m, { areaType: world.areaType, openedChests: openedChestsFor(world), bridges: WORLD_POLISH, steps: this._dev.steps !== false, diegetic: true });
     var gen = ++this._gen;
     this._pendingKey = key;
-    var preset = W3.lens();                              // D253: pitch 40 · distance 32 · yaw 0
+    // per-area lens: D253 pitch 40 / fov 30 / yaw 0, distance 50 overworld / 34 instance
+    var dist = (world.areaType === "overworld") ? W3.WORLD_CAM_DIST : W3.INSTANCE_CAM_DIST;
+    var preset = W3.lens(undefined, { distance: dist });
     // one static key-light rig over the whole map (the shadow box has to hold
     // the furthest corner, so it grows with the map; the style sheet's 2048 map)
     var extent = Math.max(18, Math.max(desc.cols, desc.rows) * 0.5 + 5);
@@ -542,7 +558,7 @@
       return W3.buildScene(desc, {
         preset: preset, hero: false, textures: textures, extent: extent,
         shadowMapSize: SHADOW_MAP, width: Pj.STAGE.width, height: Pj.STAGE.height,
-        polish: WORLD_POLISH
+        polish: WORLD_POLISH, far: self._glFar
       });
     }).then(function (built) {
       if (gen !== self._gen) { disposeBuilt(built); return; }
@@ -554,6 +570,11 @@
       self._mapKey = key;
       self._pendingKey = "";
       self._camPreset = clonePreset(built.preset);
+      self._camBaseDist = dist;
+      self._zoom = 1;
+      self._zoomCur = 1;
+      self._pan = { x: 0, z: 0, tx: 0, tz: 0 };
+      self._edgePan = false;
       self._actors = {};
       self._actorGroup = new T.Group();
       self._actorGroup.name = "Actors";
@@ -594,21 +615,67 @@
     var Pj = RPG.Render3D.Projection;
     var W3 = RPG.Render3D.World3D;
     var preset = this._camPreset || (this._camPreset = clonePreset(this._built.preset));
+    // ease the live zoom toward the target zoom (instances only)
+    this._zoomCur += (this._zoom - this._zoomCur) * 0.2;
+    // ease the live pan toward the target pan
+    this._pan.x += (this._pan.tx - this._pan.x) * 0.2;
+    this._pan.z += (this._pan.tz - this._pan.z) * 0.2;
+    // middle-mouse edge peek: offset by the pointer position when enabled
+    var pan = { x: 0, z: 0 };
+    if (this._edgePan && W3 && typeof W3.edgePanOffset === "function") {
+      pan = W3.edgePanOffset(this._pointerNx || 0, this._pointerNy || 0);
+    }
     var f = this._focusPoint(world);
     // E79 (D253): the target aims AHEAD (1.5 u) north of the leader — the leader
     // reads lower-centre and the road north opens up
-    var tgt = [f.x, f.y + TARGET_LIFT, f.z - ((W3 && typeof W3.AHEAD === "number") ? W3.AHEAD : 0)];
+    var tgt = [f.x + this._pan.x + pan.x, f.y + TARGET_LIFT,
+      f.z - ((W3 && typeof W3.AHEAD === "number") ? W3.AHEAD : 0) + this._pan.z + pan.z];
     preset.target = tgt;                                  // the clamp measures the frame at this target
     if (W3 && typeof W3.softClampTarget === "function") {
       tgt = W3.softClampTarget(tgt, preset, this._desc);  // E79 (D253): the soft ocean-edge clamp
     }
     if (WORLD_POLISH) tgt = Pj.snapTarget(tgt, preset);   // E69 (D227): whole-pixel steps
     preset.target = tgt;
-    var pos = Pj.cameraPosition(preset);
+    // the zoomed lens: the effective distance walks the base distance by the
+    // eased zoom factor (zoom 1 = base; up to CAM_ZOOM_MAX pulls in)
+    var bs = Pj.basis(preset);
+    var t = preset.target;
+    var d = (preset.distance || 0) / this._zoomCur;
+    var pos = [t[0] + bs.toCam[0] * d, t[1] + bs.toCam[1] * d, t[2] + bs.toCam[2] * d];
     var cam = this._built.camera;
     cam.position.set(pos[0], pos[1], pos[2]);
-    cam.lookAt(preset.target[0], preset.target[1], preset.target[2]);
+    cam.lookAt(t[0], t[1], t[2]);
     cam.updateMatrixWorld();
+  };
+
+  // zoomBy(delta) — wheel zoom: delta < 0 zooms in (the distance walks down
+  // toward INSTANCE_CAM_MIN_DIST), delta > 0 zooms out. Clamped to
+  // [1, CAM_ZOOM_MAX].
+  World3DRenderer.prototype.zoomBy = function (delta) {
+    var W3 = RPG.Render3D.World3D;
+    if (!W3 || typeof W3.CAM_ZOOM_MAX !== "number") return this._zoom;
+    var next = this._zoom + (delta || 0);
+    if (next < 1) next = 1;
+    if (next > W3.CAM_ZOOM_MAX) next = W3.CAM_ZOOM_MAX;
+    this._zoom = next;
+    return this._zoom;
+  };
+  // panByScreen(dx, dy) — middle-drag pan: the target follows the pointer drag
+  // in screen px (scaled to world units).
+  World3DRenderer.prototype.panByScreen = function (dx, dy) {
+    var s = 0.004; // world units per screen px
+    if (typeof dx === "number") this._pan.tx += dx * s;
+    if (typeof dy === "number") this._pan.tz += dy * s;
+  };
+  // toggleEdgePan() — middle-mouse click toggle: pointer near a canvas edge peeks.
+  World3DRenderer.prototype.toggleEdgePan = function () {
+    this._edgePan = !this._edgePan;
+    return this._edgePan;
+  };
+  // setPointerNormalized(nx, ny) — feed the normalized pointer for the edge-peek offset.
+  World3DRenderer.prototype.setPointerNormalized = function (nx, ny) {
+    this._pointerNx = (typeof nx === "number" && isFinite(nx)) ? Math.max(-1, Math.min(1, nx)) : 0;
+    this._pointerNy = (typeof ny === "number" && isFinite(ny)) ? Math.max(-1, Math.min(1, ny)) : 0;
   };
 
   // =========================================================================
@@ -1046,6 +1113,7 @@
   World3DRenderer.prototype._spawnNpc = function (rec, npc) {
     rec.kind = "pending";
     var self = this, gen = this._gen;
+    var Pj = RPG.Render3D.Projection;
     var S = RPG.Render && RPG.Render.Sprites;
     function fallback() {
       if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;
@@ -1075,7 +1143,10 @@
       rec.hero = rig;
       rec.body = rig.root;
       rig.root.rotation.order = "YXZ";
-      rig.root.scale.setScalar(NPC_SCALE);
+      // area‑aware scale: overworld uses the smaller WORLD_HERO_SCALE, instances
+      // use the larger TOWN_HERO_SCALE
+      var scale = (self._desc && self._desc.areaType === "overworld") ? Pj.WORLD_HERO_SCALE : (Pj.TOWN_HERO_SCALE || NPC_SCALE);
+      rig.root.scale.setScalar(scale);
       rig.root.rotation.y = facingRot(rec.facing || "down");
       rec.anchor.add(rig.root);
       rig.play("idle");

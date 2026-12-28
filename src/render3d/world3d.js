@@ -49,6 +49,38 @@
   var PITCH_DEG = 40;                       // D253 (2026-12-19 — E79 lens pass; was D158 45)
   var TILT = Object.freeze({ top: 0.12, bottom: 0.12, radius: 4 });   // D159
   var LIGHT_BASE_YAW = 0;                   // the rig is authored for a yaw-0 camera
+
+  // ---------------------------------------------------------------------------
+  // Per-area camera distance + the instance scroll-zoom / middle-mouse pan
+  // (2026-12-28, user pick). The locked `worldDiorama` preset (40 / 42 / 30)
+  // stays untouched; each area build clones it with the distance below.
+  //   - overworld : pulled back to 50 (wide continent framing)
+  //   - instances : closed in to 34 (street-scale readability); wheel zoom
+  //                 walks the distance from 34 down to INSTANCE_CAM_MIN_DIST.
+  // ---------------------------------------------------------------------------
+  var WORLD_CAM_DIST = 50;
+  var INSTANCE_CAM_DIST = 34;
+  var INSTANCE_CAM_MIN_DIST = 13;
+  var CAM_ZOOM_MAX = INSTANCE_CAM_DIST / INSTANCE_CAM_MIN_DIST;   // 2.615x
+  // the middle-mouse edge-peek pan (press MMB once to toggle): outer 12 % band,
+  // up to 1.6 u sideways / 1.2 u along z, ramped linearly toward the edge.
+  var EDGE_PAN = Object.freeze({ band: 0.12, maxX: 1.6, maxZ: 1.2 });
+  function camDistanceFor(areaType) {
+    return areaType === "overworld" ? WORLD_CAM_DIST : INSTANCE_CAM_DIST;
+  }
+  // normalized pointer (nx, ny in -1..1, 0 = screen centre) -> peek offset {x, z}.
+  // pointer right -> reveal the east side (target +x); pointer down -> south (+z).
+  function edgePanOffset(nx, ny) {
+    var b = EDGE_PAN.band;
+    function ramp(u) {           // u in -1..1
+      var v = (Math.abs(u) - (1 - 2 * b)) / (2 * b);
+      if (v < 0) v = 0; else if (v > 1) v = 1;
+      return u < 0 ? -v : v;
+    }
+    var rx = ramp(Math.max(-1, Math.min(1, nx)));
+    var rz = ramp(Math.max(-1, Math.min(1, ny)));
+    return { x: rx * EDGE_PAN.maxX, z: rz * EDGE_PAN.maxZ };
+  }
   var BLOB_FALLBACK = { x: 0.16, z: 0.11 }; // Materials.BLOB_OFFSET
   // E79 "Breathing Room" (D253, picked on the docs/samples/e79-breathing-room.html sheet):
   //  - AHEAD  the camera target sits this many units NORTH (-z) of the leader, so the
@@ -1426,6 +1458,13 @@
     PITCH_DEG: PITCH_DEG,
     TILT: TILT,
     LIGHT_BASE_YAW: LIGHT_BASE_YAW,
+    WORLD_CAM_DIST: WORLD_CAM_DIST,
+    INSTANCE_CAM_DIST: INSTANCE_CAM_DIST,
+    INSTANCE_CAM_MIN_DIST: INSTANCE_CAM_MIN_DIST,
+    CAM_ZOOM_MAX: CAM_ZOOM_MAX,
+    EDGE_PAN: EDGE_PAN,
+    camDistanceFor: camDistanceFor,
+    edgePanOffset: edgePanOffset,
     PROP_TINT_KEYS: PROP_TINT_KEYS,
     PROP_TINT_VARIANTS: PROP_TINT_VARIANTS,
     PROP_BLOB: PROP_BLOB,

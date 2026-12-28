@@ -108,8 +108,12 @@
     return (b.height * 0.5) / Math.tan(rad(cam.fovDeg) * 0.5);
   }
 
-  var WORLD_HERO_SCALE = 1.7;
-  var TOWN_HERO_SCALE = 1.15;
+  // Camera-scale switch (2026-12-28, user pick): the overworld hero is the
+  // SMALLER scale (was 1.7) and instances/towns the LARGER one (was 1.15) —
+  // the per-area camera distances in World3D (WORLD_CAM_DIST / INSTANCE_CAM_DIST)
+  // pair with these so the overworld reads wide and the instances read street-close.
+  var WORLD_HERO_SCALE = 1.15;
+  var TOWN_HERO_SCALE = 1.7;
 
   function rad(deg) { return (deg || 0) * Math.PI / 180; }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
