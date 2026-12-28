@@ -1295,6 +1295,117 @@ __smokeSteps.push(function () {
   });
 
   __smokeSteps.push(function () {
+    // B0001 (2026-12-28) — the top-bar mute glyph / volume slider must control
+    // the LIVE BGM, not just the next track. music.js exports refresh()
+    // (applyGain on BOTH pooled <audio> elements) and reads the shared
+    // `enabled`/`volume` settings keys as the single source of truth;
+    // audioUI + sfx ping it on every mute/unmute/slider change. This block
+    // runs the real sfx.js + music.js + audioUI.js in a sandbox with a
+    // stubbed <audio> element and proves the live behaviour headless.
+    var b1src = {
+      music: fs.readFileSync(path.join(rootDir, "src", "engine", "music.js"), "utf8"),
+      aui: fs.readFileSync(path.join(rootDir, "src", "ui", "audioUI.js"), "utf8"),
+      sfx: fs.readFileSync(path.join(rootDir, "src", "engine", "sfx.js"), "utf8")
+    };
+    assert.ok(b1src.music.indexOf("refresh: applyGain") !== -1,
+      "B0001: Music exposes refresh() (the live gain re-apply entry)");
+    assert.ok(b1src.music.indexOf('if (typeof s.enabled !== "undefined") return s.enabled !== false;') !== -1,
+      "B0001: the shared `enabled` key is the single source of truth in music.js");
+    assert.ok(b1src.aui.indexOf("function notifyMusic()") !== -1 && b1src.aui.indexOf("m.refresh();") !== -1,
+      "B0001: audioUI notifies Music on mute/unmute/slider changes");
+    assert.ok(b1src.sfx.indexOf("function notifyMusic()") !== -1 && b1src.sfx.indexOf("notifyMusic();") !== -1,
+      "B0001: Sfx.setEnabled/setVolume ping Music.refresh() (Dev Tools row stays in lock-step)");
+    assert.ok(b1src.sfx.indexOf("function syncClipMute()") !== -1 && b1src.sfx.indexOf("el.__clipVol = el.volume;") !== -1,
+      "B0001: a mute also silences a still-playing one-shot clip (playClip remembers its level)");
+    // behavioural: a fresh sandbox with a stubbed <audio> element pool
+    var sbB1 = createSandbox();
+    var storeB1 = {};
+    sbB1.localStorage = {
+      getItem: function (k) { return storeB1[k] === undefined ? null : storeB1[k]; },
+      setItem: function (k, v) { storeB1[k] = String(v); },
+      removeItem: function (k) { delete storeB1[k]; }
+    };
+    var audioElsB1 = [];
+    function fakeAudioB1() {
+      return {
+        src: "", loop: false, preload: "", volume: 1, playCount: 0, paused: true, currentTime: 0, duration: 120,
+        load: function () {},
+        play: function () { this.playCount++; this.paused = false; return { catch: function () {} }; },
+        pause: function () { this.paused = true; },
+        removeAttribute: function () {},
+        addEventListener: function () {},
+        removeEventListener: function () {}
+      };
+    }
+    sbB1.document = {
+      createElement: function () { var e = fakeAudioB1(); audioElsB1.push(e); return e; },
+      getElementById: function () { return null; }
+    };
+    sbB1.setTimeout = setTimeout; // music.js rampTo() steps on the host timer
+    ["src/engine/sfx.js", "src/engine/music.js", "src/ui/audioUI.js"].forEach(function (f) { loadScript(sbB1, f); });
+    var sfxB1 = sbB1.RPG.Engine.Sfx, musB1 = sbB1.RPG.Engine.Music, auB1 = sbB1.RPG.UI.AudioUI;
+    assert.ok(sfxB1 && musB1 && auB1, "B0001: sfx.js + music.js + audioUI.js load headless together");
+    assert.strictEqual(typeof musB1.refresh, "function", "B0001: RPG.Engine.Music.refresh exists");
+    // start the shared blob the way the game does (volume 60%, sound on)
+    storeB1["sinistral.settings.v1"] = JSON.stringify({ volume: 0.6, enabled: true });
+    musB1.playExploration("bgm_town");
+    assert.strictEqual(audioElsB1.length, 2, "B0001: the two-element <audio> pool is built on first play");
+    assert.strictEqual(audioElsB1[0].playCount, 1, "B0001: the town track starts on pool element 0");
+    // wait for the fade-in to make the track audible, then drive the controls
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        var el0 = audioElsB1[0];
+        assert.ok(el0.volume > 0.01, "B0001: the live track is audible while fading in at 60%");
+        var srcBeforeB1 = el0.src;
+        // the mute glyph silences the LIVE track instantly
+        auB1.toggleMute();
+        assert.strictEqual(el0.volume, 0, "B0001: muting silences the currently playing track instantly");
+        assert.strictEqual(JSON.parse(storeB1["sinistral.settings.v1"]).enabled, false,
+          "B0001: the mute persists in sinistral.settings.v1");
+        // unmute restores in place — no restart, no re-pick
+        auB1.toggleMute();
+        assert.ok(el0.volume > 0.01, "B0001: unmuting restores the live track in place");
+        assert.strictEqual(el0.playCount, 1, "B0001: unmute never restarts / re-picks the track");
+        assert.strictEqual(el0.src, srcBeforeB1, "B0001: unmute keeps the same track source");
+        // the slider follows the live track immediately
+        auB1.setVolumePct(30);
+        assert.ok(el0.volume > 0 && el0.volume <= 0.3 + 1e-9,
+          "B0001: dragging the slider changes the LIVE track volume (<= 30% envelope)");
+        // a mid-crossfade mute silences BOTH pool elements
+        musB1.playCombat({ isBoss: true });
+        setTimeout(function () {
+          var el1 = audioElsB1[1];
+          assert.strictEqual(el1.playCount, 1, "B0001: the combat track crossfades onto pool element 1");
+          assert.ok(el1.volume > 0.01, "B0001: the incoming combat track is audible during the crossfade");
+          auB1.toggleMute();
+          assert.strictEqual(el0.volume, 0, "B0001: the mute reaches the outgoing crossfade element");
+          assert.strictEqual(el1.volume, 0, "B0001: the mute reaches the current element too");
+          // a stray musicEnabled:true blob can no longer override the shared mute
+          storeB1["sinistral.settings.v1"] = JSON.stringify({ musicEnabled: true, enabled: false, volume: 0.5 });
+          assert.strictEqual(musB1.getState().enabled, false,
+            "B0001: musicEnabled:true cannot override the shared enabled:false (single source of truth)");
+          assert.strictEqual(musB1.getState().volume, 0.5, "B0001: the shared volume key wins over legacy musicVolume");
+          // the legacy keys still work when the shared ones were never written
+          storeB1["sinistral.settings.v1"] = JSON.stringify({ musicEnabled: false, musicVolume: 0.4 });
+          assert.strictEqual(musB1.getState().enabled, false, "B0001: legacy musicEnabled:false still mutes (fallback)");
+          assert.strictEqual(musB1.getState().volume, 0.4, "B0001: legacy musicVolume still sets the volume (fallback)");
+          // Music.setEnabled/setVolume reconcile both key families
+          musB1.setEnabled(true);
+          musB1.setVolume(0.8);
+          var recB1 = JSON.parse(storeB1["sinistral.settings.v1"]);
+          assert.ok(recB1.enabled === true && recB1.musicEnabled === true,
+            "B0001: Music.setEnabled writes enabled + musicEnabled in lock-step");
+          assert.strictEqual(recB1.volume, 0.8, "B0001: Music.setVolume writes the shared volume key");
+          assert.strictEqual(recB1.musicVolume, 0.8, "B0001: Music.setVolume mirrors the legacy musicVolume key");
+          assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4,
+            "B0001: SAVE_SCHEMA stays 4 (no new persisted field)");
+          resolve();
+        }, 120);
+      }, 250);
+    });
+  });
+
+  __smokeSteps.push(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   });
 

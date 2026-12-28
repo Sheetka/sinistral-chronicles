@@ -478,12 +478,14 @@ __smokeSteps.push(function () {
       mainSrc3.indexOf("getBoundingClientRect") !== -1,
       "D145: main.js must measure the battle frame and sync the stage backing-store scale to it");
 
-    // T087 — the battle turn-order strip moves to the TOP-RIGHT of .stage-wrap
-    // (top: 12px; right: 12px; left: auto;) so it clears the left party cards and
-    // the top-left achievement toasts (.banner-stack keeps top: 12px; left: 12px;).
+    // T087 (+B0002) — the battle turn-order strip sits in the TOP-RIGHT corner of
+    // .stage-wrap; B0002 tucks it 8 px into the corner (was 12/12) and tightens the
+    // padding/gap so it reclaims width and stays above the canvas action banner.
     var tb87 = cssSrc3.slice(cssSrc3.indexOf("#app-shell.mode-battle .turn-bar"));
-    assert.ok(/top:\s*12px;\s*right:\s*12px;\s*left:\s*auto;/.test(tb87),
-      "T087: #app-shell.mode-battle .turn-bar is anchored top-right (top 12 / right 12 / left auto)");
+    assert.ok(/top:\s*8px;\s*right:\s*8px;\s*left:\s*auto;/.test(tb87),
+      "T087+B0002: #app-shell.mode-battle .turn-bar is tucked into the top-right corner (top 8 / right 8 / left auto)");
+    assert.ok(/padding:\s*3px 8px;\s*gap:\s*6px;/.test(tb87),
+      "B0002: the turn strip is tightened (padding 3px 8px, gap 6px)");
     var bs87 = cssSrc3.slice(cssSrc3.indexOf(".banner-stack"));
     assert.ok(/\.banner-stack\s*\{\s*position:\s*absolute;\s*top:\s*12px;\s*left:\s*12px;/.test(bs87),
       "T087: .banner-stack stays top-left inside .stage-wrap (top 12 / left 12)");
@@ -509,17 +511,40 @@ __smokeSteps.push(function () {
     assert.strictEqual((dockHtml.match(/class="panel"/g) || []).length, 2,
       "D146: #bottom-dock must still hold exactly two .panel children (no DOM change)");
 
-    // D147 — the action banner shrunk: 12 px type in a >= 320 px, 30 px tall box
-    // (was 17 px / 560 / 42 — ~26 px text on a 1440 px frame since D145)
+    // D147 (+B0002) — the action banner shrunk and now clears the DOM turn strip:
+    // 11 px type in a >= 264 px, 24 px-tall box starting at this.bannerTop
+    // (D147 was 12 px / 320 / 30 / y 10; the strip overlap was the B0002 bug).
     var bcSrc3 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battleBase.js"), "utf8");
     var ban3 = bcSrc3.slice(bcSrc3.indexOf("prototype._drawBanner = function"));
-    // Ticket 17 (2026-12-22): the banner keeps the D147 12 px scale, now in the bundled Cinzel face.
+    // Ticket 17 (2026-12-22): the banner keeps the D147 scale, now in the bundled Cinzel face.
     assert.ok(ban3.indexOf("ctx.font = BANNER_FONT") !== -1, "Ticket 17: the action banner sets in the bundled Cinzel face (BANNER_FONT)");
-    assert.ok(bcSrc3.indexOf('var BANNER_FONT = "600 12px Cinzel, "') !== -1, "Ticket 17: BANNER_FONT is the 12 px Cinzel gothic face (was 700 12px Georgia)");
+    assert.ok(bcSrc3.indexOf('var BANNER_FONT = "600 11px Cinzel, "') !== -1, "Ticket 17+B0002: BANNER_FONT is the 11 px Cinzel gothic face (D147 12 px shrunk so the box clears the strip)");
     assert.ok(ban3.indexOf("letterSpacing") !== -1, "Ticket 17: the banner carries 0.04em tracking where the canvas supports letterSpacing");
-    assert.ok(/var h = 30;/.test(ban3), "D147: the action banner box is 30 px tall (was 42)");
-    assert.ok(ban3.indexOf("Math.max(320,") !== -1, "D147: the action banner min width is 320 (was 560)");
-    assert.ok(ban3.indexOf("Math.ceil(textW) + 36") !== -1, "D147: and its text padding is 36 (was 48)");
+    assert.ok(/var h = 24;/.test(ban3), "D147+B0002: the action banner box is 24 px tall (was 30)");
+    assert.ok(ban3.indexOf("Math.max(264,") !== -1, "D147+B0002: the action banner min width is 264 (was 320)");
+    assert.ok(ban3.indexOf("Math.ceil(textW) + 28") !== -1, "D147+B0002: and its text padding is 28 (was 36)");
+    assert.ok(ban3.indexOf("var y = this.bannerTop;") !== -1, "B0002: the banner's top offset reads this.bannerTop (no bare y = 10)");
+
+    // B0002 — the banner-vs-turn-strip overlap: both renderer constructors seed
+    // bannerTop = 30 (the headless fallback), the 2D twin carries the same numbers,
+    // and battleUI pushes the measured DOM-strip clearance onto the live renderer.
+    var bc2d3 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    assert.ok(bcSrc3.indexOf("this.bannerTop = 30;") !== -1,
+      "B0002: the BattleBaseRenderer constructor seeds bannerTop = 30");
+    assert.ok(bc2d3.indexOf("this.bannerTop = 30;") !== -1,
+      "B0002: the 2D BattleCanvasRenderer twin seeds bannerTop = 30");
+    var ban2d3 = bc2d3.slice(bc2d3.indexOf("prototype._drawBanner = function"));
+    assert.ok(/var h = 24;/.test(ban2d3) && ban2d3.indexOf("Math.max(264,") !== -1 &&
+      ban2d3.indexOf("Math.ceil(textW) + 28") !== -1 && ban2d3.indexOf("var y = this.bannerTop;") !== -1,
+      "B0002: the 2D fallback twin keeps the exact same banner numbers as the 3D base");
+    var buiSrc3 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(buiSrc3.indexOf("BattleUI.prototype._syncBannerTop = function ()") !== -1 &&
+      buiSrc3.indexOf("Math.max(30, Math.ceil((sr.bottom - cr.top) * 960 / cr.width) + 6)") !== -1 &&
+      buiSrc3.indexOf("this._syncBannerTop();") !== -1,
+      "B0002: _renderTurnStrip measures the strip bottom and pushes bannerTop onto the live renderer (DOM-guarded)");
+    var stripB2 = tb87.slice(0, tb87.indexOf("}"));
+    assert.ok(/top:\s*8px;/.test(stripB2) && /right:\s*8px;/.test(stripB2),
+      "B0002: the strip sits inside an 8 px corner gutter");
   });
 
 __smokeSteps.push(function () {

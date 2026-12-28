@@ -15,10 +15,14 @@
   //   SLIDER_ID · MUTE_ID · CLUSTER_ID · DEV_SLIDER_ID · DEV_TOGGLE_ID · MUTED_CLASS
   //   volumePct()         -> 0..100 (rounded) — Sfx.getVolume()
   //   isMuted()           -> true when Sfx.isEnabled() is false
-  //   setVolumePct(pct)   -> 0..100 through Sfx.setVolume(pct / 100), then sync()
-  //   toggleMute()        -> flips Sfx.setEnabled, then sync(); returns the new enabled flag
+  //   setVolumePct(pct)   -> 0..100 through Sfx.setVolume(pct / 100), then Music.refresh(), then sync()
+  //   toggleMute()        -> flips Sfx.setEnabled, then Music.refresh(), then sync(); returns the new enabled flag
   //   sync()              -> push the Sfx state into the DOM (silent no-op headless)
   //   init()              -> bind the two listeners once + sync() at boot
+  // B0001 — every mute / unmute / slider change pings Music.refresh() so the
+  // LIVE BGM element re-applies env * master immediately (the old bug: only
+  // the NEXT track honoured the mute/volume because music.js re-applied gain
+  // on its own track events alone).
 
   var SLIDER_ID = "sfx-volume";
   var MUTE_ID = "btn-sfx-mute";
@@ -31,6 +35,15 @@
 
   function sfx() {
     return (RPG.Engine && RPG.Engine.Sfx) || null;
+  }
+
+  // B0001 — the live BGM follows the control instantly (guarded: silent
+  // no-op when music.js is not loaded / headless).
+  function notifyMusic() {
+    var m = (RPG.Engine && RPG.Engine.Music) || null;
+    if (m && typeof m.refresh === "function") {
+      try { m.refresh(); } catch (e) { /* never block a volume change */ }
+    }
   }
 
   function hasDom() {
@@ -104,6 +117,7 @@
       return (s && typeof s.getVolume === "function") ? s.getVolume() : 0;
     }
     var vol = s.setVolume(clean / 100);
+    notifyMusic(); // B0001 — the live track follows the slider immediately
     sync();
     return vol;
   }
@@ -112,6 +126,7 @@
     var s = sfx();
     if (!s || typeof s.setEnabled !== "function") return false;
     var on = s.setEnabled(typeof s.isEnabled === "function" ? !s.isEnabled() : true);
+    notifyMusic(); // B0001 — mute silences / unmute restores the LIVE track in place
     sync();
     return on;
   }

@@ -62,6 +62,9 @@
     this.bannerTimer = 0;
     this.bannerIsIp = false;
     this.bannerIsRecruit = false;
+    // B0002: the banner's top offset in logical px (the 2D twin shares the
+    // 30 px default + battleUI's measured clearance hand-off).
+    this.bannerTop = 30;
 
     this.hoveredUnitId = null;
     this.targetCandidateIds = [];
@@ -1865,20 +1868,19 @@
     var alpha = Math.min(1, this.bannerTimer * 2.5);
     ctx.save();
     ctx.globalAlpha = alpha;
-    // D147 (banner shrunk): the action banner is the battle's status message.
-    // It was 17 px type in a >= 560 px box — since the frame fills the window
-    // (D145) that magnifies to ~26 px on a 1440 px screen and reached under the
-    // turn-order pills, so it now reads 12 px in a >= 320 px box, still growing
-    // with the text so it stays readable and never clips.
+    // D147 (banner shrunk) + B0002 (banner clears the turn strip): the 2D
+    // fallback twin keeps the exact same numbers as the 3D base — 11 px Cinzel
+    // in a >= 264 px, 24 px-tall box starting at this.bannerTop (30 default;
+    // battleUI pushes the measured DOM-strip clearance).
     // Ticket 17 (2026-12-22): the battle action banner now sets in the bundled Cinzel
     // gothic face (var(--font-gothic)) - crisp tracking, weight 600, ink shadow.
     ctx.font = BANNER_FONT;
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0.04em";
     var textW = ctx.measureText(this.bannerText).width;
-    var w = Math.max(320, Math.min(this.width - 24, Math.ceil(textW) + 36));
-    var h = 30;
+    var w = Math.max(264, Math.min(this.width - 24, Math.ceil(textW) + 28));
+    var h = 24;
     var x = (this.width - w) / 2;
-    var y = 10;
+    var y = this.bannerTop;
 
     ctx.fillStyle = this.bannerIsRecruit
       ? "rgba(56, 22, 76, 0.94)"
@@ -1937,7 +1939,8 @@
   // foe at the stage edge keeps its nameplate fully on-screen.
   // ==========================================================================
   // Ticket 17 (2026-12-22): the bundled Cinzel gothic face for the action banner.
-  var BANNER_FONT = "600 12px Cinzel, " + "'Palatino Linotype', 'Book Antiqua', Georgia, serif";
+  // B0002: 11 px so the box clears the DOM turn strip without growing wide.
+  var BANNER_FONT = "600 11px Cinzel, " + "'Palatino Linotype', 'Book Antiqua', Georgia, serif";
   BattleCanvasRenderer.BANNER_FONT = BANNER_FONT;
 
   var ENEMY_NAME_FONT = "700 11px 'Segoe UI', system-ui, sans-serif";
