@@ -12,7 +12,6 @@ Queue tickets (ready rows top-down, then paused/blocked):
   0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
   0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]; MONSTERS redesigned as 2-column Companion & Stable manager...
   0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended); vignette alpha ~ 0.22 (Recommended). *(pulled up...
-  0-AL. T0137 [dev2] > - Monster mesh v2 look pass
   0-AM. T0138 [dev2] > - Elcid NPC dialogue busts v2 (ComfyUI)
   0-AN. T0139 [dev1] > - Overworld POI integration
   0-AQ. T0141 [dev1] > - Elcid waterway widening - RE-CUT (user pick 2026-12-28): expand the whole village to make room for a wider...
@@ -56,9 +55,10 @@ Dev 1 - main (code/UI/lore)
   Next up: B0001, B0002, T0139, T0147, T0148, T0141, T0084, T0086, T0123, T0124, T0125
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0137 - Monster mesh v2 look pass (mon_carrion/wraith/behemoth/sovereign)
-  Note: T0135 + T0136 shipped, merged into main on 2026-12-28: 5 bg_* battlefield midground silhouettes (--check PASS 56 models) and 3 painted biome battle backdrops (battle_woods/peak/elcid, SDXL seeds 5200-5202, WebP masters + 576x294 plates). Core 4 first, stretch (mon_wayay + mon_revenant) only if session has room (user pick 2026-12-28); if shipped, Dev 1 re-enables wayay/revenant mapping + re-pins smoke/validate on merge. Dev 2 ready lane: T0137 -> T0138.
-  Next up: T0138 Elcid NPC dialogue busts v2, T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143), T0146 round POI landmark icons (ComfyUI; 3 candidates then auto-pick + IP-Adapter set; media queue ASSET-LANDMARK-ICONS queued)
+  Now: T0138 - Elcid NPC dialogue busts v2 (ComfyUI painterly)
+  Note: T0137 SHIPPED on dev2-media 2026-12-28: all six mon_* v2 meshes rebuilt on the new shared scripts/blender/mon_kit.py (17-bone MonsterRig, loft silhouettes, bevel.py smooth/weighted-normal finish, 5 STEP clips at the shipped durations) - carrion 1576, wraith 1940, behemoth 1340, sovereign 1200, wayay 492 + revenant 876 (stretch pair shipped), all <=2000 tris, convert-3d-model.js --check PASS. Dev 1 merge to-dos: re-enable the wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js (T43 revert) + re-pin any G11/D216 smoke/validate asserts naming the mesh set; F5 per species (world + battle). Dev 2 ready lane: T0138 -> T0142 -> T0146.
+  Next up: T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143), T0146 round POI landmark icons (ComfyUI; 3 candidates then auto-pick + IP-Adapter set; media queue ASSET-LANDMARK-ICONS queued)
+  <-> Merge dev2-media -> main recommended - T0137 monster mesh v2 look pass is finished and smoke-ready on dev2-media: 6 rebuilt mon_* meshes (GLB + embedded .js) + the new shared scripts/blender/mon_kit.py + the 3D_BIBLE 14.12 v2 sheet. No src/ edits, no version bump. Dev 1 merge to-dos: (1) re-enable the wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js (the T43 revert - both stretch meshes now ship); (2) re-pin any G11/D216 smoke/validate-art asserts that name the monster mesh set or its tri counts; (3) in-game F5 per species (world roaming + battle). Behemoth/sovereign use bevel width=0 (smooth + weighted normals only) - logged pick, the char_kit v2 body precedent.
 
 Recently shipped builds (last 10):
   0.8.111-alpha.001 (2026-12-28): T0136 wiring Biome Plates (v0.8.111-alpha.001): the battle backdrop ma
@@ -79,4 +79,4 @@ Tooling-only shipped:
   T0082: T0082 armor tiers: 54 eq_<slot>_<class>_t<n> nodes (cloth/leather/plate x t1..t3 x 6 slots) on the v2 char pair - char_kit.py new ARMOR_CLASSES/TIERS/SLOTS + CLASS_MAT tables + 6 tier builders (head bone-parented via identity_matrix; chest mantles/pauldron plates; cloth legs rigid robe-skirt loft on hip; boots sabatons/cuffs; hands wraps/bracers/gauntlets; cloak capes) on the same v1/v2 envelope, each eq_slot extra kept; 24-96 tris per node, 3,166 tier tris (avg 58.6), both models re-exported 7,292 tris / 17 joints / 12 clips / 60 eq nodes; report() asserts 60 eq nodes + tier_tris<=3800; convert-3d-model.js --check PASS (51 models); QUEUE 0-N + 3D_BIBLE 14.2 + dev2-status (mergeRecommended true) + SESSION_STATE updated; unparked for Dev 2 by Patrick this session; no src/ edits, no version bump (2026-12-28)
   T0130: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=<name> prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)
 
-Counts: 36 open / 46 total (10 blocked)
+Counts: 35 open / 45 total (10 blocked)

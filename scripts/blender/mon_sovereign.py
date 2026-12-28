@@ -1,327 +1,151 @@
-"""
-scripts/blender/mon_sovereign.py - E35-L3 extension, D215·D216 — Sovereign monster stand-in (Batch 1 rigged).
-Authoring script for assets/models/mon_sovereign.glb. Scripted modelling only (D140).
-Run headless: blender.exe --background --python scripts/blender/mon_sovereign.py
-then embed: node scripts/convert-3d-model.js assets/models/mon_sovereign.glb
-Contract: ONE skinned mesh, origin at feet, +Z up (glTF -> +Y), ~2.35 u boss (bible §14.12 boss).
-Rig: 17 bones matching MonsterPlaceholders / Units.cloneRig expectations
-   (root hip spine chest head upperarm_l/r lowerarm_l/r hand_l/r thigh_l/r shin_l/r foot_l/r).
-Materials = tint slots: bone, blight, spectre, body, dark, crown.
-Clips: idle · walk · attack · cast · hit (key poses only, CONSTANT interpolation -> glTF STEP).
-Blender axes: X=left, -Y=front, +Z=up.
+r"""
+scripts/blender/mon_sovereign.py - T0137 - mon_sovereign v2: The False
+Demiurge (hollow_sovereign, D215 shape: sovereign).
+
+  "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" ^
+      --background --python scripts/blender/mon_sovereign.py
+
+  node scripts/convert-3d-model.js assets/models/mon_sovereign.glb
+
+A tall crowned dread-lord (bible 14.12 sovereign row, boss scale ~2.35 u):
+floor-length dark robe over a brass waist belt, a broad dark shoulder mantle
+with brass shoulder crowns + neck collar ring, a long dark cloak down the
+back, blight tendrils growing from the back / chest, a gaunt pale skull-mask
+under a brass crown ring of five spikes, pale spectre eyes and blight jaw
+tendrils, the left arm hanging in a gaunt claw and the RIGHT arm raised in
+command.  Rigid weights on the shared 17-bone MonsterRig; slots dark + crown
++ blight + bone + spectre; clips idle . walk . attack . cast . hit; <= 2000
+tris.  Top ~2.35 u (crown apex).
 """
 
-import json, math, os, struct
-import bpy, bmesh
-from mathutils import Euler, Matrix, Quaternion, Vector
+import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-DIR = os.path.join(ROOT, "assets", "models")
-OUT_GLB = os.path.join(DIR, "mon_sovereign.glb")
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import mon_kit as M
 
 NAME = "mon_sovereign"
-SLOTS = ("bone", "blight", "spectre", "body", "dark", "crown")
-TRI_BUDGET = 2000
-FPS = 50
-CLIP_NAMES = ("idle", "walk", "attack", "cast", "hit")
-X = (1.0, 0.0, 0.0)
-Y = (0.0, 1.0, 0.0)
-Z = (0.0, 0.0, 1.0)
-
-# 17 bones — identical armature to hero_rig.py so Units.cloneRig works on monsters.
-BONES = [
-    ("root",       (0.000, 0.000, 0.00), (0.000, 0.000, 0.16), None,         False),
-    ("hip",        (0.000, 0.000, 0.76), (0.000, 0.000, 0.88), "root",       False),
-    ("spine",      (0.000, 0.000, 0.88), (0.000, 0.000, 1.06), "hip",        True),
-    ("chest",      (0.000, 0.000, 1.06), (0.000, 0.000, 1.24), "spine",      True),
-    ("head",       (0.000, 0.000, 1.24), (0.000, 0.000, 1.55), "chest",      True),
-    ("upperarm_l", (0.245, 0.000, 1.14), (0.285, 0.000, 0.90), "chest",      False),
-    ("lowerarm_l", (0.285, 0.000, 0.90), (0.300, 0.000, 0.68), "upperarm_l", True),
-    ("hand_l",     (0.300, 0.000, 0.68), (0.310, 0.000, 0.58), "lowerarm_l", True),
-    ("upperarm_r", (-0.245, 0.000, 1.14), (-0.285, 0.000, 0.90), "chest",     False),
-    ("lowerarm_r", (-0.285, 0.000, 0.90), (-0.300, 0.000, 0.68), "upperarm_r", True),
-    ("hand_r",     (-0.300, 0.000, 0.68), (-0.310, 0.000, 0.58), "lowerarm_r", True),
-    ("thigh_l",    (0.105, 0.000, 0.74), (0.105, 0.000, 0.40), "hip",         False),
-    ("shin_l",     (0.105, 0.000, 0.40), (0.105, 0.000, 0.10), "thigh_l",     True),
-    ("foot_l",     (0.105, 0.000, 0.10), (0.105, -0.20, 0.04), "shin_l",      True),
-    ("thigh_r",    (-0.105, 0.000, 0.74), (-0.105, 0.000, 0.40), "hip",       False),
-    ("shin_r",     (-0.105, 0.000, 0.40), (-0.105, 0.000, 0.10), "thigh_r",   True),
-    ("foot_r",     (-0.105, 0.000, 0.10), (-0.105, -0.20, 0.04), "shin_r",    True),
-]
-
-CLIP_FRAMES = {"idle": 50, "walk": 30, "attack": 24, "cast": 28, "hit": 15}
+REQUIRED = ("dark", "crown", "blight")
 
 
-# --- primitives: (verts, faces) with outward winding -------------------------
-def box(x0, x1, y0, y1, z0, z1):
-    v = [(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0),(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)]
-    f = [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
-    return v, f
-
-def prism(r0, r1, z0, z1, sides, cx=0.0, cy=0.0):
-    v = []
-    for i in range(sides):
-        a = 2.0 * math.pi * i / sides
-        v.append((cx + r0 * math.cos(a), cy + r0 * math.sin(a), z0))
-    f = [tuple(reversed(range(sides)))]
-    if r1 <= 0.0:
-        v.append((cx, cy, z1)); apex = len(v) - 1
-        for i in range(sides):
-            f.append((i, (i + 1) % sides, apex))
-        return v, f
-    for i in range(sides):
-        a = 2.0 * math.pi * i / sides
-        v.append((cx + r1 * math.cos(a), cy + r1 * math.sin(a), z1))
-    f.append(tuple(range(sides, 2 * sides)))
-    for i in range(sides):
-        j = (i + 1) % sides
-        f.append((i, j, sides + j, sides + i))
-    return v, f
-
-def ball(r, subdiv=1):
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=r)
-    bm.verts.index_update()
-    v = [tuple(p.co) for p in bm.verts]
-    f = [tuple(p.index for p in fc.verts) for fc in bm.faces]
-    bm.free()
-    return v, f
-
-def at(x, y, z, sx=1.0, sy=1.0, sz=1.0):
-    return Matrix.Translation((x, y, z)) @ Matrix.Diagonal((sx, sy, sz, 1.0))
-
-def taper(cx, cy, z0, z1, bot, top, dx0=0.0, dx1=0.0, dy0=0.0, dy1=0.0):
-    bx, by = bot; tx, ty = top
-    cx0, cy0 = cx + dx0, cy + dy0
-    cx1, cy1 = cx + dx1, cy + dy1
-    v = [(cx0-bx, cy0-by, z0),(cx0+bx, cy0-by, z0),(cx0+bx, cy0+by, z0),(cx0-bx, cy0+by, z0),
-         (cx1-tx, cy1-ty, z1),(cx1+tx, cy1-ty, z1),(cx1+tx, cy1+ty, z1),(cx1-tx, cy1+ty, z1)]
-    f = [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
-    return v, f
-
-
-# --- build: skinned mesh + armature -------------------------------------------
-class Builder(object):
-    def __init__(self, name):
-        self.name = name; self.verts = []; self.faces = []; self.face_mat = []; self.vert_group = []
-    def add(self, part, material, group="root", matrix=None):
-        verts, faces = part; base = len(self.verts)
-        for p in verts:
-            q = Vector(p)
-            if matrix is not None: q = matrix @ q
-            self.verts.append((q.x, q.y, q.z)); self.vert_group.append(group)
-        for fc in faces:
-            self.faces.append(tuple(base + i for i in fc)); self.face_mat.append(material)
-        return self
-    def to_object(self, mats, arm=None):
-        me = bpy.data.meshes.new(self.name)
-        me.from_pydata(self.verts, [], self.faces); me.update()
-        used = []
-        for m in self.face_mat:
-            if m not in used: used.append(m)
-        for m in used: me.materials.append(mats[m])
-        for slot in SLOTS:
-            if slot not in used and slot not in [m.name for m in me.materials]:
-                me.materials.append(mats[slot])
-        for poly, m in zip(me.polygons, self.face_mat):
-            poly.material_index = used.index(m); poly.use_smooth = False
-        bm = bmesh.new(); bm.from_mesh(me)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        bm.to_mesh(me); bm.free()
-        obj = bpy.data.objects.new(self.name, me)
-        bpy.context.collection.objects.link(obj)
-        if arm is not None:
-            obj.parent = arm
-            mod = obj.modifiers.new("Armature", "ARMATURE")
-            mod.object = arm
-            for gname in dict.fromkeys(self.vert_group):
-                if gname not in obj.vertex_groups:
-                    obj.vertex_groups.new(name=gname)
-                vg = obj.vertex_groups[gname]
-                idx = [i for i, g in enumerate(self.vert_group) if g == gname]
-                if idx:
-                    vg.add(idx, 1.0, "REPLACE")
-        return obj
-
-
-def build_armature():
-    ad = bpy.data.armatures.new("MonsterRig")
-    arm = bpy.data.objects.new("MonsterRig", ad)
-    bpy.context.collection.objects.link(arm)
-    bpy.context.view_layer.objects.active = arm
-    arm.select_set(True)
-    bpy.ops.object.mode_set(mode="EDIT")
-    for name, head, tail, parent, connect in BONES:
-        eb = ad.edit_bones.new(name)
-        eb.head = head
-        eb.tail = tail
-        if parent:
-            eb.parent = ad.edit_bones[parent]
-            eb.use_connect = connect
-    bpy.ops.object.mode_set(mode="OBJECT")
-    for pb in arm.pose.bones:
-        pb.rotation_mode = "QUATERNION"
-    return arm
-
-def build_materials():
-    mats = {}
-    for name in SLOTS:
-        m = bpy.data.materials.new(name)
-        m.diffuse_color = ({'bone':0.80,'blight':0.30,'spectre':0.30,'body':0.80,'dark':0.30,'crown':0.82}[name],) * 3 + (1.0,)
-        mats[name] = m
-    return mats
-
-# --- clip pose helpers (same contract as hero_rig.py build_actions) ----------------
-def mirror(pose):
-    out = {}
-    for name, entry in pose.items():
-        rots, loc = split(entry)
-        if name.endswith("_l"):
-            name = name[:-2] + "_r"
-        elif name.endswith("_r"):
-            name = name[:-2] + "_l"
-        out[name] = ([(ax, d if ax is X else -d) for ax, d in rots],
-                     (-loc[0], loc[1], loc[2]) if loc else None)
-    return out
-
-def split(v):
-    return v if isinstance(v, tuple) else (v, None)
-
-def apply_pose(arm, pose):
-    for pb in arm.pose.bones:
-        pb.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
-        pb.location = Vector((0.0, 0.0, 0.0))
-    for name, entry in pose.items():
-        rots, loc = split(entry)
-        pb = arm.pose.bones[name]
-        inv = pb.bone.matrix_local.to_3x3().inverted()
-        q = Quaternion((1.0, 0.0, 0.0, 0.0))
-        for axis, deg in rots:
-            q = Quaternion(inv @ Vector(axis), math.radians(deg)) @ q
-        pb.rotation_quaternion = q
-        if loc:
-            pb.location = inv @ Vector(loc)
-
-def set_constant(act):
-    try:
-        curves = act.layers[0].strips[0].channelbag(act.slots[0]).fcurves
-    except Exception:
-        curves = act.fcurves
-    for fc in curves:
-        for kp in fc.keyframe_points:
-            kp.interpolation = "CONSTANT"
-
-
-# --- the Sovereign crowned dread-lord (floating torso, two ragged wing planes, no legs, tail taper) -------
-def build_Sovereign():
-    b = Builder(NAME)
-    b.add(prism(0.120, 0.060, 0.000, 0.200, 6), "bone", "root")        # root flare
-    b.add(prism(0.090, 0.040, 0.150, 1.100, 6), "bone", "spine")        # trunk
-    b.add(taper(0.0, 0.0, 0.000, 1.100, (0.30, 0.26), (0.12, 0.10)), "spectre", "root")  # tail taper
-    b.add(box(-0.14, 0.14, 0.900, 1.150, 0.200, 0.350), "body", "chest")   # torso slab
-    b.add(ball(0.26, 1), "body", "head", at(0.0, 0.0, 1.450, 1.00, 1.00, 0.85))  # head
-    # two ragged wing planes (thin tapers at the sides)
-    b.add(taper(-0.28, 0.00, 1.050, 1.500, (0.02, 0.02), (0.34, 0.26), dx0=-0.24, dx1=-0.24), "dark", "upperarm_l")  # left wing
-    b.add(taper(0.28, 0.00, 1.050, 1.500, (0.02, 0.02), (0.34, 0.26), dx0=0.24, dx1=0.24), "dark", "upperarm_r")    # right wing
-    # degenerate tris at origin so every tint slot appears in the GLB export
-    b.add((((0,0,0),(0.01,0,0),(0,0.01,0)), [(0,1,2)]), "blight", "root")
-    b.add((((0,0,0),(0.01,0,0),(0,0.01,0)), [(0,1,2)]), "crown", "root")
+def build():
+    b = M.Builder(NAME)
+    # ---- robe hem spread on the ground (root) ----
+    b.add(M.loft([
+        (0.000, 0.500, 0.470, 0.0, 0.020),
+        (0.160, 0.470, 0.430, 0.0, 0.020),
+        (0.360, 0.410, 0.370, 0.0, 0.020),
+    ], sides=12), "dark", "root")
+    # ---- lower robe (hip) + brass waist belt (crown) ----
+    b.add(M.loft([
+        (0.320, 0.400, 0.360, 0.0, 0.020),
+        (0.560, 0.360, 0.310, 0.0, 0.010),
+        (0.800, 0.310, 0.255, 0.0, 0.000),
+    ], sides=12), "dark", "hip")
+    b.add(M.loft([
+        (0.780, 0.316, 0.262, 0.0, 0.000),
+        (0.850, 0.318, 0.264, 0.0, 0.000),
+    ], sides=12), "crown", "hip")
+    # ---- mid robe (spine) + blight tendrils rising from the back ----
+    b.add(M.loft([
+        (0.800, 0.310, 0.255, 0.0, 0.000),
+        (1.000, 0.300, 0.245, 0.0, 0.000),
+        (1.180, 0.320, 0.250, 0.0, 0.000),
+    ], sides=12), "dark", "spine")
+    for s, tilt in ((1.0, 18.0), (-1.0, -14.0)):
+        b.add(M.prism(0.045, 0.006, 0.0, 0.340, 4), "blight", "spine",
+              M.place(s * 0.200, 0.200, 1.000, rx=-36.0, ry=s * tilt))
+    # ---- broad shoulder mantle (chest) ----
+    b.add(M.loft([
+        (1.120, 0.330, 0.250, 0.0, 0.000),
+        (1.300, 0.430, 0.290, 0.0, 0.010),
+        (1.440, 0.410, 0.275, 0.0, 0.010),
+        (1.540, 0.230, 0.185, 0.0, 0.000),
+    ], sides=12), "dark", "chest")
+    # blight chest spikes + brass shoulder crowns + brass collar ring
+    for s in (1.0, -1.0):
+        b.add(M.prism(0.050, 0.006, 0.0, 0.300, 4), "blight", "chest",
+              M.place(s * 0.260, -0.160, 1.340, rx=118.0, ry=-s * 18.0))
+    b.add(M.box(-0.140, 0.140, -0.110, 0.110, 0.000, 0.070), "crown", "chest",
+          M.place(0.400, 0.010, 1.420, rz=14.0))
+    b.add(M.box(-0.140, 0.140, -0.110, 0.110, 0.000, 0.070), "crown", "chest",
+          M.place(-0.400, 0.010, 1.420, rz=-14.0))
+    b.add(M.loft([
+        (1.500, 0.185, 0.155, 0.0, 0.000),
+        (1.560, 0.165, 0.140, 0.0, 0.000),
+    ], sides=12), "crown", "chest")
+    # ---- long cloak down the back (chest) ----
+    b.add(M.loft([
+        (0.040, 0.560, 0.050, 0.0, 0.380),
+        (0.460, 0.510, 0.055, 0.0, 0.340),
+        (0.900, 0.460, 0.060, 0.0, 0.300),
+        (1.300, 0.420, 0.065, 0.0, 0.240),
+    ], sides=10), "dark", "chest")
+    # ---- head: collar, gaunt skull-mask, brass crown ring + spikes ----
+    b.add(M.loft([
+        (1.480, 0.150, 0.130, 0.0, 0.000),
+        (1.640, 0.120, 0.110, 0.0, 0.000),
+    ], sides=10), "dark", "head")
+    b.add(M.loft([
+        (1.620, 0.115, 0.110, 0.0, -0.020),
+        (1.720, 0.165, 0.150, 0.0, -0.020),
+        (1.860, 0.175, 0.155, 0.0, -0.010),
+        (1.960, 0.130, 0.115, 0.0, 0.000),
+        (2.020, 0.060, 0.050, 0.0, 0.000),
+    ], sides=12), "bone", "head")
+    b.add(M.loft([
+        (2.000, 0.190, 0.175, 0.0, 0.000),
+        (2.075, 0.200, 0.185, 0.0, 0.000),
+        (2.120, 0.180, 0.165, 0.0, 0.000),
+    ], sides=12), "crown", "head")
+    for (cx_, cy_, rx_, ry_, h_) in (
+        (0.000, 0.000, 0.0, 0.0, 0.230),
+        (0.140, 0.000, 0.0, 26.0, 0.170),
+        (-0.140, 0.000, 0.0, -26.0, 0.170),
+        (0.000, 0.140, -26.0, 0.0, 0.170),
+        (0.000, -0.140, 26.0, 0.0, 0.170),
+    ):
+        b.add(M.prism(0.040, 0.004, 0.0, h_, 4), "crown", "head",
+              M.place(cx_, cy_, 2.115, rx=rx_, ry=ry_))
+    b.add(M.ball(0.032, 1), "spectre", "head", M.place(0.070, -0.155, 1.915))
+    b.add(M.ball(0.032, 1), "spectre", "head", M.place(-0.070, -0.155, 1.915))
+    for k in (-1, 0, 1):
+        b.add(M.prism(0.028, 0.004, 0.0, 0.160, 4), "blight", "head",
+              M.place(k * 0.060, -0.100, 1.660, rx=176.0, ry=-k * 10.0))
+    # ---- left arm: hangs in a gaunt claw (upperarm / lowerarm / hand) ----
+    b.add(M.loft([
+        (0.980, 0.100, 0.110, 0.520, -0.020),
+        (1.180, 0.125, 0.130, 0.475, 0.000),
+        (1.360, 0.145, 0.145, 0.440, 0.000),
+    ], sides=10), "dark", "upperarm_l")
+    b.add(M.loft([
+        (0.660, 0.080, 0.090, 0.545, -0.040),
+        (0.820, 0.100, 0.105, 0.530, -0.030),
+        (0.990, 0.105, 0.110, 0.520, -0.020),
+    ], sides=10), "dark", "lowerarm_l")
+    b.add(M.ball(0.080, 1), "dark", "hand_l", M.place(0.555, -0.060, 0.630, sx=0.9, sz=1.1))
+    for k in (-1, 1):
+        b.add(M.prism(0.028, 0.004, 0.0, 0.150, 4), "blight", "hand_l",
+              M.place(0.555 + k * 0.050, -0.085, 0.575, rx=178.0, ry=-k * 8.0))
+    # ---- right arm: raised in command ----
+    b.add(M.loft([
+        (1.500, 0.105, 0.115, -0.565, -0.050),
+        (1.660, 0.120, 0.128, -0.525, -0.020),
+        (1.800, 0.130, 0.135, -0.480, 0.000),
+    ], sides=10), "dark", "upperarm_r")
+    b.add(M.loft([
+        (1.760, 0.100, 0.105, -0.560, -0.100),
+        (1.930, 0.105, 0.110, -0.545, -0.090),
+        (2.070, 0.095, 0.100, -0.530, -0.080),
+    ], sides=10), "dark", "lowerarm_r")
+    b.add(M.ball(0.078, 1), "dark", "hand_r", M.place(-0.528, -0.080, 2.135, sz=1.1))
+    for k in (-1, 1):
+        b.add(M.prism(0.028, 0.004, 0.0, 0.140, 4), "blight", "hand_r",
+              M.place(-0.528 + k * 0.050, -0.090, 2.180, rx=-14.0, ry=k * 14.0))
     return b
 
-# --- clip data: key poses only (STEP), durations per bible 14.5 ----------------
-_IDLE_A = {"spine": [(X, 1)], "head": [(X, -1)], "root": ([], (0.0, 0.0, 0.012))}
-_IDLE_B = {"spine": [(X, -1)], "head": [(X, 1)], "root": ([], (0.0, 0.0, -0.012))}
-_WALK_A = {"thigh_l": [(X, -28)], "shin_l": [(X, 16)], "thigh_r": [(X, 22)], "shin_r": [(X, 26)],
-           "spine": [(X, 5)], "root": ([], (0.0, 0.0, -0.015))}
-_WALK_B = {"thigh_l": [(X, -4)], "shin_l": [(X, 24)], "thigh_r": [(X, 4)], "shin_r": [(X, 10)],
-           "spine": [(X, 4)], "root": ([], (0.0, 0.0, 0.020))}
-_ATTACK = {"upperarm_r": [(X, 104), (Y, 24)], "lowerarm_r": [(X, -34)],
-           "chest": [(Z, -14)], "spine": [(X, -7), (Z, -6)],
-           "head": [(X, -4)], "upperarm_l": [(X, -14)], "lowerarm_l": [(X, -20)],
-           "root": ([], (0.0, 0.020, 0.012))}
-_CAST = {"upperarm_r": [(X, -58), (Y, 10)], "lowerarm_r": [(X, -52)],
-         "hand_r": [(X, 80)], "upperarm_l": [(X, -8), (Y, -10)], "lowerarm_l": [(X, -8)],
-         "spine": [(X, -5)], "head": [(X, -5)],
-         "root": ([], (0.0, 0.0, 0.010))}
-_HIT = {"spine": [(X, -15)], "chest": [(X, -6)], "head": [(X, -14)],
-        "upperarm_l": [(X, -16), (Y, -12)], "lowerarm_l": [(X, -12)],
-        "upperarm_r": [(X, -18), (Y, 14)], "lowerarm_r": [(X, -22)],
-        "root": ([], (0.0, 0.060, -0.012))}
-
-CLIPS = {
-    "idle": [(0, {}), (12, _IDLE_A), (25, {}), (37, _IDLE_B), (50, {})],
-    "walk": [(0, _WALK_A), (8, _WALK_B), (15, mirror(_WALK_A)), (23, mirror(_WALK_B)), (30, {})],
-    "attack": [(0, {}), (5, _ATTACK), (11, _ATTACK), (24, {})],
-    "cast": [(0, {}), (7, _CAST), (14, _CAST), (28, {})],
-    "hit": [(0, {}), (3, _HIT), (7, _HIT), (15, {})],
-}
-
-def build_actions(arm):
-    arm.animation_data_create()
-    for clip in CLIP_NAMES:
-        keys = CLIPS[clip]
-        act = bpy.data.actions.new(clip)
-        act.use_fake_user = True
-        arm.animation_data.action = act
-        for frame, pose in keys:
-            if pose:
-                apply_pose(arm, pose)
-            for pb in arm.pose.bones:
-                pb.keyframe_insert("rotation_quaternion", frame=frame)
-                pb.keyframe_insert("location", frame=frame)
-        set_constant(act)
-        print("  clip %-6s %d keys" % (clip, len(keys)))
-    arm.animation_data.action = None
-    for pb in arm.pose.bones:
-        pb.rotation_quaternion = Quaternion((1.0, 0.0, 0.0, 0.0))
-        pb.location = Vector((0.0, 0.0, 0.0))
-
-
-def report():
-    with open(OUT_GLB, "rb") as fh:
-        data = fh.read()
-    clen = struct.unpack_from("<I", data, 12)[0]
-    js = json.loads(data[20:20 + clen].decode("utf-8"))
-    tris = 0
-    for mesh in js["meshes"]:
-        for prim in mesh["primitives"]:
-            tris += js["accessors"][prim["indices"]]["count"] // 3
-    mats = [m["name"] for m in js.get("materials", [])]
-    skins = js.get("skins", [])
-    anims = js.get("animations", [])
-    print("GLB %s  %.1f KB  %d tris" % (os.path.basename(OUT_GLB), len(data) / 1024.0, tris))
-    print("  meshes %s" % [(m["name"], len(m["primitives"])) for m in js["meshes"]])
-    print("  mats   %s" % mats)
-    print("  joints %d" % (len(skins[0]["joints"]) if skins else 0))
-    clips = sorted(a["name"] for a in anims)
-    print("  clips  %s" % clips)
-    assert len(js["meshes"]) == 1 and js["meshes"][0]["name"] == NAME, "one mesh named " + NAME
-    assert sorted(mats) == sorted(SLOTS), "materials must be the tint slots %s" % (SLOTS,)
-    assert tris <= TRI_BUDGET, "%d tris over the %d budget" % (tris, TRI_BUDGET)
-    assert skins and len(skins[0]["joints"]) > 0, "GLB must carry a skin (17 bones)"
-    assert len(clips) == len(CLIP_NAMES) and clips == sorted(list(CLIP_NAMES)), "5 clips idle/walk/attack/cast/hit"
-    print("  OK  (%d / %d tris)" % (tris, TRI_BUDGET))
-
-def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"
-    scn = bpy.context.scene
-    scn.render.fps = FPS
-    scn.render.fps_base = 1.0
-    mats = build_materials()
-    arm = build_armature()
-    build_Sovereign().to_object(mats, arm=arm)
-    build_actions(arm)
-    if not os.path.isdir(DIR):
-        os.makedirs(DIR)
-    bpy.ops.export_scene.gltf(filepath=OUT_GLB, export_format="GLB",
-                              export_morph=False, export_texcoords=False,
-                              export_animations=True)
-    report()
 
 if __name__ == "__main__":
-    main()
-
-
-
+    M.finish(NAME, build(), REQUIRED, width=0.0)
