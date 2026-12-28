@@ -1,5 +1,16 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): T0135 shipped — battlefield midground prop kit
+
+- **T0135** SHIPPED — the 5 `bg_*` low-poly midground silhouettes for the T0084 battle-cyclorama parallax band (chunky flat-shaded forms; detail deliberately absent so they read as dark silhouettes at distance in the `battleDiorama` lens):
+  - **`scripts/blender/bg_deadtree.py` / `bg_pillar_ruin.py` / `bg_arch_ruin.py` / `bg_boulder.py` / `bg_pikes.py`** — all built on the `bld_kit.py` `K.finish()` pattern (Builder + grey slot materials + factory-reset single-mesh GLB export + `report()`); each script asserts the ticket's 150-tri floor *and* the 300 budget (`tris = K.finish(...)` + `assert tris >= 150`). No bevel pass — `to_object`'s flat shading is the silhouette look. `bg_arch_ruin` reuses the T0134 `K.arch()` voussoir-ring grammar helper; `bg_boulder` carries a local `rock()` subdiv-1 icosphere helper (the `tree_oak`/`rock_boulder` precedent); `bld_kit.py` itself is untouched.
+  - **Tris (budget 300, floor 150):** deadtree **208** (root flare + 3 trunk segments leaning 8°→22°→34°, snapped spire, 6 limbs + 4 twigs) · pillar_ruin **204** (battered plinth, 2 octagonal drums, the upper tilted 9° + jaggedly snapped, fallen drum + rubble) · arch_ruin **256** (2 battered piers + voussoir ring w/ keystone, broken wall stub, rubble) · boulder **176** (7 squashed icosphere blobs + 3 wedge shards) · pikes **182** (mound, 5 leaning pointed 4-gon pales + 2 snapped stakes, crossbar, tattered 3-panel `cloth` banner).
+  - **Contract kept:** origin at ground contact, +Z up, transforms applied, one mesh per GLB, no lights/cameras/Draco, no clips; tint slots only from `world3d.js` `PROP_TINT_KEYS` — `bark` · `stone`/`stone_dark` · `rock`/`rock_light` · `cloth` (locked pick: boulder keeps the shipped `rock_light` pair; pike wood is `bark`, banner `cloth`). **No `src/` edits, no version bump (Dev 1 lane).**
+  - **Export:** Blender 5.3.1 headless (`Start-Process -Wait` + `%TEMP%` per-model logs — the flaky-terminal workaround) → 5 GLBs → `convert-3d-model.js` one-per-invocation → embedded `.js` (17.0–21.7 KB each). **`convert-3d-model.js --check` PASS (56 models, 0 stale).**
+  - **Docs:** `docs/3D_BIBLE.md` §14.5 gains the T0135 silhouette-kit sheet (tris/slots/sizes/roles + the Dev 1 mounting note); `docs/QUEUE.md` row `0-AJ` → ✅ (mounting note included); `tools/progress/dev2-status.js` T0135 shipped, `working` → T0136, `mergeRecommended: true`.
+  - **Dev 1 mounting note (T0084 / queue 0-W):** parallax band **z ≈ −9 … −15** (between the slab far edge z −8 and the far wall z −16.10, on/near the D213 haze planes z −11/−14), feet sunk ~0.1–0.3 u into the band, `meshScale` 0.75–1.35 seed-hashed, `rotY` ±0.5 rad, no shadow casters, tint via `PROP_TINT_KEYS` (optionally `Pal.mix` toward `slate`/`night` for silhouette punch).
+- **Next ▶ (Dev 2):** T0136 (painted battle backdrops set 2, ComfyUI `[asset-creation]`) → T0137 (monster mesh v2 look pass) → T0138 (Elcid NPC busts v2).
+
 ## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): T0134 shipped — Elcid Building Set v2 look pass
 
 - **T0134** SHIPPED — the 10 `bld_*` village models rebuilt to the T0133 citadel grammar so the village interior stops reading a generation older than its own gate:

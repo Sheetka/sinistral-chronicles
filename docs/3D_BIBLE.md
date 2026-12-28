@@ -164,6 +164,25 @@
   | `bld_woods_gate` | `bld_woods_gate.py` | 452 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `metal` · `moss` · `hollow` | 3.2 × 2.2 × 3.0 | Whispering Woods gate — battered piers with corbelled crowns + sloped moss caps, voussoir arch under the lintel, lantern |
   | `bld_watchtower` | `bld_watchtower.py` | 634 (2000) | `stone` · `stone_dark` · `wood` · `ember` · `roof_slate` · `metal` · `hollow` · `moss` | 2.0 × 1.1 × 4.4 | Overworld Watchtower — battered octagonal shaft, two string bands, corbelled crown flare + 8 sloped-cap merlons, framed slits, voussoir-arch door |
 
+- **Battlefield midground silhouette kit (T0135, 2026-12-28 — the 5 `bg_*` meshes for the T0084 battle
+  cyclorama parallax band):** ONE flat-shaded mesh per model, origin at the ground contact, +Z up
+  (→ +Y up in glTF), 1 tile = 1 unit, **150–300 tris each** (each script asserts its own floor +
+  300 budget via `bld_kit.py` `report()`), no lights/cameras/Draco, no clips, tint slots only from
+  `world3d.js` `PROP_TINT_KEYS` — chunky facets deliberately beat detail: they read as dark
+  silhouettes at distance in the `battleDiorama` lens (§14.10). Dev 1 mounts them in `battle3d.js`
+  (T0084 / queue 0-W); suggested band **z ≈ −9 … −15** (between the slab far edge z −8 and the far
+  wall z −16.10, on/near the D213 haze planes z −11/−14), feet sunk ~0.1–0.3 u, `meshScale`
+  0.75–1.35 seed-hashed, `rotY` ±0.5 rad, no shadow casters, tinted via `PROP_TINT_KEYS`
+  (optionally `Pal.mix` toward `slate`/`night` for silhouette punch).
+
+  | model | Blender script | tris (budget 300) | tint slots | size (w × h, u) | role |
+  |---|---|---|---|---|---|
+  | `bg_deadtree` | `scripts/blender/bg_deadtree.py` | 208 | `bark` | 1.0 × 2.0 | leaning bare tree — root flare + 3 trunk segments leaning 8°→22°→34°, snapped spire, 6 limbs (one broken stub) + 4 twigs |
+  | `bg_pillar_ruin` | `scripts/blender/bg_pillar_ruin.py` | 204 | `stone` · `stone_dark` | 0.9 × 1.65 | broken gothic pillar — battered plinth, 2 octagonal drums, the upper one tilted 9° + jaggedly snapped, a fallen drum + rubble |
+  | `bg_arch_ruin` | `scripts/blender/bg_arch_ruin.py` | 256 | `stone` · `stone_dark` | 1.7 × 1.8 | single-standing ruined arch — battered piers + the T0134 `K.arch` voussoir ring (proud keystone), one broken wall stub, rubble |
+  | `bg_boulder` | `scripts/blender/bg_boulder.py` | 176 | `rock` · `rock_light` | 1.4 × 0.85 | angular rock mass — 7 squashed subdiv-1 icosphere blobs (the `rock_boulder` precedent) + 3 wedge shards, bottoms sunk ~0.08 |
+  | `bg_pikes` | `scripts/blender/bg_pikes.py` | 182 | `bark` · `cloth` | 1.0 × 1.4 | leaning pike cluster — low mound, 5 pointed 4-gon pales + 2 snapped stakes, crossbar, tattered 3-panel banner |
+
 ### 14.6 Export + convert (D124 / D125)
 
 1. Blender ▸ File ▸ Export ▸ glTF 2.0, format **glb**, +Y up, apply modifiers, no Draco — in the

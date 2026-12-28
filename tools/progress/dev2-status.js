@@ -1,10 +1,15 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": { "ticket": "T0135", "title": "Battlefield midground prop kit (5 bg_* silhouettes)", "note": "T0134 shipped this session: the 10 bld_* Elcid buildings rebuilt to the T0133 citadel grammar (bld_kit.py taper + merlon/buttress/frame_win/arch/moss_tuft helpers), 452-1046 tris each, --check PASS 51 models. Dev 2 ready lane: T0135 -> T0136 -> T0137 -> T0138.", "since": "2026-12-28" },
-  "next": ["T0136 painted battle backdrops set 2", "T0137 monster mesh v2 look pass", "T0138 Elcid NPC dialogue busts v2"],
+  "working": { "ticket": "T0136", "title": "Painted battle backdrop set 2 (ComfyUI, 3 biome plates)", "note": "T0135 shipped this session: the 5 bg_* battlefield midground silhouettes (bg_deadtree 208 / bg_pillar_ruin 204 / bg_arch_ruin 256 / bg_boulder 176 / bg_pikes 182 tris; bld_kit pattern, PROP_TINT_KEYS slots only) - --check PASS 56 models. Dev 2 ready lane: T0136 -> T0137 -> T0138.", "since": "2026-12-28" },
+  "next": ["T0137 monster mesh v2 look pass", "T0138 Elcid NPC dialogue busts v2"],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "T0135",
+      "title": "Battlefield midground prop kit (5 bg_* silhouettes for the T0084 cyclorama)",
+      "note": "5 low-poly flat-shaded midground silhouettes via scripts/blender/bg_*.py (bld_kit.py K.finish() pattern, no bevel - chunky facets read at distance): bg_deadtree 208 tris (leaning bare tree, bark), bg_pillar_ruin 204 (broken gothic pillar stack, stone/stone_dark), bg_arch_ruin 256 (single-standing ruined arch reusing the T0134 K.arch voussoir ring, stone/stone_dark), bg_boulder 176 (angular rock mass, rock/rock_light), bg_pikes 182 (5 leaning pales + tattered 3-panel banner, bark/cloth). Each script asserts the 150-tri floor + 300 budget; origin at ground contact, +Z up, one mesh per GLB, no lights/cameras/Draco, PROP_TINT_KEYS slots only. convert-3d-model.js --check PASS (56 models). Dev 1 mounting note: parallax band z -9..-15 (slab far edge -8 -> far wall -16.10, near the D213 haze planes), feet sunk 0.1-0.3 u, meshScale 0.75-1.35, rotY +/-0.5, no shadow casters. No src/ edits, no version bump."
+    },
     {
       "ticket": "T0134",
       "title": "Elcid Building Set v2 look pass (bld_* to the T0133 citadel grammar)",
@@ -47,5 +52,5 @@ window.F5_STATUS_DEV2 = {
     }
   ],
   "mergeRecommended": true,
-  "mergeNote": "T0134 shipped on dev2-media (2026-12-28): the 10 bld_* Elcid building v2 meshes (452-1046 tris, budget 2000) + embedded .js regenerated, bld_kit.py grammar helpers, docs/3D_BIBLE 14.5 building sheet, QUEUE 0-AI done, SESSION_STATE entry. Dev 1 merge: straight git merge of dev2-media - no src/ conflicts expected (no src/ files touched), no wiring needed (identical node/slot names; lazy loader picks up the new .js; the new moss/metal slots are already in world3d PROP_TINT_KEYS). In-game F5: the Elcid village interior should read as one continuous battered gothic town matching the town_elcid gate (terrGreen/terracotta roof variants still tinting)."
+  "mergeNote": "T0135 shipped on dev2-media (2026-12-28), on top of the unmerged T0134: the 5 bg_* battlefield midground silhouettes (176-256 tris, budget 300, floor 150 each) + embedded .js, docs/3D_BIBLE 14.5 silhouette-kit sheet, QUEUE 0-AJ done, SESSION_STATE entry. Dev 1 merge: straight git merge of dev2-media - no src/ conflicts expected (no src/ files touched), no wiring needed in this drop (Dev 1 mounts the bg_* meshes in battle3d.js during T0084; mounting note in QUEUE 0-AJ). In-game F5: nothing visible from this drop alone until T0084 wires the cyclorama band."
 };
