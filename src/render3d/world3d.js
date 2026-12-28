@@ -93,6 +93,9 @@
   // the blob-shadow radius per prop kind, at meshScale 1 (D138) — node / chest
   // added with D219 (the resource placeholders + the choppable oak's 0.46)
   var PROP_BLOB = Object.freeze({ canopy: 0.52, peak: 0.50, boulder: 0.34, pillar: 0.30, gate: 0.80, rift: 0.62, bridge: 0.30, node: 0.46, chest: 0.38 });
+  // T0133: the landmark gate ember glow - one additive halo quad per `ember`
+  // part (windows, sconces, torches) + the slow breathe in the update loop.
+  var GATE_EMBER = Object.freeze({ glow: 0.52, opacity: 0.46 });
   // E69 Patch #2 (D237): the bridge span ships as 7 nodes — the deck
   // (`bridge_span`) + six trim pieces — so a multi-tile crossing can keep only
   // its OUTER rails and corner posts. Each trim names the sides of sceneWorld's
@@ -998,6 +1001,19 @@
           root.traverse(function (o) {
             if (o.isMesh) o.userData.registry = true;   // geometry belongs to the registry
           });
+          // T0133: keep the `ember` slot meshes (a gate's windows, sconces and
+          // torches) - the tint pass replaces the materials, so they are
+          // collected before it runs.
+          var emberParts = [];
+          if (p.kind === "gate") {
+            root.traverse(function (o) {
+              if (!o.isMesh) return;
+              var ems = Array.isArray(o.material) ? o.material : [o.material];
+              for (var emi = 0; emi < ems.length; emi++) {
+                if (ems[emi] && ems[emi].name === "ember") { emberParts.push(o); break; }
+              }
+            });
+          }
           Units.applyTint(root, p.tintVariant ? propTintFor(Pal, p.tintVariant) : propTint,
             { castShadow: true, receiveShadow: true });
           // E69 Patch #2 (D237, signed off 2026-12-19): the bridge tune —
@@ -1021,6 +1037,36 @@
           root.rotation.y = typeof p.rotY === "number" ? p.rotY : 0;
           root.position.set(p.x, p.y || 0, p.z);
           propGroup.add(root);
+          // T0133: the gate's ember faces stay lit in shadow - an emissive
+          // toon material instead of the shaded slot tint - and each gets a
+          // small additive halo quad (the world's own glow texture) at its
+          // world-space centre; the halos breathe in the update loop.
+          if (emberParts.length) {
+            root.updateMatrixWorld(true);
+            var emberMat = Mat.makeToonMaterial({ color: Pal.COLORS.ember });
+            emberMat.emissive = new T.Color(Pal.COLORS.ember);
+            emberMat.emissiveIntensity = 0.62;
+            var emberGlow = glowTexture(T);
+            var emberHaloGeo = emberGlow ? new T.PlaneGeometry(GATE_EMBER.glow, GATE_EMBER.glow) : null;
+            emberParts.forEach(function (o, ei) {
+              if (!Array.isArray(o.material)) o.material = emberMat;
+              if (!emberHaloGeo) return;
+              o.geometry.computeBoundingBox();
+              var c = o.geometry.boundingBox.getCenter(new T.Vector3());
+              o.localToWorld(c);
+              var hm = new T.MeshBasicMaterial({
+                map: emberGlow, color: new T.Color(Pal.COLORS.ember), transparent: true,
+                opacity: GATE_EMBER.opacity, blending: T.AdditiveBlending, depthWrite: false
+              });
+              var halo = new T.Mesh(emberHaloGeo, hm);
+              halo.position.copy(c);
+              halo.userData.noInk = true;
+              halo.renderOrder = 2;
+              if (camera && BB) BB.faceCamera(halo, camera);
+              propGroup.add(halo);
+              gateHalos.push({ mat: hm, base: GATE_EMBER.opacity, phase: ei * 1.7 });
+            });
+          }
           // D219: the choppable oak node carries the pale axe-cut notch (the
           // interactability tell), turned to the prop's hashed face
           if (p.tintVariant === "choppable" && PP && typeof PP.notch === "function") {
@@ -1041,6 +1087,7 @@
     // D159 tilt-shift (outlineOptions) blurs only the far / near bands
     var glow = glowTexture(T);
     var pools = [];
+    var gateHalos = [];   // T0133: the landmark gates' ember halo quads
     desc.lights.forEach(function (L, i) {
       if (!glow) return;
       var col = new T.Color(L.color[0] / 255, L.color[1] / 255, L.color[2] / 255);
@@ -1061,8 +1108,15 @@
     if (polish && polish.torchLights !== false) {
       var torchLights = [];
       // find torches near the Elcid village gate (roughly x in [25,35], z in [−2,2])
+      // T0133: the torch pools ride the V gate prop in WORLD units (the gate
+      // sits at world (-8.5, -9); the old tile-frame window x 25-35 / z -2..2
+      // never matched a light, so the Elcid gate had no PointLights at all).
+      var gateV = null;
+      (desc.props || []).forEach(function (p) {
+        if (p.kind === "gate" && p.glyph === "V") gateV = p;
+      });
       desc.lights.forEach(function (L) {
-        if (L.x >= 25 && L.x <= 35 && L.z >= -2 && L.z <= 2) {
+        if (gateV && Math.abs(L.x - gateV.x) <= 2.2 && Math.abs(L.z - gateV.z) <= 2.2) {
           torchLights.push(L);
         }
       });
@@ -1074,6 +1128,7 @@
         pl.position.set(L.x, (L.y || 0) + 0.5, L.z);
         pl.castShadow = false;
         pl.userData.torchNum = ti;
+        pl.userData.baseIntensity = pl.intensity;   // T0133: the update loop reads baseIntensity - it was never set, so the flicker random-walked to the clamp
         scene.add(pl);
         // store a reference for the organic flicker in the update loop
         if (!window.RPG || !RPG.Render3D || !RPG.Render3D.TorchPl) RPG.Render3D.TorchPl = [];
@@ -1139,6 +1194,12 @@
               var flick = 0.92 + Math.sin(time * 7.5 + i * 2.1) * 0.08;
               pools[i].material.opacity = pools[i].userData.baseIntensity * flick;
             }
+          }
+          // T0133: the gate ember halos breathe
+          for (var gi = 0; gi < gateHalos.length; gi++) {
+            var gh = gateHalos[gi];
+            var gw = 0.86 + 0.10 * Math.sin(time * 4.6 + gh.phase) + 0.04 * Math.sin(time * 7.9 + gh.phase * 1.7);
+            gh.mat.opacity = gh.base * gw;
           }
           // T0120: organic flicker for gatehouse torches
           if (window.RPG && RPG.Render3D && RPG.Render3D.TorchPl) {

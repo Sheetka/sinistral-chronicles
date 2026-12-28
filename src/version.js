@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 101,
+    patch: 102,
     stage: "alpha",
     build: "001",
-    codename: "New Bodies",
-    tag: "v0.8.101-alpha.001",
-    label: "v0.8.101-alpha.001 (Alpha)"
+    codename: "Ember Gate",
+    tag: "v0.8.102-alpha.001",
+    label: "v0.8.102-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

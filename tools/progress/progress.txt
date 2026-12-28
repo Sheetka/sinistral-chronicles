@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-28
-Current build: v0.8.101-alpha.001 - New Bodies
+Current build: v0.8.102-alpha.001 - Ember Gate
 
 Queue tickets (ready rows top-down, then paused/blocked):
   0-P. T0121 [dev1] > - Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...
@@ -43,17 +43,17 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0077 - Wire char_male/char_female modular pair + Units.setEquipment eq_* armor toggles
-  Note: Merged dev2-media 7dd4693 (session log, c77b39b); ticket sync pass T0119-T0125 + T0128-T0132 verified (all rows current); T0077 shipped as v0.8.101-alpha.001 "New Bodies" - next ready row is T0121.
+  Now: T0121 - Forest variety, ground macro-variation & road edge blending
+  Note: T0133 Ember Gate wrapped from the prior session uncommitted tree as v0.8.102-alpha.001 (smoke + validate-art + convert --check PASS, committed); nightrun 2026-12-28 continues top-down: T0121 -> T0122 -> T0089 -> T0091 -> T0084 -> T0086 -> T0123 -> T0124 -> T0125 -> T0081 -> Gate v2 Dev-1 to-dos (spec-less rows Ticket 24/01/55-B/34 + Blender T0082 skipped this run).
   Next up: T0121, T0122
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0082 - 3D modular armor tiers (on hold: new player model pending)
-  Note: T0082 held until char_male/char_female player model lands; T0083 armor grafting paused. T0127 NPC bust/backdrop compression complete (18.2 MB -> 1.3 MB, WebP).
-  Next up: T0127 documented, T0082 unblocked after model merge
-  <-> Merge dev2-media -> main recommended - Consumed in main merge c77b39b (2026-12-28, session-log-only merge 7dd4693): T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); T0101 bevel + smooth normals (hero_rig, char_male/char_female, tree_oak, rock_boulder) shipped; T0077/T0082 wiring + prop mounting are Dev 1 src/ lane; music cancelled in Plan mode (11 BGM tickets cancelled, SOUND-01/SOUND-ELCID-CAT remain completed with SFX in-game); T0082 armor unblocks once Dev 1 wires the char pair as the player model (T0077).
+  Now: Gate v2 - 3x2 portal redesign + gate icons (done, awaiting Dev 1 wiring)
+  Note: grove_woods v2 (516 tris) + dungeon_peak v2 (444 tris) re-exported, --check PASS; ASSET-GATE-ICONS ComfyUI run complete, keyed 128x128 icons in assets/sprites/icons/.
+  Next up: T0082 armor (parked until char model merge)
 
 Recently shipped builds (last 10):
+  0.8.101-alpha.001 (2026-12-28): T0077 New Bodies (v0.8.101-alpha.001): char_male/char_female become th
   0.8.100-alpha.001 (2026-12-28): T0128 Quiet Loop (v0.8.100-alpha.001): _startLoop frame() skips render
   0.8.99-alpha.001 (2026-12-28): T0129 Decoupled Boot (v0.8.99-alpha.001): new worldBase.js (TileWorldB
   0.8.98-alpha.001 (2026-12-28): T0132 Shoreline Blend (v0.8.98-alpha.001): shared cornerWet corner hei
@@ -63,7 +63,6 @@ Recently shipped builds (last 10):
   0.8.92-alpha.001 (2026-12-27): T0111 transition polish: BGM fades/crossfades + engine loop-restart cr
   0.8.91-alpha.001 (2026-12-27): T0111 First live BGM set (v0.8.91-alpha.001)
   0.8.89-alpha.001 (2026-12-26): T0113: Item Attributes - str/dex/int + crit/armour/res/block/dodge/par
-  0.8.88-alpha.001 (2026-12-26): T0112: Hero Sheet - painterly 512x512 hero busts (is-painterly), 11-ti
 
 Tooling-only shipped:
   T0130: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=<name> prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)
