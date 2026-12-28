@@ -834,18 +834,18 @@ __smokeSteps.push(function () {
     // rows 20-39 + the causeway road row 20 cols 48-57), 2 road caps (the only road tiles that
     // meet a gate: the V door's north and south mouths — there are no `=` bridges any more) and
     // 169 worn shoulders.
-    assert.strictEqual(road26.length, 88, "G26/T0109: 88 road tiles once every road is 1 tile wide (152 → 88)");
+    assert.strictEqual(road26.length, 108, "G26/T0109/F0001: 108 road tiles once every road is 1 tile wide (88 + 20 F0001)");
     var caps26 = road26.filter(function (t) {
       return N426.some(function (d) { var g = g26(t[0] + d[0], t[1] + d[1]); return g === "=" || "VGD".indexOf(g) >= 0; });
     });
-    assert.strictEqual(caps26.length, 2, "G26/T0109: 2 road caps (the V door's two mouths (27,17) + (27,20); no bridges left)");
+    assert.strictEqual(caps26.length, 3, "G26/T0109/F0001: 3 road caps (the V door's two mouths (27,17) + (27,20) plus F0001's road at (29,19) beside the V door; no bridges left)");
     var sh26 = [];
     for (j26 = 0; j26 < MAP26.rows; j26++) for (i26 = 0; i26 < MAP26.cols; i26++) {
       var gg26 = g26(i26, j26);
       if ("d~^=VGD".indexOf(gg26) >= 0) continue;
       if (N426.some(function (d) { return g26(i26 + d[0], j26 + d[1]) === "d"; })) sh26.push([i26, j26]);
     }
-    assert.strictEqual(sh26.length, 169, "G26/T0109: 169 worn-shoulder tiles touch the 1-tile roads (152 → 169: more road edge per road tile)");
+    assert.strictEqual(sh26.length, 198, "G26/T0109/F0001: 198 worn-shoulder tiles touch the 1-tile roads (169 + F0001 29)");
     // T0109: a 1-wide road has real ends (the old "no tile with <= 1 road neighbour" test only held
     // because every road was 2 wide). The honest invariants now: no orphan tile (every road tile
     // touches another road tile), the network is exactly TWO connected components — the 6-tile
@@ -861,8 +861,8 @@ __smokeSteps.push(function () {
       if (n === 1) ends26.push(t[0] + "," + t[1]);
     });
     assert.strictEqual(orphans26, 0, "G26/T0109: no orphan road tile (every road tile touches another road tile)");
-    assert.strictEqual(ends26.sort().join(" "), "27,12 27,17 27,20 48,20",
-      "G26/T0109: the only road ends are the north road's tip (27,12), the V door's two mouths (27,17) + (27,20) and the causeway isthmus' west bank (48,20), got " + ends26.join(" "));
+    assert.strictEqual(ends26.sort().join(" "), "27,12 27,17 27,20 29,19",
+      "G26/T0109/F0001: the only road ends are the north road's tip (27,12), the V door's two mouths (27,17) + (27,20) and F0001's road start (29,19) beside the V door; got " + ends26.join(" "));
     var comps26 = [], seenR26 = {};
     road26.forEach(function (t) {
       var k0 = t[0] + "," + t[1];
@@ -878,8 +878,8 @@ __smokeSteps.push(function () {
       }
       comps26.push(size);
     });
-    assert.strictEqual(comps26.sort(function (a, b) { return a - b; }).join(","), "6,82",
-      "G26/T0109: the road network is exactly two connected pieces (north road 6 + main network 82), got " + comps26.join(","));
+    assert.strictEqual(comps26.sort(function (a, b) { return a - b; }).join(","), "6,102",
+      "G26/T0109/F0001: the road network is exactly two connected pieces (north road 6 + main network 102 with F0001's 20-tile east road), got " + comps26.join(","));
     // the two gate anchors the sheet hangs its boxes on
     var dw26 = SW26.build(MAP26, { bridges: true, steps: true });
     var gates26 = dw26.props.filter(function (p) { return p.kind === "gate"; });

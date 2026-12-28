@@ -710,14 +710,13 @@ __smokeSteps.push(function () {
     assert.strictEqual(MP11.forSpecies("ossuary_behemoth").shape, "brute", "G11: Ossuary Behemoth -> quadruped brute");
     assert.strictEqual(MP11.forSpecies("wayay").shape, "spirit", "G11: Wayay -> floating spirit");
     assert.strictEqual(MP11.forSpecies("hollow_sovereign").shape, "sovereign", "G11: Hollow Sovereign -> crowned boss");
-    // Ticket 43: the mesh mapping is the 4 kept Ticket 36 monsters only — wayay and
-    // skeletal_revenant have model null, so makeMesh() rejects and the procedural
-    // placeholder stays (the renderers keep it on rejection, never a 2D cutout).
+    // T0137 (2026-12-28 dev2 drop): the v2 meshes re-enable wayay and
+    // skeletal_revenant — all 6 species now have real mon_* mesh mappings.
     assert.strictEqual(species11.map(function (id) { return MP11.forSpecies(id).model; }).filter(Boolean).sort().join(","),
-      "mon_behemoth,mon_carrion,mon_sovereign,mon_wraith",
-      "G11/D216 + T43: the 4 kept real mesh names are mon_carrion · mon_wraith · mon_behemoth · mon_sovereign (wayay + revenant use placeholders)");
-    assert.strictEqual(MP11.forSpecies("wayay").model, null, "G11/T43: Wayay has no mon_* mesh mapping");
-    assert.strictEqual(MP11.forSpecies("skeletal_revenant").model, null, "G11/T43: Skeletal Revenant has no mon_* mesh mapping");
+      "mon_behemoth,mon_carrion,mon_revenant,mon_sovereign,mon_wayay,mon_wraith",
+      "G11/D216 + T0137: all 6 real mesh names are mon_carrion · mon_wraith · mon_behemoth · mon_sovereign · mon_wayay · mon_revenant");
+    assert.strictEqual(MP11.forSpecies("wayay").model, "mon_wayay", "G11/T0137: Wayay -> mon_wayay");
+    assert.strictEqual(MP11.forSpecies("skeletal_revenant").model, "mon_revenant", "G11/T0137: Skeletal Revenant -> mon_revenant");
     // the unit lookup: monsterId first, else the spriteKey map (fixtures)
     assert.strictEqual(MP11.speciesOf({ monsterId: "wayay", spriteKey: "mon_wayay" }), "wayay",
       "G11: speciesOf reads monsterId first");
@@ -1172,7 +1171,7 @@ __smokeSteps.push(function () {
     assert.ok(OW15.spawn.tx === 27 && OW15.spawn.ty === 20, "Ticket 52: the spawn was (26, 16); T62 moved it to (26, 20); T0109 onto the 1-tile road (27, 20)");
     assert.strictEqual(OW15.grid[16].substr(26, 4), ".d..", "Ticket 52/T0109: the spawn row at cols 26-29 is the 1-tile road (.d..)");
     assert.strictEqual(OW15.grid[18].substr(26, 4), "VVV.", "T0109: Elcid's door V is the 3-wide block at (26-28, 18-19)");
-    assert.strictEqual(OW15.grid[19].substr(26, 4), "VVV.", "T0109: Elcid's door V is the 3-wide block at (26-28, 18-19) (row 19)");
+    assert.strictEqual(OW15.grid[19].substr(26, 4), "VVVd", "T0109/F0001: Elcid's door V is the 3-wide block at (26-28, 18-19) (row 19), F0001 road at col 29");
     [12, 13, 14, 15, 17].forEach(function (r) {
       assert.strictEqual(OW15.grid[r].substr(26, 4), ".d..",
         "Ticket 52/T0109: the north road row " + r + " at cols 26-29 is the 1-tile road (.d..)");

@@ -89,7 +89,7 @@ RPG.Data.OVERWORLD_MAP.grid.forEach(function (row, idx) {
   for (var cr = 20; cr <= 39; cr++) assert.strictEqual(m.grid[cr].charAt(58), "d", "T0109: the east road (58," + cr + ") is `d`");
   // T0109: the Elcid V block is 3 x 2 (cols 26-28 x rows 18-19) and nothing else
   assert.strictEqual(m.grid[18].substr(25, 5), ".VVV.", "T0109: row 18 carries a 3-wide V block (cols 26-28)");
-  assert.strictEqual(m.grid[19].substr(25, 5), ".VVV.", "T0109: row 19 carries a 3-wide V block (cols 26-28)");
+  assert.strictEqual(m.grid[19].substr(25, 5), ".VVVd", "T0109/F0001: row 19 carries a 3-wide V block (cols 26-28) + F0001 road at col 29");
   assert.strictEqual(m.grid.join("").split("V").length - 1, 6, "T0109: exactly 6 V tiles (3 x 2)");
   assert.strictEqual(m.grid[35].charAt(40), ".", "Ticket 52: the southern landmass carries land (40, 35)");
   // T0103 — the north bridge stub is gone: no `=` anywhere in rows 0-11, rows 8-9 are meadow
