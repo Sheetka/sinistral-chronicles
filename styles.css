@@ -3141,16 +3141,18 @@ button.gather-pill:hover {
     margin: 0;
   }
 
-  /* --- Turn order: top-right pill bar ------------------------------------- */
+  /* --- Turn order: top-right pill bar (B0002: tucked 8 px into the corner,
+       tighter padding/gap so the strip reclaims width and stays above the
+       canvas action banner) ---------------------------------------------- */
   #app-shell.mode-battle .turn-bar {
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 8px;
+    right: 8px;
     left: auto;
     z-index: 6;
-    max-width: calc(100% - 24px);
-    padding: 4px 10px;
-    gap: 8px;
+    max-width: calc(100% - 16px);
+    padding: 3px 8px;
+    gap: 6px;
     border-width: 1px;
     border-radius: 3px;
     background: linear-gradient(180deg, rgba(27, 31, 39, 0.86) 0%, rgba(17, 19, 25, 0.86) 100%);

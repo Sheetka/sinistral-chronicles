@@ -289,10 +289,14 @@
   `.panel` (Command) sits bottom-centre in `min(560px, 52%)` as a **3 × 2** `.cmd-grid`
   (`repeat(3, minmax(0, 1fr))`, CATCH / RECRUIT `grid-column: auto`), its **2nd** `.panel` (Combat
   Log) stays on the right edge at `clamp(228px, 25%, 300px)` with `.log-list` 190 px; ≤ 1150 px hides
-  `.cmd-btn small`. `#party-strip` (hero cards, left) and `#turn-bar` (top-left) are untouched.
-- **The action banner (D147):** painted by `battleCanvas.js` `_drawBanner` (the 3D pass and the 2D
-  fallback share it) — **12 px** Georgia 700 in a **≥ 320 px wide, 30 px tall** box (was 17 px /
-  560 / 42), `y` 10, text padding +36.
+  `.cmd-btn small`. `#party-strip` (hero cards, left) is untouched; `#turn-bar` sits in the
+  **top-right** corner (T0087; B0002 tucks it `top: 8px; right: 8px; left: auto`, padding
+  `3px 8px`, gap `6px`) so it stays clear of the action banner below it.
+- **The action banner (D147 + B0002):** painted by `battleCanvas.js` `_drawBanner` (the 3D pass and the 2D
+  fallback share it) — **11 px** Cinzel 600 in a **≥ 264 px wide, 24 px tall** box (D147 was 12 px /
+  320 / 30; pre-D147 17 px / 560 / 42), text padding +28, top at `this.bannerTop` (constructor
+  default 30; `battleUI._renderTurnStrip` measures the DOM strip bottom and pushes the exact
+  clearance — `max(30, ceil(stripBottom * 960 / canvasWidth) + 6)` — every render, DOM-guarded).
 - **The ground is attached to the bottom of the frame (D148):** at the D146 lens the old z +8 near
   edge crossed the stage bottom-right (x 242 → y 330 at screen x 959) over a dark void, so the table
   read as a floating island. The slab now runs to **z +12** — `_buildSlab()` translates the plane and

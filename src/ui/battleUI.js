@@ -743,6 +743,33 @@
       html += '<span class="' + cls + '">' + escapeHtml(u.name) + stunMark + "</span>";
     });
     this.els.turnStrip.innerHTML = html;
+    // B0002: the canvas action banner must clear the DOM strip. The strip is
+    // real screen px while the banner lives in the 960-logical canvas, so
+    // convert the strip's bottom (relative to the battle canvas) into logical
+    // units and hand the renderer the banner's top offset.
+    this._syncBannerTop();
+  };
+
+  // B0002 — measure-and-hand-off (the achievementsUI/journalUI toast pattern):
+  // pushes bannerTop = max(30, stripBottom-in-logical-px + 6) onto the live
+  // battle renderer every strip render; every DOM read is guarded so the
+  // headless smoke run keeps the 30 px constructor default.
+  BattleUI.prototype._syncBannerTop = function () {
+    var app = this.app;
+    var renderer = app && (app.battleRenderer || app.renderer);
+    if (!renderer || typeof renderer.bannerTop === "undefined") return;
+    try {
+      if (typeof document === "undefined" || !document || typeof document.getElementById !== "function") return;
+      var strip = document.getElementById("turn-bar");
+      var canvas = document.getElementById("battle-canvas");
+      if (!strip || !canvas ||
+          typeof strip.getBoundingClientRect !== "function" ||
+          typeof canvas.getBoundingClientRect !== "function") return;
+      var sr = strip.getBoundingClientRect();
+      var cr = canvas.getBoundingClientRect();
+      if (!(cr.width > 0) || !(sr.bottom > cr.top)) return;
+      renderer.bannerTop = Math.max(30, Math.ceil((sr.bottom - cr.top) * 960 / cr.width) + 6);
+    } catch (e) { /* headless / no DOM: keep the 30 px default */ }
   };
 
   // E56 (U-03) — classless hero cards: the equipped weapon's name ("Flame Brand"), or the
