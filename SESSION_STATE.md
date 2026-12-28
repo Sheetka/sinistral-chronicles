@@ -1,6 +1,18 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
 
+## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): T0153 shipped — battle cyclorama pass-2 silhouette kit (4 new `bg_*` meshes)
+
+- **T0153 (mesh half)** ✅ — the four per-biome silhouettes completing the T0084 cyclorama sets (same contract as T0135: origin at ground contact, +Z up, 1 tile = 1 unit, 150–300 tris, `PROP_TINT_KEYS` slots only, no lights/cameras/Draco, no clips):
+  - `scripts/blender/bg_conifer.py` → `bg_conifer` **198 tris** (4-pine stand, `bark`/`leaf`, ~1.6×2.6 u)
+  - `scripts/blender/bg_stalagmite.py` → `bg_stalagmite` **180 tris** (10 pointed cave teeth + 3 stumps on a rubble mound, `rock`/`rock_light`, ~1.6×1.9 u)
+  - `scripts/blender/bg_ridge.py` → `bg_ridge` **192 tris** (far ridge strip — 12 back + 12 front widened 4-gon peaks + plinth + end buttresses, `rock`/`rock_light`, ~5.0×1.85 u)
+  - `scripts/blender/bg_brazier.py` → `bg_brazier` **154 tris** (gothic pedestal brazier, ember bed + 2 snapped posts + 3 ember shards, `stone`/`stone_dark`/`ember`, ~1.0×1.45 u)
+  - **Pipeline:** `bld_kit.py` `K.finish()` pattern, each script asserts the 150-tri floor + 300 budget → Blender 5.3.1 headless → `.glb` → `convert-3d-model.js` → embedded `.js`; **`convert-3d-model.js --check` PASS (60 models)**.
+  - **Docs:** `docs/3D_BIBLE.md` §14.5 pass-2 table; `docs/QUEUE.md` new row **0-W1** (T0153 mesh half) ✅ + row **0-W** (T0084) re-scoped as the T0153 code half; `tools/progress/dev2-status.js` shipped gains T0153, `mergeRecommended: true`.
+  - **Dev 1 (T0153/T0084 code half, queue 0-W on `main`):** sky gradient replaces the 6 painted arena plates (3 grayscale sketches + 3 flat top-down pixel maps — styles do not match), `THEME_PROPS` mounts all 9 `bg_*` meshes (T0135 kit + T0153 kit), `bg_ridge` at z ≈ −17.5 (haze-mixed), others z −9…−15, feet sunk 0.1–0.3 u, seed-hashed scale 0.75–1.35, `rotY` ±0.5, no shadow casters, per-layer parallax. No `src/` edits, no version bump, no Soundbox/ComfyUI.
+- **Next:** Dev 1 merges `dev2-media` → `main` (mergeRecommended true) and runs the code half of T0153/T0084. Dev 2 lane drained.
+
 ## 2026-12-28 - Act (PARALLEL, Dev 1 lane): ticket sync #3 — dev2-media merge accepted + F0001/F0002 queued
 - **Sync scan:** top level of `G:\My Drive\Tickets\` — 2 unsynced items: `F0001-elcid-east-road-past-hero.md` + `F0002-carved-gothic-nameplates-instances-and-npcs.md` (both `[code]`, Dev 1) — queued as ready rows **0-BB** + **0-BC** (top of the Dev 1 ready lane).
 - **Dev 2 progress (origin/dev2-media, mergeRecommended true):** T0137 (six mon_* v2 incl. wayay/revenant stretch pair), T0138 (19 painterly busts, scope widened to 'do all'), T0142 (bridge 240 / ramp 84 tris, arch 0.99 u, deck +0.70 u) SHIPPED → QUEUE 0-AL/0-AM/0-AR ✅; 0-AS T0143 re-cut to the mesh-derived +0.70 deck; 0-AT T0144 arch note 0.99 u; Dev 2 now on T0146 step 2; Dev 2 lane drains after it.
