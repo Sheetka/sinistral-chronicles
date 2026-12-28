@@ -3,7 +3,7 @@ window.F5_STATUS_DEV1 = {
   mode: 'parallel',
   next: [ 'merge-T0137', 'merge-T0138', 'merge-T0146', 'F0001', 'F0002', 'T0148', 'T0149', 'T0141', 'T0143', 'T0144', 'T0145', 'T0084', 'T0086', 'T0123', 'T0124', 'T0125' ],
   titles: {},
-  working: {}
+  working: {},
   shipped: [
     { ticket: 'F0001', title: 'Elcid east road across the hero\'s meadow', note: 'SHIPPED (v0.8.116-alpha.001): paint-row post-pass added to worldMaps.js buildOverworld() (after T0109 block): paintRow(19,29,"d...d") + paintRow(20,47,"d") — one continuous 1-tile road east from Elcid (col 28, row 19) across the meadow, stepping down into the east causeway (row 20 col 47) and the east road (col 58). G26/G31 re-pins 88->108 road / caps 10->3 / shoulders 169->198; full smoke PASS; ?v= 88, SAVE_SCHEMA 4.', since: '2026-12-28' },
     { ticket: 'T0147', title: 'Instance prop thinning + big elder oaks', note: 'SHIPPED (v0.8.115-alpha.001 "Elder Oaks", commit 4013481): INSTANCE_OAK_SCALE 1.6 for the 3 woods + 24 Elcid oaks; woods bush + perimeter_tree loops removed; floor-only 1-in-10 mossy-stone scatter (6 stones) + 1-in-25 ruined pillars (3); module-level INSTANCE_OAK_SCALE const + SW.INSTANCE_OAK_SCALE export; smoke 08 re-pinned oak11.meshScale === SW11.INSTANCE_OAK_SCALE; full smoke PASS; ?v= 88, SAVE_SCHEMA 4.', since: '2026-12-28' },

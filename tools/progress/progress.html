@@ -1,7 +1,36 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.117-alpha.001</b> — Landmark Medallions · generated 2026-12-28</p>
+<p>Current build: <b>v0.8.117-alpha.001</b> — Landmark Medallions · generated 2026-12-28 17:31</p>
+<h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
+<div class="p-row">Now: No current ticket</div>
+<div class="p-row">Next up: merge-T0137, merge-T0138, merge-T0146, F0001, F0002, T0148, T0149, T0141, T0143, T0144, T0145, T0084, T0086, T0123, T0124, T0125</div>
+</div>
+<h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
+<div class="p-row">Now: lane drained — nothing ready</div>
+<div class="p-row">Note: Tier 1 mounts complete (T0137: wayay + skeletal_revenant → mon_wayay / mon_revenant in monsterPlaceholders.js BY_SPECIES</div>
+<div class="p-row">Next up: Dev 1 merge to-dos (src/ lane — Dev 2 cannot touch src/): T0137 re-enable wayay + skeletal_revenant species-&gt;model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; T0138 portraits.js NPC bust hook for npc_*_bust.png plates + bust-file assert re-pins; T0142 T0143 bridge mount math must derive offsets from the mesh (deck +0.70 u / ramp 0-&gt;+0.70 — do NOT pin the ticket&#39;s +0.40) + re-pin bridge mesh asserts; T0146 install assets/sprites/icons/landmark_{village,woods,peak}.png into spriteAssets.js manifest -&gt; embed-textures.js pack -&gt; _drawGateIcons width 36-&gt;28 px + smoke pins; F5 Elcid NPCs + bridges after T0141/T0143.</div>
+<div class="p-row">⇄ Merge dev2-media → main recommended — T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/&lt;id&gt;/hero_&lt;id&gt;_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_&lt;name&gt;_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species-&gt;model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0-&gt;+0.70 - do NOT pin the ticket&#39;s +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128×128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36→28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143.</div>
+</div>
+<h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.117-alpha.001</b> · 2026-12-28: T0138/T0146 Gate v2 + bust wiring: landmark_* packs, 28px medallion pin, docs, v</li>
+<li><b>0.8.116-alpha.001</b> · 2026-12-28: F0001 Elcid east road across the hero&#39;s meadow (v0.8.116-alpha.001)</li>
+<li><b>0.8.115-alpha.001</b> · 2026-12-28: T0147 docs + v0.8.115-alpha.001 &#39;Elder Oaks&#39; bump: QUEUE 0-AX ✅, SESSION_STATE e</li>
+<li><b>0.8.114-alpha.001</b> · 2026-12-28: T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)</li>
+<li><b>0.8.113-alpha.001</b> · 2026-12-28: B0002 Clear Banner: action banner shrinks and clears the turn-order strip (v0.8.</li>
+<li><b>0.8.112-alpha.001</b> · 2026-12-28: B0001 Live Mute: top-bar mute/slider silences the LIVE BGM (v0.8.112-alpha.001)</li>
+<li><b>0.8.111-alpha.001</b> · 2026-12-28: T0136 wiring Biome Plates (v0.8.111-alpha.001): the battle backdrop matches the </li>
+<li><b>0.8.110-alpha.001</b> · 2026-12-28: T0140 Soft Shadows (v0.8.110-alpha.001): the stray dark square on the Wellmarket</li>
+<li><b>0.8.109-alpha.001</b> · 2026-12-28: Gate v2 wiring (v0.8.109-alpha.001 Ember Medallions): worldMaps.js G portal moun</li>
+<li><b>0.8.108-alpha.001</b> · 2026-12-28: T0082 wiring Tier Wires (v0.8.108-alpha.001): units.js armorEquipment(gearId) re</li>
+</ol>
+<h3>Tooling-only shipped</h3><ol>
+<li><b>T0138</b>: T0138/T0146 Dev 1 wiring: NPC bust hooks + landmark icon wiring (2026-12-28)</li>
+<li><b>T0146</b>: T0146 round POI landmark icons shipped (Dev 2 steps 1-2): three round medallion icons (seeds 5210-5212 candidates + 5230-5232 final IP-Adapter set, fixed 7px ring + circular alpha cut-out, verified identical borders) installed at assets/sprites/icons/landmark_{village,woods,peak}.png; ASSET_BIBLE 18, QUEUE 0-BA done, dev2-status shipped + working step 3, SESSION_STATE entry, progress regenerated (2026-12-28)</li>
+<li><b>T0147</b>: T0147 Instance prop thinning + big elder oaks: INSTANCE_OAK_SCALE 1.6 for every non-overworld O oak (Whispering Woods 3 + Elcid 24; overworld T0121 canopy untouched); remove the woods bush + perimeter_tree loops; thin stone/rubble to hash &lt; 0.10, pillar_ruin to hash &lt; 0.04 (floor only, never on # wall tiles); re-pin smoke 08 oak11.meshScale to INSTANCE_OAK_SCALE; 3D_BIBLE ×1.6 wording; module-level INSTANCE_OAK_SCALE const + export (2026-12-28)</li>
+<li><b>T0138</b>: T0138 + T0142: 19 painterly dialogue busts (ASSET-NPC-BUSTS-V2, IP-Adapter Mirabel/Lyra) + high arched bridge pair (240/84 tris, deck +0.70, 0.99u clearance); --check PASS; ASSET_BIBLE 17 + 3D_BIBLE 14.15; dev2-status mergeRecommended (2026-12-28)</li>
+<li><b>T0137</b>: T0137 monster mesh v2 look pass: all six mon_* rebuilt on new shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris, stretch pair shipped; --check PASS; 3D_BIBLE 14.12 v2 sheet; dev2-status mergeRecommended) (2026-12-28)</li>
+</ol>
 <h2>Queue tickets — 25 ready · 4 waiting/paused · 10 blocked</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
 <tr><td>0-R</td><td><b>T0024</b></td><td>dev1</td><td>ready</td><td>11 overworld diorama effects — now keeps only animated effects (cloud shadows, Kael lantern glow, mist...</td></tr>
@@ -44,33 +73,5 @@
 <tr><td>900</td><td><b>T0083</b></td><td>dev1</td><td>blocked</td><td>Armor grafting mechanic — blocked until T0081 armor sets ship.</td></tr>
 <tr><td>900</td><td><b>T0099</b></td><td>dev1</td><td>paused</td><td>Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).</td></tr>
 </table>
-<h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
-<div class="p-row">Now: T0024 — 11 overworld diorama effects — now keeps only animated effects (cloud shadows, Kael lantern glow, mist...</div>
-</div>
-<h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
-<div class="p-row">Now: T0001 — Instance street-level camera + DD2 toon ramp &amp; lantern fog (Dev 1 code half, still ▶).</div>
-<div class="p-row">Note: All Dev 2 [3d-blender]/[asset-creation] rows shipped (T0134-T0138, T0142, T0146, Gate v2 icons, char pair v2, armor tier</div>
-<div class="p-row">Next up: Dev 1 merge to-dos (src/ lane — Dev 2 cannot touch src/): T0137 re-enable wayay + skeletal_revenant species-&gt;model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; T0138 portraits.js NPC bust hook for npc_*_bust.png plates + bust-file assert re-pins; T0142 T0143 bridge mount math must derive offsets from the mesh (deck +0.70 u / ramp 0-&gt;+0.70 — do NOT pin the ticket&#39;s +0.40) + re-pin bridge mesh asserts; T0146 install assets/sprites/icons/landmark_{village,woods,peak}.png into spriteAssets.js manifest -&gt; embed-textures.js pack -&gt; _drawGateIcons width 36-&gt;28 px + smoke pins; F5 Elcid NPCs + bridges after T0141/T0143.</div>
-<div class="p-row">⇄ Merge dev2-media → main recommended — T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/&lt;id&gt;/hero_&lt;id&gt;_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_&lt;name&gt;_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species-&gt;model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0-&gt;+0.70 - do NOT pin the ticket&#39;s +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128×128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36→28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143.</div>
-</div>
-<h2>Recently Shipped (last 10 builds)</h2><ol>
-<li><b>0.8.116-alpha.001</b> · 2026-12-28: F0001 Elcid east road across the hero&#39;s meadow (v0.8.116-alpha.001)</li>
-<li><b>0.8.115-alpha.001</b> · 2026-12-28: T0147 docs + v0.8.115-alpha.001 &#39;Elder Oaks&#39; bump: QUEUE 0-AX ✅, SESSION_STATE e</li>
-<li><b>0.8.114-alpha.001</b> · 2026-12-28: T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)</li>
-<li><b>0.8.113-alpha.001</b> · 2026-12-28: B0002 Clear Banner: action banner shrinks and clears the turn-order strip (v0.8.</li>
-<li><b>0.8.112-alpha.001</b> · 2026-12-28: B0001 Live Mute: top-bar mute/slider silences the LIVE BGM (v0.8.112-alpha.001)</li>
-<li><b>0.8.111-alpha.001</b> · 2026-12-28: T0136 wiring Biome Plates (v0.8.111-alpha.001): the battle backdrop matches the </li>
-<li><b>0.8.110-alpha.001</b> · 2026-12-28: T0140 Soft Shadows (v0.8.110-alpha.001): the stray dark square on the Wellmarket</li>
-<li><b>0.8.109-alpha.001</b> · 2026-12-28: Gate v2 wiring (v0.8.109-alpha.001 Ember Medallions): worldMaps.js G portal moun</li>
-<li><b>0.8.108-alpha.001</b> · 2026-12-28: T0082 wiring Tier Wires (v0.8.108-alpha.001): units.js armorEquipment(gearId) re</li>
-<li><b>0.8.107-alpha.001</b> · 2026-12-28: T0081 Bronze Plate (v0.8.107-alpha.001): the Bronze Plate tier-1 6-piece per-slo</li>
-</ol>
-<h3>Tooling-only shipped</h3><ol>
-<li><b>T0138</b>: T0138/T0146 Dev 1 wiring: NPC bust hooks + landmark icon wiring (2026-12-28)</li>
-<li><b>T0146</b>: T0146 round POI landmark icons shipped (Dev 2 steps 1-2): three round medallion icons (seeds 5210-5212 candidates + 5230-5232 final IP-Adapter set, fixed 7px ring + circular alpha cut-out, verified identical borders) installed at assets/sprites/icons/landmark_{village,woods,peak}.png; ASSET_BIBLE 18, QUEUE 0-BA done, dev2-status shipped + working step 3, SESSION_STATE entry, progress regenerated (2026-12-28)</li>
-<li><b>T0147</b>: T0147 Instance prop thinning + big elder oaks: INSTANCE_OAK_SCALE 1.6 for every non-overworld O oak (Whispering Woods 3 + Elcid 24; overworld T0121 canopy untouched); remove the woods bush + perimeter_tree loops; thin stone/rubble to hash &lt; 0.10, pillar_ruin to hash &lt; 0.04 (floor only, never on # wall tiles); re-pin smoke 08 oak11.meshScale to INSTANCE_OAK_SCALE; 3D_BIBLE ×1.6 wording; module-level INSTANCE_OAK_SCALE const + export (2026-12-28)</li>
-<li><b>T0138</b>: T0138 + T0142: 19 painterly dialogue busts (ASSET-NPC-BUSTS-V2, IP-Adapter Mirabel/Lyra) + high arched bridge pair (240/84 tris, deck +0.70, 0.99u clearance); --check PASS; ASSET_BIBLE 17 + 3D_BIBLE 14.15; dev2-status mergeRecommended (2026-12-28)</li>
-<li><b>T0137</b>: T0137 monster mesh v2 look pass: all six mon_* rebuilt on new shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris, stretch pair shipped; --check PASS; 3D_BIBLE 14.12 v2 sheet; dev2-status mergeRecommended) (2026-12-28)</li>
-</ol>
-<footer>Generated 2026-12-28 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
+<footer>Generated 2026-12-28 17:31 · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></footer>
 </body></html>
