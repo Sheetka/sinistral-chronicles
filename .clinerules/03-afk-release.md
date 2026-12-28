@@ -7,7 +7,7 @@
 
 ### Per-`▶` Loop
 1. Read only the single ticket in `G:\My Drive\Tickets\`, `docs/AI_CHEATSHEET.md` (if needed), and cited target files/Bible sections.
-2. Implement strictly within your lane (`node scripts/smoke-test.js` PASS for Dev 1; `convert-3d-model.js --check` for Dev 2).
+2. Implement strictly within your lane (`node scripts/smoke-test.js` PASS for Dev 1; `convert-3d-model.js --check` for Dev 2 — **plus** `node scripts/smoke-test.js` whenever the row touches a Dev 2 asset-registration point or asserts `scripts/smoke/*.js` / `scripts/validate-art.js` asset-fact entries).
 3. **Dev 1 visible changes:** `node scripts/bump-version.js <tag> ["Codename"]` (updates `src/version.js`, `index.html` `?v=`, `#version-tag`, and runs `gen-progress.js`). Dev 2 never runs `bump-version.js`.
 4. Update `docs/QUEUE.md` (`✅`), `SESSION_STATE.md`, and (Dev 1) `README.md` top changelog only.
 5. Delete temp scripts, `git add <exact-paths>` + `git commit` on your own branch, and move to the next `▶` row.

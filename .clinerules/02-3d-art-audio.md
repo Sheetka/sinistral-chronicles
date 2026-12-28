@@ -38,6 +38,29 @@
 - **Auto-fill media queue (Dev 2, or Dev 1 Solo Mode):** Whenever a queued ticket adds missing backdrops, busts, or SFX/BGM (never 2D monster cutouts), append a ready entry to `C:\Users\patri\.cline\data\workspaces\chat\media-autopilot\queue.json` (`status: "queued"`, `autopilot: "queued"` — equivalent to `"eligible"` — no pixel art).
 - UI interactions ship with smoke-test asserts proving the effect; all world events route through `GameApp.handleWorldEvent()` in `src/main.js`.
 
+## Asset-registration wiring (Dev 2 Tier 1 mount points)
+
+Dev 2 may edit the following asset-registration points in `src/` **only** when its own asset is ready to be mounted and it holds the claim in `tools/progress/dev2-status.js` `claims`:
+
+| File | Editable entries (registration/mapping only) | Never editable |
+|---|---|---|
+| `src/render3d/monsterPlaceholders.js` | species → model-name map (`BY_SPECIES` / `speciesOf`) | `SPRITE`, shape geometry, `make`/`makeMesh` logic |
+| `src/render3d/units.js` | mesh-name tables: `EQ_SLOTS`, `EQ_NODES`, `ARMOR_EQ`, `armorEquipment()`, `GEAR_MESHES` | rig/scale/animation logic |
+| `src/render3d/sceneWorld.js` | `model:` name fields on existing prop/building records (mount a shipped mesh by name) | positions, sizes, `rotY`, anchor math, lighting, fog, camera |
+| `src/render3d/world3d.js` | `model:` name fields on existing prop/building records | positions, sizes, `rotY`, anchor math, lighting, fog, camera |
+| `src/render/spriteAssets.js` | manifest tables: `SURFACES`, `BACKDROPS`, `GATE_ICONS`, landmark/icon/bust/prop path tables + `worldTextures()` list | draw/layout helpers |
+| `src/render/portraits.js` | bust path resolution (`hero_*_bust.png` / `npc_*_bust.png` + painterly hook) | avatar crop, monster-portrait logic |
+
+**File-claim protocol:**
+1. **Identify** the exact mount-point file that will host the new asset.
+2. **Open** that file on the `dev2-media` branch and add a comment at the top indicating the ticket it serves, e.g. `// T0146 – landmark icon mount (dev2-media)`.
+3. **Edit only** the registration lines needed for the mount (no unrelated changes).
+4. **Commit** with `git commit -m "<ticket> mount-point edit (dev2-media)"` and push `git push origin dev2-media`, staging exact paths (`git add <file>`, never `git add -A`).
+5. **Update** `tools/progress/dev2-status.js`: set `working: null`, `mergeRecommended: true`, and a note like `T0146 landmark icon mount completed – ready for Dev 1 merge`; commit and push with explicit path.
+6. **Dev 1** reviews the commit, merges `dev2-media` into `main`, runs `bump-version.js`, and sets `mergeRecommended: false`.
+
+**Safety guard:** This does **not** allow Dev 2 to edit any other `src/` file, nor to run `bump-version.js` or `git push origin main` directly. All changes flow through the merge-recommended workflow. No Dev 2 edits on `src/` files currently being edited by Dev 1; Dev 2 must wait for Dev 1 to finish that row or for the merge to be completed.
+
 ## Dev 2 Progress Contract (tools/progress/dev2-status.js)
 
 - **Dev 2 must update `tools/progress/dev2-status.js` on `dev2-media` whenever starting any ticket/activity** (setting `working` to the active task) **as well as at the end of every session** and after each shipped ticket, committed and pushed there with explicit path `git add tools/progress/dev2-status.js`.
@@ -52,6 +75,7 @@ window.F5_STATUS_DEV2 = {
   titles: {},
   shipped: [{ ticket: 'T58', title: 'Hero walk rebuild' }],
   mergeRecommended: false,
+  claims: [],
   mergeNote: ''
 };
 ```
