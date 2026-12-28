@@ -31,6 +31,6 @@ window.F5_STATUS_DEV2 = {
       "note": "New scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals; body modifier ordering fixed); tree_oak 236/300, rock_boulder 80/150, hero_rig 1706 tris, char_male 2142 / char_female 2098 tris (within char_kit <=2400 assert); convert-3d-model.js --check PASS all 51 models"
     }
   ],
-  "mergeRecommended": true,
-  "mergeNote": "T0115 char pair + char_kit.py, T0090 props, T0092 banner/signs, T0101 bevel pass, T0127 WebP compression AND the Gate v2 3x2 portal redesign + gate icon sprites all shipped (complete, --check PASS). Dev 1 merge to-dos: T0077 char mounting + eq_* toggling, prop mounting, G/D portal mount {u,v} overrides, icon pack + _drawGateIcons wiring, then smoke asserts. Music cancelled in Plan mode; T0082 armor on hold until the char model is merged and wired."
+  "mergeRecommended": false,
+  "mergeNote": "Consumed in main merge c247961 (2026-12-28, Gate v2 merge f7c2e94): T0115 char pair + char_kit.py, T0090 props, T0092 banner/signs, T0101 bevel pass, T0127 WebP compression AND the Gate v2 3x2 portal redesign + gate icon sprites all shipped (complete, --check PASS). T0077 char mounting + eq_* toggling already wired on main; remaining Dev 1 to-dos: G/D portal mount {u,v} overrides in worldMaps.js, icon pack (spriteAssets manifest -> embed-textures.js) + _drawGateIcons wiring, then smoke asserts. Music cancelled in Plan mode; T0082 armor unblocked (T0077 landed) — purely the Blender armor half."
 };
