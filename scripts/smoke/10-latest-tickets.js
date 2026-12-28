@@ -131,9 +131,9 @@ __smokeSteps.push(function () {
     var by31 = { "^": 0, ".": 0, "s": 0 };
     rim31.forEach(function (r) { by31[r.glyph] = (by31[r.glyph] || 0) + 1; });
     assert.ok(by31["^"] === 28 && by31["s"] === 6 && by31["."] === 10, "G31/Ticket 52/T0103: 28 mountain · 6 highland (the 6x6 plateau) · 10 plain rim columns");
-    assert.strictEqual(WM31.roadTiles(MAP31).length, 88, "G31/T0109: 88 road tiles (152 → 88, every road is 1 tile wide)");
-    assert.strictEqual(WM31.roadCaps(MAP31).length, 2, "G31/T0109: 2 road caps (10 → 2, no bridges left — only the V door's two mouths)");
-    assert.strictEqual(WM31.roadShoulders(MAP31).length, 169, "G31/T0109: 169 worn shoulder tiles (152 → 169)");
+    assert.strictEqual(WM31.roadTiles(MAP31).length, 108, "G31/T0109/F0001: 108 road tiles (88 + 20 F0001)");
+    assert.strictEqual(WM31.roadCaps(MAP31).length, 3, "G31/T0109/F0001: 3 road caps (10 → 3, V door mouths + F0001 road beside V door)");
+    assert.strictEqual(WM31.roadShoulders(MAP31).length, 198, "G31/T0109/F0001: 198 worn shoulder tiles (169 + F0001 29)");
     var pines31 = WM31.pineModels(MAP31);
     assert.strictEqual(pines31.length, 8, "G31: 8 dead-pine models (RIDGE.pines)");
     assert.ok(pines31.every(function (p) { return p.h >= 16 && p.h < 34 && Math.abs(p.w - p.h * 0.36) < 1e-9; }),
@@ -145,9 +145,9 @@ __smokeSteps.push(function () {
     assert.strictEqual(clean31.tiles.length, MAP31.cols * MAP31.rows, "G31: without `diegetic` the desc is the clean 48 x 36 grid");
     assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
     var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
-    assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 2 &&
-      d31.diegetic.shoulders === 169 && d31.diegetic.anchors === 4,
-      "G31/T0109: dress() reports 0 ridge columns · 2 caps · 169 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
+    assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 3 &&
+      d31.diegetic.shoulders === 198 && d31.diegetic.anchors === 4,
+      "G31/T0109: dress() reports 0 ridge columns · 3 caps · 198 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
     assert.strictEqual(d31.tiles.length, clean31.tiles.length, "G31/T0107: no ridge ground columns are added on the live overworld");
     var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
     assert.strictEqual(ridge31.length, 0, "G31/T0107: no `ridge` tiles on the live overworld (the pure applyRidge helper stays for the sample sheet)");
@@ -1164,29 +1164,29 @@ __smokeSteps.push(function () {
     assert.ok(dAH && dAH.mount && dAH.mount.u === 13.5 && dAH.mount.v === 2.5,
       "Gate v2: the Peak D portal mounts on its block centre (u 13.5, v 2.5)");
     var SA = RPG.Render && RPG.Render.SpriteAssets;
-    assert.ok(SA && SA.GATE_ICONS && SA.GATE_ICONS.V === "gate_icon_village" &&
-      SA.GATE_ICONS.G === "gate_icon_woods" && SA.GATE_ICONS.D === "gate_icon_peak",
-      "Gate v2: GATE_ICONS maps V/G/D to the three painted medallions");
-    assert.strictEqual(SA.gateIconUrl("V"), "assets/sprites/icons/gate_icon_village.png",
-      "Gate v2: gateIconUrl resolves the village medallion PNG");
+    assert.ok(SA && SA.GATE_ICONS && SA.GATE_ICONS.V === "landmark_village" &&
+      SA.GATE_ICONS.G === "landmark_woods" && SA.GATE_ICONS.D === "landmark_peak",
+      "T0146: GATE_ICONS maps V/G/D to the three round landmark medallions");
+    assert.strictEqual(SA.gateIconUrl("V"), "assets/sprites/icons/landmark_village.png",
+      "T0146: gateIconUrl resolves the village landmark medallion PNG");
     ["village", "woods", "peak"].forEach(function (name) {
-      assert.ok(fs.existsSync(path.join(rootDir, "assets", "sprites", "icons", "gate_icon_" + name + ".png")),
-        "Gate v2: gate_icon_" + name + ".png ships on disk");
-      assert.ok(fs.existsSync(path.join(rootDir, "assets", "textures", "gate_icon_" + name + ".js")),
-        "Gate v2: gate_icon_" + name + " is packed as an embedded texture");
+      assert.ok(fs.existsSync(path.join(rootDir, "assets", "sprites", "icons", "landmark_" + name + ".png")),
+        "T0146: landmark_" + name + ".png ships on disk");
+      assert.ok(fs.existsSync(path.join(rootDir, "assets", "textures", "landmark_" + name + ".js")),
+        "T0146: landmark_" + name + " is packed as an embedded texture");
     });
     var embAH = require(path.join(rootDir, "scripts", "embed-textures.js"));
     var chkAH = embAH.check();
     assert.ok(chkAH.upToDate, "Gate v2: assets/textures/*.js up to date after the icon pack");
     var packedAH = embAH.manifest().map(function (e) { return e.name; });
-    ["gate_icon_village", "gate_icon_woods", "gate_icon_peak"].forEach(function (name) {
+    ["landmark_village", "landmark_woods", "landmark_peak"].forEach(function (name) {
       assert.ok(packedAH.indexOf(name) >= 0,
-        "Gate v2: the embed manifest packs " + name);
+        "T0146: the embed manifest packs " + name);
     });
     var wtAH = SA.worldTextures().map(function (e) { return e.name; });
-    ["gate_icon_village", "gate_icon_woods", "gate_icon_peak"].forEach(function (name) {
+    ["landmark_village", "landmark_woods", "landmark_peak"].forEach(function (name) {
       assert.ok(wtAH.indexOf(name) >= 0,
-        "Gate v2: the spriteAssets world manifest lists " + name);
+        "T0146: the spriteAssets world manifest lists " + name);
     });
     assert.strictEqual(typeof SA.gateIconImage, "function",
       "Gate v2: SpriteAssets exposes gateIconImage (packed data: URL first)");
@@ -1198,7 +1198,7 @@ __smokeSteps.push(function () {
       "Gate v2: _drawGateIcons prefers the medallion PNG, LandmarkSprites is the fallback");
     assert.ok(w3rAH.indexOf("SA.preloadGateIcons()") !== -1,
       "Gate v2: _loadTextures preloads the three medallion packs");
-    var w3rIcons = ["gate_icon_village", "gate_icon_woods", "gate_icon_peak"];
+    var w3rIcons = ["landmark_village", "landmark_woods", "landmark_peak"];
     var okIcons = w3rIcons.every(function (n) {
       return fs.readFileSync(path.join(rootDir, "assets", "textures", n + ".js"), "utf8")
         .indexOf('name: "' + n + '"') !== -1;
@@ -1405,6 +1405,86 @@ __smokeSteps.push(function () {
     });
   });
 
+  __smokeSteps.push(function () {
+    // T0139 - Overworld POI integration: softened gate fog (POLISH.gateFog),
+    // weathered gate tints, terrain aprons under the gate blocks, footprint
+    // ground AO, raised name plates + the softened Peak brazier wash.
+    var sb39 = createSandbox();
+    ["src/version.js", "src/render3d/palette.js", "src/data/worldMaps.js",
+      "src/render3d/sceneWorld.js", "src/render3d/world3d.js"].forEach(function (f) { loadScript(sb39, f); });
+    var SW39 = sb39.RPG.Render3D.SceneWorld, W39 = sb39.RPG.Render3D.World3D, Pal39 = sb39.RPG.Render3D.Palette;
+    assert.strictEqual(W39.POLISH.noFogGates, false, "T0139: POLISH.noFogGates is off (the gates share the haze)");
+    assert.strictEqual(W39.POLISH.gateFog, 0.50, "T0139: POLISH.gateFog 0.50 - the gates take half the haze");
+    var w3s39 = fs.readFileSync(path.join(rootDir, 'src', 'render3d', 'world3d.js'), 'utf8');
+    ["gateFog: 0.50,", "o.userData.fogScale = gFogT39;", "radius: 0.58 * s,"].forEach(function (n) {
+      assert.ok(w3s39.indexOf(n) !== -1, "T0139: world3d.js must carry: " + n);
+    });
+    var mat39 = fs.readFileSync(path.join(rootDir, 'src', 'render3d', 'materials.js'), 'utf8');
+    assert.ok(mat39.indexOf('userData.fogScale') !== -1 && mat39.indexOf('mix(gl_FragColor.rgb, ') !== -1,
+      "T0139: applyFog reads userData.fogScale and mixes the partial haze back in");
+    assert.strictEqual(W39.PROP_TINT_VARIANTS.poiWeathered.stone, 'highland', "T0139: poiWeathered stone -> highland");
+    assert.strictEqual(W39.PROP_TINT_VARIANTS.poiWeathered.plaster, 'highland', "T0139: poiWeathered plaster -> highland");
+    assert.strictEqual(W39.PROP_TINT_VARIANTS.grovePoi.bark, 'mossDark', "T0139: grovePoi bark -> mossDark (the tan root mound goes mossy)");
+    assert.strictEqual(W39.propTintFor(Pal39, 'poiWeathered').stone, Pal39.COLORS.highland,
+      "T0139: propTintFor(Pal, poiWeathered) resolves the stone slot");
+    assert.strictEqual(W39.propTintFor(Pal39, 'grovePoi').bark, Pal39.COLORS.mossDark,
+      "T0139: propTintFor(Pal, grovePoi) resolves the bark slot");
+    var d39 = SW39.build(sb39.RPG.Data.OVERWORLD_MAP);
+    var gates39 = d39.props.filter(function (p) { return p.kind === 'gate'; });
+    assert.strictEqual(gates39.length, 3, "T0139: the overworld builds its 3 gate POIs");
+    var byG39 = {};
+    gates39.forEach(function (g) { byG39[g.glyph] = g; });
+    assert.ok(byG39.V.foot && byG39.V.foot.w === 3 && byG39.V.foot.d === 2, "T0139: the Elcid gate carries its 3x2 footprint");
+    assert.ok(byG39.G.foot && byG39.G.foot.w === 4 && byG39.G.foot.d === 2, "T0139: the Woods gate carries its 4x2 footprint");
+    assert.ok(byG39.D.foot && byG39.D.foot.w === 4 && byG39.D.foot.d === 2, "T0139: the Peak gate carries its 4x2 footprint");
+    assert.strictEqual(byG39.V.tintVariant, 'poiWeathered', "T0139: town_elcid mounts the weathered tint");
+    assert.strictEqual(byG39.D.tintVariant, 'poiWeathered', "T0139: dungeon_peak mounts the weathered tint");
+    assert.strictEqual(byG39.G.tintVariant, 'grovePoi', "T0139: grove_woods mounts the mossy grove tint");
+    var tops39 = {};
+    d39.labels.forEach(function (l) { if (l.kind === 'gate') tops39[l.glyph] = l.top; });
+    assert.ok(Math.abs(tops39.V - 2.55) < 1e-9, "T0139: the Elcid plate clears the 2.0 u mesh (top 2.55)");
+    assert.ok(Math.abs(tops39.G - 2.39) < 1e-9, "T0139: the Woods plate clears the 1.84 u mesh (top 2.39)");
+    assert.ok(Math.abs(tops39.D - 2.53) < 1e-9, "T0139: the Peak plate clears the 1.98 u mesh (top 2.53)");
+    function cell39(tx, ty) {
+      return d39.tiles.filter(function (t) { return t.tx === tx && t.ty === ty; })[0] || null;
+    }
+    var apV39 = [];
+    for (var yV39 = 17; yV39 <= 20; yV39++) for (var xV39 = 25; xV39 <= 29; xV39++) apV39.push(cell39(xV39, yV39));
+    assert.ok(apV39.length === 20 && apV39.every(function (t) { return t && t.surface === 'tex_plaza_slab'; }),
+      "T0139: the Elcid gate block + ring read as cobbled plaza slab");
+    var apD39 = [];
+    for (var yD39 = 2; yD39 <= 3; yD39++) for (var xD39 = 12; xD39 <= 15; xD39++) apD39.push(cell39(xD39, yD39));
+    assert.ok(apD39.every(function (t) { return t && t.surface === 'tex_quay_wetstone' && t.color === Pal39.COLORS.highland; }),
+      "T0139: the Peak gate block reads as wetstone highland");
+    assert.ok([cell39(13, 4), cell39(14, 4)].every(function (t) { return t && t.surface === 'tex_quay_wetstone'; }),
+      "T0139: the Peak apron ring reaches the tiles below the gate");
+    var apG39 = [];
+    for (var yG39 = 9; yG39 <= 12; yG39++) for (var xG39 = 43; xG39 <= 47; xG39++) apG39.push(cell39(xG39, yG39));
+    assert.ok(apG39.every(function (t) { return t && t.surface === 'tex_forest_leaflet' &&
+      (t.color === Pal39.COLORS.woodsFloor || t.color === Pal39.COLORS.woodsTurf); }),
+      "T0139: the Woods gate block + ring read as leaf-litter woods floor");
+    assert.ok(d39.tiles.every(function (t) { return !t.apron ||
+      (t.kind !== 'water' && t.kind !== 'mountain' && t.kind !== 'bridge' && t.kind !== 'timberBridge' && t.kind !== 'canopy'); }),
+      "T0139: the apron pass retiles only land (never water / mountain / bridge tiles)");
+    var orange39 = d39.lights.filter(function (L2) { return L2.color[0] === 249 && L2.color[1] === 115; });
+    assert.strictEqual(orange39.length, 2, "T0139: the Peak keeps its two brazier pools");
+    assert.ok(orange39.every(function (L2) { return Math.abs(L2.radius - 46 / d39.tilePx) < 1e-9 && L2.intensity === 0.28; }),
+      "T0139: the Peak brazier pools are softened (r 46 px, intensity 0.28)");
+    var trans39 = d39.props.filter(function (p) { return (p.kind === 'edge_tree' || p.kind === 'plain_bush' || p.kind === 'plain_stone') &&
+      Math.abs(p.x - byG39.G.x) <= 2.05 && Math.abs(p.z - byG39.G.z) <= 2.05; });
+    var ring39 = trans39.filter(function (p) {
+      return p.tx < byG39.G.tx || p.tx > byG39.G.tx + byG39.G.foot.w - 1 ||
+             p.ty < byG39.G.ty || p.ty > byG39.G.ty + byG39.G.foot.d - 1;
+    });
+    assert.ok(ring39.length >= 4 && trans39.length <= 16,
+      "T0139: the Woods gate gets a sparse transition ring (ring " + ring39.length + " of " + trans39.length + ")");
+    assert.ok(ring39.every(function (p) { return p.tx >= byG39.G.tx - 1 && p.tx <= byG39.G.tx + byG39.G.foot.w && p.ty >= byG39.G.ty - 1 && p.ty <= byG39.G.ty + byG39.G.foot.d; }),
+      "T0139: every ring prop sits in the 1-tile apron band around the gate block");
+    var d39b = SW39.build(sb39.RPG.Data.OVERWORLD_MAP);
+    assert.strictEqual(JSON.stringify(d39.props.filter(function (p) { return p.model || p.kind === 'plain_stone'; })),
+      JSON.stringify(d39b.props.filter(function (p) { return p.model || p.kind === 'plain_stone'; })),
+      "T0139: the POI dressing stays deterministic (two builds match)");
+  });
   __smokeSteps.push(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   });

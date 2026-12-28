@@ -131,34 +131,30 @@
   // T0112: the six delivered busts are 512x512 painterly PNGs, so they carry the
   // `is-painterly` modifier (image-rendering: auto); the created-avatar canvas
   // crop keeps the plain `hero-portrait` class (pixelated, crisp-edges).
-  var PNG_BUST_RE = /^assets\/sprites\/[a-z]+\/hero_[a-z]+_bust\.png$/;
+  var PNG_BUST_RE = /^assets\/sprites\/[a-z]+\/(hero|npc)_[a-z]+_bust\.png$/;
   function heroPortraitHtml(hero, partyState) {
     var src = heroPortraitUrl(hero, partyState);
     if (!src) return "";
     var cls = "hero-portrait" + (PNG_BUST_RE.test(src) ? " is-painterly" : "");
     return '<img class="' + cls + '" src="' + src + '" alt="' + escapeHtml((hero && hero.name) || "Hero") + '" />';
   }
-
-  // -------------------------------------------------------------------------
-  // NPC DIALOGUE BUST (T0138 mount) — the 13 painterly npc_*_bust.png plates
-  // under assets/sprites/npc/ (villager · hooded · selina · innkeeper · smith ·
-  // paracels · sera · virgil · cassia · tubal · yael · jonah · lara). Path
-  // resolution lives in SpriteAssets.npcBustUrl; the dialogue-UI consumer is
-  // Dev 1 wiring. 512x512 painterly PNGs -> the is-painterly class, same as
-  // the hero busts.
-  // -------------------------------------------------------------------------
-  var NPC_BUST_RE = /^assets\/sprites\/npc\/npc_[a-z]+_bust\.png$/;
-  function npcBustSrc(npc) {
-    if (!npc) return "";
-    var SA = RPG.Render.SpriteAssets;
-    if (!SA || !SA.npcBustUrl) return "";
-    return SA.npcBustUrl(typeof npc === "string" ? npc : (npc.id || npc.bust || "")) || "";
+  // T0138 — NPC bust plates (Dev 1 wiring for the new plates under
+  // assets/sprites/npc/npc_*_bust.png; party/journal/dialogue UI)
+  // The filename maps 1:1 to the npc id, e.g. assets/sprites/npc/npc_villager_bust.png
+  function npcBustUrl(npcId) {
+    if (!npcId || String(npcId).indexOf("npc_") !== 0) return null;
+    return BASE + "npc/" + npcId + "_bust.png";
   }
-  function npcPortraitHtml(npc) {
-    var src = npcBustSrc(npc);
+
+  function npcPortraitUrl(npcId) {
+    return npcBustUrl(npcId);
+  }
+
+  function npcPortraitHtml(npcId) {
+    var src = npcPortraitUrl(npcId);
     if (!src) return "";
-    var cls = "hero-portrait" + (NPC_BUST_RE.test(src) ? " is-painterly" : "");
-    return '<img class="' + cls + '" src="' + src + '" alt="' + escapeHtml((npc && npc.name) || "NPC") + '" />';
+    var cls = "hero-portrait" + (PNG_BUST_RE.test(src) ? " is-painterly" : "");
+    return '<img class="' + cls + '" src="' + src + '" alt="' + escapeHtml(npcId) + '" />';
   }
 
   // -------------------------------------------------------------------------
@@ -204,6 +200,7 @@
     heroPortraitHtml: heroPortraitHtml,
     monsterPortraitUrl: monsterPortraitUrl,
     monsterPortraitHtml: monsterPortraitHtml,
+    npcPortraitUrl: npcPortraitUrl,
     npcPortraitHtml: npcPortraitHtml,
     clearCache: function () {
       urlCache = {};

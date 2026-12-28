@@ -89,7 +89,14 @@
     // (roof_slate); the inn + scalehouse warm it to terracotta-red, the
     // apothecary cools it to a muted green (worldMaps tintVariant keys).
     roofTerracotta: Object.freeze({ roof_slate: "terracotta" }),
-    roofGreen: Object.freeze({ roof_slate: "roofGreen" })
+    roofGreen: Object.freeze({ roof_slate: "roofGreen" }),
+    // T0139 - the overworld POI gates weather into the map: the bright stone /
+    // plaster slots tone down toward the dark highland ramp (the town_elcid +
+    // dungeon_peak gates), and the Whispering Woods grove warm bark root
+    // mound + trunks go mossy dark so the grove sits in its leaf-litter apron
+    // instead of on a stark tan pad of raw grass.
+    poiWeathered: Object.freeze({ stone: "highland", plaster: "highland" }),
+    grovePoi: Object.freeze({ bark: "mossDark" })
   });
   function propTintFor(Pal, variant) {
     var t = {};
@@ -144,7 +151,11 @@
     ripple: 0.18, foamWidth: 0.09, foamAmt: 0.55, foamDither: 0,
     // E69 Patch #2 (D237) — the overworld tune knobs (signed off 2026-12-19):
     foamTone: "foamMuted",   // Palette key of the foam rim tone (foamMuted shipped · foamSlate alt)
-    noFogGates: true,        // true = the landmark gate meshes skip the distance haze (userData.noFog)
+    // T0139 - soften, not exempt: the landmark gates take a partial share of
+    // the haze (gateFog) so distant POIs sit in the same atmospheric depth as
+    // the adjacent terrain while keeping a little presence (locked user pick).
+    noFogGates: false,       // true = the landmark gate meshes skip the distance haze (userData.noFog)
+    gateFog: 0.50,           // 0..1 - the fraction of the haze a gate mesh still receives (T0139)
     bridgeEdges: true,       // true = a span keeps only its outer rails + corner posts (sceneWorld's `rails` mask)
     trimShadows: true,       // false = the bridge trims cast no shadow (receiving stays) — kept ON (D237)
     shadowBias: -0.0008, shadowNormalBias: 0.03,  // the key light's shadow bias (D143 values, unchanged)
@@ -1198,6 +1209,10 @@
           // their own colour in the haze (applyFog skips a mesh with userData.noFog)
           if (polish && polish.noFogGates && p.kind === "gate") {
             root.traverse(function (o) { if (o.isMesh) o.userData.noFog = true; });
+          } else if (polish && p.kind === "gate" && typeof polish.gateFog === "number" && polish.gateFog < 1) {
+            // T0139 - soften: the gate takes only gateFog of the distance haze
+            var gFogT39 = Math.max(0, polish.gateFog);
+            root.traverse(function (o) { if (o.isMesh) o.userData.fogScale = gFogT39; });
           }
           var s = typeof p.meshScale === "number" ? p.meshScale : 1;
           root.scale.setScalar(s);
@@ -1245,10 +1260,28 @@
           // T0089: a canal-bridge arch mounts below the waterline (its deck is
           // the walk surface) — no blob shadow under the water plane.
           if (!(p.kind === "bridge" && (p.y || 0) < -0.5)) {
-            blobs.add(Mat.makeBlobShadow({
-              radius: (PROP_BLOB[p.kind] || 0.4) * s, x: p.x, y: (p.y || 0) + 0.012, z: p.z,
-              offsetX: bo.offsetX, offsetZ: bo.offsetZ
-            }));
+            var footT39 = p.foot;
+            if (footT39 && ((footT39.w || 1) > 1 || (footT39.d || 1) > 1)) {
+              // T0139 - a multi-tile POI gets FOOTPRINT-matched ground AO: a grid
+              // of soft discs under every tile of its block, instead of one small
+              // circular blob that leaves the walls corners floating.
+              var fwT39 = footT39.w || 1, fdT39 = footT39.d || 1;
+              for (var fzT39 = 0; fzT39 < fdT39; fzT39++) {
+                for (var fxT39 = 0; fxT39 < fwT39; fxT39++) {
+                  blobs.add(Mat.makeBlobShadow({
+                    radius: 0.58 * s,
+                    x: p.x + (fxT39 - (fwT39 - 1) * 0.5), y: (p.y || 0) + 0.012,
+                    z: p.z + (fzT39 - (fdT39 - 1) * 0.5),
+                    offsetX: 0, offsetZ: 0, squash: 1
+                  }));
+                }
+              }
+            } else {
+              blobs.add(Mat.makeBlobShadow({
+                radius: (PROP_BLOB[p.kind] || 0.4) * s, x: p.x, y: (p.y || 0) + 0.012, z: p.z,
+                offsetX: bo.offsetX, offsetZ: bo.offsetZ
+              }));
+            }
           }
         });
       });

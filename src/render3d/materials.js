@@ -417,6 +417,10 @@
       // E69 Patch #2 (D237): a mesh flagged noFog (a landmark gate under
       // POLISH.noFogGates) stays crisp in the haze — its material is skipped
       if (o.userData && o.userData.noFog) return;
+      // T0139 - a mesh may take only a FRACTION of the haze (userData.fogScale,
+      // the overworld POI gates soften pick): the fogged colour mixes back
+      // toward the un-fogged one by that scale.
+      var fogScaleT39 = (o.userData && typeof o.userData.fogScale === 'number') ? o.userData.fogScale : null;
       var list = Array.isArray(o.material) ? o.material : [o.material];
       list.forEach(function (m) {
         if (!m.isMeshToonMaterial || m.userData.fogInjected) return;
@@ -436,9 +440,14 @@
             "#include <project_vertex>",
             "#include <project_vertex>\n  vFogDepth = -mvPosition.z;\n  vFogY = (modelMatrix * vec4(transformed, 1.0)).y;"
           );
+          var fogCallT39 = "applyFog(gl_FragColor.rgb, vFogDepth, vFogY, gl_FragCoord.xy)";
+          if (fogScaleT39 !== null) {
+            var fogMixT39 = Math.max(0, Math.min(1, fogScaleT39)).toFixed(3);
+            fogCallT39 = "mix(gl_FragColor.rgb, " + fogCallT39 + ", " + fogMixT39 + ")";
+          }
           shader.fragmentShader = FOG_FRAG_PARS + "\n" + FOG_BITS + "\n" + shader.fragmentShader.replace(
             "#include <output_fragment>",
-            "#include <output_fragment>\n  gl_FragColor.rgb = applyFog(gl_FragColor.rgb, vFogDepth, vFogY, gl_FragCoord.xy);"
+            "#include <output_fragment>\n  gl_FragColor.rgb = " + fogCallT39 + ";"
           );
         };
         m.userData.fogInjected = true;

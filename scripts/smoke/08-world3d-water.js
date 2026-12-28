@@ -171,7 +171,7 @@ __smokeSteps.push(function () {
     var WR7 = sb7r.RPG.Render3D.World3DRenderer;
     assert.strictEqual(typeof WR7.Renderer.prototype._drawGateIcons, "function",
       "D218: the 2D overlay icon pass (_drawGateIcons) must exist");
-    assert.strictEqual(WR7.layout.GATE_ICON.width, 36, "D218: the landmark icon is 36 logical px wide");
+    assert.strictEqual(WR7.layout.GATE_ICON.width, 28, "D218/T0146: the round landmark medallion icon is 28 logical px wide");
     assert.strictEqual(WR7.layout.GATE_ICON.bob, 3, "D218: the landmark icon bobs 3 logical px");
     assert.strictEqual(WR7.layout.GATE_ICON.period, 2.4, "D218: the landmark icon bob period is 2.4 s");
     assert.ok(w3r7.indexOf("this._drawNamePlate(ctx, wlabels);") !== -1 &&
@@ -271,7 +271,8 @@ __smokeSteps.push(function () {
     assert.strictEqual(P8.fog.height, 2, "D237/Clear Sight: the fog height term is dialled down to 2");
     assert.strictEqual(P8.foamDither, 0, "D237/Clear Sight: the foam dither is off (the white dots are gone)");
     assert.strictEqual(P8.foamTone, "foamMuted", "D237/Clear Sight: the foam rim tone is the muted tone");
-    assert.strictEqual(P8.noFogGates, true, "D237/Clear Sight: the landmark gates are exempt from the haze");
+    assert.strictEqual(P8.noFogGates, false, "T0139: the landmark gates are no longer exempt from the haze (D237 exemption off)");
+    assert.strictEqual(P8.gateFog, 0.50, "T0139: the gates take a softened half share of the haze (gateFog 0.50)");
     assert.strictEqual(P8.bridgeEdges, true, "D237/Clear Sight: the bridge edge cull is on");
     assert.strictEqual(W8.polishOf({}), null, "E69: buildScene takes the shipped look when no polish flag is passed");
     assert.strictEqual(W8.polishOf({ polish: false }), null, "E69: polish: false keeps the shipped look");
@@ -392,7 +393,7 @@ __smokeSteps.push(function () {
       "E69: scripts/validate-art.js must check the E69 style sheet page");
     // --- D237 · E69 Patch #2: the tune knobs (signed off 2026-12-19 — the wired look) ---
     assert.strictEqual(P8.foamTone, "foamMuted", "D237: the foam rim tone is the signed-off foamMuted");
-    assert.strictEqual(P8.noFogGates, true, "D237: the landmark gates are exempt from the haze (signed off)");
+    assert.strictEqual(P8.noFogGates, false, "T0139: the gates take partial haze instead of the D237 exemption (signed off)");
     assert.strictEqual(P8.bridgeEdges, true, "D237: the bridge edge cull is on (signed off)");
     assert.strictEqual(P8.trimShadows, true, "D237: the bridge trims cast shadows (kept ON)");
     assert.strictEqual(P8.shadowBias, -0.0008, "D237: the shadow bias stays the D143 value");
@@ -443,7 +444,7 @@ __smokeSteps.push(function () {
     assert.ok(mat8.indexOf("o.shadowBias") !== -1 && mat8.indexOf("o.shadowNormalBias") !== -1,
       "D237: makeLightRig must accept the shadowBias / shadowNormalBias overrides");
     var w38p = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
-    ["foamTone: \"foamMuted\"", "noFogGates: true,", "bridgeEdges: true,", "trimShadows: true,",
+    ["foamTone: \"foamMuted\"", "noFogGates: false,", "gateFog: 0.50,", "bridgeEdges: true,", "trimShadows: true,",
       "rigOpts.shadowNormalBias = polish.shadowNormalBias;",
       "var vis = bridgeTrimVisible(o.name, p.rails);",
       "if (polish && polish.noFogGates && p.kind === \"gate\") {"].forEach(function (needle) {
@@ -709,12 +710,13 @@ __smokeSteps.push(function () {
     assert.strictEqual(MP11.forSpecies("ossuary_behemoth").shape, "brute", "G11: Ossuary Behemoth -> quadruped brute");
     assert.strictEqual(MP11.forSpecies("wayay").shape, "spirit", "G11: Wayay -> floating spirit");
     assert.strictEqual(MP11.forSpecies("hollow_sovereign").shape, "sovereign", "G11: Hollow Sovereign -> crowned boss");
-    // T0137 mount: all 6 species map to their real `mon_*` meshes (wayay + skeletal_revenant re-enabled).
+    // T0137 (2026-12-28 dev2 drop): the v2 meshes re-enable wayay and
+    // skeletal_revenant — all 6 species now have real mon_* mesh mappings.
     assert.strictEqual(species11.map(function (id) { return MP11.forSpecies(id).model; }).filter(Boolean).sort().join(","),
       "mon_behemoth,mon_carrion,mon_revenant,mon_sovereign,mon_wayay,mon_wraith",
-      "G11/D216 + T0137: the 6 real mesh names are mon_carrion · mon_wraith · mon_behemoth · mon_sovereign · mon_wayay · mon_revenant");
-    assert.strictEqual(MP11.forSpecies("wayay").model, "mon_wayay", "G11/T0137: Wayay maps to mon_wayay");
-    assert.strictEqual(MP11.forSpecies("skeletal_revenant").model, "mon_revenant", "G11/T0137: Skeletal Revenant maps to mon_revenant");
+      "G11/D216 + T0137: all 6 real mesh names are mon_carrion · mon_wraith · mon_behemoth · mon_sovereign · mon_wayay · mon_revenant");
+    assert.strictEqual(MP11.forSpecies("wayay").model, "mon_wayay", "G11/T0137: Wayay -> mon_wayay");
+    assert.strictEqual(MP11.forSpecies("skeletal_revenant").model, "mon_revenant", "G11/T0137: Skeletal Revenant -> mon_revenant");
     // the unit lookup: monsterId first, else the spriteKey map (fixtures)
     assert.strictEqual(MP11.speciesOf({ monsterId: "wayay", spriteKey: "mon_wayay" }), "wayay",
       "G11: speciesOf reads monsterId first");
@@ -742,7 +744,7 @@ __smokeSteps.push(function () {
     var oak11 = nodes11.filter(function (p) { return p.glyph === "O"; })[0];
     assert.ok(oak11, "G11: the Elcid instance carries an oak node");
     assert.strictEqual(oak11.model, "tree_oak", "G11/D219: the oak node mounts the shipped tree_oak mesh");
-    assert.strictEqual(oak11.meshScale, 0.92, "G11/D219 + Ticket 47: the choppable oak is back to 0.92 scale (~1.0 — Ticket 14b's 1.45 reverted)");
+    assert.strictEqual(oak11.meshScale, SW11.INSTANCE_OAK_SCALE, "G11/D219 + T0147: the choppable oak is a big elder at INSTANCE_OAK_SCALE 1.6 (~4 u tall, ~2.4x the hero)");
     assert.strictEqual(oak11.tintVariant, "choppable", "G11/D219: the choppable oak carries the tint variant");
     assert.strictEqual(oak11.texture, "node_oak", "G11: the oak node keeps its node_oak texture (the cutout fallback)");
     nodes11.forEach(function (p) {
@@ -1169,7 +1171,7 @@ __smokeSteps.push(function () {
     assert.ok(OW15.spawn.tx === 27 && OW15.spawn.ty === 20, "Ticket 52: the spawn was (26, 16); T62 moved it to (26, 20); T0109 onto the 1-tile road (27, 20)");
     assert.strictEqual(OW15.grid[16].substr(26, 4), ".d..", "Ticket 52/T0109: the spawn row at cols 26-29 is the 1-tile road (.d..)");
     assert.strictEqual(OW15.grid[18].substr(26, 4), "VVV.", "T0109: Elcid's door V is the 3-wide block at (26-28, 18-19)");
-    assert.strictEqual(OW15.grid[19].substr(26, 4), "VVV.", "T0109: Elcid's door V is the 3-wide block at (26-28, 18-19) (row 19)");
+    assert.strictEqual(OW15.grid[19].substr(26, 4), "VVVd", "T0109/F0001: Elcid's door V is the 3-wide block at (26-28, 18-19) (row 19), F0001 road at col 29");
     [12, 13, 14, 15, 17].forEach(function (r) {
       assert.strictEqual(OW15.grid[r].substr(26, 4), ".d..",
         "Ticket 52/T0109: the north road row " + r + " at cols 26-29 is the 1-tile road (.d..)");

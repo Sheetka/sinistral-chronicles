@@ -102,7 +102,7 @@
   mesh's origin is its ground-contact point. **Resource POIs (D219, 2026-12-18):** `node_oak` ·
   `node_copper` · `node_crystal` · `node_fishing` · `chest_closed` / `chest_open` get code-built
   placeholder shapes (`src/render3d/propPlaceholders.js`) — spawn order **mesh → placeholder → PNG
-  cutout**. The oak node mounts the shipped `tree_oak` mesh as a **choppable variant** (×0.92,
+  cutout**. The oak node mounts the shipped `tree_oak` mesh as a **choppable variant** (×1.6 in instances since T0147 — big elder oaks; the overworld canopy band is untouched, leaf → groveLeaf + bark → ochre tint override, plus a pale axe-cut notch — the interactability tell; user pick 2026-12-18) with its placeholder as the fallback.
   `leaf → groveLeaf` + `bark → ochre` tint override, plus a pale axe-cut notch — the interactability
   tell; user pick 2026-12-18) with its placeholder as the fallback.
 - **Shipped prop meshes (E35-L4 layer B, `v0.8.8-alpha.001` "First Growth", D140):**
@@ -137,7 +137,7 @@
   `palette.js` — `ember` `#f97316` · `rift` `#3f8ea8` · `groveLeaf` `#2f5a4c` ·
   `groveLeafDark` `#1c3a33`. A landmark prop keeps its shipped PNG as the D129 cutout fallback (a
   failed mesh load draws the PNG). **D218:** the PNG also floats as a small always-visible icon
-  (36 logical px, 4 px above the plate, bob 3 px / 2.4 s — `world3dRenderer.js` `GATE_ICON` ·
+  (28 logical px, 4 px above the plate, bob 3 px / 2.4 s — `world3dRenderer.js` `GATE_ICON` ·
   `_drawGateIcons`, drawn on the 2D overlay pass right after `_drawNamePlate` so the plate stays
   underneath) — crisp pixel art, not palette-quantised, never tilt-shifted.
 

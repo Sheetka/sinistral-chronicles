@@ -99,7 +99,7 @@
   // D218 — the landmark icon: the shipped 2D PNG as a small, always-visible,
   // gently bobbing icon ABOVE the name plate (logical px — crisp pixel art, not
   // palette-quantised, never touched by the D159 tilt-shift: it is a 2D overlay)
-  var GATE_ICON = Object.freeze({ width: 36, gap: 4, bob: 3, period: 2.4 });
+  var GATE_ICON = Object.freeze({ width: 28, gap: 4, bob: 3, period: 2.4 });
 
   // facing -> rig rotation.y: the rig faces +Z (battle3d's atan2(dx, dz) rule)
   var FACE_ROT = Object.freeze({ down: 0, right: Math.PI / 2, up: Math.PI, left: -Math.PI / 2 });
