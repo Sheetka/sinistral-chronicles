@@ -6,6 +6,11 @@ window.F5_STATUS_DEV2 = {
   "titles": {},
   "shipped": [
     {
+      "ticket": "F0003",
+      "title": "Dark Ink & Wash UI restyle (Dev 2 lane exception)",
+      "note": "styles.css global :root dark-ink token restyle (--ink/--ink-dark/--bone/--ash/--crimson/--sage/--plum/--elevated, --brass re-pointed to bone/crimson aliases) + vendored Inter (vendor/fonts/Inter-latin.woff2 + OFL-Inter.txt + inter-embedded.css @import) + --font-body Inter/Segoe UI stack + restrained 120-260 ms ease-out motion (.btn/.cmd-btn/.slot/tabs/gear-picker rows + .bar-fill width 260ms + prefers-reduced-motion coverage); E28/E81 keyframes untouched. Code commit 4052ebb; full smoke PASS on dev2-media (v0.8.117-alpha.001); screenshots skipped per Chrome-hang 2-attempt cap -> in-game F5 review (Global Bag / Party Setup & Gear / Battle Screen)."
+    },
+    {
       "ticket": "T0153",
       "title": "Battle cyclorama pass-2 silhouette kit (4 new bg_* meshes)",
       "note": "bg_conifer 198 tris (4-pine stand, bark/leaf), bg_stalagmite 180 (10 pointed cave teeth + 3 stumps on a rubble mound, rock/rock_light), bg_ridge 192 (far ridge strip - 12 back + 12 front widened 4-gon peaks + plinth + end buttresses, rock/rock_light, ~5.0 u wide), bg_brazier 154 (gothic pedestal brazier with ember bed + 2 snapped posts + 3 ember shards, stone/stone_dark/ember). scripts/blender/bg_*.py (bld_kit K.finish pattern, 150-floor + 300-budget asserts) -> .glb -> embedded .js; convert-3d-model.js --check PASS (60 models). 3D_BIBLE 14.5 pass-2 table. Dev 1 (T0153/T0084 code half, queue 0-W): sky gradient replaces the 6 painted arena plates + THEME_PROPS mounts all 9 bg_* meshes (T0135 + T0153 kits) + bg_ridge z -17.5 + per-layer parallax. No src/ edits, no version bump."

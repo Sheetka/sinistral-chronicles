@@ -1,6 +1,14 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
 
+## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): F0003 shipped — Dark Ink & Wash UI restyle (Dev 2 lane exception)
+
+- **F0003** ✅ — the dark charcoal/ink + bone + muted crimson/sage/plum UI restyle (user-authorized Dev 2 lane exception; code landed earlier in commit `4052ebb`, wrapped + verified now):
+  - **`styles.css`:** global `:root` dark-ink palette (`--ink`, `--ink-dark`, `--bone`, `--ash`, `--crimson`, `--sage`, `--plum`, `--elevated`; `--brass` re-pointed to bone/crimson aliases so existing selectors cascade) + `--font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif` + vendored Inter (`vendor/fonts/Inter-latin.woff2` + `OFL-Inter.txt` + `inter-embedded.css` `@import`) + restrained 120–260 ms ease-out motion (`.btn`, `.cmd-btn`, `.slot`, tabs, gear-picker rows; `.bar-fill { transition: width 260ms ease-out }`) + `prefers-reduced-motion` override; E28/E81 keyframes untouched (smoke-pinned).
+  - **Verify:** `node scripts/smoke-test.js` **PASS** (`v0.8.117-alpha.001`, exit 0) on `dev2-media`. Visual self-check: screenshots skipped per the headless-Chrome 2-attempt cap precedent (no URL route into the three modal screens) → in-game **F5 review** of Global Bag / Party Setup & Gear / Battle Screen.
+  - **Docs:** `docs/QUEUE.md` row **0-BD** → ✅ + SHIPPED note; `tools/progress/dev2-status.js` shipped gains F0003 (`mergeRecommended: true` kept). Ticket file `F0003-restyle-ui-dark-ink-cinzel.md` (the queue row originally cited the wrong filename — corrected in the SHIPPED note).
+- **Next:** Dev 1 merge round 2 (`dev2-media` → `main`) picks this up on top of the T0153 batch; then 0-W code half (T0153/T0084 cyclorama). Dev 2 lane drained again.
+
 ## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): T0153 shipped — battle cyclorama pass-2 silhouette kit (4 new `bg_*` meshes)
 
 - **T0153 (mesh half)** ✅ — the four per-biome silhouettes completing the T0084 cyclorama sets (same contract as T0135: origin at ground contact, +Z up, 1 tile = 1 unit, 150–300 tris, `PROP_TINT_KEYS` slots only, no lights/cameras/Draco, no clips):
