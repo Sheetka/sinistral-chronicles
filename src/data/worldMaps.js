@@ -192,8 +192,11 @@
       // bridge and the portal tiles (V / G / D) stay safe. Data only — no glyph changed (D242).
       ".": { encounterId: "meadow_patrol", rate: 0.12, zoneName: "Open Plain (Wild)" },
       g: { encounterId: "meadow_patrol", rate: 0.16, zoneName: "Tall Grass (Wild)" },
-      w: { encounterId: "meadow_patrol", rate: 0.18, zoneName: "Dark Woods (Wild)" },
-      s: { encounterId: "frost_cavern", rate: 0.18, zoneName: "Highland Pass (Wild)" }
+      // T0136 "Biome Plates": the wild row's explicit `theme` overrides the encounter's
+      // own theme so the battle backdrop matches the biome fought in (w → the woods
+      // clearing plate, s → the mountain-pass plate; main.js resolves it).
+      w: { encounterId: "meadow_patrol", rate: 0.18, zoneName: "Dark Woods (Wild)", theme: "woods" },
+      s: { encounterId: "frost_cavern", rate: 0.18, zoneName: "Highland Pass (Wild)", theme: "peak" }
     },
 
     grid: overworld.grid,

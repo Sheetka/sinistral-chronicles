@@ -1023,6 +1023,17 @@
         break;
       }
     }
+    // T0136 "Biome Plates" — the battle backdrop biome: an explicit `theme` on the battle
+    // event wins (the wild-tile row: w → woods, s → peak), then the current area
+    // (instance_woods / instance_elcid / instance_tower), else the encounter's own theme
+    // (meadow / cavern / shrine). A shallow copy keeps RPG.Data.ENCOUNTERS untouched.
+    var biomeTheme = (battleMeta && battleMeta.theme) || this._battleAreaTheme() || null;
+    if (biomeTheme && biomeTheme !== encounter.theme) {
+      var themedEnc = {};
+      for (var tk in encounter) themedEnc[tk] = encounter[tk];
+      themedEnc.theme = biomeTheme;
+      encounter = themedEnc;
+    }
     // T0111: instant combat snap-in music (boss → bgm_battle_2, standard → bgm_battle_1).
     if (RPG.Engine.Music && typeof RPG.Engine.Music.playCombat === "function") RPG.Engine.Music.playCombat(battleMeta || encounter);
 
@@ -1053,6 +1064,18 @@
     this.ui.resetForTurn();
     this._syncStageScale();   // D145: renderAll just switched the shell to the battle frame — measure it
     this._checkAutoTurn();
+  };
+
+  // T0136 "Biome Plates" — the area fallback for the battle backdrop biome plate.
+  // Returns the biome theme of the instance the party stands in (null on the overworld,
+  // where the encounter's own theme decides), or null for an unknown instance.
+  GameApp.prototype._battleAreaTheme = function () {
+    if (!this.world || this.world.areaType !== "instance" || !this.world.currentInstanceId) return null;
+    var id = this.world.currentInstanceId;
+    if (id === "instance_woods") return "woods";    // battle_woods — the woods clearing
+    if (id === "instance_elcid") return "elcid";    // battle_elcid — the canal dusk
+    if (id === "instance_tower") return "peak";     // battle_peak — the mountain pass
+    return null;
   };
 
   GameApp.prototype.submitPlayerAction = function (action) {

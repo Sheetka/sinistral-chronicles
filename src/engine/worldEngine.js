@@ -1125,7 +1125,10 @@
             encounterId: wild.encounterId,
             source: "wild",
             zoneName: wild.zoneName,
-            levelBonus: levelBonus
+            levelBonus: levelBonus,
+            // T0136 "Biome Plates": the wild row's biome theme rides the battle event —
+            // an explicit theme here beats the area fallback in main.js.
+            theme: wild.theme || null
           };
         }
       }

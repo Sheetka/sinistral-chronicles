@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 110,
+    patch: 111,
     stage: "alpha",
     build: "001",
-    codename: "Soft Shadows",
-    tag: "v0.8.110-alpha.001",
-    label: "v0.8.110-alpha.001 (Alpha)"
+    codename: "Biome Plates",
+    tag: "v0.8.111-alpha.001",
+    label: "v0.8.111-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

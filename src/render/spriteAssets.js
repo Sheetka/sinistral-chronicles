@@ -54,7 +54,16 @@
   var ITEM_ICONS = ["amber_resin", "camp_ration", "copper_ore", "healing_herb", "mana_tonic", "oak_log", "pale_carp", "river_trout", "rough_gem", "sinistral_crystal"];
 
   // Round 6 battle backdrops: 576x294 opaque plates, one per diorama theme.
-  var BACKDROPS = { meadow: "battle_meadow", cavern: "battle_cavern", shrine: "battle_shrine" };
+  // T0136 "Biome Plates" adds the 3 biome plates (woods clearing · mountain pass ·
+  // Elcid canal dusk) to the original Ticket 33 trio.
+  var BACKDROPS = {
+    meadow: "battle_meadow",
+    cavern: "battle_cavern",
+    shrine: "battle_shrine",
+    woods: "battle_woods",
+    peak: "battle_peak",
+    elcid: "battle_elcid"
+  };
 
 var SURFACES = {
   grass_moss: "assets/surfaces/tex_grass_moss.png",
