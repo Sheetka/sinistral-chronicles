@@ -30,6 +30,8 @@
     this.persistenceResolved = false; // true once the boot save decision (continue/new/none) is done
     this._welcomeBack = null; // E32 — session-only "Welcome Back" summary (D101: never persisted)
     this._lastAreaKey = "";
+    this._lastMusicKey = null; // T0128 — last area key the BGM was synced for (music sync left the rAF loop)
+    this._lastModalRender = 0; // T0128 — timestamp of the last world render while a blocking modal was open
     this.isAnimating = false;
     this._lastFrame = 0;
     this._timeouts = [];
@@ -1351,7 +1353,19 @@
     var self = this;
     var _maxLoopFps = 60;
     var _minLoopMs = 1000 / _maxLoopFps;
+    // T0128: while a blocking modal covers the canvas the world scene still needs a
+    // frame occasionally (the modal curtains / pills read the canvas beneath),
+    // but <= 10 FPS instead of the full 60 FPS scene + post-processing passes.
+    var MODAL_RENDER_MS = 100;
     function frame(ts) {
+      // T0128: the tab is hidden — no render, no simulation, no playtime tick;
+      // zero the frame clock so the first visible frame gets a clean dt (no spike).
+      if (typeof document !== "undefined" && document.hidden) {
+        self._lastFrame = 0;
+        self._lastModalRender = 0;
+        requestAnimationFrame(frame);
+        return;
+      }
       // T0104: cap the rAF loop to 60 FPS so frame-time/GPU load stays bounded
       if (self._lastFrame && ts - self._lastFrame < _minLoopMs && ts > self._lastFrame) {
         requestAnimationFrame(frame);
@@ -1418,7 +1432,17 @@
           // 250 ms fade-out plays over the area the player is leaving (instant when
           // prefers-reduced-motion is set: begin() returns false and we render as usual).
           if (!(self.transitionUI && self.transitionUI.isBlocking())) {
-            self.worldRenderer.render(self.world, 0);
+            // T0128: a blocking modal covers the canvas — keep the simulation alive
+            // but throttle the WebGL world render to <= 10 FPS while it is open.
+            if (modalOpen) {
+              if (ts - self._lastModalRender >= MODAL_RENDER_MS) {
+                self._lastModalRender = ts;
+                self.worldRenderer.render(self.world, 0);
+              }
+            } else {
+              self._lastModalRender = 0;
+              self.worldRenderer.render(self.world, 0);
+            }
           }
 
           // E8 — gathering: autosave when the session starts / stops, live pill countdown.
@@ -1436,8 +1460,14 @@
             self._lastAreaKey = areaKey;
             self._autosave("area_change");
           }
-          // T0111: keep the exploration BGM in sync with the current area.
-          if (typeof self._syncMusicForArea === "function") self._syncMusicForArea();
+          // T0128: the area BGM sync left the per-frame rAF path — it runs on boot
+          // (first resolved frame, _lastMusicKey starts null), on every area change
+          // and on battle exit (returnToWorld's own call); _lastMusicKey is separate
+          // from _lastAreaKey so _autosave()'s write can never suppress a switch.
+          if (areaKey !== self._lastMusicKey) {
+            self._lastMusicKey = areaKey;
+            if (typeof self._syncMusicForArea === "function") self._syncMusicForArea();
+          }
 
           var nextTileKey = self.world.getLeader().tx + "," + self.world.getLeader().ty + ":" + self.world.areaType + ":" + self.world.currentInstanceId;
           // handleWorldEvent() already re-rendered for events; a bare step still refreshes the HUD.

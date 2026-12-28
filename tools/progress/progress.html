@@ -1,10 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>
 <style>body{margin:0 auto;max-width:1120px;padding:0 28px 64px;background:#0d1016;color:#e7dcc5;font:15px/1.6 "Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #2a323f}h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;letter-spacing:0.02em}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 Georgia,"Times New Roman",serif;font-style:italic;font-variant:small-caps;color:#c9a25e;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Segoe UI",system-ui,sans-serif;color:#93a0b4;border:1px solid #2a323f;border-radius:3px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#10151d;padding:1px 5px;border-radius:3px;color:#e7dcc5}.p-card{margin:0 0 14px;padding:8px 12px;background:#0f141c;border:1px solid #2a323f;border-radius:4px;font-size:12px}.p-head{color:#c9a25e;font-weight:600;margin-bottom:4px}.p-row{color:#e7dcc5;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#93a0b4;font-weight:600;padding:2px 6px;border-bottom:1px solid #2a323f}table.pq td{padding:2px 6px;border-bottom:1px solid rgba(42,50,63,0.4);vertical-align:top}a{color:#c9a25e}footer{color:#93a0b4;font-size:12px;margin-top:24px}</style></head><body>
 <header class="masthead"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1></header>
-<p>Current build: <b>v0.8.99-alpha.001</b> — Decoupled Boot · generated 2026-12-28</p>
-<h2>Queue tickets — 32 open / 40 shown (8 blocked)</h2>
+<p>Current build: <b>v0.8.100-alpha.001</b> — Quiet Loop · generated 2026-12-28</p>
+<h2>Queue tickets — 31 open / 39 shown (8 blocked)</h2>
 <table class="pq"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>
-<tr><td>0-P3</td><td><b>T0128</b></td><td>dev1</td><td>ready</td><td>Throttle 3D render loop when hidden / modal open &amp; move music sync: _startLoop() (main.js ~L1348–1453) skips...</td></tr>
 <tr><td>0-P</td><td><b>T0121</b></td><td>dev1</td><td>ready</td><td>Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), low-frequency ground color noise,...</td></tr>
 <tr><td>0-Q</td><td><b>T0122</b></td><td>dev1</td><td>ready</td><td>Procedural seeded connected-ridge mountains (ridged multifractal noise, neighbor-connectivity mask,...</td></tr>
 <tr><td>0-R</td><td><b>T0024</b></td><td>dev1</td><td>ready</td><td>11 overworld diorama effects — now keeps only animated effects (cloud shadows, Kael lantern glow, mist...</td></tr>
@@ -46,9 +45,9 @@
 <tr><td>900</td><td><b>T0077</b></td><td>dev1</td><td>blocked</td><td>Armor grafting mechanic — blocked until T0081 armor sets ship (T0115 modular rigs landed via dev2 merge;...</td></tr>
 </table>
 <h2>Dev 1 — main (code/UI/lore)</h2><div class="p-card"><div class="p-head">Dev 1 — main</div>
-<div class="p-row">Now: T0128 — Throttle the 3D render loop when hidden / modal open + move _syncMusicForArea out of the rAF loop</div>
-<div class="p-row">Note: Next ready row after T0129 shipped (v0.8.99-alpha.001 &quot;Decoupled Boot&quot;).</div>
-<div class="p-row">Next up: T0128, T0121, T0122</div>
+<div class="p-row">Now: T0121 — Forest variety (seeded per-tree rotation/scale/jitter, 2-3 silhouettes), ground color noise, sparse scatter, feathered road edges</div>
+<div class="p-row">Note: Next ready row after T0128 shipped (v0.8.100-alpha.001 &quot;Quiet Loop&quot;).</div>
+<div class="p-row">Next up: T0121, T0122</div>
 </div>
 <h2>Dev 2 — dev2-media (3D, Audio & Backdrops)</h2><div class="p-card"><div class="p-head">Dev 2 — dev2-media</div>
 <div class="p-row">Now: T0082 — 3D modular armor tiers (on hold: new player model pending)</div>
@@ -57,6 +56,7 @@
 <div class="p-row">⇄ Merge dev2-media → main recommended — T0115 char_male/char_female rigs + char_kit.py, the T0090 prop set (8 meshes) AND the T0092 banner/sign set (5 meshes) shipped (complete, --check PASS); T0101 bevel + smooth normals (hero_rig, char_male/char_female, tree_oak, rock_boulder) shipped; merging brings only finished work — T0077/T0082 wiring + prop mounting are Dev 1 src/ lane; music cancelled in Plan mode (11 BGM tickets cancelled, SOUND-01/SOUND-ELCID-CAT remain completed with SFX in-game); T0082 armor on hold until player model resolves.</div>
 </div>
 <h2>Recently Shipped (last 10 builds)</h2><ol>
+<li><b>0.8.99-alpha.001</b> · 2026-12-28: T0129 Decoupled Boot (v0.8.99-alpha.001): new worldBase.js (TileWorldBaseRendere</li>
 <li><b>0.8.98-alpha.001</b> · 2026-12-28: T0132 Shoreline Blend (v0.8.98-alpha.001): shared cornerWet corner height + roun</li>
 <li><b>0.8.95-alpha.001</b> · 2026-12-27: T0131: in-tile 3x3 rounded embankment shoreline + rock material fix (v0.8.95-alp</li>
 <li><b>0.8.94-alpha.001</b> · 2026-12-27: T0126: fix music loop handoff ms bug + one-time intro support (v0.8.94-alpha.001</li>
@@ -66,7 +66,6 @@
 <li><b>0.8.89-alpha.001</b> · 2026-12-26: T0113: Item Attributes - str/dex/int + crit/armour/res/block/dodge/parry; retire</li>
 <li><b>0.8.88-alpha.001</b> · 2026-12-26: T0112: Hero Sheet - painterly 512x512 hero busts (is-painterly), 11-tile paper-d</li>
 <li><b>0.8.87-alpha.001</b> · 2026-12-26: T0116: Canon Cast - rename hero ids to the canon cast (lyra-&gt;mirabel, torin-&gt;hal</li>
-<li><b>0.8.86-alpha.001</b> · 2026-12-26: T0109: One-Tile Roads - every overworld road 1 tile wide (col 27), no = bridges </li>
 </ol>
 <h3>Tooling-only shipped</h3><ol>
 <li><b>T0130</b>: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=&lt;name&gt; prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)</li>

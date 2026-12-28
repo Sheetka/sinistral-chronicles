@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 99,
+    patch: 100,
     stage: "alpha",
     build: "001",
-    codename: "Decoupled Boot",
-    tag: "v0.8.99-alpha.001",
-    label: "v0.8.99-alpha.001 (Alpha)"
+    codename: "Quiet Loop",
+    tag: "v0.8.100-alpha.001",
+    label: "v0.8.100-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
