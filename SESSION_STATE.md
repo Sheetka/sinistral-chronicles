@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 — Dev 2 lane drained (wrap-up): all [3d-blender]/[asset-creation] rows shipped; T0146 step 3 folded into Dev 1 wiring
+
+- **Wrap-up:** no ready `▶` `[3d-blender]`/`[asset-creation]` rows remain; media-autopilot queue fully drained (all asset entries completed/cancelled; Soundbox untouched — audio lane cancelled).
+- **dev2-status cleanup:** the stale `next` entry "T0146 step 3: auto-pick the best-reading candidate and regenerate the full IP-Adapter set (next round)" was removed — it was folded into Dev 1's merge to-dos (the final IP-Adapter set ships via the Dev 1 `spriteAssets.js` -> `embed-textures.js` -> `_drawGateIcons` wiring per ASSET_BIBLE 18). `working` set to "lane drained"; `mergeRecommended: true` kept with the Dev 1 merge to-dos in `mergeNote`.
+- **Dev 1 merge to-dos (5):** (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in `monsterPlaceholders.js` + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new `npc_*_bust.png` plates + bust-file assert re-pins; (3) T0142: T0143 bridge mount math derived from the mesh (deck +0.70 u / ramp 0->+0.70 — do NOT pin the ticket's +0.40) + re-pin bridge mesh asserts; (4) T0146: install `landmark_{village,woods,peak}.png` into the `spriteAssets.js` world manifest -> `embed-textures.js` pack + `_drawGateIcons` 36->28 px + smoke; (5) T0143/T0144/T0145 (blocked on T0141) + F5 Elcid NPCs + bridges after T0141.
+- **Next:** Dev 1 completes the 5 merge to-dos, then merges `dev2-media` -> `main`. Dev 2 idle.
+
 ## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): T0138 + T0142 shipped — 19 painterly busts + the high arched bridge pair
 
 - **T0138 — Elcid NPC dialogue busts v2** ✅ (scope widened per the user's Plan-mode pick **"do all including hero character based on the busts"**, IP-Adapter on **Lyra = Mirabel**):
