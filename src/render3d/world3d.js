@@ -339,8 +339,13 @@
   }
   // T0077 — the modular body: heroes.js baseBody "a" -> char_male, "b" ->
   // char_female (created avatars ride their template's palette.baseBody).
+  // Resolve RPG.Render3D.Units INSIDE the functions (the same safe pattern as
+  // battle3d.js:312-326): `Units` is otherwise only a buildScene() local, so a
+  // module-scope bare identifier threw "Units is not defined" on boot.
   function heroModel(heroId, palette) {
-    return Units.modelFor(heroDefOf(heroId), palette);
+    var Units = RPG.Render3D.Units;
+    return (Units && typeof Units.modelFor === "function")
+      ? Units.modelFor(heroDefOf(heroId), palette) : "hero_rig";
   }
   // T0077 — the equipped-armor eq_* visibility, read off the roster hero's
   // equipment uid through Party.findGearInstance (same mapping as battle3d.js).
@@ -350,7 +355,9 @@
     if (uid && partyState && RPG.Engine && RPG.Engine.Party && typeof RPG.Engine.Party.findGearInstance === "function") {
       inst = RPG.Engine.Party.findGearInstance(partyState, uid);
     }
-    return Units.armorEquipment(inst && inst.gearId);
+    var Units = RPG.Render3D.Units;
+    return (Units && typeof Units.armorEquipment === "function")
+      ? Units.armorEquipment(inst && inst.gearId) : {};
   }
 
   // the soft radial glow a light pool draws with — a code-made CanvasTexture
