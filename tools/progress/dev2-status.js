@@ -1,10 +1,15 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": { "ticket": "T0134", "title": "Elcid Building Set v2 look pass (bld_* to the T0133 citadel grammar)", "note": "Parallel mode resumed 2026-12-28: dev2-media fast-forwarded to main 2ebed18 (char v2 + T0082 merged). Dev 2 ready lane: T0134 -> T0135 -> T0136 -> T0137 -> T0138 (authored in G:\\My Drive\\Tickets\\).", "since": "2026-12-28" },
+  "working": { "ticket": "T0135", "title": "Battlefield midground prop kit (5 bg_* silhouettes)", "note": "T0134 shipped this session: the 10 bld_* Elcid buildings rebuilt to the T0133 citadel grammar (bld_kit.py taper + merlon/buttress/frame_win/arch/moss_tuft helpers), 452-1046 tris each, --check PASS 51 models. Dev 2 ready lane: T0135 -> T0136 -> T0137 -> T0138.", "since": "2026-12-28" },
   "next": ["T0136 painted battle backdrops set 2", "T0137 monster mesh v2 look pass", "T0138 Elcid NPC dialogue busts v2", "T0142 high arched bridge meshes + ramp (merge origin/main first; blocks Dev 1 T0143)"],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "T0134",
+      "title": "Elcid Building Set v2 look pass (bld_* to the T0133 citadel grammar)",
+      "note": "All 10 bld_* models rebuilt via scripts/blender/bld_kit.py + per-building wrappers: new taper() primitive + merlon/buttress/frame_win/arch/moss_tuft grammar helpers; every building gains a battered plinth, string course + eaves cornice, battered buttresses/corner piers with sloped caps, framed ember windows with sills, a voussoir-arch doorway with keystone + threshold steps, corbelled crowns/chimney caps, ridge caps and moss at the base. New tris (budget 2000 each): chapel 1046, inn 656, foundry 860, apothecary 584, watermill 500, scalehouse 572, watchpost 804, gatehouse 684, woods_gate 452, watchtower 634. bld_inn.py converted to the K.finish() pattern. Footprints, door anchors, tint slots (+ legal moss/metal superset) and the roofTerracotta/roofGreen roof_slate variant keys unchanged - no src/ edits, no version bump. convert-3d-model.js --check PASS (51 models). docs/3D_BIBLE.md 14.5 gains the first building-set sheet. In-game F5: one continuous battered gothic village matching the town_elcid gate."
+    },
     {
       "ticket": "T0082",
       "title": "3D armor tiers (cloth/leather/plate) on the v2 char pair",
@@ -42,5 +47,5 @@ window.F5_STATUS_DEV2 = {
     }
   ],
   "mergeRecommended": false,
-  "mergeNote": "Consumed in main merge 2ebed18 (2026-12-28): char-models-upgrade v2 humanoids + T0082 armor tiers (54 eq_<slot>_<class>_t<n> nodes, 60 eq nodes / 7,292 tris per model) + the gate icon touch-ups incl. the new gate_icon_village.png all shipped and verified (full smoke + validate-art PASS; Dev 1 landed the merge fallout in the same commit: Units.armorEquipment resolves exact base mesh names so tier variants never stack, smoke 05 char-pair asserts re-pinned 2400/6 -> 8000/60 + 54 tier-name coverage, validate-art tier check). Remaining Dev 1 wiring rows: T0081 armor sets + T0082 armorClass/tier map + Gate v2 mount {u,v}/icon pack/_drawGateIcons. Clean slate: both worktrees sit on 2ebed18; dev2-f5/dev2-code stale refs deleted; media queue ALICE-5 job cancelled. New Dev 2 tickets T0134-T0138 authored 2026-12-28."
+  "mergeNote": "Consumed in the main merge of aecd835 (T0134 Elcid Building Set v2) on 2026-12-28: all 10 bld_* v2 meshes + embedded .js merged, docs/3D_BIBLE 14.5 building sheet, QUEUE 0-AI done, no src/ conflicts, no wiring needed (identical node/slot names; lazy loader picks up the new .js; moss/metal slots already in world3d PROP_TINT_KEYS). Dev 2 continues on T0135."
 };
