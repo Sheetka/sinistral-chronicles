@@ -276,7 +276,8 @@ var wildEv = world.update(0.2, {});
 assert.ok(wildEv && wildEv.type === "battle" && wildEv.source === "wild", "Walking in wild tall grass should trigger manual random battle");
 
 // 5. Verify 2.5D Camera projection <-> inverse ground raycast round-trip accuracy across tilt pitches
-loadScript(sandbox, "src/render/worldCanvas.js");
+loadScript(sandbox, "src/render/worldCanvas.js"); // T0129: archived legacy 2D renderer (legacy-art coverage only - index.html no longer boots it)
+loadScript(sandbox, "src/render3d/worldBase.js"); // T0129: the lightweight base world3dRenderer.js extends (booted by index.html)
 var cam = new RPG.Render.Camera25D(960, 460);
 [78, 65, 50].forEach(function (pitch) {
   cam.configure({ targetX: 448, targetY: 256, pitchDeg: pitch, fovDeg: 28, zoom: 1.05 });
@@ -286,7 +287,7 @@ var cam = new RPG.Render.Camera25D(960, 460);
 });
 
 // 5b. World label post-pass (E21 / D54): landmarks only register; the overworld registers 3 name plates
-var LabelCtor = RPG.Render.TileWorldCanvasRenderer;
+var LabelCtor = RPG.Render.TileWorldCanvasRenderer; // T0129: legacy renderer kept loaded here for the label-art coverage (the booted base is asserted in the T0129 block)
 assert.strictEqual(LabelCtor.LABEL_GAP, 5, "D54: world label gap must be 5 sc units above the art");
 assert.strictEqual(LabelCtor.LABEL_TOPS.V, 43, "D54: Elcid Village (V) art top must be 43 sc units");
 assert.strictEqual(LabelCtor.LABEL_TOPS.G, 39, "D54: Whispering Woods (G) art top must be 39 sc units");
@@ -314,13 +315,16 @@ assert.strictEqual(typeof LabelCtor.prototype._drawNamePlate, "function", "The _
       "WORLD_LABEL_TOPS." + g + " must be derived from LandmarkSprites.LABEL_TOPS (rounded)");
   });
 
-  // index.html script order: the kit + the art module load BEFORE worldCanvas.js.
+  // T0129: index.html boots the lightweight world base instead of the 2D world canvas.
   var html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
   var iKit = html.indexOf("src/render/pixelKit.js");
   var iLm = html.indexOf("src/render/landmarkSprites.js");
-  var iWc = html.indexOf("src/render/worldCanvas.js");
-  assert.ok(iKit > 0 && iLm > iKit && iWc > iLm,
-    "index.html must load pixelKit.js, then landmarkSprites.js, before worldCanvas.js");
+  var iWb = html.indexOf("src/render3d/worldBase.js");
+  assert.ok(iKit > 0 && iLm > iKit && iWb > iLm,
+    "index.html must load pixelKit.js, then landmarkSprites.js, before src/render3d/worldBase.js");
+  ["src/render/worldCanvas.js", "src/render/battleCanvas.js", "src/render/sprites.js"].forEach(function (legacy) {
+    assert.strictEqual(html.indexOf(legacy), -1, "T0129: index.html must not boot the legacy 2D renderer " + legacy);
+  });
 
   // Effect trace 1 — an E tile asks exitTile(theme) for its instance surface; a
   // plain "," path tile does not; the sprite lands on the atlas tile rect.

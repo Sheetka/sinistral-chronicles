@@ -1,0 +1,561 @@
+(function (RPG) {
+  RPG.Render = RPG.Render || {};
+
+  // ============================================================================
+  // T0129 — LIGHTWEIGHT WORLD BASE RENDERER (extracted from worldCanvas.js)
+  // world3dRenderer.js extends this instead of the 2D TileWorldCanvasRenderer. It
+  // carries the shared camera / bounds state (Camera25D, the 2.5D projection the 3D
+  // pass patches, tile hit-testing, the rain/mist/ember state) plus the 2D overlays
+  // the 3D world screen still paints over its blit: name plates, tap path, toasts,
+  // weather + vignette, dialogue box, debug tile overlay, debug HUD, battle
+  // transition. The 2D tile / atlas / landmark / building painting stays archived in
+  // src/render/worldCanvas.js (no longer booted by index.html).
+  // ============================================================================
+
+  function Camera25D(viewportW, viewportH) {
+    this.width = viewportW || 960;
+    this.height = viewportH || 460;
+    this.targetX = 0;
+    this.targetY = 0;
+    this.pitchDeg = 76; // High-angle top-down 3/4 (90 = flat top-down, 48 = deep tilt)
+    this.fovDeg = 28;
+    this.zoom = 1.0;
+    this._sync();
+  }
+
+  Camera25D.prototype._sync = function () {
+    var p = Math.max(36, Math.min(89.5, this.pitchDeg)) * Math.PI / 180;
+    var fov = Math.max(12, Math.min(60, this.fovDeg)) * Math.PI / 180;
+    this._sinP = Math.sin(p);
+    this._cosP = Math.cos(p);
+    this._focal = (this.height * 0.5) / Math.tan(fov * 0.5);
+    this._camDist = this._focal / Math.max(0.25, this.zoom);
+    this._cx = this.width * 0.5;
+    this._cy = this.height * 0.5;
+  };
+
+  Camera25D.prototype.configure = function (opts) {
+    if (opts.targetX !== undefined) this.targetX = opts.targetX;
+    if (opts.targetY !== undefined) this.targetY = opts.targetY;
+    if (opts.pitchDeg !== undefined) this.pitchDeg = opts.pitchDeg;
+    if (opts.fovDeg !== undefined) this.fovDeg = opts.fovDeg;
+    if (opts.zoom !== undefined) this.zoom = opts.zoom;
+    this._sync();
+  };
+
+  // Exact 3D pinhole projection: (wx, wy, wz) -> { x, y, scale, camZ }
+  // wx = east, wy = south, wz = height upward above ground plane.
+  Camera25D.prototype.project = function (wx, wy, wz) {
+    var dx = wx - this.targetX;
+    var dy = wy - this.targetY;
+    var z = wz || 0;
+    var camZ = this._camDist - dy * this._cosP - z * this._sinP;
+    if (camZ < 24) camZ = 24;
+    var scale = this._focal / camZ;
+    var camYDown = dy * this._sinP - z * this._cosP;
+    return {
+      x: this._cx + dx * scale,
+      y: this._cy + camYDown * scale,
+      scale: scale,
+      camZ: camZ
+    };
+  };
+
+  // Exact inverse raycast onto wz = 0 ground plane for pixel-accurate tap/click-to-walk at ANY tilt!
+  Camera25D.prototype.unprojectGround = function (sx, sy) {
+    var ny = (sy - this._cy) / this._focal;
+    var denom = this._sinP + ny * this._cosP;
+    if (Math.abs(denom) < 0.001) return null;
+    var dy = (ny * this._camDist) / denom;
+    var camZ = this._camDist - dy * this._cosP;
+    if (camZ < 24) return null;
+    var dx = ((sx - this._cx) / this._focal) * camZ;
+    return {
+      wx: this.targetX + dx,
+      wy: this.targetY + dy
+    };
+  };
+
+  RPG.Render.Camera25D = Camera25D;
+
+  // Deterministic pseudo-random helper for organic pixel detail
+  function hash2(x, y, salt) {
+    var n = Math.sin(x * 127.1 + y * 311.7 + (salt || 0) * 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  }
+  function TileWorldBaseRenderer(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.width = 960;
+    this.height = 460;
+
+    this.renderMode = "diorama"; // "diorama" (2.5D Gothic) | "debug" (Flat tile grid)
+    this.time = 0;
+    this.fps = 60;
+
+    // Locked high-angle top-down camera defaults; optional Dev Tools pitch override for testing tilt
+    this.camera = new Camera25D(this.width, this.height);
+    this.cameraPitchOverride = null; // null = locked default (78° overworld / 74° instance)
+    this._camX = 0;
+    this._camY = 0;
+
+    this._groundCache = {};
+    this._rainDrops = this._initRain(56);
+    this._mistBands = this._initMist(7);
+    this._embers = this._initEmbers(28);
+  }
+  TileWorldBaseRenderer.prototype._initRain = function (count) {
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      list.push({
+        x: hash2(i, 1, 11) * this.width,
+        y: hash2(i, 2, 19) * this.height,
+        len: 9 + hash2(i, 3, 23) * 11,
+        speed: 230 + hash2(i, 4, 29) * 120,
+        alpha: 0.08 + hash2(i, 5, 31) * 0.14
+      });
+    }
+    return list;
+  };
+
+  TileWorldBaseRenderer.prototype._initMist = function (count) {
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      list.push({
+        x: hash2(i, 7, 41) * this.width,
+        y: 40 + hash2(i, 8, 43) * (this.height - 80),
+        w: 170 + hash2(i, 9, 47) * 180,
+        h: 44 + hash2(i, 10, 53) * 42,
+        speed: 8 + hash2(i, 11, 59) * 10,
+        alpha: 0.055 + hash2(i, 12, 61) * 0.05
+      });
+    }
+    return list;
+  };
+
+  TileWorldBaseRenderer.prototype._initEmbers = function (count) {
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      list.push({
+        x: hash2(i, 13, 67) * this.width,
+        y: hash2(i, 14, 71) * this.height,
+        size: 1.2 + hash2(i, 15, 73) * 1.8,
+        speedY: -(12 + hash2(i, 16, 79) * 20),
+        phase: hash2(i, 17, 83) * Math.PI * 2
+      });
+    }
+    return list;
+  };
+
+  TileWorldBaseRenderer.prototype.setRenderMode = function (mode) {
+    this.renderMode = mode === "debug" ? "debug" : "diorama";
+  };
+
+  TileWorldBaseRenderer.prototype.setCameraPitchOverride = function (pitchDeg) {
+    if (pitchDeg === null || pitchDeg === undefined || isNaN(pitchDeg)) {
+      this.cameraPitchOverride = null;
+    } else {
+      this.cameraPitchOverride = Math.max(46, Math.min(89, Number(pitchDeg)));
+    }
+  };
+
+  TileWorldBaseRenderer.prototype.getEffectivePitch = function (world) {
+    if (this.renderMode === "debug") return 89.5;
+    if (this.cameraPitchOverride !== null) return this.cameraPitchOverride;
+    return world && world.areaType === "overworld" ? 78 : 73;
+  };
+
+  TileWorldBaseRenderer.prototype.update = function (dt) {
+    this.time += dt;
+    if (dt > 0) {
+      this.fps = Math.round(this.fps * 0.9 + (1 / dt) * 0.1);
+    }
+
+    for (var i = 0; i < this._rainDrops.length; i++) {
+      var r = this._rainDrops[i];
+      r.x -= r.speed * 0.22 * dt;
+      r.y += r.speed * dt;
+      if (r.y > this.height + 20) {
+        r.y = -20;
+        r.x = Math.random() * (this.width + 120);
+      }
+      if (r.x < -40) r.x = this.width + 20;
+    }
+
+    for (var m = 0; m < this._mistBands.length; m++) {
+      var b = this._mistBands[m];
+      b.x += b.speed * dt;
+      if (b.x > this.width + b.w) b.x = -b.w;
+    }
+
+    for (var e = 0; e < this._embers.length; e++) {
+      var em = this._embers[e];
+      em.y += em.speedY * dt;
+      em.x += Math.sin(this.time * 1.6 + em.phase) * 10 * dt;
+      if (em.y < -10) {
+        em.y = this.height + 10;
+        em.x = Math.random() * this.width;
+      }
+    }
+  };
+
+  TileWorldBaseRenderer.prototype._syncCameraForWorld = function (world) {
+    var m = world.currentMap;
+    var ts = m.tileSize;
+    var mapW = m.cols * ts;
+    var mapH = m.rows * ts;
+
+    var leader = world.getLeader();
+    var lx = (leader.prevTx + (leader.tx - leader.prevTx) * world.stepProgress + 0.5) * ts;
+    var ly = (leader.prevTy + (leader.ty - leader.prevTy) * world.stepProgress + 0.5) * ts;
+
+    var isOverworld = world.areaType === "overworld";
+    var pitch = this.getEffectivePitch(world);
+
+    // Choose crisp comfortable zoom so the full Alefia continent (including Sinistral Peak) fits cleanly,
+    // and Instances frame tightly with high-angle 2.5D richness.
+    var zoom = isOverworld ? 0.97 : 1.08;
+    if (this.renderMode === "debug") {
+      zoom = 0.94;
+    }
+
+    // Phones show the 960x460 canvas at ~360 CSS px; zoom the camera in a little so tiles and
+    // characters stay readable while still showing plenty of the map (1.35 = wider view than
+    // the old 1.85). Tap-to-walk uses this same camera, so hit-testing stays exact.
+    var viewportW = (typeof window !== "undefined" && window.innerWidth) ? window.innerWidth : 0;
+    if (viewportW > 0 && viewportW < 560) {
+      zoom *= 1.35;
+    }
+
+    // Center map when smaller than view, or smoothly follow leader with soft clamping
+    var halfVisW = (this.width * 0.5) / zoom;
+    var halfVisH = (this.height * 0.5) / (zoom * Math.sin(pitch * Math.PI / 180));
+    var tx = mapW <= halfVisW * 2
+      ? mapW * 0.5
+      : Math.max(halfVisW * 0.72, Math.min(mapW - halfVisW * 0.72, lx));
+    var ty = mapH <= halfVisH * 2
+      ? mapH * 0.5
+      : Math.max(halfVisH * 0.65, Math.min(mapH - halfVisH * 0.65, ly));
+
+    this._camX = tx;
+    this._camY = ty;
+    this.camera.configure({
+      targetX: tx,
+      targetY: ty,
+      pitchDeg: pitch,
+      fovDeg: this.renderMode === "debug" ? 20 : 28,
+      zoom: zoom
+    });
+  };
+
+  TileWorldBaseRenderer.prototype.getTileAtPoint = function (canvasX, canvasY, world) {
+    this._syncCameraForWorld(world);
+    var hit = this.camera.unprojectGround(canvasX, canvasY);
+    if (!hit) return null;
+    var m = world.currentMap;
+    var ts = m.tileSize;
+    var tx = Math.floor(hit.wx / ts);
+    var ty = Math.floor(hit.wy / ts);
+    if (tx < 0 || tx >= m.cols || ty < 0 || ty >= m.rows) return null;
+    return { tx: tx, ty: ty };
+  };
+  // =========================================================================
+  // WORLD NAME PLATES (E21 / D54) — a dedicated label post-pass
+  // Landmarks only *register* their label (_collectWorldLabels); the
+  // _drawNamePlate pass paints every banner AFTER all props, anchored ABOVE the
+  // art, so a later-sorting prop (e.g. the mountain row) can never clip a name.
+  // =========================================================================
+  // Top of each landmark's art above its anchor, in `sc` units (D54).
+  // (E29-L1 / D90) Derived from the landmark art module (anchor - art top, sprite
+  // px / K) and rounded to whole sc units, so the plates keep their D54 places
+  // (43 / 39 / 34). The literal map covers a load order where the art module
+  // is not attached yet; index.html loads landmarkSprites.js before this file.
+  var WORLD_LABEL_TOPS = (function () {
+    var LS = RPG.Render.LandmarkSprites;
+    var tops = { V: 43, G: 39, D: 34 };
+    if (!LS || !LS.LABEL_TOPS) return tops;
+    ["V", "G", "D"].forEach(function (g) {
+      var t = Math.round(LS.LABEL_TOPS[g]);
+      if (isFinite(t) && t > 0) tops[g] = t;
+    });
+    return tops;
+  })();
+  var WORLD_LABEL_GAP = 5;   // air above the art top, in `sc` units (D54)
+  var WORLD_LABEL_BH = 16;   // banner height in CSS px (unchanged look)
+
+  // Pure: builds the label list from a map's portals (no canvas, no `this`).
+  TileWorldBaseRenderer.prototype._collectWorldLabels = function (m, ts) {
+    var out = [];
+    var portals = (m && m.portals) || [];
+    for (var i = 0; i < portals.length; i++) {
+      var prt = portals[i];
+      if (!prt || !prt.label) continue;
+      var topSc = WORLD_LABEL_TOPS[prt.tileChar];
+      if (!topSc) continue;
+      out.push({
+        label: prt.label,
+        tileChar: prt.tileChar,
+        // Same anchor the landmark art projects from (world px).
+        wx: (prt.tx + (prt.w || 1) * 0.5) * ts,
+        wy: (prt.ty + (prt.h || 1) * 0.65) * ts,
+        topSc: topSc
+      });
+    }
+    return out;
+  };
+
+  // Paints every registered banner, above its landmark art.
+  TileWorldBaseRenderer.prototype._drawNamePlate = function (ctx, labels) {
+    if (!labels || labels.length === 0) return;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    for (var i = 0; i < labels.length; i++) {
+      var l = labels[i];
+      var base = this.camera.project(l.wx, l.wy, 0);
+      var sc = base.scale;
+      ctx.font = "700 " + Math.max(10, Math.round(11 * sc)) + "px Georgia, 'Times New Roman', serif";
+      var tw = Math.ceil(ctx.measureText(l.label).width) + 14;
+      var bh = WORLD_LABEL_BH;
+      var bx = base.x - tw * 0.5;
+      // Anchored ABOVE the art: art top is topSc above the anchor, then the gap, then the banner.
+      var by = base.y - (l.topSc + WORLD_LABEL_GAP) * sc - bh;
+      ctx.fillStyle = "rgba(17, 20, 26, 0.9)";
+      ctx.fillRect(bx, by, tw, bh);
+      ctx.strokeStyle = "#8a6d3b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx, by, tw, bh);
+      ctx.fillStyle = "#e7dcc5";
+      ctx.fillText(l.label, base.x, by + 12);
+    }
+    ctx.restore();
+  };
+
+  // D54 constants exposed for the smoke test.
+  TileWorldBaseRenderer.LABEL_TOPS = WORLD_LABEL_TOPS;
+  TileWorldBaseRenderer.LABEL_GAP = WORLD_LABEL_GAP;
+  TileWorldBaseRenderer.LABEL_HEIGHT = WORLD_LABEL_BH;
+  TileWorldBaseRenderer.prototype._drawWeatherAndAtmosphere = function (ctx, world) {
+    var isDungeon = world.currentMap && world.currentMap.theme === "dungeon";
+    ctx.save();
+
+    // 1. Subtle drifting gothic mist bands
+    for (var m = 0; m < this._mistBands.length; m++) {
+      var b = this._mistBands[m];
+      var mg = ctx.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.w * 0.55);
+      var mistColor = isDungeon ? "115, 135, 165" : "150, 178, 198";
+      mg.addColorStop(0, "rgba(" + mistColor + ", " + b.alpha.toFixed(3) + ")");
+      mg.addColorStop(1, "rgba(" + mistColor + ", 0)");
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.ellipse(b.x, b.y, b.w * 0.55, b.h * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Gentle diagonal drizzle outdoors; glowing ash/embers inside Sinistral Peak dungeon
+    if (!isDungeon) {
+      ctx.lineWidth = 1;
+      for (var i = 0; i < this._rainDrops.length; i++) {
+        var r = this._rainDrops[i];
+        ctx.strokeStyle = "rgba(186, 212, 232, " + r.alpha.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.moveTo(r.x, r.y);
+        ctx.lineTo(r.x - r.len * 0.22, r.y + r.len);
+        ctx.stroke();
+      }
+    } else {
+      for (var e = 0; e < this._embers.length; e++) {
+        var em = this._embers[e];
+        ctx.fillStyle = "rgba(251, 146, 60, 0.34)";
+        ctx.beginPath();
+        ctx.arc(em.x, em.y, em.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3. Subtle HD-2D moonlit edge vignette + soft top horizon mist
+    var topFade = ctx.createLinearGradient(0, 0, 0, 44);
+    topFade.addColorStop(0, "rgba(7, 11, 18, 0.45)");
+    topFade.addColorStop(1, "rgba(7, 11, 18, 0)");
+    ctx.fillStyle = topFade;
+    ctx.fillRect(0, 0, this.width, 44);
+
+    var vig = ctx.createRadialGradient(
+      this.width * 0.5, this.height * 0.5, this.height * 0.42,
+      this.width * 0.5, this.height * 0.5, this.width * 0.66
+    );
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(5, 7, 12, 0.48)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    ctx.restore();
+  };
+  TileWorldBaseRenderer.prototype._drawTapPathOverlay = function (ctx, world, ts) {
+    var pathTiles = world.autoPathTiles || [];
+    ctx.save();
+    for (var i = 0; i < pathTiles.length; i++) {
+      var pt = pathTiles[i];
+      var p = this.camera.project((pt.tx + 0.5) * ts, (pt.ty + 0.5) * ts, 1);
+      var isLast = i === pathTiles.length - 1;
+      if (isLast) {
+        ctx.strokeStyle = "rgba(201, 162, 94, 0.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, 10 * p.scale, 6 * p.scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "rgba(201, 162, 94, 0.52)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5 * p.scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (world.tapIndicator && world.tapIndicator.timer > 0) {
+      var ind = world.tapIndicator;
+      var ip = this.camera.project((ind.tx + 0.5) * ts, (ind.ty + 0.5) * ts, 1);
+      var alpha = Math.min(1, ind.timer * 2.4);
+      ctx.strokeStyle = ind.kind === "blocked"
+        ? "rgba(239, 68, 68, " + alpha.toFixed(2) + ")"
+        : "rgba(201, 162, 94, " + alpha.toFixed(2) + ")";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(ip.x, ip.y, 12 * ip.scale, 7 * ip.scale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  TileWorldBaseRenderer.prototype._drawToasts = function (ctx, world, ts) {
+    var list = world.toasts || [];
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = "700 13px Georgia, serif";
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      var p = this.camera.project((t.tx + 0.5) * ts, (t.ty + 0.2) * ts, 30 + t.age * 24);
+      var alpha = Math.max(0, 1 - t.age / t.duration);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = "rgba(7, 9, 13, 0.9)";
+      ctx.lineWidth = 3;
+      ctx.strokeText(t.text, p.x, p.y);
+      ctx.fillStyle = t.color || "#e8dcc4";
+      ctx.fillText(t.text, p.x, p.y);
+    }
+    ctx.restore();
+  };
+  TileWorldBaseRenderer.prototype._drawDialogBox = function (ctx, dialog) {
+    var w = this.width - 80;
+    var h = 88;
+    var x = 40;
+    var y = this.height - h - 18;
+    ctx.save();
+    ctx.fillStyle = "rgba(14, 17, 23, 0.95)";
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "#8a6d3b";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(201, 162, 94, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
+
+    ctx.font = "700 14px Georgia, serif";
+    ctx.fillStyle = "#d9b46c";
+    ctx.textAlign = "left";
+    ctx.fillText(dialog.speaker, x + 18, y + 26);
+
+    ctx.font = "400 13px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillStyle = "#e2ddd3";
+    ctx.fillText(dialog.text, x + 18, y + 50, w - 36);
+
+    ctx.font = "600 11px Georgia, serif";
+    ctx.fillStyle = "#94a3b8";
+    ctx.textAlign = "right";
+    ctx.fillText("Click or press E / Space to continue", x + w - 16, y + h - 12);
+    ctx.restore();
+  };
+
+  TileWorldBaseRenderer.prototype._drawDebugTileOverlay = function (ctx, world, m, ts) {
+    ctx.save();
+    for (var ty = 0; ty < m.rows; ty++) {
+      for (var tx = 0; tx < m.cols; tx++) {
+        var ch = m.grid[ty][tx];
+        var p0 = this.camera.project(tx * ts, ty * ts, 0);
+        var p1 = this.camera.project((tx + 1) * ts, (ty + 1) * ts, 0);
+        var w = p1.x - p0.x;
+        var h = p1.y - p0.y;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(p0.x, p0.y, w, h);
+
+        if (!world.isTileWalkable(tx, ty)) {
+          ctx.fillStyle = "rgba(239, 68, 68, 0.2)";
+          ctx.fillRect(p0.x, p0.y, w, h);
+        } else if (world.areaType === "overworld" && m.wildTiles && m.wildTiles[ch]) {
+          ctx.fillStyle = "rgba(250, 204, 21, 0.18)";
+          ctx.fillRect(p0.x, p0.y, w, h);
+        }
+      }
+    }
+    ctx.restore();
+  };
+
+  TileWorldBaseRenderer.prototype._drawDebugHud = function (ctx, world) {
+    var l = world.getLeader();
+    var pitch = this.getEffectivePitch(world);
+    var text =
+      "DEBUG FLAT | AREA: " + world.currentMap.name.toUpperCase() +
+      " | TILE: (" + l.tx + "," + l.ty + ")" +
+      " | PITCH: " + Math.round(pitch) + "°" +
+      " | FOLLOWERS: " + (world.shouldRenderPartyFollowers() ? "ON (Village)" : "OFF (Single Hero)") +
+      " | FPS: " + this.fps;
+    ctx.save();
+    ctx.font = "600 11px monospace";
+    var bw = Math.ceil(ctx.measureText(text).width) + 18;
+    ctx.fillStyle = "rgba(9, 13, 22, 0.86)";
+    ctx.fillRect(8, 8, bw, 22);
+    ctx.strokeStyle = "rgba(201, 162, 94, 0.6)";
+    ctx.strokeRect(8, 8, bw, 22);
+    ctx.fillStyle = "#e8dcc4";
+    ctx.textAlign = "left";
+    ctx.fillText(text, 16, 23);
+    ctx.restore();
+  };
+
+  TileWorldBaseRenderer.prototype._drawBattleTransition = function (ctx, progress) {
+    ctx.save();
+    var alpha = Math.min(1, progress * 1.45);
+    ctx.fillStyle = "rgba(8, 6, 10, " + alpha.toFixed(2) + ")";
+    ctx.fillRect(0, 0, this.width, this.height);
+    if (progress < 0.35) {
+      var flash = (0.35 - progress) / 0.35;
+      ctx.fillStyle = "rgba(220, 38, 38, " + (flash * 0.35).toFixed(2) + ")";
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
+    ctx.restore();
+  };
+
+  // --- T0129: the 2D tile frame is retired -------------------------------------
+  // world3dRenderer.js paints the 3D frame and calls the overlays above; the old 2D
+  // world pass no longer exists. Without WebGL / THREE the stage shows one quiet
+  // notice instead (no console errors, no blank frame).
+  TileWorldBaseRenderer.prototype.render = function (world, transitionProgress) {
+    var ctx = this.ctx;
+    if (!ctx) return;
+    if (RPG.Render.CanvasScale && RPG.Render.CanvasScale.applyTransform) RPG.Render.CanvasScale.applyTransform(ctx);
+    var w = this.width || 960, h = this.height || 460;
+    ctx.save();
+    ctx.fillStyle = "#0b0f17";
+    ctx.fillRect(0, 0, w, h);
+    if (typeof ctx.fillText === "function") {
+      ctx.fillStyle = "#e8dcc4";
+      ctx.font = "600 14px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("3D world view unavailable - WebGL is required.", w / 2, h / 2);
+    }
+    ctx.restore();
+  };
+
+  RPG.Render.TileWorldBaseRenderer = TileWorldBaseRenderer;
+})((window.RPG = window.RPG || {}));

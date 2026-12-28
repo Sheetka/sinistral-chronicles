@@ -29,7 +29,7 @@ __smokeSteps.push(function () {
     assert.ok(fs.readFileSync(path.join(rootDir, "src", "engine", "saveManager.js"), "utf8").indexOf("SAVE_SCHEMA = 4") !== -1,
       "T0111: SAVE_SCHEMA stays 4");
     var t11html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    assert.strictEqual((t11html.match(/\?v=/g) || []).length, 89, "T0111: ?v= stays 89 (no new script tag)");
+    assert.strictEqual((t11html.match(/\?v=/g) || []).length, 88, "T0111 / T0129: 87 script tags + 1 stylesheet = 88 ?v= cache-busters");
   });
 
 __smokeSteps.push(function () {
@@ -203,7 +203,7 @@ __smokeSteps.push(function () {
       "G31: the overlays add no fetch / texture loader");
     var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     // v0.8.25 added no script tag (84); E84 bagUI.js + E85 npcPlaceholders.js brought it 85 -> 87
-    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 89, "G31: ?v= is 88 after bagUI.js (E84) + npcPlaceholders.js (E85) + music.js (T67) on top of the E64 slice (87 <script src> tags + styles.css)");
+    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 88, "T0129 (87 script tags + styles.css): G31: ?v= after bagUI.js (E84) + npcPlaceholders.js (E85) + music.js (T67) on top of the E64 slice (87 <script src> tags + styles.css)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G31: SAVE_SCHEMA stays 4 (presentation only)");
   });
 
@@ -269,7 +269,7 @@ __smokeSteps.push(function () {
     var h32 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     assert.ok(h32.indexOf('src="src/ui/factionUI.js') !== -1 && h32.indexOf("src/ui/factionUI.js") < h32.indexOf("src/main.js"),
       "G32/D248: index.html loads src/ui/factionUI.js before main.js");
-    assert.strictEqual((h32.match(/\?v=/g) || []).length, 89, "G32: ?v= is 88 (87 <script src> tags + styles.css — factionUI.js is one of them)");
+    assert.strictEqual((h32.match(/\?v=/g) || []).length, 88, "T0129: G32: ?v= is 88 (87 <script src> tags + styles.css - factionUI.js is one of them)");
     assert.strictEqual(RPG.Data.WORLD_NAMES.byFaction.verdant, "Olam", "G32/D265: WORLD_NAMES keys verdant (Olam)");
     assert.strictEqual(RPG.Data.getWorldName("wildgrove"), "Olam", "G32/D265: the legacy world-name key still resolves");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G32/D265: SAVE_SCHEMA stays 4 (legacy alias — no wipe)");
@@ -583,6 +583,98 @@ __smokeSteps.push(function () {
     });
   });
 
+
+__smokeSteps.push(function () {
+    // T0129 — the legacy 2D canvas renderers are decoupled from the 3D boot path:
+    // worldBase.js / battleBase.js carry the shared state + HUD, index.html boots them
+    // instead of worldCanvas.js / battleCanvas.js / sprites.js.
+    var html9 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
+    var legacy9 = ["src/render/worldCanvas.js", "src/render/battleCanvas.js", "src/render/sprites.js"];
+    legacy9.forEach(function (legacy) {
+      assert.strictEqual(html9.indexOf(legacy), -1, "T0129: index.html must not boot " + legacy);
+      assert.ok(fs.existsSync(path.join(rootDir, legacy)), "T0129: the archived legacy file stays on disk: " + legacy);
+    });
+    var iBb9 = html9.indexOf("src/render3d/battleBase.js");
+    var iWb9 = html9.indexOf("src/render3d/worldBase.js");
+    var iB39 = html9.indexOf("src/render3d/battle3d.js");
+    var iW3r9 = html9.indexOf("src/render3d/world3dRenderer.js");
+    var iLm9 = html9.indexOf("src/render/landmarkSprites.js");
+    assert.ok(iBb9 > 0 && iB39 > iBb9 && iLm9 > 0 && iWb9 > iLm9 && iW3r9 > iWb9,
+      "T0129: index.html must load battleBase.js before battle3d.js and worldBase.js (after landmarkSprites.js) before world3dRenderer.js");
+
+    // the booted bases: shared state + every overlay the 3D renderers still call
+    var WB9 = RPG.Render.TileWorldBaseRenderer;
+    var BB9 = RPG.Render.BattleBaseRenderer;
+    assert.ok(WB9 && BB9, "T0129: worldBase.js / battleBase.js must export the lightweight base renderers");
+    ["_initRain", "_initMist", "_initEmbers", "setRenderMode", "setCameraPitchOverride", "getEffectivePitch",
+      "update", "_syncCameraForWorld", "getTileAtPoint", "_collectWorldLabels", "_drawNamePlate",
+      "_drawTapPathOverlay", "_drawToasts", "_drawWeatherAndAtmosphere", "_drawDialogBox",
+      "_drawDebugTileOverlay", "_drawDebugHud", "_drawBattleTransition", "render"].forEach(function (fn) {
+      assert.strictEqual(typeof WB9.prototype[fn], "function", "T0129: TileWorldBaseRenderer must provide " + fn);
+    });
+    ["setRenderMode", "setPointerNormalized", "resetEffects", "setTargetState", "toLogicalPoint",
+      "getUnitAtPoint", "_spawnImpactParticles", "triggerEvent", "_ensureAnim", "getUnitPosition", "update",
+      "render", "_drawStatusPills", "_drawAffinityMarks", "_drawActiveUnitChevron", "_drawEnemyIntentPill",
+      "_drawImpactParticles", "_drawVfx", "_drawFloatText", "_drawBanner", "_drawDebugHud",
+      "_drawAmbientMotes", "_drawSoftVignette", "_drawEnemy", "_drawHero",
+      "_enemyNameRowWidth", "_drawEnemyNameRow", "_enemyPlateMap"].forEach(function (fn) {
+      assert.strictEqual(typeof BB9.prototype[fn], "function", "T0129: BattleBaseRenderer must provide " + fn);
+    });
+    assert.strictEqual(WB9.LABEL_GAP, 5, "T0129: the world base keeps the D54 label gap");
+    assert.strictEqual(Object.keys(WB9.LABEL_TOPS).join(","), "V,G,D", "T0129: the world base derives the 3 landmark label tops");
+    assert.strictEqual(typeof BB9.enemyPlateLayout, "function", "T0129: the battle base keeps enemyPlateLayout");
+    assert.strictEqual(typeof BB9.enemyPlateWidth, "function", "T0129: the battle base keeps enemyPlateWidth");
+    assert.strictEqual(typeof BB9.enemyLevelTint, "function", "T0129: the battle base keeps enemyLevelTint");
+    assert.strictEqual(typeof BB9.enemyPartyLevel, "function", "T0129: the battle base keeps enemyPartyLevel");
+
+    // the retired 2D-only art must NOT ride along in the bases
+    assert.strictEqual(typeof WB9.prototype._getGroundBuffer, "undefined", "T0129: the world base must not carry the 2D ground atlas");
+    assert.strictEqual(typeof WB9.prototype._drawWoodlandCluster, "undefined", "T0129: the world base must not carry the 2D tree art");
+    assert.strictEqual(typeof WB9.prototype._drawObjectProp, "undefined", "T0129: the world base must not carry the 2D object props");
+    assert.strictEqual(typeof BB9.prototype._getDioramaBgLayer, "undefined", "T0129: the battle base must not carry the 2D diorama layers");
+    assert.strictEqual(typeof BB9.prototype._drawVfx === "function", true, "T0129: the shared VFX layer stays on the battle base");
+    assert.strictEqual(/RPG\.Render\.Sprites\b/.test(fs.readFileSync(path.join(rootDir, "src", "render3d", "battleBase.js"), "utf8")), false,
+      "T0129: battleBase.js must not depend on the retired procedural sprite factory");
+
+    // the 3D renderers inherit the bases; main.js falls back to them
+    var w3r9 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    var b3Src9 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
+    assert.ok(w3r9.indexOf("var Base = RPG.Render.TileWorldBaseRenderer;") !== -1, "T0129: world3dRenderer extends TileWorldBaseRenderer");
+    assert.ok(b3Src9.indexOf("var Base = RPG.Render.BattleBaseRenderer || null;") !== -1, "T0129: battle3d extends BattleBaseRenderer");
+    var main9 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
+    assert.ok(main9.indexOf("new RPG.Render.BattleBaseRenderer(canvas)") !== -1 &&
+      main9.indexOf("new RPG.Render.TileWorldBaseRenderer(canvas)") !== -1,
+      "T0129: main.js falls back to the lightweight bases when Render3D is missing");
+    assert.ok(main9.indexOf("BattleCanvasRenderer") === -1 && main9.indexOf("TileWorldCanvasRenderer") === -1,
+      "T0129: main.js no longer references the legacy 2D renderers");
+    var bui9 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.strictEqual(bui9.indexOf("RPG.Render.BattleCanvasRenderer"), -1, "T0129: battleUI reads the plate helpers off BattleBaseRenderer");
+
+    // the booted world base still builds the 3 overworld landmark labels + round-trips Camera25D
+    var labels9 = WB9.prototype._collectWorldLabels(RPG.Data.OVERWORLD_MAP, RPG.Data.OVERWORLD_MAP.tileSize);
+    assert.strictEqual(labels9.length, 3, "T0129: the booted world base still registers the 3 overworld landmark labels");
+    var cam9 = new RPG.Render.Camera25D(960, 460);
+    cam9.configure({ targetX: 448, targetY: 256, pitchDeg: 78, fovDeg: 28, zoom: 1.05 });
+    var pt9 = cam9.project(512, 300, 0);
+    var inv9 = cam9.unprojectGround(pt9.x, pt9.y);
+    assert.ok(Math.abs(inv9.wx - 512) < 0.05 && Math.abs(inv9.wy - 300) < 0.05, "T0129: the world base Camera25D round-trips");
+    // a missing WebGL context paints one quiet notice instead of the retired 2D art
+    var calls9 = { fillText: 0 };
+    var noop9 = function () {};
+    var ctx9 = new Proxy({ fillText: function () { calls9.fillText++; } }, {
+      get: function (t, k) { if (k in t) return t[k]; return noop9; },
+      set: function (t, k, v) { t[k] = v; return true; }
+    });
+    WB9.prototype.render.call({ ctx: ctx9, width: 960, height: 460 }, { currentMap: null }, 0);
+    assert.strictEqual(calls9.fillText, 1, "T0129: the world base render fallback paints the one-line no-WebGL notice");
+    calls9.fillText = 0;
+    var fake9 = Object.create(BB9.prototype);
+    fake9.ctx = ctx9;
+    fake9.width = 960;
+    fake9.height = 460;
+    fake9._drawDioramaBackdrop(ctx9, "meadow");
+    assert.strictEqual(calls9.fillText, 1, "T0129: the battle base backdrop fallback paints the one-line no-WebGL notice");
+  });
 __smokeSteps.push(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   });

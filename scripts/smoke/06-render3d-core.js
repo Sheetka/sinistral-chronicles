@@ -95,27 +95,27 @@ __smokeSteps.push(function () {
       loadScript(sandbox, f);
     });
     var B3 = RPG.Render3D.Battle3D;
-    var BC3 = RPG.Render.BattleCanvasRenderer;
+    var BC3 = RPG.Render.BattleBaseRenderer;
     function sameAx(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
     assert.ok(B3 && typeof B3.create === "function" && typeof B3.Renderer === "function" && B3.layout,
       "src/render3d/battle3d.js must export RPG.Render3D.Battle3D = { Renderer, create, layout }");
     assert.strictEqual(Object.getPrototypeOf(B3.Renderer.prototype), BC3.prototype,
-      "the 3D battle renderer must inherit RPG.Render.BattleCanvasRenderer (drop-in, D121)");
+      "the 3D battle renderer must inherit RPG.Render.BattleBaseRenderer (drop-in, D121)");
 
     // index.html order: the render3d modules load after battleCanvas.js, battle3d.js last, and
     // no assets/models/*.js is a <script> tag (D125: ModelRegistry injects it on first need).
     var html3 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    var iBc3 = html3.indexOf("src/render/battleCanvas.js");
+    var iBc3 = html3.indexOf("src/render3d/battleBase.js");
     var iPal3 = html3.indexOf("src/render3d/palette.js");
     var iUnit3 = html3.indexOf("src/render3d/units.js");
     var iB3 = html3.indexOf("src/render3d/battle3d.js");
     var iMain3 = html3.indexOf("src/main.js");
     assert.ok(iBc3 > 0 && iPal3 > iBc3 && iUnit3 > iPal3 && iB3 > iUnit3 && iMain3 > iB3,
-      "index.html must load battleCanvas.js, then the render3d modules (palette < units < battle3d.js), then main.js");
+      "index.html must load render3d/battleBase.js, then the render3d modules (palette < units < battle3d.js), then main.js");
     assert.strictEqual(html3.indexOf('<script src="assets/models/'), -1, "no assets/models/*.js <script> tag may sit in index.html (D125)");
     var mainSrc3 = fs.readFileSync(path.join(rootDir, "src/main.js"), "utf8");
     assert.ok(mainSrc3.indexOf("RPG.Render3D.Battle3D.create(canvas)") !== -1 &&
-      mainSrc3.indexOf("new RPG.Render.BattleCanvasRenderer(canvas)") !== -1,
+      mainSrc3.indexOf("new RPG.Render.BattleBaseRenderer(canvas)") !== -1,
       "main.js must prefer RPG.Render3D.Battle3D.create(canvas) and keep the 2D renderer as the fallback (D130)");
 
     // the drop-in contract: nothing Base defines may disappear, and the 3D overrides are own props
@@ -511,7 +511,7 @@ __smokeSteps.push(function () {
 
     // D147 — the action banner shrunk: 12 px type in a >= 320 px, 30 px tall box
     // (was 17 px / 560 / 42 — ~26 px text on a 1440 px frame since D145)
-    var bcSrc3 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    var bcSrc3 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battleBase.js"), "utf8");
     var ban3 = bcSrc3.slice(bcSrc3.indexOf("prototype._drawBanner = function"));
     // Ticket 17 (2026-12-22): the banner keeps the D147 12 px scale, now in the bundled Cinzel face.
     assert.ok(ban3.indexOf("ctx.font = BANNER_FONT") !== -1, "Ticket 17: the action banner sets in the bundled Cinzel face (BANNER_FONT)");
@@ -527,7 +527,7 @@ __smokeSteps.push(function () {
     // keep the shipped 2D battle canvas drawing — the renderer constructs, warns once, and
     // every override really delegates to Base while ready === false.
     var B3b = RPG.Render3D.Battle3D;
-    var BC3b = RPG.Render.BattleCanvasRenderer;
+    var BC3b = RPG.Render.BattleBaseRenderer;
     var warns3 = [];
     var realWarn3 = sandbox.console.warn;
     sandbox.console.warn = function () { warns3.push(Array.prototype.join.call(arguments, " ")); };
@@ -541,7 +541,7 @@ __smokeSteps.push(function () {
       sandbox.console.warn = realWarn3;
     }
     assert.strictEqual(r3b.ready, false, "without window.THREE the 3D renderer must mark itself not ready");
-    assert.ok(r3b instanceof BC3b, "the 3D renderer is still a BattleCanvasRenderer (drop-in, D121)");
+    assert.ok(r3b instanceof BC3b, "the 3D renderer is still a BattleBaseRenderer (drop-in, D121)");
     assert.ok(warns3.some(function (w) { return w.indexOf("staying on the 2D battle canvas") !== -1; }),
       "a headless boot must warn once that it stays on the 2D battle canvas, got " + JSON.stringify(warns3));
 
@@ -678,7 +678,7 @@ __smokeSteps.push(function () {
       "README docs list must name docs/SFX_BIBLE.md");
 
     // item 6 — pure enemyPlateLayout(): non-overlapping plates, inside the stage
-    var BCR4 = RPG.Render.BattleCanvasRenderer;
+    var BCR4 = RPG.Render.BattleBaseRenderer;
     assert.strictEqual(typeof BCR4.enemyPlateLayout, "function", "enemyPlateLayout must be exported (static)");
     var band4 = BCR4.enemyPlateLayout([
       { id: "a", x: 600, y: 100, nameW: 90, barW: 96 },
@@ -708,10 +708,10 @@ __smokeSteps.push(function () {
     assert.strictEqual(BCR4.enemyPlateWidth({ isBoss: true }), 112, "item 7: boss bar is 112 px (was 140)");
 
     // items 5 / 7 / 10 — both _drawEnemy copies: no odds badges, no WK line, 11 px sans name
-    var bcSrc4 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    var bcSrc4 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battleBase.js"), "utf8");
     var b3Src4 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
     [bcSrc4, b3Src4].forEach(function (src, idx) {
-      var tag = idx === 0 ? "battleCanvas.js" : "battle3d.js";
+      var tag = idx === 0 ? "battleBase.js" : "battle3d.js";
       assert.ok(src.indexOf("★ CATCH ") === -1 && src.indexOf("★ RECRUIT ") === -1,
         tag + ": item 5 — the on-field ★ CATCH % / ★ RECRUIT % badges must be gone");
       assert.ok(src.indexOf('"WK: "') === -1, tag + ": item 10 — the WK: line must be gone");

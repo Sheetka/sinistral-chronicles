@@ -15,7 +15,7 @@ __smokeSteps.push(function () {
       { name: "tree_oak", slots: ["bark", "leaf", "leaf_dark"], budget: 300, kind: "canopy" },
       { name: "rock_boulder", slots: ["rock", "rock_light"], budget: 150, kind: "boulder" },
       { name: "pillar_stone", slots: ["stone", "stone_dark"], budget: 200, kind: "pillar" },
-      { name: "town_elcid", slots: ["stone", "stone_dark", "wood", "ember"], budget: 2000, kind: "gate" },
+      { name: "town_elcid", slots: ["stone", "stone_dark", "wood", "ember", "metal", "moss"], budget: 2000, kind: "gate" },
       { name: "grove_woods", slots: ["bark", "grove_leaf", "grove_leaf_dark", "hollow", "wisp"], budget: 2000, kind: "gate" },
       { name: "dungeon_peak", slots: ["stone", "stone_dark", "ember", "hollow"], budget: 2000, kind: "gate" },
       { name: "rift_gate", slots: ["stone", "stone_dark", "rift"], budget: 2000, kind: "rift" },
@@ -150,7 +150,7 @@ __smokeSteps.push(function () {
     assert.ok(w37.indexOf("if (p.kind === \"gate\") { mountCutout(p); return; }") !== -1,
       "world3d: a gate whose mesh fails falls back to its shipped PNG cutout (D129)");
     var sb7r = createSandbox();
-    sb7r.RPG.Render = { TileWorldCanvasRenderer: function () {} };
+    sb7r.RPG.Render = { TileWorldBaseRenderer: function () {} };
     loadScript(sb7r, "src/render3d/world3dRenderer.js");
     var WR7 = sb7r.RPG.Render3D.World3DRenderer;
     assert.strictEqual(typeof WR7.Renderer.prototype._drawGateIcons, "function",
@@ -539,7 +539,7 @@ __smokeSteps.push(function () {
     ["src/version.js", "src/render3d/palette.js", "src/render3d/projection.js",
       "src/render3d/sceneWorld.js", "src/render3d/world3d.js", "src/data/worldMaps.js"]
       .forEach(function (f) { loadScript(sb10, f); });
-    sb10.RPG.Render = { TileWorldCanvasRenderer: function () {} };
+    sb10.RPG.Render = { TileWorldBaseRenderer: function () {} };
     loadScript(sb10, "src/render3d/world3dRenderer.js");
     var WR10 = sb10.RPG.Render3D.World3DRenderer, L10 = WR10.layout;
     assert.ok(L10 && L10.DEV_CAMS && L10.parseDevQuery && L10.devSummary && L10.devJsonOf,
@@ -802,7 +802,7 @@ __smokeSteps.push(function () {
     // G12. v0.8.14-alpha.005 (Bug #3) — enemy levels on the battle nameplates: the
     // `Lv n` chip beside the name, tinted by threat vs. the party's average level
     // (muted <= party, amber +1, crimson +2 or more). Pure helpers + the row trace.
-    var BC12 = RPG.Render && RPG.Render.BattleCanvasRenderer;
+    var BC12 = RPG.Render && RPG.Render.BattleBaseRenderer;
     assert.ok(BC12 && typeof BC12.enemyLevelLabel === "function", "G12: battleCanvas exports the level helpers");
     assert.strictEqual(BC12.enemyLevelLabel({ level: 3 }), "Lv 3", "G12: a level 3 foe reads 'Lv 3'");
     assert.strictEqual(BC12.enemyLevelLabel({ level: 10 }), "Lv 10", "G12: two-digit levels read 'Lv 10'");
@@ -853,8 +853,8 @@ __smokeSteps.push(function () {
 __smokeSteps.push(function () {
     // G12b. The chip's wiring — 2D plate, 3D plate, Monster Info window — and the
     // visual-only guarantee (no save shape, no achievement).
-    var BC12b = RPG.Render.BattleCanvasRenderer;
-    var bcSrc12 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    var BC12b = RPG.Render.BattleBaseRenderer;
+    var bcSrc12 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battleBase.js"), "utf8");
     assert.ok(bcSrc12.indexOf("this._drawEnemyNameRow(ctx, unit, nameX, barY, enemyPartyLevel(engine))") !== -1 &&
       bcSrc12.indexOf("_enemyNameRowWidth = function") !== -1,
       "G12: the 2D enemy plate draws the level chip row");
@@ -1315,7 +1315,7 @@ __smokeSteps.push(function () {
       "E56: bestiary.js loads before battleEngine.js");
 
     // (g) the source wires: renderers, DOM tokens, CSS.
-    var bcSrc16 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    var bcSrc16 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battleBase.js"), "utf8");
     assert.ok(bcSrc16.indexOf("_drawAffinityMarks = function") !== -1 && bcSrc16.indexOf("_drawActiveUnitChevron = function") !== -1,
       "E56/U-02 + U-05: the 2D Base carries the affinity dots and the acting-unit chevron");
     assert.ok(bcSrc16.indexOf("this._drawAffinityMarks(ctx, engine, unit, nameX, barY + 22)") !== -1,

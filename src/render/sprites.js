@@ -1,3 +1,7 @@
+// ARCHIVED (T0129): legacy procedural pixel-sprite factory (the 3D path uses the shipped PNGs + Blender meshes).
+// index.html no longer boots this file; the lightweight bases in src/render3d/
+// (worldBase.js / battleBase.js) replaced it on the live 3D boot path. Kept on disk
+// as the historical 2D renderer reference + for the legacy-art smoke coverage.
 (function (RPG) {
   RPG.Render = RPG.Render || {};
 

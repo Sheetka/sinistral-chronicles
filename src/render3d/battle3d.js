@@ -49,7 +49,7 @@
   // never a black screen).
   // =========================================================================
 
-  var Base = RPG.Render.BattleCanvasRenderer || null;
+  var Base = RPG.Render.BattleBaseRenderer || null;
   var DEG = Math.PI / 180;
 
   // ---- the stage layout (pure — asserted headless) -------------------------
@@ -1012,7 +1012,7 @@
     // (item 7: 11 px bold sans name + narrower HP bar; item 6: non-overlapping plates
     // from the shared enemyPlateLayout(); item 10: no "WK: …" line — weaknesses live
     // in the monster info window now).
-    var Base3 = RPG.Render.BattleCanvasRenderer;
+    var Base3 = RPG.Render.BattleBaseRenderer;
     var plate = (this._enemyPlateMap(ctx, engine) || {})[unit.id] || null;
     var barW = plate ? plate.barW : (Base3 && Base3.enemyPlateWidth ? Base3.enemyPlateWidth(unit) : (unit.isBoss ? 112 : 96));
     var barY = basePos.y + drawH * 0.49;

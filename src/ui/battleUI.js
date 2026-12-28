@@ -356,7 +356,7 @@
     if (!unit) return "";
     var species = (unit.monsterId && RPG.Data.MONSTERS) ? RPG.Data.MONSTERS[unit.monsterId] : null;
     // Bug #3 (v0.8.14-alpha.005): the Lv span gets the same threat tint as the nameplate chip.
-    var BC = RPG.Render && RPG.Render.BattleCanvasRenderer;
+    var BC = RPG.Render && RPG.Render.BattleBaseRenderer;
     var lvHex = (BC && typeof BC.enemyLevelTint === "function")
       ? BC.enemyLevelTint(unit, partyLevel) : null;
     var lvStyle = lvHex ? ' style="color:' + lvHex + '"' : "";
@@ -444,7 +444,7 @@
       var learnedFacts = BestEx.reveal(this.app.partyState, unit.monsterId, false);
       if (learnedFacts > 0 && RPG.Engine.Achievements) RPG.Engine.Achievements.bump(this.app.partyState, "weakRevealed", 1);
     }
-    var BCu = RPG.Render && RPG.Render.BattleCanvasRenderer;
+    var BCu = RPG.Render && RPG.Render.BattleBaseRenderer;
     var partyLv = (BCu && typeof BCu.enemyPartyLevel === "function") ? BCu.enemyPartyLevel(engine) : 0;
     if (body) body.innerHTML = this._unitInfoHtml(unit, partyLv);
     el.classList.remove("hidden");

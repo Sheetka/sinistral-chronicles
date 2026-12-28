@@ -17,8 +17,8 @@ Compact project map for routine tasks. **Do not read full `docs/QUEUE.md` (15 KB
 ## Module Map (`src/`)
 - `src/data/`: `achievements`, `campfire`, `caveTables`, `characterParts`, `elements`, `enemies`, `gear`, `heroes`, `itemCatalog`, `items`, `lifeSkills`, `lore`, `monsters`, `quests`, `recipes`, `skills`, `statuses`, `talentTree`, `vendors`, `worldBlocks`, `worldMaps`.
 - `src/engine/`: `achievements`, `avatar`, `battleEngine`, `bestiary`, `crafting`, `encounterScaling`, `factionWeight`, `formulas`, `idleSync`, `lifeSkills`, `mapGen`, `party`, `quests`, `rng`, `runState`, `saveManager`, `sfx`, `talentTree`, `worldEngine`.
-- `src/render/`: `battleCanvas`, `canvasScale`, `gearLayers`, `heroSprites`, `landmarkSprites`, `monsterSprites`, `pixelKit`, `portraits`, `spriteAssets`, `sprites`, `structureSprites`, `worldCanvas`.
-- `src/render3d/`: `battle3d`, `billboards`, `groundMesh`, `materials`, `modelRegistry`, `monsterPlaceholders`, `palette`, `projection`, `propPlaceholders`, `sceneWorld`, `textures`, `units`, `waterMesh`, `world3d`, `world3dRenderer`, `worldMotion`.
+- `src/render/`: `canvasScale`, `gearLayers`, `landmarkSprites`, `pixelKit`, `portraits`, `spriteAssets` (booted) + ARCHIVED (T0129, not booted): `battleCanvas`, `sprites`, `worldCanvas` (+ unloaded legacy art helpers `heroSprites`, `monsterSprites`, `structureSprites`).
+- `src/render3d/`: `battle3d`, `battleBase`, `billboards`, `groundMesh`, `materials`, `modelRegistry`, `monsterPlaceholders`, `palette`, `projection`, `propPlaceholders`, `sceneWorld`, `textures`, `units`, `waterMesh`, `world3d`, `world3dRenderer`, `worldBase`, `worldMotion` (`battleBase`/`worldBase` = the lightweight bases the 3D renderers extend, T0129).
 - `src/ui/`: `achievementsUI`, `audioUI`, `bagUI`, `battleUI`, `commandIcons`, `craftUI`, `creatorUI`, `factionUI`, `journalUI`, `mapUI`, `runUI`, `shopUI`, `skillsUI`, `tipUI`, `transitionUI`, `victoryReveal`, `viewMode`.
 
 ## Key Commands

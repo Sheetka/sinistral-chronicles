@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 98,
+    patch: 99,
     stage: "alpha",
     build: "001",
-    codename: "Shoreline Blend",
-    tag: "v0.8.98-alpha.001",
-    label: "v0.8.98-alpha.001 (Alpha)"
+    codename: "Decoupled Boot",
+    tag: "v0.8.99-alpha.001",
+    label: "v0.8.99-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -51,18 +51,20 @@
     var canvas = document.getElementById("battle-canvas");
     this.canvas = canvas;
     // E35-L3 (D121 / D130): the 3D diorama battle renderer drops in for the 2D one — same
-    // Base contract, same 960 x 460 stage, the 2D HUD layers still drawn by the Base. Without
-    // WebGL / three.js it flips itself back to the 2D battle canvas on every call (D129 spirit).
+    // Base contract, same 960 x 460 stage, the 2D HUD layers still drawn by the Base. T0129: the
+    // base is the lightweight BattleBaseRenderer (battleCanvas.js is no longer booted); without
+    // WebGL / three.js it shows one quiet notice instead of the retired 2D battle art.
     this.battleRenderer = (RPG.Render3D && RPG.Render3D.Battle3D)
       ? RPG.Render3D.Battle3D.create(canvas)
-      : new RPG.Render.BattleCanvasRenderer(canvas);
+      : new RPG.Render.BattleBaseRenderer(canvas);
     // E35-L4 layer B (D121 / D130): the 3D world renderer drops in for the 2D world canvas the
-    // same way — it extends TileWorldCanvasRenderer, so every caller keeps the same contract;
-    // the 2D overlays (tap ring, name plates, toasts, weather, dialogue, transition) still draw
-    // over the blitted 3D frame. Without WebGL / three.js it flips itself back to the 2D pass.
+    // same way — T0129: it extends the lightweight TileWorldBaseRenderer, so every caller keeps
+    // the same contract; the 2D overlays (tap ring, name plates, toasts, weather, dialogue,
+    // transition) still draw over the blitted 3D frame. Without WebGL / three.js it shows one
+    // quiet notice instead of the retired 2D world pass.
     this.worldRenderer = (RPG.Render3D && RPG.Render3D.World3DRenderer)
       ? RPG.Render3D.World3DRenderer.create(canvas)
-      : new RPG.Render.TileWorldCanvasRenderer(canvas);
+      : new RPG.Render.TileWorldBaseRenderer(canvas);
     this.renderer = this.battleRenderer;
 
     // F5 dev look presets (dev-only, session-only; user instruction 2026-12-18):

@@ -101,14 +101,16 @@
   assert.strictEqual(SA.gateImage("V", 0), null, "headless: no Image -> no loaded PNG (procedural fallback)");
   assert.strictEqual(SA.image("assets/sprites/kael/hero_kael.png"), null, "headless image() degrades to null");
 
-  // script order + the 1.5x density helper sprites.js exposes for renderers
+  // T0129: spriteAssets.js still loads before portraits.js; the legacy 2D boot scripts are gone
   var html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-  var iSp = html.indexOf("src/render/sprites.js");
   var iSa = html.indexOf("src/render/spriteAssets.js");
   var iPo = html.indexOf("src/render/portraits.js");
-  var iBc = html.indexOf("src/render/battleCanvas.js");
-  assert.ok(iSp > 0 && iSa > iSp && iPo > iSa && iBc > iSa,
-    "index.html must load sprites.js, then spriteAssets.js, before portraits.js / battleCanvas.js");
+  var iBb = html.indexOf("src/render3d/battleBase.js");
+  assert.ok(iSa > 0 && iPo > iSa && iBb > iSa,
+    "index.html must load spriteAssets.js before portraits.js and src/render3d/battleBase.js");
+  ["src/render/sprites.js", "src/render/battleCanvas.js", "src/render/worldCanvas.js"].forEach(function (legacy) {
+    assert.strictEqual(html.indexOf(legacy), -1, "T0129: index.html must not boot " + legacy);
+  });
   var spritesSrc = fs.readFileSync(path.join(rootDir, "src/render/sprites.js"), "utf8");
   assert.ok(spritesSrc.indexOf("OVERRIDE_DENSITY = 1.5") !== -1 && spritesSrc.indexOf("function pixelDensity") !== -1,
     "sprites.js must report the 1.5x PNG density (pixelDensity)");

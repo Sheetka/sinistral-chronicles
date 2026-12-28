@@ -30,7 +30,7 @@
   var scwSrc19 = fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8");
   assert.ok(scwSrc19.indexOf("st.shoreMask") !== -1, "T0119: sceneWorld stores st.shoreMask on shore tiles");
   var html19 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-  assert.strictEqual((html19.match(/\?v=/g) || []).length, 89, "T0119: index.html ?v= stays 89");
+  assert.strictEqual((html19.match(/\?v=/g) || []).length, 88, "T0119 / T0129: index.html ?v= is 88 (87 <script src> tags + styles.css)");
 
   // headless groundMesh load + synthetic-map geometry invariants
   var sb19 = createSandbox();

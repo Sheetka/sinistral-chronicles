@@ -861,10 +861,10 @@ __smokeSteps.push(function () {
       getSprite: function () { return { width: 84, height: 78 }; },
       pixelDensity: function () { return 1.5; }
     };
-    loadScript(sandbox, "src/render/battleCanvas.js");
-    var BC21 = RPG.Render.BattleCanvasRenderer;
+    loadScript(sandbox, "src/render3d/battleBase.js");
+    var BC21 = RPG.Render.BattleBaseRenderer;
     assert.ok(BC21 && typeof BC21.prototype.toLogicalPoint === "function",
-      "v0.7.13-alpha.004: battleCanvas.js exposes toLogicalPoint (camera inverse)");
+      "v0.7.13-alpha.004 / T0129: the lightweight battle base exposes toLogicalPoint (camera inverse)");
 
     var renderer21 = new BC21(canvas21);
     // Pre-seed the diorama layer caches so render() never needs document.createElement.
@@ -1005,9 +1005,9 @@ __smokeSteps.push(function () {
       "hotfix: resetEffects clears the focus pan between battles");
 
     // 21h. Wiring: the touch tap-assist probe uses the same camera inverse; no save change.
-    var bcSrc21 = fs.readFileSync(path.join(rootDir, "src", "render", "battleCanvas.js"), "utf8");
+    var bcSrc21 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battleBase.js"), "utf8");
     var mainSrc21 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
-    assert.ok(bcSrc21.indexOf("BattleCanvasRenderer.prototype.toLogicalPoint") !== -1 &&
+    assert.ok(bcSrc21.indexOf("BattleBaseRenderer.prototype.toLogicalPoint") !== -1 &&
       bcSrc21.indexOf("var pt = this.toLogicalPoint(canvasX, canvasY);") !== -1,
       "hotfix: getUnitAtPoint hit-tests through toLogicalPoint");
     assert.ok(mainSrc21.indexOf("this.battleRenderer.toLogicalPoint(cx, cy)") !== -1,
@@ -1121,7 +1121,7 @@ __smokeSteps.push(function () {
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 88,
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 87,
       "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): index.html carries 88 <script src> tags (73 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control, the E64 factionUI.js bars and the 2 vendored r147 files)");
     assert.strictEqual((htmlG.match(/\?v=/g) || []).length, scriptTagsG + linkTagsG, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars: index.html carries 88 <script src> tags + styles.css = 89 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),

@@ -1096,7 +1096,7 @@ __smokeSteps.push(function () {
     assert.strictEqual(html31.indexOf('>Trophies <span class="nav-kbd">'), -1, "E54/D179: the old Trophies nav label is gone");
     assert.ok(html31.indexOf('id="btn-skills"') !== -1 && html31.indexOf('id="btn-achievements"') !== -1,
       "E54/D179: the rename is display copy only — the button ids stay");
-    assert.strictEqual((html31.match(/\?v=/g) || []).length, 89, "E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js + bagUI.js at E84 + npcPlaceholders.js at E85): ?v= is 88 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js + audioUI.js + factionUI.js)");
+    assert.strictEqual((html31.match(/\?v=/g) || []).length, 88, "T0129 (87 script tags + styles.css): E54 + E68 + E69 + E35-L4 layer B + tipUI + D215/D219 + E73 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js + bagUI.js at E84 + npcPlaceholders.js at E85): ?v= is 88 (idleSync.js + encounterScaling.js + sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js + tipUI.js + monsterPlaceholders.js + propPlaceholders.js + worldMotion.js + factionWeight.js + bestiary.js + recipes.js + crafting.js + craftUI.js + quests.js data/engine + journalUI.js + worldBlocks.js + audioUI.js + factionUI.js)");
 
     // (b) the split K modal — tabs + 1-line status bar, wired through RPG.UI.SkillsUI.
     assert.ok(sui31.indexOf("data-disc-tab") !== -1, "E54/D179: the modal renders the tab bar");
@@ -1519,18 +1519,18 @@ __smokeSteps.push(function () {
     // worldCanvas.js and before main.js, and main.js boots the 3D renderer with
     // the 2D world canvas as the fallback (never an in-game switch).
     var html6 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    var iWc6 = html6.indexOf("src/render/worldCanvas.js");
+    var iWc6 = html6.indexOf("src/render3d/worldBase.js");
     var iSw6 = html6.indexOf("src/render3d/sceneWorld.js");
     var iW36 = html6.indexOf("src/render3d/world3d.js");
     var iW3r6 = html6.indexOf("src/render3d/world3dRenderer.js");
     var iMain6 = html6.indexOf("src/main.js");
     assert.ok(iWc6 > 0 && iSw6 > iWc6 && iW36 > iSw6 && iW3r6 > iW36 && iMain6 > iW3r6,
-      "E35-L4 layer B: index.html must load worldCanvas.js, then sceneWorld.js < world3d.js < world3dRenderer.js, then main.js");
+      "E35-L4 layer B / T0129: index.html must load render3d/worldBase.js, then sceneWorld.js < world3d.js < world3dRenderer.js, then main.js");
     assert.strictEqual(html6.indexOf('<script src="assets/models/tree_oak.js'), -1,
       "E35-L4 layer B: the prop meshes are lazy-loaded by ModelRegistry, never <script> tags in index.html (D125)");
     var mainSrc6 = fs.readFileSync(path.join(rootDir, "src", "main.js"), "utf8");
     assert.ok(mainSrc6.indexOf("RPG.Render3D.World3DRenderer.create(canvas)") !== -1 &&
-      mainSrc6.indexOf("new RPG.Render.TileWorldCanvasRenderer(canvas)") !== -1,
+      mainSrc6.indexOf("new RPG.Render.TileWorldBaseRenderer(canvas)") !== -1,
       "E35-L4 layer B: main.js must prefer RPG.Render3D.World3DRenderer.create(canvas) and keep the 2D world canvas as the fallback (D130)");
 
     // the renderer drop-in: headless load over a stub Base — the 3D world
@@ -1538,18 +1538,18 @@ __smokeSteps.push(function () {
     var sb6r = createSandbox();
     ["src/version.js", "src/render3d/palette.js", "src/render3d/projection.js", "src/render3d/textures.js",
       "src/render3d/sceneWorld.js", "src/render3d/world3d.js"].forEach(function (f) { loadScript(sb6r, f); });
-    sb6r.RPG.Render = { TileWorldCanvasRenderer: function () {} };
+    sb6r.RPG.Render = { TileWorldBaseRenderer: function () {} };
     loadScript(sb6r, "src/render3d/world3dRenderer.js");
     var WR6 = sb6r.RPG.Render3D.World3DRenderer;
     assert.ok(WR6 && typeof WR6.create === "function" && typeof WR6.Renderer === "function" && WR6.layout,
       "E35-L4 layer B: world3dRenderer.js must export RPG.Render3D.World3DRenderer = { Renderer, create, layout }");
-    assert.strictEqual(Object.getPrototypeOf(WR6.Renderer.prototype), sb6r.RPG.Render.TileWorldCanvasRenderer.prototype,
-      "E35-L4 layer B: the 3D world renderer must inherit RPG.Render.TileWorldCanvasRenderer (drop-in, D130)");
+    assert.strictEqual(Object.getPrototypeOf(WR6.Renderer.prototype), sb6r.RPG.Render.TileWorldBaseRenderer.prototype,
+      "E35-L4 layer B / T0129: the 3D world renderer must inherit RPG.Render.TileWorldBaseRenderer (drop-in, D130)");
     assert.strictEqual(WR6.layout.GL_SCALE, 2, "D142 / D145: the world 3D pass renders at GL_SCALE 2 (1920 x 920)");
     assert.ok(WR6.layout.unitPos(0, 0, 32, 36, 28).x < 0 && WR6.layout.unitTile(-17.5, -13.5, 36, 28).tx === 0,
       "world3dRenderer: unitPos / unitTile must round-trip a tile centre through the 1 tile = 1 unit grid (36 x 28)");
     var w3rSrc6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
-    assert.ok(w3rSrc6.indexOf("var Base = RPG.Render.TileWorldCanvasRenderer;") !== -1 &&
+    assert.ok(w3rSrc6.indexOf("var Base = RPG.Render.TileWorldBaseRenderer;") !== -1 &&
       w3rSrc6.indexOf("World3DRenderer.prototype = Object.create(Base.prototype);") !== -1,
       "world3dRenderer: TileWorld3DRenderer must be built on the Base prototype");
     assert.ok(w3rSrc6.indexOf("if (!this.ready || !world || !world.currentMap) {") !== -1 &&

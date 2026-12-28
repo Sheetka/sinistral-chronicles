@@ -6,7 +6,7 @@
   // RENDER3D · WORLD RENDERER (E35-L4 layer B, D121 · D130 · D142 · D158 ·
   // D159 · D161 · D166) — the 3D world screen behind the world canvas.
   //
-  // `TileWorld3DRenderer` EXTENDS `RPG.Render.TileWorldCanvasRenderer` — the
+  // `TileWorld3DRenderer` EXTENDS `RPG.Render.TileWorldBaseRenderer` (T0129) — the
   // same drop-in contract battle3d.js has: the 3D pass draws first, is blitted
   // 1:1 over the logical 960 x 460 stage, and the Base then paints every 2D
   // overlay that stays (tap / breadcrumb ring, toasts, weather, dialogue, the
@@ -49,7 +49,7 @@
   // require this file (smoke-test) without a browser.
   // =========================================================================
 
-  var Base = RPG.Render.TileWorldCanvasRenderer;
+  var Base = RPG.Render.TileWorldBaseRenderer;
 
   // -------------------------------------------------------------------------
   // E69 "Grounded Stone" (D221-D227) — THE ONE POLISH SWITCH.
