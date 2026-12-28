@@ -1,5 +1,9 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-28 — Act (Dev 2, `dev2-media`): auto-merge wording clarified (01-core.md, 03-afk-release.md)
+
+- **Merge trigger wording made explicit (follow-up to the Tier 1 rule upgrade):** `.clinerules/03-afk-release.md` now states Dev 1 merges `dev2-media` → `main` **automatically at the next Act-mode start** whenever `origin/dev2-media:tools/progress/dev2-status.js` sets `mergeRecommended: true` (no user prompt; abort + report on conflict, never `--force`), plus a post-merge `smoke-test.js` gate on `main`; `.clinerules/01-core.md` (§ Dev 2 Progress Readout and § Branch & Shared Files Rule) gains the matching "**automatic — no user prompt**" parentheticals on the two merge-trigger sentences. Conflict handling is unchanged (abort + report; `--force` never).
+
 ## 2026-12-28 — Act (Dev 2, `dev2-media`): Tier 1 rule upgrade — Dev 2 asset-registration wiring rights
 
 - **Rule shipped (user-approved plan; all 3 `👉 Recommended` picks taken):** Dev 2 may now wire its own assets at a named whitelist of `src/` **asset-registration points** while holding the claim, instead of leaving Dev 1 merge to-dos for every hookup.
