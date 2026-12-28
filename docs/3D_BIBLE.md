@@ -183,6 +183,22 @@
   | `bg_boulder` | `scripts/blender/bg_boulder.py` | 176 | `rock` · `rock_light` | 1.4 × 0.85 | angular rock mass — 7 squashed subdiv-1 icosphere blobs (the `rock_boulder` precedent) + 3 wedge shards, bottoms sunk ~0.08 |
   | `bg_pikes` | `scripts/blender/bg_pikes.py` | 182 | `bark` · `cloth` | 1.0 × 1.4 | leaning pike cluster — low mound, 5 pointed 4-gon pales + 2 snapped stakes, crossbar, tattered 3-panel banner |
 
+- **Battlefield cyclorama pass 2 — the T0153 kit (2026-12-28, `dev2-media`):** the four
+  per-biome silhouettes that complete the `THEME_PROPS` sets (same contract as T0135 —
+  origin at the ground contact, +Z up, 1 tile = 1 unit, 150–300 tris, `PROP_TINT_KEYS`
+  slots only, no lights/cameras/Draco, no clips):
+
+  | model | Blender script | tris (budget 300) | tint slots | size (w × h, u) | role |
+  |---|---|---|---|---|---|
+  | `bg_conifer` | `scripts/blender/bg_conifer.py` | 198 | `bark` · `leaf` | 1.6 × 2.6 | four-pine stand — tapered trunks + 4 stacked 6-gon cone tiers each (meadow, woods, peak) |
+  | `bg_stalagmite` | `scripts/blender/bg_stalagmite.py` | 180 | `rock` · `rock_light` | 1.6 × 1.9 | cave teeth — rubble mound + 10 pointed stalagmites + 3 snapped stumps (cavern) |
+  | `bg_ridge` | `scripts/blender/bg_ridge.py` | 192 | `rock` · `rock_light` | 5.0 × 1.85 | far ridge strip — 12 back + 12 front widened 4-gon peaks on a plinth + end buttresses (far layer, z ≈ −17.5) |
+  | `bg_brazier` | `scripts/blender/bg_brazier.py` | 154 | `stone` · `stone_dark` · `ember` | 1.0 × 1.45 | gothic pedestal brazier — stepped plinth, 6-gon shaft, flared bowl + ember bed, 2 snapped posts, 3 ember shards (shrine, elcid) |
+
+  These four replace the six painted arena plates (the 576×294 PNGs on the D213 far wall)
+  in the T0153 cyclorama: the wall becomes a stepped vertex-colour sky gradient, the ridge
+  and `bg_*` props carry the horizon (see §14.10's open question on per-biome horizon ramps).
+
 ### 14.6 Export + convert (D124 / D125)
 
 1. Blender ▸ File ▸ Export ▸ glTF 2.0, format **glb**, +Y up, apply modifiers, no Draco — in the

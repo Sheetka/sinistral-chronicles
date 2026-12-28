@@ -1,10 +1,20 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": { "ticket": null, "title": "lane drained — nothing ready", "note": "All Dev 2 [3d-blender]/[asset-creation] rows shipped (T0134-T0138, T0142, T0146, Gate v2 icons, char pair v2, armor tiers, monster v2, bridge pair). media-autopilot queue fully drained — every entry completed or cancelled, Soundbox untouched (audio lane cancelled). No ready ▶ rows remain for Dev 2. Next move: Dev 1 finishes its 5 merge to-dos (see mergeNote) then merges dev2-media → main.", "since": "2026-12-28" },
-  "next": ["Dev 1 merge to-dos (src/ lane — Dev 2 cannot touch src/): T0137 re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; T0138 portraits.js NPC bust hook for npc_*_bust.png plates + bust-file assert re-pins; T0142 T0143 bridge mount math must derive offsets from the mesh (deck +0.70 u / ramp 0->+0.70 — do NOT pin the ticket's +0.40) + re-pin bridge mesh asserts; T0146 install assets/sprites/icons/landmark_{village,woods,peak}.png into spriteAssets.js manifest -> embed-textures.js pack -> _drawGateIcons width 36->28 px + smoke pins; F5 Elcid NPCs + bridges after T0141/T0143."],
+  "working": null,
+  "next": ["Dev 1 merge to-dos (src/ lane — Dev 2 cannot touch src/): T0137 re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; T0138 portraits.js NPC bust hook for npc_*_bust.png plates + bust-file assert re-pins; T0142 T0143 bridge mount math must derive offsets from the mesh (deck +0.70 u / ramp 0->+0.70 — do NOT pin the ticket's +0.40) + re-pin bridge mesh asserts; T0146 install assets/sprites/icons/landmark_{village,woods,peak}.png into spriteAssets.js manifest -> embed-textures.js pack -> _drawGateIcons width 36->28 px + smoke pins; T0153/T0084 (queue 0-W) battle cyclorama code half: sky gradient replaces the 6 arena plates + THEME_PROPS mount of the 9 bg_* meshes (T0135 + T0153 kits) + bg_ridge at z -17.5 + per-layer parallax; F5 Elcid NPCs + bridges after T0141/T0143."],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "F0003",
+      "title": "Dark Ink & Wash UI restyle (Dev 2 lane exception)",
+      "note": "styles.css global :root dark-ink token restyle (--ink/--ink-dark/--bone/--ash/--crimson/--sage/--plum/--elevated, --brass re-pointed to bone/crimson aliases) + vendored Inter (vendor/fonts/Inter-latin.woff2 + OFL-Inter.txt + inter-embedded.css @import) + --font-body Inter/Segoe UI stack + restrained 120-260 ms ease-out motion (.btn/.cmd-btn/.slot/tabs/gear-picker rows + .bar-fill width 260ms + prefers-reduced-motion coverage); E28/E81 keyframes untouched. Code commit 4052ebb; full smoke PASS on dev2-media (v0.8.117-alpha.001); screenshots skipped per Chrome-hang 2-attempt cap -> in-game F5 review (Global Bag / Party Setup & Gear / Battle Screen)."
+    },
+    {
+      "ticket": "T0153",
+      "title": "Battle cyclorama pass-2 silhouette kit (4 new bg_* meshes)",
+      "note": "bg_conifer 198 tris (4-pine stand, bark/leaf), bg_stalagmite 180 (10 pointed cave teeth + 3 stumps on a rubble mound, rock/rock_light), bg_ridge 192 (far ridge strip - 12 back + 12 front widened 4-gon peaks + plinth + end buttresses, rock/rock_light, ~5.0 u wide), bg_brazier 154 (gothic pedestal brazier with ember bed + 2 snapped posts + 3 ember shards, stone/stone_dark/ember). scripts/blender/bg_*.py (bld_kit K.finish pattern, 150-floor + 300-budget asserts) -> .glb -> embedded .js; convert-3d-model.js --check PASS (60 models). 3D_BIBLE 14.5 pass-2 table. Dev 1 (T0153/T0084 code half, queue 0-W): sky gradient replaces the 6 painted arena plates + THEME_PROPS mounts all 9 bg_* meshes (T0135 + T0153 kits) + bg_ridge z -17.5 + per-layer parallax. No src/ edits, no version bump."
+    },
     {
       "ticket": "T0142",
       "title": "High arched bridge meshes - tall span + ramp (two meshes)",
@@ -71,7 +81,7 @@ window.F5_STATUS_DEV2 = {
       "note": "New scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals); tree_oak 236/300, rock_boulder 80/150, hero_rig 1706 tris."
     }
   ],
-  "merged": true,
-  "mergeNote": "Merge dev2-media → main complete (commit fd9a8db + Tier-1 rules c705a38). Dev 2 lane drained — T0137/T0138/T0142/T0146 shipped on dev2-media and landed in main via Tier-1 wiring points. F0004 Equipment v2 look pass queued as 0-BF in QUEUE.md for Dev 2 pickup on dev2-media. Next: Dev 2 picks up F0004 (Eq v2 weapons/armor v2 look pass, src/blender/eq_*.py → assets/models/eq_*.js via convert-3d-model.js). Dev 1 merge to-dos still open on main: T0137 re-enable wayay/revenant species mapping, T0138 portraits.js NPC bust hook, T0142→T0143 mesh-derived mounts, T0146 landmark icon pack wiring.",
-  "mergeRecommended": false,
+  "mergeRecommended": true,
+  "claims": [],
+  "mergeNote": "T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128×128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36→28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143; (6) T0153 mesh half SHIPPED: 4 new bg_* meshes (bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris, GLB + embedded .js) plus the T0135 five = 9 bg_* total - Dev 1 code half queue 0-W (T0084/T0153): sky gradient replaces the 6 arena plates + THEME_PROPS mounts all 9 bg_* + bg_ridge z -17.5 (haze-mixed) + per-layer parallax."
 };
