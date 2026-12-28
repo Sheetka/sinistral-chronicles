@@ -14,7 +14,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended)
   0-AQ. T0141 [dev1] > - Elcid waterway widening - RE-CUT (user pick 2026-12-28)
   0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
-  0-BA. T0146 [dev2] > - Round overworld POI landmark icons - Step 1
   0-BC. T0150 [dev1] > - Carved gothic nameplates (instances + NPCs) - shared _drawPlaque helper (chamfered dark gradient plate, ink...
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
@@ -49,7 +48,9 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0001 - Instance street-level camera + DD2 toon ramp & lantern fog (Dev 1 code half, still >).
-  <-> Merge dev2-media -> main recommended
+  Note: All Dev 2 [3d-blender]/[asset-creation] rows shipped (T0134-T0138, T0142, T0146, Gate v2 icons, char pair v2, armor tiers, monster v2, bridge pair). media-autopilot queue fully drained - every entry completed or cancelled, Soundbox untouched (audio lane cancelled). No ready > rows remain for Dev 2. Next move: Dev 1 finishes its 5 merge to-dos (see mergeNote) then merges dev2-media -> main.
+  Next up: Dev 1 merge to-dos (src/ lane - Dev 2 cannot touch src/): T0137 re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; T0138 portraits.js NPC bust hook for npc_*_bust.png plates + bust-file assert re-pins; T0142 T0143 bridge mount math must derive offsets from the mesh (deck +0.70 u / ramp 0->+0.70 - do NOT pin the ticket's +0.40) + re-pin bridge mesh asserts; T0146 install assets/sprites/icons/landmark_{village,woods,peak}.png into spriteAssets.js manifest -> embed-textures.js pack -> _drawGateIcons width 36->28 px + smoke pins; F5 Elcid NPCs + bridges after T0141/T0143.
+  <-> Merge dev2-media -> main recommended - T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36->28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143.
 
 Recently shipped builds (last 10):
   0.8.116-alpha.001 (2026-12-28): F0001 Elcid east road across the hero's meadow (v0.8.116-alpha.001)
@@ -70,4 +71,4 @@ Tooling-only shipped:
   T0137: T0137 monster mesh v2 look pass: all six mon_* rebuilt on new shared mon_kit.py (carrion 1576 / wraith 1940 / behemoth 1340 / sovereign 1200 / wayay 492 / revenant 876 tris, stretch pair shipped; --check PASS; 3D_BIBLE 14.12 v2 sheet; dev2-status mergeRecommended) (2026-12-28)
   T0136: T0136 painted battle backdrop set 2: 3 biome plates via ComfyUI (ASSET-BACKDROPS-SET-2, SDXL 1344x768 28 steps CFG 6.5 euler/normal, seeds 5200 battle_woods / 5201 battle_peak / 5202 battle_elcid, same bold-ink DD2 painted-diorama family as Ticket 33, pixel art locked out); ffmpeg post -> WebP masters assets/backdrops/battle_*.webp (118-234 KB) + 576x294 opaque plates assets/sprites/backdrops/battle_*.png (89-113 KB, centre crop 1344:686 + bilinear + 256-colour quantise, no keying needed); ASSET_BIBLE new section 16; QUEUE 0-AK done + dev2-status (working -> T0137, mergeRecommended true) + SESSION_STATE; Dev 1 wires spriteAssets BACKDROPS + battle3d biome mapping + embed-textures pack on merge; no src/ edits, no version bump (2026-12-28)
 
-Counts: 26 ready / 4 waiting-paused / 10 blocked
+Counts: 25 ready / 4 waiting-paused / 10 blocked

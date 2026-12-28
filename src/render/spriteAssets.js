@@ -33,7 +33,7 @@
   // Gate v2 (0-AH / ASSET-GATE-ICONS): the three painted 128x128 medallion PNGs
   // (assets/sprites/icons/gate_icon_<x>.png, flood-fill keyed, white bg) drawn by
   // the D218 floating gate-icon slot in world3dRenderer._drawGateIcons.
-  var GATE_ICONS = { V: "gate_icon_village", G: "gate_icon_woods", D: "gate_icon_peak" };
+  var GATE_ICONS = { V: "landmark_village", G: "landmark_woods", D: "landmark_peak" };
   var EXITS = { village: "exit_village", woods: "exit_woods", dungeon: "exit_dungeon" };
 
   // --- asset pass 2 (Rounds 5-7): icons, battle backdrops, world props ------
