@@ -1,9 +1,8 @@
 === Progress Report - Sinistral Chronicles ===
 Generated: 2026-12-28
-Current build: v0.8.103-alpha.001 - Wild Woods
+Current build: v0.8.104-alpha.001 - Ridge and Pine
 
 Queue tickets (ready rows top-down, then paused/blocked):
-  0-Q. T0122 [dev1] > - Procedural seeded connected-ridge mountains (ridged multifractal noise, neighbor-connectivity mask,...
   0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
   0-S. T0089 [dev1] > - Elcid connected canals + arched bridges + prop band. *(pulled up 2026-12-27, visual-first)*
   0-T. T0001 [dev1+dev2] > - Dev 2 mesh half SHIPPED on dev2-media:
@@ -42,8 +41,8 @@ Queue tickets (ready rows top-down, then paused/blocked):
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080). HELD (v0.8.63-alpha.001 "Polished...
 
 Dev 1 - main (code/UI/lore)
-  Now: T0122 - Procedural connected-ridge mountains
-  Note: Nightrun 2026-12-28: T0133 Ember Gate (v0.8.102) + T0121 Wild Woods (v0.8.103) shipped; continuing top-down with T0122, then T0089 -> T0091 -> T0084 -> T0086 -> T0123 -> T0124 -> T0125 -> T0081 -> Gate v2 to-dos.
+  Now: T0089 - Elcid connected canals, sail-under bridges & village props
+  Note: Nightrun 2026-12-28: T0133 Ember Gate (v0.8.102) + T0121 Wild Woods (v0.8.103) + T0122 Ridge and Pine (v0.8.104) shipped; continuing with T0089 -> T0091 -> T0084 -> T0086 -> T0123 -> T0124 -> T0125 -> T0081 -> Gate v2 to-dos.
   Next up: T0121, T0122
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
@@ -52,6 +51,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up: T0082 armor (parked until char model merge)
 
 Recently shipped builds (last 10):
+  0.8.103-alpha.001 (2026-12-28): T0121 Wild Woods (v0.8.103-alpha.001): canopy edge thinning (40% outer
   0.8.102-alpha.001 (2026-12-28): T0133 Ember Gate (v0.8.102-alpha.001): town_elcid v2 battered-citadel 
   0.8.101-alpha.001 (2026-12-28): T0077 New Bodies (v0.8.101-alpha.001): char_male/char_female become th
   0.8.100-alpha.001 (2026-12-28): T0128 Quiet Loop (v0.8.100-alpha.001): _startLoop frame() skips render
@@ -61,7 +61,6 @@ Recently shipped builds (last 10):
   0.8.94-alpha.001 (2026-12-27): T0126: fix music loop handoff ms bug + one-time intro support (v0.8.94
   0.8.93-alpha.001 (2026-12-27): T0119: chamfered & sloped shorelines (Marching-Squares banks, ShoreBan
   0.8.92-alpha.001 (2026-12-27): T0111 transition polish: BGM fades/crossfades + engine loop-restart cr
-  0.8.91-alpha.001 (2026-12-27): T0111 First live BGM set (v0.8.91-alpha.001)
 
 Tooling-only shipped:
   T0130: T0130: split the 10988-line smoke-test.js into 12 domain suites under scripts/smoke/ (harness + sync suites 01-core/02-data-ui/03-save-head + 7 chain suites extracting the 89 .then links verbatim into step functions + 11-tail + _chain-tail + order.json) behind the thin runner; --only=<name> prefix runs + --list; verified byte-identical full-run output vs pre-split baseline, assert parity 4067=4067; queue/session/cheatsheet synced; Ticket 22 smoke half superseded (2026-12-28)
@@ -70,4 +69,4 @@ Tooling-only shipped:
   T0120: T0120: fix water shader compile errors (2026-12-27)
   T0120: T0120: animated water, wind sway, torch flicker & atmospheric fog v0.8.97 (2026-12-27)
 
-Counts: 30 open / 37 total (7 blocked)
+Counts: 29 open / 36 total (7 blocked)

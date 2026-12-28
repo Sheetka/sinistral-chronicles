@@ -148,6 +148,29 @@
     var n = Math.sin(tx * 127.1 + ty * 311.7 + seed * 74.7) * 43758.5453;
     return n - Math.floor(n);
   }
+  // T0122 — smooth world-space value noise + a ridged multifractal built on
+  // it: one continuous heightfield over the whole overworld (fixed + random
+  // worlds alike — block coords ARE world coords here), so adjacent
+  // mountain blocks share ridge lines with zero seams. Pure + deterministic.
+  function vn2(x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y);
+    var xf = x - xi, yf = y - yi;
+    var u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf);
+    var a = hash(xi, yi, 121), b = hash(xi + 1, yi, 121);
+    var c = hash(xi, yi + 1, 121), d = hash(xi + 1, yi + 1, 121);
+    return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+  }
+  function ridgeAt(bx, by) {
+    var f = 1, amp = 1, sum = 0, norm = 0;
+    for (var o = 0; o < 3; o++) {
+      var n = vn2(bx * f * 0.9 + o * 13.7, by * f * 0.9 - o * 7.3);
+      sum += (1 - Math.abs(2 * n - 1)) * amp;
+      norm += amp;
+      amp *= 0.55;
+      f *= 2.1;
+    }
+    return sum / norm;   // 0..1, sharp creases along the ridge lines
+  }
   // --- glyph → kind / height / colour ---------------------------------------
   function kindOf(glyph, areaType, theme) {
     if (areaType === "overworld") {
@@ -572,9 +595,21 @@
             peakEmitted[cKey] = 1;
             return;
           } else {
-            var baseH = (0.95 + 1.15 * bd + 0.95 * region +
-                        (hash(bx, by, 84) - 0.5) * 1.15) * 1.35;
-            if (hash(bx, by, 88) > 0.84) baseH += 1.0;
+            // T0122 (Connected Ridges): heights come from the ridged
+            // multifractal field in world block coords, tapered by a
+            // neighbour-connectivity mask — a block fully surrounded by
+            // mountain blocks keeps the full ridge height so ranges run
+            // unbroken; blocks bordering non-mountain ground (grass, water,
+            // road) taper toward the foothills so the massif sinks into the
+            // meadow instead of ending in a wall. The lone block keeps a
+            // modest crag (mask floor 0.35). Shore rule + HERO_PEAKS unchanged.
+            var nbs = 0;
+            if (kindOf(gAt(t.tx + 2, t.ty), areaType, theme) === "mountain") nbs++;
+            if (kindOf(gAt(t.tx - 1, t.ty), areaType, theme) === "mountain") nbs++;
+            if (kindOf(gAt(t.tx, t.ty + 2), areaType, theme) === "mountain") nbs++;
+            if (kindOf(gAt(t.tx, t.ty - 1), areaType, theme) === "mountain") nbs++;
+            var mask = 0.35 + 0.65 * (nbs / 4);
+            var baseH = 1.25 + 3.55 * Math.pow(ridgeAt(bx, by), 1.25) * mask;
             pH = baseH + 0.65 * Math.exp(-(dHeroB * dHeroB) / 1.8);
             if (pH < 1.25) pH = 1.25;
             if (pH > 5.20) pH = 5.20;

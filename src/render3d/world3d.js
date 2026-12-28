@@ -749,6 +749,7 @@
     var MR = RPG.Render3D.ModelRegistry;
     if (!MR || typeof MR.load !== "function") MR = null;
     var modelProps = [];
+    var foothillPines = [];   // T0122: conifers on the lower mountain slopes
     var propTint = propTintFor(Pal);
     // T0107 (Three Crowns, pass 2 — Jagged Crowns): how tall a peak is decides
     // its shape + colour tier — 2 = hero/snow-capped (>= 3.0 u),
@@ -882,7 +883,12 @@
         else if (hs < lLine) c = rockLit;
         else if (tier >= 2) c = (hs > 0.86) ? snow : snowSh;
         else c = rockLit;
-        colArr.push(c.r / 255, c.g / 255, c.b / 255);
+        // T0122: subtle procedural rock grain / strata banding — horizontal
+        // sediment bands + a finer grit, deterministic per variant, so the
+        // flat-shaded rock faces read as layered stone instead of plastic
+        var strata = 1 + 0.05 * Math.sin(h * 16 + a * 2 + v * 4.7)
+                       - 0.03 * Math.abs(Math.sin(h * 31 + v * 2.3));
+        colArr.push((c.r / 255) * strata, (c.g / 255) * strata, (c.b / 255) * strata);
       }
       for (var iz2 = 0; iz2 < N; iz2++) {
         for (var ix2 = 0; ix2 < N; ix2++) {
@@ -898,6 +904,23 @@
       g.setAttribute("position", new T.Float32BufferAttribute(posArr, 3));
       g.setAttribute("color", new T.Float32BufferAttribute(colArr, 3));
       g.computeVertexNormals();
+      // T0122: slope-aware snow — upward-facing ledges + ridge shoulders
+      // (normal.y > 0.72) above the rock line catch snow even below the old
+      // pure-height cap, so flat-topped ledges on tier 2 read snowy and
+      // tier 1 picks up a faint high dusting.
+      (function () {
+        var norA = g.attributes.normal, colA = g.attributes.color;
+        for (var si = 0; si < norA.count; si++) {
+          var nyS = norA.getY(si);
+          if (nyS <= 0.72) continue;
+          var hS = posArr[si * 3 + 1] - Y0;
+          if (hS < 0.62 || tier < 1) continue;
+          var wS = ((nyS - 0.72) / 0.28) * (tier >= 2 ? 1 : 0.45);
+          colA.setX(si, colA.getX(si) + (snow.r / 255 - colA.getX(si)) * wS);
+          colA.setY(si, colA.getY(si) + (snow.g / 255 - colA.getY(si)) * wS);
+          colA.setZ(si, colA.getZ(si) + (snow.b / 255 - colA.getZ(si)) * wS);
+        }
+      })();
       g.computeBoundingSphere();
       peakGeoCache[key] = g;
       return g;
@@ -1034,6 +1057,23 @@
             flank.receiveShadow = true;
             propGroup.add(flank);
           }
+          // T0122: foothill conifers — 3-6 small pines per massif on the
+          // lower slopes (10-35 % height band, outer ring low), never over
+          // water (peakLandAt), collected for ONE InstancedMesh below
+          var pn122 = 3 + Math.floor(peakHash(ptx, pty, 91) * 4);
+          for (var pi = 0; pi < pn122; pi++) {
+            var pa = peakHash(ptx, pty, 101 + pi) * Math.PI * 2;
+            var pr = (0.55 + peakHash(ptx, pty, 111 + pi) * 0.45) * (p.size * 1.35);
+            var px122 = bCx + Math.cos(pa) * pr;
+            var pz122 = bCz + Math.sin(pa) * pr;
+            if (!peakLandAt(px122, pz122)) continue;
+            var band122 = 0.10 + peakHash(ptx, pty, 121 + pi) * 0.25;
+            foothillPines.push({
+              x: px122, z: pz122,
+              y: baseY + p.height * band122,
+              s: 0.55 + peakHash(ptx, pty, 131 + pi) * 0.45
+            });
+          }
         }
         else placeholder(p, p.size, p.height, p.size,
           Pal.COLORS[p.color] || (p.kind === "canopy" ? Pal.COLORS.mossDark : Pal.COLORS.stone));
@@ -1057,6 +1097,34 @@
     });
     scene.add(propGroup);
     scene.add(blobs);
+
+    // T0122 — the foothill pines: ONE InstancedMesh of small conifers on the
+    // lower slopes of every peak massif (deterministic per peak + index,
+    // per-instance colour variance, noInk, disposed with the scene).
+    if (T.InstancedMesh && foothillPines.length) {
+      var pines122 = new T.InstancedMesh(new T.ConeGeometry(0.11, 0.46, 5),
+        Mat.makeToonMaterial({ color: Pal.COLORS.mossDark }), foothillPines.length);
+      pines122.name = "FoothillPines";
+      var pm4 = new T.Matrix4(), pq = new T.Quaternion(), peu = new T.Euler();
+      var ppos = new T.Vector3(), pscl = new T.Vector3(), pcol = new T.Color();
+      for (var pi2 = 0; pi2 < foothillPines.length; pi2++) {
+        var fp = foothillPines[pi2];
+        peu.set(0, peakHash(fp.x, fp.z, 141) * Math.PI * 2, 0);
+        pq.setFromEuler(peu);
+        ppos.set(fp.x, fp.y - 0.16, fp.z);
+        pscl.set(fp.s, fp.s * (0.9 + peakHash(fp.x, fp.z, 151) * 0.3), fp.s);
+        pm4.compose(ppos, pq, pscl);
+        pines122.setMatrixAt(pi2, pm4);
+        pcol.set(Pal.COLORS.mossDark);
+        pcol.multiplyScalar(0.85 + peakHash(fp.x, fp.z, 161) * 0.3);
+        pines122.setColorAt(pi2, pcol);
+      }
+      pines122.castShadow = false;
+      pines122.receiveShadow = false;
+      pines122.userData.polish = "scatter";
+      pines122.userData.noInk = true;
+      scene.add(pines122);
+    }
 
     // 2b) the Blender prop meshes (D140): one ModelRegistry.load per distinct
     // model, a clone per prop (shared geometry — flagged `userData.registry`
