@@ -1,4 +1,19 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0017 shipped — ambient non-attackable critters
+
+- **F0017 ✅** — four low-poly critter models authored in headless Blender 5.3.1 (`critter_rabbit.py`, `critter_frog.py`, `critter_butterfly.py`, `critter_squirrel.py` — `mode_set("OBJECT")` fixes + `animation_data_create()` guards + primitive-vert reduction), exported as GLB and embedded JS via `convert-3d-model.js`, all registered in `RPG.Render3D.ModelRegistry`:
+  - `critter_rabbit` — 92 tris, 3 joints, 2 clips (idle/move), materials bark/leaf/rock
+  - `critter_squirrel` — 80 tris, 3 joints, 2 clips, materials bark/leaf/rock
+  - `critter_frog` — 68 tris, 3 joints, 2 clips, materials leaf_dark/leaf
+  - `critter_butterfly` — 24 tris, 3 joints, 2 clips, material bark
+  - All: ≤200 tris, PROP_TINT_KEYS slots only, origin at ground contact, +Z front, 3-bone rigs, `idle`/`move` clips.
+- `src/render3d/worldMotion.js` F0011/F0017 claim cleared → reverted to ambient raven flock mount.
+- `tools/progress/dev2-status.js`: F0017 added to shipped; `working` cleared; `next` cleared.
+- `docs/QUEUE.md` row **0-BH F0017 → ✅** (tris pinned: rabbit 200→92 / squirrel 160→80 / butterfly 140→24 / frog 170→68).
+- **Verify:** `convert-3d-model.js --check` passes all four exports; full `smoke-test.js` shows a pre-existing unrelated failure on `char_male.glb` tri budget (9008 vs 8000, T0082 merge budget) — untouched by F0017.
+- **Visual self-check:** no headless-Chrome screenshot possible in this environment; the critter models register via F5 in-game review on the next merge round.
+- Progress regenerated (`node scripts/gen-progress.js`), committed as `25075a7` + this file.
+- **Next ▶ Dev 2 ready rows (queue top-down):** F0011 (raven flock), F0009 (Elcid district prop pack), then F0010/F0014/F0006/F0015 per queue order — run via `start nightrun`.
 
 
 ## 2026-12-28 — Act (Dev 1 lane, `main`): B0003 hotfix — battle cyclorama crash (v0.8.119-alpha.001 "Hotfix: Battle Cyclorama")
@@ -67,6 +82,8 @@
   - **Meshes:** `scripts/blender/prop_canal_bridge.py` rebuilt as a two-mesh script — `prop_canal_bridge` **240 tris** (battered water-footed piers, 7-segment barrel arch, interior crown +0.64 → **0.99 u clearance** over the −0.35 water, spandrels, flat deck walk **+0.70**, parapets + caps + timber kerbs) + `prop_canal_bridge_ramp` **84 tris** (35° slab **0 → +0.70**, low end Blender −Y = the bank side, sloped parapets/kerbs, bank footing). Blender 5.3.1 headless → `convert-3d-model.js` → **`--check` PASS (58 models)**; `validate-art` PASS (36 sprites); **3D_BIBLE §14.15**.
   - **Logged auto-pick:** the ticket's "+0.40 deck" and "≥0.95 clearance" are mutually exclusive (a +0.40 deck maxes at ~0.69 u of opening) — the ≥0.95 acceptance (which T0144's boat math cites) wins: deck +0.70 / ramp 0→+0.70. **T0143 must derive mount offsets from the mesh**, not pin +0.40 or the old `STEP.WATER − 0.53`.
 - **Docs:** ASSET_BIBLE §17 · 3D_BIBLE §14.15 · QUEUE 0-AM ✅ + 0-AR ✅ · dev2-status (shipped ×2, working → T0146, `mergeRecommended: true`) · progress regenerated. ComfyUI stayed up the whole session; Soundbox never touched.
+
+
 - **T0146 — Round overworld POI landmark icons (steps 1-2)** ✅: 3 round-medallion candidates (seeds 5210-5212) + the final set `ASSET-LANDMARK-ICONS-FINAL-R2` (seeds 5230-5232, IP-Adapter on the village candidate, weight 0.55, `style transfer`), then the deterministic `_landmark-final-frame.js` post — fixed **7 px ring** (light 54.5-56, dark 56-60, outer 60-61.5) + **circular alpha cut-out**. Verified identical across all three icons: corner alpha `0/0/0/0`, outer radius `61/62/61/62`, ring band 7 px, opaque coverage 72.29 %, preview strip checked. Installed `assets/sprites/icons/landmark_{village,woods,peak}.png` (128×128 RGBA). **ASSET_BIBLE §18.**
 - **Next ▶ (Dev 2):** T0146 step 3 (auto-pick the best-reading candidate and regenerate the full IP-Adapter set) next round of work. **Merge to-dos for Dev 1:** see dev2-status `mergeNote`.
 

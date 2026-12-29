@@ -24,19 +24,21 @@ arm_obj = bpy.data.objects.new("CritterRig", arm)
 bpy.context.collection.objects.link(arm_obj)
 
 bpy.context.view_layer.objects.active = arm_obj
+arm_obj.select_set(True)
+bpy.context.view_layer.update()
 bpy.ops.object.mode_set(mode="EDIT")
 edit = arm_obj.data.edit_bones
 
-hip = edit.edit_bones.new("hip")
+hip = edit.new("hip")
 hip.head = (0.0, 0.0, 0.0)
 hip.tail = (0.0, 0.0, 0.5)
 
-spine = edit.edit_bones.new("spine")
+spine = edit.new("spine")
 spine.head = (0.0, 0.0, 0.5)
 spine.tail = (0.0, 0.0, 0.8)
 spine.parent = hip
 
-head = edit.edit_bones.new("head")
+head = edit.new("head")
 head.head = (0.0, 0.0, 0.8)
 head.tail = (0.0, 0.0, 1.0)
 head.parent = spine
@@ -45,8 +47,8 @@ bpy.ops.object.mode_set(mode="OBJECT")
 
 # ── Butterfly body: small elongated icosphere + 4 flat wing quads ────────
 # Body
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.15, enter_edit_mode=False,
-                                       align="WORLD", location=(0, 0, 0))
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.15,
+                                      align="WORLD", location=(0, 0, 0))
 body = bpy.context.object
 body.name = "body"
 body.parent = arm_obj
@@ -87,23 +89,25 @@ for mat_name in material_names:
     materials[mat_name] = mat
 
 for obj in bpy.context.view_layer.objects:
-    if obj.data.materials:
+    if obj.type == "MESH":
         if obj.name == "body":
-            obj.data.materials[0] = materials["bark"]
+            obj.data.materials.append(materials["bark"])
         elif obj.name.startswith("wing"):
-            obj.data.materials[0] = materials["leaf"]
+            obj.data.materials.append(materials["leaf"])
         else:
-            obj.data.materials[0] = materials["bark"]
+            obj.data.materials.append(materials["bark"])
 
 # ── Set origin at ground contact ────────────────────────────────────────
-bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY_CENTER", center="ORIGIN_GEOMETRY")
+bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY")
 
 # ── ACTIONS: idle (wing flaps) + move (wing flaps faster + bob) ──────────
 bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"
-bpy.ops.object.mode_set(mode="POSE")
+bpy.ops.object.mode_set(mode="OBJECT")
 CLIP_NAMES = ("idle", "move")
 BONES_FOR_CLIP = ("spine", "head", "hip")
 
+if arm_obj.animation_data is None:
+    arm_obj.animation_data_create()
 for clip_name in CLIP_NAMES:
     act = bpy.data.actions.new(clip_name)
     act.use_fake_user = True
