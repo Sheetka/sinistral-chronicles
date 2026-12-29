@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <defs>
     <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#8c8c8c" stop-opacity="0.2"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.16"/>
     </linearGradient>
-  </defs><path d="M48 34 L80 34 L80 42 C96 50 104 64 104 76 C104 96 88 108 64 108 C40 108 24 96 24 76 C24 64 32 50 48 42 Z" fill="#4682b4" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 78 C40 70 88 70 98 78 C96 96 82 106 64 106 C46 106 32 96 30 78 Z" fill="#5f9ea0" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 56 C46 46 58 42 64 44 C56 48 46 54 40 56 Z" fill="#b0c4de" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="48" y="24" width="32" height="10" rx="4" fill="#8b6914" stroke="#14110f" stroke-width="3.5"/><rect x="52" y="12" width="24" height="10" rx="4" fill="#6b4236" stroke="#14110f" stroke-width="3.5"/><circle cx="50" cy="90" r="3" fill="#b0c4de" stroke="#14110f" stroke-width="3.5"/><circle cx="76" cy="86" r="2.5" fill="#b0c4de" stroke="#14110f" stroke-width="3.5"/><ellipse cx="64" cy="104" rx="30" ry="6" fill="#4682b4" stroke="#14110f" stroke-width="3.5"/></svg>
+  </defs>
+  <path d="M 96 68 L 160 68 L 160 84 C 192 100 208 128 208 152 C 208 192 176 216 128 216 C 80 216 48 192 48 152 C 48 128 64 100 96 84 Z" fill="#4682b4" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 60 156 C 80 140 176 140 196 156 C 192 192 164 212 128 212 C 92 212 64 192 60 156 Z" fill="#5f9ea0" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 80 112 C 92 92 116 84 128 88 C 112 96 92 108 80 112 Z" fill="#b0c4de" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="96" y="48" width="64" height="20" rx="8" fill="#8b6914" stroke="#14110f" stroke-width="7"/><rect x="104" y="24" width="48" height="20" rx="8" fill="#6b4236" stroke="#14110f" stroke-width="7"/><circle cx="100" cy="180" r="6" fill="#b0c4de" stroke="#14110f" stroke-width="7"/><circle cx="152" cy="172" r="5" fill="#b0c4de" stroke="#14110f" stroke-width="7"/><ellipse cx="128" cy="208" rx="60" ry="12" fill="#4682b4" stroke="#14110f" stroke-width="7"/><path d="M 96 68 L 160 68 L 160 84 C 192 100 208 128 208 152 C 208 192 176 216 128 216 C 80 216 48 192 48 152 C 48 128 64 100 96 84 Z" fill="url(#iconGrad)" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

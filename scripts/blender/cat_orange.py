@@ -371,7 +371,7 @@ def set_constant(act):
         curves = act.fcurves
     for fc in curves:
         for kp in fc.keyframe_points:
-            kp.interpolation = "CONSTANT"
+            kp.interpolation = "BEZIER"
 
 
 def apply_pose(arm, pose):
