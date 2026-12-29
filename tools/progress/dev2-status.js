@@ -2,7 +2,7 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-29",
   "mode": "parallel",
   "working": null,
-  "next": [ "T0164", "T0157", "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021" ],
+  "next": [ "T0157", "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021" ],
   "titles": {},
   "shipped": [
     {
@@ -147,6 +147,12 @@ window.F5_STATUS_DEV2 = {
       "title": "Fluid walk & run cycles",
       "note": "walk/run CUBICSPLINE (BEZIER) loops on hero_rig.py + char_kit.py + cat_orange.py (hero 0.60 s walk; cat walk+run+idle/sit/groom/sleep); clip names + 17-bone rig preserved; hero_rig/char_male/char_female/cat_orange GLB + embedded .js re-exported; convert-3d-model.js --check PASS. No src/ edits, no version bump; no Dev 1 wiring needed."
     }
+
+    {
+      "ticket": "T0164",
+      "title": "Player character 3D reference image (A-pose)",
+      "note": "Hero A-pose reference PNG generated via ComfyUI (SDXL base + fp16-fix VAE, 1024x1024, 28 steps, CFG 6.5, euler/normal, IP-Adapter style transfer from Bust_Hero_01_Kael.png, plain light-gray background, no armor/cloak/weapons). seed 5401; prompt_id 2aad8ba9-7ae9-4b8f-a6bb-661de382c0f8. Verified output: media-autopilot/out/Player_Reference_A_Pose.png (1677011 bytes) + ComfyUI output/references/Player_Reference_A_Pose_00001_.png."
+    },
 
   ],
   "mergeRecommended": false,
