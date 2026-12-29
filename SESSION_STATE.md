@@ -1,4 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0011 shipped — overworld flying ravens
+
+- **F0011 ✅** — `critter_raven` model authored in headless Blender 5.3.1 (`scripts/blender/critter_raven.py`, OBJECT-mode + `animation_data_create()` fix), 44 tris, 3 joints, 1 clip (`fly`, 2.083 s), `PROP_TINT_KEYS` slots, origin at ground contact, +Z front; exported via `convert-3d-model.js` → `assets/models/critter_raven.{glb,js}`; `convert-3d-model.js --check` PASS.
+- `docs/3D_BIBLE.md` §14.5 gains the `critter_raven` row; `docs/QUEUE.md` row 0-BI F0011 → ✅.
+- `src/render3d/worldMotion.js` already carries the F0011/F0017 raven flock mount (Dev 2 claim noted).
+- **Next ▶ Dev 2 ready rows (queue top-down):** F0009 (Elcid district prop pack) → F0010 (Woods/Peak overworld prop pack) → F0014 → F0006 → F0015.
+
 ## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0017 shipped — ambient non-attackable critters
 
 - **F0017 ✅** — four low-poly critter models authored in headless Blender 5.3.1 (`critter_rabbit.py`, `critter_frog.py`, `critter_butterfly.py`, `critter_squirrel.py` — `mode_set("OBJECT")` fixes + `animation_data_create()` guards + primitive-vert reduction), exported as GLB and embedded JS via `convert-3d-model.js`, all registered in `RPG.Render3D.ModelRegistry`:

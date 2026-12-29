@@ -95,11 +95,13 @@ bpy.context.preferences.edit.keyframe_new_interpolation_type = "BEZIER"
 bpy.context.view_layer.objects.active = arm_obj
 arm_obj.select_set(True)
 bpy.context.view_layer.update()
-bpy.ops.object.mode_set(mode="POSE")
+bpy.ops.object.mode_set(mode="OBJECT")
 CLIP_NAMES = ("fly",)
 BONES_FOR_CLIP = ("wing_l", "wing_r")
 
 for clip_name in CLIP_NAMES:
+    if arm_obj.animation_data is None:
+        arm_obj.animation_data_create()
     act = bpy.data.actions.new(clip_name)
     act.use_fake_user = True
     arm_obj.animation_data.action = act

@@ -125,6 +125,7 @@
    | `critter_squirrel` | `scripts/blender/critter_squirrel.py` | 160 (200) | `bark` · `leaf` · `leaf_dark` | 1.7 w × 3.5 h | overworld meadow procedural scatter
    | `critter_butterfly` | `scripts/blender/critter_butterfly.py` | 140 (200) | `bark` · `leaf` · `leaf_dark` | 0.9 w × 2.5 h | overworld meadow procedural scatter
    | `critter_frog` | `scripts/blender/critter_frog.py` | 170 (200) | `bark` · `leaf` · `leaf_dark` | 1.6 w × 3.2 h | overworld meadow procedural scatter
+   | `critter_raven` | `scripts/blender/critter_raven.py` | 44 (250) | `night` · `slate` · `accent` | 0.9 w × 1.2 h | overworld ambient raven flock — circles above the meadow/world tables for animated diorama life
 
   | `pillar_stone` | `scripts/blender/pillar_stone.py` | 132 (200) | `stone` · `stone_dark` | 0.52 w × 1.70 h | the six `P` pillars of Sinistral Peak 1F (`instance_tower`), `rotY` hashed |
 

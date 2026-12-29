@@ -1,10 +1,20 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-29",
   "mode": "parallel",
-  "working": null,
+  "working": { ticket: "F0014", title: "Armor and Weapon Mesh Variants", note: "next ready Dev 2 item after F0009/F0010 prop packs" },
   "next": [],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "F0009",
+      "title": "Elcid District Prop Pack",
+      "note": "10 prop meshes via scripts/blender/prop_*.py (bld_kit K.finish) -> .glb -> embedded .js: prop_well 168, prop_anvil 64, prop_weapon_rack 120, prop_ingot_stack 68, prop_glasshouse 120, prop_herb_rack 60, prop_statue 54, prop_notice_board 36, prop_hay_bale 84, prop_wheelbarrow 86 tris; PROP_TINT_KEYS slots only, no clips, origin at ground contact; convert-3d-model.js --check PASS. Dev 1: mount via the T0089 prop lane in sceneWorld.js/world3d.js."
+    },
+    {
+      "ticket": "F0010",
+      "title": "Woods, Peak & Overworld Prop Pack",
+      "note": "14 prop meshes via scripts/blender/prop_*.py -> .glb -> embedded .js: prop_fallen_log 48, prop_mushroom_cluster 84, prop_waystone 36, prop_campfire 116, prop_cairn 60, prop_obsidian_shard 32, prop_ruined_pillar 42, prop_brazier_stand 72 (ember slot added to fix KeyError), prop_signpost 48, prop_ruined_cart 80, prop_skeleton_pile 80, prop_bone_cairn 32, prop_hanging_cage 60, prop_skull_stake 38 tris; --check PASS. Dev 1: mount via the T0097/T0098 prop lanes in sceneWorld.js/world3d.js."
+    },
     {
       "ticket": "F0016",
       "title": "Biome Trees & Plants Pack",
@@ -94,6 +104,11 @@ window.F5_STATUS_DEV2 = {
       "ticket": "F0017",
       "title": "Ambient non-attackable critters - Blender exports",
       "note": "Closed out: run Blender 5.3.1 headless on critter_rabbit/squirrel/butterfly/frog.py -> .glb -> convert-3d-model.js -> embedded .js; all four critters pass --check PASS with <=200 tris, PROP_TINT_KEYS slots, 3-bone rigs, idle/move clips. worldMotion.js claim cleared (src/render3d/worldMotion.js reverted to ambient raven flock mount)."
+    },
+    {
+      "ticket": "F0011",
+      "title": "Overworld flying ravens - critter_raven mesh + fly clip",
+      "note": "critter_raven authored in headless Blender 5.3.1 (scripts/blender/critter_raven.py, OBJECT-mode + animation_data_create() fix): 44 tris, 3 joints, 1 clip (fly 2.083 s), PROP_TINT_KEYS slots, origin at ground contact, +Z front; exported via convert-3d-model.js -> assets/models/critter_raven.{glb,js}; convert-3d-model.js --check PASS. docs/3D_BIBLE.md 14.5 gains the critter_raven row; docs/QUEUE.md 0-BI F0011 -> ✅."
     }
   ],
   "mergeRecommended": true,
