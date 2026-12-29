@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 14:45
+Generated: 2026-12-29 16:13
 Current build: v0.8.122-alpha.001 - Disciplines Grid
 
 Dev 1 - main (code/UI/lore)
-  Now: T0125 - Bestiary moved into a tab inside JOURNAL [J]
-  Next up (queue order): T0125, T0034, T0137, T0138, T0163, T0164, T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0148, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: T0034 - Chrome: pure CSS notched/double-frame borders (Recommended)
+  Next up (queue order): T0034, T0137, T0138, T0163, T0164, T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0148, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0172 - Overworld flying ravens ambient animation (3D critter_raven mesh + looping fly clip).
@@ -24,14 +24,13 @@ Recently shipped builds (last 10):
   0.8.113-alpha.001 (2026-12-28): B0002 Clear Banner: action banner shrinks and clears the turn-order st
 
 Tooling-only shipped:
+  T0125: T0125: advance queue row to [done] + dev1-status refresh (2026-12-29)
+  T0125: T0125: extend render() bestiary tab handler in journalUI.js (2026-12-29)
+  T0125: T0125: Split Bestiary into JOURNAL [J] tab; redesign MONSTERS [N] as zero-scroll two-column Companion & Stable manager (preserve stance/moves/catch); add releaseMonster(partyState, uid). Regenerated progress. (2026-12-29)
   T0124: T0124 docs: log slice 2 completion + next T0125 (2026-12-29)
   T0124: T0124 slice 1: log SESSION_STATE + regenerate progress report (2026-12-29)
-  T0124: T0124 slice 1: Disciplines modal widen to ~1000px + Scars tree lock icon, branch accents, node connectors (partial) (2026-12-29)
-  T0086: T0086 progress refresh: T0086 shipped, next T0123 (2026-12-29)
-  T0086: T0086 finalize: mark shipped in queue + dev1-status, update next list (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]
   0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended)
   0-AB1. T0137 [dev1] > - Dev 1 wiring - monster model mapping.
   0-AB2. T0138 [dev1] > - Dev 1 wiring - NPC dialogue busts.
@@ -92,4 +91,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 48 ready / 5 waiting-paused / 7 blocked
+Counts: 47 ready / 5 waiting-paused / 7 blocked
