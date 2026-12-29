@@ -24,8 +24,8 @@ __smokeSteps.push(function () {
     assert.ok(mi, "info('hero_rig') must return the registration stats");
     assert.strictEqual(mi.bytes, glbSizeG, "the registration must carry the exact .glb byte length");
     assert.strictEqual(mi.joints, 17, "the registration must carry the 17-bone rig (D128)");
-    assert.strictEqual(mi.clips.map(function (c) { return c.name; }).join(","), "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
-      "the registration must carry the 12 clips (bible 14.5)");
+    assert.strictEqual(mi.clips.map(function (c) { return c.name; }).join(","), "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,skill_craft,skill_fish,skill_forage,skill_mine,skill_woodcut,walk",
+      "the registration must carry the 17 clips (bible 14.5 + F0006 life-skill clips)");
     assert.ok(mi.clips.every(function (c) { return c.interpolation === "STEP" || c.interpolation === "CUBICSPLINE" || c.interpolation === "LINEAR"; }), "the registration clips must be STEP, CUBICSPLINE, or LINEAR");
     var decG = MR.decode(mi.data);
     var glbBufG2 = fs.readFileSync(glbPathG);
