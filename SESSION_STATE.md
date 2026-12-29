@@ -1,5 +1,14 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-29 — Dev 2 (`dev2-media`): T0164 ✅ player A-pose reference PNG (verified)
+
+- **T0164 ✅** — hero A-pose reference PNG for Meshy image-to-3D rendered via ComfyUI (SDXL base `sd_xl_base_1.0.safetensors` + `sdxl_vae_fp16_fix.safetensors` VAE, 1024x1024, 28 steps, CFG 6.5, euler/normal, IP-Adapter style transfer from `Bust_Hero_01_Kael.png` weight 0.55 / 0.35-0.85, seed 5401). First dispatch failed validation because a stale queue draft used `sdxl_base_1.0.safetensors` (not installed) — prompt rejected, no output; queue entry reset + re-run.
+- **Verified output:** `media-autopilot/out/Player_Reference_A_Pose.png` (1,677,011 bytes, 1024x1024) + ComfyUI `output/references/Player_Reference_A_Pose_00001_.png` (prompt_id `2aad8ba9-7ae9-4b8f-a6bb-661de382c0f8`). Worker log confirms `completed player_reference_a_pose ... (1024x1024, 1677011 bytes)`.
+- **Installed:** `assets/references/Player_Reference_A_Pose.png` in the dev2 repo (committed `012b2e3`) and copied to the ticket target `C:\Users\patri\sinistral-chronicles\assets\references\Player_Reference_A_Pose.png` (Dev 1 main workspace, uncommitted — coordinate at merge).
+- **Docs/status:** `docs/QUEUE.md` row 0-BT1 ✅ with tag corrected to `[asset-creation]` + verified-output note; `tools/progress/dev2-status.js` shipped gains T0164 and `next` drops T0164 (mergeRecommended stays true); progress regenerated.
+- **Next ▶ Dev 2:** `T0157`, `T0162`, `T0161`, `T0172`, `T0173`, `T0159`, `T0174`, `T0175`.
+
+
 ## 2026-12-29 — Dev 2 (`dev2-media`): T0163 ✅ headless Blender post-process pipeline
 
 - **T0163 ✅** — `scripts/blender_postprocess.py` (new, root `scripts/`) headless Blender 5.3.1 pipeline: imports every `.glb`/`.fbx` from `assets/raw/` (folder created if missing), bakes object rotation + scale, sets each mesh origin to its bottom-center (feet on z=0), recalculates outward normals via `normals_make_consistent`, generates LOD0 (1.0) / LOD1 (0.5) / LOD2 (0.25) via the Decimate modifier, and exports one `.glb` per LOD to `assets/export/` (`<name>_LOD0/1/2.glb`). CLI documented in the script docstring. Verified: headless run over a `prop_bench` source produced 3 LODs, no errors; test artifacts removed.
