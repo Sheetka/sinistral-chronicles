@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 09:53
+Generated: 2026-12-29 09:55
 Current build: v0.8.120-alpha.001 - Elcid Bridges & Boats
 
 Dev 1 - main (code/UI/lore)
@@ -11,7 +11,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): T0001, T0155, T0156, T0157, T0158, T0159, T0160, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
-  0.8.120-alpha.001 (2026-12-29): Regenerate progress report v0.8.120-alpha.001 (F0017 closeout)
+  0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
   0.8.119-alpha.001 (2026-12-28): B0003: hotfix battle 3D view unavailable - T0153 cyclorama crash (SKY_
   0.8.118-alpha.002 (2026-12-28): v0.8.118-alpha.002 - Landmark Medallions + nameplate declutter
   0.8.117-alpha.001 (2026-12-28): T0138/T0146 Gate v2 + bust wiring: landmark_* packs, 28px medallion pi

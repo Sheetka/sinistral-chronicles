@@ -1,4 +1,13 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): dev2-media merge (F0017 critters) — F0017 ✅
+
+- **Merged `origin/dev2-media`** (`3ece134`, then closeout commits `0f6e0d8` + `a167c2d`): brought in the F0017 ambient critter mesh half — `critter_rabbit` 92 / `critter_squirrel` 80 / `critter_frog` 68 / `critter_butterfly` 24 tris (GLB + embedded JS, `convert-3d-model.js --check` PASS, 3-bone rigs, idle/move clips, PROP_TINT_KEYS slots) + `critter_raven.py` for F0011 — plus the F0016 biome tree/plant models (tree_pine_tall, tree_willow, tree_dead_twisted, tree_birch, plant_* ) and F0004 equipment-v2 re-exports already on the branch.
+- Resolved merge conflicts: `docs/QUEUE.md` kept main layout + `0-BS F0017` marked ✅ (tris pinned); `src/render3d/worldMotion.js` kept main version (critter ambient wiring stays a Dev 1 ▶ to-do); `tools/progress/progress.*` took dev2 side then regenerated.
+- `tools/progress/dev2-status.js`: `mergeRecommended` set `false` (merge consumed), `working: null`, `next: []`.
+- **Verify:** `node scripts/smoke-test.js` **PASS** at `v0.8.120-alpha.001`; progress regenerated (`node scripts/gen-progress.js`).
+- **Next ▶ Dev 1:** continue queue from `docs/QUEUE.md` — first ready is `0-R T0024` (overworld diorama atmosphere); F0017 ambient critter mount + F0016 plant mount remain Dev 1 wiring to-dos.
+
+
 ## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0017 shipped — ambient non-attackable critters
 
 - **F0017 ✅** — four low-poly critter models authored in headless Blender 5.3.1 (`critter_rabbit.py`, `critter_frog.py`, `critter_butterfly.py`, `critter_squirrel.py` — `mode_set("OBJECT")` fixes + `animation_data_create()` guards + primitive-vert reduction), exported as GLB and embedded JS via `convert-3d-model.js`, all registered in `RPG.Render3D.ModelRegistry`:
