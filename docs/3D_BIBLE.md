@@ -56,6 +56,10 @@
   `clampWhenFinished`; `units.js` keeps it **out of** `LOOP_CLIPS`, and the rigid plank tilt in
   `battle3d.js` is deleted (tint ×0.58, ring hidden, blob widened — `GENERAL_BIBLE.md` §7.3).
   Sign off on the style sheet (D89) before wiring. Optional later: `guard` · `victory`.
+- **Life-skill clips (F0006, 2026-12-29):** `skill_woodcut` 1.2 s · `skill_mine` 0.9 s ·
+  `skill_forage` 1.4 s · `skill_fish` 2.0 s · `skill_craft` 1.0 s — dedicated gathering/crafting
+  loops added to both `hero_rig.py` and `char_kit.py` (17 LINEAR clips total on each rig; loop
+  clips frame 0 == last frame, asserted pre-export via `LOOP_CHECK`).
 - Step the keys (hold poses 2–3 frames, 12 fps feel) — the look is pixel art, not smooth modern
   animation.
 - **Tri budget:** body ≤ 1.5 k tris · gear mesh ≤ 2 k tris · a full battle scene ≤ 60 k tris

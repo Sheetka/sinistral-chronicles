@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-29",
   "mode": "parallel",
-  "working": { ticket: "F0014", title: "Armor and Weapon Mesh Variants", note: "next ready Dev 2 item after F0009/F0010 prop packs" },
+  "working": { ticket: "F0015", title: "Bag and armor slot icons", note: "next ready Dev 2 item after F0006 shipped", since: "2026-12-29" },
   "next": [],
   "titles": {},
   "shipped": [
@@ -109,9 +109,19 @@ window.F5_STATUS_DEV2 = {
       "ticket": "F0011",
       "title": "Overworld flying ravens - critter_raven mesh + fly clip",
       "note": "critter_raven authored in headless Blender 5.3.1 (scripts/blender/critter_raven.py, OBJECT-mode + animation_data_create() fix): 44 tris, 3 joints, 1 clip (fly 2.083 s), PROP_TINT_KEYS slots, origin at ground contact, +Z front; exported via convert-3d-model.js -> assets/models/critter_raven.{glb,js}; convert-3d-model.js --check PASS. docs/3D_BIBLE.md 14.5 gains the critter_raven row; docs/QUEUE.md 0-BI F0011 -> ✅."
+    },
+    {
+      "ticket": "F0014",
+      "title": "Armor and Weapon Mesh Variants",
+      "note": "new wp_* and shield_* mesh variants added to hero_rig.py and char_kit.py; mounts on hand sockets, node-assert contracts extended; Blender 5.3.1 GLB export + convert-3d-model.js --check PASS"
+    },
+    {
+      "ticket": "F0006",
+      "title": "Life Skill Animations (skill_woodcut / skill_mine / skill_forage / skill_fish / skill_craft)",
+      "note": "5 dedicated life-skill clips added to hero_rig.py + char_kit.py (17 clips total on the rig, LINEAR tangents, loop clips frame 0 == last frame): skill_woodcut 1.2 s (two-hand axe swing, torso twist + follow-through), skill_mine 0.9 s (pickaxe strike, hip hinge + shoulder drive), skill_forage 1.4 s (kneel/gather), skill_fish 2 s (cast + settled rod hold), skill_craft 1 s (bench hammering). Exported via Blender 5.3.1 headless -> .glb -> convert-3d-model.js -> embedded .js; hero_rig 2722 tris, char pair 9508 tris each (54 eq_* tier nodes preserved); convert-3d-model.js --check PASS across all models. No src/ edits, no version bump."
     }
   ],
   "mergeRecommended": true,
   "claims": [],
-  "mergeNote": "T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128×128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36→28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143; (6) T0153 mesh half SHIPPED: 4 new bg_* meshes (bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris, GLB + embedded .js) plus the T0135 five = 9 bg_* total - Dev 1 code half queue 0-W (T0084/T0153): sky gradient replaces the 6 arena plates + THEME_PROPS mounts all 9 bg_* + bg_ridge z -17.5 (haze-mixed) + per-layer parallax; (7) F0004: char-pair tri re-pin in smoke 05 (8000 -> 12000) + validate-art asserts (T0082 precedent) - hero_rig 2222 tris / 12 LINEAR clips, char pair re-exported under raised budgets."
+  "mergeNote": "T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128×128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36→28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143; (6) T0153 mesh half SHIPPED: 4 new bg_* meshes (bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris, GLB + embedded .js) plus the T0135 five = 9 bg_* total - Dev 1 code half queue 0-W (T0084/T0153): sky gradient replaces the 6 arena plates + THEME_PROPS mounts all 9 bg_* + bg_ridge z -17.5 (haze-mixed) + per-layer parallax; (7) F0004: char-pair tri re-pin in smoke 05 (8000 -> 12000) + validate-art asserts (T0082 precedent) - hero_rig 2222 tris / 12 LINEAR clips, char pair re-exported under raised budgets. F0006 shipped: skill_woodcut / skill_mine / skill_forage / skill_fish / skill_craft clips added to hero_rig.py + char_kit.py (17 clips total, LINEAR, loop clips frame 0 == last frame); hero_rig 2722 tris + char pair 9508 tris each (54 eq_* tier nodes preserved); convert-3d-model.js --check PASS."
 };

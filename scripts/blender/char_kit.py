@@ -30,10 +30,11 @@ What it builds (T0115, bible 14):
     eq_chest_plate, eq_legs_greaves, eq_boots_plate, eq_hands_gauntlets,
     eq_cloak_cape - each node carries an `eq_slot` glTF extra so the
     T0077/T0082 wiring can toggle them by name.
-  * 12 actions: idle - battle_idle - walk - attack - cast - hit - chop -
-    mine - fish - downed - dodge - parry (LINEAR tangents, loop clips
-    frame 0 == last frame, 50 FPS). Future clips drop into CLIPS below
-    without re-rigging.
+  * 17 actions: idle - battle_idle - walk - attack - cast - hit - chop -
+    mine - fish - downed - dodge - parry + skill_woodcut - skill_mine -
+    skill_forage - skill_fish - skill_craft (F0006 life-skill loops;
+    LINEAR tangents, loop clips frame 0 == last frame, 50 FPS). Future
+    clips drop into CLIPS below without re-rigging.
   * materials = the renderer's 9 tint slots (skin, hair, cloak, armor,
     accent, blade, grip, guard, shield) so Units.heroTint / applyTint
     work unchanged (T0115 recommended pick - NOT npc_* outfit/trim).
@@ -634,6 +635,72 @@ def build_bow():
     b.add(prism(0.034, 0.034, -0.020, 0.020, 6), "grip")                             # wrapped grip band
     b.add(box(-0.004, 0.004, -0.050, -0.036, 0.150, 0.520), "accent")                 # upper limb lacing
     b.add(box(-0.004, 0.004, 0.036, 0.050, -0.520, -0.150), "accent")                 # lower limb lacing
+    return b
+
+
+# --- F0014: weapon-family variants (wp_warhammer / wp_crossbow / wp_wand) ---
+def build_warhammer():
+    """`wp_warhammer` - heavy two-hand hammer: thick haft, block head, top spike."""
+    b = Builder("wp_warhammer")
+    b.add(prism(0.032, 0.032, -0.100, 0.100, 6), "grip")
+    b.add(prism(0.040, 0.040, -0.180, -0.100, 6), "guard")                          # pommel
+    b.add(box(-0.034, 0.034, -0.034, 0.034, 0.100, 0.560), "grip")                  # haft
+    b.add(box(-0.160, 0.160, -0.055, 0.055, 0.560, 0.760), "blade")                 # head
+    b.add(box(-0.172, 0.172, -0.067, 0.067, 0.590, 0.730), "guard")                 # head band
+    b.add(box(-0.014, 0.014, -0.140, -0.055, 0.640, 0.680), "guard")                # back spike
+    b.add(box(-0.016, 0.016, -0.016, 0.016, 0.760, 0.840), "guard")                 # crown post
+    b.add(prism(0.030, 0.000, 0.840, 0.920, 6), "blade")                            # top spike
+    return b
+
+
+def build_crossbow():
+    """`wp_crossbow` - stock + recurved limbs spreading along X, facing +Z."""
+    b = Builder("wp_crossbow")
+    b.add(prism(0.030, 0.030, -0.100, 0.100, 6), "grip")
+    b.add(box(-0.034, 0.034, -0.034, 0.034, 0.100, 0.520), "blade")                 # stock
+    b.add(box(-0.040, 0.040, -0.040, 0.040, 0.480, 0.560), "guard")                 # prod housing
+    b.add(box(-0.560, -0.440, -0.012, 0.012, 0.500, 0.620), "blade")                # limb l
+    b.add(box(0.440, 0.560, -0.012, 0.012, 0.500, 0.620), "blade")                  # limb r
+    b.add(box(-0.460, -0.380, -0.008, 0.008, 0.560, 0.640), "guard")                # nock l
+    b.add(box(0.380, 0.460, -0.008, 0.008, 0.560, 0.640), "guard")                  # nock r
+    b.add(box(-0.008, 0.008, -0.008, 0.008, 0.560, 0.720), "blade")                 # bolt channel
+    b.add(box(-0.012, 0.012, -0.012, 0.012, -0.150, -0.100), "guard")               # trigger guard
+    return b
+
+
+def build_wand():
+    """`wp_wand` - slender short rod ending in a faceted crystal tip."""
+    b = Builder("wp_wand")
+    b.add(prism(0.014, 0.014, -0.100, 0.100, 6), "grip")
+    b.add(prism(0.020, 0.020, 0.100, 0.140, 6), "guard")                            # ferrule
+    b.add(prism(0.012, 0.012, 0.140, 0.520, 6), "blade")                            # rod
+    b.add(prism(0.030, 0.030, 0.500, 0.540, 6), "guard")                            # mount collar
+    b.add(prism(0.052, 0.000, 0.540, 0.660, 6), "blade")                            # crystal tip
+    b.add(box(-0.026, 0.026, -0.026, 0.026, 0.300, 0.330), "accent")                 # rune ring
+    return b
+
+
+# --- F0014: shield variants - kite (tapered board) + tower (tall rectangle) ---
+def build_shield_kite():
+    """`shield_kite` - tapered kite board (wide top, pointed foot) facing -Y."""
+    b = Builder("shield_kite")
+    b.add(taper(0.0, 0.0, -0.360, 0.180, (0.018, 0.026), (0.240, 0.026)), "shield")
+    b.add(taper(0.0, 0.0, -0.390, 0.200, (0.028, 0.016), (0.252, 0.016)), "guard")
+    face = Matrix.Rotation(math.radians(90.0), 4, "X")
+    b.add(prism(0.080, 0.050, 0.020, 0.078, 8), "guard", None, face)              # boss
+    b.add(prism(0.038, 0.020, 0.078, 0.100, 8), "accent", None, face)            # boss gem
+    return b
+
+
+def build_shield_tower():
+    """`shield_tower` - tall rectangular tower board facing -Y."""
+    b = Builder("shield_tower")
+    face = Matrix.Rotation(math.radians(90.0), 4, "X")
+    b.add(box(-0.200, 0.200, -0.380, 0.300, -0.022, 0.022), "shield", None, face)
+    b.add(box(-0.222, 0.222, -0.402, 0.322, -0.014, 0.014), "guard", None, face)
+    b.add(box(-0.160, 0.160, -0.050, -0.020, 0.022, 0.040), "accent", None, face)
+    b.add(prism(0.090, 0.055, 0.022, 0.082, 8), "guard", None, face)              # boss
+    b.add(prism(0.042, 0.022, 0.082, 0.104, 8), "accent", None, face)            # boss gem
     return b
 
 
@@ -1504,12 +1571,165 @@ CLIPS = {
         (39, _BI_B),
         (50, _BI_A),
     ],
+    # F0006 life-skill clips - dedicated readable gathering/crafting loops.
+    # Every one loops seamlessly (frame 0 == last frame, LINEAR tangents).
+    # Woodcut: two-hand overhead/diagonal axe swing, torso twist + follow-through.
+    "skill_woodcut": [
+        (0, {"spine": [(X, -8)], "chest": [(Z, 4)], "head": [(X, 4)],
+             "upperarm_r": [(X, -70), (Y, -14)], "lowerarm_r": [(X, -30)],
+             "upperarm_l": [(X, -62), (Y, 10)], "lowerarm_l": [(X, -36)],
+             "thigh_l": [(X, -6)], "thigh_r": [(X, 8)],
+             "root": ([], (0.0, 0.0, -0.020))}),
+        (14, {"spine": [(X, -16)], "chest": [(Z, 6)], "head": [(X, 10)],
+              "upperarm_r": [(X, -118), (Y, -6)], "lowerarm_r": [(X, -44)],
+              "upperarm_l": [(X, -112), (Y, 8)], "lowerarm_l": [(X, -48)],
+              "root": ([], (0.0, 0.0, 0.010))}),
+        (26, {"spine": [(X, 18)], "chest": [(Z, -12)], "head": [(X, -12)],
+              "upperarm_r": [(X, 26), (Y, 6)], "lowerarm_r": [(X, -8)],
+              "upperarm_l": [(X, 18), (Y, -8)], "lowerarm_l": [(X, -12)],
+              "thigh_r": [(X, -10)], "thigh_l": [(X, 12)],
+              "root": ([], (0.0, -0.060, -0.040))}),
+        (36, {"spine": [(X, 10)], "chest": [(Z, -6)], "head": [(X, -6)],
+              "upperarm_r": [(X, 6), (Y, 4)], "lowerarm_r": [(X, -18)],
+              "upperarm_l": [(X, 2), (Y, -6)], "lowerarm_l": [(X, -20)],
+              "root": ([], (0.0, -0.040, -0.020))}),
+        (48, {"spine": [(X, -2)], "chest": [(Z, 2)],
+              "upperarm_r": [(X, -40), (Y, -10)], "lowerarm_r": [(X, -26)],
+              "upperarm_l": [(X, -36), (Y, 8)], "lowerarm_l": [(X, -30)],
+              "root": ([], (0.0, -0.010, -0.010))}),
+        (60, {"spine": [(X, -8)], "chest": [(Z, 4)], "head": [(X, 4)],
+              "upperarm_r": [(X, -70), (Y, -14)], "lowerarm_r": [(X, -30)],
+              "upperarm_l": [(X, -62), (Y, 10)], "lowerarm_l": [(X, -36)],
+              "thigh_l": [(X, -6)], "thigh_r": [(X, 8)],
+              "root": ([], (0.0, 0.0, -0.020))}),
+    ],
+    # Mine: pickaxe strike loop with hip hinge + shoulder drive.
+    "skill_mine": [
+        (0, {"spine": [(X, 6)], "upperarm_r": [(X, -24), (Y, -10)],
+             "lowerarm_r": [(X, -14)], "upperarm_l": [(X, -20), (Y, 8)],
+             "lowerarm_l": [(X, -14)], "root": ([], (0.0, 0.0, 0.0))}),
+        (10, {"spine": [(X, -10)], "head": [(X, 8)],
+              "upperarm_r": [(X, -96), (Y, -12)], "lowerarm_r": [(X, -40)],
+              "upperarm_l": [(X, -80), (Y, 10)], "lowerarm_l": [(X, -44)],
+              "root": ([], (0.0, 0.0, 0.012))}),
+        (18, {"spine": [(X, 16)], "chest": [(Z, 8)], "head": [(X, -10)],
+              "upperarm_r": [(X, 22), (Y, 4)], "lowerarm_r": [(X, -6)],
+              "upperarm_l": [(X, 14), (Y, -6)], "lowerarm_l": [(X, -10)],
+              "thigh_r": [(X, -8)], "thigh_l": [(X, 10)],
+              "root": ([], (0.0, -0.050, -0.030))}),
+        (28, {"spine": [(X, 8)], "chest": [(Z, 4)],
+              "upperarm_r": [(X, -6), (Y, -6)], "lowerarm_r": [(X, -16)],
+              "upperarm_l": [(X, -4), (Y, 4)], "lowerarm_l": [(X, -18)],
+              "root": ([], (0.0, -0.030, -0.015))}),
+        (45, {"spine": [(X, 6)], "upperarm_r": [(X, -24), (Y, -10)],
+              "lowerarm_r": [(X, -14)], "upperarm_l": [(X, -20), (Y, 8)],
+              "lowerarm_l": [(X, -14)], "root": ([], (0.0, 0.0, 0.0))}),
+    ],
+    # Forage: kneel/gather motion - crouch, reach, gather, lift, rise.
+    "skill_forage": [
+        (0, {"spine": [(X, 2)], "upperarm_r": [(X, -8)], "upperarm_l": [(X, -8)],
+             "root": ([], (0.0, 0.0, 0.0))}),
+        (14, {"spine": [(X, 18)], "chest": [(X, 6)], "head": [(X, -14)],
+              "thigh_l": [(X, -52)], "shin_l": [(X, 62)], "foot_l": [(X, -8)],
+              "thigh_r": [(X, -46)], "shin_r": [(X, 58)], "foot_r": [(X, -10)],
+              "upperarm_r": [(X, -40), (Y, -6)], "lowerarm_r": [(X, -20)],
+              "upperarm_l": [(X, -34), (Y, 6)], "lowerarm_l": [(X, -24)],
+              "root": ([], (0.0, -0.010, -0.340))}),
+        (30, {"spine": [(X, 20)], "chest": [(X, 6)], "head": [(X, -16)],
+              "thigh_l": [(X, -52)], "shin_l": [(X, 62)], "foot_l": [(X, -8)],
+              "thigh_r": [(X, -46)], "shin_r": [(X, 58)], "foot_r": [(X, -10)],
+              "upperarm_r": [(X, -52), (Y, -10)], "lowerarm_r": [(X, -8)],
+              "hand_r": [(X, 12)],
+              "upperarm_l": [(X, -46), (Y, 8)], "lowerarm_l": [(X, -12)],
+              "hand_l": [(X, 10)],
+              "root": ([], (0.0, -0.020, -0.340))}),
+        (44, {"spine": [(X, 10)], "chest": [(X, 4)], "head": [(X, -6)],
+              "thigh_l": [(X, -34)], "shin_l": [(X, 42)], "foot_l": [(X, -6)],
+              "thigh_r": [(X, -30)], "shin_r": [(X, 38)], "foot_r": [(X, -8)],
+              "upperarm_r": [(X, -70), (Y, -8)], "lowerarm_r": [(X, -50)],
+              "hand_r": [(X, 40)],
+              "upperarm_l": [(X, -66), (Y, 6)], "lowerarm_l": [(X, -52)],
+              "hand_l": [(X, 38)],
+              "root": ([], (0.0, -0.020, -0.220))}),
+        (56, {"spine": [(X, 6)], "head": [(X, -3)],
+              "thigh_l": [(X, -16)], "shin_l": [(X, 20)],
+              "thigh_r": [(X, -14)], "shin_r": [(X, 18)],
+              "upperarm_r": [(X, -50), (Y, -6)], "lowerarm_r": [(X, -36)],
+              "upperarm_l": [(X, -46), (Y, 6)], "lowerarm_l": [(X, -38)],
+              "root": ([], (0.0, -0.008, -0.100))}),
+        (70, {"spine": [(X, 2)], "upperarm_r": [(X, -8)], "upperarm_l": [(X, -8)],
+              "root": ([], (0.0, 0.0, 0.0))}),
+    ],
+    # Fish: cast (back-lift, forward flick) then a settled rod hold with sway.
+    "skill_fish": [
+        (0, {"spine": [(X, 4)], "chest": [(Z, -4)],
+             "upperarm_r": [(X, -50), (Y, -8)], "lowerarm_r": [(X, -20)],
+             "hand_r": [(X, -10)],
+             "upperarm_l": [(X, -30), (Y, -12)], "lowerarm_l": [(X, -26)],
+             "root": ([], (0.0, 0.0, 0.0))}),
+        (16, {"spine": [(X, -4)], "head": [(X, 4)],
+              "upperarm_r": [(X, -88), (Y, -4)], "lowerarm_r": [(X, -34)],
+              "hand_r": [(X, -30)],
+              "upperarm_l": [(X, -46), (Y, -14)], "lowerarm_l": [(X, -34)],
+              "root": ([], (0.0, 0.0, 0.010))}),
+        (30, {"spine": [(X, 10)], "chest": [(Z, 4)], "head": [(X, -6)],
+              "upperarm_r": [(X, -34), (Y, -10)], "lowerarm_r": [(X, -8)],
+              "hand_r": [(X, 18)],
+              "upperarm_l": [(X, -24), (Y, -8)], "lowerarm_l": [(X, -16)],
+              "root": ([], (0.0, -0.020, 0.0))}),
+        (48, {"spine": [(X, 5)], "chest": [(Z, -3)],
+              "upperarm_r": [(X, -48), (Y, -8)], "lowerarm_r": [(X, -18)],
+              "hand_r": [(X, -8)],
+              "upperarm_l": [(X, -30), (Y, -12)], "lowerarm_l": [(X, -24)],
+              "root": ([], (0.0, 0.0, 0.004))}),
+        (70, {"spine": [(X, 3)], "chest": [(Z, -2)],
+              "upperarm_r": [(X, -52), (Y, -6)], "lowerarm_r": [(X, -22)],
+              "hand_r": [(X, -12)],
+              "upperarm_l": [(X, -32), (Y, -14)], "lowerarm_l": [(X, -26)],
+              "root": ([], (0.0, 0.0, 0.006))}),
+        (100, {"spine": [(X, 4)], "chest": [(Z, -4)],
+               "upperarm_r": [(X, -50), (Y, -8)], "lowerarm_r": [(X, -20)],
+               "hand_r": [(X, -10)],
+               "upperarm_l": [(X, -30), (Y, -12)], "lowerarm_l": [(X, -26)],
+               "root": ([], (0.0, 0.0, 0.0))}),
+    ],
+    # Craft: bench hammering loop - lean, raise, strike, recoil.
+    "skill_craft": [
+        (0, {"spine": [(X, 14)], "chest": [(X, 4)], "head": [(X, -8)],
+             "upperarm_r": [(X, -50), (Y, -6)], "lowerarm_r": [(X, -46)],
+             "hand_r": [(X, 30)],
+             "upperarm_l": [(X, -58), (Y, -16)], "lowerarm_l": [(X, -30)],
+             "hand_l": [(X, 20)],
+             "thigh_l": [(X, -6)], "thigh_r": [(X, 4)],
+             "root": ([], (0.0, -0.020, 0.0))}),
+        (10, {"spine": [(X, 8)], "head": [(X, -4)],
+              "upperarm_r": [(X, -96), (Y, -4)], "lowerarm_r": [(X, -60)],
+              "hand_r": [(X, 44)],
+              "root": ([], (0.0, -0.020, 0.008))}),
+        (20, {"spine": [(X, 18)], "chest": [(X, 6)], "head": [(X, -12)],
+              "upperarm_r": [(X, -38), (Y, -8)], "lowerarm_r": [(X, -18)],
+              "hand_r": [(X, 8)],
+              "root": ([], (0.0, -0.030, -0.010))}),
+        (32, {"spine": [(X, 14)], "chest": [(X, 4)], "head": [(X, -8)],
+              "upperarm_r": [(X, -54), (Y, -6)], "lowerarm_r": [(X, -40)],
+              "hand_r": [(X, 28)],
+              "root": ([], (0.0, -0.020, 0.0))}),
+        (50, {"spine": [(X, 14)], "chest": [(X, 4)], "head": [(X, -8)],
+              "upperarm_r": [(X, -50), (Y, -6)], "lowerarm_r": [(X, -46)],
+              "hand_r": [(X, 30)],
+              "upperarm_l": [(X, -58), (Y, -16)], "lowerarm_l": [(X, -30)],
+              "hand_l": [(X, 20)],
+              "thigh_l": [(X, -6)], "thigh_r": [(X, 4)],
+              "root": ([], (0.0, -0.020, 0.0))}),
+    ],
 }
 CLIP_NAMES = ("idle", "battle_idle", "walk", "attack", "cast", "hit",
-              "chop", "mine", "fish", "downed", "dodge", "parry")
+              "chop", "mine", "fish", "downed", "dodge", "parry",
+              "skill_woodcut", "skill_mine", "skill_forage", "skill_fish", "skill_craft")
 # Clips that must loop seamlessly (frame 0 == last frame, asserted pre-export;
 # mirrors Units.LOOP_CLIPS + the T0085 battle_idle stance loop).
-LOOP_CHECK = {"idle", "battle_idle", "walk", "chop", "mine", "fish", "dodge", "parry"}
+LOOP_CHECK = {"idle", "battle_idle", "walk", "chop", "mine", "fish", "dodge", "parry",
+              "skill_woodcut", "skill_mine", "skill_forage", "skill_fish", "skill_craft"}
 
 
 # --- actions -----------------------------------------------------------------
@@ -1640,6 +1860,8 @@ def report(name, out):
     assert tris <= 12000, "whole model over 12,000 tris (F0004 tier aim ~6 000 + body <= 5 000): %d" % tris
     for nm in (("CharRig", name, "weapon_sword", "shield_round", "wp_greatsword",
                 "wp_staff", "wp_dagger", "wp_spear", "wp_bow",
+                "wp_warhammer", "wp_crossbow", "wp_wand",
+                "shield_kite", "shield_tower",
                 "hand_r", "hand_l", "head", "spine", "hip")
                + IDENTITIES + EQ_NODES + TIER_NODES):
         assert nm in index, "missing node " + nm
@@ -1680,7 +1902,12 @@ def finish(name):
     build_dagger().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
     build_spear().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
     build_bow().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
+    build_warhammer().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
+    build_crossbow().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
+    build_wand().to_object(mats, arm=arm, bone="hand_r", world=sword_rest)
     build_shield().to_object(mats, arm=arm, bone="hand_l", world=shield_rest)
+    build_shield_kite().to_object(mats, arm=arm, bone="hand_l", world=shield_rest)
+    build_shield_tower().to_object(mats, arm=arm, bone="hand_l", world=shield_rest)
     # the eq_* slot nodes - skinned shells + the bone-parented helm
     eq_helm = build_eq_helm().to_object(mats, arm=arm, bone="head", world=idm)
     eq_chest = build_eq_chest(p).to_object(mats, arm=arm)

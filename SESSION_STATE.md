@@ -1,4 +1,9 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0006 shipped — life-skill animation clips
+- **F0006 ✅** — five dedicated life-skill clips (`skill_woodcut` 1.2 s, `skill_mine` 0.9 s, `skill_forage` 1.4 s, `skill_fish` 2 s, `skill_craft` 1 s) added to `scripts/blender/hero_rig.py` + `scripts/blender/char_kit.py` (CLIPS + CLIP_NAMES/LOOP_CHECK updated; 17 clips total on each rig, all loops frame 0 == last frame, LINEAR tangents); exported via Blender 5.3.1 headless → `assets/models/hero_rig.{glb,js}` (2722 tris) + `char_male`/`char_female` (9508 tris each, 54 eq_* tier nodes preserved) → `convert-3d-model.js`; `convert-3d-model.js --check` PASS across all models.
+- **Docs/queue:** `docs/QUEUE.md` row 0-BM F0006 → ✅; `tools/progress/dev2-status.js` F0006 added to shipped, working → F0015. No `src/` edits, no version bump (Dev 1 wires the skill_* clip names into life-skill triggers on merge).
+- **Next ▶ Dev 2 ready row:** F0015 (Bag and armor slot icons).
+
 ## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0011 shipped — overworld flying ravens
 
 - **F0011 ✅** — `critter_raven` model authored in headless Blender 5.3.1 (`scripts/blender/critter_raven.py`, OBJECT-mode + `animation_data_create()` fix), 44 tris, 3 joints, 1 clip (`fly`, 2.083 s), `PROP_TINT_KEYS` slots, origin at ground contact, +Z front; exported via `convert-3d-model.js` → `assets/models/critter_raven.{glb,js}`; `convert-3d-model.js --check` PASS.
