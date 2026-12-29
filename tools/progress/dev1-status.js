@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
-  updated: '2026-12-28',
+  updated: '2026-12-29',
   mode: 'parallel',
-  next: [ 'merge-T0137', 'merge-T0138', 'merge-T0146', 'F0001', 'F0002', 'T0148', 'T0149', 'T0141', 'T0143', 'T0144', 'T0145', 'T0084', 'T0086', 'T0123', 'T0124', 'T0125' ],
+  next: [ 'T0024', 'T0001', 'T0055-B', 'T0086', 'T0123', 'T0124', 'T0125' ],
   titles: {},
-  working: {},
+  working: { ticket: 'F0005', title: 'Iron/Steel plate sets (6-piece)', note: 'Mirror T0081 bronze 3-tier sets; arm_* JSON + eq_<slot>_<class>_t<n> meshes + crafting recipes from iron/steel ingots, Sera stock, Fill Test Bag; smoke asserts 02-data-ui.js + bump-version + changelog', since: '2026-12-29' },
   shipped: [
     { ticket: 'B0003', title: 'Hotfix: battle 3D view unavailable (T0153 cyclorama ReferenceError)', note: 'SHIPPED (v0.8.119-alpha.001 "Hotfix: Battle Cyclorama"): SKY_BY_THEME table added, duplicate skyRampFor removed, _buildHorizon() stores _skyStrips, duplicate _ensurePlate removed, crash-safe _ensureCyclorama() recolours sky strips and mounts bg_ridge + THEME_PROPS bg_* silhouettes asynchronously via ModelRegistry.load (no shadow casters, no ink, fail-safe). Full smoke PASS; SAVE_SCHEMA 4.', since: '2026-12-28' },
     { ticket: 'F0001', title: 'Elcid east road across the hero\'s meadow', note: 'SHIPPED (v0.8.116-alpha.001): paint-row post-pass added to worldMaps.js buildOverworld() (after T0109 block): paintRow(19,29,"d...d") + paintRow(20,47,"d") — one continuous 1-tile road east from Elcid (col 28, row 19) across the meadow, stepping down into the east causeway (row 20 col 47) and the east road (col 58). G26/G31 re-pins 88->108 road / caps 10->3 / shoulders 169->198; full smoke PASS; ?v= 88, SAVE_SCHEMA 4.', since: '2026-12-28' },
@@ -74,5 +74,8 @@ window.F5_STATUS_DEV1 = {
     { ticket: 'T0107', title: 'Raised Crowns (v0.8.79-alpha.001): mountain heights raised for the solid land floor (hero 6.6–7.8 u, interior ×1.35 cap 5.2 u, shore 0.8–1.5 u; peak bases STEP.PLAIN); sea-crag exception removed — all mountain tiles are solid land, water mesh 1556 only water tiles; smoke/validate pins re-cut', note: 'T0107 Raised Crowns shipped via bump-version v0.8.79-alpha.001 "Raised Crowns"; pre-existing G27 smoke failure unrelated noted' },
     { ticket: 'T0075', title: 'Wire NPC silhouette meshes into _spawnNpc at v0.881-alpha.001 Wintersun', note: 'npc_*.js meshes keyed by npc id (villager/hooded/selina/innkeeper/smith/paracels), hero_rig fallback', since: '2026-12-26' },
     { ticket: 'T0114', title: 'Revert NPCs to shared hero_rig placeholder', note: 'SHIPPED (d68826c on main, v0.8.84-alpha.001): NPC_MODEL_MAP removed from _spawnNpc — every NPC mounts hero_rig again (undo broken T0075 npc_* wiring); npc_*.js assets left on disk untouched; new T0114 smoke assert added; progress regenerated.', since: '2026-12-26' }
+    { ticket: 'T0143', title: 'Elcid arched bridge ramps + raised decks', note: 'SHIPPED (v0.8.120-alpha.001 \"Elcid Bridges & Boats\"): sceneWorld.js canalBridges loop splits ramp/deck per walk axis - 12 ramp tiles y=STEP.PLAIN via prop_canal_bridge_ramp (foot at bank side) + 21 deck tiles y=STEP.WATER+0.40 via prop_canal_bridge deck walk; walk-axis rotY, ground-box drops, overWater waterMesh flow preserved. Smoke pin re-cut: 21 decks + 12 ramps; full smoke PASS.', since: '2026-12-29' }
+    { ticket: 'T0144', title: 'Elcid canal boats rescaled + glide paths re-centred', note: 'SHIPPED (v0.8.120-alpha.001 \"Elcid Bridges & Boats\"): worldMotion.js BOATS.scale 0.40->0.80, fallbackScale 2.2->4.4; glide paths re-centred (canal row 41 cols 13->36; north river col 18 rows 20->36); 3 moored spots re-centred at (11,41)/(38,41)/(18,11); smoke pins re-pinned.', since: '2026-12-29' }
+    { ticket: 'T0145', title: 'Elcid kerbside streetlamps re-seated', note: 'SHIPPED (v0.8.120-alpha.001 \"Elcid Bridges & Boats\"): BEACON.lamps replaced with a 10-entry kerbside table offset onto walk edges (avenue/E-W road +/-1.6, chapel seam +0.6, plaza pair ∓1.5, canal lamp (31,46) -1.6); first-lamp assert re-pinned -1.6; smoke PASS.', since: '2026-12-29' }
   ]
 };

@@ -978,15 +978,30 @@
     if (areaType !== "overworld") {
       (map.canalBridges || []).forEach(function (cb) {
         var rotY = cb.walk === "ew" ? Math.PI / 2 : 0;
+        var startTx = cb.tx, endTx = cb.tx + (cb.w || 1) - 1;
+        var startTy = cb.ty, endTy = cb.ty + (cb.h || 1) - 1;
         for (var cby = cb.ty; cby < cb.ty + (cb.h || 1); cby++) {
           for (var cbx = cb.tx; cbx < cb.tx + (cb.w || 1); cbx++) {
             var bt = byCell[cbx + "," + cby];
             if (!bt || (bt.kind !== "bridge" && bt.kind !== "timberBridge")) continue;
             bt.overWater = true;
+            // T0143: each crossing's two end tiles get the ramp mesh (it
+            // rises inward), interior tiles get the raised deck. The ramp
+            // foot is flush with the road (STEP.PLAIN), the deck crown
+            // lands ~+0.40 above the water (STEP.WATER = -0.35).
+            var isEndTile = (cb.walk === "ew") ? (cbx === startTx || cbx === endTx) : (cby === startTy || cby === endTy);
+            var model, y;
+            if (isEndTile) {
+              model = "prop_canal_bridge_ramp";
+              y = STEP.PLAIN;
+            } else {
+              model = "prop_canal_bridge";
+              y = STEP.WATER + 0.40;
+            }
             props.push({
-              kind: "bridge", tx: bt.tx, ty: bt.ty, x: bt.x, y: STEP.WATER - 0.53, z: bt.z,
+              kind: "bridge", tx: bt.tx, ty: bt.ty, x: bt.x, y: y, z: bt.z,
               size: 1, height: 1.15, color: "bridge",
-              model: "prop_canal_bridge", meshScale: 1, rotY: rotY
+              model: model, meshScale: 1, rotY: rotY
             });
           }
         }

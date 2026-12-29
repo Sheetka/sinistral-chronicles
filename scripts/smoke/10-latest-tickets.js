@@ -994,17 +994,20 @@ __smokeSteps.push(function () {
     }
     assert.ok(seen89b["42,50"],
       "T0089: the outlet is 4-connected to the river (before, the canal stopped at col 40 and only touched the outlet diagonally)");
-    var arch89b = d89b.props.filter(function (p) { return p.model === "prop_canal_bridge"; });
-    assert.strictEqual(arch89b.length, 33, "T0089: 33 arched tiles (18 river bridge 6x3 + 15 avenue bridge 3x5)");
+    var deck89b = d89b.props.filter(function (p) { return p.model === "prop_canal_bridge"; });
+    var ramp89b = d89b.props.filter(function (p) { return p.model === "prop_canal_bridge_ramp"; });
+    assert.strictEqual(deck89b.length, 21, "T0089: 21 raised deck spans (interior tiles)");
+    assert.strictEqual(ramp89b.length, 12, "T0089: 12 ramp ends (two per crossing)");
     var over89b = {};
     d89b.tiles.forEach(function (t) { if (t.overWater) over89b[t.tx + "," + t.ty] = t; });
     assert.strictEqual(Object.keys(over89b).length, 33, "T0089: exactly the 33 crossing tiles are flagged overWater");
     assert.ok(over89b["31,41"] && over89b["18,30"], "T0089: the boat-lane tiles ride the arches");
     assert.ok(!over89b["17,12"] && !over89b["39,41"], "T0089: the two dock piers keep their solid flush decks");
-    assert.ok(arch89b.every(function (p) { return Math.abs(p.y + 0.88) < 1e-9 && p.meshScale === 1; }),
-      "T0089: the arches mount at the waterline deck height (y -0.88, deck flush, 0.27 u clearance)");
-    var archX89b = arch89b.filter(function (p) { return p.tx === 18 && p.ty === 30; })[0];
-    var archZ89b = arch89b.filter(function (p) { return p.tx === 31 && p.ty === 41; })[0];
+    assert.ok(deck89b.every(function (p) { return Math.abs(p.y - 0.05) < 1e-9 && p.meshScale === 1; }) &&
+      ramp89b.every(function (p) { return Math.abs(p.y - 0) < 1e-9 && p.meshScale === 1; }),
+      "T0089: the decks mount with crown ~+0.40 above water (y ~0.05) and the ramp feet flush with road (y ~0)");
+    var archX89b = deck89b.filter(function (p) { return p.tx === 18 && p.ty === 30; })[0];
+    var archZ89b = deck89b.filter(function (p) { return p.tx === 31 && p.ty === 41; })[0];
     assert.ok(archX89b && Math.abs(archX89b.rotY - Math.PI / 2) < 1e-9,
       "T0089: the river bridge deck runs east-west (rotY pi/2)");
     assert.ok(archZ89b && archZ89b.rotY === 0,
