@@ -1012,3 +1012,11 @@
   - **`char_kit.py` report()** ceilings raised: body ≤ 5,000 (unchanged), tier ≤ 6,200, whole ≤ 12,000 (was 3,800/8,000).
   - Blender re-export: `hero_rig.glb` → 2,222 tris (under its 3,500 smoke ceiling), `hero_rig.js` re-embedded. **char_male/char_female GLBs not yet re-exported** (scripts committed only) → Dev 1 merge: re-export and re-pin the char-pair tri smoke asserts + validate-art asserts (T0082 precedent).
   - **`docs/QUEUE.md`**: added rows 0-BE (F0004 ▶ Dev 2), 0-BF (F0005 ▶ Dev 1), 0-BG (B0003 ▶ Dev 1). `tools/progress/dev2-status.js` working=F0004; commit `8f032ee` on `dev2-media`. `convert-3d-model.js --check` PASS (60 models).
+## 2026-12-29 — Act (Dev 1 lane, `main`): T0124 in progress — Disciplines UI Overhaul (slice 1 committed)
+
+- **T0124 slice 1** (commit `62a1526`): Disciplines modal widen + Scars tree readability.
+  - **`styles.css`:** `#skills-modal .modal-window.modal-md { max-width: 1000px }` (scoped — other `modal-md` modals like Map stay 580px) + new `.talent-branch .talent-node + .talent-node::before` vertical connector lines (border-hi → brass gradient, accent on hover of the node above) linking each node to the one below it within a branch.
+  - **`src/ui/skillsUI.js`:** locked Scar nodes now show a `🔒` lock glyph instead of the long "Locked — take the Scar above first" text (titles no longer wrap/collide); new `branchAccentClass()` emits `talent-branch--iron/--ether/--hand` per branch name; the `Active: … | Node: …` status line is now scoped to the **Labors** tab only (`render()` emits it only when `activeTab === "labors"`).
+  - **Verify:** `node --check`-equivalent Function-parse of skillsUI.js OK; progress regenerated.
+- **Remaining T0124 work (slice 2):** Labors 2-column layout (compact skill grid left + selected-skill detail panel right, `placeholder: true` "Coming Soon" tiles), Dev Tools collapsible footer toggle, branch accent CSS colours (crimson/blue-violet/amber), T4/T5 capstone border highlight, "Marks Free + Lethean Absolution" Scars sub-header, placeholder Scar branch/node slots, smoke asserts + version bump.
+- **Next ▶ Dev 1:** finish T0124 slice 2, then T0125 (Bestiary tab in JOURNAL).
