@@ -5,6 +5,7 @@
 
 import os
 import sys
+import math
 import bpy
 import bmesh
 from mathutils import Matrix, Vector, Quaternion, Euler
@@ -26,23 +27,25 @@ bpy.context.collection.objects.link(arm_obj)
 arm_obj.show_in_front = True
 
 bpy.context.view_layer.objects.active = arm_obj
+arm_obj.select_set(True)
+bpy.context.view_layer.update()
 bpy.ops.object.mode_set(mode="EDIT")
 edit = arm_obj.data.edit_bones
 
 # Hip (root bone)
-hip = edit.edit_bones.new("hip")
+hip = edit.new("hip")
 hip.head = (0.0, 0.0, 0.0)
 hip.tail = (0.0, 0.0, 0.76)
 hip.roll = 0.0
 
 # Spine (child of hip)
-spine = edit.edit_bones.new("spine")
+spine = edit.new("spine")
 spine.head = (0.0, 0.0, 0.76)
 spine.tail = (0.0, 0.0, 1.24)
 spine.parent = hip
 
 # Head (child of spine)
-head = edit.edit_bones.new("head")
+head = edit.new("head")
 head.head = (0.0, 0.0, 1.24)
 head.tail = (0.0, 0.0, 1.55)
 head.parent = spine
@@ -50,7 +53,7 @@ head.parent = spine
 bpy.ops.object.mode_set(mode="OBJECT")
 
 # ── Simple body mesh (icosphere subsurf 0 ≈ 12 tris, scaled) ───────────
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.35, enter_edit_mode=False, align="WORLD", location=(0, 0, 0))
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.35, False, align="WORLD", location=(0, 0, 0))
 body = bpy.context.object
 body.name = "body"
 # parent body to hip so it follows armature animation
@@ -58,7 +61,7 @@ body.parent = arm_obj
 
 # ── Simple ear meshes (2 small cones) ───────────────────────────────────
 for loc, name in [((0.05, 0.0, 0.2), "ear_l"), ((-0.05, 0.0, 0.2), "ear_r")]:
-    bpy.ops.mesh.primitive_cone_add(radius=0.04, depth=0.1, enter_edit_mode=False, align="WORLD", location=loc)
+    bpy.ops.mesh.primitive_cone_add(radius=0.04, depth=0.1, False, align="WORLD", location=loc)
     ear = bpy.context.object
     ear.name = name
     ear.parent = arm_obj
@@ -66,7 +69,7 @@ for loc, name in [((0.05, 0.0, 0.2), "ear_l"), ((-0.05, 0.0, 0.2), "ear_r")]:
 # ── Leg meshes (4 cylinders) ────────────────────────────────────────────
 for side in ("front", "back"):
     for rx, rz in [(0.08, -0.2), (-0.08, -0.2)]:
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.04, depth=0.25, enter_edit_mode=False, align="WORLD", location=(rx, 0, rz))
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.04, depth=0.25, False, align="WORLD", location=(rx, 0, rz))
         leg = bpy.context.object
         leg.name = f"leg_{side}"
         leg.parent = arm_obj
@@ -87,18 +90,18 @@ for mat_name in material_names:
 
 # Assign one material slot per object
 for obj in bpy.context.view_layer.objects:
-    if obj.data.materials:
+    if obj.type == "MESH":
         if obj.name == "body":
-            obj.data.materials[0] = materials["bark"]
+            obj.data.materials.append(materials["bark"])
         elif obj.name.startswith("ear"):
-            obj.data.materials[0] = materials["leaf"]
+            obj.data.materials.append(materials["leaf"])
         elif obj.name.startswith("leg"):
-            obj.data.materials[0] = materials["rock"]
+            obj.data.materials.append(materials["rock"])
         else:
-            obj.data.materials[0] = materials["bark"]
+            obj.data.materials.append(materials["bark"])
 
 # ── Set origin at ground contact (bottom of body) ───────────────────────
-bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY_CENTER", center="ORIGIN_GEOMETRY")
+bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="ORIGIN_GEOMETRY")
 
 # ── ACTIONS: idle + move (CONST interpolation, CONSTANT keyframes) ─────
 bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"

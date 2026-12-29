@@ -25,19 +25,21 @@ arm_obj = bpy.data.objects.new("CritterRig", arm)
 bpy.context.collection.objects.link(arm_obj)
 
 bpy.context.view_layer.objects.active = arm_obj
+arm_obj.select_set(True)
+bpy.context.view_layer.update()
 bpy.ops.object.mode_set(mode="EDIT")
 edit = arm_obj.data.edit_bones
 
-hip = edit.edit_bones.new("hip")
+hip = edit.new("hip")
 hip.head = (0.0, 0.0, 0.0)
 hip.tail = (0.0, 0.0, 0.7)
 
-spine = edit.edit_bones.new("spine")
+spine = edit.new("spine")
 spine.head = (0.0, 0.0, 0.7)
 spine.tail = (0.0, 0.0, 1.1)
 spine.parent = hip
 
-head = edit.edit_bones.new("head")
+head = edit.new("head")
 head.head = (0.0, 0.0, 1.1)
 head.tail = (0.0, 0.0, 1.35)
 head.parent = spine
@@ -46,14 +48,14 @@ bpy.ops.object.mode_set(mode="OBJECT")
 
 # ── Squirrel body: icosphere + cone tail + cylinder legs ───────────────
 # Body
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.3, enter_edit_mode=False,
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.3, False,
                                        align="WORLD", location=(0, 0, 0))
 body = bpy.context.object
 body.name = "body"
 body.parent = arm_obj
 
 # Tail (cone)
-bpy.ops.mesh.primitive_cone_add(radius=0.04, depth=0.2, enter_edit_mode=False,
+bpy.ops.mesh.primitive_cone_add(radius=0.04, depth=0.2, False,
                                  align="WORLD", location=(0.0, -0.1, -0.15))
 tail = bpy.context.object
 tail.name = "tail"
@@ -64,7 +66,7 @@ leg_positions = [(0.07, -0.15), (-0.07, -0.15)]  # front, back
 for rx, rz in leg_positions:
     for side in ("front", "back"):
         bpy.ops.mesh.primitive_cylinder_add(radius=0.035, depth=0.22,
-                                             enter_edit_mode=False, align="WORLD",
+                                             False, align="WORLD",
                                              location=(rx, 0, rz))
         leg = bpy.context.object
         leg.name = f"leg_{side}"
@@ -85,16 +87,16 @@ for mat_name in material_names:
     materials[mat_name] = mat
 
 for obj in bpy.context.view_layer.objects:
-    if obj.data.materials:
+    if obj.type == "MESH":
         if obj.name == "body":
-            obj.data.materials[0] = materials["bark"]
+            obj.data.materials.append(materials["bark"])
         elif obj.name.startswith("leg"):
-            obj.data.materials[0] = materials["rock"]
+            obj.data.materials.append(materials["rock"])
         else:
-            obj.data.materials[0] = materials["leaf"]
+            obj.data.materials.append(materials["leaf"])
 
 # ── Set origin at ground contact ────────────────────────────────────────
-bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY_CENTER", center="ORIGIN_GEOMETRY")
+bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="ORIGIN_GEOMETRY")
 
 # ── ACTIONS: idle + move (CONSTANT interpolation, CONSTANT keyframes) ─────
 bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"

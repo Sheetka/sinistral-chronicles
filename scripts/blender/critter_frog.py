@@ -24,19 +24,21 @@ arm_obj = bpy.data.objects.new("CritterRig", arm)
 bpy.context.collection.objects.link(arm_obj)
 
 bpy.context.view_layer.objects.active = arm_obj
+arm_obj.select_set(True)
+bpy.context.view_layer.update()
 bpy.ops.object.mode_set(mode="EDIT")
 edit = arm_obj.data.edit_bones
 
-hip = edit.edit_bones.new("hip")
+hip = edit.new("hip")
 hip.head = (0.0, 0.0, 0.0)
 hip.tail = (0.0, 0.0, 0.45)
 
-spine = edit.edit_bones.new("spine")
+spine = edit.new("spine")
 spine.head = (0.0, 0.0, 0.45)
 spine.tail = (0.0, 0.0, 0.72)
 spine.parent = hip
 
-head = edit.edit_bones.new("head")
+head = edit.new("head")
 head.head = (0.0, 0.0, 0.72)
 head.tail = (0.0, 0.0, 0.92)
 head.parent = spine
@@ -44,7 +46,7 @@ head.parent = spine
 bpy.ops.object.mode_set(mode="OBJECT")
 
 # ── Frog body: wide flat icosphere + 4 sturdy leg cylinders ──────────────
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.45, enter_edit_mode=False,
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.45, False,
                                        align="WORLD", location=(0, 0, 0))
 body = bpy.context.object
 body.name = "body"
@@ -54,7 +56,7 @@ body.parent = arm_obj
 leg_positions = [(0.12, -0.25), (-0.12, -0.25), (0.12, -0.35), (-0.12, -0.35)]
 for i, (rx, rz) in enumerate(leg_positions):
     bpy.ops.mesh.primitive_cylinder_add(radius=0.05, depth=0.30,
-                                         enter_edit_mode=False, align="WORLD",
+                                         False, align="WORLD",
                                          location=(rx, 0, rz))
     leg = bpy.context.object
     leg.name = f"leg_{i}"
@@ -75,16 +77,16 @@ for mat_name in material_names:
     materials[mat_name] = mat
 
 for obj in bpy.context.view_layer.objects:
-    if obj.data.materials:
+    if obj.type == "MESH":
         if obj.name == "body":
-            obj.data.materials[0] = materials["leaf_dark"]
+            obj.data.materials.append(materials["leaf_dark"])
         elif obj.name.startswith("leg"):
-            obj.data.materials[0] = materials["leaf"]
+            obj.data.materials.append(materials["leaf"])
         else:
-            obj.data.materials[0] = materials["rock"]
+            obj.data.materials.append(materials["rock"])
 
 # ── Set origin at ground contact ────────────────────────────────────────
-bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY_CENTER", center="ORIGIN_GEOMETRY")
+bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="ORIGIN_GEOMETRY")
 
 # ── ACTIONS: idle + move (CONSTANT interpolation, CONSTANT keyframes) ─────
 bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"

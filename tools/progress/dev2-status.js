@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": null,
+  "working": { ticket: 'F0011', title: 'Overworld Flying Ravens (critter_raven)', note: '3-bone rig (body, wing_l, wing_r), fly wing-flap loop (frame 0 == last frame, BEZIER/sine-sampled at 50 FPS), PROP_TINT_KEYS slots only, origin at ground contact', since: '2026-12-29' },
   "next": ["F0011", "F0009", "F0010", "F0014", "T0157", "T0160", "F0006", "T0161", "T0162", "F0015"],
   "titles": {},
   "shipped": [
