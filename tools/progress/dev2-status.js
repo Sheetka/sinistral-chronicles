@@ -2,9 +2,19 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-29",
   "mode": "parallel",
   "working": null,
-  "next": [ "T0158", "T0159", "T0161", "T0162", "T0163", "T0164", "T0168", "T0169" ],
+  "next": [ "T0159", "T0161", "T0162", "T0163", "T0164", "T0168", "T0169" ],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "SOUND-SFX-OVERHAUL",
+      "title": "Full SFX overhaul (33 live keys / 69 files)",
+      "note": "Generated 69 replacement SFX via Soundbox audiocpp-stable-audio-3-sfx (steps=12, cfg=1, seeds 91000100+), user listening sign-off received, copied over live assets/sfx/ (69 legacy backed up to media-autopilot/out/sfx_legacy_69/). smoke-test SFX block PASS; unrelated pre-existing hero_rig clip-assert failure on dev2-media not part of this ticket."
+    },
+    {
+      "ticket": "T0158",
+      "title": "SFX overhaul test batch (4 clips)",
+      "note": "4 replacement SFX candidates via Soundbox (audiocpp-stable-audio-3-sfx, seeds 90000101-90000104) + title rename: sfx_sword_hit (0.44 s, soundId 779a2cc3-546d-4129-8545-2fd7a7cc3d1c, 'Edge & Iron [Melee · Impact]'), sfx_ui_click (0.2 s, soundId 13fad6ce-b54f-42f7-9460-f561d7d4c37f, 'Dark Ink [UI · Clean]'), sfx_woodcut (0.44 s, soundId 742afec0-5424-4f26-98a4-a777118d8046, 'Timber & Stone [Woodcut · Crisp]'), sfx_spell_cast (0.6 s, soundId d3b809d6-5f0d-4381-bb5c-e6fa38064d9e, 'Arcane Whisper [Spell · Clear]'). Staged in media-autopilot/out/sfx_test (out/sfx_test/sfx_*.ogg) — live assets/sfx/ NOT overwritten; user listening sign-off pending."
+    },
     {
       "ticket": "F0009",
       "title": "Elcid District Prop Pack",

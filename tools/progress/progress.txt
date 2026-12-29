@@ -1,14 +1,15 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 18:54
+Generated: 2026-12-29 20:10
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
   Now: T0165 - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
-  Next up (queue order): T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0148, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Next up (queue order): T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0163 - Headless Blender post-process pipeline - scripts/blender_postprocess.py compositing pass run headless over...
   Next up (queue order): T0163, T0164, T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
   0.8.124-alpha.001 (2026-12-29): v0.8.124-alpha.001 "Chrome" (current build)
@@ -23,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
+  T0148: T0148: prop blob-shadow polish radii (town_prop model keys) + thin-prop skip (2026-12-29)
   T0034: T0034 shipped: pure CSS notched double-frame chrome + vignette alpha 0.22 (2026-12-29)
   T0125: T0125: advance queue row to [done] + dev1-status refresh (2026-12-29)
   T0160: T0160 fluid walk & run cycles: BEZIER walk/run loops on hero_rig/char_kit/cat_orange + re-exported models; QUEUE + dev2-status updated (dev2-media) (2026-12-29)
   T0125: T0125: extend render() bestiary tab handler in journalUI.js (2026-12-29)
-  T0125: T0125: Split Bestiary into JOURNAL [J] tab; redesign MONSTERS [N] as zero-scroll two-column Companion & Stable manager (preserve stance/moves/catch); add releaseMonster(partyState, uid). Regenerated progress. (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
@@ -41,7 +42,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB13. T0150 [dev1] > - Save lifecycle classes - save lifecycle classification + smoke guard
   0-AB14. T0152 [dev1] > - Generation-rules version stamp - stamp the generation rules with the build version.
   0-AB15. T0151 [dev1] > - File BTS decisions into the bible + rules (docs only).
-  0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
   0-BQ. T0171 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
   0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
   0-BT0. T0163 [dev2] > - Headless Blender post-process pipeline - scripts/blender_postprocess.py compositing pass run headless over...
@@ -80,4 +80,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 37 ready / 5 waiting-paused / 7 blocked
+Counts: 36 ready / 5 waiting-paused / 7 blocked
