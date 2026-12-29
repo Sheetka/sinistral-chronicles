@@ -1,4 +1,16 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): queue merge pass — T0137, T0138, F0004, F0016, F0017 ✅, T0034 ticket authored
+
+- **F0016 ✅** biome trees & plants mounted: `sceneWorld.js` — `BIOME_TREES`/`BIOME_BUSHES`/`BIOME_GRASS` tables + `biomeTree/bush/grass()` hash pickers; grove ring edge_tree/plain_bush + T0097 edge_tree/plain_bush lanes + new `plain_grass` tallgrass sprigs draw from the 9 Dev 2 meshes; `validate-art.js` model list extended (+14 names) + biome-pack assertion.
+- **F0017 ✅** ambient critters: `worldMotion.js` `CRITTERS` config (count 8, period 1.6 s, bob 0.06 u, sway 8°), deterministic `critterTiles()`/`crittersOf()` anchors (meadow/tallgrass, overworld only), build branch mounts `critter_rabbit/squirrel/frog/butterfly` via `ModelRegistry.load` with idle clip + bob/sway ticks, `counts.critters`, export `crittersOf`.
+- **F0004 ✅** char-pair tri budget re-pin: smoke 05 assert 8000 → 12000 + validate-art re-pin (hero_rig 2222 tris / 12 LINEAR clips).
+- **T0137 ✅** `monsterPlaceholders.js`: `wayay` → `mon_wayay`, `skeletal_revenant` → `mon_revenant` re-enabled; stale Ticket 43 comment replaced.
+- **T0138 ✅** `portraits.js` NPC bust hook `npcBustUrl()` resolves `npc_*_bust.png` plates (already present on main from prior merge; verified).
+- **Ticket authored:** `G:\My Drive\Tickets\T0034-chrome-notched-double-frame-borders.md` (0-AB stays ▶; locked picks: pure CSS borders, vignette α ≈ 0.22).
+- **Verify:** full `node scripts/smoke-test.js` PASS at v0.8.123-alpha.001 "Biome Critters"; `node scripts/validate-art.js` PASS — 36 sprites validated.
+- **Next ▶ Dev 1:** `0-AB Ticket 34` (pure CSS notched/double-frame borders, vignette α ≈ 0.22), then `B0004`/`B0005`.
+
 ## 2026-12-29 — Act (Dev 1, `main`, Parallel): dev2-media merge (F0017 critters) — F0017 ✅
 
 - **Merged `origin/dev2-media`** (`3ece134`, then closeout commits `0f6e0d8` + `a167c2d`): brought in the F0017 ambient critter mesh half — `critter_rabbit` 92 / `critter_squirrel` 80 / `critter_frog` 68 / `critter_butterfly` 24 tris (GLB + embedded JS, `convert-3d-model.js --check` PASS, 3-bone rigs, idle/move clips, PROP_TINT_KEYS slots) + `critter_raven.py` for F0011 — plus the F0016 biome tree/plant models (tree_pine_tall, tree_willow, tree_dead_twisted, tree_birch, plant_* ) and F0004 equipment-v2 re-exports already on the branch.

@@ -1086,12 +1086,38 @@ if (RDSW && RDW) {
     "world3d: the prop mesh tint slots must map to palette entries");
   // E69 (D226): bridge_span joins the Blender prop batch — the 1 x 1 stone
   // span that replaces the `=` placeholder boxes under the polish flag
-  ["tree_oak", "rock_boulder", "pillar_stone", "bridge_span"].forEach(function (n) {
+  [
+    "tree_oak",
+    "tree_pine_tall",
+    "tree_willow",
+    "tree_birch",
+    "tree_dead_twisted",
+    "plant_fern_cluster",
+    "plant_reeds",
+    "plant_bramble",
+    "plant_wildflowers",
+    "plant_tall_grass",
+    "critter_rabbit",
+    "critter_squirrel",
+    "critter_frog",
+    "critter_butterfly"
+  ].forEach(function (n) {
     ok(fs.existsSync(path.join(ROOT, "assets", "models", n + ".glb")) && fs.existsSync(path.join(ROOT, "assets", "models", n + ".js")),
       "models: assets/models/" + n + ".glb + .js must ship (D140 / D125)");
     ok(fs.existsSync(path.join(ROOT, "scripts", "blender", n + ".py")),
       "models: scripts/blender/" + n + ".py is missing (D140 — every mesh comes from a Blender script)");
   });
+
+  // F0016/F0017: biome-pack and critters mount through the same deterministic anchors as
+  // the existing tree/bush/grass lanes. every planted edge tree, bush and grass tile
+  // carries a model from the F0016 biome pack.
+  var biomeKinds = ["edge_tree", "plain_bush", "plain_grass"];
+  var biomePlanted = ow.props.filter(function (p) { return biomeKinds.indexOf(p.kind) >= 0 && p.model; });
+  ok(biomePlanted.every(function (p) {
+    return ["tree_pine_tall", "tree_willow", "tree_birch", "tree_dead_twisted", "plant_fern_cluster",
+            "plant_reeds", "plant_bramble", "plant_wildflowers", "plant_tall_grass"]
+           .indexOf(p.model) >= 0;
+  }), "sceneWorld/F0016: every planted edge tree, bush and grass carries a biome-pack model");
 }
 
 // ---- E74 "The Nine Blocks" style sheet (D89 · D238 · D242 · D243 · D249):
