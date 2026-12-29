@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 120,
+    patch: 121,
     stage: "alpha",
     build: "001",
-    codename: "Elcid Bridges & Boats",
-    tag: "v0.8.120-alpha.001",
-    label: "v0.8.120-alpha.001 (Alpha)"
+    codename: "Global Bag",
+    tag: "v0.8.121-alpha.001",
+    label: "v0.8.121-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

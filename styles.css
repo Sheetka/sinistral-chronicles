@@ -1472,6 +1472,37 @@ select, button {
   gap: 8px;
 }
 
+/* T0123 Global Bag UI Overhaul */
+.bag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border, #383531);
+  background: var(--surface-2, #383531);
+  min-height: 32px;
+}
+.bag-head .gold-amt { font-size: 14px; color: #ffd700; }
+.bag-head .close-btn { cursor: pointer; font-size: 13px; }
+
+/* Category filter tabs */
+.bag-tabs { display: flex; gap: 4px; padding: 4px 12px; background: var(--surface-2, #383531); border-bottom: 1px solid var(--border, #383531); }
+.bag-tab { padding: 4px 8px; font-size: 12px; border-radius: 4px; cursor: pointer; border: 1px solid transparent; }
+.bag-tab:hover { border-color: #e5dfd3; }
+.bag-tab.active { border-color: #e5dfd3; color: #fff; }
+
+/* Two-column bag layout */
+.bag-body { display: grid; grid-template-columns: 1fr 280px; gap: 8px; padding: 8px; }
+.bag-inspector { margin-top: 8px; padding: 8px 10px; background: var(--surface-2, #383531); border: 1px solid var(--border, #383531); border-radius: 6px; font-size: 12px; color: #fff; }
+
+/* Slot category tints */
+.slot-cat-consumable { border-color: #ff6b6b; }
+.slot-cat-resource { border-color: #4ecdc4; }
+.slot-cat-key { border-color: #ffe66d; }
+.slot-cat-consumable .slot-qty { color: #ff6b6b; }
+.slot-cat-resource .slot-qty { color: #4ecdc4; }
+.slot-cat-key .slot-qty { color: #ffe66d; }
+
 .bag-row {
   display: flex;
   align-items: center;

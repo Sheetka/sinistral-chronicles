@@ -2202,46 +2202,105 @@
     var self = this;
     var entries = RPG.Engine.Party.getBagEntries(this.app.partyState);
     var inCombat = this.app.mode === "battle";
+    self._bagFilter = self._bagFilter || "all";
+    self._bagSel = self._bagSel || null;
+    var foundSel = false;
+    for (var ie = 0; ie < entries.length; ie++) {
+      if (entries[ie].item && entries[ie].item.id === self._bagSel) { foundSel = true; break; }
+    }
+    if (!foundSel) self._bagSel = null;
 
     var html = '<p class="overlay-sub">Your Global Bag is accessible everywhere. Gathered resources (logs, ore, crystal, fish) flow straight into this bag.</p>';
-    // E26 (D61): gold shows in the Bag window + the shop modal only — never in the top bar.
-    html += '<div class="shop-gold-line bag-gold-line">Gold: <strong class="gold-amt">' +
-      RPG.Engine.Party.getGold(this.app.partyState) + " G</strong></div>";
-    if (entries.length === 0) {
-      html += '<div class="empty-hint">Your bag is currently empty.</div>';
-    }
+    // E26 (D61) + T0123: header gold counter + CLOSE [ESC] button.
+    html += '<div class="bag-head"><span class="gold-amt">Gold: <strong class="gold-amt-val">' +
+      RPG.Engine.Party.getGold(this.app.partyState) + ' G</strong></span><button class="link-btn close-btn" data-close-modal="bag-modal" type="button">CLOSE [ESC]</button></div>';
+    // T0123: category filter tabs.
+    html += '<div class="bag-tabs">' +
+      '<button class="bag-tab' + (self._bagFilter === "all" ? " active" : "") + '" data-filter="all">All</button>' +
+      '<button class="bag-tab' + (self._bagFilter === "consumable" ? " active" : "") + '" data-filter="consumable">Consumables</button>' +
+      '<button class="bag-tab' + (self._bagFilter === "resource" ? " active" : "") + '" data-filter="resource">Resources</button>' +
+      '<button class="bag-tab' + (self._bagFilter === "key" ? " active" : "") + '" data-filter="key">Chests/Key</button>' +
+      '</div>';
+    // T0123: two-column body — item grid left, item inspector right.
+    html += '<div class="bag-body"><div class="bag-grid-wrap"><div class="bag-grid"></div></div><div class="bag-inspector"></div></div>';
 
     self.els.bagModalBody.innerHTML = html;
     if (entries.length > 0) {
       var BagUI = RPG.UI.BagUI;
       if (BagUI && BagUI.renderGrid) {
-        var gridHost = document.createElement('div');
-        gridHost.className = 'bag-grid';
+        var gridHost = self.els.bagModalBody.querySelector(".bag-grid");
         var slots = BagUI.bagSlotsFromEntries(entries);
+        var filtered = self._bagFilter === "all" ? slots : slots.filter(function (s) { return /consumable|resource|key/i.test(s.category || ""); });
         var menuArmDrop = false;
+        var selId = self._bagSel;
 
-        BagUI.renderGrid(gridHost, slots, function (idx) {
-          if (idx == null || idx < 0 || idx >= slots.length) return true;
-          var slot = slots[idx];
-          if (slot.usable && !inCombat) {
-            var used = RPG.Engine.Party.useBagItem(self.app.partyState, slot.id);
-            if (used) {
-              self.app.world._addLog("Used " + escapeHtml(used.name) + " from Global Bag.", "heal");
-              var l = self.app.world.getLeader();
-              self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
-              self._renderBagModal();
-              self.renderAll();
-              if (self.app._autosave) self.app._autosave("bag");
-              return;
-            }
+        var useItem = function (slot) {
+          if (!slot.usable || inCombat) return;
+          var used = RPG.Engine.Party.useBagItem(self.app.partyState, slot.id);
+          if (used) {
+            self.app.world._addLog("Used " + escapeHtml(used.name) + " from Global Bag.", "heal");
+            var l = self.app.world.getLeader();
+            self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
+            self._bagSel = null;
+            self._renderBagModal();
+            self.renderAll();
+            if (self.app._autosave) self.app._autosave("bag");
           }
+        };
+
+        var renderInspector = function (slot) {
+          var panel = self.els.bagModalBody.querySelector(".bag-inspector");
+          if (!slot) { panel.innerHTML = ""; return; }
+          var price = RPG.Data.ITEMS && RPG.Data.ITEMS[slot.id] && RPG.Data.ITEMS[slot.id].price;
+          var gearDef = RPG.Data.GEAR && RPG.Data.GEAR[slot.id];
+          var gearLine = gearDef ? gearStatsText(gearDef.stats) : "";
+          var sell = price ? " · sell " + RPG.Engine.Party.sellValue(price) + " G" : "";
+          var canUse = slot.usable && !inCombat;
+          panel.innerHTML =
+            '<div class="bag-item-name">' + escapeHtml(slot.name) + '</div>' +
+            '<div class="bag-item-line"><span class="cat-badge">' + escapeHtml(slot.category || "uncategorized") + '</span>' + (slot.qty > 1 ? '<span class="qty-badge">x' + slot.qty + '</span>' : "") + '</div>' +
+            (slot.desc ? '<div class="bag-item-desc">' + escapeHtml(slot.desc) + '</div>' : "") +
+            (gearLine ? '<div class="bag-item-gear">' + escapeHtml(gearLine) + '</div>' : "") +
+            (price ? '<div class="bag-item-sell">' + escapeHtml(sell) + '</div>' : "") +
+            '<button class="use-btn"' + (canUse ? "" : ' disabled') + '>' + (canUse ? "Use" : inCombat ? "Use — field-kit" : "Not usable") + '</button>';
+          var useBtn = panel.querySelector(".use-btn");
+          if (useBtn) useBtn.addEventListener("click", function () { useItem(slot); });
+        };
+
+        if (selId) {
+          for (var is = 0; is < slots.length; is++) {
+            if (slots[is].id === selId) { renderInspector(slots[is]); break; }
+          }
+        }
+
+        var tabEls = self.els.bagModalBody.querySelectorAll(".bag-tab");
+        for (var it = 0; it < tabEls.length; it++) {
+          (function (tab) {
+            tab.addEventListener("click", function () {
+              self._bagFilter = tab.getAttribute("data-filter");
+              self._bagSel = null;
+              self._renderBagModal();
+            });
+          })(tabEls[it]);
+        }
+
+        BagUI.renderGrid(gridHost, filtered, function (idx) {
+          if (idx == null || idx < 0 || idx >= filtered.length) return true;
+          self._bagSel = filtered[idx].id;
+          renderInspector(filtered[idx]);
           return true;
         }, {
+          // T0123: bigger icons (~55-65% of the 64 px slot)
+          iconSize: 40,
+          selectedId: selId,
+          // T0123: fixed 5-column grid with empty frames
+          emptySlots: Math.max(0, 10 - filtered.length),
           // T0105: drag-to-reorder (swap entries)
           onReorder: function (fromIdx, toIdx) {
             var a = slots[fromIdx], b = slots[toIdx];
             if (!a || !b || !a.id || !b.id || a.id === b.id) return;
             RPG.Engine.Party.swapBagEntries(self.app.partyState, a.id, b.id);
+            self._bagSel = null;
             self._renderBagModal();
             self.renderAll();
             if (self.app._autosave) self.app._autosave("bag");
@@ -2254,33 +2313,15 @@
             var usable = slot.usable && !inCombat;
             actions.push({ label: usable ? "Use" : "Use — " + (inCombat ? "In battle — Field-Kit" : "Not usable out of battle"),
                            disabled: !usable, reason: usable ? "" : (inCombat ? "In battle — Field-Kit" : "Not usable out of battle"),
-                           onPick: function () {
-                             if (!usable) return;
-                             var used = RPG.Engine.Party.useBagItem(self.app.partyState, slot.id);
-                             if (used) {
-                               self.app.world._addLog("Used " + escapeHtml(used.name) + " from Global Bag.", "heal");
-                               var l = self.app.world.getLeader();
-                               self.app.world.pushToast(l.tx, l.ty, used.name + "!", "#4ade80");
-                               self._renderBagModal();
-                               self.renderAll();
-                               if (self.app._autosave) self.app._autosave("bag");
-                             }
-                           }});
+                           onPick: function () { useItem(slot); }});
             actions.push({ label: "Examine", disabled: false,
-                           onPick: function () {
-                             var strip = self.els.bagModalBody.querySelector(".bag-examine");
-                             if (!strip) { strip = document.createElement("div"); strip.className = "bag-examine"; self.els.bagModalBody.appendChild(strip); }
-                             var price = RPG.Data.ITEMS && RPG.Data.ITEMS[slot.id] && RPG.Data.ITEMS[slot.id].price;
-                             var gearDef = RPG.Data.GEAR && RPG.Data.GEAR[slot.id];
-                             var gearLine = gearDef ? gearStatsText(gearDef.stats) : "";
-                             strip.innerHTML = '<strong>' + escapeHtml(slot.name) + '</strong> · qty ' + slot.qty + ' · ' + escapeHtml(slot.category || "(uncategorized)") + '<br>' + escapeHtml(slot.desc || "") + (gearLine ? '<br>' + escapeHtml(gearLine) : '') + (price ? ' · sell ' + RPG.Engine.Party.sellValue(price) + ' G' : '');
-                           }});
+                           onPick: function () { renderInspector(slot); }});
             actions.push({ label: menuArmDrop ? "Drop 1 — sure?" : "Drop 1", disabled: false,
                            onPick: function () {
                              if (!menuArmDrop) { menuArmDrop = true; onMenu(idx, x, y); return; }
                              menuArmDrop = false;
                              RPG.Engine.Party.dropBagItem(self.app.partyState, slot.id, 1);
-                             self.app.world._addLog("Dropped 1 × " + escapeHtml(slot.name) + " from Global Bag.", "item");
+                             self._bagSel = null;
                              self._renderBagModal();
                              self.renderAll();
                              if (self.app._autosave) self.app._autosave("bag");
@@ -2288,7 +2329,7 @@
             BagUI.openMenu(x, y, slot, actions);
           }
         });
-        self.els.bagModalBody.appendChild(gridHost);
+        // gridHost already lives in the DOM via innerHTML above — no appendChild
       }
     }
   };
