@@ -1,4 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0015 shipped — bag & armor slot icons (high-detail pass)
+- **F0015 ✅** — all 52 existing `assets/icons/*.svg` upscaled from a 128-grid to a 256-grid (`viewBox 0 0 256 256`, coords ×2, ink stroke-width 7, `iconGrad` sheen overlay on the main shape); 6 new `plate_t1_<slot>` icons authored at the same 256-grid in the bronze palette: `plate_t1_head` (helm), `plate_t1_chest` (cuirass), `plate_t1_legs` (greaves), `plate_t1_boots` (sabaton), `plate_t1_hands` (gauntlet), `plate_t1_cloak` (mantle + clasp). `assets/icons` now holds 58 SVGs.
+- **Docs/queue:** `docs/QUEUE.md` row 0-BN F0015 → ✅; `tools/progress/dev2-status.js` F0015 added to shipped, `working: null`.
+- **Dev 1 merge to-dos:** wire the six `plate_t1_*` gear entries at `plate_t1_<slot>.svg` + B0003 resource-icon wiring; keep `plate_t1.svg` untouched; no `src/` edits, no version bump.
+- **Next ▶ Dev 2 ready rows:** none — Dev 2 lane drained.
+
+
 ## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0006 shipped — life-skill animation clips
 - **F0006 ✅** — five dedicated life-skill clips (`skill_woodcut` 1.2 s, `skill_mine` 0.9 s, `skill_forage` 1.4 s, `skill_fish` 2 s, `skill_craft` 1 s) added to `scripts/blender/hero_rig.py` + `scripts/blender/char_kit.py` (CLIPS + CLIP_NAMES/LOOP_CHECK updated; 17 clips total on each rig, all loops frame 0 == last frame, LINEAR tangents); exported via Blender 5.3.1 headless → `assets/models/hero_rig.{glb,js}` (2722 tris) + `char_male`/`char_female` (9508 tris each, 54 eq_* tier nodes preserved) → `convert-3d-model.js`; `convert-3d-model.js --check` PASS across all models.
 - **Docs/queue:** `docs/QUEUE.md` row 0-BM F0006 → ✅; `tools/progress/dev2-status.js` F0006 added to shipped, working → F0015. No `src/` edits, no version bump (Dev 1 wires the skill_* clip names into life-skill triggers on merge).
