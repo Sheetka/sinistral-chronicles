@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 20:14
+Generated: 2026-12-29 20:56
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
@@ -7,9 +7,8 @@ Dev 1 - main (code/UI/lore)
   Next up (queue order): T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0148, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0164 - Player character 3D reference image - render a hero reference sheet from the char pair for style/lore...
-  Next up (queue order): T0164, T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
-  <-> Merge dev2-media -> main recommended
+  Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
+  Next up (queue order): T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
   0.8.124-alpha.001 (2026-12-29): v0.8.124-alpha.001 "Chrome" (current build)
@@ -24,11 +23,11 @@ Recently shipped builds (last 10):
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
+  T0163: T0163: headless Blender post-process pipeline shipped (scripts/blender_postprocess.py LOD + origin normalization); mark queue [done] (2026-12-29)
   T0034: T0034 shipped: pure CSS notched double-frame chrome + vignette alpha 0.22 (2026-12-29)
   T0125: T0125: advance queue row to [done] + dev1-status refresh (2026-12-29)
   T0160: T0160 fluid walk & run cycles: BEZIER walk/run loops on hero_rig/char_kit/cat_orange + re-exported models; QUEUE + dev2-status updated (dev2-media) (2026-12-29)
   T0125: T0125: extend render() bestiary tab handler in journalUI.js (2026-12-29)
-  T0125: T0125: Split Bestiary into JOURNAL [J] tab; redesign MONSTERS [N] as zero-scroll two-column Companion & Stable manager (preserve stance/moves/catch); add releaseMonster(partyState, uid). Regenerated progress. (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
@@ -45,7 +44,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
   0-BQ. T0171 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
   0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
-  0-BT1. T0164 [dev2] > - Player character 3D reference image - render a hero reference sheet from the char pair for style/lore...
   0-CA. T0157 [dev2] > - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
   0-CB. T0162 [dev2] > - Smooth terrain surface textures - smoother surface PNGs + re-pack (embed-textures.js).
   0-CC. T0161 [dev2] > - Bust regen outliers - ComfyUI re-run for the 2 weakest T0138 busts (hero_mirabel_bust, npc_virgil_bust
@@ -80,4 +78,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 36 ready / 5 waiting-paused / 7 blocked
+Counts: 35 ready / 5 waiting-paused / 7 blocked
