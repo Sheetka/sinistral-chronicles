@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 22:57
+Generated: 2026-12-29 23:07
 Current build: v0.8.127-alpha.002 - Battle Lighting
 
 Dev 1 - main (code/UI/lore)
@@ -9,6 +9,7 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
   Next up (queue order): T0157, T0162, T0161, F0012, F0013, T0159, F0022, F0021, T0168, T0169, F0025, T0167, T0166, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
   0.8.127-alpha.002 (2026-12-29): v0.8.127-alpha.002 "Battle Lighting" (current build)

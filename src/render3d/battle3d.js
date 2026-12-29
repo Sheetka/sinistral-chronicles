@@ -492,6 +492,11 @@
       target: [0, 0.4, 0], extent: 11, shadowMapSize: 1024,
       yawDeg: Pj.CAMERAS.battleDiorama.yawDeg - LIGHT_BASE_YAW
     }));
+    // F0018: Hemisphere lighting for soft ambient ground fill — blends the
+    // floor colours upward, never reads black above the horizon line.
+    var hemi = new THREE.HemisphereLight(0x4488ff, 0x2244aa, 0.4);
+    hemi.position.set(0, 20, 0);
+    this.scene.add(hemi)
     this.scene.add(this._buildSlab());
     this.scene.add(this._buildHorizon());
   };
