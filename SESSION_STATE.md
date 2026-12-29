@@ -1059,3 +1059,16 @@
   - **Verify:** `node --check`-equivalent Function-parse of skillsUI.js OK; progress regenerated.
 - **T0124 slice 2** — Labors 2-column grid (compact skill tile grid + selected-skill detail panel), Scars data-driven talent tree with branch connectors/accents, placeholder support ("Coming Soon"), Marks Free + Lethean Absolution top bar, lock-icon dimmed nodes, Dev Tools collapsible footer toggle, T4/T5 capstone border highlight. Smoke PASS (`node scripts/smoke-test.js`), version bump `v0.8.122-alpha.001`. Merge dev2-media → main recommended.
 - **Next ▶ Dev 1:** T0125 (Bestiary tab in JOURNAL).
+
+
+---
+
+## 2026-12-29 — Act (Nightrun Dev 1 lane, main): dev2-media merge + B0009/B0007 + bump v0.8.126-alpha.001
+
+- Merged `origin/dev2-media` (T0164 player A-pose reference PNG) into `main` (commit `de0305a`). Resolved `SESSION_STATE.md` conflict markers (kept HEAD). `tools/progress/dev2-status.js` `mergeRecommended` set `false`.
+- **B0009** ✅ — Stray grey blocks on overworld POI gates (Elcid Village + Grove/Woods): retired the D264 box stand-ins (tall dark-grey tower behind Elcid gate + 3-piece arch behind Grove/Woods gate) in `worldMotion.js` `applyAnchors()` / `dress()` — they rendered as placeholder blocks sticking out of gate meshes; `anchors()` now returns 0, no extra props. Real D140 gate meshes mount via sceneWorld POI integration.
+- **B0007** ✅ — Bobbing rock / critter placeholder fallback: `worldMotion.js` `CRITTERS` config gains per-model GLB material→palette tint slots (`bark/leaf/rock/leaf_dark` → `grip/moss/mossDark/stoneDark`); critter build branch applies `Units.applyTint(root, CRITTERS.tints[c.model] || {}, { castShadow: false, receiveShadow: false })` so `critter_rabbit/critter_squirrel/critter_frog/critter_butterfly` render as actual meshes via `ModelRegistry.load`, never flat grey ICOSpheres.
+- Smoke test PASS on `main` post-merge and post-ticket commits.
+- `bump-version.js` generated `v0.8.126-alpha.001` \"Gates and Critters\" (commit `da50289`), updated `src/version.js`, `index.html`, `?v=` cache-busters, regenerated `tools/progress/progress.*`.
+- `docs/QUEUE.md` rows 0-AB17/0-AB18 marked ✅; `tools/progress/dev1-status.js` shipped entries added for B0009/B0007.
+- **Next ▶ Dev 1:** B0010 — Fix overworld zoom POI icon alignment & click-to-move raycast.
