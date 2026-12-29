@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-29',
   mode: 'parallel',
-  next: [ 'T0124', 'T0125' ],
+  next: [ 'T0125' ],
   titles: {},
-  working: { ticket: 'T0124', title: 'Disciplines UI Overhaul - slice 2', note: 'Labors 2-column grid + selected-skill detail panel; Scars data-driven talent tree with branch accents, placeholder support, Marks Free / Lethean Absolution top bar' },
+  working: null,
   shipped: [
+    { ticket: 'T0124', title: 'Disciplines UI Overhaul (slice 1 + slice 2)', note: 'SHIPPED (v0.8.122-alpha.001 "Disciplines Grid") Disciplines modal widen (~900-1000px) + Labors compact RuneScape-style skill grid + slice 2: Labors 2-column grid + selected-skill detail panel; Scars data-driven talent tree with branch connectors/accents, placeholder Scar support, Marks Free / Lethean Absolution top-bar.', since: '2026-12-29' },
     { ticket: 'T0123', title: 'Global Bag modal overhaul', note: 'SHIPPED (v0.8.121-alpha.001 "Global Bag"): header Gold + CLOSE, category filter tabs, two-column grid + inspector panel, selected/category tint, optional empty placeholders, drag-to-reorder, right-click context menu; smoke PASS; committed 6bbf887 on main.', since: '2026-12-29' },
     { ticket: 'T0086', title: 'Wire battle_idle stance clip into battle3d.js', note: 'SHIPPED: hero_rig now carries the battle_idle stance clip (1.00 s loop, LINEAR tangents, frame 0 == last frame, bent knees, staggered feet, weapon arm, ready, shield forward) ported from char_kit.py _BI_A/_BI_B via dev2 merge; Dev 1 half wired in src/render3d/battle3d.js update loop — a unit record whose clip resolves to battle_idle now plays rec.hero.play("battle_idle") when rec.hero.actions.battle_idle exists, so the 12th clip drives the in-battle stance.', since: '2026-12-29' },
     { ticket: 'T0001', title: 'Instance street-level camera + DD2 toon ramp & lantern fog', note: 'SHIPPED (wired via T074 v0.8.56-alpha.001 "Wire Unique Weapon Models", present on main v0.8.120-alpha.001): Dev 2 mesh half shipped on dev2-media (5 weapon meshes wp_staff/wp_greatsword/wp_dagger/wp_spear/wp_bow + downed KO clip on hero_rig.glb); Dev 1 half wired — units.js setGear() family->mesh visibility toggle via GEAR_MESHES (7 meshes incl. 5 wp_*), battle3d.js rec.down KO visuals play downed once then idle-on-revive + tint dim/ring hide/blob shift. Smoke: units.js CLIPS (11 clips incl. downed/dodge/parry) + GEAR_MESHES covers 9 clip + 5 wp_* mesh asserts; full smoke PASS.', since: '2026-12-29' },
