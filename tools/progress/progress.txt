@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 17:00
-Current build: v0.8.123-alpha.001 - Biome Critters
+Generated: 2026-12-29 18:07
+Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
-  Now: T0034 - Chrome: pure CSS notched/double-frame borders (Recommended)
-  Next up (queue order): T0034, B0004, B0005, T0163, T0164, T0165, T0166, T0167, T0150, T0152, T0151, T0148, T0168, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: B0004 - Fix enemy nameplate overlap (battle UI
+  Next up (queue order): B0004, B0005, T0163, T0164, T0165, T0166, T0167, T0150, T0152, T0151, T0148, T0168, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0169 - Overworld flying ravens ambient animation (3D critter_raven mesh + looping fly clip).
@@ -12,7 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended - T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36->28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143; (6) T0153 mesh half SHIPPED: 4 new bg_* meshes (bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris, GLB + embedded .js) plus the T0135 five = 9 bg_* total - Dev 1 code half queue 0-W (T0084/T0153): sky gradient replaces the 6 arena plates + THEME_PROPS mounts all 9 bg_* + bg_ridge z -17.5 (haze-mixed) + per-layer parallax; (7) F0004: char-pair tri re-pin in smoke 05 (8000 -> 12000) + validate-art asserts (T0082 precedent) - hero_rig 2222 tris / 12 LINEAR clips, char pair re-exported under raised budgets.
 
 Recently shipped builds (last 10):
-  0.8.123-alpha.001 (2026-12-29): v0.8.123-alpha.001 "Biome Critters" (current build)
+  0.8.124-alpha.001 (2026-12-29): v0.8.124-alpha.001 "Chrome" (current build)
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
@@ -31,7 +31,6 @@ Tooling-only shipped:
   T0124: T0124 slice 1: log SESSION_STATE + regenerate progress report (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended)
   0-AB6. B0004 [dev1] > - Fix enemy nameplate overlap (battle UI
   0-AB7. B0005 [dev1] > - Fix battle arena edge clipping - backdrop/floor seams at the arena sides pulled under the fog wall.
   0-AB8. T0163 [dev1] > - Battle lighting & shadow softening (renumbered from the collided file...
@@ -86,4 +85,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 42 ready / 5 waiting-paused / 7 blocked
+Counts: 41 ready / 5 waiting-paused / 7 blocked

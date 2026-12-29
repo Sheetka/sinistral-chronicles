@@ -477,7 +477,8 @@ TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, op
       this.width * 0.5, this.height * 0.5, this.width * 0.66
     );
     vig.addColorStop(0, "rgba(0,0,0,0)");
-    vig.addColorStop(1, "rgba(5, 7, 12, 0.48)");
+    /* T0034: vignette alpha pinned to the locked pick, a ~ 0.22 */
+    vig.addColorStop(1, "rgba(5, 7, 12, 0.22)");
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, this.width, this.height);
 
