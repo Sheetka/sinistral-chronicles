@@ -13,7 +13,7 @@ window.F5_STATUS_DEV2 = {
     {
       "ticket": "T0169",
       "title": "Install MPFB2 & generate heroic base character meshes (base_hero_male/female, baked A-pose, dark briefs mesh) → assets/raw/",
-      "note": "MPFB 2.0.18 installed as Blender 5.3.1 extension (bl_ext.blender_org.mpfb services import path fix); generate static baked A-pose meshes with dark briefs material assigned to pelvis/upper-thigh faces (zero extra geometry, 1282 faces/body); render 512x512 previews to assets/previews/ + tools/progress/previews/; T0163 post-process (LODs in assets/export/).",
+      "note": "MPFB 2.0.18 installed as Blender 5.3.1 extension (bl_ext.blender_org.mpfb services import path fix); generate static baked A-pose meshes with dark briefs material assigned to pelvis/upper-thigh faces (zero extra geometry, 1282 faces/body); render 512x512 previews to assets/previews/ + tools/progress/previews/; T0163 post-process (LODs in assets/export/); Mixamo mesh-only FBX exports via scripts/blender/export_mixamo_fbx.py (base_hero_<sex>_mixamo.fbx, verified 1 mesh / 0 armatures).",
       "since": "2026-12-29"
     },
     {

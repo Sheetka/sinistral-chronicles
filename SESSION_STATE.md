@@ -1,5 +1,10 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-29 — Dev 2 (`dev2-media`): T0169 — Mixamo FBX exports
+
+- New `scripts/blender/export_mixamo_fbx.py`: headless Blender script that imports `assets/raw/base_hero_<sex>.glb`, strips any armatures, applies transforms, and exports mesh-only FBX (`object_types={'MESH'}`, no animation, `axis_forward='-Z'`, `axis_up='Y'`, `apply_scale_options='FBX_SCALE_ALL'`, `embed_textures=True`) to `assets/raw/base_hero_<sex>_mixamo.fbx`.
+- Re-imports each FBX in a clean scene to verify (1 mesh, 0 armatures, matching polygon count). Both PASS: male 14604 verts / 26756 polys / 1.873 m, female 14604 verts / 26756 polys / 1.568 m.
+
 ## 2026-12-29 — Dev 2 (`dev2-media`): T0169 rework — briefs as body material (zero extra geometry)
 
 - Replaced `_create_briefs_mesh()` (separate solidified briefs object) with `_assign_briefs_material()` in `scripts/blender/blender_base_hero.py`: creates `BriefsMat_<sex>` and assigns it via polygon `material_index` to pelvis/upper-thigh faces (`pelvis`/`gluteus.L/R`/`hip.L/R` groups + 0.40–0.60 height band; 1282 faces/body) on the base mesh — one mesh, two material primitives, no extra geometry.
