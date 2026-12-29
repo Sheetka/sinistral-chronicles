@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 121,
+    patch: 122,
     stage: "alpha",
     build: "001",
-    codename: "Global Bag",
-    tag: "v0.8.121-alpha.001",
-    label: "v0.8.121-alpha.001 (Alpha)"
+    codename: "Disciplines Grid",
+    tag: "v0.8.122-alpha.001",
+    label: "v0.8.122-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
