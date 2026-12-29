@@ -2,9 +2,14 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-29",
   "mode": "parallel",
   "working": null,
-  "next": [ "T0159", "T0161", "T0162", "T0163", "T0164", "T0168", "T0169" ],
+  "next": [ "T0164", "T0157", "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021" ],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "T0163",
+      "title": "Headless Blender post-process pipeline",
+      "note": "scripts/blender_postprocess.py compositing pass headless → assets/export/: converts all .glb/.fbx in assets/raw/ to LOD0/1/2 via Decimate, bottom-center origins, recalculated normals; headless run verified (prop_bench test → 3 LODs, zero errors)."
+    },
     {
       "ticket": "SOUND-SFX-OVERHAUL",
       "title": "Full SFX overhaul (33 live keys / 69 files)",

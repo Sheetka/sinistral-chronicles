@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 20:19
+Generated: 2026-12-29 20:25
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
@@ -7,8 +7,8 @@ Dev 1 - main (code/UI/lore)
   Next up (queue order): B0013, B0009, B0007, B0010, B0011, B0012, T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0163 - Headless Blender post-process pipeline - scripts/blender_postprocess.py compositing pass run headless over...
-  Next up (queue order): T0163, T0164, T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
+  Now: T0164 - Player character 3D reference image - render a hero reference sheet from the char pair for style/lore...
+  Next up (queue order): T0164, T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
@@ -50,7 +50,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB15. T0151 [dev1] > - File BTS decisions into the bible + rules (docs only).
   0-BQ. T0171 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
   0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
-  0-BT0. T0163 [dev2] > - Headless Blender post-process pipeline - scripts/blender_postprocess.py compositing pass run headless over...
   0-BT1. T0164 [dev2] > - Player character 3D reference image - render a hero reference sheet from the char pair for style/lore...
   0-CA. T0157 [dev2] > - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
   0-CB. T0162 [dev2] > - Smooth terrain surface textures - smoother surface PNGs + re-pack (embed-textures.js).
@@ -86,4 +85,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 42 ready / 5 waiting-paused / 7 blocked
+Counts: 41 ready / 5 waiting-paused / 7 blocked

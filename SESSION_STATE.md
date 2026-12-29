@@ -1,5 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-29 — Dev 2 (`dev2-media`): T0163 ✅ headless Blender post-process pipeline
+
+- **T0163 ✅** — `scripts/blender_postprocess.py` (new, root `scripts/`) headless Blender 5.3.1 pipeline: imports every `.glb`/`.fbx` from `assets/raw/` (folder created if missing), bakes object rotation + scale, sets each mesh origin to its bottom-center (feet on z=0), recalculates outward normals via `normals_make_consistent`, generates LOD0 (1.0) / LOD1 (0.5) / LOD2 (0.25) via the Decimate modifier, and exports one `.glb` per LOD to `assets/export/` (`<name>_LOD0/1/2.glb`). CLI documented in the script docstring. Verified: headless run over a `prop_bench` source produced 3 LODs, no errors; test artifacts removed.
+- Dev 2 also merged `origin/main` into `dev2-media` (QUEUE/QUEUE layout conflict resolved keeping main's `docs/QUEUE.md`; progress files regenerated).
+- **Verify:** `node scripts/gen-progress.js` regenerated; `node scripts/smoke-test.js` not affected (no src/ changes).
+- **Next ▶ Dev 2:** `T0164`, `T0157`, `T0162`, `T0161`, `T0172` (weather), `T0173` (diorama), `T0159`, `T0174` (canal-quay), `T0175` (grass-lawn).
 
 ## 2026-12-29 — Act (Dev 1, `main`, Parallel): queue merge pass — T0137, T0138, F0004, F0016, F0017 ✅, T0034 ✅ shipped (pure CSS notched double-frame chrome + vignette 0.22)
 
@@ -1044,6 +1050,9 @@
   - **Verify:** `node --check`-equivalent Function-parse of skillsUI.js OK; progress regenerated.
 - **T0124 slice 2** — Labors 2-column grid (compact skill tile grid + selected-skill detail panel), Scars data-driven talent tree with branch connectors/accents, placeholder support ("Coming Soon"), Marks Free + Lethean Absolution top bar, lock-icon dimmed nodes, Dev Tools collapsible footer toggle, T4/T5 capstone border highlight. Smoke PASS (`node scripts/smoke-test.js`), version bump `v0.8.122-alpha.001`. Merge dev2-media → main recommended.
 - **Next ▶ Dev 1:** T0125 (Bestiary tab in JOURNAL).
+<<<<<<< HEAD
 ## 2026-12-29 - Act (Dev 2 lane, dev2-media): SOUND-SFX-OVERHAUL complete
 
 - SOUND-SFX-OVERHAUL: re-added ticket (status to queued) in media-autopilot/queue.json; launched sound-worker.js detached (Soundbox preflight OK). Generated 69 replacement SFX via Soundbox audiocpp-stable-audio-3-sfx (steps=12,cfg=1); all 69 .ogg staged in media-autopilot/out/sfx_overhaul/. smoke-test SFX block PASS; unrelated hero_rig clip-assert failure remains on dev2-media not part of this ticket. Backed up 69 legacy assets/sfx/*.ogg to media-autopilot/out/sfx_legacy_69/; copied 69 approved files over live assets/sfx/. tools/progress/dev2-status.js: working null, shipped += SOUND-SFX-OVERHAUL, mergeRecommended true. Committed + pushed dev2-media (queue.json out-of-repo state; repo changes: assets/sfx/*, dev2-status.js, progress outputs, SESSION_STATE.md).
+=======
+>>>>>>> origin/dev2-media
