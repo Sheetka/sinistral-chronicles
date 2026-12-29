@@ -145,6 +145,10 @@
   // T0133: the landmark gate ember glow - one additive halo quad per `ember`
   // part (windows, sconces, torches) + the slow breathe in the update loop.
   var GATE_EMBER = Object.freeze({ glow: 0.52, opacity: 0.46 });
+  // T0148: per-model blob-shadow radius for town_props (D138) — overrides the kind fallback for specific models
+  var PROP_BLOB_MODEL = Object.freeze({ prop_market_stall: 0.46, prop_crates: 0.42, prop_bench: 0.34, prop_planter: 0.28, prop_cottage: 0.55, rock_boulder: 0.24 });
+  // T0148: thin props that draw no blob shadow
+  var PROP_BLOB_SKIP = Object.freeze({ prop_fence: true, prop_sign_scales: true, prop_sign_inn: true, prop_sign_foundry: true, prop_sign_apothecary: true, prop_banner: true });
   // E69 Patch #2 (D237): the bridge span ships as 7 nodes — the deck
   // (`bridge_span`) + six trim pieces — so a multi-tile crossing can keep only
   // its OUTER rails and corner posts. Each trim names the sides of sceneWorld's
@@ -773,7 +777,7 @@
       propGroup.add(ph);
       if (!PP.BLOBLESS[p.texture]) {
         blobs.add(Mat.makeBlobShadow({
-          radius: (PROP_BLOB[p.kind] || 0.4), x: p.x, y: (p.y || 0) + 0.012, z: p.z,
+          radius: (PROP_BLOB[p.kind] || PROP_BLOB_MODEL[p.model] || 0.4), x: p.x, y: (p.y || 0) + 0.012, z: p.z,
           offsetX: bo.offsetX, offsetZ: bo.offsetZ
         }));
       }
@@ -1308,9 +1312,9 @@
                   }));
                 }
               }
-            } else {
+            } else if (!PROP_BLOB_SKIP[p.model]) {
               blobs.add(Mat.makeBlobShadow({
-                radius: (PROP_BLOB[p.kind] || 0.4) * s, x: p.x, y: (p.y || 0) + 0.012, z: p.z,
+                radius: (PROP_BLOB[p.kind] || PROP_BLOB_MODEL[p.model] || 0.4) * s, x: p.x, y: (p.y || 0) + 0.012, z: p.z,
                 offsetX: bo.offsetX, offsetZ: bo.offsetZ
               }));
             }
@@ -1468,6 +1472,8 @@
     PROP_TINT_KEYS: PROP_TINT_KEYS,
     PROP_TINT_VARIANTS: PROP_TINT_VARIANTS,
     PROP_BLOB: PROP_BLOB,
+    PROP_BLOB_MODEL: PROP_BLOB_MODEL,
+    PROP_BLOB_SKIP: PROP_BLOB_SKIP,
     BRIDGE_TRIMS: BRIDGE_TRIMS,
     bridgeTrimVisible: bridgeTrimVisible,
     POLISH: POLISH,
