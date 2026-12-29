@@ -147,6 +147,24 @@ def process_file(path):
     meshes = _import_file(path)
     if not meshes:
         return []
+
+    # Join multi-mesh sources (e.g. body + briefs) into one mesh so each LOD
+    # export contains the complete model rather than overwriting per-mesh.
+    if len(meshes) > 1:
+        for o in list(bpy.context.view_layer.objects):
+            try:
+                o.select_set(False)
+            except Exception:
+                pass
+        for o in meshes:
+            try:
+                o.select_set(True)
+            except Exception:
+                pass
+        bpy.context.view_layer.objects.active = meshes[0]
+        bpy.ops.object.join()
+        meshes = [bpy.context.view_layer.objects.active]
+
     exported = []
     stem = re.sub(r"[^0-9A-Za-z_\-]+", "_", os.path.splitext(os.path.basename(path))[0])
     for obj in meshes:

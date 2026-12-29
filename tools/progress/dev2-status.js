@@ -2,13 +2,19 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-29",
   "mode": "parallel",
   "working": null,
-  "next": [ "T0157", "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021", "T0168", "T0169", "F0025", "T0167", "T0166" ],
+  "next": [ "T0157", "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021", "T0168", "T0169", "F0025", "T0167", "T0166", "T0058", "T0003", "T0007" ],
   "titles": {},
   "shipped": [
     {
       "ticket": "T0163",
       "title": "Headless Blender post-process pipeline",
       "note": "scripts/blender_postprocess.py compositing pass headless → assets/export/: converts all .glb/.fbx in assets/raw/ to LOD0/1/2 via Decimate, bottom-center origins, recalculated normals; headless run verified (prop_bench test → 3 LODs, zero errors)."
+    },
+    {
+      "ticket": "T0169",
+      "title": "Install MPFB2 & generate heroic base character meshes (base_hero_male/female, baked A-pose, dark briefs mesh) → assets/raw/",
+      "note": "MPFB 2.0.18 installed as Blender 5.3.1 extension (bl_ext.blender_org.mpfb services import path fix); generate static baked A-pose meshes with dark briefs material assigned to pelvis/upper-thigh faces (zero extra geometry, 1282 faces/body); render 512x512 previews to assets/previews/ + tools/progress/previews/; T0163 post-process (LODs in assets/export/).",
+      "since": "2026-12-29"
     },
     {
       "ticket": "SOUND-SFX-OVERHAUL",

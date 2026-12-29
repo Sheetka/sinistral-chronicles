@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 23:07
+Generated: 2026-12-29 23:40
 Current build: v0.8.127-alpha.002 - Battle Lighting
 
 Dev 1 - main (code/UI/lore)
@@ -8,11 +8,11 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
-  Next up (queue order): T0157, T0162, T0161, F0012, F0013, T0159, F0022, F0021, T0168, T0169, F0025, T0167, T0166, T0058, T0003, T0007
+  Next up (queue order): T0157, T0162, T0161, F0012, F0013, T0159, F0022, F0021, T0168, F0025, T0167, T0166, T0058, T0003, T0007
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
-  0.8.127-alpha.002 (2026-12-29): v0.8.127-alpha.002 "Battle Lighting" (current build)
+  0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
   0.8.127-alpha.001 (2026-12-29): B0004/B0005: enemy nameplate lift + arena edge clipping fix; wallMargi
   0.8.126-alpha.001 (2026-12-29): README changelog + SESSION_STATE for v0.8.126-alpha.001 (dev2 merge, B
   0.8.125-alpha.001 (2026-12-29): B0013: v0.8.125-alpha.001 bump (Plaza Well Fix)
@@ -54,7 +54,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-CG. F0022 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
   0-CH. F0021 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
   0-CJ. T0168 [dev2] > - Tall, serious stylized base character reference image - fixes T0167 proportions (7.5-8 heads tall, long legs,...
-  0-CK. T0169 [dev2] > - Install MPFB2 & generate heroic base hero meshes - install MakeHuman Plugin For Blender, generate male/female...
   0-CL. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
   0-CM. T0167 [dev2] > - Textured 3D base character reference image (single figure, A-pose) - full-body, strictly symmetrical...
   0-CN. T0166 [dev2] > - Clean 3D base character reference image (symmetrical A-pose) - full-body, strictly symmetrical pose, only...
@@ -85,4 +84,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 40 ready / 6 waiting-paused / 7 blocked
+Counts: 39 ready / 6 waiting-paused / 7 blocked
