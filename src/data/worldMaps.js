@@ -356,7 +356,7 @@
     // touched it diagonally, so the town read as two separate ponds.
     fill(17, 0, 6, 42, "~");        // north river: cols 17-22, rows 0-41 (widened 4→6 cols)
     fill(10, 40, 34, 5, "~");       // canal + west basin: cols 10-43, rows 40-44 (widened 3→5 rows)
-    fill(41, 45, 3, 17, "~");       // outlet: cols 41-43, rows 45-59 (out through the south wall)
+    fill(41, 45, 3, 15, "~");       // outlet: cols 41-43, rows 45-59 (out through the south wall)
 
     // --- bridges + dock piers ---
     fill(17, 29, 6, 3, "=");        // the river bridge on the east-west road (widened 4→6)
@@ -365,11 +365,11 @@
 
     // --- cobbled lanes: the main avenue, the market plaza, the east-west road ---
     fill(30, 4, 3, 51, ",");        // N-S avenue: cols 30-32, rows 4-54
-    fill(21, 27, 19, 9, ",");       // Central Market plaza: cols 21-39, rows 27-35
+    fill(23, 27, 17, 9, ",");       // Central Market plaza: cols 23-39, rows 27-35 (shifted east 1 col for the widened river cols 17-22)
     fill(40, 29, 20, 3, ",");       // E-W road (east of the plaza): cols 40-59, rows 29-31
     fill(3, 5, 14, 26, ",");        // Foundry Ward yard: cols 3-16, rows 5-30
-    fill(22, 7, 8, 6, ",");         // Watchpost yard: cols 22-29, rows 7-12
-    fill(22, 21, 8, 5, ",");        // Scalehouse market yard: cols 22-29, rows 21-25
+    fill(23, 7, 7, 6, ",");         // Watchpost yard: cols 23-29, rows 7-12 (shifted east 1 col for river)
+    fill(23, 21, 7, 5, ",");        // Scalehouse market yard: cols 23-29, rows 21-25 (shifted east 1 col for river)
     fill(33, 22, 8, 4, ",");        // Walled Lamp Inn front: cols 33-40, rows 22-25
     fill(48, 17, 2, 5, ",");        // Chapel Close inner walk: cols 48-49, rows 17-21
     fill(48, 23, 2, 6, ",");        // chapel gate path: cols 48-49, rows 23-28
@@ -408,7 +408,7 @@
      [61, 35], [61, 45], [61, 55],                 // the east Whispering Woods border
      [45, 17], [53, 18],                           // the Covenant Chapel courtyard
      [52, 38],                                     // Selina's Apothecary courtyard
-     [21, 10], [16, 35], [21, 20], [21, 25],       // the riverbank pairs
+     [23, 14], [16, 35], [23, 16], [23, 26],       // the riverbank pairs (east bank col 23 after river widened)
      [10, 46], [19, 47]                            // the Crofts scatter
     ].forEach(function (p) {
       cells[p[1]][p[0]] = "O";
@@ -459,8 +459,8 @@
     // (props are visual only — the tile grid's walkability never changes).
     var PROPS = [
       // the Central Market: six striped stalls around the Wellmarket plaza
-      { model: "prop_market_stall", tx: 22, ty: 28 }, { model: "prop_market_stall", tx: 27, ty: 28 },
-      { model: "prop_market_stall", tx: 38, ty: 28 }, { model: "prop_market_stall", tx: 22, ty: 34 },
+      { model: "prop_market_stall", tx: 23, ty: 28 }, { model: "prop_market_stall", tx: 27, ty: 28 },
+      { model: "prop_market_stall", tx: 38, ty: 28 }, { model: "prop_market_stall", tx: 23, ty: 34 },
       { model: "prop_market_stall", tx: 27, ty: 34 }, { model: "prop_market_stall", tx: 38, ty: 34 },
       // barrels + crates + sacks: the market corners, the docks walk, the foundry yard
       { model: "prop_crates", tx: 23, ty: 33 }, { model: "prop_crates", tx: 39, ty: 30 },
@@ -508,7 +508,7 @@
         { id: "watch", name: "Watch Row", tx: 22, ty: 2, w: 12, h: 12 },
         { id: "scale", name: "Scale Row", tx: 22, ty: 17, w: 8, h: 9 },
         { id: "lamp", name: "Lamp Row", tx: 33, ty: 17, w: 8, h: 9 },
-        { id: "wellmarket", name: "The Wellmarket", tx: 21, ty: 26, w: 19, h: 10 },
+        { id: "wellmarket", name: "The Wellmarket", tx: 23, ty: 26, w: 17, h: 10 },
         { id: "chapel", name: "Chapel Close", tx: 42, ty: 4, w: 14, h: 19 },
         { id: "gardens", name: "Physic Gardens", tx: 44, ty: 31, w: 15, h: 16 },
         { id: "millrace", name: "The Millrace", tx: 34, ty: 37, w: 10, h: 13 },
