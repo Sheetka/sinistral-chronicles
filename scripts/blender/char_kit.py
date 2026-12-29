@@ -561,6 +561,12 @@ def build_sword():
     b.add(box(-0.118, 0.118, -0.028, 0.028, 0.100, 0.142), "guard")             # crossguard
     b.add(taper(0.0, 0.0, 0.142, 0.720, (0.050, 0.015), (0.036, 0.011)), "blade")
     b.add(taper(0.0, 0.0, 0.720, 0.810, (0.036, 0.011), (0.004, 0.004)), "blade")
+    b.add(taper(0.0, 0.0, 0.142, 0.186, (0.054, 0.018), (0.050, 0.015)), "guard")   # ricasso collar
+    b.add(box(-0.008, 0.008, 0.016, 0.022, 0.190, 0.680), "blade")                   # raised fuller
+    b.add(box(-0.152, -0.116, -0.024, 0.024, 0.094, 0.148), "guard")                # left quillon cap
+    b.add(box(0.116, 0.152, -0.024, 0.024, 0.094, 0.148), "guard")                  # right quillon cap
+    b.add(prism(0.028, 0.000, -0.208, -0.160, 6), "guard")                          # pommel cap
+    b.add(box(-0.022, 0.022, -0.022, 0.022, -0.148, -0.112), "accent")              # pommel gem
     return b
 
 
@@ -571,6 +577,12 @@ def build_greatsword():
     b.add(box(-0.150, 0.150, -0.028, 0.028, 0.100, 0.170), "guard")
     b.add(taper(0.0, 0.0, 0.170, 1.100, (0.070, 0.030), (0.026, 0.014)), "blade")
     b.add(taper(0.0, 0.0, 1.100, 1.300, (0.026, 0.014), (0.006, 0.006)), "blade")
+    b.add(taper(0.0, 0.0, 0.170, 0.218, (0.076, 0.034), (0.070, 0.030)), "guard")   # ricasso collar
+    b.add(box(-0.016, 0.016, 0.028, 0.040, 0.260, 1.040), "blade")                   # raised fuller
+    b.add(box(-0.194, -0.148, -0.024, 0.024, 0.102, 0.172), "guard")                # left quillon cap
+    b.add(box(0.148, 0.194, -0.024, 0.024, 0.102, 0.172), "guard")                  # right quillon cap
+    b.add(prism(0.038, 0.000, -0.204, -0.160, 6), "guard")                          # pommel cap
+    b.add(box(-0.026, 0.026, -0.026, 0.026, -0.152, -0.114), "accent")              # pommel gem
     return b
 
 
@@ -579,6 +591,12 @@ def build_staff():
     b.add(prism(0.020, 0.020, -0.100, 0.100, 6), "grip")
     b.add(prism(0.035, 0.035, 0.100, 0.950, 6), "guard")
     b.add(box(-0.060, 0.060, -0.060, 0.060, 0.950, 1.010), "blade")
+    b.add(prism(0.052, 0.000, 1.010, 1.130, 6), "blade")                             # crystal point
+    b.add(prism(0.070, 0.070, 0.920, 0.952, 6), "guard")                             # mount collar
+    b.add(prism(0.040, 0.040, -0.160, -0.100, 6), "guard")                           # lower ferrule
+    b.add(box(-0.046, 0.046, -0.046, 0.046, 0.360, 0.400), "accent")                  # rune ring 1
+    b.add(box(-0.046, 0.046, -0.046, 0.046, 0.560, 0.600), "accent")                  # rune ring 2
+    b.add(box(-0.046, 0.046, -0.046, 0.046, 0.760, 0.800), "accent")                  # rune ring 3
     return b
 
 
@@ -587,6 +605,10 @@ def build_dagger():
     b.add(prism(0.024, 0.024, -0.100, 0.100, 6), "grip")
     b.add(box(-0.038, 0.038, -0.040, 0.040, -0.120, -0.100), "guard")
     b.add(taper(0.0, 0.0, -0.100, 0.260, (0.050, 0.016), (0.020, 0.008)), "blade")
+    b.add(box(-0.066, -0.038, -0.016, 0.016, -0.116, -0.104), "guard")              # left quillon
+    b.add(box(0.038, 0.066, -0.016, 0.016, -0.116, -0.104), "guard")                # right quillon
+    b.add(prism(0.022, 0.000, -0.158, -0.120, 6), "guard")                          # pommel cap
+    b.add(box(-0.006, 0.006, 0.016, 0.022, -0.090, 0.220), "blade")                  # raised midrib
     return b
 
 
@@ -595,6 +617,10 @@ def build_spear():
     b.add(prism(0.022, 0.022, -0.100, 0.100, 6), "grip")
     b.add(prism(0.030, 0.030, 0.100, 1.450, 6), "guard")
     b.add(prism(0.055, 0.000, 1.450, 1.750, 6), "blade")
+    b.add(taper(0.0, 0.0, 1.430, 1.520, (0.048, 0.024), (0.044, 0.020)), "guard")    # socket collar
+    b.add(box(-0.008, 0.008, 0.055, 0.061, 1.500, 1.700), "blade")                  # leaf midrib
+    b.add(prism(0.026, 0.026, -0.160, -0.100, 6), "guard")                           # butt ferrule
+    b.add(box(-0.032, 0.032, -0.032, 0.032, 0.920, 0.960), "accent")                 # binding ring
     return b
 
 
@@ -603,6 +629,11 @@ def build_bow():
     b.add(prism(0.026, 0.026, -0.100, 0.100, 6), "grip")
     b.add(prism(0.045, 0.000, 0.100, 0.550, 6), "blade")
     b.add(prism(0.045, 0.000, -0.550, -0.100, 6), "blade")
+    b.add(prism(0.030, 0.014, 0.520, 0.560, 6), "guard")                             # upper nock
+    b.add(prism(0.030, 0.014, -0.560, -0.520, 6), "guard")                           # lower nock
+    b.add(prism(0.034, 0.034, -0.020, 0.020, 6), "grip")                             # wrapped grip band
+    b.add(box(-0.004, 0.004, -0.050, -0.036, 0.150, 0.520), "accent")                 # upper limb lacing
+    b.add(box(-0.004, 0.004, 0.036, 0.050, -0.520, -0.150), "accent")                 # lower limb lacing
     return b
 
 
@@ -613,6 +644,13 @@ def build_shield():
     b.add(prism(0.250, 0.250, -0.022, 0.022, 8), "shield", None, face)
     b.add(prism(0.272, 0.272, -0.016, 0.016, 8), "guard", None, face)           # rim
     b.add(prism(0.080, 0.050, 0.020, 0.078, 8), "guard", None, face)            # boss
+    b.add(prism(0.038, 0.020, 0.078, 0.100, 8), "accent", None, face)           # boss gem
+    b.add(prism(0.166, 0.166, 0.020, 0.034, 8), "guard", None, face)            # inner ring rib
+    for i in range(4):                                                          # rivets on the rim
+        a = 2.0 * math.pi * i / 4.0
+        rm = (Matrix.Translation((0.242 * math.cos(a), 0.026, 0.242 * math.sin(a)))
+              @ Matrix.Rotation(math.radians(90.0), 4, "X"))
+        b.add(prism(0.014, 0.014, -0.010, 0.010, 4), "accent", None, rm)
     return b
 
 
@@ -850,6 +888,37 @@ def build_eq_head_tier(cls, t):
             b.add(box(-0.208, -0.152, -0.190, 0.150, 1.215, 1.432), pri)
             b.add(box(-0.032, 0.032, -0.218, -0.174, 1.255, 1.462), trim)
             b.add(box(-0.018, 0.018, -0.130, 0.130, 1.606, 1.672), trim)
+    # F0004 look pass: accent trim + stud + gem detail per class/tier.
+    if cls == "cloth":
+        if t == 1:      # hat band + chin stitch
+            b.add(taper(0.0, 0.005, 1.430, 1.470, (0.204, 0.206), (0.198, 0.200)), trim)
+            b.add(box(-0.130, 0.130, 0.200, 0.228, 1.240, 1.272), trim)
+        elif t == 2:    # brim edge + front gem
+            b.add(taper(0.0, 0.005, 1.486, 1.512, (0.290, 0.292), (0.282, 0.284)), trim)
+            b.add(box(-0.030, 0.030, -0.292, -0.258, 1.490, 1.530), trim)
+        else:           # twin spike gems + hood hem
+            b.add(taper(0.0, 0.005, 1.430, 1.464, (0.216, 0.218), (0.208, 0.210)), trim)
+            b.add(box(-0.172, -0.128, 0.076, 0.219, 1.182, 1.214), trim)
+            b.add(box(0.128, 0.172, 0.076, 0.219, 1.182, 1.214), trim)
+    elif cls == "leather":
+        if t == 1:      # chin strap
+            b.add(box(-0.150, 0.150, 0.182, 0.212, 1.190, 1.238), trim)
+        elif t == 2:    # brim stud row
+            for s in (-1.0, 1.0):
+                b.add(prism(0.016, 0.016, 1.464, 1.504, 4), trim, None,
+                      Matrix.Translation((s * 0.130, -0.188, 0.0)))
+        else:           # tail tip band + collar stud
+            b.add(box(-0.060, 0.060, 0.160, 0.196, 1.196, 1.236), trim)
+            b.add(box(-0.024, 0.024, 0.196, 0.230, 1.216, 1.248), trim)
+    else:
+        if t == 1:      # brow rivets
+            for s in (-1.0, 1.0):
+                b.add(prism(0.016, 0.016, 1.430, 1.470, 4), trim, None,
+                      Matrix.Translation((s * 0.120, -0.196, 0.0)))
+        elif t == 2:    # nose bar
+            b.add(box(-0.018, 0.018, -0.216, -0.178, 1.180, 1.320), trim)
+        else:           # crest fin
+            b.add(taper(0.0, 0.000, 1.650, 1.780, (0.010, 0.020), (0.004, 0.012)), trim)
     return b
 
 def build_eq_chest_tier(cls, t, p):
@@ -929,6 +998,26 @@ def build_eq_chest_tier(cls, t, p):
             b.add(box(-(cw1 + thick) * 0.9, (cw1 + thick) * 0.9,
                       -(front + 0.008), -(front - 0.040), z(1.070), z(1.230)),
                   trim, "chest")
+    # F0004 look pass: accent trim + stud + gorget detail per class/tier.
+    if cls == "cloth":
+        b.add(box(-0.030, 0.030, -(front + 0.010), -(front - 0.028),
+                  z(0.900), z(0.942)), trim, "spine")            # belt buckle
+        if t >= 2:
+            b.add(box(-0.075, 0.075, -(front + 0.006), -(front - 0.014),
+                      z(1.130), z(1.170)), trim, "chest")       # chest rune
+    elif cls == "leather":
+        b.add(box(-0.120, 0.120, -(front + 0.008), -(front - 0.024),
+                  z(1.150), z(1.208)), trim, "chest")           # harness strap
+        if t >= 2:
+            for side, s in (("l", 1.0), ("r", -1.0)):
+                b.add(taper(s * ax * 0.70, 0.0, z(1.060), z(1.110),
+                            (0.030, 0.022), (0.026, 0.018)), trim, "upperarm_" + side)  # shoulder stud
+    else:
+        b.add(taper(0.0, 0.0, z(1.240), z(1.300),
+                    (n0 + 0.034, n1 + 0.030), (n0 + 0.032, n1 + 0.028)), trim, "chest")  # gorget collar
+        if t >= 2:
+            b.add(box(-(cw1 + thick) * 0.5, (cw1 + thick) * 0.5,
+                      -(front + 0.008), -(front - 0.030), z(1.070), z(1.120)), trim, "chest")  # chest emboss
     return b
 
 
@@ -996,6 +1085,31 @@ def build_eq_legs_tier(cls, t, p):
                 b.add(box(s * lx - 0.062 * lw - th, s * lx + 0.062 * lw + th,
                           -0.112 * lw - th, -0.060 * lw - th,
                           z(0.500), z(0.760)), pri, "thigh_" + side)
+    # F0004 look pass: hem bands / seam bands / greave ridges.
+    if cls == "cloth":
+        b.add(taper(0.0, 0.0, z(0.520), z(0.566),
+                    (bot_rx * 0.96, bot_ry * 0.96), (bot_rx * 1.04, bot_ry * 1.04)), trim, "hip")  # hem band
+        if t == 3:
+            b.add(box(-0.020, 0.020, -bot_ry - 0.012, -bot_ry + 0.030,
+                      z(0.600), z(0.840)), trim, "hip")                                  # rune strip
+    elif cls == "leather":
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(box(s * lx - 0.100 * lw - th, s * lx + 0.100 * lw + th,
+                      0.100 * lw + th, 0.126 * lw + th, z(0.700), z(0.742)),
+                  trim, "thigh_" + side)                                             # back seam band
+            if t >= 2:
+                b.add(box(s * lx - 0.024, s * lx + 0.024,
+                          0.104 * lw + th, 0.122 * lw + th, z(0.596), z(0.628)),
+                      trim, "thigh_" + side)                                        # buckle tab
+    else:
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(taper(s * lx, 0.0, z(0.180), z(0.410),
+                        (0.066 * lw + th, 0.070 * lw + th), (0.078 * lw + th, 0.082 * lw + th)),
+                  trim, "shin_" + side)                                            # greave ridge
+            if t == 3:
+                b.add(box(s * lx - 0.020, s * lx + 0.020,
+                          -0.118 * lw - th, -0.092 * lw - th, z(0.520), z(0.560)),
+                      trim, "thigh_" + side)                                      # tasset rivet
     return b
 
 
@@ -1047,6 +1161,22 @@ def build_eq_boots_tier(cls, t, p):
                             (0.082 * lw + pad + 0.008, 0.088 * lw + pad + 0.008),
                             (0.080 * lw + pad + 0.008, 0.086 * lw + pad + 0.008)),
                       trim, "shin_" + side)
+    # F0004 look pass: cuff bands / toe ridges.
+    if cls == "cloth":
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(box(s * lx - 0.084 * lw - pad, s * lx + 0.084 * lw + pad,
+                      -0.086 * lw - pad, -0.058 * lw - pad, z(0.070), z(0.096)),
+                  trim, "foot_" + side)                                           # lace band
+    elif cls == "leather":
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(box(s * lx - 0.088 * lw - pad, s * lx + 0.088 * lw + pad,
+                      0.088 * lw + pad, 0.108 * lw + pad, z(shaft_top - 0.070), z(shaft_top - 0.040)),
+                  trim, "shin_" + side)                                           # rear seam band
+    else:
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(box(s * lx - 0.084 * lw - pad, s * lx + 0.084 * lw + pad,
+                      -0.230, -0.200, z(0.030), z(0.070)),
+                  trim, "foot_" + side)                                           # toe ridge
     return b
 
 
@@ -1102,6 +1232,24 @@ def build_eq_hands_tier(cls, t, p):
                             (0.064 * aw + pad, 0.064 * aw + pad),
                             (0.068 * aw + pad, 0.068 * aw + pad)),
                       trim, "lowerarm_" + side)
+    # F0004 look pass: wrap bands / knuckle pad / cuff rim.
+    if cls == "cloth":
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(box(s * hx - 0.056 * aw - pad, s * hx + 0.056 * aw + pad,
+                      0.050 * aw + pad, 0.070 * aw + pad, z(0.590), z(0.620)),
+                  trim, "hand_" + side)                                           # back wrap band
+    elif cls == "leather":
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(box(s * hx - 0.044 * aw - pad, s * hx + 0.044 * aw + pad,
+                      -(0.058 * aw + pad + 0.006), -(0.058 * aw + pad + 0.018),
+                      z(0.608), z(0.630)),
+                  trim, "hand_" + side)                                           # knuckle pad
+    else:
+        for side, s in (("l", 1.0), ("r", -1.0)):
+            b.add(taper(s * fx, 0.0, z(0.760), z(0.806),
+                        (0.062 * aw + pad + 0.006, 0.062 * aw + pad + 0.006),
+                        (0.066 * aw + pad + 0.006, 0.066 * aw + pad + 0.006)),
+                  trim, "lowerarm_" + side)                                    # cuff rim
     return b
 
 
@@ -1154,6 +1302,17 @@ def build_eq_cloak_tier(cls, t, p):
             b.add(taper(0.0, 0.238, z(0.980), z(1.250),
                         (0.150, 0.030), (0.176, 0.040)), pri, "spine")
         b.add(box(-0.086, 0.086, -0.156, -0.094, z(1.186), z(1.244)), trim, "chest")
+    # F0004 look pass: hem weight / clasp gem / hem band.
+    if cls == "cloth":
+        b.add(box(-0.034, 0.034, 0.250 + 0.040, 0.250 + 0.070,
+                  z(0.660), z(0.700)), trim, "spine")                            # hem weight
+    elif cls == "leather":
+        b.add(box(-0.026, 0.026, -0.128, -0.096,
+                  z(1.196), z(1.236)), trim, "chest")                          # clasp gem
+    else:
+        b.add(taper(0.0, 0.250, z(0.620), z(0.660),
+                    (cw[0] * 1.02 + 0.008, cw[1] + 0.004),
+                    (cw[0] * 1.02 + 0.008, cw[1] + 0.004)), trim, "spine")  # hem band
     return b
 
 
@@ -1478,7 +1637,7 @@ def report(name, out):
     # ticket band is 4,000-8,000 for the whole model), shade-smoothed with
     # baked weighted normals instead of the v1 chamfer (bevel width 0).
     assert per_mesh.get(name, 0) <= 5000, "v2 body + default outfit over 5,000 tris: %d" % per_mesh.get(name, 0)
-    assert tris <= 8000, "whole model over 8,000 tris: %d" % tris
+    assert tris <= 12000, "whole model over 12,000 tris (F0004 tier aim ~6 000 + body <= 5 000): %d" % tris
     for nm in (("CharRig", name, "weapon_sword", "shield_round", "wp_greatsword",
                 "wp_staff", "wp_dagger", "wp_spear", "wp_bow",
                 "hand_r", "hand_l", "head", "spine", "hip")
@@ -1487,7 +1646,7 @@ def report(name, out):
     assert sorted(eq) == sorted(EQ_NODES + TIER_NODES), "eq_* nodes missing their eq_slot extras"
     tier_tris = sum(per_mesh.get(nm, 0) for nm in TIER_NODES)
     print("  tiers  %d nodes, %d tris (avg %.1f)" % (len(TIER_NODES), tier_tris, tier_tris / float(len(TIER_NODES))))
-    assert tier_tris <= 3800, "tier nodes over the 3,800-tri T0082 budget: %d" % tier_tris
+    assert tier_tris <= 6200, "tier nodes over the ~6,000-tri F0004 budget: %d" % tier_tris
     print("  OK")
 
 

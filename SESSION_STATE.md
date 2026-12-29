@@ -966,4 +966,13 @@
   - **Smoke:** `node scripts/smoke-test.js` fully PASS (exit 0). `scripts/tmp-t0131-capture.js` and `capture.log` deleted. Visual Self-Check Gate: no browser capture available in this environment and the user skipped the baseline screenshot → at most 2 capture attempts not executed; verifying via smoke test; handing off the shoreline + coastal-rocks look for in-game F5 review.
   - **Version:** bumped `v0.8.94-alpha.001` → `v0.8.95-alpha.001` "Rounded Embankment" via `bump-version.js` (which also regenerated `tools/progress/progress.txt` + `progress.html`); `docs/QUEUE.md` row 0-N1 added ✅; `tools/progress/dev1-status.js` `working` -> T0131 (shipped), `next` -> `[T0120, T0121, T0122]`.
 - **SAVE_SCHEMA** stays 4.
-- **Next ▶:** T0120 (per `tools/progress/dev1-status.js` next list / `docs/QUEUE.md` ready rows).
+- **Next ▶:** T0120 (per `tools/progress/dev1-status.js` next list / `docs/QUEUE.md` ready rows).
+
+## 2026-12-28 - Act (Parallel, Dev 2 lane): F0004 Equipment v2 look pass (queue row 0-BE)
+
+- **F0004** ▶ — weapon/shield rebuild + 54 tier-shell enrichment:
+  - **`scripts/blender/char_kit.py`** + **`scripts/blender/hero_rig.py`**: rebuilt the 7 weapon/shield builders (ricasso collar, blade fuller, quillon caps, pommel cap + gem; staff crystal head + mount collar + lower ferrule + 3 rune rings; dagger crossguards + pommel cap + midrib; spear socket collar + leaf midrib + butt ferrule + binding ring; bow limb nocks + grip band + lacing; shield boss gem + inner rib + 4 rim rivets) — same slot materials, node names, sockets, 17 joints, 12 LINEAR clips.
+  - **54 tier nodes** (`eq_<slot>_<class>_t<n>`): appended per-class/tier accent-detail blocks to all six tier builders (head/chest/legs/boots/hands/cloak) — hat bands, brim gems, chin straps, stud rows, brow rivets, nose bars, crest fin; belt buckles, chest runes, harness straps, shoulder studs, gorget collars; hem bands, seam bands, greave ridges, tasset rivets; lace bands, rear seam bands, toe ridges; wrap bands, knuckle pads, cuff rims; hem weights, clasp gems, hem bands.
+  - **`char_kit.py` report()** ceilings raised: body ≤ 5,000 (unchanged), tier ≤ 6,200, whole ≤ 12,000 (was 3,800/8,000).
+  - Blender re-export: `hero_rig.glb` → 2,222 tris (under its 3,500 smoke ceiling), `hero_rig.js` re-embedded. **char_male/char_female GLBs not yet re-exported** (scripts committed only) → Dev 1 merge: re-export and re-pin the char-pair tri smoke asserts + validate-art asserts (T0082 precedent).
+  - **`docs/QUEUE.md`**: added rows 0-BE (F0004 ▶ Dev 2), 0-BF (F0005 ▶ Dev 1), 0-BG (B0003 ▶ Dev 1). `tools/progress/dev2-status.js` working=F0004; commit `8f032ee` on `dev2-media`. `convert-3d-model.js --check` PASS (60 models).

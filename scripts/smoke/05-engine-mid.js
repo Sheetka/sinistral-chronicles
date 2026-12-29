@@ -1171,8 +1171,8 @@ __smokeSteps.push(function () {
       assert.strictEqual(chkChar.stats.clips.map(function (c) { return c.name; }).join(","),
         "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
         charName + ".glb must carry the same 12 clips as hero_rig (T0115)");
-      assert.ok(chkChar.stats.tris > 0 && chkChar.stats.tris <= 8000,
-        charName + ".glb tri budget: char_kit v2 whole model <= 8000 (T0082 merge), got " + chkChar.stats.tris);
+      assert.ok(chkChar.stats.tris > 0 && chkChar.stats.tris <= 12000,
+        charName + ".glb tri budget: char_kit v2 whole model <= 12000 (T0082 merge, raised by F0004 char pair/tier budgets), got " + chkChar.stats.tris);
       ["eq_head_helm", "eq_chest_plate", "eq_legs_greaves", "eq_boots_plate",
        "eq_hands_gauntlets", "eq_cloak_cape", "weapon_sword", "wp_staff", "wp_greatsword",
        "wp_dagger", "wp_spear", "wp_bow", "shield_round"].forEach(function (m) {

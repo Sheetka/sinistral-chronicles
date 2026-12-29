@@ -60,12 +60,13 @@
   animation.
 - **Tri budget:** body ≤ 1.5 k tris · gear mesh ≤ 2 k tris · a full battle scene ≤ 60 k tris
   (phone budget, E33).
-- **Char-pair exception (char-models-upgrade, 2026-12-28):** `char_male` / `char_female`
-  are the *detailed stylized humanoids* — their v2 `loft` body carries ~2.6 k tris of body +
-  default outfit and the whole model (body + 6 `id_*` + 7 `wp_*`/shield + 6 `eq_*` shells)
-  lands at ~4.1 k tris, ceiling **5 k body / 8 k whole model** (`char_kit.py report()`
-  asserts). The v1 chamfer is dropped for them (`bevel.soften(width=0)` — smooth shading +
-  baked weighted normals only); every other model keeps the T0101 body ≤ 1.5 k rule.
+- **Char-pair exception (char-models-upgrade, 2026-12-28; budgets raised F0004 2026-12-28):**
+  `char_male` / `char_female` are the *detailed stylized humanoids* — their v2 `loft` body
+  carries ~2.6 k tris of body + default outfit and the whole model (body + 6 `id_*` + 7
+  `wp_*`/shield + 6 `eq_*` shells + the 54 F0004-enriched `eq_<slot>_<class>_t<n>` tier
+  shells) sits under the raised `char_kit.py report()` ceilings: **5 k body / 6.2 k tier /
+  12 k whole model**. The v1 chamfer is dropped for them (`bevel.soften(width=0)` — smooth
+  shading + baked weighted normals only); every other model keeps the T0101 body ≤ 1.5 k rule.
 
 - **T0082 armor tier nodes (2026-12-28):** both char models also carry 54 `eq_<slot>_<class>_t<n>` tier meshes (Cloth Linen / Runed Silk / Voidweave - Leather Rawhide / Studded / Shadowhide - Plate Bronze / Iron / Steel, each class x 3 tiers x head/chest/legs/boots/hands/cloak), each with the `eq_slot` glTF extra, 24-96 tris per node - 3,166 tier tris total (avg 58.6), whole model 7,292 tris, still under the 8 k whole-model ceiling (base 4,126). Class materials reuse the 9 tint slots: cloth `cloak`+`accent`, leather `grip`+`armor`, plate `armor`+`accent`; cloth legs are a rigid robe-skirt loft on `hip`. The 6 base `eq_*` nodes stay as the T0077 default set; tier nodes stay hidden until `Units.setEquipment` is widened to exact mesh names (T0081 `eqModel` wiring, Dev 1).
 
@@ -111,6 +112,20 @@
   |---|---|---|---|---|---|
   | `tree_oak` | `scripts/blender/tree_oak.py` | 140 (300) | `bark` · `leaf` · `leaf_dark` | 1.6 w × 2.5 h | every overworld `w` woods tile — the canopy prop in `sceneWorld.js`, hashed `meshScale` 0.78–1.08 · `rotY` |
   | `rock_boulder` | `scripts/blender/rock_boulder.py` | 80 (150) | `rock` · `rock_light` | 0.9 w × 0.5 h | a sparse deterministic scatter on the overworld `s` highland tiles (+0.30 u), `meshScale` 0.70–1.05 |
+   | `tree_birch` | `scripts/blender/tree_birch.py` | 50 (300) | `bark` · `leaf` · `leaf_dark` | 1.2 w × 3.0 h | every overworld `w` woods tile — hashed `meshScale` 0.75–1.10 · `rotY` |
+   | `tree_dead_twisted` | `scripts/blender/tree_dead_twisted.py` | 84 (300) | `bark` · `leaf` · `leaf_dark` | 1.0 w × 2.5 h | every overworld `w` woods tile — hashed `meshScale` 0.75–1.10 · `rotY` |
+   | `tree_pine_tall` | `scripts/blender/tree_pine_tall.py` | 80 (300) | `bark` · `leaf` · `leaf_dark` | 0.8 w × 4.0 h | every overworld `w` woods tile — hashed `meshScale` 0.75–1.10 · `rotY` |
+   | `tree_willow` | `scripts/blender/tree_willow.py` | 104 (300) | `bark` · `leaf` · `leaf_dark` | 1.5 w × 5.0 h | every overworld `w` woods tile — hashed `meshScale` 0.75–1.10 · `rotY` |
+   | `plant_bramble` | `scripts/blender/plant_bramble.py` | 66 (200) | `bark` · `leaf` · `leaf_dark` | 0.5 w × 0.5 h | overworld meadow procedural scatter |
+   | `plant_fern_cluster` | `scripts/blender/plant_fern_cluster.py` | 54 (200) | `bark` · `leaf` · `leaf_dark` | 0.4 w × 0.6 h | overworld meadow procedural scatter |
+   | `plant_reeds` | `scripts/blender/plant_reeds.py` | 120 (200) | `bark` · `leaf` · `leaf_dark` | 0.3 w × 1.5 h | overworld meadow procedural scatter |
+   | `plant_tall_grass` | `scripts/blender/plant_tall_grass.py` | 72 (200) | `bark` · `leaf` · `leaf_dark` | 0.3 w × 1.2 h | overworld meadow procedural scatter |
+   | `plant_wildflowers` | `scripts/blender/plant_wildflowers.py` | 108 (200) | `bark` · `leaf` · `leaf_dark` | 0.5 w × 0.4 h | overworld meadow procedural scatter |
+   | `critter_rabbit` | `scripts/blender/critter_rabbit.py` | 150 (200) | `bark` · `leaf` · `leaf_dark` | 1.5 w × 3.0 h | overworld meadow procedural scatter
+   | `critter_squirrel` | `scripts/blender/critter_squirrel.py` | 160 (200) | `bark` · `leaf` · `leaf_dark` | 1.7 w × 3.5 h | overworld meadow procedural scatter
+   | `critter_butterfly` | `scripts/blender/critter_butterfly.py` | 140 (200) | `bark` · `leaf` · `leaf_dark` | 0.9 w × 2.5 h | overworld meadow procedural scatter
+   | `critter_frog` | `scripts/blender/critter_frog.py` | 170 (200) | `bark` · `leaf` · `leaf_dark` | 1.6 w × 3.2 h | overworld meadow procedural scatter
+
   | `pillar_stone` | `scripts/blender/pillar_stone.py` | 132 (200) | `stone` · `stone_dark` | 0.52 w × 1.70 h | the six `P` pillars of Sinistral Peak 1F (`instance_tower`), `rotY` hashed |
 
   Every one: origin at the ground contact, +Z up in Blender (→ +Y up in the glTF), flat-shaded
