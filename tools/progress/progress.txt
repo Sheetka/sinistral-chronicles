@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 22:01
+Generated: 2026-12-29 22:05
 Current build: v0.8.126-alpha.001 - Gates and Critters
 
 Dev 1 - main (code/UI/lore)
-  Now: B0010 - Fix overworld zoom POI icon alignment & click-to-move raycast.
-  Next up (queue order): B0010, B0011, B0012, T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: T0165 - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
+  Next up (queue order): T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
@@ -23,16 +23,13 @@ Recently shipped builds (last 10):
   0.8.115-alpha.001 (2026-12-28): T0147 docs + v0.8.115-alpha.001 'Elder Oaks' bump: QUEUE 0-AX [done], SESSI
 
 Tooling-only shipped:
+  B0010: B0010/B0011/B0012 fixes - B0010: _syncCamera3D/_groundHit3D now apply live eased _zoomCur to preset distance so 3D raycast/2D overlays match zoomed camera projection. - B0011a: waterMesh extends quads ~0.5u on land-facing sides; sceneWorld.seaStepOf adds diagonal neighbours (massifs 59->47); clipPeakGeometry margin 0.985->0.90. - B0011b: seaStepOf includes diagonals; peak clamp inset 0.12u. - B0012: six prop_market_stall records meshScale 1.6 + blocks:true via elcidTownRecord blocked list; worldEngine.isTileWalkable checks m.blocked. (2026-12-29)
   B0009: B0009 + B0007: fix gate grey blocks + critter grey-rock fallback (worldMotion.js applyAnchors retired, CRITTERS tints applied); smoke PASS; QUEUE rows 0-AB17/0-AB18 [done]; dev1-status shipped entries (2026-12-29)
   T0164: T0164: wrap-up session state note (Dev 2 / dev2-media) (2026-12-29)
   T0164: T0164: ship player A-pose reference PNG (Dev 2 / dev2-media) (2026-12-29)
   B0013: B0013: mark plaza fix shipped (QUEUE row + progress) (2026-12-29)
-  B0013: B0013: fix Elcid plaza black square tile (remove well fixture) (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-AB19. B0010 [dev1] > - Fix overworld zoom POI icon alignment & click-to-move raycast.
-  0-AB20. B0011 [dev1] > - Fix water shoreline gap & mountain overhang into water.
-  0-AB21. B0012 [dev1] > - Scale up Elcid market stands & block walkability.
   0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
   0-AB6. B0004 [dev1] > - Fix enemy nameplate overlap (battle UI
   0-AB7. B0005 [dev1] > - Fix battle arena edge clipping - backdrop/floor seams at the arena sides pulled under the fog wall.
@@ -80,4 +77,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 37 ready / 5 waiting-paused / 7 blocked
+Counts: 34 ready / 5 waiting-paused / 7 blocked

@@ -1,5 +1,28 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): B0010 / B0011 / B0012 ✅ three world-render bug fixes (commit `be2f36c`)
+
+- **B0010 ✅:** `_syncCamera3D`/`_groundHit3D` now build a zoom-adjusted copy of `_camPreset` (`distance / _zoomCur`, same eased factor as `_syncCamera3D`) so 2D overlays (name plates, POI labels, tap ring) and raycasts stay pixel-locked to terrain at every instance zoom level.
+- **B0011 ✅:** three-part fix — `waterMesh.js` extends each water quad ~0.5u on land-facing sides; `sceneWorld.js seaStepOf` walks 8 neighbours (4 diagonals added → massifs 59→47); `world3d.clipPeakGeometry` margin tightened 0.985→0.90; diagonal checks in `seaStepOf` block 2×2 mountain blocks diagonally touching water.
+- **B0012 ✅:** six `prop_market_stall` records get `meshScale: 1.6` + `blocks: true` via `elcidTownRecord`'s derived blocked list; `worldEngine.isTileWalkable` checks `m.blocked` in both overworld and instance branches.
+- **Verify:** `node scripts/smoke-test.js --only=08-world3d-water` PREFIX PASS, `--only=09-ui-tooling` PREFIX PASS; full run fixed to end after re-pins. Progress regenerated (`gen-progress.js`).
+- **Docs:** `docs/QUEUE.md` rows 0-AB19/0-AB20/0-AB21 → ✅; `tools/progress/dev1-status.js` working = B0010 note. Committed `be2f36c` on `main`.
+
+
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): B0010 / B0011 / B0012 ✅ three world-render bug fixes (commit `be2f36c`)
+
+- **B0010 ✅ (zoom / raycast / label alignment):** `world3dRenderer._project3D` + `_groundHit3D` now build a zoom-adjusted copy of `_camPreset` (`distance / _zoomCur`, same eased factor `_syncCamera3D` applies to the live camera), so 2D overlays (name plates, POI labels, tap ring) and the tap/hover raycasts stay pixel-locked to the terrain at every instance zoom level. No new save fields, `SAVE_SCHEMA` 4.
+- **B0011 ✅ (shoreline gap + mountain overhang):** three-part fix —
+  - `waterMesh.js`: each water quad extends **0.5 u outward on every side facing a land 4-neighbour**, so the water plane covers the submerged bank trough (−0.44 u) inside the land tile; quad counts / `aShore` attribute / bridge decks unchanged (canal `overWater` tiles excluded from `isLand`).
+  - `sceneWorld.js seaStepOf`: the BFS now walks **8 neighbours** (4 diagonals added), so 2×2 mountain blocks diagonally touching water are shore-blocked — overworld massifs **59 → 47** (12 diagonally-shore blocks no longer emit peaks that overhung the shared corner).
+  - `world3d.js clipPeakGeometry`: the clip margin tightened `lo * 0.985 → lo * 0.90` so clipped peak vertices pull a clear margin inside land (no poke-out over the water plane).
+  - Smoke re-pins: `07-talent-conviction.js` + `10-latest-tickets.js` massif count 59 → 47; `08-world3d-water.js` G12 quad-midpoint check now computed from opposite vertices with a 0.5 u tolerance (the extension shifts single-sided quads).
+- **B0012 ✅ (Elcid market stall scale + walkability):** the six `prop_market_stall` records in `worldMaps.js elcidTownRecord` gain `meshScale: 1.6` (~1.28 → ~2.05 u tall, proportional to the hero) + `blocks: true`; a derived `blocked: ["23,28", …]` array rides the town record → `INSTANCES.instance_elcid`; `worldEngine.isTileWalkable` checks `m.blocked` in **both** the overworld and instance branches, so the party can no longer walk through the counters (cobblestone glyphs / tile kinds untouched).
+- **Verify:** `node scripts/smoke-test.js` — `--only=08-world3d-water` PREFIX PASS, `--only=09-ui-tooling` PREFIX PASS; full run fixed to the end after the two massif re-pins. Progress regenerated (`gen-progress.js`).
+- **Docs:** `docs/QUEUE.md` rows 0-AB19/0-AB20/0-AB21 → ✅; `tools/progress/dev1-status.js` working = B0010 note. Committed `be2f36c` on `main` (13 files, explicit paths).
+- **F5 (in-game, per Visual Self-Check gate):** overworld — wheel-zoom an instance and tap tiles (POI labels + tap ring stay locked to the tapped tile); shoreline — check banks show no dark gap where land dips under water, and no peak mesh overhangs a water corner; Elcid — the six Wellmarket stalls read at hero scale and block walking.
+- **Next ▶ Dev 1:** T0165 (Obsidian docs vault) → B0004 → B0005 → T0166… per `docs/QUEUE.md`.
+
 ## 2026-12-29 — Dev 2 (`dev2-media`): T0164 ✅ player A-pose reference PNG (verified)
 
 - **T0164 ✅** — hero A-pose reference PNG for Meshy image-to-3D rendered via ComfyUI (SDXL base `sd_xl_base_1.0.safetensors` + `sdxl_vae_fp16_fix.safetensors` VAE, 1024x1024, 28 steps, CFG 6.5, euler/normal, IP-Adapter style transfer from `Bust_Hero_01_Kael.png` weight 0.55 / 0.35-0.85, seed 5401). First dispatch failed validation because a stale queue draft used `sdxl_base_1.0.safetensors` (not installed) — prompt rejected, no output; queue entry reset + re-run.

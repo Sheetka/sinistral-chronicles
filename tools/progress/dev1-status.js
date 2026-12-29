@@ -1,11 +1,13 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-29',
   mode: 'parallel',
-  next: [ 'B0011', 'B0012' ],
+  next: [ 'T0165', 'B0004', 'B0005', 'T0166', 'T0167', 'T0168', 'T0169', 'T0170', 'T0150', 'T0152', 'T0151', 'T0171', 'B0006' ],
   titles: {},
-  working: { ticket: 'B0010', title: 'Overworld zoom POI icon alignment & click-to-move raycast', note: 'world3dRenderer._project3D/_groundHit3D must use _zoomCur-adjusted preset distance so 3D raycast/2D overlays match live zoom' },
-  next: [ 'B0011', 'B0012' ],
+  working: null,
   shipped: [
+    { ticket: 'B0010', title: 'Overworld zoom POI icon alignment & click-to-move raycast', note: 'SHIPPED: world3dRenderer._project3D + _groundHit3D now apply the live eased _zoomCur to a zoom-adjusted copy of _camPreset (distance / _zoomCur, same as _syncCamera3D reads), so 2D overlays (nameplates/POI/tap ring) and raycasts stay locked to terrain at every instance zoom level.', since: '2026-12-29' },
+    { ticket: 'B0011', title: 'Water shoreline gap & mountain overhang into water', note: 'SHIPPED: waterMesh extends each quad 0.5u on land-facing sides (covers the submerged bank trough); sceneWorld.seaStepOf now walks 8 neighbours (diagonals added -> massifs 59→47, no diagonal-shore overhang); world3d.clipPeakGeometry margin 0.985→0.90 (clear inset from water). Smoke massif pins re-cut to 47.', since: '2026-12-29' },
+    { ticket: 'B0012', title: 'Scale up Elcid market stands & block walkability', note: 'SHIPPED: six prop_market_stall records meshScale 1.6 + blocks:true; elcidTownRecord derives a blocked tile list → instance_elcid; worldEngine.isTileWalkable checks m.blocked in both overworld and instance branches.', since: '2026-12-29' },
     { ticket: 'B0013', title: 'Elcid plaza black square tile fix', note: 'SHIPPED: removed the unrendered 2D Town Well fixture anchor ({ tx: 35, ty: 31 }) from the Elcid town record in src/data/worldMaps.js (both the elcidTownRecord return and the INSTANCES.instance_elcid reference). The 3D render path had no well mesh, leaving a black square at the plaza center; the plaza grid stays continuous cobblestone. Smoke PASS.', since: '2026-12-29' },
     { ticket: 'B0009', title: 'Stray grey blocks on overworld POI gates', note: 'SHIPPED: retired the D264 box stand-ins (tall dark-grey tower behind Elcid gate + 3-piece arch behind Grove/Woods gate) in worldMotion.js applyAnchors/dress() — they rendered as tall dark-grey placeholder blocks sticking out of both gate meshes; anchors() now returns 0 and adds no props. The real D140 gate meshes mount via sceneWorld POI integration (T0139), so gates render clean. Smoke PASS (G31: anchors === 0, no extra tuft props).', since: '2026-12-29' },
     { ticket: 'B0007', title: 'Bobbing rock / critter placeholder fallback', note: 'SHIPPED: worldMotion.js CRITTERS config gains per-model GLB material->palette tint slots (bark/leaf/rock/leaf_dark -> grip/moss/mossDark/stoneDark); the critter build branch applies Units.applyTint(root, CRITTERS.tints[c.model] || {}, { castShadow: false, receiveShadow: false }) so critter_rabbit/critter_squirrel/critter_frog/critter_butterfly mount via ModelRegistry.load as actual meshes, never flat grey ICOSpheres (bobbing rocks). Full smoke PASS.', since: '2026-12-29' },
