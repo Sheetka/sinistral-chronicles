@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 10:34
+Generated: 2026-12-29 10:43
 Current build: v0.8.120-alpha.001 - Elcid Bridges & Boats
 
 Dev 1 - main (code/UI/lore)
-  Now: T0086 - Wire battle_idle stance clip (1.00 s loop, LINEAR tangents) into battle3d.js (new clip landed via dev2 merge
-  Next up (queue order): T0086, T0123, T0124, T0125, T0034, T0148, T0154, B0003, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: T0123 - Global Bag modal: header Gold + CLOSE, category filter tabs (All/Consumables/Resources/Chests-Key), 2-column...
+  Next up (queue order): T0123, T0124, T0125, T0034, T0148, T0154, B0003, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: F0014 - Armor and Weapon Mesh Variants
@@ -25,14 +25,13 @@ Recently shipped builds (last 10):
   0.8.111-alpha.001 (2026-12-28): T0136 wiring Biome Plates (v0.8.111-alpha.001): the battle backdrop ma
 
 Tooling-only shipped:
+  T0086: T0086 finalize: mark shipped in queue + dev1-status, update next list (2026-12-29)
+  T0086: T0086 - Wire battle_idle stance clip into battle3d.js with battle_idle special-case wiring (2026-12-29)
   T0141: T0141 follow-up: re-seat plaza/yards east, relocate riverbank oaks, re-pin T0089 smoke (33 arches / overWater / bridgeCount) + new dry/plaza asserts (2026-12-29)
   T0141: T0141 Elcid waterway widening: 6-col river, 5-row canal, longer bridges, re-anchored boats and lamp (2026-12-28)
   T0153: T0153 battle cyclorama pass-2 silhouette kit (dev2-media): bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris + 3D_BIBLE 14.5 + QUEUE 0-W1/0-W + dev2-status + SESSION_STATE (2026-12-28)
-  T0137: T0137/T0138/T0146 Dev 2 asset-registration mounts (Tier 1): re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js; register landmark icons + npc bust path family in spriteAssets.js (worldTextures pack 32->38 pictures via embed-textures.js); npcPortraitHtml hook + NPC_BUST_RE in portraits.js; smoke G11/D216 re-pins (mon_revenant/mon_wayay). dev2-status: lane drained, mergeRecommended true (Dev 1 to-dos: T0143 bridge mounts from mesh, _drawGateIcons 36->28 + landmarkIconUrl swap, dialogue NPC-bust consumer, T0144/T0145, F5 NPCs+bridges) (2026-12-28)
-  T0138: T0138/T0146 Dev 1 wiring: NPC bust hooks + landmark icon wiring (2026-12-28)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-X. T0086 [dev1] > - Wire battle_idle stance clip (1.00 s loop, LINEAR tangents) into battle3d.js (new clip landed via dev2 merge
   0-Y. T0123 [dev1] > - Global Bag modal: header Gold + CLOSE, category filter tabs (All/Consumables/Resources/Chests-Key), 2-column...
   0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
   0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]
@@ -70,4 +69,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 26 ready / 4 waiting-paused / 7 blocked
+Counts: 25 ready / 4 waiting-paused / 7 blocked
