@@ -34,6 +34,14 @@
     "</div>";
   }
 
+  // T0125: species the party has caught (companion + stable) = discovered bestiary entries.
+  function discoveredMonsterIds(ps) {
+    var map = {};
+    if (ps && ps.companionMonster) map[ps.companionMonster.monsterId] = true;
+    if (ps && ps.monsterStable) ps.monsterStable.forEach(function (m) { if (m && m.monsterId) map[m.monsterId] = true; });
+    return map;
+  }
+
   function rowHtml(entry, prev) {
     var cls = "planned-card achv-row quest-row is-" + entry.state;
     return '<div class="' + cls + '">' +
@@ -49,9 +57,15 @@
 
   function render(bodyEl, ctx) {
     if (!bodyEl || !ctx || !ctx.app) return null;
+    var tab = ctx.tab || "journal";
+    var focus = ctx.focus || "";
+    var ps = ctx.app.partyState || {};
+    var app = ctx.app;
+    if (tab === "bestiary") {
+      return renderBestiary(bodyEl, ps, focus);
+    }
     var Q = RPG.Engine.Quests;
     if (!Q) return null;
-    var app = ctx.app;
     var model = Q.snapshot(app.partyState, app.gameMeta);
     var html = '<div class="achv-head">' +
         "<strong>Lantern Warden Ledger</strong>" +
@@ -66,6 +80,65 @@
       '<div class="roster-sub achv-foot">The Wardens write the Ledger; the road closes it. Every entry reads what you have already done — it never asks you to carry anything back.</div>';
     bodyEl.innerHTML = html;
     return model;
+  }
+
+  // T0125: Bestiary tab — monster lore / weaknesses / role cards rendered into the same
+  // Journal modal body when battleUI.openJournalModal({ tab: "bestiary", focus: id }) calls.
+  // Discovery = species caught (companion or stabled). Filter pills are visual only here;
+  // the parent modal owns tab state.
+  function renderBestiary(bodyEl, ps, focusId) {
+    var order = (RPG.Data && RPG.Data.MONSTER_ORDER) || Object.keys(RPG.Data.MONSTERS || {});
+    var discovered = discoveredMonsterIds(ps);
+    var knownCount = 0;
+    order.forEach(function (id) { if (discovered[id]) knownCount++; });
+    var Portraits = (RPG.Render && RPG.Render.Portraits) || null;
+    var portraitHtml = function (species, view) {
+      return (Portraits && typeof Portraits.monsterPortraitHtml === "function")
+        ? Portraits.monsterPortraitHtml(species, view)
+        : "";
+    };
+    var weakLabel = function (species) {
+      var w = (species && species.weaknesses) || [];
+      return w.length ? w.join(", ") : "none known";
+    };
+    var html = '<div class="bestiary-tab">' +
+        '<div class="achv-head">' +
+          "<strong>Bestiary</strong>" +
+          '<span class="roster-sub">' + knownCount + " of " + order.length + " species discovered</span>" +
+        "</div>" +
+        '<div class="pill-row bestiary-pills">' +
+          '<button class="pill active" data-filter="all">All</button>' +
+          '<button class="pill" data-filter="known">Discovered</button>' +
+          '<button class="pill" data-filter="unknown">Undiscovered</button>' +
+        "</div>" +
+        '<div class="bestiary-grid">';
+    order.forEach(function (speciesId) {
+      var species = RPG.Data.MONSTERS[speciesId];
+      if (!species) return;
+      var isFocused = focusId && focusId === speciesId;
+      if (discovered[speciesId]) {
+        html +=
+          '<div class="bestiary-card is-known' + (isFocused ? " is-focused" : "") + '" data-species="' + escapeHtml(speciesId) + '">' +
+            '<div class="bestiary-portrait">' + portraitHtml(species, "front") + "</div>" +
+            '<div class="bestiary-name">' + escapeHtml(species.name) + "</div>" +
+            '<div class="bestiary-sub">' + escapeHtml(species.title || species.role || "") + "</div>" +
+            '<div class="bestiary-weak">Weak to ' + escapeHtml(weakLabel(species)) + "</div>" +
+            '<div class="bestiary-lore">' + escapeHtml(species.lore || "") + "</div>" +
+          "</div>";
+      } else {
+        var uncatchable = species.catchable === false;
+        html +=
+          '<div class="bestiary-card is-unknown' + (isFocused ? " is-focused" : "") + '" data-species="' + escapeHtml(speciesId) + '">' +
+            '<div class="bestiary-portrait is-unknown">?</div>' +
+            '<div class="bestiary-name">???</div>' +
+            '<div class="bestiary-sub">' + (uncatchable ? "Not capturable" : "Undiscovered") + "</div>" +
+            '<div class="bestiary-lore">' + (uncatchable ? escapeHtml(species.uncatchableReason || "") : "Encounter and catch it to fill this entry.") + "</div>" +
+          "</div>";
+      }
+    });
+    html += "</div></div>";
+    bodyEl.innerHTML = html;
+    return { total: order.length, discovered: knownCount };
   }
 
   // Shared fixed toast stack anchored below the top bar so Mark and Ledger banners never

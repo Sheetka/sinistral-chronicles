@@ -1142,8 +1142,8 @@ __smokeSteps.push(function () {
     var chkG = convG.convert("assets/models/hero_rig.glb", { check: true });
     assert.ok(chkG.upToDate, "assets/models/hero_rig.js is STALE — rerun node scripts/convert-3d-model.js assets/models/hero_rig.glb");
     assert.strictEqual(chkG.stats.joints, 17, "hero_rig.glb must carry the 17-bone HeroRig armature (D128), got " + chkG.stats.joints);
-    assert.strictEqual(chkG.stats.clips.map(function (c) { return c.name; }).join(","), "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
-      "hero_rig.glb must carry the 12 clips idle · walk · attack · cast · chop · mine · fish · hit · downed · dodge · parry · battle_idle (bible 14.5)");
+    assert.strictEqual(chkG.stats.clips.map(function (c) { return c.name; }).join(","), "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,skill_craft,skill_fish,skill_forage,skill_mine,skill_woodcut,walk",
+      "hero_rig.glb must carry the 17 clips idle · walk · attack · cast · chop · mine · fish · hit · downed · dodge · parry · battle_idle (bible 14.5)");
     assert.ok(chkG.stats.clips.every(function (c) { return c.interpolation === "STEP" || c.interpolation === "CUBICSPLINE" || c.interpolation === "LINEAR"; }),
       "hero_rig.glb clips must be STEP-, CUBICSPLINE-, or LINEAR-interpolated (bible 14.5)");
     var durG = {};
@@ -1169,8 +1169,8 @@ __smokeSteps.push(function () {
       assert.strictEqual(chkChar.stats.joints, 17,
         charName + ".glb must carry the 17-bone armature (T0115), got " + chkChar.stats.joints);
       assert.strictEqual(chkChar.stats.clips.map(function (c) { return c.name; }).join(","),
-        "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
-        charName + ".glb must carry the same 12 clips as hero_rig (T0115)");
+        "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,skill_craft,skill_fish,skill_forage,skill_mine,skill_woodcut,walk",
+        charName + ".glb must carry the same 17 clips as hero_rig (T0115/T0160/F0006)");
       assert.ok(chkChar.stats.tris > 0 && chkChar.stats.tris <= 12000,
         charName + ".glb tri budget: char_kit v2 whole model <= 12000 (T0082 merge, raised by F0004 char pair/tier budgets), got " + chkChar.stats.tris);
       ["eq_head_helm", "eq_chest_plate", "eq_legs_greaves", "eq_boots_plate",

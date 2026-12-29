@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 122,
+    patch: 124,
     stage: "alpha",
     build: "001",
-    codename: "Disciplines Grid",
-    tag: "v0.8.122-alpha.001",
-    label: "v0.8.122-alpha.001 (Alpha)"
+    codename: "Chrome",
+    tag: "v0.8.124-alpha.001",
+    label: "v0.8.124-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -272,6 +272,20 @@
     return true;
   }
 
+  // T0125: releases a stable monster back to the wild (cannot release the active companion).
+  function releaseMonster(partyState, uid) {
+    if (!uid) return false;
+    if (partyState.companionMonster && partyState.companionMonster.uid === uid) return false;
+    partyState.monsterStable = partyState.monsterStable || [];
+    for (var ri = 0; ri < partyState.monsterStable.length; ri++) {
+      if (partyState.monsterStable[ri] && partyState.monsterStable[ri].uid === uid) {
+        partyState.monsterStable.splice(ri, 1);
+        return true;
+      }
+    }
+    return false;
+  }
+
   // Grants EXP to a single monster and resolves level-ups (reuses the shared level curve).
   function applyMonsterExp(monster, gained) {
     if (!monster || !gained || gained <= 0) return null;
@@ -1088,6 +1102,7 @@
     getMonsterSkills: getMonsterSkills,
     createMonsterInstance: createMonsterInstance,
     catchMonster: catchMonster,
+    releaseMonster: releaseMonster,
     setCompanionMonster: setCompanionMonster,
     getCompanionStance: getCompanionStance,
     setCompanionStance: setCompanionStance,

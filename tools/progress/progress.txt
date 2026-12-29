@@ -1,16 +1,17 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 19:31
-Current build: v0.8.122-alpha.001 - Disciplines Grid
+Generated: 2026-12-29 18:54
+Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
-  Now: T0124 - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
-  Next up (queue order): T0124, T0125, T0034, T0148, T0170, B0003, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035, T0163* *, T0164* *, T0159, T0168* *, T0169* *, B0004, B0005, T0177, T0178, T0179, T0180, T0181
+  Now: T0165 - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
+  Next up (queue order): T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0148, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0171 - Overworld flying ravens ambient animation (3D critter_raven mesh + looping fly clip).
-  Next up (queue order): T0171, T0172, T0173, T0174, T0175, T0176, T0058, T0003, T0007, T0157, T0163* *, T0164* *, T0161, T0162
+  Now: T0163 - Headless Blender post-process pipeline - scripts/blender_postprocess.py compositing pass run headless over...
+  Next up (queue order): T0163, T0164, T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
+  0.8.124-alpha.001 (2026-12-29): v0.8.124-alpha.001 "Chrome" (current build)
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
@@ -20,27 +21,39 @@ Recently shipped builds (last 10):
   0.8.116-alpha.001 (2026-12-28): F0001 Elcid east road across the hero's meadow (v0.8.116-alpha.001)
   0.8.115-alpha.001 (2026-12-28): T0147 docs + v0.8.115-alpha.001 'Elder Oaks' bump: QUEUE 0-AX [done], SESSI
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
-  0.8.113-alpha.001 (2026-12-28): B0002 Clear Banner: action banner shrinks and clears the turn-order st
 
 Tooling-only shipped:
+  T0034: T0034 shipped: pure CSS notched double-frame chrome + vignette alpha 0.22 (2026-12-29)
+  T0125: T0125: advance queue row to [done] + dev1-status refresh (2026-12-29)
   T0160: T0160 fluid walk & run cycles: BEZIER walk/run loops on hero_rig/char_kit/cat_orange + re-exported models; QUEUE + dev2-status updated (dev2-media) (2026-12-29)
-  T0124: T0124 docs: log slice 2 completion + next T0125 (2026-12-29)
-  T0124: T0124 slice 1: log SESSION_STATE + regenerate progress report (2026-12-29)
-  T0124: T0124 slice 1: Disciplines modal widen to ~1000px + Scars tree lock icon, branch accents, node connectors (partial) (2026-12-29)
-  T0086: T0086 progress refresh: T0086 shipped, next T0123 (2026-12-29)
+  T0125: T0125: extend render() bestiary tab handler in journalUI.js (2026-12-29)
+  T0125: T0125: Split Bestiary into JOURNAL [J] tab; redesign MONSTERS [N] as zero-scroll two-column Companion & Stable manager (preserve stance/moves/catch); add releaseMonster(partyState, uid). Regenerated progress. (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
-  0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]
-  0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended)
+  0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
+  0-AB6. B0004 [dev1] > - Fix enemy nameplate overlap (battle UI
+  0-AB7. B0005 [dev1] > - Fix battle arena edge clipping - backdrop/floor seams at the arena sides pulled under the fog wall.
+  0-AB8. T0166 [dev1] > - Battle lighting & shadow softening (renumbered from the collided file...
+  0-AB9. T0167 [dev1] > - Battle arena framing props (renumbered from F0010-battle-arena-framing-props.md
+  0-AB10. T0168 [dev1] > - Remove battle floor grid - drop the checkerboard/alternating floor tint and use the smoothed battle surface...
+  0-AB11. T0169 [dev1] > - Battle horizon fog (re-scoped
+  0-AB12. T0170 [dev1] > - Victory screen loot animation + jingle (renumbered from F0011-victory-screen-loot-animation-jingle.md
+  0-AB13. T0150 [dev1] > - Save lifecycle classes - save lifecycle classification + smoke guard
+  0-AB14. T0152 [dev1] > - Generation-rules version stamp - stamp the generation rules with the build version.
+  0-AB15. T0151 [dev1] > - File BTS decisions into the bible + rules (docs only).
   0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
-  0-BQ. T0170 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
-  0-BT. T0171 [dev2] > - Overworld flying ravens ambient animation (3D critter_raven mesh + looping fly clip).
-  0-BU. T0172 [dev2] > - Elcid district prop pack (3D props for the village districts).
-  0-BV. T0173 [dev2] > - Whispering Woods + Sinistral Peak overworld prop pack.
-  0-BW. T0174 [dev2] > - Armor and weapon mesh variants.
-  0-BX. T0175 [dev2] > - Life-skill animations (chop/mine/fish clips).
-  0-BY. T0176 [dev2] > - Bag and armor slot icons.
+  0-BQ. T0171 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
+  0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
+  0-BT0. T0163 [dev2] > - Headless Blender post-process pipeline - scripts/blender_postprocess.py compositing pass run headless over...
+  0-BT1. T0164 [dev2] > - Player character 3D reference image - render a hero reference sheet from the char pair for style/lore...
+  0-CA. T0157 [dev2] > - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
+  0-CB. T0162 [dev2] > - Smooth terrain surface textures - smoother surface PNGs + re-pack (embed-textures.js).
+  0-CC. T0161 [dev2] > - Bust regen outliers - ComfyUI re-run for the 2 weakest T0138 busts (hero_mirabel_bust, npc_virgil_bust
+  0-CD. T0172 [dev2] > - Weather: lightning, thunder & sun rays - lane exception (claim required)
+  0-CE. T0173 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
+  0-CF. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
+  0-CG. T0174 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
+  0-CH. T0175 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
@@ -54,22 +67,8 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   41. T0029 [dev1] > - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40
   42. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40
   46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
-  0-CA. T0157 [dev2] > - Fluid battle animations overhaul.
-  0-CC. T0163* * [dev1+dev2] > - Elcid grass lawn dressing.
-  0-CD. T0164* * [dev1+dev2] > - Elcid canal & quay edge dressing.
-  0-CE. T0161 [dev2] > - T0138 bust regen outliers (hero_mirabel_bust + npc_virgil_bust - keyed much smaller than the 19-bust batch).
-  0-CF. T0162 [dev2] > - Smooth terrain surface textures.
-  0-CH. T0159 [dev1] > - Lighting & atmosphere pass (Elcid & Overworld).
-  0-CI. T0168* * [dev1] > - Weather effects: thunder, lightning & sunshine rays.
-  0-CJ. T0169* * [dev1] > - Diorama atmosphere polish (boat wakes, fireflies, chimney smoke, lantern flicker, footstep dust).
-  0-CK. B0004 [dev1] > - Fix enemy nameplate overlap and vertical offset.
-  0-CL. B0005 [dev1] > - Fix visible backdrop/edge seams on battle arena sides.
-  0-CM. T0177 [dev1] > - Remove checkerboard grid from 3D battle floor.
-  0-CN. T0178 [dev1] > - Add distance fog and sky gradient to 3D battle scene.
-  0-CO. T0179 [dev1] > - Soften battle shadows and add hemisphere/rim lighting.
-  0-CP. T0180 [dev1] > - Scatter midground and foreground props in 3D battle arena.
-  0-CQ. T0181 [dev1] > - Victory screen loot presentation, reveal animation & jingle.
   0-AZ. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
+  0-CI. T0158 [dev2] || - SFX overhaul test batch (Soundbox) - parked
   26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
   48. T0005 [dev1] X - E45/E64 conviction mutations
   49. T0006 [dev1] X - Lantern fuel + Tether Dial
@@ -81,4 +80,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 39 ready / 4 waiting-paused / 7 blocked
+Counts: 37 ready / 5 waiting-paused / 7 blocked

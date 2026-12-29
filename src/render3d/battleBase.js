@@ -661,7 +661,8 @@
       this.width / 2, this.height / 2, this.width * 0.62
     );
     vGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
-    vGrad.addColorStop(1, "rgba(5, 8, 16, 0.42)");
+    /* T0034: vignette alpha pinned to the locked pick, a ~ 0.22 */
+    vGrad.addColorStop(1, "rgba(5, 8, 16, 0.22)");
     ctx.fillStyle = vGrad;
     ctx.fillRect(0, 0, this.width, this.height);
   };

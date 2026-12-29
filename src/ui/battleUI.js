@@ -2001,19 +2001,21 @@
     var inCombat = this.app.mode === "battle";
     var companion = ps.companionMonster;
     var stable = ps.monsterStable || [];
-    var order = RPG.Data.MONSTER_ORDER || Object.keys(RPG.Data.MONSTERS || {});
-    var discovered = this._discoveredMonsterIds(ps);
-    var knownCount = 0;
-    order.forEach(function (id) { if (discovered[id]) knownCount += 1; });
+    var cap = RPG.Engine.Party.getStableCap();
 
+    // T0125: 2-column Companion & Stable manager (zero-scroll); Bestiary now lives in JOURNAL.
     this.els.monstersModalBody.innerHTML =
       (inCombat ? '<div class="combat-readonly-banner"><strong>Read-Only During Combat:</strong> Companion swaps unlock when you leave battle.</div>' : "") +
-      '<div class="section-label">Active Companion (5th Battle Slot)</div>' +
-      this._monstersCompanionHtml(companion) +
-      '<div class="section-label">Stable (' + stable.length + "/" + RPG.Engine.Party.getStableCap() + ")</div>" +
-      this._monstersStableHtml(stable, inCombat) +
-      '<div class="section-label">Bestiary (' + knownCount + "/" + order.length + ")</div>" +
-      this._monstersBestiaryHtml(discovered);
+      '<div class="monsters-2col">' +
+        '<div class="monsters-left">' +
+          '<div class="section-label">Active Companion (5th Battle Slot)</div>' +
+          this._monstersCompanionHtml(companion, inCombat) +
+        "</div>" +
+        '<div class="monsters-right">' +
+          '<div class="section-label">Stable (' + stable.length + "/" + cap + ")</div>" +
+          this._monstersStableGridHtml(stable, inCombat) +
+        "</div>" +
+      "</div>";
 
     this.els.monstersModalBody.querySelectorAll("[data-set-companion]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -2022,6 +2024,24 @@
           self._renderMonstersModal();
           self.renderAll();
         }
+      });
+    });
+
+    // T0125: Release a caught stable monster back to the wild.
+    this.els.monstersModalBody.querySelectorAll("[data-release-stable]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (inCombat) return;
+        if (RPG.Engine.Party.releaseMonster(ps, btn.getAttribute("data-release-stable"))) {
+          self._renderMonstersModal();
+          self.renderAll();
+        }
+      });
+    });
+
+    // T0125: "View in Bestiary" deep-links into the JOURNAL Bestiary tab focused on that species.
+    this.els.monstersModalBody.querySelectorAll("[data-view-bestiary]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        self.openJournalModal({ tab: "bestiary", focus: btn.getAttribute("data-view-bestiary") });
       });
     });
 
@@ -2044,11 +2064,13 @@
     return map;
   };
 
-  BattleUI.prototype._monstersCompanionHtml = function (companion) {
+  BattleUI.prototype._monstersCompanionHtml = function (companion, inCombat) {
     if (!companion) {
       return '<div class="empty-hint">No companion in the 5th battle slot. Weaken a wild monster in battle and use ★ Catch, then promote it here.</div>';
     }
-    return this._monsterDetailCard(companion);
+    return this._monsterDetailCard(companion) +
+      '<div class="section-label">Quick links</div>' +
+      '<div class="mini-pills"><button class="link-btn" data-view-bestiary="'+escapeHtml(companion.monsterId)+'"'+(inCombat ? " disabled" : "")+'>View in Bestiary</button></div>';
   };
 
   BattleUI.prototype._monstersStableHtml = function (stable, inCombat) {
@@ -2077,6 +2099,37 @@
         "</div>";
     });
     return '<div class="monster-stable-list">' + html + "</div>";
+  };
+
+  // T0125: 12-slot Stable grid (zero-scroll right column of the Monsters screen).
+  // Every stable cap slot renders — a caught monster as a compact card with Set Active /
+  // Release actions, an empty bay as a faint frame.
+  BattleUI.prototype._monstersStableGridHtml = function (stable, inCombat) {
+    var cap = RPG.Engine.Party.getStableCap();
+    var html = '<div class="stable-grid">';
+    for (var i = 0; i < cap; i++) {
+      var monster = stable[i];
+      if (!monster) {
+        html += '<div class="stable-slot stable-slot-empty" data-slot="' + i + '"></div>';
+        continue;
+      }
+      var species = RPG.Engine.Party.getMonsterSpecies(monster);
+      var stats = RPG.Engine.Party.computeMonsterStats(monster);
+      var hpPct = Math.round((monster.hp / stats.maxHp) * 100);
+      html += '<div class="stable-slot stable-slot-filled" data-uid="' + monster.uid + '">' +
+        '<div class="stable-portrait">' + monsterPortraitHtml(species, "back") + "</div>" +
+        '<div class="stable-info">' +
+          '<div class="stable-name"><strong>' + escapeHtml(monster.name) + '</strong> <span class="roster-sub">Lv ' + monster.level + "</span></div>" +
+          '<div class="monster-row-els">' + elementChipsHtml(species) + "</div>" +
+          '<div class="bar-row"><span class="bar-label">HP</span><div class="bar-track"><div class="bar-fill hp" style="width:' + hpPct + '%"></div></div><span class="bar-val">' + monster.hp + "/" + stats.maxHp + "</span></div>" +
+        "</div>" +
+        '<div class="stable-actions">' +
+          '<button class="secondary-btn" data-set-companion="' + monster.uid + '"' + (inCombat ? " disabled" : "") + '>Set Active</button>' +
+          '<button class="link-btn" data-release-stable="' + monster.uid + '"' + (inCombat ? " disabled" : "") + '>Release</button>' +
+        "</div>" +
+      "</div>";
+    }
+    return html + "</div>";
   };
 
   BattleUI.prototype._monstersBestiaryHtml = function (discovered) {
@@ -2368,12 +2421,16 @@
   // --- CENTERED MODAL 4b2: LANTERN WARDEN LEDGER (E39, D170–D172) ---
   // The body lives in src/ui/journalUI.js (the Trophies pattern): the 8 authored entries,
   // their progress off the durable counters, and the north Phenomenon Gate's state.
-  BattleUI.prototype.openJournalModal = function () {
+  BattleUI.prototype.openJournalModal = function (opts) {
     this.closeAllModals();
     if (!this.els.journalModal) return;
     this.els.journalModal.classList.remove("hidden");
     if (RPG.UI && RPG.UI.JournalUI) {
-      RPG.UI.JournalUI.render(this.els.journalModalBody, { app: this.app });
+      RPG.UI.JournalUI.render(this.els.journalModalBody, {
+        app: this.app,
+        tab: (opts && opts.tab) || "journal",
+        focus: (opts && opts.focus) || null
+      });
     }
   };
 

@@ -1,14 +1,15 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
-## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): T0158 SFX overhaul test batch (4 clips) ✅
 
-- **T0158 ✅** — 4 replacement SFX candidates generated via Soundbox (`audiocpp-stable-audio-3-sfx`, seeds 90000101-90000104, steps 12, cfg 1, variations 1) and staged in `media-autopilot/out/sfx_test/` (live `assets/sfx/` NOT overwritten; user listening sign-off pending):
-  - `sfx_sword_hit` — 0.44 s, soundId `779a2cc3-546d-4129-8545-2fd7a7cc3d1c`, title "Edge & Iron [Melee · Impact]"
-  - `sfx_ui_click` — 0.2 s, soundId `13fad6ce-b54f-42f7-9460-f561d7d4c37f`, title "Dark Ink [UI · Clean]"
-  - `sfx_woodcut` — 0.44 s, soundId `742afec0-5424-4f26-98a4-a777118d8046`, title "Timber & Stone [Woodcut · Crisp]"
-  - `sfx_spell_cast` — 0.6 s, soundId `d3b809d6-5f0d-4381-bb5c-e6fa38064d9e`, title "Arcane Whisper [Spell · Clear]"
-  - Outputs: `media-autopilot/out/sfx_test/sfx_{sword_hit,ui_click,woodcut,spell_cast}.ogg`; raw WAVs in `out/raw` (scratch).
-- T0158 added to `media-autopilot/queue.json` (id T0158, kind sound-creation, 4 jobs) and run via `node sound-worker.js --ticket T0158`; ticket + all 4 jobs status `completed`; `tools/progress/dev2-status.js`: `working: null`, T0158 in `shipped`, `mergeRecommended: true` (awaiting Dev 1 merge review of the staging paths).
-- **Next ▶ Dev 2:** T0161 (T0138 bust regen outliers), then T0162, T0163/T0164, T0168/T0169.
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): queue merge pass — T0137, T0138, F0004, F0016, F0017 ✅, T0034 ✅ shipped (pure CSS notched double-frame chrome + vignette 0.22)
+
+- **F0016 ✅** biome trees & plants mounted: `sceneWorld.js` — `BIOME_TREES`/`BIOME_BUSHES`/`BIOME_GRASS` tables + `biomeTree/bush/grass()` hash pickers; grove ring edge_tree/plain_bush + T0097 edge_tree/plain_bush lanes + new `plain_grass` tallgrass sprigs draw from the 9 Dev 2 meshes; `validate-art.js` model list extended (+14 names) + biome-pack assertion.
+- **F0017 ✅** ambient critters: `worldMotion.js` `CRITTERS` config (count 8, period 1.6 s, bob 0.06 u, sway 8°), deterministic `critterTiles()`/`crittersOf()` anchors (meadow/tallgrass, overworld only), build branch mounts `critter_rabbit/squirrel/frog/butterfly` via `ModelRegistry.load` with idle clip + bob/sway ticks, `counts.critters`, export `crittersOf`.
+- **F0004 ✅** char-pair tri budget re-pin: smoke 05 assert 8000 → 12000 + validate-art re-pin (hero_rig 2222 tris / 12 LINEAR clips).
+- **T0137 ✅** `monsterPlaceholders.js`: `wayay` → `mon_wayay`, `skeletal_revenant` → `mon_revenant` re-enabled; stale Ticket 43 comment replaced.
+- **T0138 ✅** `portraits.js` NPC bust hook `npcBustUrl()` resolves `npc_*_bust.png` plates (already present on main from prior merge; verified).
+- **T0034 ✅ shipped:** pure CSS notched/double-frame borders on `.modal-window`, `.panel`, `.overlay-card` (inner brass hairline + 45° notched corners via `clip-path: polygon` on a `pointer-events: none` `::before`, no reflow, no clipped children) + vignette α pinned to ~0.22 in `src/render3d/battleBase.js` / `src/render3d/worldBase.js` radial gradients (was 0.42 / 0.48; archived 2D twins untouched).
+- **Verify:** full `node scripts/smoke-test.js` PASS at v0.8.124-alpha.001 "Chrome"; `node scripts/validate-art.js` PASS — 36 sprites validated.
+- **Next ▶ Dev 1:** `B0004`, `B0005`, then `F0018`, `F0019`, `F0007`, `F0008`, `F0020`.
 
 ## 2026-12-29 — Act (Dev 1, `main`, Parallel): dev2-media merge (F0017 critters) — F0017 ✅
 
@@ -668,7 +669,7 @@
   - `src/render3d/sceneWorld.js`: plinth lowered to `0.55–0.85 u` with deterministic per-tile `hash(tx,ty,41)`; `heightOf` now receives `tx, ty` at the `build()` call site; peak props neighbour-aware — thick tiles (≥2 mountain neighbours) spawn a tall main spire (1.25–2.25 u) + 2 flank shoulders, thinner tiles spawn shorter spires (0.45–0.90 u) + 0–1 flanks; rock skirt covers tile seams; pale cap on tallest peaks; hashed tip colour slot.
   - `src/render3d/world3d.js`: cached `peakGeometry()` / `peakHash()` + facade builders so every mountain tile spawns its peak cluster without duplicating meshes.
   - `scripts/smoke-test.js` + `scripts/validate-art.js`: T70 re-pinned to T102 — heights 0.55–0.85, vary across tiles, every mountain tile spawns a `peak` prop with `flanks ≥ 2` somewhere.
-  - Bump `v0.8.60-alpha.001` \"Stone Spires\" (`src/version.js`, `index.html ?v=` + `#version-tag`).
+  - Bump `v0.8.60-alpha.001` "Stone Spires" (`src/version.js`, `index.html ?v=` + `#version-tag`).
   - F5: new unique shot key `t102b_massif` captured → `docs/f5shots/t102b_massif.png`; build row prepended to `docs/f5-latest.js`; `docs/f5-status.js` regenerated (`rows:78 open:33`); `node scripts/f5-shots.js --audit` PASS (86 builds).
   - Verify: `node scripts/smoke-test.js` PASS (v0.8.60-alpha.001).
   - Commit `cb6c192` pushed to `origin/main` (11 files, +251/−128; new `docs/f5shots/t102b_massif.png`).
@@ -734,7 +735,7 @@
 ## 2026-12-24 — Act: Ticket 67 — Music engine stub shipped
 - `src/engine/music.js`: created minimal music engine module with seamless looping, `_v1/_v2/_v3` variant picking, ~1 s equal-power exploration crossfades, instant combat snap-in, and `musicVolume`/`musicEnabled` from `sinistral.settings.v1` (no SAVE_SCHEMA bump).
 - `index.html`: added `<script src="src/engine/music.js">` tag after `sfx.js`.
-- `docs/f5-latest.js`: prepended build `v0.8.49-alpha.001` \"Melodic Resonance\" with `t67_engine` + `t67_done` rows (null pictures since music not visually in-game).
+- `docs/f5-latest.js`: prepended build `v0.8.49-alpha.001` "Melodic Resonance" with `t67_engine` + `t67_done` rows (null pictures since music not visually in-game).
 - `docs/QUEUE.md`: row 8 (Ticket 67) → ✅ shipped; version bump → `v0.8.49-alpha.001` "Melodic Resonance".
 - Smoke test PASSED (stub module loads without errors).
 
@@ -1031,6 +1032,3 @@
   - **Verify:** `node --check`-equivalent Function-parse of skillsUI.js OK; progress regenerated.
 - **T0124 slice 2** — Labors 2-column grid (compact skill tile grid + selected-skill detail panel), Scars data-driven talent tree with branch connectors/accents, placeholder support ("Coming Soon"), Marks Free + Lethean Absolution top bar, lock-icon dimmed nodes, Dev Tools collapsible footer toggle, T4/T5 capstone border highlight. Smoke PASS (`node scripts/smoke-test.js`), version bump `v0.8.122-alpha.001`. Merge dev2-media → main recommended.
 - **Next ▶ Dev 1:** T0125 (Bestiary tab in JOURNAL).
-## 2026-12-29 - Act (Dev 2 lane, dev2-media): SOUND-SFX-OVERHAUL complete
-
-- SOUND-SFX-OVERHAUL: re-added ticket (status to queued) in media-autopilot/queue.json; launched sound-worker.js detached (Soundbox preflight OK). Generated 69 replacement SFX via Soundbox audiocpp-stable-audio-3-sfx (steps=12,cfg=1); all 69 .ogg staged in media-autopilot/out/sfx_overhaul/. smoke-test SFX block PASS; unrelated hero_rig clip-assert failure remains on dev2-media not part of this ticket. Backed up 69 legacy assets/sfx/*.ogg to media-autopilot/out/sfx_legacy_69/; copied 69 approved files over live assets/sfx/. tools/progress/dev2-status.js: working null, shipped += SOUND-SFX-OVERHAUL, mergeRecommended true. Committed + pushed dev2-media (queue.json out-of-repo state; repo changes: assets/sfx/*, dev2-status.js, progress outputs, SESSION_STATE.md).

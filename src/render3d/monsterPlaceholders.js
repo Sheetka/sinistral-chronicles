@@ -227,8 +227,9 @@
       return Promise.reject(new Error("MonsterPlaceholders.makeMesh needs a species + ModelRegistry"));
     }
     if (!info.model) {
-      // Ticket 43: wayay + skeletal_revenant have no mon_* mesh mapping — the
-      // procedural placeholder stays (the renderers keep it on rejection).
+      // T0137 (Ticket 43 revert): wayay + skeletal_revenant now carry their
+      // rigged mon_* meshes; every remaining species without a mapping keeps
+      // its procedural placeholder (the renderers keep it on rejection).
       return Promise.reject(new Error("MonsterPlaceholders.makeMesh: no mon_* mesh for " + speciesId));
     }
     var o = opts || {};

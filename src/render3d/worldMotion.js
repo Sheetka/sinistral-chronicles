@@ -137,6 +137,52 @@
     hull: "timberBridge", thwart: "ochre"
   });
 
+  // F0017 - ambient non-attackable critters (Dev 2 meshes shipped 2026-12-29,
+  // all <= 200 tris, 3-bone rigs, idle/move clips): a small deterministic roam
+  // on overworld meadow/tallgrass tiles; mounts via ModelRegistry like the
+  // riverboats, plays idle, bobs and sways on a slow cycle. Non-attackable,
+  // no collision, no shadow casters - nothing appears when no registry lands.
+  var CRITTERS = Object.freeze({
+    count: 8,
+    period: 1.6,         // seconds per hop/wander cycle
+    bob: 0.06,           // vertical bob (u)
+    swayDeg: 8,
+    tints: Object.freeze({ wood: "timberBridge", cloth: "ochre", stone_dark: "stoneDark" }),
+    models: ["critter_rabbit", "critter_squirrel", "critter_frog", "critter_butterfly"]
+  });
+
+  // F0017 - deterministic critter anchors on the overworld: one critter per N
+  // eligible tiles, never on water/walls/roads/gates, spread by hash so fixed
+  // and random worlds agree; pure numbers, no mesh (smoke-auditable headless).
+  function critterTiles(desc) {
+    var out = [];
+    if (!desc || desc.areaType !== "overworld") return out;
+    (desc.tiles || []).forEach(function (t) {
+      if (t.kind === "meadow" || t.kind === "tallgrass") out.push(t);
+    });
+    return out;
+  }
+  function crittersOf(desc) {
+    var tiles = critterTiles(desc);
+    if (!tiles.length) return [];
+    var cands = tiles.map(function (t) { return { t: t, h: hash(t.tx, t.ty, 501) }; });
+    cands.sort(function (a, b) { return a.h - b.h; });
+    var n = Math.min(CRITTERS.count, cands.length), out = [];
+    for (var i = 0; i < n; i++) {
+      var t = cands[i].t;
+      out.push({
+        model: CRITTERS.models[i % CRITTERS.models.length],
+        tx: t.tx, ty: t.ty,
+        x: t.x + (hash(t.tx, t.ty, 502 + i) - 0.5) * 0.6,
+        y: t.height || 0,
+        z: t.z + (hash(t.tx, t.ty, 503 + i) - 0.5) * 0.6,
+        rotY: hash(t.tx, t.ty, 504 + i) * TAU,
+        phase: i * 1.3
+      });
+    }
+    return out;
+  }
+
   // T0091 — the Elcid distant valley skyline ring: a low-cost silhouette ridge
   // band + sparse dead-tree silhouettes beyond the town's 64x60 perimeter
   // walls, so the view past the North Gate / Chapel towers reads as a misty
@@ -640,7 +686,7 @@
     var group = new T.Group();
     group.name = "Motion";
     var ticks = [];
-    var counts = { beacon: 0, smoke: 0, lanterns: 0, motes: 0, boats: 0, skyline: 0 };
+    var counts = { beacon: 0, smoke: 0, lanterns: 0, motes: 0, boats: 0, skyline: 0, critters: 0 };
     var glow = radialTexture(T, "rgba(255,255,255,1)", "rgba(255,255,255,0.35)", "rgba(255,255,255,0)");
     var puff = radialTexture(T, "rgba(226,224,218,0.9)", "rgba(186,184,178,0.40)", "rgba(150,150,148,0)");
 
@@ -830,6 +876,51 @@
         }, function () { /* registry rejected — the fallback skiffs stay */ });
       }
     }
+
+    // 5b) F0017 - ambient critters: bob/sway hosts at the deterministic anchors,
+    // each playing its idle animation from the mesh registry (none => nothing).
+    var critterHolders = [];
+    crittersOf(desc).forEach(function (c, ci) {
+      var holder = new T.Group(); holder.name = "Critter" + ci;
+      holder.position.set(c.x, c.y, c.z); holder.rotation.y = c.rotY;
+      group.add(holder); critterHolders.push(holder); counts.critters++;
+    });
+    if (critterHolders.length) {
+      var MRc = RPG.Render3D.ModelRegistry;
+      if (MRc && typeof MRc.load === "function") {
+        var wanted = [];
+        critterHolders.forEach(function (h, ci) {
+          var m = crittersOf(desc)[ci].model; if (wanted.indexOf(m) < 0) wanted.push(m);
+        });
+        Promise.all(wanted.map(function (name) {
+          return MRc.load(name).then(function (gltf) { return gltf; }, function () { return null; });
+        })).then(function (list) {
+          var byName = {}; wanted.forEach(function (name, i) { byName[name] = list[i]; });
+          critterHolders.forEach(function (holder, ci) {
+            var c = crittersOf(desc)[ci], gltf = byName[c.model];
+            if (!gltf || !gltf.root) return;
+            var root = gltf.root.clone(true);
+            root.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+            var mixer = null;
+            if (gltf.animations && gltf.animations.length) {
+              mixer = new T.AnimationMixer(root);
+              for (var ai = 0; ai < gltf.animations.length; ai++) {
+                if (gltf.animations[ai].name === "idle") { mixer.clipAction(gltf.animations[ai]).play(); break; }
+              }
+            }
+            root.position.set(0, 0, 0); root.rotation.set(0, 0, 0);
+            holder.add(root);
+            var prevT = null;
+            ticks.push(function (t) {
+              holder.position.y = c.y + bob(t, c.phase, CRITTERS.period, CRITTERS.bob);
+              holder.rotation.z = sway(t, c.phase + 0.5, CRITTERS.period * 1.3, CRITTERS.swayDeg);
+              if (mixer) { var dt = prevT === null ? 1 / 60 : t - prevT; prevT = t; mixer.update(dt); }
+            });
+          });
+        });
+      }
+    }
+
     boats.forEach(function (b, i) {
       var holder = boatHolders[i];
       if (b.mode === "glide") {
@@ -971,7 +1062,7 @@
     glyphAt: glyphAt, rimColumns: rimColumns, roadTiles: roadTiles, roadNeighbours: roadNeighbours,
     roadCaps: roadCaps, roadShoulders: roadShoulders,
     applyRidge: applyRidge, applyCaps: applyCaps, applyAnchors: applyAnchors,
-    dress: dress, pineModels: pineModels,
+    dress: dress, pineModels: pineModels, crittersOf: crittersOf,
     build: build
   };
 })((window.RPG = window.RPG || {}));

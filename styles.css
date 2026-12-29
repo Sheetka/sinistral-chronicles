@@ -1603,6 +1603,42 @@ select, button {
   box-shadow: inset 0 1px 0 rgba(201, 162, 94, 0.18), 0 6px 20px rgba(0, 0, 0, 0.65);
 }
 
+/* ==========================================================================
+   T0034 (Ticket 34 / D89) — NOTCHED DOUBLE-FRAME CHROME
+   Pure CSS recipe (locked pick: no PNG, no 9-slice, no layout shift):
+   every pane keeps its 2px forged-iron outer border and gains an INNER
+   brass hairline whose corners are NOTCHED with a 45-degree bevel — the
+   "double frame". The hairline is a ::before pseudo-element and only the
+   pseudo-element itself is clip-pathed, so no child content is ever
+   clipped, nothing reflows, and the scrolling bodies pass through it.
+   Scope: the pane chrome only — modals, the world/battle .panel pair,
+   the victory/defeat .overlay-card. Locked pick: vignette alpha lives in
+   the canvas renderers (battleBase.js / worldBase.js) at 0.22.
+   ========================================================================== */
+.modal-window,
+.panel,
+.overlay-card {
+  position: relative;
+}
+
+.modal-window::before,
+.panel::before,
+.overlay-card::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(201, 162, 94, 0.30);
+  pointer-events: none;
+  /* notched corners: the 45-degree bevel cuts, 10px on each corner */
+  clip-path: polygon(
+    10px 0, calc(100% - 10px) 0,
+    100% 10px, 100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    0 calc(100% - 10px), 0 10px
+  );
+}
+
 .hero-card.is-active {
   border-color: var(--brass) !important;
   box-shadow: 0 0 0 1px rgba(201, 162, 94, 0.45), 0 0 14px rgba(201, 162, 94, 0.16);

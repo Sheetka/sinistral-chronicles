@@ -115,6 +115,24 @@
   // 0.75-1.30) is untouched.
   var INSTANCE_OAK_SCALE = 1.6;
 
+  // F0016 - biome tree & plant pack: the Dev 2 meshes (9 models, all ≤300 tris)
+  // mount into the existing prop lanes. Woodland canopies keep tree_oak
+  // (validate-art pin) - the new tree meshes go into the edge-tree ring around
+  // gates and the open-plain edge trees; plain-bush switches to the plant clumps
+  // and tall-grass tiles carry plant_tall_grass / plant_reeds.
+  var BIOME_TREES = Object.freeze(["tree_pine_tall", "tree_willow", "tree_birch", "tree_dead_twisted"]);
+  var BIOME_BUSHES = Object.freeze(["plant_fern_cluster", "plant_bramble", "plant_wildflowers"]);
+  var BIOME_GRASS = Object.freeze(["plant_tall_grass", "plant_reeds"]);
+  function biomeTree(tx, ty) {
+    return BIOME_TREES[(Math.floor(hash(tx, ty, 151) * BIOME_TREES.length)) % BIOME_TREES.length];
+  }
+  function biomeBush(tx, ty) {
+    return BIOME_BUSHES[(Math.floor(hash(tx, ty, 161) * BIOME_BUSHES.length)) % BIOME_BUSHES.length];
+  }
+  function biomeGrass(tx, ty) {
+    return BIOME_GRASS[(Math.floor(hash(tx, ty, 171) * BIOME_GRASS.length)) % BIOME_GRASS.length];
+  }
+
   // kind → Palette.COLORS key (the world ramp added for E35-L4)
   var COLOR_KEY = {
     water: "water", meadow: "meadow", turf: "woodsTurf", road: "road",
@@ -542,14 +560,14 @@
                 props.push({
                   kind: "edge_tree", tx: gzx, ty: gzy,
                   x: qtT39.x + (hash(gzx, gzy, 132) - 0.5) * 0.3, z: qtT39.z + (hash(gzx, gzy, 133) - 0.5) * 0.3,
-                  y: qtT39.height - 0.05, model: "tree_oak", meshScale: 0.58 + hash(gzx, gzy, 134) * 0.28,
+                  y: qtT39.height - 0.05, model: biomeTree(gzx, gzy), meshScale: 0.58 + hash(gzx, gzy, 134) * 0.28,
                   rotY: hash(gzx, gzy, 135) * Math.PI * 2, tintVariant: "treeGrove", color: "mossDark"
                 });
               } else if (qhT39 < 0.56) {
                 props.push({
                   kind: "plain_bush", tx: gzx, ty: gzy,
                   x: qtT39.x + (hash(gzx, gzy, 136) - 0.5) * 0.2, z: qtT39.z + (hash(gzx, gzy, 137) - 0.5) * 0.2,
-                  y: qtT39.height - 0.12, model: "tree_oak", meshScale: 0.30 + hash(gzx, gzy, 138) * 0.12,
+                  y: qtT39.height - 0.12, model: biomeBush(gzx, gzy), meshScale: 0.30 + hash(gzx, gzy, 138) * 0.12,
                   rotY: hash(gzx, gzy, 139) * Math.PI * 2, tintVariant: "treeGrove", color: "mossDark"
                 });
               } else if (qhT39 < 0.72) {
@@ -638,7 +656,22 @@
             meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
-          } else if (t.kind === "mountain") {
+          // F0016: tall-grass tiles carry low plant clumps (deterministic,
+        // once per tile, sunk into the ground like the tuft scatter).
+        if (t.kind === "tallgrass" && hash(t.tx, t.ty, 5) < 0.70) {
+          var hg = hash(t.tx, t.ty, 80);
+          if (hg < 0.30) {
+            props.push({
+              kind: "plain_grass", tx: t.tx, ty: t.ty,
+              x: t.x + (hash(t.tx, t.ty, 81) - 0.5) * 0.3,
+              z: t.z + (hash(t.tx, t.ty, 82) - 0.5) * 0.3,
+              y: t.height - 0.05, model: biomeGrass(t.tx, t.ty),
+              meshScale: 0.6 + hash(t.tx, t.ty, 83) * 0.35,
+              rotY: hash(t.tx, t.ty, 84) * Math.PI * 2, color: "tallGrass"
+            });
+          }
+        }
+        } else if (t.kind === "mountain") {
           // T102b: every ridge tile gets a faceted peak massif — neighbour-aware:
           // tiles with 2+ mountain neighbours are interior (tall spire + 2 flanks),
           // shoulder tiles stay low. T0103 (Spires Return): the spires are built
@@ -770,7 +803,7 @@
             props.push({
               kind: "edge_tree", tx: t.tx, ty: t.ty,
               x: t.x + (hash(t.tx, t.ty, 7) - 0.5) * 0.3, z: t.z + (hash(t.tx, t.ty, 8) - 0.5) * 0.3,
-              y: t.height - 0.05, model: "tree_oak", meshScale: 0.55 + hash(t.tx, t.ty, 9) * 0.30,
+              y: t.height - 0.05, model: biomeTree(t.tx, t.ty), meshScale: 0.55 + hash(t.tx, t.ty, 9) * 0.30,
               rotY: hash(t.tx, t.ty, 10) * Math.PI * 2, color: "mossDark"
             });
           } else if (!neighborIsRoad && hash(t.tx, t.ty, 11) > 0.92) {
@@ -778,7 +811,7 @@
             props.push({
               kind: "plain_bush", tx: t.tx, ty: t.ty,
               x: t.x + (hash(t.tx, t.ty, 12) - 0.5) * 0.2, z: t.z + (hash(t.tx, t.ty, 13) - 0.5) * 0.2,
-              y: t.height - 0.12, model: "tree_oak", meshScale: 0.32 + hash(t.tx, t.ty, 14) * 0.13,
+              y: t.height - 0.12, model: biomeBush(t.tx, t.ty), meshScale: 0.32 + hash(t.tx, t.ty, 14) * 0.13,
               rotY: hash(t.tx, t.ty, 15) * Math.PI * 2
             });
           } else if (hash(t.tx, t.ty, 16) > 0.93) {

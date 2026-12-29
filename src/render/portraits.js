@@ -38,6 +38,8 @@
     out: 90                  // 90 x 90 CSS px
   };
 
+  var BASE = "assets/sprites/";
+
   var urlCache = {}; // data-URL strings only (never canvases)
 
   function toDataUrl(canvas) {
