@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 21:31
-Current build: v0.8.125-alpha.001 - Plaza Well Fix
+Generated: 2026-12-29 21:33
+Current build: v0.8.126-alpha.001 - Gates and Critters
 
 Dev 1 - main (code/UI/lore)
   Now: B0010 - Fix overworld zoom POI icon alignment & click-to-move raycast.
@@ -11,6 +11,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
+  0.8.126-alpha.001 (2026-12-29): v0.8.126-alpha.001 "Gates and Critters" (current build)
   0.8.125-alpha.001 (2026-12-29): B0013: v0.8.125-alpha.001 bump (Plaza Well Fix)
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
@@ -20,14 +21,13 @@ Recently shipped builds (last 10):
   0.8.117-alpha.001 (2026-12-28): T0138/T0146 Gate v2 + bust wiring: landmark_* packs, 28px medallion pi
   0.8.116-alpha.001 (2026-12-28): F0001 Elcid east road across the hero's meadow (v0.8.116-alpha.001)
   0.8.115-alpha.001 (2026-12-28): T0147 docs + v0.8.115-alpha.001 'Elder Oaks' bump: QUEUE 0-AX [done], SESSI
-  0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
+  B0009: B0009 + B0007: fix gate grey blocks + critter grey-rock fallback (worldMotion.js applyAnchors retired, CRITTERS tints applied); smoke PASS; QUEUE rows 0-AB17/0-AB18 [done]; dev1-status shipped entries (2026-12-29)
   T0164: T0164: wrap-up session state note (Dev 2 / dev2-media) (2026-12-29)
   T0164: T0164: ship player A-pose reference PNG (Dev 2 / dev2-media) (2026-12-29)
   B0013: B0013: mark plaza fix shipped (QUEUE row + progress) (2026-12-29)
   B0013: B0013: fix Elcid plaza black square tile (remove well fixture) (2026-12-29)
-  T0163: T0163: headless Blender post-process pipeline shipped (scripts/blender_postprocess.py LOD + origin normalization); mark queue [done] (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB19. B0010 [dev1] > - Fix overworld zoom POI icon alignment & click-to-move raycast.

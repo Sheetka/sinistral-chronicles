@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 125,
+    patch: 126,
     stage: "alpha",
     build: "001",
-    codename: "Plaza Well Fix",
-    tag: "v0.8.125-alpha.001",
-    label: "v0.8.125-alpha.001 (Alpha)"
+    codename: "Gates and Critters",
+    tag: "v0.8.126-alpha.001",
+    label: "v0.8.126-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
