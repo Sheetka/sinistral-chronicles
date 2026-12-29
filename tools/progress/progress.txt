@@ -1,19 +1,18 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 13:05
+Generated: 2026-12-29 14:45
 Current build: v0.8.122-alpha.001 - Disciplines Grid
 
 Dev 1 - main (code/UI/lore)
-  Now: T0124 - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
-  Next up (queue order): T0124, T0125, T0034, T0148, T0154, B0003, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: T0125 - Bestiary moved into a tab inside JOURNAL [J]
+  Next up (queue order): T0125, T0034, T0137, T0138, T0163, T0164, T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0148, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: F0015 - Bag and armor slot icons
-  Note: next ready Dev 2 item after F0006 shipped
-  Next up (queue order): T0155, T0156, T0157, T0158, T0159, T0160, T0058, T0003, T0007
-  <-> Merge dev2-media -> main recommended - T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36->28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143; (6) T0153 mesh half SHIPPED: 4 new bg_* meshes (bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris, GLB + embedded .js) plus the T0135 five = 9 bg_* total - Dev 1 code half queue 0-W (T0084/T0153): sky gradient replaces the 6 arena plates + THEME_PROPS mounts all 9 bg_* + bg_ridge z -17.5 (haze-mixed) + per-layer parallax; (7) F0004: char-pair tri re-pin in smoke 05 (8000 -> 12000) + validate-art asserts (T0082 precedent) - hero_rig 2222 tris / 12 LINEAR clips, char pair re-exported under raised budgets. F0006 shipped: skill_woodcut / skill_mine / skill_forage / skill_fish / skill_craft clips added to hero_rig.py + char_kit.py (17 clips total, LINEAR, loop clips frame 0 == last frame); hero_rig 2722 tris + char pair 9508 tris each (54 eq_* tier nodes preserved); convert-3d-model.js --check PASS.
+  Now: T0172 - Overworld flying ravens ambient animation (3D critter_raven mesh + looping fly clip).
+  Next up (queue order): T0172, T0173, T0174, T0175, T0176, T0177, T0160, T0157, T0162, T0161, T0178, T0179, T0159, T0180, T0181, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended - T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36->28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143; (6) T0153 mesh half SHIPPED: 4 new bg_* meshes (bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris, GLB + embedded .js) plus the T0135 five = 9 bg_* total - Dev 1 code half queue 0-W (T0084/T0153): sky gradient replaces the 6 arena plates + THEME_PROPS mounts all 9 bg_* + bg_ridge z -17.5 (haze-mixed) + per-layer parallax; (7) F0004: char-pair tri re-pin in smoke 05 (8000 -> 12000) + validate-art asserts (T0082 precedent) - hero_rig 2222 tris / 12 LINEAR clips, char pair re-exported under raised budgets.
 
 Recently shipped builds (last 10):
-  0.8.122-alpha.001 (2026-12-29): v0.8.122-alpha.001 "Disciplines Grid" (current build)
+  0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
   0.8.119-alpha.001 (2026-12-28): B0003: hotfix battle 3D view unavailable - T0153 cyclorama crash (SKY_
@@ -25,24 +24,48 @@ Recently shipped builds (last 10):
   0.8.113-alpha.001 (2026-12-28): B0002 Clear Banner: action banner shrinks and clears the turn-order st
 
 Tooling-only shipped:
+  T0124: T0124 docs: log slice 2 completion + next T0125 (2026-12-29)
   T0124: T0124 slice 1: log SESSION_STATE + regenerate progress report (2026-12-29)
   T0124: T0124 slice 1: Disciplines modal widen to ~1000px + Scars tree lock icon, branch accents, node connectors (partial) (2026-12-29)
   T0086: T0086 progress refresh: T0086 shipped, next T0123 (2026-12-29)
   T0086: T0086 finalize: mark shipped in queue + dev1-status, update next list (2026-12-29)
-  T0086: T0086 - Wire battle_idle stance clip into battle3d.js with battle_idle special-case wiring (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
   0-AA. T0125 [dev1] > - Bestiary moved into a tab inside JOURNAL [J]
   0-AB. T0034 [dev1] > - Chrome: pure CSS notched/double-frame borders (Recommended)
+  0-AB1. T0137 [dev1] > - Dev 1 wiring - monster model mapping.
+  0-AB2. T0138 [dev1] > - Dev 1 wiring - NPC dialogue busts.
+  0-AB3. T0163 [dev1] > - Dev 1 re-pin - char-pair tri budget.
+  0-AB4. T0164 [dev1] > - Dev 1 wiring - biome trees & plants.
+  0-AB5. T0165 [dev1] > - Dev 1 wiring - ambient critters.
+  0-AB6. B0004 [dev1] > - Fix enemy nameplate overlap (battle UI
+  0-AB7. B0005 [dev1] > - Fix battle arena edge clipping - backdrop/floor seams at the arena sides pulled under the fog wall.
+  0-AB8. T0166 [dev1] > - Battle lighting & shadow softening (renumbered from the collided file...
+  0-AB9. T0167 [dev1] > - Battle arena framing props (renumbered from F0010-battle-arena-framing-props.md
+  0-AB10. T0168 [dev1] > - Remove battle floor grid - drop the checkerboard/alternating floor tint and use the smoothed battle surface...
+  0-AB11. T0169 [dev1] > - Battle horizon fog (re-scoped
+  0-AB12. T0170 [dev1] > - Victory screen loot animation + jingle (renumbered from F0011-victory-screen-loot-animation-jingle.md
+  0-AB13. T0150 [dev1] > - Save lifecycle classes - save lifecycle classification + smoke guard
+  0-AB14. T0152 [dev1] > - Generation-rules version stamp - stamp the generation rules with the build version.
+  0-AB15. T0151 [dev1] > - File BTS decisions into the bible + rules (docs only).
   0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
-  0-BQ. T0154 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
-  0-BT. T0155 [dev2] > - Overworld flying ravens ambient animation (3D critter_raven mesh + looping fly clip).
-  0-BU. T0156 [dev2] > - Elcid district prop pack (3D props for the village districts).
-  0-BV. T0157 [dev2] > - Whispering Woods + Sinistral Peak overworld prop pack.
-  0-BW. T0158 [dev2] > - Armor and weapon mesh variants.
-  0-BX. T0159 [dev2] > - Life-skill animations (chop/mine/fish clips).
-  0-BY. T0160 [dev2] > - Bag and armor slot icons.
+  0-BQ. T0171 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
+  0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
+  0-BT. T0172 [dev2] > - Overworld flying ravens ambient animation (3D critter_raven mesh + looping fly clip).
+  0-BU. T0173 [dev2] > - Elcid district prop pack (3D props for the village districts).
+  0-BV. T0174 [dev2] > - Whispering Woods + Sinistral Peak overworld prop pack.
+  0-BW. T0175 [dev2] > - Armor and weapon mesh variants.
+  0-BX. T0176 [dev2] > - Life-skill animations (chop/mine/fish clips).
+  0-BY. T0177 [dev2] > - Bag and armor slot icons.
+  0-BZ. T0160 [dev2] > - Fluid walk & run cycles - BEZIER walk/run + cat clips on the char pair (Blender).
+  0-CA. T0157 [dev2] > - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
+  0-CB. T0162 [dev2] > - Smooth terrain surface textures - smoother surface PNGs + re-pack (embed-textures.js).
+  0-CC. T0161 [dev2] > - Bust regen outliers - ComfyUI re-run for the 2 weakest T0138 busts (hero_mirabel_bust, npc_virgil_bust
+  0-CD. T0178 [dev2] > - Weather: lightning, thunder & sun rays - lane exception (claim required)
+  0-CE. T0179 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
+  0-CF. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
+  0-CG. T0180 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
+  0-CH. T0181 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
@@ -57,6 +80,7 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   42. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40
   46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
   0-AZ. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
+  0-CI. T0158 [dev2] || - SFX overhaul test batch (Soundbox) - parked
   26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
   48. T0005 [dev1] X - E45/E64 conviction mutations
   49. T0006 [dev1] X - Lantern fuel + Tether Dial
@@ -68,4 +92,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 24 ready / 4 waiting-paused / 7 blocked
+Counts: 48 ready / 5 waiting-paused / 7 blocked

@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-29',
   mode: 'parallel',
-  next: [ 'T0125' ],
+  next: [ 'T0034', 'T0137', 'T0138', 'F0004', 'F0016', 'F0017', 'B0004', 'B0005', 'F0018', 'F0019', 'F0007', 'F0008', 'F0020', 'T0150', 'T0152', 'T0151' ],
   titles: {},
-  working: null,
+  working: { ticket: 'T0125', title: 'Bestiary tab in JOURNAL + Companion & Stable monster screen' },
   shipped: [
     { ticket: 'T0124', title: 'Disciplines UI Overhaul (slice 1 + slice 2)', note: 'SHIPPED (v0.8.122-alpha.001 "Disciplines Grid") Disciplines modal widen (~900-1000px) + Labors compact RuneScape-style skill grid + slice 2: Labors 2-column grid + selected-skill detail panel; Scars data-driven talent tree with branch connectors/accents, placeholder Scar support, Marks Free / Lethean Absolution top-bar.', since: '2026-12-29' },
     { ticket: 'T0123', title: 'Global Bag modal overhaul', note: 'SHIPPED (v0.8.121-alpha.001 "Global Bag"): header Gold + CLOSE, category filter tabs, two-column grid + inspector panel, selected/category tint, optional empty placeholders, drag-to-reorder, right-click context menu; smoke PASS; committed 6bbf887 on main.', since: '2026-12-29' },
