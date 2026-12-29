@@ -1,14 +1,14 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 20:56
+Generated: 2026-12-29 23:04
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
   Now: T0165 - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
-  Next up (queue order): T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0148, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Next up (queue order): T0165, B0004, B0005, T0170, T0171, T0172, T0173, T0174, T0150, T0152, T0151, T0148, T0175, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
-  Next up (queue order): T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
+  Next up (queue order): T0157, T0162, T0161, T0176, T0177, T0159, T0178, T0179, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
   0.8.124-alpha.001 (2026-12-29): v0.8.124-alpha.001 "Chrome" (current build)
@@ -23,35 +23,35 @@ Recently shipped builds (last 10):
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
+  T0164: T0164: wrap-up session state note (Dev 2 / dev2-media) (2026-12-29)
+  T0164: T0164: ship player A-pose reference PNG (Dev 2 / dev2-media) (2026-12-29)
   T0163: T0163: headless Blender post-process pipeline shipped (scripts/blender_postprocess.py LOD + origin normalization); mark queue [done] (2026-12-29)
   T0034: T0034 shipped: pure CSS notched double-frame chrome + vignette alpha 0.22 (2026-12-29)
   T0125: T0125: advance queue row to [done] + dev1-status refresh (2026-12-29)
-  T0160: T0160 fluid walk & run cycles: BEZIER walk/run loops on hero_rig/char_kit/cat_orange + re-exported models; QUEUE + dev2-status updated (dev2-media) (2026-12-29)
-  T0125: T0125: extend render() bestiary tab handler in journalUI.js (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
   0-AB6. B0004 [dev1] > - Fix enemy nameplate overlap (battle UI
   0-AB7. B0005 [dev1] > - Fix battle arena edge clipping - backdrop/floor seams at the arena sides pulled under the fog wall.
-  0-AB8. T0166 [dev1] > - Battle lighting & shadow softening (renumbered from the collided file...
-  0-AB9. T0167 [dev1] > - Battle arena framing props (renumbered from F0010-battle-arena-framing-props.md
-  0-AB10. T0168 [dev1] > - Remove battle floor grid - drop the checkerboard/alternating floor tint and use the smoothed battle surface...
-  0-AB11. T0169 [dev1] > - Battle horizon fog (re-scoped
-  0-AB12. T0170 [dev1] > - Victory screen loot animation + jingle (renumbered from F0011-victory-screen-loot-animation-jingle.md
+  0-AB8. T0170 [dev1] > - Battle lighting & shadow softening (renumbered from the collided file...
+  0-AB9. T0171 [dev1] > - Battle arena framing props (renumbered from F0010-battle-arena-framing-props.md
+  0-AB10. T0172 [dev1] > - Remove battle floor grid - drop the checkerboard/alternating floor tint and use the smoothed battle surface...
+  0-AB11. T0173 [dev1] > - Battle horizon fog (re-scoped
+  0-AB12. T0174 [dev1] > - Victory screen loot animation + jingle (renumbered from F0011-victory-screen-loot-animation-jingle.md
   0-AB13. T0150 [dev1] > - Save lifecycle classes - save lifecycle classification + smoke guard
   0-AB14. T0152 [dev1] > - Generation-rules version stamp - stamp the generation rules with the build version.
   0-AB15. T0151 [dev1] > - File BTS decisions into the bible + rules (docs only).
   0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
-  0-BQ. T0171 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
+  0-BQ. T0175 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
   0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
   0-CA. T0157 [dev2] > - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
   0-CB. T0162 [dev2] > - Smooth terrain surface textures - smoother surface PNGs + re-pack (embed-textures.js).
   0-CC. T0161 [dev2] > - Bust regen outliers - ComfyUI re-run for the 2 weakest T0138 busts (hero_mirabel_bust, npc_virgil_bust
-  0-CD. T0172 [dev2] > - Weather: lightning, thunder & sun rays - lane exception (claim required)
-  0-CE. T0173 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
+  0-CD. T0176 [dev2] > - Weather: lightning, thunder & sun rays - lane exception (claim required)
+  0-CE. T0177 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
   0-CF. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
-  0-CG. T0174 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
-  0-CH. T0175 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
+  0-CG. T0178 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
+  0-CH. T0179 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances

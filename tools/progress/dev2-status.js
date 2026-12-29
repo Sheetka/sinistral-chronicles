@@ -11,6 +11,12 @@ window.F5_STATUS_DEV2 = {
       "note": "scripts/blender_postprocess.py compositing pass headless → assets/export/: converts all .glb/.fbx in assets/raw/ to LOD0/1/2 via Decimate, bottom-center origins, recalculated normals; headless run verified (prop_bench test → 3 LODs, zero errors)."
     },
     {
+      "ticket": "T0169",
+      "title": "Install MPFB2 & generate heroic base character meshes (base_hero_male/female, baked A-pose, dark briefs mesh) → assets/raw/",
+      "note": "MPFB 2.0.18 installed as Blender 5.3.1 extension (bl_ext.blender_org.mpfb services import path fix); generate static baked A-pose meshes + separate dark briefs mesh per body; render 512x512 previews to assets/previews/ + tools/progress/previews/; T0163 post-process (LODs in assets/export/).",
+      "since": "2026-12-29"
+    },
+    {
       "ticket": "SOUND-SFX-OVERHAUL",
       "title": "Full SFX overhaul (33 live keys / 69 files)",
       "note": "Generated 69 replacement SFX via Soundbox audiocpp-stable-audio-3-sfx (steps=12, cfg=1, seeds 91000100+), user listening sign-off received, copied over live assets/sfx/ (69 legacy backed up to media-autopilot/out/sfx_legacy_69/). smoke-test SFX block PASS; unrelated pre-existing hero_rig clip-assert failure on dev2-media not part of this ticket."

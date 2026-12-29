@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-29 — Dev 2 (`dev2-media`): T0169 ✅ heroic base meshes via MPFB2 + T0163 post-process
+
+- **T0169 ✅** — `scripts/blender/blender_base_hero.py` headless MPFB2 generation. Fixed extension import: MPFB 2.0.18 lives in the `blender_org` repo → `bl_ext.blender_org.mpfb.services.*` (not plain `mpfb`); corrected ROOT path (3 dirname cuts from `scripts/blender/`), removed redundant `_apply_macro` (create_human applies `macro_detail_dict` itself), hardened game_engine A-pose bone selection (`upperarm*`), fixed `ImageFormatSettings.file_format` + scene.camera + EEVEE_NEXT fallback, and framed camera from target bounding box.
+- **Generated:** `assets/raw/base_hero_male.glb` + `assets/raw/base_hero_female.glb` (A-pose, dark briefs); `assets/previews/base_hero_{male,female}.png` (512×512, visually verified full-body A-pose); copies in `tools/progress/previews/T0169-base_hero_{male,female}.png`.
+- **T0163 post-process:** `scripts/blender_postprocess.py` headless pass → `assets/export/base_hero_{female,male}_LOD{0,1,2}.glb` (6 LODs), zero errors.
+- **Note:** `docs/QUEUE.md` dev2 row 0-AN ✅ added (T0169 hero bases). No `src/` edits, no `bump-version.js`.
+
 ## 2026-12-29 — Dev 2 (`dev2-media`): T0164 ✅ player A-pose reference PNG (verified)
 
 - **T0164 ✅** — hero A-pose reference PNG for Meshy image-to-3D rendered via ComfyUI (SDXL base `sd_xl_base_1.0.safetensors` + `sdxl_vae_fp16_fix.safetensors` VAE, 1024x1024, 28 steps, CFG 6.5, euler/normal, IP-Adapter style transfer from `Bust_Hero_01_Kael.png` weight 0.55 / 0.35-0.85, seed 5401). First dispatch failed validation because a stale queue draft used `sdxl_base_1.0.safetensors` (not installed) — prompt rejected, no output; queue entry reset + re-run.
