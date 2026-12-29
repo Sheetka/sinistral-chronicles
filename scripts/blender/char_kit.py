@@ -1741,7 +1741,7 @@ def set_smooth(act):
         curves = act.fcurves
     for fc in curves:
         for kp in fc.keyframe_points:
-            kp.interpolation = "LINEAR"
+            kp.interpolation = "BEZIER"
 
 
 def apply_pose(arm, pose, q_prev):

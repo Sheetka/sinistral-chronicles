@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 14:34
+Generated: 2026-12-29 15:43
 Current build: v0.8.122-alpha.001 - Disciplines Grid
 
 Dev 1 - main (code/UI/lore)
@@ -8,7 +8,7 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0171 - Overworld flying ravens ambient animation (3D critter_raven mesh + looping fly clip).
-  Next up (queue order): T0171, T0172, T0173, T0174, T0175, T0176, T0058, T0003, T0007, T0157, T0160, T0163* *, T0164* *, T0161, T0162, T0158
+  Next up (queue order): T0171, T0172, T0173, T0174, T0175, T0176, T0058, T0003, T0007, T0157, T0163* *, T0164* *, T0161, T0162, T0158
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
@@ -56,7 +56,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   42. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40
   46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
   0-CA. T0157 [dev2] > - Fluid battle animations overhaul.
-  0-CB. T0160 [dev2] > - Fluid walk & run cycles. Smooth BEZIER walk/run loops (frame 0 == last frame) on hero_rig.py + char_kit.py +...
   0-CC. T0163* * [dev1+dev2] > - Elcid grass lawn dressing.
   0-CD. T0164* * [dev1+dev2] > - Elcid canal & quay edge dressing.
   0-CE. T0161 [dev2] > - T0138 bust regen outliers (hero_mirabel_bust + npc_virgil_bust - keyed much smaller than the 19-bust batch).
@@ -84,4 +83,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 41 ready / 4 waiting-paused / 7 blocked
+Counts: 40 ready / 4 waiting-paused / 7 blocked

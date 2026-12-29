@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-29",
   "mode": "parallel",
-  "working": { "ticket": "T0157", "title": "Fluid battle animations overhaul", "note": "npc_*.py → mon_*.py → hero_rig.py + char_kit.py (BEZIER arcs, clip overhaul)" },
-  "next": [ "T0158", "T0159", "T0160", "T0161", "T0162", "T0163", "T0164", "T0168", "T0169" ],
+  "working": null,
+  "next": [ "T0158", "T0159", "T0161", "T0162", "T0163", "T0164", "T0168", "T0169" ],
   "titles": {},
   "shipped": [
     {
@@ -126,6 +126,11 @@ window.F5_STATUS_DEV2 = {
       "title": "Bag and armor slot icons — high-detail pass",
       "note": "All 52 bag/gear/tier icons upscaled to viewBox 0 0 256 256, stroke-width 7 ink, sheen overlay on main shape; 6 new plate_t1_<slot> slot icons authored at 256 grid bronze palette: plate_t1_head/chest/legs/boots/hands/cloak. assets/icons now 58 files. Dev 2 lane complete; Dev 1 merge: update generator single source of truth to match, wire six plate_t1_* gear entries at plate_t1_<slot>.svg, keep plate_t1.svg untouched.",
       "since": "2026-12-29"
+    },
+    {
+      "ticket": "T0160",
+      "title": "Fluid walk & run cycles",
+      "note": "walk/run CUBICSPLINE (BEZIER) loops on hero_rig.py + char_kit.py + cat_orange.py (hero 0.60 s walk; cat walk+run+idle/sit/groom/sleep); clip names + 17-bone rig preserved; hero_rig/char_male/char_female/cat_orange GLB + embedded .js re-exported; convert-3d-model.js --check PASS. No src/ edits, no version bump; no Dev 1 wiring needed."
     }
 
   ],
