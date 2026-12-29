@@ -1,9 +1,10 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-29',
   mode: 'parallel',
-  next: [ 'B0004', 'B0005', 'F0018', 'F0019', 'F0007', 'F0008', 'F0020', 'T0150', 'T0152', 'T0151', 'T0148', 'T0168', 'B0006', 'T0058', 'T0022', 'T0003', 'T0004', 'T0007', 'T0010', 'T0016-Boss', 'T0023', 'T0026', 'T0028', 'T0029', 'T0030', 'T0035' ],
+  next: [ 'B0011', 'B0012' ],
   titles: {},
-  working: null,
+  working: { ticket: 'B0010', title: 'Overworld zoom POI icon alignment & click-to-move raycast', note: 'world3dRenderer._project3D/_groundHit3D must use _zoomCur-adjusted preset distance so 3D raycast/2D overlays match live zoom' },
+  next: [ 'B0011', 'B0012' ],
   shipped: [
     { ticket: 'B0013', title: 'Elcid plaza black square tile fix', note: 'SHIPPED: removed the unrendered 2D Town Well fixture anchor ({ tx: 35, ty: 31 }) from the Elcid town record in src/data/worldMaps.js (both the elcidTownRecord return and the INSTANCES.instance_elcid reference). The 3D render path had no well mesh, leaving a black square at the plaza center; the plaza grid stays continuous cobblestone. Smoke PASS.', since: '2026-12-29' },
     { ticket: 'B0009', title: 'Stray grey blocks on overworld POI gates', note: 'SHIPPED: retired the D264 box stand-ins (tall dark-grey tower behind Elcid gate + 3-piece arch behind Grove/Woods gate) in worldMotion.js applyAnchors/dress() — they rendered as tall dark-grey placeholder blocks sticking out of both gate meshes; anchors() now returns 0 and adds no props. The real D140 gate meshes mount via sceneWorld POI integration (T0139), so gates render clean. Smoke PASS (G31: anchors === 0, no extra tuft props).', since: '2026-12-29' },

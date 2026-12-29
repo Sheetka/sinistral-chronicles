@@ -51,9 +51,9 @@
 | 0-AB16 | **B0013** | [bug] [code] | ✅ | — | Fix black square tile in Elcid Village plaza (missing tile / wrong ID / stray shadow). Plaza renders as continuous cobblestone with no black square.
 | 0-AB17 | **B0009** | [bug] [code] | ✅ | — | Fix stray grey blocks on overworld POI gates (Elcid Village + Grove/Woods). Remove/fix tall dark-grey rectangular blocks/pillars.
 | 0-AB18 | **B0007** | [bug] [code] | ✅ | — | Fix bobbing rock / critter placeholder fallback (F0017 regression). Overworld critters render as actual meshes (rabbit/squirrel/frog/butterfly), never as bobbing rocks.
-| 0-AB19 | **B0010** | [bug] [code] | ▶ | — | Fix overworld zoom POI icon alignment & click-to-move raycast. POI icons stay anchored to 3D buildings at all zoom levels; click-to-move uses the zoomed camera projection.
-| 0-AB20 | **B0011** | [bug] [code] | ▶ | — | Fix water shoreline gap & mountain overhang into water. Extend water plane under shoreline banks; clamp mountain meshes near water tiles.
-| 0-AB21 | **B0012** | [bug] [code] | ▶ | — | Scale up Elcid market stands & block walkability. Scale stands proportionally to character size; mark occupied tiles as non-walkable so characters cannot walk through them.
+| 0-AB19 | **B0010** | [bug] [code] | ✅ | — | Fix overworld zoom POI icon alignment & click-to-move raycast. POI icons stay anchored to 3D buildings at all zoom levels; click-to-move uses the zoomed camera projection.
+| 0-AB20 | **B0011** | [bug] [code] | ✅ | — | Fix water shoreline gap & mountain overhang into water. Extend water plane under shoreline banks; clamp mountain meshes near water tiles.
+| 0-AB21 | **B0012** | [bug] [code] | ✅ | — | Scale up Elcid market stands & block walkability.
 | 0-AB5a | **T0165** | `[code]` | ▶ | — | **Setup Obsidian docs vault** — sync `G:\My Drive\Tickets\` into an Obsidian vault; `sync all tickets` updates vault index; the vault template uses tags `[code]/[lore]/[combat]/[bosses]`. Ticket `T0165-setup-obsidian-docs-vault.md`. |
 | 0-AB6 | **B0004** | `[bug] [code]` | ▶ | — | **Fix enemy nameplate overlap** (battle UI: enemy nameplate / level / status pills colliding). Smoke assert + in-game F5 battle check. Ticket `B0004-fix-enemy-nameplate-overlap.md`. |
 | 0-AB7 | **B0005** | `[bug] [code]` | ▶ | — | **Fix battle arena edge clipping** — backdrop/floor seams at the arena sides pulled under the fog wall. Smoke assert + in-game F5 battle check. Ticket `B0005-fix-battle-arena-edge-clipping.md`. |

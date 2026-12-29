@@ -816,15 +816,21 @@
   World3DRenderer.prototype._project3D = function (wx, wy, wz) {
     var Pj = RPG.Render3D.Projection, desc = this._desc;
     if (!desc || !this._camPreset) return { x: 0, y: 0, scale: 1, camZ: 1 };
-    var ts = this._map.tileSize, preset = this._camPreset;
+    var preset = this._camPreset;
+    // apply the live eased zoom so overlays/raycasts match the camera lens
+    var zoom = this._zoomCur || 1;
+    var ts = this._map.tileSize;
     var u = unitPos(wx, wy, ts, desc.cols, desc.rows);
     var y = levelAt(desc, Math.floor(wx / ts), Math.floor(wy / ts)) + (wz || 0) / ts;
-    var p = Pj.project([u.x, y, u.z], preset, Pj.STAGE);
+    // build a zoom-adjusted copy of the preset for projection
+    var presetZ = Object.assign({}, preset);
+    if (presetZ.distance) presetZ.distance = presetZ.distance / zoom;
+    var p = Pj.project([u.x, y, u.z], presetZ, Pj.STAGE);
     // the 2D contract: pixels per WORLD px (stage px per unit / tile size)
-    var bs = Pj.basis(preset), o = Pj.cameraPosition(preset);
+    var bs = Pj.basis(presetZ), o = Pj.cameraPosition(presetZ);
     var w = [u.x - o[0], y - o[1], u.z - o[2]];
     var depth = Math.max(0.001, w[0] * bs.forward[0] + w[1] * bs.forward[1] + w[2] * bs.forward[2]);
-    return { x: p.x, y: p.y, scale: Pj.focalPx(preset, Pj.STAGE) / depth / ts, camZ: depth };
+    return { x: p.x, y: p.y, scale: Pj.focalPx(presetZ, Pj.STAGE) / depth / ts, camZ: depth };
   };
 
   // the buffer pixel -> the ground point the 3D ray hits: a flat cast, then one
@@ -833,12 +839,16 @@
   World3DRenderer.prototype._groundHit3D = function (cx, cy) {
     var Pj = RPG.Render3D.Projection, desc = this._desc, preset = this._camPreset;
     if (!desc || !preset) return null;
-    var hit = Pj.unprojectGround(cx, cy, preset, Pj.STAGE, 0);
+    // apply the live eased zoom so taps / hovers raycast against the real lens
+    var zoom = this._zoomCur || 1;
+    var presetZ = Object.assign({}, preset);
+    if (presetZ.distance) presetZ.distance = presetZ.distance / zoom;
+    var hit = Pj.unprojectGround(cx, cy, presetZ, Pj.STAGE, 0);
     if (!hit) return null;
     var t = unitTile(hit[0], hit[2], desc.cols, desc.rows);
     var h = levelAt(desc, t.tx, t.ty);
     if (h) {
-      hit = Pj.unprojectGround(cx, cy, preset, Pj.STAGE, h) || hit;
+      hit = Pj.unprojectGround(cx, cy, presetZ, Pj.STAGE, h) || hit;
       t = unitTile(hit[0], hit[2], desc.cols, desc.rows);
     }
     return { tx: t.tx, ty: t.ty, x: hit[0], z: hit[2] };

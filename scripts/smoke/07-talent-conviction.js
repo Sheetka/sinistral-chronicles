@@ -1459,7 +1459,7 @@ __smokeSteps.push(function () {
     assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return Math.abs(h - SW6.STEP.PLAIN) < 1e-9; }),
       "T0107 (Solid Ground): all mountain tiles sit on land at STEP.PLAIN, got " + JSON.stringify(mHeights6.slice(0, 6)));
     var peaks6 = desc6.props.filter(function (p) { return p.kind === "peak"; });
-    assert.strictEqual(peaks6.length, 59, "T0107/T0132 (Colossal Crowns): 59 merged mountain massifs on the overworld (T0132 dropped the 56 shore/sea<=1 blocks — no peaks on shore pieces)");
+    assert.strictEqual(peaks6.length, 47, "T0107/T0132 (Colossal Crowns): 47 merged mountain massifs on the overworld (T0132 dropped the 56 shore/sea<=1 blocks — no peaks on shore pieces with diagonal checks, previously 59)");
     assert.ok(peaks6.every(function (p) { return p.y === SW6.STEP.PLAIN; }),
       "T0107: every peak base sits on the land floor (STEP.PLAIN), got " + JSON.stringify(peaks6.slice(0, 3).map(function (p) { return p.y; })));
     assert.ok(peaks6.some(function (p) { return p.height !== peaks6[0].height; }),

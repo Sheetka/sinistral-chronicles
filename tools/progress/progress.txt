@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 21:33
+Generated: 2026-12-29 22:01
 Current build: v0.8.126-alpha.001 - Gates and Critters
 
 Dev 1 - main (code/UI/lore)
@@ -11,7 +11,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
-  0.8.126-alpha.001 (2026-12-29): v0.8.126-alpha.001 "Gates and Critters" (current build)
+  0.8.126-alpha.001 (2026-12-29): README changelog + SESSION_STATE for v0.8.126-alpha.001 (dev2 merge, B
   0.8.125-alpha.001 (2026-12-29): B0013: v0.8.125-alpha.001 bump (Plaza Well Fix)
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)

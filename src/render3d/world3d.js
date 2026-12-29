@@ -1023,7 +1023,9 @@
           if (peakLandAt(tr.cx + (wx - tr.cx) * mid, tr.cz + (wz - tr.cz) * mid)) lo = mid;
           else hi = mid;
         }
-        over.push({ i: i, t: lo * 0.985 });   // leave ~1.5% clear of the water edge
+        // B0011: leave a clear margin (0.90) so no vertex poke-out remains
+        // into the water plane along the clip ray
+        over.push({ i: i, t: lo * 0.90 });
       }
       if (!over.length) return baseGeo;   // fully inland — share cached geometry
       var geo = baseGeo.clone();

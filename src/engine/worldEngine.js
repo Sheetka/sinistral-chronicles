@@ -178,6 +178,8 @@
         var bld = owBlds[bi];
         if (tx >= bld.tx && tx < bld.tx + (bld.w || 1) && ty >= bld.ty && ty < bld.ty + (bld.h || 1)) return false;
       }
+      // B0012: stall tiles (market counter tiles are solid, cannot walk through)
+      if (m.blocked && m.blocked.indexOf(tx + "," + ty) !== -1) return false;
       return true;
     }
 
@@ -185,6 +187,8 @@
     if (ch === "~" || ch === "#" || ch === "H" || ch === "P" || ch === "O" || ch === "C" || ch === "F" || ch === "X") {
       return false;
     }
+    // B0012: stall tiles
+    if (m.blocked && m.blocked.indexOf(tx + "," + ty) !== -1) return false;
 
     // NPCs block walking directly through them
     for (var i = 0; i < this.npcs.length; i++) {
