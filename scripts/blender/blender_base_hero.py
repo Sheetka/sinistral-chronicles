@@ -377,7 +377,10 @@ def _generate_body(sex, macro_dict, HumanService, TargetService, ObjectService):
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     
     out_path = os.path.join(RAW_DIR, "base_hero_" + sex + ".glb")
-    _export_glb([basemesh], out_path)
+    export_objs = [basemesh]
+    if briefs_obj:
+        export_objs.append(briefs_obj)
+    _export_glb(export_objs, out_path)
     
     preview_path = os.path.join(PREVIEW_DIR, "base_hero_" + sex + ".png")
     _setup_preview(basemesh, preview_path)
