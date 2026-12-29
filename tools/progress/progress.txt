@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 15:43
+Generated: 2026-12-29 19:31
 Current build: v0.8.122-alpha.001 - Disciplines Grid
 
 Dev 1 - main (code/UI/lore)
@@ -8,8 +8,7 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0171 - Overworld flying ravens ambient animation (3D critter_raven mesh + looping fly clip).
-  Next up (queue order): T0171, T0172, T0173, T0174, T0175, T0176, T0058, T0003, T0007, T0157, T0163* *, T0164* *, T0161, T0162, T0158
-  <-> Merge dev2-media -> main recommended
+  Next up (queue order): T0171, T0172, T0173, T0174, T0175, T0176, T0058, T0003, T0007, T0157, T0163* *, T0164* *, T0161, T0162
 
 Recently shipped builds (last 10):
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
@@ -24,11 +23,11 @@ Recently shipped builds (last 10):
   0.8.113-alpha.001 (2026-12-28): B0002 Clear Banner: action banner shrinks and clears the turn-order st
 
 Tooling-only shipped:
+  T0160: T0160 fluid walk & run cycles: BEZIER walk/run loops on hero_rig/char_kit/cat_orange + re-exported models; QUEUE + dev2-status updated (dev2-media) (2026-12-29)
   T0124: T0124 docs: log slice 2 completion + next T0125 (2026-12-29)
   T0124: T0124 slice 1: log SESSION_STATE + regenerate progress report (2026-12-29)
   T0124: T0124 slice 1: Disciplines modal widen to ~1000px + Scars tree lock icon, branch accents, node connectors (partial) (2026-12-29)
   T0086: T0086 progress refresh: T0086 shipped, next T0123 (2026-12-29)
-  T0086: T0086 finalize: mark shipped in queue + dev1-status, update next list (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
@@ -60,7 +59,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-CD. T0164* * [dev1+dev2] > - Elcid canal & quay edge dressing.
   0-CE. T0161 [dev2] > - T0138 bust regen outliers (hero_mirabel_bust + npc_virgil_bust - keyed much smaller than the 19-bust batch).
   0-CF. T0162 [dev2] > - Smooth terrain surface textures.
-  0-CG. T0158 [dev2] > - SFX overhaul test batch (4 clips).
   0-CH. T0159 [dev1] > - Lighting & atmosphere pass (Elcid & Overworld).
   0-CI. T0168* * [dev1] > - Weather effects: thunder, lightning & sunshine rays.
   0-CJ. T0169* * [dev1] > - Diorama atmosphere polish (boat wakes, fireflies, chimney smoke, lantern flicker, footstep dust).
@@ -83,4 +81,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 40 ready / 4 waiting-paused / 7 blocked
+Counts: 39 ready / 4 waiting-paused / 7 blocked

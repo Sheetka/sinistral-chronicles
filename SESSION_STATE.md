@@ -1,4 +1,15 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): T0158 SFX overhaul test batch (4 clips) ✅
+
+- **T0158 ✅** — 4 replacement SFX candidates generated via Soundbox (`audiocpp-stable-audio-3-sfx`, seeds 90000101-90000104, steps 12, cfg 1, variations 1) and staged in `media-autopilot/out/sfx_test/` (live `assets/sfx/` NOT overwritten; user listening sign-off pending):
+  - `sfx_sword_hit` — 0.44 s, soundId `779a2cc3-546d-4129-8545-2fd7a7cc3d1c`, title "Edge & Iron [Melee · Impact]"
+  - `sfx_ui_click` — 0.2 s, soundId `13fad6ce-b54f-42f7-9460-f561d7d4c37f`, title "Dark Ink [UI · Clean]"
+  - `sfx_woodcut` — 0.44 s, soundId `742afec0-5424-4f26-98a4-a777118d8046`, title "Timber & Stone [Woodcut · Crisp]"
+  - `sfx_spell_cast` — 0.6 s, soundId `d3b809d6-5f0d-4381-bb5c-e6fa38064d9e`, title "Arcane Whisper [Spell · Clear]"
+  - Outputs: `media-autopilot/out/sfx_test/sfx_{sword_hit,ui_click,woodcut,spell_cast}.ogg`; raw WAVs in `out/raw` (scratch).
+- T0158 added to `media-autopilot/queue.json` (id T0158, kind sound-creation, 4 jobs) and run via `node sound-worker.js --ticket T0158`; ticket + all 4 jobs status `completed`; `tools/progress/dev2-status.js`: `working: null`, T0158 in `shipped`, `mergeRecommended: true` (awaiting Dev 1 merge review of the staging paths).
+- **Next ▶ Dev 2:** T0161 (T0138 bust regen outliers), then T0162, T0163/T0164, T0168/T0169.
+
 ## 2026-12-29 — Act (Dev 1, `main`, Parallel): dev2-media merge (F0017 critters) — F0017 ✅
 
 - **Merged `origin/dev2-media`** (`3ece134`, then closeout commits `0f6e0d8` + `a167c2d`): brought in the F0017 ambient critter mesh half — `critter_rabbit` 92 / `critter_squirrel` 80 / `critter_frog` 68 / `critter_butterfly` 24 tris (GLB + embedded JS, `convert-3d-model.js --check` PASS, 3-bone rigs, idle/move clips, PROP_TINT_KEYS slots) + `critter_raven.py` for F0011 — plus the F0016 biome tree/plant models (tree_pine_tall, tree_willow, tree_dead_twisted, tree_birch, plant_* ) and F0004 equipment-v2 re-exports already on the branch.
@@ -1020,3 +1031,6 @@
   - **Verify:** `node --check`-equivalent Function-parse of skillsUI.js OK; progress regenerated.
 - **T0124 slice 2** — Labors 2-column grid (compact skill tile grid + selected-skill detail panel), Scars data-driven talent tree with branch connectors/accents, placeholder support ("Coming Soon"), Marks Free + Lethean Absolution top bar, lock-icon dimmed nodes, Dev Tools collapsible footer toggle, T4/T5 capstone border highlight. Smoke PASS (`node scripts/smoke-test.js`), version bump `v0.8.122-alpha.001`. Merge dev2-media → main recommended.
 - **Next ▶ Dev 1:** T0125 (Bestiary tab in JOURNAL).
+## 2026-12-29 - Act (Dev 2 lane, dev2-media): SOUND-SFX-OVERHAUL complete
+
+- SOUND-SFX-OVERHAUL: re-added ticket (status to queued) in media-autopilot/queue.json; launched sound-worker.js detached (Soundbox preflight OK). Generated 69 replacement SFX via Soundbox audiocpp-stable-audio-3-sfx (steps=12,cfg=1); all 69 .ogg staged in media-autopilot/out/sfx_overhaul/. smoke-test SFX block PASS; unrelated hero_rig clip-assert failure remains on dev2-media not part of this ticket. Backed up 69 legacy assets/sfx/*.ogg to media-autopilot/out/sfx_legacy_69/; copied 69 approved files over live assets/sfx/. tools/progress/dev2-status.js: working null, shipped += SOUND-SFX-OVERHAUL, mergeRecommended true. Committed + pushed dev2-media (queue.json out-of-repo state; repo changes: assets/sfx/*, dev2-status.js, progress outputs, SESSION_STATE.md).
