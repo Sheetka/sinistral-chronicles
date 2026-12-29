@@ -147,7 +147,14 @@
     period: 1.6,         // seconds per hop/wander cycle
     bob: 0.06,           // vertical bob (u)
     swayDeg: 8,
-    tints: Object.freeze({ wood: "timberBridge", cloth: "ochre", stone_dark: "stoneDark" }),
+    // GLB material names (bark / leaf / rock / leaf_dark) → palette key.
+    // Without tinting the raw mesh renders as flat grey Icospheres → "bobbing rocks".
+    tints: Object.freeze({
+      critter_rabbit:  Object.freeze({ bark: "grip", leaf: "moss", leaf_dark: "mossDark", rock: "stoneDark" }),
+      critter_squirrel: Object.freeze({ bark: "grip", leaf: "moss", leaf_dark: "mossDark", rock: "stoneDark" }),
+      critter_frog: Object.freeze({ leaf: "moss", leaf_dark: "mossDark" }),
+      critter_butterfly: Object.freeze({ bark: "grip" })
+    }),
     models: ["critter_rabbit", "critter_squirrel", "critter_frog", "critter_butterfly"]
   });
 
@@ -569,23 +576,13 @@
   // the skyline anchors — placeholder boxes behind the two gate meshes (the real
   // silhouettes are a Blender mesh later, D140 — box stand-ins as signed on D264)
   function applyAnchors(desc) {
-    var add = [], gates = (desc.props || []).filter(function (p) { return p.kind === "gate"; });
-    gates.forEach(function (g) {
-      if (g.glyph === "V") {
-        add.push({ kind: "tuft", x: g.x, y: g.y, z: g.z - ANCHORS.tower.back,
-          size: ANCHORS.tower.w, height: ANCHORS.tower.h, color: ANCHORS.tower.color });
-      } else if (g.glyph === "G") {
-        var A = ANCHORS.arch;
-        [-A.gap, A.gap].forEach(function (dx) {
-          add.push({ kind: "tuft", x: g.x + dx, y: g.y, z: g.z - A.back,
-            size: A.w, height: A.h, color: A.color });
-        });
-        add.push({ kind: "tuft", x: g.x, y: g.y + A.h, z: g.z - A.back,
-          size: A.crown.w, height: A.crown.h, color: A.color });
-      }
-    });
-    add.forEach(function (p) { desc.props.push(p); });
-    return add.length;
+    // B0009: retired. These code-built "tuft" boxes (a tower behind the Elcid
+    // gate + a 3-piece arch behind the Grove gate, D264 box stand-ins) had no
+    // Blender mesh, so world3d.js drew them as tall dark-grey placeholder
+    // boxes sticking out of the gates. The real D140 gate meshes (town_elcid /
+    // grove_woods) mount in place of the old PNG cutouts now, so the anchors
+    // add nothing and the gates render clean.
+    return 0;
   }
   // one call from sceneWorld.build (o.diegetic): the overworld's framing transforms
   function dress(desc, map) {
@@ -900,7 +897,12 @@
             var c = crittersOf(desc)[ci], gltf = byName[c.model];
             if (!gltf || !gltf.root) return;
             var root = gltf.root.clone(true);
-            root.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+            root.traverse(function (o) { if (o.isMesh) { o.userData.registry = true; } });
+            // B0007: tint the raw GLB slot materials (flat grey → palette slots)
+            // so the critters read as their actual meshes, never grey rock blobs.
+            if (Units && typeof Units.applyTint === "function") {
+              Units.applyTint(root, CRITTERS.tints[c.model] || {}, { castShadow: false, receiveShadow: false });
+            }
             var mixer = null;
             if (gltf.animations && gltf.animations.length) {
               mixer = new T.AnimationMixer(root);

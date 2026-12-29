@@ -146,8 +146,8 @@ __smokeSteps.push(function () {
     assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
     var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
     assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 3 &&
-      d31.diegetic.shoulders === 198 && d31.diegetic.anchors === 4,
-      "G31/T0109: dress() reports 0 ridge columns · 3 caps · 198 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
+      d31.diegetic.shoulders === 198 && d31.diegetic.anchors === 0,
+      "G31/T0109/B0009: dress() reports 0 ridge columns · 3 caps · 198 shoulders · 0 anchor props (T0107: the silhouette ridge band is retired; B0009: the gate anchor boxes are gone), got " + JSON.stringify(d31.diegetic));
     assert.strictEqual(d31.tiles.length, clean31.tiles.length, "G31/T0107: no ridge ground columns are added on the live overworld");
     var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
     assert.strictEqual(ridge31.length, 0, "G31/T0107: no `ridge` tiles on the live overworld (the pure applyRidge helper stays for the sample sheet)");
@@ -166,20 +166,12 @@ __smokeSteps.push(function () {
     assert.strictEqual(cell31(d31, sh31[0], sh31[1]).color, Pal31.mix(shClean31.color, C31.road, 0.30),
       "G31: a worn shoulder blends 30 % toward road");
     assert.strictEqual(cell31(d31, sh31[0], sh31[1]).x, shClean31.x, "G31: a shoulder keeps its tile position (colour only)");
-    // the anchor props — the Elcid tower + the Woods arch behind the two gate meshes
-    assert.strictEqual(d31.props.length, clean31.props.length + 4, "G31: 4 anchor props added (1 tower + 2 posts + 1 crown)");
-    var gv31 = d31.props.filter(function (p) { return p.kind === "gate" && p.glyph === "V"; })[0];
-    var gc31 = d31.props.filter(function (p) { return p.kind === "gate" && p.glyph === "G"; })[0];
-    var tower31 = d31.props.filter(function (p) { return p.kind === "tuft" && p.color === "night" && p.height === 3.5; })[0];
-    assert.ok(tower31 && Math.abs(tower31.z - (gv31.z - 0.85)) < 1e-9 && tower31.size === 0.62,
-      "G31: the tower stands 0.85 u behind the Elcid gate");
-    var arch31 = d31.props.filter(function (p) { return p.kind === "tuft" && p.color === "hazeDeep"; });
-    assert.strictEqual(arch31.length, 3, "G31: the Woods arch = 2 posts + 1 crown");
-    var crown31 = arch31.filter(function (p) { return p.height === 0.5; })[0];
-    var posts31 = arch31.filter(function (p) { return p.height === 2.6; });
-    assert.ok(crown31 && posts31.length === 2 && Math.abs(crown31.y - (gc31.y + 2.6)) < 1e-9 &&
-      Math.abs(Math.abs(posts31[0].x - gc31.x) - 1.22) < 1e-9 && Math.abs(posts31[1].x - gc31.x - 1.22) < 1e-9,
-      "G31: the arch posts sit at +-1.22 u behind the Woods gate and the crown rides the post tops");
+// B0009: the D264 box stand-ins behind the gates are retired (they rendered
+    // as tall dark-grey placeholder blocks on the Elcid Village + Grove gates).
+    assert.strictEqual(d31.props.length, clean31.props.length, "G31/B0009: no anchor props are added behind the gates");
+    // Verify no extra tuft props beyond the clean build
+    var tuf31 = function (d) { return d.props.filter(function (p) { return p.kind === "tuft"; }).length; };
+    assert.strictEqual(tuf31(d31), tuf31(clean31), "G31/B0009: the gate anchor stand-ins are retired");
     // the camera clamp reads the clean land bounds (the ridge band is scenery past the shore)
     assert.strictEqual(JSON.stringify(W31.landBounds(d31)), JSON.stringify(W31.landBounds(clean31)),
       "G31: landBounds ignores the ridge band (the E79 clamp is unchanged)");
