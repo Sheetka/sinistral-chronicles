@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 20:10
+Generated: 2026-12-29 20:19
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
-  Now: T0165 - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
-  Next up (queue order): T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: B0013 - Fix black square tile in Elcid Village plaza (missing tile / wrong ID / stray shadow).
+  Next up (queue order): B0013, B0009, B0007, B0010, B0011, B0012, T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0163 - Headless Blender post-process pipeline - scripts/blender_postprocess.py compositing pass run headless over...
@@ -31,6 +31,12 @@ Tooling-only shipped:
   T0125: T0125: extend render() bestiary tab handler in journalUI.js (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
+  0-AB16. B0013 [dev1] > - Fix black square tile in Elcid Village plaza (missing tile / wrong ID / stray shadow).
+  0-AB17. B0009 [dev1] > - Fix stray grey blocks on overworld POI gates (Elcid Village + Grove/Woods).
+  0-AB18. B0007 [dev1] > - Fix bobbing rock / critter placeholder fallback (F0017 regression).
+  0-AB19. B0010 [dev1] > - Fix overworld zoom POI icon alignment & click-to-move raycast.
+  0-AB20. B0011 [dev1] > - Fix water shoreline gap & mountain overhang into water.
+  0-AB21. B0012 [dev1] > - Scale up Elcid market stands & block walkability.
   0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
   0-AB6. B0004 [dev1] > - Fix enemy nameplate overlap (battle UI
   0-AB7. B0005 [dev1] > - Fix battle arena edge clipping - backdrop/floor seams at the arena sides pulled under the fog wall.
@@ -80,4 +86,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 36 ready / 5 waiting-paused / 7 blocked
+Counts: 42 ready / 5 waiting-paused / 7 blocked
