@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-28",
   "mode": "parallel",
-  "working": { "ticket": "F0017", "title": "Ambient non-attackable critters", "note": "Phase 1: ambient critter scripts authored (critter_butterfly/frog/rabbit/squirrel, <=200 tris, 3-bone rig, idle/move clips); Blender GLB export + convert-3d-model.js embed pending", "since": "2026-12-28" },
+  "working": null,
   "next": ["F0011", "F0009", "F0010", "F0014", "T0157", "T0160", "F0006", "T0161", "T0162", "F0015"],
   "titles": {},
   "shipped": [
