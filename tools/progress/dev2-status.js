@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-29",
   "mode": "parallel",
-  "working": null,
-  "next": [ "T0159", "T0161", "T0162", "T0163", "T0164", "T0168", "T0169" ],
+  "working": { "ticket": "T0163", "title": "Headless Blender post-process pipeline", "note": "blender_postprocess.py compositing pass → assets/export/", "since": "2026-12-29" },
+  "next": [ "T0164", "T0157", "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021" ],
   "titles": {},
   "shipped": [
     {

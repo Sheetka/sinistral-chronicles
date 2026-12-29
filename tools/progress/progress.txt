@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 18:54
+Generated: 2026-12-29 20:12
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
@@ -9,6 +9,7 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0163 - Headless Blender post-process pipeline - scripts/blender_postprocess.py compositing pass run headless over...
   Next up (queue order): T0163, T0164, T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
   0.8.124-alpha.001 (2026-12-29): v0.8.124-alpha.001 "Chrome" (current build)
