@@ -45,6 +45,9 @@
       var slot = slots[i];
       var slotEl = document.createElement("div");
       slotEl.className = "slot";
+      // T0123 — selected highlight + category tint class
+      if (opts && opts.selectedId && slot.id === opts.selectedId) slotEl.classList.add("selected");
+      if (slot.category) slotEl.classList.add("slot-cat-" + String(slot.category).replace(/[^a-z0-9]/gi, "").toLowerCase());
 
       // Bag item slots: data attributes, button role/tabindex.
       slotEl.dataset.itemId = slot.id || "";
@@ -168,6 +171,15 @@
       slotEl.setAttribute("data-tip", tipText);
       slotEl.appendChild(iconArea);
       container.appendChild(slotEl);
+    }
+
+    // T0123 — optional empty placeholder frames to keep the grid visually anchored
+    if (opts && opts.emptySlots) {
+      for (var e = 0; e < opts.emptySlots; e++) {
+        var emptyEl = document.createElement("div");
+        emptyEl.className = "slot empty";
+        container.appendChild(emptyEl);
+      }
     }
   }
 

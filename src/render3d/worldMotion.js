@@ -1,4 +1,3 @@
-// F0011/F0017 — ambient raven flock + critter spawn mount (dev2-media claim, 2026-12-29)
 (function (RPG) {
   RPG.Render3D = RPG.Render3D || {};
 
@@ -58,21 +57,23 @@
     intensity: 0.26,            // T0089: the amber breathe lifted 0.22 -> 0.26
     // E81 (D266) — the beacon is no longer one decal: the town's brass lamp streetlamps stand
     // at these tiles (the Town Well, the market corners, the avenue, the chapel path, the road).
-    // Ticket 14b: each lamp is offset off its tile centre onto the road edge / curb (ox / oz
-    // in tile units — 1 tile = 1 u in the 3D pass) so the posts line the street instead of
-    // standing in the middle of the walkable lane. The later Brass Lamp Oil / Mirror-Tax
-    // `beaconRadius` hook still scales the pool.
+    // T0145 — kerbside lamps: every post stands OFF the paved lane on the shoulder/seam
+    // (ox / oz in tile units — 1 tile = 1 u in the 3D pass) so no lamp blocks a walkable
+    // lane tile: avenue lamps +-1.6 off the 3-wide centre, the E-W road +-1.6 across its
+    // centre row, the chapel path +0.6 onto the seam, the plaza pair ACROSS the plaza
+    // route rows, and the canal lamp re-seated below the widened canal bridge. The later
+    // Brass Lamp Oil / Mirror-Tax `beaconRadius` hook still scales the pool.
     lamps: Object.freeze([
-      Object.freeze({ tx: 31, ty: 32, ox: -1.15 }),   // the Town Well — west curb of the avenue
-      Object.freeze({ tx: 27, ty: 30, ox: -0.42 }),   // the market, west corner
-      Object.freeze({ tx: 36, ty: 30, ox: 0.42 }),    // the market, east corner
-      Object.freeze({ tx: 31, ty: 24, ox: 1.15 }),    // the avenue, by the Scalehouse — east curb
-      Object.freeze({ tx: 31, ty: 44, ox: -1.15 }),   // the avenue, below the canal bridge — west curb
-      Object.freeze({ tx: 31, ty: 49, ox: 1.15 }),    // the avenue, above the South Gate — east curb
-      Object.freeze({ tx: 31, ty: 8, ox: 1.15 }),     // the avenue, below the North Gate — east curb
-      Object.freeze({ tx: 49, ty: 26, ox: 0.42 }),    // the chapel path — east curb
-      Object.freeze({ tx: 44, ty: 30, oz: -1.15 }),   // the east-west road, west end — north curb
-      Object.freeze({ tx: 56, ty: 30, oz: 1.15 })     // the east-west road, by the woods gate — south curb
+      Object.freeze({ tx: 31, ty: 32, ox: -1.6 }),    // the Town Well — avenue west shoulder
+      Object.freeze({ tx: 27, ty: 30, oz: -1.5 }),     // the market, west corner — across the plaza route
+      Object.freeze({ tx: 36, ty: 30, oz: 1.5 }),      // the market, east corner — across the plaza route
+      Object.freeze({ tx: 31, ty: 24, ox: 1.6 }),     // the avenue, by the Scalehouse — east shoulder
+      Object.freeze({ tx: 31, ty: 46, ox: -1.6 }),    // the canal lamp — re-seated below the widened canal bridge, west shoulder
+      Object.freeze({ tx: 31, ty: 49, ox: 1.6 }),     // the avenue, above the South Gate — east shoulder
+      Object.freeze({ tx: 31, ty: 8, ox: 1.6 }),      // the avenue, below the North Gate — east shoulder
+      Object.freeze({ tx: 49, ty: 26, ox: 0.6 }),     // the chapel path — onto the col 48/49 seam
+      Object.freeze({ tx: 44, ty: 30, oz: -1.6 }),    // the east-west road, west end — north shoulder
+      Object.freeze({ tx: 56, ty: 30, oz: 1.6 })      // the east-west road, by the woods gate — south shoulder
     ])
   });
 
@@ -115,8 +116,8 @@
     period: 2.6,
     bob: 0.015,                 // T0089: small — a gliding boat must keep clearing the arch crowns
     rollDeg: 3.5,
-    scale: 0.40,                // T0089: the prop_riverboat scale — 0.69 u skiff, lantern top 0.24 u above the water, clear under the 0.27 u arch clearance
-    fallbackScale: 2.2,         // the procedural skiff keeps its Ticket 14b footprint when no registry/model
+    scale: 0.80,                // T0144: the prop_riverboat scale — ~1.38 u skiff, beam ~0.5 u, lantern top ~0.48 u clears the T0142 >= 0.95 u arch
+    fallbackScale: 4.4,         // T0144: the procedural skiff scaled up with the mesh boat when no registry/model
     glide: 0.30,                // u/s drift along the patrol path
     model: "prop_riverboat",    // the T0090 Blender skiff; boatMesh stays the fallback
     // T0089 — the ONE connected waterway: two boats glide it (the canal row 41

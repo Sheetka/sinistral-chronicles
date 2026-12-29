@@ -6,6 +6,7 @@
   RPG.Data.ITEMS = {
     healing_herb: {
       id: "healing_herb",
+      icon: "assets/icons/healing_herb.svg",
       name: "Healing Herb",
       price: 40,
       category: "consumable",
@@ -16,6 +17,7 @@
     },
     mana_tonic: {
       id: "mana_tonic",
+      icon: "assets/icons/mana_tonic.svg",
       name: "Mana Tonic",
       price: 45,
       category: "consumable",
@@ -26,6 +28,7 @@
     },
     camp_ration: {
       id: "camp_ration",
+      icon: "assets/icons/camp_ration.svg",
       name: "Traveler's Ration",
       price: 55,
       category: "consumable",
@@ -42,6 +45,7 @@
     // Sold by Maren the Provisioner (vendors.js) and dropped by Red chests (caveTables.js).
     viper_gall_antidote: {
       id: "viper_gall_antidote",
+      icon: "assets/icons/viper_gall_antidote.svg",
       name: "Viper-Gall Antidote",
       price: 30,
       category: "consumable",
@@ -53,6 +57,7 @@
     },
     smelling_salts: {
       id: "smelling_salts",
+      icon: "assets/icons/smelling_salts.svg",
       name: "Smelling Salts",
       price: 35,
       category: "consumable",
@@ -64,6 +69,7 @@
     },
     brass_lamp_oil: {
       id: "brass_lamp_oil",
+      icon: "assets/icons/brass_lamp_oil.svg",
       name: "Brass Lamp Oil",
       price: 120,
       category: "consumable",
@@ -75,6 +81,7 @@
     },
     silver_tipped_cartridge: {
       id: "silver_tipped_cartridge",
+      icon: "assets/icons/silver_tipped_cartridge.svg",
       name: "Silver-Tipped Cartridge",
       price: 60,
       category: "consumable",
@@ -89,6 +96,7 @@
     },
     crystal_powder_charge: {
       id: "crystal_powder_charge",
+      icon: "assets/icons/crystal_powder_charge.svg",
       name: "Crystal-Powder Charge",
       price: 90,
       category: "consumable",
@@ -104,6 +112,7 @@
     // --- E8 Life Skills resources (category "resource"; not consumed yet) ---
     oak_log: {
       id: "oak_log",
+      icon: "assets/icons/oak_log.svg",
       name: "Oak Log",
       price: 12,
       category: "resource",
@@ -112,6 +121,7 @@
     },
     amber_resin: {
       id: "amber_resin",
+      icon: "assets/icons/amber_resin.svg",
       name: "Amber Resin",
       price: 60,
       category: "resource",
@@ -120,6 +130,7 @@
     },
     copper_ore: {
       id: "copper_ore",
+      icon: "assets/icons/copper_ore.svg",
       name: "Copper Ore",
       price: 18,
       category: "resource",
@@ -128,6 +139,7 @@
     },
     rough_gem: {
       id: "rough_gem",
+      icon: "assets/icons/rough_gem.svg",
       name: "Rough Gem",
       price: 75,
       category: "resource",
@@ -136,6 +148,7 @@
     },
     sinistral_crystal: {
       id: "sinistral_crystal",
+      icon: "assets/icons/sinistral_crystal.svg",
       name: "Sinistral Crystal",
       price: 150,
       category: "resource",
@@ -144,6 +157,7 @@
     },
     river_trout: {
       id: "river_trout",
+      icon: "assets/icons/river_trout.svg",
       name: "River Trout",
       price: 15,
       category: "resource",
@@ -152,6 +166,7 @@
     },
     pale_carp: {
       id: "pale_carp",
+      icon: "assets/icons/pale_carp.svg",
       name: "Pale Carp",
       price: 90,
       category: "resource",
@@ -164,6 +179,7 @@
     // the consumables heal like the E26 ones (Party.useBagItem) — outside battle only.
     charcoal: {
       id: "charcoal",
+      icon: "assets/icons/charcoal.svg",
       name: "Charcoal",
       price: 16,
       category: "material",
@@ -172,6 +188,7 @@
     },
     bronze_ingot: {
       id: "bronze_ingot",
+      icon: "assets/icons/bronze_ingot.svg",
       name: "Bronze Ingot",
       price: 70,
       category: "material",
@@ -180,6 +197,7 @@
     },
     wrought_iron_bar: {
       id: "wrought_iron_bar",
+      icon: "assets/icons/wrought_iron_bar.svg",
       name: "Wrought Iron Bar",
       price: 150,
       category: "material",
@@ -188,6 +206,7 @@
     },
     crucible_steel_bar: {
       id: "crucible_steel_bar",
+      icon: "assets/icons/crucible_steel_bar.svg",
       name: "Crucible Steel Bar",
       price: 320,
       category: "material",
@@ -200,6 +219,7 @@
     // BattleEngine._checkBattleEnd and deposited into IdleSync's resource pools.
     purified_ash: {
       id: "purified_ash",
+      icon: "assets/icons/purified_ash.svg",
       name: "Purified Ash",
       price: 65,
       category: "material",
@@ -208,6 +228,7 @@
     },
     blight_distillation: {
       id: "blight_distillation",
+      icon: "assets/icons/blight_distillation.svg",
       name: "Blight Distillation",
       price: 85,
       category: "material",
@@ -216,6 +237,7 @@
     },
     sheol_salvage: {
       id: "sheol_salvage",
+      icon: "assets/icons/sheol_salvage.svg",
       name: "Sheol Salvage",
       price: 110,
       category: "material",
@@ -235,6 +257,7 @@
     },
     salted_ration: {
       id: "salted_ration",
+      icon: "assets/icons/salted_ration.svg",
       name: "Salted Ration",
       price: 110,
       category: "consumable",
@@ -246,6 +269,7 @@
     },
     bitter_draught: {
       id: "bitter_draught",
+      icon: "assets/icons/bitter_draught.svg",
       name: "Bitter Draught",
       price: 130,
       category: "consumable",
@@ -256,6 +280,7 @@
     },
     ether_tincture: {
       id: "ether_tincture",
+      icon: "assets/icons/ether_tincture.svg",
       name: "Ether Tincture",
       price: 190,
       category: "consumable",

@@ -924,7 +924,7 @@ __smokeSteps.push(function () {
       motion: fs.readFileSync(path.join(rootDir, "src", "render3d", "worldMotion.js"), "utf8"),
       pal: fs.readFileSync(path.join(rootDir, "src", "render3d", "palette.js"), "utf8")
     };
-    assert.ok(src89.maps.indexOf('fill(10, 40, 34, 3, "~")') !== -1,
+    assert.ok(src89.maps.indexOf('fill(10, 40, 34, 5, "~")') !== -1,
       "T0089: the canal runs cols 10-43 into the south outlet (one connected waterway)");
     assert.ok(src89.maps.indexOf("canalBridges") !== -1 && src89.maps.indexOf("roofTerracotta") !== -1,
       "T0089: worldMaps carries the canalBridges rects + the roof tintVariant keys");
@@ -994,28 +994,45 @@ __smokeSteps.push(function () {
     }
     assert.ok(seen89b["42,50"],
       "T0089: the outlet is 4-connected to the river (before, the canal stopped at col 40 and only touched the outlet diagonally)");
-    var arch89b = d89b.props.filter(function (p) { return p.model === "prop_canal_bridge"; });
-    assert.strictEqual(arch89b.length, 21, "T0089: 21 arched tiles (12 river bridge + 9 avenue bridge)");
+    var deck89b = d89b.props.filter(function (p) { return p.model === "prop_canal_bridge"; });
+    var ramp89b = d89b.props.filter(function (p) { return p.model === "prop_canal_bridge_ramp"; });
+    assert.strictEqual(deck89b.length, 21, "T0089: 21 raised deck spans (interior tiles)");
+    assert.strictEqual(ramp89b.length, 12, "T0089: 12 ramp ends (two per crossing)");
     var over89b = {};
     d89b.tiles.forEach(function (t) { if (t.overWater) over89b[t.tx + "," + t.ty] = t; });
-    assert.strictEqual(Object.keys(over89b).length, 21, "T0089: exactly the 21 crossing tiles are flagged overWater");
+    assert.strictEqual(Object.keys(over89b).length, 33, "T0089: exactly the 33 crossing tiles are flagged overWater");
     assert.ok(over89b["31,41"] && over89b["18,30"], "T0089: the boat-lane tiles ride the arches");
     assert.ok(!over89b["17,12"] && !over89b["39,41"], "T0089: the two dock piers keep their solid flush decks");
-    assert.ok(arch89b.every(function (p) { return Math.abs(p.y + 0.88) < 1e-9 && p.meshScale === 1; }),
-      "T0089: the arches mount at the waterline deck height (y -0.88, deck flush, 0.27 u clearance)");
-    var archX89b = arch89b.filter(function (p) { return p.tx === 18 && p.ty === 30; })[0];
-    var archZ89b = arch89b.filter(function (p) { return p.tx === 31 && p.ty === 41; })[0];
+    assert.ok(deck89b.every(function (p) { return Math.abs(p.y - 0.05) < 1e-9 && p.meshScale === 1; }) &&
+      ramp89b.every(function (p) { return Math.abs(p.y - 0) < 1e-9 && p.meshScale === 1; }),
+      "T0089: the decks mount with crown ~+0.40 above water (y ~0.05) and the ramp feet flush with road (y ~0)");
+    var archX89b = deck89b.filter(function (p) { return p.tx === 18 && p.ty === 30; })[0];
+    var archZ89b = deck89b.filter(function (p) { return p.tx === 31 && p.ty === 41; })[0];
     assert.ok(archX89b && Math.abs(archX89b.rotY - Math.PI / 2) < 1e-9,
       "T0089: the river bridge deck runs east-west (rotY pi/2)");
     assert.ok(archZ89b && archZ89b.rotY === 0,
       "T0089: the avenue bridge deck runs north-south (rotY 0)");
     var wm89b = WM89b.waterMesh(d89b);
-    assert.strictEqual(wm89b.bridgeCount, 21, "T0089: the water mesh emits 21 quads beneath the arch decks");
+    assert.strictEqual(wm89b.bridgeCount, 33, "T0089: the water mesh emits 33 quads beneath the arch decks");
     assert.strictEqual(MO89b.BOATS.model, "prop_riverboat", "T0089: the boats mount the T0090 riverboat");
     var boats89b = MO89b.boatsOf(d89b);
     assert.strictEqual(boats89b.length, 5, "T0089: five craft on the waterway");
     assert.ok(boats89b[0].mode === "glide" && Math.abs(boats89b[0].ay + 0.35) < 1e-9,
       "T0089: the canal glide craft rides the water level");
+    // T0141 — river vs plaza non-overlap: river cols 17-22 rows 0-41,
+    // plaza cols 23-39 rows 27-35; no plaza tile may be water.
+    var plazaBad = 0;
+    for (var cy27 = 27; cy27 <= 35; cy27++) for (var cx27 = 23; cx27 <= 39; cx27++) {
+      if (el89b.grid[cy27].charAt(cx27) === "~") plazaBad++;
+    }
+    assert.strictEqual(plazaBad, 0, "T0141: no Central Market plaza tile (cols 23-39, rows 27-35) is river water");
+    // T0141 — every oak tile is dry (not water): scan the whole grid.
+    var oakWet = 0, oakCnt = 0;
+    el89b.grid.forEach(function (row, ry) { for (var rx = 0; rx < row.length; rx++) {
+      if (row.charAt(rx) === "O") { oakCnt++; if (row.charAt(rx) === "~") oakWet++; } } });
+    assert.strictEqual(oakCnt, 24, "T0141: 24 oaks total");
+    assert.strictEqual(oakWet, 0, "T0141: no oak stands on water");
+
   });
 
   __smokeSteps.push(function () {

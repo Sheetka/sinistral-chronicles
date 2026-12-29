@@ -696,8 +696,8 @@ __smokeSteps.push(function () {
     var INST25 = sb25.RPG.Data.INSTANCES, MAP25 = sb25.RPG.Data.OVERWORLD_MAP;
     assert.ok(WM25 && typeof WM25.build === "function", "G25: WorldMotion loads headless with build()");
     assert.ok(WM25.BOATS.count === 5 && WM25.BOATS.max === 5, "T0089: the boat count parameter defaults to 5 (2 gliding + 3 moored, max 5)");
-    assert.strictEqual(WM25.BOATS.scale, 0.40, "T0089: the prop_riverboat skiff rides at 0.40x (0.69 u hull, lantern clears the arch crown)");
-    assert.strictEqual(WM25.BOATS.fallbackScale, 2.2, "G25/Ticket 14b: the procedural fallback skiff keeps the 2.2x footprint");
+    assert.strictEqual(WM25.BOATS.scale, 0.80, "T0089/T0144: the prop_riverboat skiff rides at 0.80x (~1.38 u hull, lantern clears the T0142 arch crown)");
+    assert.strictEqual(WM25.BOATS.fallbackScale, 4.4, "G25/T0144: the procedural fallback skiff keeps the 4.4x footprint");
     assert.strictEqual(WM25.BEACON.period, 3.6, "G25: the beacon breathes on a slow 3.6 s sine");
     // the pure wave functions
     assert.strictEqual(WM25.breath(0, 3.6, 0.16), 1, "G25: breath(0) = 1");
@@ -716,7 +716,7 @@ __smokeSteps.push(function () {
     assert.strictEqual(lamps25.length, 10, "G25/E81: the town carries ten brass lamp streetlamps (D266)");
     var bc25 = WM25.beaconOf(dv25);
     assert.ok(bc25 && bc25.radius === 1.9 && bc25.tx === 31 && bc25.ty === 32 &&
-      Math.abs(bc25.x - ((31 - 31.5) - 1.15)) < 1e-9 && Math.abs(bc25.z - (32 - 29.5)) < 1e-9,
+      Math.abs(bc25.x - ((31 - 31.5) - 1.6)) < 1e-9 && Math.abs(bc25.z - (32 - 29.5)) < 1e-9,
       "T0089: the first streetlamp stands at the Town Well (31, 32), offset onto the west curb (x -1.65), at the widened r 1.9, got " + JSON.stringify(bc25));
     assert.strictEqual(WM25.beaconOf(dv25, { beaconRadius: 1.4 }).radius, 1.4,
       "G25/D236: beaconRadius is the radius parameter (the later oil / Mirror-Tax hook)");

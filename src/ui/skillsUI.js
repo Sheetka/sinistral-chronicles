@@ -12,6 +12,7 @@
   // small .disc-* block in styles.css (E54).
 
   var selectedHeroId = null;
+  var selectedSkillId = null; // T0124 — the selected skill in the Labors grid (drives the detail panel).
   var activeTab = "labors"; // "labors" | "scars" — the two Disciplines tabs (E54)
   var TABS = [
     { id: "labors", label: "Labors" },
@@ -50,6 +51,14 @@
       "</strong></span><span>Node: <strong>" + escapeHtml(st.node) + "</strong></span></div>";
   }
 
+  // T0124 — visual branch accent class for the Scars tree (iron / ether / hand).
+  function branchAccentClass(br) {
+    var key = String(br.id || br.name || "").toLowerCase();
+    if (key.indexOf("iron") !== -1) return "talent-branch--iron";
+    if (key.indexOf("ether") !== -1) return "talent-branch--ether";
+    if (key.indexOf("hand") !== -1) return "talent-branch--hand";
+    return "";
+  }
   function tabBarHtml() {
     return '<div class="mini-pills disc-tabs">' + TABS.map(function (t) {
       return '<button class="toggle-party-btn disc-tab' + (t.id === activeTab ? " active" : "") +
@@ -89,6 +98,13 @@
     var maxed = s.level >= cap;
     var need = LS.xpToNext(s.level);
     var pct = maxed ? 100 : Math.max(0, Math.min(100, Math.round((s.xp / need) * 100)));
+    // T0124 — placeholder skill tile (dim dashed "Coming Soon").
+    if (def.placeholder) {
+      return '<div class="planned-card skill-tile coming-soon" data-skill-id="' + escapeHtml(def.id) + '">' +
+        '<strong class="skill-name">' + escapeHtml(def.name || "Coming Soon") + "</strong>" +
+        '<div class="roster-sub coming-soon">Locked / Coming Soon</div>' +
+      "</div>";
+    }
     return '<div class="planned-card">' +
       "<strong>" + escapeHtml(def.name) + " <span>Lv " + s.level + (maxed ? " (MAX)" : "") + "</span></strong>" +
       '<div class="bar-row">' +
@@ -119,7 +135,7 @@
     snap.branches.forEach(function (br) {
       var owned = 0;
       br.nodes.forEach(function (nd) { if (nd.taken) owned += 1; });
-      html += '<div class="planned-card talent-branch">' +
+      html += '<div class="planned-card talent-branch ' + branchAccentClass(br) + '">' +
         '<strong class="talent-branch-name">' + escapeHtml(br.name) +
           ' <span class="roster-sub">' + owned + " / " + br.nodes.length + "</span></strong>" +
         '<div class="roster-sub">' + escapeHtml(br.blurb || "") + "</div>";
@@ -128,7 +144,7 @@
         var unit = " Mark" + (cost === 1 ? "" : "s");
         var state = nd.taken ? "is-taken" : (nd.unlocked ? "is-open" : "is-locked");
         var tag = nd.taken ? "✓ Etched"
-          : !nd.unlocked ? "Locked — take the Scar above first"
+          : !nd.unlocked ? "🔒"
           : free >= cost ? "Learn · " + cost + unit
           : "Need " + cost + unit;
         var disabled = nd.taken || !nd.unlocked || free < cost;
@@ -180,11 +196,40 @@
         '" data-skill-hero="' + escapeHtml(heroId) + '">' + escapeHtml(heroName(app, heroId)) + "</button>";
     }).join("") + "</div>";
 
-    // 3 skill cards.
-    html += '<div class="planned-list">';
+    // T0124 — Labors 2-column layout: compact skill grid (left, scales to 10+ skills with
+    // dim dashed "Coming Soon" placeholder tiles) + selected-skill detail panel (right).
+    if (!selectedSkillId) selectedSkillId = table.SKILLS[0] && table.SKILLS[0].id;
+    var cap = RPG.Data.LIFE_SKILLS.MAX_LEVEL;
+    html += '<div class="labors-grid">';
+    html += '<div class="skill-grid">';
     table.SKILLS.forEach(function (def) {
-      html += skillCardHtml(def, heroSkills[def.id]);
+      if (def.placeholder) {
+        html += '<div class="skill-tile coming-soon" data-skill-id="' + escapeHtml(def.id) + '">' +
+          '<span class="skill-tile-name">' + escapeHtml(def.name || "Coming Soon") + "</span>" +
+          '<span class="skill-tile-sub">Coming Soon</span></div>';
+        return;
+      }
+      var s = heroSkills[def.id] || { level: 1, xp: 0 };
+      var maxed = s.level >= cap;
+      var need = LS.xpToNext(s.level);
+      var pct = maxed ? 100 : Math.max(0, Math.min(100, Math.round((s.xp / need) * 100)));
+      html += '<button class="skill-tile' + (def.id === selectedSkillId ? " active" : "") +
+        '" data-skill-id="' + escapeHtml(def.id) + '">' +
+        '<span class="skill-tile-name">' + escapeHtml(def.name) + " <span>Lv " + s.level + (maxed ? " MAX" : "") + "</span></span>" +
+        '<span class="bar-track"><span class="bar-fill ip' + (maxed ? " ready" : "") + '" style="width:' + pct + '%"></span></span>' +
+      "</button>";
     });
+    html += "</div>";
+    // Right: the selected skill's detail panel (nodes, yield, XP curve, locations).
+    var selDef = null;
+    table.SKILLS.forEach(function (def) { if (def.id === selectedSkillId) selDef = def; });
+    html += '<div class="labors-detail">';
+    if (selDef) {
+      html += skillCardHtml(selDef, heroSkills[selDef.id]);
+    } else {
+      html += '<div class="empty-hint">Pick a skill on the left.</div>';
+    }
+    html += "</div>";
     html += "</div>";
 
     // Live session line + Stop (the timer is paused while this modal is open).
@@ -221,7 +266,8 @@
     var state = app.gameMeta.lifeSkills;
 
     // E54 — tab bar + 1-line live status bar, then only the active tab's body.
-    var html = tabBarHtml() + statusLineHtml(app);
+    var html = tabBarHtml();
+    if (activeTab === "labors") html += statusLineHtml(app);
     html += activeTab === "scars" ? scarsHtml(app) : laborsHtml(app, state);
 
     bodyEl.innerHTML = html;
@@ -236,6 +282,14 @@
     bodyEl.querySelectorAll("[data-skill-hero]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         selectedHeroId = btn.getAttribute("data-skill-hero");
+        render(bodyEl, ctx);
+      });
+    });
+
+    // T0124 — clicking a Labors skill tile switches the right-hand detail panel.
+    bodyEl.querySelectorAll("[data-skill-id]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectedSkillId = btn.getAttribute("data-skill-id");
         render(bodyEl, ctx);
       });
     });

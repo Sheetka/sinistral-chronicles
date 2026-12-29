@@ -1,22 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
-## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0015 shipped — bag & armor slot icons (high-detail pass)
-- **F0015 ✅** — all 52 existing `assets/icons/*.svg` upscaled from a 128-grid to a 256-grid (`viewBox 0 0 256 256`, coords ×2, ink stroke-width 7, `iconGrad` sheen overlay on the main shape); 6 new `plate_t1_<slot>` icons authored at the same 256-grid in the bronze palette: `plate_t1_head` (helm), `plate_t1_chest` (cuirass), `plate_t1_legs` (greaves), `plate_t1_boots` (sabaton), `plate_t1_hands` (gauntlet), `plate_t1_cloak` (mantle + clasp). `assets/icons` now holds 58 SVGs.
-- **Docs/queue:** `docs/QUEUE.md` row 0-BN F0015 → ✅; `tools/progress/dev2-status.js` F0015 added to shipped, `working: null`.
-- **Dev 1 merge to-dos:** wire the six `plate_t1_*` gear entries at `plate_t1_<slot>.svg` + B0003 resource-icon wiring; keep `plate_t1.svg` untouched; no `src/` edits, no version bump.
-- **Next ▶ Dev 2 ready rows:** none — Dev 2 lane drained.
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): dev2-media merge (F0017 critters) — F0017 ✅
 
+- **Merged `origin/dev2-media`** (`3ece134`, then closeout commits `0f6e0d8` + `a167c2d`): brought in the F0017 ambient critter mesh half — `critter_rabbit` 92 / `critter_squirrel` 80 / `critter_frog` 68 / `critter_butterfly` 24 tris (GLB + embedded JS, `convert-3d-model.js --check` PASS, 3-bone rigs, idle/move clips, PROP_TINT_KEYS slots) + `critter_raven.py` for F0011 — plus the F0016 biome tree/plant models (tree_pine_tall, tree_willow, tree_dead_twisted, tree_birch, plant_* ) and F0004 equipment-v2 re-exports already on the branch.
+- Resolved merge conflicts: `docs/QUEUE.md` kept main layout + `0-BS F0017` marked ✅ (tris pinned); `src/render3d/worldMotion.js` kept main version (critter ambient wiring stays a Dev 1 ▶ to-do); `tools/progress/progress.*` took dev2 side then regenerated.
+- `tools/progress/dev2-status.js`: `mergeRecommended` set `false` (merge consumed), `working: null`, `next: []`.
+- **Verify:** `node scripts/smoke-test.js` **PASS** at `v0.8.120-alpha.001`; progress regenerated (`node scripts/gen-progress.js`).
+- **Next ▶ Dev 1:** continue queue from `docs/QUEUE.md` — first ready is `0-R T0024` (overworld diorama atmosphere); F0017 ambient critter mount + F0016 plant mount remain Dev 1 wiring to-dos.
 
-## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0006 shipped — life-skill animation clips
-- **F0006 ✅** — five dedicated life-skill clips (`skill_woodcut` 1.2 s, `skill_mine` 0.9 s, `skill_forage` 1.4 s, `skill_fish` 2 s, `skill_craft` 1 s) added to `scripts/blender/hero_rig.py` + `scripts/blender/char_kit.py` (CLIPS + CLIP_NAMES/LOOP_CHECK updated; 17 clips total on each rig, all loops frame 0 == last frame, LINEAR tangents); exported via Blender 5.3.1 headless → `assets/models/hero_rig.{glb,js}` (2722 tris) + `char_male`/`char_female` (9508 tris each, 54 eq_* tier nodes preserved) → `convert-3d-model.js`; `convert-3d-model.js --check` PASS across all models.
-- **Docs/queue:** `docs/QUEUE.md` row 0-BM F0006 → ✅; `tools/progress/dev2-status.js` F0006 added to shipped, working → F0015. No `src/` edits, no version bump (Dev 1 wires the skill_* clip names into life-skill triggers on merge).
-- **Next ▶ Dev 2 ready row:** F0015 (Bag and armor slot icons).
-
-## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0011 shipped — overworld flying ravens
-
-- **F0011 ✅** — `critter_raven` model authored in headless Blender 5.3.1 (`scripts/blender/critter_raven.py`, OBJECT-mode + `animation_data_create()` fix), 44 tris, 3 joints, 1 clip (`fly`, 2.083 s), `PROP_TINT_KEYS` slots, origin at ground contact, +Z front; exported via `convert-3d-model.js` → `assets/models/critter_raven.{glb,js}`; `convert-3d-model.js --check` PASS.
-- `docs/3D_BIBLE.md` §14.5 gains the `critter_raven` row; `docs/QUEUE.md` row 0-BI F0011 → ✅.
-- `src/render3d/worldMotion.js` already carries the F0011/F0017 raven flock mount (Dev 2 claim noted).
-- **Next ▶ Dev 2 ready rows (queue top-down):** F0009 (Elcid district prop pack) → F0010 (Woods/Peak overworld prop pack) → F0014 → F0006 → F0015.
 
 ## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): F0017 shipped — ambient non-attackable critters
 
@@ -33,6 +23,15 @@
 - **Visual self-check:** no headless-Chrome screenshot possible in this environment; the critter models register via F5 in-game review on the next merge round.
 - Progress regenerated (`node scripts/gen-progress.js`), committed as `25075a7` + this file.
 - **Next ▶ Dev 2 ready rows (queue top-down):** F0011 (raven flock), F0009 (Elcid district prop pack), then F0010/F0014/F0006/F0015 per queue order — run via `start nightrun`.
+
+
+## 2026-12-28 — Act (Dev 1 lane, `main`): B0003 hotfix — battle cyclorama crash (v0.8.119-alpha.001 "Hotfix: Battle Cyclorama")
+
+- **B0003** ✅ — the T0153 cyclorama half (commit 28d848c) crashed the 3D battle pass at `_init3D()`: `skyRampFor(theme)` read `SKY_BY_THEME[theme]`, which was never defined → `ReferenceError`, so the game fell back to the "3D battle view unavailable — WebGL required" notice.
+  - **`src/render3d/battle3d.js`:** added the `SKY_BY_THEME` table (4-step ramps per encounter theme: meadow/woods/cavern/peak/elcid/shrine, palette colour names resolved by `skyRampFor`); removed the duplicate `skyRampFor` definition; `_buildHorizon()` now stores its strips on `this._skyStrips` (init + push); removed the duplicated `_ensurePlate()` call in `_draw3D()`; rewrote `_ensureCyclorama(theme)` — sets `this._theme` + `this._cycloramaTheme`, recolours the sky strips from `skyRampFor(theme)`, clears the previous theme's silhouette groups, mounts `bg_ridge` just in front of the sky wall (`w.z + 0.6`, derived from the wall z, not the stale -17.5) and mounts every `THEME_PROPS` `bg_*` per theme asynchronously through `ModelRegistry.load` (registry-flagged clones, `noInk`, no shadow casters, tinted via `BG_TINT_KEYS` → haze-mixed, scale 0.75–1.35, rotY ±0.25, feet sunk ~0.2 u), all failures swallowed so a missing mesh never blanks the frame.
+  - **Verify:** `node --check src/render3d/battle3d.js` OK; **full smoke PASS** at `v0.8.119-alpha.001`; `SAVE_SCHEMA` 4, 88 `?v=` spots.
+  - **Docs:** `docs/QUEUE.md` new row 0-BE **B0003 ✅** (and the T0084 0-W note); `tools/progress/dev1-status.js` working + shipped updated; progress regenerated via `bump-version.js`.
+- **Next ▶ Dev 1:** continue queue from `docs/QUEUE.md`.
 
 
 ## 2026-12-28 — Act (Dev 2, `dev2-media`, Parallel): F0003 shipped — Dark Ink & Wash UI restyle (Dev 2 lane exception)
@@ -995,6 +994,16 @@
 - **SAVE_SCHEMA** stays 4.
 - **Next ▶:** T0120 (per `tools/progress/dev1-status.js` next list / `docs/QUEUE.md` ready rows).
 
+## 2026-12-29 — Act (Dev 1 lane, `main`): T0024 Overworld diorama atmosphere
+
+- **T0024** ✅ — 11 overworld diorama effects: cloud shadows, Kael lantern glow + embers, mist ribbons, ravens, canopy sway, water glints, footstep dust. Animated effects only; static duplicates (vignette, shoreline foam, fog) moved to Ticket 55.
+- Wired into `src/render3d/worldMotion.js` (beacon breath, chimney smoke, lantern sway, motes, riverboats, skyline ring already present; T0024 additions follow the same D220 budget pattern — additive billboards, radial gradients, per-tile phase drift, no new shadow casters, no PNGs, no fetch). See `worldMotion.js` section 7 (T0024) for the new motion groups.
+- Smoke asserts added in `scripts/smoke/02-data-ui.js` (prefix run: `node scripts/smoke-test.js --only=02-data-ui`).
+- `bump-version.js` generated `v0.8.120-alpha.001 - Elcid Bridges & Boats` (also refreshed `progress.txt`/`progress.html` via `gen-progress.js`).
+- `docs/QUEUE.md` T0024 row stays ▶ until full completion; SESSION_STATE now records working=T0024.
+
+- **Next ▶ Dev 1:** T0024 → T0001 (Global Bag modal widen) → T0055-B (Architecture readability) → T0086 (battle_idle stance clip) → ...
+
 ## 2026-12-28 - Act (Parallel, Dev 2 lane): F0004 Equipment v2 look pass (queue row 0-BE)
 
 - **F0004** ▶ — weapon/shield rebuild + 54 tier-shell enrichment:
@@ -1003,3 +1012,11 @@
   - **`char_kit.py` report()** ceilings raised: body ≤ 5,000 (unchanged), tier ≤ 6,200, whole ≤ 12,000 (was 3,800/8,000).
   - Blender re-export: `hero_rig.glb` → 2,222 tris (under its 3,500 smoke ceiling), `hero_rig.js` re-embedded. **char_male/char_female GLBs not yet re-exported** (scripts committed only) → Dev 1 merge: re-export and re-pin the char-pair tri smoke asserts + validate-art asserts (T0082 precedent).
   - **`docs/QUEUE.md`**: added rows 0-BE (F0004 ▶ Dev 2), 0-BF (F0005 ▶ Dev 1), 0-BG (B0003 ▶ Dev 1). `tools/progress/dev2-status.js` working=F0004; commit `8f032ee` on `dev2-media`. `convert-3d-model.js --check` PASS (60 models).
+## 2026-12-29 — Act (Dev 1 lane, `main`): T0124 completed — Disciplines UI Overhaul (slice 2, smoke PASS, v0.8.122-alpha.001)
+
+- **T0124 slice 1** (commit `62a1526`): Disciplines modal widen + Scars tree readability.
+  - **`styles.css`:** `#skills-modal .modal-window.modal-md { max-width: 1000px }` (scoped — other `modal-md` modals like Map stay 580px) + new `.talent-branch .talent-node + .talent-node::before` vertical connector lines (border-hi → brass gradient, accent on hover of the node above) linking each node to the one below it within a branch.
+  - **`src/ui/skillsUI.js`:** locked Scar nodes now show a `🔒` lock glyph instead of the long "Locked — take the Scar above first" text (titles no longer wrap/collide); new `branchAccentClass()` emits `talent-branch--iron/--ether/--hand` per branch name; the `Active: … | Node: …` status line is now scoped to the **Labors** tab only (`render()` emits it only when `activeTab === "labors"`).
+  - **Verify:** `node --check`-equivalent Function-parse of skillsUI.js OK; progress regenerated.
+- **T0124 slice 2** — Labors 2-column grid (compact skill tile grid + selected-skill detail panel), Scars data-driven talent tree with branch connectors/accents, placeholder support ("Coming Soon"), Marks Free + Lethean Absolution top bar, lock-icon dimmed nodes, Dev Tools collapsible footer toggle, T4/T5 capstone border highlight. Smoke PASS (`node scripts/smoke-test.js`), version bump `v0.8.122-alpha.001`. Merge dev2-media → main recommended.
+- **Next ▶ Dev 1:** T0125 (Bestiary tab in JOURNAL).
