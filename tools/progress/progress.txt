@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 20:29
+Generated: 2026-12-29 20:43
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
-  Now: B0013 - Fix black square tile in Elcid Village plaza (missing tile / wrong ID / stray shadow).
-  Next up (queue order): B0013, B0009, B0007, B0010, B0011, B0012, T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: B0009 - Fix stray grey blocks on overworld POI gates (Elcid Village + Grove/Woods).
+  Next up (queue order): B0009, B0007, B0010, B0011, B0012, T0165, B0004, B0005, T0166, T0167, T0168, T0169, T0170, T0150, T0152, T0151, T0171, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0164 - Player character 3D reference image - render a hero reference sheet from the char pair for style/lore...
@@ -23,14 +23,13 @@ Recently shipped builds (last 10):
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
+  B0013: B0013: fix Elcid plaza black square tile (remove well fixture) (2026-12-29)
   T0163: T0163: headless Blender post-process pipeline shipped (scripts/blender_postprocess.py LOD + origin normalization); mark queue [done] (2026-12-29)
   T0148: T0148: prop blob-shadow polish radii (town_prop model keys) + thin-prop skip (2026-12-29)
   T0034: T0034 shipped: pure CSS notched double-frame chrome + vignette alpha 0.22 (2026-12-29)
   T0125: T0125: advance queue row to [done] + dev1-status refresh (2026-12-29)
-  T0160: T0160 fluid walk & run cycles: BEZIER walk/run loops on hero_rig/char_kit/cat_orange + re-exported models; QUEUE + dev2-status updated (dev2-media) (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-AB16. B0013 [dev1] > - Fix black square tile in Elcid Village plaza (missing tile / wrong ID / stray shadow).
   0-AB17. B0009 [dev1] > - Fix stray grey blocks on overworld POI gates (Elcid Village + Grove/Woods).
   0-AB18. B0007 [dev1] > - Fix bobbing rock / critter placeholder fallback (F0017 regression).
   0-AB19. B0010 [dev1] > - Fix overworld zoom POI icon alignment & click-to-move raycast.
@@ -84,4 +83,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 41 ready / 5 waiting-paused / 7 blocked
+Counts: 40 ready / 5 waiting-paused / 7 blocked
