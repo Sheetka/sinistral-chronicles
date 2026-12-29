@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 10:30
+Generated: 2026-12-29 11:14
 Current build: v0.8.118-alpha.002 - Carved Nameplates
 
 Dev 1 - main (code/UI/lore)
