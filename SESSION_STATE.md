@@ -1,5 +1,10 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-29 — Dev 2 (`dev2-media`): T0169 rework — briefs as body material (zero extra geometry)
+
+- Replaced `_create_briefs_mesh()` (separate solidified briefs object) with `_assign_briefs_material()` in `scripts/blender/blender_base_hero.py`: creates `BriefsMat_<sex>` and assigns it via polygon `material_index` to pelvis/upper-thigh faces (`pelvis`/`gluteus.L/R`/`hip.L/R` groups + 0.40–0.60 height band; 1282 faces/body) on the base mesh — one mesh, two material primitives, no extra geometry.
+- Re-ran T0169 (both GLBs re-exported with 2 primitives; `Assigned dark briefs material to 1282 faces` logged) → previews updated and visually verified → T0163 post-process re-ran (6 LODs, 2 primitives each).
+
 ## 2026-12-29 — Dev 2 (`dev2-media`): T0169 ✅ heroic base meshes via MPFB2 + T0163 post-process
 
 - **T0169 ✅** — `scripts/blender/blender_base_hero.py` headless MPFB2 generation. Fixed extension import: MPFB 2.0.18 lives in the `blender_org` repo → `bl_ext.blender_org.mpfb.services.*` (not plain `mpfb`); corrected ROOT path (3 dirname cuts from `scripts/blender/`), removed redundant `_apply_macro` (create_human applies `macro_detail_dict` itself), hardened game_engine A-pose bone selection (`upperarm*`), fixed `ImageFormatSettings.file_format` + scene.camera + EEVEE_NEXT fallback, and framed camera from target bounding box.

@@ -112,92 +112,56 @@ def _set_skin_material(name_suffix):
         bsdf.inputs['Roughness'].default_value = 0.6
     return mat
 
-def _create_briefs_mesh(basemesh, name_suffix):
-    """Duplicate pelvis/hip region faces, solidify, dark material -> new mesh."""
+def _assign_briefs_material(basemesh, name_suffix):
+    """Assign a dark briefs material to pelvis/upper-thigh faces of the base body mesh (zero extra geometry)."""
     vg_names = ['pelvis', 'gluteus.L', 'gluteus.R', 'hip.L', 'hip.R']
     group_indices = set()
     for vg in basemesh.vertex_groups:
         if vg.name in vg_names:
             group_indices.add(vg.index)
 
-    if not group_indices:
-        print("T0169: WARNING - no briefs vertex groups found")
-        return None
-
-    import bmesh
-    import mathutils
-    bm = bmesh.new()
-    bm.from_mesh(basemesh.data)
-    bm.verts.ensure_lookup_table()
-
-    # Height band filter: briefs sit in the lower torso / upper thigh band
-    zs = [v.co.z for v in bm.verts]
+    mesh = basemesh.data
+    zs = [v.co.z for v in mesh.vertices]
     zmin, zmax = min(zs), max(zs)
     height = zmax - zmin
     zlo = zmin + height * 0.40   # just below the crotch
     zhi = zmin + height * 0.60   # up to the waist/hip
 
     region_verts = set()
-    for v in bm.verts:
+    for v in mesh.vertices:
         if not (zlo <= v.co.z <= zhi):
             continue
-        for gi in group_indices:
-            try:
-                if basemesh.vertex_groups[gi].weight(v.index) > 0.0:
-                    region_verts.add(v.index)
-                    break
-            except Exception:
-                pass
-    
+        if not group_indices:
+            region_verts.add(v.index)
+            continue
+        for g in v.groups:
+            if g.group in group_indices and g.weight > 0.0:
+                region_verts.add(v.index)
+                break
+
     if not region_verts:
-        bm.free()
-        return None
-    
-    region_faces = [f for f in bm.faces if all(v.index in region_verts for v in f.verts)]
-    if not region_faces:
-        bm.free()
-        return None
-    
-    briefs_mesh = bpy.data.meshes.new("briefs_" + name_suffix)
-    briefs_obj = bpy.data.objects.new("briefs_" + name_suffix, briefs_mesh)
-    bpy.context.collection.objects.link(briefs_obj)
-    
-    bm2 = bmesh.new()
-    vert_map = {}
-    for f in region_faces:
-        new_verts = []
-        for v in f.verts:
-            if v.index not in vert_map:
-                nv = bm2.verts.new(v.co)
-                vert_map[v.index] = nv
-            new_verts.append(vert_map[v.index])
-        try:
-            bm2.faces.new(new_verts)
-        except ValueError:
-            pass
-    bm2.to_mesh(briefs_mesh)
-    bm2.free()
-    bm.free()
-    
-    # Solidify outward
-    solidify = briefs_obj.modifiers.new(name="BriefsThickness", type='SOLIDIFY')
-    solidify.thickness = 0.008
-    solidify.offset = 1.0
-    solidify.use_even_offset = True
-    solidify.use_quality_normals = True
-    bpy.context.view_layer.objects.active = briefs_obj
-    briefs_obj.select_set(True)
-    bpy.ops.object.modifier_apply(modifier=solidify.name)
-    
-    # Dark material
+        print("T0169: WARNING - no pelvis/upper-thigh region vertices found")
+        return 0
+
+    # Dark material (same values as the previous briefs material)
     mat = bpy.data.materials.new(name="BriefsMat_" + name_suffix)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     if bsdf:
         bsdf.inputs['Base Color'].default_value = (0.03, 0.03, 0.03, 1.0)
         bsdf.inputs['Roughness'].default_value = 0.85
-    briefs_mesh.materials.append(mat)
-    return briefs_obj
+    briefs_slot = len(mesh.materials)
+    mesh.materials.append(mat)
+
+    # Assign the briefs material to faces fully inside the pelvis/upper-thigh region
+    assigned = 0
+    for poly in mesh.polygons:
+        if all(vi in region_verts for vi in poly.vertices):
+            poly.material_index = briefs_slot
+            assigned += 1
+
+    print(f"T0169: Assigned dark briefs material to {assigned} faces")
+    return assigned
 def _bake_apose(basemesh, HumanService):
     """Add game_engine rig, rotate upper arms ~45 deg down (A-pose), bake pose, remove rig."""
     armature = HumanService.add_builtin_rig(basemesh, "game_engine", import_weights=True)
@@ -281,8 +245,6 @@ def _setup_preview(camera_target, output_path):
     cam_data = bpy.data.cameras.new("PreviewCam")
     cam = bpy.data.objects.new("PreviewCam", cam_data)
     bpy.context.collection.objects.link(cam)
-    cam = bpy.data.objects.new("PreviewCam", cam_data)
-    bpy.context.collection.objects.link(cam)
     cam.data.type = 'PERSP'
     cam.data.lens = 35
     bpy.context.scene.camera = cam
@@ -342,7 +304,7 @@ def _setup_preview(camera_target, output_path):
 
 
 def _generate_body(sex, macro_dict, HumanService, TargetService, ObjectService):
-    """Generate one body: static baked A-pose mesh + dark briefs mesh."""
+    """Generate one body: static baked A-pose mesh with dark briefs material."""
     print(f"\n=== T0169: Generating {sex} ===")
     _clear_scene()
     
@@ -365,22 +327,14 @@ def _generate_body(sex, macro_dict, HumanService, TargetService, ObjectService):
     
     _bake_apose(basemesh, HumanService)
     
-    briefs_obj = _create_briefs_mesh(basemesh, sex)
+    _assign_briefs_material(basemesh, sex)
     
     bpy.context.view_layer.objects.active = basemesh
     basemesh.select_set(True)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     
-    if briefs_obj:
-        bpy.context.view_layer.objects.active = briefs_obj
-        briefs_obj.select_set(True)
-        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    
     out_path = os.path.join(RAW_DIR, "base_hero_" + sex + ".glb")
-    export_objs = [basemesh]
-    if briefs_obj:
-        export_objs.append(briefs_obj)
-    _export_glb(export_objs, out_path)
+    _export_glb([basemesh], out_path)
     
     preview_path = os.path.join(PREVIEW_DIR, "base_hero_" + sex + ".png")
     _setup_preview(basemesh, preview_path)
