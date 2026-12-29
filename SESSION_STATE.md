@@ -1,5 +1,31 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-29 — Plan→Act (Dev 1, `main`, Parallel): ticket sync — 13 new tickets queued (B0014, F0023–F0029, T0166–T0169, B0008 ⏸)
+
+- **Sync pass:** scanned the top level of `G:\My Drive\Tickets\` (never `archive\`) and diffed every file against `docs/QUEUE.md`. 13 new unsynced tickets found and queued (user approved all `👉 Recommended:` picks):
+  - **Dev 1 rows (0-AB16..0-AB22, in visual-first order):** `B0014` (remove tiny green cone sprigs) → `F0027` (**merged F0007+F0008**: battle ground textures + horizon atmosphere in one row; rows 0-AB10/0-AB11 marked ✅ superseded) → `F0024` (ground texture variety & depth) → `F0023` (overworld water shader upgrade) → `F0029` (shoreline variety — muddy/sandy banks + reeds + per-tile tint/scale variation; **no rock scatter on shore**, T0132 invariant kept, smoke re-pinned "reeds allowed, no shore rocks") → `F0028` (overworld forest occluded-character silhouette, overworld only) → `F0026` (Dev Warp: overworld + instance Prop Gallery showcase).
+  - **Dev 1 parked row (0-AB23):** `B0008` (F0004 weapon-attachment / rig-animation regression) ⏸ until `T0169` MPFB2 base hero meshes land.
+  - **Dev 2 rows (0-CJ..0-CN, after 0-CH F0021):** `T0168` (tall serious base-character reference image) → `T0169` (install MPFB2 + generate heroic base meshes + T0163 postprocess) → `F0025` (wide single-arch canal bridge mesh half — replaces the T0142/T0143 ramp system; Dev 1 wiring half = flat-deck remount + boat-scale bump on top of 0.80) → `T0167` (textured base-character reference) → `T0166` (clean base-character reference; **overwrites T0164's A-pose PNG, accepted**).
+  - **Near-misses confirmed already synced:** T0061/T0066/T0068/T0073 (under old `Ticket NN` labels), `ticket-2026-12-28-char-models-upgrade` (0-AC1), `T0126` duplicate (0-N3 cancelled).
+  - **T0166 label collision noted (not fixed):** Dev 2's shipped F0010 woods/peak prop scripts + `docs/Catalog-Props.md` rows carry a stale "T0166" label while the inbox `T0166` is the ComfyUI reference-image ticket; queue tracks the props correctly under F0010 — docs/label cleanup deferred to Dev 2.
+- **Dev 2 progress readout:** `origin/dev2-media:tools/progress/dev2-status.js` still shows `mergeRecommended: true`, but its mergeNote to-dos (T0137/T0138/T0142/T0146/T0153/F0004 wiring) are **already merged on `main`** — no merge performed; will re-read fresh at the next Act-mode start and merge only genuinely-ahead work.
+- **Docs/status:** `docs/QUEUE.md` rows added (0-AB16..0-AB23, 0-CJ..0-CN), rows 0-AB10/0-AB11 superseded; `tools/progress/dev1-status.js` `next` re-cut to `[B0014, F0027, F0024, F0023, F0029, F0028, F0026, F0019, F0020, T0150, T0152, T0151, F0005, B0006]`. No version bump (sync pass, docs only); `SAVE_SCHEMA` stays 4.
+
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): T0165 + B0004 + B0005 ✅
+
+- **T0165 ✅ (Obsidian docs vault, commit `dcb8a98`):** created `docs/Art-Style.md`, `docs/Tech-Budgets.md`, `docs/Catalog-Characters.md`, `docs/Catalog-Props.md`, `docs/Home.md` — all cross-linked with `[[wikilinks]]` to `3D_BIBLE.md`, `ASSET_BIBLE.md`, `GENERAL_BIBLE.md`, `LORE_BIBLE.md`, `SFX_BIBLE.md`; IDs verified against disk (`assets/sprites/npc/`, `assets/models/`); `SAVE_SCHEMA` stays 4; no version bump per user pick (docs only). `docs/QUEUE.md` row 0-AB5a → ✅.
+
+- **B0004 ✅ (enemy nameplate overlap, commit `fb9dc7f`):** `src/render3d/battleBase.js` `_drawEnemy` lifts the plate anchor to `barY = basePos.y + drawH * 0.55` (was 0.49) so name row / HP bar sit clear above each enemy silhouette; adjacent plates keep the 96/112 px `barW` + measured `_enemyNameRowWidth` layout (non-overlapping `enemyPlateLayout`). Smoke PASS.
+
+- **B0005 ✅ (arena edge clipping, commit `fb9dc7f`):** `src/render3d/battle3d.js` `HORIZON.wallMargin` widened 1.04 → 1.2 so the sky-gradient wall (and its strips) extend well past both stage sides at every sway/aspect — no angled seam or clipped plane edge visible on the left/right of the battle viewport. Slab width remains smoke-pinned at 40 cols. Smoke PASS.
+
+- **Queue state:** rows 0-AB5a, 0-AB6, 0-AB7 → ✅; `tools/progress/dev1-status.js` working = null, next = `[F0018, F0019, F0007, F0008, F0020, T0150, T0152, T0151, F0005, B0006]`.
+
+- **Version:** bumped to `v0.8.127-alpha.001 "Landmark Medallions & Nameplate Fixes"` via `bump-version.js`; progress regenerated.
+
+- **Next ready:** `F0018` (battle lighting & shadow softening) → `battle3d.js` hemisphere/rim pass.
+
+
 ## 2026-12-29 — Act (Dev 1, `main`, Parallel): B0010 / B0011 / B0012 ✅ three world-render bug fixes (commit `be2f36c`)
 
 - **B0010 ✅:** `_syncCamera3D`/`_groundHit3D` now build a zoom-adjusted copy of `_camPreset` (`distance / _zoomCur`, same eased factor as `_syncCamera3D`) so 2D overlays (name plates, POI labels, tap ring) and raycasts stay pixel-locked to terrain at every instance zoom level.
