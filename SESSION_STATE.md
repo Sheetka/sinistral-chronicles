@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-29 — Dev 2 (`dev2-media`): T0163 ✅ headless Blender post-process pipeline
+
+- **T0163 ✅** — `scripts/blender_postprocess.py` (new, root `scripts/`) headless Blender 5.3.1 pipeline: imports every `.glb`/`.fbx` from `assets/raw/` (folder created if missing), bakes object rotation + scale, sets each mesh origin to its bottom-center (feet on z=0), recalculates outward normals via `normals_make_consistent`, generates LOD0 (1.0) / LOD1 (0.5) / LOD2 (0.25) via the Decimate modifier, and exports one `.glb` per LOD to `assets/export/` (`<name>_LOD0/1/2.glb`). CLI documented in the script docstring. Verified: headless run over a `prop_bench` source produced 3 LODs, no errors; test artifacts removed.
+- Dev 2 also merged `origin/main` into `dev2-media` (QUEUE/QUEUE layout conflict resolved keeping main's `docs/QUEUE.md`; progress files regenerated).
+- **Verify:** `node scripts/gen-progress.js` regenerated; `node scripts/smoke-test.js` not affected (no src/ changes).
+- **Next ▶ Dev 2:** `T0164`, `T0157`, `T0162`, `T0161`, `T0172` (weather), `T0173` (diorama), `T0159`, `T0174` (canal-quay), `T0175` (grass-lawn).
+
 ## 2026-12-29 — Act (Dev 1, `main`, Parallel): queue merge pass — T0137, T0138, F0004, F0016, F0017 ✅, T0034 ✅ shipped (pure CSS notched double-frame chrome + vignette 0.22)
 
 - **F0016 ✅** biome trees & plants mounted: `sceneWorld.js` — `BIOME_TREES`/`BIOME_BUSHES`/`BIOME_GRASS` tables + `biomeTree/bush/grass()` hash pickers; grove ring edge_tree/plain_bush + T0097 edge_tree/plain_bush lanes + new `plain_grass` tallgrass sprigs draw from the 9 Dev 2 meshes; `validate-art.js` model list extended (+14 names) + biome-pack assertion.
