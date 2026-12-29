@@ -1059,9 +1059,3 @@
   - **Verify:** `node --check`-equivalent Function-parse of skillsUI.js OK; progress regenerated.
 - **T0124 slice 2** — Labors 2-column grid (compact skill tile grid + selected-skill detail panel), Scars data-driven talent tree with branch connectors/accents, placeholder support ("Coming Soon"), Marks Free + Lethean Absolution top bar, lock-icon dimmed nodes, Dev Tools collapsible footer toggle, T4/T5 capstone border highlight. Smoke PASS (`node scripts/smoke-test.js`), version bump `v0.8.122-alpha.001`. Merge dev2-media → main recommended.
 - **Next ▶ Dev 1:** T0125 (Bestiary tab in JOURNAL).
-<<<<<<< HEAD
-## 2026-12-29 - Act (Dev 2 lane, dev2-media): SOUND-SFX-OVERHAUL complete
-
-- SOUND-SFX-OVERHAUL: re-added ticket (status to queued) in media-autopilot/queue.json; launched sound-worker.js detached (Soundbox preflight OK). Generated 69 replacement SFX via Soundbox audiocpp-stable-audio-3-sfx (steps=12,cfg=1); all 69 .ogg staged in media-autopilot/out/sfx_overhaul/. smoke-test SFX block PASS; unrelated hero_rig clip-assert failure remains on dev2-media not part of this ticket. Backed up 69 legacy assets/sfx/*.ogg to media-autopilot/out/sfx_legacy_69/; copied 69 approved files over live assets/sfx/. tools/progress/dev2-status.js: working null, shipped += SOUND-SFX-OVERHAUL, mergeRecommended true. Committed + pushed dev2-media (queue.json out-of-repo state; repo changes: assets/sfx/*, dev2-status.js, progress outputs, SESSION_STATE.md).
-=======
->>>>>>> origin/dev2-media
