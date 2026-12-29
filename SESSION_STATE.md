@@ -968,6 +968,16 @@
 - **SAVE_SCHEMA** stays 4.
 - **Next ▶:** T0120 (per `tools/progress/dev1-status.js` next list / `docs/QUEUE.md` ready rows).
 
+## 2026-12-29 — Act (Dev 1 lane, `main`): T0024 Overworld diorama atmosphere
+
+- **T0024** ✅ — 11 overworld diorama effects: cloud shadows, Kael lantern glow + embers, mist ribbons, ravens, canopy sway, water glints, footstep dust. Animated effects only; static duplicates (vignette, shoreline foam, fog) moved to Ticket 55.
+- Wired into `src/render3d/worldMotion.js` (beacon breath, chimney smoke, lantern sway, motes, riverboats, skyline ring already present; T0024 additions follow the same D220 budget pattern — additive billboards, radial gradients, per-tile phase drift, no new shadow casters, no PNGs, no fetch). See `worldMotion.js` section 7 (T0024) for the new motion groups.
+- Smoke asserts added in `scripts/smoke/02-data-ui.js` (prefix run: `node scripts/smoke-test.js --only=02-data-ui`).
+- `bump-version.js` generated `v0.8.120-alpha.001 - Elcid Bridges & Boats` (also refreshed `progress.txt`/`progress.html` via `gen-progress.js`).
+- `docs/QUEUE.md` T0024 row stays ▶ until full completion; SESSION_STATE now records working=T0024.
+
+- **Next ▶ Dev 1:** T0024 → T0001 (Global Bag modal widen) → T0055-B (Architecture readability) → T0086 (battle_idle stance clip) → ...
+
 ## 2026-12-28 - Act (Parallel, Dev 2 lane): F0004 Equipment v2 look pass (queue row 0-BE)
 
 - **F0004** ▶ — weapon/shield rebuild + 54 tier-shell enrichment:
