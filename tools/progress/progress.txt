@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 20:43
-Current build: v0.8.124-alpha.001 - Chrome
+Generated: 2026-12-29 20:44
+Current build: v0.8.125-alpha.001 - Plaza Well Fix
 
 Dev 1 - main (code/UI/lore)
   Now: B0009 - Fix stray grey blocks on overworld POI gates (Elcid Village + Grove/Woods).
@@ -11,7 +11,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): T0164, T0157, T0162, T0161, T0172, T0173, T0159, T0174, T0175, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
-  0.8.124-alpha.001 (2026-12-29): v0.8.124-alpha.001 "Chrome" (current build)
+  0.8.125-alpha.001 (2026-12-29): v0.8.125-alpha.001 "Plaza Well Fix" (current build)
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
@@ -23,11 +23,11 @@ Recently shipped builds (last 10):
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
+  B0013: B0013: mark plaza fix shipped (QUEUE row + progress) (2026-12-29)
   B0013: B0013: fix Elcid plaza black square tile (remove well fixture) (2026-12-29)
   T0163: T0163: headless Blender post-process pipeline shipped (scripts/blender_postprocess.py LOD + origin normalization); mark queue [done] (2026-12-29)
   T0148: T0148: prop blob-shadow polish radii (town_prop model keys) + thin-prop skip (2026-12-29)
   T0034: T0034 shipped: pure CSS notched double-frame chrome + vignette alpha 0.22 (2026-12-29)
-  T0125: T0125: advance queue row to [done] + dev1-status refresh (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB17. B0009 [dev1] > - Fix stray grey blocks on overworld POI gates (Elcid Village + Grove/Woods).

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 124,
+    patch: 125,
     stage: "alpha",
     build: "001",
-    codename: "Chrome",
-    tag: "v0.8.124-alpha.001",
-    label: "v0.8.124-alpha.001 (Alpha)"
+    codename: "Plaza Well Fix",
+    tag: "v0.8.125-alpha.001",
+    label: "v0.8.125-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
