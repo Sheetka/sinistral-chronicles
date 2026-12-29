@@ -684,7 +684,11 @@
       }
       var anim = this.unitAnims[ids[i]] || ZERO_ANIM;
       var clip = POSE_CLIP[anim.pose] || "idle";
-      if (rec.clip !== clip) { rec.hero.play(clip); rec.clip = clip; }
+      if (clip === "battle_idle" && rec.hero.actions && rec.hero.actions.battle_idle) {
+        // battle_idle stance clip wired
+        rec.hero.play("battle_idle");
+        rec.clip = "battle_idle";
+      } else if (rec.clip !== clip) { rec.hero.play(clip); rec.clip = clip; }
       rec.hero.update(frozen ? 0 : dt);
     }
   };

@@ -1,14 +1,16 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 09:55
+Generated: 2026-12-29 10:34
 Current build: v0.8.120-alpha.001 - Elcid Bridges & Boats
 
 Dev 1 - main (code/UI/lore)
-  Now: T0024 - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
-  Next up (queue order): T0024, T0001, T0055-B, T0086, T0123, T0124, T0125, T0034, T0148, T0154, B0003, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: T0086 - Wire battle_idle stance clip (1.00 s loop, LINEAR tangents) into battle3d.js (new clip landed via dev2 merge
+  Next up (queue order): T0086, T0123, T0124, T0125, T0034, T0148, T0154, B0003, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0001 - Instance street-level camera + DD2 toon ramp & lantern fog (Dev 1 code half, still >).
-  Next up (queue order): T0001, T0155, T0156, T0157, T0158, T0159, T0160, T0058, T0003, T0007
+  Now: F0014 - Armor and Weapon Mesh Variants
+  Note: next ready Dev 2 item after F0009/F0010 prop packs
+  Next up (queue order): T0155, T0156, T0157, T0158, T0159, T0160, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended - T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36->28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143; (6) T0153 mesh half SHIPPED: 4 new bg_* meshes (bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris, GLB + embedded .js) plus the T0135 five = 9 bg_* total - Dev 1 code half queue 0-W (T0084/T0153): sky gradient replaces the 6 arena plates + THEME_PROPS mounts all 9 bg_* + bg_ridge z -17.5 (haze-mixed) + per-layer parallax; (7) F0004: char-pair tri re-pin in smoke 05 (8000 -> 12000) + validate-art asserts (T0082 precedent) - hero_rig 2222 tris / 12 LINEAR clips, char pair re-exported under raised budgets.
 
 Recently shipped builds (last 10):
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
@@ -30,9 +32,6 @@ Tooling-only shipped:
   T0138: T0138/T0146 Dev 1 wiring: NPC bust hooks + landmark icon wiring (2026-12-28)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-R. T0024 [dev1] > - 11 overworld diorama effects - now keeps only animated effects (cloud shadows, Kael lantern glow, mist...
-  0-T. T0001 [dev1+dev2] > - Instance street-level camera + DD2 toon ramp & lantern fog (Dev 1 code half, still >).
-  0-V. T0055-B [dev1] > - Architecture readability (wall/fence breaks, piers, trim), overworld composition (foliage mix, clearings,...
   0-X. T0086 [dev1] > - Wire battle_idle stance clip (1.00 s loop, LINEAR tangents) into battle3d.js (new clip landed via dev2 merge
   0-Y. T0123 [dev1] > - Global Bag modal: header Gold + CLOSE, category filter tabs (All/Consumables/Resources/Chests-Key), 2-column...
   0-Z. T0124 [dev1] > - Disciplines modal widen (~900-1000px), Labors tab as compact RuneScape-style skill grid + detail panel...
@@ -71,4 +70,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 29 ready / 4 waiting-paused / 7 blocked
+Counts: 26 ready / 4 waiting-paused / 7 blocked
