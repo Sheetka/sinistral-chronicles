@@ -148,7 +148,7 @@
     base: "moss",
     haze: "slate",
     sky: 0.80,                         // the tone above the wall (moss -> haze)
-    wallMargin: 1.04,                  // the wall is this much wider than the frame at its plane
+    wallMargin: 1.2,                  // B0005: the wall is this much wider than the frame at its plane (widened 1.04 -> 1.2 so no edge/seam shows at ultrawide)
     wallFoot: 2.6,                     // sunk well below the ground so the wall's bottom edge projects BELOW the floor's far edge (>= 3 px at the widest sway)
     wallHead: 0.5,                     // rises this far above the frame's top row — never a sky gap
     picAspect: 576 / 294               // every arena backdrop PNG is 576 x 294 (D134)

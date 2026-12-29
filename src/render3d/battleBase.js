@@ -1417,7 +1417,7 @@
     if (!ctx || typeof ctx.fillRect !== "function") return;
     var plate = (this._enemyPlateMap(ctx, engine) || {})[unit.id] || null;
     var barW = plate ? plate.barW : enemyPlateWidth(unit);
-    var barY = basePos.y + drawH * 0.49;
+    var barY = basePos.y + drawH * 0.55;
     var nameX = plate ? plate.nameX : basePos.x;
     var barX = plate ? plate.barX : Math.round(nameX - barW / 2);
     this._drawEnemyNameRow(ctx, unit, nameX, barY, enemyPartyLevel(engine));

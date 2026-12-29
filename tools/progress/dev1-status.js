@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-29',
   mode: 'parallel',
-  next: [ 'T0165', 'B0004', 'B0005', 'F0018', 'F0019', 'F0007', 'F0008', 'F0020', 'T0150', 'T0152', 'T0151', 'F0005', 'B0006' ],
+  next: [ 'F0018', 'F0019', 'F0007', 'F0008', 'F0020', 'T0150', 'T0152', 'T0151', 'F0005', 'B0006' ],
   titles: {},
-  working: { ticket: 'T0165', title: 'Obsidian-ready docs vault', note: 'docs/Art-Style.md + Tech-Budgets.md + Catalog-Characters.md + Catalog-Props.md + Home.md index', since: '2026-12-29' },
+  working: null,
   shipped: [
     { ticket: 'B0010', title: 'Overworld zoom POI icon alignment & click-to-move raycast', note: 'SHIPPED: world3dRenderer._project3D + _groundHit3D now apply the live eased _zoomCur to a zoom-adjusted copy of _camPreset (distance / _zoomCur, same as _syncCamera3D reads), so 2D overlays (nameplates/POI/tap ring) and raycasts stay locked to terrain at every instance zoom level.', since: '2026-12-29' },
     { ticket: 'B0011', title: 'Water shoreline gap & mountain overhang into water', note: 'SHIPPED: waterMesh extends each quad 0.5u on land-facing sides (covers the submerged bank trough); sceneWorld.seaStepOf now walks 8 neighbours (diagonals added -> massifs 59→47, no diagonal-shore overhang); world3d.clipPeakGeometry margin 0.985→0.90 (clear inset from water). Smoke massif pins re-cut to 47.', since: '2026-12-29' },

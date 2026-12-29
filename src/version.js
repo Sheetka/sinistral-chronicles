@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 126,
+    patch: 127,
     stage: "alpha",
     build: "001",
-    codename: "Gates and Critters",
-    tag: "v0.8.126-alpha.001",
-    label: "v0.8.126-alpha.001 (Alpha)"
+    codename: "Landmark Medallions & Nameplate Fixes",
+    tag: "v0.8.127-alpha.001",
+    label: "v0.8.127-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
