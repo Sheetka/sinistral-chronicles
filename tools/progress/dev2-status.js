@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-29",
   "mode": "parallel",
-  "working": { ticket: "F0015", title: "Bag and armor slot icons", note: "next ready Dev 2 item after F0006 shipped", since: "2026-12-29" },
+  "working": null,
   "next": [],
   "titles": {},
   "shipped": [
@@ -120,6 +120,14 @@ window.F5_STATUS_DEV2 = {
       "title": "Life Skill Animations (skill_woodcut / skill_mine / skill_forage / skill_fish / skill_craft)",
       "note": "5 dedicated life-skill clips added to hero_rig.py + char_kit.py (17 clips total on the rig, LINEAR tangents, loop clips frame 0 == last frame): skill_woodcut 1.2 s (two-hand axe swing, torso twist + follow-through), skill_mine 0.9 s (pickaxe strike, hip hinge + shoulder drive), skill_forage 1.4 s (kneel/gather), skill_fish 2 s (cast + settled rod hold), skill_craft 1 s (bench hammering). Exported via Blender 5.3.1 headless -> .glb -> convert-3d-model.js -> embedded .js; hero_rig 2722 tris, char pair 9508 tris each (54 eq_* tier nodes preserved); convert-3d-model.js --check PASS across all models. No src/ edits, no version bump."
     }
+
+    {
+      "ticket": "F0015",
+      "title": "Bag and armor slot icons — high-detail pass",
+      "note": "All 52 bag/gear/tier icons upscaled to viewBox 0 0 256 256, stroke-width 7 ink, sheen overlay on main shape; 6 new plate_t1_<slot> slot icons authored at 256 grid bronze palette: plate_t1_head/chest/legs/boots/hands/cloak. assets/icons now 58 files. Dev 2 lane complete; Dev 1 merge: update generator single source of truth to match, wire six plate_t1_* gear entries at plate_t1_<slot>.svg, keep plate_t1.svg untouched.",
+      "since": "2026-12-29"
+    }
+
   ],
   "mergeRecommended": true,
   "claims": [],

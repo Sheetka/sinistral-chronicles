@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <defs>
     <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#8c8c8c" stop-opacity="0.2"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.16"/>
     </linearGradient>
-  </defs><path d="M18 98 L26 70 L52 56 L78 66 L84 98 L68 110 L34 108 Z" fill="#2f2f2f" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 70 L52 56 L78 66 L64 76 L40 74 Z" fill="#4a4a4a" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 70 L62 34 L74 42 L70 76 Z" fill="#8a2be2" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M74 82 L92 74 L96 98 L82 108 L72 102 Z" fill="#3f3f3f" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="48" cy="88" r="4" fill="#5a5a5a" stroke="#14110f" stroke-width="3.5"/><circle cx="30" cy="86" r="3" fill="#5a5a5a" stroke="#14110f" stroke-width="3.5"/><circle cx="62" cy="96" r="3" fill="#8a2be2" stroke="#14110f" stroke-width="3.5"/><path d="M36 66 L48 62" fill="none" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  </defs>
+  <path d="M 36 196 L 52 140 L 104 112 L 156 132 L 168 196 L 136 220 L 68 216 Z" fill="#2f2f2f" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 52 140 L 104 112 L 156 132 L 128 152 L 80 148 Z" fill="#4a4a4a" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 108 140 L 124 68 L 148 84 L 140 152 Z" fill="#8a2be2" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 148 164 L 184 148 L 192 196 L 164 216 L 144 204 Z" fill="#3f3f3f" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle cx="96" cy="176" r="8" fill="#5a5a5a" stroke="#14110f" stroke-width="7"/><circle cx="60" cy="172" r="6" fill="#5a5a5a" stroke="#14110f" stroke-width="7"/><circle cx="124" cy="192" r="6" fill="#8a2be2" stroke="#14110f" stroke-width="7"/><path d="M 72 132 L 96 124" fill="none" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 36 196 L 52 140 L 104 112 L 156 132 L 168 196 L 136 220 L 68 216 Z" fill="url(#iconGrad)" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

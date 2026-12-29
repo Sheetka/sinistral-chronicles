@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <defs>
     <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#8c8c8c" stop-opacity="0.2"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.16"/>
     </linearGradient>
-  </defs><path d="M64 10 L78 34 L78 78 L50 78 L50 34 Z" fill="#2d2b2a" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 22 L72 40 L72 74 L56 74 L56 40 Z" fill="#8b4513" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M64 30 L64 70" fill="none" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 40 L42 32 L50 30 Z" fill="#cd853f" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78 40 L86 32 L78 30 Z" fill="#cd853f" stroke="#14110f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="34" y="78" width="60" height="12" rx="4" fill="#a0522d" stroke="#14110f" stroke-width="3.5"/><rect x="56" y="90" width="16" height="20" rx="4" fill="#562d0c" stroke="#14110f" stroke-width="3.5"/><circle cx="64" cy="116" r="8" fill="#8b4513" stroke="#14110f" stroke-width="3.5"/></svg>
+  </defs>
+  <path d="M 128 20 L 156 68 L 156 156 L 100 156 L 100 68 Z" fill="#2d2b2a" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 128 44 L 144 80 L 144 148 L 112 148 L 112 80 Z" fill="#8b4513" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 128 60 L 128 140" fill="none" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 100 80 L 84 64 L 100 60 Z" fill="#cd853f" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M 156 80 L 172 64 L 156 60 Z" fill="#cd853f" stroke="#14110f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="68" y="156" width="120" height="24" rx="8" fill="#a0522d" stroke="#14110f" stroke-width="7"/><rect x="112" y="180" width="32" height="40" rx="8" fill="#562d0c" stroke="#14110f" stroke-width="7"/><circle cx="128" cy="232" r="16" fill="#8b4513" stroke="#14110f" stroke-width="7"/><path d="M 128 20 L 156 68 L 156 156 L 100 156 L 100 68 Z" fill="url(#iconGrad)" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
