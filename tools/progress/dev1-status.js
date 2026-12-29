@@ -3,8 +3,9 @@ window.F5_STATUS_DEV1 = {
   mode: 'parallel',
   next: [ 'B0004', 'B0005', 'F0018', 'F0019', 'F0007', 'F0008', 'F0020', 'T0150', 'T0152', 'T0151', 'T0148', 'T0168', 'B0006', 'T0058', 'T0022', 'T0003', 'T0004', 'T0007', 'T0010', 'T0016-Boss', 'T0023', 'T0026', 'T0028', 'T0029', 'T0030', 'T0035' ],
   titles: {},
-  working: 'B0013',
+  working: null,
   shipped: [
+    { ticket: 'B0013', title: 'Elcid plaza black square tile fix', note: 'SHIPPED: removed the unrendered 2D Town Well fixture anchor ({ tx: 35, ty: 31 }) from the Elcid town record in src/data/worldMaps.js (both the elcidTownRecord return and the INSTANCES.instance_elcid reference). The 3D render path had no well mesh, leaving a black square at the plaza center; the plaza grid stays continuous cobblestone. Smoke PASS.', since: '2026-12-29' },
     { ticket: 'F0017', title: 'Ambient critters in the overworld', note: 'SHIPPED: worldMotion.js CRITTERS config (count 8, period 1.6 s, bob 0.06 u, sway 8 deg) + deterministic crittersOf(desc) anchors on meadow/tallgrass tiles + build() critter branch mounts critter_rabbit/squirrel/frog/butterfly via ModelRegistry.load with idle AnimationMixer, bob/sway ticks, counts.critters; non-attackable, no shadow casters. validate-art model fact rows added.', since: '2026-12-29' },
     { ticket: 'F0016', title: 'Biome trees & plants mounted in the prop lanes', note: 'SHIPPED: sceneWorld.js BIOME_TREES/BIOME_BUSHES/BIOME_GRASS tables (tree_pine_tall/tree_willow/tree_birch/tree_dead_twisted + plant_fern_cluster/plant_reeds/plant_bramble/plant_wildflowers/plant_tall_grass) fed into grove ring + T0097 edge_tree/plain_bush lanes + new plain_grass tallgrass sprigs; validate-art model list + biome-pack assertion added.', since: '2026-12-29' },
     { ticket: 'F0004', title: 'Char-pair tri budget re-pin (8000 -> 12000)', note: 'SHIPPED: smoke 05 char-pair tris assert re-pinned 8000 -> 12000; hero_rig 2222 tris / 12 LINEAR clips confirmed; validate-art re-pin.', since: '2026-12-29' },

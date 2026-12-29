@@ -515,7 +515,6 @@
         { id: "crofts", name: "The Crofts", tx: 0, ty: 43, w: 21, h: 17 }
       ],
       buildings: buildings,
-      well: { tx: 35, ty: 31 },      // the Town Well (2D fixture)
       arch: { tx: 30, ty: 56.45 },   // the South Gate foreground arch (2D fixture)
       // E81 — the three gates: doorway records paired on BOTH sides
       portals: [
@@ -655,7 +654,6 @@
         canalBridges: t.canalBridges,   // T0089: the two arched crossings (water flows beneath)
         props: t.props,                 // T0089: the village dressing (stalls, signs, fences, ...)
         portals: t.portals,
-        well: t.well,
         arch: t.arch,
         npcs: t.npcs,
         monsters: [],
