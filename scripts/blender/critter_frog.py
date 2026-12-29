@@ -46,8 +46,8 @@ head.parent = spine
 bpy.ops.object.mode_set(mode="OBJECT")
 
 # ── Frog body: wide flat icosphere + 4 sturdy leg cylinders ──────────────
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.45, False,
-                                       align="WORLD", location=(0, 0, 0))
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.45,
+                                      align="WORLD", location=(0, 0, 0))
 body = bpy.context.object
 body.name = "body"
 body.parent = arm_obj
@@ -55,8 +55,8 @@ body.parent = arm_obj
 # 4 leg cylinders (splayed)
 leg_positions = [(0.12, -0.25), (-0.12, -0.25), (0.12, -0.35), (-0.12, -0.35)]
 for i, (rx, rz) in enumerate(leg_positions):
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.05, depth=0.30,
-                                         False, align="WORLD",
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.05, depth=0.30, vertices=4,
+                                         align="WORLD",
                                          location=(rx, 0, rz))
     leg = bpy.context.object
     leg.name = f"leg_{i}"
@@ -86,14 +86,16 @@ for obj in bpy.context.view_layer.objects:
             obj.data.materials.append(materials["rock"])
 
 # ── Set origin at ground contact ────────────────────────────────────────
-bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="ORIGIN_GEOMETRY")
+bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY")
 
 # ── ACTIONS: idle + move (CONSTANT interpolation, CONSTANT keyframes) ─────
 bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"
-bpy.ops.object.mode_set(mode="POSE")
+bpy.ops.object.mode_set(mode="OBJECT")
 CLIP_NAMES = ("idle", "move")
 BONES_FOR_CLIP = ("spine", "head", "hip")
 
+if arm_obj.animation_data is None:
+    arm_obj.animation_data_create()
 for clip_name in CLIP_NAMES:
     act = bpy.data.actions.new(clip_name)
     act.use_fake_user = True

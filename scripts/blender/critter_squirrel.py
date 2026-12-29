@@ -48,15 +48,15 @@ bpy.ops.object.mode_set(mode="OBJECT")
 
 # ── Squirrel body: icosphere + cone tail + cylinder legs ───────────────
 # Body
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.3, False,
-                                       align="WORLD", location=(0, 0, 0))
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.3,
+                                     align="WORLD", location=(0, 0, 0))
 body = bpy.context.object
 body.name = "body"
 body.parent = arm_obj
 
 # Tail (cone)
-bpy.ops.mesh.primitive_cone_add(radius=0.04, depth=0.2, False,
-                                 align="WORLD", location=(0.0, -0.1, -0.15))
+bpy.ops.mesh.primitive_cone_add(radius1=0.04, radius2=0.04, depth=0.2, vertices=4,
+                                align="WORLD", location=(0.0, -0.1, -0.15))
 tail = bpy.context.object
 tail.name = "tail"
 tail.parent = arm_obj
@@ -65,8 +65,8 @@ tail.parent = arm_obj
 leg_positions = [(0.07, -0.15), (-0.07, -0.15)]  # front, back
 for rx, rz in leg_positions:
     for side in ("front", "back"):
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.035, depth=0.22,
-                                             False, align="WORLD",
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.035, depth=0.22, vertices=4,
+                                             align="WORLD",
                                              location=(rx, 0, rz))
         leg = bpy.context.object
         leg.name = f"leg_{side}"
@@ -96,14 +96,16 @@ for obj in bpy.context.view_layer.objects:
             obj.data.materials.append(materials["leaf"])
 
 # ── Set origin at ground contact ────────────────────────────────────────
-bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="ORIGIN_GEOMETRY")
+bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY")
 
 # ── ACTIONS: idle + move (CONSTANT interpolation, CONSTANT keyframes) ─────
 bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"
-bpy.ops.object.mode_set(mode="POSE")
+bpy.ops.object.mode_set(mode="OBJECT")
 CLIP_NAMES = ("idle", "move")
 BONES_FOR_CLIP = ("spine", "head", "hip")
 
+if arm_obj.animation_data is None:
+    arm_obj.animation_data_create()
 for clip_name in CLIP_NAMES:
     act = bpy.data.actions.new(clip_name)
     act.use_fake_user = True

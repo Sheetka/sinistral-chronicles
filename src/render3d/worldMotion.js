@@ -1,3 +1,4 @@
+// F0011/F0017 — ambient raven flock + critter spawn mount (dev2-media claim, 2026-12-29)
 (function (RPG) {
   RPG.Render3D = RPG.Render3D || {};
 

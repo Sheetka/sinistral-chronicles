@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "mode": "parallel",
-  "working": { ticket: 'F0011', title: 'Overworld Flying Ravens (critter_raven)', note: '3-bone rig (body, wing_l, wing_r), fly wing-flap loop (frame 0 == last frame, BEZIER/sine-sampled at 50 FPS), PROP_TINT_KEYS slots only, origin at ground contact', since: '2026-12-29' },
-  "next": ["F0011", "F0009", "F0010", "F0014", "T0157", "T0160", "F0006", "T0161", "T0162", "F0015"],
+  "working": null,
+  "next": [],
   "titles": {},
   "shipped": [
     {
@@ -89,6 +89,11 @@ window.F5_STATUS_DEV2 = {
       "ticket": "T0101",
       "title": "Bevel + smooth normals (hero_rig/char_male/char_female/tree_oak/rock_boulder)",
       "note": "New scripts/blender/bevel.py (1-segment chamfer + shade smooth + baked weighted normals); tree_oak 236/300, rock_boulder 80/150, hero_rig 1706 tris."
+    },
+    {
+      "ticket": "F0017",
+      "title": "Ambient non-attackable critters - Blender exports",
+      "note": "Closed out: run Blender 5.3.1 headless on critter_rabbit/squirrel/butterfly/frog.py -> .glb -> convert-3d-model.js -> embedded .js; all four critters pass --check PASS with <=200 tris, PROP_TINT_KEYS slots, 3-bone rigs, idle/move clips. worldMotion.js claim cleared (src/render3d/worldMotion.js reverted to ambient raven flock mount)."
     }
   ],
   "mergeRecommended": true,
