@@ -50,6 +50,14 @@
       "</strong></span><span>Node: <strong>" + escapeHtml(st.node) + "</strong></span></div>";
   }
 
+  // T0124 — visual branch accent class for the Scars tree (iron / ether / hand).
+  function branchAccentClass(br) {
+    var key = String(br.id || br.name || "").toLowerCase();
+    if (key.indexOf("iron") !== -1) return "talent-branch--iron";
+    if (key.indexOf("ether") !== -1) return "talent-branch--ether";
+    if (key.indexOf("hand") !== -1) return "talent-branch--hand";
+    return "";
+  }
   function tabBarHtml() {
     return '<div class="mini-pills disc-tabs">' + TABS.map(function (t) {
       return '<button class="toggle-party-btn disc-tab' + (t.id === activeTab ? " active" : "") +
@@ -119,7 +127,7 @@
     snap.branches.forEach(function (br) {
       var owned = 0;
       br.nodes.forEach(function (nd) { if (nd.taken) owned += 1; });
-      html += '<div class="planned-card talent-branch">' +
+      html += '<div class="planned-card talent-branch ' + branchAccentClass(br) + '">' +
         '<strong class="talent-branch-name">' + escapeHtml(br.name) +
           ' <span class="roster-sub">' + owned + " / " + br.nodes.length + "</span></strong>" +
         '<div class="roster-sub">' + escapeHtml(br.blurb || "") + "</div>";
@@ -128,7 +136,7 @@
         var unit = " Mark" + (cost === 1 ? "" : "s");
         var state = nd.taken ? "is-taken" : (nd.unlocked ? "is-open" : "is-locked");
         var tag = nd.taken ? "✓ Etched"
-          : !nd.unlocked ? "Locked — take the Scar above first"
+          : !nd.unlocked ? "🔒"
           : free >= cost ? "Learn · " + cost + unit
           : "Need " + cost + unit;
         var disabled = nd.taken || !nd.unlocked || free < cost;
@@ -221,7 +229,8 @@
     var state = app.gameMeta.lifeSkills;
 
     // E54 — tab bar + 1-line live status bar, then only the active tab's body.
-    var html = tabBarHtml() + statusLineHtml(app);
+    var html = tabBarHtml();
+    if (activeTab === "labors") html += statusLineHtml(app);
     html += activeTab === "scars" ? scarsHtml(app) : laborsHtml(app, state);
 
     bodyEl.innerHTML = html;

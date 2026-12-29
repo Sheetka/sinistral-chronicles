@@ -4090,6 +4090,27 @@ button.gather-pill:hover {
 .talent-node.is-open .talent-tag {
   color: var(--accent);
 }
+
+/* T0124 — Scars tree visual branch connectors: a thin line links each node to the one below it within its branch */
+.talent-branch .talent-node + .talent-node {
+  position: relative;
+  margin-top: 6px;
+}
+.talent-branch .talent-node + .talent-node::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 2px;
+  height: 6px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, var(--border-hi), var(--brass));
+  border-radius: 1px;
+}
+.talent-node.is-open:hover + .talent-node::before {
+  background: linear-gradient(180deg, var(--accent), var(--brass));
+}
+
 .talent-desc {
   font-size: 12px;
   line-height: 1.3;
@@ -4278,6 +4299,11 @@ button.gather-pill:hover {
    E54 (U-06 / D179) — the Disciplines modal: Labors | Scars tabs + the
    1-line live status bar that replaced the old 3-line tutorial paragraph.
    ========================================================================= */
+/* T0124 — Widen the Disciplines modal to ~1000px for the expanded Labors/Scars layouts */
+#skills-modal .modal-window.modal-md {
+  max-width: 1000px;
+}
+
 .disc-tabs {
   margin-bottom: 8px;
 }

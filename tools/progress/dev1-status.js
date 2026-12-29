@@ -3,7 +3,7 @@ window.F5_STATUS_DEV1 = {
   mode: 'parallel',
   next: [ 'T0124', 'T0125' ],
   titles: {},
-  working: null,
+  working: { ticket: 'T0124', title: 'Disciplines UI Overhaul', note: 'modal widen ~1000px, Labors grid + detail panel, Scars talent tree connectors' },
   shipped: [
     { ticket: 'T0123', title: 'Global Bag modal overhaul', note: 'SHIPPED (v0.8.121-alpha.001 "Global Bag"): header Gold + CLOSE, category filter tabs, two-column grid + inspector panel, selected/category tint, optional empty placeholders, drag-to-reorder, right-click context menu; smoke PASS; committed 6bbf887 on main.', since: '2026-12-29' },
     { ticket: 'T0086', title: 'Wire battle_idle stance clip into battle3d.js', note: 'SHIPPED: hero_rig now carries the battle_idle stance clip (1.00 s loop, LINEAR tangents, frame 0 == last frame, bent knees, staggered feet, weapon arm, ready, shield forward) ported from char_kit.py _BI_A/_BI_B via dev2 merge; Dev 1 half wired in src/render3d/battle3d.js update loop — a unit record whose clip resolves to battle_idle now plays rec.hero.play("battle_idle") when rec.hero.actions.battle_idle exists, so the 12th clip drives the in-battle stance.', since: '2026-12-29' },
