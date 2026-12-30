@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 133,
+    patch: 134,
     stage: "alpha",
     build: "001",
     codename: "Iron and Steel",
-    tag: "v0.8.133-alpha.001",
-    label: "v0.8.133-alpha.001 (Alpha)"
+    tag: "v0.8.134-alpha.001",
+    label: "v0.8.134-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

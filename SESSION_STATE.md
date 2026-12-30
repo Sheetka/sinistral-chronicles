@@ -1,5 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0023 ✅**
+
+- **F0023 shipped:** `src/render3d/materials.js` — Overworld water shader upgraded with two overlapping slow-scrolling ripple layers (`w1` + `w2`, `max`), animated shoreline foam rim (`foamPulse = 0.75 + 0.25 * sin(uTime * 2.0)`), and soft specular glints (`g = pow(max(0, sin(w1*2+uTime*0.5)*sin(vWorld.z*0.8-uTime*0.3)*4), 10)` blended at 0.10). Lightweight, no new uniforms. `node scripts/smoke-test.js` PREFIX PASS through 08-world3d-water; full smoke PASS.
+- Version bumped to `v0.8.134-alpha.001` "Ripple and Foam"; README top changelog line added.
+- Queue row 0-FS → ✅; smoke PASS; `SAVE_SCHEMA` stays 4.
+
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0027 ✅** (battlefield ground + atmosphere)
 
   5 | - **F0024 shipped:** `src/render3d/groundMesh.js` — deterministic per-tile UV rotation (UV_ROT 0/90/180/270 via hashed tile coords), mid-frequency brightness/hue drift (`tileVar`), micro-AO grime mottle (`grimeAt`), natural/grass vs stone class feathering (`groundClassOf`: road/lane/bridge/plaza → stone; meadow/tallgrass/turf → grass) in `topTintAt()`; softer edge transitions between cobblestone/roads and grass (plaza aprons etc.); full smoke PASS; `SAVE_SCHEMA` stays 4.
