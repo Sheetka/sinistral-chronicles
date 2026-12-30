@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 23:05
-Current build: v0.8.144-alpha.001 - Character Rig Restored
+Generated: 2026-12-30 23:18
+Current build: v0.8.145-alpha.001 - Body A Re-enabled
 
 Dev 1 - main (code/UI/lore)
   Now: F0026 - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
@@ -12,6 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007
 
 Recently shipped builds (last 10):
+  0.8.145-alpha.001 (2026-12-30): v0.8.145-alpha.001 "Body A Re-enabled" (current build)
   0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 Character Rig Restored: version bump, progress and 
   0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
   0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
@@ -21,14 +22,13 @@ Recently shipped builds (last 10):
   0.8.138-alpha.001 (2026-12-30): B0016 fix: 3D world view fallback regression (worldMotion boat-wake Re
   0.8.137-alpha.001 (2026-12-30): F0012/F0013 dev2-media close-out: merged bookkeeping commit + Snow and
   0.8.136-alpha.001 (2026-12-30): F0029: Overworld shoreline variety (v0.8.136-alpha.001)
-  0.8.135-alpha.001 (2026-12-30): T0172: Character Creator Body A active / Body B COMING SOON disabled (
 
 Tooling-only shipped:
+  T0170: T0170/T0175: switch modelFor(baseBody a) back to body_a_rigged after hip root-motion strip; update smoke asserts (2026-12-30)
+  T0170: T0170: body_a_rigged.glb hip root-motion strip applied in GLB + embedded js regenerated; retarget script clears imported actions (2026-12-30)
   T0170: T0170: strip cm-scale hip root-motion from body_a_rigged.glb (7 tracks >5 dropped, rest hip ~0.76m) (2026-12-30)
   T0170: T0170 dev2-media strip cm-scale Mixamo hip root motion (|v|>5) keep rest hip 0.76m (2026-12-30)
   T0175: T0175 hotfix: restore modelFor mapping char_male for baseBody a, update smoke/validate-art assert and README/SESSION_STATE (2026-12-30)
-  T0175: T0175/T0176/T0177 (dev2-media): body A rig + painterly skin, Severed Husk PBR mesh (2026-12-30)
-  T0175: T0175: include regenerated progress after code changes (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FI. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
