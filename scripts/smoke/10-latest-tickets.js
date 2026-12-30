@@ -719,9 +719,9 @@ __smokeSteps.push(function () {
       "T0077: the 6 eq_* slots are head·chest·legs·boots·hands·cloak");
     assert.strictEqual(Units77.EQ_NODES.chest, "eq_chest_plate",
       "T0077: EQ_NODES maps the chest slot to the eq_chest_plate mesh");
-    // modelFor: baseBody a/b -> char_male/char_female (palette for created avatars)
-    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "char_male",
-      "T0077: baseBody \"a\" rides char_male");
+    // modelFor: baseBody a/b -> body_a_rigged/char_female (palette for created avatars)
+    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "body_a_rigged",
+      "T0077: baseBody \"a\" rides body_a_rigged");
     assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "char_female",
       "T0077: baseBody \"b\" rides char_female");
     assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "char_female",

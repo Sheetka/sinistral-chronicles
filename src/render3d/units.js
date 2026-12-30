@@ -244,8 +244,11 @@
   // (hotfix: its inverted rig was breaking every hero and NPC on screen).
   // Created avatars carry their template's baseBody on the visual palette.
   function modelFor(def, palette) {
-    var body = (def && def.baseBody) || (palette && palette.baseBody) || "a";
-    return body === "b" ? "char_female" : "char_male";
+    var body = (def && def.baseBody) || (palette && palette.baseBody);
+    if (!body) return "char_male";          // preserve null/undefined default
+    if (body === "a") return "body_a_rigged"; // T0170: clean hip root-motion
+    if (body === "b") return "char_female";
+    return "char_male";
   }
 
   // T0170/T0175: some Mixamo-retargeted body_a_rigged clips bake root motion in
