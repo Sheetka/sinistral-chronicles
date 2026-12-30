@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 01:08
+Generated: 2026-12-30 01:12
 Current build: v0.8.127-alpha.002 - Battle Lighting
 
 Dev 1 - main (code/UI/lore)
@@ -8,7 +8,7 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
-  Next up (queue order): T0157, T0162, T0161, F0012, F0013, T0159, F0022, F0021, T0168, F0025, T0167, T0166, T0058, T0003, T0007
+  Next up (queue order): T0157, T0162, T0161, F0012, F0013, T0159, F0022, F0021, T0168, F0025, T0167, T0166, T0171, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
   0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
@@ -56,6 +56,7 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-CL. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
   0-CM. T0167 [dev2] > - Textured 3D base character reference image (single figure, A-pose) - full-body, strictly symmetrical...
   0-CN. T0166 [dev2] > - Clean 3D base character reference image (symmetrical A-pose) - full-body, strictly symmetrical pose, only...
+  0-CO. T0171 [dev2] > - Rig base hero MPFB2 bodies onto 17-bone CharRig - bind T0169 base_hero_male/female meshes to the game's...
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
@@ -71,6 +72,7 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
   0-AB23. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until new character models (T0169 MPFB2 base...
   0-AZ. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
+  0-CP. T0170 [dev2] X - Automatic Mixamo Animation Retargeting & Weapon Stance Pipeline - scan assets/animations/mixamo/ for Mixamo...
   0-CI. T0158 [dev2] || - SFX overhaul test batch (Soundbox) - parked
   26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
   48. T0005 [dev1] X - E45/E64 conviction mutations
@@ -83,4 +85,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 39 ready / 6 waiting-paused / 7 blocked
+Counts: 40 ready / 6 waiting-paused / 8 blocked
