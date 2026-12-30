@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 20:27
+Generated: 2026-12-30 20:37
 Current build: v0.8.142-alpha.001 - Merge T0175+T0170 T0178 B0017
 
 Dev 1 - main (code/UI/lore)
@@ -9,7 +9,6 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: F0025 - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
   Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007
-  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0170 Mixamo animation retargeting COMPLETE - bone-name normalization fix (mixamorig: prefix) in scripts/blender/retarget_mixamo.py + headless Blender bake of 12 clips onto assets/raw/body_a_rigged.glb (attack, battle_idle, cast, chop, downed, fish, hit, idle, idle_injured, mine, parry, walk; dodge skipped - no dodge*.fbx source present, run_b.fbx available), embedded .js regenerated via convert-3d-model.js (--check up to date), docs/QUEUE.md row 0-CP [done]. F0012 Weather + F0013 Diorama atmosphere from earlier this session. Merge approved; expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
 
 Recently shipped builds (last 10):
   0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
@@ -24,11 +23,11 @@ Recently shipped builds (last 10):
   0.8.133-alpha.001 (2026-12-30): F0005 shipped: Iron/Steel plate sets (v0.8.133-alpha.001 Iron and Stee
 
 Tooling-only shipped:
+  T0175: T0175: wire body_a_rigged live player model + dodge/parry alias and skill clips; pin smoke asserts (2026-12-30)
+  T0176: T0176/T0177 dev2-media: husk decimation script + waistband pipeline + status updates (2026-12-30)
+  T0176: T0176/T0177 prep: dev2-status working set; refine_body_a.py script added; progress regenerated (2026-12-30)
   T0170: T0170 [3d-blender] Mixamo retarget bake onto CharRig - bone-name normalization (mixamorig: prefix) in retarget_mixamo.py; 12 clips baked into body_a_rigged.glb; embedded .js regenerated; dev2-status mergeNote updated; QUEUE 0-CP [done] (2026-12-30)
   T0170: T0170 [3d-blender] Mixamo animation retargeting onto 17-bone CharRig - bone-name normalization fix + headless Blender bake of 12 clips onto body_a_rigged.glb; embedded .js regenerated via convert-3d-model.js; docs/QUEUE.md 0-CP marked [done] (2026-12-30)
-  T0170: T0170: fixed ROOT path in retarget script + regen progress (dev2-media) (2026-12-30)
-  B0017: B0017: progress report refresh (post-bump) (2026-12-30)
-  T0170: T0170: honest status correction + session state (script half shipped, bake pending) (dev2-media) (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FI. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
