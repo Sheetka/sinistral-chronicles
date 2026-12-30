@@ -475,8 +475,9 @@
   //   · ripple       two continuous overlapping sin layers (no floor/step
   //                  switch — B0016 fix: diagonal banding gone)
   //   · foam rim     1 − smoothstep(0, uFoamWidth, dithered aShore) → foam (shipped `foamMuted`)
-  //   · glint        pow(clamp(max(0.0, sin×sin)), 10.0) + uGlint overlay
-  //                  (shipped 0.08; never unclamped → no white stripes)
+  //   · glint        pow(clamp(max(0.0, sin×sin)), 10.0) × uGlint, folded into
+  //                  the foam mix (float strength: overworld 0.08, instances
+  //                  0.03; never unclamped → no white stripes)
   var WATER_VERT = [
     "attribute float aShore;",
     "varying float vShore;",
@@ -501,6 +502,7 @@
     "uniform vec3 uFoam;",
     "uniform float uTime;",
     "uniform float uRipple;",
+    "uniform float uGlint;",
     "uniform float uFoamWidth;",
     "uniform float uFoamAmt;",
     "uniform float uFoamDither;",
@@ -521,8 +523,7 @@
     "  float rim = (1.0 - smoothstep(0.0, uFoamWidth, dr)) * foamPulse;",
     "  // Soft, slow‑moving specular glints (dark‑fantasy, subtle, no frame‑rate hit)",
     "  float g = pow(clamp(max(0.0, sin(w1 * 2.0 + uTime * 0.5) * sin(vWorld.z * 0.8 - uTime * 0.3)), 0.0, 1.0), 10.0);",
-    "  c = mix(c, uFoam, min(1.0, rim * uFoamAmt + g * 0.10));",
-    "  c = mix(c, uGlint, 0.05);   // soft dark‑fantasy metallic sparkle overlay (default 0.08, tuned per PATCH #2)",
+    "  c = mix(c, uFoam, min(1.0, rim * uFoamAmt + g * uGlint));",
     "  c = applyFog(c, vFogDepth, vFogY, gl_FragCoord.xy);",
     "  gl_FragColor = vec4(c, 1.0);",
     "}"
@@ -580,9 +581,17 @@
         issues.push('makeWaterMaterial has no uniforms');
       } else {
         var uniforms = ['uShoreTone', 'uWater', 'uDeep', 'uFoam', 'uFoamWidth', 'uFoamAmt', 'uFoamDither', 'uTime', 'uRipple', 'uGlint'];
+        var shaderSrc = WATER_VERT + "\n" + WATER_FRAG;
         uniforms.forEach(function (name) {
           if (waterMat.uniforms[name] === undefined || waterMat.uniforms[name] === null) {
             issues.push('missing uniform: ' + name);
+          }
+          // B0017: a JS uniform slot is useless unless the GLSL also declares it
+          // (an undeclared identifier fails compilation and the water mesh
+          // draws nothing at all — v0.8.140 shipped uGlint exactly that way).
+          var declRe = new RegExp("uniform\\s+(float|vec2|vec3|vec4)\\s+" + name + "\\s*;");
+          if (!declRe.test(shaderSrc)) {
+            issues.push('uniform not declared in shader: ' + name);
           }
         });
       }

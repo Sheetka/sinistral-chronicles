@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 140,
+    patch: 141,
     stage: "alpha",
     build: "001",
-    codename: "Still Water",
-    tag: "v0.8.140-alpha.001",
-    label: "v0.8.140-alpha.001 (Alpha)"
+    codename: "Water Returns",
+    tag: "v0.8.141-alpha.001",
+    label: "v0.8.141-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

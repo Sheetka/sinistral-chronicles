@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 17:41
-Current build: v0.8.140-alpha.001 - Still Water
+Generated: 2026-12-30 18:11
+Current build: v0.8.141-alpha.001 - Water Returns
 
 Dev 1 - main (code/UI/lore)
   Now: F0026 - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
@@ -9,9 +9,11 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: F0025 - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
   Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007
+  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): F0012 Weather + F0013 Diorama atmosphere (shipped earlier this session). T0170 script half shipped (scripts/blender/retarget_mixamo.py authored - 13-clip source table, Mixamo->CharRig bone map, T-pose->arms-down rest compensation, LINEAR/loop contracts); headless Blender bake of 13 clips onto body_a_rigged.glb, embedded .js, LODs and --check still pending - see QUEUE row 0-CP exact next steps. Merge approved; expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js); src/render3d/* auto-merges (materials.js F0012 hunk ~218 vs F0023 hunk ~497, no overlap).
 
 Recently shipped builds (last 10):
-  0.8.140-alpha.001 (2026-12-30): v0.8.140-alpha.001 "Still Water" (current build)
+  0.8.141-alpha.001 (2026-12-30): v0.8.141-alpha.001 "Water Returns" (current build)
+  0.8.140-alpha.001 (2026-12-30): B0016: fix overworld water shader white-stripe regression (v0.8.140-al
   0.8.139-alpha.001 (2026-12-30): F0028: Overworld forest character silhouette (v0.8.139-alpha.001 Fores
   0.8.138-alpha.001 (2026-12-30): B0016 fix: 3D world view fallback regression (worldMotion boat-wake Re
   0.8.137-alpha.001 (2026-12-30): F0012/F0013 dev2-media close-out: merged bookkeeping commit + Snow and
@@ -20,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.134-alpha.001 (2026-12-30): F0023 shipped: overworld water shader upgrade (two-layer ripples, anim
   0.8.133-alpha.001 (2026-12-30): F0005 shipped: Iron/Steel plate sets (v0.8.133-alpha.001 Iron and Stee
   0.8.132-alpha.001 (2026-12-30): Progress report regenerated (v0.8.132-alpha.001): dev1 now T0172 Playe
-  0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
 
 Tooling-only shipped:
   B0016: B0016 follow-up: rename fallback notice text, drop incorrect WebGL-is-required suffix (2026-12-30)

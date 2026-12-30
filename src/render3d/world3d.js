@@ -1433,7 +1433,6 @@
           if (hero) hero.update(dt || 0);
           if (waterMat) {
             waterMat.uniforms.uTime.value = time;
-            waterMat.uniforms.uGlint.value = time;
           }
           // Organic torch flicker for tagged warm pools (replaces single sin(7.5t))
           for (var i = 0; i < pools.length; i++) {
