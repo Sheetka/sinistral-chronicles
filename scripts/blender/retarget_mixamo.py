@@ -19,6 +19,23 @@ FPS = 50
 SAMPLE_HZ = 25
 SAMPLE_STEP = FPS // SAMPLE_HZ
 
+def _norm_name(name):
+    return name.split(":")[-1].strip().casefold()
+
+def _bn(arm, bone_name):
+    """Find a data bone by normalized name (strips mixamorig: prefix)."""
+    for b in arm.data.bones:
+        if _norm_name(b.name) == _norm_name(bone_name):
+            return b
+    return None
+
+def _bp(arm, bone_name):
+    """Find a pose bone by normalized name (strips mixamorig: prefix)."""
+    for b in arm.pose.bones:
+        if _norm_name(b.name) == _norm_name(bone_name):
+            return b
+    return None
+
 MAX_DUR = {"dodge": 0.55}
 
 CLIP_SOURCES = {
@@ -88,7 +105,10 @@ def target_src_map():
 
 def src_dir(arm, bone_name):
     """Unit +Y direction of bone's local matrix at rest."""
-    m = arm.data.bones[bone_name].matrix_local
+    b = _bn(arm, bone_name)
+    if b is None:
+        return None
+    m = b.matrix_local
     col = m.col[2] if hasattr(m, "col") else m[:, 2]
     v = Vector(col) if col else Vector((0, 0, 0))
     if v.length < 1e-6:
@@ -96,11 +116,17 @@ def src_dir(arm, bone_name):
     return v.normalized()
 
 def bone_rest_world_rot(arm, bone_name):
-    m = arm.matrix_world @ arm.data.bones[bone_name].matrix_local
+    b = _bn(arm, bone_name)
+    if b is None:
+        return Quaternion((1, 0, 0, 0))
+    m = arm.matrix_world @ b.matrix_local
     return m.decompose()[1]
 
 def bone_rest_world_loc(arm, bone_name):
-    m = arm.matrix_world @ arm.data.bones[bone_name].matrix_local
+    b = _bn(arm, bone_name)
+    if b is None:
+        return Vector((0, 0, 0))
+    m = arm.matrix_world @ b.matrix_local
     return m.decompose()[0]
 
 def pose_rot_at(arm, bone_name, frame):
@@ -108,7 +134,7 @@ def pose_rot_at(arm, bone_name, frame):
     bpy.context.scene.frame_set(frame)
     dg = bpy.context.evaluated_depsgraph_get()
     ev = arm.evaluated_get(dg)
-    pb = ev.pose.bones.get(bone_name)
+    pb = _bp(ev, bone_name)
     if pb is None:
         return None
     m = pb.matrix.decompose()[1]
@@ -118,7 +144,7 @@ def pose_loc_at(arm, bone_name, frame):
     bpy.context.scene.frame_set(frame)
     dg = bpy.context.evaluated_depsgraph_get()
     ev = arm.evaluated_get(dg)
-    pb = ev.pose.bones.get(bone_name)
+    pb = _bp(ev, bone_name)
     if pb is None:
         return None
     return pb.matrix.decompose()[0]
