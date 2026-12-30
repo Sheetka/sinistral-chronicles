@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
-  "working": null,
-  "next": [ "T0157", "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021" ],
+  "working": { "ticket": "T0157", "title": "Fluid battle animations pass", "note": "Rewriting hero_rig.py, char_kit.py, mon_kit.py clips to fluid BEZIER multi-key arcs (hero/char durations pinned; monsters free). Headless Blender exports + convert-3d-model.js --check + smoke test.", "since": "2026-12-30" },
+  "next": [ "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021" ],
   "titles": {},
   "shipped": [
     {
