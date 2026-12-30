@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 22:39
+Generated: 2026-12-30 23:05
 Current build: v0.8.144-alpha.001 - Character Rig Restored
 
 Dev 1 - main (code/UI/lore)
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.135-alpha.001 (2026-12-30): T0172: Character Creator Body A active / Body B COMING SOON disabled (
 
 Tooling-only shipped:
+  T0170: T0170: strip cm-scale hip root-motion from body_a_rigged.glb (7 tracks >5 dropped, rest hip ~0.76m) (2026-12-30)
   T0170: T0170 dev2-media strip cm-scale Mixamo hip root motion (|v|>5) keep rest hip 0.76m (2026-12-30)
   T0175: T0175 hotfix: restore modelFor mapping char_male for baseBody a, update smoke/validate-art assert and README/SESSION_STATE (2026-12-30)
   T0175: T0175/T0176/T0177 (dev2-media): body A rig + painterly skin, Severed Husk PBR mesh (2026-12-30)
   T0175: T0175: include regenerated progress after code changes (2026-12-30)
-  T0175: T0175: wire body_a_rigged live player model + dodge/parry alias and skill clips; pin smoke asserts (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FI. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...

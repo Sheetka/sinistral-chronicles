@@ -229,6 +229,12 @@ def bake_clip(arm, clip_name, target_data, hip_data=None):
 def main():
     print("=== T0170 retarget started ===")
     arm, mesh = load_base()
+    # T0170 fix: clear pre-existing imported actions so the fresh bake gets clean
+    # names (no .001 duplicates) and only the 13 canonical clips are exported.
+    if arm.animation_data:
+        arm.animation_data.action = None
+    for a in list(bpy.data.actions):
+        bpy.data.actions.remove(a)
     src_map = target_src_map()
     target_bones = list(src_map.keys())
 
