@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 142,
+    patch: 143,
     stage: "alpha",
     build: "001",
-    codename: "Merge T0175+T0170 T0178 B0017",
-    tag: "v0.8.142-alpha.001",
-    label: "v0.8.142-alpha.001 (Alpha)"
+    codename: "Body A Live",
+    tag: "v0.8.143-alpha.001",
+    label: "v0.8.143-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -1,5 +1,14 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): T0175/T0170 ✅ — `body_a_rigged` invisible hero fixed (`v0.8.143-alpha.001` "Body A Live")
+
+- **Symptom:** the live hero body (`body_a_rigged`) was missing; only ground ring/shadow and other `char_male` actors showed.
+- **Root cause (confirmed with vendored three r147 + GLTFLoader in Node):** `body_a_rigged.glb` rest pose is correct (body y 0.00–1.55), but several Mixamo-retargeted clips carry **centimetre-scale root-motion position tracks**: `idle` hip.position.y ≈ 76.06–76.18, `attack` y ≈ 65–70 / z 12, `battle_idle` y ≈ 71, `cast` y ≈ 61–68, `idle_injured` y ≈ 70–73, `mine` z up to 53, `walk` z up to 131. `makeHero` plays `idle` on spawn → the entire skinned rig jumps ~76 units above the anchor, out of camera. Stripping `.position` tracks keeps the body at y 0.28–1.61 for every clip.
+- **Fix:** `src/render3d/units.js` — added `ROOT_POS_LIMIT = 5`, `hasBadRootPos()` + `sanitizeClip()`; `makeHero` now does `mixer.clipAction(sanitizeClip(clip))` (clones the clip and drops only position tracks with any component > 5 units; keeps rotations, rest hip offset, and char_male's small ±0.06 root bob).
+- **Checks updated:** `scripts/smoke/10-latest-tickets.js` T0077 block asserts the sanitizer wiring; `scripts/validate-art.js` re-pinned hero_rig/char_male/char_female clip lists 12 → 17 (`dodge` + 5 `skill_*`) and added the `body_a_rigged` block (17 joints, 12 clips incl. `idle_injured`, `base_hero_male` mesh, byte size).
+- **Verification:** `node scripts/smoke-test.js` PASS; `node scripts/validate-art.js` PASS (both exit 0); version bumped to `v0.8.143-alpha.001` "Body A Live" (88 `?v=` spots); `SAVE_SCHEMA` stays 4.
+- **Follow-up (Dev 2 lane):** fix `scripts/blender/retarget_mixamo.py` to bake hip translation in metres / strip root motion and re-export `body_a_rigged.glb` (T0170); the runtime guard stays as defence.
+
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): B0017 ✅ — Water invisible (undeclared `uGlint` shader uniform) fixed (`v0.8.141-alpha.001` "Water Returns")
 
 - **User report:** "the water is now completely gone" (screenshot, top-right tag `v0.8.140-alpha.001`).

@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 20:37
-Current build: v0.8.142-alpha.001 - Merge T0175+T0170 T0178 B0017
+Generated: 2026-12-30 20:59
+Current build: v0.8.143-alpha.001 - Body A Live
 
 Dev 1 - main (code/UI/lore)
   Now: F0026 - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
@@ -11,6 +11,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007
 
 Recently shipped builds (last 10):
+  0.8.143-alpha.001 (2026-12-30): v0.8.143-alpha.001 "Body A Live" (current build)
   0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
   0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
   0.8.140-alpha.001 (2026-12-30): B0016: fix overworld water shader white-stripe regression (v0.8.140-al
@@ -20,14 +21,13 @@ Recently shipped builds (last 10):
   0.8.136-alpha.001 (2026-12-30): F0029: Overworld shoreline variety (v0.8.136-alpha.001)
   0.8.135-alpha.001 (2026-12-30): T0172: Character Creator Body A active / Body B COMING SOON disabled (
   0.8.134-alpha.001 (2026-12-30): F0023 shipped: overworld water shader upgrade (two-layer ripples, anim
-  0.8.133-alpha.001 (2026-12-30): F0005 shipped: Iron/Steel plate sets (v0.8.133-alpha.001 Iron and Stee
 
 Tooling-only shipped:
+  T0175: T0175: include regenerated progress after code changes (2026-12-30)
   T0175: T0175: wire body_a_rigged live player model + dodge/parry alias and skill clips; pin smoke asserts (2026-12-30)
   T0176: T0176/T0177 dev2-media: husk decimation script + waistband pipeline + status updates (2026-12-30)
   T0176: T0176/T0177 prep: dev2-status working set; refine_body_a.py script added; progress regenerated (2026-12-30)
   T0170: T0170 [3d-blender] Mixamo retarget bake onto CharRig - bone-name normalization (mixamorig: prefix) in retarget_mixamo.py; 12 clips baked into body_a_rigged.glb; embedded .js regenerated; dev2-status mergeNote updated; QUEUE 0-CP [done] (2026-12-30)
-  T0170: T0170 [3d-blender] Mixamo animation retargeting onto 17-bone CharRig - bone-name normalization fix + headless Blender bake of 12 clips onto body_a_rigged.glb; embedded .js regenerated via convert-3d-model.js; docs/QUEUE.md 0-CP marked [done] (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FI. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...

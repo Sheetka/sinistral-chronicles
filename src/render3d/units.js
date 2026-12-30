@@ -247,6 +247,35 @@
     return body === "b" ? "char_female" : "body_a_rigged";
   }
 
+  // T0170/T0175: some Mixamo-retargeted body_a_rigged clips bake root motion in
+  // centimetres (idle hip.position.y ~76, walk z ~131). Playing idle would launch
+  // the whole skinned rig out of frame, so drop any .position track whose values
+  // exceed a sane character height. Rotations + the rest hip offset stay intact.
+  var ROOT_POS_LIMIT = 5;
+  function hasBadRootPos(clip) {
+    var tracks = (clip && clip.tracks) || [];
+    for (var i = 0; i < tracks.length; i++) {
+      var t = tracks[i];
+      if (!/\.position$/.test(t.name) || !t.values) continue;
+      for (var j = 0; j < t.values.length; j++) {
+        if (Math.abs(t.values[j]) > ROOT_POS_LIMIT) return true;
+      }
+    }
+    return false;
+  }
+  function sanitizeClip(clip) {
+    if (!clip || !hasBadRootPos(clip) || typeof clip.clone !== "function") return clip;
+    var out = clip.clone();
+    out.tracks = (out.tracks || []).filter(function (t) {
+      if (!/\.position$/.test(t.name) || !t.values) return true;
+      for (var k = 0; k < t.values.length; k++) {
+        if (Math.abs(t.values[k]) > ROOT_POS_LIMIT) return false;
+      }
+      return true;
+    });
+    return out;
+  }
+
   function makeHero(heroDef, opts) {
     var T = three();
     var o = opts || {};
@@ -272,7 +301,7 @@
       var mixer = new T.AnimationMixer(root);
       var actions = {};
       (gltf.animations || []).forEach(function (clip) {
-        actions[clip.name] = mixer.clipAction(clip);
+        actions[clip.name] = mixer.clipAction(sanitizeClip(clip));
       });
       var active = null;
       var activeName = "";

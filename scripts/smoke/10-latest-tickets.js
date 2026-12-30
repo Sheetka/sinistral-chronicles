@@ -728,6 +728,13 @@ __smokeSteps.push(function () {
       "T0077: created avatars ride the visual palette's baseBody");
     assert.strictEqual(Units77.modelFor(null), "body_a_rigged",
       "T0077: an unknown body defaults to char_male");
+    // T0170/T0175: the retargeted body_a clips carry cm-scale hip.position
+    // tracks (idle y ~76, walk z ~131) — makeHero must strip them so the body
+    // stays in frame instead of launching 76 units above the anchor.
+    assert.ok(src77.units.indexOf("function sanitizeClip(clip)") !== -1 &&
+      src77.units.indexOf("mixer.clipAction(sanitizeClip(clip))") !== -1 &&
+      src77.units.indexOf("var ROOT_POS_LIMIT = 5;") !== -1,
+      "T0170: makeHero strips cm-scale root-motion .position tracks (body_a_rigged stays in frame)");
     // armorEquipment: per-item mapping, unknown -> chest, nothing -> all hidden
     var plate77 = Units77.armorEquipment("knights_plate");
     assert.ok(plate77.head && plate77.chest && plate77.legs && plate77.boots && plate77.hands && !plate77.cloak,
