@@ -28,8 +28,8 @@ os.makedirs(PREVIEW_DIR, exist_ok=True)
 MACRO_MALE = {
     "gender": 1.0,
     "age": 0.4,
-    "muscle": 0.72,
-    "weight": 0.42,
+    "muscle": 0.85,
+    "weight": 0.58,
     "proportions": 0.80,
     "height": 0.70,
     "cupsize": 0.0,
