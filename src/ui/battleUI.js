@@ -651,6 +651,16 @@
 
       self._handleBattleKeydown(e);
     });
+
+      // Mouse hold fast-forward: holding the mouse button immediately reveals all remaining
+      // victory reward rows (Space/Enter/Z/L/Esc already finish+return via _handleBattleKeydown).
+      document.addEventListener("mousedown", function (e) {
+        // Only act when a victory reveal is actually running
+        if (RPG.UI && RPG.UI.VictoryReveal && RPG.UI.VictoryReveal.isRunning()) {
+          RPG.UI.VictoryReveal.finish();
+        }
+      }, true);
+
   };
 
   BattleUI.prototype.resetForTurn = function () {
@@ -1467,7 +1477,10 @@
     this._overlayPhase = engine.phase;
 
     this.els.overlay.classList.remove("hidden");
+
     if (engine.phase === "victory") {
+      // Play the victory fanfare/jingle when the Victory screen opens (uses the existing audio/SFX system and respects mute/volume settings)
+      if (RPG.Engine && RPG.Engine.Sfx) RPG.Engine.Sfx.play("victory");
       var r = engine.rewards;
       var expRows = "";
       r.expResults.forEach(function (er) {

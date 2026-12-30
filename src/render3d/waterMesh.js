@@ -142,9 +142,23 @@
     var positions = new Float32Array(n * 12);
     var shores = new Float32Array(n * 4);
     var index = n * 4 > 65535 ? new Uint32Array(n * 6) : new Uint16Array(n * 6);
+    // T0119/B0011: extend each water quad outward by ~0.5 u on sides that face land,
+    // so the water surface covers the submerged bank trough inside the land tile.
+    var EXTEND = 0.5;
     for (var i = 0; i < n; i++) {
       var t = quads[i].t, y = quads[i].y;
+      var tx = t.tx, ty = t.ty;
+      var isLand = function (dx, dy) {
+        var nx = tx + dx, ny = ty + dy;
+        if (!inGrid(nx, ny, cols, rows)) return false;
+        var ncell = cells[nx + "," + ny];
+        return !!ncell && ncell.kind !== "water" && ncell.overWater !== true;
+      };
       var x0 = t.x - 0.5, x1 = t.x + 0.5, z0 = t.z - 0.5, z1 = t.z + 0.5;
+      if (isLand(-1, 0)) x0 -= EXTEND;
+      if (isLand(1, 0)) x1 += EXTEND;
+      if (isLand(0, -1)) z0 -= EXTEND;
+      if (isLand(0, 1)) z1 += EXTEND;
       var p = i * 12;
       // a (x0,z0) · b (x1,z0) · c (x1,z1) · d (x0,z1); winding a, d, c / a, c, b = +Y
       positions[p] = x0; positions[p + 1] = y; positions[p + 2] = z0;

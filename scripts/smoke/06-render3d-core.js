@@ -317,6 +317,23 @@ __smokeSteps.push(function () {
     assert.ok(b3Src3.indexOf("scene.background = new T.Color(horizonSky())") !== -1,
       "D213: the scene clears to the horizon tone, never the flat slate");
     assert.strictEqual(L.GL_SCALE, 2, "D145: the WebGL pass renders at 2x the 960 x 460 stage (1920 x 920)");
+// F0019 — battle arena framing props: a `framing` THEME_PROPS set of low-profile bg_* silhouettes scattered along the arena slab's side/outer edges (behind the far slab edge, zmin < -8) and _frameArenaProps(engine) wired into _draw3D.
+    assert.ok(b3Src3.indexOf("framing: [") !== -1 &&
+      b3Src3.indexOf("this._frameArenaProps(engine)") !== -1 &&
+      b3Src3.indexOf("Battle3DRenderer.prototype._frameArenaProps = function") !== -1,
+      "F0019: THEME_PROPS has a framing set and _frameArenaProps(engine) is wired into _draw3D");
+    var fr3Src = b3Src3.slice(b3Src3.indexOf("framing: [") + "framing: [".length,
+      b3Src3.indexOf("]", b3Src3.indexOf("framing: [") + "framing: [".length));
+    var frModels3 = fr3Src.match(/model: "([^"]+)"/g) || [];
+    assert.ok(frModels3.length >= 8, "F0019: the framing set has >= 8 prop models, got " + frModels3.length);
+    var bgModels3 = fs.readdirSync(path.join(rootDir, "assets", "models")).filter(function (n3) { return n3.indexOf("bg_") === 0; });
+    frModels3.forEach(function (m3) {
+      assert.ok(bgModels3.indexOf(m3.slice("model: \"".length, -1) + ".js") !== -1,
+        "F0019: framing model " + m3 + " is a shipped bg_* model");
+    });
+    var frZs3 = fr3Src.match(/zmin:\s*(-?\d+)/g) || [];
+    assert.ok(frZs3.length >= frModels3.length && frZs3.every(function (z3) { return parseInt(z3.replace(/^.*:\s*/, ""), 10) < -7; }),
+      "F0019: every framing prop sits behind the far slab edge (zmin < -7)");
     assert.strictEqual(L.LIGHT_BASE_YAW, 30, "D145: the light rig is turned from its +30 authoring yaw");
     var bo3 = L.blobOffsetFor();
     var rightDot = bo3.offsetX * bs3.right[0] + bo3.offsetZ * bs3.right[2];

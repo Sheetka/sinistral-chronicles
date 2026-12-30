@@ -250,11 +250,14 @@
     var frontier = [[tx, ty]];
     var seen = {};
     seen[tx + "," + ty] = true;
-    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    // T0131/B0011 — include diagonal neighbours so a 2×2 mountain block that
+    // touches water diagonally is treated as shore‑blocked, eliminating the
+    // overhang that used to let peaks dip into the corner gap.
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
     for (var d = 1; d <= 2; d++) {
       var next = [];
       for (var i = 0; i < frontier.length; i++) {
-        for (var k = 0; k < 4; k++) {
+        for (var k = 0; k < 8; k++) {
           var nx = frontier[i][0] + dirs[k][0], ny = frontier[i][1] + dirs[k][1];
           if (wet(nx, ny)) return d;
           var key = nx + "," + ny;

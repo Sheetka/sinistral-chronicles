@@ -963,8 +963,10 @@ __smokeSteps.push(function () {
       "G12/T0089: the water mesh covers every water tile, the F tiles included (+ the flagged arch decks)");
     var fQuad12 = false;
     for (var qi12 = 0; qi12 < wm12.tileCount; qi12++) {
-      var qmx12 = wm12.positions[qi12 * 12] + 0.5, qmz12 = wm12.positions[qi12 * 12 + 2] + 0.5;
-      if (Math.abs(qmx12 - fTile12.x) < 1e-6 && Math.abs(qmz12 - fTile12.z) < 1e-6) fQuad12 = true;
+      // compute the quad's geometric midpoint from opposite vertices
+      var qmx12 = (wm12.positions[qi12 * 12] + wm12.positions[qi12 * 12 + 3]) / 2;
+      var qmz12 = (wm12.positions[qi12 * 12 + 2] + wm12.positions[qi12 * 12 + 8]) / 2;
+      if (Math.abs(qmx12 - fTile12.x) < 0.5 && Math.abs(qmz12 - fTile12.z) < 0.5) fQuad12 = true;
     }
     assert.ok(fQuad12, "G12: the water shader gets a quad for the F tile (10,41)");
     var fish12 = ed12.props.filter(function (p) { return p.kind === "node" && p.glyph === "F"; });

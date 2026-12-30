@@ -1,18 +1,18 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 10:56
-Current build: v0.8.124-alpha.001 - Chrome
+Generated: 2026-12-30 11:36
+Current build: v0.8.132-alpha.001 - Ground Texture Variety
 
 Dev 1 - main (code/UI/lore)
-  Now: T0165 - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
-  Next up (queue order): T0165, B0004, B0005, T0170, T0171, T0172, T0173, T0174, T0150, T0152, T0151, T0148, T0175, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: F0023 - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
+  Next up (queue order): F0023, F0029, F0028, F0026, F0030, F0031, F0005, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0176 - Weather: lightning, thunder & sun rays - lane exception (claim required)
-  Next up (queue order): T0176, T0177, T0159, T0178, T0179, T0058, T0003, T0007
+  Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
+  Next up (queue order): T0157, T0162, T0161, F0012, F0013, T0159, F0022, F0021, T0168, F0025, T0167, T0166, T0171, T0171* *, T0058, T0003, T0007
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
-  0.8.124-alpha.001 (2026-12-30): v0.8.124-alpha.001 "Chrome" (current build)
+  0.8.132-alpha.001 (2026-12-30): v0.8.132-alpha.001 "Ground Texture Variety" (current build)
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
@@ -24,32 +24,35 @@ Recently shipped builds (last 10):
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
+  T0161: T0161 cancelled; set mergeRecommended=true for Dev 1 main merge (dev2-media) (2026-12-30)
   T0161: T0161 cancelled (user request): queue row 0-CC + dev2 next + progress (dev2-media) (2026-12-30)
   T0162: T0162 status + queue/ session wrap (dev2-media) (2026-12-30)
   T0162: T0162 smooth terrain surface textures: gridSize 32 regen + re-pack (dev2-media) (2026-12-30)
   T0157: T0157 fluid battle animations pass: BEZIER dense keys for hero/char/mon clips; smoke-pinned durations preserved; loop parity (2026-12-30)
-  T0157: T0157 fluid battle animations pass: BEZIER dense keys for hero/char/mon clips; smoke-pinned durations preserved; loop parity (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
-  0-AB6. B0004 [dev1] > - Fix enemy nameplate overlap (battle UI
-  0-AB7. B0005 [dev1] > - Fix battle arena edge clipping - backdrop/floor seams at the arena sides pulled under the fog wall.
-  0-AB8. T0170 [dev1] > - Battle lighting & shadow softening (renumbered from the collided file...
-  0-AB9. T0171 [dev1] > - Battle arena framing props (renumbered from F0010-battle-arena-framing-props.md
-  0-AB10. T0172 [dev1] > - Remove battle floor grid - drop the checkerboard/alternating floor tint and use the smoothed battle surface...
-  0-AB11. T0173 [dev1] > - Battle horizon fog (re-scoped
-  0-AB12. T0174 [dev1] > - Victory screen loot animation + jingle (renumbered from F0011-victory-screen-loot-animation-jingle.md
-  0-AB13. T0150 [dev1] > - Save lifecycle classes - save lifecycle classification + smoke guard
-  0-AB14. T0152 [dev1] > - Generation-rules version stamp - stamp the generation rules with the build version.
-  0-AB15. T0151 [dev1] > - File BTS decisions into the bible + rules (docs only).
-  0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
-  0-BQ. T0175 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
+  0-AB19. F0023 [dev1] > - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
+  0-AB20. F0029 [dev1] > - Overworld shoreline variety - deterministic mixing of rocky banks, muddy/sandy edges, occasional reeds/pebble...
+  0-AB21. F0028 [dev1] > - Overworld forest character silhouette - faint semi-transparent silhouette pass (THREE.GreaterDepth,...
+  0-AB22. F0026 [dev1] > - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
+  0-AB24. F0030 [dev1] > - Overworld north mountain rim & endless water - mountain row along the north edge of the overworld island...
+  0-AB25. F0031 [dev1] > - Injured idle pose below 10% HP - battle idle switches to idle_injured while HP < 10% of max (and > 0) and...
+  0-BQ. F0005 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
   0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
-  0-CD. T0176 [dev2] > - Weather: lightning, thunder & sun rays - lane exception (claim required)
-  0-CE. T0177 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
+  0-CA. T0157 [dev2] > - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
+  0-CB. T0162 [dev2] > - Smooth terrain surface textures - smoother surface PNGs + re-pack (embed-textures.js).
+  0-CC. T0161 [dev2] > - Bust regen outliers - ComfyUI re-run for the 2 weakest T0138 busts (hero_mirabel_bust, npc_virgil_bust
+  0-CD. F0012 [dev2] > - Weather: lightning, thunder & sun rays - lane exception (claim required)
+  0-CE. F0013 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
   0-CF. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
-  0-CG. T0178 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
-  0-CH. T0179 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
+  0-CG. F0022 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
+  0-CH. F0021 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
+  0-CJ. T0168 [dev2] > - Tall, serious stylized base character reference image - fixes T0167 proportions (7.5-8 heads tall, long legs,...
+  0-CL. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
+  0-CM. T0167 [dev2] > - Textured 3D base character reference image (single figure, A-pose) - full-body, strictly symmetrical...
+  0-CN. T0166 [dev2] > - Clean 3D base character reference image (symmetrical A-pose) - full-body, strictly symmetrical pose, only...
+  0-CO. T0171 [dev2] > - Rig base hero MPFB2 bodies onto 17-bone CharRig - bind T0169 base_hero_male/female meshes to the game's...
+  0-CO1. T0171* * [dev2] > - Global Bag & equipment slot painterly icons - ComfyUI set of 256256 transparent PNGs (consumables /...
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
@@ -63,7 +66,9 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   41. T0029 [dev1] > - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40
   42. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40
   46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
+  0-AB23. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until new character models (T0169 MPFB2 base...
   0-AZ. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
+  0-CP. T0170 [dev2] X - Automatic Mixamo Animation Retargeting & Weapon Stance Pipeline - scan assets/animations/mixamo/ for Mixamo...
   0-CI. T0158 [dev2] || - SFX overhaul test batch (Soundbox) - parked
   26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
   48. T0005 [dev1] X - E45/E64 conviction mutations
@@ -76,4 +81,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 32 ready / 5 waiting-paused / 7 blocked
+Counts: 35 ready / 6 waiting-paused / 8 blocked

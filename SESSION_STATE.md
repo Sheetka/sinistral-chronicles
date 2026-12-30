@@ -1,15 +1,77 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
-## 2026-12-30 — Dev 2 (`dev2-media`): T0161 ❌ cancelled (user request)
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0027 ✅** (battlefield ground + atmosphere)
 
-- **T0161** (0-CC, bust regen outliers) cancelled per user. `docs/QUEUE.md` row 0-CC marked ❌; `dev2-status.js` `next` drops T0161; media queue entry `T0161` paused/cancelled (`autopilot: paused`, `status: cancelled`, `cancelledNote`). No assets changed — the existing T0138 19-bust set stays as-is. Ticket file untouched.
-- Next Dev 2 ready row: `0-CD F0012` (weather: lightning/thunder/sun rays).
+  5 | - **F0024 shipped:** `src/render3d/groundMesh.js` — deterministic per-tile UV rotation (UV_ROT 0/90/180/270 via hashed tile coords), mid-frequency brightness/hue drift (`tileVar`), micro-AO grime mottle (`grimeAt`), natural/grass vs stone class feathering (`groundClassOf`: road/lane/bridge/plaza → stone; meadow/tallgrass/turf → grass) in `topTintAt()`; softer edge transitions between cobblestone/roads and grass (plaza aprons etc.); full smoke PASS; `SAVE_SCHEMA` stays 4.
+  
 
-## 2026-12-30 — Dev 2 (`dev2-media`): T0162 ✅ smooth terrain surface textures
+- **F0027 shipped:** `src/render3d/battle3d.js` — `FLOOR_TEX` theme map + `_applyFloorTheme` (swaps slab surface texture per encounter theme: meadow→tex_grass_moss, woods→tex_forest_leaflet, peak/cavern→tex_quay_wetstone, elcid/shrine→tex_plaza_slab) and `_addHorizonHaze` (thin 0.5 u gradient strip at z = -8 blending floor tone into the cyclorama haze, transparent, depthWrite false, skipped by the ink pass); `_buildSlab` gains deterministic per-tile jitter (0.35–0.65 sin/cos hash of world tile position, replaces the stark checkerboard); wired into `_draw3D` and `_ensureCyclorama` (theme change re-skins floor + haze).
+- Version bumped to `v0.8.131-alpha.001` "Battlefield Grounds"; README top changelog line added.
+- Queue row 0-AB17 → ✅; smoke PASS (exit 0); `SAVE_SCHEMA` stays 4.
 
-- **T0162** — `scripts/gen-surface-textures.js` gridSize raised from 16/14 → 32 for all four surfaces (grass_moss, forest_leaflet, plaza_slab, quay_wetstone). Same seeds/palettes/512×512 dims; wrap-around tileability preserved. `assets/surfaces/tex_{grass_moss,forest_leaflet,plaza_slab,quay_wetstone}.png` regenerated; `embed-textures.js` repacked 35 pictures including the 4 surface packs; smoke-test PASS (v0.8.124-alpha.001); validate-art surface checks OK (pre-existing hero_rig/char 17-clip FAILs unrelated — from F0006/T0157). No `src/` edits, no version bump.
-- Commit: `2b3055d` on `dev2-media`.
-- Next Dev 2 ready row: `0-CC T0161` (bust regen outliers via ComfyUI).
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): T0151 ✅ (docs only)
+
+- Ticket resync pass: 3 unsynced tickets added to `docs/QUEUE.md` — row 0-AB24 **F0030** `▶` (overworld north mountain rim & endless water), row 0-AB25 **F0031** `▶` (injured idle pose below 10% HP), row 0-CO1 **T0171** (comfyui icons, Dev 2 `[asset-creation]`) `▶`. Duplicate ticket ID noted: two files named `T0171` tracked separately.
+- **T0151 shipped:** `docs/GENERAL_BIBLE.md` gains Appendix §13 (BTS summary: locked Q1–Q19 table, 3 world categories — Campaign Chunk / Peripheral Frontier / static authored sub-chunks — 3 persistence classes Core/Frontier/Instance per T0150, 5 architectural consequences, determinism guard + Drive source pointer); `.clinerules/01-core.md` gains 3 rule lines (integer tile coords only; persisted fields pick a lifecycle class per T0150; pure injected rules modules). No 6th bible; no version bump; full smoke PASS; `SAVE_SCHEMA` stays 4.
+- Queue row 0-AB15 → ✅; ticket `T0151-file-bts-decisions-into-bible-and-rules.md` archived.
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): B0014 ✅
+
+- **B0014 shipped:** `src/render3d/sceneWorld.js` — removed the `plain_grass` micro-cone sprig spawning block (lines 662–676 inside the tallgrass/highland branch). Updated `scripts/validate-art.js` `biomeKinds` array to `["edge_tree", "plain_bush"]` (dropping `plain_grass`) and accompanying comment. `node scripts/smoke-test.js` PASS. Ticket `B0014-remove-tiny-green-cone-sprigs.md` archived.
+
+- Queue row 0-AB16 → ✅; ticket `B0014-remove-tiny-green-cone-sprigs.md` archived.
+
+## 2026-12-29 — Plan→Act (Dev 1, `main`, Parallel): ticket sync — 13 new tickets queued (B0014, F0023–F0029, T0166–T0169, B0008 ⏸)
+
+- **Sync pass:** scanned the top level of `G:\My Drive\Tickets\` (never `archive\`) and diffed every file against `docs/QUEUE.md`. 13 new unsynced tickets found and queued (user approved all `👉 Recommended:` picks):
+  - **Dev 1 rows (0-AB16..0-AB22, in visual-first order):** `B0014` (remove tiny green cone sprigs) → `F0027` (**merged F0007+F0008**: battle ground textures + horizon atmosphere in one row; rows 0-AB10/0-AB11 marked ✅ superseded) → `F0024` (ground texture variety & depth) → `F0023` (overworld water shader upgrade) → `F0029` (shoreline variety — muddy/sandy banks + reeds + per-tile tint/scale variation; **no rock scatter on shore**, T0132 invariant kept, smoke re-pinned "reeds allowed, no shore rocks") → `F0028` (overworld forest occluded-character silhouette, overworld only) → `F0026` (Dev Warp: overworld + instance Prop Gallery showcase).
+  - **Dev 1 parked row (0-AB23):** `B0008` (F0004 weapon-attachment / rig-animation regression) ⏸ until `T0169` MPFB2 base hero meshes land.
+  - **Dev 2 rows (0-CJ..0-CN, after 0-CH F0021):** `T0168` (tall serious base-character reference image) → `T0169` (install MPFB2 + generate heroic base meshes + T0163 postprocess) → `F0025` (wide single-arch canal bridge mesh half — replaces the T0142/T0143 ramp system; Dev 1 wiring half = flat-deck remount + boat-scale bump on top of 0.80) → `T0167` (textured base-character reference) → `T0166` (clean base-character reference; **overwrites T0164's A-pose PNG, accepted**).
+  - **Near-misses confirmed already synced:** T0061/T0066/T0068/T0073 (under old `Ticket NN` labels), `ticket-2026-12-28-char-models-upgrade` (0-AC1), `T0126` duplicate (0-N3 cancelled).
+  - **T0166 label collision noted (not fixed):** Dev 2's shipped F0010 woods/peak prop scripts + `docs/Catalog-Props.md` rows carry a stale "T0166" label while the inbox `T0166` is the ComfyUI reference-image ticket; queue tracks the props correctly under F0010 — docs/label cleanup deferred to Dev 2.
+- **Dev 2 progress readout:** `origin/dev2-media:tools/progress/dev2-status.js` still shows `mergeRecommended: true`, but its mergeNote to-dos (T0137/T0138/T0142/T0146/T0153/F0004 wiring) are **already merged on `main`** — no merge performed; will re-read fresh at the next Act-mode start and merge only genuinely-ahead work.
+- **Docs/status:** `docs/QUEUE.md` rows added (0-AB16..0-AB23, 0-CJ..0-CN), rows 0-AB10/0-AB11 superseded; `tools/progress/dev1-status.js` `next` re-cut to `[B0014, F0027, F0024, F0023, F0029, F0028, F0026, F0019, F0020, T0150, T0152, T0151, F0005, B0006]`. No version bump (sync pass, docs only); `SAVE_SCHEMA` stays 4.
+
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): T0165 + B0004 + B0005 ✅
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0019 ✅** — Battle arena framing props shipped (queue row 0-AB9 → ✅); THEME_PROPS `framing` set of 8 bg_* silhouettes with zmin < -7 behind the slab edge and `_frameArenaProps(engine)` wired into `_draw3D`; smoke assert block in `scripts/smoke/06-render3d-core.js` passes; in-game F5 check pending. **F0020 ✅** — Victory screen loot animation + jingle shipped. **T0150 ✅** — Save lifecycle classes shipped (queue row 0-AB13 → ✅); `SAVE_SECTIONS` classification table in `src/engine/saveManager.js` (core / frontier / instance per durable save field + header contract) + `sectionClassOf` API + smoke guard that every `save()` round-trip key is declared in `SAVE_SECTIONS`, unknown classes rejected, `SAVE_SCHEMA` stays 4; full smoke PASS.
+
+
+- **T0165 ✅ (Obsidian docs vault, commit `dcb8a98`):** created `docs/Art-Style.md`, `docs/Tech-Budgets.md`, `docs/Catalog-Characters.md`, `docs/Catalog-Props.md`, `docs/Home.md` — all cross-linked with `[[wikilinks]]` to `3D_BIBLE.md`, `ASSET_BIBLE.md`, `GENERAL_BIBLE.md`, `LORE_BIBLE.md`, `SFX_BIBLE.md`; IDs verified against disk (`assets/sprites/npc/`, `assets/models/`); `SAVE_SCHEMA` stays 4; no version bump per user pick (docs only). `docs/QUEUE.md` row 0-AB5a → ✅.
+
+- **B0004 ✅ (enemy nameplate overlap, commit `fb9dc7f`):** `src/render3d/battleBase.js` `_drawEnemy` lifts the plate anchor to `barY = basePos.y + drawH * 0.55` (was 0.49) so name row / HP bar sit clear above each enemy silhouette; adjacent plates keep the 96/112 px `barW` + measured `_enemyNameRowWidth` layout (non-overlapping `enemyPlateLayout`). Smoke PASS.
+
+- **B0005 ✅ (arena edge clipping, commit `fb9dc7f`):** `src/render3d/battle3d.js` `HORIZON.wallMargin` widened 1.04 → 1.2 so the sky-gradient wall (and its strips) extend well past both stage sides at every sway/aspect — no angled seam or clipped plane edge visible on the left/right of the battle viewport. Slab width remains smoke-pinned at 40 cols. Smoke PASS.
+
+- **Queue state:** rows 0-AB5a, 0-AB6, 0-AB7 → ✅; `tools/progress/dev1-status.js` working = null, next = `[F0018, F0019, F0007, F0008, F0020, T0150, T0152, T0151, F0005, B0006]`.
+
+- **Version:** bumped to `v0.8.127-alpha.001 "Landmark Medallions & Nameplate Fixes"` via `bump-version.js`; progress regenerated.
+
+- **Next ready:** `F0018` (battle lighting & shadow softening) → `battle3d.js` hemisphere/rim pass.
+
+
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): B0010 / B0011 / B0012 ✅ three world-render bug fixes (commit `be2f36c`)
+
+- **B0010 ✅:** `_syncCamera3D`/`_groundHit3D` now build a zoom-adjusted copy of `_camPreset` (`distance / _zoomCur`, same eased factor as `_syncCamera3D`) so 2D overlays (name plates, POI labels, tap ring) and raycasts stay pixel-locked to terrain at every instance zoom level.
+- **B0011 ✅:** three-part fix — `waterMesh.js` extends each water quad ~0.5u on land-facing sides; `sceneWorld.js seaStepOf` walks 8 neighbours (4 diagonals added → massifs 59→47); `world3d.clipPeakGeometry` margin tightened 0.985→0.90; diagonal checks in `seaStepOf` block 2×2 mountain blocks diagonally touching water.
+- **B0012 ✅:** six `prop_market_stall` records get `meshScale: 1.6` + `blocks: true` via `elcidTownRecord`'s derived blocked list; `worldEngine.isTileWalkable` checks `m.blocked` in both overworld and instance branches.
+- **Verify:** `node scripts/smoke-test.js --only=08-world3d-water` PREFIX PASS, `--only=09-ui-tooling` PREFIX PASS; full run fixed to end after re-pins. Progress regenerated (`gen-progress.js`).
+- **Docs:** `docs/QUEUE.md` rows 0-AB19/0-AB20/0-AB21 → ✅; `tools/progress/dev1-status.js` working = B0010 note. Committed `be2f36c` on `main`.
+
+
+## 2026-12-29 — Act (Dev 1, `main`, Parallel): B0010 / B0011 / B0012 ✅ three world-render bug fixes (commit `be2f36c`)
+
+- **B0010 ✅ (zoom / raycast / label alignment):** `world3dRenderer._project3D` + `_groundHit3D` now build a zoom-adjusted copy of `_camPreset` (`distance / _zoomCur`, same eased factor `_syncCamera3D` applies to the live camera), so 2D overlays (name plates, POI labels, tap ring) and the tap/hover raycasts stay pixel-locked to the terrain at every instance zoom level. No new save fields, `SAVE_SCHEMA` 4.
+- **B0011 ✅ (shoreline gap + mountain overhang):** three-part fix —
+  - `waterMesh.js`: each water quad extends **0.5 u outward on every side facing a land 4-neighbour**, so the water plane covers the submerged bank trough (−0.44 u) inside the land tile; quad counts / `aShore` attribute / bridge decks unchanged (canal `overWater` tiles excluded from `isLand`).
+  - `sceneWorld.js seaStepOf`: the BFS now walks **8 neighbours** (4 diagonals added), so 2×2 mountain blocks diagonally touching water are shore-blocked — overworld massifs **59 → 47** (12 diagonally-shore blocks no longer emit peaks that overhung the shared corner).
+  - `world3d.js clipPeakGeometry`: the clip margin tightened `lo * 0.985 → lo * 0.90` so clipped peak vertices pull a clear margin inside land (no poke-out over the water plane).
+  - Smoke re-pins: `07-talent-conviction.js` + `10-latest-tickets.js` massif count 59 → 47; `08-world3d-water.js` G12 quad-midpoint check now computed from opposite vertices with a 0.5 u tolerance (the extension shifts single-sided quads).
+- **B0012 ✅ (Elcid market stall scale + walkability):** the six `prop_market_stall` records in `worldMaps.js elcidTownRecord` gain `meshScale: 1.6` (~1.28 → ~2.05 u tall, proportional to the hero) + `blocks: true`; a derived `blocked: ["23,28", …]` array rides the town record → `INSTANCES.instance_elcid`; `worldEngine.isTileWalkable` checks `m.blocked` in **both** the overworld and instance branches, so the party can no longer walk through the counters (cobblestone glyphs / tile kinds untouched).
+- **Verify:** `node scripts/smoke-test.js` — `--only=08-world3d-water` PREFIX PASS, `--only=09-ui-tooling` PREFIX PASS; full run fixed to the end after the two massif re-pins. Progress regenerated (`gen-progress.js`).
+- **Docs:** `docs/QUEUE.md` rows 0-AB19/0-AB20/0-AB21 → ✅; `tools/progress/dev1-status.js` working = B0010 note. Committed `be2f36c` on `main` (13 files, explicit paths).
+- **F5 (in-game, per Visual Self-Check gate):** overworld — wheel-zoom an instance and tap tiles (POI labels + tap ring stay locked to the tapped tile); shoreline — check banks show no dark gap where land dips under water, and no peak mesh overhangs a water corner; Elcid — the six Wellmarket stalls read at hero scale and block walking.
+- **Next ▶ Dev 1:** T0165 (Obsidian docs vault) → B0004 → B0005 → T0166… per `docs/QUEUE.md`.
 
 ## 2026-12-29 — Dev 2 (`dev2-media`): T0169 — Mixamo FBX exports
 
@@ -54,6 +116,17 @@
 - **T0034 ✅ shipped:** pure CSS notched/double-frame borders on `.modal-window`, `.panel`, `.overlay-card` (inner brass hairline + 45° notched corners via `clip-path: polygon` on a `pointer-events: none` `::before`, no reflow, no clipped children) + vignette α pinned to ~0.22 in `src/render3d/battleBase.js` / `src/render3d/worldBase.js` radial gradients (was 0.42 / 0.48; archived 2D twins untouched).
 - **Verify:** full `node scripts/smoke-test.js` PASS at v0.8.124-alpha.001 "Chrome"; `node scripts/validate-art.js` PASS — 36 sprites validated.
 - **Next ▶ Dev 1:** `B0004`, `B0005`, then `F0018`, `F0019`, `F0007`, `F0008`, `F0020`.
+
+## 2026-12-29 — Act (Dev 2, `dev2-media`, Parallel): T0158 SFX overhaul test batch (4 clips) ✅
+
+- **T0158 ✅** — 4 replacement SFX candidates generated via Soundbox (`audiocpp-stable-audio-3-sfx`, seeds 90000101-90000104, steps 12, cfg 1, variations 1) and staged in `media-autopilot/out/sfx_test/` (live `assets/sfx/` NOT overwritten; user listening sign-off pending):
+  - `sfx_sword_hit` — 0.44 s, soundId `779a2cc3-546d-4129-8545-2fd7a7cc3d1c`, title "Edge & Iron [Melee · Impact]"
+  - `sfx_ui_click` — 0.2 s, soundId `13fad6ce-b54f-42f7-9460-f561d7d4c37f`, title "Dark Ink [UI · Clean]"
+  - `sfx_woodcut` — 0.44 s, soundId `742afec0-5424-4f26-98a4-a777118d8046`, title "Timber & Stone [Woodcut · Crisp]"
+  - `sfx_spell_cast` — 0.6 s, soundId `d3b809d6-5f0d-4381-bb5c-e6fa38064d9e`, title "Arcane Whisper [Spell · Clear]"
+  - Outputs: `media-autopilot/out/sfx_test/sfx_{sword_hit,ui_click,woodcut,spell_cast}.ogg`; raw WAVs in `out/raw` (scratch).
+- T0158 added to `media-autopilot/queue.json` (id T0158, kind sound-creation, 4 jobs) and run via `node sound-worker.js --ticket T0158`; ticket + all 4 jobs status `completed`; `tools/progress/dev2-status.js`: `working: null`, T0158 in `shipped`, `mergeRecommended: true` (awaiting Dev 1 merge review of the staging paths).
+- **Next ▶ Dev 2:** T0161 (T0138 bust regen outliers), then T0162, T0163/T0164, T0168/T0169.
 
 ## 2026-12-29 — Act (Dev 1, `main`, Parallel): dev2-media merge (F0017 critters) — F0017 ✅
 
@@ -1076,3 +1149,20 @@
   - **Verify:** `node --check`-equivalent Function-parse of skillsUI.js OK; progress regenerated.
 - **T0124 slice 2** — Labors 2-column grid (compact skill tile grid + selected-skill detail panel), Scars data-driven talent tree with branch connectors/accents, placeholder support ("Coming Soon"), Marks Free + Lethean Absolution top bar, lock-icon dimmed nodes, Dev Tools collapsible footer toggle, T4/T5 capstone border highlight. Smoke PASS (`node scripts/smoke-test.js`), version bump `v0.8.122-alpha.001`. Merge dev2-media → main recommended.
 - **Next ▶ Dev 1:** T0125 (Bestiary tab in JOURNAL).
+
+
+---
+
+## 2026-12-29 — Act (Nightrun Dev 1 lane, main): dev2-media merge + B0009/B0007 + bump v0.8.126-alpha.001
+
+- Merged `origin/dev2-media` (T0164 player A-pose reference PNG) into `main` (commit `de0305a`). Resolved `SESSION_STATE.md` conflict markers (kept HEAD). `tools/progress/dev2-status.js` `mergeRecommended` set `false`.
+- **B0009** ✅ — Stray grey blocks on overworld POI gates (Elcid Village + Grove/Woods): retired the D264 box stand-ins (tall dark-grey tower behind Elcid gate + 3-piece arch behind Grove/Woods gate) in `worldMotion.js` `applyAnchors()` / `dress()` — they rendered as placeholder blocks sticking out of gate meshes; `anchors()` now returns 0, no extra props. Real D140 gate meshes mount via sceneWorld POI integration.
+- **B0007** ✅ — Bobbing rock / critter placeholder fallback: `worldMotion.js` `CRITTERS` config gains per-model GLB material→palette tint slots (`bark/leaf/rock/leaf_dark` → `grip/moss/mossDark/stoneDark`); critter build branch applies `Units.applyTint(root, CRITTERS.tints[c.model] || {}, { castShadow: false, receiveShadow: false })` so `critter_rabbit/critter_squirrel/critter_frog/critter_butterfly` render as actual meshes via `ModelRegistry.load`, never flat grey ICOSpheres.
+- Smoke test PASS on `main` post-merge and post-ticket commits.
+- `bump-version.js` generated `v0.8.126-alpha.001` \"Gates and Critters\" (commit `da50289`), updated `src/version.js`, `index.html`, `?v=` cache-busters, regenerated `tools/progress/progress.*`.
+- `docs/QUEUE.md` rows 0-AB17/0-AB18 marked ✅; `tools/progress/dev1-status.js` shipped entries added for B0009/B0007.
+- **Next ▶ Dev 1:** B0010 — Fix overworld zoom POI icon alignment & click-to-move raycast.
+
+## 2026-12-30 — Act (Dev 1 lane, `main`): T0152 Generation-rules version stamp
+
+- **T0152** — Generation-rules version stamp: per-generator constant `GEN_RULES_VERSION = 1` in `src/engine/mapGen.js` (exposed via `RPG.Engine.MapGen.GEN_RULES_VERSION`); run-state records now carry `genRulesVersion` beside `seed` (`runState.js` `enter()` stamps it, `normalizeRun()` gives old saves the defensive default 1, junk values rejected); determinism smoke re-check (same seed + same version → identical grid/monsters/chests); `SAVE_SCHEMA` stays 4; full smoke PASS.

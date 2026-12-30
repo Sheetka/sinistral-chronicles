@@ -146,8 +146,8 @@ __smokeSteps.push(function () {
     assert.strictEqual(clean31.diegetic, undefined, "G31: no diegetic info on the clean desc");
     var d31 = SW31.build(MAP31, { bridges: true, steps: true, diegetic: true });
     assert.ok(d31.diegetic && d31.diegetic.ridge === 0 && d31.diegetic.caps === 3 &&
-      d31.diegetic.shoulders === 198 && d31.diegetic.anchors === 4,
-      "G31/T0109: dress() reports 0 ridge columns · 3 caps · 198 shoulders · 4 anchor props (T0107: the silhouette ridge band is retired), got " + JSON.stringify(d31.diegetic));
+      d31.diegetic.shoulders === 198 && d31.diegetic.anchors === 0,
+      "G31/T0109/B0009: dress() reports 0 ridge columns · 3 caps · 198 shoulders · 0 anchor props (T0107: the silhouette ridge band is retired; B0009: the gate anchor boxes are gone), got " + JSON.stringify(d31.diegetic));
     assert.strictEqual(d31.tiles.length, clean31.tiles.length, "G31/T0107: no ridge ground columns are added on the live overworld");
     var ridge31 = d31.tiles.filter(function (t) { return t.kind === "ridge"; });
     assert.strictEqual(ridge31.length, 0, "G31/T0107: no `ridge` tiles on the live overworld (the pure applyRidge helper stays for the sample sheet)");
@@ -166,20 +166,12 @@ __smokeSteps.push(function () {
     assert.strictEqual(cell31(d31, sh31[0], sh31[1]).color, Pal31.mix(shClean31.color, C31.road, 0.30),
       "G31: a worn shoulder blends 30 % toward road");
     assert.strictEqual(cell31(d31, sh31[0], sh31[1]).x, shClean31.x, "G31: a shoulder keeps its tile position (colour only)");
-    // the anchor props — the Elcid tower + the Woods arch behind the two gate meshes
-    assert.strictEqual(d31.props.length, clean31.props.length + 4, "G31: 4 anchor props added (1 tower + 2 posts + 1 crown)");
-    var gv31 = d31.props.filter(function (p) { return p.kind === "gate" && p.glyph === "V"; })[0];
-    var gc31 = d31.props.filter(function (p) { return p.kind === "gate" && p.glyph === "G"; })[0];
-    var tower31 = d31.props.filter(function (p) { return p.kind === "tuft" && p.color === "night" && p.height === 3.5; })[0];
-    assert.ok(tower31 && Math.abs(tower31.z - (gv31.z - 0.85)) < 1e-9 && tower31.size === 0.62,
-      "G31: the tower stands 0.85 u behind the Elcid gate");
-    var arch31 = d31.props.filter(function (p) { return p.kind === "tuft" && p.color === "hazeDeep"; });
-    assert.strictEqual(arch31.length, 3, "G31: the Woods arch = 2 posts + 1 crown");
-    var crown31 = arch31.filter(function (p) { return p.height === 0.5; })[0];
-    var posts31 = arch31.filter(function (p) { return p.height === 2.6; });
-    assert.ok(crown31 && posts31.length === 2 && Math.abs(crown31.y - (gc31.y + 2.6)) < 1e-9 &&
-      Math.abs(Math.abs(posts31[0].x - gc31.x) - 1.22) < 1e-9 && Math.abs(posts31[1].x - gc31.x - 1.22) < 1e-9,
-      "G31: the arch posts sit at +-1.22 u behind the Woods gate and the crown rides the post tops");
+// B0009: the D264 box stand-ins behind the gates are retired (they rendered
+    // as tall dark-grey placeholder blocks on the Elcid Village + Grove gates).
+    assert.strictEqual(d31.props.length, clean31.props.length, "G31/B0009: no anchor props are added behind the gates");
+    // Verify no extra tuft props beyond the clean build
+    var tuf31 = function (d) { return d.props.filter(function (p) { return p.kind === "tuft"; }).length; };
+    assert.strictEqual(tuf31(d31), tuf31(clean31), "G31/B0009: the gate anchor stand-ins are retired");
     // the camera clamp reads the clean land bounds (the ridge band is scenery past the shore)
     assert.strictEqual(JSON.stringify(W31.landBounds(d31)), JSON.stringify(W31.landBounds(clean31)),
       "G31: landBounds ignores the ridge band (the E79 clamp is unchanged)");
@@ -820,6 +812,15 @@ __smokeSteps.push(function () {
       "T0121: grass corners touching a road drift worn-dust");
     assert.ok(src121.gm.indexOf('cornerTouches(ctx, cty, "meadow")') !== -1,
       "T0121: road corners touching grass feather green back");
+    // F0024 — deterministic per-tile variation & depth
+    assert.ok(src121.gm.indexOf('function tileVar(') !== -1,
+      "F0024: groundMesh defines tileVar() mid-frequency tint drift");
+    assert.ok(src121.gm.indexOf('function grimeAt(') !== -1,
+      "F0024: groundMesh defines grimeAt() micro-AO mottle");
+    assert.ok(src121.gm.indexOf('function groundClassOf(') !== -1,
+      "F0024: groundMesh defines groundClassOf() natural vs stone split");
+    assert.ok(src121.gm.indexOf('UV_ROT = ') !== -1,
+      "F0024: groundMesh exports UV_ROT rotation table");
     assert.ok(src121.scw.indexOf("thinned outer forest edges") !== -1,
       "T0121: sceneWorld documents the forest edge thinning");
     assert.ok(src121.scw.indexOf("forestEdge") !== -1,
@@ -859,6 +860,12 @@ __smokeSteps.push(function () {
     var gm121b = GM121.groundMesh({ cols: 2, rows: 2, tiles: tiles121, allTiles: tiles121 }, { colorMode: "multiply" });
     assert.strictEqual(JSON.stringify(Array.from(gm121.colors)), JSON.stringify(Array.from(gm121b.colors)),
       "T0121: the macro-tinted + feathered ground is deterministic");
+    // F0024: UV rotation export + determinism
+    assert.ok(GM121.UV_ROT, "F0024: groundMesh exports UV_ROT rotation table");
+    // F0024 behavioral: worn/clean dust ratio preserved
+    assert.ok(wornC121 && cleanC121, "F0024: worn+clean reference corners exist");
+    assert.ok(wornC121[2] / wornC121[0] < cleanC121[2] / cleanC121[0],
+      "F0024: road-touching grass corner reads warm-dust (blue drops relative to red)");
   });
 
   __smokeSteps.push(function () {
@@ -885,7 +892,7 @@ __smokeSteps.push(function () {
     var map122 = sb122.RPG.Data.OVERWORLD_MAP;
     var d122 = SW122.build(map122);
     var peaks122 = d122.props.filter(function (p) { return p.kind === "peak"; });
-    assert.strictEqual(peaks122.length, 59, "T0122: the ridge rebuild keeps the 59 massifs (T0132 shore rule unchanged)");
+    assert.strictEqual(peaks122.length, 47, "T0122: the ridge rebuild keeps the 47 massifs (T0132 shore rule with diagonal checks, previously 59)");
     var nonHero122 = peaks122.filter(function (p) { return p.flanks !== 2; });
     assert.ok(nonHero122.length > 0 && nonHero122.every(function (p) { return p.height >= 1.25 && p.height <= 5.20; }),
       "T0122: every ridged non-hero peak honours the 1.25-5.20 clamp");
@@ -1501,6 +1508,66 @@ __smokeSteps.push(function () {
     assert.strictEqual(JSON.stringify(d39.props.filter(function (p) { return p.model || p.kind === 'plain_stone'; })),
       JSON.stringify(d39b.props.filter(function (p) { return p.model || p.kind === 'plain_stone'; })),
       "T0139: the POI dressing stays deterministic (two builds match)");
+  });
+__smokeSteps.push(function () {
+    // T0150 — Save lifecycle classification smoke guard (uses global RPG from harness)
+    var partyState = RPG.Engine.Party.createInitialPartyState();
+    var world = new RPG.Engine.TileWorldEngine(partyState);
+    world.areaType = "overworld"; world.currentInstanceId = "";
+    world.leader = { tx: 27, ty: 20, facing: "down" };
+    world.overworldReturnPos = { tx: 27, ty: 14 };
+    world.defeatedMonstersByInstance = {}; world.openedChestsByInstance = {};
+    var meta = { mode: "campaign", campaignParty: null, lifeSkills: null, gathering: null, runState: null, campaignComplete: false, phenomenon: null, idleSync: null, factionWeight: null };
+    var snapshot = { party: RPG.Engine.Party.serialize(partyState), world: world.serialize(), meta: meta };
+
+    assert.ok(snapshot.party && typeof snapshot.party === 'object', "T0150: snapshot.party exists");
+    assert.ok(snapshot.world && typeof snapshot.world === 'object', "T0150: snapshot.world exists");
+    assert.ok(snapshot.meta && typeof snapshot.meta === 'object', "T0150: snapshot.meta exists");
+
+    var allKeys = [];
+    Object.keys(snapshot.party).forEach(function (k) { allKeys.push("party." + k); });
+    Object.keys(snapshot.world).forEach(function (k) { allKeys.push("world." + k); });
+    Object.keys(snapshot.meta).forEach(function (k) { allKeys.push("meta." + k); });
+    allKeys.forEach(function (key) { assert.ok(RPG.Engine.SaveManager.sectionClassOf(key) !== null, "T0150: key '" + key + "' missing from SAVE_SECTIONS"); });
+
+    assert.strictEqual(RPG.Engine.SaveManager.sectionClassOf("nonexistent.key"), null, "T0150: unknown key should have no class");
+
+    return RPG.Engine.SaveManager.save(snapshot).then(function () {
+      return RPG.Engine.SaveManager.peek();
+    }).then(function (peeked) {
+      var env = peeked.envelope;
+      assert.ok(env && env.party && env.world && env.meta, "T0150: peek returns the saved envelope");
+      var rt = [];
+      Object.keys(env.party).forEach(function (k) { rt.push("party." + k); });
+      Object.keys(env.world).forEach(function (k) { rt.push("world." + k); });
+      Object.keys(env.meta).forEach(function (k) { rt.push("meta." + k); });
+      rt.forEach(function (k) { assert.ok(RPG.Engine.SaveManager.sectionClassOf(k) !== null, "T0150: round-trip key '" + k + "' missing class"); });
+      assert.ok(Object.keys(env.party).length > 0, "T0150: party round-trip keys");
+      assert.ok(Object.keys(env.world).length > 0, "T0150: world round-trip keys");
+      assert.ok(Object.keys(env.meta).length > 0, "T0150: meta round-trip keys");
+      assert.strictEqual(JSON.stringify(rt.sort()), JSON.stringify(allKeys.slice().sort()),
+        "T0150: save round-trip is key-equivalent to the snapshot");
+      assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "T0150: SAVE_SCHEMA stays 4 (classification is data-only)");
+    }, function (err) { assert.fail("T0150: save failed: " + err.reason); });
+  });
+  __smokeSteps.push(function () {
+    // T0152 — Generation-rules version stamp: mapGen + runState carry genRulesVersion
+    // beside the seed; old saves normalize defensively; determinism is unchanged.
+    assert.strictEqual(RPG.Engine.MapGen.GEN_RULES_VERSION, 1, "T0152: MapGen.GEN_RULES_VERSION is 1");
+    assert.strictEqual(RPG.Engine.RunState.GEN_RULES_VERSION, 1, "T0152: RunState.GEN_RULES_VERSION is 1");
+    var nr52 = RPG.Engine.RunState.normalizeRun({ seed: "phenomenon-00000001" });
+    assert.strictEqual(nr52.genRulesVersion, 1, "T0152: normalizeRun defaults genRulesVersion to 1");
+    var nr52b = RPG.Engine.RunState.normalizeRun({ seed: "phenomenon-00000002", genRulesVersion: 7 });
+    assert.strictEqual(nr52b.genRulesVersion, 7, "T0152: normalizeRun keeps a saved genRulesVersion");
+    assert.strictEqual(nr52.genRulesVersion, RPG.Engine.MapGen.GEN_RULES_VERSION, "T0152: run-state + mapGen agree on the rules version");
+    // determinism re-check: same seed + same version reproduce identical output
+    var m52a = RPG.Engine.MapGen.buildMap({ seed: "phenomenon-00000003", depth: 1, floor: 1 });
+    var m52b = RPG.Engine.MapGen.buildMap({ seed: "phenomenon-00000003", depth: 1, floor: 1 });
+    assert.ok(m52a && m52b, "T0152: buildMap returns a floor for a fixed seed");
+    assert.strictEqual(JSON.stringify(m52a.grid), JSON.stringify(m52b.grid), "T0152: same seed + same version produce identical grids");
+    assert.strictEqual(JSON.stringify(m52a.monsters), JSON.stringify(m52b.monsters), "T0152: identical monster placement");
+    assert.strictEqual(JSON.stringify(m52a.objects), JSON.stringify(m52b.objects), "T0152: identical chest placement");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "T0152: SAVE_SCHEMA stays 4 (version stamp is meta-only)");
   });
   __smokeSteps.push(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");

@@ -148,7 +148,7 @@
     base: "moss",
     haze: "slate",
     sky: 0.80,                         // the tone above the wall (moss -> haze)
-    wallMargin: 1.04,                  // the wall is this much wider than the frame at its plane
+    wallMargin: 1.2,                  // B0005: the wall is this much wider than the frame at its plane (widened 1.04 -> 1.2 so no edge/seam shows at ultrawide)
     wallFoot: 2.6,                     // sunk well below the ground so the wall's bottom edge projects BELOW the floor's far edge (>= 3 px at the widest sway)
     wallHead: 0.5,                     // rises this far above the frame's top row — never a sky gap
     picAspect: 576 / 294               // every arena backdrop PNG is 576 x 294 (D134)
@@ -177,6 +177,19 @@
   // T0153: keep the PNG plate path off by default — the cyclorama sky wall renders
   // instead. Flip to true for a one-line revert to the old picture-on-wall layer.
   var USE_PLATE = false;
+
+  // F0027: per-theme arena ground textures (the embedded surface PNGs registered
+  // in TextureStore via spriteAssets.js SURFACES / embed-textures.js). meadow ->
+  // moss grass, woods -> forest leaf litter, peak/cavern -> wet stone quay,
+  // elcid -> cobble plaza slab, shrine -> stone slab. Unknown theme -> meadow.
+  var FLOOR_TEX = {
+    meadow: "tex_grass_moss",
+    woods: "tex_forest_leaflet",
+    peak: "tex_quay_wetstone",
+    cavern: "tex_quay_wetstone",
+    elcid: "tex_plaza_slab",
+    shrine: "tex_plaza_slab"
+  };
 
   // T0153: THEME_PROPS — deterministic per-theme cyclorama midground prop sets.
   // Each entry: { model, count, zmin, zmax } — models mount between z -9..-15
@@ -219,6 +232,16 @@
       { model: "bg_pillar_ruin", count: 3, zmin: -10, zmax: -13 },
       { model: "bg_arch_ruin", count: 2, zmin: -12, zmax: -15 },
       { model: "bg_pikes", count: 2, zmin: -10, zmax: -12 }
+    ],
+    framing: [
+      { model: "bg_deadtree", count: 4, zmin: -9, zmax: -7 },
+      { model: "bg_conifer", count: 4, zmin: -10, zmax: -8 },
+      { model: "bg_boulder", count: 3, zmin: -9, zmax: -8 },
+      { model: "bg_pikes", count: 2, zmin: -11, zmax: -9 },
+      { model: "bg_stalagmite", count: 3, zmin: -13, zmax: -11 },
+      { model: "bg_pillar_ruin", count: 3, zmin: -10, zmax: -12 },
+      { model: "bg_arch_ruin", count: 2, zmin: -12, zmax: -14 },
+      { model: "bg_brazier", count: 3, zmin: -11, zmax: -13 }
     ]
   };
 
@@ -448,6 +471,8 @@
     this._swayX = 0;
     this._swayY = 0;
     this.ready = false;
+    this._slabGroup = null;
+    this._slabTop = null;
     try {
       this._init3D();
       this.ready = true;
@@ -492,6 +517,11 @@
       target: [0, 0.4, 0], extent: 11, shadowMapSize: 1024,
       yawDeg: Pj.CAMERAS.battleDiorama.yawDeg - LIGHT_BASE_YAW
     }));
+    // F0018: Hemisphere lighting for soft ambient ground fill — blends the
+    // floor colours upward, never reads black above the horizon line.
+    var hemi = new THREE.HemisphereLight(0x4488ff, 0x2244aa, 0.4);
+    hemi.position.set(0, 20, 0);
+    this.scene.add(hemi)
     this.scene.add(this._buildSlab());
     this.scene.add(this._buildHorizon());
   };
@@ -511,15 +541,17 @@
     return cam;
   };
 
-  // The slab: one 40 x 20 tile checker of the meadow palette (D138/D143, D145,
+  // The slab: one 40 x 20 tile plane of the meadow palette (D138/D143, D145,
   // D148) as a per-tile vertex tint over the moss toon material, on a short box
-  // skirt so the table has a visible edge against the slate backdrop. The 24 ->
-  // 40 widening (v0.8.15-alpha.009) shifts the index by an even half-width
-  // (12 -> 20), so every pre-existing tile keeps its colour — the checker stays
-  // world-anchored, the extra columns simply run off both sides of the stage. D148: the
-  // plane is shifted forward by SLAB.centerZ (world z -8..12) and the checker is
-  // indexed from WORLD coordinates, so every pre-existing tile keeps its colour
-  // (tile index = floor(z + 8), exactly the old z + 8 parity at the old depth).
+  // skirt so the table has a visible edge against the slate backdrop. F0027:
+  // the stark dark/light CHECKER is retired — each tile now takes a subtle
+  // deterministic jitter between the mossDark and moss tones (seeded by world
+  // tile position + encounter theme), so the floor reads as softly textured
+  // biome ground with faint tile boundaries (tactical readability stays) while
+  // the surface texture (theme-matched via FLOOR_TEX) carries the material.
+  // The plane is shifted forward by SLAB.centerZ (world z -8..12) and the tile
+  // indices are computed from WORLD coordinates (D148), so the jitter stays
+  // world-anchored (tile index = floor(z + 8)).
   Battle3DRenderer.prototype._buildSlab = function () {
     var T = three(), Mat = RPG.Render3D.Materials, Pal = RPG.Render3D.Palette;
     var g = new T.Group();
@@ -532,21 +564,30 @@
     var pos = geo.attributes.position, n = pos.count;
     var col = new Float32Array(n * 3);
     var dark = Pal.parse(Pal.COLORS.mossDark), light = Pal.parse(Pal.COLORS.moss);
-    // the vertex tint MULTIPLIES the material's hi colour, so the dark tile is
-    // expressed as its ratio to the light one and the toon gradient still steps
+    // the vertex tint MULTIPLIES the material's hi colour, so the darkest tile
+    // is expressed as its ratio to the light one and the toon gradient still steps
     var d = [
       dark.r / Math.max(0.001, light.r),
       dark.g / Math.max(0.001, light.g),
       dark.b / Math.max(0.001, light.b)
     ];
+    // F0027: deterministic per-tile jitter t in ~[0.35, 0.65] (a soft bias, never
+    // the 0/1 checker) — sin/cos hash of the world tile position keeps the value
+    // stable across frames, deterministic per battle, and slightly different
+    // for every neighbouring tile so the 1-tile grid stays subtly readable.
     for (var q = 0; q * 6 < n; q++) {
       var cx = 0, cz = 0;
       for (var k = 0; k < 6; k++) { cx += pos.getX(q * 6 + k); cz += pos.getZ(q * 6 + k); }
-      // world-anchored tile indices (D148): the plane's centre offset is undone
-      // here so the checker stays glued to world space, never to the mesh
       var ci = Math.floor(cx / 6 + SLAB.cols * 0.5);
       var ri = Math.floor(cz / 6 - SLAB.centerZ + SLAB.rows * 0.5);
-      var c = ((ci + ri) % 2 + 2) % 2 === 0 ? d : [1, 1, 1];
+      var h = Math.sin(ci * 12.9898 + ri * 78.233) * 43758.5453;
+      h = h - Math.floor(h);                                   // 0..1 hash
+      var t = 0.35 + 0.30 * h;                                 // 0.35..0.65 blend
+      var c = [
+        d[0] + (1 - d[0]) * t,
+        d[1] + (1 - d[1]) * t,
+        d[2] + (1 - d[2]) * t
+      ];
       for (var k2 = 0; k2 < 6; k2++) {
         col[(q * 6 + k2) * 3] = c[0];
         col[(q * 6 + k2) * 3 + 1] = c[1];
@@ -554,8 +595,10 @@
       }
     }
     geo.setAttribute("color", new T.BufferAttribute(col, 3));
-    var earthTex = Mat.surfaceTexture("tex_grass_moss");
-    var top = new T.Mesh(geo, Mat.makeToonMaterial({ color: Pal.COLORS.moss, vertexColors: true, map: earthTex, repeatU: 8, repeatV: 6 }));
+    var top = new T.Mesh(
+      geo,
+      Mat.makeToonMaterial({ color: Pal.COLORS.moss, vertexColors: true, map: Mat.surfaceTexture(FLOOR_TEX.meadow), repeatU: 8, repeatV: 6 })
+    );
     top.position.y = SLAB.top;
     top.receiveShadow = true;
     g.add(top);
@@ -565,6 +608,8 @@
     );
     skirt.position.set(0, -SLAB.thickness * 0.5, SLAB.centerZ);
     g.add(skirt);
+    this._slabGroup = g;
+    this._slabTop = top;
     return g;
   };
 
@@ -703,6 +748,8 @@
     var Pj = RPG.Render3D.Projection;
     this._ensurePlate(engine.encounter && engine.encounter.theme);
     this._ensureCyclorama(engine.encounter && engine.encounter.theme);
+    this._applyFloorTheme(engine.encounter && engine.encounter.theme);
+    this._frameArenaProps(engine);
 
     this._syncUnits(engine);
     this.outline.material.uniforms.uPersp.value = Pj.isPerspective(this._cam()) ? 1 : 0;
@@ -742,6 +789,54 @@
     });
   };
 
+  // F0027 — retint the arena floor for the encounter's biome: swap the surface
+  // texture map on the slab top mesh so the floor reads as the theme's own
+  // ground (moss grass / forest leaf litter / wet stone / cobble plaza slab).
+  // Called from _ensureCyclorama so a theme change re-skins the arena floor.
+  Battle3DRenderer.prototype._applyFloorTheme = function (theme) {
+    if (!this._slabTop) return;
+    var Mat = RPG.Render3D.Materials;
+    var texName = FLOOR_TEX[theme] || FLOOR_TEX.meadow;
+    var tex = Mat.surfaceTexture(texName);
+    if (tex) {
+      this._slabTop.material.map = tex;
+      this._slabTop.material.needsUpdate = true;
+    }
+  };
+
+  // F0027 — a thin atmospheric gradient strip standing on the slab's far edge
+  // (z = -8) that blends the floor tone up into the cyclorama haze tone, so the
+  // sharp horizon line melts into the bg_* silhouettes instead of cutting a
+  // hard edge. MeshBasicMaterial + 2-stop vertex colour (floor at the bottom,
+  // haze at the top), transparent, depthWrite false, skipped by the ink pass.
+  Battle3DRenderer.prototype._addHorizonHaze = function () {
+    if (this._horizonHaze) return;
+    var T = three(), Pal = RPG.Render3D.Palette;
+    var y0 = SLAB.top, y1 = SLAB.top + 0.5;
+    var z = -8.0;
+    var w = SLAB.cols * 0.5;
+    var verts = new Float32Array([
+      -w, y0, z,  w, y0, z,  w, y1, z,
+      -w, y0, z,  w, y1, z,  -w, y1, z
+    ]);
+    var c0 = new T.Color(Pal.COLORS.moss), c1 = new T.Color(Pal.COLORS.haze);
+    var seq = [c0, c0, c1, c0, c1, c1];
+    var cols = new Float32Array(18);
+    for (var i = 0; i < 6; i++) {
+      cols[i * 3] = seq[i].r; cols[i * 3 + 1] = seq[i].g; cols[i * 3 + 2] = seq[i].b;
+    }
+    var g = new T.BufferGeometry();
+    g.setAttribute("position", new T.BufferAttribute(verts, 3));
+    g.setAttribute("color", new T.BufferAttribute(cols, 3));
+    var band = new T.Mesh(g, new T.MeshBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false
+    }));
+    band.userData.noInk = true;
+    band.renderOrder = 2;
+    this.scene.add(band);
+    this._horizonHaze = band;
+  };
+
   // B0003 hotfix (T0153): mount the cyclorama per theme - the sky strips recolour
   // from SKY_BY_THEME, then the far ridge + the THEME_PROPS bg_* silhouettes mount
   // through ModelRegistry.load (async; every failure is swallowed so a missing
@@ -750,6 +845,8 @@
     if (!theme || this._cycloramaTheme === theme) return;
     this._cycloramaTheme = theme;
     this._theme = theme;
+    this._applyFloorTheme(theme);
+    this._addHorizonHaze();
     var Pj = RPG.Render3D.Projection, Pal = RPG.Render3D.Palette;
     var MR = RPG.Render3D.ModelRegistry;
     var Units = RPG.Render3D.Units;
@@ -847,6 +944,75 @@
         }
       });
     }, function () { /* the cyclorama never throws */ });
+  };
+
+  // F0019 — scatter low-profile framing props (dead trees, conifers, boulders, pikes,
+  // stalagmites…) around the arena slab's side/outer edges, reusing the shipped bg_* kits.
+  // Deterministic scale + rotation per prop, feet sunk into the floor, placed behind the far
+  // slab edge (z < -8) so central combat lanes (HERO_SLOTS/ENEMY_SLOTS) and the camera's
+  // forward sightline stay completely clear. Fail-safe like the cyclorama: a missing mesh
+  // never blanks the battle frame.
+  Battle3DRenderer.prototype._frameArenaProps = function (engine) {
+    var Pj = RPG.Render3D.Projection, cam = Pj.CAMERAS.battleDiorama;
+    var MR = RPG.Render3D.ModelRegistry, Units = RPG.Render3D.Units;
+    var Pal = RPG.Render3D.Palette;
+    var theme = (engine && engine.encounter && engine.encounter.theme)
+      || this._theme || "meadow";
+    if (this._framingTheme === theme) return;   // once per theme (the _ridge group clears on theme change)
+    this._framingTheme = theme;
+    var framingSet = THEME_PROPS.framing || [];
+    if (!MR || typeof MR.load !== "function" || !Units || typeof Units.applyTint !== "function") return;
+    var self = this;
+    var tint = {};
+    for (var slot in BG_TINT_KEYS) {
+      if (!Object.prototype.hasOwnProperty.call(BG_TINT_KEYS, slot)) continue;
+      tint[slot] = Pal.mix(Pal.COLORS[BG_TINT_KEYS[slot]] || Pal.COLORS.clay, Pal.COLORS.haze, 0.30);
+    }
+    function place(gltf, opts) {
+      if (!gltf || !gltf.root) return null;
+      var root = gltf.root.clone(true);
+      root.traverse(function (o) {
+        if (o.isMesh) o.userData.registry = true;
+      });
+      Units.applyTint(root, opts.tint, { castShadow: false, receiveShadow: false });
+      root.traverse(function (o) {
+        if (!o.isMesh) return;
+        o.userData.noInk = true;
+        o.castShadow = false;
+        o.receiveShadow = false;
+      });
+      root.scale.setScalar(opts.scale);
+      root.rotation.y = opts.rotY;
+      root.position.set(opts.x, opts.y, opts.z);
+      opts.parent.add(root);
+      return root;
+    }
+    Promise.all(framingSet.map(function (entry) {
+      return MR.load(entry.model).then(function (g) { return g; }, function () { return null; });
+    })).then(function (list) {
+      framingSet.forEach(function (entry, ei) {
+        var gltf = list[ei];
+        if (!gltf) return;
+        for (var j = 0; j < entry.count; j++) {
+          var seed = (ei + 1) * 101 + j * 17;
+          var zi = entry.zmin + (entry.zmax - entry.zmin) * cycHash(seed, 3);
+          var frz = frameAtZ(cam, zi);
+          // even props line the left edge, odd props line the right edge (framing, never centre)
+          var side = (j % 2 === 0);
+          var x = frz.x0 + (frz.x1 - frz.x0)
+            * (side ? 0.05 + cycHash(seed, 1) * 0.10 : 0.90 - cycHash(seed, 1) * 0.10);
+          place(gltf, {
+            tint: tint,
+            scale: 0.75 + cycHash(seed, 7) * 0.60,      // 0.75 - 1.35
+            rotY: (cycHash(seed, 11) - 0.5) * 0.8,       // +/- 0.4 rad
+            x: x,
+            y: -0.2,                                     // feet sunk ~0.2 u
+            z: zi,
+            parent: self._ridge
+          });
+        }
+      });
+    }, function () { /* framing never throws */ });
   };
   // ---- the blit + the 2D layers the 3D frame replaces ----------------------
   // D145: the GL canvas is GL_SCALE x the logical stage (1920 x 920). The 2D

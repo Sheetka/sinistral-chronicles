@@ -456,12 +456,18 @@
     // T0089 — the village dressing: the T0090/T0092 Blender props mounted by the
     // sceneWorld instance lane. Every spot is clear of building footprints, door
     // tiles, the three portals, lamps, gathering nodes and the walk lanes' centres
-    // (props are visual only — the tile grid's walkability never changes).
+    // (props are visual only — the tile grid's walkability never changes, except
+    // B0012: the six market stalls are taller 1.6× and carry blocks:true, which
+    // elcidTownRecord derives into the map's blocked-tile list below).
     var PROPS = [
       // the Central Market: six striped stalls around the Wellmarket plaza
-      { model: "prop_market_stall", tx: 23, ty: 28 }, { model: "prop_market_stall", tx: 27, ty: 28 },
-      { model: "prop_market_stall", tx: 38, ty: 28 }, { model: "prop_market_stall", tx: 23, ty: 34 },
-      { model: "prop_market_stall", tx: 27, ty: 34 }, { model: "prop_market_stall", tx: 38, ty: 34 },
+      // B0012: scaled up 1.6× (~1.28 u → ~2.05 u tall) + solid walk-blocked tiles
+      { model: "prop_market_stall", tx: 23, ty: 28, meshScale: 1.6, blocks: true },
+      { model: "prop_market_stall", tx: 27, ty: 28, meshScale: 1.6, blocks: true },
+      { model: "prop_market_stall", tx: 38, ty: 28, meshScale: 1.6, blocks: true },
+      { model: "prop_market_stall", tx: 23, ty: 34, meshScale: 1.6, blocks: true },
+      { model: "prop_market_stall", tx: 27, ty: 34, meshScale: 1.6, blocks: true },
+      { model: "prop_market_stall", tx: 38, ty: 34, meshScale: 1.6, blocks: true },
       // barrels + crates + sacks: the market corners, the docks walk, the foundry yard
       { model: "prop_crates", tx: 23, ty: 33 }, { model: "prop_crates", tx: 39, ty: 30 },
       { model: "prop_crates", tx: 40, ty: 38 }, { model: "prop_crates", tx: 5, ty: 16 },
@@ -496,12 +502,18 @@
       { model: "prop_banner", tx: 29, ty: 53 }, { model: "prop_banner", tx: 33, ty: 53 },
       { model: "prop_banner", tx: 29, ty: 5 }, { model: "prop_banner", tx: 33, ty: 5 }
     ];
+    // B0012 — the walk-blocked tiles: every prop carrying `blocks: true` makes
+    // its tile non-walkable (the market stalls — solid counters you cannot
+    // walk through). Derived, so future blocking props only need `blocks: true`.
+    var BLOCKED = PROPS.filter(function (p) { return p.blocks === true; })
+      .map(function (p) { return p.tx + "," + p.ty; });
     return {
       cols: COLS,
       rows: ROWS,
       grid: cells.map(function (row) { return row.join(""); }),
       canalBridges: CANAL_BRIDGES,
       props: PROPS,
+      blocked: BLOCKED,
       // E81 — the quiet district labels (first match wins; the rects never overlap)
       districts: [
         { id: "foundry", name: "Foundry Ward", tx: 2, ty: 4, w: 15, h: 27 },
@@ -515,7 +527,6 @@
         { id: "crofts", name: "The Crofts", tx: 0, ty: 43, w: 21, h: 17 }
       ],
       buildings: buildings,
-      well: { tx: 35, ty: 31 },      // the Town Well (2D fixture)
       arch: { tx: 30, ty: 56.45 },   // the South Gate foreground arch (2D fixture)
       // E81 — the three gates: doorway records paired on BOTH sides
       portals: [
@@ -654,8 +665,8 @@
         buildings: t.buildings,
         canalBridges: t.canalBridges,   // T0089: the two arched crossings (water flows beneath)
         props: t.props,                 // T0089: the village dressing (stalls, signs, fences, ...)
+        blocked: t.blocked,             // B0012: stall tiles are walk-blocked
         portals: t.portals,
-        well: t.well,
         arch: t.arch,
         npcs: t.npcs,
         monsters: [],

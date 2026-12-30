@@ -86,24 +86,25 @@ function padTicketNo(n) {
   return s;
 }
 
-// Canonical Ticket id: always T#### / B#### (4-digit zero-padded, prefix kept); suffixes stay.
+// Canonical Ticket id: always T#### / B#### / F#### (4-digit zero-padded, prefix kept); suffixes stay.
 //   T58          -> T0058
 //   Ticket 22   -> T0022
 //   Ticket 55-B -> T0055-B
 //   Ticket 16-Boss -> T0016-Boss
 //   Ticket 33 (code half) -> T0033
 //   B0001       -> B0001 (bug ids keep the B prefix, 2026-12-28)
+//   F0018       -> F0018 (feature ids keep the F prefix, 2026-12-29)
 // Returns null when the cell carries no ticket number at all.
 function ticketId(t) {
   var s = String(t || '').replace(/\*\*/g, '').trim();
-  var m = /^(?:([TB])|Ticket)\s*0*(\d+)(.*)$/i.exec(s);
+  var m = /^(?:([TBF])|Ticket)\s*0*(\d+)(.*)$/i.exec(s);
   if (!m) return null;
   var rest = m[3].replace(/\s*\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   return (m[1] ? m[1].toUpperCase() : 'T') + padTicketNo(m[2]) + rest;
 }
 
 function ticketNoOf(id) {
-  var m = /^[TB]0*(\d+)/.exec(String(id || ''));
+  var m = /^[TBF]0*(\d+)/.exec(String(id || ''));
   return m ? parseInt(m[1], 10) : null;
 }
 
