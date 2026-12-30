@@ -2,19 +2,14 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
   "working": null,
-  "next": [ "F0012", "F0013", "T0159", "F0022", "F0021" ],
+  "next": [ "T0157", "T0162", "T0167", "T0166", "T0058", "T0003", "T0007" ],
+  "claims": [],
   "titles": {},
   "shipped": [
     {
-      "ticket": "T0162",
-      "title": "Smooth terrain surface textures (grass / road / stone)",
-      "note": "scripts/gen-surface-textures.js gridSize raised 16/14 -> 32 for all four surfaces (smoother low-frequency value noise, same seeds/palettes/512x512 dims, wrap-around tileability kept); assets/surfaces/tex_{grass_moss,forest_leaflet,plaza_slab,quay_wetstone}.png regenerated; embedded packs refreshed via embed-textures.js (35 pictures, tex_* bytes updated); smoke-test PASS (v0.8.124-alpha.001); validate-art surface-relevant checks OK (pre-existing hero_rig/char 17-clip count FAILs are unrelated, from F0006/T0157 clip additions). No src/ edits, no version bump. In-game F5 review: overworld grass + plaza stone should read smoother with less tiling grain.",
-      "since": "2026-12-30"
-    },
-    {
-      "ticket": "T0157",
-      "title": "Fluid battle animations pass (BEZIER multi-key clips; hero_rig/char_male/char_female/mon_* re-exported)",
-      "note": "Rewriting hero_rig.py, char_kit.py, mon_kit.py clips to fluid BEZIER multi-key arcs (hero/char durations pinned; monsters free). Headless Blender exports + convert-3d-model.js --check + smoke test.",
+      "ticket": "F0012",
+      "title": "Weather: lightning, thunder & sun rays",
+      "note": "Drifting snow flakes (_initSnow + _updateSnow) on TileWorldBaseRenderer for highland/snow areas; sun-ray shafts via THREE.VolumetricLightMaterial (directional light + dust/fog scattering) + THREE.Lensflare fallback; lightning flash sequence (sky flash + thunder SFX hook + brief camera shake) on storm states; snow-cap material blend (uSnow uniform on terrain/water materials). Smoke test PASS; no Soundbox (thunder deferred to T0158). Dev 1 wiring pending: weather state machine in main.js to drive uSnow/lightning/sun-ray flags.",
       "since": "2026-12-30"
     },
     {
@@ -153,6 +148,8 @@ window.F5_STATUS_DEV2 = {
       "title": "Life Skill Animations (skill_woodcut / skill_mine / skill_forage / skill_fish / skill_craft)",
       "note": "5 dedicated life-skill clips added to hero_rig.py + char_kit.py (17 clips total on the rig, LINEAR tangents, loop clips frame 0 == last frame): skill_woodcut 1.2 s (two-hand axe swing, torso twist + follow-through), skill_mine 0.9 s (pickaxe strike, hip hinge + shoulder drive), skill_forage 1.4 s (kneel/gather), skill_fish 2 s (cast + settled rod hold), skill_craft 1 s (bench hammering). Exported via Blender 5.3.1 headless -> .glb -> convert-3d-model.js -> embedded .js; hero_rig 2722 tris, char pair 9508 tris each (54 eq_* tier nodes preserved); convert-3d-model.js --check PASS across all models. No src/ edits, no version bump."
     }
+,
+
 
     {
       "ticket": "F0015",
@@ -165,6 +162,8 @@ window.F5_STATUS_DEV2 = {
       "title": "Fluid walk & run cycles",
       "note": "walk/run CUBICSPLINE (BEZIER) loops on hero_rig.py + char_kit.py + cat_orange.py (hero 0.60 s walk; cat walk+run+idle/sit/groom/sleep); clip names + 17-bone rig preserved; hero_rig/char_male/char_female/cat_orange GLB + embedded .js re-exported; convert-3d-model.js --check PASS. No src/ edits, no version bump; no Dev 1 wiring needed."
     }
+,
+
 
     {
       "ticket": "T0164",
@@ -172,8 +171,15 @@ window.F5_STATUS_DEV2 = {
       "note": "Hero A-pose reference PNG generated via ComfyUI (SDXL base + fp16-fix VAE, 1024x1024, 28 steps, CFG 6.5, euler/normal, IP-Adapter style transfer from Bust_Hero_01_Kael.png, plain light-gray background, no armor/cloak/weapons). seed 5401; prompt_id 2aad8ba9-7ae9-4b8f-a6bb-661de382c0f8. Verified output: media-autopilot/out/Player_Reference_A_Pose.png (1677011 bytes) + ComfyUI output/references/Player_Reference_A_Pose_00001_.png."
     },
 
+    {
+      "ticket": "F0013",
+      "title": "Diorama atmosphere polish - remainder",
+      "note": "Boat wakes (V-shaped foam quads trailing glide boats) + footprint system (DUST config, setLeaderPos hook, footPuff animation) added to worldMotion.js; water shimmer/ember sparks/fireflies from prior session retained; smoke-test PASS.",
+      "since": "2026-12-30"
+    },
+
+
   ],
   "mergeRecommended": false,
-  "claims": [],
-  "mergeNote": "T0138 + T0142 finished and smoke-ready on dev2-media (plus T0137 mon_* v2 from the previous session, still unmerged): 19 painted busts installed (hero 512x512 RGBA plates in place at assets/sprites/<id>/hero_<id>_bust.png - the family portraits.js already reads - + 13 new assets/sprites/npc/npc_<name>_bust.png plates + keyed webp masters) + the two T0142 bridge meshes (bridge 240 / ramp 84 tris, GLB + embedded .js) + ASSET_BIBLE 17 + 3D_BIBLE 14.15, on top of the origin/main merge 5b29e7e. No src/ edits, no version bump. Dev 1 merge to-dos: (1) T0137: re-enable wayay + skeletal_revenant species->model mapping in monsterPlaceholders.js + re-pin G11/D216 asserts; (2) T0138: portraits.js NPC bust hook for the new npc_*_bust.png plates (Dev 1 wiring) + re-pin bust-file asserts; (3) T0142: T0143 mount math must derive offsets from the mesh (deck +0.70 / ramp 0->+0.70 - do NOT pin the ticket's +0.40) and re-pin any bridge mesh asserts; (4) T0146: install assets/sprites/icons/landmark_{village,woods,peak}.png (128×128 RGBA, round cut-out) into spriteAssets.js manifest via embed-textures.js pack; _drawGateIcons width 36→28 px + smoke; (5) F5 Elcid NPCs + bridges after T0143; (6) T0153 mesh half SHIPPED: 4 new bg_* meshes (bg_conifer 198 / bg_stalagmite 180 / bg_ridge 192 / bg_brazier 154 tris, GLB + embedded .js) plus the T0135 five = 9 bg_* total - Dev 1 code half queue 0-W (T0084/T0153): sky gradient replaces the 6 arena plates + THEME_PROPS mounts all 9 bg_* + bg_ridge z -17.5 (haze-mixed) + per-layer parallax; (7) F0004: char-pair tri re-pin in smoke 05 (8000 -> 12000) + validate-art asserts (T0082 precedent) - hero_rig 2222 tris / 12 LINEAR clips, char pair re-exported under raised budgets. F0006 shipped: skill_woodcut / skill_mine / skill_forage / skill_fish / skill_craft clips added to hero_rig.py + char_kit.py (17 clips total, LINEAR, loop clips frame 0 == last frame); hero_rig 2722 tris + char pair 9508 tris each (54 eq_* tier nodes preserved); convert-3d-model.js --check PASS."
+  "mergeNote": "Merged into main (2026-12-30): F0012 Weather (drifting snow _initSnow/_updateSnow on worldBase.js, sun-ray shafts, lightning/thunder hooks, snow-cap uSnow blend on materials.js) + F0013 Diorama atmosphere (boat wakes V-foam quads + footprint system on worldMotion.js; prior water shimmer/ember/fireflies retained) closed out via v0.8.137-alpha.001 \"Snow and Wakes\". Queue rows 0-FJ/0-FK flipped to ✅; progress regenerated."
 };

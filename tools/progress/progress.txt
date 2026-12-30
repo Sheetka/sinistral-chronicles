@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 15:43
-Current build: v0.8.136-alpha.001 - Overworld Shoreline
+Generated: 2026-12-30 15:57
+Current build: v0.8.137-alpha.001 - Snow and Wakes
 
 Dev 1 - main (code/UI/lore)
   Now: F0028 - Overworld forest character silhouette - faint semi-transparent silhouette pass (THREE.GreaterDepth,...
@@ -8,11 +8,12 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0168 - Tall, serious stylized base character reference image - fixes T0167 proportions (7.5-8 heads tall, long legs,...
-  Next up (queue order): T0168, F0025, F0012, F0013, T0159, F0022, F0021, F0036, T0167, T0166, T0171* *, T0003, T0007, T0058
+  Next up (queue order): T0168, F0025, T0159, F0022, F0021, F0036, T0167, T0166, T0171* *, T0003, T0007, T0058
   <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): F0012 Weather (drifting snow _initSnow/_updateSnow on worldBase.js, sun-ray shafts, lightning/thunder hooks, snow-cap uSnow blend on materials.js) + F0013 Diorama atmosphere (boat wakes V-foam quads + footprint system on worldMotion.js; prior water shimmer/ember/fireflies retained). Note: origin/main is 10 commits ahead (F0023 water shader, F0031, F0005, T0172); expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js); src/render3d/* auto-merges (materials.js F0012 hunk ~218 vs F0023 hunk ~497, no overlap).
 
 Recently shipped builds (last 10):
-  0.8.136-alpha.001 (2026-12-30): v0.8.136-alpha.001 "Overworld Shoreline" (current build)
+  0.8.137-alpha.001 (2026-12-30): v0.8.137-alpha.001 "Snow and Wakes" (current build)
+  0.8.136-alpha.001 (2026-12-30): F0029: Overworld shoreline variety (v0.8.136-alpha.001)
   0.8.135-alpha.001 (2026-12-30): T0172: Character Creator Body A active / Body B COMING SOON disabled (
   0.8.134-alpha.001 (2026-12-30): F0023 shipped: overworld water shader upgrade (two-layer ripples, anim
   0.8.133-alpha.001 (2026-12-30): F0005 shipped: Iron/Steel plate sets (v0.8.133-alpha.001 Iron and Stee
@@ -21,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
   0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
   0.8.127-alpha.001 (2026-12-29): B0004/B0005: enemy nameplate lift + arena edge clipping fix; wallMargi
-  0.8.126-alpha.001 (2026-12-29): README changelog + SESSION_STATE for v0.8.126-alpha.001 (dev2 merge, B
 
 Tooling-only shipped:
   B0014: B0014 hotfix: plain_grass micro-cones off overworld (2026-12-30)
@@ -33,8 +33,6 @@ Tooling-only shipped:
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FH. T0168 [dev2] > - Tall, serious stylized base character reference image - fixes T0167 proportions (7.5-8 heads tall, long legs,...
   0-FI. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
-  0-FJ. F0012 [dev2] > - Weather: lightning, thunder & sun rays - lane exception (claim required)
-  0-FK. F0013 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
   0-FL. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
   0-FM. F0022 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
   0-FN. F0021 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
@@ -84,4 +82,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FG. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
   0-HE. T0038 [dev1] || - Yesods discovery gate: 4 investigative clues, one per major faction
 
-Counts: 38 ready / 6 waiting-paused / 8 blocked
+Counts: 36 ready / 6 waiting-paused / 8 blocked

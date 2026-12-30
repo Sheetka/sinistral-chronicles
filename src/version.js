@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 136,
+    patch: 137,
     stage: "alpha",
     build: "001",
-    codename: "Overworld Shoreline",
-    tag: "v0.8.136-alpha.001",
-    label: "v0.8.136-alpha.001 (Alpha)"
+    codename: "Snow and Wakes",
+    tag: "v0.8.137-alpha.001",
+    label: "v0.8.137-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
