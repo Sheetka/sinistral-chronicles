@@ -132,6 +132,8 @@
 | 0-CL | **F0025** | `[3d-blender]` (Dev 2) | ▶ | T0142 ✅ (T0143 ✅) | Wide single-arch canal bridge (mesh half) — redesign `prop_bridge` as a wide, taller single-arch stone/brick canal bridge (Amsterdam-style, no industrial multi-pillar look), with flat deck and larger boat scale. |
 | 0-CM | **T0167** | `[asset-creation]` (Dev 2) | ▶ | — | Textured 3D base character reference image (single figure, A-pose) — full-body, strictly symmetrical front-facing pose, natural skin tone, eyes, short dark hair, medieval linen tunic, wool trousers, leather boots; pure solid white background (#FFFFFF). |
 | 0-CN | **T0166** | `[asset-creation]` (Dev 2) | ▶ | — | Clean 3D base character reference image (symmetrical A-pose) — full-body, strictly symmetrical pose, only simple fitted dark-gray tunic, plain trousers, simple boots; pure white background; replaces earlier T0164 output. |
+| 0-CO | **T0171** | `[3d-blender]` (Dev 2) | ▶ | — | **Rig base hero MPFB2 bodies onto 17-bone CharRig** — bind T0169 `base_hero_male/female` meshes to the game's 17-bone `CharRig` (exact D128 bone names, game-engine rest-pose, 12 LINEAR clips), re-export with skin + animations, run T0163 post-process for LODs. |
+| 0-CP | **T0170** | `[3d-blender]` (Dev 2) | ⛔ | T0171 | **Automatic Mixamo Animation Retargeting & Weapon Stance Pipeline** — scan `assets/animations/mixamo/` for Mixamo `.fbx` clips, retarget onto rigged base heroes, pack into exported `.glb`s, output filename checklist in `assets/animations/mixamo/README.md`. |
 
 | 0-CI | **T0158** | `[sound-creation]` | ⏸ | — | **SFX overhaul test batch (Soundbox)** — parked: the audio lane is cancelled except a dedicated `start audio creation` session. Unpark manually for that session. Ticket `T0158-sfx-overhaul-test-batch.md`. |
 
