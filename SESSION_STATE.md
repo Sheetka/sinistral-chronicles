@@ -1177,3 +1177,13 @@
 ## 2026-12-30 — Act (Dev 1 lane, `main`): T0152 Generation-rules version stamp
 
 - **T0152** — Generation-rules version stamp: per-generator constant `GEN_RULES_VERSION = 1` in `src/engine/mapGen.js` (exposed via `RPG.Engine.MapGen.GEN_RULES_VERSION`); run-state records now carry `genRulesVersion` beside `seed` (`runState.js` `enter()` stamps it, `normalizeRun()` gives old saves the defensive default 1, junk values rejected); determinism smoke re-check (same seed + same version → identical grid/monsters/chests); `SAVE_SCHEMA` stays 4; full smoke PASS.
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): F0005 ✅ — Iron and Steel shipped (v0.8.133-alpha.001 "Iron and Steel").
+
+- **F0005 shipped:** `src/data/gear.js` Iron plate tier‑2 + Steel plate tier‑3 six‑piece sets mirroring T0081, forge recipes from wrought_iron_bar / crucible_steel_bar inside D43 sell floor; Sera stock; Fill Test Bag grant; `gearLayers.js` +12 descriptors; smoke asserts in `scripts/smoke/09-ui-tooling.js` (26 recipes, Hearthkeeper target 26); full smoke PASS; SAVE_SCHEMA stays 4.
+
+- Queue row 0-FQ → ✅; version bump v0.8.133-alpha.001 added to README top changelog; `tools/progress/dev1-status.js` updated: F0005 → shipped, `working` now F0031, `next` re-cut; SESSION_STATE.md entry added; queue re‑generated.
+
+- Next ▶ Dev 1: F0031 (injured idle) → F0023 (overworld water shader) → F0029 (shoreline variety) → F0028 (forest silhouette) → F0026 (Dev Warp Prop Gallery) → F0030 (north mountain rim & endless water) → B0006 (14 resource/material abbreviation boxes) → B0015 (VictoryReveal row-by-row animation).
+
+- Merge status: no dev2→main merge pending; mergeRecommended stays false.

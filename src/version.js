@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 132,
+    patch: 133,
     stage: "alpha",
     build: "001",
-    codename: "Ground Texture Variety",
-    tag: "v0.8.132-alpha.001",
-    label: "v0.8.132-alpha.001 (Alpha)"
+    codename: "Iron and Steel",
+    tag: "v0.8.133-alpha.001",
+    label: "v0.8.133-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
