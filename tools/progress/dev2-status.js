@@ -1,7 +1,12 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
-  "working": null,
+  "working": {
+    "ticket": "T0176",
+    "title": "Replace Severed Husk with TRELLIS.2 PBR Mesh + Procedural Animations (decimate ~10k tris)",
+    "note": "T0176 Dev 2: copy source -> assets/raw/mon_severed_husk_src.glb; run node scripts/convert-3d-model.js assets/raw/mon_severed_husk_src.glb; verify --check; export assets/raw/mon_severed_husk.glb; LODs via blender_postprocess.py.",
+    "since": "2026-12-30"
+  },
   "next": [ "T0157", "T0162", "T0167", "T0166", "T0058", "T0003", "T0007" ],
   "claims": [],
   "titles": {},
