@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 01:42
-Current build: v0.8.127-alpha.002 - Battle Lighting
+Generated: 2026-12-30 01:59
+Current build: v0.8.128-alpha.001 - Arena Framing
 
 Dev 1 - main (code/UI/lore)
-  Now: F0019 - Battle arena framing props (renumbered from F0010-battle-arena-framing-props.md
-  Next up (queue order): F0019, F0020, T0150, T0152, T0151, B0014, F0027, F0024, F0023, F0029, F0028, F0026, F0005, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: F0020 - Victory screen loot animation + jingle (renumbered from F0011-victory-screen-loot-animation-jingle.md
+  Next up (queue order): F0020, T0150, T0152, T0151, B0014, F0027, F0024, F0023, F0029, F0028, F0026, F0005, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
@@ -12,6 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
+  0.8.128-alpha.001 (2026-12-30): v0.8.128-alpha.001 "Arena Framing" (current build)
   0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
   0.8.127-alpha.001 (2026-12-29): B0004/B0005: enemy nameplate lift + arena edge clipping fix; wallMargi
   0.8.126-alpha.001 (2026-12-29): README changelog + SESSION_STATE for v0.8.126-alpha.001 (dev2 merge, B
@@ -21,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
   0.8.119-alpha.001 (2026-12-28): B0003: hotfix battle 3D view unavailable - T0153 cyclorama crash (SKY_
   0.8.118-alpha.002 (2026-12-28): v0.8.118-alpha.002 - Landmark Medallions + nameplate declutter
-  0.8.117-alpha.001 (2026-12-28): T0138/T0146 Gate v2 + bust wiring: landmark_* packs, 28px medallion pi
 
 Tooling-only shipped:
   T0169: T0169: update dev2-status.js with male macro muscle 0.85 / weight 0.58 re-run note (dev2-media) (2026-12-30)
@@ -31,7 +31,6 @@ Tooling-only shipped:
   T0169: T0169: briefs material on pelvis/upper-thigh faces (no extra geometry) (dev2-media) (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-AB9. F0019 [dev1] > - Battle arena framing props (renumbered from F0010-battle-arena-framing-props.md
   0-AB12. F0020 [dev1] > - Victory screen loot animation + jingle (renumbered from F0011-victory-screen-loot-animation-jingle.md
   0-AB13. T0150 [dev1] > - Save lifecycle classes - save lifecycle classification + smoke guard
   0-AB14. T0152 [dev1] > - Generation-rules version stamp - stamp the generation rules with the build version.
@@ -86,4 +85,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 40 ready / 6 waiting-paused / 8 blocked
+Counts: 39 ready / 6 waiting-paused / 8 blocked

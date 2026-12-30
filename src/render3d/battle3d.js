@@ -219,6 +219,16 @@
       { model: "bg_pillar_ruin", count: 3, zmin: -10, zmax: -13 },
       { model: "bg_arch_ruin", count: 2, zmin: -12, zmax: -15 },
       { model: "bg_pikes", count: 2, zmin: -10, zmax: -12 }
+    ],
+    framing: [
+      { model: "bg_deadtree", count: 4, zmin: -9, zmax: -7 },
+      { model: "bg_conifer", count: 4, zmin: -10, zmax: -8 },
+      { model: "bg_boulder", count: 3, zmin: -9, zmax: -8 },
+      { model: "bg_pikes", count: 2, zmin: -11, zmax: -9 },
+      { model: "bg_stalagmite", count: 3, zmin: -13, zmax: -11 },
+      { model: "bg_pillar_ruin", count: 3, zmin: -10, zmax: -12 },
+      { model: "bg_arch_ruin", count: 2, zmin: -12, zmax: -14 },
+      { model: "bg_brazier", count: 3, zmin: -11, zmax: -13 }
     ]
   };
 
@@ -708,6 +718,7 @@
     var Pj = RPG.Render3D.Projection;
     this._ensurePlate(engine.encounter && engine.encounter.theme);
     this._ensureCyclorama(engine.encounter && engine.encounter.theme);
+    this._frameArenaProps(engine);
 
     this._syncUnits(engine);
     this.outline.material.uniforms.uPersp.value = Pj.isPerspective(this._cam()) ? 1 : 0;
@@ -852,6 +863,75 @@
         }
       });
     }, function () { /* the cyclorama never throws */ });
+  };
+
+  // F0019 — scatter low-profile framing props (dead trees, conifers, boulders, pikes,
+  // stalagmites…) around the arena slab's side/outer edges, reusing the shipped bg_* kits.
+  // Deterministic scale + rotation per prop, feet sunk into the floor, placed behind the far
+  // slab edge (z < -8) so central combat lanes (HERO_SLOTS/ENEMY_SLOTS) and the camera's
+  // forward sightline stay completely clear. Fail-safe like the cyclorama: a missing mesh
+  // never blanks the battle frame.
+  Battle3DRenderer.prototype._frameArenaProps = function (engine) {
+    var Pj = RPG.Render3D.Projection, cam = Pj.CAMERAS.battleDiorama;
+    var MR = RPG.Render3D.ModelRegistry, Units = RPG.Render3D.Units;
+    var Pal = RPG.Render3D.Palette;
+    var theme = (engine && engine.encounter && engine.encounter.theme)
+      || this._theme || "meadow";
+    if (this._framingTheme === theme) return;   // once per theme (the _ridge group clears on theme change)
+    this._framingTheme = theme;
+    var framingSet = THEME_PROPS.framing || [];
+    if (!MR || typeof MR.load !== "function" || !Units || typeof Units.applyTint !== "function") return;
+    var self = this;
+    var tint = {};
+    for (var slot in BG_TINT_KEYS) {
+      if (!Object.prototype.hasOwnProperty.call(BG_TINT_KEYS, slot)) continue;
+      tint[slot] = Pal.mix(Pal.COLORS[BG_TINT_KEYS[slot]] || Pal.COLORS.clay, Pal.COLORS.haze, 0.30);
+    }
+    function place(gltf, opts) {
+      if (!gltf || !gltf.root) return null;
+      var root = gltf.root.clone(true);
+      root.traverse(function (o) {
+        if (o.isMesh) o.userData.registry = true;
+      });
+      Units.applyTint(root, opts.tint, { castShadow: false, receiveShadow: false });
+      root.traverse(function (o) {
+        if (!o.isMesh) return;
+        o.userData.noInk = true;
+        o.castShadow = false;
+        o.receiveShadow = false;
+      });
+      root.scale.setScalar(opts.scale);
+      root.rotation.y = opts.rotY;
+      root.position.set(opts.x, opts.y, opts.z);
+      opts.parent.add(root);
+      return root;
+    }
+    Promise.all(framingSet.map(function (entry) {
+      return MR.load(entry.model).then(function (g) { return g; }, function () { return null; });
+    })).then(function (list) {
+      framingSet.forEach(function (entry, ei) {
+        var gltf = list[ei];
+        if (!gltf) return;
+        for (var j = 0; j < entry.count; j++) {
+          var seed = (ei + 1) * 101 + j * 17;
+          var zi = entry.zmin + (entry.zmax - entry.zmin) * cycHash(seed, 3);
+          var frz = frameAtZ(cam, zi);
+          // even props line the left edge, odd props line the right edge (framing, never centre)
+          var side = (j % 2 === 0);
+          var x = frz.x0 + (frz.x1 - frz.x0)
+            * (side ? 0.05 + cycHash(seed, 1) * 0.10 : 0.90 - cycHash(seed, 1) * 0.10);
+          place(gltf, {
+            tint: tint,
+            scale: 0.75 + cycHash(seed, 7) * 0.60,      // 0.75 - 1.35
+            rotY: (cycHash(seed, 11) - 0.5) * 0.8,       // +/- 0.4 rad
+            x: x,
+            y: -0.2,                                     // feet sunk ~0.2 u
+            z: zi,
+            parent: self._ridge
+          });
+        }
+      });
+    }, function () { /* framing never throws */ });
   };
   // ---- the blit + the 2D layers the 3D frame replaces ----------------------
   // D145: the GL canvas is GL_SCALE x the logical stage (1920 x 920). The 2D

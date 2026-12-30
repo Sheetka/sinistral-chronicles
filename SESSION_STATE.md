@@ -13,6 +13,9 @@
 
 ## 2026-12-29 — Act (Dev 1, `main`, Parallel): T0165 + B0004 + B0005 ✅
 
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0019 ✅** — Battle arena framing props shipped (queue row 0-AB9 → ✅); THEME_PROPS `framing` set of 8 bg_* silhouettes with zmin < -7 behind the slab edge and `_frameArenaProps(engine)` wired into `_draw3D`; smoke assert block in `scripts/smoke/06-render3d-core.js` passes; in-game F5 check pending. Next: **F0020 — Victory screen loot animation + jingle**.
+
+
 - **T0165 ✅ (Obsidian docs vault, commit `dcb8a98`):** created `docs/Art-Style.md`, `docs/Tech-Budgets.md`, `docs/Catalog-Characters.md`, `docs/Catalog-Props.md`, `docs/Home.md` — all cross-linked with `[[wikilinks]]` to `3D_BIBLE.md`, `ASSET_BIBLE.md`, `GENERAL_BIBLE.md`, `LORE_BIBLE.md`, `SFX_BIBLE.md`; IDs verified against disk (`assets/sprites/npc/`, `assets/models/`); `SAVE_SCHEMA` stays 4; no version bump per user pick (docs only). `docs/QUEUE.md` row 0-AB5a → ✅.
 
 - **B0004 ✅ (enemy nameplate overlap, commit `fb9dc7f`):** `src/render3d/battleBase.js` `_drawEnemy` lifts the plate anchor to `barY = basePos.y + drawH * 0.55` (was 0.49) so name row / HP bar sit clear above each enemy silhouette; adjacent plates keep the 96/112 px `barW` + measured `_enemyNameRowWidth` layout (non-overlapping `enemyPlateLayout`). Smoke PASS.

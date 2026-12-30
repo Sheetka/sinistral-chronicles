@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 127,
+    patch: 128,
     stage: "alpha",
-    build: "002",
-    codename: "Battle Lighting",
-    tag: "v0.8.127-alpha.002",
-    label: "v0.8.127-alpha.002 (Alpha)"
+    build: "001",
+    codename: "Arena Framing",
+    tag: "v0.8.128-alpha.001",
+    label: "v0.8.128-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
