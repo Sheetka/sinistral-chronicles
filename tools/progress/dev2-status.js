@@ -1,5 +1,5 @@
 window.F5_STATUS_DEV2 = {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "mode": "parallel",
   "working": null,
   "next": [ "T0157", "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021", "T0168", "T0169", "F0025", "T0167", "T0166", "T0058", "T0003", "T0007" ],
@@ -13,7 +13,7 @@ window.F5_STATUS_DEV2 = {
     {
       "ticket": "T0169",
       "title": "Install MPFB2 & generate heroic base character meshes (base_hero_male/female, baked A-pose, dark briefs mesh) → assets/raw/",
-      "note": "MPFB 2.0.18 installed as Blender 5.3.1 extension (bl_ext.blender_org.mpfb services import path fix); generate static baked A-pose meshes with dark briefs material assigned to pelvis/upper-thigh faces (zero extra geometry, 1282 faces/body); render 512x512 previews to assets/previews/ + tools/progress/previews/; T0163 post-process (LODs in assets/export/); Mixamo mesh-only FBX exports via scripts/blender/export_mixamo_fbx.py (base_hero_<sex>_mixamo.fbx, verified 1 mesh / 0 armatures).",
+      "note": "MPFB 2.0.18 installed as Blender 5.3.1 extension (bl_ext.blender_org.mpfb services import path fix); generate static baked A-pose meshes with dark briefs material assigned to pelvis/upper-thigh faces (zero extra geometry, 1282 faces/body); render 512x512 previews to assets/previews/ + tools/progress/previews/; T0163 post-process (LODs in assets/export/); Mixamo mesh-only FBX exports via scripts/blender/export_mixamo_fbx.py (base_hero_<sex>_mixamo.fbx, verified 1 mesh / 0 armatures). Male re-run with macro muscle 0.85 / weight 0.58 (athletic/heroic); base_hero_male.glb + base_hero_male_mixamo.fbx regenerated; female unchanged.",
       "since": "2026-12-29"
     },
     {
