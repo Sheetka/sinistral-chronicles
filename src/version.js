@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 141,
+    patch: 142,
     stage: "alpha",
     build: "001",
-    codename: "Water Returns",
-    tag: "v0.8.141-alpha.001",
-    label: "v0.8.141-alpha.001 (Alpha)"
+    codename: "Merge T0175+T0170 T0178 B0017",
+    tag: "v0.8.142-alpha.001",
+    label: "v0.8.142-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
