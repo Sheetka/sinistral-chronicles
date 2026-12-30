@@ -1,10 +1,16 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
-  "working": { ticket: 'T0162', title: 'Smooth Terrain Surface Textures', note: 'Regenerated assets/surfaces/*.png via gen-surface-textures.js (gridSize 32) + re-packed via embed-textures.js; smoke-test PASS, validate-art OK', since: '2026-12-30' },
+  "working": null,
   "next": [ "T0161", "F0012", "F0013", "T0159", "F0022", "F0021" ],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "T0162",
+      "title": "Smooth terrain surface textures (grass / road / stone)",
+      "note": "scripts/gen-surface-textures.js gridSize raised 16/14 -> 32 for all four surfaces (smoother low-frequency value noise, same seeds/palettes/512x512 dims, wrap-around tileability kept); assets/surfaces/tex_{grass_moss,forest_leaflet,plaza_slab,quay_wetstone}.png regenerated; embedded packs refreshed via embed-textures.js (35 pictures, tex_* bytes updated); smoke-test PASS (v0.8.124-alpha.001); validate-art surface-relevant checks OK (pre-existing hero_rig/char 17-clip count FAILs are unrelated, from F0006/T0157 clip additions). No src/ edits, no version bump. In-game F5 review: overworld grass + plaza stone should read smoother with less tiling grain.",
+      "since": "2026-12-30"
+    },
     {
       "ticket": "T0157",
       "title": "Fluid battle animations pass (BEZIER multi-key clips; hero_rig/char_male/char_female/mon_* re-exported)",

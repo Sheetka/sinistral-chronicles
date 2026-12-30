@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 10:31
+Generated: 2026-12-30 10:33
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
@@ -7,8 +7,8 @@ Dev 1 - main (code/UI/lore)
   Next up (queue order): T0165, B0004, B0005, T0170, T0171, T0172, T0173, T0174, T0150, T0152, T0151, T0148, T0175, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0162 - Smooth terrain surface textures - smoother surface PNGs + re-pack (embed-textures.js).
-  Next up (queue order): T0162, T0161, T0176, T0177, T0159, T0178, T0179, T0058, T0003, T0007
+  Now: T0161 - Bust regen outliers - ComfyUI re-run for the 2 weakest T0138 busts (hero_mirabel_bust, npc_virgil_bust
+  Next up (queue order): T0161, T0176, T0177, T0159, T0178, T0179, T0058, T0003, T0007
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
+  T0162: T0162 smooth terrain surface textures: gridSize 32 regen + re-pack (dev2-media) (2026-12-30)
   T0157: T0157 fluid battle animations pass: BEZIER dense keys for hero/char/mon clips; smoke-pinned durations preserved; loop parity (2026-12-30)
   T0157: T0157 fluid battle animations pass: BEZIER dense keys for hero/char/mon clips; smoke-pinned durations preserved; loop parity (2026-12-30)
   T0169: T0169: merge dev2-media into main - set mergeRecommended=false (2026-12-30)
   T0169: T0169: update dev2-status.js with male macro muscle 0.85 / weight 0.58 re-run note (dev2-media) (2026-12-30)
-  T0169: T0169: bump male MPFB2 muscle 0.85 / weight 0.58 (athletic-heroic); regenerate base_hero male glb + Mixamo FBXs + previews (dev2-media) (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
@@ -45,7 +45,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AY. T0148 [dev1] > - Blob-shadow polish remainder of T0139-soft-prop-blob-shadows.md - that ticket's id collided with the...
   0-BQ. T0175 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
   0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
-  0-CB. T0162 [dev2] > - Smooth terrain surface textures - smoother surface PNGs + re-pack (embed-textures.js).
   0-CC. T0161 [dev2] > - Bust regen outliers - ComfyUI re-run for the 2 weakest T0138 busts (hero_mirabel_bust, npc_virgil_bust
   0-CD. T0176 [dev2] > - Weather: lightning, thunder & sun rays - lane exception (claim required)
   0-CE. T0177 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
@@ -78,4 +77,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 34 ready / 5 waiting-paused / 7 blocked
+Counts: 33 ready / 5 waiting-paused / 7 blocked

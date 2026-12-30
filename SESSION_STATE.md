@@ -1,5 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-30 — Dev 2 (`dev2-media`): T0162 ✅ smooth terrain surface textures
+
+- **T0162** — `scripts/gen-surface-textures.js` gridSize raised from 16/14 → 32 for all four surfaces (grass_moss, forest_leaflet, plaza_slab, quay_wetstone). Same seeds/palettes/512×512 dims; wrap-around tileability preserved. `assets/surfaces/tex_{grass_moss,forest_leaflet,plaza_slab,quay_wetstone}.png` regenerated; `embed-textures.js` repacked 35 pictures including the 4 surface packs; smoke-test PASS (v0.8.124-alpha.001); validate-art surface checks OK (pre-existing hero_rig/char 17-clip FAILs unrelated — from F0006/T0157). No `src/` edits, no version bump.
+- Commit: `2b3055d` on `dev2-media`.
+- Next Dev 2 ready row: `0-CC T0161` (bust regen outliers via ComfyUI).
+
 ## 2026-12-29 — Dev 2 (`dev2-media`): T0169 — Mixamo FBX exports
 
 - New `scripts/blender/export_mixamo_fbx.py`: headless Blender script that imports `assets/raw/base_hero_<sex>.glb`, strips any armatures, applies transforms, and exports mesh-only FBX (`object_types={'MESH'}`, no animation, `axis_forward='-Z'`, `axis_up='Y'`, `apply_scale_options='FBX_SCALE_ALL'`, `embed_textures=True`) to `assets/raw/base_hero_<sex>_mixamo.fbx`.
