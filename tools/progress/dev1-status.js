@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-30',
   mode: 'parallel',
-  working: { ticket: 'F0027', title: 'Upgrade Battlefield Ground Textures & Horizon Atmosphere', note: 'battle3d.js + battleBase.js — replace checkerboard floor with textured biome ground + soften horizon with atmospheric haze', since: '2026-12-30' },
-  next: [ 'F0027', 'F0024', 'F0023', 'F0029', 'F0028', 'F0026', 'F0005', 'B0006' ],
+  working: null,
+  next: [ 'F0024', 'F0023', 'F0029', 'F0028', 'F0026', 'F0005', 'B0006' ],
   titles: {},
   shipped: [
+    { ticket: 'F0027', title: 'Upgrade Battlefield Ground Textures & Horizon Atmosphere', note: 'SHIPPED (v0.8.131-alpha.001 "Battlefield Grounds"): battle3d.js FLOOR_TEX theme map + _applyFloorTheme swaps each biome\'s surface texture (meadow->tex_grass_moss, woods->tex_forest_leaflet, peak/cavern->tex_quay_wetstone, elcid/shrine->tex_plaza_slab); _buildSlab deterministic per-tile jitter (0.35-0.65 sin/cos hash) replaces the stark checkerboard; _addHorizonHaze adds a 0.5 u gradient strip at z=-8 blending floor tone into the cyclorama silhouettes; wired into _draw3D + _ensureCyclorama; full smoke PASS; SAVE_SCHEMA stays 4.', since: '2026-12-30' },
     { ticket: 'F0020', title: 'Victory screen loot animation + jingle', note: 'SHIPPED: victory jingle (Sfx.play("victory")) on overlay open (respects mute/volume via the SFX system) + mouse-hold fast-forward (RPG.UI.VictoryReveal.finish()); full smoke PASS.', since: '2026-12-30' },
     { ticket: 'T0150', title: 'Save lifecycle classes', note: 'SHIPPED: SAVE_SECTIONS classification table in src/engine/saveManager.js (core / frontier / instance per durable save field + header contract) + sectionClassOf API + smoke guard that every save() round-trip key is declared in SAVE_SECTIONS, unknown classes rejected, SAVE_SCHEMA stays 4; full smoke PASS.', since: '2026-12-30' },
     { ticket: 'T0152', title: 'Generation-rules version stamp', note: 'SHIPPED: GEN_RULES_VERSION = 1 per-generator constant in src/engine/mapGen.js (RPG.Engine.MapGen.GEN_RULES_VERSION); genRulesVersion stamped beside seed in run-state records (runState.js enter() stamps it, normalizeRun() gives old saves defensive default 1, junk rejected); T0152 smoke block (constant readable, defensive default, saved value kept, determinism re-check same seed+version identical output, SAVE_SCHEMA stays 4); full smoke PASS.', since: '2026-12-30' },

@@ -1,5 +1,23 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0027 ✅** (battlefield ground + atmosphere)
+
+- **F0027 shipped:** `src/render3d/battle3d.js` — `FLOOR_TEX` theme map + `_applyFloorTheme` (swaps slab surface texture per encounter theme: meadow→tex_grass_moss, woods→tex_forest_leaflet, peak/cavern→tex_quay_wetstone, elcid/shrine→tex_plaza_slab) and `_addHorizonHaze` (thin 0.5 u gradient strip at z = -8 blending floor tone into the cyclorama haze, transparent, depthWrite false, skipped by the ink pass); `_buildSlab` gains deterministic per-tile jitter (0.35–0.65 sin/cos hash of world tile position, replaces the stark checkerboard); wired into `_draw3D` and `_ensureCyclorama` (theme change re-skins floor + haze).
+- Version bumped to `v0.8.131-alpha.001` "Battlefield Grounds"; README top changelog line added.
+- Queue row 0-AB17 → ✅; smoke PASS (exit 0); `SAVE_SCHEMA` stays 4.
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): T0151 ✅ (docs only)
+
+- Ticket resync pass: 3 unsynced tickets added to `docs/QUEUE.md` — row 0-AB24 **F0030** `▶` (overworld north mountain rim & endless water), row 0-AB25 **F0031** `▶` (injured idle pose below 10% HP), row 0-CO1 **T0171** (comfyui icons, Dev 2 `[asset-creation]`) `▶`. Duplicate ticket ID noted: two files named `T0171` tracked separately.
+- **T0151 shipped:** `docs/GENERAL_BIBLE.md` gains Appendix §13 (BTS summary: locked Q1–Q19 table, 3 world categories — Campaign Chunk / Peripheral Frontier / static authored sub-chunks — 3 persistence classes Core/Frontier/Instance per T0150, 5 architectural consequences, determinism guard + Drive source pointer); `.clinerules/01-core.md` gains 3 rule lines (integer tile coords only; persisted fields pick a lifecycle class per T0150; pure injected rules modules). No 6th bible; no version bump; full smoke PASS; `SAVE_SCHEMA` stays 4.
+- Queue row 0-AB15 → ✅; ticket `T0151-file-bts-decisions-into-bible-and-rules.md` archived.
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): B0014 ✅
+
+- **B0014 shipped:** `src/render3d/sceneWorld.js` — removed the `plain_grass` micro-cone sprig spawning block (lines 662–676 inside the tallgrass/highland branch). Updated `scripts/validate-art.js` `biomeKinds` array to `["edge_tree", "plain_bush"]` (dropping `plain_grass`) and accompanying comment. `node scripts/smoke-test.js` PASS. Ticket `B0014-remove-tiny-green-cone-sprigs.md` archived.
+
+- Queue row 0-AB16 → ✅; ticket `B0014-remove-tiny-green-cone-sprigs.md` archived.
+
 ## 2026-12-29 — Plan→Act (Dev 1, `main`, Parallel): ticket sync — 13 new tickets queued (B0014, F0023–F0029, T0166–T0169, B0008 ⏸)
 
 - **Sync pass:** scanned the top level of `G:\My Drive\Tickets\` (never `archive\`) and diffed every file against `docs/QUEUE.md`. 13 new unsynced tickets found and queued (user approved all `👉 Recommended:` picks):

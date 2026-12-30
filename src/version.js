@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 130,
+    patch: 131,
     stage: "alpha",
     build: "001",
-    codename: "Generation Rules Stamp",
-    tag: "v0.8.130-alpha.001",
-    label: "v0.8.130-alpha.001 (Alpha)"
+    codename: "Battlefield Grounds",
+    tag: "v0.8.131-alpha.001",
+    label: "v0.8.131-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
