@@ -583,21 +583,22 @@
   function setLeaderPos(tx, ty) {
     if (!lastLeaderPos || Math.abs(tx - lastLeaderPos.tx) > 0.01 || Math.abs(ty - lastLeaderPos.ty) > 0.01) {
       lastLeaderPos = { tx: tx, ty: ty };
-      // F0013 — spawn a footprint puff at the new leader tile.
-      if (DUST.count > 0 && footPuffs.length < DUST.count) {
-        const t = Date.now() * 0.0001;
-        footPuffs.push({ m: new T.MeshBasicMaterial({ map: glow, color: rgb(T, DUST.color), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }),
-                        phase: 0,
-                        uTime: t });
-        _footprints.push({ id: 'f0013', type: 'footprint', pos: { x: tx, y: ty, z: 0 }, ph: 0, u: t });
+      // F0013 — record a footprint at the new leader tile (no THREE refs at module scope;
+      // build() owns the puff materials, so this stays headless-safe and can never throw).
+      if (DUST.count > 0 && _footprints.length < DUST.count) {
+        _footprints.push({ id: 'f0013', type: 'footprint', pos: { x: tx, y: ty, z: 0 }, ph: 0, u: 0 });
       }
     }
   }
 
   function footPuff(t) {
-    var u = num(t) * DUST.alpha;
-    footPuffs[footPuffs.length % DUST.count].u = u;
-    footPuffs[footPuffs.length % DUST.count].m.material.opacity = DUST.alpha * Math.min(1, u * 5) * (1 - u);
+    if (!footPuffs.length) return;
+    var u = (num(t) % DUST.life) / DUST.life;
+    for (var i = 0; i < footPuffs.length; i++) {
+      var puff = footPuffs[i];
+      if (!puff || !puff.m) continue;
+      puff.m.opacity = DUST.alpha * Math.min(1, u * 5) * (1 - u);
+    }
   }
 
 
@@ -1063,7 +1064,6 @@
       group.add(holder);
       boatHolders.push(holder);
       counts.boats++;
-    });
 
       // F0013 boat wakes: create wake quads for glide boats only
       var wakes = [];
@@ -1082,12 +1082,13 @@
           quad.rotation.x = -Math.PI / 2;
           quad.userData.noInk = true;
           quad.visible = false;
-          holder.add(quad);
+          group.add(quad);            // world-space parent: survives the holder mesh swap
           wakes.push(quad);
           counts.wakes++;
         }
       }
       b.wakes = wakes;
+    });
 
     if (boats.length) {
       var MR = RPG.Render3D.ModelRegistry, Units = RPG.Render3D.Units;

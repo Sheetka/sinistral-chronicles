@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 15:57
-Current build: v0.8.137-alpha.001 - Snow and Wakes
+Generated: 2026-12-30 16:18
+Current build: v0.8.138-alpha.001 - World Restored
 
 Dev 1 - main (code/UI/lore)
   Now: F0028 - Overworld forest character silhouette - faint semi-transparent silhouette pass (THREE.GreaterDepth,...
@@ -9,10 +9,10 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0168 - Tall, serious stylized base character reference image - fixes T0167 proportions (7.5-8 heads tall, long legs,...
   Next up (queue order): T0168, F0025, T0159, F0022, F0021, F0036, T0167, T0166, T0171* *, T0003, T0007, T0058
-  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): F0012 Weather (drifting snow _initSnow/_updateSnow on worldBase.js, sun-ray shafts, lightning/thunder hooks, snow-cap uSnow blend on materials.js) + F0013 Diorama atmosphere (boat wakes V-foam quads + footprint system on worldMotion.js; prior water shimmer/ember/fireflies retained). Note: origin/main is 10 commits ahead (F0023 water shader, F0031, F0005, T0172); expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js); src/render3d/* auto-merges (materials.js F0012 hunk ~218 vs F0023 hunk ~497, no overlap).
 
 Recently shipped builds (last 10):
-  0.8.137-alpha.001 (2026-12-30): v0.8.137-alpha.001 "Snow and Wakes" (current build)
+  0.8.138-alpha.001 (2026-12-30): v0.8.138-alpha.001 "World Restored" (current build)
+  0.8.137-alpha.001 (2026-12-30): F0012/F0013 dev2-media close-out: merged bookkeeping commit + Snow and
   0.8.136-alpha.001 (2026-12-30): F0029: Overworld shoreline variety (v0.8.136-alpha.001)
   0.8.135-alpha.001 (2026-12-30): T0172: Character Creator Body A active / Body B COMING SOON disabled (
   0.8.134-alpha.001 (2026-12-30): F0023 shipped: overworld water shader upgrade (two-layer ripples, anim
@@ -21,7 +21,6 @@ Recently shipped builds (last 10):
   0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
   0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
   0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
-  0.8.127-alpha.001 (2026-12-29): B0004/B0005: enemy nameplate lift + arena edge clipping fix; wallMargi
 
 Tooling-only shipped:
   B0014: B0014 hotfix: plain_grass micro-cones off overworld (2026-12-30)

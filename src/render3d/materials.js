@@ -237,11 +237,11 @@
         // uSnow defaults to 0 = off until wired to a weather/snow state.
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <normal_pars_fragment>",
-          "#include <normal_pars_fragment>\\n  uniform float uSnow;"
+          "#include <normal_pars_fragment>\n  uniform float uSnow;"
         );
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <output_fragment>",
-          "#include <output_fragment>\\n  float snowMask = step(0.65, vUpDot);\\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 1.0, 1.0) * 0.88, snowMask * uSnow);"
+          "#include <output_fragment>\n  float snowMask = step(0.65, vUpDot);\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 1.0, 1.0) * 0.88, snowMask * uSnow);"
         );
         shader.userData.stepReadInjected = true;
       };

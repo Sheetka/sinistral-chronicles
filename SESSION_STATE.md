@@ -1,4 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): B0016 ✅ — 3D world unavailable notice regression fixed (`v0.8.138-alpha.001` "World Restored")
+
+- **Root cause:** F0013's boat-wake block in `src/render3d/worldMotion.js` was placed outside the `boats.forEach(function (b, i) {…})` callback, so `build()` threw `ReferenceError: b is not defined`; `world3dRenderer._buildWorld` rejected → `_failedKey` set → the Base renderer's only paint (“3D world view unavailable - WebGL is required.”) showed permanently. Smoke passed because `build()` requires THREE.
+- **Fix:** moved wake-quad creation inside the boat loop and parented quads to the world-space Motion group (survives the boat-mesh holder swap); `src/render3d/materials.js` F0012 `uSnow` injections corrected from `\\n` to real `\n` (shader compile fix); `src/render3d/worldBase.js` `_initSnow` gains `phase`; `worldMotion.js` footprint helpers made headless-safe. Full smoke PASS; `SAVE_SCHEMA` stays 4.
+- Next ▶ Dev 1: F0028.
+
+
 
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): dev2-media close-out — **F0012 ✅ + F0013 ✅** (`v0.8.137-alpha.001` "Snow and Wakes")
 

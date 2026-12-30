@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 137,
+    patch: 138,
     stage: "alpha",
     build: "001",
-    codename: "Snow and Wakes",
-    tag: "v0.8.137-alpha.001",
-    label: "v0.8.137-alpha.001 (Alpha)"
+    codename: "World Restored",
+    tag: "v0.8.138-alpha.001",
+    label: "v0.8.138-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
