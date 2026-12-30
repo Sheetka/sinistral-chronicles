@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 20:59
-Current build: v0.8.143-alpha.001 - Body A Live
+Generated: 2026-12-30 21:47
+Current build: v0.8.144-alpha.001 - Character Rig Restored
 
 Dev 1 - main (code/UI/lore)
   Now: F0026 - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
@@ -9,9 +9,11 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: F0025 - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
   Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007
+  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) is NOT done yet. Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
 
 Recently shipped builds (last 10):
-  0.8.143-alpha.001 (2026-12-30): v0.8.143-alpha.001 "Body A Live" (current build)
+  0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 "Character Rig Restored" (current build)
+  0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
   0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
   0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
   0.8.140-alpha.001 (2026-12-30): B0016: fix overworld water shader white-stripe regression (v0.8.140-al
@@ -20,14 +22,13 @@ Recently shipped builds (last 10):
   0.8.137-alpha.001 (2026-12-30): F0012/F0013 dev2-media close-out: merged bookkeeping commit + Snow and
   0.8.136-alpha.001 (2026-12-30): F0029: Overworld shoreline variety (v0.8.136-alpha.001)
   0.8.135-alpha.001 (2026-12-30): T0172: Character Creator Body A active / Body B COMING SOON disabled (
-  0.8.134-alpha.001 (2026-12-30): F0023 shipped: overworld water shader upgrade (two-layer ripples, anim
 
 Tooling-only shipped:
+  T0175: T0175 hotfix: restore modelFor mapping char_male for baseBody a, update smoke/validate-art assert and README/SESSION_STATE (2026-12-30)
   T0175: T0175: include regenerated progress after code changes (2026-12-30)
   T0175: T0175: wire body_a_rigged live player model + dodge/parry alias and skill clips; pin smoke asserts (2026-12-30)
   T0176: T0176/T0177 dev2-media: husk decimation script + waistband pipeline + status updates (2026-12-30)
   T0176: T0176/T0177 prep: dev2-status working set; refine_body_a.py script added; progress regenerated (2026-12-30)
-  T0170: T0170 [3d-blender] Mixamo retarget bake onto CharRig - bone-name normalization (mixamorig: prefix) in retarget_mixamo.py; 12 clips baked into body_a_rigged.glb; embedded .js regenerated; dev2-status mergeNote updated; QUEUE 0-CP [done] (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FI. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
