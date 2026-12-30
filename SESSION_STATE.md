@@ -1,8 +1,5 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
-<<<<<<< HEAD
-## 2026-12-30 — Act (Dev 1, `main`, Parallel): Character Rig Restored — hotfix (v0.8.144-alpha.001 "Character Rig Restored")
-=======
 ## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): T0175 ✅ · T0176 ✅ (mesh half) · T0177 ✅
 
 - **T0175 shipped:** `scripts/blender/rig_body_a.py` binds the MPFB2 Body A mesh to the 17-bone `CharRig` (game rest pose, 12 LINEAR clips incl. `idle_injured`) → `assets/raw/body_a_rigged.glb` + embedded `body_a_rigged.js`.
@@ -13,7 +10,8 @@
 
 
 ## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): F0013 ✅ (diorama atmosphere polish — remainder)
->>>>>>> origin/dev2-media
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): Character Rig Restored — hotfix (v0.8.144-alpha.001 "Character Rig Restored")
 
 - **User report:** heroes/NPCs rendered with the broken inverted `body_a_rigged` rig (T0170 follow-up) — the live hero did not stand upright/playable.
 - **Fix:** `src/render3d/units.js` `modelFor()` now maps `baseBody "a"` / default → `char_male` (and `"b"` → `char_female`) instead of forcing every `"a"` body onto `body_a_rigged`; the broken retargeted rig stays parked. Smoke assertions in `scripts/smoke/10-latest-tickets.js` re-pinned (`baseBody "a"` → `char_male`).

@@ -1,82 +1,83 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 22:00
-Current build: v0.8.132-alpha.001 - Ground Texture Variety
+Generated: 2026-12-30 22:39
+Current build: v0.8.144-alpha.001 - Character Rig Restored
 
 Dev 1 - main (code/UI/lore)
-  Now: F0023 - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
-  Next up (queue order): F0023, F0029, F0028, F0026, F0030, F0031, F0005, B0006, T0174, T0178, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: F0026 - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
+  Next up (queue order): F0026, F0030, B0006, B0015, F0032, F0033, F0034, F0035, F0037, F0038, F0039, F0040, F0041, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: F0013 - Diorama atmosphere polish - remainder (re-scoped
-  Next up (queue order): F0013, T0159, F0022, F0021, F0025, T0167, T0166, T0171, T0171* *, T0172, T0173, T0058, T0003, T0007
-  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) is NOT done yet. Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
+  Now: T0170 - Mixamo retarget hip root-motion position strip (cm -> m)
+  Note: Strip .position tracks whose values exceed ROOT_POS_LIMIT=5 on hip (idle y~76, walk z~131); keep rotations + rest hip offset (~0.76m). Mirrors units.js sanitizeClip.
+  Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007
 
 Recently shipped builds (last 10):
-  0.8.132-alpha.001 (2026-12-30): F0024 shipped: ground texture variety & depth - per-tile UV rotation/t
-  0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
-  0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
-  0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
-  0.8.127-alpha.001 (2026-12-29): B0004/B0005: enemy nameplate lift + arena edge clipping fix; wallMargi
-  0.8.126-alpha.001 (2026-12-29): README changelog + SESSION_STATE for v0.8.126-alpha.001 (dev2 merge, B
-  0.8.125-alpha.001 (2026-12-29): B0013: v0.8.125-alpha.001 bump (Plaza Well Fix)
-  0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
-  0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
-  0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
+  0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 Character Rig Restored: version bump, progress and 
+  0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
+  0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
+  0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
+  0.8.140-alpha.001 (2026-12-30): B0016: fix overworld water shader white-stripe regression (v0.8.140-al
+  0.8.139-alpha.001 (2026-12-30): F0028: Overworld forest character silhouette (v0.8.139-alpha.001 Fores
+  0.8.138-alpha.001 (2026-12-30): B0016 fix: 3D world view fallback regression (worldMotion boat-wake Re
+  0.8.137-alpha.001 (2026-12-30): F0012/F0013 dev2-media close-out: merged bookkeeping commit + Snow and
+  0.8.136-alpha.001 (2026-12-30): F0029: Overworld shoreline variety (v0.8.136-alpha.001)
+  0.8.135-alpha.001 (2026-12-30): T0172: Character Creator Body A active / Body B COMING SOON disabled (
 
 Tooling-only shipped:
+  T0170: T0170 dev2-media strip cm-scale Mixamo hip root motion (|v|>5) keep rest hip 0.76m (2026-12-30)
+  T0175: T0175 hotfix: restore modelFor mapping char_male for baseBody a, update smoke/validate-art assert and README/SESSION_STATE (2026-12-30)
   T0175: T0175/T0176/T0177 (dev2-media): body A rig + painterly skin, Severed Husk PBR mesh (2026-12-30)
-  T0176: T0176/T0177 dev2-media: husk decimation script + waistband pipeline + status updates (2026-12-30)
-  T0176: T0176/T0177 prep: dev2-status working set; refine_body_a.py script added; progress regenerated (2026-12-30)
-  T0170: T0170 [3d-blender] Mixamo retarget bake onto CharRig - bone-name normalization (mixamorig: prefix) in retarget_mixamo.py; 12 clips baked into body_a_rigged.glb; embedded .js regenerated; dev2-status mergeNote updated; QUEUE 0-CP [done] (2026-12-30)
-  T0170: T0170 [3d-blender] Mixamo animation retargeting onto 17-bone CharRig - bone-name normalization fix + headless Blender bake of 12 clips onto body_a_rigged.glb; embedded .js regenerated via convert-3d-model.js; docs/QUEUE.md 0-CP marked [done] (2026-12-30)
+  T0175: T0175: include regenerated progress after code changes (2026-12-30)
+  T0175: T0175: wire body_a_rigged live player model + dodge/parry alias and skill clips; pin smoke asserts (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-AB19. F0023 [dev1] > - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
-  0-AB20. F0029 [dev1] > - Overworld shoreline variety - deterministic mixing of rocky banks, muddy/sandy edges, occasional reeds/pebble...
-  0-AB21. F0028 [dev1] > - Overworld forest character silhouette - faint semi-transparent silhouette pass (THREE.GreaterDepth,...
-  0-AB22. F0026 [dev1] > - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
-  0-AB24. F0030 [dev1] > - Overworld north mountain rim & endless water - mountain row along the north edge of the overworld island...
-  0-AB25. F0031 [dev1] > - Injured idle pose below 10% HP - battle idle switches to idle_injured while HP < 10% of max (and > 0) and...
-  0-BQ. F0005 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
-  0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
-  0-CE. F0013 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
-  0-CF. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
-  0-CG. F0022 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
-  0-CH. F0021 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
-  0-CL. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
-  0-CM. T0167 [dev2] > - Textured 3D base character reference image (single figure, A-pose) - full-body, strictly symmetrical...
-  0-CN. T0166 [dev2] > - Clean 3D base character reference image (symmetrical A-pose) - full-body, strictly symmetrical pose, only...
-  0-CO. T0171 [dev2] > - Rig base hero MPFB2 bodies onto 17-bone CharRig - bind T0169 base_hero_male/female meshes to the game's...
-  0-CO1. T0171* * [dev2] > - Global Bag & equipment slot painterly icons - ComfyUI set of 256256 transparent PNGs (consumables /...
-  0-CS. T0172 [dev2] > - Rename base_hero_male -> body_a (+ body_b placeholder).
-  0-CU. T0173 [dev2] > - Through the Hollow - battle music randomisation (Dev 1 / audio session).
-  0-CV. T0174 [dev1] > - Hide companion follower overworld instance + dev toggle (Dev 1).
-  0-CW. T0178 [dev1] > - Dev-random starter hero gear sets (Dev 1).
-  14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
-  30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
-  32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
-  33. T0004 [dev1] > - E50 right-click/long-press Active/Idle/Examine
-  34. T0007 [dev1+dev2] > - Codex, banter, essences, gamepad/keys, humor, Babel's Spine, Madness of Alifia.
-  35. T0010 [dev1] > - Slice A: music.js crossfader + jingle ducking
-  36. T0016-Boss [dev1] > - 26 living human bosses & mini-bosses wired into lore.js & enemies.js.
-  37. T0023 [dev1] > - Code half ready for Dev 1
-  39. T0026 [dev1] > - Unblocked (Ticket 25 [done]): 5-spot Elcid routine + Pet/Playful Mode + lore L-15
-  40. T0028 [dev1] > - Diegetic Seasonal Cosmic Audit / Forced Redraft wipe cycle preserving soul-bound Heirlooms & Codex unlocks.
-  41. T0029 [dev1] > - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40
-  42. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40
-  46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
-  0-AB23. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until new character models (T0169 MPFB2 base...
-  0-AZ. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
-  0-CI. T0158 [dev2] || - SFX overhaul test batch (Soundbox) - parked
-  26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
-  48. T0005 [dev1] X - E45/E64 conviction mutations
-  49. T0006 [dev1] X - Lantern fuel + Tether Dial
-  50. T0011 [dev1] X - Blocked until T07 + Pre-1 ship.
-  51. T0012 [dev1] X - Blocked until T05 + T06 ship.
-  52. T0013 [dev1] X - Blocked until T04 + T07 ship.
-  53. T0038 [dev1] || - Yesods discovery gate: 4 investigative clues, one per major faction
-  54. T0018 [dev1] || - Noumena vs. phenomena epistemic lexicon (Iconoclast, Aporia, Doxa, Velum, Skepsis).
-  900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
-  900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
+  0-FI. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
+  0-FL. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
+  0-FM. F0022 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
+  0-FN. F0021 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
+  0-FP. F0036 [dev2] > - Bronze/Iron weapon & shield mesh variants on base_hero rig (Dev 2).
+  0-FV. F0026 [dev1] > - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
+  0-FW. F0030 [dev1] > - Overworld north mountain rim & endless water - mountain row along the north edge of the overworld island...
+  0-FX. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
+  0-FY. B0015 [dev1] > - Fix VictoryReveal row-by-row animation
+  0-FZ. F0032 [dev1] > - Player gear live 3D preview panel in creator (equipped weapon/armor on base_hero).
+  0-GA. F0033 [dev1] > - Per-weapon stance/attack clip switching (crossbow/wand/warhammer, clips from T0170).
+  0-GB. F0034 [dev1] > - shield_kite / shield_tower equip visuals + block animation wiring.
+  0-GC. F0035 [dev1] > - Iron plate t2 visual distinctness (darker metal tint, engraved trim) vs Bronze t1.
+  0-GD. F0037 [dev1] > - Steel plate t3 visual distinctness (polished steel, filigree) vs Iron t2.
+  0-GE. F0038 [dev1] > - Armor set bonus tooltips + full-set equipped UI indicator.
+  0-GF. F0039 [dev1] > - Weapon mastery passive tree skeleton (per weapon family).
+  0-GG. F0040 [dev1] > - Shield bash skill + cooldown + animation event wiring.
+  0-GH. F0041 [dev1] > - Dev 1 code wiring for F0041 weapon/shield variant meshes
+  0-GK. T0171* * [dev2] > - Global Bag & equipment slot painterly icons - ComfyUI set of 256256 transparent PNGs (consumables /...
+  0-GM. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
+  0-GN. T0004 [dev1] > - E50 right-click/long-press Active/Idle/Examine
+  0-GO. T0007 [dev1+dev2] > - Codex, banter, essences, gamepad/keys, humor, Babel's Spine, Madness of Alifia.
+  0-GP. T0010 [dev1] > - Slice A: music.js crossfader + jingle ducking
+  0-GQ. T0016-Boss [dev1] > - 26 living human bosses & mini-bosses wired into lore.js & enemies.js.
+  0-GR. T0023 [dev1] > - Code half ready for Dev 1
+  0-GS. T0026 [dev1] > - Unblocked (Ticket 25 [done]): 5-spot Elcid routine + Pet/Playful Mode + lore L-15
+  0-GT. T0028 [dev1] > - Diegetic Seasonal Cosmic Audit / Forced Redraft wipe cycle preserving soul-bound Heirlooms & Codex unlocks.
+  0-GU. T0029 [dev1] > - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40
+  0-GV. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40
+  0-GW. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
+  0-EU. T0170 [dev2] X - Automatic Mixamo Animation Retargeting & Weapon Stance Pipeline - scan assets/animations/mixamo/ for Mixamo...
+  0-EV. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
+  0-EW. T0005 [dev1] X - E45/E64 conviction mutations
+  0-EX. T0006 [dev1] X - Lantern fuel + Tether Dial
+  0-EY. T0011 [dev1] X - Blocked until T07 + Pre-1 ship.
+  0-EZ. T0012 [dev1] X - Blocked until T05 + T06 ship.
+  0-FA. T0013 [dev1] X - Blocked until T04 + T07 ship.
+  0-FB. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
+  0-FC. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until new character models (T0169 MPFB2 base...
+  0-FD. T0158 [dev2] || - SFX overhaul test batch (Soundbox) - parked
+  0-FE. T0018 [dev1] || - Noumena vs. phenomena epistemic lexicon (Iconoclast, Aporia, Doxa, Velum, Skepsis).
+  0-FF. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
+  0-FG. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
+  0-FH. T0168 [dev2] X - ~~Tall, serious stylized base character reference image~~ - CANCELLED (superseded by MPFB2 base_hero / Body...
+  0-GI. T0167 [dev2] X - ~~Textured 3D base character reference image (single figure, A-pose)~~ - CANCELLED (superseded by MPFB2...
+  0-GJ. T0166 [dev2] X - ~~Clean 3D base character reference image (symmetrical A-pose)~~ - CANCELLED (superseded by MPFB2 base_hero /...
+  0-HB. T0058 [dev1+dev2] X - ~~Dev 2 lane - Hero walk rebuild (scripts/blender/hero_rig.py)~~ - CANCELLED (superseded by new MPFB2/Mixamo...
+  0-HE. T0038 [dev1] || - Yesods discovery gate: 4 investigative clues, one per major faction
 
-Counts: 34 ready / 6 waiting-paused / 7 blocked
+Counts: 30 ready / 6 waiting-paused / 12 blocked
