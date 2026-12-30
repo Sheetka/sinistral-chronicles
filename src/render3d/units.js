@@ -239,12 +239,13 @@
     });
   }
   // T0077 / T0175 — which modular body a hero rides: heroes.js baseBody "b"
-  // (female) -> char_female; "a" / default -> body_a_rigged (the MPFB2 CharRig
-  // body, T0169/T0175). Created avatars carry their template's baseBody on
-  // the visual palette.
+  // (female) -> char_female; "a" / default -> char_male. body_a_rigged stays
+  // parked until its retargeted animation clips pass the pose sanity check
+  // (hotfix: its inverted rig was breaking every hero and NPC on screen).
+  // Created avatars carry their template's baseBody on the visual palette.
   function modelFor(def, palette) {
     var body = (def && def.baseBody) || (palette && palette.baseBody) || "a";
-    return body === "b" ? "char_female" : "body_a_rigged";
+    return body === "b" ? "char_female" : "char_male";
   }
 
   // T0170/T0175: some Mixamo-retargeted body_a_rigged clips bake root motion in

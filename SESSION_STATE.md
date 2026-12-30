@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): Character Rig Restored — hotfix (v0.8.144-alpha.001 "Character Rig Restored")
+
+- **User report:** heroes/NPCs rendered with the broken inverted `body_a_rigged` rig (T0170 follow-up) — the live hero did not stand upright/playable.
+- **Fix:** `src/render3d/units.js` `modelFor()` now maps `baseBody "a"` / default → `char_male` (and `"b"` → `char_female`) instead of forcing every `"a"` body onto `body_a_rigged`; the broken retargeted rig stays parked. Smoke assertions in `scripts/smoke/10-latest-tickets.js` re-pinned (`baseBody "a"` → `char_male`).
+- **Checks:** `node scripts/smoke-test.js` PASS (exit 0); `node scripts/validate-art.js` PASS; version bumped to `v0.8.144-alpha.001 "Character Rig Restored"` (88 `?v=` spots); `SAVE_SCHEMA` stays 4.
+- **Follow-up (Dev 2 lane):** `scripts/blender/retarget_mixamo.py` still needs the proper retarget fix (world-space bone direction, no hip position tracks) before `body_a_rigged` can be re-enabled.
+
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): T0175/T0170 ✅ — `body_a_rigged` invisible hero fixed (`v0.8.143-alpha.001` "Body A Live")
 
 - **Symptom:** the live hero body (`body_a_rigged`) was missing; only ground ring/shadow and other `char_male` actors showed.

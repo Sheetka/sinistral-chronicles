@@ -720,13 +720,13 @@ __smokeSteps.push(function () {
     assert.strictEqual(Units77.EQ_NODES.chest, "eq_chest_plate",
       "T0077: EQ_NODES maps the chest slot to the eq_chest_plate mesh");
     // modelFor: baseBody a/b -> char_male/char_female (palette for created avatars)
-    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "body_a_rigged",
+    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "char_male",
       "T0077: baseBody \"a\" rides char_male");
     assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "char_female",
       "T0077: baseBody \"b\" rides char_female");
     assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "char_female",
       "T0077: created avatars ride the visual palette's baseBody");
-    assert.strictEqual(Units77.modelFor(null), "body_a_rigged",
+    assert.strictEqual(Units77.modelFor(null), "char_male",
       "T0077: an unknown body defaults to char_male");
     // T0170/T0175: the retargeted body_a clips carry cm-scale hip.position
     // tracks (idle y ~76, walk z ~131) — makeHero must strip them so the body
