@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-30',
   mode: 'parallel',
-  next: [ 'T0151', 'B0014', 'F0027', 'F0024', 'F0023', 'F0029', 'F0028', 'F0026', 'F0005', 'B0006' ],
+  working: { ticket: 'F0027', title: 'Upgrade Battlefield Ground Textures & Horizon Atmosphere', note: 'battle3d.js + battleBase.js — replace checkerboard floor with textured biome ground + soften horizon with atmospheric haze', since: '2026-12-30' },
+  next: [ 'F0027', 'F0024', 'F0023', 'F0029', 'F0028', 'F0026', 'F0005', 'B0006' ],
   titles: {},
-  working: null,
   shipped: [
     { ticket: 'F0020', title: 'Victory screen loot animation + jingle', note: 'SHIPPED: victory jingle (Sfx.play("victory")) on overlay open (respects mute/volume via the SFX system) + mouse-hold fast-forward (RPG.UI.VictoryReveal.finish()); full smoke PASS.', since: '2026-12-30' },
     { ticket: 'T0150', title: 'Save lifecycle classes', note: 'SHIPPED: SAVE_SECTIONS classification table in src/engine/saveManager.js (core / frontier / instance per durable save field + header contract) + sectionClassOf API + smoke guard that every save() round-trip key is declared in SAVE_SECTIONS, unknown classes rejected, SAVE_SCHEMA stays 4; full smoke PASS.', since: '2026-12-30' },

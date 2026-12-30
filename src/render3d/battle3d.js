@@ -178,6 +178,19 @@
   // instead. Flip to true for a one-line revert to the old picture-on-wall layer.
   var USE_PLATE = false;
 
+  // F0027: per-theme arena ground textures (the embedded surface PNGs registered
+  // in TextureStore via spriteAssets.js SURFACES / embed-textures.js). meadow ->
+  // moss grass, woods -> forest leaf litter, peak/cavern -> wet stone quay,
+  // elcid -> cobble plaza slab, shrine -> stone slab. Unknown theme -> meadow.
+  var FLOOR_TEX = {
+    meadow: "tex_grass_moss",
+    woods: "tex_forest_leaflet",
+    peak: "tex_quay_wetstone",
+    cavern: "tex_quay_wetstone",
+    elcid: "tex_plaza_slab",
+    shrine: "tex_plaza_slab"
+  };
+
   // T0153: THEME_PROPS — deterministic per-theme cyclorama midground prop sets.
   // Each entry: { model, count, zmin, zmax } — models mount between z -9..-15
   // (slab far edge -8 → far wall -16.10), feet sunk 0.1-0.3 u, seed-hashed scale
@@ -458,6 +471,8 @@
     this._swayX = 0;
     this._swayY = 0;
     this.ready = false;
+    this._slabGroup = null;
+    this._slabTop = null;
     try {
       this._init3D();
       this.ready = true;
@@ -526,15 +541,17 @@
     return cam;
   };
 
-  // The slab: one 40 x 20 tile checker of the meadow palette (D138/D143, D145,
+  // The slab: one 40 x 20 tile plane of the meadow palette (D138/D143, D145,
   // D148) as a per-tile vertex tint over the moss toon material, on a short box
-  // skirt so the table has a visible edge against the slate backdrop. The 24 ->
-  // 40 widening (v0.8.15-alpha.009) shifts the index by an even half-width
-  // (12 -> 20), so every pre-existing tile keeps its colour — the checker stays
-  // world-anchored, the extra columns simply run off both sides of the stage. D148: the
-  // plane is shifted forward by SLAB.centerZ (world z -8..12) and the checker is
-  // indexed from WORLD coordinates, so every pre-existing tile keeps its colour
-  // (tile index = floor(z + 8), exactly the old z + 8 parity at the old depth).
+  // skirt so the table has a visible edge against the slate backdrop. F0027:
+  // the stark dark/light CHECKER is retired — each tile now takes a subtle
+  // deterministic jitter between the mossDark and moss tones (seeded by world
+  // tile position + encounter theme), so the floor reads as softly textured
+  // biome ground with faint tile boundaries (tactical readability stays) while
+  // the surface texture (theme-matched via FLOOR_TEX) carries the material.
+  // The plane is shifted forward by SLAB.centerZ (world z -8..12) and the tile
+  // indices are computed from WORLD coordinates (D148), so the jitter stays
+  // world-anchored (tile index = floor(z + 8)).
   Battle3DRenderer.prototype._buildSlab = function () {
     var T = three(), Mat = RPG.Render3D.Materials, Pal = RPG.Render3D.Palette;
     var g = new T.Group();
@@ -547,21 +564,30 @@
     var pos = geo.attributes.position, n = pos.count;
     var col = new Float32Array(n * 3);
     var dark = Pal.parse(Pal.COLORS.mossDark), light = Pal.parse(Pal.COLORS.moss);
-    // the vertex tint MULTIPLIES the material's hi colour, so the dark tile is
-    // expressed as its ratio to the light one and the toon gradient still steps
+    // the vertex tint MULTIPLIES the material's hi colour, so the darkest tile
+    // is expressed as its ratio to the light one and the toon gradient still steps
     var d = [
       dark.r / Math.max(0.001, light.r),
       dark.g / Math.max(0.001, light.g),
       dark.b / Math.max(0.001, light.b)
     ];
+    // F0027: deterministic per-tile jitter t in ~[0.35, 0.65] (a soft bias, never
+    // the 0/1 checker) — sin/cos hash of the world tile position keeps the value
+    // stable across frames, deterministic per battle, and slightly different
+    // for every neighbouring tile so the 1-tile grid stays subtly readable.
     for (var q = 0; q * 6 < n; q++) {
       var cx = 0, cz = 0;
       for (var k = 0; k < 6; k++) { cx += pos.getX(q * 6 + k); cz += pos.getZ(q * 6 + k); }
-      // world-anchored tile indices (D148): the plane's centre offset is undone
-      // here so the checker stays glued to world space, never to the mesh
       var ci = Math.floor(cx / 6 + SLAB.cols * 0.5);
       var ri = Math.floor(cz / 6 - SLAB.centerZ + SLAB.rows * 0.5);
-      var c = ((ci + ri) % 2 + 2) % 2 === 0 ? d : [1, 1, 1];
+      var h = Math.sin(ci * 12.9898 + ri * 78.233) * 43758.5453;
+      h = h - Math.floor(h);                                   // 0..1 hash
+      var t = 0.35 + 0.30 * h;                                 // 0.35..0.65 blend
+      var c = [
+        d[0] + (1 - d[0]) * t,
+        d[1] + (1 - d[1]) * t,
+        d[2] + (1 - d[2]) * t
+      ];
       for (var k2 = 0; k2 < 6; k2++) {
         col[(q * 6 + k2) * 3] = c[0];
         col[(q * 6 + k2) * 3 + 1] = c[1];
@@ -569,8 +595,10 @@
       }
     }
     geo.setAttribute("color", new T.BufferAttribute(col, 3));
-    var earthTex = Mat.surfaceTexture("tex_grass_moss");
-    var top = new T.Mesh(geo, Mat.makeToonMaterial({ color: Pal.COLORS.moss, vertexColors: true, map: earthTex, repeatU: 8, repeatV: 6 }));
+    var top = new T.Mesh(
+      geo,
+      Mat.makeToonMaterial({ color: Pal.COLORS.moss, vertexColors: true, map: Mat.surfaceTexture(FLOOR_TEX.meadow), repeatU: 8, repeatV: 6 })
+    );
     top.position.y = SLAB.top;
     top.receiveShadow = true;
     g.add(top);
@@ -580,6 +608,8 @@
     );
     skirt.position.set(0, -SLAB.thickness * 0.5, SLAB.centerZ);
     g.add(skirt);
+    this._slabGroup = g;
+    this._slabTop = top;
     return g;
   };
 
@@ -718,6 +748,7 @@
     var Pj = RPG.Render3D.Projection;
     this._ensurePlate(engine.encounter && engine.encounter.theme);
     this._ensureCyclorama(engine.encounter && engine.encounter.theme);
+    this._applyFloorTheme(engine.encounter && engine.encounter.theme);
     this._frameArenaProps(engine);
 
     this._syncUnits(engine);
@@ -758,6 +789,54 @@
     });
   };
 
+  // F0027 — retint the arena floor for the encounter's biome: swap the surface
+  // texture map on the slab top mesh so the floor reads as the theme's own
+  // ground (moss grass / forest leaf litter / wet stone / cobble plaza slab).
+  // Called from _ensureCyclorama so a theme change re-skins the arena floor.
+  Battle3DRenderer.prototype._applyFloorTheme = function (theme) {
+    if (!this._slabTop) return;
+    var Mat = RPG.Render3D.Materials;
+    var texName = FLOOR_TEX[theme] || FLOOR_TEX.meadow;
+    var tex = Mat.surfaceTexture(texName);
+    if (tex) {
+      this._slabTop.material.map = tex;
+      this._slabTop.material.needsUpdate = true;
+    }
+  };
+
+  // F0027 — a thin atmospheric gradient strip standing on the slab's far edge
+  // (z = -8) that blends the floor tone up into the cyclorama haze tone, so the
+  // sharp horizon line melts into the bg_* silhouettes instead of cutting a
+  // hard edge. MeshBasicMaterial + 2-stop vertex colour (floor at the bottom,
+  // haze at the top), transparent, depthWrite false, skipped by the ink pass.
+  Battle3DRenderer.prototype._addHorizonHaze = function () {
+    if (this._horizonHaze) return;
+    var T = three(), Pal = RPG.Render3D.Palette;
+    var y0 = SLAB.top, y1 = SLAB.top + 0.5;
+    var z = -8.0;
+    var w = SLAB.cols * 0.5;
+    var verts = new Float32Array([
+      -w, y0, z,  w, y0, z,  w, y1, z,
+      -w, y0, z,  w, y1, z,  -w, y1, z
+    ]);
+    var c0 = new T.Color(Pal.COLORS.moss), c1 = new T.Color(Pal.COLORS.haze);
+    var seq = [c0, c0, c1, c0, c1, c1];
+    var cols = new Float32Array(18);
+    for (var i = 0; i < 6; i++) {
+      cols[i * 3] = seq[i].r; cols[i * 3 + 1] = seq[i].g; cols[i * 3 + 2] = seq[i].b;
+    }
+    var g = new T.BufferGeometry();
+    g.setAttribute("position", new T.BufferAttribute(verts, 3));
+    g.setAttribute("color", new T.BufferAttribute(cols, 3));
+    var band = new T.Mesh(g, new T.MeshBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false
+    }));
+    band.userData.noInk = true;
+    band.renderOrder = 2;
+    this.scene.add(band);
+    this._horizonHaze = band;
+  };
+
   // B0003 hotfix (T0153): mount the cyclorama per theme - the sky strips recolour
   // from SKY_BY_THEME, then the far ridge + the THEME_PROPS bg_* silhouettes mount
   // through ModelRegistry.load (async; every failure is swallowed so a missing
@@ -766,6 +845,8 @@
     if (!theme || this._cycloramaTheme === theme) return;
     this._cycloramaTheme = theme;
     this._theme = theme;
+    this._applyFloorTheme(theme);
+    this._addHorizonHaze();
     var Pj = RPG.Render3D.Projection, Pal = RPG.Render3D.Palette;
     var MR = RPG.Render3D.ModelRegistry;
     var Units = RPG.Render3D.Units;
