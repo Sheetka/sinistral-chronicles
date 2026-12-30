@@ -425,11 +425,17 @@
     for (var sy = 0; sy < rows; sy++) {
       for (var sx = 0; sx < cols; sx++) {
         var st = byCell[sx + "," + sy];
-        if (!st || st.kind === "water" || st.kind === "bridge" || st.kind === "timberBridge") continue;
+        if (!st || st.kind === "water" || st.kind === "bridge" || st.kind === "timberBridge" || st.kind === "road" || st.kind === "lane") continue;
         if (isWaterCell(sx - 1, sy) || isWaterCell(sx + 1, sy) ||
             isWaterCell(sx, sy - 1) || isWaterCell(sx, sy + 1)) {
           st.surface = SHORE_SURFACE;
           st.shore = true;
+          // F0029 — deterministic shore bank variety: rocky / muddy / sandy edges
+          var sbHash = hash(sx, sy, 99);
+          var bankIdx = Math.floor(sbHash * 3); // 0=rocky, 1=muddy, 2=sandy
+          st.shoreBankType = ["rocky", "muddy", "sandy"][bankIdx];
+          // Per-tile tint variation stored on the tile to break up the rigid repeating block pattern
+          st.shoreBankColor = bankIdx === 0 ? "stone" : bankIdx === 1 ? "mud" : "sand";
           // T0119 — the cardinal water mask of this shore tile (the ground
           // mesh's shore bank reads the same neighbours).
           st.shoreMask = {
@@ -831,6 +837,26 @@
               rotY: hash(t.tx, t.ty, 28) * Math.PI * 2, color: "stoneDark"
             });
           }
+        }
+      });
+    }
+
+    // F0029 — occasional reeds on overworld shorelines (deterministic, sparse;
+    // T0132 invariant: no rock scatter on shore — only plant reeds at water's edge).
+    if (areaType === "overworld") {
+      tiles.forEach(function (t) {
+        if (!t.shore) return;
+        // ~10% of shore tiles get reeds, deterministic per-tile
+        if (hash(t.tx, t.ty, 77) > 0.90) {
+          props.push({
+            kind: "reeds", tx: t.tx, ty: t.ty,
+            x: t.x + (hash(t.tx, t.ty, 78) - 0.5) * 0.9,
+            z: t.z + (hash(t.tx, t.ty, 79) - 0.5) * 0.9,
+            y: t.height, model: "plant_reeds",
+            meshScale: 0.5 + hash(t.tx, t.ty, 80) * 0.3,
+            rotY: hash(t.tx, t.ty, 81) * Math.PI * 2,
+            color: "leafGreen"
+          });
         }
       });
     }
