@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 19:07
+Generated: 2026-12-30 19:31
 Current build: v0.8.141-alpha.001 - Water Returns
 
 Dev 1 - main (code/UI/lore)
@@ -9,7 +9,7 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: F0025 - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
   Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007
-  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): F0012 Weather + F0013 Diorama atmosphere (shipped earlier this session). T0170 script half shipped (scripts/blender/retarget_mixamo.py authored - 13-clip source table, Mixamo->CharRig bone map, T-pose->arms-down rest compensation, LINEAR/loop contracts); headless Blender bake of 13 clips onto body_a_rigged.glb, embedded .js, LODs and --check still pending - see QUEUE row 0-CP exact next steps. Merge approved; expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js); src/render3d/* auto-merges (materials.js F0012 hunk ~218 vs F0023 hunk ~497, no overlap).
+  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0170 Mixamo animation retargeting COMPLETE - bone-name normalization fix (mixamorig: prefix) in scripts/blender/retarget_mixamo.py + headless Blender bake of 12 clips onto assets/raw/body_a_rigged.glb (attack, battle_idle, cast, chop, downed, fish, hit, idle, idle_injured, mine, parry, walk; dodge skipped - no dodge*.fbx source present, run_b.fbx available), embedded .js regenerated via convert-3d-model.js (--check up to date), docs/QUEUE.md row 0-CP [done]. F0012 Weather + F0013 Diorama atmosphere from earlier this session. Merge approved; expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
 
 Recently shipped builds (last 10):
   0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif

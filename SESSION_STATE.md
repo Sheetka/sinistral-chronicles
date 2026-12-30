@@ -264,6 +264,15 @@
 - **Dev 1 merge to-dos (next act):** re-enable `mon_wayay`/`mon_revenant` species mapping + assert re-pins (T0137), `portraits.js` NPC bust hook + bust-file asserts (T0138), T0143 bridge mount math from the shipped mesh (not the old `STEP.WATER - 0.53` hardcode).
 - **Next ▶ Dev 1:** F0001 → F0002 → T0148 → T0141 → T0143 → T0144 → T0145 → T0084. **Next ▶ Dev 2:** T0146 step 2.
 ## 2026-12-28 - Act (PARALLEL, Dev 1 lane): T0139 Overworld POI integration (v0.8.114-alpha.001 "Rooted Gates")
+
+## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): **T0170** (Mixamo retarget)
+- **Script half shipped:** `scripts/blender/retarget_mixamo.py` authored (13-clip source table, Mixamo→CharRig bone map, T-pose→arms-down rest compensation, LINEAR/loop contracts).
+- **Next step:** Copy the 37 `.fbx` from `C:\Users\patri\sinistral-chronicles\assets\animations\mixamo\` → `C:\Users\patri\sinistral-chronicles-dev2\assets\animations\mixamo\`. Run headless Blender on the script (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe --background --python ...`), then:
+  - `node scripts/convert-3d-model.js assets/raw/body_a_rigged.glb --check`
+  - `node scripts/blender_postprocess.py` (generates `assets/export/body_a_rigged_LOD0/1/2.glb`)
+- **Status:** `tools/progress/dev2-status.js` → `working: null`, `mergeRecommended: true`.
+- **After bake:** Verify GLB loads with 17-bone `CharRig`, 9 tint slots, `id_*`/`eq_*` tier nodes, 12 canonical LINEAR clips (+ `idle_injured`); smoke-test PASS.
+- **Then:** Commit & push (already pushed `[8e386f4]`). Dev 1 merges `dev2-media` → `main` once ready.
 - **T0139** ✅ - the three overworld POI gates stop reading pasted-on:
   - **world3d.js:** `POLISH.noFogGates: false` + new `gateFog: 0.50` (the soften user pick) - gate meshes carry `userData.fogScale` and `materials.applyFog` injects `mix(rgb, applyFog(...), 0.500)`, so the gates take HALF the haze (same atmospheric depth as the terrain, a little presence kept). `PROP_TINT_VARIANTS` gains `poiWeathered` (stone/plaster -> highland) + `grovePoi` (bark -> mossDark - the grove root mound loses its tan read). Multi-tile gate props (`foot`) mount a FOOTPRINT AO grid (soft discs r 0.58 per tile, squash 1) instead of the single circular `PROP_BLOB.gate` blob.
   - **sceneWorld.js:** new `GATE_MESH_TOP {V:2.00, G:1.84, D:1.98}`, `POI_LABEL_LIFT 0.55`, `GATE_TINT_VARIANT`, `POI_APRON` - an apron pass retiles the gate block + 1-tile ring (V `tex_plaza_slab`/road, D `tex_quay_wetstone`/highland, G `tex_forest_leaflet` woodsFloor<->woodsTurf; tile KIND untouched so walkability + tile-count pins stay valid); gate props carry `tintVariant` + `foot {w,d}`; label tops = max(sprite, mesh) + 0.55 -> V 2.55 / G 2.39 / D 2.53; the Peak brazier pools soften r 64->46 px, 0.45->0.28; a deterministic Woods transition ring (`edge_tree`/`plain_bush`/`plain_stone`, skipping water/mountain/road/T0097-dressed tiles).
