@@ -1,5 +1,10 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-30 — Dev 2 (`dev2-media`): T0161 ❌ cancelled (user request)
+
+- **T0161** (0-CC, bust regen outliers) cancelled per user. `docs/QUEUE.md` row 0-CC marked ❌; `dev2-status.js` `next` drops T0161; media queue entry `T0161` paused/cancelled (`autopilot: paused`, `status: cancelled`, `cancelledNote`). No assets changed — the existing T0138 19-bust set stays as-is. Ticket file untouched.
+- Next Dev 2 ready row: `0-CD F0012` (weather: lightning/thunder/sun rays).
+
 ## 2026-12-30 — Dev 2 (`dev2-media`): T0162 ✅ smooth terrain surface textures
 
 - **T0162** — `scripts/gen-surface-textures.js` gridSize raised from 16/14 → 32 for all four surfaces (grass_moss, forest_leaflet, plaza_slab, quay_wetstone). Same seeds/palettes/512×512 dims; wrap-around tileability preserved. `assets/surfaces/tex_{grass_moss,forest_leaflet,plaza_slab,quay_wetstone}.png` regenerated; `embed-textures.js` repacked 35 pictures including the 4 surface packs; smoke-test PASS (v0.8.124-alpha.001); validate-art surface checks OK (pre-existing hero_rig/char 17-clip FAILs unrelated — from F0006/T0157). No `src/` edits, no version bump.
