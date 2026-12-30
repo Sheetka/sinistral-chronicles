@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 17:20
-Current build: v0.8.139-alpha.001 - Forest Silhouette
+Generated: 2026-12-30 17:41
+Current build: v0.8.140-alpha.001 - Still Water
 
 Dev 1 - main (code/UI/lore)
   Now: F0026 - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
@@ -11,7 +11,8 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007
 
 Recently shipped builds (last 10):
-  0.8.139-alpha.001 (2026-12-30): v0.8.139-alpha.001 "Forest Silhouette" (current build)
+  0.8.140-alpha.001 (2026-12-30): v0.8.140-alpha.001 "Still Water" (current build)
+  0.8.139-alpha.001 (2026-12-30): F0028: Overworld forest character silhouette (v0.8.139-alpha.001 Fores
   0.8.138-alpha.001 (2026-12-30): B0016 fix: 3D world view fallback regression (worldMotion boat-wake Re
   0.8.137-alpha.001 (2026-12-30): F0012/F0013 dev2-media close-out: merged bookkeeping commit + Snow and
   0.8.136-alpha.001 (2026-12-30): F0029: Overworld shoreline variety (v0.8.136-alpha.001)
@@ -20,7 +21,6 @@ Recently shipped builds (last 10):
   0.8.133-alpha.001 (2026-12-30): F0005 shipped: Iron/Steel plate sets (v0.8.133-alpha.001 Iron and Stee
   0.8.132-alpha.001 (2026-12-30): Progress report regenerated (v0.8.132-alpha.001): dev1 now T0172 Playe
   0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
-  0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
 
 Tooling-only shipped:
   B0016: B0016 follow-up: rename fallback notice text, drop incorrect WebGL-is-required suffix (2026-12-30)

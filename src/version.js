@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 139,
+    patch: 140,
     stage: "alpha",
     build: "001",
-    codename: "Forest Silhouette",
-    tag: "v0.8.139-alpha.001",
-    label: "v0.8.139-alpha.001 (Alpha)"
+    codename: "Still Water",
+    tag: "v0.8.140-alpha.001",
+    label: "v0.8.140-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

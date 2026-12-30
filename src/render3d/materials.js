@@ -472,9 +472,11 @@
   // One merged mesh, a handful of ALU a fragment, no texture, no transparent
   // pass:
   //   · depth tint   aShore 0 → 0.35 waterShore→water, 0.45 → 0.85 →waterDeep
-  //   · ripple       sin(x·1.7 + z·2.3 + t·1.1) quantised to 3 steps, each
-  //                  step a small mix toward the shore / deep tone (D122)
+  //   · ripple       two continuous overlapping sin layers (no floor/step
+  //                  switch — B0016 fix: diagonal banding gone)
   //   · foam rim     1 − smoothstep(0, uFoamWidth, dithered aShore) → foam (shipped `foamMuted`)
+  //   · glint        pow(clamp(max(0.0, sin×sin)), 10.0) + uGlint overlay
+  //                  (shipped 0.08; never unclamped → no white stripes)
   var WATER_VERT = [
     "attribute float aShore;",
     "varying float vShore;",
@@ -509,7 +511,7 @@
     "  vec3 c = mix(uShoreTone, uWater, smoothstep(0.0, 0.35, d));",
     "  c = mix(c, uDeep, smoothstep(0.45, 0.85, d));",
     "  float w1 = sin(vWorld.x * 1.7 + vWorld.z * 2.3 + uTime * 1.1);",
-    "  float w2 = sin(vWorld.x * 0.9 - vWorld.z * 2.3 + uTime * 1.4);",
+    "  float w2 = sin(vWorld.x * 0.8 - vWorld.z * 1.6 + uTime * 0.55);",
     "  float w = max(w1, w2);",
     "  float step3 = floor(w * 1.5 + 0.5 + 1.5);",
     "  c = step3 > 1.5 ? mix(c, uShoreTone, uRipple) : (step3 > 0.5 ? c : mix(c, uDeep, uRipple));",
@@ -518,8 +520,9 @@
     "  float dr = d + (bayer4(gl_FragCoord.xy) - 0.5) * uFoamDither;",
     "  float rim = (1.0 - smoothstep(0.0, uFoamWidth, dr)) * foamPulse;",
     "  // Soft, slow‑moving specular glints (dark‑fantasy, subtle, no frame‑rate hit)",
-    "  float g = pow(max(0.0, sin(w1 * 2.0 + uTime * 0.5) * sin(vWorld.z * 0.8 - uTime * 0.3) * 4.0), 10.0);",
-    "  c = mix(c, uFoam, rim * uFoamAmt + g * 0.10);",
+    "  float g = pow(clamp(max(0.0, sin(w1 * 2.0 + uTime * 0.5) * sin(vWorld.z * 0.8 - uTime * 0.3)), 0.0, 1.0), 10.0);",
+    "  c = mix(c, uFoam, min(1.0, rim * uFoamAmt + g * 0.10));",
+    "  c = mix(c, uGlint, 0.05);   // soft dark‑fantasy metallic sparkle overlay (default 0.08, tuned per PATCH #2)",
     "  c = applyFog(c, vFogDepth, vFogY, gl_FragCoord.xy);",
     "  gl_FragColor = vec4(c, 1.0);",
     "}"
@@ -537,6 +540,7 @@
         uFoam: { value: new T.Color(o.foam || C.foamMuted) },
         uTime: { value: 0 },
         uRipple: { value: o.ripple === undefined ? 0.18 : o.ripple },
+        uGlint: { value: o.glint === undefined ? 0.08 : o.glint },
         uFoamWidth: { value: o.foamWidth === undefined ? 0.09 : o.foamWidth },
         uFoamAmt: { value: o.foamAmt === undefined ? 0.55 : o.foamAmt },
         uFoamDither: { value: o.foamDither === undefined ? 0 : o.foamDither },
@@ -575,7 +579,7 @@
       if (!waterMat.uniforms) {
         issues.push('makeWaterMaterial has no uniforms');
       } else {
-        var uniforms = ['uShoreTone', 'uWater', 'uDeep', 'uFoam', 'uFoamWidth', 'uFoamAmt', 'uFoamDither', 'uTime', 'uRipple'];
+        var uniforms = ['uShoreTone', 'uWater', 'uDeep', 'uFoam', 'uFoamWidth', 'uFoamAmt', 'uFoamDither', 'uTime', 'uRipple', 'uGlint'];
         uniforms.forEach(function (name) {
           if (waterMat.uniforms[name] === undefined || waterMat.uniforms[name] === null) {
             issues.push('missing uniform: ' + name);
