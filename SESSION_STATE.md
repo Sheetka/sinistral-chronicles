@@ -1141,3 +1141,7 @@
 - `bump-version.js` generated `v0.8.126-alpha.001` \"Gates and Critters\" (commit `da50289`), updated `src/version.js`, `index.html`, `?v=` cache-busters, regenerated `tools/progress/progress.*`.
 - `docs/QUEUE.md` rows 0-AB17/0-AB18 marked ✅; `tools/progress/dev1-status.js` shipped entries added for B0009/B0007.
 - **Next ▶ Dev 1:** B0010 — Fix overworld zoom POI icon alignment & click-to-move raycast.
+
+## 2026-12-30 — Act (Dev 1 lane, `main`): T0152 Generation-rules version stamp
+
+- **T0152** — Generation-rules version stamp: per-generator constant `GEN_RULES_VERSION = 1` in `src/engine/mapGen.js` (exposed via `RPG.Engine.MapGen.GEN_RULES_VERSION`); run-state records now carry `genRulesVersion` beside `seed` (`runState.js` `enter()` stamps it, `normalizeRun()` gives old saves the defensive default 1, junk values rejected); determinism smoke re-check (same seed + same version → identical grid/monsters/chests); `SAVE_SCHEMA` stays 4; full smoke PASS.

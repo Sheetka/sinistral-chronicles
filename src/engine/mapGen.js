@@ -23,6 +23,7 @@
   var WALL = "#";
   var FLOOR = "_";
   var EXIT = "E";
+  var GEN_RULES_VERSION = 1; // T0152 — bump whenever generation rules change
 
   function hashTag(tag) {
     var str = tag === null || tag === undefined ? "" : String(tag);
@@ -425,6 +426,7 @@
     WALL: WALL,
     FLOOR: FLOOR,
     EXIT: EXIT,
+    GEN_RULES_VERSION: GEN_RULES_VERSION,
     subSeed: subSeed,
     rngFor: rngFor,
     reachableTiles: reachableTiles,

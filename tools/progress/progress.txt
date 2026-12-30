@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 08:12
-Current build: v0.8.129-alpha.001 - Save Lifecycle
+Generated: 2026-12-30 08:43
+Current build: v0.8.130-alpha.001 - Generation Rules Stamp
 
 Dev 1 - main (code/UI/lore)
   Now: T0152 - Generation-rules version stamp - stamp the generation rules with the build version.
@@ -12,7 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
-  0.8.129-alpha.001 (2026-12-30): v0.8.129-alpha.001 "Save Lifecycle" (current build)
+  0.8.130-alpha.001 (2026-12-30): v0.8.130-alpha.001 "Generation Rules Stamp" (current build)
   0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
   0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
   0.8.127-alpha.001 (2026-12-29): B0004/B0005: enemy nameplate lift + arena edge clipping fix; wallMargi
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.119-alpha.001 (2026-12-28): B0003: hotfix battle 3D view unavailable - T0153 cyclorama crash (SKY_
 
 Tooling-only shipped:
+  T0150: T0150 save lifecycle classes: SAVE_SECTIONS + sectionClassOf + smoke guard (2026-12-30)
   T0169: T0169: update dev2-status.js with male macro muscle 0.85 / weight 0.58 re-run note (dev2-media) (2026-12-30)
   T0169: T0169: bump male MPFB2 muscle 0.85 / weight 0.58 (athletic-heroic); regenerate base_hero male glb + Mixamo FBXs + previews (dev2-media) (2026-12-30)
   T0171: T0171/T0170 queue setup: add prerequisite rig ticket + Mixamo retarget row (2026-12-30)
   T0169: T0169: mesh-only Mixamo FBX exports for base_hero male/female (dev2-media) (2026-12-29)
-  T0169: T0169: briefs material on pelvis/upper-thigh faces (no extra geometry) (dev2-media) (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB14. T0152 [dev1] > - Generation-rules version stamp - stamp the generation rules with the build version.

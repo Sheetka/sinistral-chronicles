@@ -27,6 +27,7 @@
 
   var RUN_KIND = "phenomenon";
   var RUN_VERSION = 1;
+  var GEN_RULES_VERSION = 1; // T0152 — per-generator rules-version constant (mapGen)
   var PHENOMENON_VERSION = 1; // E5 — meta.phenomenon shape version
   var SEED_PREFIX = "phenomenon-";
 
@@ -66,6 +67,7 @@
     return {
       version: RUN_VERSION,
       seed: raw.seed,
+      genRulesVersion: (typeof raw.genRulesVersion === "number" && isFinite(raw.genRulesVersion) && raw.genRulesVersion >= 0) ? raw.genRulesVersion : GEN_RULES_VERSION,
       kind: (typeof raw.kind === "string" && raw.kind) ? raw.kind : RUN_KIND,
       depth: intAtLeast(raw.depth, 1),
       floor: intAtLeast(raw.floor, 1),
@@ -102,6 +104,7 @@
     meta.runState = {
       version: RUN_VERSION,
       seed: tag,
+      genRulesVersion: GEN_RULES_VERSION,
       kind: RUN_KIND,
       depth: 1,
       floor: 1,
@@ -342,6 +345,7 @@
   RPG.Engine.RunState = {
     RUN_KIND: RUN_KIND,
     RUN_VERSION: RUN_VERSION,
+    GEN_RULES_VERSION: GEN_RULES_VERSION,
     SEED_PREFIX: SEED_PREFIX,
     makeSeed: makeSeed,
     normalizeRun: normalizeRun,
