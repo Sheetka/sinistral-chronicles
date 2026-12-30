@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 17:42
+Generated: 2026-12-30 18:32
 Current build: v0.8.132-alpha.001 - Ground Texture Variety
 
 Dev 1 - main (code/UI/lore)
@@ -8,7 +8,8 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: F0013 - Diorama atmosphere polish - remainder (re-scoped
-  Next up (queue order): F0013, T0159, F0022, F0021, F0025, T0167, T0166, T0171, T0171* *, T0058, T0003, T0007
+  Next up (queue order): F0013, T0159, F0022, F0021, F0025, T0167, T0166, T0171, T0171* *, T0170, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): F0012 Weather + F0013 Diorama atmosphere (shipped earlier this session). T0170 script half shipped (scripts/blender/retarget_mixamo.py authored - 13-clip source table, Mixamo->CharRig bone map, T-pose->arms-down rest compensation, LINEAR/loop contracts); headless Blender bake of 13 clips onto body_a_rigged.glb, embedded .js, LODs and --check still pending - see QUEUE row 0-CP exact next steps. Merge approved; expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js); src/render3d/* auto-merges (materials.js F0012 hunk ~218 vs F0023 hunk ~497, no overlap).
 
 Recently shipped builds (last 10):
   0.8.132-alpha.001 (2026-12-30): F0024 shipped: ground texture variety & depth - per-tile UV rotation/t
@@ -23,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
 
 Tooling-only shipped:
+  T0170: T0170: honest status correction + session state (script half shipped, bake pending) (dev2-media) (2026-12-30)
+  T0170: T0170: Mixamo retargeting pipeline authored; queue + dev2 status mergeRecommended=true (dev2-media) (2026-12-30)
   T0161: T0161 cancelled; set mergeRecommended=true for Dev 1 main merge (dev2-media) (2026-12-30)
   T0161: T0161 cancelled (user request): queue row 0-CC + dev2 next + progress (dev2-media) (2026-12-30)
   T0162: T0162 status + queue/ session wrap (dev2-media) (2026-12-30)
-  T0162: T0162 smooth terrain surface textures: gridSize 32 regen + re-pack (dev2-media) (2026-12-30)
-  T0157: T0157 fluid battle animations pass: BEZIER dense keys for hero/char/mon clips; smoke-pinned durations preserved; loop parity (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB19. F0023 [dev1] > - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
@@ -47,6 +48,7 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-CN. T0166 [dev2] > - Clean 3D base character reference image (symmetrical A-pose) - full-body, strictly symmetrical pose, only...
   0-CO. T0171 [dev2] > - Rig base hero MPFB2 bodies onto 17-bone CharRig - bind T0169 base_hero_male/female meshes to the game's...
   0-CO1. T0171* * [dev2] > - Global Bag & equipment slot painterly icons - ComfyUI set of 256256 transparent PNGs (consumables /...
+  0-CP. T0170 [dev2] > - Automatic Mixamo Animation Retargeting & Weapon Stance Pipeline - scan assets/animations/mixamo/ for Mixamo...
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
@@ -62,7 +64,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
   0-AB23. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until new character models (T0169 MPFB2 base...
   0-AZ. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
-  0-CP. T0170 [dev2] X - Automatic Mixamo Animation Retargeting & Weapon Stance Pipeline - scan assets/animations/mixamo/ for Mixamo...
   0-CI. T0158 [dev2] || - SFX overhaul test batch (Soundbox) - parked
   26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
   48. T0005 [dev1] X - E45/E64 conviction mutations
@@ -75,4 +76,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 30 ready / 6 waiting-paused / 8 blocked
+Counts: 31 ready / 6 waiting-paused / 7 blocked

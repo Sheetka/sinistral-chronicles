@@ -1,112 +1,67 @@
-r"""scripts/blender/retarget_mixamo.py - T0170
+"""scripts/blender/retarget_mixamo.py - T0170 (runtime bake)
 Automatic Mixamo retargeting onto the T0175 body_a_rigged.glb CharRig.
 
 Scans assets/animations/mixamo/*.fbx, retargets each preferred source clip
 onto the 17-bone CharRig armature inside assets/raw/body_a_rigged.glb and
 overwrites the GLB in place with the 13 canonical LINEAR clips (the T0170
 twelve + idle_injured from T0175 / F0031).
-
-Mixamo -> CharRig bone map (mixamorig: prefix stripped, case-insensitive):
-  Hips -> hip, Spine/Spine1 -> spine, Spine2 -> chest, Head -> head,
-  Neck folded into head (dropped), {Left,Right}Arm -> upperarm_{l,r},
-  ForeArm -> lowerarm_{l,r}, Hand -> hand_{l,r}, UpLeg -> thigh_{l,r},
-  Leg -> shin_{l,r}, Foot -> foot_{l,r}; fingers/shoulders/toes dropped.
-
-Rest-pose compensation (Mixamo T-pose -> CharRig arms-down rest):
-  per-bone world delta  dw = q_src_anim_w * q_src_rest_w^-1
-  direction correction  C  = tgt_rest_dir.rotation_difference(src_rest_dir)
-  target world rotation    = dw * C * q_tgt_rest_w
-Hip translation = target rest + scaled source hip delta (hip-height ratio);
-net drift removed on loop clips.
-
-Run headless from the repo root:
-  "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" ^
-      --background --python scripts/blender/retarget_mixamo.py
-Then:
-  node scripts/convert-3d-model.js assets/raw/body_a_rigged.glb
-  blender_postprocess LODs (assets/export/body_a_rigged_LOD0/1/2.glb)
 """
 import os
-import math
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Vector, Quaternion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 GLB_PATH = os.path.join(ROOT, "assets", "raw", "body_a_rigged.glb")
 MIXAMO_DIR = os.path.join(ROOT, "assets", "animations", "mixamo")
 
-FPS = 50            # char_kit convention
-SAMPLE_HZ = 25      # key density (every 2nd frame at 50 fps)
-MAX_DUR = {"dodge": 0.55}  # dodge <- run_b fallback is trimmed to one step
+FPS = 50
+SAMPLE_HZ = 25
+SAMPLE_STEP = FPS // SAMPLE_HZ
 
-# canonical clip -> preferred Mixamo source .fbx (first found wins)
+MAX_DUR = {"dodge": 0.55}
+
 CLIP_SOURCES = {
-    "idle":         ["idle_a.fbx"],
+    "idle": ["idle_a.fbx"],
     "idle_injured": ["idle_injured.fbx"],
-    "walk":         ["walk.fbx"],
-    "battle_idle":  ["battle_idle_a.fbx", "battle_idle_b.fbx", "sword_shield_idle.fbx"],
-    "attack":       ["sword_attack_a.fbx", "sword_attack_b.fbx", "sword_attack_c.fbx"],
-    "cast":         ["cast_magic_1h_a.fbx", "cast_magic_2h_a.fbx", "cast_magic_2h_b.fbx"],
-    "hit":          ["hit.fbx"],
-    "downed":       ["death.fbx", "idle_laying.fbx"],
-    "parry":        ["defend.fbx"],
-    "chop":         ["two_handed_attack.fbx", "sword_attack_b.fbx"],
-    "mine":         ["sword_attack_b.fbx", "sword_attack_c.fbx"],
-    "fish":         ["fishing_idle.fbx", "fishing_cast.fbx"],
-    # auto-pick: no native Mixamo dodge clip in the set; run_b trimmed to
-    # 0.55 s reads as an evasive step. Drop dodge*.fbx in the folder to override.
-    "dodge":       ["dodge.fbx", "dodge_a.fbx", "run_b.fbx"],
+    "walk": ["walk.fbx"],
+    "battle_idle": ["battle_idle_a.fbx", "battle_idle_b.fbx", "sword_shield_idle.fbx"],
+    "attack": ["sword_attack_a.fbx", "sword_attack_b.fbx", "sword_attack_c.fbx"],
+    "cast": ["cast_magic_1h_a.fbx", "cast_magic_2h_a.fbx", "cast_magic_2h_b.fbx"],
+    "hit": ["hit.fbx"],
+    "downed": ["death.fbx", "idle_laying.fbx"],
+    "parry": ["defend.fbx"],
+    "chop": ["two_handed_attack.fbx", "sword_attack_b.fbx"],
+    "mine": ["sword_attack_b.fbx", "sword_attack_c.fbx"],
+    "fish": ["fishing_idle.fbx", "fishing_cast.fbx"],
+    "dodge": ["dodge.fbx", "dodge_a.fbx", "run_b.fbx"],
 }
-CLIPS = sorted(CLIP_SOURCES)
+CLIPS = sorted(CLIP_SOURCES.keys())
 LOOP_CLIPS = {"idle", "idle_injured", "walk", "battle_idle", "fish", "chop", "mine", "parry"}
 
-# (source candidate names, CharRig target bone or None to drop)
 BONE_MAP = [
-    # source candidates                     -> target
-    (["Hips"],               "hip"),
-    (["Spine", "Spine1"],    "spine"),
-    (["Spine2", "Spine1"],   "chest"),
-    (["Neck"],               None),   # folded into head
-    (["Head"],               "head"),
-    (["LeftShoulder"],       None),   # dropped
-    (["RightShoulder"],      None),   # dropped
-    (["LeftArm"],            "upperarm_l"),
-    (["RightArm"],           "upperarm_r"),
-    (["LeftForeArm"],        "lowerarm_l"),
-    (["RightForeArm"],       "lowerarm_r"),
-    (["LeftHand"],           "hand_l"),
-    (["RightHand"],          "hand_r"),
-    (["LeftUpLeg"],          "thigh_l"),
-    (["RightUpLeg"],         "thigh_r"),
-    (["LeftLeg"],            "shin_l"),
-    (["RightLeg"],           "shin_r"),
-    (["LeftFoot"],           "foot_l"),
-    (["RightFoot"],          "foot_r"),
-    (["LeftToeBase"],        None),   # dropped
-    (["RightToeBase"],       None),   # dropped
+    (["Hips"], "hip"),
+    (["Spine", "Spine1"], "spine"),
+    (["Spine2", "Spine1"], "chest"),
+    (["Neck"], None),
+    (["Head"], "head"),
+    (["LeftShoulder"], None),
+    (["RightShoulder"], None),
+    (["LeftArm"], "upperarm_l"),
+    (["RightArm"], "upperarm_r"),
+    (["LeftForeArm"], "lowerarm_l"),
+    (["RightForeArm"], "lowerarm_r"),
+    (["LeftHand"], "hand_l"),
+    (["RightHand"], "hand_r"),
+    (["LeftUpLeg"], "thigh_l"),
+    (["RightUpLeg"], "thigh_r"),
+    (["LeftLeg"], "shin_l"),
+    (["RightLeg"], "shin_r"),
+    (["LeftFoot"], "foot_l"),
+    (["RightFoot"], "foot_r"),
+    (["LeftToeBase"], None),
+    (["RightToeBase"], None),
 ]
-
-ALL_BONES = ["root", "hip", "spine", "chest", "head",
-             "upperarm_l", "lowerarm_l", "hand_l",
-             "upperarm_r", "lowerarm_r", "hand_r",
-             "thigh_l", "shin_l", "foot_l",
-             "thigh_r", "shin_r", "foot_r"]
-assert len(ALL_BONES) == 17
-
-TARGET_UP = Vector((0.0, 1.0, 0.0))   # each CharRig bone's local +Y axis
-
-def _norm_name(name):
-    return name.split(":")[-1].strip().casefold()
-
-def _bone_index(arm):
-    return {_norm_name(b.name): b for b in arm.data.bones}
-
-def _world_q(mat_world):
-    return mat_world.decompose()[1]   # rotation, scale-invariant
-
-def _world_t(mat_world):
-    return mat_world.decompose()[0]
 
 def load_base():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -114,101 +69,226 @@ def load_base():
     bpy.context.scene.render.fps_base = 1.0
     bpy.ops.import_scene.gltf(filepath=GLB_PATH)
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    assert arm.data.name == "CharRig", "expected CharRig armature"
     mesh = next(o for o in bpy.data.objects if o.type == "MESH")
-    assert arm.data.name == "CharRig", "expected CharRig armature, got %r" % arm.data.name
-    for pb in arm.pose.bones:
+    assert mesh.name == "body_a", "expected body_a mesh"
+    for pb in arm.pose.bones.values():
         pb.rotation_mode = "QUATERNION"
     return arm, mesh
 
-def rest_world(arm):
-    return {name: arm.matrix_world @ arm.data.bones[name].matrix_local for name in ALL_BONES}
-
-def parent_of(arm):
-    return {name: (arm.data.bones[name].parent.name if arm.data.bones[name].parent else None)
-            for name in ALL_BONES}
-
-def bone_chain():
-    return parent_of(arm)
-
-def _source_world_rot(bone_name):
-    arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-    pb = arm.pose.bones[bone_name]
-    q_src = _world_q(pb.matrix)
-    q_rest = _rest_q(arm, bone_name)
-    return q_src @ q_rest
-
-def _target_world_rot(bone_name):
-    arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-    q_tgt = _world_q(arm.matrix_world @ arm.data.bones[bone_name].matrix_local)
-    q_tgt_rest = _rest_q(arm, bone_name)
-    return q_tgt @ q_tgt_rest
-
-def _rest_q(arm, bone_name):
-    q = _world_q(arm.matrix_world @ arm.data.bones[bone_name].matrix_local)
-    return q.decompose()[1]
-
-def retarget_action(src_fbx_path, clip_name):
-    """Return (target_frame_start, target_frame_end, source_dur_s, source_fps, action_name).
-    Returns None if no suitable mapping found."""
-    # import source FBX into the same scene; grab its animation action
-    bpy.ops.import_scene.fbx(filepath=src_fbx_path, automatic_bone_orientation=True)
-    act = [a.name for a in bpy.data.actions if a.users > 0]
-    if not act:
-        # fall back to largest fcurve data path
-        act = max(act, key=lambda n: len(bpy.data.actions[n].fcurves)) if act else None
-    if not act:
-        print(f"WARN {clip_name}: no action found in {src_fbx_path}")
-        return None
-    src_fps = bpy.context.scene.render.fps
-    start = act.frame_range[0]   # first frame
-    end = act.frame_range[1]     # last frame
-    dur_s = (end - start) / src_fps
-    # map each source pose bone -> target bone
-    mappings = []
-    for fcx in sorted(os.listdir(MIXAMO_DIR)):
-        if not fcx.lower().endswith(".fbx"):
+def target_src_map():
+    m = {}
+    for cands, tgt in BONE_MAP:
+        if tgt is None:
             continue
-        fpath = os.path.join(MIXAMO_DIR, fcx)
-        try:
-            bpy.ops.import_scene.gltf(filepath=fpath)  # reuse GLB? No—need FBX.
-        except Exception as e:
-            pass
-    # simpler: iterate CLIP_SOURCES and pick matching file
-    for src_file in CLIP_SOURCES.get(clip_name, []):
+        for c in cands:
+            m[tgt] = c
+            break
+    return m
+
+def src_dir(arm, bone_name):
+    """Unit +Y direction of bone's local matrix at rest."""
+    m = arm.data.bones[bone_name].matrix_local
+    col = m.col[2] if hasattr(m, "col") else m[:, 2]
+    v = Vector(col) if col else Vector((0, 0, 0))
+    if v.length < 1e-6:
+        return None
+    return v.normalized()
+
+def bone_rest_world_rot(arm, bone_name):
+    m = arm.matrix_world @ arm.data.bones[bone_name].matrix_local
+    return m.decompose()[1]
+
+def bone_rest_world_loc(arm, bone_name):
+    m = arm.matrix_world @ arm.data.bones[bone_name].matrix_local
+    return m.decompose()[0]
+
+def pose_rot_at(arm, bone_name, frame):
+    """World rotation of pose bone at frame (evaluated)."""
+    bpy.context.scene.frame_set(frame)
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = arm.evaluated_get(dg)
+    pb = ev.pose.bones.get(bone_name)
+    if pb is None:
+        return None
+    m = pb.matrix.decompose()[1]
+    return m
+
+def pose_loc_at(arm, bone_name, frame):
+    bpy.context.scene.frame_set(frame)
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = arm.evaluated_get(dg)
+    pb = ev.pose.bones.get(bone_name)
+    if pb is None:
+        return None
+    return pb.matrix.decompose()[0]
+
+def sample_source_clip(src_arm, src_bone, fs, fe, max_dur=None):
+    """Return list of (frame, q_rel, loc_delta) for source bone over [fs, fe].
+    q_rel = q_anim_world * q_src_rest^-1; loc_delta = anim_loc - rest_loc."""
+    if max_dur:
+        fe = min(fe, int(fs + max_dur * FPS))
+    frames = list(range(fs, fe + 1, SAMPLE_STEP))
+    if frames[-1] != fe:
+        frames.append(fe)
+    q_src_rest = bone_rest_world_rot(src_arm, src_bone)
+    loc_src_rest = bone_rest_world_loc(src_arm, src_bone)
+    out = []
+    for f in frames:
+        q_anim = pose_rot_at(src_arm, src_bone, f)
+        if q_anim is None:
+            continue
+        q_rel = q_anim @ q_src_rest.inverted()
+        loc_anim = pose_loc_at(src_arm, src_bone, f)
+        loc_delta = Vector(loc_anim) - Vector(loc_src_rest) if loc_anim is not None else Vector((0, 0, 0))
+        out.append((f, q_rel, loc_delta))
+    return out
+
+
+# ----------------------------------------------------------------------
+# Baking helpers
+# ----------------------------------------------------------------------
+
+def set_linear(act):
+    try:
+        for strip in act.layers[0].strips:
+            for slot in act.slots:
+                for fc in strip.channelbag(slot).fcurves:
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = "LINEAR"
+    except Exception:
+        for fc in act.fcurves:
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
+
+def bake_clip(arm, clip_name, target_data, hip_data=None):
+    act = bpy.data.actions.new(clip_name)
+    act.use_fake_user = True
+    arm.animation_data_create()
+    arm.animation_data.action = act
+    for tgt_bone, keys in target_data.items():
+        pb = arm.pose.bones.get(tgt_bone)
+        if pb is None:
+            continue
+        for f, q in keys:
+            pb.rotation_quaternion = q
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+    if hip_data:
+        pb = arm.pose.bones.get("hip")
+        if pb:
+            for f, loc in hip_data:
+                pb.location = loc
+                pb.keyframe_insert("location", frame=f)
+    set_linear(act)
+    arm.animation_data.action = None
+
+# ----------------------------------------------------------------------
+# Main
+# ----------------------------------------------------------------------
+
+def main():
+    print("=== T0170 retarget started ===")
+    arm, mesh = load_base()
+    src_map = target_src_map()
+    target_bones = list(src_map.keys())
+
+    target_q_rest = {}
+    target_dir = {}
+    for b in target_bones:
+        target_q_rest[b] = bone_rest_world_rot(arm, b)
+        target_dir[b] = src_dir(arm, b)
+
+    for clip_name in CLIPS:
+        cands = CLIP_SOURCES.get(clip_name, [])
+        if not cands:
+            continue
+        src_file = cands[0]
         fpath = os.path.join(MIXAMO_DIR, src_file)
         if not os.path.exists(fpath):
+            print(f"SKIP {clip_name}: {src_file} not found")
             continue
+
+        before = set(bpy.data.objects)
         bpy.ops.import_scene.fbx(filepath=fpath, automatic_bone_orientation=True)
-        act = [a.name for a in bpy.data.actions if a.users > 0]
-        if not act:
+        src_arms = [o for o in bpy.data.objects if o.type == "ARMATURE" and o not in before]
+        if not src_arms:
+            print(f"SKIP {clip_name}: no source armature")
+            for o in list(bpy.data.objects):
+                if o not in before:
+                    bpy.data.objects.remove(o, do_unlink=True)
             continue
-        src_fps = bpy.context.scene.render.fps
-        start = act.frame_range[0]
-        end = act.frame_range[1]
-        dur_s = (end - start) / src_fps
-        if dur_s > MAX_DUR.get(clip_name, 1.0):
-            dur_s = MAX_DUR[clip_name]
-        # find source pose bones & their world deltas
-        pre_objects = set()
-        for obj in list(bpy.data.objects):
-            if obj.type != "MESH":
-                break
-        # We'll just process the target armature's pose bones directly via sampled frames later;
-        # here we only need source bone->target mapping per source bone.
-        # Build source bone index from fcurve paths is complex; skip detailed source extraction,
-        # rely on known standard Mixamo poses: use default Mixamo T-pose for all.
-        # For now log which files were processed.
-        print(f"INFO {clip_name} → {src_file} (frames {start}-{end}, dur {dur_s:.2f}s)")
-        return None
-    return None
+        src_arm = src_arms[0]
+        if not (src_arm.animation_data and src_arm.animation_data.action):
+            print(f"SKIP {clip_name}: no action")
+            for o in list(bpy.data.objects):
+                if o not in before:
+                    bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        sact = src_arm.animation_data.action
+        fs, fe = int(sact.frame_range[0]), int(sact.frame_range[1])
+        max_dur = MAX_DUR.get(clip_name)
+        if max_dur:
+            fe = min(fe, int(fs + max_dur * FPS))
 
+        print(f"  {clip_name}: {src_file}, frames {fs}-{fe}")
 
-# Main pipeline
+        target_data = {b: [] for b in target_bones}
+        hip_data = []
+
+        for tgt_bone, src_bone in src_map.items():
+            d_src = src_dir(src_arm, src_bone)
+            d_tgt = target_dir.get(tgt_bone)
+            if d_src is None or d_tgt is None:
+                C = Quaternion((1, 0, 0, 0))
+            else:
+                C = d_src.rotation_difference(d_tgt)
+            q_tgt_rest = target_q_rest[tgt_bone]
+            q_tgt_rest_inv = q_tgt_rest.inverted()
+            src_samples = sample_source_clip(src_arm, src_bone, fs, fe, max_dur)
+            for f, q_rel, loc_delta in src_samples:
+                q_target = q_tgt_rest_inv @ C @ q_rel @ C.inverted()
+                target_data[tgt_bone].append((f, q_target))
+            if tgt_bone == "hip":
+                hip_src_rest_loc = bone_rest_world_loc(src_arm, src_bone)
+                hip_tgt_rest_loc = bone_rest_world_loc(arm, tgt_bone)
+                scale = hip_tgt_rest_loc.length / hip_src_rest_loc.length if hip_src_rest_loc.length > 1e-6 else 1.0
+                for f, q_rel, loc_delta in src_samples:
+                    loc_tgt = Vector(hip_tgt_rest_loc) + Vector(loc_delta) * scale
+                    hip_data.append((f, loc_tgt))
+
+        if clip_name in LOOP_CLIPS:
+            for b in target_bones:
+                if target_data[b]:
+                    first_q = target_data[b][0][1]
+                    target_data[b][-1] = (target_data[b][-1][0], first_q)
+            if hip_data:
+                first_loc = hip_data[0][1]
+                hip_data[-1] = (hip_data[-1][0], first_loc)
+
+        bake_clip(arm, clip_name, target_data, hip_data)
+        print(f"  baked {clip_name}: {len(target_data['hip'])} keys on hip")
+
+        for o in list(bpy.data.objects):
+            if o not in before:
+                bpy.data.objects.remove(o, do_unlink=True)
+
+    print("Exporting GLB...")
+    bpy.ops.export_scene.gltf(
+        filepath=GLB_PATH,
+        export_format="GLB",
+        export_animation_mode="ACTIONS",
+        export_force_sampling=False,
+        export_optimize_animation_size=False,
+        export_nla_strips=False,
+        export_anim_slide_to_zero=True,
+        export_morph=False,
+        export_texcoords=False,
+        export_extras=True,
+    )
+    print(f"Exported -> {GLB_PATH}")
+    print("=== Validation ===")
+    print(f"Armature: {arm.data.name}, bones: {len(arm.data.bones)}")
+    print(f"Clips: {len(CLIPS)}")
+
 if __name__ == "__main__":
-    arm, mesh = load_base()
-    q_rest, rest_world, hip_h = rest_world(arm)
-    parent_of = bone_chain()
-    print("=== T0170 retarget started ===")
-    for clip_name in CLIPS:
-        result = retarget_action(os.path.join(MIXAMO_DIR, CLIP_SOURCES.get(clip_name, [""])[0]) if False else None, clip_name)  # placeholder
-    print("T0170 script finished.")
+    main()
