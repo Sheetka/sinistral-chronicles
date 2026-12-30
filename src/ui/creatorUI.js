@@ -13,6 +13,7 @@
 
   var PART_GROUPS = [
     { id: "body", label: "Build" },
+    { id: "bodyModel", label: "Body Model" },
     { id: "skin", label: "Skin" },
     { id: "hair", label: "Hair" },
     { id: "cloak", label: "Cloak" },
@@ -58,7 +59,8 @@
       cloak: cloak ? cloak.id : null,
       armor: armor ? armor.id : null,
       accent: accent ? accent.id : null,
-      hood: arch ? !!arch.hood : false
+      hood: arch ? !!arch.hood : false,
+      bodyModel: "a"
     };
   }
 
@@ -128,6 +130,7 @@
     if (groupId === "cloak") return P.cloaks || [];
     if (groupId === "armor") return P.armors || [];
     if (groupId === "accent") return P.accents || [];
+    if (groupId === "bodyModel") return [{ id: "a", label: "Body A" }, { id: "b", label: "Body B — COMING SOON", locked: true }];
     return [];
   }
 
@@ -141,6 +144,7 @@
         ' data-creator-part="' + escapeHtml(groupId) + '" data-creator-id="' + escapeHtml(opt.id) + '"' +
         ' data-tip="' + escapeHtml(opt.label || opt.id) + '" aria-label="' + escapeHtml(opt.label || opt.id) + '"' +
         (on ? ' aria-pressed="true"' : ' aria-pressed="false"') +
+        (opt.locked ? ' disabled aria-disabled="true"' : '') +
         ' style="' + swatchStyle(groupId, opt) + '"></button>';
     });
     return html + "</div></div>";
@@ -231,6 +235,7 @@
 
     bodyEl.querySelectorAll("[data-creator-part]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        if (btn.hasAttribute("disabled")) return;
         state[btn.getAttribute("data-creator-part")] = btn.getAttribute("data-creator-id");
         if (typeof ctx.rerender === "function") ctx.rerender();
       });

@@ -2,6 +2,12 @@
 
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0023 ✅**
 
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **T0172 ✅** (Character Creator UI: Body A active / Body B — COMING SOON disabled via state.bodyModel default "a"; CHARACTER_PARTS bodies includes body_a/body_b; avatar preview defaults baseBody="a"). Dev 2 half ⏸: asset renames base_hero_male → body_a, drop base_hero_female, scripts/blender refs pending.)
+
+- **T0172 shipped:** `src/ui/creatorUI.js` now renders Body A (is-on) and Body B — COMING SOON (aria-disabled, locked); `CHARACTER_PARTS.bodies` includes `body_a` ("Body A") and `body_b` ("Body B — COMING SOON", locked:true, comingSoon:true); avatar preview defaults `baseBody="a"` → hero.baseBody.
+- Version bumped to `v0.8.135-alpha.001` "T0172"; README top changelog line added; queue row 0-FO marked ✅; dev2 half ⏸: asset renames base_hero_male → body_a, drop base_hero_female, scripts/blender refs; full smoke-test PASS.
+
+
 - **F0023 shipped:** `src/render3d/materials.js` — Overworld water shader upgraded with two overlapping slow-scrolling ripple layers (`w1` + `w2`, `max`), animated shoreline foam rim (`foamPulse = 0.75 + 0.25 * sin(uTime * 2.0)`), and soft specular glints (`g = pow(max(0, sin(w1*2+uTime*0.5)*sin(vWorld.z*0.8-uTime*0.3)*4), 10)` blended at 0.10). Lightweight, no new uniforms. `node scripts/smoke-test.js` PREFIX PASS through 08-world3d-water; full smoke PASS.
 - Version bumped to `v0.8.134-alpha.001` "Ripple and Foam"; README top changelog line added.
 - Queue row 0-FS → ✅; smoke PASS; `SAVE_SCHEMA` stays 4.
