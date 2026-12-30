@@ -8,17 +8,15 @@ per-triangle boundary. Rig contract (17-bone CharRig, weights, id_*/eq_*,
 weapons/shields, UV layout) is preserved untouched.
 
 Run:
-  C:\Program Files\Blender Foundation\Blender 5.3\blender.exe --background --python scripts/blender/refine_body_a.py
+  "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" --factory-startup --background --python "C:/Users/patri/sinistral-chronicles-dev2/scripts/blender/refine_body_a.py"
 """
 import os
 import sys
 import bpy
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-RAW_DIR = os.path.join(ROOT, "assets", "raw")
-IN_GLB = os.path.join(RAW_DIR, "body_a_rigged.glb")
-OUT_GLB = os.path.join(RAW_DIR, "body_a_rigged.glb")
+# Use forward-slash absolute paths
+IN_GLB = "C:/Users/patri/sinistral-chronicles-dev2/assets/raw/body_a_rigged.glb"
+OUT_GLB = "C:/Users/patri/sinistral-chronicles-dev2/assets/raw/body_a_rigged.glb"
 
 BGROUP_NAMES = ("pelvis", "gluteus.L", "gluteus.R", "hip.L", "hip.R")
 
@@ -61,6 +59,15 @@ def main():
             done = True
             break
     if not done:
+        # Try fallback: any mesh with 'body' or 'hero' in name
+        for o in bpy.data.objects:
+            if o.type == "MESH" and ("body" in o.name.lower() or "hero" in o.name.lower() or "base" in o.name.lower()):
+                n = clean_waistband(o)
+                print("Waistband re-seated on fallback %s: %d grip faces" % (o.name, n))
+                done = True
+                break
+    if not done:
+        print("Available meshes:", [o.name for o in bpy.data.objects if o.type == "MESH"])
         raise SystemExit("base mesh not found")
     # Re-export preserving rig contract.
     bpy.ops.export_scene.gltf(

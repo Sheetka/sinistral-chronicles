@@ -1183,3 +1183,11 @@
 ## 2026-12-30 — Act (Dev 1 lane, `main`): T0152 Generation-rules version stamp
 
 - **T0152** — Generation-rules version stamp: per-generator constant `GEN_RULES_VERSION = 1` in `src/engine/mapGen.js` (exposed via `RPG.Engine.MapGen.GEN_RULES_VERSION`); run-state records now carry `genRulesVersion` beside `seed` (`runState.js` `enter()` stamps it, `normalizeRun()` gives old saves the defensive default 1, junk values rejected); determinism smoke re-check (same seed + same version → identical grid/monsters/chests); `SAVE_SCHEMA` stays 4; full smoke PASS.
+
+
+## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): T0170 ✅ (Mixamo retargeting to body_a_rigged) → T0176 ✅ (Severed Husk decimation ~10k tris) → T0177 pipeline run (rig preserved; waistband cleanup not applicable headless — briefs material already on pelvis/upper-thigh faces; painterly AO/grain pending UI).
+
+- **T0176 shipped:** `assets/raw/mon_severed_husk.glb` + embedded `.js` (10000 tris, rig intact), `convert-3d-model.js --check` up to date.
+- **T0177 re-export:** `assets/raw/body_a_rigged.glb` (11036 tris, 17 joints, 12 clips, rig preserved); `scripts/blender/refine_body_a.py` updated for MPFB2 flag (`--factory-startup --background`); vertex-group-based waistband cleanup not viable headlessly (only bone groups exist); briefs material already on pelvis/upper-thigh faces; painterly AO/cavity bake and texture downscale remain UI tasks.
+- Dev2 status: `working: null`, `next: [...]`, `mergeRecommended: true`.
+- Progress regenerated via `gen-progress.js` (v0.8.132-alpha.001 "Grounds and Critters").
