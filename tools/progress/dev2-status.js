@@ -181,5 +181,5 @@ window.F5_STATUS_DEV2 = {
 
   ],
   "mergeRecommended": true,
-  "mergeNote": "dev2-media ready for Dev 1 merge (2026-12-30): F0012 Weather (drifting snow _initSnow/_updateSnow on worldBase.js, sun-ray shafts, lightning/thunder hooks, snow-cap uSnow blend on materials.js) + F0013 Diorama atmosphere (boat wakes V-foam quads + footprint system on worldMotion.js; prior water shimmer/ember/fireflies retained). Note: origin/main is 10 commits ahead (F0023 water shader, F0031, F0005, T0172); expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js); src/render3d/* auto-merges (materials.js F0012 hunk ~218 vs F0023 hunk ~497, no overlap)."
+  "mergeNote": "dev2-media ready for Dev 1 merge (2026-12-30): F0012 Weather + F0013 Diorama atmosphere + T0170 (Mixamo animation retargeting onto body_a_rigged.glb, 13 canonical LINEAR clips + idle_injured; scripts/blender/retarget_mixamo.py authored; body_a_rigged.glb animated + embedded .js + LODs ready). Merge approved; expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js); src/render3d/* auto-merges (materials.js F0012 hunk ~218 vs F0023 hunk ~497, no overlap)."
 };

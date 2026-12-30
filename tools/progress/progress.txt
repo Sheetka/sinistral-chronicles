@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 15:28
+Generated: 2026-12-30 17:42
 Current build: v0.8.132-alpha.001 - Ground Texture Variety
 
 Dev 1 - main (code/UI/lore)
@@ -7,8 +7,7 @@ Dev 1 - main (code/UI/lore)
   Next up (queue order): F0023, F0029, F0028, F0026, F0030, F0031, F0005, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: F0013 - Diorama atmosphere polish (boat wakes, fireflies, chimney smoke, lantern sway, motes, boats, water shimmer, torch flicker)
-  Note: COMPLETED: water shimmer, ember sparks, fireflies, boat wakes (V-shaped foam quads trailing glide boats), and footprint system (DUST config, setLeaderPos hook, footPuff animation) added to worldMotion.js. smoke-test PASS.
+  Now: F0013 - Diorama atmosphere polish - remainder (re-scoped
   Next up (queue order): F0013, T0159, F0022, F0021, F0025, T0167, T0166, T0171, T0171* *, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
