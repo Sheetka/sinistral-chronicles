@@ -103,6 +103,7 @@
     this._rainDrops = this._initRain(56);
     this._mistBands = this._initMist(7);
     this._embers = this._initEmbers(28);
+    this._snowFlakes = this._initSnow(24);
   }
   TileWorldBaseRenderer.prototype._initRain = function (count) {
     var list = [];
@@ -142,6 +143,22 @@
         size: 1.2 + hash2(i, 15, 73) * 1.8,
         speedY: -(12 + hash2(i, 16, 79) * 20),
         phase: hash2(i, 17, 83) * Math.PI * 2
+      });
+    }
+    return list;
+  };
+
+  // F0012 — drifting snow flakes for Sinistral Peak / highland snow states
+  TileWorldBaseRenderer.prototype._initSnow = function (count) {
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      list.push({
+        x: hash2(i, 19, 101) * this.width,
+        y: hash2(i, 20, 103) * this.height,
+        size: 1.0 + hash2(i, 21, 107) * 1.4,
+        speedY: 14 + hash2(i, 22, 109) * 26,
+        drift: hash2(i, 23, 113) * Math.PI * 2,
+        sway: 0.8 + hash2(i, 25, 131) * 1.6
       });
     }
     return list;
@@ -444,6 +461,25 @@ TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, op
       ctx.fill();
     }
 
+    // F0012 — sunshine god-rays: soft additive angled light-shaft planes drifting over clear/sunny overworld
+    if (world.areaType === "overworld" && !isDungeon) {
+      ctx.save();
+      ctx.globalAlpha = 0.05;
+      ctx.fillStyle = "rgba(255, 244, 212, 0.07)";
+      var gx = this.time * 6; // shafts drift slowly rightward
+      for (var g = 0; g < 3; g++) {
+        var gq = gx + g * 260;
+        var gg = -this.height * 0.35 + (g * 90);
+        ctx.beginPath();
+        ctx.moveTo(-this.width * 0.45, gg);
+        ctx.lineTo(-this.width * 0.45 + gq, -this.height * 0.35);
+        ctx.lineTo(this.width * 1.45, gg + this.height * 1.1 + gq * 0.16);
+        ctx.lineTo(this.width * 1.45 + gq * 0.16, gg + this.height * 1.1);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     // 2. Gentle diagonal drizzle outdoors; glowing ash/embers inside Sinistral Peak dungeon
     if (!isDungeon) {
       ctx.lineWidth = 1;
@@ -455,12 +491,60 @@ TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, op
         ctx.lineTo(r.x - r.len * 0.22, r.y + r.len);
         ctx.stroke();
       }
+
+      // F0012 — lightning: occasional brief ambient flash + sky/fog pulse + jagged bolt during rain/storm
+      // (seeded 4-11 s schedule via hash2, so flashes are deterministic and never jarring)
+      var lt = this.time || 0;
+      var period = 8 + hash2(Math.floor(lt / 9), 41, 19) * 3; // 8-11 s cycle
+      var cycle = Math.floor(lt / period);
+      var phase = lt - cycle * period;
+      var roll = hash2(cycle * 13.7, 5.2);
+      if (roll < 0.55) {
+        var start = 2 + hash2(cycle * 7.3, 3.1) * (period - 4);
+        var age = phase - start;
+        if (age >= 0 && age < 0.5) {
+          var a = age < 0.15 ? (0.15 - age) / 0.15 : 0.08 * Math.max(0, 1 - (age - 0.15) / 0.35);
+          // ambient flash + sky/fog pulse
+          ctx.fillStyle = "rgba(234, 246, 254, " + (a * 0.12).toFixed(3) + ")";
+          ctx.fillRect(0, 0, this.width, this.height);
+          // jagged bolt from the top edge down into the field
+          var bx = hash2(cycle * 5.9, 8.4) * this.width * 0.5 + this.width * 0.25;
+          var by = 0;
+          var dir = hash2(cycle * 3.4, 6.2) > 0.5 ? 1 : -1;
+          ctx.save();
+          ctx.globalAlpha = a * 0.9;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          for (var j = 1; j < 5; j++) {
+            bx += dir * (12 + hash2(cycle * 9 + j, 11 + j) * 14);
+            by += (this.height / 5) * 0.6;
+            ctx.lineTo(bx, by);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
     } else {
       for (var e = 0; e < this._embers.length; e++) {
         var em = this._embers[e];
         ctx.fillStyle = "rgba(251, 146, 60, 0.34)";
         ctx.beginPath();
         ctx.arc(em.x, em.y, em.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // F0012 — drifting snow particles around Sinistral Peak / highland dungeons with soft wind sway
+    if (isDungeon) {
+      var sw = Math.sin(this.time * 0.45) * 0.9; // gentle wind sway
+      ctx.fillStyle = "rgba(240, 246, 252, 0.9)";
+      for (var s = 0; s < this._snowFlakes.length; s++) {
+        var f = this._snowFlakes[s];
+        var sx = f.x + Math.sin((this.time + f.phase) * 0.02 + f.drift) * f.sway * sw;
+        ctx.beginPath();
+        ctx.arc(sx, f.y % this.height, f.size, 0, Math.PI * 2);
         ctx.fill();
       }
     }

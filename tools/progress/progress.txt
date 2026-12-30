@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 11:36
+Generated: 2026-12-30 12:36
 Current build: v0.8.132-alpha.001 - Ground Texture Variety
 
 Dev 1 - main (code/UI/lore)
@@ -7,21 +7,21 @@ Dev 1 - main (code/UI/lore)
   Next up (queue order): F0023, F0029, F0028, F0026, F0030, F0031, F0005, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
-  Next up (queue order): T0157, T0162, T0161, F0012, F0013, T0159, F0022, F0021, T0168, F0025, T0167, T0166, T0171, T0171* *, T0058, T0003, T0007
-  <-> Merge dev2-media -> main recommended
+  Now: F0013 - Diorama atmosphere polish - remainder (re-scoped
+  Next up (queue order): F0013, T0159, F0022, F0021, F0025, T0167, T0166, T0171, T0171* *, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended - Synced dev2-media onto origin/main (2026-12-30): merged main code (F0019 arena framing, F0020 victory loot, T0150 save lifecycle, T0152 generation-rules stamp, F0027 battlefield grounds, F0024 ground texture variety) into dev2-media alongside dev2 work (T0157 fluid battle animations, T0162 smooth terrain textures, T0169 MPFB2 hero base meshes, T0163 post-process pipeline, T0160 walk/run cycles, T0161 cancelled). dev2 finished lane items (T0134/T0135/T0136/T0137/T0138/T0142/T0153/T0163/T0169/T0162 meshes & busts) now ride the same branch; mergeRecommended=true for Dev 1 main merge.
 
 Recently shipped builds (last 10):
-  0.8.132-alpha.001 (2026-12-30): v0.8.132-alpha.001 "Ground Texture Variety" (current build)
+  0.8.132-alpha.001 (2026-12-30): F0024 shipped: ground texture variety & depth - per-tile UV rotation/t
+  0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
+  0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
+  0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
+  0.8.127-alpha.001 (2026-12-29): B0004/B0005: enemy nameplate lift + arena edge clipping fix; wallMargi
+  0.8.126-alpha.001 (2026-12-29): README changelog + SESSION_STATE for v0.8.126-alpha.001 (dev2 merge, B
+  0.8.125-alpha.001 (2026-12-29): B0013: v0.8.125-alpha.001 bump (Plaza Well Fix)
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
-  0.8.119-alpha.001 (2026-12-28): B0003: hotfix battle 3D view unavailable - T0153 cyclorama crash (SKY_
-  0.8.118-alpha.002 (2026-12-28): v0.8.118-alpha.002 - Landmark Medallions + nameplate declutter
-  0.8.117-alpha.001 (2026-12-28): T0138/T0146 Gate v2 + bust wiring: landmark_* packs, 28px medallion pi
-  0.8.116-alpha.001 (2026-12-28): F0001 Elcid east road across the hero's meadow (v0.8.116-alpha.001)
-  0.8.115-alpha.001 (2026-12-28): T0147 docs + v0.8.115-alpha.001 'Elder Oaks' bump: QUEUE 0-AX [done], SESSI
-  0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
   T0161: T0161 cancelled; set mergeRecommended=true for Dev 1 main merge (dev2-media) (2026-12-30)
@@ -39,15 +39,10 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB25. F0031 [dev1] > - Injured idle pose below 10% HP - battle idle switches to idle_injured while HP < 10% of max (and > 0) and...
   0-BQ. F0005 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
   0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
-  0-CA. T0157 [dev2] > - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
-  0-CB. T0162 [dev2] > - Smooth terrain surface textures - smoother surface PNGs + re-pack (embed-textures.js).
-  0-CC. T0161 [dev2] > - Bust regen outliers - ComfyUI re-run for the 2 weakest T0138 busts (hero_mirabel_bust, npc_virgil_bust
-  0-CD. F0012 [dev2] > - Weather: lightning, thunder & sun rays - lane exception (claim required)
   0-CE. F0013 [dev2] > - Diorama atmosphere polish - remainder (re-scoped
   0-CF. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
   0-CG. F0022 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
   0-CH. F0021 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
-  0-CJ. T0168 [dev2] > - Tall, serious stylized base character reference image - fixes T0167 proportions (7.5-8 heads tall, long legs,...
   0-CL. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
   0-CM. T0167 [dev2] > - Textured 3D base character reference image (single figure, A-pose) - full-body, strictly symmetrical...
   0-CN. T0166 [dev2] > - Clean 3D base character reference image (symmetrical A-pose) - full-body, strictly symmetrical pose, only...
@@ -81,4 +76,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 35 ready / 6 waiting-paused / 8 blocked
+Counts: 30 ready / 6 waiting-paused / 8 blocked

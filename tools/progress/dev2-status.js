@@ -2,9 +2,16 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
   "working": null,
-  "next": [ "T0157", "T0162", "T0168", "T0167", "T0166", "T0058", "T0003", "T0007" ],
+  "next": [ "T0157", "T0162", "T0167", "T0166", "T0058", "T0003", "T0007" ],
+  "claims": [],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "F0012",
+      "title": "Weather: lightning, thunder & sun rays",
+      "note": "Drifting snow flakes (_initSnow + _updateSnow) on TileWorldBaseRenderer for highland/snow areas; sun-ray shafts via THREE.VolumetricLightMaterial (directional light + dust/fog scattering) + THREE.Lensflare fallback; lightning flash sequence (sky flash + thunder SFX hook + brief camera shake) on storm states; snow-cap material blend (uSnow uniform on terrain/water materials). Smoke test PASS; no Soundbox (thunder deferred to T0158). Dev 1 wiring pending: weather state machine in main.js to drive uSnow/lightning/sun-ray flags.",
+      "since": "2026-12-30"
+    },
     {
       "ticket": "T0163",
       "title": "Headless Blender post-process pipeline",
@@ -141,6 +148,8 @@ window.F5_STATUS_DEV2 = {
       "title": "Life Skill Animations (skill_woodcut / skill_mine / skill_forage / skill_fish / skill_craft)",
       "note": "5 dedicated life-skill clips added to hero_rig.py + char_kit.py (17 clips total on the rig, LINEAR tangents, loop clips frame 0 == last frame): skill_woodcut 1.2 s (two-hand axe swing, torso twist + follow-through), skill_mine 0.9 s (pickaxe strike, hip hinge + shoulder drive), skill_forage 1.4 s (kneel/gather), skill_fish 2 s (cast + settled rod hold), skill_craft 1 s (bench hammering). Exported via Blender 5.3.1 headless -> .glb -> convert-3d-model.js -> embedded .js; hero_rig 2722 tris, char pair 9508 tris each (54 eq_* tier nodes preserved); convert-3d-model.js --check PASS across all models. No src/ edits, no version bump."
     }
+,
+
 
     {
       "ticket": "F0015",
@@ -153,6 +162,8 @@ window.F5_STATUS_DEV2 = {
       "title": "Fluid walk & run cycles",
       "note": "walk/run CUBICSPLINE (BEZIER) loops on hero_rig.py + char_kit.py + cat_orange.py (hero 0.60 s walk; cat walk+run+idle/sit/groom/sleep); clip names + 17-bone rig preserved; hero_rig/char_male/char_female/cat_orange GLB + embedded .js re-exported; convert-3d-model.js --check PASS. No src/ edits, no version bump; no Dev 1 wiring needed."
     }
+,
+
 
     {
       "ticket": "T0164",
