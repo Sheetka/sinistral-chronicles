@@ -62,7 +62,7 @@
 | 0-AB10 | **F0007** | `[code]` | ✅ | — | **Remove battle floor grid** — dropped; superseded by F0027 merge (new row 0-AB17). The checkerboard/alternating floor tint removal folded into F0027 (see 0-AB17). |
 | 0-AB11 | **F0008** | `[code]` | ✅ | — | **Battle horizon fog** — dropped; superseded by F0027 merge (new row 0-AB17). The fog-only half folded into F0027 (see 0-AB17). |
 | 0-AB12 | **F0020** | `[code]` | ✅ | — | **Victory screen loot animation + jingle** (renumbered from `F0011-victory-screen-loot-animation-jingle.md`; queue F0011 = Dev 2 flying ravens). SHIPPED: victory jingle (`Sfx.play("victory")`) on overlay open (respects mute/volume), mouse-hold fast-forward (`RPG.UI.VictoryReveal.finish()`) for the remaining reveal rows; full smoke PASS. |
-| 0-AB13 | **T0150** | `[code]` | ▶ | — | **Save lifecycle classes** — save lifecycle classification + smoke guard; `SAVE_SCHEMA` stays 4. Ticket `T0150-save-lifecycle-classes.md`. |
+| 0-AB13 | **T0150** | `[code]` | ✅ | — | **Save lifecycle classes** — `SAVE_SECTIONS` classification table in `src/engine/saveManager.js` (core / frontier / instance per durable save field + header contract) + `sectionClassOf` API + smoke guard that every `save()` round-trip key is declared in `SAVE_SECTIONS`, unknown classes rejected, `SAVE_SCHEMA` stays 4; full smoke PASS. Ticket `T0150-save-lifecycle-classes.md`. |
 | 0-AB14 | **T0152** | `[code]` | ▶ | — | **Generation-rules version stamp** — stamp the generation rules with the build version. Ticket `T0152-generation-rules-version-stamp.md`. |
 | 0-AB15 | **T0151** | `[code]` | ▶ | — | **File BTS decisions into the bible + rules** (docs only). Ticket `T0151-file-bts-decisions-into-bible-and-rules.md`. |
 

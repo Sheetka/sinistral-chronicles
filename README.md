@@ -1,5 +1,6 @@
 # Sinistral Chronicles — Prototype (v0.8.114-alpha.001)
 
+- `v0.8.129-alpha.001` — **Save Lifecycle — T0150**: `SAVE_SECTIONS` classification table in `src/engine/saveManager.js` (core / frontier / instance per durable save field + header contract) + `sectionClassOf` API + smoke guard that every `save()` round-trip key is declared in `SAVE_SECTIONS`, unknown classes rejected, `SAVE_SCHEMA` stays 4; full smoke PASS.
 - `v0.8.128-alpha.001` — **Arena Framing — F0019**: bg_* silhouettes (deadtree/conifer/boulder/pikes/stalagmite/pillar_ruin/arch_ruin/brazier) scattered around the arena slab's side/outer edges via _frameArenaProps(engine) wired into _draw3D; full smoke PASS + smoke asserts in scripts/smoke/06-render3d-core.js; in-game F5 pending
 
 - `v0.8.124-alpha.001` — **Chrome — Ticket T0034**: pure CSS notched/double-frame borders on `.modal-window`, `.panel`, `.overlay-card` (inner brass hairline + 45° notched corners via `clip-path: polygon` on a `pointer-events: none` `::before`; no reflow, no clipped children) + vignette alpha pinned to ~0.22 in `src/render3d/battleBase.js` / `src/render3d/worldBase.js` radial gradients (was 0.42 / 0.48; archived 2D twins untouched). Full smoke PASS; `?v=` bumped; `SAVE_SCHEMA` stays 4.

@@ -7,11 +7,64 @@
   //     "reset-on-any-version"   -> full RPG.VERSION.tag must match
   //     "reset-on-schema-change" -> only the envelope schema must match (current since v0.7.0, schema 4)
   // - STALE_SAVE_POLICY decides what happens to a stale save: "delete" (current) | "keep".
+  // --- Header comment contract (T0150) ---------------------------------------
+  // any new persisted field must pick a lifecycle class and be added to SAVE_SECTIONS
+  // (no SAVE_SCHEMA bump required for classification).
+  //
+  // Lifecycle classes:
+  //   "core"     — Campaign Chunk / permanent player progress (never purged by frontier resets).
+  //   "frontier" — Peripheral-zone state that resets each TTL epoch (8-week seasons, Q9); regenerates deterministically from (masterSeed, ttlEpoch, chunkX, chunkY) and must never be long-persisted.
+  //   "instance" — Private-instance state keyed by instance id (the future solo-campaign hub copy; per-instance openedChestsByInstance / defeatedMonstersByInstance already follow this shape).
+
   var SAVE_KEY = "sinistral.save.v1";
   var SAVE_BACKUP_KEY = "sinistral.save.v1.backup";
   var SAVE_SCHEMA = 4; // E38 (D169): the gear temper level rides on the gear instance (+ the forge counters)
   var SAVE_POLICY = "reset-on-schema-change";
   var STALE_SAVE_POLICY = "delete";
+
+  // --- Save lifecycle classification (T0150) -----------------------------------
+  // Any new persisted field must pick a lifecycle class and be added to SAVE_SECTIONS
+  // (no SAVE_SCHEMA bump required for classification). Classes:
+  //   "core"     — Campaign Chunk / permanent player progress (never purged by frontier resets).
+  //   "frontier" — Peripheral-zone state that resets each TTL epoch; regenerates from (masterSeed, ttlEpoch, chunkX, chunkY); never long-persisted.
+  //   "instance" — Private-instance state keyed by instance id (openedChestsByInstance, defeatedMonstersByInstance shape).
+  // The classification lives beside SAVE_SCHEMA and does not ride in the save envelope itself.
+  var SAVE_SECTIONS = {
+    // party (permanent campaign progress)
+    "party.activeIds":        { cls: "core",    reason: "Active party slots — permanent campaign progress" },
+    "party.roster":           { cls: "core",    reason: "Hero roster with levels/gear — permanent campaign progress" },
+    "party.leaderId":         { cls: "core",    reason: "Leader hero id — permanent campaign progress" },
+    "party.leaderLocked":     { cls: "core",    reason: "Leader lock flag — permanent campaign progress" },
+    "party.companionMonster": { cls: "core",    reason: "Companion monster slot — permanent campaign progress" },
+    "party.monsterStable":    { cls: "core",    reason: "Captured monster stable — permanent campaign progress" },
+    "party.inventory":        { cls: "core",    reason: "Party inventory items — permanent campaign progress" },
+    "party.bag":              { cls: "core",    reason: "Bag contents — permanent campaign progress" },
+    "party.bagOrder":         { cls: "core",    reason: "Bag ordering — permanent campaign progress" },
+    "party.gold":             { cls: "core",    reason: "Gold currency — permanent campaign progress" },
+    "party.stats":            { cls: "core",    reason: "Party aggregate stats — permanent campaign progress" },
+    "party.achievements":     { cls: "core",    reason: "Achievement unlocks — permanent campaign progress" },
+    "party.talents":          { cls: "core",    reason: "Talent/Scar tree state — permanent campaign progress" },
+    "party.bestiary":         { cls: "core",    reason: "Bestiary entries — permanent campaign progress" },
+
+    // world (overworld/instance position + per-instance state)
+    "world.areaType":            { cls: "core",    reason: "Current area type (overworld/instance) — session anchor" },
+    "world.currentInstanceId":   { cls: "instance", reason: "Current instance id — per-instance context" },
+    "world.leader":              { cls: "core",    reason: "Leader position/facing — session anchor" },
+    "world.overworldReturnPos":  { cls: "core",    reason: "Overworld return position — permanent anchor" },
+    "world.defeatedMonstersByInstance": { cls: "instance", reason: "Per-instance monster defeat flags — instance-scoped" },
+    "world.openedChestsByInstance":     { cls: "instance", reason: "Per-instance chest open flags — instance-scoped" },
+
+    // meta (game-level state)
+    "meta.mode":              { cls: "core",    reason: "Campaign/endgame mode — permanent game mode" },
+    "meta.campaignParty":     { cls: "core",    reason: "Campaign drawer party — permanent drawer state" },
+    "meta.lifeSkills":        { cls: "core",    reason: "Life skill levels/XP — permanent character progression" },
+    "meta.gathering":         { cls: "core",    reason: "Active gathering session — persists across sessions for offline accrual" },
+    "meta.runState":          { cls: "core",    reason: "Phenomenon run state (seed/depth/floor) — campaign run progress" },
+    "meta.campaignComplete":  { cls: "core",    reason: "Campaign completion flag — permanent campaign progress" },
+    "meta.phenomenon":        { cls: "core",    reason: "Phenomenon records (best scores, personal bests, blue claims) — permanent" },
+    "meta.idleSync":          { cls: "core",    reason: "Canonical clock ledger + faction deltas — permanent offline state" },
+    "meta.factionWeight":     { cls: "core",    reason: "Four ideological weight meters — permanent campaign progress" }
+  };
 
   var storageBackend = null;
   var memoryStorage = null;
@@ -214,6 +267,11 @@
     SCHEMA: SAVE_SCHEMA,
     SAVE_POLICY: SAVE_POLICY,
     STALE_SAVE_POLICY: STALE_SAVE_POLICY,
+    SAVE_SECTIONS: SAVE_SECTIONS,
+    sectionClassOf: function (key) {
+      var entry = SAVE_SECTIONS[key];
+      return entry ? entry.cls : null;
+    },
     setStorage: setStorage,
     currentVersionTag: currentVersionTag,
     isCompatible: isCompatible,
