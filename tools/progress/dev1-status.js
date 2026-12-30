@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-30',
   mode: 'parallel',
-  working: { ticket: 'F0031', title: 'Injured idle pose below 10% HP (battle idle switches to idle_injured)', note: 'Dev 1 Nightrun: F0005 shipped (v0.8.133-alpha.001 "Iron and Steel"). Next: F0023, F0029, F0028, F0026, F0030, B0006, B0015.', since: '2026-12-30' },
-  next: [ 'F0023', 'F0029', 'F0028', 'F0026', 'F0030', 'B0006', 'B0015' ],
+  working: { ticket: 'F0023', title: 'Overworld water shader upgrade (procedural ripple layers, shoreline foam, specular glints)', note: 'Dev 1 Nightrun: F0031 shipped (injured idle <10% HP). Next: F0029, F0028, F0026, F0030, B0006, B0015.', since: '2026-12-30' },
+  next: [ 'F0029', 'F0028', 'F0026', 'F0030', 'B0006', 'B0015' ],
   titles: {},
   shipped: [
     { ticket: 'F0005', title: 'Iron plate t2 + Steel plate t3 armor sets', note: 'SHIPPED (v0.8.133-alpha.001 "Iron and Steel"): 12 gear items in src/data/gear.js (plate_t2_*/plate_t3_*, armorClass:"plate", tier 2|3, eqSlot + eqModel -> exact eq_<slot>_plate_t<n> nodes); forge recipes from wrought_iron_bar / crucible_steel_bar inside D43 sell floor; Sera stock; Fill Test Bag grant; gearLayers.js +12 descriptors; smoke scripts/smoke/09-ui-tooling.js re-pinned (26 recipes, Hearthkeeper target 26, whole-book craft test forges all three sets); full smoke PASS; SAVE_SCHEMA stays 4.', since: '2026-12-30' },

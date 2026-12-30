@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 12:18
+Generated: 2026-12-30 12:25
 Current build: v0.8.133-alpha.001 - Iron and Steel
 
 Dev 1 - main (code/UI/lore)
   Now: T0172 - Player model + Gear First
-  Next up (queue order): T0172, F0031, F0023, F0029, F0028, F0026, F0030, B0006, B0015, F0032, F0033, F0034, F0035, F0037, F0038, F0039, F0040, F0041, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035, T0058
+  Next up (queue order): T0172, F0023, F0029, F0028, F0026, F0030, B0006, B0015, F0032, F0033, F0034, F0035, F0037, F0038, F0039, F0040, F0041, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035, T0058
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0168 - Tall, serious stylized base character reference image - fixes T0167 proportions (7.5-8 heads tall, long legs,...
@@ -12,7 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
-  0.8.133-alpha.001 (2026-12-30): v0.8.133-alpha.001 "Iron and Steel" (current build)
+  0.8.133-alpha.001 (2026-12-30): F0005 shipped: Iron/Steel plate sets (v0.8.133-alpha.001 Iron and Stee
   0.8.132-alpha.001 (2026-12-30): Progress report regenerated (v0.8.132-alpha.001): dev1 now T0172 Playe
   0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
   0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
@@ -40,7 +40,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FN. F0021 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
   0-FO. T0172 [dev1+dev2] > - Player model + Gear First
   0-FP. F0036 [dev2] > - Bronze/Iron weapon & shield mesh variants on base_hero rig (Dev 2).
-  0-FR. F0031 [dev1] > - Injured idle pose below 10% HP - battle idle switches to idle_injured while HP < 10% of max (and > 0) and...
   0-FS. F0023 [dev1] > - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
   0-FT. F0029 [dev1] > - Overworld shoreline variety - deterministic mixing of rocky banks, muddy/sandy edges, occasional reeds/pebble...
   0-FU. F0028 [dev1] > - Overworld forest character silhouette - faint semi-transparent silhouette pass (THREE.GreaterDepth,...
@@ -88,4 +87,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FG. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
   0-HE. T0038 [dev1] || - Yesods discovery gate: 4 investigative clues, one per major faction
 
-Counts: 42 ready / 6 waiting-paused / 8 blocked
+Counts: 41 ready / 6 waiting-paused / 8 blocked
