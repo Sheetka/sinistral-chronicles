@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 18:13
+Generated: 2026-12-30 19:07
 Current build: v0.8.141-alpha.001 - Water Returns
 
 Dev 1 - main (code/UI/lore)
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.132-alpha.001 (2026-12-30): Progress report regenerated (v0.8.132-alpha.001): dev1 now T0172 Playe
 
 Tooling-only shipped:
+  B0017: B0017: progress report refresh (post-bump) (2026-12-30)
   B0016: B0016 follow-up: rename fallback notice text, drop incorrect WebGL-is-required suffix (2026-12-30)
   B0014: B0014 hotfix: plain_grass micro-cones off overworld (2026-12-30)
   T0161: T0161 cancelled; set mergeRecommended=true for Dev 1 main merge (dev2-media) (2026-12-30)
   T0161: T0161 cancelled (user request): queue row 0-CC + dev2 next + progress (dev2-media) (2026-12-30)
-  T0162: T0162 status + queue/ session wrap (dev2-media) (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FI. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
