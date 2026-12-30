@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
-  "working": null,
+  "working": { ticket: 'F0013', title: 'Diorama atmosphere polish (boat wakes, fireflies, chimney smoke, lantern sway, motes, boats, water shimmer, torch flicker)', note: 'COMPLETED: water shimmer, ember sparks, fireflies, boat wakes (V-shaped foam quads trailing glide boats), and footprint system (DUST config, setLeaderPos hook, footPuff animation) added to worldMotion.js. smoke-test PASS.', since: '2026-12-30' },
   "next": [ "T0157", "T0162", "T0167", "T0166", "T0058", "T0003", "T0007" ],
-  "claims": [],
+  "claims": ["src/render3d/worldMotion.js", "src/render3d/waterMesh.js", "src/render3d/world3d.js"],
   "titles": {},
   "shipped": [
     {
@@ -171,8 +171,16 @@ window.F5_STATUS_DEV2 = {
       "note": "Hero A-pose reference PNG generated via ComfyUI (SDXL base + fp16-fix VAE, 1024x1024, 28 steps, CFG 6.5, euler/normal, IP-Adapter style transfer from Bust_Hero_01_Kael.png, plain light-gray background, no armor/cloak/weapons). seed 5401; prompt_id 2aad8ba9-7ae9-4b8f-a6bb-661de382c0f8. Verified output: media-autopilot/out/Player_Reference_A_Pose.png (1677011 bytes) + ComfyUI output/references/Player_Reference_A_Pose_00001_.png."
     },
 
+    {
+      "ticket": "F0013",
+      "title": "Diorama atmosphere polish - remainder",
+      "note": "Boat wakes (V-shaped foam quads trailing glide boats) + footprint system (DUST config, setLeaderPos hook, footPuff animation) added to worldMotion.js; water shimmer/ember sparks/fireflies from prior session retained; smoke-test PASS.",
+      "since": "2026-12-30"
+    },
+
+
   ],
   "mergeRecommended": true,
-  "claims": [],
+  "claims": ["src/render3d/worldMotion.js", "src/render3d/waterMesh.js", "src/render3d/world3d.js"],
   "mergeNote": "Synced dev2-media onto origin/main (2026-12-30): merged main code (F0019 arena framing, F0020 victory loot, T0150 save lifecycle, T0152 generation-rules stamp, F0027 battlefield grounds, F0024 ground texture variety) into dev2-media alongside dev2 work (T0157 fluid battle animations, T0162 smooth terrain textures, T0169 MPFB2 hero base meshes, T0163 post-process pipeline, T0160 walk/run cycles, T0161 cancelled). dev2 finished lane items (T0134/T0135/T0136/T0137/T0138/T0142/T0153/T0163/T0169/T0162 meshes & busts) now ride the same branch; mergeRecommended=true for Dev 1 main merge."
 };

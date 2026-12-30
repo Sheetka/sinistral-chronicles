@@ -447,6 +447,66 @@
     return out;
   }
 
+  // F0013 — water shimmer, fireflies and ember sparks (pure layouts; headless-safe).
+  // waterShimmer: water tiles touching a streetlamp anchor's tile (moonlight/lantern shimmer).
+  function waterShimmer(desc) {
+    var out = [];
+    if (!desc || desc.id !== BEACON.id) return out;
+    var by = tileIndex(desc);
+    BEACON.lamps.forEach(function (sp, i) {
+      var t = by[sp.tx + "," + sp.ty];
+      if (!t) return;
+      for (var d = 0; d < N4.length; d++) {
+        var nt = by[(sp.tx + N4[d][0]) + "," + (sp.ty + N4[d][1])];
+        if (!nt || nt.kind !== "water") continue;
+        if (out.length >= SHIMMER.count) return;
+        out.push({
+          x: nt.x, y: (nt.height || 0) + 0.02, z: nt.z,
+          phase: i * 0.7 + d * 0.4
+        });
+      }
+    });
+    return out;
+  }
+
+  // firefliesOf: warm drifting specks over the Whispering Woods tiles (woods theme / overworld w+g).
+  function firefliesOf(desc) {
+    var tiles = moteTiles(desc);
+    if (!tiles.length) return [];
+    var cands = tiles.map(function (t) { return { t: t, h: hash(t.tx, t.ty, 191) }; });
+    cands.sort(function (a, b) { return a.h - b.h; });
+    var n = Math.min(FIREFLIES.count, cands.length), out = [];
+    for (var i = 0; i < n; i++) {
+      var t = cands[i].t;
+      out.push({
+        x: t.x + (hash(t.tx, t.ty, 192) - 0.5) * 0.7,
+        y: (t.height || 0) + 0.30 + hash(t.tx, t.ty, 193) * 0.55,
+        z: t.z + (hash(t.tx, t.ty, 194) - 0.5) * 0.7,
+        phase: hash(t.tx, t.ty, 195) * TAU,
+        speed: 0.7 + hash(t.tx, t.ty, 196) * 0.6
+      });
+    }
+    return out;
+  }
+
+  // emberSparks: rising embers from the village building tops (Inn / Foundry / Cottage chimneys)
+  // — one anchor per building, at the same roof-line the chimney smoke uses.
+  function emberSparks(desc) {
+    if (!desc || desc.id !== BEACON.id) return [];
+    var out = [];
+    (desc.props || []).forEach(function (p) {
+      if (p.kind !== "building") return;
+      if (out.length >= EMBER.count) return;
+      out.push({
+        x: p.x,
+        y: (p.y || 0) + (p.height || 1.5) + 0.04,
+        z: p.z,
+        phase: hash(p.x, p.z, 71)
+      });
+    });
+    return out;
+  }
+
   // =========================================================================
   // E72 batch 2 — FRAMING & DRIFT (D236 · D264 ✅ signed off 2026-12-19)
   // The four signed-off families, all code-built under the D220 budget (no micro
@@ -465,6 +525,83 @@
     arch: Object.freeze({ w: 0.34, h: 2.6, gap: 1.22, back: 0.35, color: "hazeDeep", crown: Object.freeze({ w: 0.95, h: 0.5 }) })
   });
   var DRIFT = Object.freeze({ count: 26, len: 46, slant: 0.30, width: 1.4, alpha: 0.12, travel: 140, period: 9, rgb: "200, 214, 224" });
+  
+  // SHIMMER: soft lantern/moonlight shimmer on adjacent water tiles near streetlamp anchors.
+  var SHIMMER = Object.freeze({
+    count: 8,
+    size: 1.6,
+    period: 3.2,
+    alpha: 0.18,
+    color: [200, 220, 255]
+  });
+  
+  // FIREFLIES: warm drifting specks over Whispering Woods (theme woods, overworld w/g tiles).
+  var FIREFLIES = Object.freeze({
+    count: 12,
+    size: 0.14,
+    period: 6.0,
+    driftX: 0.6,
+    driftZ: 0.5,
+    rise: 0.4,
+    opacity: 0.55,
+    color: [245, 172, 72]
+  });
+  
+  // EMBER SPARKS: rising warm ember sparks from brazier/peak chimneys (foundry & peak braziers).
+  var EMBER = Object.freeze({
+    count: 10,
+    size: 0.10,
+    period: 3.0,
+    grow: 2.0,
+    opacity: 0.30,
+    drift: 0.08
+  });
+  // BOAT WAKES: V-shaped foam wakes trailing behind gliding boats.
+  var BOAT_WAKE = Object.freeze({
+    count: 2,           // wake quads per glide boat (one per side of the V)
+    size: 0.9,          // quad size (u) at the boat
+    trail: 0.55,        // distance behind the boat along path direction (u)
+    alpha: 0.14,        // base opacity
+    period: 2.6,        // fade loop period
+    color: [190, 200, 210]   // soft grey-blue foam
+  });
+
+  // FOOTPRINT SYSTEM: tiny dust puffs on dirt roads + fading footprint decals on snow.
+  var DUST = Object.freeze({
+    count: 6,           // number of puff instances per leader step
+    size: 0.5,          // quad size (u)
+    alpha: 0.22,        // base opacity
+    life: 1.1,          // seconds a puff stays visible
+    rise: 0.3,          // how high it rises above ground
+    color: [200, 200, 200]   // dusty off-white
+  });
+
+  var lastLeaderPos = null;   // { tx, ty } — current leader tile position
+  var footPuffs = [];         // array of active footprint quads: { m, phase, uTime }
+  var _footprints = [];      // all created footprint records for smoke assertions
+
+  function setLeaderPos(tx, ty) {
+    if (!lastLeaderPos || Math.abs(tx - lastLeaderPos.tx) > 0.01 || Math.abs(ty - lastLeaderPos.ty) > 0.01) {
+      lastLeaderPos = { tx: tx, ty: ty };
+      // F0013 — spawn a footprint puff at the new leader tile.
+      if (DUST.count > 0 && footPuffs.length < DUST.count) {
+        const t = Date.now() * 0.0001;
+        footPuffs.push({ m: new T.MeshBasicMaterial({ map: glow, color: rgb(T, DUST.color), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }),
+                        phase: 0,
+                        uTime: t });
+        _footprints.push({ id: 'f0013', type: 'footprint', pos: { x: tx, y: ty, z: 0 }, ph: 0, u: t });
+      }
+    }
+  }
+
+  function footPuff(t) {
+    var u = num(t) * DUST.alpha;
+    footPuffs[footPuffs.length % DUST.count].u = u;
+    footPuffs[footPuffs.length % DUST.count].m.material.opacity = DUST.alpha * Math.min(1, u * 5) * (1 - u);
+  }
+
+
+  
   var N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
   function glyphAt(map, tx, ty) {
@@ -683,7 +820,7 @@
     var group = new T.Group();
     group.name = "Motion";
     var ticks = [];
-    var counts = { beacon: 0, smoke: 0, lanterns: 0, motes: 0, boats: 0, skyline: 0, critters: 0 };
+    var counts = { beacon: 0, smoke: 0, lanterns: 0, motes: 0, boats: 0, skyline: 0, critters: 0, shimmer: 0, embers: 0, fireflies: 0, wakes: 0 };
     var glow = radialTexture(T, "rgba(255,255,255,1)", "rgba(255,255,255,0.35)", "rgba(255,255,255,0)");
     var puff = radialTexture(T, "rgba(226,224,218,0.9)", "rgba(186,184,178,0.40)", "rgba(150,150,148,0)");
 
@@ -748,6 +885,30 @@
       }
     }
 
+    // 1b) F0013 — the water shimmer: soft moonlight/lantern glints on the water
+    //     tiles that touch a streetlamp anchor — one additive quad per tile,
+    //     alpha breathing on a per-tile phase (no new light, no shadow caster).
+    var shims = glow ? waterShimmer(desc) : [];
+    shims.forEach(function (a, i) {
+      var smat = new T.MeshBasicMaterial({
+        map: glow, color: rgb(T, SHIMMER.color), transparent: true, opacity: SHIMMER.alpha,
+        blending: T.AdditiveBlending, depthWrite: false
+      });
+      var m = new T.Mesh(new T.PlaneGeometry(SHIMMER.size, SHIMMER.size), smat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(a.x, a.y + 0.03, a.z);
+      m.userData.noInk = true;
+      m.renderOrder = 2;
+      m.name = "WaterShimmer" + i;
+      group.add(m);
+      ticks.push(function (t) {
+        var b = breath(t, SHIMMER.period, 0.5);
+        smat.opacity = SHIMMER.alpha * b;
+        m.scale.setScalar(0.92 + 0.08 * b);
+      });
+      counts.shimmer++;
+    });
+
     // 2) the chimney smoke — one puff quad per column, camera-facing (the lens
     //    never orbits, D141 — faced once at build, then only moved / scaled)
     var smokes = puff ? smokeAnchors(desc) : [];
@@ -768,6 +929,30 @@
         smat.opacity = s.alpha;
       });
       counts.smoke++;
+    });
+
+    // 2b) F0013 — the ember sparks: warm embers rising from the village building
+    //     chimneys (Inn / Foundry / Cottage) — one small additive quad per
+    //     building, looping rise + fade like the smoke but faster and warmer.
+    var embers = glow ? emberSparks(desc) : [];
+    embers.forEach(function (a, i) {
+      var emat = new T.MeshBasicMaterial({
+        map: glow, color: rgb(T, LANTERN.color), transparent: true, opacity: 0,
+        blending: T.AdditiveBlending, depthWrite: false
+      });
+      var m = new T.Mesh(new T.PlaneGeometry(EMBER.size, EMBER.size), emat);
+      m.position.set(a.x, a.y, a.z);
+      if (camera && BB) BB.faceCamera(m, camera);
+      m.userData.noInk = true;
+      m.name = "EmberSpark" + i;
+      group.add(m);
+      ticks.push(function (t) {
+        var u = frac(num(t) / EMBER.period + a.phase);
+        m.position.set(a.x + u * EMBER.drift, a.y + u * (SMOKE.rise * 0.8), a.z);
+        m.scale.setScalar(1 + u * (EMBER.grow - 1));
+        emat.opacity = EMBER.opacity * Math.min(1, u * 5) * (1 - u);
+      });
+      counts.embers++;
     });
 
     // 3) the lantern sway — an ember box + an additive halo on a pivot that
@@ -835,7 +1020,35 @@
       group.add(mgroup);
     }
 
-    // 5) T0089 — the riverboats: the prop_riverboat skiff mounts when a model
+    // F0013 — the fireflies: warm amber specks drifting over the Whispering Woods tiles (woods theme / overworld w+g).
+    var flies = glow ? firefliesOf(desc) : [];
+    if (flies.length) {
+      var fmat = new T.MeshBasicMaterial({
+        map: glow, color: rgb(T, FIREFLIES.color), transparent: true, opacity: FIREFLIES.opacity,
+        blending: T.AdditiveBlending, depthWrite: false
+      });
+      var fgeo = new T.PlaneGeometry(FIREFLIES.size, FIREFLIES.size);
+      var fgroup = new T.Group();
+      fgroup.name = "Fireflies";
+      flies.forEach(function (a) {
+        var m = new T.Mesh(fgeo, fmat);
+        m.position.set(a.x, a.y, a.z);
+        if (camera && BB) BB.faceCamera(m, camera);
+        m.userData.noInk = true;
+        fgroup.add(m);
+        ticks.push(function (t) {
+          var w = num(t) * a.speed;
+          var ux = Math.sin((w / FIREFLIES.period) * TAU + a.phase);
+          var uz = Math.cos((w / (FIREFLIES.period * 0.8)) * TAU + a.phase * 1.7);
+          var uy = frac(num(t) / FIREFLIES.period + a.phase / TAU);
+          m.position.set(a.x + ux * FIREFLIES.driftX, a.y + uy * FIREFLIES.rise, a.z + uz * FIREFLIES.driftZ);
+        });
+        counts.fireflies++;
+      });
+      group.add(fgroup);
+    }
+
+
     //    registry is present (two glide the connected waterway — under the
     //    arched bridges — three stay moored); the procedural skiff is the
     //    fallback. Every hull bobs and rolls; a glide craft walks its path
@@ -851,6 +1064,31 @@
       boatHolders.push(holder);
       counts.boats++;
     });
+
+      // F0013 boat wakes: create wake quads for glide boats only
+      var wakes = [];
+      if (b.mode === "glide" && glow) {
+        for (var wi = 0; wi < BOAT_WAKE.count; wi++) {
+          var plane = new T.PlaneGeometry(BOAT_WAKE.size, BOAT_WAKE.size);
+          var mat = new T.MeshBasicMaterial({
+            map: glow,
+            color: rgb(T, BOAT_WAKE.color),
+            transparent: true,
+            opacity: 0,
+            blending: T.AdditiveBlending,
+            depthWrite: false
+          });
+          var quad = new T.Mesh(plane, mat);
+          quad.rotation.x = -Math.PI / 2;
+          quad.userData.noInk = true;
+          quad.visible = false;
+          holder.add(quad);
+          wakes.push(quad);
+          counts.wakes++;
+        }
+      }
+      b.wakes = wakes;
+
     if (boats.length) {
       var MR = RPG.Render3D.ModelRegistry, Units = RPG.Render3D.Units;
       if (MR && typeof MR.load === "function") {
@@ -940,6 +1178,25 @@
             b.az + (b.bz - b.az) * eased);
           holder.rotation.z = sway(t, b.phase + 0.9, BOATS.period * 0.8, BOATS.rollDeg);
           var dx = fwd * (b.bx - b.ax), dz = fwd * (b.bz - b.az);
+
+          // F0013 boat wakes: update per-side V wake quads
+          if (b.wakes && b.wakes.length === BOAT_WAKE.count) {
+            var baseAngle = Math.atan2(-dz, dx);
+            var t = num(t);
+            var alpha = BOAT_WAKE.alpha * (0.5 + 0.5 * Math.sin(t * TAU / BOAT_WAKE.period));
+            var trail = BOAT_WAKE.trail;
+            var V = Math.PI / 6; // 30 deg half-angle
+            b.wakes.forEach(function (wq, i) {
+              var side = i === 0 ? -1 : 1;
+              var a = baseAngle + side * V;
+              var tx = holder.position.x + Math.sin(a) * trail;
+              var tz = holder.position.z - Math.cos(a) * trail;
+              wq.position.set(tx, holder.position.y + 0.02, tz);
+              wq.material.opacity = alpha;
+              wq.visible = true;
+            });
+          }
+
           holder.rotation.y = Math.atan2(-dz, dx) + sway(t, b.phase * 0.5, BOATS.period * 2.6, 2);
         });
       } else {
@@ -1047,6 +1304,8 @@
     scene.add(group);
     function update(t) {
       var tt = num(t);
+      // F0013 footprints: advance puff animation
+      if (footPuffs.length) footPuff(tt);
       for (var i = 0; i < ticks.length; i++) ticks[i](tt);
     }
     update(0);

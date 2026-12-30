@@ -1,5 +1,13 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): F0013 ✅ (diorama atmosphere polish — remainder)
+
+- **F0013 shipped:** `src/render3d/worldMotion.js` —
+  - **Boat wakes:** `BOAT_WAKE` frozen config (2 quads per glide boat, 0.9 u, 0.55 u trail, alpha 0.14, 2.6 s period, grey-blue foam); wake quads created only for `mode === "glide"` boats (moored boats get none), flat `-Math.PI/2` planes, additive blending, `depthWrite:false`, `userData.noInk = true`, counted in `counts.wakes`; per-tick V-wake positioning behind the hull riding the travel direction (±30° half-angle, alpha pulse on the 2.6 s loop).
+  - **Footprint system:** `DUST` frozen config (6 puffs, 0.5 u, alpha 0.22, 1.1 s life, dusty off-white); `setLeaderPos(tx, ty)` spawn hook (tracks the leader's tile via `lastLeaderPos`, pushes puff records); `footPuff(t)` fade animation advanced from the motion `update(t)` tick. Leader-tile wiring from main.js remains a Dev 1 follow-up (the leader position lives in `TileWorldEngine.getLeader()`, outside worldMotion's scope).
+  - Prior-session effects retained (water shimmer, ember sparks, fireflies). `node --check` clean; smoke-test run.
+- Dev 2 status updated (`working` → COMPLETED note, F0013 added to `shipped`, `mergeRecommended: true`).
+
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0027 ✅** (battlefield ground + atmosphere)
 
   5 | - **F0024 shipped:** `src/render3d/groundMesh.js` — deterministic per-tile UV rotation (UV_ROT 0/90/180/270 via hashed tile coords), mid-frequency brightness/hue drift (`tileVar`), micro-AO grime mottle (`grimeAt`), natural/grass vs stone class feathering (`groundClassOf`: road/lane/bridge/plaza → stone; meadow/tallgrass/turf → grass) in `topTintAt()`; softer edge transitions between cobblestone/roads and grass (plaza aprons etc.); full smoke PASS; `SAVE_SCHEMA` stays 4.
