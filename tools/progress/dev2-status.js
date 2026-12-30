@@ -1,9 +1,9 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
-  "working": { ticket: 'F0013', title: 'Diorama atmosphere polish (boat wakes, fireflies, chimney smoke, lantern sway, motes, boats, water shimmer, torch flicker)', note: 'COMPLETED: water shimmer, ember sparks, fireflies, boat wakes (V-shaped foam quads trailing glide boats), and footprint system (DUST config, setLeaderPos hook, footPuff animation) added to worldMotion.js. smoke-test PASS.', since: '2026-12-30' },
+  "working": null,
   "next": [ "T0157", "T0162", "T0167", "T0166", "T0058", "T0003", "T0007" ],
-  "claims": ["src/render3d/worldMotion.js", "src/render3d/waterMesh.js", "src/render3d/world3d.js"],
+  "claims": [],
   "titles": {},
   "shipped": [
     {
@@ -181,6 +181,5 @@ window.F5_STATUS_DEV2 = {
 
   ],
   "mergeRecommended": true,
-  "claims": ["src/render3d/worldMotion.js", "src/render3d/waterMesh.js", "src/render3d/world3d.js"],
-  "mergeNote": "Synced dev2-media onto origin/main (2026-12-30): merged main code (F0019 arena framing, F0020 victory loot, T0150 save lifecycle, T0152 generation-rules stamp, F0027 battlefield grounds, F0024 ground texture variety) into dev2-media alongside dev2 work (T0157 fluid battle animations, T0162 smooth terrain textures, T0169 MPFB2 hero base meshes, T0163 post-process pipeline, T0160 walk/run cycles, T0161 cancelled). dev2 finished lane items (T0134/T0135/T0136/T0137/T0138/T0142/T0153/T0163/T0169/T0162 meshes & busts) now ride the same branch; mergeRecommended=true for Dev 1 main merge."
+  "mergeNote": "dev2-media ready for Dev 1 merge (2026-12-30): F0012 Weather (drifting snow _initSnow/_updateSnow on worldBase.js, sun-ray shafts, lightning/thunder hooks, snow-cap uSnow blend on materials.js) + F0013 Diorama atmosphere (boat wakes V-foam quads + footprint system on worldMotion.js; prior water shimmer/ember/fireflies retained). Note: origin/main is 10 commits ahead (F0023 water shader, F0031, F0005, T0172); expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js); src/render3d/* auto-merges (materials.js F0012 hunk ~218 vs F0023 hunk ~497, no overlap)."
 };
