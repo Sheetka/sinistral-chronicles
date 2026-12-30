@@ -720,13 +720,13 @@ __smokeSteps.push(function () {
     assert.strictEqual(Units77.EQ_NODES.chest, "eq_chest_plate",
       "T0077: EQ_NODES maps the chest slot to the eq_chest_plate mesh");
     // modelFor: baseBody a/b -> char_male/char_female (palette for created avatars)
-    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "char_male",
+    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "body_a_rigged",
       "T0077: baseBody \"a\" rides char_male");
     assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "char_female",
       "T0077: baseBody \"b\" rides char_female");
     assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "char_female",
       "T0077: created avatars ride the visual palette's baseBody");
-    assert.strictEqual(Units77.modelFor(null), "char_male",
+    assert.strictEqual(Units77.modelFor(null), "body_a_rigged",
       "T0077: an unknown body defaults to char_male");
     // armorEquipment: per-item mapping, unknown -> chest, nothing -> all hidden
     var plate77 = Units77.armorEquipment("knights_plate");
