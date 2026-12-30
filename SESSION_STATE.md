@@ -1207,3 +1207,10 @@
 - Next ▶ Dev 1: F0031 (injured idle) → F0023 (overworld water shader) → F0029 (shoreline variety) → F0028 (forest silhouette) → F0026 (Dev Warp Prop Gallery) → F0030 (north mountain rim & endless water) → B0006 (14 resource/material abbreviation boxes) → B0015 (VictoryReveal row-by-row animation).
 
 - Merge status: no dev2→main merge pending; mergeRecommended stays false.
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0029 ✅** — Overworld shoreline variety (v0.8.136-alpha.001 "Overworld Shoreline")
+
+- **F0029 shipped:** `src/render3d/sceneWorld.js` 55-A shore loop now skips `road`/`lane` tiles (road never overwrites shoreline); deterministic per-tile `shoreBankType` (`rocky`/`muddy`/`sandy` via `hash(sx,sy,99)`) + `shoreBankColor`; ~10% of shore tiles spawn `plant_reeds` via `hash(tx,ty,77)` (T0132 invariant: no rock scatter on shore); full smoke PASS; `SAVE_SCHEMA` stays 4.
+- Queue row 0-FT → ✅; version bump `v0.8.136-alpha.001`; README top changelog added; `tools/progress/dev1-status.js` F0029 → shipped; progress regenerated.
+- Also resolved the pending dev2-media merge: `git merge -X ours origin/dev2-media` (materials.js/worldBase.js/worldMotion.js merged), conflict files committed, dev2-status `mergeRecommended: false`, merged to origin main (b79227c → 8248151).
+- Next ▶ Dev 1: F0028 (forest character silhouette), F0026 (Dev Warp Prop Gallery), F0030 (north mountain rim & endless water), B0006, B0015…

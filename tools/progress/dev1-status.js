@@ -2,7 +2,7 @@ window.F5_STATUS_DEV1 = {
   updated: '2026-12-30',
   mode: 'parallel',
   working: null,
-  next: [ 'F0029', 'F0028', 'F0026', 'F0030', 'B0006', 'B0015' ],
+  next: [ 'F0028', 'F0026', 'F0030', 'B0006', 'B0015' ],
   titles: {},
   shipped: [
     { ticket: 'F0023', title: 'Overworld water shader upgrade (procedural ripple layers, shoreline foam, specular glints)', note: 'SHIPPED (v0.8.134-alpha.001 "Iron and Steel"): src/render3d/materials.js — WATER_FRAG now scrolls two overlapping ripple layers (w1 sin(x·1.7 + z·2.3 + t·1.1), w2 sin(x·0.9 − z·2.3 + t·1.4), max() mixes into the 3-step quantisation; animated shoreline foam rim (foamPulse = 0.75 + 0.25·sin(uTime·2)) modulating the dithered smoothstep(aShore, 0, uFoamWidth) rim; soft specular glints g = pow(max(0, sin(w1·2 + uTime·0.5)·sin(vWorld.z·0.8 − uTime·0.3)·4), 10) blended at 0.10 toward uFoam. Lightweight: no new uniforms/attributes, ALU-only, quantised 3-step + bayer dither preserved. node scripts/smoke-test.js PREFIX PASS through 08-world3d-water; full smoke PASS.', since: '2026-12-30' },
