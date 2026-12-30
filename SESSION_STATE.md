@@ -1,4 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): F0028 ✅ — Overworld forest character silhouette (v0.8.139-alpha.001 "Forest Silhouette")
+
+- **F0028 shipped:** `src/render3d/world3dRenderer.js` new `_ensureLeadSilhouette(rec)` — a faint proxy capsule (`CapsuleGeometry(0.30, 0.92)`, `MeshBasicMaterial` `#d9e8ff` opacity 0.20) riding the LEAD hero's anchor (wired in `_syncActors` slot 0, beside `_addLeaderRing`). Material uses `depthFunc: THREE.GreaterDepth` + `depthWrite: false`: the silhouette only paints where the depth buffer already holds NEARER geometry (a trunk/canopy in front of the hero), so the player's position stays readable inside the woods while the proxy never draws a single pixel in the open. Overworld only — `rec.sil.visible` is re-gated on `this._desc.areaType === "overworld"` every call, instances get nothing. `userData.noInk` (D139) + `userData.own`; `renderOrder 3`.
+- Smoke: new F0028 block in `scripts/smoke/10-latest-tickets.js` (source asserts: `_ensureLeadSilhouette`, `depthFunc: T.GreaterDepth`, `depthWrite: false, depthFunc`, overworld gate, `userData.noInk`/`own` conventions, lead-hero-only wiring, `SAVE_SCHEMA` stays 4). Full `node scripts/smoke-test.js` PASS (`v0.8.138` pre-bump tag).
+- Queue row 0-FU → ✅; version bump `v0.8.139-alpha.001` "Forest Silhouette"; README top changelog added; `tools/progress/dev1-status.js` F0028 → shipped, `next` re-cut.
+- Next ▶ Dev 1: F0026 (Dev Warp Prop Gallery) → F0030 (north mountain rim & endless water) → B0006 (14 resource/material abbreviation boxes) → B0015 (VictoryReveal row-by-row animation).
+
+
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): B0016 ✅ — 3D world unavailable notice regression fixed (`v0.8.138-alpha.001` "World Restored")
 
 - **Root cause:** F0013's boat-wake block in `src/render3d/worldMotion.js` was placed outside the `boats.forEach(function (b, i) {…})` callback, so `build()` threw `ReferenceError: b is not defined`; `world3dRenderer._buildWorld` rejected → `_failedKey` set → the Base renderer's only paint (“3D world view unavailable - WebGL is required.”) showed permanently. Smoke passed because `build()` requires THREE.

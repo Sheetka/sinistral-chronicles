@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 138,
+    patch: 139,
     stage: "alpha",
     build: "001",
-    codename: "World Restored",
-    tag: "v0.8.138-alpha.001",
-    label: "v0.8.138-alpha.001 (Alpha)"
+    codename: "Forest Silhouette",
+    tag: "v0.8.139-alpha.001",
+    label: "v0.8.139-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
