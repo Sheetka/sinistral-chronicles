@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
-  "working": null,
-  "next": [ "T0162", "T0161", "F0012", "F0013", "T0159", "F0022", "F0021" ],
+  "working": { ticket: 'T0162', title: 'Smooth Terrain Surface Textures', note: 'Regenerated assets/surfaces/*.png via gen-surface-textures.js (gridSize 32) + re-packed via embed-textures.js; smoke-test PASS, validate-art OK', since: '2026-12-30' },
+  "next": [ "T0161", "F0012", "F0013", "T0159", "F0022", "F0021" ],
   "titles": {},
   "shipped": [
     {

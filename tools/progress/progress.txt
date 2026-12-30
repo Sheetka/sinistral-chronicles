@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 09:58
+Generated: 2026-12-30 10:31
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
@@ -25,10 +25,10 @@ Recently shipped builds (last 10):
 
 Tooling-only shipped:
   T0157: T0157 fluid battle animations pass: BEZIER dense keys for hero/char/mon clips; smoke-pinned durations preserved; loop parity (2026-12-30)
+  T0157: T0157 fluid battle animations pass: BEZIER dense keys for hero/char/mon clips; smoke-pinned durations preserved; loop parity (2026-12-30)
   T0169: T0169: merge dev2-media into main - set mergeRecommended=false (2026-12-30)
   T0169: T0169: update dev2-status.js with male macro muscle 0.85 / weight 0.58 re-run note (dev2-media) (2026-12-30)
   T0169: T0169: bump male MPFB2 muscle 0.85 / weight 0.58 (athletic-heroic); regenerate base_hero male glb + Mixamo FBXs + previews (dev2-media) (2026-12-30)
-  T0169: T0169: mesh-only Mixamo FBX exports for base_hero male/female (dev2-media) (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
