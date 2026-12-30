@@ -1267,3 +1267,10 @@
 - Queue row 0-FT → ✅; version bump `v0.8.136-alpha.001`; README top changelog added; `tools/progress/dev1-status.js` F0029 → shipped; progress regenerated.
 - Also resolved the pending dev2-media merge: `git merge -X ours origin/dev2-media` (materials.js/worldBase.js/worldMotion.js merged), conflict files committed, dev2-status `mergeRecommended: false`, merged to origin main (b79227c → 8248151).
 - Next ▶ Dev 1: F0028 (forest character silhouette), F0026 (Dev Warp Prop Gallery), F0030 (north mountain rim & endless water), B0006, B0015…
+
+
+## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): T0170 ✅ (Mixamo bake on body_a_rigged) → T0176 ✅ (Severed Husk decimation ~10k tris) → T0177 pipeline run
+
+- **T0176 shipped:** `assets/raw/mon_severed_husk.glb` + embedded `.js` (10000 tris, rig intact), `convert-3d-model.js --check` up to date.
+- **T0177 re-export:** `assets/raw/body_a_rigged.glb` (11036 tris, 17 joints, 12 clips, rig preserved); `scripts/blender/refine_body_a.py` updated for MPFB2 flags (`--factory-startup --background`); vertex-group waistband cleanup not viable headlessly; painterly AO/cavity bake and texture downscale remain UI tasks.
+- Merged `origin/dev2-media` → `main` (Dev 1): brought `scripts/blender/refine_body_a.py` + `scripts/blender/mon_severed_husk.py`; conflicts in `SESSION_STATE.md` + `tools/progress/progress.{html,txt}` resolved (main side kept, progress regenerated).

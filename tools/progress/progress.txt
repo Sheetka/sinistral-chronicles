@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 19:44
+Generated: 2026-12-30 20:27
 Current build: v0.8.142-alpha.001 - Merge T0175+T0170 T0178 B0017
 
 Dev 1 - main (code/UI/lore)
@@ -12,7 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0170 Mixamo animation retargeting COMPLETE - bone-name normalization fix (mixamorig: prefix) in scripts/blender/retarget_mixamo.py + headless Blender bake of 12 clips onto assets/raw/body_a_rigged.glb (attack, battle_idle, cast, chop, downed, fish, hit, idle, idle_injured, mine, parry, walk; dodge skipped - no dodge*.fbx source present, run_b.fbx available), embedded .js regenerated via convert-3d-model.js (--check up to date), docs/QUEUE.md row 0-CP [done]. F0012 Weather + F0013 Diorama atmosphere from earlier this session. Merge approved; expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
 
 Recently shipped builds (last 10):
-  0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 "Merge T0175+T0170 T0178 B0017" (current build)
+  0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
   0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
   0.8.140-alpha.001 (2026-12-30): B0016: fix overworld water shader white-stripe regression (v0.8.140-al
   0.8.139-alpha.001 (2026-12-30): F0028: Overworld forest character silhouette (v0.8.139-alpha.001 Fores
