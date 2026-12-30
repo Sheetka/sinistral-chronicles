@@ -1,15 +1,14 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 19:56
+Generated: 2026-12-30 20:59
 Current build: v0.8.132-alpha.001 - Ground Texture Variety
 
 Dev 1 - main (code/UI/lore)
   Now: F0023 - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
-  Next up (queue order): F0023, F0029, F0028, F0026, F0030, F0031, F0005, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Next up (queue order): F0023, F0029, F0028, F0026, F0030, F0031, F0005, B0006, T0174, T0178, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: F0013 - Diorama atmosphere polish - remainder (re-scoped
-  Next up (queue order): F0013, T0159, F0022, F0021, F0025, T0167, T0166, T0171, T0171* *, T0058, T0003, T0007
-  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0170 Mixamo animation retargeting COMPLETE - bone-name normalization fix (mixamorig: prefix) in scripts/blender/retarget_mixamo.py + headless Blender bake of 12 clips onto assets/raw/body_a_rigged.glb (attack, battle_idle, cast, chop, downed, fish, hit, idle, idle_injured, mine, parry, walk; dodge skipped - no dodge*.fbx source present, run_b.fbx available), embedded .js regenerated via convert-3d-model.js (--check up to date), docs/QUEUE.md row 0-CP [done]. F0012 Weather + F0013 Diorama atmosphere from earlier this session. Merge approved; expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
+  Next up (queue order): F0013, T0159, F0022, F0021, F0025, T0167, T0166, T0171, T0171* *, T0172, T0173, T0058, T0003, T0007
 
 Recently shipped builds (last 10):
   0.8.132-alpha.001 (2026-12-30): F0024 shipped: ground texture variety & depth - per-tile UV rotation/t
@@ -24,11 +23,11 @@ Recently shipped builds (last 10):
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
 
 Tooling-only shipped:
+  T0176: T0176/T0177 dev2-media: husk decimation script + waistband pipeline + status updates (2026-12-30)
   T0176: T0176/T0177 prep: dev2-status working set; refine_body_a.py script added; progress regenerated (2026-12-30)
   T0170: T0170 [3d-blender] Mixamo retarget bake onto CharRig - bone-name normalization (mixamorig: prefix) in retarget_mixamo.py; 12 clips baked into body_a_rigged.glb; embedded .js regenerated; dev2-status mergeNote updated; QUEUE 0-CP [done] (2026-12-30)
   T0170: T0170 [3d-blender] Mixamo animation retargeting onto 17-bone CharRig - bone-name normalization fix + headless Blender bake of 12 clips onto body_a_rigged.glb; embedded .js regenerated via convert-3d-model.js; docs/QUEUE.md 0-CP marked [done] (2026-12-30)
   T0170: T0170: fixed ROOT path in retarget script + regen progress (dev2-media) (2026-12-30)
-  T0170: T0170: honest status correction + session state (script half shipped, bake pending) (dev2-media) (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB19. F0023 [dev1] > - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
@@ -48,6 +47,10 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-CN. T0166 [dev2] > - Clean 3D base character reference image (symmetrical A-pose) - full-body, strictly symmetrical pose, only...
   0-CO. T0171 [dev2] > - Rig base hero MPFB2 bodies onto 17-bone CharRig - bind T0169 base_hero_male/female meshes to the game's...
   0-CO1. T0171* * [dev2] > - Global Bag & equipment slot painterly icons - ComfyUI set of 256256 transparent PNGs (consumables /...
+  0-CS. T0172 [dev2] > - Rename base_hero_male -> body_a (+ body_b placeholder).
+  0-CU. T0173 [dev2] > - Through the Hollow - battle music randomisation (Dev 1 / audio session).
+  0-CV. T0174 [dev1] > - Hide companion follower overworld instance + dev toggle (Dev 1).
+  0-CW. T0178 [dev1] > - Dev-random starter hero gear sets (Dev 1).
   14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
   30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
   32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
@@ -75,4 +78,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 30 ready / 6 waiting-paused / 7 blocked
+Counts: 34 ready / 6 waiting-paused / 7 blocked
