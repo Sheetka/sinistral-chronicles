@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 131,
+    patch: 132,
     stage: "alpha",
     build: "001",
-    codename: "Battlefield Grounds",
-    tag: "v0.8.131-alpha.001",
-    label: "v0.8.131-alpha.001 (Alpha)"
+    codename: "Ground Texture Variety",
+    tag: "v0.8.132-alpha.001",
+    label: "v0.8.132-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

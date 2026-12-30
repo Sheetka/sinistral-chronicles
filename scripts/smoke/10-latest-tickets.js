@@ -812,6 +812,15 @@ __smokeSteps.push(function () {
       "T0121: grass corners touching a road drift worn-dust");
     assert.ok(src121.gm.indexOf('cornerTouches(ctx, cty, "meadow")') !== -1,
       "T0121: road corners touching grass feather green back");
+    // F0024 — deterministic per-tile variation & depth
+    assert.ok(src121.gm.indexOf('function tileVar(') !== -1,
+      "F0024: groundMesh defines tileVar() mid-frequency tint drift");
+    assert.ok(src121.gm.indexOf('function grimeAt(') !== -1,
+      "F0024: groundMesh defines grimeAt() micro-AO mottle");
+    assert.ok(src121.gm.indexOf('function groundClassOf(') !== -1,
+      "F0024: groundMesh defines groundClassOf() natural vs stone split");
+    assert.ok(src121.gm.indexOf('UV_ROT = ') !== -1,
+      "F0024: groundMesh exports UV_ROT rotation table");
     assert.ok(src121.scw.indexOf("thinned outer forest edges") !== -1,
       "T0121: sceneWorld documents the forest edge thinning");
     assert.ok(src121.scw.indexOf("forestEdge") !== -1,
@@ -851,6 +860,12 @@ __smokeSteps.push(function () {
     var gm121b = GM121.groundMesh({ cols: 2, rows: 2, tiles: tiles121, allTiles: tiles121 }, { colorMode: "multiply" });
     assert.strictEqual(JSON.stringify(Array.from(gm121.colors)), JSON.stringify(Array.from(gm121b.colors)),
       "T0121: the macro-tinted + feathered ground is deterministic");
+    // F0024: UV rotation export + determinism
+    assert.ok(GM121.UV_ROT, "F0024: groundMesh exports UV_ROT rotation table");
+    // F0024 behavioral: worn/clean dust ratio preserved
+    assert.ok(wornC121 && cleanC121, "F0024: worn+clean reference corners exist");
+    assert.ok(wornC121[2] / wornC121[0] < cleanC121[2] / cleanC121[0],
+      "F0024: road-touching grass corner reads warm-dust (blue drops relative to red)");
   });
 
   __smokeSteps.push(function () {

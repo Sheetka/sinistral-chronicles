@@ -43,6 +43,19 @@
   var BAYER4 = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
   function bayer4(x, y) { return BAYER4[(y & 3) * 4 + (x & 3)] / 15.0; }
 
+  // F0024 — per-tile deterministic UV rotations (0/90/180/270 deg) for the flat
+  // top quads. The surface PNGs stay tileable 0..1 per tile (the T63/T69
+  // contract); rotating WHICH corner gets which uv breaks the repeating grid
+  // so meadow / cobblestone / road textures no longer read as a wallpaper.
+  // One row per rotation; entry i = the uv of top corner i (NW, NE, SE, SW).
+  var UV_ROT = [
+    [[0, 0], [1, 0], [1, 1], [0, 1]],   // 0 deg
+    [[0, 1], [0, 0], [1, 0], [1, 1]],   // 90 deg
+    [[1, 1], [0, 1], [0, 0], [1, 0]],   // 180 deg
+    [[1, 0], [1, 1], [0, 1], [0, 0]]    // 270 deg
+  ];
+  GM.UV_ROT = UV_ROT;
+
   function hexRgb(hex) {
     var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(String(hex));
     if (!m) return [1, 1, 1];
@@ -118,21 +131,71 @@
         return [1 + f * 0.4, 1 + f * 0.5, 1 + f * -1.1];                  // damp moss
       }
       var DUST = [1.05, 0.99, 0.85], GRASSY = [0.95, 1.03, 0.95];
+      // F0024 — deterministic per-tile variation, micro-depth & ground-class edge feathering.
+      // tileVar gives each tile a subtle mid-frequency tint drift (±3.5% brightness & warm/cool);
+      // grimeAt adds a finer luminance mottle (±5% micro-AO / moss patches) on top.
+      // groundClassOf splits tiles into natural‑grass vs built‑stone (road/lane/bridge/plaza) so
+      // plaza‑aprons and roads blend into grass instead of meeting it on a ruled square.
+      function tileVar(px, pz) {
+        var n = fieldNoise(px * 2.6 + 41.3, pz * 2.6 - 17.9);
+        var b = 1 + (n - 0.5) * 0.07;    // +-3.5 % drift
+        var h = (n - 0.5) * 0.03;        // +-1.5 % warm/cool drift
+        return [b * (1 + h), b, b * (1 - h)];
+      }
+      function grimeAt(px, pz) {
+        var n = fieldNoise(px * 9.7 + 5.1, pz * 9.7 + 27.3);
+        return 1 + (n - 0.5) * 0.10;    // +-5 % mottle
+      }
+      function groundClassOf(c) {
+        if (!c) return null;
+        if (c.surface === "tex_plaza_slab") return "stone";
+        if (c.kind === "road" || c.kind === "lane" || c.kind === "bridge" ||
+            c.kind === "timberBridge") return "stone";
+        if (c.kind === "meadow" || c.kind === "tallgrass" || c.kind === "turf") return "grass";
+        return null;
+      }
+      function cornerTouchesClass(ctx, cty, cls) {
+        for (var dx = -1; dx <= 0; dx++) {
+          for (var dy = -1; dy <= 0; dy++) {
+            if (groundClassOf(cells[(ctx + dx) + "," + (cty + dy)]) === cls) return true;
+          }
+        }
+        return false;
+      }
+      var myClass = groundClassOf(t);
+      // F0024: per‑tile deterministic variation + grime + softened ground‑class seams
       function topTintAt(px, pz, ctx, cty) {
         var c = [baseRGB[0], baseRGB[1], baseRGB[2]];
+        var tv = tileVar(px, pz);
+        var gr = grimeAt(px, pz);
+        c = [c[0] * tv[0] * gr, c[1] * tv[1] * gr, c[2] * tv[2] * gr];
         if (isGrass) {
           var g = grassTint(px, pz);
           c = [c[0] * g[0], c[1] * g[1], c[2] * g[2]];
-          if (cornerTouches(ctx, cty, "road") || cornerTouches(ctx, cty, "lane")) {
+          if (cornerTouches(ctx, cty, "road") || cornerTouches(ctx, cty, "lane") ||
+              cornerTouchesClass(ctx, cty, "stone")) {
             c = [c[0] * (1 - 0.5) + c[0] * DUST[0] * 0.5,
                  c[1] * (1 - 0.5) + c[1] * DUST[1] * 0.5,
                  c[2] * (1 - 0.5) + c[2] * DUST[2] * 0.5];
           }
         } else if (isRoad) {
-          if (cornerTouches(ctx, cty, "meadow") || cornerTouches(ctx, cty, "tallgrass")) {
+          if (cornerTouches(ctx, cty, "meadow") || cornerTouches(ctx, cty, "tallgrass") ||
+              cornerTouchesClass(ctx, cty, "grass")) {
             c = [c[0] * (1 - 0.4) + c[0] * GRASSY[0] * 0.4,
                  c[1] * (1 - 0.4) + c[1] * GRASSY[1] * 0.4,
                  c[2] * (1 - 0.4) + c[2] * GRASSY[2] * 0.4];
+          }
+        } else if (myClass === "stone") {
+          if (cornerTouchesClass(ctx, cty, "grass")) {
+            c = [c[0] * (1 - 0.4) + c[0] * GRASSY[0] * 0.4,
+                 c[1] * (1 - 0.4) + c[1] * GRASSY[1] * 0.4,
+                 c[2] * (1 - 0.4) + c[2] * GRASSY[2] * 0.4];
+          }
+        } else if (myClass === "grass") {
+          if (cornerTouchesClass(ctx, cty, "stone")) {
+            c = [c[0] * (1 - 0.5) + c[0] * DUST[0] * 0.5,
+                 c[1] * (1 - 0.5) + c[1] * DUST[1] * 0.5,
+                 c[2] * (1 - 0.5) + c[2] * DUST[2] * 0.5];
           }
         }
         return c;
@@ -285,12 +348,16 @@
         var ringN = ringVid.length;
         for (var k = 0; k < ringN; k++) ltri(ci, ringVid[k], ringVid[(k + 1) % ringN]);
       } else {
-        // flat top quad (at tile height y=h): CCW winding, normal +Y
+        // flat top quad (at tile height y=h): CCW winding, normal +Y.
+        // F0024 — the uv corners come from the per-tile deterministic rotation
+        // (UV_ROT, hashed off the tile coords), so the tileable surface PNGs
+        // break their repeating-grid read while staying 0..1 per tile.
+        var rotF24 = UV_ROT[Math.floor(hashPos(tx + 13.7, ty + 91.3) * 4) % 4];
         var cornersTop = [
-          [x - half, z - half, tx, ty, 0, 0],
-          [x + half, z - half, tx + 1, ty, 1, 0],
-          [x + half, z + half, tx + 1, ty + 1, 1, 1],
-          [x - half, z + half, tx, ty + 1, 0, 1]
+          [x - half, z - half, tx, ty, rotF24[0][0], rotF24[0][1]],
+          [x + half, z - half, tx + 1, ty, rotF24[1][0], rotF24[1][1]],
+          [x + half, z + half, tx + 1, ty + 1, rotF24[2][0], rotF24[2][1]],
+          [x - half, z + half, tx, ty + 1, rotF24[3][0], rotF24[3][1]]
         ];
 
         for (var ci = 0; ci < 4; ci++) {

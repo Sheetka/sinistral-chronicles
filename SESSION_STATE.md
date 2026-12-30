@@ -2,6 +2,9 @@
 
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0027 ✅** (battlefield ground + atmosphere)
 
+  5 | - **F0024 shipped:** `src/render3d/groundMesh.js` — deterministic per-tile UV rotation (UV_ROT 0/90/180/270 via hashed tile coords), mid-frequency brightness/hue drift (`tileVar`), micro-AO grime mottle (`grimeAt`), natural/grass vs stone class feathering (`groundClassOf`: road/lane/bridge/plaza → stone; meadow/tallgrass/turf → grass) in `topTintAt()`; softer edge transitions between cobblestone/roads and grass (plaza aprons etc.); full smoke PASS; `SAVE_SCHEMA` stays 4.
+  
+
 - **F0027 shipped:** `src/render3d/battle3d.js` — `FLOOR_TEX` theme map + `_applyFloorTheme` (swaps slab surface texture per encounter theme: meadow→tex_grass_moss, woods→tex_forest_leaflet, peak/cavern→tex_quay_wetstone, elcid/shrine→tex_plaza_slab) and `_addHorizonHaze` (thin 0.5 u gradient strip at z = -8 blending floor tone into the cyclorama haze, transparent, depthWrite false, skipped by the ink pass); `_buildSlab` gains deterministic per-tile jitter (0.35–0.65 sin/cos hash of world tile position, replaces the stark checkerboard); wired into `_draw3D` and `_ensureCyclorama` (theme change re-skins floor + haze).
 - Version bumped to `v0.8.131-alpha.001` "Battlefield Grounds"; README top changelog line added.
 - Queue row 0-AB17 → ✅; smoke PASS (exit 0); `SAVE_SCHEMA` stays 4.

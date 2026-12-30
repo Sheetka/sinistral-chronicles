@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 10:03
-Current build: v0.8.131-alpha.001 - Battlefield Grounds
+Generated: 2026-12-30 10:43
+Current build: v0.8.132-alpha.001 - Ground Texture Variety
 
 Dev 1 - main (code/UI/lore)
-  Now: F0024 - Ground texture variety & depth - deterministic per-tile tint/rotation/scale variation, subtle surface depth...
-  Next up (queue order): F0024, F0023, F0029, F0028, F0026, F0030, F0031, F0005, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: F0023 - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
+  Next up (queue order): F0023, F0029, F0028, F0026, F0030, F0031, F0005, B0006, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
@@ -12,7 +12,8 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
-  0.8.131-alpha.001 (2026-12-30): v0.8.131-alpha.001 "Battlefield Grounds" (current build)
+  0.8.132-alpha.001 (2026-12-30): v0.8.132-alpha.001 "Ground Texture Variety" (current build)
+  0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
   0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
   0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
   0.8.127-alpha.001 (2026-12-29): B0004/B0005: enemy nameplate lift + arena edge clipping fix; wallMargi
@@ -21,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
-  0.8.119-alpha.001 (2026-12-28): B0003: hotfix battle 3D view unavailable - T0153 cyclorama crash (SKY_
 
 Tooling-only shipped:
   T0152: T0152 generation-rules version stamp (2026-12-30)
@@ -31,7 +31,6 @@ Tooling-only shipped:
   T0171: T0171/T0170 queue setup: add prerequisite rig ticket + Mixamo retarget row (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-AB18. F0024 [dev1] > - Ground texture variety & depth - deterministic per-tile tint/rotation/scale variation, subtle surface depth...
   0-AB19. F0023 [dev1] > - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
   0-AB20. F0029 [dev1] > - Overworld shoreline variety - deterministic mixing of rocky banks, muddy/sandy edges, occasional reeds/pebble...
   0-AB21. F0028 [dev1] > - Overworld forest character silhouette - faint semi-transparent silhouette pass (THREE.GreaterDepth,...
@@ -82,4 +81,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 36 ready / 6 waiting-paused / 8 blocked
+Counts: 35 ready / 6 waiting-paused / 8 blocked
