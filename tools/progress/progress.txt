@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 01:12
+Generated: 2026-12-30 01:42
 Current build: v0.8.127-alpha.002 - Battle Lighting
 
 Dev 1 - main (code/UI/lore)
@@ -9,6 +9,7 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
   Next up (queue order): T0157, T0162, T0161, F0012, F0013, T0159, F0022, F0021, T0168, F0025, T0167, T0166, T0171, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
   0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
@@ -23,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.117-alpha.001 (2026-12-28): T0138/T0146 Gate v2 + bust wiring: landmark_* packs, 28px medallion pi
 
 Tooling-only shipped:
+  T0169: T0169: update dev2-status.js with male macro muscle 0.85 / weight 0.58 re-run note (dev2-media) (2026-12-30)
+  T0169: T0169: bump male MPFB2 muscle 0.85 / weight 0.58 (athletic-heroic); regenerate base_hero male glb + Mixamo FBXs + previews (dev2-media) (2026-12-30)
+  T0171: T0171/T0170 queue setup: add prerequisite rig ticket + Mixamo retarget row (2026-12-30)
   T0169: T0169: mesh-only Mixamo FBX exports for base_hero male/female (dev2-media) (2026-12-29)
   T0169: T0169: briefs material on pelvis/upper-thigh faces (no extra geometry) (dev2-media) (2026-12-29)
-  T0169: T0169: export briefs with base meshes; join multi-mesh LODs (dev2-media) (2026-12-29)
-  T0169: T0169: heroic base meshes via MPFB2 + T0163 LODs (dev2-media) (2026-12-29)
-  T0165: T0165: setup Obsidian docs vault - Art-Style.md + Tech-Budgets.md + Catalog-Characters.md + Catalog-Props.md + Home.md in docs/ (no bump); QUEUE 0-AB5a [done]; gen-progress F-prefix fix (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB9. F0019 [dev1] > - Battle arena framing props (renumbered from F0010-battle-arena-framing-props.md
