@@ -1,7 +1,12 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
-  "working": null,
+  "working": {
+    "ticket": "T0170",
+    "title": "Mixamo retarget hip root-motion position strip (cm -> m)",
+    "note": "Strip .position tracks whose values exceed ROOT_POS_LIMIT=5 on hip (idle y~76, walk z~131); keep rotations + rest hip offset (~0.76m). Mirrors units.js sanitizeClip.",
+    "since": "2026-12-30"
+  },
   "next": [ "T0172", "F0025", "F0022", "F0021", "T0167", "T0166" ],
   "claims": [],
   "titles": {},

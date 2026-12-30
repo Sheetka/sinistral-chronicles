@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 20:59
+Generated: 2026-12-30 22:00
 Current build: v0.8.132-alpha.001 - Ground Texture Variety
 
 Dev 1 - main (code/UI/lore)
@@ -9,6 +9,7 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: F0013 - Diorama atmosphere polish - remainder (re-scoped
   Next up (queue order): F0013, T0159, F0022, F0021, F0025, T0167, T0166, T0171, T0171* *, T0172, T0173, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) is NOT done yet. Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
 
 Recently shipped builds (last 10):
   0.8.132-alpha.001 (2026-12-30): F0024 shipped: ground texture variety & depth - per-tile UV rotation/t
@@ -23,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
 
 Tooling-only shipped:
+  T0175: T0175/T0176/T0177 (dev2-media): body A rig + painterly skin, Severed Husk PBR mesh (2026-12-30)
   T0176: T0176/T0177 dev2-media: husk decimation script + waistband pipeline + status updates (2026-12-30)
   T0176: T0176/T0177 prep: dev2-status working set; refine_body_a.py script added; progress regenerated (2026-12-30)
   T0170: T0170 [3d-blender] Mixamo retarget bake onto CharRig - bone-name normalization (mixamorig: prefix) in retarget_mixamo.py; 12 clips baked into body_a_rigged.glb; embedded .js regenerated; dev2-status mergeNote updated; QUEUE 0-CP [done] (2026-12-30)
   T0170: T0170 [3d-blender] Mixamo animation retargeting onto 17-bone CharRig - bone-name normalization fix + headless Blender bake of 12 clips onto body_a_rigged.glb; embedded .js regenerated via convert-3d-model.js; docs/QUEUE.md 0-CP marked [done] (2026-12-30)
-  T0170: T0170: fixed ROOT path in retarget script + regen progress (dev2-media) (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB19. F0023 [dev1] > - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
