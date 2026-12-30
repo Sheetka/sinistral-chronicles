@@ -42,6 +42,10 @@ Before scanning files, reading history, or asking questions, **immediately ident
 - **No build step:** Vanilla HTML/CSS/JS only (classic `<script>` tags on `window.RPG`) + vendored files in `vendor/`. No npm, no bundler, no `import`/`export`, no `fetch()` (`index.html` must open over `file://`).
 - **Saves (`SAVE_SCHEMA = 4`):** `SaveManager.SAVE_POLICY = "reset-on-schema-change"`. Never bump `SAVE_SCHEMA` unless a recorded decision explicitly requires it; give new saved fields defensive defaults in `normalize()`.
 
+- **Gameplay state uses integer tile coordinates only** (floats exist in render lerps only).
+- **New persisted fields must pick a lifecycle class** (Core / Frontier / Instance) — see T0150.
+- **Rules/engine logic stays pure and injected** (no `document` / `localStorage` / `Date.now()` inside rules modules — the `idleSync.js` pattern).
+
 ## Docs, Session Scope & Token Discipline
 - **Fast Execution & Context Cap (OpenRouter `:free` friendly):**
   - Always batch independent `read_file` / `search_files` calls in the same turn instead of 1 tool call per turn.

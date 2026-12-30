@@ -659,21 +659,7 @@
             meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
-          // F0016: tall-grass tiles carry low plant clumps (deterministic,
-        // once per tile, sunk into the ground like the tuft scatter).
-        if (t.kind === "tallgrass" && hash(t.tx, t.ty, 5) < 0.70) {
-          var hg = hash(t.tx, t.ty, 80);
-          if (hg < 0.30) {
-            props.push({
-              kind: "plain_grass", tx: t.tx, ty: t.ty,
-              x: t.x + (hash(t.tx, t.ty, 81) - 0.5) * 0.3,
-              z: t.z + (hash(t.tx, t.ty, 82) - 0.5) * 0.3,
-              y: t.height - 0.05, model: biomeGrass(t.tx, t.ty),
-              meshScale: 0.6 + hash(t.tx, t.ty, 83) * 0.35,
-              rotY: hash(t.tx, t.ty, 84) * Math.PI * 2, color: "tallGrass"
-            });
-          }
-        }
+
         } else if (t.kind === "mountain") {
           // T102b: every ridge tile gets a faceted peak massif — neighbour-aware:
           // tiles with 2+ mountain neighbours are interior (tall spire + 2 flanks),

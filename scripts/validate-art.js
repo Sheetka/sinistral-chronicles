@@ -1109,9 +1109,9 @@ if (RDSW && RDW) {
   });
 
   // F0016/F0017: biome-pack and critters mount through the same deterministic anchors as
-  // the existing tree/bush/grass lanes. every planted edge tree, bush and grass tile
-  // carries a model from the F0016 biome pack.
-  var biomeKinds = ["edge_tree", "plain_bush", "plain_grass"];
+  // the existing tree/bush lanes. every planted edge tree and bush carries a model
+  // from the F0016 biome pack.
+  var biomeKinds = ["edge_tree", "plain_bush"];
   var biomePlanted = ow.props.filter(function (p) { return biomeKinds.indexOf(p.kind) >= 0 && p.model; });
   ok(biomePlanted.every(function (p) {
     return ["tree_pine_tall", "tree_willow", "tree_birch", "tree_dead_twisted", "plant_fern_cluster",

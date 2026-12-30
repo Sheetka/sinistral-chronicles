@@ -605,3 +605,62 @@ The rest of the handoff's §10–§12 is **parked in full** — the text is pres
 
 - **What would unblock it:** a shipped PC release, a server runtime, and a decision to leave `file://` — none of which is on the roadmap.
 - **What is *not* parked:** the **contract** half of the technical chapters (**§12.1**, **E68**) and the **design** half of the same handoff — the Loom arc (§5.11, **E62**), Resonance (§5.12, **E63**), Ideological Weight (§3.9, **E64**), the Deep Circles (**E65**), Elcid's Seams (**E66**) and the Diegetic Soundscape (**E67**) — all `file://`-compatible and filed as epics.
+
+---
+
+## 13. Appendix — Base Technical Specification (BTS) summary (T0151)
+
+> **Source (one-line pointer):** `G:\My Drive\Sanity Check Response - BTS Sheet.md` (the sanity-check copy of the source Google Doc, doc ID `1Jsll7IvHpaxHC64kky3aqQnRjujREAZAFv359xmf04Y`); this appendix is a compact self-contained summary, not a copy. The future online model lives there — every future ticket must follow it without re-reading Drive. The single-player build remains the rules/content prototype while core mechanics are finished.
+
+### 13.1 Locked decisions (owner Q&A, Q1–Q19, 2026-12-28)
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Purpose | Replaces the single-player game entirely — the future of Sinistral Chronicles is this online world |
+| 2 | Timing | Finish the core mechanics first; every new mechanic is designed now with this online model in mind |
+| 3 | Campaign → online | The online part starts after ending the campaign / intro |
+| 4 | Player scale | Large — plan for 1,000+ concurrent players from the start |
+| 5 | Reset unit | Open (default: the whole chunk resets as one unit) |
+| 6 | Frontier building | Players cannot modify the overworld or instances; no in-world building (possible future player housing in an instance) |
+| 7 | Frontier content | Procedural frontier plus hand-authored sub-chunks at fixed world positions that override generation and are never wiped |
+| 8 | Frontier chunk size | 3×3 sub-chunks per chunk; created lazily on first visit, then cached |
+| 9 | Season length | 8-week seasons, 72-hour warning, fixed Monday 00:00 UTC |
+| 10 | Idle gathering cap | 24 hours of accrual |
+| 11 | Anti-cheat strictness | Strict day one for items, trades, gates and economy; movement/combat validation tightens in phase 2 |
+| 12 | Client platform | Phone-first from day one — touch controls and mobile performance as the baseline |
+| 13 | Phone delivery channel | Open (default: mobile web first, app-store wrapper later) |
+| 14 | Dev tooling | Build tools and packages allowed for the online server/protocol (TypeScript + protobuf codegen); the single-player game stays vanilla |
+| 15 | Hosting & budget | Free/local during development; at launch one mid-size cloud server per region (~$40–100/mo) + managed database, growing with players |
+| 16 | World sharing | One shared world — the core chunk stays consistent; everything outside resets on the interval |
+| 17 | Campaign hand-off | Campaign is played solo (private copy of the hub); finishing it drops the player into the shared online world |
+| 18 | Phone orientation | Landscape only — keep the desktop game's wide view, add touch controls |
+| 19 | Private instances | Instance mechanism designed in from the start (the solo campaign needs it); player housing content comes later |
+
+### 13.2 Three world categories
+
+1. **Campaign Chunk (Core)** — the permanent base chunk, a modular 3×3-sub-chunk hub island; the center sub-chunk houses Tutorial Island ("The Vestibule"); the 8 surrounding sub-chunks are for expansion and gate transitions outward.
+2. **Peripheral Frontier** — procedurally generated chunks attached to the outer edges of the Campaign Chunk and to one another; deterministic from `(masterSeed, ttlEpoch, chunkX, chunkY)`; accessible to all players after the campaign; subject to TTL epoch resets (8-week seasons).
+3. **Static authored sub-chunks** — hand-made sub-chunks at fixed world coordinates that override procedural generation and are **never wiped** by TTL resets (the third category, added from the Q7 decision; Core + authored = permanent).
+
+Sub-chunk transitions happen **only through predefined three-tile-wide gates** on sub-chunk edges; positions use normalized spatial hashing `(chunkX, chunkY, localSubX, localSubY)` + `(u, v)`, never fixed meters.
+
+### 13.3 Three persistence classes (per T0150 `SAVE_SECTIONS`)
+
+1. **Core** — persistent database layer; fixed world IDs; never purged during frontier resets (Campaign Chunk + authored sub-chunk content).
+2. **Frontier** — transient cache / scoped-key layer; TTL epoch; expired keys purged; fresh chunks regenerate deterministically around the untouched Core.
+3. **Instance** — private copies of zones (solo campaign runs in a private copy of the hub; the same mechanism later hosts player housing); designed in from the start (Q19).
+
+### 13.4 Five architectural consequences (source §5)
+
+1. **Third world category — static authored sub-chunks:** fixed coordinates, override generation, never wiped; Core + authored = permanent, Frontier = TTL.
+2. **No player block edits:** players cannot modify the overworld or instances, so `modifiedBlocks` only needs to carry server-driven changes (doors, switches, scripted events).
+3. **Private instance layer:** the campaign runs in a private copy of the hub; the same mechanism later hosts player housing.
+4. **Mobile-first presentation:** phone-first, landscape, touch controls is the baseline for every future mechanic and UI.
+5. **Determinism guard:** integer tile coordinates (no floats) so client prediction cannot drift between phone and desktop runtimes; version number on the generation rules (shipped locally as `GEN_RULES_VERSION`, T0152) so an old cached client never generates a different frontier than the server within one epoch.
+
+### 13.5 Determinism guard (rule of the repo)
+
+- **Gameplay state uses integer tile coordinates only** (floats exist in render lerps only).
+- **New persisted fields must pick a lifecycle class** (Core / Frontier / Instance) — see T0150.
+- **Rules/engine logic stays pure and injected** (no `document` / `localStorage` / `Date.now()` inside rules modules — the `idleSync.js` pattern), so a future transport or server wraps the same rules unchanged.
+- The same three rules live in `.clinerules/01-core.md` (T0151).
