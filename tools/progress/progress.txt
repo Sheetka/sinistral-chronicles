@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 11:21
+Generated: 2026-12-30 11:43
 Current build: v0.8.132-alpha.001 - Ground Texture Variety
 
 Dev 1 - main (code/UI/lore)
@@ -12,7 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
-  0.8.132-alpha.001 (2026-12-30): F0024 shipped: ground texture variety & depth - per-tile UV rotation/t
+  0.8.132-alpha.001 (2026-12-30): Progress report regenerated (v0.8.132-alpha.001): dev1 now T0172 Playe
   0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
   0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
   0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
@@ -25,10 +25,10 @@ Recently shipped builds (last 10):
 
 Tooling-only shipped:
   B0014: B0014 hotfix: plain_grass micro-cones off overworld (2026-12-30)
-  T0152: T0152 generation-rules version stamp (2026-12-30)
-  T0150: T0150 save lifecycle classes: SAVE_SECTIONS + sectionClassOf + smoke guard (2026-12-30)
-  T0169: T0169: update dev2-status.js with male macro muscle 0.85 / weight 0.58 re-run note (dev2-media) (2026-12-30)
-  T0169: T0169: bump male MPFB2 muscle 0.85 / weight 0.58 (athletic-heroic); regenerate base_hero male glb + Mixamo FBXs + previews (dev2-media) (2026-12-30)
+  T0161: T0161 cancelled; set mergeRecommended=true for Dev 1 main merge (dev2-media) (2026-12-30)
+  T0161: T0161 cancelled (user request): queue row 0-CC + dev2 next + progress (dev2-media) (2026-12-30)
+  T0162: T0162 status + queue/ session wrap (dev2-media) (2026-12-30)
+  T0162: T0162 smooth terrain surface textures: gridSize 32 regen + re-pack (dev2-media) (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FH. T0168 [dev2] > - Tall, serious stylized base character reference image - fixes T0167 proportions (7.5-8 heads tall, long legs,...

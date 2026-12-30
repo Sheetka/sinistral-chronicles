@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-30',
   mode: 'parallel',
-  working: null,
-  next: [ 'F0023', 'F0029', 'F0028', 'F0026', 'F0005', 'B0006' ],
+  working: { ticket: 'F0005', title: 'Iron plate t2 + Steel plate t3 armor sets', note: 'Dev 1 Nightrun: F0005 first (after dev2-media merge dfd2caa). Next: F0031, F0023, F0029, F0028, F0026, F0030, B0006, B0015.', since: '2026-12-30' },
+  next: [ 'F0031', 'F0023', 'F0029', 'F0028', 'F0026', 'F0030', 'B0006', 'B0015' ],
   titles: {},
   shipped: [
     { ticket: 'F0024', title: 'Ground texture variety & depth', note: 'SHIPPED (v0.8.132-alpha.001 "Ground Texture Variety"): groundMesh.js per-tile deterministic UV rotation (UV_ROT 0/90/180/270, hashed off tile coords) + tileVar() mid-frequency brightness/hue drift + grimeAt() micro-AO mottle + groundClassOf() natural/grass vs stone (road/lane/bridge/plaza) seam feathering in topTintAt(); smoke asserts added in scripts/smoke/10-latest-tickets.js; full smoke PASS.', since: '2026-12-30' },
