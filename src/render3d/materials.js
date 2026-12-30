@@ -218,6 +218,7 @@
       mat.onBeforeCompile = function (shader) {
         if (!shader.fragmentShader || shader.userData.stepReadInjected) return;
         shader.uniforms.uStepReadStrength = { value: stepReadStrength };
+        shader.uniforms.uSnow = { value: 0 };
         // Vertex: pass world-space normal.y (dot with up) as varying
         shader.vertexShader = shader.vertexShader.replace(
           "#include <beginnormal_vertex>",
@@ -231,6 +232,16 @@
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <output_fragment>",
           "#include <output_fragment>\n  float upStep = step(0.85, vUpDot);\n  gl_FragColor.rgb *= mix(0.86, 1.0, upStep) * uStepReadStrength + (1.0 - uStepReadStrength);"
+        );
+        // F0012 snow-cap: white blend on upward-facing normals (vUpDot > 0.65),
+        // uSnow defaults to 0 = off until wired to a weather/snow state.
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <normal_pars_fragment>",
+          "#include <normal_pars_fragment>\\n  uniform float uSnow;"
+        );
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <output_fragment>",
+          "#include <output_fragment>\\n  float snowMask = step(0.65, vUpDot);\\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 1.0, 1.0) * 0.88, snowMask * uSnow);"
         );
         shader.userData.stepReadInjected = true;
       };
