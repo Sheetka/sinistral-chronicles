@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-29 23:04
+Generated: 2026-12-30 01:33
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
@@ -9,9 +9,10 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0157 - Fluid battle animations pass - BEZIER battle/idle clips (Blender).
   Next up (queue order): T0157, T0162, T0161, T0176, T0177, T0159, T0178, T0179, T0058, T0003, T0007
+  <-> Merge dev2-media -> main recommended
 
 Recently shipped builds (last 10):
-  0.8.124-alpha.001 (2026-12-29): v0.8.124-alpha.001 "Chrome" (current build)
+  0.8.124-alpha.001 (2026-12-30): v0.8.124-alpha.001 "Chrome" (current build)
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
   0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
@@ -23,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
-  T0164: T0164: wrap-up session state note (Dev 2 / dev2-media) (2026-12-29)
-  T0164: T0164: ship player A-pose reference PNG (Dev 2 / dev2-media) (2026-12-29)
-  T0163: T0163: headless Blender post-process pipeline shipped (scripts/blender_postprocess.py LOD + origin normalization); mark queue [done] (2026-12-29)
-  T0034: T0034 shipped: pure CSS notched double-frame chrome + vignette alpha 0.22 (2026-12-29)
-  T0125: T0125: advance queue row to [done] + dev1-status refresh (2026-12-29)
+  T0169: T0169: update dev2-status.js with male macro muscle 0.85 / weight 0.58 re-run note (dev2-media) (2026-12-30)
+  T0169: T0169: bump male MPFB2 muscle 0.85 / weight 0.58 (athletic-heroic); regenerate base_hero male glb + Mixamo FBXs + previews (dev2-media) (2026-12-30)
+  T0169: T0169: mesh-only Mixamo FBX exports for base_hero male/female (dev2-media) (2026-12-29)
+  T0169: T0169: briefs material on pelvis/upper-thigh faces (no extra geometry) (dev2-media) (2026-12-29)
+  T0169: T0169: export briefs with base meshes; join multi-mesh LODs (dev2-media) (2026-12-29)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
