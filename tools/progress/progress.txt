@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 10:42
+Generated: 2026-12-30 10:56
 Current build: v0.8.124-alpha.001 - Chrome
 
 Dev 1 - main (code/UI/lore)
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.114-alpha.001 (2026-12-28): T0139 Rooted Gates: overworld POI integration (v0.8.114-alpha.001)
 
 Tooling-only shipped:
+  T0161: T0161 cancelled (user request): queue row 0-CC + dev2 next + progress (dev2-media) (2026-12-30)
   T0162: T0162 status + queue/ session wrap (dev2-media) (2026-12-30)
   T0162: T0162 smooth terrain surface textures: gridSize 32 regen + re-pack (dev2-media) (2026-12-30)
   T0157: T0157 fluid battle animations pass: BEZIER dense keys for hero/char/mon clips; smoke-pinned durations preserved; loop parity (2026-12-30)
   T0157: T0157 fluid battle animations pass: BEZIER dense keys for hero/char/mon clips; smoke-pinned durations preserved; loop parity (2026-12-30)
-  T0169: T0169: merge dev2-media into main - set mergeRecommended=false (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB5a. T0165 [dev1] > - Setup Obsidian docs vault - sync G:\My Drive\Tickets\ into an Obsidian vault
