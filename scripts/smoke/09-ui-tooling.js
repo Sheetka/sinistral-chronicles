@@ -135,13 +135,16 @@ __smokeSteps.push(function () {
       "E38/D169: a schema-3 envelope is stale now (reset-on-schema-change)");
     assert.strictEqual(RPG.Engine.SaveManager.SAVE_POLICY, "reset-on-schema-change", "E38: the save policy is untouched");
 
-    // (a) the recipe book — 14 rows: the 8 D167 item rows + the 6 T0081 Bronze
-    // Plate gear rows. Inputs resolve in ITEMS; outputs in ITEMS or GEAR.
+    // (a) the recipe book — 26 rows: the 8 D167 item rows + the 6 T0081 Bronze
+    // Plate gear rows + the 12 F0005 Iron/Steel Plate gear rows. Inputs resolve
+    // in ITEMS; outputs in ITEMS or GEAR.
     var recipes22 = Cr22.recipes();
-    assert.strictEqual(recipes22.length, 14, "E38/D167/T0081: the forge carries 14 recipes (the metal path + the hearth kitchen + the Bronze Plate set)");
+    assert.strictEqual(recipes22.length, 26, "E38/D167/T0081/F0005: the forge carries 26 recipes (the metal path + the hearth kitchen + the Bronze/Iron/Steel Plate sets)");
     ["charcoal", "smoked_trout", "bitter_draught", "bronze_ingot", "salted_ration", "ether_tincture",
       "wrought_iron_bar", "crucible_steel_bar", "plate_t1_head", "plate_t1_chest", "plate_t1_legs",
-      "plate_t1_boots", "plate_t1_hands", "plate_t1_cloak"].forEach(function (rid) {
+      "plate_t1_boots", "plate_t1_hands", "plate_t1_cloak",
+      "plate_t2_head", "plate_t2_chest", "plate_t2_legs", "plate_t2_boots", "plate_t2_hands", "plate_t2_cloak",
+      "plate_t3_head", "plate_t3_chest", "plate_t3_legs", "plate_t3_boots", "plate_t3_hands", "plate_t3_cloak"].forEach(function (rid) {
       assert.ok(Cr22.recipeById(rid), "E38: recipe '" + rid + "' exists");
     });
     var metalIds22 = ["charcoal", "bronze_ingot", "wrought_iron_bar", "crucible_steel_bar"];
@@ -314,8 +317,8 @@ __smokeSteps.push(function () {
     assert.strictEqual(Achv22.valueFor("crafted", ach22, {}), 0, "E38: a fresh party has crafted nothing");
     assert.strictEqual(Achv22.valueFor("gearMaxLevel", ach22, {}), 0, "E38: a fresh party owns no tempered gear");
     assert.strictEqual(Achv22.valueFor("recipesCrafted", ach22, {}), 0, "E38: a fresh party knows no recipes");
-    assert.strictEqual(Achv22.targetFor(RPG.Data.getAchievement("hearthkeeper")), 14,
-      "E38/T0081: the Hearthkeeper target is every recipe (14 — the 8 item rows + the 6 Bronze Plate gear rows)");
+    assert.strictEqual(Achv22.targetFor(RPG.Data.getAchievement("hearthkeeper")), 26,
+      "E38/T0081/F0005: the Hearthkeeper target is every recipe (26 — the 8 item rows + the 6 Bronze + 6 Iron + 6 Steel Plate gear rows)");
     ach22.gold = 100000;
     P22.addBagItem(ach22, "river_trout", 1);
     P22.addBagItem(ach22, "oak_log", 1);
@@ -349,8 +352,17 @@ __smokeSteps.push(function () {
     Cr22.craft(all22, "bitter_draught"); Cr22.craft(all22, "ether_tincture");
     Cr22.craft(all22, "plate_t1_head"); Cr22.craft(all22, "plate_t1_chest"); Cr22.craft(all22, "plate_t1_legs");
     Cr22.craft(all22, "plate_t1_boots"); Cr22.craft(all22, "plate_t1_hands"); Cr22.craft(all22, "plate_t1_cloak");
-    assert.strictEqual(all22.stats.recipesCrafted.length, 14, "E38/D151/T0081: all 14 recipe ids were recorded");
-    assert.strictEqual(Achv22.valueFor("recipesCrafted", all22, {}), 14, "E38/T0081: recipesCrafted reads 14");
+    // F0005 — Iron Plate tier-2 + Steel Plate tier-3 sets (stub the forged bars for the whole-book test)
+    P22.addBagItem(all22, "wrought_iron_bar", 11);
+    P22.addBagItem(all22, "crucible_steel_bar", 11);
+    P22.addBagItem(all22, "charcoal", 6);
+    P22.addBagItem(all22, "amber_resin", 6);
+    Cr22.craft(all22, "plate_t2_head"); Cr22.craft(all22, "plate_t2_chest"); Cr22.craft(all22, "plate_t2_legs");
+    Cr22.craft(all22, "plate_t2_boots"); Cr22.craft(all22, "plate_t2_hands"); Cr22.craft(all22, "plate_t2_cloak");
+    Cr22.craft(all22, "plate_t3_head"); Cr22.craft(all22, "plate_t3_chest"); Cr22.craft(all22, "plate_t3_legs");
+    Cr22.craft(all22, "plate_t3_boots"); Cr22.craft(all22, "plate_t3_hands"); Cr22.craft(all22, "plate_t3_cloak");
+    assert.strictEqual(all22.stats.recipesCrafted.length, 26, "E38/D151/T0081/F0005: all 26 recipe ids were recorded");
+    assert.strictEqual(Achv22.valueFor("recipesCrafted", all22, {}), 26, "E38/T0081/F0005: recipesCrafted reads 26");
     assert.ok(Achv22.collect(all22, {}).map(function (r) { return r.id; }).indexOf("hearthkeeper") !== -1,
       "E38/D151: crafting every recipe unlocks Hearthkeeper");
     assert.strictEqual(Achv22.collect(all22, {}).length, 0, "E38: the collect is idempotent");
@@ -422,8 +434,8 @@ __smokeSteps.push(function () {
     var model22 = RPG.UI.CraftUI.render(body22, {
       app: { partyState: ps22c }, npcName: "Master Tubal", greeting: "Bring me ore."
     });
-    assert.ok(model22 && model22.recipes.length === 14 && model22.gold === Cr22.goldOf(ps22c),
-      "E38/T0081: CraftUI.render builds the recipe model from the party (14 recipes)");
+    assert.ok(model22 && model22.recipes.length === 26 && model22.gold === Cr22.goldOf(ps22c),
+      "E38/T0081/F0005: CraftUI.render builds the recipe model from the party (26 recipes)");
     assert.strictEqual(model22.gear.length, ps22c.inventory.length, "E38: CraftUI.render lists every gear instance");
     assert.ok(body22.innerHTML.indexOf("Craft — Master Tubal") !== -1,
       "E38: the recipe section is headed Craft — <smith>");

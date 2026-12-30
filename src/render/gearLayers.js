@@ -65,6 +65,22 @@
     plate_t1_hands: { slot: "armor", family: "plate", base: "#9c7148", light: "#cf9d68", dark: "#634427", trim: "#c9a25e" },
     plate_t1_cloak: { slot: "armor", family: "plate", base: "#8a6540", light: "#bd8f5c", dark: "#573a20", trim: "#e0b97a" },
 
+    // F0005 — Iron Plate tier-2 per-slot set: iron gray tones on the plate overlay
+    plate_t2_head: { slot: "armor", family: "plate", base: "#7c8288", light: "#b7bdc2", dark: "#4a525a", trim: "#c9a25e" },
+    plate_t2_chest: { slot: "armor", family: "plate", base: "#7c8288", light: "#b7bdc2", dark: "#4a525a", trim: "#c9a25e" },
+    plate_t2_legs: { slot: "armor", family: "plate", base: "#7c8288", light: "#b7bdc2", dark: "#4a525a", trim: "#c9a25e" },
+    plate_t2_boots: { slot: "armor", family: "plate", base: "#6e747a", light: "#a8adb3", dark: "#444b52", trim: "#c9a25e" },
+    plate_t2_hands: { slot: "armor", family: "plate", base: "#6e747a", light: "#a8adb3", dark: "#444b52", trim: "#c9a25e" },
+    plate_t2_cloak: { slot: "armor", family: "plate", base: "#646a70", light: "#9ca3ad", dark: "#3e444c", trim: "#c9a25e" },
+
+    // F0005 — Steel Plate tier-3 per-slot set: polished steel blue-gray tones on the plate overlay
+    plate_t3_head: { slot: "armor", family: "plate", base: "#93a1b2", light: "#dbe5ef", dark: "#4c5a6e", trim: "#c9a25e" },
+    plate_t3_chest: { slot: "armor", family: "plate", base: "#93a1b2", light: "#dbe5ef", dark: "#4c5a6e", trim: "#c9a25e" },
+    plate_t3_legs: { slot: "armor", family: "plate", base: "#93a1b2", light: "#dbe5ef", dark: "#4c5a6e", trim: "#c9a25e" },
+    plate_t3_boots: { slot: "armor", family: "plate", base: "#8493a3", light: "#cbd5e1", dark: "#445266", trim: "#c9a25e" },
+    plate_t3_hands: { slot: "armor", family: "plate", base: "#8493a3", light: "#cbd5e1", dark: "#445266", trim: "#c9a25e" },
+    plate_t3_cloak: { slot: "armor", family: "plate", base: "#7a8798", light: "#bfcedd", dark: "#3e4a5e", trim: "#c9a25e" },
+
     // --- ACCESSORIES (belt/shoulder emblem) ---
     silver_charm: { slot: "accessory", family: "harp", base: "#e5e7eb", glow: "#f8fafc" },
     volt_ring: { slot: "accessory", family: "ring", base: "#fde047", glow: "#ffffff" },

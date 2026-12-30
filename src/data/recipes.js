@@ -157,6 +157,118 @@
       output: { id: "plate_t1_cloak", qty: 1 },
       gold: 16,
       description: "A mantle with a bronze clasp — parade wear that still bites back."
+    },
+
+    // --- F0005: Iron Plate tier-2 per-slot set (forge) ------------------------
+    plate_t2_head: {
+      id: "plate_t2_head",
+      name: "Iron Helm",
+      tier: 3,
+      inputs: [{ id: "wrought_iron_bar", qty: 2 }, { id: "charcoal", qty: 1 }],
+      output: { id: "plate_t2_head", qty: 1 },
+      gold: 35,
+      description: "Hammered iron casque — the second tier a warden wears."
+    },
+    plate_t2_chest: {
+      id: "plate_t2_chest",
+      name: "Iron Cuirass",
+      tier: 3,
+      inputs: [{ id: "wrought_iron_bar", qty: 3 }, { id: "charcoal", qty: 1 }],
+      output: { id: "plate_t2_chest", qty: 1 },
+      gold: 55,
+      description: "The iron breastplate — heavy, honest, dent-resistant."
+    },
+    plate_t2_legs: {
+      id: "plate_t2_legs",
+      name: "Iron Greaves",
+      tier: 3,
+      inputs: [{ id: "wrought_iron_bar", qty: 2 }, { id: "charcoal", qty: 1 }],
+      output: { id: "plate_t2_legs", qty: 1 },
+      gold: 40,
+      description: "Iron leg guards that turn a low cut. Knees included."
+    },
+    plate_t2_boots: {
+      id: "plate_t2_boots",
+      name: "Iron Sabatons",
+      tier: 3,
+      inputs: [{ id: "wrought_iron_bar", qty: 2 }],
+      output: { id: "plate_t2_boots", qty: 1 },
+      gold: 30,
+      description: "Articulated iron boots. Heavy steps, whole shins."
+    },
+    plate_t2_hands: {
+      id: "plate_t2_hands",
+      name: "Iron Gauntlets",
+      tier: 3,
+      inputs: [{ id: "wrought_iron_bar", qty: 1 }, { id: "amber_resin", qty: 1 }],
+      output: { id: "plate_t2_hands", qty: 1 },
+      gold: 28,
+      description: "Iron plates over an amber-resin grip."
+    },
+    plate_t2_cloak: {
+      id: "plate_t2_cloak",
+      name: "Iron Cloak",
+      tier: 3,
+      inputs: [{ id: "wrought_iron_bar", qty: 1 }, { id: "amber_resin", qty: 2 }],
+      output: { id: "plate_t2_cloak", qty: 1 },
+      gold: 28,
+      description: "A mantle with an iron clasp — parade wear that still bites back."
+    },
+
+    // --- F0005: Steel Plate tier-3 per-slot set (forge) -------------------------
+    plate_t3_head: {
+      id: "plate_t3_head",
+      name: "Steel Helm",
+      tier: 3,
+      inputs: [{ id: "crucible_steel_bar", qty: 2 }, { id: "charcoal", qty: 1 }],
+      output: { id: "plate_t3_head", qty: 1 },
+      gold: 60,
+      description: "Polished steel casque — the third tier a warden wears."
+    },
+    plate_t3_chest: {
+      id: "plate_t3_chest",
+      name: "Steel Cuirass",
+      tier: 3,
+      inputs: [{ id: "crucible_steel_bar", qty: 3 }, { id: "charcoal", qty: 1 }],
+      output: { id: "plate_t3_chest", qty: 1 },
+      gold: 95,
+      description: "The steel breastplate — heavy, honest, dent-resistant."
+    },
+    plate_t3_legs: {
+      id: "plate_t3_legs",
+      name: "Steel Greaves",
+      tier: 3,
+      inputs: [{ id: "crucible_steel_bar", qty: 2 }, { id: "charcoal", qty: 1 }],
+      output: { id: "plate_t3_legs", qty: 1 },
+      gold: 70,
+      description: "Steel leg guards that turn a low cut. Knees included."
+    },
+    plate_t3_boots: {
+      id: "plate_t3_boots",
+      name: "Steel Sabatons",
+      tier: 3,
+      inputs: [{ id: "crucible_steel_bar", qty: 2 }],
+      output: { id: "plate_t3_boots", qty: 1 },
+      gold: 55,
+      description: "Polished steel boots. Heavy steps, whole shins."
+    },
+    plate_t3_hands: {
+      id: "plate_t3_hands",
+      name: "Steel Gauntlets",
+      tier: 3,
+      inputs: [{ id: "crucible_steel_bar", qty: 1 }, { id: "amber_resin", qty: 1 }],
+      output: { id: "plate_t3_hands", qty: 1 },
+      gold: 50,
+      description: "Steel plates over an amber-resin grip."
+    },
+    plate_t3_cloak: {
+      id: "plate_t3_cloak",
+      name: "Steel Cloak",
+      tier: 3,
+      inputs: [{ id: "crucible_steel_bar", qty: 1 }, { id: "amber_resin", qty: 2 }],
+      output: { id: "plate_t3_cloak", qty: 1 },
+      gold: 50,
+      description: "A mantle with a steel clasp — parade wear that still bites back."
     }
   };
 
