@@ -38,6 +38,18 @@ def _bp(arm, bone_name):
 
 MAX_DUR = {"dodge": 0.55}
 
+# T0170 root-motion fix (Dev 2 lane): Mixamo bakes centimetre-scale hip .position tracks
+# (idle hip y ~76, walk z ~131). Drop any hip track whose component exceeds a sane character height (~0.76 m).
+ROOT_POS_LIMIT = 5.0
+
+def hip_root_motion_strip(hip_data):
+    """Keep only hip position samples whose components are within a sane height (~0.76 m).
+    Drop centimetre-scale root-motion tracks (|v| > 5 units) while keeping rotations."""
+    return [(f, loc) for (f, loc) in hip_data if all(abs(v) <= ROOT_POS_LIMIT for v in loc)]
+
+def _is_hip_pos_sane(loc):
+    return all(abs(v) <= ROOT_POS_LIMIT for v in loc)
+
 CLIP_SOURCES = {
     "idle": ["idle_a.fbx"],
     "idle_injured": ["idle_injured.fbx"],
@@ -200,6 +212,8 @@ def bake_clip(arm, clip_name, target_data, hip_data=None):
             pb.rotation_quaternion = q
             pb.keyframe_insert("rotation_quaternion", frame=f)
     if hip_data:
+        # Strip centimetre-scale hip root-motion positions (|v| > 5 units)
+        hip_data = hip_root_motion_strip(hip_data)
         pb = arm.pose.bones.get("hip")
         if pb:
             for f, loc in hip_data:
@@ -280,7 +294,8 @@ def main():
                 scale = hip_tgt_rest_loc.length / hip_src_rest_loc.length if hip_src_rest_loc.length > 1e-6 else 1.0
                 for f, q_rel, loc_delta in src_samples:
                     loc_tgt = Vector(hip_tgt_rest_loc) + Vector(loc_delta) * scale
-                    hip_data.append((f, loc_tgt))
+                    if _is_hip_pos_sane(loc_tgt):
+                        hip_data.append((f, loc_tgt))
 
         if clip_name in LOOP_CLIPS:
             for b in target_bones:

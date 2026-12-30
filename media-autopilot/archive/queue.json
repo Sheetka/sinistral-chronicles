@@ -1,0 +1,83 @@
+{
+  "id": "SOUND-BGM-BATTLE-ALICE-5",
+  "title": "5 Alice-style battle tracks (alice_skirmish / alice_ambush / alice_elite / alice_boss / alice_final)",
+  "source": "user request — 5 Alice Madness Returns style industrial-gothic battle BGM via Soundbox",
+  "kind": "sound-creation",
+  "tag": "[sound-creation]",
+  "status": "cancelled",
+  "trigger": "start audio creation",
+  "note": "SOUND-BGM-BATTLE-ALICE-5 - CANCELLED (2026-12-28 clean slate): the audio lane stays cancelled per the locked 2026-12-27 decision (the shipped T0111 set stays in-game). Kept as a reference recipe only - 5 tracks x 4-part A→B→C→D loop + 3.5 s intro (sliced from Part 1), model audiocpp-stable-audio-3-small-music, steps=12, cfg=1.5, percussion-first industrial-gothic Alice style, strictly instrumental, seeds 5301-5305. Do NOT flip back to queued/eligible without an explicit audio-session request.",
+  "lock": {
+    "owner": null,
+    "since": null
+  },
+  "defaults": {},
+  "style": {},
+  "jobs": [
+    {
+      "id": "alice_skirmish",
+      "title": "Alice Skirmish Battle BGM",
+      "kind": "bgm",
+      "status": "pending",
+      "track": "bgm_battle_ord_1",
+      "model": "audiocpp-stable-audio-3-small-music",
+      "steps": 12,
+      "cfg": 1.5,
+      "duration": 80,
+      "negative_prompt": "cheerful, upbeat pop punk, chiptune, orchestra only, lyrics, vocals, fade-out",
+      "output_path": "out/bgm/alice_skirmish.ogg"
+    },
+    {
+      "id": "alice_ambush",
+      "title": "Alice Ambush Battle BGM",
+      "kind": "bgm",
+      "status": "pending",
+      "track": "bgm_battle_ord_2",
+      "model": "audiocpp-stable-audio-3-small-music",
+      "steps": 12,
+      "cfg": 1.5,
+      "duration": 84,
+      "negative_prompt": "clean pop chorus, bright synths, chiptune, lyrics, vocals, fade-out",
+      "output_path": "out/bgm/alice_ambush.ogg"
+    },
+    {
+      "id": "alice_elite",
+      "title": "Alice Elite Battle BGM",
+      "kind": "bgm",
+      "status": "pending",
+      "track": "bgm_battle_ord_3",
+      "model": "audiocpp-stable-audio-3-small-music",
+      "steps": 12,
+      "cfg": 1.5,
+      "duration": 88,
+      "negative_prompt": "cheerful anime opening, pop rock, chiptune, clean ballad, lyrics, fade-out",
+      "output_path": "out/bgm/alice_elite.ogg"
+    },
+    {
+      "id": "alice_boss",
+      "title": "Alice Boss Battle BGM",
+      "kind": "bgm",
+      "status": "pending",
+      "track": "bgm_battle_boss_4",
+      "model": "audiocpp-stable-audio-3-small-music",
+      "steps": 12,
+      "cfg": 1.5,
+      "duration": 96,
+      "negative_prompt": "cheerful, pop, chiptune, clean piano only, lyrics, vocals, fade-out",
+      "output_path": "out/bgm/alice_boss.ogg"
+    },
+    {
+      "id": "alice_final",
+      "title": "Alice Final Battle BGM",
+      "kind": "bgm",
+      "status": "pending",
+      "track": "bgm_battle_victory_bed",
+      "model": "audiocpp-stable-audio-3-small-music",
+      "steps": 12,
+      "cfg": 1.5,
+      "duration": 24,
+      "negative_prompt": "triumphant fanfare, brass melody hook, cheerful, pop drums, chiptune, vocals, fade-out",
+      "output_path": "out/bgm/alice_final.ogg"
+    }
+  ]
+}

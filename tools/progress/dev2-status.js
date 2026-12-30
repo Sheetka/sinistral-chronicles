@@ -1,11 +1,34 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
-  "working": null,
-  "next": [ "T0157", "T0162", "T0167", "T0166", "T0058", "T0003", "T0007" ],
+  "working": {
+    "ticket": "T0170",
+    "title": "Mixamo retarget hip root-motion position strip (cm -> m)",
+    "note": "Strip .position tracks whose values exceed ROOT_POS_LIMIT=5 on hip (idle y~76, walk z~131); keep rotations + rest hip offset (~0.76m). Mirrors units.js sanitizeClip.",
+    "since": "2026-12-30"
+  },
+  "next": [ "T0172", "F0025", "F0022", "F0021", "T0167", "T0166" ],
   "claims": [],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "T0176",
+      "title": "Severed Husk PBR monster mesh (Dev 2 half)",
+      "note": "scripts/blender/mon_severed_husk.py: collapse-decimate 699,786 -> 10,000 tris, ffmpeg-lanczos 1024px PBR downscale (baseColor/metalRough/normal/AO), normalised 1.45 u feet-at-origin -> assets/raw/mon_severed_husk.glb (4.41 MB) + embedded mon_severed_husk.js (5.88 MB); convert-3d-model.js --check PASS. Dev 1 half: battle wiring + procedural idle/attack/hit/death.",
+      "since": "2026-12-30"
+    },
+    {
+      "ticket": "T0177",
+      "title": "Painterly Body A + toon ramp dev toggle (Dev 2 half)",
+      "note": "scripts/blender/refine_body_a.py: waistband bisect (briefs 291 -> 350 faces, clean z 0.937 hem), Smart-UV unwrap (new UVMap), Cycles AO + pointiness bake (REST pose), numpy painterly compose -> assets/raw/body_a_skin_1024.png (1.12 MB) on the skin material; GLB 2.51 MB re-export, validation PASS (17 bones, 12 clips, 9 tint slots, 11,430 tris); rest-pose preview assets/previews/body_a_refined.png + tools/progress/previews/T0177-painterly-body-a.png; --check PASS.",
+      "since": "2026-12-30"
+    },
+    {
+      "ticket": "T0175",
+      "title": "Rig body A onto CharRig (Dev 2 half)",
+      "note": "scripts/blender/rig_body_a.py binds MPFB2 Body A to the 17-bone CharRig (game rest pose + 12 LINEAR clips incl. idle_injured) -> assets/raw/body_a_rigged.glb + embedded .js; --check PASS.",
+      "since": "2026-12-30"
+    },
     {
       "ticket": "F0012",
       "title": "Weather: lightning, thunder & sun rays",
@@ -180,6 +203,6 @@ window.F5_STATUS_DEV2 = {
 
 
   ],
-  "mergeRecommended": false,
-  "mergeNote": "Merged into main (2026-12-30): F0012 Weather (drifting snow _initSnow/_updateSnow on worldBase.js, sun-ray shafts, lightning/thunder hooks, snow-cap uSnow blend on materials.js) + F0013 Diorama atmosphere (boat wakes V-foam quads + footprint system on worldMotion.js; prior water shimmer/ember/fireflies retained) closed out via v0.8.137-alpha.001 \"Snow and Wakes\". Queue rows 0-FJ/0-FK flipped to ✅; progress regenerated."
+  "mergeRecommended": true,
+  "mergeNote": "dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) is NOT done yet. Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js)."
 };

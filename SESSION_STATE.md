@@ -1,6 +1,19 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+<<<<<<< HEAD
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): Character Rig Restored — hotfix (v0.8.144-alpha.001 "Character Rig Restored")
+=======
+## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): T0175 ✅ · T0176 ✅ (mesh half) · T0177 ✅
+
+- **T0175 shipped:** `scripts/blender/rig_body_a.py` binds the MPFB2 Body A mesh to the 17-bone `CharRig` (game rest pose, 12 LINEAR clips incl. `idle_injured`) → `assets/raw/body_a_rigged.glb` + embedded `body_a_rigged.js`.
+- **T0176 shipped (Dev 2 half):** `scripts/blender/mon_severed_husk.py` — collapse-decimate 699,786 → **10,000 tris**, ffmpeg-lanczos **1024² PBR downscale** (baseColor/metallicRoughness/normal/AO — the `img.scale()` blocker replaced), normalised 1.45 u with feet at origin → `assets/raw/mon_severed_husk.glb` (4.41 MB) + embedded `mon_severed_husk.js` (5.88 MB). Dev 1 half (battle wiring + procedural clips) stays on `main`.
+- **T0177 shipped:** `scripts/blender/refine_body_a.py` — waistband bisect at z 0.937 (briefs 291 → 350 faces), Smart-UV unwrap (new `UVMap`), Cycles AO + pointiness bake, numpy painterly compose → `assets/raw/body_a_skin_1024.png` on the `skin` material; GLB 2.51 MB re-export; validation PASS (17 bones, 12 clips, 9 tint slots, 11,430 tris). **Bug fixed mid-ticket:** the glTF import leaves an action active, so the first bake/preview were rendered in a posed (fallen) state — `set_pose_position()` now forces `REST` for bake + preview and `POSE` for export, and the preview frames the *evaluated* rest geometry (the retargeted bind-space rest mesh sits ~65 u from the object origin, so `bound_box` framing rendered an empty frame). Preview: `assets/previews/body_a_refined.png` + `tools/progress/previews/T0177-painterly-body-a.png`.
+- **Known / deferred:** skinned LOD stubs `assets/export/body_a_rigged_LOD{0,1,2}.glb` are still the pre-existing 132-byte/5 KB outputs from T0170 — `scripts/blender_postprocess.py` cannot process skinned meshes (unchanged behaviour, not a regression). **T0172** (`base_hero_male` → `body_a` rename) was NOT started — left `▶` in the queue. `assets/raw/mon_severed_husk_src.glb` (48.6 MB high-poly source) stays untracked.
+- **Verification:** `node scripts/convert-3d-model.js --check` PASS across all models.
+
+
+## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): F0013 ✅ (diorama atmosphere polish — remainder)
+>>>>>>> origin/dev2-media
 
 - **User report:** heroes/NPCs rendered with the broken inverted `body_a_rigged` rig (T0170 follow-up) — the live hero did not stand upright/playable.
 - **Fix:** `src/render3d/units.js` `modelFor()` now maps `baseBody "a"` / default → `char_male` (and `"b"` → `char_female`) instead of forcing every `"a"` body onto `body_a_rigged`; the broken retargeted rig stays parked. Smoke assertions in `scripts/smoke/10-latest-tickets.js` re-pinned (`baseBody "a"` → `char_male`).
