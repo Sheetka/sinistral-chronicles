@@ -1,5 +1,13 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): dev2-media merge (T0157/T0162/T0169/T0163/F0013 + SFX overhaul)
+
+- **Merged `origin/dev2-media` (ce878f1 F0013 diorama atmosphere polish) → `main`:** dev2 shipped F0013 (boat wakes + footprint system in worldMotion.js), T0157 fluid battle animations, T0162 smooth terrain surface textures, T0169 MPFB2 base hero meshes, T0163 post-process pipeline, T0160 walk/run cycles, SFX overhaul + T0158 test batch; T0161 cancelled.
+- Conflict resolution (5 files): SESSION_STATE.md + docs/QUEUE.md + progress.html/txt kept main's side; dev2-status.js set `mergeRecommended: false` + mergeNote updated. Merge completed after a retry (earlier abort due to a lingering .git/index.lock).
+- `node scripts/gen-progress.js` regenerated; `node scripts/smoke-test.js` full smoke PASS.
+- Next ▶ Dev 1: F0029 (overworld shoreline variety).
+
+
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0023 ✅**
 
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): **T0172 ✅** (Character Creator UI: Body A active / Body B — COMING SOON disabled via state.bodyModel default "a"; CHARACTER_PARTS bodies includes body_a/body_b; avatar preview defaults baseBody="a"). Dev 2 half ⏸: asset renames base_hero_male → body_a, drop base_hero_female, scripts/blender refs pending.)

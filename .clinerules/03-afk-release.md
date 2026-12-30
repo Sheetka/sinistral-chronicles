@@ -18,4 +18,4 @@
 - A never-touch / wrong-lane path;
 - Empty ready queue.
 
-Merge `dev2-media` → `main` **automatically at the next Act-mode start** whenever `origin/dev2-media:tools/progress/dev2-status.js` sets `mergeRecommended: true` (no user prompt needed; abort + report on conflict, never `--force`) — or any time the user asks, or at milestone close-out. After the merge, run `node scripts/smoke-test.js` on `main` and abort/report if it fails. Run `build-standalone.js` or `capture-shot.js` only on explicit request.
+Merge `dev2-media` → `main` **only at milestone close-out, when the user explicitly asks, or roughly every 3rd Act-mode start** (not on every Act-mode start) whenever `origin/dev2-media:tools/progress/dev2-status.js` sets `mergeRecommended: true` (no user prompt needed; abort + report on conflict, never `--force`). After the merge, run `node scripts/smoke-test.js` on `main` and abort/report if it fails. Run `build-standalone.js` or `capture-shot.js` only on explicit request.
