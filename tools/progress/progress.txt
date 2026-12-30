@@ -1,18 +1,18 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-30 23:18
+Generated: 2026-12-30 00:11
 Current build: v0.8.145-alpha.001 - Body A Re-enabled
 
 Dev 1 - main (code/UI/lore)
   Now: F0026 - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
-  Next up (queue order): F0026, F0030, B0006, B0015, F0032, F0033, F0034, F0035, F0037, F0038, F0039, F0040, F0041, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Next up (queue order): F0026, F0030, B0006, B0015, F0032, F0033, F0034, F0035, F0037, F0038, F0039, F0040, F0041, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035, B0018, F0032, F0035, F0037, F0038, F0039, F0040, F0042, F0043, T0173, T0174, T0176, T0178, T0181, T0182
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0170 - Mixamo retarget hip root-motion position strip (cm -> m)
   Note: Strip .position tracks whose values exceed ROOT_POS_LIMIT=5 on hip (idle y~76, walk z~131); keep rotations + rest hip offset (~0.76m). Mirrors units.js sanitizeClip.
-  Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007
+  Next up (queue order): F0025, T0159, F0022, F0021, F0036, T0171* *, T0003, T0007, B0018, B0016, F0036, T0182, T0183
 
 Recently shipped builds (last 10):
-  0.8.145-alpha.001 (2026-12-30): v0.8.145-alpha.001 "Body A Re-enabled" (current build)
+  0.8.145-alpha.001 (2026-12-30): B0018: Body A upright fix - retarget math + re-bake body_a_rigged (v0.
   0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 Character Rig Restored: version bump, progress and 
   0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
   0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
@@ -61,6 +61,23 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-GU. T0029 [dev1] > - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40
   0-GV. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40
   0-GW. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
+  0-HJ. B0018 [dev1+dev2] > - Fix Body A rigged upside-down - modelFor("a") back to the body_a_rigged mesh and re-bake the flipped retarget...
+  0-FZ. F0032 [dev1] > - Player gear live 3D preview panel in creator (equipped weapon/armor on base_hero).
+  0-GC. F0035 [dev1] > - Iron plate t2 visual distinctness (darker metal tint, engraved trim) vs Bronze t1.
+  0-FP. F0036 [dev2] > - Bronze/Iron weapon & shield mesh variants on base_hero rig (Dev 2).
+  0-GD. F0037 [dev1] > - Steel plate t3 visual distinctness (polished steel, filigree) vs Iron t2.
+  0-GE. F0038 [dev1] > - Armor set bonus tooltips + full-set equipped UI indicator.
+  0-GF. F0039 [dev1] > - Weapon mastery passive tree skeleton (per weapon family).
+  0-GG. F0040 [dev1] > - Shield bash skill + cooldown + animation event wiring.
+  0-HS. F0042 [dev1] > - Affinities disciplines tab placeholder - COMING SOON Affinities tab in Disciplines + hide locked class labels.
+  0-HT. F0043 [dev1] > - Crafting workbench UI placeholder - Smithing/Alchemy/Cooking crafting modal placeholder + workbench DEV hook.
+  0-HU. T0173 [dev1] > - Through the Hollow battle music + randomize combat tracks - add the uploaded wav as a battle track and...
+  0-HV. T0174 [dev1] > - Hide companion follower in overworld/instances + DEV toggle - companion stops following outside battle
+  0-HW. T0176 [dev1] > - Integrate Severed Husk PBR + procedural anim - Dev 1 half (battle wiring + procedural animations)
+  0-HX. T0178 [dev1] > - DEV random starter hero gear sets - DEV-mode random Bronze/Iron/Steel set + random weapon/shield per starter...
+  0-HY. T0181 [dev1] > - Repo cleanup - session archive & Obsidian links - trim SESSION_STATE.md, delete temp logs, add Obsidian...
+  0-HZ. T0182 [dev1+dev2] > - Switch player base to Quaternius CC0 + 3 outfits - replace MPFB2 Body A with CC0 hero_cc0 +...
+  0-IA. T0183 [dev2] > - ComfyUI API multi-view item pipeline - 1-click /prompt multi-view script for item art.
   0-EU. T0170 [dev2] X - Automatic Mixamo Animation Retargeting & Weapon Stance Pipeline - scan assets/animations/mixamo/ for Mixamo...
   0-EV. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
   0-EW. T0005 [dev1] X - E45/E64 conviction mutations
@@ -80,4 +97,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-HB. T0058 [dev1+dev2] X - ~~Dev 2 lane - Hero walk rebuild (scripts/blender/hero_rig.py)~~ - CANCELLED (superseded by new MPFB2/Mixamo...
   0-HE. T0038 [dev1] || - Yesods discovery gate: 4 investigative clues, one per major faction
 
-Counts: 30 ready / 6 waiting-paused / 12 blocked
+Counts: 47 ready / 6 waiting-paused / 12 blocked
