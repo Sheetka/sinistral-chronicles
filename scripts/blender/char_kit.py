@@ -1397,6 +1397,55 @@ def split(v):
     return v if isinstance(v, tuple) else (v, None)
 
 
+# --- pose blending helpers (T0157 fluid animations) ---------------------------------
+# p1/p2 are poses {bone: [rots] | ([rots], loc)}.  Missing axes / locs read as 0.
+def _axis_map(entry):
+    rots, loc = split(entry)
+    m = {}
+    for axis, deg in rots:
+        m[axis] = m.get(axis, 0.0) + deg
+    return m, loc
+
+
+def blend(p1, p2, t):
+    """Interpolate pose p1 -> p2 at t in [0,1] (missing axes / locs are neutral)."""
+    out = {}
+    for name in set(p1) | set(p2):
+        a1, l1 = _axis_map(p1.get(name, []))
+        a2, l2 = _axis_map(p2.get(name, []))
+        axes = set(a1) | set(a2)
+        rots = [(ax, a1.get(ax, 0.0) * (1 - t) + a2.get(ax, 0.0) * t)
+                for ax in axes]
+        rots = [(ax, v) for ax, v in rots if abs(v) > 1e-6]
+        loc = None
+        if l1 or l2:
+            L1 = l1 if l1 is not None else (0.0, 0.0, 0.0)
+            L2 = l2 if l2 is not None else (0.0, 0.0, 0.0)
+            loc = tuple(a * (1 - t) + b * t for a, b in zip(L1, L2))
+            loc = tuple(round(v, 6) for v in loc)
+        if rots or loc:
+            out[name] = (rots, loc) if loc is not None else rots
+    return out
+
+
+def dense_keys(keys, step=4):
+    """Insert linearly-interpolated intermediate keyframes between consecutive keys
+    at ~step frames apart (FPS 50).  Keeps original beat frames and clip duration."""
+    out = []
+    for i in range(len(keys) - 1):
+        f1, p1 = keys[i]
+        f2, p2 = keys[i + 1]
+        out.append((f1, p1))
+        gap = f2 - f1
+        k = 1
+        while f1 + k * step < f2 - 1e-6:
+            t = (k * step) / gap
+            out.append((f1 + k * step, blend(p1, p2, t)))
+            k += 1
+    out.append(keys[-1])
+    return out
+
+
 def mirror(pose):
     """Swap _l / _r and flip the sideways axes - the other half of a walk cycle."""
     out = {}
@@ -1788,7 +1837,7 @@ def check_loop_frames(act, clip):
 def build_actions(arm):
     arm.animation_data_create()
     for clip in CLIP_NAMES:
-        keys = CLIPS[clip]
+        keys = dense_keys(CLIPS[clip])
         rot_bones, move_bones = [], []
         for _frame, pose in keys:
             for name, entry in pose.items():

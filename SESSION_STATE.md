@@ -72,6 +72,17 @@
 - **Docs:** `docs/QUEUE.md` rows 0-AB19/0-AB20/0-AB21 → ✅; `tools/progress/dev1-status.js` working = B0010 note. Committed `be2f36c` on `main` (13 files, explicit paths).
 - **F5 (in-game, per Visual Self-Check gate):** overworld — wheel-zoom an instance and tap tiles (POI labels + tap ring stay locked to the tapped tile); shoreline — check banks show no dark gap where land dips under water, and no peak mesh overhangs a water corner; Elcid — the six Wellmarket stalls read at hero scale and block walking.
 - **Next ▶ Dev 1:** T0165 (Obsidian docs vault) → B0004 → B0005 → T0166… per `docs/QUEUE.md`.
+## 2026-12-30 — Dev 2 (`dev2-media`): T0161 ❌ cancelled (user request)
+
+- **T0161** (0-CC, bust regen outliers) cancelled per user. `docs/QUEUE.md` row 0-CC marked ❌; `dev2-status.js` `next` drops T0161; media queue entry `T0161` paused/cancelled (`autopilot: paused`, `status: cancelled`, `cancelledNote`). No assets changed — the existing T0138 19-bust set stays as-is. Ticket file untouched.
+- Next Dev 2 ready row: `0-CD F0012` (weather: lightning/thunder/sun rays).
+
+## 2026-12-30 — Dev 2 (`dev2-media`): T0162 ✅ smooth terrain surface textures
+
+- **T0162** — `scripts/gen-surface-textures.js` gridSize raised from 16/14 → 32 for all four surfaces (grass_moss, forest_leaflet, plaza_slab, quay_wetstone). Same seeds/palettes/512×512 dims; wrap-around tileability preserved. `assets/surfaces/tex_{grass_moss,forest_leaflet,plaza_slab,quay_wetstone}.png` regenerated; `embed-textures.js` repacked 35 pictures including the 4 surface packs; smoke-test PASS (v0.8.124-alpha.001); validate-art surface checks OK (pre-existing hero_rig/char 17-clip FAILs unrelated — from F0006/T0157). No `src/` edits, no version bump.
+- Commit: `2b3055d` on `dev2-media`.
+- Next Dev 2 ready row: `0-CC T0161` (bust regen outliers via ComfyUI).
+
 
 ## 2026-12-29 — Dev 2 (`dev2-media`): T0169 — Mixamo FBX exports
 

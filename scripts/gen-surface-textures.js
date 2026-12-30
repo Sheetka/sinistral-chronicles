@@ -188,10 +188,10 @@ function encodePNG(w, h, rgba) {
 
 // --- Main ---------------------------------------------------------------------
 var texDefs = [
-  { name: "tex_grass_moss", seed: 0x47525353, gridSize: 16, palette: PAL.grass_moss },
-  { name: "tex_forest_leaflet", seed: 0x464F5245, gridSize: 16, palette: PAL.forest_leaflet },
-  { name: "tex_plaza_slab", seed: 0x504C5A41, gridSize: 14, palette: PAL.plaza_slab },
-  { name: "tex_quay_wetstone", seed: 0x51554159, gridSize: 14, palette: PAL.quay_wetstone },
+  { name: "tex_grass_moss", seed: 0x47525353, gridSize: 32, palette: PAL.grass_moss },
+  { name: "tex_forest_leaflet", seed: 0x464F5245, gridSize: 32, palette: PAL.forest_leaflet },
+  { name: "tex_plaza_slab", seed: 0x504C5A41, gridSize: 32, palette: PAL.plaza_slab },
+  { name: "tex_quay_wetstone", seed: 0x51554159, gridSize: 32, palette: PAL.quay_wetstone },
 ];
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
