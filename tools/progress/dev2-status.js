@@ -2,7 +2,7 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
   "working": null,
-  "next": [ "T0182", "F0036", "T0159" ],
+  "next": [ "T0182", "F0036" ],
   "claims": [],
   "titles": {},
   "shipped": [
