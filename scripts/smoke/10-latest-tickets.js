@@ -29,7 +29,7 @@ __smokeSteps.push(function () {
     assert.ok(fs.readFileSync(path.join(rootDir, "src", "engine", "saveManager.js"), "utf8").indexOf("SAVE_SCHEMA = 4") !== -1,
       "T0111: SAVE_SCHEMA stays 4");
     var t11html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    assert.strictEqual((t11html.match(/\?v=/g) || []).length, 88, "T0111 / T0129: 87 script tags + 1 stylesheet = 88 ?v= cache-busters");
+    assert.strictEqual((t11html.match(/\?v=/g) || []).length, 89, "T0111 / T0129: 88 script tags + 1 stylesheet = 89 ?v= cache-busters");
   });
 
 __smokeSteps.push(function () {
@@ -195,7 +195,7 @@ __smokeSteps.push(function () {
       "G31: the overlays add no fetch / texture loader");
     var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     // v0.8.25 added no script tag (84); E84 bagUI.js + E85 npcPlaceholders.js brought it 85 -> 87
-    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 88, "T0129 (87 script tags + styles.css): G31: ?v= after bagUI.js (E84) + npcPlaceholders.js (E85) + music.js (T67) on top of the E64 slice (87 <script src> tags + styles.css)");
+    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 89, "T0129 (88 script tags + styles.css): G31: ?v= after bagUI.js (E84) + npcPlaceholders.js (E85) + music.js (T67) on top of the E64 slice (88 <script src> tags + styles.css)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G31: SAVE_SCHEMA stays 4 (presentation only)");
   });
 
@@ -261,7 +261,7 @@ __smokeSteps.push(function () {
     var h32 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     assert.ok(h32.indexOf('src="src/ui/factionUI.js') !== -1 && h32.indexOf("src/ui/factionUI.js") < h32.indexOf("src/main.js"),
       "G32/D248: index.html loads src/ui/factionUI.js before main.js");
-    assert.strictEqual((h32.match(/\?v=/g) || []).length, 88, "T0129: G32: ?v= is 88 (87 <script src> tags + styles.css - factionUI.js is one of them)");
+    assert.strictEqual((h32.match(/\?v=/g) || []).length, 89, "T0129: G32: ?v= is 89 (88 <script src> tags + styles.css - factionUI.js is one of them)");
     assert.strictEqual(RPG.Data.WORLD_NAMES.byFaction.verdant, "Olam", "G32/D265: WORLD_NAMES keys verdant (Olam)");
     assert.strictEqual(RPG.Data.getWorldName("wildgrove"), "Olam", "G32/D265: the legacy world-name key still resolves");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G32/D265: SAVE_SCHEMA stays 4 (legacy alias — no wipe)");
@@ -719,9 +719,9 @@ __smokeSteps.push(function () {
       "T0077: the 6 eq_* slots are head·chest·legs·boots·hands·cloak");
     assert.strictEqual(Units77.EQ_NODES.chest, "eq_chest_plate",
       "T0077: EQ_NODES maps the chest slot to the eq_chest_plate mesh");
-    // modelFor: baseBody a/b -> body_a_rigged/char_female (palette for created avatars)
-    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "body_a_rigged",
-      "T0077: baseBody \"a\" rides body_a_rigged");
+    // modelFor: baseBody a/b -> hero_cc0/char_female (palette for created avatars, T0185)
+    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "hero_cc0",
+      "T0185: baseBody \"a\" now maps to hero_cc0 (Quaternius CC0 male hero)");
     assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "char_female",
       "T0077: baseBody \"b\" rides char_female");
     assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "char_female",

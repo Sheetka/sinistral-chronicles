@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
-  updated: '2026-12-30',
+  updated: '2026-12-31',
   mode: 'parallel',
   working: null,
   next: [ 'F0026', 'F0030', 'B0006', 'B0015' ],
   titles: {},
-  shipped: [
+  
+    { ticket: 'T0185', title: 'Hero CC0 follow-up: unfreeze clips (Blender 5.3 action slots) + Male_Ranger outfit', note: 'SHIPPED (v0.8.147-alpha.001 Ranger Stance): build_hero_cc0.py re-points every imported UAL action slot at the hero armature (identifier OBArmature + strip.action_slot) so the glTF exporter stops sampling the rest pose - idle 61 / walk 33 / attack 37 / chop 24 keys; dropped the wrong-axis grounding that slid the rig 1 unit off its anchor (exposed blob was the dark square at the feet); Male_Ranger outfit (9 meshes, same 65 bones) bound to the Male armature; materials folded to skin / hair / armor; textures stripped (12 MB to 4.5 MB); lit preview; validate-art guards frozen clips + stray meshes + material slots; full smoke + validate-art PASS; SAVE_SCHEMA stays 4.', since: '2026-12-31' },
     { ticket: 'T0175', title: 'Hotfix: restore hero modelFor to char_male (park body_a_rigged)', note: 'SHIPPED (v0.8.144-alpha.001 "Character Rig Restored"): units.js modelFor maps baseBody "a"/default to char_male and "b" to char_female; smoke assert updated; broken retargeted rig parked pending T0170 retarget fix; full smoke + validate-art PASS; SAVE_SCHEMA stays 4.', since: '2026-12-30' },
     { ticket: 'T0175', title: 'Body A live hero invisible: Mixamo cm-scale root motion launches rig 76 units up', note: 'SHIPPED (v0.8.143-alpha.001 "Body A Live"): units.js makeHero sanitizes clips (ROOT_POS_LIMIT 5, hasBadRootPos/sanitizeClip) and drops cm-scale .position tracks (idle hip y ~76, walk z ~131) while keeping rotations + rest hip offset; validate-art re-pinned hero_rig/char_male/char_female to 17 clips + new body_a_rigged block (17 joints, 12 clips); T0077 smoke assert; full smoke + validate-art PASS; SAVE_SCHEMA stays 4.', since: '2026-12-30' },
     { ticket: 'B0017', title: 'Water invisible: undeclared uGlint in WATER_FRAG (water shader compile error)', note: 'SHIPPED (v0.8.141-alpha.001 "Water Returns"): materials.js WATER_FRAG now declares uniform float uGlint and uses it as a float sparkle strength folded into the foam mix (min(1.0, rim * uFoamAmt + g * uGlint)); removed the bogus mix(c, uGlint, 0.05) colour overlay; world3d.js no longer writes uGlint.value = time; waterShaderProblems() verifies every uniform is declared in the GLSL; new B0017 smoke guard (all u* used in WATER_FRAG must be declared). Full smoke PASS; SAVE_SCHEMA stays 4.', since: '2026-12-30' },

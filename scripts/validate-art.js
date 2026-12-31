@@ -685,6 +685,29 @@ if (RDM) {
       ok(bInfo.bytes === bBuf.length, n + ": the registration says " + bInfo.bytes + " bytes, the .glb is " + bBuf.length);
     }
   })();
+  // T0185 — hero_cc0 (Quaternius CC0 male): baseBody "a" now rides this rig.
+  // registered, current, 65 joints, 13 clips, byte size matches.
+  (function () {
+    var n = "hero_cc0";
+    var mPath = path.join(ROOT, "assets", "models", n + ".js");
+    var gPath = path.join(ROOT, "assets", "models", n + ".glb");
+    ok(fs.existsSync(mPath), n + ".js missing — run node scripts/convert-3d-model.js assets/models/" + n + ".glb");
+    ok(fs.existsSync(gPath), n + ".glb missing — run scripts/blender/build_hero_cc0.py headless (T0185)");
+    if (!fs.existsSync(mPath)) return;
+    vm.runInThisContext(fs.readFileSync(mPath, "utf8"), { filename: "assets/models/" + n + ".js" });
+    ok(RDM.has(n), "modelRegistry: assets/models/" + n + ".js did not register \\\"" + n + "\\\"");
+    var cInfo = RDM.info(n);
+    if (!cInfo) return;
+    ok(cInfo.joints === 65, n + ": the rig must carry the 65 joints (T0185), got " + cInfo.joints);
+    var cClips = cInfo.clips.map(function (c) { return c.name; }).join(",");
+    ok(cClips === "attack,battle_idle,cast,chop,downed,fish,hit,idle,idle_lantern,mine,parry,skill_forage,walk",
+      n + ": clips must be the 13 Quaternius target clips, got " + cClips);
+    ok(cInfo.clips.length === 13, n + ": expected 13 clips, got " + cInfo.clips.length);
+    if (fs.existsSync(gPath)) {
+      var cBuf = fs.readFileSync(gPath);
+      ok(cInfo.bytes === cBuf.length, n + ": the registration says " + cInfo.bytes + " bytes, the .glb is " + cBuf.length);
+    }
+  })();
   ok(RDM.url("hero_rig") === "assets/models/hero_rig.js", "modelRegistry: url() must point at the embedded script, got " + RDM.url("hero_rig"));
   ok(RDM.has("goblin") === false && RDM.loaded("hero_rig") === null,
     "modelRegistry: has() must be false for an unregistered name and loaded() null before any parse");

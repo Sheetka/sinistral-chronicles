@@ -1,13 +1,8 @@
 window.F5_STATUS_DEV2 = {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "mode": "parallel",
-  "working": {
-    "ticket": "T0170",
-    "title": "Mixamo retarget hip root-motion position strip (cm -> m)",
-    "note": "Strip .position tracks whose values exceed ROOT_POS_LIMIT=5 on hip (idle y~76, walk z~131); keep rotations + rest hip offset (~0.76m). Mirrors units.js sanitizeClip.",
-    "since": "2026-12-30"
-  },
-  "next": [ "T0172", "F0025", "F0022", "F0021", "T0167", "T0166" ],
+  "working": null,
+  "next": [ "T0182", "F0036", "F0025", "F0022", "F0021" ],
   "claims": [],
   "titles": {},
   "shipped": [
@@ -203,6 +198,6 @@ window.F5_STATUS_DEV2 = {
 
 
   ],
-  "mergeRecommended": true,
-  "mergeNote": "dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) is NOT done yet. Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js)."
+  "mergeRecommended": false,
+  "mergeNote": "Cleared obsolete Mixamo/MPFB2 items (T0170/T0172/T0175/T0177/T0166/T0167) on 2026-12-31 after pivoting to Quaternius CC0 (T0182). Next up: T0182 (player base + 3 outfits), F0036 (Bronze/Iron/Steel gear on hero_cc0), and T0176 (Severed Husk PBR battle wiring)."
 };

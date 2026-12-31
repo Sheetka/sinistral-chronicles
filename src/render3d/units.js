@@ -112,6 +112,7 @@
       var sm = srcSkinned[j], dm = dstSkinned[j];
       var bones = sm.skeleton.bones.map(function (b) { return boneMap[b.name] || b; });
       dm.bind(new T.Skeleton(bones, sm.skeleton.boneInverses), sm.bindMatrix);
+      dm.frustumCulled = false;
     }
     return clone;
   }
@@ -246,7 +247,7 @@
   function modelFor(def, palette) {
     var body = (def && def.baseBody) || (palette && palette.baseBody);
     if (!body) return "char_male";          // preserve null/undefined default
-    if (body === "a") return "body_a_rigged"; // T0170: clean hip root-motion
+    if (body === "a") return "hero_cc0"; // Quaternius CC0 male hero (T0185)
     if (body === "b") return "char_female";
     return "char_male";
   }
