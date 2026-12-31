@@ -55,7 +55,15 @@
 - **Processed:** 28 atlases total — `base_characters/Exports/Textures` (4: T_Hair_1/2, T_Human_Female/Male) + `modular_outfits_fantasy` (24: Peasant, Ranger, Regular Male/Female variants across Exports/Textures and Modular Parts/Outfits trees).
 - **Output:** `assets/cc0/darkgothic/<pack>/<relative-path>.png` (28 files) — originals untouched, `assets/cc0/` gitignored so changes are local-only and fully reversible.
 - **Purpose:** prepares the shared CC0 character/outfit texture base for the future `hero_cc0` (T0185) + Bronze/Iron/Steel gear palette swaps (F0036 / T0182) without modifying upstream CC0 assets.
-- **dev2-status.js updated:** working note marked COMPLETED, new shipped entry added for the prep pass; progress regenerated.
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): F0036 meanwhile prep — CC0 weapon/shield conversion + Bronze/Iron/Steel tier passes
+
+- **Script created:** `scripts/blender/cc0_weapons_convert.py` — headless Blender 5.3.1 batch converter for Quaternius CC0 medieval_weapons FBXs → normalized `.glb` staging in `assets/cc0/weapons_glb/` (gitignored).
+- **Processed:** 24 FBX models imported, joined, scaled, axis-aligned, origin-centered, decimate if >2000 tris; 96 GLBs produced (24 base + 24 bronze + 24 iron + 24 steel).
+- **Tier palettes:** material names recolored per tier (bronze warm brass, iron dark charcoal, steel cool pale steel); metallic/roughness set; wood handles darkened accordingly.
+- **Reference:** `docs/references/cc0-weapon-family-map.md` maps game `GEAR_MESHES` → CC0 source model names; tier variant naming `wpcc0_<slug>_<tier>.glb`.
+- **Purpose:** local staging only — final grip/socket fit and `src/` mounting deferred until Dev 1's T0185 (`hero_cc0`) passes F5; then F0036 proper wire the tier GLBs to the CC0 skeleton via `units.js` EQ_NODES and palette-swapped gear.
+- **dev2-status.js updated:** working note marked COMPLETED, 96 GLBs in `assets/cc0/weapons_glb/`.
+
 - **Lane state unchanged:** T0182 ⏸ parked behind Dev 1's T0185 `hero_cc0`, F0036 ⛔ blocked on T0182, T0171 ⏸ pending CC0 base; `mergeRecommended: false`.
 
 ## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0159 ✅ Elcid lighting & atmosphere pass
