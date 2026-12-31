@@ -1,17 +1,18 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 08:51
-Current build: v0.8.132-alpha.001 - Ground Texture Variety
+Generated: 2026-12-31 09:23
+Current build: v0.8.145-alpha.001 - Body A Re-enabled
 
 Dev 1 - main (code/UI/lore)
-  Now: F0023 - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
-  Next up (queue order): F0023, F0029, F0028, F0026, F0030, F0031, T0181, F0032, F0035, F0037, F0038, F0039, F0040, F0042, F0043, F0005, B0006, T0174, T0178, T0058, T0022, T0003, T0004, T0007, T0010, T0016-Boss, T0023, T0026, T0028, T0029, T0030, T0035
+  Now: F0026 - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
+  Next up (queue order): F0026, F0030, F0035, F0037, F0038, F0039, F0040, F0032, F0042, F0043, T0173, T0174, T0176, T0178, T0181
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0185 - Quaternius CC0 Male Hero (hero_cc0) + Animations Live.
-  Next up (queue order): T0185, F0021, F0025, T0171* *, T0183, T0173, T0058, T0003, T0007
+  Now: T0159 - Elcid lighting & atmosphere pass - lane exception (claim required)
+  Next up (queue order): T0159, T0171* *
   <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) done - Blender scripts updated (asset file renames pending). Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
 
 Recently shipped builds (last 10):
+  0.8.145-alpha.001 (2026-12-31): v0.8.145-alpha.001 "Body A Re-enabled" (current build)
   0.8.132-alpha.001 (2026-12-30): F0024 shipped: ground texture variety & depth - per-tile UV rotation/t
   0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
   0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
@@ -21,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.125-alpha.001 (2026-12-29): B0013: v0.8.125-alpha.001 bump (Plaza Well Fix)
   0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
   0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
-  0.8.120-alpha.001 (2026-12-29): Regenerate progress v0.8.120-alpha.001 after dev2 merge + F0017 queue 
 
 Tooling-only shipped:
   T0159: T0159 Elcid lighting & atmosphere pass: keyIntensity 1.10 + rimIntensity 0.32 + torchIntensity 1.20 (dev2-media) (2026-12-31)
@@ -31,59 +31,28 @@ Tooling-only shipped:
   T0170: T0170 dev2-media strip cm-scale Mixamo hip root motion (|v|>5) keep rest hip 0.76m (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-AB19. F0023 [dev1] > - Overworld water shader upgrade - replace flat diagonal stripes with two overlapping slow-scrolling procedural...
-  0-AB20. F0029 [dev1] > - Overworld shoreline variety - deterministic mixing of rocky banks, muddy/sandy edges, occasional reeds/pebble...
-  0-AB21. F0028 [dev1] > - Overworld forest character silhouette - faint semi-transparent silhouette pass (THREE.GreaterDepth,...
-  0-AB22. F0026 [dev1] > - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
-  0-AB24. F0030 [dev1] > - Overworld north mountain rim & endless water - mountain row along the north edge of the overworld island...
-  0-AB25. F0031 [dev1] > - Injured idle pose below 10% HP - battle idle switches to idle_injured while HP < 10% of max (and > 0) and...
-  0-AB26. T0185 [dev2] > - Quaternius CC0 Male Hero (hero_cc0) + Animations Live.
-  0-AB27. T0181 [dev1] > - Repo cleanup: trim SESSION_STATE.md (<15 KB), archive old README changelog + old SESSION_STATE entries into...
-  0-AB28. F0032 [dev1] > - Expand the DISCIPLINES -> Labors window to 9 Labors
-  0-AB29. F0035 [dev1] > - Battle HUD: remove the left-side vertical hero unit-frame column
-  0-AB30. F0037 [dev1] > - Scale up buildings/trees/props in instanced worlds (~1.5x-1.8x), expand non-road map areas to fit without...
-  0-AB31. F0038 [dev1] > - Elcid Village low brick wall perimeter (respecting gates/canals) + occasional barricades outside + endless...
-  0-AB32. F0039 [dev1] > - Restyle battle status tags (dark-ink gothic style, hover tooltip with description + turns left, smaller...
-  0-AB33. F0040 [dev1] > - Redesign the battle enemy nameplate (small level number next to the name, subtle animated HP bar underneath,...
-  0-AB34. F0042 [dev1] > - Add the Affinities 3rd tab to the DISCIPLINES modal with a clean COMING SOON placeholder (emergent...
-  0-AB35. F0043 [dev1] > - Create the Crafting modal (opened from a workbench, plus a DEV preview button) with tabs/sections for...
-  0-BQ. F0005 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
-  0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
-  0-CH. F0021 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
-  0-CL. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
-  0-CO1. T0171* * [dev2] > - Global Bag & equipment slot painterly icons - ComfyUI set of 256256 transparent PNGs (consumables /...
-  0-CO2. T0183 [dev2] > - ComfyUI /prompt Multi-View -> GLB Script - reusable scripts/comfy_multiview_to_3d.py that POSTs sliced #FFFFFF...
-  0-CU. T0173 [dev2] > - Through the Hollow - battle music randomisation (Dev 1 / audio session).
-  0-CV. T0174 [dev1] > - Hide companion follower overworld instance + dev toggle (Dev 1).
-  0-CW. T0178 [dev1] > - Dev-random starter hero gear sets (Dev 1).
-  14. T0058 [dev1+dev2] > - Dev 2 lane - Hero walk rebuild
-  30. T0022 [dev1] > - ~~Split scripts/smoke-test.js~~ (done by T0130 2026-12-27)
-  32. T0003 [dev1+dev2] > - E70 passive dodge/parry + numeric resistances
-  33. T0004 [dev1] > - E50 right-click/long-press Active/Idle/Examine
-  34. T0007 [dev1+dev2] > - Codex, banter, essences, gamepad/keys, humor, Babel's Spine, Madness of Alifia.
-  35. T0010 [dev1] > - Slice A: music.js crossfader + jingle ducking
-  36. T0016-Boss [dev1] > - 26 living human bosses & mini-bosses wired into lore.js & enemies.js.
-  37. T0023 [dev1] > - Code half ready for Dev 1
-  39. T0026 [dev1] > - Unblocked (Ticket 25 [done]): 5-spot Elcid routine + Pet/Playful Mode + lore L-15
-  40. T0028 [dev1] > - Diegetic Seasonal Cosmic Audit / Forced Redraft wipe cycle preserving soul-bound Heirlooms & Codex unlocks.
-  41. T0029 [dev1] > - 10 anomalies + 5 mundane humans in code/lore (2D cutouts cancelled per Ticket 40
-  42. T0030 [dev1] > - 8 Elcid Valley fauna in code/lore (2D cutouts cancelled per Ticket 40
-  46. T0035 [dev1] > - Save schema: persist defensively on SAVE_SCHEMA = 4 (Recommended).
-  0-AB36. B0018 [dev2] || - Replace the weird combat-entry SFX
-  0-AB23. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until new character models (T0169 MPFB2 base...
-  0-AZ. T0149 [dev1] [waiting] - Wire battle + Elcid village music + "Now Playing" theme-change popup (from...
-  0-CO3. T0182 [dev2] || - Switch Player Base to Quaternius CC0 Rig + 3 Base Outfits - PARKED behind T0185 (User pick
-  0-CO4. F0036 [dev2] X - Bronze & Iron weapon/shield/armor models in headless Blender (+ LODs via scripts/blender_postprocess.py,...
-  0-CI. T0158 [dev2] || - SFX overhaul test batch (Soundbox) - parked
-  26. T0061-lore [dev1] X - Yesod's Relay & Cave Projection lore - blocked until T038 (Yesods discovery gate) ships
-  48. T0005 [dev1] X - E45/E64 conviction mutations
-  49. T0006 [dev1] X - Lantern fuel + Tether Dial
-  50. T0011 [dev1] X - Blocked until T07 + Pre-1 ship.
-  51. T0012 [dev1] X - Blocked until T05 + T06 ship.
-  52. T0013 [dev1] X - Blocked until T04 + T07 ship.
-  53. T0038 [dev1] || - Yesods discovery gate: 4 investigative clues, one per major faction
-  54. T0018 [dev1] || - Noumena vs. phenomena epistemic lexicon (Iconoclast, Aporia, Doxa, Velum, Skepsis).
-  900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
-  900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
+  0-FL. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
+  0-FV. F0026 [dev1] > - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
+  0-FW. F0030 [dev1] > - Overworld north mountain rim & endless water - mountain row along the north edge of the overworld island...
+  0-GC. F0035 [dev1] > - Iron plate t2 visual distinctness (darker metal tint, engraved trim) vs Bronze t1.
+  0-GD. F0037 [dev1] > - Steel plate t3 visual distinctness (polished steel, filigree) vs Iron t2.
+  0-GE. F0038 [dev1] > - Armor set bonus tooltips + full-set equipped UI indicator.
+  0-GF. F0039 [dev1] > - Weapon mastery passive tree skeleton (per weapon family).
+  0-GG. F0040 [dev1] > - Shield bash skill + cooldown + animation event wiring.
+  0-GK. T0171* * [dev2] > - Global Bag & equipment slot painterly icons - ComfyUI set of 256256 transparent PNGs (consumables /...
+  0-HL. F0032 [dev1] > - Expand Labors framework & window - add 6 Labors (Herbalism/Smithing/Alchemy/Cooking/Dominion/Sailing) + a...
+  0-HS. F0042 [dev1] > - Affinities disciplines tab placeholder - COMING SOON Affinities tab in Disciplines + hide locked class labels.
+  0-HT. F0043 [dev1] > - Crafting workbench UI placeholder - Smithing/Alchemy/Cooking crafting modal placeholder + workbench DEV hook.
+  0-HU. T0173 [dev1] > - Through the Hollow battle music + randomize combat tracks - add the uploaded wav as a battle track and...
+  0-HV. T0174 [dev1] > - Hide companion follower in overworld/instances + DEV toggle - companion stops following outside battle
+  0-HW. T0176 [dev1] > - Integrate Severed Husk PBR + procedural anim - Dev 1 half (battle wiring + procedural animations)
+  0-HX. T0178 [dev1] > - DEV random starter hero gear sets - DEV-mode random Bronze/Iron/Steel set + random weapon/shield per starter...
+  0-HY. T0181 [dev1] > - Repo cleanup - session archive & Obsidian links - trim SESSION_STATE.md, delete temp logs, add Obsidian...
+  0-FB. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
+  0-FC. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until the new Quaternius CC0 player model...
+  0-FF. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
+  0-HN. F0036 [dev2] X - Bronze & Iron gear 3D models - bronze/iron/steel weapon, shield & armor variants fitted to the Quaternius CC0...
+  0-HZ. T0182 [dev1+dev2] || - Switch player base to Quaternius CC0 + 3 outfits - replace MPFB2 Body A with CC0 hero_cc0 +...
+  0-IA. T0183 [dev2] || - ComfyUI API multi-view item pipeline - 1-click /prompt multi-view script for item art.
 
-Counts: 38 ready / 8 waiting-paused / 8 blocked
+Counts: 17 ready / 4 waiting-paused / 2 blocked

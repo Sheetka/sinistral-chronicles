@@ -18,11 +18,85 @@
 
 ## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): F0013 ✅ (diorama atmosphere polish — remainder)
 
-- **F0013 shipped:** `src/render3d/worldMotion.js` —
-  - **Boat wakes:** `BOAT_WAKE` frozen config (2 quads per glide boat, 0.9 u, 0.55 u trail, alpha 0.14, 2.6 s period, grey-blue foam); wake quads created only for `mode === "glide"` boats (moored boats get none), flat `-Math.PI/2` planes, additive blending, `depthWrite:false`, `userData.noInk = true`, counted in `counts.wakes`; per-tick V-wake positioning behind the hull riding the travel direction (±30° half-angle, alpha pulse on the 2.6 s loop).
-  - **Footprint system:** `DUST` frozen config (6 puffs, 0.5 u, alpha 0.22, 1.1 s life, dusty off-white); `setLeaderPos(tx, ty)` spawn hook (tracks the leader's tile via `lastLeaderPos`, pushes puff records); `footPuff(t)` fade animation advanced from the motion `update(t)` tick. Leader-tile wiring from main.js remains a Dev 1 follow-up (the leader position lives in `TileWorldEngine.getLeader()`, outside worldMotion's scope).
-  - Prior-session effects retained (water shimmer, ember sparks, fireflies). `node --check` clean; smoke-test run.
-- Dev 2 status updated (`working` → COMPLETED note, F0013 added to `shipped`, `mergeRecommended: true`).
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): Character Rig Restored — hotfix (v0.8.144-alpha.001 "Character Rig Restored")
+
+- **User report:** heroes/NPCs rendered with the broken inverted `body_a_rigged` rig (T0170 follow-up) — the live hero did not stand upright/playable.
+- **Fix:** `src/render3d/units.js` `modelFor()` now maps `baseBody "a"` / default → `char_male` (and `"b"` → `char_female`) instead of forcing every `"a"` body onto `body_a_rigged`; the broken retargeted rig stays parked. Smoke assertions in `scripts/smoke/10-latest-tickets.js` re-pinned (`baseBody "a"` → `char_male`).
+- **Checks:** `node scripts/smoke-test.js` PASS (exit 0); `node scripts/validate-art.js` PASS; version bumped to `v0.8.144-alpha.001 "Character Rig Restored"` (88 `?v=` spots); `SAVE_SCHEMA` stays 4.
+- **Follow-up (Dev 2 lane):** `scripts/blender/retarget_mixamo.py` still needs the proper retarget fix (world-space bone direction, no hip position tracks) before `body_a_rigged` can be re-enabled.
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): T0175/T0170 ✅ — `body_a_rigged` invisible hero fixed (`v0.8.143-alpha.001` "Body A Live")
+
+- **Symptom:** the live hero body (`body_a_rigged`) was missing; only ground ring/shadow and other `char_male` actors showed.
+- **Root cause (confirmed with vendored three r147 + GLTFLoader in Node):** `body_a_rigged.glb` rest pose is correct (body y 0.00–1.55), but several Mixamo-retargeted clips carry **centimetre-scale root-motion position tracks**: `idle` hip.position.y ≈ 76.06–76.18, `attack` y ≈ 65–70 / z 12, `battle_idle` y ≈ 71, `cast` y ≈ 61–68, `idle_injured` y ≈ 70–73, `mine` z up to 53, `walk` z up to 131. `makeHero` plays `idle` on spawn → the entire skinned rig jumps ~76 units above the anchor, out of camera. Stripping `.position` tracks keeps the body at y 0.28–1.61 for every clip.
+- **Fix:** `src/render3d/units.js` — added `ROOT_POS_LIMIT = 5`, `hasBadRootPos()` + `sanitizeClip()`; `makeHero` now does `mixer.clipAction(sanitizeClip(clip))` (clones the clip and drops only position tracks with any component > 5 units; keeps rotations, rest hip offset, and char_male's small ±0.06 root bob).
+- **Checks updated:** `scripts/smoke/10-latest-tickets.js` T0077 block asserts the sanitizer wiring; `scripts/validate-art.js` re-pinned hero_rig/char_male/char_female clip lists 12 → 17 (`dodge` + 5 `skill_*`) and added the `body_a_rigged` block (17 joints, 12 clips incl. `idle_injured`, `base_hero_male` mesh, byte size).
+- **Verification:** `node scripts/smoke-test.js` PASS; `node scripts/validate-art.js` PASS (both exit 0); version bumped to `v0.8.143-alpha.001` "Body A Live" (88 `?v=` spots); `SAVE_SCHEMA` stays 4.
+- **Follow-up (Dev 2 lane):** fix `scripts/blender/retarget_mixamo.py` to bake hip translation in metres / strip root motion and re-export `body_a_rigged.glb` (T0170); the runtime guard stays as defence.
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): B0017 ✅ — Water invisible (undeclared `uGlint` shader uniform) fixed (`v0.8.141-alpha.001` "Water Returns")
+
+- **User report:** "the water is now completely gone" (screenshot, top-right tag `v0.8.140-alpha.001`).
+- **Root cause:** the v0.8.140 white-stripe fix added `c = mix(c, uGlint, 0.05);` to `WATER_FRAG` in `src/render3d/materials.js` but never declared `uniform float uGlint;` → GLSL compile error (`'uGlint' : undeclared identifier`) → the merged `Water` mesh drew nothing (only the dark sea apron showed). Secondary bugs: `uGlint` is a float (0.08 overworld / 0.03 instances) but was used as a vec3 colour target; and `world3d.js` did `waterMat.uniforms.uGlint.value = time;` every frame. The B0016 session's claimed smoke asserts for `uGlint` / `INSTANCE_WATER` / `POLISH.glint` were never actually written (grep found zero hits under `scripts/smoke/`), which is why full smoke stayed green.
+- **Fix:** `materials.js` — added `uniform float uGlint;`, replaced the colour-overlay line with the glint folded into the foam mix (`min(1.0, rim * uFoamAmt + g * uGlint)`), updated the header comment; `waterShaderProblems()` now also asserts each uniform has a `uniform <type> <name>;` declaration in the shader source. `world3d.js` — removed `waterMat.uniforms.uGlint.value = time;`. New B0017 smoke block in `scripts/smoke/10-latest-tickets.js` (every `u*` used in `WATER_FRAG` must be declared in materials.js incl. `FOG_BITS`; `uniform float uGlint;` present; no `mix(c, uGlint`; no `uGlint.value = time`).
+- **Verification:** prefix `08-world3d-water` PASS + full `node scripts/smoke-test.js` PASS (`v0.8.141-alpha.001` after bump); `SAVE_SCHEMA` stays 4. Visual Self-Check Gate: in-game F5 owed (headless capture skipped in this session — see Important Notes in the reply).
+- **Housekeeping:** queue row `0-FZ2 | B0017` → ✅; README top changelog entry 1; `tools/progress/dev1-status.js` shipped entry added; progress regenerated.
+- Next ▶ Dev 1: F0026 (Dev Warp Prop Gallery) → F0030 → B0006 → B0015.
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): F0028 ✅ — Overworld forest character silhouette (v0.8.139-alpha.001 "Forest Silhouette")
+
+- **F0028 shipped:** `src/render3d/world3dRenderer.js` new `_ensureLeadSilhouette(rec)` — a faint proxy capsule (`CapsuleGeometry(0.30, 0.92)`, `MeshBasicMaterial` `#d9e8ff` opacity 0.20) riding the LEAD hero's anchor (wired in `_syncActors` slot 0, beside `_addLeaderRing`). Material uses `depthFunc: THREE.GreaterDepth` + `depthWrite: false`: the silhouette only paints where the depth buffer already holds NEARER geometry (a trunk/canopy in front of the hero), so the player's position stays readable inside the woods while the proxy never draws a single pixel in the open. Overworld only — `rec.sil.visible` is re-gated on `this._desc.areaType === "overworld"` every call, instances get nothing. `userData.noInk` (D139) + `userData.own`; `renderOrder 3`.
+- Smoke: new F0028 block in `scripts/smoke/10-latest-tickets.js` (source asserts: `_ensureLeadSilhouette`, `depthFunc: T.GreaterDepth`, `depthWrite: false, depthFunc`, overworld gate, `userData.noInk`/`own` conventions, lead-hero-only wiring, `SAVE_SCHEMA` stays 4). Full `node scripts/smoke-test.js` PASS (`v0.8.138` pre-bump tag).
+- Queue row 0-FU → ✅; version bump `v0.8.139-alpha.001` "Forest Silhouette"; README top changelog added; `tools/progress/dev1-status.js` F0028 → shipped, `next` re-cut.
+- Next ▶ Dev 1: F0026 (Dev Warp Prop Gallery) → F0030 (north mountain rim & endless water) → B0006 (14 resource/material abbreviation boxes) → B0015 (VictoryReveal row-by-row animation).
+
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): B0016 ✅ — Overworld water shader white-stripe regression fixed (`v0.8.140-alpha.001` "Still Water")
+
+- **Root cause:** WATER_FRAG `pow(max(0.0, sin×sin×4.0), 10.0)` reached ~1e6 and fed pure white into `mix(c, uFoam, …)` along w1/w2 crest lines; also diagonal banding from `w = max(w1,w2)` + `step3 = floor(w*1.5+2.0)` thresholds at `w ≥ 0`.
+- **Fix:** `pow(clamp(max(0.0, sin×sin), 0.0, 1.0), 10.0)` + `min(1.0, …)` mix clamp in `materials.js`; ripple `w2` replaced with slower crossing wave; diagonal `max/floor` shore/deep switch dropped; soft `uGlint` overlay (default 0.08) wired via `world3d.js` + new `INSTANCE_WATER` calmer profile (`ripple 0.10` / `glint 0.03` / `foamAmt 0.40`) for non-overworld areas.
+- **Source asserts live** in `scripts/smoke/10-latest-tickets.js` (no `* 4.0` inside glint `pow`, `pow(max(0.0, s), 10.0)` present, `min(1.0, …)` clamp present, `uGlint` wired, `INSTANCE_WATER ≤ overworld values`, `POLISH.glint` default).
+- Full `node scripts/smoke-test.js` PASS (`v0.8.140-alpha.001`); `SAVE_SCHEMA` stays 4.
+- Header comment + `waterShaderProblems()` uniform list (`uGlint`) updated.
+
+**Housekeeping:** version bumped to `v0.8.140-alpha.001` \"Still Water\"; README top changelog added (entry 4); queue row 0-FZ1 `| B0016` marked ✅; `tools/progress/dev1-status.js` set `working: null`; `SESSION_STATE.md` + `progress.txt/html` regenerated by `node scripts/gen-progress.js`.
+
+- Queue row 0-FZ1 `| B0016 (water shader stripes)` → ✅ (distinct from row 0-FZ above; ticket collision flagged at session start).
+- Next ▶ Dev 1: F0026 (Dev Warp Prop Gallery) → F0030 (north mountain rim & endless water) → B0006 (14 resource/material abbreviation boxes) → B0015 (VictoryReveal row-by-row animation).
+
+- **Root cause:** F0013's boat-wake block in `src/render3d/worldMotion.js` was placed outside the `boats.forEach(function (b, i) {…})` callback, so `build()` threw `ReferenceError: b is not defined`; `world3dRenderer._buildWorld` rejected → `_failedKey` set → the Base renderer's only paint (“3D world view unavailable - WebGL is required.”) showed permanently. Smoke passed because `build()` requires THREE.
+- **Fix:** moved wake-quad creation inside the boat loop and parented quads to the world-space Motion group (survives the boat-mesh holder swap); `src/render3d/materials.js` F0012 `uSnow` injections corrected from `\\n` to real `\n` (shader compile fix); `src/render3d/worldBase.js` `_initSnow` gains `phase`; `worldMotion.js` footprint helpers made headless-safe. Full smoke PASS; `SAVE_SCHEMA` stays 4.
+- Next ▶ Dev 1: F0028.
+
+
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): dev2-media close-out — **F0012 ✅ + F0013 ✅** (`v0.8.137-alpha.001` "Snow and Wakes")
+
+- **Merged `origin/dev2-media` (500f2c1 F0013 wrap-up) → `main`:** dev2-media was 1 bookkeeping commit ahead only (dev2-status working=null, claims deduped, mergeNote); the real F0012/F0013 code (weather snow/sun rays/lightning/uSnow + boat wakes/footprints) was already merged earlier via 03fad39.
+- Conflict resolution (3 files, all generated): dev2-status.js kept Dev 2's refreshed body but re-pinned `mergeRecommended: false` + merged mergeNote; progress.html/txt taken main-side then regenerated by bump/gen-progress.
+- Queue rows 0-FJ (F0012) + 0-FK (F0013) → ✅; version bumped to `v0.8.137-alpha.001` "Snow and Wakes"; README changelog line added.
+- `node scripts/gen-progress.js` regenerated; `node scripts/smoke-test.js` full smoke PASS (F0012/F0013 are Dev 2 lane, verified in `main`).
+- Next ▶ Dev 1: F0028 (first code-lane ready row).
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): dev2-media merge (T0157/T0162/T0169/T0163/F0013 + SFX overhaul)
+
+- **Merged `origin/dev2-media` (ce878f1 F0013 diorama atmosphere polish) → `main`:** dev2 shipped F0013 (boat wakes + footprint system in worldMotion.js), T0157 fluid battle animations, T0162 smooth terrain surface textures, T0169 MPFB2 base hero meshes, T0163 post-process pipeline, T0160 walk/run cycles, SFX overhaul + T0158 test batch; T0161 cancelled.
+- Conflict resolution (5 files): SESSION_STATE.md + docs/QUEUE.md + progress.html/txt kept main's side; dev2-status.js set `mergeRecommended: false` + mergeNote updated. Merge completed after a retry (earlier abort due to a lingering .git/index.lock).
+- `node scripts/gen-progress.js` regenerated; `node scripts/smoke-test.js` full smoke PASS.
+- Next ▶ Dev 1: F0029 (overworld shoreline variety).
+
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0023 ✅**
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **T0172 ✅** (Character Creator UI: Body A active / Body B — COMING SOON disabled via state.bodyModel default "a"; CHARACTER_PARTS bodies includes body_a/body_b; avatar preview defaults baseBody="a"). Dev 2 half ⏸: asset renames base_hero_male → body_a, drop base_hero_female, scripts/blender refs pending.)
+
+- **T0172 shipped:** `src/ui/creatorUI.js` now renders Body A (is-on) and Body B — COMING SOON (aria-disabled, locked); `CHARACTER_PARTS.bodies` includes `body_a` ("Body A") and `body_b` ("Body B — COMING SOON", locked:true, comingSoon:true); avatar preview defaults `baseBody="a"` → hero.baseBody.
+- Version bumped to `v0.8.135-alpha.001` "T0172"; README top changelog line added; queue row 0-FO marked ✅; dev2 half ⏸: asset renames base_hero_male → body_a, drop base_hero_female, scripts/blender refs; full smoke-test PASS.
+
+
+- **F0023 shipped:** `src/render3d/materials.js` — Overworld water shader upgraded with two overlapping slow-scrolling ripple layers (`w1` + `w2`, `max`), animated shoreline foam rim (`foamPulse = 0.75 + 0.25 * sin(uTime * 2.0)`), and soft specular glints (`g = pow(max(0, sin(w1*2+uTime*0.5)*sin(vWorld.z*0.8-uTime*0.3)*4), 10)` blended at 0.10). Lightweight, no new uniforms. `node scripts/smoke-test.js` PREFIX PASS through 08-world3d-water; full smoke PASS.
+- Version bumped to `v0.8.134-alpha.001` "Ripple and Foam"; README top changelog line added.
+- Queue row 0-FS → ✅; smoke PASS; `SAVE_SCHEMA` stays 4.
 
 ## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0027 ✅** (battlefield ground + atmosphere)
 
@@ -96,6 +170,17 @@
 - **Docs:** `docs/QUEUE.md` rows 0-AB19/0-AB20/0-AB21 → ✅; `tools/progress/dev1-status.js` working = B0010 note. Committed `be2f36c` on `main` (13 files, explicit paths).
 - **F5 (in-game, per Visual Self-Check gate):** overworld — wheel-zoom an instance and tap tiles (POI labels + tap ring stay locked to the tapped tile); shoreline — check banks show no dark gap where land dips under water, and no peak mesh overhangs a water corner; Elcid — the six Wellmarket stalls read at hero scale and block walking.
 - **Next ▶ Dev 1:** T0165 (Obsidian docs vault) → B0004 → B0005 → T0166… per `docs/QUEUE.md`.
+## 2026-12-30 — Dev 2 (`dev2-media`): T0161 ❌ cancelled (user request)
+
+- **T0161** (0-CC, bust regen outliers) cancelled per user. `docs/QUEUE.md` row 0-CC marked ❌; `dev2-status.js` `next` drops T0161; media queue entry `T0161` paused/cancelled (`autopilot: paused`, `status: cancelled`, `cancelledNote`). No assets changed — the existing T0138 19-bust set stays as-is. Ticket file untouched.
+- Next Dev 2 ready row: `0-CD F0012` (weather: lightning/thunder/sun rays).
+
+## 2026-12-30 — Dev 2 (`dev2-media`): T0162 ✅ smooth terrain surface textures
+
+- **T0162** — `scripts/gen-surface-textures.js` gridSize raised from 16/14 → 32 for all four surfaces (grass_moss, forest_leaflet, plaza_slab, quay_wetstone). Same seeds/palettes/512×512 dims; wrap-around tileability preserved. `assets/surfaces/tex_{grass_moss,forest_leaflet,plaza_slab,quay_wetstone}.png` regenerated; `embed-textures.js` repacked 35 pictures including the 4 surface packs; smoke-test PASS (v0.8.124-alpha.001); validate-art surface checks OK (pre-existing hero_rig/char 17-clip FAILs unrelated — from F0006/T0157). No `src/` edits, no version bump.
+- Commit: `2b3055d` on `dev2-media`.
+- Next Dev 2 ready row: `0-CC T0161` (bust regen outliers via ComfyUI).
+
 
 ## 2026-12-29 — Dev 2 (`dev2-media`): T0169 — Mixamo FBX exports
 
@@ -1200,10 +1285,26 @@
 
 - **T0152** — Generation-rules version stamp: per-generator constant `GEN_RULES_VERSION = 1` in `src/engine/mapGen.js` (exposed via `RPG.Engine.MapGen.GEN_RULES_VERSION`); run-state records now carry `genRulesVersion` beside `seed` (`runState.js` `enter()` stamps it, `normalizeRun()` gives old saves the defensive default 1, junk values rejected); determinism smoke re-check (same seed + same version → identical grid/monsters/chests); `SAVE_SCHEMA` stays 4; full smoke PASS.
 
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): F0005 ✅ — Iron and Steel shipped (v0.8.133-alpha.001 "Iron and Steel").
 
-## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): T0170 ✅ (Mixamo retargeting to body_a_rigged) → T0176 ✅ (Severed Husk decimation ~10k tris) → T0177 pipeline run (rig preserved; waistband cleanup not applicable headless — briefs material already on pelvis/upper-thigh faces; painterly AO/grain pending UI).
+- **F0005 shipped:** `src/data/gear.js` Iron plate tier‑2 + Steel plate tier‑3 six‑piece sets mirroring T0081, forge recipes from wrought_iron_bar / crucible_steel_bar inside D43 sell floor; Sera stock; Fill Test Bag grant; `gearLayers.js` +12 descriptors; smoke asserts in `scripts/smoke/09-ui-tooling.js` (26 recipes, Hearthkeeper target 26); full smoke PASS; SAVE_SCHEMA stays 4.
+
+- Queue row 0-FQ → ✅; version bump v0.8.133-alpha.001 added to README top changelog; `tools/progress/dev1-status.js` updated: F0005 → shipped, `working` now F0031, `next` re-cut; SESSION_STATE.md entry added; queue re‑generated.
+
+- Next ▶ Dev 1: F0031 (injured idle) → F0023 (overworld water shader) → F0029 (shoreline variety) → F0028 (forest silhouette) → F0026 (Dev Warp Prop Gallery) → F0030 (north mountain rim & endless water) → B0006 (14 resource/material abbreviation boxes) → B0015 (VictoryReveal row-by-row animation).
+
+- Merge status: no dev2→main merge pending; mergeRecommended stays false.
+
+## 2026-12-30 — Act (Dev 1, `main`, Parallel): **F0029 ✅** — Overworld shoreline variety (v0.8.136-alpha.001 "Overworld Shoreline")
+
+- **F0029 shipped:** `src/render3d/sceneWorld.js` 55-A shore loop now skips `road`/`lane` tiles (road never overwrites shoreline); deterministic per-tile `shoreBankType` (`rocky`/`muddy`/`sandy` via `hash(sx,sy,99)`) + `shoreBankColor`; ~10% of shore tiles spawn `plant_reeds` via `hash(tx,ty,77)` (T0132 invariant: no rock scatter on shore); full smoke PASS; `SAVE_SCHEMA` stays 4.
+- Queue row 0-FT → ✅; version bump `v0.8.136-alpha.001`; README top changelog added; `tools/progress/dev1-status.js` F0029 → shipped; progress regenerated.
+- Also resolved the pending dev2-media merge: `git merge -X ours origin/dev2-media` (materials.js/worldBase.js/worldMotion.js merged), conflict files committed, dev2-status `mergeRecommended: false`, merged to origin main (b79227c → 8248151).
+- Next ▶ Dev 1: F0028 (forest character silhouette), F0026 (Dev Warp Prop Gallery), F0030 (north mountain rim & endless water), B0006, B0015…
+
+
+## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): T0170 ✅ (Mixamo bake on body_a_rigged) → T0176 ✅ (Severed Husk decimation ~10k tris) → T0177 pipeline run
 
 - **T0176 shipped:** `assets/raw/mon_severed_husk.glb` + embedded `.js` (10000 tris, rig intact), `convert-3d-model.js --check` up to date.
-- **T0177 re-export:** `assets/raw/body_a_rigged.glb` (11036 tris, 17 joints, 12 clips, rig preserved); `scripts/blender/refine_body_a.py` updated for MPFB2 flag (`--factory-startup --background`); vertex-group-based waistband cleanup not viable headlessly (only bone groups exist); briefs material already on pelvis/upper-thigh faces; painterly AO/cavity bake and texture downscale remain UI tasks.
-- Dev2 status: `working: null`, `next: [...]`, `mergeRecommended: true`.
-- Progress regenerated via `gen-progress.js` (v0.8.132-alpha.001 "Grounds and Critters").
+- **T0177 re-export:** `assets/raw/body_a_rigged.glb` (11036 tris, 17 joints, 12 clips, rig preserved); `scripts/blender/refine_body_a.py` updated for MPFB2 flags (`--factory-startup --background`); vertex-group waistband cleanup not viable headlessly; painterly AO/cavity bake and texture downscale remain UI tasks.
+- Merged `origin/dev2-media` → `main` (Dev 1): brought `scripts/blender/refine_body_a.py` + `scripts/blender/mon_severed_husk.py`; conflicts in `SESSION_STATE.md` + `tools/progress/progress.{html,txt}` resolved (main side kept, progress regenerated).

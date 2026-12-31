@@ -1384,7 +1384,7 @@
       ctx.fillStyle = "#e8dcc4";
       ctx.font = "600 14px Georgia, serif";
       ctx.textAlign = "center";
-      ctx.fillText("3D battle view unavailable - WebGL is required.", w / 2, h / 2);
+      ctx.fillText("3D battle view unavailable", w / 2, h / 2);
     }
     ctx.restore();
   };

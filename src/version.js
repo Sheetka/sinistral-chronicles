@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 132,
+    patch: 145,
     stage: "alpha",
     build: "001",
-    codename: "Ground Texture Variety",
-    tag: "v0.8.132-alpha.001",
-    label: "v0.8.132-alpha.001 (Alpha)"
+    codename: "Body A Re-enabled",
+    tag: "v0.8.145-alpha.001",
+    label: "v0.8.145-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

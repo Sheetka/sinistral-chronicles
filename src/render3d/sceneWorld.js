@@ -425,11 +425,17 @@
     for (var sy = 0; sy < rows; sy++) {
       for (var sx = 0; sx < cols; sx++) {
         var st = byCell[sx + "," + sy];
-        if (!st || st.kind === "water" || st.kind === "bridge" || st.kind === "timberBridge") continue;
+        if (!st || st.kind === "water" || st.kind === "bridge" || st.kind === "timberBridge" || st.kind === "road" || st.kind === "lane") continue;
         if (isWaterCell(sx - 1, sy) || isWaterCell(sx + 1, sy) ||
             isWaterCell(sx, sy - 1) || isWaterCell(sx, sy + 1)) {
           st.surface = SHORE_SURFACE;
           st.shore = true;
+          // F0029 — deterministic shore bank variety: rocky / muddy / sandy edges
+          var sbHash = hash(sx, sy, 99);
+          var bankIdx = Math.floor(sbHash * 3); // 0=rocky, 1=muddy, 2=sandy
+          st.shoreBankType = ["rocky", "muddy", "sandy"][bankIdx];
+          // Per-tile tint variation stored on the tile to break up the rigid repeating block pattern
+          st.shoreBankColor = bankIdx === 0 ? "stone" : bankIdx === 1 ? "mud" : "sand";
           // T0119 — the cardinal water mask of this shore tile (the ground
           // mesh's shore bank reads the same neighbours).
           st.shoreMask = {
@@ -659,21 +665,7 @@
             meshScale: 0.70 + hash(t.tx, t.ty, 46) * 0.35,
             rotY: hash(t.tx, t.ty, 47) * Math.PI * 2
           });
-          // F0016: tall-grass tiles carry low plant clumps (deterministic,
-        // once per tile, sunk into the ground like the tuft scatter).
-        if (t.kind === "tallgrass" && hash(t.tx, t.ty, 5) < 0.70) {
-          var hg = hash(t.tx, t.ty, 80);
-          if (hg < 0.30) {
-            props.push({
-              kind: "plain_grass", tx: t.tx, ty: t.ty,
-              x: t.x + (hash(t.tx, t.ty, 81) - 0.5) * 0.3,
-              z: t.z + (hash(t.tx, t.ty, 82) - 0.5) * 0.3,
-              y: t.height - 0.05, model: biomeGrass(t.tx, t.ty),
-              meshScale: 0.6 + hash(t.tx, t.ty, 83) * 0.35,
-              rotY: hash(t.tx, t.ty, 84) * Math.PI * 2, color: "tallGrass"
-            });
-          }
-        }
+
         } else if (t.kind === "mountain") {
           // T102b: every ridge tile gets a faceted peak massif — neighbour-aware:
           // tiles with 2+ mountain neighbours are interior (tall spire + 2 flanks),
@@ -845,6 +837,26 @@
               rotY: hash(t.tx, t.ty, 28) * Math.PI * 2, color: "stoneDark"
             });
           }
+        }
+      });
+    }
+
+    // F0029 — occasional reeds on overworld shorelines (deterministic, sparse;
+    // T0132 invariant: no rock scatter on shore — only plant reeds at water's edge).
+    if (areaType === "overworld") {
+      tiles.forEach(function (t) {
+        if (!t.shore) return;
+        // ~10% of shore tiles get reeds, deterministic per-tile
+        if (hash(t.tx, t.ty, 77) > 0.90) {
+          props.push({
+            kind: "reeds", tx: t.tx, ty: t.ty,
+            x: t.x + (hash(t.tx, t.ty, 78) - 0.5) * 0.9,
+            z: t.z + (hash(t.tx, t.ty, 79) - 0.5) * 0.9,
+            y: t.height, model: "plant_reeds",
+            meshScale: 0.5 + hash(t.tx, t.ty, 80) * 0.3,
+            rotY: hash(t.tx, t.ty, 81) * Math.PI * 2,
+            color: "leafGreen"
+          });
         }
       });
     }

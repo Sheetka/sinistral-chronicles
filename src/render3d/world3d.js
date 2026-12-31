@@ -187,7 +187,7 @@
     // amounts so background buildings/terrain separate cleanly.
     fog: { color: "hazeDeep", amt: [0.08, 0.16, 0.28, 0.42], edges: [32, 38, 44, 50], dither: 2.5, height: 2 },
     grade: { amount: 1, shadow: [0.84, 0.90, 1.12], hi: "parchment" },   // D227: luma-split grade
-    ripple: 0.18, foamWidth: 0.09, foamAmt: 0.55, foamDither: 0,
+    ripple: 0.18, foamWidth: 0.09, foamAmt: 0.55, foamDither: 0, glint: 0.08,
     // E69 Patch #2 (D237) — the overworld tune knobs (signed off 2026-12-19):
     foamTone: "foamMuted",   // Palette key of the foam rim tone (foamMuted shipped · foamSlate alt)
     // T0139 - soften, not exempt: the landmark gates take a partial share of
@@ -218,6 +218,8 @@
     // T0159: boost torch PointLight intensity at Elcid village gate for warm/cool contrast
     torchIntensity: 1.20
   });
+  // Instance water profile — calmer, less foam, softer glint
+  var INSTANCE_WATER = Object.freeze({ ripple: 0.10, glint: 0.03, foamAmt: 0.40 });
   function polishOf(o) {
     if (!o.polish) return null;
     if (o.polish === true) return POLISH;
@@ -694,10 +696,14 @@
         wg.setAttribute("position", new T.BufferAttribute(wm.positions, 3));
         wg.setAttribute("aShore", new T.BufferAttribute(wm.shores, 1));
         wg.setIndex(new T.BufferAttribute(wm.index, 1));
+        var wProf = desc.areaType && desc.areaType !== "overworld" ? INSTANCE_WATER : null;
         waterMat = Mat.makeWaterMaterial({
-          ripple: polish.ripple, foamWidth: polish.foamWidth,
-          foamAmt: polish.foamAmt, foamDither: polish.foamDither,
-          foam: Pal.COLORS[polish.foamTone] || polish.foamTone   // D237: the rim tone (shipped `foamMuted`)
+          ripple: wProf ? wProf.ripple : polish.ripple,
+          foamWidth: polish.foamWidth,
+          foamAmt: wProf ? wProf.foamAmt : polish.foamAmt,
+          foamDither: polish.foamDither,
+          foam: Pal.COLORS[polish.foamTone] || polish.foamTone,   // D237: the rim tone (shipped `foamMuted`)
+          glint: wProf ? wProf.glint : polish.glint,
         });
         if (fogU) Mat.fogWater(waterMat, fogU);
         var wmesh = new T.Mesh(wg, waterMat);
@@ -1436,7 +1442,9 @@
         update: function (dt) {
           time += dt || 0;
           if (hero) hero.update(dt || 0);
-          if (waterMat) waterMat.uniforms.uTime.value = time;
+          if (waterMat) {
+            waterMat.uniforms.uTime.value = time;
+          }
           // Organic torch flicker for tagged warm pools (replaces single sin(7.5t))
           for (var i = 0; i < pools.length; i++) {
             if (pools[i].userData.flicker === "torch") {

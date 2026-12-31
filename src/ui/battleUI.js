@@ -687,16 +687,19 @@
       "flame_brand", "glacier_blade", "viper_dagger", "storm_staff", "hunters_bow",
       "sunlit_spear", "alchemist_flask", "valkyrie_halberd", "eclipse_katana"
     ];
-    // T0081 — the Bronze Plate tier-1 per-slot set, so the gear picker / 3D eq_*
-    // node wiring can be icon- and mesh-checked in one press.
+    // T0081 / F0005 — the Bronze (tier 1), Iron (tier 2) and Steel (tier 3) per-slot sets
     var armorIds = [
       "plate_t1_head", "plate_t1_chest", "plate_t1_legs",
-      "plate_t1_boots", "plate_t1_hands", "plate_t1_cloak"
+      "plate_t1_boots", "plate_t1_hands", "plate_t1_cloak",
+      "plate_t2_head", "plate_t2_chest", "plate_t2_legs",
+      "plate_t2_boots", "plate_t2_hands", "plate_t2_cloak",
+      "plate_t3_head", "plate_t3_chest", "plate_t3_legs",
+      "plate_t3_boots", "plate_t3_hands", "plate_t3_cloak"
     ];
     itemIds.forEach(function (id) { party.addBagItem(state, id, 1); });
     weaponIds.forEach(function (id) { party.addGearToInventory(state, id); });
     armorIds.forEach(function (id) { party.addGearToInventory(state, id); });
-    this.app.world._addLog("[Dev] Test bag filled — 12 consumables + 9 weapons + 6 armor pieces.", "status");
+    this.app.world._addLog("[Dev] Test bag filled — 12 consumables + 9 weapons + 18 armor pieces.", "status");
     this.renderAll();
     this._renderDevModal();
     return { items: itemIds.length, weapons: weaponIds.length, armor: armorIds.length };

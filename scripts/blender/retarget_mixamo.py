@@ -142,15 +142,18 @@ def bone_rest_world_loc(arm, bone_name):
     return m.decompose()[0]
 
 def pose_rot_at(arm, bone_name, frame):
-    """World rotation of pose bone at frame (evaluated)."""
+    """World rotation of pose bone at frame (evaluated).
+
+    B0018: pb.matrix is armature-local; compose arm.matrix_world so the pose
+    sample lives in the same world space as bone_rest_world_rot()."""
     bpy.context.scene.frame_set(frame)
     dg = bpy.context.evaluated_depsgraph_get()
     ev = arm.evaluated_get(dg)
     pb = _bp(ev, bone_name)
     if pb is None:
         return None
-    m = pb.matrix.decompose()[1]
-    return m
+    m = arm.matrix_world @ pb.matrix
+    return m.decompose()[1]
 
 def pose_loc_at(arm, bone_name, frame):
     bpy.context.scene.frame_set(frame)
@@ -159,7 +162,8 @@ def pose_loc_at(arm, bone_name, frame):
     pb = _bp(ev, bone_name)
     if pb is None:
         return None
-    return pb.matrix.decompose()[0]
+    m = arm.matrix_world @ pb.matrix
+    return m.decompose()[0]
 
 def sample_source_clip(src_arm, src_bone, fs, fe, max_dur=None):
     """Return list of (frame, q_rel, loc_delta) for source bone over [fs, fe].
@@ -229,6 +233,12 @@ def bake_clip(arm, clip_name, target_data, hip_data=None):
 def main():
     print("=== T0170 retarget started ===")
     arm, mesh = load_base()
+    # T0170 fix: clear pre-existing imported actions so the fresh bake gets clean
+    # names (no .001 duplicates) and only the 13 canonical clips are exported.
+    if arm.animation_data:
+        arm.animation_data.action = None
+    for a in list(bpy.data.actions):
+        bpy.data.actions.remove(a)
     src_map = target_src_map()
     target_bones = list(src_map.keys())
 
@@ -286,7 +296,12 @@ def main():
             q_tgt_rest_inv = q_tgt_rest.inverted()
             src_samples = sample_source_clip(src_arm, src_bone, fs, fe, max_dur)
             for f, q_rel, loc_delta in src_samples:
-                q_target = q_tgt_rest_inv @ C @ q_rel @ C.inverted()
+                # B0018: q_rel is a world-space delta (src anim relative to src
+                # rest). Conjugate it into the target bone-direction frame,
+                # then convert the world delta to the target bone-local rest
+                # frame with the trailing @ q_tgt_rest (was missing, which baked
+                # ~180 degree flips into every clip).
+                q_target = q_tgt_rest_inv @ (C @ q_rel @ C.inverted()) @ q_tgt_rest
                 target_data[tgt_bone].append((f, q_target))
             if tgt_bone == "hip":
                 hip_src_rest_loc = bone_rest_world_loc(src_arm, src_bone)

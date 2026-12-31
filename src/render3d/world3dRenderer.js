@@ -1133,6 +1133,34 @@
     return ring;
   };
 
+  // F0028 — the overworld-only occluded-player silhouette: a faint proxy
+  // capsule riding the LEAD hero's anchor. `THREE.GreaterDepth` +
+  // `depthWrite: false` mean it only paints where the depth buffer already
+  // holds something NEARER than the hero (a trunk / canopy in front of him),
+  // so the player's position stays readable inside the woods while the
+  // proxy never draws a single pixel in the open. Instances get nothing.
+  World3DRenderer.prototype._ensureLeadSilhouette = function (rec) {
+    var T = window.THREE;
+    if (!T || !rec || !rec.anchor) return;
+    var overworld = !!(this._desc && this._desc.areaType === "overworld");
+    if (rec.sil) { rec.sil.visible = overworld; return; }
+    if (!overworld) return;
+    var sil = new T.Mesh(
+      new T.CapsuleGeometry(0.30, 0.92, 4, 10),
+      new T.MeshBasicMaterial({
+        color: 0xd9e8ff, transparent: true, opacity: 0.20,
+        depthWrite: false, depthFunc: T.GreaterDepth, side: T.DoubleSide
+      })
+    );
+    sil.position.y = 0.76;   // capsule centre = radius 0.30 + half length 0.46
+    sil.name = "LeadSilhouette";
+    sil.userData.noInk = true;   // D139: never an ink ring
+    sil.userData.own = true;
+    sil.renderOrder = 3;
+    rec.anchor.add(sil);
+    rec.sil = sil;
+  };
+
   // the NPC: a low-poly 3D rig first (Ticket 54) — the char_male/char_female
   // body (T0077) in the NPC's own palette + role identity (gear off, slightly
   // smaller than the party), with the 2D canvas billboard kept as the fallback.
@@ -1328,6 +1356,7 @@
         this._spawnHero(rec, hero);
         this._addBlob(rec.anchor, 0.5, bo);
         if (slot === 0) this._addLeaderRing(rec.anchor);
+        if (slot === 0) this._ensureLeadSilhouette(rec); // F0028: occluded-player silhouette (overworld only)
       }
     }
 

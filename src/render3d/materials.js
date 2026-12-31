@@ -237,11 +237,11 @@
         // uSnow defaults to 0 = off until wired to a weather/snow state.
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <normal_pars_fragment>",
-          "#include <normal_pars_fragment>\\n  uniform float uSnow;"
+          "#include <normal_pars_fragment>\n  uniform float uSnow;"
         );
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <output_fragment>",
-          "#include <output_fragment>\\n  float snowMask = step(0.65, vUpDot);\\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 1.0, 1.0) * 0.88, snowMask * uSnow);"
+          "#include <output_fragment>\n  float snowMask = step(0.65, vUpDot);\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 1.0, 1.0) * 0.88, snowMask * uSnow);"
         );
         shader.userData.stepReadInjected = true;
       };
@@ -472,9 +472,12 @@
   // One merged mesh, a handful of ALU a fragment, no texture, no transparent
   // pass:
   //   · depth tint   aShore 0 → 0.35 waterShore→water, 0.45 → 0.85 →waterDeep
-  //   · ripple       sin(x·1.7 + z·2.3 + t·1.1) quantised to 3 steps, each
-  //                  step a small mix toward the shore / deep tone (D122)
+  //   · ripple       two continuous overlapping sin layers (no floor/step
+  //                  switch — B0016 fix: diagonal banding gone)
   //   · foam rim     1 − smoothstep(0, uFoamWidth, dithered aShore) → foam (shipped `foamMuted`)
+  //   · glint        pow(clamp(max(0.0, sin×sin)), 10.0) × uGlint, folded into
+  //                  the foam mix (float strength: overworld 0.08, instances
+  //                  0.03; never unclamped → no white stripes)
   var WATER_VERT = [
     "attribute float aShore;",
     "varying float vShore;",
@@ -499,6 +502,7 @@
     "uniform vec3 uFoam;",
     "uniform float uTime;",
     "uniform float uRipple;",
+    "uniform float uGlint;",
     "uniform float uFoamWidth;",
     "uniform float uFoamAmt;",
     "uniform float uFoamDither;",
@@ -508,12 +512,18 @@
     "  float d = vShore;",
     "  vec3 c = mix(uShoreTone, uWater, smoothstep(0.0, 0.35, d));",
     "  c = mix(c, uDeep, smoothstep(0.45, 0.85, d));",
-    "  float w = sin(vWorld.x * 1.7 + vWorld.z * 2.3 + uTime * 1.1);",
+    "  float w1 = sin(vWorld.x * 1.7 + vWorld.z * 2.3 + uTime * 1.1);",
+    "  float w2 = sin(vWorld.x * 0.8 - vWorld.z * 1.6 + uTime * 0.55);",
+    "  float w = max(w1, w2);",
     "  float step3 = floor(w * 1.5 + 0.5 + 1.5);",
     "  c = step3 > 1.5 ? mix(c, uShoreTone, uRipple) : (step3 > 0.5 ? c : mix(c, uDeep, uRipple));",
+    "  // Animated shoreline foam / edge highlight where water meets land banks",
+    "  float foamPulse = 0.75 + 0.25 * sin(uTime * 2.0);",
     "  float dr = d + (bayer4(gl_FragCoord.xy) - 0.5) * uFoamDither;",
-    "  float rim = 1.0 - smoothstep(0.0, uFoamWidth, dr);",
-    "  c = mix(c, uFoam, rim * uFoamAmt);",
+    "  float rim = (1.0 - smoothstep(0.0, uFoamWidth, dr)) * foamPulse;",
+    "  // Soft, slow‑moving specular glints (dark‑fantasy, subtle, no frame‑rate hit)",
+    "  float g = pow(clamp(max(0.0, sin(w1 * 2.0 + uTime * 0.5) * sin(vWorld.z * 0.8 - uTime * 0.3)), 0.0, 1.0), 10.0);",
+    "  c = mix(c, uFoam, min(1.0, rim * uFoamAmt + g * uGlint));",
     "  c = applyFog(c, vFogDepth, vFogY, gl_FragCoord.xy);",
     "  gl_FragColor = vec4(c, 1.0);",
     "}"
@@ -531,6 +541,7 @@
         uFoam: { value: new T.Color(o.foam || C.foamMuted) },
         uTime: { value: 0 },
         uRipple: { value: o.ripple === undefined ? 0.18 : o.ripple },
+        uGlint: { value: o.glint === undefined ? 0.08 : o.glint },
         uFoamWidth: { value: o.foamWidth === undefined ? 0.09 : o.foamWidth },
         uFoamAmt: { value: o.foamAmt === undefined ? 0.55 : o.foamAmt },
         uFoamDither: { value: o.foamDither === undefined ? 0 : o.foamDither },
@@ -569,10 +580,18 @@
       if (!waterMat.uniforms) {
         issues.push('makeWaterMaterial has no uniforms');
       } else {
-        var uniforms = ['uShoreTone', 'uWater', 'uDeep', 'uFoam', 'uFoamWidth', 'uFoamAmt', 'uFoamDither', 'uTime', 'uRipple'];
+        var uniforms = ['uShoreTone', 'uWater', 'uDeep', 'uFoam', 'uFoamWidth', 'uFoamAmt', 'uFoamDither', 'uTime', 'uRipple', 'uGlint'];
+        var shaderSrc = WATER_VERT + "\n" + WATER_FRAG;
         uniforms.forEach(function (name) {
           if (waterMat.uniforms[name] === undefined || waterMat.uniforms[name] === null) {
             issues.push('missing uniform: ' + name);
+          }
+          // B0017: a JS uniform slot is useless unless the GLSL also declares it
+          // (an undeclared identifier fails compilation and the water mesh
+          // draws nothing at all — v0.8.140 shipped uGlint exactly that way).
+          var declRe = new RegExp("uniform\\s+(float|vec2|vec3|vec4)\\s+" + name + "\\s*;");
+          if (!declRe.test(shaderSrc)) {
+            issues.push('uniform not declared in shader: ' + name);
           }
         });
       }

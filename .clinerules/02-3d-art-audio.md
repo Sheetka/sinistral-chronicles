@@ -82,3 +82,14 @@ window.F5_STATUS_DEV2 = {
 
 - Dev 1 reads it via `git show origin/dev2-media:tools/progress/dev2-status.js` (or local `tools/progress/dev2-status.js`) at every Act-mode start; until Dev 2 posts one, the generator (`scripts/gen-progress.js`) falls back to the newest `origin/dev2-media:SESSION_STATE.md` entry + recent commits.
 - Set `mergeRecommended: true` in the Dev 2 status when `dev2-media` holds finished, smoke-ready work that Dev 1 should merge into `main` (e.g. a rebuilt `hero_rig.js` needing Dev 1 smoke-assert updates first).
+
+## Canonical 3D Pipeline (Local & Commercial-Safe)
+
+- **Player (`Body A` + Gear):** Keep MPFB2 `Body A` on the canonical **17-bone `CharRig`** (do not swap to unrigged AI meshes for players). Use baked AO/cavity creases + subtle painterly grain (no comic/ink outline) and a toggleable 3-step toon ramp in Three.js.
+- **Animations (`CharRig`):** Prefer **CC0 Quaternius** (stylized, includes `Chop`/`Mine`/`Interact` & zombie clips) + selected Mixamo clips via `scripts/blender/retarget_mixamo.py`. Keep action clips punchy (`~20 fps`, `1.3x` speed on long attacks, `2`-frame peak-swing hold, dampened head/hip mocap jitter).
+- **Monsters & Bosses (ComfyUI → TRELLIS.2, MIT License):**
+  - Generate 2D concepts full-body front view on a **pure white background** (`#FFFFFF`, **no stone plinth/base**), using **SDXL + IP-Adapter** with refs in `ComfyUI-Shared/input/monster-style/`.
+  - Pad inputs to **square (`1:1`)** with white margin above head and below feet before running the saved **`trellis2_pbr_image_to_3d`** workflow (never use non-commercial `FLUX`/UltraTex for shippable game assets).
+  - Optimize via headless Blender: decimate to **`8k–12k` tris**, downscale PBR textures to **`1024 x 1024`**, ground feet at `Z=0`, export `.glb` + `.js` + LODs, and run `convert-3d-model.js --check`.
+  - **Monster animation:** Default to **Three.js procedural combat motion** (breathing idle, lunge attack, hit flash/knockback, death tilt/fade). For humanoid monsters/bosses needing limb motion, auto-rig to the same 17-bone `CharRig` and reuse Quaternius CC0 clips.
+- **File Hygiene:** Always name generated 3D/audio/image outputs descriptively (never leave `ComfyUI_00001_.glb`).

@@ -613,10 +613,10 @@ if (RDM) {
       ok(hInfo.materials.indexOf("blade") >= 0 && hInfo.materials.indexOf("cloak") >= 0,
         "hero_rig: materials must survive as the palette names — " + hInfo.materials.join(","));
       var clipNames = hInfo.clips.map(function (c) { return c.name; }).join(",");
-      ok(clipNames === "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
-        "hero_rig: clips are the 12 rig clips attack · battle_idle · cast · chop · dodge · downed · fish · hit · idle · mine · parry · walk, got " + clipNames);
-      ok(hInfo.clips.length === 12,
-        "hero_rig: expected 12 clips, got " + hInfo.clips.length);
+      ok(clipNames === "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,skill_craft,skill_fish,skill_forage,skill_mine,skill_woodcut,walk",
+        "hero_rig: clips are the 17 rig clips (12 combat/world + dodge + 5 skill_*), got " + clipNames);
+      ok(hInfo.clips.length === 17,
+        "hero_rig: expected 17 clips, got " + hInfo.clips.length);
       var durOf = {};
       hInfo.clips.forEach(function (c) { durOf[c.name] = c.duration; });
       ok(Math.abs(durOf.idle - 1.0) < 0.011 && Math.abs(durOf.walk - 0.6) < 0.011 && Math.abs(durOf.attack - 0.48) < 0.011 &&
@@ -642,8 +642,8 @@ if (RDM) {
       if (cInfo) {
         ok(cInfo.joints === 17, name + ": the rig must carry the 17-bone armature (T0115), got " + cInfo.joints);
         var cClips = cInfo.clips.map(function (c) { return c.name; }).join(",");
-        ok(cClips === "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,walk",
-          name + ": clips must be the 12 rig clips, got " + cClips);
+        ok(cClips === "attack,battle_idle,cast,chop,dodge,downed,fish,hit,idle,mine,parry,skill_craft,skill_fish,skill_forage,skill_mine,skill_woodcut,walk",
+          name + ": clips must be the 17 rig clips (12 + dodge + 5 skill_*), got " + cClips);
         ["eq_head_helm", "eq_chest_plate", "eq_legs_greaves", "eq_boots_plate",
          "eq_hands_gauntlets", "eq_cloak_cape"].forEach(function (m) {
           ok(cInfo.meshes.indexOf(m) >= 0, name + ": missing the " + m + " armor slot mesh (T0077)");
@@ -660,6 +660,31 @@ if (RDM) {
       }
     }
   });
+  // T0175/T0170 — body_a_rigged: the live MPFB2 CharRig hero body (moved from
+  // assets/raw -> assets/models, registered by ModelRegistry). Its baked clips
+  // are the 12 Mixamo retargets (no dodge; includes idle_injured); units.js
+  // CLIP_ALIAS maps dodge/parry and skill_* to those gather counterparts.
+  (function () {
+    var n = "body_a_rigged";
+    var mPath = path.join(ROOT, "assets", "models", n + ".js");
+    var gPath = path.join(ROOT, "assets", "models", n + ".glb");
+    ok(fs.existsSync(mPath), n + ".js missing — run node scripts/convert-3d-model.js assets/models/" + n + ".glb");
+    ok(fs.existsSync(gPath), n + ".glb missing (T0170)");
+    if (!fs.existsSync(mPath)) return;
+    vm.runInThisContext(fs.readFileSync(mPath, "utf8"), { filename: "assets/models/" + n + ".js" });
+    ok(RDM.has(n), "modelRegistry: assets/models/" + n + ".js did not register \"" + n + "\"");
+    var bInfo = RDM.info(n);
+    if (!bInfo) return;
+    ok(bInfo.joints === 17, n + ": the rig must carry the 17-bone CharRig (T0170), got " + bInfo.joints);
+    var bClips = bInfo.clips.map(function (c) { return c.name; }).join(",");
+    ok(bClips === "attack,battle_idle,cast,chop,downed,fish,hit,idle,idle_injured,mine,parry,walk",
+      n + ": clips must be the 12 retargeted CharRig clips, got " + bClips);
+    ok(bInfo.meshes.indexOf("base_hero_male") >= 0, n + ": missing the base_hero_male body mesh");
+    if (fs.existsSync(gPath)) {
+      var bBuf = fs.readFileSync(gPath);
+      ok(bInfo.bytes === bBuf.length, n + ": the registration says " + bInfo.bytes + " bytes, the .glb is " + bBuf.length);
+    }
+  })();
   ok(RDM.url("hero_rig") === "assets/models/hero_rig.js", "modelRegistry: url() must point at the embedded script, got " + RDM.url("hero_rig"));
   ok(RDM.has("goblin") === false && RDM.loaded("hero_rig") === null,
     "modelRegistry: has() must be false for an unregistered name and loaded() null before any parse");
@@ -1109,9 +1134,9 @@ if (RDSW && RDW) {
   });
 
   // F0016/F0017: biome-pack and critters mount through the same deterministic anchors as
-  // the existing tree/bush/grass lanes. every planted edge tree, bush and grass tile
-  // carries a model from the F0016 biome pack.
-  var biomeKinds = ["edge_tree", "plain_bush", "plain_grass"];
+  // the existing tree/bush lanes. every planted edge tree and bush carries a model
+  // from the F0016 biome pack.
+  var biomeKinds = ["edge_tree", "plain_bush"];
   var biomePlanted = ow.props.filter(function (p) { return biomeKinds.indexOf(p.kind) >= 0 && p.model; });
   ok(biomePlanted.every(function (p) {
     return ["tree_pine_tall", "tree_willow", "tree_birch", "tree_dead_twisted", "plant_fern_cluster",

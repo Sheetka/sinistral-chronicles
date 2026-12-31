@@ -207,8 +207,10 @@
       // dry corner/mid stay at h. Wetness includes diagonal water; road,
       // lane and bridge neighbours never count as water. Non-coastal tiles
       // keep the previous flat-top output unchanged.
-      var embankable = t.kind !== "road" && t.kind !== "lane"
-        && t.kind !== "bridge" && t.kind !== "timberBridge";
+      var shoreMaskAtData = shoreMaskAt(cells, cols, rows, tx, ty, openSea);
+      var embankable = t.kind !== "bridge" && t.kind !== "timberBridge"
+        && !(t.kind === "road" && (shoreMaskAtData.N || shoreMaskAtData.S || shoreMaskAtData.W || shoreMaskAtData.E))
+        && !(t.kind === "lane" && (shoreMaskAtData.N || shoreMaskAtData.S || shoreMaskAtData.W || shoreMaskAtData.E));
       var mm = embankable ? shoreMaskAt(cells, cols, rows, tx, ty, openSea) : null;
       // T0132: the corner height is SHARED — a grid corner is wet when ANY of
       // the four tiles touching it is water, and every tile touching that

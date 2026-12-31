@@ -158,6 +158,7 @@
         size: 1.0 + hash2(i, 21, 107) * 1.4,
         speedY: 14 + hash2(i, 22, 109) * 26,
         drift: hash2(i, 23, 113) * Math.PI * 2,
+        phase: hash2(i, 24, 127) * Math.PI * 2,
         sway: 0.8 + hash2(i, 25, 131) * 1.6
       });
     }
@@ -729,7 +730,7 @@ TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, op
       ctx.fillStyle = "#e8dcc4";
       ctx.font = "600 14px Georgia, serif";
       ctx.textAlign = "center";
-      ctx.fillText("3D world view unavailable - WebGL is required.", w / 2, h / 2);
+      ctx.fillText("3D world view unavailable", w / 2, h / 2);
     }
     ctx.restore();
   };

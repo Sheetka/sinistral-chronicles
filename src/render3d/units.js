@@ -38,8 +38,13 @@
   var SLOTS = ["skin", "hair", "cloak", "armor", "accent", "blade", "grip", "guard", "shield"];
   var IDENTITY_PIECES = ["id_hood", "id_helm", "id_horned", "id_hair_short", "id_hair_long", "id_circlet"];
   var GEAR_MESHES = ["weapon_sword", "wp_staff", "wp_greatsword", "wp_dagger", "wp_spear", "wp_bow", "shield_round"];
-  var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry"];
-  var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true, downed: false, dodge: true, parry: true };
+  var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry", "skill_woodcut", "skill_mine", "skill_forage", "skill_fish", "skill_craft"];
+  var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true, downed: false, dodge: true, parry: true, skill_woodcut: true, skill_mine: true, skill_forage: true, skill_fish: true, skill_craft: true };
+  // Missing-clip alias (T0175): body_a_rigged ships parry (no dodge), and the
+  // life-skill clips (skill_woodcut / skill_mine / skill_forage / skill_fish /
+  // skill_craft) only arrive with their gather counterparts — map them so
+  // play() never silently returns null.
+  var CLIP_ALIAS = { dodge: "parry", skill_woodcut: "chop", skill_mine: "mine", skill_forage: "chop", skill_fish: "fish", skill_craft: "chop" };
   // T0077 — the char_male/char_female modular bodies (T0115) ship 6 toggleable
   // eq_* armor slot nodes, each carrying an `eq_slot` glTF extra (head · chest ·
   // legs · boots · hands · cloak). They hide by default; only the equipped
@@ -233,12 +238,46 @@
       o.visible = v === true || (typeof v === "string" && v === o.name);
     });
   }
-  // T0077 — which modular body a hero rides: heroes.js baseBody "a" (male) ->
-  // char_male, "b" (female) -> char_female. Created avatars carry their
-  // template's baseBody on the visual palette; default male.
+  // T0077 / T0175 — which modular body a hero rides: heroes.js baseBody "b"
+  // (female) -> char_female; "a" / default -> char_male. body_a_rigged stays
+  // parked until its retargeted animation clips pass the pose sanity check
+  // (hotfix: its inverted rig was breaking every hero and NPC on screen).
+  // Created avatars carry their template's baseBody on the visual palette.
   function modelFor(def, palette) {
-    var body = (def && def.baseBody) || (palette && palette.baseBody) || "a";
-    return body === "b" ? "char_female" : "char_male";
+    var body = (def && def.baseBody) || (palette && palette.baseBody);
+    if (!body) return "char_male";          // preserve null/undefined default
+    if (body === "a") return "body_a_rigged"; // T0170: clean hip root-motion
+    if (body === "b") return "char_female";
+    return "char_male";
+  }
+
+  // T0170/T0175: some Mixamo-retargeted body_a_rigged clips bake root motion in
+  // centimetres (idle hip.position.y ~76, walk z ~131). Playing idle would launch
+  // the whole skinned rig out of frame, so drop any .position track whose values
+  // exceed a sane character height. Rotations + the rest hip offset stay intact.
+  var ROOT_POS_LIMIT = 5;
+  function hasBadRootPos(clip) {
+    var tracks = (clip && clip.tracks) || [];
+    for (var i = 0; i < tracks.length; i++) {
+      var t = tracks[i];
+      if (!/\.position$/.test(t.name) || !t.values) continue;
+      for (var j = 0; j < t.values.length; j++) {
+        if (Math.abs(t.values[j]) > ROOT_POS_LIMIT) return true;
+      }
+    }
+    return false;
+  }
+  function sanitizeClip(clip) {
+    if (!clip || !hasBadRootPos(clip) || typeof clip.clone !== "function") return clip;
+    var out = clip.clone();
+    out.tracks = (out.tracks || []).filter(function (t) {
+      if (!/\.position$/.test(t.name) || !t.values) return true;
+      for (var k = 0; k < t.values.length; k++) {
+        if (Math.abs(t.values[k]) > ROOT_POS_LIMIT) return false;
+      }
+      return true;
+    });
+    return out;
   }
 
   function makeHero(heroDef, opts) {
@@ -266,7 +305,7 @@
       var mixer = new T.AnimationMixer(root);
       var actions = {};
       (gltf.animations || []).forEach(function (clip) {
-        actions[clip.name] = mixer.clipAction(clip);
+        actions[clip.name] = mixer.clipAction(sanitizeClip(clip));
       });
       var active = null;
       var activeName = "";
@@ -292,6 +331,14 @@
       }
       function play(name, playOpts) {
         var a = actions[name];
+        // T0175: body_a_rigged ships parry (no dodge); life-skill clips only arrive
+        // as gather counterparts — map them via CLIP_ALIAS so play() never silently
+        // returns null.
+        var alias = CLIP_ALIAS[name];
+        if (!a && alias !== undefined) {
+          a = actions[alias];
+        }
+
         if (!a) return null;
         if (active === a) {
           // same clip: an explicit `at` retimes it; a deliberate re-trigger

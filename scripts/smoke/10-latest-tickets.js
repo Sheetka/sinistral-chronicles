@@ -719,15 +719,22 @@ __smokeSteps.push(function () {
       "T0077: the 6 eq_* slots are head·chest·legs·boots·hands·cloak");
     assert.strictEqual(Units77.EQ_NODES.chest, "eq_chest_plate",
       "T0077: EQ_NODES maps the chest slot to the eq_chest_plate mesh");
-    // modelFor: baseBody a/b -> char_male/char_female (palette for created avatars)
-    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "char_male",
-      "T0077: baseBody \"a\" rides char_male");
+    // modelFor: baseBody a/b -> body_a_rigged/char_female (palette for created avatars)
+    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "body_a_rigged",
+      "T0077: baseBody \"a\" rides body_a_rigged");
     assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "char_female",
       "T0077: baseBody \"b\" rides char_female");
     assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "char_female",
       "T0077: created avatars ride the visual palette's baseBody");
     assert.strictEqual(Units77.modelFor(null), "char_male",
       "T0077: an unknown body defaults to char_male");
+    // T0170/T0175: the retargeted body_a clips carry cm-scale hip.position
+    // tracks (idle y ~76, walk z ~131) — makeHero must strip them so the body
+    // stays in frame instead of launching 76 units above the anchor.
+    assert.ok(src77.units.indexOf("function sanitizeClip(clip)") !== -1 &&
+      src77.units.indexOf("mixer.clipAction(sanitizeClip(clip))") !== -1 &&
+      src77.units.indexOf("var ROOT_POS_LIMIT = 5;") !== -1,
+      "T0170: makeHero strips cm-scale root-motion .position tracks (body_a_rigged stays in frame)");
     // armorEquipment: per-item mapping, unknown -> chest, nothing -> all hidden
     var plate77 = Units77.armorEquipment("knights_plate");
     assert.ok(plate77.head && plate77.chest && plate77.legs && plate77.boots && plate77.hands && !plate77.cloak,
@@ -1569,6 +1576,55 @@ __smokeSteps.push(function () {
     assert.strictEqual(JSON.stringify(m52a.objects), JSON.stringify(m52b.objects), "T0152: identical chest placement");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "T0152: SAVE_SCHEMA stays 4 (version stamp is meta-only)");
   });
+  __smokeSteps.push(function () {
+    // F0028 — overworld forest character silhouette: a faint GreaterDepth
+    // proxy capsule on the lead hero that only paints when occluded by trees/
+    // canopy (depth buffer already has nearer geometry so GreaterDepth passes
+    // only in occluded pixels). Checks source-text for the new method and
+    // its key parameters; SAVE_SCHEMA stays 4 (meta-only version stamp).
+    var w3dSrc = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3dSrc.indexOf("_ensureLeadSilhouette") !== -1, "F0028: _ensureLeadSilhouette exists");
+    assert.ok(w3dSrc.indexOf("depthFunc: T.GreaterDepth") !== -1, "F0028: GreaterDepth depth func on the silhouette material");
+    assert.ok(w3dSrc.indexOf("depthWrite: false, depthFunc") !== -1, "F0028: silhouette never writes depth");
+    assert.ok(w3dSrc.indexOf('areaType === "overworld"') !== -1, "F0028: silhouette is overworld-only");
+    assert.ok(w3dSrc.indexOf('userData.noInk = true') !== -1 && w3dSrc.indexOf("userData.own = true") !== -1, "F0028: silhouette mesh userData matches conventions");
+    assert.ok(w3dSrc.indexOf("if (slot === 0) this._ensureLeadSilhouette(rec);") !== -1, "F0028: wired on the lead hero only");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "F0028: SAVE_SCHEMA stays 4 (version stamp is meta-only)");
+  });
+
+  __smokeSteps.push(function () {
+    // B0017 — water shader uniform declaration guard: every uniform USED in the
+    // WATER_FRAG GLSL must also be DECLARED (in WATER_FRAG or the shared
+    // FOG_BITS chunk). v0.8.140 added `uGlint` to the shader body but never
+    // declared it -> GLSL compile error -> the merged water mesh drew nothing.
+    var matSrc17 = fs.readFileSync(path.join(rootDir, "src", "render3d", "materials.js"), "utf8");
+    var fragStart17 = matSrc17.indexOf("var WATER_FRAG = [");
+    var fragEnd17 = matSrc17.indexOf("].join", fragStart17);
+    assert.ok(fragStart17 !== -1 && fragEnd17 > fragStart17, "B0017: WATER_FRAG block found in materials.js");
+    var fragSrc17 = matSrc17.slice(fragStart17, fragEnd17).replace(/\/\/[^\n]*/g, "");
+    var declared17 = {};
+    var dRe17 = /uniform\s+(?:float|vec2|vec3|vec4)\s+([A-Za-z_]\w*)\s*;/g, dm17;
+    while ((dm17 = dRe17.exec(matSrc17))) declared17[dm17[1]] = true;
+    var used17 = {}, uRe17 = /\bu[A-Z]\w*\b/g, um17;
+    while ((um17 = uRe17.exec(fragSrc17))) used17[um17[0]] = true;
+    Object.keys(used17).forEach(function (name) {
+      assert.ok(declared17[name] === true,
+        "B0017: WATER_FRAG uses uniform '" + name + "' but never declares it");
+    });
+    assert.ok(declared17.uGlint === true, "B0017: uGlint is declared (uniform float uGlint;)");
+    assert.ok(fragSrc17.indexOf("mix(c, uGlint") === -1,
+      "B0017: uGlint is a float strength, never a colour mix target");
+    assert.ok(fragSrc17.indexOf("rim * uFoamAmt + g * uGlint") !== -1,
+      "B0017: the glint term scales the foam mix by the uGlint float");
+    var w3src17 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3src17.indexOf("uGlint.value = time") === -1,
+      "B0017: world3d.js no longer overwrites uGlint with the elapsed time");
+    assert.ok(matSrc17.indexOf("uniform not declared in shader") !== -1,
+      "B0017: waterShaderProblems() checks GLSL declarations, not just JS slots");
+    assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "B0017: SAVE_SCHEMA stays 4 (shader fix only)");
+  });
+
+
   __smokeSteps.push(function () {
     console.log("[smoke-test] PASS (" + RPG.VERSION.tag + ") -- E35-L4 layer B The 3D Overworld wired (world3dRenderer.js extends TileWorldCanvasRenderer behind worldCanvas.js + main.js, sceneWorld.js map -> scene description with the D161 height steps, world3d.js lens 40 / tilt-shift 12 % / cutout gates + node props) + the first Blender prop batch (scripts/blender/tree_oak.py · rock_boulder.py · pillar_stone.py -> .glb -> embedded .js via convert-3d-model.js, mounted by ModelRegistry.load -> registry-flagged clone -> Units.applyTint palette slots -> blob shadow, the D129 placeholder fallback, highland boulder scatter, 69 script tags / 70 ?v=, the 12 world pictures packed -> 25 textures), E68 The Canonical Clock (engine/idleSync.js build / validate / apply: awayMs = clamp(now - lastVerifiedAt, 0, 8 h), rollback -> 0 + re-anchor, seq nonce replay rejection, the 12-pool bit mask incl. the 6 gathering yields, faction 25/50/75 flags, the boot payout routed through the contract, steady_hand + conviction ladders -> 33 goals, ?v= 68, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E54 Bleak Grammar (D179 display-only renames -- Disciplines / Scars / Marks / Iron-Ether-Hand, the split K modal Labors | Scars tabs + the 1-line live status bar, D180 Tier-5 Scars at 6 Marks each -> 15 nodes / 30-Mark tree, Lethean Absolution respec copy, the F-11 bleak NPC voice pass, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E53 Read the Tell (enemy AI archetypes instinctive/predatory/inquisitorial/boss_cycle + the Hollow Sovereign's 3-posture cycle with the amber canvas NEXT tell + telegraph break, Stagger turn pushback 1-2 slots once per enemy per round, the tether_fray/audited/rot consumers, the affinity-aware Companion AI, 3 Trophies -> 30 goals, ?v= stays 64, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E57 Affinity Code (the 10-element chart ballistic/earth/blight + the immune 0.0x / absorb -0.5x tiers, the six hero backstory weaknesses in both heroes.js and characterParts.js, the six blight skill reclassifications, the 6-species monster matrix + enemy mirror + statuses tether_fray/rot/audited + 2 Trophies -> 27 goals, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E52 Tether & Campfire (data/items.js fieldKit consumables + vendors stock + campfire.js banter/ration, battleEngine Field-Kit actions + Tether Pull revive at 25 % HP + getEndingIp/carryIpFrom, runState carryIp, the main.js campfire pause on floors 3/6/9 + flawless-floor counter, the 3 new Trophies -> 25 goals, docs/SFX_BIBLE.md 8.4, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E10b the endgame Character Creator (data/characterParts.js defaultGear starter kits, Avatar.freshAvatarId collision-safe ids, Party.joinCreatedHero replaces Character 1 + grants/equips the starter kit, the heroesCreated counter + forged_hero / hero_maker goals, src/ui/creatorUI.js + #creator-modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E13 the talent tree (data/talentTree.js 3 branches x 4 nodes, engine/talentTree.js buy / respec / boosts, trophy-point currency, stat + gather boosts, Sunder + Aether Font IP abilities, 250 g respec, the token-CSS tree in the Skills modal, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E4/E5 the first playable Phenomenon (caveTables.js + mapGen.js 10-floor generator, worldEngine runtime map lookup, the run loop startRun/_enterRunFloor/_onRunStairs/_endRun/_resumeRun, Red vs Blue chests, score + per-seed personal bests, the share code, src/ui/runUI.js HUD + summary card, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)), E3 layer B run-state spine (runState.js enter/saveFloor/resume/exit, Party.createRunParty, the north Phenomenon Gate rift portal, meta.runState + meta.campaignComplete, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4), ?v= 56 -> 57), Gothic 2.5D, followers, undead roster, VFX, companion monsters, companion auto-battle stances/intents (E15), life skills & idle gathering (E8), instances, save/load, WebAudio SFX, display modes & compact chrome (E20a), HiDPI canvas backing store (E20b), battle command icons & key badges (E22), world map modal (E23), objects layer chests & traps (E24), lore glossary canon (E25: 20 glossary entries + resolving lore keys on heroes/gear/sites/skills/species), vendor economy (E26: prices, 50% sell floor, gold save/reload, Elcid vendor NPC + first-visit greeting, battle gold), transition layer (E28: 250/200 ms area veil + top-of-view title, 140 ms CSS-only modal open, reduced-motion instant), display-font token (D87) and the tap-next-to-vendor trace (D88), the welcome-back offline payout screen (E32: 5 min gate, summary + per-hero XP bars, capped-at-8 h note, resumed/ended, Continue), the pixel landmark gates + instance exit tiles (E29-L1: sprite blit anchored on the portal, derived label tops, exitTile per surface), the battle hit-test under the action camera (v0.7.13-alpha.004: toLogicalPoint inverse, focus eases home, rects ride the lunge, nearest-centre pick, touch probe), the D113/D114 base-body tooling (hero.baseBody + paletteHash, the converter body targets + layer mode, the two mannequin folders), the leader/avatar model and gear-on-sprites, and the E35-L2 3D renderer core (the vendored three.js r147 + GLTFLoader as classic scripts, the scripted hero_rig.glb from a headless Blender 5.3 run, the .glb -> embedded .js converter and the model registry's lazy classic-script loader), the HUD pass (v0.7.15-alpha.005: always-expanded battle menu sized by the measured --combat-bar-h, shared world/battle frame width, game size normal/small in sinistral.settings.v1, sans turn-order pills, non-overlapping enemyPlateLayout plates, neutral Catch button, 2 x 2 + side-column command grid, monster info window), the D156 packed battle textures (the monster / Wayay cutouts + the 3 arena backdrops as embedded base64 data files injected as classic scripts over file://, the plain-Image fallback kept) and the ★ CATCH side-column fix, docs/SFX_BIBLE.md (33 live sfx keys -> 69 files), and the E36 Trophies of Alefia 20-goal achievements (D151-D154 + the E4/E5 Phenomenon scan) verified. + G10 Dev Tools F5 world-look helpers (dev-only, session-only: 4 camera snaps -- locked default / west bridge 2x2 / east causeway / northern ridges, fog + foam/dither + terrain-steps toggles, bookmarkable ?cam=...&fog=off&steps=false URL presets applied on boot, live-tune sliders for the 4 fog edges + 4 fog amounts + fogDither + foamDither + shadowBias with Copy JSON, the one-line corner stamp cam / fog / foamDither / steps / bias / tris / calls, the dev modal docked right on desktop so the stage stays visible, ?v= stays 70, SAVE_SCHEMA is 4 (E38/D169 bumped 3 -> 4)).");
   });

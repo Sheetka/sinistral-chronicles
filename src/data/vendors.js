@@ -40,7 +40,20 @@
         "plate_t1_legs",
         "plate_t1_boots",
         "plate_t1_hands",
-        "plate_t1_cloak"
+        "plate_t1_cloak",
+        // F0005 — the Iron Plate tier-2 + Steel Plate tier-3 per-slot sets
+        "plate_t2_head",
+        "plate_t2_chest",
+        "plate_t2_legs",
+        "plate_t2_boots",
+        "plate_t2_hands",
+        "plate_t2_cloak",
+        "plate_t3_head",
+        "plate_t3_chest",
+        "plate_t3_legs",
+        "plate_t3_boots",
+        "plate_t3_hands",
+        "plate_t3_cloak"
       ]
     }
   };

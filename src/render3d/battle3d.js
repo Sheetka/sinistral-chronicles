@@ -729,6 +729,13 @@
       }
       var anim = this.unitAnims[ids[i]] || ZERO_ANIM;
       var clip = POSE_CLIP[anim.pose] || "idle";
+      // F0031: injured idle while HP < 10% of max (and > 0); restored once healed >= 10%
+      if (clip === "idle") {
+        var hpFrac = (rec.unit && rec.unit.maxHp > 0 && rec.unit.hp > 0) ? rec.unit.hp / rec.unit.maxHp : 1;
+        if (hpFrac > 0 && hpFrac < 0.10 && rec.hero.actions && rec.hero.actions.idle_injured) {
+          clip = "idle_injured";
+        }
+      }
       if (clip === "battle_idle" && rec.hero.actions && rec.hero.actions.battle_idle) {
         // battle_idle stance clip wired
         rec.hero.play("battle_idle");
@@ -1055,6 +1062,7 @@
       var u = list[i];
       seen[u.id] = true;
       var rec = this._units[u.id] || this._spawnUnit(u, engine);
+      rec.unit = u;   // F0031: the live engine unit (hp / maxHp) rides the record
       this._syncUnit(rec, u, engine);
     }
     var ids = Object.keys(this._units);

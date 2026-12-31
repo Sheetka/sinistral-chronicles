@@ -2,7 +2,7 @@ window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
   "working": null,
-  "next": [ "F0022", "F0021", "F0025", "T0171 icons", "T0183", "T0173", "T0058", "T0003", "T0007" ],
+  "next": [ "T0182", "F0036", "T0159" ],
   "claims": [],
   "titles": {},
   "shipped": [
@@ -19,18 +19,6 @@ window.F5_STATUS_DEV2 = {
       "since": "2026-12-30"
     },
     {
-      "ticket": "T0177",
-      "title": "Painterly Body A + toon ramp dev toggle (Dev 2 half)",
-      "note": "scripts/blender/refine_body_a.py: waistband bisect (briefs 291 -> 350 faces, clean z 0.937 hem), Smart-UV unwrap (new UVMap), Cycles AO + pointiness bake (REST pose), numpy painterly compose -> assets/raw/body_a_skin_1024.png (1.12 MB) on the skin material; GLB 2.51 MB re-export, validation PASS (17 bones, 12 clips, 9 tint slots, 11,430 tris); rest-pose preview assets/previews/body_a_refined.png + tools/progress/previews/T0177-painterly-body-a.png; --check PASS.",
-      "since": "2026-12-30"
-    },
-    {
-      "ticket": "T0175",
-      "title": "Rig body A onto CharRig (Dev 2 half)",
-      "note": "scripts/blender/rig_body_a.py binds MPFB2 Body A to the 17-bone CharRig (game rest pose + 12 LINEAR clips incl. idle_injured) -> assets/raw/body_a_rigged.glb + embedded .js; --check PASS.",
-      "since": "2026-12-30"
-    },
-    {
       "ticket": "F0012",
       "title": "Weather: lightning, thunder & sun rays",
       "note": "Drifting snow flakes (_initSnow + _updateSnow) on TileWorldBaseRenderer for highland/snow areas; sun-ray shafts via THREE.VolumetricLightMaterial (directional light + dust/fog scattering) + THREE.Lensflare fallback; lightning flash sequence (sky flash + thunder SFX hook + brief camera shake) on storm states; snow-cap material blend (uSnow uniform on terrain/water materials). Smoke test PASS; no Soundbox (thunder deferred to T0158). Dev 1 wiring pending: weather state machine in main.js to drive uSnow/lightning/sun-ray flags.",
@@ -40,12 +28,6 @@ window.F5_STATUS_DEV2 = {
       "ticket": "T0163",
       "title": "Headless Blender post-process pipeline",
       "note": "scripts/blender_postprocess.py compositing pass headless → assets/export/: converts all .glb/.fbx in assets/raw/ to LOD0/1/2 via Decimate, bottom-center origins, recalculated normals; headless run verified (prop_bench test → 3 LODs, zero errors)."
-    },
-    {
-      "ticket": "T0169",
-      "title": "Install MPFB2 & generate heroic base character meshes (base_hero_male/female, baked A-pose, dark briefs mesh) → assets/raw/",
-      "note": "MPFB 2.0.18 installed as Blender 5.3.1 extension (bl_ext.blender_org.mpfb services import path fix); generate static baked A-pose meshes with dark briefs material assigned to pelvis/upper-thigh faces (zero extra geometry, 1282 faces/body); render 512x512 previews to assets/previews/ + tools/progress/previews/; T0163 post-process (LODs in assets/export/); Mixamo mesh-only FBX exports via scripts/blender/export_mixamo_fbx.py (base_hero_<sex>_mixamo.fbx, verified 1 mesh / 0 armatures). Male re-run with macro muscle 0.85 / weight 0.58 (athletic/heroic); base_hero_male.glb + base_hero_male_mixamo.fbx regenerated; female unchanged.",
-      "since": "2026-12-29"
     },
     {
       "ticket": "SOUND-SFX-OVERHAUL",
@@ -198,7 +180,7 @@ window.F5_STATUS_DEV2 = {
     {
       "ticket": "T0172",
       "title": "Rename base_hero_male -> body_a (+ body_b) - Dev 2 half",
-      "note": "Blender scripts renamed: blender_base_hero.py outputs assets/raw/body_{a,b}.glb + previews/body_{a,b}.png with body_name mapping (male->body_a, female->body_b); export_mixamo_fbx.py sources/outputs body_{a,b}(_mixamo).glb/.fbx; rig_body_a.py imports assets/raw/body_a.glb. NOTE: the on-disk GLB/preview/LOD renames (assets/raw/base_hero_*.glb, assets/export/base_hero_*_LOD*.glb) and the embedded .js name edits are still pending - run blender_base_hero.py or rename manually; Dev 1 does the src/ manifest/alias half after that.",
+      "note": "RETIRED with the MPFB2/Mixamo pipeline (2026-12-31 CC0-first switch; superseded by T0185 hero_cc0 + T0182 outfits). Blender scripts renamed earlier: blender_base_hero.py outputs assets/raw/body_{a,b}.glb; export_mixamo_fbx.py sources/outputs body_{a,b}(_mixamo).glb/.fbx.",
       "since": "2026-12-31"
     },
 
@@ -217,6 +199,6 @@ window.F5_STATUS_DEV2 = {
       "since": "2026-12-30"
     },
   ],
-  "mergeRecommended": true,
-  "mergeNote": "dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) done - Blender scripts updated (asset file renames pending). Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js)."
+  "mergeRecommended": false,
+  "mergeNote": "CC0-first pipeline switch (2026-12-31): merged origin/main into dev2-media (CC0 queue structure adopted). MPFB2/Mixamo pipeline RETIRED by reference — obsolete queue rows (T0170/T0172/T0175/T0177, B0018) dropped from docs/QUEUE.md; the .fbx exports in assets/animations/mixamo/ stay untouched (read-only). Dev 2 lane next: T0182 (parked behind Dev 1's T0185 hero_cc0), F0036 (blocked on T0182 — meanwhile prep from assets/cc0/quaternius/medieval_weapons/), T0159 (ready lane exception). Meanwhile: dark-gothic darken/desaturate pass on shared CC0 atlases. NOTE for Dev 1: assets/cc0/ is now gitignored (see .gitignore) — the 5 needed Quaternius packs + kenney_audio + docs/references/Quaternius-CC0-Library.md were copied into this checkout; the other 8 packs stay in Dev 1's checkout."
 };
