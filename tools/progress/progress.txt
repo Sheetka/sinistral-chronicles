@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 14:01
+Generated: 2026-12-31 16:23
 Current build: v0.8.145-alpha.001 - Body A Re-enabled
 
 Dev 1 - main (code/UI/lore)
@@ -7,8 +7,7 @@ Dev 1 - main (code/UI/lore)
   Next up (queue order): F0026, F0030, F0035, F0037, F0038, F0039, F0040, F0032, F0042, F0043, T0173, T0174, T0176, T0178, T0181
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: F0036 - Bronze & Iron gear 3D models (meanwhile prep)
-  Note: CC0 weapon/shield FBX->glb conversion COMPLETED: 24 models x 4 tier passes (base + bronze/iron/steel) = 96 GLBs in assets/cc0/weapons_glb/ via scripts/blender/cc0_weapons_convert.py (all tris <= 2000; palettes per docs/references/cc0-weapon-family-map.md). Local prep only - no src/ edits, nothing mounted yet.
+  Now: No current ticket
   Next up: T0182, F0036
   <-> Merge dev2-media -> main recommended - CC0-first pipeline switch (2026-12-31): merged origin/main into dev2-media (CC0 queue structure adopted). MPFB2/Mixamo pipeline RETIRED by reference - obsolete queue rows (T0170/T0172/T0175/T0177, B0018) dropped from docs/QUEUE.md; the .fbx exports in assets/animations/mixamo/ stay untouched (read-only). Dev 2 lane next: T0182 (parked behind Dev 1's T0185 hero_cc0), F0036 (blocked on T0182 - meanwhile prep from assets/cc0/quaternius/medieval_weapons/), T0159 (ready lane exception). Meanwhile: dark-gothic darken/desaturate pass on shared CC0 atlases. NOTE for Dev 1: assets/cc0/ is now gitignored (see .gitignore) - the 5 needed Quaternius packs + kenney_audio + docs/references/Quaternius-CC0-Library.md were copied into this checkout; the other 8 packs stay in Dev 1's checkout.
 
