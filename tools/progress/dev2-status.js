@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
-  "working": { ticket: "T0193", title: "hero_cc0 jog clip export (Jog_Fwd_Loop -> jog)", note: "build_hero_cc0.py: ROOT from __file__; add ren(\"Jog_Fwd_Loop\",\"jog\") + strip list entry; re-export hero_cc0.glb, convert + --check, Node verify walk/jog keyframes + sockets hand_r/hand_l/head", since: "2026-12-31" },
+  "working": null,
   "next": [ "T0182", "T0188" ],
   "claims": [],
   "titles": {},

@@ -1,4 +1,13 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0193 — hero_cc0 jog clip (BLOCKED on headless Blender)
+
+- **Branch sync:** `git merge origin/main` (rebuilt queue + T0185/B0020 hero_cc0) → merge commit `be45d1a`.
+- **T0193 edits (kept):** `scripts/blender/build_hero_cc0.py` — `ROOT` derived from `__file__` (no more hardcoded Dev 1 path), `ren("Jog_Fwd_Loop","jog")`, `jog` added to the strip list, NLA track list, and the `keep` set. `Jog_Fwd_Loop` confirmed present in `UAL1_Standard.glb` (parsed GLB JSON).
+- **Blocker:** headless Blender 5.3.1 runs are killed mid-script by the environment (killed during/after UAL2 import; log ends before `Actions found`). `hero_cc0.glb` remains the 13-clip T0185/B0020 build (no `jog`). No `.glb` change shipped.
+- **Dev 1 wiring pending for T0193:** add `"jog"` to `CLIPS`/`LOOP_CLIPS` in `src/render3d/units.js`, track Shift in the movement handler (≈1.5–1.7× speed, crossfade back to `walk`), match `sfx.js` footstep cadence by gait.
+- **Next Dev 2:** re-run `& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --factory-startup --background --python scripts/blender/build_hero_cc0.py` in a fresh session, then `node scripts/convert-3d-model.js assets/models/hero_cc0.glb` → verify `walk` + `jog` clips; then T0182 / T0188.
+
 ## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): F0036 Phase 2 ✅ — 12 armor GLBs (4 pieces × 3 LOD presets) + dark-gothic PBR textures + weight transfer + 512×512 previews
 
 - **F0036 Phase 2 DONE:** rewrote `scripts/blender/cc0_armor_fit.py` for a 12-file pipeline (pieces helm/chest/gauntlets/greaves × presets lean/balanced/high) instead of 36 tier variants (tier stays a runtime Three.js tint via the `armor`/`grip` material-slot names). Per (piece, preset): decimate to 1500/3500/7000 tris target, dark-gothic pass on imported GLB images (desaturate hue s=0.72 + eq brightness −0.06, then downscale to 512/1024 px), JPEG q85 export, alignment to Quaternius Male.glb (helm rigid on `Head`, chest/gauntlets/greaves get Data Transfer vgroup weights via `POLY_NEAREST` — fixed the Blender 5.3 enum `NEAREST_FACE` → `POLY_NEAREST`), flat output `assets/models/armor_plate_<piece>_<preset>.glb` + embedded `.js` via `node scripts/convert-3d-model.js`.

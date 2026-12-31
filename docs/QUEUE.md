@@ -20,7 +20,7 @@
 | 0-13 | **T0029** | [code] [lore] | ▶ | — | New anomalies, pacing pool, mundane human encounters |
 | 0-14 | **T0030** | [code] [lore] | ▶ | — | Elcid Valley starter fauna (CC0 easy_enemies) |
 | 0-15 | **T0035** | [code] | ▶ | — | Turning sky, day/night & lantern weather (incl. snow) |
-| 0-16 | **T0193** | [3d-blender] [code] | ▶ | — | hero_cc0 Shift-to-jog clips + footstep cadence |
+| 0-16 | **T0193** | [3d-blender] [code] | ⛔ | — | hero_cc0 Shift-to-jog clips + footstep cadence — Blender build script edited (ROOT from __file__, ren Jog_Fwd_Loop→jog, strip/NLA/keep updated) but headless Blender 5.3.1 export is killed by the environment before completion. Dev 1: add "jog" to CLIPS/LOOP_CLIPS in units.js and Shift handler; Dev 2: re-run build_hero_cc0.py in a fresh session (or local) to export jog clip. |
 | 0-17 | **T0194** | [code] | ▶ | — | Refresh game SFX from Kenney CC0 packs |
 | 0-18 | **T0195** | [code] | ▶ | T0173 | Wire battle & Elcid Village music + Now Playing popup; crossfading |
 | 0-19 | **T0083** | [code] | ▶ | Ticket 0081 ✅ | Armor grafting unblocked (T0081/T0082 shipped) |
