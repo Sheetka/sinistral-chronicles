@@ -1,5 +1,11 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): F0036 prep status update (dev2-media)
+
+- **Dev 2 status updated**: `working` set to `F0036` (Bronze & Iron gear 3D models) with note `Prep from assets/cc0/quaternius/medieval_weapons/ – palette-swapped Bronze/Iron/Steel variants of 24 CC0 weapons & shields; darken/desaturate CC0 atlases`; commit `8ce125e`; pushed to `origin/dev2-media` (`a42529e..8ce125e`).
+- **Lane state**: no ready Dev 2 rows — T0182 ⏸ (parked behind Dev 1's T0185 `hero_cc0`), F0036 ⛔ blocked on T0182, T0171 ⏸ pending CC0 base; `mergeRecommended: false`.
+- **Progress** regenerated (`node scripts/gen-progress.js`).
+
 ## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): CC0-first pipeline switch (merge origin/main)
 
 - **Merged `origin/main` into `dev2-media`** (`9a88ca2`): adopted the CC0-first queue structure, retired the MPFB2/Mixamo pipeline rows (T0170/T0172/T0175/T0177, B0018) from `docs/QUEUE.md`, re-pointed B0008 dep to T0182, set T0182 ⏸ behind T0185, F0036 ⛔ blocked on T0182, T0183 ⏸ paused; T0185 remains with the Dev 1 lane.
