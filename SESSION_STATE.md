@@ -3,7 +3,7 @@
 ## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): CC0-first pipeline switch (merge origin/main)
 
 - **Merged `origin/main` into `dev2-media`** (`9a88ca2`): adopted the CC0-first queue structure, retired the MPFB2/Mixamo pipeline rows (T0170/T0172/T0175/T0177, B0018) from `docs/QUEUE.md`, re-pointed B0008 dep to T0182, set T0182 ⏸ behind T0185, F0036 ⛔ blocked on T0182, T0183 ⏸ paused; T0185 remains with the Dev 1 lane.
-- **dev2-status.js**: pruned retired-pipeline shipped entries (T0177, T0175, T0172, T0169), `working: null`, `next: ["T0182","F0036","T0159"]`, `mergeRecommended: false`, `claims: []`, `updated: "2026-12-31"`.
+- **dev2-status.js**: pruned retired-pipeline shipped entries (T0177, T0175, T0172, T0169), `working: null`, `next: ["T0182","F0036"]` (T0159 removed — shipped v0.8.132-alpha.001), `mergeRecommended: false`, `claims: []`, `updated: "2026-12-31"`.
 - **progress regenerated** (`node scripts/gen-progress.js`): counts 17 ready / 4 waiting-paused / 2 blocked.
 - **Smoke test PASS**: `node scripts/smoke-test.js` exit 0 (v0.8.145-alpha.001).
 - **Push**: `git push origin dev2-media` — `17dc604..9a88ca2`.
