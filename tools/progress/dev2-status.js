@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
-  "working": { ticket: 'F0036', title: 'Bronze & Iron gear 3D models (meanwhile prep)', note: 'CC0 weapon/shield FBX->glb conversion COMPLETED: 24 models x 4 tier passes (base + bronze/iron/steel) = 96 GLBs in assets/cc0/weapons_glb/ via scripts/blender/cc0_weapons_convert.py (all tris <= 2000; palettes per docs/references/cc0-weapon-family-map.md). Local prep only - no src/ edits, nothing mounted yet.', since: '2026-12-31' },
+  "working": null,
   "next": [ "T0182", "F0036" ],
   "claims": [],
   "titles": {},
