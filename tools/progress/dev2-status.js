@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
-  "working": null,
-  "next": [ "T0182", "F0036" ],
+  "working": { ticket: 'F0036', title: 'Bronze & Iron gear 3D models (armor build)', note: 'Decimate 4 iron_src_*.glb into lean/balanced/high presets, unify dark-gothic PBR set with Bronze (T1)/Iron (T2)/Steel (T3) palette variants, fit cleanly to Quaternius Male.glb (65 joints, Y-up, metres, feet Y=0), export .glb + embedded .js via convert-3d-model.js --check, render 3 comparison 512x512 previews to assets/previews/. Dev 1 wiring (sockets + DEV LOD toggle) stays pending B0020 hero_cc0 fix.', since: '2026-12-31' },
+  "next": [ "T0182", "T0171" ],
   "claims": [],
   "titles": {},
   "shipped": [
