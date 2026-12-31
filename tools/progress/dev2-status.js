@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
-  "working": null,
+  "working": { ticket: 'F0036', title: 'Bronze & Iron gear 3D models', note: 'Prep from assets/cc0/quaternius/medieval_weapons/ – palette-swapped Bronze/Iron/Steel variants of 24 CC0 weapons & shields; darken/desaturate CC0 atlases', since: '2026-12-31' },
   "next": [ "T0182", "F0036" ],
   "claims": [],
   "titles": {},
