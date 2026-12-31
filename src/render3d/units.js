@@ -67,6 +67,13 @@
     ranger_vest: ["chest", "legs", "boots"],
     crimson_robe: ["chest", "cloak"]
   };
+  // F0036 Phase 2 mounting note: the new armor_plate_* GLBs (helm / chest /
+  // gauntlets / greaves) seat on the eq_* slot nodes via the map below in
+  // armorEquipment(). Tint for runtime Bronze/Iron/Steel tiers multiplies
+  // MeshStandardMaterial.color via applyTint (heroTint armor slot) — no
+  // baked tier variants. Socket attach (rig/armature binding) + DEV LOD
+  // toggle stay Dev 1 scope.
+  var PIECE_EQ = { helm: "head", chest: "chest", gauntlets: "hands", greaves: "legs" };
   // Ticket 58 — hero_rig.py rebuilt walk/chop/mine/fish clips with clean
   // LINEAR tangents; frame 0 is a neutral rest pose, so no warm-start needed:
   // continuous walking swings both arms smoothly forward/back at the sides,
@@ -223,6 +230,8 @@
     var legacy = ARMOR_EQ[gearId];
     if (legacy) {
       for (var i = 0; i < legacy.length; i++) eq[legacy[i]] = EQ_NODES[legacy[i]];
+    } else if (gearId && PIECE_EQ[gearId]) {
+      eq[PIECE_EQ[gearId]] = EQ_NODES[PIECE_EQ[gearId]];
     } else if (gearId) {
       eq.chest = EQ_NODES.chest; // an unknown armor piece at least reads on the chest
     }

@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 16:52
+Generated: 2026-12-31 17:44
 Current build: v0.8.152-alpha.001 - Dark Ink Battle
 
 Dev 1 - main (code/UI/lore)
@@ -45,8 +45,7 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FC. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until the new Quaternius CC0 player model...
   0-FF. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
   0-GK. T0171* * [dev2] || - Global Bag & equipment slot painterly icons - Blender render_item_icons.py renders 256256 RGBA PNG icons...
-  0-HN. F0036 [dev2] X - Bronze & Iron gear 3D models - bronze/iron/steel weapon, shield & armor variants fitted to the Quaternius CC0...
   0-HZ. T0182 [dev1+dev2] || - Switch player base to Quaternius CC0 + 3 outfits - replace MPFB2 Body A with CC0 hero_cc0 +...
   0-IA. T0183 [dev2] || - ComfyUI API multi-view item pipeline - 1-click /prompt multi-view script for item art.
 
-Counts: 9 ready / 5 waiting-paused / 2 blocked
+Counts: 9 ready / 5 waiting-paused / 1 blocked
