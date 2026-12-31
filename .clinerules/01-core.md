@@ -37,7 +37,7 @@ First line of every reply: state your identity from workspace path / branch:
 - **2-Strike Anti-Loop:** Never retry a failed edit/command blindly — read 30–40 exact lines (ASCII-only `SEARCH` blocks). After 2 failures, stop and report. Always check `git diff <file>` after edits.
 - **Windows PowerShell 5.1:** No POSIX commands (`head`/`tail`/`grep`/`cat`/`rm -rf`), no `node -e "..."` with inner quotes (use temp `.js`), never write repo files with `>`/`Out-File`/`Set-Content` (UTF-16 BOM breaks Node). Never block shell commands >120s.
 
-## Never Touch & Visual Self-Check Gate
+## Never Touch & F5 Visual Check
 - **Never touch:** `dist/`, `vendor/`, untracked asset folders, or generated base64 `.js` under `assets/textures/` or `assets/models/` (except via `embed-textures.js` / `convert-3d-model.js`).
-- **Visual Self-Check Gate (3D, Terrain, Shaders, UI Layout):** Open `index.html`, inspect 1 live screenshot of the affected view for black/inverted faces, bad normals, z-fighting, missing tiles, clipping, or seams, and save to `tools/progress/previews/<ticket>-<slug>.png`. **Max 2 capture attempts** (no baseline shot if user already showed the bug); if headless Chrome fails twice, clean up temp script, rely on `smoke-test.js`, and hand off for F5.
+- **No browser screenshot captures:** Do **not** launch headless Chrome or try to take in-game screenshots — verify with `node scripts/smoke-test.js` / `validate-art.js` and hand off cleanly for the user to check visually in-game via F5.
 - **Session wrap-up:** Delete temp scripts, commit explicit paths, push own branch (`git push -u origin <branch>`), update `docs/QUEUE.md` + `SESSION_STATE.md`.
