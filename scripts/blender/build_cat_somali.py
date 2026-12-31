@@ -52,6 +52,14 @@ def delete_junk(scene):
         n = o.name.lower()
         if "cube" in n or "icosphere" in n or "plane" in n or "ground" in n:
             doomed.append(o)
+        elif o.type == "MESH" and len(o.data.vertices) > 0:
+            # Flat slab guard: drop sketchfab studio floors (e.g. Object_54,
+            # 8.8 x 8.8 x 0.05 units) that are not named cube/plane/ground.
+            # o.dimensions is world-space (includes object scale).
+            sx, sy, sz = o.dimensions
+            long_xy = max(sx, sy)
+            if long_xy > 5.0 and long_xy > 5.0 * (sz + 1e-6) and min(sx, sy) > 5.0 * (sz + 1e-6):
+                doomed.append(o)
     for o in doomed:
         vprint("  delete junk:", o.name)
         bpy.data.objects.remove(o, do_unlink=True)
@@ -192,16 +200,25 @@ def render_preview(scene):
             p = ev.matrix_world @ v.co
             xs.append(p.x); ys.append(p.y); zs.append(p.z)
         ev.to_mesh_clear()
+    # Auto-frame on the cat's world bounding-box centre (side profile from +X).
+    cx = (min(xs) + max(xs)) / 2.0
+    cy = (min(ys) + max(ys)) / 2.0
     cz = (min(zs) + max(zs)) / 2.0
+    center = Vector((cx, cy, cz))
     span_y = max(ys) - min(ys)
+    span_z = max(zs) - min(zs)
     cam_d = bpy.data.cameras.new("Cam")
     cam_d.type = "ORTHO"
-    cam_d.ortho_scale = max(span_y * 1.25, max(zs) * 1.6)
+    cam_d.ortho_scale = max(span_y, span_z) * 1.2
+    cam_d.clip_start = 0.01
+    cam_d.clip_end = 100.0
     cam = bpy.data.objects.new("Cam", cam_d)
     scn.collection.objects.link(cam)
-    cam.location = Vector((max(xs) + 1.5, 0.0, cz))
-    cam.rotation_euler = Vector((0.0, math.radians(90.0), 0.0))
+    cam.location = Vector((max(xs) + 1.5, cy, cz))
+    cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
     scn.camera = cam
+    # Aim the sun from the camera side so the visible profile is lit.
+    sun.rotation_euler = Vector((-0.6, 0.25, -0.7)).to_track_quat("-Z", "Y").to_euler()
     scn.render.filepath = PREVIEW
     bpy.ops.render.render(write_still=True)
 
