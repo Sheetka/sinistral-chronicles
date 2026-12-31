@@ -666,30 +666,37 @@
     ctx.fillStyle = vGrad;
     ctx.fillRect(0, 0, this.width, this.height);
   };
+  // F0039: much smaller, muted dark-ink badges instead of the old bright 42x17 pills.
   BattleBaseRenderer.prototype._drawStatusPills = function (ctx, unit, cx, y) {
     var keys = Object.keys(unit.statuses || {});
     if (keys.length === 0) return;
 
-    var pillW = 42;  // follow-up 2026-12-16: 11px type needs a wider pill than the old 9px
-    var gap = 4;
+    // small muted dark-ink badge (was a bright 42x17 neon pill).
+    var pillW = 24;
+    var pillH = 10;
+    var gap = 3;
     var totalW = keys.length * pillW + (keys.length - 1) * gap;
     var startX = cx - totalW / 2;
 
-    ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+    ctx.save();
+    ctx.globalAlpha = 0.8;
+    ctx.font = "700 8px 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
 
     for (var i = 0; i < keys.length; i++) {
       var def = RPG.Data.STATUSES[keys[i]];
       if (!def) continue;
       var px = startX + i * (pillW + gap);
-      ctx.fillStyle = def.bg;
-      ctx.fillRect(px, y, pillW, 17);
-      ctx.strokeStyle = def.color;
+      ctx.fillStyle = "rgba(10, 12, 16, 0.85)";
+      ctx.fillRect(px, y, pillW, pillH);
+      ctx.strokeStyle = "rgba(110, 90, 57, 0.55)";
       ctx.lineWidth = 1;
-      ctx.strokeRect(px, y, pillW, 17);
-      ctx.fillStyle = def.color;
-      ctx.fillText(def.short, px + pillW / 2, y + 12);
+      ctx.strokeRect(px + 0.5, y + 0.5, pillW - 1, pillH - 1);
+      ctx.fillStyle = "#cbbf9f";
+      ctx.fillText(def.short, px + pillW / 2, y + pillH / 2 + 0.5);
     }
+    ctx.restore();
   };
 
   // E56 (U-02) — earned-affinity micro-dots under an enemy's HP bar: a tiny "W" (orange)
@@ -1090,26 +1097,37 @@
     var x = (this.width - w) / 2;
     var y = this.bannerTop;
 
-    ctx.fillStyle = this.bannerIsRecruit
-      ? "rgba(56, 22, 76, 0.94)"
-      : this.bannerIsIp
-        ? "rgba(68, 28, 12, 0.94)"
-        : "rgba(14, 17, 23, 0.92)";
-    ctx.fillRect(x, y, w, h);
+    // F0039 (notched dark-ink): the plaque keeps the pinned D147/B0002
+    // geometry (11 px Cinzel, >= 264 x 24 box at this.bannerTop) but swaps the
+    // flat olive rectangle for a dark-ink wash, a muted brass hairline and two
+    // chamfered 45-degree corner notches (the T0034 chrome language, on canvas).
+    var notch = 7;
+    ctx.fillStyle = "rgba(10, 11, 14, 0.95)";
+    ctx.beginPath();
+    ctx.moveTo(x + notch, y);
+    ctx.lineTo(x + w, y);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.lineTo(x, y + notch);
+    ctx.closePath();
+    ctx.fill();
     ctx.strokeStyle = this.bannerIsRecruit
-      ? "#d4af63"
+      ? "#b9995a"
       : this.bannerIsIp
-        ? "#c9a25e"
-        : "#6e5a39";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(x, y, w, h);
+        ? "#b3905a"
+        : "#7d6a48";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    // thin brass inner hairline (the double-frame look, inset 3 px, unnotched)
+    ctx.strokeStyle = "rgba(212, 175, 99, 0.22)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = this.bannerIsRecruit || this.bannerIsIp ? "#fef3c7" : "#e8dfd0";
-    ctx.fillStyle = "rgba(4, 6, 10, 0.85)";
+    ctx.fillStyle = "rgba(4, 6, 10, 0.8)";
     ctx.fillText(this.bannerText, this.width / 2 + 1, y + h / 2 + 2);
-    ctx.fillStyle = this.bannerIsRecruit || this.bannerIsIp ? "#fef3c7" : "#e8dfd0";
+    ctx.fillStyle = this.bannerIsRecruit || this.bannerIsIp ? "#f3e4c0" : "#e2d8c5";
     ctx.fillText(this.bannerText, this.width / 2, y + h / 2 + 1);
     ctx.restore();
   };

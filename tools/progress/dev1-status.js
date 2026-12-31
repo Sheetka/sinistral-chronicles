@@ -2,7 +2,7 @@ window.F5_STATUS_DEV1 = {
   updated: '2026-12-31',
   mode: 'parallel',
   working: null,
-  next: [ 'F0039', 'F0040', 'F0032', 'F0042', 'F0043', 'T0173', 'T0174', 'T0176', 'T0178', 'T0181' ],
+  next: [ 'F0040', 'F0032', 'F0042', 'F0043', 'T0173', 'T0174', 'T0176', 'T0178', 'T0181' ],
   titles: {},
   
     { ticket: 'T0185', title: 'Hero CC0 follow-up: unfreeze clips (Blender 5.3 action slots) + Male_Ranger outfit', note: 'SHIPPED (v0.8.147-alpha.001 Ranger Stance): build_hero_cc0.py re-points every imported UAL action slot at the hero armature (identifier OBArmature + strip.action_slot) so the glTF exporter stops sampling the rest pose - idle 61 / walk 33 / attack 37 / chop 24 keys; dropped the wrong-axis grounding that slid the rig 1 unit off its anchor (exposed blob was the dark square at the feet); Male_Ranger outfit (9 meshes, same 65 bones) bound to the Male armature; materials folded to skin / hair / armor; textures stripped (12 MB to 4.5 MB); lit preview; validate-art guards frozen clips + stray meshes + material slots; full smoke + validate-art PASS; SAVE_SCHEMA stays 4.', since: '2026-12-31' },

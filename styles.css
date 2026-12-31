@@ -687,12 +687,22 @@ select, button {
   flex-wrap: wrap;
 }
 
+/* F0039 — battle status tags: dark-ink gothic. The base is a dark near-black
+   wash with a thin muted hairline and crisp inscription-style text — no neon
+   neon-filled boxes. The per-status accent rides as a thin left notch via
+   --tag-accent; hovering rides the shared gothic inscription (data-tip). */
 .status-tag {
   font-size: 9px;
   font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 3px;
-  border: 1px solid;
+  letter-spacing: 0.04em;
+  padding: 1px 6px 1px 7px;
+  border-radius: 2px;
+  border: 1px solid rgba(110, 90, 57, 0.5);
+  border-left: 2px solid var(--tag-accent, #8c7a50);
+  background: rgba(10, 12, 16, 0.92);
+  color: #e0d6bc;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+  cursor: help;
 }
 
 /* Bottom Dock: Commands + Log */

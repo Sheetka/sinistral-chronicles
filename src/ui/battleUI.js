@@ -833,8 +833,8 @@
         suffix = skTarget ? " → " + skTarget.name : "";
       }
     }
-    return '<span class="status-tag" style="color:#fde68a;border-color:#f59e0b;background:#451a03">NEXT · ' +
-      escapeHtml(label) + escapeHtml(suffix) + "</span>";
+    return '<span class="status-tag intent-tag" style="--tag-accent:#d4af63" data-tip="Companion plans ' + escapeHtml(label) + (suffix ? ' ' + escapeHtml(suffix) : '') + '">NEXT · ' +
+      escapeHtml(label) + escapeHtml(suffix) + '</span>';
   };
 
   BattleUI.prototype._renderBattlePartyStrip = function (engine) {
@@ -866,7 +866,7 @@
 
       var badges = "";
       if (u.guarding) {
-        badges += '<span class="status-tag" style="color:#93c5fd;border-color:#3b82f6;background:#1e3a8a">GRD</span>';
+        badges += '<span class="status-tag" style="--tag-accent:#7d9bc4" data-tip="Guarding — reduced incoming damage this round">GRD</span>';
       }
       Object.keys(u.statuses || {}).forEach(function (stId) {
         var def = RPG.Data.STATUSES[stId];
@@ -876,7 +876,11 @@
         // E56 (U-04): the engine stores plain turns; older fixtures use { turns: n }.
         var stTurns = (typeof stRaw === "number") ? stRaw : (typeof stRaw.turns === "number" ? stRaw.turns : 0);
         var stLabel = def.short + (stTurns > 0 ? " " + stTurns : "");
-        badges += '<span class="status-tag" style="color:' + def.color + ";border-color:" + def.color + ";background:" + def.bg + '">' + stLabel + "</span>";
+        var stTip =
+          escapeHtml(def.name) + ": " + escapeHtml(def.description || "") +
+          (stTurns > 0 ? " · " + stTurns + " turn" + (stTurns === 1 ? "" : "s") + " left" : "");
+        badges += '<span class="status-tag" style="--tag-accent:' + def.color +
+          '" data-tip="' + stTip + '">' + stLabel + "</span>";
       });
       // E15 (D22): the Companion's planned action, telegraphed on its own unit card.
       if (u.isMonster) badges += self._companionIntentPill(engine, u);
