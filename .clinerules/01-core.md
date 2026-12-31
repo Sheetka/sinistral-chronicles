@@ -28,6 +28,7 @@ First line of every reply: state your identity from workspace path / branch:
 - Keep folder name `docs/`. It is the single source of truth for what is in-game or planned.
 - Update `docs/Game-Overview.md` when a ticket ships visible gameplay/model/UI changes.
 - Only approved assets/docs go into `docs/` (never unapproved AI drafts/test sheets). Always put the exact generation prompt directly below any generated image saved in `docs/`.
+- Log every open-source / CC0 / CC-BY asset (name, author, source URL, license, required credit line) in `docs/references/Open-Source-Credits.md`.
 - **Never delete** screenshots/previews in `docs/archive/timelapse/`.
 
 ## Token, Shell & Edit Discipline

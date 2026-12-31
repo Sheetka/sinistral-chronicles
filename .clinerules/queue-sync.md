@@ -4,7 +4,7 @@
   - **Dev 1 (`main`):** Do all of the following in order:
   1. `git fetch origin` and merge all finished `origin/dev2-media` work into `main` unconditionally (on conflict: `git merge --abort`, report, never `--force`).
   2. Commit and push any pending Dev 1 changes (including `.clinerules/` and `docs/QUEUE.md`, explicit paths only).
-  3. Scan all top-level `.md` tickets in `G:\My Drive\Tickets\` (never `archive\`) and rebuild a clean `docs/QUEUE.md` for **both Dev 1 and Dev 2** (bugfixes `B####` first).
+  3. Scan **every** top-level `.md` ticket in `G:\My Drive\Tickets\` (never `archive\`) — regardless of 3-digit vs 4-digit ID or filename format — and rebuild a clean `docs/QUEUE.md` for **both Dev 1 and Dev 2** so **zero top-level tickets are left unqueued** (bugfixes `B####` first; park blocked/future ones as `⛔`/`⏸` rather than omitting them).
   4. Run `node scripts/smoke-test.js` and `node scripts/gen-progress.js`, commit & push `docs/QUEUE.md`, and print the next 10 ready items.
 - **"Refresh queue" / "Refresh the queue" (Dev 2 — `dev2-media`):** Simply run `git fetch origin` and merge `origin/main` into `dev2-media` to pull the exact `docs/QUEUE.md` and `.clinerules/` that Dev 1 just built (do **not** rebuild the queue), then print the next 10 ready Dev 2 items.
 - **Show Next 10 Queue Items:** Whenever `Dev 1` or `Dev 2` refreshes the queue, output a clean list of the **next 10 ready items** in their respective queue.
