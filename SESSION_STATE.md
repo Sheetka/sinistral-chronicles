@@ -16,6 +16,15 @@
 - **Assets**: `assets/cc0/` added to `.gitignore` (~1 GB CC0 library stays out of git history); the 5 approved Quaternius packs (`base_characters`, `animations`, `animations_ual2`, `modular_outfits_fantasy`, `medieval_weapons`) + `kenney_audio` + `docs/references/Quaternius-CC0-Library.md` copied from Dev 1's checkout for immediate lane work.
 
 
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): F0036 meanwhile prep — CC0 atlas dark-gothic pass
+
+- **Script created:** `scripts/cc0-atlas-darken.js` — ffmpeg pipeline (hue s=0.72 + eq brightness=-0.06, alpha-safe) for dark-gothic desaturate/darken on Quaternius CC0 `*_BaseColor.png` atlases.
+- **Processed:** 28 atlases total — `base_characters/Exports/Textures` (4: T_Hair_1/2, T_Human_Female/Male) + `modular_outfits_fantasy` (24: Peasant, Ranger, Regular Male/Female variants across Exports/Textures and Modular Parts/Outfits trees).
+- **Output:** `assets/cc0/darkgothic/<pack>/<relative-path>.png` (28 files) — originals untouched, `assets/cc0/` gitignored so changes are local-only and fully reversible.
+- **Purpose:** prepares the shared CC0 character/outfit texture base for the future `hero_cc0` (T0185) + Bronze/Iron/Steel gear palette swaps (F0036 / T0182) without modifying upstream CC0 assets.
+- **dev2-status.js updated:** working note marked COMPLETED, new shipped entry added for the prep pass; progress regenerated.
+- **Lane state unchanged:** T0182 ⏸ parked behind Dev 1's T0185 `hero_cc0`, F0036 ⛔ blocked on T0182, T0171 ⏸ pending CC0 base; `mergeRecommended: false`.
+
 ## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0159 ✅ Elcid lighting & atmosphere pass
 
 - **T0159 shipped:** `src/render3d/world3d.js` — `POLISH.keyIntensity: 1.10` (default 0.95) + `POLISH.rimIntensity: 0.32` (default 0.28), both passed into `rigOpts` for `makeLightRig` (materials.js reads them with fallback defaults — no edit needed there); `POLISH.torchIntensity: 1.20` applied as `tBoost` multiplier on the Elcid gate torch `PointLight`s for warm/cool contrast against the cool dusk ambient.

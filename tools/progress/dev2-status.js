@@ -1,11 +1,17 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
-  "working": { ticket: 'F0036', title: 'Bronze & Iron gear 3D models', note: 'Prep from assets/cc0/quaternius/medieval_weapons/ – palette-swapped Bronze/Iron/Steel variants of 24 CC0 weapons & shields; darken/desaturate CC0 atlases', since: '2026-12-31' },
+  "working": { ticket: 'F0036', title: 'Bronze & Iron gear 3D models', note: 'Prep from assets/cc0/quaternius/medieval_weapons/ – palette-swapped Bronze/Iron/Steel variants of 24 CC0 weapons & shields; darken/desaturate CC0 atlases (COMPLETED: 28 BaseColor atlases processed via scripts/cc0-atlas-darken.js -> assets/cc0/darkgothic/)', since: '2026-12-31' },
   "next": [ "T0182", "F0036" ],
   "claims": [],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "F0036",
+      "title": "CC0 atlas dark-gothic prep (meanwhile pass)",
+      "note": "scripts/cc0-atlas-darken.js processed 28 *_BaseColor.png atlases from base_characters (4) + modular_outfits_fantasy (24) via ffmpeg (hue s=0.72 + eq brightness=-0.06) -> assets/cc0/darkgothic/ preserving alpha. Originals untouched. Reversible local prep for future hero_cc0 + Bronze/Iron/Steel gear.",
+      "since": "2026-12-31"
+    },
     {
       "ticket": "F0022",
       "title": "Elcid canal-quay dressing (Dev 2 half)",

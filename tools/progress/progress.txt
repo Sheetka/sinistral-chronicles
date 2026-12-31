@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 10:10
+Generated: 2026-12-31 13:42
 Current build: v0.8.145-alpha.001 - Body A Re-enabled
 
 Dev 1 - main (code/UI/lore)
