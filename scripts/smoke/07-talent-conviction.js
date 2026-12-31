@@ -1449,7 +1449,7 @@ __smokeSteps.push(function () {
     assert.strictEqual(desc6.tiles.length, map6.cols * map6.rows, "E35-L4: one tile per grid cell");
     var height6 = {};
     desc6.tiles.forEach(function (t) { height6[t.kind] = t.height; });
-    assert.strictEqual(height6.water, -0.35, "D161: water sits 0.35 u below the plains");
+    assert.strictEqual(height6.water, -0.55, "D161: water sits 0.55 u below the plains (F0044)");
     assert.strictEqual(height6.highland, 0.30, "D161: the highland pass steps up 0.30 u");
     var mountains6 = desc6.tiles.filter(function (t) { return t.kind === "mountain"; });
     var mHeights6 = mountains6.map(function (t) { return t.height; });

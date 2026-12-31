@@ -1017,9 +1017,9 @@ __smokeSteps.push(function () {
     assert.strictEqual(Object.keys(over89b).length, 90, "T0089: exactly the 90 crossing tiles are flagged overWater");
     assert.ok(over89b["50,68"] && over89b["28,46"], "T0089: the boat-lane tiles ride the arches");
     assert.ok(!over89b["28,20"] && !over89b["63,65"], "T0089: the two dock piers keep their solid flush decks");
-    assert.ok(deck89b.every(function (p) { return Math.abs(p.y - 0.05) < 1e-9 && p.meshScale === 1; }) &&
+    assert.ok(deck89b.every(function (p) { return Math.abs(p.y + 0.15) < 1e-9 && p.meshScale === 1; }) &&
       ramp89b.every(function (p) { return Math.abs(p.y - 0) < 1e-9 && p.meshScale === 1; }),
-      "T0089: the decks mount with crown ~+0.40 above water (y ~0.05) and the ramp feet flush with road (y ~0)");
+      "T0089: the decks mount with crown ~+0.40 above lowered water (y ~-0.15) and the ramp feet flush with road (y ~0), F0044");
     var archX89b = deck89b.filter(function (p) { return p.tx === 28 && p.ty === 46; })[0];
     var archZ89b = deck89b.filter(function (p) { return p.tx === 48 && p.ty === 65; })[0];
     assert.ok(archX89b && Math.abs(archX89b.rotY - Math.PI / 2) < 1e-9,
@@ -1031,8 +1031,8 @@ __smokeSteps.push(function () {
     assert.strictEqual(MO89b.BOATS.model, "prop_riverboat", "T0089: the boats mount the T0090 riverboat");
     var boats89b = MO89b.boatsOf(d89b);
     assert.strictEqual(boats89b.length, 5, "T0089: five craft on the waterway");
-    assert.ok(boats89b[0].mode === "glide" && Math.abs(boats89b[0].ay + 0.35) < 1e-9,
-      "T0089: the canal glide craft rides the water level");
+    assert.ok(boats89b[0].mode === "glide" && Math.abs(boats89b[0].ay + 0.55) < 1e-9,
+      "T0089: the canal glide craft rides the lowered water level (F0044)");
     // T0141 — river vs plaza non-overlap: river cols 27-36 rows 0-66,
     // plaza cols 37-63 rows 43-56; no plaza tile may be river water.
     var plazaBad = 0;

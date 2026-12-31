@@ -350,7 +350,7 @@
       var t = cands[i].t;
       out.push({
         x: t.x + (hash(t.tx, t.ty, 92) - 0.5) * 0.7,
-        y: (t.height || 0) + 0.35 + hash(t.tx, t.ty, 93) * 0.55,
+        y: (t.height || 0) + 0.55 + hash(t.tx, t.ty, 93) * 0.55, // F0044: track lowered water plane (-0.55)
         z: t.z + (hash(t.tx, t.ty, 94) - 0.5) * 0.7,
         phase: hash(t.tx, t.ty, 95) * TAU,
         speed: 0.7 + hash(t.tx, t.ty, 96) * 0.6

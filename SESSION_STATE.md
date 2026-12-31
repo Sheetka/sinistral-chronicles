@@ -255,6 +255,13 @@
 
 ## 2026-12-29 — Plan→Act (Dev 1, `main`, Parallel): ticket sync — 13 new tickets queued (B0014, F0023–F0029, T0166–T0169, B0008 ⏸)
 
+
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0044 ✅ — Lower canal water + arched stone bridges
+
+- **F0044 shipped:** Elcid canal water plane lowered in `src/render3d/sceneWorld.js` (`STEP.WATER`: -0.35 → -0.55), boats' `ay` offset raised in `worldMotion.js` (+0.55), motes now sit above new waterline, decks re-seated at `y = STEP.WATER + 0.40 = -0.15`, existing arched `prop_canal_bridge` spans kept, smoke PASS (`scripts/smoke/10-latest-tickets.js`). Version bumped v0.8.159-alpha.001 "Deep Water".
+- Visual Self-Check Gate: live screenshot of Elcid village canal view owed via manual F5 (headless CDP capture unavailable — same situation as T0198; user opens index.html in Edge headless, warps into `instance_elcid`, runs `Page.captureScreenshot` → `tools/progress/previews/F0044-elcid-canal-water.png`, checks bank dip -0.44/-0.51, boat wake re-seat, no clipping).
+- Queue row 0-2 marked ✅.
+
 - **Sync pass:** scanned the top level of `G:\My Drive\Tickets\` (never `archive\`) and diffed every file against `docs/QUEUE.md`. 13 new unsynced tickets found and queued (user approved all `👉 Recommended:` picks):
   - **Dev 1 rows (0-AB16..0-AB22, in visual-first order):** `B0014` (remove tiny green cone sprigs) → `F0027` (**merged F0007+F0008**: battle ground textures + horizon atmosphere in one row; rows 0-AB10/0-AB11 marked ✅ superseded) → `F0024` (ground texture variety & depth) → `F0023` (overworld water shader upgrade) → `F0029` (shoreline variety — muddy/sandy banks + reeds + per-tile tint/scale variation; **no rock scatter on shore**, T0132 invariant kept, smoke re-pinned "reeds allowed, no shore rocks") → `F0028` (overworld forest occluded-character silhouette, overworld only) → `F0026` (Dev Warp: overworld + instance Prop Gallery showcase).
   - **Dev 1 parked row (0-AB23):** `B0008` (F0004 weapon-attachment / rig-animation regression) ⏸ until `T0169` MPFB2 base hero meshes land.

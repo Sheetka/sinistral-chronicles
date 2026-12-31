@@ -1050,7 +1050,7 @@ if (RDSW && RDW) {
   ok(ow.baseY < -0.5, "sceneWorld: the terrain columns must start below the water (baseY), got " + ow.baseY);
   var hs = {};
   ow.tiles.forEach(function (t) { hs[t.kind] = t.height; });
-  ok(hs.water === -0.35, "sceneWorld/D161: water recessed 0.35 u, got " + hs.water);
+  ok(hs.water === -0.55, "sceneWorld/D161: water recessed 0.55 u (F0044), got " + hs.water);
   ok(hs.highland === 0.3, "sceneWorld/D161: the highland pass plateau is +0.30 u, got " + hs.highland);
   var mountainTiles = ow.tiles.filter(function (t) { return t.kind === "mountain"; });
   var mountainHs = mountainTiles.map(function (t) { return t.height; });

@@ -6,7 +6,7 @@
 | Order | Ticket | Tags | State | Depends On | Notes / Locked Decisions |
 |------:|--------|------|-------|------------|--------------------------|
 | | 0-1 | **T0198** | [code] | ✅ | — | Dark-gothic lighting, fog & battle polish (Elcid visual upgrade) — AA/DPR/PCF 2048 soft shadows, aniso ground textures, floor UV repeat 12×9, no-overlap enemy nameplates; v0.8.158-alpha.001 |
-| | 0-2 | **F0044** | [code] | ▶ | — | Lower canal water + arched stone bridges (Elcid visual upgrade) |
+| | 0-2 | **F0044** | [code] | ✅ | — | Lower canal water + arched stone bridges (Elcid visual upgrade) — STEP.WATER -0.35→-0.55, decks re-seated, boats + motes track new waterline; smoke PASS |
 | | 0-3 | **T0196** | [code] | ▶ | — | Floating Texturina hover nameplates (Elcid visual upgrade) |
 
 | 0-1 | **B0021** | [bug] [code] | ✅ | — | CSS-only fix on the D145/D146 battle frame: .bottom-hud wrapper layout restored — command bar floats bottom-centre below the nav (clipping gone), unit cards back in the bottom HUD block as 5 equal columns (5th no longer clips), full smoke PASS (v0.8.156-alpha.001); SAVE_SCHEMA stays 4 |
