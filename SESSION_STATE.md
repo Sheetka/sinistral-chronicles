@@ -1,5 +1,15 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): F0036 armor build phase 1 — 36 staging GLBs exported via headless Blender
+
+- **F0036 Phase 1 DONE:** Created `scripts/blender/cc0_armor_build.py` — headless Blender 5.3.1 script that imports the 4 `iron_src_*.glb` (helm/chest/gauntlets/greaves from `assets/cc0/sketchfab_armor/`), decimates each to 3 LOD presets (lean 1.5k / balanced 3.5k / high 7k tris), applies Bronze/Iron/Steel tier material palette swaps via Principled BSDF knobs (metal color, metallic, roughness), centers origin at geometry center, and exports 36 staging GLBs to `assets/cc0/armor_glb/` (gitignored staging).
+- **Output verified:** Blender ran headless successfully; all 36 GLBs exported (`wpcc0_<piece>_<preset>_<tier>.glb`). GLBs currently ~9MB each (PBR textures still at full resolution — pending ffmpeg downscale to 512px lean / 1024px balanced+high).
+- **PENDING for F0036 full scope:** (1) ffmpeg texture downscale pass; (2) fit/polish pass against Quaternius Male.glb (65 joints, Y-up, feet Y=0) — helm rigid on `head` socket, chest/gauntlets/greaves weighted without clipping; (3) `convert-3d-model.js` embed + `--check` validation; (4) render 3× 512×512 side-by-side previews to `assets/previews/f0036_armor_{lean,balanced,high}.png`.
+- **Progress:** `tools/progress/dev2-status.js` updated (`working`=F0036 with detailed phase 1 note); `node scripts/gen-progress.js` regenerated; commits `6f17cfb` (cc0_armor_build.py), `603a579` (working state), `605df17` (progress regen); pushed to `origin/dev2-media` (`7769fc3..605df17`).
+- **Dev 2 next:** texture downscale + fit + embed/previews to complete F0036; T0182 still ⏸ behind Dev 1's T0185 `hero_cc0`; T0171 ⏸ pending CC0 hero base.
+- **Notes:** Dev 1 `hero_cc0` fix (T0185/B0020) unblocks T0182 and F0036 full wiring. CC0 pipeline (T0170/T0172/T0175/T0177/B0018 retired) adopted per queue refresh.
+
 ## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0038 ✅ — Elcid village brick wall & outer grasslands
+
 
 - **F0038 shipped:** `src/render3d/sceneWorld.js` adds a low brick wall (`prop_fence`) around the `instance_elcid` perimeter (1-tile inset from the map border, skipping portal tiles so gates/canal openings stay clear) + occasional barricades (`prop_hedge`) outside the wall (2 tiles out) + outer grasslands (biome trees, `rock_boulder`, `prop_fallen_log`/`prop_cairn`/`prop_ruined_pillar`) 8-20 tiles beyond the perimeter into the distance fog.
 - **Verification:** `node scripts/smoke-test.js` PASS; `SAVE_SCHEMA` stays 4.
