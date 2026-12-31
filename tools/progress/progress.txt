@@ -1,18 +1,19 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 20:20
-Current build: v0.8.156-alpha.001 - Battle HUD Restored
+Generated: 2026-12-31 21:16
+Current build: v0.8.158-alpha.001 - Through the Hollow
 
 Dev 1 - main (code/UI/lore)
-  Now: B0022 - Rearrange Elcid plaza props (markets inward, lantern poles curb)
-  Next up (queue order): B0022, T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0193, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0182, T0188
+  Now: T0173 - Through the Hollow battle music + randomize combat tracks
+  Next up (queue order): T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0193, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0182, T0188
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0193 - hero_cc0 Shift-to-jog clips + footstep cadence
+  Now: No current ticket
   Next up (queue order): T0193, T0171, F0007, F0008, T0182, T0188
-  <-> Merge dev2-media -> main recommended - T0190 Somali cat build complete + T0171 Phase 2 armor icons complete. Dev 1 follow-ups after merge: re-pin cat smoke/validate asserts (new stats 7632 tris/35 joints/clips idle/walk/sit_down/sit_idle/stand_up; WalkClean->walk 1.6-1.8x); CC-BY 4.0 credit 'Somali Cat Animated ver 1.2' by DreamNoms; assets/icons/armor/ needs Dev 1 wiring (spriteAssets.js BACKDROPS? no-armor icon mount point pending) ; Dev 2 lane only, no src/ edits, no bump-version.
+  <-> Merge dev2-media -> main recommended - T0190 Somali cat build complete + T0171 Phase 2 armor icons complete. Dev 1 follow-ups after merge: re-pin cat smoke/validate asserts (new stats 7632 tris/35 joints/clips idle/walk/sit_down/sit_idle/stand_up; WalkClean->walk 1.6-1.8x); CC-BY 4.0 credit 'Somali Cat Animated ver 1.2' by DreamNoms; assets/icons/armor/ needs Dev 1 wiring (spriteAssets.js BACKDROPS? no-armor icon mount point pending) ; Dev 2 lane only, no src/ edits, no bump-version. T0193 hero_cc0 Shift-to-jog clips rebuilt via headless Blender 5.3.1 (jog NLA), convert-3d-model.js re-emitted hero_cc0.js - verified walk=33 keys / jog=23 keys (>10), sockets hand_r/hand_l/head present - SHIPPED 2026-12-31. T0182 Plate/Leather/Cloth base outfits and T0188 female-hero swap blocked: headless Blender export killed repeatedly (environment blocker; retry flagged).
 
 Recently shipped builds (last 10):
-  0.8.156-alpha.001 (2026-12-31): v0.8.156-alpha.001 "Battle HUD Restored" (current build)
+  0.8.158-alpha.001 (2026-12-31): v0.8.158-alpha.001 "Through the Hollow" (current build)
+  0.8.156-alpha.001 (2026-12-31): B0021: restore battle HUD layout (.bottom-hud wrapper CSS + 5-col unit
   0.8.153-alpha.001 (2026-12-31): F0040 - Redesign enemy nameplate and inspect dismiss (v0.8.153-alpha.0
   0.8.149-alpha.001 (2026-12-31): F0030: Overworld north mountain rim & endless water (v0.8.149-alpha.00
   0.8.148-alpha.001 (2026-12-31): F0026 Dev Warp Prop Gallery showcase - shipped (v0.8.148-alpha.001 'Pr
@@ -21,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 Character Rig Restored: version bump, progress and 
   0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
   0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
-  0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
 
 Tooling-only shipped:
   B0019: B0019 - Scale Elcid Village to 102x96; fix portal arriveAt coords; re-pin smoke pins & docs (2026-12-31)
@@ -31,7 +31,6 @@ Tooling-only shipped:
   T0172: T0172 Dev 2 half: rename base_hero_male/female assets to body_a/body_b (raw GLB/FBX, previews, export LODs) (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-2. B0022 [dev1] > - Rearrange Elcid plaza props (markets inward, lantern poles curb)
   0-3. T0173 [dev1] > - Through the Hollow battle music + randomize combat tracks
   0-4. T0174 [dev1] > - Hide companion follower overworld/instances + DEV toggle
   0-5. T0176 [dev1] > - Severed Husk PBR battle wiring
@@ -73,4 +72,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-41. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
   0-42. B0008 [dev1] X - Fix F0004 weapon attachment/rig regression until T0182 ships
 
-Counts: 27 ready / 11 waiting-paused / 3 blocked
+Counts: 26 ready / 11 waiting-paused / 3 blocked

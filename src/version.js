@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 156,
+    patch: 158,
     stage: "alpha",
     build: "001",
-    codename: "Battle HUD Restored",
-    tag: "v0.8.156-alpha.001",
-    label: "v0.8.156-alpha.001 (Alpha)"
+    codename: "Through the Hollow",
+    tag: "v0.8.158-alpha.001",
+    label: "v0.8.158-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

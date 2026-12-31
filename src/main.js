@@ -1077,7 +1077,8 @@
       themedEnc.theme = biomeTheme;
       encounter = themedEnc;
     }
-    // T0111: instant combat snap-in music (boss → bgm_battle_2, standard → bgm_battle_1).
+    // T0111: instant combat snap-in music. T0173: randomized combat pool
+    // (bgm_battle_1 / bgm_battle_2 / bgm_through_the_hollow) for every combat.
     if (RPG.Engine.Music && typeof RPG.Engine.Music.playCombat === "function") RPG.Engine.Music.playCombat(battleMeta || encounter);
 
     if (healBeforeStart) {
