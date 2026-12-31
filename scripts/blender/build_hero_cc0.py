@@ -1,12 +1,12 @@
 import bpy,os,sys
 from mathutils import Vector
-ROOT=r"C:\Users\patri\sinistral-chronicles"
+ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MALE=ROOT+r"\assets\cc0\quaternius\base_characters\Exports\Godot - UE\Male.glb"
 UAL1=ROOT+r"\assets\cc0\quaternius\animations\Universal Animation Library[Standard]\Unreal-Godot\UAL1_Standard.glb"
 UAL2=ROOT+r"\assets\cc0\quaternius\animations_ual2\Universal Animation Library 2[Standard]\Unreal-Godot\UAL2_Standard.glb"
 OUT_GLB=ROOT+r"\assets\models\hero_cc0.glb"
 PREVIEW_PNG=ROOT+r"\assets\previews\hero_cc0.png"
-print("=== T0185 Phase 2: Build hero_cc0 ===")
+print("=== T0185/T0193 Phase: Build hero_cc0 (walk + jog) ===")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
 def clean():
@@ -32,7 +32,7 @@ def sock(n,b):
 def ren(src,tgt):
  if src in acts:ac=acts[src];ac.name=tgt;acts[tgt]=ac;print(f"{src}->{tgt}");return ac
  else:print(f"WARN: {src} not found");return None
-ren("Idle_Loop","idle");ren("Walk_Loop","walk");ren("Sword_Idle","battle_idle")
+ren("Idle_Loop","idle");ren("Walk_Loop","walk");ren("Jog_Fwd_Loop","jog");ren("Sword_Idle","battle_idle")
 ren("Sword_Attack","attack");ren("Spell_Simple_Shoot","cast");ren("Hit_Chest","hit")
 ren("Death01","downed");ren("Punch_Cross","chop");ren("Punch_Jab","mine");ren("Interact","fish")
 ren("TreeChopping_Loop","chop");ren("Sword_Block","parry")
@@ -51,7 +51,7 @@ def strip(n):
   if 'pose.bones["pelvis"].location'in dp or'pose.bones["root"].location'in dp:
    mx=max((abs(kp.co[1])for kp in fc.keyframe_points),default=0)
    if mx>5:print(f"Strip {n} {dp} max|y|={mx}");act.fcurves.remove(fc)
-for n in["idle","walk","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern"]:strip(n)
+for n in["idle","walk","jog","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern"]:strip(n)
 try:
  my=float('inf')
  for o in s.objects:
@@ -66,7 +66,7 @@ except Exception as e:print("Ground err:",e)
 ad=arm.animation_data
 if ad is None:ad=arm.animation_data_create()
 tr={}
-for t in["idle","walk","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern"]:
+for t in["idle","walk","jog","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern"]:
  ac=acts.get(t)
  if ac:
   trk=ad.nla_tracks.new();trk.name=t;tr[t]=trk
@@ -78,8 +78,8 @@ for t in["idle","walk","battle_idle","attack","cast","hit","downed","chop","mine
 for o in s.objects:
  if o != arm:
   if o.animation_data:o.animation_data_clear()
-# Purge non-target actions so only the 13 target clips export
-keep=set(["idle","walk","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern"])
+# Purge non-target actions so only the 14 target clips export
+keep=set(["idle","walk","jog","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern"])
 for ac in list(bpy.data.actions):
  if ac.name not in keep:
   bpy.data.actions.remove(ac)

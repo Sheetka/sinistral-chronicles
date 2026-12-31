@@ -19,6 +19,7 @@ Pipeline:
 
 import math
 import os
+import sys
 
 import bpy
 from mathutils import Matrix, Vector
@@ -161,8 +162,39 @@ def rebuild_nla(arm):
         vprint("  track %-10s strips=%d" % (t.name, len(t.strips)))
 
 
+def _lin_to_srgb(c):
+    import numpy as np
+    c = np.clip(c, 0.0, 1.0)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1.0 / 2.4) - 0.055)
+
+
+def assert_preview_pixels(path):
+    """Mandatory render gate (.clinerules/02-3d-art-audio.md): fail loudly on a
+    black / empty / cropped preview (flat grey backdrop is the background)."""
+    import numpy as np
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.array(img.pixels, dtype=np.float32).reshape(h, w, 4)
+    srgb = _lin_to_srgb(px[..., :3])
+    bg = np.median(srgb.reshape(-1, 3), axis=0)
+    mask = np.abs(srgb - bg).max(axis=2) > 0.06
+    cover = float(mask.mean())
+    lum = 0.2126 * srgb[..., 0] + 0.7152 * srgb[..., 1] + 0.0722 * srgb[..., 2]
+    mean_b = float(lum[mask].mean()) * 255.0 if mask.any() else 0.0
+    ys, xs = np.where(mask)
+    border = bool(xs.size) and bool(xs.min() == 0 or ys.min() == 0 or xs.max() == w - 1 or ys.max() == h - 1)
+    vprint("  preview check: mean=%.1f/255 cover=%.1f%% border=%s" % (mean_b, cover * 100.0, border))
+    bpy.data.images.remove(img, do_unlink=True)
+    if mean_b < 25.0:
+        raise RuntimeError("preview mean brightness %.1f < 25/255 (black silhouette)" % mean_b)
+    if cover < 0.10 or cover > 0.90:
+        raise RuntimeError("preview coverage %.1f%% outside 10-90%% (empty / cropped model)" % (cover * 100.0))
+    if border:
+        raise RuntimeError("preview model touches the image border (cropped)")
+
+
 def render_preview(scene):
-    """512x512 side-profile still of the rest pose."""
+    """512x512 side-profile still of the rest pose, auto-framed + pixel-gated."""
     os.makedirs(os.path.dirname(PREVIEW), exist_ok=True)
     scn = bpy.context.scene
     scn.render.engine = "CYCLES"
@@ -171,8 +203,11 @@ def render_preview(scene):
     scn.cycles.use_denoising = False
     scn.render.resolution_x = 512
     scn.render.resolution_y = 512
-    scn.render.film_transparent = False
+    # Render transparent, then composite over the flat grey backdrop so the
+    # silhouette can be measured (alpha mask) for the pixel gate.
+    scn.render.film_transparent = True
     scn.render.image_settings.file_format = "PNG"
+    scn.render.image_settings.color_mode = "RGBA"
     scn.view_settings.view_transform = "Standard"
     if scn.world is None:
         scn.world = bpy.data.worlds.new("PrevWorld")
@@ -200,7 +235,8 @@ def render_preview(scene):
             p = ev.matrix_world @ v.co
             xs.append(p.x); ys.append(p.y); zs.append(p.z)
         ev.to_mesh_clear()
-    # Auto-frame on the cat's world bounding-box centre (side profile from +X).
+    # Auto-frame on the cat's world bounding-box centre (side profile from +X),
+    # then refine against the rendered alpha silhouette (max 4 passes).
     cx = (min(xs) + max(xs)) / 2.0
     cy = (min(ys) + max(ys)) / 2.0
     cz = (min(zs) + max(zs)) / 2.0
@@ -209,7 +245,7 @@ def render_preview(scene):
     span_z = max(zs) - min(zs)
     cam_d = bpy.data.cameras.new("Cam")
     cam_d.type = "ORTHO"
-    cam_d.ortho_scale = max(span_y, span_z) * 1.2
+    cam_d.ortho_scale = max(span_y, span_z) * 1.35
     cam_d.clip_start = 0.01
     cam_d.clip_end = 100.0
     cam = bpy.data.objects.new("Cam", cam_d)
@@ -219,8 +255,60 @@ def render_preview(scene):
     scn.camera = cam
     # Aim the sun from the camera side so the visible profile is lit.
     sun.rotation_euler = Vector((-0.6, 0.25, -0.7)).to_track_quat("-Z", "Y").to_euler()
-    scn.render.filepath = PREVIEW
-    bpy.ops.render.render(write_still=True)
+    tmp = PREVIEW + ".tmp.png"
+    import numpy as np
+
+    def _alpha_mask():
+        im = bpy.data.images.load(tmp)
+        ww, hh = im.size
+        arr = np.array(im.pixels, dtype=np.float32).reshape(hh, ww, 4)
+        bpy.data.images.remove(im, do_unlink=True)
+        return arr[..., 3] > 0.5, ww, hh
+
+    for attempt in range(4):
+        scn.render.filepath = tmp
+        bpy.ops.render.render(write_still=True)
+        m, w, h = _alpha_mask()
+        if not m.any():
+            cam_d.ortho_scale *= 0.5
+            continue
+        ys_px, xs_px = np.where(m)
+        cover = float(m.mean())
+        bxc = (xs_px.min() + xs_px.max() + 1) / 2.0 / float(w)
+        byc = (ys_px.min() + ys_px.max() + 1) / 2.0 / float(h)
+        bw = (xs_px.max() - xs_px.min() + 1) / float(w)
+        bh = (ys_px.max() - ys_px.min() + 1) / float(h)
+        border_hit = bool(xs_px.min() == 0 or ys_px.min() == 0
+                          or xs_px.max() == w - 1 or ys_px.max() == h - 1)
+        vprint("  frame pass %d: cover=%.1f%% bbox=%.2fx%.2f center=(%.2f,%.2f) border=%s"
+               % (attempt, cover * 100.0, bw, bh, bxc, byc, border_hit))
+        largest = max(bw, bh)
+        fit = 0.78 / max(largest, 1e-4)          # want the bbox to fill ~78% of the frame
+        if abs(fit - 1.0) < 0.06 and abs(bxc - 0.5) < 0.02 and abs(byc - 0.5) < 0.02 and not border_hit:
+            break
+        cam_d.ortho_scale /= fit                  # bigger ortho_scale = smaller model
+        q = cam.matrix_world.to_quaternion()
+        right = q @ Vector((1.0, 0.0, 0.0))
+        up = q @ Vector((0.0, 1.0, 0.0))
+        cam.location = cam.location + right * ((bxc - 0.5) * cam_d.ortho_scale) \
+            + up * ((byc - 0.5) * cam_d.ortho_scale)
+        bpy.context.view_layer.update()
+    # Composite the transparent render over the flat grey backdrop.
+    img = bpy.data.images.load(tmp)
+    w, h = img.size
+    px = np.array(img.pixels, dtype=np.float32).reshape(h, w, 4)
+    alpha = px[..., 3:4]
+    grey = np.array([0.55, 0.57, 0.61], dtype=np.float32)
+    px[..., :3] = px[..., :3] * alpha + grey * (1.0 - alpha)
+    px[..., 3] = 1.0
+    img.pixels = px.flatten().tolist()
+    img.save_render(filepath=PREVIEW, scene=scn)
+    bpy.data.images.remove(img, do_unlink=True)
+    try:
+        os.remove(tmp)
+    except OSError:
+        pass
+    assert_preview_pixels(PREVIEW)
 
 
 def report():
@@ -251,6 +339,14 @@ def report():
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
+    if "--preview-only" in sys.argv:
+        # Re-render only the 512x512 preview from the shipped cat_orange.glb.
+        vprint("preview-only: importing", OUT_GLB)
+        bpy.ops.import_scene.gltf(filepath=OUT_GLB)
+        bpy.context.view_layer.update()
+        render_preview(bpy.context.scene)
+        vprint("DONE (preview only)")
+        return
     scene.render.fps = 24
     scene.render.fps_base = 1.0
     vprint("importing", SRC)

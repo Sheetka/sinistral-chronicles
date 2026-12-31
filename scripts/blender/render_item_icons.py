@@ -99,6 +99,32 @@ def post_filter_png(path, seed_offset=0):
     bpy.data.images.remove(img, do_unlink=True)
 
 
+def assert_icon_pixels(path):
+    """Mandatory render gate (.clinerules/02-3d-art-audio.md): fail loudly on a
+    pitch-black silhouette, an empty frame, or a cropped model."""
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.array(img.pixels, dtype=np.float32).reshape(h, w, 4)
+    # Image is RGBA with a transparent background; interior + ink ring are opaque.
+    mask = px[..., 3] > 0.5
+    srgb = _lin_to_srgb(px[..., :3])
+    lum = 0.2126 * srgb[..., 0] + 0.7152 * srgb[..., 1] + 0.0722 * srgb[..., 2]
+    cover = float(mask.mean())
+    mean_b = float(lum[mask].mean()) * 255.0 if mask.any() else 0.0
+    ys, xs = np.where(mask)
+    border = bool(xs.size) and bool(xs.min() == 0 or ys.min() == 0 or xs.max() == w - 1 or ys.max() == h - 1)
+    print("  pixel check %s: mean=%.1f/255 cover=%.1f%% border=%s"
+          % (os.path.basename(path), mean_b, cover * 100.0, border))
+    sys.stdout.flush()
+    bpy.data.images.remove(img, do_unlink=True)
+    if mean_b < 25.0:
+        raise RuntimeError("%s: mean brightness %.1f < 25/255 (black silhouette)" % (path, mean_b))
+    if cover < 0.10 or cover > 0.90:
+        raise RuntimeError("%s: coverage %.1f%% outside 10-90%% (empty / cropped model)" % (path, cover * 100.0))
+    if border:
+        raise RuntimeError("%s: model touches the image border (cropped)" % path)
+
+
 def main():
     # Blender headless puts its OWN flags in sys.argv — only parse what follows "--".
     raw = sys.argv
@@ -109,6 +135,8 @@ def main():
     parser.add_argument('--out', default='assets/icons/weapons')
     parser.add_argument('--tier', choices=['base','bronze','iron','steel'], default='base')
     parser.add_argument('--glob', default='*.glb', help='filename glob inside --src (e.g. armor_plate_*.glb)')
+    parser.add_argument('--az-offset', type=float, default=None,
+                        help='debug override for the per-piece azimuth offset (degrees)')
     args = parser.parse_args(argv)
 
     src_dir = os.path.abspath(args.src)
@@ -184,6 +212,8 @@ def main():
         for key, off in AZIMUTH_OFFSET_DEG.items():
             if key in slug.lower():
                 az_offset = off
+        if args.az_offset is not None:
+            az_offset = args.az_offset
         azimuth = math.radians(35.0 + az_offset)
         elevation = math.radians(15.0)
         dir_vec = Vector((
@@ -259,6 +289,7 @@ def main():
 
         report.append(f'OK {fb} -> {out_name}')
         post_filter_png(out_path)
+        assert_icon_pixels(out_path)
 
     print('\n'.join(report))
 

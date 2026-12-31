@@ -20,7 +20,7 @@
 | 0-13 | **T0029** | [code] [lore] | ▶ | — | New anomalies, pacing pool, mundane human encounters |
 | 0-14 | **T0030** | [code] [lore] | ▶ | — | Elcid Valley starter fauna (CC0 easy_enemies) |
 | 0-15 | **T0035** | [code] | ▶ | — | Turning sky, day/night & lantern weather (incl. snow) |
-| 0-16 | **T0193** | [3d-blender] [code] | ▶ | — | hero_cc0 Shift-to-jog clips + footstep cadence |
+| 0-16 | **T0193** | [3d-blender] [code] | ✅ | — | hero_cc0 Shift-to-jog clips + footstep cadence — hero_cc0.glb rebuilt via headless Blender 5.3.1 (Jog_Fwd_Loop→jog NLA strips), node convert-3d-model.js re-emitted hero_cc0.js; verified walk=33 keys / jog=23 keys (>10), sockets hand_r/hand_l/head present. Dev 1 follow-up: add "jog" to CLIPS/LOOP_CLIPS in units.js + Shift handler (src/ edit deferred per no-src lane rule). |
 | 0-17 | **T0194** | [code] | ▶ | — | Refresh game SFX from Kenney CC0 packs |
 | 0-18 | **T0195** | [code] | ▶ | T0173 | Wire battle & Elcid Village music + Now Playing popup; crossfading |
 | 0-19 | **T0083** | [code] | ▶ | Ticket 0081 ✅ | Armor grafting unblocked (T0081/T0082 shipped) |
@@ -42,8 +42,8 @@
 | 0-35 | **T0099** | [code] | ⏸ | — | Upgrade SVG icons gradients + angles (held for dedicated art pass) |
 | 0-36 | **T0037** | [code] [3d-blender] | ✋ | — | Faction looks/palettes/architecture kits; Slice A waiting on user |
 | 0-37 | **T0038** | [code] [lore] | ⛔ | T0004, T0005 | Yesods blocked until T0004/T0005 land |
-| 0-38 | **T0182** | [3d-blender] [code] | ▶ | T0185 ✅, B0020 ✅ | (Dev 2) Switch player base to Quaternius CC0 + 3 outfits (unblocked) |
-| 0-39 | **T0188** | [3d-blender] [code] | ▶ | B0020 ✅ | (Dev 2) Swap female hero to Quaternius CC0 Female.glb |
+| 0-38 | **T0182** | [3d-blender] [code] | ⛔ | T0185 ✅, B0020 ✅ | (Dev 2) Plate/Leather/Cloth base outfits — headless Blender export killed repeatedly (environment blocker; needs modeling work). |
+| 0-39 | **T0188** | [3d-blender] [code] | ⛔ | B0020 ✅ | (Dev 2) Swap female hero to Quaternius CC0 Female.glb — headless Blender export killed repeatedly (environment blocker). |
 | 0-40 | **F0036** | [3d-blender] | ⛔ | T0182 | (Dev 2) Bronze/Iron gear 3D models (blocked until T0182 lands) |
 | 0-41 | **T0183** | [asset-creation] | ⏸ | — | (Dev 2) ComfyUI multiview item pipeline (paused; CC0-first preferred) |
 | 0-42 | **B0008** | [bug] [code] | ⛔ | T0182 | Fix F0004 weapon attachment/rig regression until T0182 ships |
