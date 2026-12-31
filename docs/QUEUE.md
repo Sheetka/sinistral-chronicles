@@ -5,7 +5,7 @@
 
 | Order | Ticket | Tags | State | Depends On | Notes / Locked Decisions |
 |------:|--------|------|-------|------------|--------------------------|
-| 0-1 | **B0021** | [bug] [code] | ▶ | — | Battle HUD command bar clipped behind top nav & unit cards misplaced |
+| 0-1 | **B0021** | [bug] [code] | ✅ | — | CSS-only fix on the D145/D146 battle frame: .bottom-hud wrapper layout restored — command bar floats bottom-centre below the nav (clipping gone), unit cards back in the bottom HUD block as 5 equal columns (5th no longer clips), full smoke PASS (v0.8.156-alpha.001); SAVE_SCHEMA stays 4 |
 | 0-2 | **B0022** | [bug] [code] | ▶ | — | Rearrange Elcid plaza props (markets inward, lantern poles curb) |
 | 0-3 | **T0173** | [code] | ▶ | — | Through the Hollow battle music + randomize combat tracks |
 | 0-4 | **T0174** | [code] | ▶ | — | Hide companion follower overworld/instances + DEV toggle |

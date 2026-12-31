@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-31',
   mode: 'parallel',
-  working: 'B0021',
-  next: [ 'B0021', 'B0022', 'T0173', 'T0174', 'T0176', 'T0178', 'T0181', 'T0186', 'T0189', 'T0187' ],
+  working: null,
+  next: [ 'B0022', 'T0173', 'T0174', 'T0176', 'T0178', 'T0181', 'T0186', 'T0189', 'T0187', 'T0191' ],
   titles: {},
   shipped: [
+    { ticket: 'B0021', title: 'Battle HUD command bar clipped behind top nav & unit cards misplaced', note: 'SHIPPED (v0.8.156-alpha.001 "Battle HUD Restored"): F0035 wrapped the command panel + #party-strip in .bottom-hud inside #bottom-dock with no CSS. Append-only styles.css block: base .bottom-hud flex column (mobile) + desktop battle frame .bottom-dock > .bottom-hud floats bottom-centre (left 50% / translateX(-50%) / bottom 18px / min(560px, 52%); <=1150px companion min(460px, 46%)), .bottom-hud > .panel clickable again (pointer-events auto, centred, min(470px, 100%)), #party-strip.party-row renders 5 equal minmax(0,1fr) columns beating the STAGE LEFT .party-strip display:none. New B0021 smoke block in scripts/smoke/10-latest-tickets.js; full smoke PASS; SAVE_SCHEMA stays 4. F5 battle screenshot owed (no headless battle route).', since: '2026-12-31' },
     { ticket: 'B0019', title: 'Scale Elcid Village to 102x96; fix portal arriveAt coords; re-pin smoke pins & docs', note: 'SHIPPED (a4a4e9b HEAD): plaza/yards/stalls/canals/bridges/boats expanded to match F0037 building scale with zero overlap; smoke pins re-pinned; full smoke PASS; SAVE_SCHEMA stays 4.', since: '2026-12-31' },
     { ticket: 'T0190', title: 'Replace cat orange with Somali cat (Dev 2, merged 4bca089)', note: 'SHIPPED: somali_cat_src.glb -> assets/models/cat_orange.{glb,js} (7632 tris, 35 joints, 5 clips idle/walk/sit_down/sit_idle/stand_up; all >10 keys; action_slot on every NLA strip; feet grounded; CC-BY 4.0 credit DreamNoms "Somali Cat Animated ver 1.2"). convert-3d-model.js --check PASS; keyframes verified via Node. Dev 1 follow-ups pending: re-pin cat smoke/validate-art asserts; add CC-BY credit line to Open-Source-Credits.md.', since: '2026-12-31' },
     { ticket: 'T0171', title: 'Armor icons Phase 2 (Dev 2, merged 4bca089)', note: 'SHIPPED: render_item_icons.py on 12 F0036 armor GLBs -> assets/icons/armor/wpcc0_armor_plate_<slot>_<tier>.png 256x256 ink-outline icons; post-filter fixed (sRGB tone ops, luminance posterize K=5). Dev 1 mount point pending (spriteAssets.js armor icon wiring + embed pack).', since: '2026-12-31' },
