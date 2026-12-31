@@ -1,18 +1,17 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 21:26
-Current build: v0.8.155-alpha.001 - Elcid Rebuilt
+Generated: 2026-12-31 21:50
+Current build: v0.8.158-alpha.001 - Through the Hollow
 
 Dev 1 - main (code/UI/lore)
-  Now: No current ticket
-  Next up (queue order): B0021, B0022, T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016
+  Now: T0173 - Through the Hollow battle music + randomize combat tracks
+  Next up (queue order): T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: No current ticket
+  Now: T0171 - Dev 1 mount point: armor icons in spriteAssets.js + embed pack
   Next up (queue order): T0171, F0007, F0008
-  <-> Merge dev2-media -> main recommended - T0190 Somali cat build complete + T0171 Phase 2 armor icons complete. Dev 1 follow-ups after merge: re-pin cat smoke/validate asserts (new stats 7632 tris/35 joints/clips idle/walk/sit_down/sit_idle/stand_up; WalkClean->walk 1.6-1.8x); CC-BY 4.0 credit 'Somali Cat Animated ver 1.2' by DreamNoms; assets/icons/armor/ needs Dev 1 wiring (spriteAssets.js BACKDROPS? no-armor icon mount point pending) ; Dev 2 lane only, no src/ edits, no bump-version. T0193 hero_cc0 Shift-to-jog clips rebuilt via headless Blender 5.3.1 (jog NLA), convert-3d-model.js re-emitted hero_cc0.js - verified walk=33 keys / jog=23 keys (>10), sockets hand_r/hand_l/head present - SHIPPED 2026-12-31. T0182 Plate/Leather/Cloth base outfits and T0188 female-hero swap blocked: headless Blender export killed repeatedly (environment blocker; retry flagged).
 
 Recently shipped builds (last 10):
-  0.8.155-alpha.001 (2026-12-31): v0.8.155-alpha.001 "Elcid Rebuilt" (current build)
+  0.8.158-alpha.001 (2026-12-31): v0.8.158-alpha.001 "Through the Hollow" (current build)
   0.8.153-alpha.001 (2026-12-31): F0040 - Redesign enemy nameplate and inspect dismiss (v0.8.153-alpha.0
   0.8.149-alpha.001 (2026-12-31): F0030: Overworld north mountain rim & endless water (v0.8.149-alpha.00
   0.8.148-alpha.001 (2026-12-31): F0026 Dev Warp Prop Gallery showcase - shipped (v0.8.148-alpha.001 'Pr
@@ -24,15 +23,13 @@ Recently shipped builds (last 10):
   0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
 
 Tooling-only shipped:
+  T0188: T0188 female hero_cc0 export + T0182 peasant/ranger CC0 outfits (B0023 preview/icon gates) (2026-12-31)
   B0023: B0023: cat preview silhouette auto-fit + pixel gates on both render scripts; 12 armor icons re-rendered (2026-12-31)
   T0193: T0193: hero_cc0 jog clip (walk=33 keys, jog=23 keys, sockets OK); T0182/T0188 blocked by Blender export environment kills (2026-12-31)
   B0019: B0019 - Scale Elcid Village to 102x96; fix portal arriveAt coords; re-pin smoke pins & docs (2026-12-31)
   B0020: B0020 - hero_cc0 frozen 2-keyframe T-pose & black square under feet (v0.8.154) (2026-12-31)
-  T0190: T0190 + T0171 Phase 2: Somali cat companion + armor icons; cat_orange 7632 tris 35 joints 5 clips, 12 armor wpcc0_ icons (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-1. B0021 [dev1] > - Battle HUD command bar clipped behind top nav & unit cards misplaced
-  0-2. B0022 [dev1] > - Rearrange Elcid plaza props (markets inward, lantern poles curb)
   0-3. T0173 [dev1] > - Through the Hollow battle music + randomize combat tracks
   0-4. T0174 [dev1] > - Hide companion follower overworld/instances + DEV toggle
   0-5. T0176 [dev1] > - Severed Husk PBR battle wiring
@@ -73,4 +70,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-41. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
   0-42. B0008 [dev1] X - Fix F0004 weapon attachment/rig regression until T0182 ships
 
-Counts: 25 ready / 11 waiting-paused / 5 blocked
+Counts: 23 ready / 11 waiting-paused / 5 blocked

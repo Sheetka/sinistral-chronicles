@@ -25,10 +25,17 @@
     "bgm_selva_oscura_v2": { file: "bgm_selva_oscura_v2.ogg", title: "Whispers in the Canopy" },
     "bgm_town": { file: "bgm_town.ogg", title: "Elcid at Dusk" },
     "bgm_battle_1": { file: "bgm_battle_1.ogg", title: "Iron Litany" },
-    "bgm_battle_2": { file: "bgm_battle_2.ogg", title: "March of the Watch" }
+    "bgm_battle_2": { file: "bgm_battle_2.ogg", title: "March of the Watch" },
+    "bgm_through_the_hollow": { file: "bgm_through_the_hollow.ogg", title: "Through the Hollow" }
   };
 
   var SELVA_VARIANTS = ["bgm_selva_oscura_v1", "bgm_selva_oscura_v2"];
+
+  // T0173 — the combat music pool: every battle track is a random pick
+  // for all combat encounters (boss or standard) when no explicit key
+  // is passed. The key already playing is skipped so consecutive
+  // combats never repeat the same track.
+  var COMBAT_POOL = ["bgm_battle_1", "bgm_battle_2", "bgm_through_the_hollow"];
 
   var SETTINGS_KEY = "sinistral.settings.v1";
 
@@ -393,6 +400,20 @@
 
   }
 
+  // T0173 — pick a random combat track from the pool, skipping the key
+  // that is already playing so consecutive combats don't repeat.
+  function pickCombatKey() {
+
+    var keys = COMBAT_POOL.filter(function (k) {
+      return Object.prototype.hasOwnProperty.call(TRACKS, k) && k !== curKey;
+    });
+
+    if (!keys.length) return COMBAT_POOL[0];
+
+    return keys[Math.floor(Math.random() * keys.length)];
+
+  }
+
   // --- track switching ------------------------------------------------------
 
   function switchTrack(key, fadeInMs, fadeOutMs) {
@@ -514,31 +535,22 @@
 
   function combatKey(arg) {
 
+    // T0173 — an explicit string argument still forces that exact
+    // track; anything else (object or nothing) falls through to the
+    // randomized combat pool pick in playCombat().
     if (typeof arg === "string") return arg;
 
-    if (arg && typeof arg === "object") {
-
-      if (arg.isBoss) return "bgm_battle_2";
-
-      var units = arg.enemies || arg.fighters || arg.units;
-
-      if (units && units.length) {
-
-        for (var i = 0; i < units.length; i++) if (units[i] && units[i].isBoss) return "bgm_battle_2";
-
-      }
-
-      return "bgm_battle_1";
-
-    }
-
-    return "bgm_battle_1";
+    return null;
 
   }
 
   function playCombat(arg) {
 
     var k = combatKey(arg);
+
+    if (typeof k !== "string" || !Object.prototype.hasOwnProperty.call(TRACKS, k)) {
+      k = pickCombatKey();
+    }
 
     if (!Object.prototype.hasOwnProperty.call(TRACKS, k)) return;
 

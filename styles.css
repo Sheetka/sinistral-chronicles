@@ -4854,6 +4854,66 @@ button.gather-pill:hover {
   white-space: nowrap;
 }
 
+/* ==========================================================================
+   B0021 — Battle HUD restored onto the D145/D146 frame (2026-12-31).
+   F0035 wrapped the command panel + #party-strip in <div class="bottom-hud">
+   inside #bottom-dock but shipped no CSS for the wrapper, so on the desktop
+   battle frame the command panel fell back to static flow at the TOP of the
+   inset:0 pass-through dock layer: clipped behind the always-expanded menu
+   bar, sitting over the canvas action banner, unclickable (pointer-events:none
+   inherited), and the unit-card row was killed by the STAGE LEFT
+   .party-strip { display:none } rule (same specificity as the F0035
+   .party-row grid rule, later in the file) — the 5th card spilled off the
+   right edge wherever the row did render.
+   Append-only block; source order puts it after the STAGE LEFT block.
+   ========================================================================== */
+.bottom-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+@media (min-width: 821px) and (min-height: 620px) {
+  /* the wrapper floats bottom-centre exactly where D146 signed the command
+     panel off (left 50% + translateX(-50%), bottom 18px, min(560px, 52%)) */
+  #app-shell.mode-battle .bottom-dock > .bottom-hud {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    width: min(560px, 52%);
+    pointer-events: none;
+  }
+
+  /* the command panel rides inside the wrapper: centred, its signed-off
+     min(470px, 100%) width, clickable again */
+  #app-shell.mode-battle .bottom-hud > .panel {
+    position: static;
+    align-self: center;
+    width: min(470px, 100%);
+    pointer-events: auto;
+  }
+
+  /* the unit-card row: id+class specificity beats the STAGE LEFT
+     .party-strip { display:none }, five compact columns that can never
+     clip the 5th card */
+  #app-shell.mode-battle #party-strip.party-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    min-width: 0;
+  }
+}
+
+/* narrow desktop frames (D146 companion): the wrapper keeps the signed-off
+   narrower command width so the bar stays a short strip */
+@media (min-width: 821px) and (max-width: 1150px) and (min-height: 620px) {
+  #app-shell.mode-battle .bottom-dock > .bottom-hud {
+    width: min(460px, 46%);
+  }
+}
+
 .cmd-kit-chip:hover {
   border-color: var(--brass, #e5dfd3);
 }
