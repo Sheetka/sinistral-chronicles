@@ -1,5 +1,6 @@
-import bpy,os,sys
+import bpy,os,sys,functools
 from mathutils import Vector
+print=functools.partial(print,flush=True)
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FEMALE=ROOT+r"\assets\cc0\quaternius\base_characters\Exports\Godot - UE\Female.glb"
 UAL1=ROOT+r"\assets\cc0\quaternius\animations\Universal Animation Library[Standard]\Unreal-Godot\UAL1_Standard.glb"
@@ -23,8 +24,15 @@ bpy.ops.import_scene.gltf(filepath=UAL2)
 # Collect all actions by name
 acts={act.name:act for act in bpy.data.actions}
 print("Actions found:",list(acts.keys()))
-for o,n in[("MI_Human_Male","skin"),("MI_Hair_1","hair"),("MI_Eyes","skin")]:
+print("Materials in:",[m.name for m in bpy.data.materials])
+for o,n in[("MI_Human_Male","skin"),("MI_Hair_1","hair"),("MI_Eyes","skin"),("MI_Human_Female","skin"),("MI_Hair_Female","hair"),("MI_Eyes_Female","skin")]:
  if o in bpy.data.materials:bpy.data.materials[o].name=n;print("Mat:",o,"->",n)
+for m in list(bpy.data.materials):
+ low=m.name.lower()
+ if low in("skin","hair"):continue
+ if "hair" in low:m.name="hair"
+ elif "eye" in low or "human" in low or "skin" in low:m.name="skin"
+ if m.name in("skin","hair"):print("Mat(fuzzy):",m.name)
 def sock(n,b):
  o=bpy.data.objects.get(n)
  if o is None:o=bpy.data.objects.new(n,None);s.collection.objects.link(o)
@@ -85,6 +93,81 @@ for ac in list(bpy.data.actions):
 print("Actions kept:",sorted([ac.name for ac in bpy.data.actions]))
 bpy.ops.export_scene.gltf(filepath=OUT_GLB,export_format="GLB",export_apply=True,export_animations=True,export_nla_strips=True,export_frame_step=1,export_frame_range=False,export_texcoords=True,export_normals=True,export_materials="EXPORT",export_tangents=True,export_force_sampling=True)
 print("Export ->",OUT_GLB)
-cam=bpy.data.cameras.new("PreviewCam");co=bpy.data.objects.new("PreviewCam",cam);s.collection.objects.link(co);co.location=(0,1.0,2.8);t=Vector((0,0.9,0));d=t-co.location;co.rotation_euler=d.to_track_quat("-Z","Y").to_euler();s.camera=co
-try:bpy.ops.render.render(write_still=True);print("Preview rendered")
-except Exception as e:print("Render err:",e)
+# --- 512x512 preview: lit, auto-framed on the silhouette + mandatory pixel gate ---
+import math,numpy as np
+s.render.engine="CYCLES";s.cycles.device="CPU";s.cycles.samples=24
+s.render.resolution_x=512;s.render.resolution_y=512;s.render.resolution_percentage=100
+s.render.image_settings.file_format="PNG";s.render.image_settings.color_mode="RGBA"
+s.view_settings.view_transform="Standard";s.render.film_transparent=True
+if s.world is None:s.world=bpy.data.worlds.new("PrevWorld")
+s.world.use_nodes=True
+bgn=s.world.node_tree.nodes.get("Background")
+if bgn:bgn.inputs[0].default_value=(0.62,0.64,0.68,1.0)
+def _sun(n,dirn,e,col):
+ d=bpy.data.lights.new(n,"SUN");d.energy=e;d.angle=math.radians(8.0);d.color=col
+ o=bpy.data.objects.new(n,d);s.collection.objects.link(o)
+ o.rotation_euler=Vector(dirn).to_track_quat("-Z","Y").to_euler();return o
+_sun("Key",(-0.5,-0.7,-0.6),4.0,(1.0,0.9,0.72))
+_sun("Fill",(0.8,-0.3,-0.2),1.5,(0.72,0.80,1.0))
+_sun("Rim",(0.2,0.85,-0.4),2.5,(0.82,0.90,1.0))
+dg=bpy.context.evaluated_depsgraph_get()
+pts=[]
+for o in s.objects:
+ if o.type!="MESH":continue
+ ev=o.evaluated_get(dg);m=ev.to_mesh()
+ for v in m.vertices:pts.append(ev.matrix_world@v.co)
+ ev.to_mesh_clear()
+xs=[p.x for p in pts];ys=[p.y for p in pts];zs=[p.z for p in pts]
+center=Vector(((min(xs)+max(xs))/2,(min(ys)+max(ys))/2,(min(zs)+max(zs))/2))
+span=max(max(xs)-min(xs),max(ys)-min(ys),max(zs)-min(zs))
+cd=bpy.data.cameras.new("PreviewCam");cd.type="ORTHO";cd.ortho_scale=span*1.35
+cd.clip_start=0.01;cd.clip_end=100.0
+co=bpy.data.objects.new("PreviewCam",cd);s.collection.objects.link(co)
+co.location=center+Vector((0.45,-1.0,0.12)).normalized()*(span*3.0)
+co.rotation_euler=(center-co.location).to_track_quat("-Z","Y").to_euler()
+s.camera=co
+TMP=PREVIEW_PNG+".tmp.png"
+def _mask(p):
+ im=bpy.data.images.load(p);ww,hh=im.size
+ arr=np.array(im.pixels,dtype=np.float32).reshape(hh,ww,4)
+ bpy.data.images.remove(im,do_unlink=True)
+ return arr[...,3]>0.5,ww,hh
+for attempt in range(4):
+ s.render.filepath=TMP;bpy.ops.render.render(write_still=True)
+ m,w,h=_mask(TMP)
+ if not m.any():cd.ortho_scale*=0.5;continue
+ yp,xp=np.where(m)
+ bxc=(xp.min()+xp.max()+1)/2.0/w;byc=(yp.min()+yp.max()+1)/2.0/h
+ bw=(xp.max()-xp.min()+1)/float(w);bh=(yp.max()-yp.min()+1)/float(h)
+ border=bool(xp.min()==0 or yp.min()==0 or xp.max()==w-1 or yp.max()==h-1)
+ print("  frame pass %d: cover=%.1f%% bbox=%.2fx%.2f border=%s"%(attempt,m.mean()*100,bw,bh,border))
+ fit=0.90/max(bw,bh)
+ if abs(fit-1.0)<0.06 and abs(bxc-0.5)<0.02 and abs(byc-0.5)<0.02 and not border:break
+ cd.ortho_scale/=fit
+ q=co.matrix_world.to_quaternion()
+ co.location=co.location+q@Vector((1,0,0))*((bxc-0.5)*cd.ortho_scale)+q@Vector((0,1,0))*((byc-0.5)*cd.ortho_scale)
+ bpy.context.view_layer.update()
+img=bpy.data.images.load(TMP);w,h=img.size
+px=np.array(img.pixels,dtype=np.float32).reshape(h,w,4)
+a=px[...,3:4];grey=np.array([0.55,0.57,0.61],dtype=np.float32)
+px[...,:3]=px[...,:3]*a+grey*(1.0-a);px[...,3]=1.0
+img.pixels=px.flatten().tolist();img.save_render(filepath=PREVIEW_PNG,scene=s)
+bpy.data.images.remove(img,do_unlink=True)
+try:os.remove(TMP)
+except OSError:pass
+# Mandatory render pixel gate (.clinerules/02-3d-art-audio.md).
+img=bpy.data.images.load(PREVIEW_PNG);w,h=img.size
+px=np.array(img.pixels,dtype=np.float32).reshape(h,w,4)
+rgb=np.where(px[...,:3]<=0.0031308,px[...,:3]*12.92,1.055*np.power(np.clip(px[...,:3],0,1),1/2.4)-0.055)
+bg=np.median(rgb.reshape(-1,3),axis=0)
+mask=np.abs(rgb-bg).max(axis=2)>0.06
+lum=0.2126*rgb[...,0]+0.7152*rgb[...,1]+0.0722*rgb[...,2]
+mean_b=float(lum[mask].mean())*255 if mask.any() else 0.0
+cover=float(mask.mean());ys2,xs2=np.where(mask)
+border2=bool(xs2.size) and bool(xs2.min()==0 or ys2.min()==0 or xs2.max()==w-1 or ys2.max()==h-1)
+bpy.data.images.remove(img,do_unlink=True)
+print("preview check: mean=%.1f/255 cover=%.1f%% border=%s"%(mean_b,cover*100,border2))
+if mean_b<25:raise RuntimeError("preview mean brightness %.1f < 25/255"%mean_b)
+if cover<0.10 or cover>0.90:raise RuntimeError("preview coverage %.1f%% outside 10-90%%"%(cover*100))
+if border2:raise RuntimeError("preview model touches the image border")
+print("Preview OK",PREVIEW_PNG)

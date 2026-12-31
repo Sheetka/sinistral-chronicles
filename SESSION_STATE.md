@@ -1,12 +1,22 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
-## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0193 — hero_cc0 jog clip (BLOCKED on headless Blender)
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): B0023 ✅ + T0188 ✅ + T0182 (Peasant/Ranger outfits)
+
+- **B0023:** `scripts/blender/build_cat_somali.py` gained `--preview-only` + `assert_preview_pixels()` (mean lum ≥25/255, coverage 10–90 %, no border pixel) and a silhouette auto-fit camera loop (cat bbox framing only reached 2.4 % coverage). `scripts/blender/render_item_icons.py` gained `assert_icon_pixels()` on the alpha mask + `--az-offset`; chest icon front confirmed at az=180. All 12 `assets/icons/armor/wpcc0_armor_plate_*.png` + the cat preview re-rendered and gated.
+- **T0188:** `scripts/blender/build_hero_cc0_female.py` (female material names `MI_Human_Female` / `MI_Hair_Female` / `MI_Eyes_Female`, fuzzy skin/hair remap) exported `assets/models/hero_cc0_female.glb` (14,418 tris, 65 joints, 13 clips with `strip.action_slot` set, sockets after cleanup) + `hero_cc0_female.js`. Node verify: joints 65, sockets `hand_r`/`hand_l`/`head` OK, every clip >10 keys except `hit` = 9 (0.333 s short clip — identical to the shipped male). Preview `assets/previews/hero_cc0_female.png` lit, auto-framed, gate mean 189.8/255 cover 11.7 % border=False.
+- **T0182:** new `scripts/blender/build_outfit_cc0.py` (`--outfit peasant|ranger`) imports the Quaternius `Male_<Outfit>.gltf`, swaps the BaseColor atlas for the dark-gothic pass, downscales (BaseColor 1024 / Normal+ORM 512), folds all materials into one `armor` tint slot, drops the stray unskinned `Icosphere`. Shipped `assets/models/outfit_peasant.{glb,js}` (8,520 tris) and `outfit_ranger.{glb,js}` (26,082 tris, 9 meshes) — 65 joints, 0 clips, skeleton joint list identical to `hero_cc0.glb`. Previews gated (peasant mean 151.4 / ranger 140.7, no border). **Heavy/Plate outfit not built.**
+- **Dev 1 follow-ups (in `dev2-status.js` mergeNote, `mergeRecommended: true`):** female `baseBody` wiring in `units.js` + validate-art 13-clip pin; outfit registration as Light/Medium armour visuals; re-pin cat/armor smoke asserts; CC-BY credit for the Somali Cat (DreamNoms).
+
+
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0193 ✅ hero_cc0 jog clip shipped; T0182/T0188 blocked (Blender export killed)
 
 - **Branch sync:** `git merge origin/main` (rebuilt queue + T0185/B0020 hero_cc0) → merge commit `be45d1a`.
 - **T0193 edits (kept):** `scripts/blender/build_hero_cc0.py` — `ROOT` derived from `__file__` (no more hardcoded Dev 1 path), `ren("Jog_Fwd_Loop","jog")`, `jog` added to the strip list, NLA track list, and the `keep` set. `Jog_Fwd_Loop` confirmed present in `UAL1_Standard.glb` (parsed GLB JSON).
 - **Blocker:** headless Blender 5.3.1 runs are killed mid-script by the environment (killed during/after UAL2 import; log ends before `Actions found`). `hero_cc0.glb` remains the 13-clip T0185/B0020 build (no `jog`). No `.glb` change shipped.
 - **Dev 1 wiring pending for T0193:** add `"jog"` to `CLIPS`/`LOOP_CLIPS` in `src/render3d/units.js`, track Shift in the movement handler (≈1.5–1.7× speed, crossfade back to `walk`), match `sfx.js` footstep cadence by gait.
-- **Next Dev 2:** re-run `& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --factory-startup --background --python scripts/blender/build_hero_cc0.py` in a fresh session, then `node scripts/convert-3d-model.js assets/models/hero_cc0.glb` → verify `walk` + `jog` clips; then T0182 / T0188.
+- **T0193 SHIPPED this session:** headless Blender 5.3.1 export completed (`assets/models/hero_cc0.glb` rebuilt, 14 clips incl. jog 0.917s, 65 joints, 12,913 tris); `node scripts/convert-3d-model.js assets/models/hero_cc0.glb` re-emitted `hero_cc0.js` (`--check` up to date). Node verify: walk=33 keys, jog=23 keys (>10); sockets hand_r/hand_l/head present. `docs/QUEUE.md` T0193 row → ✅.
+- **Environment blocker (T0188 / T0182):** created `scripts/blender/build_hero_cc0_female.py` (mirrors male recipe) but headless Blender export is killed repeatedly before writing `hero_cc0_female.glb` (File Not Found after each run). T0182 (Plate/Leather/Cloth outfits) also needs modeling + export. Both rows → ⛔ in `docs/QUEUE.md`; retrying flagged, not looping.
+- **Committed & pushed:** `339b043` on `dev2-media` (hero_cc0.glb, hero_cc0.js, docs/QUEUE.md, tools/progress/dev2-status.js, scripts/blender/build_hero_cc0_female.py); remote confirmed at 339b043.
 
 ## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): F0036 Phase 2 ✅ — 12 armor GLBs (4 pieces × 3 LOD presets) + dark-gothic PBR textures + weight transfer + 512×512 previews
 

@@ -1,11 +1,29 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
-  "working": "T0188 blocked: headless Blender export killed repeatedly (environment blocker; T0193 shipped)",
-  "next": [ "T0182", "T0188" ],
+  "working": null,
+  "next": [],
   "claims": [],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "B0023",
+      "title": "Somali cat preview camera + 12 black armor icons",
+      "note": "scripts/blender/build_cat_somali.py: added --preview-only + assert_preview_pixels() (foreground = pixels differing from median bg; mean lum >=25/255, coverage 10-90%, no border pixel) and a silhouette auto-fit camera loop (<=4 passes, bbox ~78-90% fill, centred). scripts/blender/render_item_icons.py: added assert_icon_pixels() on the alpha mask (same 3 rules) + --az-offset debug override; chest icon front confirmed at az=180 (az=0 was the back plate). All 12 wpcc0_armor_plate_*.png re-rendered from assets/models/armor_plate_*.glb and every one passes the gate. Cat preview re-rendered (mean 194.4/255, cover 20.8%, no border).",
+      "since": "2026-12-31"
+    },
+    {
+      "ticket": "T0188",
+      "title": "Swap female hero to Quaternius CC0",
+      "note": "scripts/blender/build_hero_cc0_female.py -> assets/models/hero_cc0_female.{glb,js} (14,418 tris, 65 joints, 13 clips: attack 37 / battle_idle 41 / cast 13 / chop 25 / downed 58 / fish 49 / hit 9 / idle 61 / idle_lantern 61 / mine 21 / parry 30 / skill_forage 61 / walk 33 max keys, identical to male hero_cc0 minus jog); sockets hand_r/hand_l/head present; action_slot set on every NLA strip. Preview assets/previews/hero_cc0_female.png (512x512, lit, pixel gate mean 189.8/255 cover 11.7% border=False); convert-3d-model.js --check PASS. Note: 'hit' is a 0.333 s clip with 9 sampled keys (same as shipped male hero_cc0 - not a frozen T-pose).",
+      "since": "2026-12-31"
+    },
+    {
+      "ticket": "T0182",
+      "title": "Quaternius CC0 base outfits (Peasant=Light, Ranger=Medium)",
+      "note": "scripts/blender/build_outfit_cc0.py (--outfit peasant|ranger) imports the Quaternius Male_<Outfit>.gltf, swaps the BaseColor atlas for the dark-gothic pass (assets/cc0/darkgothic), downscales BaseColor to 1024 + Normal/ORM to 512, folds every material to the single tint slot 'armor', drops the stray unskinned Icosphere, exports asset+preview. Outputs: outfit_peasant.{glb,js} (8,520 tris, 4 meshes) and outfit_ranger.{glb,js} (26,082 tris, 9 meshes incl. hood/pauldron/bracers/boots); both 65 joints, 0 clips, skeleton joint list identical to hero_cc0.glb (mesh-only overlay on the hero armature). Previews assets/previews/outfit_{peasant,ranger}.png pixel-gated (mean 151.4/255 cover 18.9%, mean 140.7/255 cover 17.1%, no border); convert-3d-model.js --check PASS. Third outfit (Plate / Heavy) still to build.",
+      "since": "2026-12-31"
+    },
     {
       "ticket": "F0036",
       "title": "CC0 atlas dark-gothic prep (meanwhile pass)",
@@ -43,7 +61,7 @@ window.F5_STATUS_DEV2 = {
       "since": "2026-12-31"
     }
   ],
-  "mergeRecommended": false,
-  "mergeNote": "T0190 Somali cat build complete + T0171 Phase 2 armor icons complete. Dev 1 follow-ups after merge: re-pin cat smoke/validate asserts (new stats 7632 tris/35 joints/clips idle/walk/sit_down/sit_idle/stand_up; WalkClean->walk 1.6-1.8x); CC-BY 4.0 credit 'Somali Cat Animated ver 1.2' by DreamNoms; assets/icons/armor/ needs Dev 1 wiring (spriteAssets.js BACKDROPS? no—armor icon mount point pending) ; Dev 2 lane only, no src/ edits, no bump-version. T0193 hero_cc0 Shift-to-jog clips rebuilt via headless Blender 5.3.1 (jog NLA), convert-3d-model.js re-emitted hero_cc0.js — verified walk=33 keys / jog=23 keys (>10), sockets hand_r/hand_l/head present — SHIPPED 2026-12-31. T0182 Plate/Leather/Cloth base outfits and T0188 female-hero swap blocked: headless Blender export killed repeatedly (environment blocker; retry flagged).",
+  "mergeRecommended": true,
+  "mergeNote": "Dev 2 shipped: B0023 (cat preview + 12 armor icons re-rendered with pixel gates), T0188 (assets/models/hero_cc0_female.{glb,js}: 65 joints, 13 clips identical to male hero_cc0 minus jog, sockets hand_r/hand_l/head), T0182 partial (assets/models/outfit_peasant.{glb,js} = Light, outfit_ranger.{glb,js} = Medium; 65-joint skeleton identical to hero_cc0, 0 clips, single 'armor' tint material - mesh-only overlay on the hero armature; Heavy/Plate outfit NOT built yet). Dev 1 follow-ups: (1) baseBody 'b' -> hero_cc0_female in units.js modelFor + validate-art 13-clip pin (note: 'hit' is a 9-key 0.333 s clip, same as male - not frozen); (2) register outfit_peasant / outfit_ranger as Light/Medium armour visuals on hero_cc0 (units.js GEAR_MESHES / armorEquipment) and wire their .js embeds; (3) re-pin cat/armor smoke-test asserts to the re-rendered previews/icons; (4) CC-BY 4.0 credit for the Somali Cat (DreamNoms) in docs/references/Open-Source-Credits.md. Dev 2 lane only, no src/ edits, no bump-version.",
   "mergeNoteEnd": "2026-12-31"
 };

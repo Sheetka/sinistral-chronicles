@@ -1,15 +1,15 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 20:19
+Generated: 2026-12-31 21:26
 Current build: v0.8.155-alpha.001 - Elcid Rebuilt
 
 Dev 1 - main (code/UI/lore)
   Now: No current ticket
-  Next up (queue order): B0021, B0022, T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0193, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0182, T0188
+  Next up (queue order): B0021, B0022, T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0193 - hero_cc0 Shift-to-jog clips + footstep cadence
-  Next up (queue order): T0193, T0171, F0007, F0008, T0182, T0188
-  <-> Merge dev2-media -> main recommended - T0190 Somali cat build complete + T0171 Phase 2 armor icons complete. Dev 1 follow-ups after merge: re-pin cat smoke/validate asserts (new stats 7632 tris/35 joints/clips idle/walk/sit_down/sit_idle/stand_up; WalkClean->walk 1.6-1.8x); CC-BY 4.0 credit 'Somali Cat Animated ver 1.2' by DreamNoms; assets/icons/armor/ needs Dev 1 wiring (spriteAssets.js BACKDROPS? no-armor icon mount point pending) ; Dev 2 lane only, no src/ edits, no bump-version.
+  Now: No current ticket
+  Next up (queue order): T0171, F0007, F0008
+  <-> Merge dev2-media -> main recommended - T0190 Somali cat build complete + T0171 Phase 2 armor icons complete. Dev 1 follow-ups after merge: re-pin cat smoke/validate asserts (new stats 7632 tris/35 joints/clips idle/walk/sit_down/sit_idle/stand_up; WalkClean->walk 1.6-1.8x); CC-BY 4.0 credit 'Somali Cat Animated ver 1.2' by DreamNoms; assets/icons/armor/ needs Dev 1 wiring (spriteAssets.js BACKDROPS? no-armor icon mount point pending) ; Dev 2 lane only, no src/ edits, no bump-version. T0193 hero_cc0 Shift-to-jog clips rebuilt via headless Blender 5.3.1 (jog NLA), convert-3d-model.js re-emitted hero_cc0.js - verified walk=33 keys / jog=23 keys (>10), sockets hand_r/hand_l/head present - SHIPPED 2026-12-31. T0182 Plate/Leather/Cloth base outfits and T0188 female-hero swap blocked: headless Blender export killed repeatedly (environment blocker; retry flagged).
 
 Recently shipped builds (last 10):
   0.8.155-alpha.001 (2026-12-31): v0.8.155-alpha.001 "Elcid Rebuilt" (current build)
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
 
 Tooling-only shipped:
+  B0023: B0023: cat preview silhouette auto-fit + pixel gates on both render scripts; 12 armor icons re-rendered (2026-12-31)
+  T0193: T0193: hero_cc0 jog clip (walk=33 keys, jog=23 keys, sockets OK); T0182/T0188 blocked by Blender export environment kills (2026-12-31)
   B0019: B0019 - Scale Elcid Village to 102x96; fix portal arriveAt coords; re-pin smoke pins & docs (2026-12-31)
   B0020: B0020 - hero_cc0 frozen 2-keyframe T-pose & black square under feet (v0.8.154) (2026-12-31)
   T0190: T0190 + T0171 Phase 2: Somali cat companion + armor icons; cat_orange 7632 tris 35 joints 5 clips, 12 armor wpcc0_ icons (2026-12-31)
-  T0159: T0159 [done] marked shipped lane exception; T0171 || paused blocked pending CC0 hero base (T0182/F0036) (2026-12-31)
-  T0159: T0159 Elcid lighting & atmosphere pass: keyIntensity 1.10 + rimIntensity 0.32 + torchIntensity 1.20 (dev2-media) (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-1. B0021 [dev1] > - Battle HUD command bar clipped behind top nav & unit cards misplaced
@@ -46,7 +46,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-13. T0029 [dev1] > - New anomalies, pacing pool, mundane human encounters
   0-14. T0030 [dev1] > - Elcid Valley starter fauna (CC0 easy_enemies)
   0-15. T0035 [dev1] > - Turning sky, day/night & lantern weather (incl.
-  0-16. T0193 [dev1+dev2] > - hero_cc0 Shift-to-jog clips + footstep cadence
   0-17. T0194 [dev1] > - Refresh game SFX from Kenney CC0 packs
   0-18. T0195 [dev1] > - Wire battle & Elcid Village music + Now Playing popup
   0-19. T0083 [dev1] > - Armor grafting unblocked (T0081/T0082
@@ -57,8 +56,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-24. F0042 [dev1] > - Affinities disciplines tab placeholder
   0-25. F0043 [dev1] > - Crafting workbench UI placeholder
   0-26. T0016 [dev1] > - Human boss roster & lore update (26 human bosses audited vs battleEngine/formulas)
-  0-38. T0182 [dev1+dev2] > - (Dev 2) Switch player base to Quaternius CC0 + 3 outfits (unblocked)
-  0-39. T0188 [dev1+dev2] > - (Dev 2) Swap female hero to Quaternius CC0 Female.glb
   0-27. T0003 [dev1+dev2] || - Tactical combat counterplay, resonance, ballistics (big legacy epic
   0-28. T0004 [dev1] || - Activity Mode & 12 life skills (big legacy epic)
   0-29. T0005 [dev1] || - Factions/conviction/world lenses/Loom of Voices (big legacy epic)
@@ -70,8 +67,10 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-35. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-36. T0037 [dev1+dev2] [waiting] - Faction looks/palettes/architecture kits
   0-37. T0038 [dev1] X - Yesods blocked until T0004/T0005 land
+  0-38. T0182 [dev1+dev2] X - (Dev 2) Plate/Leather/Cloth base outfits - headless Blender export killed repeatedly (environment blocker
+  0-39. T0188 [dev1+dev2] X - (Dev 2) Swap female hero to Quaternius CC0 Female.glb - headless Blender export killed repeatedly...
   0-40. F0036 [dev2] X - (Dev 2) Bronze/Iron gear 3D models (blocked until T0182 lands)
   0-41. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
   0-42. B0008 [dev1] X - Fix F0004 weapon attachment/rig regression until T0182 ships
 
-Counts: 28 ready / 11 waiting-paused / 3 blocked
+Counts: 25 ready / 11 waiting-paused / 5 blocked
