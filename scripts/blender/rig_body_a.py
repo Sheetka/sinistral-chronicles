@@ -1,6 +1,6 @@
 r"""scripts/blender/rig_body_a.py - T0175
 
-Rig assets/raw/base_hero_male.glb onto the 17-bone CharRig with:
+Rig assets/raw/body_a.glb onto the 17-bone CharRig with:
   * 9 tint-slot materials (skin, hair, cloak, armor, accent, blade, grip, guard, shield)
   * 6 identity pieces (id_hood, id_helm, id_horned, id_hair_short, id_hair_long, id_circlet)
   * 6 base eq_* nodes + 54 tier nodes (eq_slot extras)
@@ -46,7 +46,7 @@ def clear_scene():
 
 
 def import_base_mesh():
-    path = os.path.join(RAW_DIR, "base_hero_male.glb")
+    path = os.path.join(RAW_DIR, "body_a.glb")
     bpy.ops.import_scene.gltf(filepath=path)
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     assert len(meshes) == 1, "Expected 1 mesh, got %d" % len(meshes)

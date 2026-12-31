@@ -6,10 +6,10 @@ Run:
   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python scripts/blender/blender_base_hero.py
 
 Outputs:
-  assets/raw/base_hero_male.glb
-  assets/raw/base_hero_female.glb
-  assets/previews/base_hero_male.png
-  assets/previews/base_hero_female.png
+  assets/raw/body_a.glb
+  assets/raw/body_b.glb
+  assets/previews/body_a.png
+  assets/previews/body_b.png
 """
 import os
 import sys
@@ -316,8 +316,9 @@ def _generate_body(sex, macro_dict, HumanService, TargetService, ObjectService):
         scale=0.1,
         macro_detail_dict=macro_dict,
     )
-    basemesh.name = "base_hero_" + sex
-    basemesh.data.name = "base_hero_" + sex
+    body_name = "body_a" if sex == "male" else "body_b"
+    basemesh.name = body_name
+    basemesh.data.name = body_name
     
     skin_mat = _set_skin_material(sex)
     if basemesh.data.materials:
@@ -333,10 +334,10 @@ def _generate_body(sex, macro_dict, HumanService, TargetService, ObjectService):
     basemesh.select_set(True)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     
-    out_path = os.path.join(RAW_DIR, "base_hero_" + sex + ".glb")
+    out_path = os.path.join(RAW_DIR, body_name + ".glb")
     _export_glb([basemesh], out_path)
     
-    preview_path = os.path.join(PREVIEW_DIR, "base_hero_" + sex + ".png")
+    preview_path = os.path.join(PREVIEW_DIR, body_name + ".png")
     _setup_preview(basemesh, preview_path)
     
     return out_path
