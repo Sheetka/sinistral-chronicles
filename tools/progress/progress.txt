@@ -1,19 +1,19 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 14:47
-Current build: v0.8.152-alpha.001 - Dark Ink Battle
+Generated: 2026-12-31 15:45
+Current build: v0.8.153-alpha.001 - Overhead Plates
 
 Dev 1 - main (code/UI/lore)
-  Now: F0040 - Redesign enemy nameplate & inspect dismiss - level + animated HP bar above the head, no W/R badges, inspect...
-  Next up (queue order): F0040, F0032, F0042, F0043, T0173, T0174, T0176, T0178, T0181
+  Now: F0032 - Expand Labors framework & window - add 6 Labors (Herbalism/Smithing/Alchemy/Cooking/Dominion/Sailing) + a...
+  Next up (queue order): F0032, F0042, F0043, T0173, T0174, T0176, T0178, T0181, B0020, B0019
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: F0036 - Bronze & Iron gear 3D models (meanwhile prep)
   Note: CC0 weapon/shield FBX->glb conversion COMPLETED: 24 models x 4 tier passes (base + bronze/iron/steel) = 96 GLBs in assets/cc0/weapons_glb/ via scripts/blender/cc0_weapons_convert.py (all tris <= 2000; palettes per docs/references/cc0-weapon-family-map.md). Local prep only - no src/ edits, nothing mounted yet.
-  Next up: T0182, F0036
+  Next up (queue order): B0020
   <-> Merge dev2-media -> main recommended - CC0-first pipeline switch (2026-12-31): merged origin/main into dev2-media (CC0 queue structure adopted). MPFB2/Mixamo pipeline RETIRED by reference - obsolete queue rows (T0170/T0172/T0175/T0177, B0018) dropped from docs/QUEUE.md; the .fbx exports in assets/animations/mixamo/ stay untouched (read-only). Dev 2 lane next: T0182 (parked behind Dev 1's T0185 hero_cc0), F0036 (blocked on T0182 - meanwhile prep from assets/cc0/quaternius/medieval_weapons/), T0159 (ready lane exception). Meanwhile: dark-gothic darken/desaturate pass on shared CC0 atlases. NOTE for Dev 1: assets/cc0/ is now gitignored (see .gitignore) - the 5 needed Quaternius packs + kenney_audio + docs/references/Quaternius-CC0-Library.md were copied into this checkout; the other 8 packs stay in Dev 1's checkout.
 
 Recently shipped builds (last 10):
-  0.8.152-alpha.001 (2026-12-31): v0.8.152-alpha.001 "Dark Ink Battle" (current build)
+  0.8.153-alpha.001 (2026-12-31): v0.8.153-alpha.001 "Overhead Plates" (current build)
   0.8.149-alpha.001 (2026-12-31): F0030: Overworld north mountain rim & endless water (v0.8.149-alpha.00
   0.8.148-alpha.001 (2026-12-31): F0026 Dev Warp Prop Gallery showcase - shipped (v0.8.148-alpha.001 'Pr
   0.8.132-alpha.001 (2026-12-31): dev2-status: remove shipped T0159 from next list (T0159 shipped v0.8.1
@@ -32,7 +32,6 @@ Tooling-only shipped:
   T0172: T0172 Dev 2 half: rename base_hero_male/female -> body_a/body_b in Blender scripts (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-GG. F0040 [dev1] > - Redesign enemy nameplate & inspect dismiss - level + animated HP bar above the head, no W/R badges, inspect...
   0-HL. F0032 [dev1] > - Expand Labors framework & window - add 6 Labors (Herbalism/Smithing/Alchemy/Cooking/Dominion/Sailing) + a...
   0-HS. F0042 [dev1] > - Affinities disciplines tab placeholder - COMING SOON Affinities tab in Disciplines + hide locked class labels.
   0-HT. F0043 [dev1] > - Crafting workbench UI placeholder - Smithing/Alchemy/Cooking crafting modal placeholder + workbench DEV hook.
@@ -41,6 +40,8 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-HW. T0176 [dev1] > - Integrate Severed Husk PBR + procedural anim - Dev 1 half (battle wiring + procedural animations)
   0-HX. T0178 [dev1] > - DEV random starter hero gear sets - DEV-mode random Bronze/Iron/Steel set + random weapon/shield per starter...
   0-HY. T0181 [dev1] > - Repo cleanup - session archive & Obsidian links - trim SESSION_STATE.md, delete temp logs, add Obsidian...
+  0-ID. B0020 [dev1+dev2] > - Fix hero_cc0 frozen 2-keyframe T-pose & black square under feet - assign strip.action_slot = act.slots[0]...
+  0-IE. B0019 [dev1] > - Scale out Elcid Village layout to fit enlarged buildings - expand plaza/yards/stalls/canals/bridges/boats to...
   0-FB. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   0-FC. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until the new Quaternius CC0 player model...
   0-FF. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
@@ -49,4 +50,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-HZ. T0182 [dev1+dev2] || - Switch player base to Quaternius CC0 + 3 outfits - replace MPFB2 Body A with CC0 hero_cc0 +...
   0-IA. T0183 [dev2] || - ComfyUI API multi-view item pipeline - 1-click /prompt multi-view script for item art.
 
-Counts: 9 ready / 5 waiting-paused / 2 blocked
+Counts: 10 ready / 5 waiting-paused / 2 blocked

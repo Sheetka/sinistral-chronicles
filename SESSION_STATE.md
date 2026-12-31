@@ -1,4 +1,10 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0040 ✅ — Redesign enemy nameplate & inspect dismiss
+
+- **F0040 shipped:** enemy nameplate moved above the enemy head (name row + HP bar offset above head), HP bar animated via a per-unit tween (`this._hpBarTween`, lerp 0.15 per draw), W/R affinity badges removed (`_drawAffinityMarks` no longer draws in battleBase.js / battle3d.js / battleCanvas.js), and the monster info overlay closes on any click outside it (mousedown listener on `document`).
+- **Verification:** `node scripts/smoke-test.js` PASS (exit 0); version bumped to `v0.8.153-alpha.001` "Overhead Plates"; `SAVE_SCHEMA` stays 4.
+
 ## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0038 ✅ — Elcid village brick wall & outer grasslands
 
 - **F0038 shipped:** `src/render3d/sceneWorld.js` adds a low brick wall (`prop_fence`) around the `instance_elcid` perimeter (1-tile inset from the map border, skipping portal tiles so gates/canal openings stay clear) + occasional barricades (`prop_hedge`) outside the wall (2 tiles out) + outer grasslands (biome trees, `rock_boulder`, `prop_fallen_log`/`prop_cairn`/`prop_ruined_pillar`) 8-20 tiles beyond the perimeter into the distance fog.

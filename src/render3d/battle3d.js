@@ -1425,7 +1425,7 @@
     var Base3 = RPG.Render.BattleBaseRenderer;
     var plate = (this._enemyPlateMap(ctx, engine) || {})[unit.id] || null;
     var barW = plate ? plate.barW : (Base3 && Base3.enemyPlateWidth ? Base3.enemyPlateWidth(unit) : (unit.isBoss ? 112 : 96));
-    var barY = basePos.y + drawH * 0.49;
+    var barY = basePos.y - drawH * 0.5 - 12;
     var nameFont = (Base3 && Base3.ENEMY_NAME_FONT) || "700 11px 'Segoe UI', system-ui, sans-serif";
     var nameX = plate ? plate.nameX : basePos.x;
     var barX;
@@ -1457,8 +1457,12 @@
     ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
     ctx.fillRect(barX, barY + 5, barW, 8);
     var hpRatio = Math.max(0, unit.hp / unit.maxHp);
+    var t = this._hpBarTween || (this._hpBarTween = {});
+    var hpCur = t[unit.id] == null ? hpRatio : t[unit.id];
+    hpCur += (hpRatio - hpCur) * 0.15;
+    t[unit.id] = hpCur;
     ctx.fillStyle = hpRatio > 0.5 ? "#991b1b" : hpRatio > 0.25 ? "#b45309" : "#ef4444";
-    ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpRatio), 6);
+    ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpCur), 6);
     ctx.strokeStyle = "#6e5a39";
     ctx.lineWidth = 1;
     ctx.strokeRect(barX, barY + 5, barW, 8);

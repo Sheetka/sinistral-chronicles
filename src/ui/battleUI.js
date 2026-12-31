@@ -329,6 +329,13 @@
     var c = el.querySelector("#btn-unit-info-close");
     if (c) c.addEventListener("click", function () { self.closeUnitInfo(); });
     this._unitInfoEl = el;
+
+    // Close on click outside the overlay
+    document.addEventListener("mousedown", function (e) {
+      var t = e.target;
+      if (el && !el.classList.contains("hidden") && t !== el && !el.contains(t)) el.classList.add("hidden");
+    });
+
     return el;
   };
 
