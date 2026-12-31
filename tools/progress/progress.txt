@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 21:50
+Generated: 2026-12-31 22:35
 Current build: v0.8.158-alpha.001 - Through the Hollow
 
 Dev 1 - main (code/UI/lore)
@@ -9,9 +9,11 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0171 - Dev 1 mount point: armor icons in spriteAssets.js + embed pack
   Next up (queue order): T0171, F0007, F0008
+  <-> Merge dev2-media -> main recommended - Dev 2 shipped: B0023 (cat preview + 12 armor icons re-rendered with pixel gates), T0188 (assets/models/hero_cc0_female.{glb,js}: 65 joints, 13 clips identical to male hero_cc0 minus jog, sockets hand_r/hand_l/head), T0182 partial (assets/models/outfit_peasant.{glb,js} = Light, outfit_ranger.{glb,js} = Medium; 65-joint skeleton identical to hero_cc0, 0 clips, single 'armor' tint material - mesh-only overlay on the hero armature; Heavy/Plate outfit NOT built yet). Dev 1 follow-ups: (1) baseBody 'b' -> hero_cc0_female in units.js modelFor + validate-art 13-clip pin (note: 'hit' is a 9-key 0.333 s clip, same as male - not frozen); (2) register outfit_peasant / outfit_ranger as Light/Medium armour visuals on hero_cc0 (units.js GEAR_MESHES / armorEquipment) and wire their .js embeds; (3) re-pin cat/armor smoke-test asserts to the re-rendered previews/icons; (4) CC-BY 4.0 credit for the Somali Cat (DreamNoms) in docs/references/Open-Source-Credits.md. Dev 2 lane only, no src/ edits, no bump-version. mergeRecommended now false: Dev 1 already merged dev2-media (4bca089) on 2026-12-31; dev2-media has since synced main (T0173/B0021 pull).
 
 Recently shipped builds (last 10):
-  0.8.158-alpha.001 (2026-12-31): v0.8.158-alpha.001 "Through the Hollow" (current build)
+  0.8.158-alpha.001 (2026-12-31): chore: Through the Hollow battle music + randomize combat pool (v0.8.1
+  0.8.156-alpha.001 (2026-12-31): B0021: restore battle HUD layout (.bottom-hud wrapper CSS + 5-col unit
   0.8.153-alpha.001 (2026-12-31): F0040 - Redesign enemy nameplate and inspect dismiss (v0.8.153-alpha.0
   0.8.149-alpha.001 (2026-12-31): F0030: Overworld north mountain rim & endless water (v0.8.149-alpha.00
   0.8.148-alpha.001 (2026-12-31): F0026 Dev Warp Prop Gallery showcase - shipped (v0.8.148-alpha.001 'Pr
@@ -20,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 Character Rig Restored: version bump, progress and 
   0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
   0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
-  0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
 
 Tooling-only shipped:
   T0188: T0188 female hero_cc0 export + T0182 peasant/ranger CC0 outfits (B0023 preview/icon gates) (2026-12-31)
