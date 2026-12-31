@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 09:23
+Generated: 2026-12-31 09:41
 Current build: v0.8.145-alpha.001 - Body A Re-enabled
 
 Dev 1 - main (code/UI/lore)
@@ -7,31 +7,30 @@ Dev 1 - main (code/UI/lore)
   Next up (queue order): F0026, F0030, F0035, F0037, F0038, F0039, F0040, F0032, F0042, F0043, T0173, T0174, T0176, T0178, T0181
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0159 - Elcid lighting & atmosphere pass - lane exception (claim required)
-  Next up (queue order): T0159, T0171* *
-  <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) done - Blender scripts updated (asset file renames pending). Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
+  Now: No current ticket
+  Next up: T0182, F0036
+  <-> Merge dev2-media -> main recommended - CC0-first pipeline switch (2026-12-31): merged origin/main into dev2-media (CC0 queue structure adopted). MPFB2/Mixamo pipeline RETIRED by reference - obsolete queue rows (T0170/T0172/T0175/T0177, B0018) dropped from docs/QUEUE.md; the .fbx exports in assets/animations/mixamo/ stay untouched (read-only). Dev 2 lane next: T0182 (parked behind Dev 1's T0185 hero_cc0), F0036 (blocked on T0182 - meanwhile prep from assets/cc0/quaternius/medieval_weapons/), T0159 (ready lane exception). Meanwhile: dark-gothic darken/desaturate pass on shared CC0 atlases. NOTE for Dev 1: assets/cc0/ is now gitignored (see .gitignore) - the 5 needed Quaternius packs + kenney_audio + docs/references/Quaternius-CC0-Library.md were copied into this checkout; the other 8 packs stay in Dev 1's checkout.
 
 Recently shipped builds (last 10):
-  0.8.145-alpha.001 (2026-12-31): v0.8.145-alpha.001 "Body A Re-enabled" (current build)
-  0.8.132-alpha.001 (2026-12-30): F0024 shipped: ground texture variety & depth - per-tile UV rotation/t
-  0.8.131-alpha.001 (2026-12-30): F0027 shipped: v0.8.131-alpha.001 Battlefield Grounds - biome floor te
-  0.8.128-alpha.001 (2026-12-30): F0019: battle arena framing props + smoke asserts; bump v0.8.128-alpha
-  0.8.127-alpha.002 (2026-12-29): F0018: battle hemisphere ambient fill (v0.8.127-alpha.002 " Battle Lig
-  0.8.127-alpha.001 (2026-12-29): B0004/B0005: enemy nameplate lift + arena edge clipping fix; wallMargi
-  0.8.126-alpha.001 (2026-12-29): README changelog + SESSION_STATE for v0.8.126-alpha.001 (dev2 merge, B
-  0.8.125-alpha.001 (2026-12-29): B0013: v0.8.125-alpha.001 bump (Plaza Well Fix)
-  0.8.122-alpha.001 (2026-12-29): T0124 slice 2: Labors skill grid + detail panel, Scars branch accents,
-  0.8.121-alpha.001 (2026-12-29): T0123 Global Bag modal overhaul (v0.8.121-alpha.001)
+  0.8.132-alpha.001 (2026-12-31): dev2-status: remove shipped T0159 from next list (T0159 shipped v0.8.1
+  0.8.145-alpha.001 (2026-12-30): B0018: Body A upright fix - retarget math + re-bake body_a_rigged (v0.
+  0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 Character Rig Restored: version bump, progress and 
+  0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
+  0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
+  0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
+  0.8.140-alpha.001 (2026-12-30): B0016: fix overworld water shader white-stripe regression (v0.8.140-al
+  0.8.139-alpha.001 (2026-12-30): F0028: Overworld forest character silhouette (v0.8.139-alpha.001 Fores
+  0.8.138-alpha.001 (2026-12-30): B0016 fix: 3D world view fallback regression (worldMotion boat-wake Re
+  0.8.137-alpha.001 (2026-12-30): F0012/F0013 dev2-media close-out: merged bookkeeping commit + Snow and
 
 Tooling-only shipped:
   T0159: T0159 Elcid lighting & atmosphere pass: keyIntensity 1.10 + rimIntensity 0.32 + torchIntensity 1.20 (dev2-media) (2026-12-31)
   T0172: T0172 Dev 2 half: rename base_hero_male/female assets to body_a/body_b (raw GLB/FBX, previews, export LODs) (2026-12-31)
   T0172: T0172: queue row 0-CS marked done (Dev 2 half: Blender scripts renamed); dev2-status updated (2026-12-31)
   T0172: T0172 Dev 2 half: rename base_hero_male/female -> body_a/body_b in Blender scripts (2026-12-31)
-  T0170: T0170 dev2-media strip cm-scale Mixamo hip root motion (|v|>5) keep rest hip 0.76m (2026-12-30)
+  T0170: T0170/T0175: switch modelFor(baseBody a) back to body_a_rigged after hip root-motion strip; update smoke asserts (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-FL. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
   0-FV. F0026 [dev1] > - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
   0-FW. F0030 [dev1] > - Overworld north mountain rim & endless water - mountain row along the north edge of the overworld island...
   0-GC. F0035 [dev1] > - Iron plate t2 visual distinctness (darker metal tint, engraved trim) vs Bronze t1.
@@ -39,7 +38,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-GE. F0038 [dev1] > - Armor set bonus tooltips + full-set equipped UI indicator.
   0-GF. F0039 [dev1] > - Weapon mastery passive tree skeleton (per weapon family).
   0-GG. F0040 [dev1] > - Shield bash skill + cooldown + animation event wiring.
-  0-GK. T0171* * [dev2] > - Global Bag & equipment slot painterly icons - ComfyUI set of 256256 transparent PNGs (consumables /...
   0-HL. F0032 [dev1] > - Expand Labors framework & window - add 6 Labors (Herbalism/Smithing/Alchemy/Cooking/Dominion/Sailing) + a...
   0-HS. F0042 [dev1] > - Affinities disciplines tab placeholder - COMING SOON Affinities tab in Disciplines + hide locked class labels.
   0-HT. F0043 [dev1] > - Crafting workbench UI placeholder - Smithing/Alchemy/Cooking crafting modal placeholder + workbench DEV hook.
@@ -51,8 +49,9 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FB. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   0-FC. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until the new Quaternius CC0 player model...
   0-FF. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
+  0-GK. T0171* * [dev2] || - Global Bag & equipment slot painterly icons - Blender render_item_icons.py renders 256256 RGBA PNG icons...
   0-HN. F0036 [dev2] X - Bronze & Iron gear 3D models - bronze/iron/steel weapon, shield & armor variants fitted to the Quaternius CC0...
   0-HZ. T0182 [dev1+dev2] || - Switch player base to Quaternius CC0 + 3 outfits - replace MPFB2 Body A with CC0 hero_cc0 +...
   0-IA. T0183 [dev2] || - ComfyUI API multi-view item pipeline - 1-click /prompt multi-view script for item art.
 
-Counts: 17 ready / 4 waiting-paused / 2 blocked
+Counts: 15 ready / 5 waiting-paused / 2 blocked
