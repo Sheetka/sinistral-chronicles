@@ -51,7 +51,7 @@
   var TILE = 1;        // 1 tile = 1 unit (bible §14.1)
 
   var STEP = Object.freeze({
-    WATER: -0.35,        // D161: recessed 0.3–0.4 u below the plains
+    WATER: -0.55,        // D161: recessed 0.3–0.4 u below the plains (F0044: lower Elcid canal water)
     PLAIN: 0,
     HIGHLAND: 0.30,
     RIDGE: 0.90,
