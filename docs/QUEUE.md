@@ -5,7 +5,7 @@
 
 | Order | Ticket | Tags | State | Depends On | Notes / Locked Decisions |
 |------:|--------|------|-------|------------|--------------------------|
-| | 0-1 | **T0198** | [code] | ▶ | — | Dark-gothic lighting, fog & battle polish (Elcid visual upgrade) |
+| | 0-1 | **T0198** | [code] | ✅ | — | Dark-gothic lighting, fog & battle polish (Elcid visual upgrade) — AA/DPR/PCF 2048 soft shadows, aniso ground textures, floor UV repeat 12×9, no-overlap enemy nameplates; v0.8.158-alpha.001 |
 | | 0-2 | **F0044** | [code] | ▶ | — | Lower canal water + arched stone bridges (Elcid visual upgrade) |
 | | 0-3 | **T0196** | [code] | ▶ | — | Floating Texturina hover nameplates (Elcid visual upgrade) |
 
