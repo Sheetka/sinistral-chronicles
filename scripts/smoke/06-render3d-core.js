@@ -2205,7 +2205,7 @@ __smokeSteps.push(function () {
     var w26 = new RPG.Engine.TileWorldEngine(pW26);
     w26.lifeSkillsState = LSData26.createInitial(pW26);
     w26.enterInstance("instance_elcid");
-    w26._initPartyChain(9, 41, "right"); // E81: next to the F node at (10,41)
+    w26._initPartyChain(15, 66, "right"); // B0019: next to the F node at (16,66)
     var startEv26 = w26.interact();
     assert.ok(startEv26 && startEv26.type === "gather_start" && w26.gathering, "E13: the fishing spot starts gathering");
     assert.strictEqual(w26.update(3.0), null, "E13: 3.0 s is still short of the 3.4 s Swift Rhythm cycle");

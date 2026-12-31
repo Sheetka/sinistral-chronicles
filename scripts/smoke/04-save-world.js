@@ -354,7 +354,7 @@ __smokeSteps.push(function () {
     var stW = LSData.createInitial(pW);
     w.lifeSkillsState = stW;
     w.enterInstance("instance_elcid");
-    w._initPartyChain(9, 41, "right"); // E81: on the grass shore beside the west-canal Fishing Spot at (10,41)
+    w._initPartyChain(15, 66, "right"); // B0019: on the grass shore beside the west-canal Fishing Spot at (16,66)
     global.__smokeE8 = { w: w, pW: pW, stW: stW, nowMs: nowMs };
     assert.ok(global.__smokeE8, "E8: world fixtures ready");
   });
@@ -368,9 +368,9 @@ __smokeSteps.push(function () {
     var pW = fix.pW;
     var stW = fix.stW;
     var nowMs = fix.nowMs;
-    assert.strictEqual(w.getTileChar(10, 41), "F", "E8/E81: Elcid Village has the fishing spot at (10,41) in the west canal");
-    assert.strictEqual(w.getTileChar(9, 41), ".", "E8: the shore tile beside the fishing spot (9,41) is walkable ground");
-    assert.strictEqual(w.isTileWalkable(10, 41), false, "E8: nodes are blocked tiles");
+    assert.strictEqual(w.getTileChar(16, 66), "F", "E8/E81: Elcid Village has the fishing spot at (16,66) in the west canal");
+    assert.strictEqual(w.getTileChar(15, 66), ".", "E8: the shore tile beside the fishing spot (15,66) is walkable ground");
+    assert.strictEqual(w.isTileWalkable(16, 66), false, "E8: nodes are blocked tiles");
     var startEv = w.interact();
     assert.ok(startEv && startEv.type === "gather_start", "E8: interacting with a node starts a gathering session");
     assert.strictEqual(w.gathering.skillId, "fishing", "E8: the F node trains fishing");
@@ -388,8 +388,8 @@ __smokeSteps.push(function () {
     assert.strictEqual(w._tryStartStep("left"), null, "E8: walking away (back off the shore) is allowed");
     assert.strictEqual(w.gathering, null, "E8: moving cancels the session");
     assert.strictEqual(pW.bag.river_trout, 1, "E8: cancelling awards no partial yield");
-    assert.strictEqual(w.canGatherAt(10, 41), false, "E8: no longer adjacent to the node");
-    assert.strictEqual(w.startGathering("O", 10, 41), false, "E8: nodes only exist where their glyph is");
+    assert.strictEqual(w.canGatherAt(16, 66), false, "E8: no longer adjacent to the node");
+    assert.strictEqual(w.startGathering("O", 16, 66), false, "E8: nodes only exist where their glyph is");
 
     // Node placement + rectangular grids.
     function countGlyph(iid, ch) {
@@ -898,9 +898,9 @@ __smokeSteps.push(function () {
 
     // Village model: NPCs, the shop sign, gathering nodes and the `E` exit tiles.
     var village = INSTANCES.instance_elcid;
-    var vModel = MapUI.buildModel(village, { tx: 31, ty: 53 }, { overworldName: OW.name });
-    assert.strictEqual(vModel.cols, 64, "E81: the town map is 64 tiles wide");
-    assert.strictEqual(vModel.rows, 60, "E81: the town map is 60 tiles tall");
+    var vModel = MapUI.buildModel(village, { tx: 50, ty: 85 }, { overworldName: OW.name });
+    assert.strictEqual(vModel.cols, 102, "E81: the town map is 102 tiles wide");
+    assert.strictEqual(vModel.rows, 96, "E81: the town map is 96 tiles tall");
     assert.strictEqual(vModel.counts.player, 1, "E23: the village shows the player marker");
     assert.strictEqual(vModel.counts.npc, village.npcs.length, "E23: one marker per village NPC (eight in E81)");
     assert.strictEqual(vModel.counts.building, village.buildings.length, "E23: one marker per building sign (ten in E81)");

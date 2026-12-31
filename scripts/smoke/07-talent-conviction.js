@@ -1290,10 +1290,10 @@ __smokeSteps.push(function () {  // 32. E68 — "The Canonical Clock" (D207–D2
       var skills = LSData32.createInitial(party);
       world.lifeSkillsState = skills;
       world.enterInstance("instance_elcid");
-      world._initPartyChain(9, 41, "right");
+      world._initPartyChain(15, 66, "right");
       return {
         party: party, world: world, skills: skills,
-        gathering: { glyph: glyph, skillId: "fishing", tx: 10, ty: 41, instanceId: "instance_elcid",
+        gathering: { glyph: glyph, skillId: "fishing", tx: 16, ty: 66, instanceId: "instance_elcid",
           startedAt: lastTickAt, lastTickAt: lastTickAt }
       };
     }
