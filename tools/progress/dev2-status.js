@@ -1,12 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-30",
   "mode": "parallel",
-  "working": {
-    "ticket": "T0170",
-    "title": "Mixamo retarget hip root-motion position strip (cm -> m)",
-    "note": "Strip .position tracks whose values exceed ROOT_POS_LIMIT=5 on hip (idle y~76, walk z~131); keep rotations + rest hip offset (~0.76m). Mirrors units.js sanitizeClip.",
-    "since": "2026-12-30"
-  },
+  "working": null,
   "next": [ "T0172", "F0025", "F0022", "F0021", "T0167", "T0166" ],
   "claims": [],
   "titles": {},
@@ -195,6 +190,13 @@ window.F5_STATUS_DEV2 = {
     },
 
     {
+      "ticket": "T0172",
+      "title": "Rename base_hero_male -> body_a (+ body_b) - Dev 2 half",
+      "note": "Blender scripts renamed: blender_base_hero.py outputs assets/raw/body_{a,b}.glb + previews/body_{a,b}.png with body_name mapping (male->body_a, female->body_b); export_mixamo_fbx.py sources/outputs body_{a,b}(_mixamo).glb/.fbx; rig_body_a.py imports assets/raw/body_a.glb. NOTE: the on-disk GLB/preview/LOD renames (assets/raw/base_hero_*.glb, assets/export/base_hero_*_LOD*.glb) and the embedded .js name edits are still pending - run blender_base_hero.py or rename manually; Dev 1 does the src/ manifest/alias half after that.",
+      "since": "2026-12-31"
+    },
+
+    {
       "ticket": "F0013",
       "title": "Diorama atmosphere polish - remainder",
       "note": "Boat wakes (V-shaped foam quads trailing glide boats) + footprint system (DUST config, setLeaderPos hook, footPuff animation) added to worldMotion.js; water shimmer/ember sparks/fireflies from prior session retained; smoke-test PASS.",
@@ -204,5 +206,5 @@ window.F5_STATUS_DEV2 = {
 
   ],
   "mergeRecommended": true,
-  "mergeNote": "dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) is NOT done yet. Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js)."
+  "mergeNote": "dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) done - Blender scripts updated (asset file renames pending). Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js)."
 };
