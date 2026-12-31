@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
-  "working": { ticket: 'F0036', title: 'Bronze & Iron gear 3D models (armor build)', note: 'Decimate 4 iron_src_*.glb into lean/balanced/high presets, unify dark-gothic PBR set with Bronze (T1)/Iron (T2)/Steel (T3) palette variants, fit cleanly to Quaternius Male.glb (65 joints, Y-up, metres, feet Y=0), export .glb + embedded .js via convert-3d-model.js --check, render 3 comparison 512x512 previews to assets/previews/. Dev 1 wiring (sockets + DEV LOD toggle) stays pending B0020 hero_cc0 fix.', since: '2026-12-31' },
+  "working": { ticket: 'F0036', title: 'Bronze & Iron gear 3D models (armor build)', note: 'PHASE 1 DONE (2026-12-31): scripts/blender/cc0_armor_build.py (headless Blender 5.3.1) decimated the 4 iron_src_*.glb into 36 staging GLBs (4 pieces x lean/balanced/high presets x bronze/iron/steel tier palettes) under assets/cc0/armor_glb/ (gitignored staging). PENDING: ffmpeg PBR texture downscale (512px lean / 1024px balanced+high — GLBs still ~9MB each with full-res textures), fit pass against Quaternius Male.glb sockets, convert-3d-model.js embed + --check, 512x512 previews to assets/previews/. Dev 1 wiring (units.js sockets + DEV LOD toggle) stays pending B0020 hero_cc0 fix.', since: '2026-12-31' },
   "next": [ "T0182", "T0171" ],
   "claims": [],
   "titles": {},
