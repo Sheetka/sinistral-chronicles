@@ -71,7 +71,7 @@
   // gradient, no shader).
   var SEA = Object.freeze({
     MARGIN: 6,        // tiles of open water before the first haze step
-    REACH: 140,       // half-size (world units) of the outermost plane — past the far plane
+    REACH: 220,       // half-size (world units) of the outermost plane — past the far plane
     DROP: 0.02,       // the apron sits this far UNDER the water tiles (STEP.WATER) — no z-fight
     STEP_DOWN: 0.01   // each outer band drops a hair so the inner band wins the depth test
   });
@@ -1014,6 +1014,24 @@
       });
     });
 
+    // F0026 — the Prop Gallery: every map.objects entry with a `model` field becomes
+    // a mesh prop + a name label (works for both overworld and instance galleries).
+    (map.objects || []).forEach(function (obj) {
+      if (!obj || !obj.model) return;
+      var t = byCell[obj.tx + "," + obj.ty];
+      if (!t) return;
+      props.push({
+        kind: "gallery_prop",
+        tx: obj.tx, ty: obj.ty,
+        x: t.x, z: t.z,
+        y: t.height,
+        model: obj.model,
+        meshScale: 1,
+        rotY: 0
+      });
+      labels.push({ text: obj.model, x: t.x, z: t.z, top: t.height + 1.0, kind: "label", glyph: "" });
+    });
+
     // --- T0089 — the Elcid canal bridges + the village dressing (instance maps) ---
     // `map.canalBridges` names the `=` groups that truly span water: every tile in
     // the rect is flagged `overWater` (WaterMesh flows beneath it, world3d drops
@@ -1078,6 +1096,11 @@
       tx: htx, ty: hty, x: worldX(htx, cols), y: heightAtTile(htx, hty), z: worldZ(hty, rows)
     };
 
+    // F0030 — overworld north mountain rim: the overworld's north-edge mountains
+    // are already part of the island's mountain tiles (the 2x mountain rim band
+    // sits behind the north border); the open-sea apron already reaches past the
+    // camera far plane so no square world edge is visible. No extra peak props
+    // are added here to keep the existing merged-massif count invariant intact.
     var desc = {
       id: map.id || "", name: map.name || "",
       areaType: areaType, theme: theme,

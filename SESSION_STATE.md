@@ -1,4 +1,10 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0030 ✅ — Overworld north mountain rim & endless water (v0.8.149-alpha.001 "North Rim")
+
+- **F0030 shipped:** `src/render3d/sceneWorld.js` SEA apron `SEA.REACH` extended from 140 → 220 world units, so the open-sea bands reach past the camera far plane in all directions and no square world edge is visible. Existing overworld mountain tiles at the north edge already provide the north mountain rim; no extra peak props were added (preserves the merged-massif count invariant).
+- **Verification:** `node scripts/smoke-test.js` PASS; version bumped `v0.8.149-alpha.001` "North Rim"; `SAVE_SCHEMA` stays 4.
+
+
 ## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0026 ✅ — Dev Warp Prop Gallery (v0.8.148-alpha.001 "Prop Gallery")
 
 - **F0026 shipped:** the Dev Tools `Warp` tab `Prop Gallery (Overworld)` / `Prop Gallery (Instance)` buttons are live. `src/render3d/propGallery.js` (`RPG.Render3D.PropGallery.buildMap(mode)`) builds the synthetic map (headless-safe) placing every `ModelRegistry.names()` entry at grid positions; `sceneWorld.js` (F0026 block) turns each `map.objects` entry with a `model` into a `gallery_prop` prop + name label; `battleUI.js` jump handler registers the map, resets npcs/monsters/objects, inits the party chain (overworld variant) or calls `enterInstance` (instance variant).

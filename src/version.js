@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 148,
+    patch: 149,
     stage: "alpha",
     build: "001",
-    codename: "Prop Gallery",
-    tag: "v0.8.148-alpha.001",
-    label: "v0.8.148-alpha.001 (Alpha)"
+    codename: "North Rim",
+    tag: "v0.8.149-alpha.001",
+    label: "v0.8.149-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
