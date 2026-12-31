@@ -582,6 +582,14 @@ select, button {
   gap: 8px;
 }
 
+/* F0035 — the bottom HUD unit-frame row: 5 hero frames side by side */
+.party-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
 .hero-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -3241,20 +3249,15 @@ button.gather-pill:hover {
     padding: 2px 7px;
   }
 
-  /* --- Party cards: left edge column, anchored to the bottom -------------- */
-  #app-shell.mode-battle .party-strip {
-    position: absolute;
-    left: 12px;
-    bottom: 18px;   /* 8 px shell padding + 10 px inside the frame border */
-    z-index: 6;
-    width: 200px;
-    display: flex;
-    flex-direction: column;
+  /* --- F0035: unit frames now sit in the bottom HUD block (5 across) ------ */
+  #app-shell.mode-battle .party-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
     gap: 5px;
     pointer-events: none;
   }
 
-  #app-shell.mode-battle .party-strip .hero-card {
+  #app-shell.mode-battle .party-row .hero-card {
     pointer-events: auto;
     padding: 5px 8px;
     gap: 3px;
@@ -3263,24 +3266,24 @@ button.gather-pill:hover {
     box-shadow: inset 0 1px 0 rgba(201, 162, 94, 0.18), 0 4px 14px rgba(0, 0, 0, 0.55);
   }
 
-  #app-shell.mode-battle .party-strip .hero-name {
+  #app-shell.mode-battle .party-row .hero-name {
     font-size: 12px;
   }
 
-  #app-shell.mode-battle .party-strip .hero-meta {
+  #app-shell.mode-battle .party-row .hero-meta {
     font-size: 10px;
   }
 
-  #app-shell.mode-battle .party-strip .bar-row {
+  #app-shell.mode-battle .party-row .bar-row {
     grid-template-columns: 20px 1fr 48px;
     gap: 4px;
   }
 
-  #app-shell.mode-battle .party-strip .bar-val {
+  #app-shell.mode-battle .party-row .bar-val {
     font-size: 10px;
   }
 
-  #app-shell.mode-battle .party-strip .hero-statuses {
+  #app-shell.mode-battle .party-row .hero-statuses {
     min-height: 0;
   }
 
@@ -4757,9 +4760,10 @@ button.gather-pill:hover {
    ========================================================================== */
 @media (min-width: 821px) and (min-height: 620px) {
   #app-shell.mode-battle .party-strip {
-    top: calc(var(--b-tab) + 46px);
-    bottom: auto;
+    display: none;
   }
+
+  /* G17. v0.8.15-alpha.008 "Stage Left" */
 
   #app-shell.mode-battle .bottom-dock > .panel:first-child {
     width: min(470px, 44%);

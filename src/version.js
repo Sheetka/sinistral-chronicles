@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 149,
+    patch: 150,
     stage: "alpha",
     build: "001",
-    codename: "North Rim",
-    tag: "v0.8.149-alpha.001",
-    label: "v0.8.149-alpha.001 (Alpha)"
+    codename: "Bottom Block",
+    tag: "v0.8.150-alpha.001",
+    label: "v0.8.150-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

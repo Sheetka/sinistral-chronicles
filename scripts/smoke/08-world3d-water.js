@@ -1427,8 +1427,8 @@ __smokeSteps.push(function () {
     var css17 = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");
     assert.ok(css17.indexOf('"STAGE LEFT"') !== -1, "Stage Left: styles.css carries the append-only layout block");
     var st17 = css17.slice(css17.indexOf('"STAGE LEFT"'));
-    assert.ok(/\.party-strip\s*\{\s*top:\s*calc\(var\(--b-tab\) \+ 46px\);\s*bottom:\s*auto;/.test(st17),
-      "Stage Left: the unit frames move to the TOP-LEFT (top clears the menu tab — the turn bar now sits top-right, bottom auto)");
+    assert.ok(/\.party-strip\s*\{\s*display:\s*none;/.test(st17),
+      "Stage Left: the old left-column unit-frame strip is hidden (frames now live in the bottom HUD block — ticket F0035)");
     assert.ok(st17.indexOf('"attack magic catch"') !== -1 && st17.indexOf('"defend ip    flee"') !== -1 &&
       st17.indexOf('"item   item  item"') === -1 && st17.indexOf("grid-area: item") === -1,
       "Stage Left: the command grid is 3 x 2 only — no Field-Kit row");
