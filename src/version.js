@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 153,
+    patch: 154,
     stage: "alpha",
     build: "001",
     codename: "Overhead Plates",
-    tag: "v0.8.153-alpha.001",
-    label: "v0.8.153-alpha.001 (Alpha)"
+    tag: "v0.8.154-alpha.001",
+    label: "v0.8.154-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

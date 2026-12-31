@@ -8,9 +8,15 @@
 ### Per-`▶` Loop
 1. Read only the single ticket in `G:\My Drive\Tickets\`, `docs/AI_CHEATSHEET.md` (if needed), and cited target files/Bible sections.
 2. Implement strictly within your lane (`node scripts/smoke-test.js` PASS for Dev 1; `convert-3d-model.js --check` for Dev 2 — **plus** `node scripts/smoke-test.js` whenever the row touches a Dev 2 asset-registration point or asserts `scripts/smoke/*.js` / `scripts/validate-art.js` asset-fact entries).
-3. **Dev 1 visible changes:** `node scripts/bump-version.js <tag> ["Codename"]` (updates `src/version.js`, `index.html` `?v=`, `#version-tag`, and runs `gen-progress.js`). Dev 2 never runs `bump-version.js`.
-4. Update `docs/QUEUE.md` (`✅`), `SESSION_STATE.md`, and (Dev 1) `README.md` top changelog only.
-5. Delete temp scripts, `git add <exact-paths>` + `git commit` on your own branch, and move to the next `▶` row.
+3. **Post-Ticket Self-Review (before marking `✅`):**
+   - Re-read every acceptance criterion in the ticket and confirm pass/fail with concrete evidence (never assume from exit code `0`).
+   - Sanity-check the real output (e.g. for animated `.glb`s: keyframe count `>10` per clip and required sockets present; for UI/maps: no overlap, clipping, or console errors).
+   - Run `git diff --stat` to confirm changes stay inside ticket scope with no stray logs or temp scripts.
+   - Visually inspect 1 live screenshot for any 3D, terrain, shader, or UI layout change (`01-core.md` Visual Self-Check Gate, max 2 attempts).
+   - Fix any failure before marking `✅`; never hand off a "PASS with caveats" if it's fixable.
+4. **Dev 1 visible changes:** `node scripts/bump-version.js <tag> ["Codename"]` (updates `src/version.js`, `index.html` `?v=`, `#version-tag`, and runs `gen-progress.js`). Dev 2 never runs `bump-version.js`.
+5. Update `docs/QUEUE.md` (`✅`), `SESSION_STATE.md`, and (Dev 1) `README.md` top changelog only.
+6. Delete temp scripts, `git add <exact-paths>` + `git commit` on your own branch, and move to the next `▶` row.
 
 ### Stop Only On
 - Smoke test failing twice on the same block;

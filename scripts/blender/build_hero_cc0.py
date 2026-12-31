@@ -29,7 +29,6 @@ def sock(n,b):
  o=bpy.data.objects.get(n)
  if o is None:o=bpy.data.objects.new(n,None);s.collection.objects.link(o)
  o.empty_display_type='PLAIN_AXES';o.empty_display_size=0.05;o.location=(0,0,0);o.rotation_euler=(0,0,0);o.scale=(1,1,1);o.parent=arm;o.parent_type='BONE';o.parent_bone=b;print("Socket:",n,"->",b);return o
-sock("hand_r","hand_r");sock("hand_l","hand_l");sock("head","Head")
 def ren(src,tgt):
  if src in acts:ac=acts[src];ac.name=tgt;acts[tgt]=ac;print(f"{src}->{tgt}");return ac
  else:print(f"WARN: {src} not found");return None
@@ -42,6 +41,8 @@ ren("Farm_Harvest","skill_forage");ren("Idle_Lantern_Loop","idle_lantern")
 for o in list(s.objects):
     if o.name not in male_obj_names:
         bpy.data.objects.remove(o, do_unlink=True)
+# Create sockets after cleanup so they aren't deleted
+sock("hand_r","hand_r");sock("hand_l","hand_l");sock("head","Head")
 def strip(n):
  act=acts.get(n)
  if not act:return
@@ -60,7 +61,7 @@ try:
     cy=o.matrix_world@v.co
     if cy.y<my:my=cy.y
    ev.to_mesh_clear()
- if my<-0.01:arm.data.pose_position='REST';arm.location.y-=my;print(f"Adj Y by -{my}")
+ # grounding skipped: imported rig already stands at Z 0; a move here would shift the exported mesh off its anchor
 except Exception as e:print("Ground err:",e)
 ad=arm.animation_data
 if ad is None:ad=arm.animation_data_create()
@@ -69,7 +70,9 @@ for t in["idle","walk","battle_idle","attack","cast","hit","downed","chop","mine
  ac=acts.get(t)
  if ac:
   trk=ad.nla_tracks.new();trk.name=t;tr[t]=trk
-  trk.strips.new(t,1,ac)
+  st=trk.strips.new(t,1,ac)
+  if ac.slots:
+    st.action_slot=ac.slots[0]
   print(f"NLA {t}")
 # Clear animation_data from all non-arm objects so only NLA strips export
 for o in s.objects:

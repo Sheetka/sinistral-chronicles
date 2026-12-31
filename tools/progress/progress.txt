@@ -1,19 +1,19 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 15:45
-Current build: v0.8.153-alpha.001 - Overhead Plates
+Generated: 2026-12-31 18:37
+Current build: v0.8.154-alpha.001 - Overhead Plates
 
 Dev 1 - main (code/UI/lore)
-  Now: F0032 - Expand Labors framework & window - add 6 Labors (Herbalism/Smithing/Alchemy/Cooking/Dominion/Sailing) + a...
-  Next up (queue order): F0032, F0042, F0043, T0173, T0174, T0176, T0178, T0181, B0020, B0019
+  Now: No current ticket
+  Next up (queue order): F0032, F0042, F0043, T0173, T0174, T0176, T0178, T0181, B0019, T0187, T0190, T0191
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: F0036 - Bronze & Iron gear 3D models (meanwhile prep)
-  Note: CC0 weapon/shield FBX->glb conversion COMPLETED: 24 models x 4 tier passes (base + bronze/iron/steel) = 96 GLBs in assets/cc0/weapons_glb/ via scripts/blender/cc0_weapons_convert.py (all tris <= 2000; palettes per docs/references/cc0-weapon-family-map.md). Local prep only - no src/ edits, nothing mounted yet.
-  Next up (queue order): B0020
-  <-> Merge dev2-media -> main recommended - CC0-first pipeline switch (2026-12-31): merged origin/main into dev2-media (CC0 queue structure adopted). MPFB2/Mixamo pipeline RETIRED by reference - obsolete queue rows (T0170/T0172/T0175/T0177, B0018) dropped from docs/QUEUE.md; the .fbx exports in assets/animations/mixamo/ stay untouched (read-only). Dev 2 lane next: T0182 (parked behind Dev 1's T0185 hero_cc0), F0036 (blocked on T0182 - meanwhile prep from assets/cc0/quaternius/medieval_weapons/), T0159 (ready lane exception). Meanwhile: dark-gothic darken/desaturate pass on shared CC0 atlases. NOTE for Dev 1: assets/cc0/ is now gitignored (see .gitignore) - the 5 needed Quaternius packs + kenney_audio + docs/references/Quaternius-CC0-Library.md were copied into this checkout; the other 8 packs stay in Dev 1's checkout.
+  Now: T0190 - Replace cat_orange.glb with Somali Cat Animated ver 1.2 - source staged at...
+  Next up (queue order): T0190
+  <-> Merge dev2-media -> main recommended - T0190 Somali cat build complete + T0171 Phase 2 armor icons complete. Dev 1 follow-ups after merge: re-pin cat smoke/validate asserts (new stats 7632 tris/35 joints/clips idle/walk/sit_down/sit_idle/stand_up; WalkClean->walk 1.6-1.8x); CC-BY 4.0 credit 'Somali Cat Animated ver 1.2' by DreamNoms; assets/icons/armor/ needs Dev 1 wiring (spriteAssets.js BACKDROPS? no-armor icon mount point pending) ; Dev 2 lane only, no src/ edits, no bump-version.
 
 Recently shipped builds (last 10):
-  0.8.153-alpha.001 (2026-12-31): v0.8.153-alpha.001 "Overhead Plates" (current build)
+  0.8.154-alpha.001 (2026-12-31): v0.8.154-alpha.001 "Overhead Plates" (current build)
+  0.8.153-alpha.001 (2026-12-31): F0040 - Redesign enemy nameplate and inspect dismiss (v0.8.153-alpha.0
   0.8.149-alpha.001 (2026-12-31): F0030: Overworld north mountain rim & endless water (v0.8.149-alpha.00
   0.8.148-alpha.001 (2026-12-31): F0026 Dev Warp Prop Gallery showcase - shipped (v0.8.148-alpha.001 'Pr
   0.8.132-alpha.001 (2026-12-31): dev2-status: remove shipped T0159 from next list (T0159 shipped v0.8.1
@@ -22,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
   0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
   0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
-  0.8.140-alpha.001 (2026-12-30): B0016: fix overworld water shader white-stripe regression (v0.8.140-al
 
 Tooling-only shipped:
   T0159: T0159 [done] marked shipped lane exception; T0171 || paused blocked pending CC0 hero base (T0182/F0036) (2026-12-31)
@@ -40,8 +39,10 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-HW. T0176 [dev1] > - Integrate Severed Husk PBR + procedural anim - Dev 1 half (battle wiring + procedural animations)
   0-HX. T0178 [dev1] > - DEV random starter hero gear sets - DEV-mode random Bronze/Iron/Steel set + random weapon/shield per starter...
   0-HY. T0181 [dev1] > - Repo cleanup - session archive & Obsidian links - trim SESSION_STATE.md, delete temp logs, add Obsidian...
-  0-ID. B0020 [dev1+dev2] > - Fix hero_cc0 frozen 2-keyframe T-pose & black square under feet - assign strip.action_slot = act.slots[0]...
   0-IE. B0019 [dev1] > - Scale out Elcid Village layout to fit enlarged buildings - expand plaza/yards/stalls/canals/bridges/boats to...
+  0-IF. T0187 [dev1] > - Equipment DB overhaul: Heavy/Medium/Light Armour + Bronze-Steel weapons/shields + full stats + cleanup -...
+  0-IH. T0190 [dev1+dev2] > - Replace cat_orange.glb with Somali Cat Animated ver 1.2 - source staged at...
+  0-II. T0191 [dev1] > - Lore pillar: Magick as Will & Lantern Wardens as Shadow-Keepers - add canonical section to...
   0-FB. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   0-FC. B0008 [dev1] || - Fix F0004 weapon attachment & rig animation regression - paused until the new Quaternius CC0 player model...
   0-FF. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
@@ -49,5 +50,7 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-HN. F0036 [dev2] X - Bronze & Iron gear 3D models - bronze/iron/steel weapon, shield & armor variants fitted to the Quaternius CC0...
   0-HZ. T0182 [dev1+dev2] || - Switch player base to Quaternius CC0 + 3 outfits - replace MPFB2 Body A with CC0 hero_cc0 +...
   0-IA. T0183 [dev2] || - ComfyUI API multi-view item pipeline - 1-click /prompt multi-view script for item art.
+  0-IG. T0188 [dev1+dev2] X - Swap female hero (baseBody
+  0-IJ. T0192 [dev1] X - Verdant Canopy questline
 
-Counts: 10 ready / 5 waiting-paused / 2 blocked
+Counts: 12 ready / 5 waiting-paused / 4 blocked
