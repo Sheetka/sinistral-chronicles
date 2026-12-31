@@ -727,9 +727,9 @@ __smokeSteps.push(function () {
     var lamps25 = WM25.lampsOf(dv25);
     assert.strictEqual(lamps25.length, 10, "G25/E81: the town carries ten brass lamp streetlamps (D266)");
     var bc25 = WM25.beaconOf(dv25);
-    assert.ok(bc25 && bc25.radius === 1.9 && bc25.tx === 31 && bc25.ty === 32 &&
-      Math.abs(bc25.x - ((31 - 31.5) - 1.6)) < 1e-9 && Math.abs(bc25.z - (32 - 29.5)) < 1e-9,
-      "T0089: the first streetlamp stands at the Town Well (31, 32), offset onto the west curb (x -1.65), at the widened r 1.9, got " + JSON.stringify(bc25));
+    assert.ok(bc25 && bc25.radius === 1.9 && bc25.tx === 50 && bc25.ty === 51 &&
+      Math.abs(bc25.x - ((50 - 50.5) - 1.6)) < 1e-9 && Math.abs(bc25.z - (51 - 47.5)) < 1e-9,
+      "T0089: the first streetlamp stands at the Town Well (50, 51), offset onto the west curb (x -1.65), at the widened r 1.9, got " + JSON.stringify(bc25));
     assert.strictEqual(WM25.beaconOf(dv25, { beaconRadius: 1.4 }).radius, 1.4,
       "G25/D236: beaconRadius is the radius parameter (the later oil / Mirror-Tax hook)");
     assert.ok(lamps25.every(function (l) {

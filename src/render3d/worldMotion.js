@@ -49,7 +49,7 @@
 
   var BEACON = Object.freeze({
     id: "instance_elcid",       // the town the brass lamp streetlamps belong to
-    tx: 31, ty: 32,             // the first lamp: the Town Well on the market plaza (E81 · D266)
+    tx: 50, ty: 51,             // the first lamp: the Town Well on the market plaza (B0019: scaled 1.6x)
     radius: 1.9,                // T0089: the warm amber pool widened 1.7 -> 1.9 u (the avenue reads lit)
     period: 3.6,                // seconds per breath (slow — apart from the 7.5 rad/s pool flicker)
     amp: 0.16,                  // +-16 % of intensity
@@ -57,23 +57,18 @@
     intensity: 0.26,            // T0089: the amber breathe lifted 0.22 -> 0.26
     // E81 (D266) — the beacon is no longer one decal: the town's brass lamp streetlamps stand
     // at these tiles (the Town Well, the market corners, the avenue, the chapel path, the road).
-    // T0145 — kerbside lamps: every post stands OFF the paved lane on the shoulder/seam
-    // (ox / oz in tile units — 1 tile = 1 u in the 3D pass) so no lamp blocks a walkable
-    // lane tile: avenue lamps +-1.6 off the 3-wide centre, the E-W road +-1.6 across its
-    // centre row, the chapel path +0.6 onto the seam, the plaza pair ACROSS the plaza
-    // route rows, and the canal lamp re-seated below the widened canal bridge. The later
-    // Brass Lamp Oil / Mirror-Tax `beaconRadius` hook still scales the pool.
+    // B0019 — all lamp tiles scaled 1.6× from the 64×60 layout.
     lamps: Object.freeze([
-      Object.freeze({ tx: 31, ty: 32, ox: -1.6 }),    // the Town Well — avenue west shoulder
-      Object.freeze({ tx: 27, ty: 30, oz: -1.5 }),     // the market, west corner — across the plaza route
-      Object.freeze({ tx: 36, ty: 30, oz: 1.5 }),      // the market, east corner — across the plaza route
-      Object.freeze({ tx: 31, ty: 24, ox: 1.6 }),     // the avenue, by the Scalehouse — east shoulder
-      Object.freeze({ tx: 31, ty: 46, ox: -1.6 }),    // the canal lamp — re-seated below the widened canal bridge, west shoulder
-      Object.freeze({ tx: 31, ty: 49, ox: 1.6 }),     // the avenue, above the South Gate — east shoulder
-      Object.freeze({ tx: 31, ty: 8, ox: 1.6 }),      // the avenue, below the North Gate — east shoulder
-      Object.freeze({ tx: 49, ty: 26, ox: 0.6 }),     // the chapel path — onto the col 48/49 seam
-      Object.freeze({ tx: 44, ty: 30, oz: -1.6 }),    // the east-west road, west end — north shoulder
-      Object.freeze({ tx: 56, ty: 30, oz: 1.6 })      // the east-west road, by the woods gate — south shoulder
+      Object.freeze({ tx: 50, ty: 51, ox: -1.6 }),    // the Town Well — avenue west shoulder
+      Object.freeze({ tx: 43, ty: 48, oz: -1.5 }),     // the market, west corner — across the plaza route
+      Object.freeze({ tx: 58, ty: 48, oz: 1.5 }),      // the market, east corner — across the plaza route
+      Object.freeze({ tx: 50, ty: 38, ox: 1.6 }),     // the avenue, by the Scalehouse — east shoulder
+      Object.freeze({ tx: 50, ty: 74, ox: -1.6 }),    // the canal lamp — re-seated below the widened canal bridge, west shoulder
+      Object.freeze({ tx: 50, ty: 78, ox: 1.6 }),     // the avenue, above the South Gate — east shoulder
+      Object.freeze({ tx: 50, ty: 13, ox: 1.6 }),      // the avenue, below the North Gate — east shoulder
+      Object.freeze({ tx: 78, ty: 42, ox: 0.6 }),     // the chapel path — onto the seam
+      Object.freeze({ tx: 70, ty: 48, oz: -1.6 }),    // the east-west road, west end — north shoulder
+      Object.freeze({ tx: 90, ty: 48, oz: 1.6 })      // the east-west road, by the woods gate — south shoulder
     ])
   });
 
@@ -127,12 +122,12 @@
     // east-west canal, pi/2 = the north-south river.
     craft: Object.freeze([
       Object.freeze({ mode: "glide", axis: 0,
-        path: Object.freeze([Object.freeze({ tx: 13, ty: 41 }), Object.freeze({ tx: 36, ty: 41 })]) }),
+        path: Object.freeze([Object.freeze({ tx: 21, ty: 66 }), Object.freeze({ tx: 58, ty: 66 })]) }),
       Object.freeze({ mode: "glide", axis: Math.PI / 2,
-        path: Object.freeze([Object.freeze({ tx: 18, ty: 20 }), Object.freeze({ tx: 18, ty: 36 })]) }),
-      Object.freeze({ mode: "moored", axis: 0, spot: Object.freeze({ tx: 11, ty: 41 }) }),
-      Object.freeze({ mode: "moored", axis: 0, spot: Object.freeze({ tx: 38, ty: 41 }) }),
-      Object.freeze({ mode: "moored", axis: Math.PI / 2, spot: Object.freeze({ tx: 18, ty: 11 }) })
+        path: Object.freeze([Object.freeze({ tx: 29, ty: 32 }), Object.freeze({ tx: 29, ty: 58 })]) }),
+      Object.freeze({ mode: "moored", axis: 0, spot: Object.freeze({ tx: 18, ty: 66 }) }),
+      Object.freeze({ mode: "moored", axis: 0, spot: Object.freeze({ tx: 61, ty: 66 }) }),
+      Object.freeze({ mode: "moored", axis: Math.PI / 2, spot: Object.freeze({ tx: 29, ty: 18 }) })
     ]),
     hull: "timberBridge", thwart: "ochre"
   });

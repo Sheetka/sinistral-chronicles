@@ -1322,14 +1322,16 @@
     ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
     ctx.fillRect(barX, barY + 5, barW, 8);
     var hpRatio = Math.max(0, unit.hp / unit.maxHp);
+    var t = this._hpBarTween || (this._hpBarTween = {});
+    var hpCur = t[unit.id] == null ? hpRatio : t[unit.id];
+    hpCur += (hpRatio - hpCur) * 0.15;
+    t[unit.id] = hpCur;
     ctx.fillStyle = hpRatio > 0.5 ? "#991b1b" : hpRatio > 0.25 ? "#b45309" : "#ef4444";
-    ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpRatio), 6);
+    ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpCur), 6);
     ctx.strokeStyle = "#6e5a39";
     ctx.lineWidth = 1;
     ctx.strokeRect(barX, barY + 5, barW, 8);
-
-    // E56 (U-02): the earned-affinity micro-dots sit between the HP bar and the status pills.
-    this._drawAffinityMarks(ctx, engine, unit, nameX, barY + 22);
+    // Affinity marks removed per F0040 — no W/R badges drawn.
     this._drawStatusPills(ctx, unit, nameX, barY + 24);
     // E53 (M-02 · D189): the boss's next posture, telegraphed on its own nameplate.
     this._drawEnemyIntentPill(ctx, engine, unit, nameX, barY + 45);

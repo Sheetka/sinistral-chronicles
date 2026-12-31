@@ -37,7 +37,7 @@ window.F5_STATUS_DEV2 = {
       "since": "2026-12-31"
     }
   ],
-  "mergeRecommended": true,
+  "mergeRecommended": false,
   "mergeNote": "T0190 Somali cat build complete + T0171 Phase 2 armor icons complete. Dev 1 follow-ups after merge: re-pin cat smoke/validate asserts (new stats 7632 tris/35 joints/clips idle/walk/sit_down/sit_idle/stand_up; WalkClean->walk 1.6-1.8x); CC-BY 4.0 credit 'Somali Cat Animated ver 1.2' by DreamNoms; assets/icons/armor/ needs Dev 1 wiring (spriteAssets.js BACKDROPS? no—armor icon mount point pending) ; Dev 2 lane only, no src/ edits, no bump-version.",
   "mergeNoteEnd": "2026-12-31"
 };

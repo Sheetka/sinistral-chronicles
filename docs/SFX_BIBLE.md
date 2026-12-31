@@ -1,5 +1,13 @@
 # THE SFX BIBLE — Sinistral Chronicles
 
+> **Local Soundbox Model Recommendations (saved 2026-12-31):**
+> - **`audiocpp-stable-audio-3-sfx`** (`max 120 s`): Best for **short SFX, foley, impacts, ambience, and chimes** (not melodies).
+> - **`audiocpp-stable-audio-3-small-music`** (`max 120 s`): **Fastest** — best for **minimalist 2–3 instrument loops & drones** (`45–48 s`, `steps: 24`, `cfg: 1.5`, explicit negatives for `warbling/detuned/metallic`). Avoid asking it for full symphonies or complex melodies (instruments sound off).
+> - **`audiocpp-ace-step`** (`max 60 s`): **Best local musicality** for acoustic/orchestral melodies and structured tracks — slower on CPU.
+> - **`audiocpp-minimax-music3`** (`max 120 s`): Largest/heaviest (`~10 GB VRAM`), slowest locally.
+> - **Dark-gothic SFX pass (`T0194`):** Prefer **Kenney CC0 `.ogg`s** (`assets/cc0/kenney_audio/`) darkened via `ffmpeg` (`-10%` to `-15%` pitch, `6–7 kHz` low-pass, trim to `0 ms`, `-9` to `-11 LUFS`).
+> - **Open-source credits:** Log every external CC0/CC-BY pack in `docs/references/Open-Source-Credits.md`.
+
 **One book for every sound asset of the game.** It mirrors `docs/ASSET_BIBLE.md`: one chapter per
 production round, each holding the **sheet** (game key · file name · duration · layers · sonic
 profile) and a **paste-ready generation prompt** (positive + negative) for that round.

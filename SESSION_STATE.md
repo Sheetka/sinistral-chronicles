@@ -14,6 +14,18 @@
 - **Dev 2 next:** texture downscale + fit + embed/previews to complete F0036; T0182 still ⏸ behind Dev 1's T0185 `hero_cc0`; T0171 ⏸ pending CC0 hero base.
 - **Notes:** Dev 1 `hero_cc0` fix (T0185/B0020) unblocks T0182 and F0036 full wiring. CC0 pipeline (T0170/T0172/T0175/T0177/B0018 retired) adopted per queue refresh.
 
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): B0020 ✅ — Fix hero_cc0 frozen 2-keyframe T-pose & black square under feet (`v0.8.154`)
+
+- **B0020 shipped:** `scripts/blender/build_hero_cc0.py` already sets `strip.action_slot = act.slots[0]` on every NLA strip (Blender 5.3 Slotted Actions) and moves the `hand_r` / `hand_l` / `Head` socket creation after the object cleanup loop; re-ran the headless Blender 5.3.1 export (`assets/models/hero_cc0.glb`, 13 clips, 65 joints, 12,913 tris) + `node scripts/convert-3d-model.js assets/models/hero_cc0.glb` → `assets/models/hero_cc0.js`.
+- **Node verification:** `idle 61 / walk 33 / attack 37 / chop 25 / battle_idle 41 / downed 58 / cast 13 / fish 49 / hit 9 / mine 21 / parry 30 / skill_forage 61 / idle_lantern 61` max input keys — all >10 (previously 2 each); sockets `hand_r`, `hand_l`, `Head` present (64-bone armature chain intact; duplicate name nodes are the bone + the socket empty).
+- **Black square:** the grounding slide was already removed in the T0185 pass; the export now matches `Male.glb` bounds. F5 preview render `docs/archive/timelapse/2026-12-31_v0.8.154-alpha.001_hero_cc0_b0020_walk.png` (walk frame 20 — arms down stride, NOT a T-pose) saved for review.
+- **Verification:** `node scripts/smoke-test.js` PASS (v0.8.154-alpha.001); `node scripts/validate-art.js` PASS (36 sprites); version bumped `v0.8.154-alpha.001`; `SAVE_SCHEMA` stays 4. `tools/progress/dev1-status.js` shipped entry added + the missing `shipped: [` array opener + 3 missing commas repaired (file is valid JS again — 111 shipped entries). Next: B0019.
+
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0040 ✅ — Redesign enemy nameplate & inspect dismiss
+
+- **F0040 shipped:** enemy nameplate moved above the enemy head (name row + HP bar offset above head), HP bar animated via a per-unit tween (`this._hpBarTween`, lerp 0.15 per draw), W/R affinity badges removed (`_drawAffinityMarks` no longer draws in battleBase.js / battle3d.js / battleCanvas.js), and the monster info overlay closes on any click outside it (mousedown listener on `document`).
+- **Verification:** `node scripts/smoke-test.js` PASS (exit 0); version bumped to `v0.8.153-alpha.001` "Overhead Plates"; `SAVE_SCHEMA` stays 4.
+
 ## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0038 ✅ — Elcid village brick wall & outer grasslands
 
 

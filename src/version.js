@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 152,
+    patch: 155,
     stage: "alpha",
     build: "001",
-    codename: "Dark Ink Battle",
-    tag: "v0.8.152-alpha.001",
-    label: "v0.8.152-alpha.001 (Alpha)"
+    codename: "Elcid Rebuilt",
+    tag: "v0.8.155-alpha.001",
+    label: "v0.8.155-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

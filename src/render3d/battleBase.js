@@ -703,28 +703,11 @@
   // for every weakness the party has learned and an "R" (slate) for every resistance.
   // The knowledge itself lives in RPG.Engine.Bestiary (S-03) — nothing earned, nothing drawn.
   BattleBaseRenderer.prototype._drawAffinityMarks = function (ctx, engine, unit, cx, y) {
+    // Affinity marks (W/R badges under HP bar) removed per F0040.
     var Bes = RPG.Engine && RPG.Engine.Bestiary;
     var ps = engine && engine.partyState;
     if (!Bes || !ps || !unit || !unit.monsterId) return;
-    var plate = Bes.plateMarks(ps, unit.monsterId);
-    var marks = [];
-    (plate.weak || []).forEach(function () { marks.push({ ch: "W", color: "#fb923c" }); });
-    (plate.resist || []).forEach(function () { marks.push({ ch: "R", color: "#94a3b8" }); });
-    if (!marks.length) return;
-    var step = 11;
-    var startX = cx - ((marks.length - 1) * step) / 2;
-    ctx.save();
-    ctx.font = AFFINITY_MARK_FONT;
-    ctx.textAlign = "center";
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(6, 8, 12, 0.9)";
-    marks.forEach(function (m, i) {
-      var x = startX + i * step;
-      ctx.strokeText(m.ch, x, y);
-      ctx.fillStyle = m.color;
-      ctx.fillText(m.ch, x, y);
-    });
-    ctx.restore();
+    return;
   };
 
   // E56 (U-05) — the small brass chevron floating over the hero whose command is being chosen.
@@ -1435,15 +1418,19 @@
     if (!ctx || typeof ctx.fillRect !== "function") return;
     var plate = (this._enemyPlateMap(ctx, engine) || {})[unit.id] || null;
     var barW = plate ? plate.barW : enemyPlateWidth(unit);
-    var barY = basePos.y + drawH * 0.55;
+    var barY = basePos.y - drawH * 0.5 - 12;
     var nameX = plate ? plate.nameX : basePos.x;
     var barX = plate ? plate.barX : Math.round(nameX - barW / 2);
     this._drawEnemyNameRow(ctx, unit, nameX, barY, enemyPartyLevel(engine));
     ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
     ctx.fillRect(barX, barY + 5, barW, 8);
     var hpRatio = Math.max(0, (unit.hp || 0) / (unit.maxHp || 1));
+    var t = this._hpBarTween || (this._hpBarTween = {});
+    var hpCur = t[unit.id] == null ? hpRatio : t[unit.id];
+    hpCur += (hpRatio - hpCur) * 0.15;
+    t[unit.id] = hpCur;
     ctx.fillStyle = hpRatio > 0.5 ? "#991b1b" : hpRatio > 0.25 ? "#b45309" : "#ef4444";
-    ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpRatio), 6);
+    ctx.fillRect(barX + 1, barY + 6, Math.round((barW - 2) * hpCur), 6);
     ctx.strokeStyle = "#6e5a39";
     ctx.lineWidth = 1;
     ctx.strokeRect(barX, barY + 5, barW, 8);

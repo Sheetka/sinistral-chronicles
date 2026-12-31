@@ -744,12 +744,12 @@ __smokeSteps.push(function () {
       var state = LSData20.createInitial(party);
       world.lifeSkillsState = state;
       world.enterInstance("instance_elcid");
-      world._initPartyChain(9, 41, "right"); // E81: on the grass shore beside the west-canal Fishing Spot at (10,41)
+      world._initPartyChain(15, 66, "right"); // B0019: on the grass shore beside the west-canal Fishing Spot at (16,66)
       return { party: party, world: world, state: state };
     }
     function savedGather32(msAgo) {
       return {
-        glyph: "F", skillId: "fishing", tx: 10, ty: 41, instanceId: "instance_elcid",
+        glyph: "F", skillId: "fishing", tx: 16, ty: 66, instanceId: "instance_elcid",
         startedAt: now20 - msAgo, lastTickAt: now20 - msAgo
       };
     }

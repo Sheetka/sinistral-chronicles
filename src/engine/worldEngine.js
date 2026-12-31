@@ -563,10 +563,10 @@
   TileWorldEngine.prototype.recoverAtVillageInn = function () {
     RPG.Engine.Party.restParty(this.partyState);
     this.enterInstance("instance_elcid");
-    // E81 — the Walled Lamp Inn door stands at (36, 21); wake on the cobbles outside it.
-    this._initPartyChain(36, 22, "down");
+    // E81 — the Walled Lamp Inn door stands at (58, 34); wake on the cobbles outside it. B0019: scaled 1.6x.
+    this._initPartyChain(58, 35, "down");
     this._addLog("Awoke safely at Elcid Village Inn with full HP & MP.", "heal");
-    this.pushToast(36, 22, "HP & MP RESTORED!", "#4ade80");
+    this.pushToast(58, 35, "HP & MP RESTORED!", "#4ade80");
   };
 
   TileWorldEngine.prototype.clearDialog = function () {

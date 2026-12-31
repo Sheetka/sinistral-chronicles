@@ -273,12 +273,12 @@ __smokeSteps.push(function () {
     // talk-only newcomers and the brass-lamp streetlamps.
     var INST33 = RPG.Data.INSTANCES;
     var T33 = INST33.instance_elcid;
-    assert.strictEqual(T33.cols, 64, "G33/E81: the town grid is 64 tiles wide");
-    assert.strictEqual(T33.rows, 60, "G33/E81: the town grid is 60 tiles tall");
-    assert.strictEqual(T33.grid.length, 60, "G33/E81: the town has 60 rows");
-    T33.grid.forEach(function (row) { assert.strictEqual(row.length, 64, "G33/E81: every town row is 64 glyphs"); });
-    assert.strictEqual(T33.spawn.tx, 31, "G33/E81: the town spawn sits inside the South Gate (tx)");
-    assert.strictEqual(T33.spawn.ty, 53, "G33/E81: the town spawn sits inside the South Gate (ty)");
+    assert.strictEqual(T33.cols, 102, "G33/E81: the town grid is 102 tiles wide");
+    assert.strictEqual(T33.rows, 96, "G33/E81: the town grid is 96 tiles tall");
+    assert.strictEqual(T33.grid.length, 96, "G33/E81: the town has 96 rows");
+    T33.grid.forEach(function (row) { assert.strictEqual(row.length, 102, "G33/E81: every town row is 102 glyphs"); });
+    assert.strictEqual(T33.spawn.tx, 50, "G33/E81: the town spawn sits inside the South Gate (tx)");
+    assert.strictEqual(T33.spawn.ty, 85, "G33/E81: the town spawn sits inside the South Gate (ty)");
     // nine non-overlapping named districts
     assert.strictEqual(T33.districts.length, 9, "G33/E81: nine named districts");
     T33.districts.forEach(function (d, i) {
@@ -316,7 +316,7 @@ __smokeSteps.push(function () {
     // the one doorway rule: every gate lands on its paired tile, both ways
     var w33 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
     w33.enterInstance("instance_elcid");
-    w33.getLeader().tx = 31; w33.getLeader().ty = 54;      // the South Gate tiles (30-32, 54)
+    w33.getLeader().tx = 49; w33.getLeader().ty = 86;      // the South Gate tiles (48-52, 86-87)
     var evS33 = w33._onStepComplete();
     assert.ok(evS33 && evS33.type === "exit_instance" && evS33.portalId === "elcid_south_gate",
       "G33/E81: the South Gate doorway returns to the overworld");
@@ -326,16 +326,16 @@ __smokeSteps.push(function () {
     var evN33 = w33._onStepComplete();
     assert.ok(evN33 && evN33.type === "enter_instance" && evN33.instanceId === "instance_elcid" &&
       evN33.portalId === "vestibule_elcid_north", "G33/E81: the overworld's north door steps into the town");
-    assert.ok(w33.areaType === "instance" && w33.getLeader().tx === 31 && w33.getLeader().ty === 5,
-      "G33/E81: the north door arrives inside the town's North Gate (31, 5)");
-    w33.getLeader().tx = 30; w33.getLeader().ty = 4;       // the town's North Gate
+    assert.ok(w33.areaType === "instance" && w33.getLeader().tx === 50 && w33.getLeader().ty === 9,
+      "G33/E81: the north door arrives inside the town's North Gate (50, 9)");
+    w33.getLeader().tx = 50; w33.getLeader().ty = 7;       // the town's North Gate (48-52, 7-8)
     var evN33b = w33._onStepComplete();
     assert.ok(evN33b && evN33b.type === "exit_instance" && evN33b.portalId === "elcid_north_gate",
       "G33/E81: the town's North Gate steps back out");
     assert.ok(w33.areaType === "overworld" && w33.getLeader().tx === 27 && w33.getLeader().ty === 14,
       "G33/E81/T0109: the North Gate arrives ON the 1-tile north road (27, 14)");
     w33.enterInstance("instance_elcid");
-    w33.getLeader().tx = 58; w33.getLeader().ty = 29;      // the East Gate (58-59, 29-31)
+    w33.getLeader().tx = 94; w33.getLeader().ty = 46;      // the East Gate (93-94, 46-48)
     var evW33 = w33._onStepComplete();
     assert.ok(evW33 && evW33.type === "exit_instance" && evW33.portalId === "elcid_woods_gate",
       "G33/E81/T62: the town's East Gate steps out onto the overworld");
@@ -351,21 +351,21 @@ __smokeSteps.push(function () {
     // the quiet district caption: answered once per entry, silent while you stay
     var d33 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
     d33.enterInstance("instance_elcid");
-    d33.getLeader().tx = 31; d33.getLeader().ty = 28;      // the Wellmarket plaza
+    d33.getLeader().tx = 50; d33.getLeader().ty = 50;      // the Wellmarket plaza
     var dev33 = d33._onStepComplete();
     assert.ok(dev33 && dev33.type === "district_enter" && dev33.districtId === "wellmarket" && dev33.name === "The Wellmarket",
       "G33/E81: stepping into the market plaza answers one district caption");
     assert.strictEqual(d33._onStepComplete(), null, "G33/E81: standing in the same district answers nothing more");
-    d33.getLeader().tx = 34; d33.getLeader().ty = 22;      // Lamp Row (the inn front)
+    d33.getLeader().tx = 58; d33.getLeader().ty = 34;      // Lamp Row (the inn front)
     var dev33b = d33._onStepComplete();
     assert.ok(dev33b && dev33b.type === "district_enter" && dev33b.districtId === "lamp" && dev33b.name === "Lamp Row",
       "G33/E81: walking on into Lamp Row answers its caption");
     // the Walled Lamp Inn wake-up
     var inn33 = new RPG.Engine.TileWorldEngine(RPG.Engine.Party.createInitialPartyState());
     inn33.recoverAtVillageInn();
-    assert.ok(inn33.areaType === "instance" && inn33.getLeader().tx === 36 && inn33.getLeader().ty === 22,
-      "G33/E81: a defeat wakes the party outside the Walled Lamp Inn (36, 22)");
-    assert.strictEqual(inn33.currentMap.grid[22].charAt(36), ",", "G33/E81: ... on the inn's cobbles");
+    assert.ok(inn33.areaType === "instance" && inn33.getLeader().tx === 58 && inn33.getLeader().ty === 35,
+      "G33/E81: a defeat wakes the party outside the Walled Lamp Inn (58, 35)");
+    assert.strictEqual(inn33.currentMap.grid[35].charAt(58), ",", "G33/E81: ... on the inn's cobbles");
     // the district caption UI + the wiring
     var TU33 = RPG.UI.TransitionUI;
     assert.strictEqual(TU33.DISTRICT_ID, "district-title", "G33/E81: the district caption id");
@@ -938,8 +938,8 @@ __smokeSteps.push(function () {
       motion: fs.readFileSync(path.join(rootDir, "src", "render3d", "worldMotion.js"), "utf8"),
       pal: fs.readFileSync(path.join(rootDir, "src", "render3d", "palette.js"), "utf8")
     };
-    assert.ok(src89.maps.indexOf('fill(10, 40, 34, 5, "~")') !== -1,
-      "T0089: the canal runs cols 10-43 into the south outlet (one connected waterway)");
+    assert.ok(src89.maps.indexOf('fill(16, 64, 54, 8, "~")') !== -1 && src89.maps.indexOf('fill(66, 72, 5, 24, "~")') !== -1,
+      "T0089: the canal runs cols 16-69 rows 64-71 then spills south into the outlet (cols 66-70, rows 72-95) — one connected waterway");
     assert.ok(src89.maps.indexOf("canalBridges") !== -1 && src89.maps.indexOf("roofTerracotta") !== -1,
       "T0089: worldMaps carries the canalBridges rects + the roof tintVariant keys");
     assert.ok(src89.sw.indexOf("map.canalBridges") !== -1 && src89.sw.indexOf("prop_canal_bridge") !== -1,
@@ -996,50 +996,50 @@ __smokeSteps.push(function () {
     // sail-under: the waterway runs through them (water quads beneath the decks)
     var wet89b = {};
     d89b.tiles.forEach(function (t) { if (t.kind === "water" || t.overWater) wet89b[t.tx + "," + t.ty] = true; });
-    assert.ok(wet89b["18,10"] && wet89b["26,41"] && wet89b["42,50"], "T0089: river, canal and outlet all carry water");
-    assert.ok(wet89b["19,12"] && wet89b["10,41"] && wet89b["37,40"] && wet89b["43,45"],
+    assert.ok(wet89b["30,10"] && wet89b["16,66"] && wet89b["68,80"], "T0089: river, canal and outlet all carry water");
+    assert.ok(wet89b["30,19"] && wet89b["16,66"] && wet89b["59,64"] && wet89b["69,72"],
       "T0089: the four fishing spots still sit on water");
-    var seen89b = {}, q89b = [[18, 10]];
+    var seen89b = {}, q89b = [[30, 10]];
     while (q89b.length) {
       var c89b = q89b.shift(), ck89b = c89b[0] + "," + c89b[1];
       if (seen89b[ck89b] || !wet89b[ck89b]) continue;
       seen89b[ck89b] = true;
       [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (dd) { q89b.push([c89b[0] + dd[0], c89b[1] + dd[1]]); });
     }
-    assert.ok(seen89b["42,50"],
+    assert.ok(seen89b["68,80"],
       "T0089: the outlet is 4-connected to the river (before, the canal stopped at col 40 and only touched the outlet diagonally)");
     var deck89b = d89b.props.filter(function (p) { return p.model === "prop_canal_bridge"; });
     var ramp89b = d89b.props.filter(function (p) { return p.model === "prop_canal_bridge_ramp"; });
-    assert.strictEqual(deck89b.length, 21, "T0089: 21 raised deck spans (interior tiles)");
-    assert.strictEqual(ramp89b.length, 12, "T0089: 12 ramp ends (two per crossing)");
+    assert.strictEqual(deck89b.length, 70, "T0089: 70 raised deck spans (interior tiles)");
+    assert.strictEqual(ramp89b.length, 20, "T0089: 20 ramp ends (two per crossing)");
     var over89b = {};
     d89b.tiles.forEach(function (t) { if (t.overWater) over89b[t.tx + "," + t.ty] = t; });
-    assert.strictEqual(Object.keys(over89b).length, 33, "T0089: exactly the 33 crossing tiles are flagged overWater");
-    assert.ok(over89b["31,41"] && over89b["18,30"], "T0089: the boat-lane tiles ride the arches");
-    assert.ok(!over89b["17,12"] && !over89b["39,41"], "T0089: the two dock piers keep their solid flush decks");
+    assert.strictEqual(Object.keys(over89b).length, 90, "T0089: exactly the 90 crossing tiles are flagged overWater");
+    assert.ok(over89b["50,68"] && over89b["28,46"], "T0089: the boat-lane tiles ride the arches");
+    assert.ok(!over89b["28,20"] && !over89b["63,65"], "T0089: the two dock piers keep their solid flush decks");
     assert.ok(deck89b.every(function (p) { return Math.abs(p.y - 0.05) < 1e-9 && p.meshScale === 1; }) &&
       ramp89b.every(function (p) { return Math.abs(p.y - 0) < 1e-9 && p.meshScale === 1; }),
       "T0089: the decks mount with crown ~+0.40 above water (y ~0.05) and the ramp feet flush with road (y ~0)");
-    var archX89b = deck89b.filter(function (p) { return p.tx === 18 && p.ty === 30; })[0];
-    var archZ89b = deck89b.filter(function (p) { return p.tx === 31 && p.ty === 41; })[0];
+    var archX89b = deck89b.filter(function (p) { return p.tx === 28 && p.ty === 46; })[0];
+    var archZ89b = deck89b.filter(function (p) { return p.tx === 48 && p.ty === 65; })[0];
     assert.ok(archX89b && Math.abs(archX89b.rotY - Math.PI / 2) < 1e-9,
       "T0089: the river bridge deck runs east-west (rotY pi/2)");
     assert.ok(archZ89b && archZ89b.rotY === 0,
       "T0089: the avenue bridge deck runs north-south (rotY 0)");
     var wm89b = WM89b.waterMesh(d89b);
-    assert.strictEqual(wm89b.bridgeCount, 33, "T0089: the water mesh emits 33 quads beneath the arch decks");
+    assert.strictEqual(wm89b.bridgeCount, 90, "T0089: the water mesh emits 90 quads beneath the arch decks");
     assert.strictEqual(MO89b.BOATS.model, "prop_riverboat", "T0089: the boats mount the T0090 riverboat");
     var boats89b = MO89b.boatsOf(d89b);
     assert.strictEqual(boats89b.length, 5, "T0089: five craft on the waterway");
     assert.ok(boats89b[0].mode === "glide" && Math.abs(boats89b[0].ay + 0.35) < 1e-9,
       "T0089: the canal glide craft rides the water level");
-    // T0141 — river vs plaza non-overlap: river cols 17-22 rows 0-41,
-    // plaza cols 23-39 rows 27-35; no plaza tile may be water.
+    // T0141 — river vs plaza non-overlap: river cols 27-36 rows 0-66,
+    // plaza cols 37-63 rows 43-56; no plaza tile may be river water.
     var plazaBad = 0;
-    for (var cy27 = 27; cy27 <= 35; cy27++) for (var cx27 = 23; cx27 <= 39; cx27++) {
-      if (el89b.grid[cy27].charAt(cx27) === "~") plazaBad++;
+    for (var cy43 = 43; cy43 <= 56; cy43++) for (var cx43 = 37; cx43 <= 63; cx43++) {
+      if (el89b.grid[cy43].charAt(cx43) === "~") plazaBad++;
     }
-    assert.strictEqual(plazaBad, 0, "T0141: no Central Market plaza tile (cols 23-39, rows 27-35) is river water");
+    assert.strictEqual(plazaBad, 0, "T0141: no Central Market plaza tile (cols 37-63, rows 43-56) is river water");
     // T0141 — every oak tile is dry (not water): scan the whole grid.
     var oakWet = 0, oakCnt = 0;
     el89b.grid.forEach(function (row, ry) { for (var rx = 0; rx < row.length; rx++) {

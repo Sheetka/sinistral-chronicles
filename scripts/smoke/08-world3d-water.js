@@ -948,16 +948,16 @@ __smokeSteps.push(function () {
     });
     assert.strictEqual(fCount12, 6, "G12/E81: all six fishing spots (4 Elcid + 2 Woods) sit in the water");
     var elcid12 = INST12.instance_elcid;
-    assert.strictEqual(tileAt12(elcid12, 10, 41), "F", "G12/E81: Elcid's west-canal fishing spot sits at (10,41)");
-    assert.strictEqual(tileAt12(elcid12, 43, 45), "F", "G12/E81: Elcid's canal-outlet fishing spot sits at (43,45)");
-    assert.strictEqual(tileAt12(elcid12, 9, 41), ".", "G12/E81: the shore tile beside the west-canal spot (9,41) is walkable ground");
+    assert.strictEqual(tileAt12(elcid12, 16, 66), "F", "G12/E81: Elcid's west-canal fishing spot sits at (16,66)");
+    assert.strictEqual(tileAt12(elcid12, 69, 72), "F", "G12/E81: Elcid's canal-outlet fishing spot sits at (69,72)");
+    assert.strictEqual(tileAt12(elcid12, 15, 66), ".", "G12/E81: the shore tile beside the west-canal spot (15,66) is walkable ground");
     // 3D: the F tile is water (kind + height + a water mesh quad) and the ripple rides it
     var ed12 = SW12.build(elcid12);
     var cell12 = {};
     ed12.tiles.forEach(function (t) { cell12[t.tx + "," + t.ty] = t; });
-    var fTile12 = cell12["10,41"];
+    var fTile12 = cell12["16,66"];
     assert.ok(fTile12 && fTile12.kind === "water", "G12: sceneWorld classifies the Elcid F tile as water");
-    assert.strictEqual(fTile12.height, cell12["11,41"].height, "G12: the F tile sits at the canal's water height");
+    assert.strictEqual(fTile12.height, cell12["17,66"].height, "G12: the F tile sits at the canal's water height");
     var wm12 = WM12.waterMesh(ed12);
     assert.strictEqual(wm12.tileCount, ed12.tiles.filter(function (t) { return t.kind === "water"; }).length + wm12.bridgeCount,
       "G12/T0089: the water mesh covers every water tile, the F tiles included (+ the flagged arch decks)");
@@ -968,7 +968,7 @@ __smokeSteps.push(function () {
       var qmz12 = (wm12.positions[qi12 * 12 + 2] + wm12.positions[qi12 * 12 + 8]) / 2;
       if (Math.abs(qmx12 - fTile12.x) < 0.5 && Math.abs(qmz12 - fTile12.z) < 0.5) fQuad12 = true;
     }
-    assert.ok(fQuad12, "G12: the water shader gets a quad for the F tile (10,41)");
+    assert.ok(fQuad12, "G12: the water shader gets a quad for the F tile (16,66)");
     var fish12 = ed12.props.filter(function (p) { return p.kind === "node" && p.glyph === "F"; });
     assert.strictEqual(fish12.length, 4, "G12/E81: all four Elcid fishing nodes build as props");
     assert.ok(fish12.every(function (p) { return p.y === fTile12.height; }),
