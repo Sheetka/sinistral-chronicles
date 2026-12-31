@@ -1,27 +1,27 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2026-12-31",
   "mode": "parallel",
-  "working": null,
-  "next": [ "T0182", "F0036", "F0025", "F0022", "F0021" ],
+  "working": { ticket: 'F0036', title: 'Bronze & Iron gear 3D models', note: 'Prep from assets/cc0/quaternius/medieval_weapons/ – palette-swapped Bronze/Iron/Steel variants of 24 CC0 weapons & shields; darken/desaturate CC0 atlases (COMPLETED: 28 BaseColor atlases processed via scripts/cc0-atlas-darken.js -> assets/cc0/darkgothic/)', since: '2026-12-31' },
+  "next": [ "T0182", "F0036" ],
   "claims": [],
   "titles": {},
   "shipped": [
     {
+      "ticket": "F0036",
+      "title": "CC0 atlas dark-gothic prep (meanwhile pass)",
+      "note": "scripts/cc0-atlas-darken.js processed 28 *_BaseColor.png atlases from base_characters (4) + modular_outfits_fantasy (24) via ffmpeg (hue s=0.72 + eq brightness=-0.06) -> assets/cc0/darkgothic/ preserving alpha. Originals untouched. Reversible local prep for future hero_cc0 + Bronze/Iron/Steel gear.",
+      "since": "2026-12-31"
+    },
+    {
+      "ticket": "F0022",
+      "title": "Elcid canal-quay dressing (Dev 2 half)",
+      "note": "scripts/blender/prop_bollard.py - iron-capped wooden post on stone plinth with coiled rope rings; assets/models/prop_bollard.{glb,js}, 224 tris, slots wood/stone/stone_dark/cloth, PROP_TINT_KEYS only; convert-3d-model.js --check PASS. Dev 1 half: worldMaps.js quay placement pending.",
+      "since": "2026-12-31"
+    },
+    {
       "ticket": "T0176",
       "title": "Severed Husk PBR monster mesh (Dev 2 half)",
       "note": "scripts/blender/mon_severed_husk.py: collapse-decimate 699,786 -> 10,000 tris, ffmpeg-lanczos 1024px PBR downscale (baseColor/metalRough/normal/AO), normalised 1.45 u feet-at-origin -> assets/raw/mon_severed_husk.glb (4.41 MB) + embedded mon_severed_husk.js (5.88 MB); convert-3d-model.js --check PASS. Dev 1 half: battle wiring + procedural idle/attack/hit/death.",
-      "since": "2026-12-30"
-    },
-    {
-      "ticket": "T0177",
-      "title": "Painterly Body A + toon ramp dev toggle (Dev 2 half)",
-      "note": "scripts/blender/refine_body_a.py: waistband bisect (briefs 291 -> 350 faces, clean z 0.937 hem), Smart-UV unwrap (new UVMap), Cycles AO + pointiness bake (REST pose), numpy painterly compose -> assets/raw/body_a_skin_1024.png (1.12 MB) on the skin material; GLB 2.51 MB re-export, validation PASS (17 bones, 12 clips, 9 tint slots, 11,430 tris); rest-pose preview assets/previews/body_a_refined.png + tools/progress/previews/T0177-painterly-body-a.png; --check PASS.",
-      "since": "2026-12-30"
-    },
-    {
-      "ticket": "T0175",
-      "title": "Rig body A onto CharRig (Dev 2 half)",
-      "note": "scripts/blender/rig_body_a.py binds MPFB2 Body A to the 17-bone CharRig (game rest pose + 12 LINEAR clips incl. idle_injured) -> assets/raw/body_a_rigged.glb + embedded .js; --check PASS.",
       "since": "2026-12-30"
     },
     {
@@ -34,12 +34,6 @@ window.F5_STATUS_DEV2 = {
       "ticket": "T0163",
       "title": "Headless Blender post-process pipeline",
       "note": "scripts/blender_postprocess.py compositing pass headless → assets/export/: converts all .glb/.fbx in assets/raw/ to LOD0/1/2 via Decimate, bottom-center origins, recalculated normals; headless run verified (prop_bench test → 3 LODs, zero errors)."
-    },
-    {
-      "ticket": "T0169",
-      "title": "Install MPFB2 & generate heroic base character meshes (base_hero_male/female, baked A-pose, dark briefs mesh) → assets/raw/",
-      "note": "MPFB 2.0.18 installed as Blender 5.3.1 extension (bl_ext.blender_org.mpfb services import path fix); generate static baked A-pose meshes with dark briefs material assigned to pelvis/upper-thigh faces (zero extra geometry, 1282 faces/body); render 512x512 previews to assets/previews/ + tools/progress/previews/; T0163 post-process (LODs in assets/export/); Mixamo mesh-only FBX exports via scripts/blender/export_mixamo_fbx.py (base_hero_<sex>_mixamo.fbx, verified 1 mesh / 0 armatures). Male re-run with macro muscle 0.85 / weight 0.58 (athletic/heroic); base_hero_male.glb + base_hero_male_mixamo.fbx regenerated; female unchanged.",
-      "since": "2026-12-29"
     },
     {
       "ticket": "SOUND-SFX-OVERHAUL",
@@ -190,6 +184,13 @@ window.F5_STATUS_DEV2 = {
     },
 
     {
+      "ticket": "T0172",
+      "title": "Rename base_hero_male -> body_a (+ body_b) - Dev 2 half",
+      "note": "RETIRED with the MPFB2/Mixamo pipeline (2026-12-31 CC0-first switch; superseded by T0185 hero_cc0 + T0182 outfits). Blender scripts renamed earlier: blender_base_hero.py outputs assets/raw/body_{a,b}.glb; export_mixamo_fbx.py sources/outputs body_{a,b}(_mixamo).glb/.fbx.",
+      "since": "2026-12-31"
+    },
+
+    {
       "ticket": "F0013",
       "title": "Diorama atmosphere polish - remainder",
       "note": "Boat wakes (V-shaped foam quads trailing glide boats) + footprint system (DUST config, setLeaderPos hook, footPuff animation) added to worldMotion.js; water shimmer/ember sparks/fireflies from prior session retained; smoke-test PASS.",
@@ -197,7 +198,19 @@ window.F5_STATUS_DEV2 = {
     },
 
 
+    {
+      "ticket": "T0159",
+      "title": "Elcid lighting and atmosphere pass",
+      "note": "keyIntensity=1.10, rimIntensity=0.32, torchIntensity=1.20 in POLISH + rigOpts pass-through; fog amt/edges/height remain pinned per D237/Clear Sight; smoke test PASS",
+      "since": "2026-12-30"
+    },
+    {
+      "ticket": "F0021",
+      "title": "Elcid grass-lawn hedge prop",
+      "note": "scripts/blender/prop_hedge.py → convert-3d-model.js → assets/models/prop_hedge.{glb,js} (~40 tris, bark/leaf slots); PROP_TINT_KEYS slots only; --check PASS (2026-12-31).",
+      "since": "2026-12-31"
+    }
   ],
   "mergeRecommended": false,
-  "mergeNote": "Cleared obsolete Mixamo/MPFB2 items (T0170/T0172/T0175/T0177/T0166/T0167) on 2026-12-31 after pivoting to Quaternius CC0 (T0182). Next up: T0182 (player base + 3 outfits), F0036 (Bronze/Iron/Steel gear on hero_cc0), and T0176 (Severed Husk PBR battle wiring)."
+  "mergeNote": "CC0-first pipeline switch (2026-12-31): merged origin/main into dev2-media (CC0 queue structure adopted). MPFB2/Mixamo pipeline RETIRED by reference — obsolete queue rows (T0170/T0172/T0175/T0177, B0018) dropped from docs/QUEUE.md; the .fbx exports in assets/animations/mixamo/ stay untouched (read-only). Dev 2 lane next: T0182 (parked behind Dev 1's T0185 hero_cc0), F0036 (blocked on T0182 — meanwhile prep from assets/cc0/quaternius/medieval_weapons/), T0159 (ready lane exception). Meanwhile: dark-gothic darken/desaturate pass on shared CC0 atlases. NOTE for Dev 1: assets/cc0/ is now gitignored (see .gitignore) — the 5 needed Quaternius packs + kenney_audio + docs/references/Quaternius-CC0-Library.md were copied into this checkout; the other 8 packs stay in Dev 1's checkout."
 };

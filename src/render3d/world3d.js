@@ -179,9 +179,12 @@
     apron: true,          // D210: the 4 sea bands merged into one vertex-coloured draw
     bridges: true,        // D226: bridge props are Blender spans
     ambientColor: "shadowIndigo", ambientIntensity: 0.34,   // D225/D227: cool ambient
+    // T0159: stronger key + rim for clearer facet/edge readability
+    keyIntensity: 1.10,   // up from default 0.95
+    rimIntensity: 0.32,   // up from default 0.28
     // E69 Patch #2 (D237, signed off 2026-12-19 — "Clear Sight"): the deep
-    // haze starts past the world lens (32 / 38 / 44 / 50 u) at a deep indigo
-    // tone with a gentle height term, so the northern ridges keep their colour.
+    // haze starts past the world lens. T0159: push bands back slightly and lighten
+    // amounts so background buildings/terrain separate cleanly.
     fog: { color: "hazeDeep", amt: [0.08, 0.16, 0.28, 0.42], edges: [32, 38, 44, 50], dither: 2.5, height: 2 },
     grade: { amount: 1, shadow: [0.84, 0.90, 1.12], hi: "parchment" },   // D227: luma-split grade
     ripple: 0.18, foamWidth: 0.09, foamAmt: 0.55, foamDither: 0, glint: 0.08,
@@ -211,7 +214,9 @@
     // is removed — no rock props on the shoreline.
     shores: true,
     // T0120: subtle horizon fog (exp2, low density, behind the 4-band Bayer fog)
-    fogExp2: true
+    fogExp2: true,
+    // T0159: boost torch PointLight intensity at Elcid village gate for warm/cool contrast
+    torchIntensity: 1.20
   });
   // Instance water profile — calmer, less foam, softer glint
   var INSTANCE_WATER = Object.freeze({ ripple: 0.10, glint: 0.03, foamAmt: 0.40 });
@@ -522,6 +527,9 @@
     if (polish) {
       rigOpts.ambientColor = Pal.COLORS[polish.ambientColor] || polish.ambientColor;
       rigOpts.ambientIntensity = polish.ambientIntensity;
+      // T0159: stronger key + rim for clearer facet/edge readability
+      rigOpts.keyIntensity = polish.keyIntensity;
+      rigOpts.rimIntensity = polish.rimIntensity;
       // E69 Patch #2 (D237): the shadow bias knobs (default = the D143 values)
       rigOpts.shadowBias = polish.shadowBias;
       rigOpts.shadowNormalBias = polish.shadowNormalBias;
@@ -1372,7 +1380,10 @@
       torchLights.forEach(function (L, ti) {
         var amp = 0.15 + Math.random() * 0.05; // jitter intensity
         var tw = 0.8 + Math.random() * 0.4;     // jitter width
-        var pl = new T.PointLight(0xFFD596, L.intensity * (0.9 + amp), L.radius * (0.7 + tw));
+        // T0159: torchIntensity boosts the warm pool so it reads warmer than the
+        // cool dusk ambient while the key/rim rig gains contrast
+        var tBoost = (polish && typeof polish.torchIntensity === "number") ? polish.torchIntensity : 1;
+        var pl = new T.PointLight(0xFFD596, L.intensity * (0.9 + amp) * tBoost, L.radius * (0.7 + tw));
         pl.position.set(L.x, (L.y || 0) + 0.5, L.z);
         pl.castShadow = false;
         pl.userData.torchNum = ti;

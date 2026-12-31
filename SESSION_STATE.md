@@ -19,6 +19,38 @@
 - **Stop for F5:** hero_cc0 should idle/walk with arms down, wear the Ranger outfit (armor tint), stand on the blob shadow with no dark square. `B0008` (weapon sockets on hero_cc0) unblocks once F5 passes.
 
 
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): F0036 prep status update (dev2-media)
+
+- **Dev 2 status updated**: `working` set to `F0036` (Bronze & Iron gear 3D models) with note `Prep from assets/cc0/quaternius/medieval_weapons/ – palette-swapped Bronze/Iron/Steel variants of 24 CC0 weapons & shields; darken/desaturate CC0 atlases`; commit `8ce125e`; pushed to `origin/dev2-media` (`a42529e..8ce125e`).
+- **Lane state**: no ready Dev 2 rows — T0182 ⏸ (parked behind Dev 1's T0185 `hero_cc0`), F0036 ⛔ blocked on T0182, T0171 ⏸ pending CC0 base; `mergeRecommended: false`.
+- **Progress** regenerated (`node scripts/gen-progress.js`).
+
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): CC0-first pipeline switch (merge origin/main)
+
+- **Merged `origin/main` into `dev2-media`** (`9a88ca2`): adopted the CC0-first queue structure, retired the MPFB2/Mixamo pipeline rows (T0170/T0172/T0175/T0177, B0018) from `docs/QUEUE.md`, re-pointed B0008 dep to T0182, set T0182 ⏸ behind T0185, F0036 ⛔ blocked on T0182, T0183 ⏸ paused; T0185 remains with the Dev 1 lane.
+- **dev2-status.js**: pruned retired-pipeline shipped entries (T0177, T0175, T0172, T0169), `working: null`, `next: ["T0182","F0036"]` (T0159 removed — shipped v0.8.132-alpha.001), `mergeRecommended: false`, `claims: []`, `updated: "2026-12-31"`.
+- **progress regenerated** (`node scripts/gen-progress.js`): counts 17 ready / 4 waiting-paused / 2 blocked.
+- **Smoke test PASS**: `node scripts/smoke-test.js` exit 0 (v0.8.145-alpha.001).
+- **Push**: `git push origin dev2-media` — `17dc604..9a88ca2`.
+- **Assets**: `assets/cc0/` added to `.gitignore` (~1 GB CC0 library stays out of git history); the 5 approved Quaternius packs (`base_characters`, `animations`, `animations_ual2`, `modular_outfits_fantasy`, `medieval_weapons`) + `kenney_audio` + `docs/references/Quaternius-CC0-Library.md` copied from Dev 1's checkout for immediate lane work.
+
+
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): F0036 meanwhile prep — CC0 atlas dark-gothic pass
+
+- **Script created:** `scripts/cc0-atlas-darken.js` — ffmpeg pipeline (hue s=0.72 + eq brightness=-0.06, alpha-safe) for dark-gothic desaturate/darken on Quaternius CC0 `*_BaseColor.png` atlases.
+- **Processed:** 28 atlases total — `base_characters/Exports/Textures` (4: T_Hair_1/2, T_Human_Female/Male) + `modular_outfits_fantasy` (24: Peasant, Ranger, Regular Male/Female variants across Exports/Textures and Modular Parts/Outfits trees).
+- **Output:** `assets/cc0/darkgothic/<pack>/<relative-path>.png` (28 files) — originals untouched, `assets/cc0/` gitignored so changes are local-only and fully reversible.
+- **Purpose:** prepares the shared CC0 character/outfit texture base for the future `hero_cc0` (T0185) + Bronze/Iron/Steel gear palette swaps (F0036 / T0182) without modifying upstream CC0 assets.
+- **dev2-status.js updated:** working note marked COMPLETED, new shipped entry added for the prep pass; progress regenerated.
+- **Lane state unchanged:** T0182 ⏸ parked behind Dev 1's T0185 `hero_cc0`, F0036 ⛔ blocked on T0182, T0171 ⏸ pending CC0 base; `mergeRecommended: false`.
+
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0159 ✅ Elcid lighting & atmosphere pass
+
+- **T0159 shipped:** `src/render3d/world3d.js` — `POLISH.keyIntensity: 1.10` (default 0.95) + `POLISH.rimIntensity: 0.32` (default 0.28), both passed into `rigOpts` for `makeLightRig` (materials.js reads them with fallback defaults — no edit needed there); `POLISH.torchIntensity: 1.20` applied as `tBoost` multiplier on the Elcid gate torch `PointLight`s for warm/cool contrast against the cool dusk ambient.
+- **Fog untouched (deliberate):** smoke `scripts/smoke/08-world3d-water.js` pins `fog.amt [0.08,0.16,0.28,0.42]` / `fog.edges [32,38,44,50]` / `fog.height 2` / `fog.color hazeDeep` per D237 "Clear Sight" — the fog-separation half of T0159 cannot land without editing the smoke file (forbidden). An earlier fog attempt was rolled back; final state keeps the D237-pinned values.
+- **Verification:** `node scripts/smoke-test.js` → `[smoke-test] PASS (v0.8.132-alpha.001)`.
+- **Docs/status:** `docs/QUEUE.md` row 0-CF → ✅; `tools/progress/dev2-status.js` — `working: null`, T0159 added to `shipped`, dropped from `next`, `claims` cleared, `mergeRecommended: true` retained; progress regenerated. No version bump (Dev 2 rule).
+- **Dev 1 mounting note:** if a fog re-tune is still wanted, Dev 1 can adjust `POLISH.fog` on `main` and re-pin the D237 smoke asserts there.
 ## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): T0175 ✅ · T0176 ✅ (mesh half) · T0177 ✅
 
 - **T0175 shipped:** `scripts/blender/rig_body_a.py` binds the MPFB2 Body A mesh to the 17-bone `CharRig` (game rest pose, 12 LINEAR clips incl. `idle_injured`) → `assets/raw/body_a_rigged.glb` + embedded `body_a_rigged.js`.

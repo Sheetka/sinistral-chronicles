@@ -18,3 +18,9 @@ dist/
 .tmp.drive*/
 smoke_out.txt
 
+# CC0 library (Quaternius + Kenney) — ~1 GB, never enters git history (see T0182/T0185)
+assets/cc0/
+
+# Python bytecode caches from headless Blender runs
+__pycache__/
+

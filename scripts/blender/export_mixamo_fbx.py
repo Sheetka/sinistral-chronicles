@@ -8,11 +8,11 @@ Run:
   "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" --background --python scripts/blender/export_mixamo_fbx.py
 
 Inputs:
-  assets/raw/base_hero_male.glb
-  assets/raw/base_hero_female.glb
+  assets/raw/body_a.glb
+  assets/raw/body_b.glb
 Outputs:
-  assets/raw/base_hero_male_mixamo.fbx
-  assets/raw/base_hero_female_mixamo.fbx
+  assets/raw/body_a_mixamo.fbx
+  assets/raw/body_b_mixamo.fbx
 
 Notes:
   - The meshes are in an A-pose (arms angled down); Mixamo's auto-rigger accepts A-pose.
@@ -26,7 +26,7 @@ import bpy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAW_DIR = os.path.join(ROOT, "assets", "raw")
-SEXES = ("male", "female")
+SEXES = (("male", "body_a"), ("female", "body_b"))
 
 
 def _clear_scene():
@@ -51,9 +51,9 @@ def _mesh_stats():
             "verts": verts, "polys": polys, "height": height}
 
 
-def _export_mixamo_fbx(sex):
-    src = os.path.join(RAW_DIR, "base_hero_%s.glb" % sex)
-    out = os.path.join(RAW_DIR, "base_hero_%s_mixamo.fbx" % sex)
+def _export_mixamo_fbx(sex, body_name):
+    src = os.path.join(RAW_DIR, body_name + ".glb")
+    out = os.path.join(RAW_DIR, body_name + "_mixamo.fbx")
     if not os.path.isfile(src):
         raise SystemExit("T0169: missing source glb: " + src)
 
@@ -120,8 +120,8 @@ def _verify_fbx(path, expected_polys):
 
 def main():
     print("=== T0169: Mixamo FBX export ===")
-    for sex in SEXES:
-        out, src_stats = _export_mixamo_fbx(sex)
+    for sex, body_name in SEXES:
+        out, src_stats = _export_mixamo_fbx(sex, body_name)
         _verify_fbx(out, src_stats["polys"])
     print("=== T0169: Mixamo FBX export complete ===")
 
