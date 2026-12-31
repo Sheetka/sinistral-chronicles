@@ -459,15 +459,18 @@
     // B0012: the six market stalls are taller 1.6× and carry blocks:true, which
     // elcidTownRecord derives into the map's blocked-tile list below).
     var PROPS = [
-      // the Central Market: six striped stalls around the Wellmarket plaza
+      // the Central Market: six striped stalls around the Wellmarket plaza,
+      // pulled clear of the canal bridge opening and all building doorways,
+      // arranged cleanly around the plaza perimeter with rotY facing inward.
       // B0012: scaled up 1.6× (~1.28 u → ~2.05 u tall) + solid walk-blocked tiles
       // B0019: stalls scaled 1.6x (ty 48 north row / ty 51 south row)
-      { model: "prop_market_stall", tx: 37, ty: 48, meshScale: 1.6, blocks: true },
-      { model: "prop_market_stall", tx: 43, ty: 48, meshScale: 1.6, blocks: true },
-      { model: "prop_market_stall", tx: 61, ty: 48, meshScale: 1.6, blocks: true },
-      { model: "prop_market_stall", tx: 37, ty: 51, meshScale: 1.6, blocks: true },
-      { model: "prop_market_stall", tx: 43, ty: 51, meshScale: 1.6, blocks: true },
-      { model: "prop_market_stall", tx: 61, ty: 51, meshScale: 1.6, blocks: true },
+      // B0022: repositioned clear of canal bridge & doorways, rotY faces inward.
+      { model: "prop_market_stall", tx: 37, ty: 45, meshScale: 1.6, blocks: true, rotY: 0 },             // west side, faces east
+      { model: "prop_market_stall", tx: 43, ty: 45, meshScale: 1.6, blocks: true, rotY: 0 },             // west side, faces east
+      { model: "prop_market_stall", tx: 61, ty: 45, meshScale: 1.6, blocks: true, rotY: -Math.PI / 2 },   // east side, faces west
+      { model: "prop_market_stall", tx: 61, ty: 51, meshScale: 1.6, blocks: true, rotY: -Math.PI / 2 },   // south side east, faces west
+      { model: "prop_market_stall", tx: 43, ty: 51, meshScale: 1.6, blocks: true, rotY: Math.PI },         // south side west, faces north
+      { model: "prop_market_stall", tx: 37, ty: 51, meshScale: 1.6, blocks: true, rotY: Math.PI },         // west side south, faces north
       // barrels + crates + sacks: the market corners, the docks walk, the foundry yard
       { model: "prop_crates", tx: 37, ty: 53 }, { model: "prop_crates", tx: 62, ty: 48 },
       { model: "prop_crates", tx: 64, ty: 61 }, { model: "prop_crates", tx: 8, ty: 26 },
@@ -488,9 +491,10 @@
       { model: "prop_fence", tx: 82, ty: 70 }, { model: "prop_fence", tx: 83, ty: 70 },
       { model: "prop_fence", tx: 85, ty: 70 }, { model: "prop_fence", tx: 86, ty: 70 },
       { model: "prop_fence", tx: 88, ty: 70 },
-      // croft cottages in the south-west fields
-      { model: "prop_cottage", tx: 14, ty: 78 }, { model: "prop_cottage", tx: 32, ty: 75 },
-      { model: "prop_cottage", tx: 46, ty: 74 },
+      // croft cottages in the south-west fields (B0022: scaled to F0037 building scale)
+      { model: "prop_cottage", tx: 14, ty: 78, meshScale: 1.6 },
+      { model: "prop_cottage", tx: 32, ty: 75, meshScale: 1.6 },
+      { model: "prop_cottage", tx: 46, ty: 74, meshScale: 1.6 },
       // ore / coal piles in the Foundry Annex yard (boulder mesh, small + dark)
       { model: "rock_boulder", tx: 6, ty: 27, meshScale: 0.42, color: "stoneDark" },
       { model: "rock_boulder", tx: 13, ty: 24, meshScale: 0.38, color: "stoneDark" },
@@ -500,7 +504,25 @@
       { model: "prop_sign_foundry", tx: 8, ty: 24 }, { model: "prop_sign_apothecary", tx: 86, ty: 67 },
       // banners flanking the avenue at both gates
       { model: "prop_banner", tx: 46, ty: 85 }, { model: "prop_banner", tx: 53, ty: 85 },
-      { model: "prop_banner", tx: 46, ty: 8 }, { model: "prop_banner", tx: 53, ty: 8 }
+      { model: "prop_banner", tx: 46, ty: 8 }, { model: "prop_banner", tx: 53, ty: 8 },
+      // B0022 — supporting props per district using existing prop_* meshes.
+      // Foundry yard
+      { model: "prop_anvil", tx: 7, ty: 27 },
+      { model: "prop_ingot_stack", tx: 12, ty: 27 },
+      { model: "prop_weapon_rack", tx: 10, ty: 26 },
+      // Physic Gardens / Apothecary
+      { model: "prop_glasshouse", tx: 74, ty: 65 },
+      { model: "prop_herb_rack", tx: 76, ty: 62 },
+      { model: "prop_hedge", tx: 78, ty: 58 },
+      // Inn & plaza — notice board moved to the south‑west plaza edge
+      { model: "prop_notice_board", tx: 46, ty: 55 },
+      { model: "prop_brazier_stand", tx: 53, ty: 55 },
+      { model: "prop_statue", tx: 50, ty: 47 },
+      // Streets & canal curbs
+      { model: "prop_bollard", tx: 48, ty: 72 },
+      { model: "prop_bollard", tx: 52, ty: 72 },
+      { model: "prop_wheelbarrow", tx: 44, ty: 73 },
+      { model: "prop_hay_bale", tx: 64, ty: 52 }
     ];
     // B0012 — the walk-blocked tiles: every prop carrying `blocks: true` makes
     // its tile non-walkable (the market stalls — solid counters you cannot

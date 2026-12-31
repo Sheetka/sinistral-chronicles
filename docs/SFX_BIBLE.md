@@ -6,6 +6,7 @@
 > - **`audiocpp-ace-step`** (`max 60 s`): **Best local musicality** for acoustic/orchestral melodies and structured tracks — slower on CPU.
 > - **`audiocpp-minimax-music3`** (`max 120 s`): Largest/heaviest (`~10 GB VRAM`), slowest locally.
 > - **Dark-gothic SFX pass (`T0194`):** Prefer **Kenney CC0 `.ogg`s** (`assets/cc0/kenney_audio/`) darkened via `ffmpeg` (`-10%` to `-15%` pitch, `6–7 kHz` low-pass, trim to `0 ms`, `-9` to `-11 LUFS`).
+> - **Avoid goofy/cheerful drift in `ACE-Step`:** Skip words like `harpsichord`, `flute`, `heroic`, `soaring`, `nostalgic`, `hopeful`, `RPG`. Anchor on `somber`, `bleak`, `funeral`, `oppressive`, `weeping solo cello`, `bowed contrabass drone`, `cold sub-bass`, `Phrygian`, `sparse`, `slow`.
 > - **Open-source credits:** Log every external CC0/CC-BY pack in `docs/references/Open-Source-Credits.md`.
 
 **One book for every sound asset of the game.** It mirrors `docs/ASSET_BIBLE.md`: one chapter per

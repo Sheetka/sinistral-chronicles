@@ -835,35 +835,66 @@
       });
       var haloT = 0;
       lamps.forEach(function (bc, i) {
+        // B0022 — the curb offset (ox/oz) says which way the lamp sits on a curb;
+        // the lantern arm overhangs inward over the road, so the head + light pool
+        // sit at the arm's inner end, past the post base.
+        var inwardX = 0, inwardZ = 0;
+        var ox = bc.ox || 0, oz = bc.oz || 0;
+        if (ox !== 0) inwardX = ox < 0 ? 1 : -1;
+        else if (oz !== 0) inwardZ = oz < 0 ? 1 : -1;
+        var armLen = 1.0; // the arm length (units) inward over the road
         var bmat = new T.MeshBasicMaterial({
           map: glow, color: rgb(T, bc.color), transparent: true, opacity: bc.intensity,
           blending: T.AdditiveBlending, depthWrite: false
         });
         var bmesh = new T.Mesh(new T.PlaneGeometry(bc.radius * 2, bc.radius * 2), bmat);
         bmesh.rotation.x = -Math.PI / 2;
-        bmesh.position.set(bc.x, bc.y + 0.026, bc.z);
+        bmesh.position.set(bc.x + inwardX * armLen, bc.y + 0.026, bc.z + inwardZ * armLen);
         bmesh.userData.noInk = true;
         bmesh.renderOrder = 2;
         bmesh.name = "Beacon" + i;
         group.add(bmesh);
-        // the lamp post (code-built from three boxes + a halo quad)
+        // the lamp post (code-built: stone foot, taller brass stem, ember head hanging
+        // at the arm's inner end, the arm over the road, halo at the head)
         var post = new T.Group();
         post.name = "Streetlamp" + i;
         post.position.set(bc.x, bc.y, bc.z);
         var foot = new T.Mesh(new T.BoxGeometry(0.18, 0.10, 0.18), postMat);
         foot.position.y = 0.05;
-        var stem = new T.Mesh(new T.BoxGeometry(0.06, 0.78, 0.06), stemMat);
-        stem.position.y = 0.49;
+        var stemH = 1.4; // taller lantern pole
+        var stem = new T.Mesh(new T.BoxGeometry(0.06, stemH, 0.06), stemMat);
+        stem.position.y = 0.10 + stemH / 2; // sits on foot top (0.10)
         var head = new T.Mesh(new T.BoxGeometry(0.16, 0.18, 0.16), headMat);
-        head.position.y = 0.96;
+        head.position.y = 0.10 + stemH + 0.09; // on stem top
+        // the head hangs at the arm's inner end (over the road)
+        if (inwardX !== 0 || inwardZ !== 0) {
+          head.position.x = inwardX * armLen;
+          head.position.z = inwardZ * armLen;
+        }
         [foot, stem, head].forEach(function (m) {
           m.castShadow = false;
           m.receiveShadow = false;
           m.userData.noInk = true;
           post.add(m);
         });
+        // the arm overhanging inward over the road (from the post base toward the head)
+        if (inwardX !== 0 || inwardZ !== 0) {
+          var arm = new T.Mesh(new T.BoxGeometry(0.12, 0.12, armLen), stemMat);
+          if (inwardX !== 0) {
+            arm.rotation.y = inwardX > 0 ? Math.PI / 2 : -Math.PI / 2;
+            arm.position.x = inwardX * (armLen / 2);
+          } else {
+            arm.rotation.y = inwardZ > 0 ? Math.PI : 0;
+            arm.position.z = inwardZ * (armLen / 2);
+          }
+          arm.position.y = head.position.y + 0.15; // just above the lantern head
+          arm.castShadow = false;
+          arm.receiveShadow = false;
+          arm.userData.noInk = true;
+          post.add(arm);
+        }
         var halo = new T.Mesh(new T.PlaneGeometry(LANTERN.glow, LANTERN.glow), haloMat);
-        halo.position.y = 0.96;
+        halo.position.set(head.position.x, head.position.y, head.position.z);
         if (camera && BB) BB.faceCamera(halo, camera);
         halo.userData.noInk = true;
         post.add(halo);
