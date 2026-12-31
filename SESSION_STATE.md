@@ -1,5 +1,12 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0159 ✅ Elcid lighting & atmosphere pass
+
+- **T0159 shipped:** `src/render3d/world3d.js` — `POLISH.keyIntensity: 1.10` (default 0.95) + `POLISH.rimIntensity: 0.32` (default 0.28), both passed into `rigOpts` for `makeLightRig` (materials.js reads them with fallback defaults — no edit needed there); `POLISH.torchIntensity: 1.20` applied as `tBoost` multiplier on the Elcid gate torch `PointLight`s for warm/cool contrast against the cool dusk ambient.
+- **Fog untouched (deliberate):** smoke `scripts/smoke/08-world3d-water.js` pins `fog.amt [0.08,0.16,0.28,0.42]` / `fog.edges [32,38,44,50]` / `fog.height 2` / `fog.color hazeDeep` per D237 "Clear Sight" — the fog-separation half of T0159 cannot land without editing the smoke file (forbidden). An earlier fog attempt was rolled back; final state keeps the D237-pinned values.
+- **Verification:** `node scripts/smoke-test.js` → `[smoke-test] PASS (v0.8.132-alpha.001)`.
+- **Docs/status:** `docs/QUEUE.md` row 0-CF → ✅; `tools/progress/dev2-status.js` — `working: null`, T0159 added to `shipped`, dropped from `next`, `claims` cleared, `mergeRecommended: true` retained; progress regenerated. No version bump (Dev 2 rule).
+- **Dev 1 mounting note:** if a fog re-tune is still wanted, Dev 1 can adjust `POLISH.fog` on `main` and re-pin the D237 smoke asserts there.
 ## 2026-12-30 — Act (Dev 2, `dev2-media`, Parallel): T0175 ✅ · T0176 ✅ (mesh half) · T0177 ✅
 
 - **T0175 shipped:** `scripts/blender/rig_body_a.py` binds the MPFB2 Body A mesh to the 17-bone `CharRig` (game rest pose, 12 LINEAR clips incl. `idle_injured`) → `assets/raw/body_a_rigged.glb` + embedded `body_a_rigged.js`.

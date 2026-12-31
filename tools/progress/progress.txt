@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 07:58
+Generated: 2026-12-31 08:36
 Current build: v0.8.132-alpha.001 - Ground Texture Variety
 
 Dev 1 - main (code/UI/lore)
@@ -8,7 +8,7 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0185 - Quaternius CC0 Male Hero (hero_cc0) + Animations Live.
-  Next up (queue order): T0185, T0159, F0022, F0021, F0025, T0171* *, T0183, T0173, T0058, T0003, T0007
+  Next up (queue order): T0185, F0022, F0021, F0025, T0171* *, T0183, T0173, T0058, T0003, T0007
   <-> Merge dev2-media -> main recommended - dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) done - Blender scripts updated (asset file renames pending). Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js).
 
 Recently shipped builds (last 10):
@@ -49,7 +49,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-AB35. F0043 [dev1] > - Create the Crafting modal (opened from a workbench, plus a DEV preview button) with tabs/sections for...
   0-BQ. F0005 [dev1] > - Iron plate t2 + Steel plate t3 sets mirroring T0081
   0-BR. B0006 [dev1] > - 14 resource/material items render abbreviation boxes
-  0-CF. T0159 [dev2] > - Elcid lighting & atmosphere pass - lane exception (claim required)
   0-CG. F0022 [dev2] > - Elcid canal-quay dressing (renumbered from F0008-elcid-canal-quay-dressing.md)
   0-CH. F0021 [dev2] > - Elcid grass-lawn dressing (renumbered from F0007-elcid-grass-lawn-dressing.md)
   0-CL. F0025 [dev2] > - Wide single-arch canal bridge (mesh half) - redesign prop_bridge as a wide, taller single-arch stone/brick...
@@ -88,4 +87,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   900. T0083 [dev1] X - Armor grafting mechanic - blocked until T0081 armor sets ship.
   900. T0099 [dev1] || - Upgrade SVG icons gradients + angles (follow-up icon polish after T0080).
 
-Counts: 40 ready / 8 waiting-paused / 8 blocked
+Counts: 39 ready / 8 waiting-paused / 8 blocked

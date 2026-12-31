@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "mode": "parallel",
   "working": null,
-  "next": [ "T0183", "T0171 icons", "F0025", "T0159", "F0022", "F0021", "T0167", "T0166" ],
+  "next": [ "F0022", "F0021", "F0025", "T0171 icons", "T0183", "T0173", "T0058", "T0003", "T0007" ],
   "claims": [],
   "titles": {},
   "shipped": [
@@ -204,6 +204,12 @@ window.F5_STATUS_DEV2 = {
     },
 
 
+    {
+      "ticket": "T0159",
+      "title": "Elcid lighting and atmosphere pass",
+      "note": "keyIntensity=1.10, rimIntensity=0.32, torchIntensity=1.20 in POLISH + rigOpts pass-through; fog amt/edges/height remain pinned per D237/Clear Sight; smoke test PASS",
+      "since": "2026-12-30"
+    },
   ],
   "mergeRecommended": true,
   "mergeNote": "dev2-media ready for Dev 1 merge (2026-12-30): T0175 (rig body A onto CharRig), T0176 (Severed Husk PBR mesh, mesh half), T0177 (painterly Body A: waistband bisect, UV, AO/pointiness bake, skin texture, rest-pose preview). Also from earlier today: T0170 Mixamo retargeting, F0012 weather, F0013 diorama atmosphere. Merge to-dos for Dev 1: wire mon_severed_husk into battle + procedural clips (T0176 Dev 1 half); T0172 (base_hero_male -> body_a rename) done - Blender scripts updated (asset file renames pending). Expect textual conflicts in docs/QUEUE.md / SESSION_STATE.md / tools/progress/progress.* (progress files regenerate via gen-progress.js)."
