@@ -1,5 +1,15 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): CC0-first pipeline switch (merge origin/main)
+
+- **Merged `origin/main` into `dev2-media`** (`9a88ca2`): adopted the CC0-first queue structure, retired the MPFB2/Mixamo pipeline rows (T0170/T0172/T0175/T0177, B0018) from `docs/QUEUE.md`, re-pointed B0008 dep to T0182, set T0182 ⏸ behind T0185, F0036 ⛔ blocked on T0182, T0183 ⏸ paused; T0185 remains with the Dev 1 lane.
+- **dev2-status.js**: pruned retired-pipeline shipped entries (T0177, T0175, T0172, T0169), `working: null`, `next: ["T0182","F0036","T0159"]`, `mergeRecommended: false`, `claims: []`, `updated: "2026-12-31"`.
+- **progress regenerated** (`node scripts/gen-progress.js`): counts 17 ready / 4 waiting-paused / 2 blocked.
+- **Smoke test PASS**: `node scripts/smoke-test.js` exit 0 (v0.8.145-alpha.001).
+- **Push**: `git push origin dev2-media` — `17dc604..9a88ca2`.
+- **Assets**: `assets/cc0/` added to `.gitignore` (~1 GB CC0 library stays out of git history); the 5 approved Quaternius packs (`base_characters`, `animations`, `animations_ual2`, `modular_outfits_fantasy`, `medieval_weapons`) + `kenney_audio` + `docs/references/Quaternius-CC0-Library.md` copied from Dev 1's checkout for immediate lane work.
+
+
 ## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0159 ✅ Elcid lighting & atmosphere pass
 
 - **T0159 shipped:** `src/render3d/world3d.js` — `POLISH.keyIntensity: 1.10` (default 0.95) + `POLISH.rimIntensity: 0.32` (default 0.28), both passed into `rigOpts` for `makeLightRig` (materials.js reads them with fallback defaults — no edit needed there); `POLISH.torchIntensity: 1.20` applied as `tBoost` multiplier on the Elcid gate torch `PointLight`s for warm/cool contrast against the cool dusk ambient.
