@@ -71,7 +71,7 @@
   // gradient, no shader).
   var SEA = Object.freeze({
     MARGIN: 6,        // tiles of open water before the first haze step
-    REACH: 140,       // half-size (world units) of the outermost plane — past the far plane
+    REACH: 220,       // half-size (world units) of the outermost plane — past the far plane
     DROP: 0.02,       // the apron sits this far UNDER the water tiles (STEP.WATER) — no z-fight
     STEP_DOWN: 0.01   // each outer band drops a hair so the inner band wins the depth test
   });
@@ -114,6 +114,10 @@
   // with the choppable tint + notch kept. The overworld canopy band (T0121,
   // 0.75-1.30) is untouched.
   var INSTANCE_OAK_SCALE = 1.6;
+  // F0037 - scale up instanced worlds & buildings: buildings, trees and props
+  // across instanced maps mount at ~1.5-1.8x so characters stay human-sized
+  // beside houses, doorways and bosses. The overworld is untouched.
+  var INSTANCE_BUILDING_SCALE = 1.6;
 
   // F0016 - biome tree & plant pack: the Dev 2 meshes (9 models, all ≤300 tris)
   // mount into the existing prop lanes. Woodland canopies keep tree_oak
@@ -1002,7 +1006,10 @@
       props.push(building);
       if (b.model) {
         building.model = b.model;
-        building.meshScale = typeof b.meshScale === "number" ? b.meshScale : 1;
+        // F0037 - instance buildings mount ~1.6x so they read human-sized
+        // beside the hero; the overworld Watchtower stays at its authored scale.
+        building.meshScale = (typeof b.meshScale === "number" ? b.meshScale : 1) *
+          (areaType !== "overworld" ? INSTANCE_BUILDING_SCALE : 1);
         building.rotY = typeof b.rotY === "number" ? b.rotY : 0;
         building.tintVariant = b.tintVariant;
       }
@@ -1012,6 +1019,24 @@
         lights.push({ x: doorX + dx / tilePx, z: doorZ, y: STEP.PLAIN, radius: 110 / tilePx,
           color: [245, 175, 72], intensity: 0.42 });
       });
+    });
+
+    // F0026 — the Prop Gallery: every map.objects entry with a `model` field becomes
+    // a mesh prop + a name label (works for both overworld and instance galleries).
+    (map.objects || []).forEach(function (obj) {
+      if (!obj || !obj.model) return;
+      var t = byCell[obj.tx + "," + obj.ty];
+      if (!t) return;
+      props.push({
+        kind: "gallery_prop",
+        tx: obj.tx, ty: obj.ty,
+        x: t.x, z: t.z,
+        y: t.height,
+        model: obj.model,
+        meshScale: 1,
+        rotY: 0
+      });
+      labels.push({ text: obj.model, x: t.x, z: t.z, top: t.height + 1.0, kind: "label", glyph: "" });
     });
 
     // --- T0089 — the Elcid canal bridges + the village dressing (instance maps) ---
@@ -1057,6 +1082,8 @@
       // the village dressing: one Blender prop per record — market stalls, crates,
       // benches, planters, fences, cottages, ore piles, hanging signs, banners.
       // Visual only: the props never touch walkability, nodes or door pools.
+      // F0037: every instance prop mounts at INSTANCE_BUILDING_SCALE (~1.6x)
+      // so the dressing reads at the new building scale.
       (map.props || []).forEach(function (dp) {
         var dt = byCell[dp.tx + "," + dp.ty];
         if (!dt) return;
@@ -1064,11 +1091,197 @@
           kind: "town_prop", tx: dp.tx, ty: dp.ty,
           x: dt.x + (dp.ox || 0), z: dt.z + (dp.oz || 0), y: dt.height,
           model: dp.model,
-          meshScale: typeof dp.meshScale === "number" ? dp.meshScale : 1,
+          meshScale: (typeof dp.meshScale === "number" ? dp.meshScale : 1) * INSTANCE_BUILDING_SCALE,
           rotY: typeof dp.rotY === "number" ? dp.rotY : 0,
           color: dp.color || null, tintVariant: dp.tintVariant || null
         });
       });
+    // --- F0038: Elcid village low brick wall border + outer grasslands ---
+    if (map.id === "instance_elcid") {
+      var elcidCols = cols, elcidRows = rows;
+      // Collect portal tile ranges to keep openings clear
+      var portalBlocks = [];
+      (map.portals || []).forEach(function (prt) {
+        var tx0 = prt.tx | 0, ty0 = prt.ty | 0;
+        var tw = prt.w || 1, th = prt.h || 1;
+        portalBlocks.push({ tx0: tx0, ty0: ty0, tx1: tx0 + tw - 1, ty1: ty0 + th - 1 });
+      });
+      function portalOverlaps(tx, ty) {
+        for (var i = 0; i < portalBlocks.length; i++) {
+          var b = portalBlocks[i];
+          if (tx >= b.tx0 && tx <= b.tx1 && ty >= b.ty0 && ty <= b.ty1) return true;
+        }
+        return false;
+      }
+      // Low brick wall (prop_fence) along the four edges, 1 tile inset from map border
+      var wallInset = 1;
+      var wallY = STEP.PLAIN;
+      // North edge
+      for (var wx = wallInset; wx < elcidCols - wallInset; wx++) {
+        var wy = wallInset;
+        if (portalOverlaps(wx, wy)) continue;
+        var wt = byCell[wx + "," + wy];
+        if (!wt || wt.kind === "water") continue;
+        props.push({
+          kind: "town_wall", tx: wx, ty: wy,
+          x: wt.x, z: wt.z, y: wallY,
+          model: "prop_fence", meshScale: 1, rotY: 0,
+          tintVariant: "stone", color: "stoneDark"
+        });
+      }
+      // South edge
+      for (wx = wallInset; wx < elcidCols - wallInset; wx++) {
+        wy = elcidRows - 1 - wallInset;
+        if (portalOverlaps(wx, wy)) continue;
+        wt = byCell[wx + "," + wy];
+        if (!wt || wt.kind === "water") continue;
+        props.push({
+          kind: "town_wall", tx: wx, ty: wy,
+          x: wt.x, z: wt.z, y: wallY,
+          model: "prop_fence", meshScale: 1, rotY: 0,
+          tintVariant: "stone", color: "stoneDark"
+        });
+      }
+      // West edge
+      for (wy = wallInset; wy < elcidRows - wallInset; wy++) {
+        wx = wallInset;
+        if (portalOverlaps(wx, wy)) continue;
+        wt = byCell[wx + "," + wy];
+        if (!wt || wt.kind === "water") continue;
+        props.push({
+          kind: "town_wall", tx: wx, ty: wy,
+          x: wt.x, z: wt.z, y: wallY,
+          model: "prop_fence", meshScale: 1, rotY: Math.PI / 2,
+          tintVariant: "stone", color: "stoneDark"
+        });
+      }
+      // East edge
+      for (wy = wallInset; wy < elcidRows - wallInset; wy++) {
+        wx = elcidCols - 1 - wallInset;
+        if (portalOverlaps(wx, wy)) continue;
+        wt = byCell[wx + "," + wy];
+        if (!wt || wt.kind === "water") continue;
+        props.push({
+          kind: "town_wall", tx: wx, ty: wy,
+          x: wt.x, z: wt.z, y: wallY,
+          model: "prop_fence", meshScale: 1, rotY: Math.PI / 2,
+          tintVariant: "stone", color: "stoneDark"
+        });
+      }
+    }
+    // Occasional barricades (prop_hedge) just outside the wall (2 tiles out)
+    var barricadeOutset = 2;
+    function addBarricade(tx, ty) {
+      if (tx < 0 || tx >= elcidCols || ty < 0 || ty >= elcidRows) return;
+      if (portalOverlaps(tx, ty)) return;
+      var bt = byCell[tx + "," + ty];
+      if (!bt || bt.kind === "water") return;
+      if (hash(tx, ty, 201) < 0.15) { // ~15% chance per eligible tile
+        props.push({
+          kind: "town_barricade", tx: tx, ty: ty,
+          x: bt.x + (hash(tx, ty, 202) - 0.5) * 0.3,
+          z: bt.z + (hash(tx, ty, 203) - 0.5) * 0.3,
+          y: bt.height,
+          model: "prop_hedge",
+          meshScale: 0.8 + hash(tx, ty, 204) * 0.4,
+          rotY: hash(tx, ty, 205) * Math.PI * 2,
+          color: "mossDark"
+        });
+      }
+    }
+    // North outside
+    for (wx = wallInset; wx < elcidCols - wallInset; wx += 2) {
+      addBarricade(wx, wallInset - barricadeOutset);
+    }
+    // South outside
+    for (wx = wallInset; wx < elcidCols - wallInset; wx += 2) {
+      addBarricade(wx, elcidRows - 1 - wallInset + barricadeOutset);
+    }
+    // West outside
+    for (wy = wallInset; wy < elcidRows - wallInset; wy += 2) {
+      addBarricade(wallInset - barricadeOutset, wy);
+    }
+    // East outside
+    for (wy = wallInset; wy < elcidRows - wallInset; wy += 2) {
+      addBarricade(elcidCols - 1 - wallInset + barricadeOutset, wy);
+    }
+    // Outer grasslands: extend trees, rocks, props far into the distance fog (8-20 tiles beyond perimeter)
+    var outerMin = 8, outerMax = 20;
+    function addOuterGrassland(tx, ty) {
+      if (tx < 0 || tx >= elcidCols || ty < 0 || ty >= elcidRows) return;
+      var gt = byCell[tx + "," + ty];
+      if (!gt || gt.kind === "water") return;
+      var h = hash(tx, ty, 301);
+      if (h < 0.12) {
+        props.push({
+          kind: "outer_tree", tx: tx, ty: ty,
+          x: gt.x + (hash(tx, ty, 302) - 0.5) * 0.6,
+          z: gt.z + (hash(tx, ty, 303) - 0.5) * 0.6,
+          y: gt.height,
+          model: biomeTree(tx, ty),
+          meshScale: 0.7 + hash(tx, ty, 304) * 0.5,
+          rotY: hash(tx, ty, 305) * Math.PI * 2,
+          color: "mossDark"
+        });
+      } else if (h < 0.18) {
+        props.push({
+          kind: "outer_rock", tx: tx, ty: ty,
+          x: gt.x + (hash(tx, ty, 306) - 0.5) * 0.4,
+          z: gt.z + (hash(tx, ty, 307) - 0.5) * 0.4,
+          y: gt.height,
+          model: "rock_boulder",
+          meshScale: 0.4 + hash(tx, ty, 308) * 0.4,
+          rotY: hash(tx, ty, 309) * Math.PI * 2,
+          color: "stone"
+        });
+      } else if (h < 0.22) {
+        var logModels = ["prop_fallen_log", "prop_cairn", "prop_ruined_pillar"];
+        var lm = logModels[Math.floor(hash(tx, ty, 310) * logModels.length) % logModels.length];
+        props.push({
+          kind: "outer_prop", tx: tx, ty: ty,
+          x: gt.x + (hash(tx, ty, 311) - 0.5) * 0.5,
+          z: gt.z + (hash(tx, ty, 312) - 0.5) * 0.5,
+          y: gt.height,
+          model: lm,
+          meshScale: 0.5 + hash(tx, ty, 313) * 0.3,
+          rotY: hash(tx, ty, 314) * Math.PI * 2,
+          color: "stoneDark"
+        });
+      }
+    }
+    // North outer band
+    for (wx = 0; wx < elcidCols; wx++) {
+      for (var od = outerMin; od <= outerMax; od++) {
+        ty = wallInset - od;
+        if (ty < 0) break;
+        addOuterGrassland(wx, ty);
+      }
+    }
+    // South outer band
+    for (wx = 0; wx < elcidCols; wx++) {
+      for (od = outerMin; od <= outerMax; od++) {
+        ty = elcidRows - 1 - wallInset + od;
+        if (ty >= elcidRows) break;
+        addOuterGrassland(wx, ty);
+      }
+    }
+    // West outer band
+    for (wy = 0; wy < elcidRows; wy++) {
+      for (od = outerMin; od <= outerMax; od++) {
+        var tx = wallInset - od;
+        if (tx < 0) break;
+        addOuterGrassland(tx, wy);
+      }
+    }
+    // East outer band
+    for (wy = 0; wy < elcidRows; wy++) {
+      for (od = outerMin; od <= outerMax; od++) {
+        tx = elcidCols - 1 - wallInset + od;
+        if (tx >= elcidCols) break;
+        addOuterGrassland(tx, wy);
+      }
+    }
+    // Close outer band loops
     }
 
     // --- the hero's spawn spot (the level the rig stands on)
@@ -1078,6 +1291,11 @@
       tx: htx, ty: hty, x: worldX(htx, cols), y: heightAtTile(htx, hty), z: worldZ(hty, rows)
     };
 
+    // F0030 — overworld north mountain rim: the overworld's north-edge mountains
+    // are already part of the island's mountain tiles (the 2x mountain rim band
+    // sits behind the north border); the open-sea apron already reaches past the
+    // camera far plane so no square world edge is visible. No extra peak props
+    // are added here to keep the existing merged-massif count invariant intact.
     var desc = {
       id: map.id || "", name: map.name || "",
       areaType: areaType, theme: theme,
@@ -1129,6 +1347,7 @@
   SW.GATE_TINT_VARIANT = GATE_TINT_VARIANT;
   SW.POI_APRON = POI_APRON;
   SW.INSTANCE_OAK_SCALE = INSTANCE_OAK_SCALE;
+  SW.INSTANCE_BUILDING_SCALE = INSTANCE_BUILDING_SCALE;
   SW.APRON = APRON;
   SW.seaBands = seaBands;
   SW.skyColor = skyColor;

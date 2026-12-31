@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 145,
+    patch: 152,
     stage: "alpha",
     build: "001",
-    codename: "Body A Re-enabled",
-    tag: "v0.8.145-alpha.001",
-    label: "v0.8.145-alpha.001 (Alpha)"
+    codename: "Dark Ink Battle",
+    tag: "v0.8.152-alpha.001",
+    label: "v0.8.152-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

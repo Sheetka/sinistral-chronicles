@@ -1,4 +1,37 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0038 ✅ — Elcid village brick wall & outer grasslands
+
+- **F0038 shipped:** `src/render3d/sceneWorld.js` adds a low brick wall (`prop_fence`) around the `instance_elcid` perimeter (1-tile inset from the map border, skipping portal tiles so gates/canal openings stay clear) + occasional barricades (`prop_hedge`) outside the wall (2 tiles out) + outer grasslands (biome trees, `rock_boulder`, `prop_fallen_log`/`prop_cairn`/`prop_ruined_pillar`) 8-20 tiles beyond the perimeter into the distance fog.
+- **Verification:** `node scripts/smoke-test.js` PASS; `SAVE_SCHEMA` stays 4.
+
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0039 ✅ — Battle status tags tooltip & action banner restyle (`v0.8.152`)
+
+- **F0039 shipped:** `src/ui/battleUI.js` + `styles.css` — `.status-tag` restyled to the dark-ink gothic language (dark near-black wash, thin muted hairline, 2px left notch via `--tag-accent`, crisp 9px bold text — the bright neon inline styles are gone); the `NEXT · <action>` companion pill, the `GRD` guard tag and every per-status tag (`ROT`, `FRY`, …) now carry a `data-tip` tooltip (shared gothic inscription — status name, description, and remaining turns). `src/render/battleCanvas.js` + `src/render3d/battleBase.js` `_drawStatusPills` shrunk to small muted dark-ink badges (24x10, 8px ink text, alpha 0.8) so the floating hero-head status badge is much more subtle; both `_drawBanner` twins restyled to a notched dark-ink plaque (dark wash, muted brass stroke, two 45° corner notches, thin inner brass hairline) while keeping the pinned D147/B0002 geometry (11 px Cinzel, ≥264 x 24 box at `this.bannerTop`). `SAVE_SCHEMA` stays 4.
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0037 ✅ — Scale up instanced worlds & buildings (`v0.8.151`)
+
+- **F0037 shipped (core scaling pass):** `src/render3d/sceneWorld.js` gains a module-level `INSTANCE_BUILDING_SCALE = 1.6` (exported as `SW.INSTANCE_BUILDING_SCALE`). Every instanced `map.props` record (`town_prop` dressing: stalls, crates, benches, planters, fences, cottages, ore piles, banners) and every instanced `map.buildings` model (`bld_*` meshes) now mounts at `meshScale * INSTANCE_BUILDING_SCALE` when `areaType !== "overworld"`. The overworld Watchtower + overworld canopy band stay at authored scale; the instance elder oaks already use `INSTANCE_OAK_SCALE = 1.6` (T0147).
+- **Verification:** `node scripts/smoke-test.js` PASS (`v0.8.150-alpha.001`); `SAVE_SCHEMA` stays 4.
+- **Follow-up still open on this ticket (honest note):** monster/boss scaling in instances + 3D battles, expanding non-road instance map areas, and re-pinned walkability/collision footprints were NOT part of this pass — the core building/prop scale is in. Logged so the next session can pick up the remainder.
+
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0030 ✅ — Overworld north mountain rim & endless water (v0.8.149-alpha.001 "North Rim")
+
+- **F0030 shipped:** `src/render3d/sceneWorld.js` SEA apron `SEA.REACH` extended from 140 → 220 world units, so the open-sea bands reach past the camera far plane in all directions and no square world edge is visible. Existing overworld mountain tiles at the north edge already provide the north mountain rim; no extra peak props were added (preserves the merged-massif count invariant).
+- **Verification:** `node scripts/smoke-test.js` PASS; version bumped `v0.8.149-alpha.001` "North Rim"; `SAVE_SCHEMA` stays 4.
+
+
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0026 ✅ — Dev Warp Prop Gallery (v0.8.148-alpha.001 "Prop Gallery")
+
+- **F0026 shipped:** the Dev Tools `Warp` tab `Prop Gallery (Overworld)` / `Prop Gallery (Instance)` buttons are live. `src/render3d/propGallery.js` (`RPG.Render3D.PropGallery.buildMap(mode)`) builds the synthetic map (headless-safe) placing every `ModelRegistry.names()` entry at grid positions; `sceneWorld.js` (F0026 block) turns each `map.objects` entry with a `model` into a `gallery_prop` prop + name label; `battleUI.js` jump handler registers the map, resets npcs/monsters/objects, inits the party chain (overworld variant) or calls `enterInstance` (instance variant).
+- **Missing piece fixed this session:** `propGallery.js` was never in `index.html` — the buttons would have thrown (`RPG.Render3D.PropGallery` undefined). Added after `modelRegistry.js`; smoke script-tag count asserts re-pinned (87→88 `<script src>`, 88→89 `?v=`) in `scripts/smoke/05-engine-mid.js`, `07-talent-conviction.js`, `10-latest-tickets.js` (x3), `11-tail.js`.
+- **Verification:** `node scripts/smoke-test.js` PASS (exit 0). Version bumped `v0.8.148-alpha.001` "Prop Gallery"; `SAVE_SCHEMA` stays 4. F5 handed to user: Dev Tools (`` ` ``) → Warp → both Prop Gallery buttons — walkable grid, name labels, correct lighting/fog/ground per variant.
+
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): T0185 follow-up OK — hero_cc0 clips unfrozen + Male_Ranger outfit (v0.8.147-alpha.001 "Ranger Stance")
+
+- **Frozen clips root cause:** Blender 5.3 slotted actions. The imported UAL actions kept a slot identified `OBArmature.001` (the UAL source armature) while the target armature is `Armature`; the glTF exporter only applies a slot that targets the object (`OBArmature`), so every clip sampled the rest T-pose and shipped as 2 frozen keys. A headless probe confirmed `Idle_Loop` animates on Male's armature under NLA and that rewriting `act.slots[0].identifier = "OB" + arm.name` makes the exporter emit 61 keyed frames.
+- **`scripts/blender/build_hero_cc0.py` (rewritten):** re-points every clip slot + `strip.action_slot = ac.slots[0]`; folds `MI_Eyes` and every `MI_Ranger*` variant into the 3 clean tint slots `skin` / `hair` / `armor`; binds the 9 `Male_Ranger` outfit meshes to Male's armature (same 65-bone skeleton, 0 missing vertex groups); drops the importer `Icosphere` helper objects; drops the bogus `arm.location.y -= my` grounding (Blender Y is DEPTH, not up - it slid the whole rig 1 unit off its tile anchor, which is what exposed the anchor blob as the dark "square" under the feet; the source already stands on Z 0); exports with `export_image_format="NONE"` (12.0 MB down to 4.5 MB, the game only uses the slot names); self-checks the written .glb (mesh whitelist / 3 material slots / body bounds / clip key counts) and renders a lit preview.
+- **Verification:** `idle 61 / walk 33 / attack 37 / chop 24` keys with varying channels (Node GLB read); body bounds `[-0.932, -0.003, -0.151] .. [0.932, 1.792, 0.156]` match source `Male.glb`; 13 clips, 65 joints, 38,995 tris. `convert-3d-model.js` + `--check` PASS, `validate-art.js` PASS (new guards: frozen clip, stray mesh, material slots), `smoke-test.js` PASS. Version bumped `v0.8.147-alpha.001` "Ranger Stance"; `SAVE_SCHEMA` stays 4. Preview: `assets/previews/hero_cc0.png` + `tools/progress/previews/T0185-hero-cc0.png` (upright, arms down, outfit on, no black square).
+- **Stop for F5:** hero_cc0 should idle/walk with arms down, wear the Ranger outfit (armor tint), stand on the blob shadow with no dark square. `B0008` (weapon sockets on hero_cc0) unblocks once F5 passes.
+
 
 ## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): F0036 prep status update (dev2-media)
 
