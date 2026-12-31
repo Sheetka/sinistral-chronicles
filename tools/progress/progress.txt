@@ -1,42 +1,37 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 13:57
-Current build: v0.8.150-alpha.001 - Bottom Block
+Generated: 2026-12-31 14:23
+Current build: v0.8.151-alpha.001 - Scale Up Instanced
 
 Dev 1 - main (code/UI/lore)
-  Now: F0026 - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
-  Next up (queue order): F0026, F0030, F0035, F0037, F0038, F0039, F0040, F0032, F0042, F0043, T0173, T0174, T0176, T0178, T0181
+  Now: F0039 - Battle status tags tooltip & action banner restyle - dark-ink status tags + hover tooltip, subtler head...
+  Next up (queue order): F0039, F0040, F0032, F0042, F0043, T0173, T0174, T0176, T0178, T0181
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: F0036 - Bronze & Iron gear 3D models
-  Note: Prep from assets/cc0/quaternius/medieval_weapons/ - palette-swapped Bronze/Iron/Steel variants of 24 CC0 weapons & shields; darken/desaturate CC0 atlases (COMPLETED: 28 BaseColor atlases processed via scripts/cc0-atlas-darken.js -> assets/cc0/darkgothic/)
+  Now: F0036 - Bronze & Iron gear 3D models (meanwhile prep)
+  Note: CC0 weapon/shield FBX->glb conversion COMPLETED: 24 models x 4 tier passes (base + bronze/iron/steel) = 96 GLBs in assets/cc0/weapons_glb/ via scripts/blender/cc0_weapons_convert.py (all tris <= 2000; palettes per docs/references/cc0-weapon-family-map.md). Local prep only - no src/ edits, nothing mounted yet.
   Next up: T0182, F0036
   <-> Merge dev2-media -> main recommended - CC0-first pipeline switch (2026-12-31): merged origin/main into dev2-media (CC0 queue structure adopted). MPFB2/Mixamo pipeline RETIRED by reference - obsolete queue rows (T0170/T0172/T0175/T0177, B0018) dropped from docs/QUEUE.md; the .fbx exports in assets/animations/mixamo/ stay untouched (read-only). Dev 2 lane next: T0182 (parked behind Dev 1's T0185 hero_cc0), F0036 (blocked on T0182 - meanwhile prep from assets/cc0/quaternius/medieval_weapons/), T0159 (ready lane exception). Meanwhile: dark-gothic darken/desaturate pass on shared CC0 atlases. NOTE for Dev 1: assets/cc0/ is now gitignored (see .gitignore) - the 5 needed Quaternius packs + kenney_audio + docs/references/Quaternius-CC0-Library.md were copied into this checkout; the other 8 packs stay in Dev 1's checkout.
 
 Recently shipped builds (last 10):
-  0.8.150-alpha.001 (2026-12-31): v0.8.150-alpha.001 "Bottom Block" (current build)
+  0.8.151-alpha.001 (2026-12-31): v0.8.151-alpha.001 "Scale Up Instanced" (current build)
   0.8.149-alpha.001 (2026-12-31): F0030: Overworld north mountain rim & endless water (v0.8.149-alpha.00
   0.8.148-alpha.001 (2026-12-31): F0026 Dev Warp Prop Gallery showcase - shipped (v0.8.148-alpha.001 'Pr
+  0.8.132-alpha.001 (2026-12-31): dev2-status: remove shipped T0159 from next list (T0159 shipped v0.8.1
   0.8.145-alpha.001 (2026-12-30): B0018: Body A upright fix - retarget math + re-bake body_a_rigged (v0.
   0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 Character Rig Restored: version bump, progress and 
   0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
   0.8.142-alpha.001 (2026-12-30): v0.8.142-alpha.001 version files + progress refresh
   0.8.141-alpha.001 (2026-12-30): B0017: fix invisible water - declare uGlint in WATER_FRAG + smoke unif
   0.8.140-alpha.001 (2026-12-30): B0016: fix overworld water shader white-stripe regression (v0.8.140-al
-  0.8.139-alpha.001 (2026-12-30): F0028: Overworld forest character silhouette (v0.8.139-alpha.001 Fores
 
 Tooling-only shipped:
-  T0170: T0170/T0175: switch modelFor(baseBody a) back to body_a_rigged after hip root-motion strip; update smoke asserts (2026-12-30)
-  T0170: T0170: body_a_rigged.glb hip root-motion strip applied in GLB + embedded js regenerated; retarget script clears imported actions (2026-12-30)
-  T0170: T0170: strip cm-scale hip root-motion from body_a_rigged.glb (7 tracks >5 dropped, rest hip ~0.76m) (2026-12-30)
-  T0170: T0170 dev2-media strip cm-scale Mixamo hip root motion (|v|>5) keep rest hip 0.76m (2026-12-30)
-  T0175: T0175 hotfix: restore modelFor mapping char_male for baseBody a, update smoke/validate-art assert and README/SESSION_STATE (2026-12-30)
+  T0159: T0159 [done] marked shipped lane exception; T0171 || paused blocked pending CC0 hero base (T0182/F0036) (2026-12-31)
+  T0159: T0159 Elcid lighting & atmosphere pass: keyIntensity 1.10 + rimIntensity 0.32 + torchIntensity 1.20 (dev2-media) (2026-12-31)
+  T0172: T0172 Dev 2 half: rename base_hero_male/female assets to body_a/body_b (raw GLB/FBX, previews, export LODs) (2026-12-31)
+  T0172: T0172: queue row 0-CS marked done (Dev 2 half: Blender scripts renamed); dev2-status updated (2026-12-31)
+  T0172: T0172 Dev 2 half: rename base_hero_male/female -> body_a/body_b in Blender scripts (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-FV. F0026 [dev1] > - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...
-  0-FW. F0030 [dev1] > - Overworld north mountain rim & endless water - mountain row along the north edge of the overworld island...
-  0-GC. F0035 [dev1] > - Iron plate t2 visual distinctness (darker metal tint, engraved trim) vs Bronze t1.
-  0-GD. F0037 [dev1] > - Scale up instanced worlds & buildings - props/instances ~1.5-1.8, bigger bosses, expanded maps, re-pinned...
-  0-GE. F0038 [dev1] > - Elcid village brick wall & outer grasslands - low brick wall border around Elcid + endless outer grasslands.
   0-GF. F0039 [dev1] > - Battle status tags tooltip & action banner restyle - dark-ink status tags + hover tooltip, subtler head...
   0-GG. F0040 [dev1] > - Redesign enemy nameplate & inspect dismiss - level + animated HP bar above the head, no W/R badges, inspect...
   0-HL. F0032 [dev1] > - Expand Labors framework & window - add 6 Labors (Herbalism/Smithing/Alchemy/Cooking/Dominion/Sailing) + a...
@@ -55,4 +50,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-HZ. T0182 [dev1+dev2] || - Switch player base to Quaternius CC0 + 3 outfits - replace MPFB2 Body A with CC0 hero_cc0 +...
   0-IA. T0183 [dev2] || - ComfyUI API multi-view item pipeline - 1-click /prompt multi-view script for item art.
 
-Counts: 15 ready / 5 waiting-paused / 2 blocked
+Counts: 10 ready / 5 waiting-paused / 2 blocked

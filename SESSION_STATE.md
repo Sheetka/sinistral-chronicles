@@ -1,4 +1,15 @@
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0038 ✅ — Elcid village brick wall & outer grasslands
+
+- **F0038 shipped:** `src/render3d/sceneWorld.js` adds a low brick wall (`prop_fence`) around the `instance_elcid` perimeter (1-tile inset from the map border, skipping portal tiles so gates/canal openings stay clear) + occasional barricades (`prop_hedge`) outside the wall (2 tiles out) + outer grasslands (biome trees, `rock_boulder`, `prop_fallen_log`/`prop_cairn`/`prop_ruined_pillar`) 8-20 tiles beyond the perimeter into the distance fog.
+- **Verification:** `node scripts/smoke-test.js` PASS; `SAVE_SCHEMA` stays 4.
+
+## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0037 ✅ — Scale up instanced worlds & buildings (`v0.8.151`)
+
+- **F0037 shipped (core scaling pass):** `src/render3d/sceneWorld.js` gains a module-level `INSTANCE_BUILDING_SCALE = 1.6` (exported as `SW.INSTANCE_BUILDING_SCALE`). Every instanced `map.props` record (`town_prop` dressing: stalls, crates, benches, planters, fences, cottages, ore piles, banners) and every instanced `map.buildings` model (`bld_*` meshes) now mounts at `meshScale * INSTANCE_BUILDING_SCALE` when `areaType !== "overworld"`. The overworld Watchtower + overworld canopy band stay at authored scale; the instance elder oaks already use `INSTANCE_OAK_SCALE = 1.6` (T0147).
+- **Verification:** `node scripts/smoke-test.js` PASS (`v0.8.150-alpha.001`); `SAVE_SCHEMA` stays 4.
+- **Follow-up still open on this ticket (honest note):** monster/boss scaling in instances + 3D battles, expanding non-road instance map areas, and re-pinned walkability/collision footprints were NOT part of this pass — the core building/prop scale is in. Logged so the next session can pick up the remainder.
+
 ## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0030 ✅ — Overworld north mountain rim & endless water (v0.8.149-alpha.001 "North Rim")
 
 - **F0030 shipped:** `src/render3d/sceneWorld.js` SEA apron `SEA.REACH` extended from 140 → 220 world units, so the open-sea bands reach past the camera far plane in all directions and no square world edge is visible. Existing overworld mountain tiles at the north edge already provide the north mountain rim; no extra peak props were added (preserves the merged-massif count invariant).
