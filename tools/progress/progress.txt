@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2026-12-31 09:41
+Generated: 2026-12-31 09:52
 Current build: v0.8.145-alpha.001 - Body A Re-enabled
 
 Dev 1 - main (code/UI/lore)
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.137-alpha.001 (2026-12-30): F0012/F0013 dev2-media close-out: merged bookkeeping commit + Snow and
 
 Tooling-only shipped:
+  T0159: T0159 [done] marked shipped lane exception; T0171 || paused blocked pending CC0 hero base (T0182/F0036) (2026-12-31)
   T0159: T0159 Elcid lighting & atmosphere pass: keyIntensity 1.10 + rimIntensity 0.32 + torchIntensity 1.20 (dev2-media) (2026-12-31)
   T0172: T0172 Dev 2 half: rename base_hero_male/female assets to body_a/body_b (raw GLB/FBX, previews, export LODs) (2026-12-31)
   T0172: T0172: queue row 0-CS marked done (Dev 2 half: Blender scripts renamed); dev2-status updated (2026-12-31)
   T0172: T0172 Dev 2 half: rename base_hero_male/female -> body_a/body_b in Blender scripts (2026-12-31)
-  T0170: T0170/T0175: switch modelFor(baseBody a) back to body_a_rigged after hip root-motion strip; update smoke asserts (2026-12-30)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-FV. F0026 [dev1] > - Dev Warp: Prop Gallery showcase - DEV-mode warp options to two areas (Overworld and Instance) laying out...

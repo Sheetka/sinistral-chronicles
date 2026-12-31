@@ -198,6 +198,12 @@ window.F5_STATUS_DEV2 = {
       "note": "keyIntensity=1.10, rimIntensity=0.32, torchIntensity=1.20 in POLISH + rigOpts pass-through; fog amt/edges/height remain pinned per D237/Clear Sight; smoke test PASS",
       "since": "2026-12-30"
     },
+    {
+      "ticket": "F0021",
+      "title": "Elcid grass-lawn hedge prop",
+      "note": "scripts/blender/prop_hedge.py → convert-3d-model.js → assets/models/prop_hedge.{glb,js} (~40 tris, bark/leaf slots); PROP_TINT_KEYS slots only; --check PASS (2026-12-31).",
+      "since": "2026-12-31"
+    }
   ],
   "mergeRecommended": false,
   "mergeNote": "CC0-first pipeline switch (2026-12-31): merged origin/main into dev2-media (CC0 queue structure adopted). MPFB2/Mixamo pipeline RETIRED by reference — obsolete queue rows (T0170/T0172/T0175/T0177, B0018) dropped from docs/QUEUE.md; the .fbx exports in assets/animations/mixamo/ stay untouched (read-only). Dev 2 lane next: T0182 (parked behind Dev 1's T0185 hero_cc0), F0036 (blocked on T0182 — meanwhile prep from assets/cc0/quaternius/medieval_weapons/), T0159 (ready lane exception). Meanwhile: dark-gothic darken/desaturate pass on shared CC0 atlases. NOTE for Dev 1: assets/cc0/ is now gitignored (see .gitignore) — the 5 needed Quaternius packs + kenney_audio + docs/references/Quaternius-CC0-Library.md were copied into this checkout; the other 8 packs stay in Dev 1's checkout."
