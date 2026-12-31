@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV1 = {
   updated: '2026-12-31',
   mode: 'parallel',
-  working: null,
-  next: [ 'B0022', 'T0174', 'T0176', 'T0178', 'T0181', 'T0186', 'T0189', 'T0187', 'T0191' ],
+  working: 'T0198',
+  next: [ 'T0174', 'T0176', 'T0178', 'T0181', 'T0186', 'T0189', 'T0187', 'T0191' ],
   titles: {},
   shipped: [
     { ticket: 'T0173', title: 'Through the Hollow battle music + randomize combat tracks', note: 'SHIPPED (v0.8.158-alpha.001 "Through the Hollow"): assets/audio/bgm/bgm_through_the_hollow.ogg added (78 s stereo Ogg Vorbis 44.1 kHz ~152 kbps, loudnorm -15 LUFS / TP -1 dBFS); src/engine/music.js TRACKS gains bgm_through_the_hollow ("Through the Hollow"), new COMBAT_POOL = [bgm_battle_1, bgm_battle_2, bgm_through_the_hollow], pickCombatKey() skips the key already playing, combatKey() now only forces explicit string args (boss/standard pins removed) and playCombat() falls back to pickCombatKey() for every encounter incl. bosses; main.js comment updated; new T0173 smoke block in scripts/smoke/10-latest-tickets.js; SAVE_SCHEMA stays 4.', since: '2026-12-31' },

@@ -63,7 +63,7 @@
 
   var GL_SCALE = 2;                          // D142 / D145: the 2x style-sheet default (1920 x 920)
   var GL_SCALE_MAX = 3;                      // D210: the ceiling = CanvasScale.MAX_SCALE
-  var SHADOW_MAP = 1024;                     // the layer-A style sheet's shadow map (shrunk for frame time, T0104)
+  var SHADOW_MAP = 2048;                     // T0198: bump from 1024 (T0104 frame-time freeze) to 2048 soft shadows
   var TARGET_LIFT = 0.4;                     // the locked worldDiorama target height
 
   // the rigs stand 1.55 u (D136) at world scale x1.3; the PNG actors are sized
@@ -444,7 +444,17 @@
     var glCanvas = document.createElement("canvas");
     glCanvas.width = width;
     glCanvas.height = height;
-    var renderer = Mat.createRenderer(glCanvas, { width: width, height: height });
+    // T0198: antialias + device-pixel-ratio (capped 2) + PCF soft shadows
+    // for the world stage; the outline pass sampleScale still tracks the
+    // logical scale (D145) so the ink ring stays one LOGICAL px.
+    var dpr = (typeof window !== "undefined" && typeof window.devicePixelRatio === "number")
+      ? Math.min(window.devicePixelRatio, 2) : 1;
+    var renderer = Mat.createRenderer(glCanvas, {
+      width: width, height: height,
+      antialias: true,
+      pixelRatio: dpr,
+      shadowMapType: T.PCFSoftShadowMap
+    });
     // T0104: freeze the shadow map — no per-frame auto-updates; refreshed only when actors move
     renderer.shadowMap.autoUpdate = false;
     // the corner status stamp sums ONE frame across the scene + ink (+ tilt) passes

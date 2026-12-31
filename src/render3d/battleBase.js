@@ -1288,16 +1288,24 @@
         var minCx = prev.cx + (prev.w + cur.w) / 2 + gap;
         if (cur.cx < minCx) cur.cx = minCx;
       }
-      // right -> left: clamp inside the stage, pushing the row leftwards as needed
+      // clamp inside the stage edges — never push an earlier plate leftwards,
+      // because that can undo the left->right spacing pass above and let
+      // foes' plates overlap again (T0198).
       for (i = items.length - 1; i >= 0; i--) {
         cur = items[i];
-        var maxCx = width - cur.w / 2 - edge;
-        if (cur.cx > maxCx) cur.cx = maxCx;
-        if (i > 0) {
-          prev = items[i - 1];
-          var maxPrev = cur.cx - (cur.w + prev.w) / 2 - gap;
-          if (prev.cx > maxPrev) prev.cx = maxPrev;
-        }
+        var minEdge = cur.w / 2 + edge;
+        var maxCx = width - minEdge;
+        if (cur.cx < minEdge) cur.cx = minEdge;
+        else if (cur.cx > maxCx) cur.cx = maxCx;
+      }
+      // spacing pass again: clamping to the stage edge can pull a later plate
+      // left of the required gap, so re-push each plate clear of its
+      // predecessor (guarantees the T0198 no-overlap invariant)
+      for (i = 1; i < items.length; i++) {
+        prev = items[i - 1];
+        cur = items[i];
+        var minCx2 = prev.cx + (prev.w + cur.w) / 2 + gap;
+        if (cur.cx < minCx2) cur.cx = minCx2;
       }
       // final left-edge safety (only reachable when a row cannot fit the stage at all)
       for (i = 0; i < items.length; i++) {

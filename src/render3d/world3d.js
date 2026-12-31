@@ -521,7 +521,7 @@
     // the battle rig passes nothing → the D143 default, untouched.
     var rigOpts = {
       target: preset.target, extent: o.extent || 18,
-      shadowMapSize: o.shadowMapSize || 1024,
+      shadowMapSize: o.shadowMapSize || 2048,
       yawDeg: preset.yawDeg - LIGHT_BASE_YAW
     };
     if (polish) {

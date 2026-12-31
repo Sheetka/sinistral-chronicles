@@ -29,8 +29,14 @@
   //      depth-based ink pass never sees it and draws no ring around it.
   //      It now sits under the PNG cutout billboards (D129); real meshes cast
   //      a real shadow through the key light (D143).
-  //  - createRenderer(canvas, { width, height })  the crisp 960 x 460 stage
-  //      renderer (D142): no antialias, pixel ratio 1, shadow map on.
+  //  - createRenderer(canvas, { width, height, antialias, pixelRatio,
+  //      shadowMapType })  the crisp stage renderer (D142): defaults are the
+  //      D142 look (no antialias, pixel ratio 1, BasicShadowMap) — world and
+  //      battle opt into T0198 polish via { antialias: true,
+  //      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+  //      shadowMapType: THREE.PCFSoftShadowMap }).
+  //  - Mat.getMaxAniso()  the renderer's anisotropy cap (set by createRenderer;
+  //      surfaceTexture() locks ground/surface textures to it).
   //  - createOutlinePass({ width, height, perspective, sampleScale })  renders
   //      the scene into a render target, then draws a full-screen quad over
   //      it: pixels on the FAR side of a depth step become Palette.INK — a
@@ -64,6 +70,9 @@
 
   // The 6-tone toon ladder (D143).
   var TOON_STEPS = 6;
+  // T0198: anisotropy cap for surface textures (set by createRenderer once the
+  // GL context exists; 0 = anisotropy off)
+  var MAX_ANISO = 0;
 
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
@@ -607,17 +616,22 @@
     var o = opts || {};
     var r = new T.WebGLRenderer({
       canvas: canvas,
-      antialias: false,
+      antialias: o.antialias !== undefined ? o.antialias : false,
       alpha: false
     });
-    r.setPixelRatio(1);
+    r.setPixelRatio(typeof o.pixelRatio === "number" ? o.pixelRatio : 1);
     // updateStyle = false: canvas.width / height become the drawing buffer
     // (960 x 460 by default); the page owns the CSS size.
     r.setSize(o.width || 960, o.height || 460, false);
-    // D143: real cast shadows, hard-edged (BasicShadowMap = no PCF blur, the
-    // shadow keeps the stepped look).
     r.shadowMap.enabled = o.shadows !== false;
-    r.shadowMap.type = T.BasicShadowMap;
+    // T0198: soft shadows by request (PCFSoftShadowMap); the D142 default stays
+    // BasicShadowMap for the style sheets, world/battle pass PCFSoftShadowMap
+    r.shadowMap.type = o.shadowMapType || T.BasicShadowMap;
+    // the device anisotropy cap, read once per renderer so surface textures can
+    // lock to it (T0198 anisotropic filtering)
+    if (r.capabilities && typeof r.capabilities.getMaxAnisotropy === "function") {
+      MAX_ANISO = r.capabilities.getMaxAnisotropy();
+    }
     return r;
   }
 
@@ -847,6 +861,9 @@
     tex.minFilter = T.LinearMipmapLinearFilter;
     tex.generateMipmaps = true;
     tex.needsUpdate = true;
+    // T0198: lock to the renderer's anisotropy cap (set by createRenderer);
+    // 0 = off, >0 enables anisotropic filtering up to the device limit
+    tex.anisotropy = MAX_ANISO;
     // the data: URL image decodes asynchronously — a texture whose image is not
     // loaded yet can upload blank, so re-mark it as changed once it lands
     img.onload = function () { tex.needsUpdate = true; };

@@ -499,7 +499,14 @@
     // stage (1920 x 920); _blit3D maps that onto the 960 x 460 logical rect.
     var gw = w * GL_SCALE, gh = h * GL_SCALE;
     this.glCanvas = document.createElement("canvas");
-    this.renderer = Mat.createRenderer(this.glCanvas, { width: gw, height: gh });
+    // T0198: antialias + device-pixel-ratio (capped 2) + PCF soft shadows for the
+    // battle stage; keep the locked 3/4 perspective lens (D141).
+    this.renderer = Mat.createRenderer(this.glCanvas, {
+      width: gw, height: gh,
+      antialias: true,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      shadowMapType: T.PCFSoftShadowMap
+    });
     this.scene = new T.Scene();
     // D213: the frame is cleared to the horizon tone (moss -> slate haze), never
     // to a plain backdrop slate — nothing may read as black above the hedge line
@@ -514,7 +521,7 @@
       perspective: true, near: Pj.NEAR, far: Pj.FAR
     });
     this.scene.add(Mat.makeLightRig({
-      target: [0, 0.4, 0], extent: 11, shadowMapSize: 1024,
+      target: [0, 0.4, 0], extent: 11, shadowMapSize: 2048,
       yawDeg: Pj.CAMERAS.battleDiorama.yawDeg - LIGHT_BASE_YAW
     }));
     // F0018: Hemisphere lighting for soft ambient ground fill — blends the
@@ -597,7 +604,7 @@
     geo.setAttribute("color", new T.BufferAttribute(col, 3));
     var top = new T.Mesh(
       geo,
-      Mat.makeToonMaterial({ color: Pal.COLORS.moss, vertexColors: true, map: Mat.surfaceTexture(FLOOR_TEX.meadow), repeatU: 8, repeatV: 6 })
+      Mat.makeToonMaterial({ color: Pal.COLORS.moss, vertexColors: true, map: Mat.surfaceTexture(FLOOR_TEX.meadow), repeatU: 12, repeatV: 9 })
     );
     top.position.y = SLAB.top;
     top.receiveShadow = true;
