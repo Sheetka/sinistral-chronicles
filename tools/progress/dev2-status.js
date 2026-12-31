@@ -33,7 +33,7 @@ window.F5_STATUS_DEV2 = {
     {
       "ticket": "T0171",
       "title": "Armor icons (Phase 2)",
-      "note": "render_item_icons.py run on 12 F0036 armor GLBs (chest/gauntlets/greaves/helm x base|high|lean) -> assets/icons/armor/wpcc0_armor_plate_<slot>_<tier>.png (256x256 ink-outline icons); convert-3d-model.js --check PASS; keyframes verified via Node.",
+      "note": "render_item_icons.py run on 12 F0036 armor GLBs (chest/gauntlets/greaves/helm x base|high|lean) -> assets/icons/armor/wpcc0_armor_plate_<slot>_<tier>.png (256x256 ink-outline icons). Post-filter fixed: tone ops now run in sRGB (pixels are linear), luminance-only rounded posterize K=5, median-anchored contrast, softer grain. Chest faces +Y so it gets a 180deg azimuth offset + rotated light rig. convert-3d-model.js --check PASS; keyframes verified via Node.",
       "since": "2026-12-31"
     }
   ],
