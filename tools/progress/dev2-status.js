@@ -7,6 +7,12 @@ window.F5_STATUS_DEV2 = {
   "titles": {},
   "shipped": [
     {
+      "ticket": "F0022",
+      "title": "Elcid canal-quay dressing (Dev 2 half)",
+      "note": "scripts/blender/prop_bollard.py - iron-capped wooden post on stone plinth with coiled rope rings; assets/models/prop_bollard.{glb,js}, 224 tris, slots wood/stone/stone_dark/cloth, PROP_TINT_KEYS only; convert-3d-model.js --check PASS. Dev 1 half: worldMaps.js quay placement pending.",
+      "since": "2026-12-31"
+    },
+    {
       "ticket": "T0176",
       "title": "Severed Husk PBR monster mesh (Dev 2 half)",
       "note": "scripts/blender/mon_severed_husk.py: collapse-decimate 699,786 -> 10,000 tris, ffmpeg-lanczos 1024px PBR downscale (baseColor/metalRough/normal/AO), normalised 1.45 u feet-at-origin -> assets/raw/mon_severed_husk.glb (4.41 MB) + embedded mon_severed_husk.js (5.88 MB); convert-3d-model.js --check PASS. Dev 1 half: battle wiring + procedural idle/attack/hit/death.",
