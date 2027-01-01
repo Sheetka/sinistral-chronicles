@@ -71,7 +71,7 @@
   // gradient, no shader).
   var SEA = Object.freeze({
     MARGIN: 6,        // tiles of open water before the first haze step
-    REACH: 220,       // half-size (world units) of the outermost plane — past the far plane
+    REACH: 400,       // half-size (world units) of the outermost plane — past the far plane
     DROP: 0.02,       // the apron sits this far UNDER the water tiles (STEP.WATER) — no z-fight
     STEP_DOWN: 0.01   // each outer band drops a hair so the inner band wins the depth test
   });
@@ -1292,11 +1292,29 @@
       tx: htx, ty: hty, x: worldX(htx, cols), y: heightAtTile(htx, hty), z: worldZ(hty, rows)
     };
 
-    // F0030 — overworld north mountain rim: the overworld's north-edge mountains
-    // are already part of the island's mountain tiles (the 2x mountain rim band
-    // sits behind the north border); the open-sea apron already reaches past the
-    // camera far plane so no square world edge is visible. No extra peak props
-    // are added here to keep the existing merged-massif count invariant intact.
+    // B0025 — overworld north mountain rim: place a continuous, varied-height
+    // mountain ridge (peak_a / peak_b / peak_c / rock_boulder / bg_ridge) across
+    // the ENTIRE north edge, BEHIND the row-0 tiles so the north portals stay fully
+    // visible and walkable in front. Presentation-only: the ridge props sit at ty=-1
+    // (outside the playable grid), so no glyph / flood-fill counts change (merged-massif
+    // invariant preserved).
+    if (areaType === "overworld") {
+      var NRM_MODELS = ["peak_a", "peak_b", "peak_c", "rock_boulder", "bg_ridge"];
+      for (var nx = 0; nx < cols; nx++) {
+        props.push({
+          kind: "north_ridge",
+          tx: nx,
+          ty: -1,
+          x: worldX(nx, cols),
+          z: worldZ(-1, rows),
+          y: 0,
+          model: NRM_MODELS[Math.floor(hash(nx, 4242, 1) * NRM_MODELS.length) % NRM_MODELS.length],
+          meshScale: 0.8 + hash(nx, 4243, 1) * 0.7,
+          rotY: hash(nx, 4244, 1) * Math.PI * 2
+        });
+      }
+    }
+
     var desc = {
       id: map.id || "", name: map.name || "",
       areaType: areaType, theme: theme,

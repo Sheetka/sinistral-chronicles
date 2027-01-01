@@ -175,6 +175,13 @@
   paintRow(19, 29, "ddddddddddddddddddd");   // cols 29-47, row 19 (row 19 col 29 was '.', col 47 steps down)
   paintRow(20, 47, "d");                   // col 47, row 20 steps down into the causeway
 
+  // B0025 — north mountain rim + endless water horizon: the 3D ridge is added in
+  // sceneWorld.js (peak_a/b/c, rock_boulder, bg_ridge) behind the north edge.
+  // The SEA apron reach is extended in sceneWorld.js SEA.REACH to 400+ and fog
+  // density tuned in world3d.js so water dissolves into horizon with zero square
+  // corners visible. No grid tile changes needed — the existing north mountain
+  // tiles frame the island.
+
   RPG.Data.OVERWORLD_MAP = {
     id: "overworld_main",
     // E51 (D249) — display names only: The Vestibule (id/region ids unchanged); the world is Malkuth.

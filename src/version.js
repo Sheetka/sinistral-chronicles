@@ -7,7 +7,7 @@
     patch: 160,
     stage: "alpha",
     build: "001",
-    codename: "Prop Island",
+    codename: "B0025",
     tag: "v0.8.160-alpha.001",
     label: "v0.8.160-alpha.001 (Alpha)"
   };
