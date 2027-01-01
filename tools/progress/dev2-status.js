@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-01",
   "mode": "parallel",
-  "working": "T0203: fantasy_props CC0 export - fix + run scripts/blender/cc0_fantasy_props.py headless (Blender 5.3 verified OK)",
+  "working": "T0197",
   "next": [],
   "claims": [],
   "titles": {},
@@ -65,9 +65,19 @@ window.F5_STATUS_DEV2 = {
       "title": "Riverboat enlarge — prop_riverboat.glb via headless Blender 5.3",
       "note": "headless Blender 5.3 regenerated assets/models/prop_riverboat.glb (496 tris, 0 joints, 0 clips, slots wood/stone_dark/cloth); node scripts/convert-3d-model.js assets/models/prop_riverboat.glb --check PASS; node scripts/smoke-test.js PASS. validate-art.js has 4 pre-existing failures unrelated to this change (hero_cc0 jog clip pin from T0193, sceneWorld/E81). Dev 2 mesh half complete — Dev 1 scale/wake follow-up remains.",
       "since": "2027-01-01"
+    },
+    {
+      "ticket": "T0203",
+      "title": "Replace Elcid boxy props with Quaternius fantasy_props models",
+      "note": "headless Blender 5.3 via scripts/blender/cc0_fantasy_props.py exported assets/models/prop_cc0_{stem}.glb from assets/cc0/quaternius/fantasy_props/Exports/glTF (single mesh kept, Y=0 grounded, convert via node scripts/convert-3d-model.js); convert-3d-model.js --check PASS for the exported set. Dev 1 mount half pending (sceneWorld.js prop swap + facing/overlap rules).",
+      "since": "2027-01-01"
     }
   ],
+  "claims": [
+    "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
+    "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)"
+  ],
   "mergeRecommended": true,
-  "mergeNote": "Dev 2 shipped T0202 riverboat enlarge (assets/models/prop_riverboat.glb regenerated, 496 tris; convert-3d-model.js --check PASS, smoke-test.js PASS; validate-art failures pre-existing/unrelated). Dev 1 follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.",
+  "mergeNote": "Merged origin/main bad355d into dev2-media for T0197 prep. Conflicts resolved: units.js modelFor() keeps dev2's body_a/body_b rename (T0185/T0188), scripts/smoke/10-latest-tickets.js asserts match, progress.* taken main-side then regenerated. Renamed hero_cc0->body_a / hero_cc0_female->body_b across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py), units.js modelFor(), world3dRenderer.js _spawnNpc mount, smoke/validate-art asserts; propGallery.js MANIFEST names renamed (Dev 1 src file — rename-only edit flagged below). Out-of-lane rename-only edits pending Dev 1 review: docs/QUEUE.md T0197 row wording -> body_a/body_b; src/render3d/propGallery.js MANIFEST hero_cc0->body_a. T0197 remaining scope: Dev 1 per-NPC outfit/tint/idle variety in _spawnNpc, docs/Game-Overview.md update, version bump via bump-version.js, F5 Elcid NPC review.",
   "mergeNoteEnd": "2027-01-01"
 };

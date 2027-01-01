@@ -1394,7 +1394,7 @@ __smokeSteps.push(function () {
     var w3r54 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
     var npc54 = w3r54.indexOf("World3DRenderer.prototype._spawnNpc");
     assert.ok(npc54 !== -1 && w3r54.indexOf("Units.makeHero(def, {", npc54) !== -1 &&
-      w3r54.indexOf('NPC_FEMALE[npc.id] ? "char_female" : "char_male"', npc54) !== -1 && w3r54.indexOf("model: model,", npc54) !== -1 &&   // T0077: the char_male/char_female pair via the `model` local
+      w3r54.indexOf('NPC_FEMALE[npc.id] ? "body_b" : "body_a"', npc54) !== -1 && w3r54.indexOf("model: model,", npc54) !== -1 &&   // T0185/T0188: NPCs ride body_a/body_b via the `model` local
       w3r54.indexOf("gear: { weapon: (npc.id && NPC_IDENTITY[npc.id]", npc54) !== -1 &&
       w3r54.indexOf("rig.play(\"idle\")", npc54) !== -1,
       "T54: _spawnNpc mounts a 3D rig (Units.makeHero · char pair (T0077) · gear off · idle)");
@@ -1411,13 +1411,13 @@ __smokeSteps.push(function () {
     // T0114 (2026-12-26) — revert NPCs to the shared hero_rig placeholder (undo the
     // broken T0075 npc_* wiring; every npc_*.glb carries Blender's factory Cube).
     // T0077 (2026-12-28) superseded the hero_rig half: NPCs now ride the
-    // char_male/char_female pair (T0115); hero_rig stays as makeHero's fallback.
+    // body_a/body_b pair (T0115); hero_rig stays as makeHero's fallback.
     var w3r114 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
     var npc114 = w3r114.indexOf("World3DRenderer.prototype._spawnNpc");
     assert.ok(npc114 !== -1 && w3r114.indexOf("NPC_MODEL_MAP", npc114) === -1,
       "T0114: _spawnNpc no longer references NPC_MODEL_MAP");
-    assert.ok(npc114 !== -1 && w3r114.indexOf("char_female", npc114) !== -1 && w3r114.indexOf("char_male", npc114) !== -1,
-      "T0077: _spawnNpc mounts the char_male/char_female pair");
+    assert.ok(npc114 !== -1 && w3r114.indexOf("body_b", npc114) !== -1 && w3r114.indexOf("body_a", npc114) !== -1,
+      "T0077: _spawnNpc mounts the body_a/body_b pair");
     assert.ok(npc114 !== -1 && w3r114.indexOf("npc_selina", npc114) === -1,
       "T0114: _spawnNpc performs no npc_* model lookup");
   });

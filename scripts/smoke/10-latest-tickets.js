@@ -719,13 +719,13 @@ __smokeSteps.push(function () {
       "T0077: the 6 eq_* slots are head·chest·legs·boots·hands·cloak");
     assert.strictEqual(Units77.EQ_NODES.chest, "eq_chest_plate",
       "T0077: EQ_NODES maps the chest slot to the eq_chest_plate mesh");
-    // modelFor: baseBody a/b -> hero_cc0/char_female (palette for created avatars, T0185)
-    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "hero_cc0",
-      "T0185: baseBody \"a\" now maps to hero_cc0 (Quaternius CC0 male hero)");
-    assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "hero_cc0_female",
-      "T0188: baseBody \"b\" now maps to hero_cc0_female (Quaternius CC0 female hero)");
-    assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "hero_cc0_female",
-      "T0188: created avatars ride the visual palette's baseBody (hero_cc0_female)");
+    // modelFor: baseBody a/b -> body_a/body_b (Quaternius CC0 male/female heroes, T0185/T0188)
+    assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "body_a",
+      "T0185: baseBody \"a\" maps to body_a (Quaternius CC0 male hero)");
+    assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "body_b",
+      "T0188: baseBody \"b\" maps to body_b (Quaternius CC0 female hero)");
+    assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "body_b",
+      "T0188: created avatars ride the visual palette's baseBody");
     assert.strictEqual(Units77.modelFor(null), "char_male",
       "T0077: an unknown body defaults to char_male");
     // T0170/T0175: the retargeted body_a clips carry cm-scale hip.position

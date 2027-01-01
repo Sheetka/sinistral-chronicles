@@ -1201,9 +1201,9 @@
     }
     var Units = RPG.Render3D.Units;
     if (!Units || typeof Units.makeHero !== "function") { fallback(); return; }
-    // T0077 — NPCs ride the char_male/char_female pair (T0115's shared
+    // T0077 — NPCs ride the body_a/body_b pair (T0115's shared
     // pipeline; the T0114 hero_rig placeholder stays as makeHero's fallback).
-    var model = NPC_FEMALE[npc.id] ? "char_female" : "char_male";
+    var model = NPC_FEMALE[npc.id] ? "body_b" : "body_a";
     var def = { id: npc.id || "npc", name: npc.name || "", palette: npc.palette || {} };
     Units.makeHero(def, {
       model: model,

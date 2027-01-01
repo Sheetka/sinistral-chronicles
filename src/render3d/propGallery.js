@@ -19,7 +19,7 @@
   // the gallery shows the full set deterministically even on a cold load.
   var MANIFEST = {
     characters: [
-      "hero_cc0", "hero_cc0_female", "cat_orange",
+      "body_a", "body_b", "cat_orange",
       "char_male", "char_female",
       "npc_hooded", "npc_innkeeper", "npc_paracels", "npc_selina", "npc_smith", "npc_villager",
       "critter_butterfly", "critter_frog", "critter_rabbit", "critter_raven", "critter_squirrel"
