@@ -1085,6 +1085,7 @@
       rec.clip = "";
       mon.play("idle");
       rec.clip = "idle";
+      rec.idleClip = "idle";
       rec.placeholder = false;
     }, function () { /* no mon_* mesh yet (D216): the placeholder stays */ });
   };
@@ -1121,6 +1122,7 @@
       rig.root.rotation.y = facingRot(rec.facing || "down");
       rig.play("idle");
       rec.clip = "idle";
+      rec.idleClip = "idle";
       rec.kind = "rig";
     }, function () {
       if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;
@@ -1252,6 +1254,7 @@
       var startClip = (npc.id && NPC_IDLE[npc.id]) || "idle";
       rig.play(startClip);
       rec.clip = startClip;
+      rec.idleClip = startClip;
       rec.kind = "rig";
     }, fallback);
   };
@@ -1279,10 +1282,9 @@
     if (rec.kind === "rig" && rec.hero) {
       if (rec.body) this._turnTo(rec, facingRot(rec.facing));
       // Ticket 44 (restored from c8eb6c4): the gathering clip wins over idle/walk
-      var want = gather || (moving ? "walk" : "idle");
       // T0197: standing NPCs keep their chosen idle clip (idle / idle_lantern)
       // instead of resetting to a plain idle every frame.
-      var want = gather || (moving ? "walk" : (rec.clip || "idle"));
+      var want = gather || (moving ? "walk" : (rec.idleClip || "idle"));
       // T0193: Shift-held jog swaps the walk clip for the jog clip while moving.
       if (moving && !gather && gait && gait !== "walk") want = gait;
       if (rec.clip !== want) {
@@ -1500,10 +1502,11 @@ if (slot > 0 && rec.anchor && rec.anchor.position) {
   if (!moving && rec.kind === "rig" && rec.hero) {
     var isSliding = distG > 0.06;
     rec._sliding = isSliding;
+    if (distG <= 0.06) rec._sliding = false;
     if (isSliding && rec.body) {
       this._turnTo(rec, Math.atan2(dxG, dzG));
     }
-    var wantF = isSliding ? "walk" : "idle";
+    var wantF = rec._sliding ? "walk" : "idle";
     if (rec.clip !== wantF) {
       var fopts = (wantF === "idle") ? {
         at: (typeof rec._idlePhase === "number") ? rec._idlePhase :

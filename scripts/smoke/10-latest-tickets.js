@@ -77,7 +77,7 @@ __smokeSteps.push(function () {
     assert.ok(w3r44.indexOf("World3DRenderer.prototype._gatherClip = function (world)") !== -1 &&
       w3r44.indexOf("_gatherClip(world)") !== -1 && w3r44.indexOf("World3DRenderer.prototype._turnTo = function (rec, target)") !== -1,
       "T44: _gatherClip + the _syncActors caller + the _turnTo lerp are back");
-    assert.ok(w3r44.indexOf("var want = gather || (moving ? \"walk\" : \"idle\");") !== -1 &&
+    assert.ok(w3r44.indexOf("var want = gather || (moving ? \"walk\" : (rec.idleClip || \"idle\"));") !== -1 &&
       w3r44.indexOf("rec.hero.play(want, popts);") !== -1,
       "T44: _placeActor plays the gathering clip (chop / mine / fish) over idle/walk");
     assert.ok(w3r44.indexOf("var dx = g.tx - node.tx, dy = g.ty - node.ty;") !== -1 &&

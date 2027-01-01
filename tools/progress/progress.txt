@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 20:58
+Generated: 2027-01-01 21:07
 Current build: v0.8.172-alpha.001 - Plaza Cleanup
 
 Dev 1 - main (code/UI/lore)
@@ -11,7 +11,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): T0223, B0016, F0007, F0008, T0203
 
 Recently shipped builds (last 10):
-  0.8.172-alpha.001 (2027-01-01): v0.8.172-alpha.001 "Plaza Cleanup" (current build)
+  0.8.172-alpha.001 (2027-01-01): B0031: Elcid Wellmarket plaza cleanup - removed placeholder props; bla
   0.8.171-alpha.001 (2027-01-01): T0197: Elcid NPC looks - CC0 outfits, idle_lantern, per-NPC gear/ident
   0.8.169-alpha.001 (2027-01-01): B0028 fix 3D world view unavailable regression (T0200): export prepBui
   0.8.168-alpha.004 (2027-01-01): T0178 DEV random starter hero gear sets v0.8.168-alpha.004 Starter Rol
