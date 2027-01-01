@@ -28,6 +28,10 @@
     };
 
     this.stepDuration = 0.15;
+    // T0193: Shift-held jog — 1.6x walk pace, "jog" clip (units.js CLIPS).
+    this.baseStepDuration = 0.15;
+    this.jogSpeedMult = 1.6;
+    this.jogging = false;
     this.stepProgress = 1; // 1 = idle on tile, <1 = interpolating prev -> current tile
     this.stepCount = 0;
     this.safeSteps = 3; // Grace steps before a wild encounter can roll
@@ -1025,7 +1029,7 @@
     return { dx: 1, dy: 0 };
   };
 
-  TileWorldEngine.prototype._tryStartStep = function (dir) {
+  TileWorldEngine.prototype._tryStartStep = function (dir, jog) {
     var leader = this.getLeader();
     leader.facing = dir;
     var delta = this._dirToDelta(dir);
@@ -1081,6 +1085,9 @@
       }
     }
 
+    // T0193: gait — Shift-held jog runs the same tile step 1.6x faster (jog clip).
+    this.jogging = !!jog;
+    this.stepDuration = this.jogging ? this.baseStepDuration / this.jogSpeedMult : this.baseStepDuration;
     this.stepProgress = 0;
     this.stepCount += 1;
     // E36 (D151): the steps-taken counter for the Wanderer / Pathfinder trophies.
@@ -1095,7 +1102,9 @@
 
     // E1: one fire-and-forget footstep per completed tile step (self-throttled in sfx.js;
     // a no-op in headless tests where no AudioContext exists).
-    if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("step");
+    // T0193: gait-aware cadence — jog steps are 1.6x shorter and land a touch brighter.
+    if (RPG.Engine.Sfx) RPG.Engine.Sfx.play("step", { pitch: this.jogging ? 1.12 : 1.0 });
+    this.jogging = false;
 
     // E81 — THE ONE DOORWAY RULE: an authored portal record answers on any map (the
     // overworld's gates + the town's three gates + the woods' west door). The rift gate
@@ -1293,7 +1302,7 @@
         this.autoPath = [];
         this.autoPathTiles = [];
         this.pendingInteract = null;
-        var moveEvent = this._tryStartStep(wantedDir);
+        var moveEvent = this._tryStartStep(wantedDir, !!(inputKeys && inputKeys.sprint));
         if (moveEvent) return moveEvent;
       } else if (this.autoPath.length > 0) {
         var nextDir = this.autoPath.shift();

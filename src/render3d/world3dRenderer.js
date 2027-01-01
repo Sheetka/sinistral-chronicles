@@ -1246,7 +1246,7 @@
     return rec;
   };
 
-  World3DRenderer.prototype._placeActor = function (rec, wx, wy, moving, facing, gather) {
+  World3DRenderer.prototype._placeActor = function (rec, wx, wy, moving, facing, gather, gait) {
     var u = this._unitOf(wx, wy);
     rec.baseY = u.y;
     rec.anchor.position.set(u.x, u.y, u.z);
@@ -1255,6 +1255,8 @@
       if (rec.body) this._turnTo(rec, facingRot(rec.facing));
       // Ticket 44 (restored from c8eb6c4): the gathering clip wins over idle/walk
       var want = gather || (moving ? "walk" : "idle");
+      // T0193: Shift-held jog swaps the walk clip for the jog clip while moving.
+      if (moving && !gather && gait && gait !== "walk") want = gait;
       if (rec.clip !== want) {
         // desynced idle phase so rigs never breathe in lockstep (Walk ticket)
         var popts = (want === "idle") ? {
@@ -1382,7 +1384,7 @@ var wy_i = slot === 0 ? wy : (node.prevTy + (node.ty - node.prevTy) * p_i + 0.5)
         gFace = self._followerFacing(node, chain[slot - 1], chain[0]);
         node.facing = gFace;   // keep the 2D canvas (node.facing) in sync
       }
-      this._placeActor(rec, wx_i, wy_i, moving || (slot > 0 && rec._sliding === true), gFace, gather);
+      this._placeActor(rec, wx_i, wy_i, moving || (slot > 0 && rec._sliding === true), gFace, gather, moving ? (world.jogging ? "jog" : "walk") : null);
 // Ticket T0199: idle phase offset so followers don't breathe in lockstep
 if (rec.hero && typeof rec._idlePhase !== "number") {
   rec._idlePhase = slot * 0.23; // 0, 0.23, 0.46, 0.69 for 4 heroes

@@ -336,8 +336,8 @@
     },
 
     // --- WORLD (grid footsteps + gothic dungeon props) ---
-    step: {   // E1 legacy — worldEngine._onStepComplete
-      bus: "ui", throttle: 150,
+    step: {   // E1 legacy — worldEngine._onStepComplete (T0193: 70 ms throttle so jog steps land)
+      bus: "ui", throttle: 70,
       layers: [
         { k: "burst", at: 0, dur: 0.06, lp: 1200, gain: 0.09, attack: 0.2 },
         { k: "thump", at: 0, dur: 0.06, f0: 140, f1: 90, gain: 0.08 }

@@ -38,13 +38,15 @@
   var SLOTS = ["skin", "hair", "cloak", "armor", "accent", "blade", "grip", "guard", "shield"];
   var IDENTITY_PIECES = ["id_hood", "id_helm", "id_horned", "id_hair_short", "id_hair_long", "id_circlet"];
   var GEAR_MESHES = ["weapon_sword", "wp_staff", "wp_greatsword", "wp_dagger", "wp_spear", "wp_bow", "shield_round"];
-  var CLIPS = ["idle", "walk", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry", "skill_woodcut", "skill_mine", "skill_forage", "skill_fish", "skill_craft"];
-  var LOOP_CLIPS = { idle: true, walk: true, chop: true, mine: true, fish: true, downed: false, dodge: true, parry: true, skill_woodcut: true, skill_mine: true, skill_forage: true, skill_fish: true, skill_craft: true };
+  // T0193: "jog" rides the Quaternius Jog_Fwd_Loop (shift-held gait); aliased to walk
+  // for rigs that ship no jog clip (see CLIP_ALIAS below).
+  var CLIPS = ["idle", "walk", "jog", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry", "skill_woodcut", "skill_mine", "skill_forage", "skill_fish", "skill_craft"];
+  var LOOP_CLIPS = { idle: true, walk: true, jog: true, chop: true, mine: true, fish: true, downed: false, dodge: true, parry: true, skill_woodcut: true, skill_mine: true, skill_forage: true, skill_fish: true, skill_craft: true };
   // Missing-clip alias (T0175): body_a_rigged ships parry (no dodge), and the
   // life-skill clips (skill_woodcut / skill_mine / skill_forage / skill_fish /
   // skill_craft) only arrive with their gather counterparts — map them so
   // play() never silently returns null.
-  var CLIP_ALIAS = { dodge: "parry", skill_woodcut: "chop", skill_mine: "mine", skill_forage: "chop", skill_fish: "fish", skill_craft: "chop" };
+  var CLIP_ALIAS = { dodge: "parry", jog: "walk", skill_woodcut: "chop", skill_mine: "mine", skill_forage: "chop", skill_fish: "fish", skill_craft: "chop" };
   // T0077 — the char_male/char_female modular bodies (T0115) ship 6 toggleable
   // eq_* armor slot nodes, each carrying an `eq_slot` glTF extra (head · chest ·
   // legs · boots · hands · cloak). They hide by default; only the equipped

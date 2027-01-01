@@ -47,8 +47,8 @@
     this._playAcc = 0;
     this._achvClock = 0;
 
-    // Strict 4-directional held input keys
-    this.keys = { up: false, down: false, left: false, right: false };
+    // Strict 4-directional held input keys (+ T0193 sprint: Shift held = jog gait)
+    this.keys = { up: false, down: false, left: false, right: false, sprint: false };
 
     var canvas = document.getElementById("battle-canvas");
     this.canvas = canvas;
@@ -606,6 +606,8 @@
       else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") self.keys.down = isDown;
       else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") self.keys.left = isDown;
       else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") self.keys.right = isDown;
+      // T0193: Shift held = jog gait (worldEngine reads keys.sprint when a step starts).
+      else if (e.key === "Shift") self.keys.sprint = isDown;
     }
     window.addEventListener("keydown", function (e) {
       if (self.mode === "world" && !self.ui.isAnyModalOpen() &&
@@ -622,6 +624,7 @@
       self.keys.down = false;
       self.keys.left = false;
       self.keys.right = false;
+      self.keys.sprint = false;
     });
   };
 

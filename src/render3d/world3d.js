@@ -178,10 +178,10 @@
     water: true,          // D222: merged water mesh + shader (shore tint · ripple · foam)
     apron: true,          // D210: the 4 sea bands merged into one vertex-coloured draw
     bridges: true,        // D226: bridge props are Blender spans
-    ambientColor: "shadowIndigo", ambientIntensity: 0.34,   // D225/D227: cool ambient
-    // T0159: stronger key + rim for clearer facet/edge readability
-    keyIntensity: 1.10,   // up from default 0.95
-    rimIntensity: 0.32,   // up from default 0.28
+    ambientColor: "shadowIndigo", ambientIntensity: 0.20,   // Gloomy rainy pass: darker cool ambient
+    // Gloomy rainy pass: lower key/rim so warm lanterns & windows pop
+    keyIntensity: 0.65,
+    rimIntensity: 0.20,
     // E69 Patch #2 (D237, signed off 2026-12-19 — "Clear Sight"): the deep
     // haze starts past the world lens. T0159: push bands back slightly and lighten
     // amounts so background buildings/terrain separate cleanly.
@@ -216,7 +216,7 @@
     // T0120: subtle horizon fog (exp2, low density, behind the 4-band Bayer fog)
     fogExp2: true,
     // T0159: boost torch PointLight intensity at Elcid village gate for warm/cool contrast
-    torchIntensity: 1.20
+    torchIntensity: 1.45
   });
   // Instance water profile — calmer, less foam, softer glint
   var INSTANCE_WATER = Object.freeze({ ripple: 0.10, glint: 0.03, foamAmt: 0.40 });
