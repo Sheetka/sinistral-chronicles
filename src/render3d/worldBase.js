@@ -350,97 +350,82 @@
   TileWorldBaseRenderer.LABEL_HEIGHT = WORLD_LABEL_BH;
 
 // --- F0002: shared carved-plaque helper (inherited by World3DRenderer) ---
+  // T0196 — gentle fade for the floating labels (subtle hover/proximity fade-in).
+  var LABEL_FADE_MS = 180;
+  TileWorldBaseRenderer.prototype._labelFadeAlpha = function (key, show) {
+    var now = (typeof this.time === "number") ? this.time : 0;
+    if (!this._labelFade) this._labelFade = {};
+    var st = this._labelFade[key];
+    if (!st) st = this._labelFade[key] = { a: 0, t: now, seen: now };
+    var dt = now - st.t;
+    st.t = now;
+    st.seen = now;
+    var step = (dt > 0) ? (dt * 1000 / LABEL_FADE_MS) : 0;
+    if (step > 1) step = 1;
+    var target = show ? 1 : 0;
+    if (target > st.a) {
+      st.a = Math.min(1, st.a + step);
+    } else if (target < st.a) {
+      st.a = Math.max(0, st.a - step);
+    }
+    return st.a;
+  };
+  TileWorldBaseRenderer.prototype._pruneLabelFade = function () {
+    if (!this._labelFade) return;
+    var now = (typeof this.time === "number") ? this.time : 0;
+    var keys = Object.keys(this._labelFade);
+    if (keys.length > 64) {
+      for (var i = 0; i < keys.length; i++) {
+        if (now - this._labelFade[keys[i]].seen > 5000) delete this._labelFade[keys[i]];
+      }
+    }
+  };
+
 TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, opts) {
+  // T0196: the carved plaque is replaced by one subtle floating label —
+  // no box, no border, no brass caps. Texturina stack with serif fallback.
   var sc = (opts && opts.scale) || 1;
   var tier = (opts && opts.tier) || 'instance';
-  var textSize = tier === 'instance' ? 12 * sc : 10 * sc;
-  var platePad = tier === 'instance' ? 18 : 12;
-  var plateH = tier === 'instance' ? 18 : 14;
-  var cornersCut = 4;
-  var d = 3;
-  var font = "700 " + Math.max(9, Math.round(textSize)) + "px 'Cinzel', 'Palatino Linotype', Georgia, serif";
+  var alpha = (opts && typeof opts.alpha === "number") ? opts.alpha : 1;
+  var isNpc = (tier === 'npc');
+  var textSize = isNpc ? 11.5 * sc : 11 * sc;
+  var fontWeight = isNpc ? 700 : 500;
+  var font = fontWeight + " " + Math.max(9, Math.round(textSize)) + "px 'Texturina', 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
+  var fillColor = isNpc ? "#f1ece1" : "#d6cfc0";
+  var letterSpacing = isNpc ? "0.07em" : "0.08em";
+  var band = isNpc ? 14 : 16;
+  var baseY = topSc + band * 0.6;
   ctx.save();
   ctx.font = font;
-  var textW = Math.ceil(ctx.measureText(text).width);
-  var pw = textW + platePad * 2;
-  var ph = plateH;
-  var x0 = cx - pw / 2, y0 = topSc, x1 = x0 + pw, y1 = y0 + ph;
-  // Chamfered polygon path (cut cornersCut from each corner)
-  ctx.beginPath();
-  ctx.moveTo(x0 + cornersCut, y0);
-  ctx.lineTo(x1 - cornersCut, y0);
-  ctx.quadraticCurveTo(x1, y0 + cornersCut, x1, y0 + cornersCut);
-  ctx.lineTo(x1, y1 - cornersCut);
-  ctx.quadraticCurveTo(x1, y1 - cornersCut, x1 - cornersCut, y1);
-  ctx.lineTo(x0 + cornersCut, y1);
-  ctx.quadraticCurveTo(x0, y1 - cornersCut, x0, y1 - cornersCut);
-  ctx.lineTo(x0, y0 + cornersCut);
-  ctx.quadraticCurveTo(x0, y0 + cornersCut, x0 + cornersCut, y0);
-  ctx.closePath();
-  // Vertical gradient fill rgba(22,25,32,0.94) -> rgba(11,13,17,0.94)
-  // F0002: the drop shadow rides the FILL (before the strokes) so the ink
-  // edge, gold hairline and studs stay visible on top of the plate.
-  var grad = ctx.createLinearGradient(cx, y0, cx, y1);
-  grad.addColorStop(0, "rgba(22,25,32,0.94)");
-  grad.addColorStop(1, "rgba(11,13,17,0.94)");
-  ctx.shadowColor = "rgba(0,0,0,0.45)";
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 2;
-  ctx.shadowBlur = 2;
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.shadowBlur = 0;
-  // Outer ink edge
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = "rgba(6,8,11,0.95)";
-  ctx.stroke();
-  // Gold hairline inset ~1.5px
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = "#c9a24b";
-  ctx.beginPath();
-  ctx.rect(x0 + 1.5, y0 + 1.5, pw - 3, ph - 3);
-  ctx.stroke();
-  // Brass diamond studs at the four chamfer corners
-  ctx.fillStyle = "#c9a24b";
-  ctx.beginPath();
-  ctx.arc(x0 + cornersCut, y0 + cornersCut, d, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(x1 - cornersCut, y0 + cornersCut, d, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(x0 + cornersCut, y1 - cornersCut, d, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(x1 - cornersCut, y1 - cornersCut, d, 0, Math.PI * 2);
-  ctx.fill();
-  // Text: Cinzel bold small-caps look, #efe4cc, gentle letter-spacing + 1px soft shadow
   ctx.textAlign = "center";
-  ctx.fillStyle = "#efe4cc";
-  ctx.shadowColor = "rgba(0,0,0,0.5)";
-  ctx.shadowOffsetX = 1;
-  ctx.shadowOffsetY = 1;
-  ctx.shadowBlur = 1;
+  ctx.textBaseline = "alphabetic";
+  ctx.globalAlpha = alpha;
+  // soft translucent ink halo behind the text (never a box)
+  ctx.lineWidth = Math.max(1.5, 2 * sc);
+  ctx.strokeStyle = "rgba(8, 10, 14, 0.55)";
+  ctx.lineJoin = "round";
+  ctx.strokeText(text, cx, baseY);
+  // soft dark drop shadow behind the glyph
+  ctx.shadowColor = "rgba(4, 6, 9, 0.85)";
+  ctx.shadowOffsetY = 1.2 * sc;
+  ctx.shadowBlur = 5 * sc;
+  ctx.fillStyle = fillColor;
   if (typeof ctx.letterSpacing === "string") {
-    ctx.letterSpacing = "0.06em";
-    ctx.fillText(text, cx, y0 + ph * 0.6);
+    ctx.letterSpacing = letterSpacing;
+    ctx.fillText(text, cx, baseY);
   } else {
-    // per-glyph fallback for older canvas: spread the characters by 0.06 * size
-    var track = Math.max(1, Math.round(textSize * 0.06));
+    // per-glyph fallback: spread the characters by letterSpacing * size
+    var track = Math.max(1, Math.round(textSize * 0.07));
     var total = 0, i;
     for (i = 0; i < text.length; i++) total += ctx.measureText(text.charAt(i)).width;
     var gx = cx - (total + track * (text.length - 1)) * 0.5;
     for (i = 0; i < text.length; i++) {
       var chw = ctx.measureText(text.charAt(i)).width;
-      ctx.fillText(text.charAt(i), gx + chw * 0.5, y0 + ph * 0.6);
+      ctx.fillText(text.charAt(i), gx + chw * 0.5, baseY);
       gx += chw + track;
     }
   }
   ctx.shadowColor = "transparent";
-  ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 0;
   ctx.shadowBlur = 0;
   ctx.restore();

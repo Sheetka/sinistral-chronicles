@@ -1526,7 +1526,7 @@
   // --- the 2D name tags that stay over the 3D actors ------------------------
   // (the NPC plaque and the boss banner, worldCanvas.js:2021 / 2098: the 3D
   //  pass draws the bodies, these two overlays still ride the patched lens)
-  World3DRenderer.prototype._drawActorTag = function (ctx, text, wx, wy, height, boss) {
+  World3DRenderer.prototype._drawActorTag = function (ctx, text, wx, wy, height, boss, alpha) {
     var base = this.camera.project(wx, wy, 0);
     var sc = base.scale, ts = this._map.tileSize;
     var drawH = height * ts * sc;
@@ -1551,7 +1551,7 @@
     // F0002: the NPC full plate uses the shared carved plaque (compact tier).
     // by (plate top) matches the old banner placement.
     var topSc = base.y - drawH - 13 * sc;
-    this._drawPlaque(ctx, base.x, topSc, text, { scale: sc, tier: 'npc' });
+    this._drawPlaque(ctx, base.x, topSc, text, { scale: sc, tier: 'npc', alpha: alpha });
   };
 
   // T55-B: nameplate declutter — every NPC keeps an always-on badge; the full
@@ -1575,7 +1575,7 @@
       var hovered = this._hoverNpcHit(npc, nwx, nwy, ts);
       if (hovered || dist <= 2) {
         // nearest / adjacent, or hovered (T095): the full plaque
-        this._drawActorTag(ctx, npc.name, nwx, nwy, SIZE.npc, false);
+        this._drawActorTag(ctx, npc.name, nwx, nwy, SIZE.npc, false, this._labelFadeAlpha("npc:" + npc.name, true));
       } else {
         // far and not hovered: the always-on badge only — a small brass dot pinned over the head
         var base = this.camera.project(nwx, nwy, 0);
@@ -1600,7 +1600,7 @@
       var mp = mon.moveProgress === undefined ? 1 : mon.moveProgress;
       var mwx = (mon.prevTx + (mon.tx - mon.prevTx) * mp + 0.5) * ts;
       var mwy = (mon.prevTy + (mon.ty - mon.prevTy) * mp + 0.5) * ts;
-      this._drawActorTag(ctx, mon.label, mwx, mwy, SIZE.boss, true);
+      this._drawActorTag(ctx, mon.label, mwx, mwy, SIZE.boss, true, this._labelFadeAlpha("mon:" + mon.label, true));
     }
   };
 
