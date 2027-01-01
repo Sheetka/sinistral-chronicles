@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-01",
   "mode": "parallel",
-  "working": "T0197",
+  "working": "F0007",
   "next": [],
   "claims": [],
   "titles": {},
@@ -69,7 +69,7 @@ window.F5_STATUS_DEV2 = {
     {
       "ticket": "T0203",
       "title": "Replace Elcid boxy props with Quaternius fantasy_props models",
-      "note": "headless Blender 5.3 via scripts/blender/cc0_fantasy_props.py exported assets/models/prop_cc0_{stem}.glb from assets/cc0/quaternius/fantasy_props/Exports/glTF (single mesh kept, Y=0 grounded, convert via node scripts/convert-3d-model.js); convert-3d-model.js --check PASS for the exported set. Dev 1 mount half pending (sceneWorld.js prop swap + facing/overlap rules).",
+      "note": "headless Blender 5.3 via scripts/blender/cc0_fantasy_props.py exported 36 priority props (single mesh, Y=0 grounded, dark-gothic pass, 256px BaseColor). Tris per prop: 208–1200 (budget 300–1200). GLB sizes: 16–139 KB (all under 400 KB cap). All 36 .js regenerated via convert-3d-model.js --check PASS. smoke-test.js PASS (v0.8.166-alpha.001). validate-art.js only 2 pre-existing failures (sceneWorld heightAt, E81 inn footprint). Dev 1 mount half pending (sceneWorld.js prop swap + facing/overlap rules).",
       "since": "2027-01-01"
     }
   ],
@@ -78,6 +78,6 @@ window.F5_STATUS_DEV2 = {
     "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)"
   ],
   "mergeRecommended": true,
-  "mergeNote": "Merged origin/main bad355d into dev2-media for T0197 prep. Conflicts resolved: units.js modelFor() keeps dev2's body_a/body_b rename (T0185/T0188), scripts/smoke/10-latest-tickets.js asserts match, progress.* taken main-side then regenerated. Renamed hero_cc0->body_a / hero_cc0_female->body_b across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py), units.js modelFor(), world3dRenderer.js _spawnNpc mount, smoke/validate-art asserts; propGallery.js MANIFEST names renamed (Dev 1 src file — rename-only edit flagged below). Out-of-lane rename-only edits pending Dev 1 review: docs/QUEUE.md T0197 row wording -> body_a/body_b; src/render3d/propGallery.js MANIFEST hero_cc0->body_a. T0197 remaining scope: Dev 1 per-NPC outfit/tint/idle variety in _spawnNpc, docs/Game-Overview.md update, version bump via bump-version.js, F5 Elcid NPC review.",
+  "mergeNote": "Merged origin/main bad355d into dev2-media for T0197 prep. Conflicts resolved: units.js modelFor() keeps dev2's body_a/body_b rename (T0185/T0188), scripts/smoke/10-latest-tickets.js asserts match, progress.* taken main-side then regenerated. Renamed hero_cc0->body_a / hero_cc0_female->body_b across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py), units.js modelFor(), world3dRenderer.js _spawnNpc mount, smoke/validate-art asserts; propGallery.js MANIFEST names renamed (Dev 1 src file — rename-only edit flagged below). Out-of-lane rename-only edits pending Dev 1 review: docs/QUEUE.md T0197 row wording -> body_a/body_b; src/render3d/propGallery.js MANIFEST hero_cc0->body_a. T0197 remaining scope: Dev 1 per-NPC outfit/tint/idle variety in _spawnNpc, docs/Game-Overview.md update, version bump via bump-version.js, F5 Elcid NPC review. T0203 Dev 2 export half completed: fixed scripts/blender/cc0_fantasy_props.py (removed undefined delete_non_basecolor_images() call; cleanup_textures() already drops non-basecolor textures), re-exported the 36 priority props (Anvil, Anvil_Log, Bag, ... Shelf_Small_Bottles etc.) to ≤400 KB GLBs (16-139 KB each) and regenerated all .js via convert-3d-model.js --check PASS; smoke-test PASS. Dev 1 mount half remains (sceneWorld.js prop swap + facing/overlap rules).",
   "mergeNoteEnd": "2027-01-01"
 };

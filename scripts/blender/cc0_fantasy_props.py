@@ -251,7 +251,6 @@ def process_prop(stem, gltf_dir):
         apply_decimate(ob, ratio)
         print("  decimated ratio %.4f -> %d tris" % (ratio, count_tris(ob)))
 
-    delete_non_basecolor_images()
     cleanup_textures()
     dark_gothic_pass(target_px=256)
 
