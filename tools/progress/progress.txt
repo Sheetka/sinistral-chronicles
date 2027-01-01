@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 10:13
-Current build: v0.8.161-alpha.001 - Elcid Wall & Grasslands
+Generated: 2027-01-01 10:34
+Current build: v0.8.162-alpha.001 - Elcid Clear Skies
 
 Dev 1 - main (code/UI/lore)
   Now: B0027 - Lantern pole bases to outer road curb + weld floating arm gap - pole bases on curb, arm connects solidly to...
@@ -9,10 +9,9 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0200 - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
   Next up (queue order): T0200, T0197, T0176, F0007, F0008, T0202, T0203
-  <-> Merge dev2-media -> main recommended - Dev 2 shipped T0202 riverboat enlarge (assets/models/prop_riverboat.glb regenerated, 496 tris; convert-3d-model.js --check PASS, smoke-test.js PASS; validate-art failures pre-existing/unrelated). Dev 1 follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.
 
 Recently shipped builds (last 10):
-  0.8.161-alpha.001 (2027-01-01): v0.8.161-alpha.001 "Elcid Wall & Grasslands" (current build)
+  0.8.162-alpha.001 (2027-01-01): v0.8.162-alpha.001 "Elcid Clear Skies" (current build)
   0.8.160-alpha.001 (2027-01-01): B0025: Overworld north mountain rim + endless water horizon - north_ri
   0.8.159-alpha.001 (2026-12-31): F0044: lower Elcid canal water (STEP.WATER -0.35 to -0.55), re-seat bo
   0.8.158-alpha.001 (2026-12-31): chore: Through the Hollow battle music + randomize combat pool (v0.8.1
@@ -24,11 +23,11 @@ Recently shipped builds (last 10):
   0.8.145-alpha.001 (2026-12-30): B0018: Body A upright fix - retarget math + re-bake body_a_rigged (v0.
 
 Tooling-only shipped:
-  B0024: B0024: Prop Island / Prop Gallery DEV warp - re-add Warp tab buttons, gallery branch in battleUI.js jump handler, rewrite propGallery.js (44x68 island, static manifest, returnOverworldPos, generated flag), sceneWorld gallery_prop honours meshScale/rotY/labelTop + skips WorldMotion.dress for generated maps (2027-01-01)
-  T0182: T0182: Plate outfit (Heavy Armour) - outfit_plate.{glb,js} (27,995 tris, 4 meshes, 65 joints, 0 clips, single armor tint slot) built from the 4 armor_plate_*_high.glb pieces; convert-3d-model --check PASS; smoke PASS; preview render environment-killed (F5 owed) (2026-12-31)
-  T0198: T0198: restore B0022 session-state heading (2026-12-31)
-  T0198: T0198: queue & session state mark shipped (2026-12-31)
-  T0198: T0198: dark-gothic lighting, AA/DPR/PCF shadows, aniso textures, nameplate overlap fix (2026-12-31)
+  B0026: B0026: Elcid low stone wall (west/north/east only) + outer grasslands ~300 tiles + ground skirt ring (2027-01-01)
+  T0203: T0203: fix cc0_fantasy_props.py export script (glTF import operator, glTF dir, output dir, Y=0 grounding) - Blender 5.3 verified OK (2027-01-01)
+  T0202: T0202: regenerate progress report - dev2-status update + mesh half complete (2027-01-01)
+  T0202: T0202: riverboat enlarge - prop_riverboat.glb regenerated 496 tris via headless Blender 5.3; progress regenerated; temp scripts deleted (2027-01-01)
+  T0203: T0203: add fantasy_props CC0 export script (pending Blender export) (2027-01-01)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-5. B0027 [dev1] > - Lantern pole bases to outer road curb + weld floating arm gap - pole bases on curb, arm connects solidly to...

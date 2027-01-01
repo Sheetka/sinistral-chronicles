@@ -1247,7 +1247,7 @@
             });
           }
           Units.applyTint(root, p.tintVariant ? propTintFor(Pal, p.tintVariant) : propTint,
-            { castShadow: true, receiveShadow: true });
+            { castShadow: !p.far, receiveShadow: true });   // perf hotfix: outer-grassland props skip shadow casters
           // E69 Patch #2 (D237, signed off 2026-12-19): the bridge tune —
           // `bridgeEdges` hides the span's interior trims off its `rails` mask
           // (shipped ON), `trimShadows: false` stops the trims casting (kept ON)
@@ -1313,7 +1313,8 @@
           }
           // T0089: a canal-bridge arch mounts below the waterline (its deck is
           // the walk surface) — no blob shadow under the water plane.
-          if (!(p.kind === "bridge" && (p.y || 0) < -0.5)) {
+          // Perf hotfix: outer-grassland props (p.far) skip the per-prop blob mesh.
+          if (!p.far && !(p.kind === "bridge" && (p.y || 0) < -0.5)) {
             var footT39 = p.foot;
             if (footT39 && ((footT39.w || 1) > 1 || (footT39.d || 1) > 1)) {
               // T0139 - a multi-tile POI gets FOOTPRINT-matched ground AO: a grid

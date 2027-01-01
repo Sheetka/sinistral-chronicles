@@ -1198,10 +1198,15 @@
     for (wy = wallInset; wy < elcidRows - wallInset; wy += 2) {
       addBarricade(elcidCols - 1 - wallInset + barricadeOutset, wy);
     }
-    // Outer grasslands: extend trees, rocks, plants & ruins far into the distance fog
+    // Outer grasslands: extend trees, rocks, plants & ruins into the distance fog
     // (beyond the low brick wall, matched to Elcid's grass texture/tint).
-    var outerMin = 4, outerMax = 300;  // ~300 units outward, props thin with distance
-    function addOuterGrassland(tx, ty) {
+    // Perf hotfix (v0.8.162): the band stops just inside the fog edge (fog is fully
+    // opaque at ~50 u) and thins with distance; a hard cap keeps the scene graph small.
+    // (B0026 spilled 300 tiles out = ~55k un-instanced shadow-casting props + blobs.)
+    var outerMin = 4, outerMax = 44;
+    var outerCount = 0, outerCap = 1600;
+    function addOuterGrassland(tx, ty, od) {
+      if (outerCount >= outerCap) return;
       // When outside the map grid, compute world coordinates from tile index so props
       // can sit beyond the playable area; inside the map keep the original deterministic look.
       var inside = tx >= 0 && tx < elcidCols && ty >= 0 && ty < elcidRows;
@@ -1222,10 +1227,18 @@
           height: STEP.PLAIN
         };
       }
+      // Distance falloff (perf hotfix): full density near the wall, thinning to
+      // nothing at the fog edge. Independent gate hash (329) keeps the kind mix
+      // (h 301 thresholds) unchanged among the spawned props.
+      var fade = 1 - ((od - outerMin) / (outerMax - outerMin));
+      if (fade <= 0) return;
+      if (hash(tx, ty, 329) >= 0.16 * fade) return;
       var h = hash(tx, ty, 301);
+      if (h >= 0.48) return;
+      outerCount++;
       if (h < 0.12) {
         props.push({
-          kind: "outer_tree", tx: tx, ty: ty,
+          kind: "outer_tree", tx: tx, ty: ty, far: true,
           x: gt.x + (hash(tx, ty, 302) - 0.5) * 0.6,
           z: gt.z + (hash(tx, ty, 303) - 0.5) * 0.6,
           y: gt.height,
@@ -1236,7 +1249,7 @@
         });
       } else if (h < 0.18) {
         props.push({
-          kind: "outer_rock", tx: tx, ty: ty,
+          kind: "outer_rock", tx: tx, ty: ty, far: true,
           x: gt.x + (hash(tx, ty, 306) - 0.5) * 0.4,
           z: gt.z + (hash(tx, ty, 307) - 0.5) * 0.4,
           y: gt.height,
@@ -1249,7 +1262,7 @@
         var logModels = ["prop_fallen_log", "prop_cairn", "prop_ruined_pillar"];
         var lm = logModels[Math.floor(hash(tx, ty, 310) * logModels.length) % logModels.length];
         props.push({
-          kind: "outer_prop", tx: tx, ty: ty,
+          kind: "outer_prop", tx: tx, ty: ty, far: true,
           x: gt.x + (hash(tx, ty, 311) - 0.5) * 0.5,
           z: gt.z + (hash(tx, ty, 312) - 0.5) * 0.5,
           y: gt.height,
@@ -1261,7 +1274,7 @@
       } else if (h < 0.35) {
         // Tall grass / reeds
         props.push({
-          kind: "outer_grass", tx: tx, ty: ty,
+          kind: "outer_grass", tx: tx, ty: ty, far: true,
           x: gt.x + (hash(tx, ty, 315) - 0.5) * 0.8,
           z: gt.z + (hash(tx, ty, 316) - 0.5) * 0.8,
           y: gt.height,
@@ -1273,7 +1286,7 @@
       } else if (h < 0.45) {
         // Ferns / bramble / wildflowers
         props.push({
-          kind: "outer_bush", tx: tx, ty: ty,
+          kind: "outer_bush", tx: tx, ty: ty, far: true,
           x: gt.x + (hash(tx, ty, 319) - 0.5) * 0.4,
           z: gt.z + (hash(tx, ty, 320) - 0.5) * 0.4,
           y: gt.height,
@@ -1285,7 +1298,7 @@
       } else if (h < 0.48) {
         // Prop fence (1‑tile fence segments dotted into the distance)
         props.push({
-          kind: "outer_fence", tx: tx, ty: ty,
+          kind: "outer_fence", tx: tx, ty: ty, far: true,
           x: gt.x + (hash(tx, ty, 323) - 0.5) * 0.6,
           z: gt.z + (hash(tx, ty, 324) - 0.5) * 0.6,
           y: gt.height,
@@ -1299,25 +1312,25 @@
     // North outer band
     for (wx = 0; wx < elcidCols; wx++) {
       for (var od = outerMin; od <= outerMax; od++) {
-        addOuterGrassland(wx, wallInset - od);
+        addOuterGrassland(wx, wallInset - od, od);
       }
     }
     // South outer band
     for (wx = 0; wx < elcidCols; wx++) {
       for (var od = outerMin; od <= outerMax; od++) {
-        addOuterGrassland(wx, elcidRows - 1 - wallInset + od);
+        addOuterGrassland(wx, elcidRows - 1 - wallInset + od, od);
       }
     }
     // West outer band
     for (wy = 0; wy < elcidRows; wy++) {
       for (var od = outerMin; od <= outerMax; od++) {
-        addOuterGrassland(wallInset - od, wy);
+        addOuterGrassland(wallInset - od, wy, od);
       }
     }
     // East outer band
     for (wy = 0; wy < elcidRows; wy++) {
       for (var od = outerMin; od <= outerMax; od++) {
-        addOuterGrassland(elcidCols - 1 - wallInset + od, wy);
+        addOuterGrassland(elcidCols - 1 - wallInset + od, wy, od);
       }
     }
     // Close outer band loops

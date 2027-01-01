@@ -1,5 +1,14 @@
 ## Handover (Dev 1 @ main)
 
+**Just finished (2027-01-01):** B0026 lag hotfix — `v0.8.162-alpha.001 "Elcid Clear Skies"`.
+- **Report:** Elcid Village became extremely laggy (screenshot tag v0.8.161-alpha.001, right after B0026).
+- **Root cause:** B0026's outer-grassland scatter used `outerMax = 300` tiles on all 4 sides (~117,600 candidate cells) → ~50,000+ un-instanced prop clones (`gltf.root.clone(true)`), each also casting into the 2048 shadow map AND adding its own blob-shadow mesh; all far beyond the fog edge (fog opaque at 50 u) and unculled.
+- **Fix (`src/render3d/sceneWorld.js`):** `outerMax` 300 → 44; distance falloff gate `hash(tx,ty,329) < 0.16 * fade` (od passed into `addOuterGrassland`); hard cap `outerCap = 1600`; every outer prop carries `far: true`.
+- **Fix (`src/render3d/world3d.js`):** `applyTint(..., { castShadow: !p.far, ... })`; blob-shadow block skipped for `p.far` props.
+- **Verified:** temp prop-count script (deleted) → Elcid outer props **565** (was ~55,000), total props 1,538, skirtTiles 19,998; `node scripts/smoke-test.js` PASS; `bump-version.js v0.8.162-alpha.001 "Elcid Clear Skies"`; README top changelog added; `tools/progress/dev1-status.js` shipped entry added; `gen-progress` re-run.
+- **Visual check owed:** F5 Elcid Village — lag gone, wall + outer meadows still read correctly into the fog.
+
+
 **Just finished:** Finished B0026 "Elcid low brick wall + outer grasslands".
 - Edited `src/render3d/sceneWorld.js` F0038 block (instance_elcid):
   - Removed south-edge wall loop; wall now runs north/west/east only (1 tile inset, portal-exempt).
