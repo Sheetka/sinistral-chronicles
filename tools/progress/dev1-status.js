@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-01',
   mode: 'parallel',
-  working: { ticket: 'T0187 gear', title: 'Equipment DB: Heavy/Medium/Light Armour + Bronze–Steel weapons/shields', note: 'Next up: expand the equipment database (armour classes and bronze–steel weapons/shields).' },
-  next: [ 'T0178', 'T0197', 'F0045' ],
+  working: { ticket: 'T0201', title: 'Enlarge trees in instances & Elcid to ~1.8-2.4 scale', note: 'Next up: enlarge instanced/Elcid trees to ~1.8-2.4x scale, keep trunk hitboxes aligned, canopies clear doorways/bridge entrances.' },
+  next: [ 'T0201', 'T0200', 'T0199' ],
   titles: {},
   shipped: [
+    { ticket: 'F0045', title: 'Battle HUD: per-hero floating unit cards + clean bottom 2×3 command bar', note: 'SHIPPED (v0.8.165-alpha.001 "Battle Cards"): per-hero floating unit cards now draw on the 3D canvas beneath each hero\'s own feet (name + HP/MP/IP bars); wider hero formation (HERO_SLOTS) + wider enemy spacing; bottom-centre 2×3 command grid (Attack · Defend · Magick / IP Skill · Combat Items · Flee), CATCH button removed; DOM party-strip hidden in battle; smoke PASS; SAVE_SCHEMA stays 4. F5 battle review owed.', since: '2027-01-01' },
     { ticket: 'T0196', title: 'Floating Texturina hover nameplates', note: 'SHIPPED: _drawPlaque (shared by _drawActorTag/_drawNamePlate) now draws subtle Texturina floating labels — no box, no border, no brass caps; fixed screen-pixel text (NPC 11.5 / place 11 px) so labels stay crisp at every zoom; NPC #f1ece1 vs place #d6cfc0 color hierarchy; soft ink halo + dark drop shadow; full-model hover hitbox (_hoverNpcHit covers feet→head); 180 ms fade-in via _labelFadeAlpha with _pruneLabelFade cleanup; new T0196 smoke block in scripts/smoke/10-latest-tickets.js; smoke PASS; SAVE_SCHEMA stays 4.', since: '2027-01-01' },
     { ticket: 'B0027', title: 'Elcid lantern pole bases to curb + arm flush to pole', note: 'SHIPPED: worldMotion.js lamp base offsets now push bases onto the outer curb/grass edge (walk the lamp offset axis until the lane ends) and the streetlamp arm y is 0.10 + stemH so it connects to the pole top; smoke re-pinned (x -2.1 offset on the first lamp). Visual F5 check owed for lamp positions in Elcid.', since: '2027-01-01' },
     { ticket: 'T0188 wiring', title: 'New female hero body live', note: 'Body B now shows the new female hero model; the "coming soon" lock is gone and new characters can pick it.', since: '2027-01-01' },

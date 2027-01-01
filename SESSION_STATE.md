@@ -1,5 +1,13 @@
 ## Handover (Dev 1 @ main)
 
+**Just finished (2027-01-01):** F0045 battle cards — `v0.8.165-alpha.001 "Battle Cards"`.
+- **Report:** Battle HUD per-hero floating unit cards implemented: cards project cleanly under each hero's 3D feet (no cramped bottom-center clump); heroes spaced wider apart (HERO_SLOTS widened) so zero card overlap; bottom-center 2×3 command bar (Attack · Defend · Magick / IP Skill · Combat Items · Flee) anchored cleanly without overlapping heroes or cards; enemy overhead HP plates render without collisions.
+- **Fix (`src/render3d/battle3d.js`):** HERO_SLOTS widened to ~1.8u spacing; ENEMY_SLOTS widened for clean nameplate separation; added `footScreenFor()` helper (projects 3D foot position to screen); added `_drawHeroCard()` rendering compact card (Name · HP/MP/IP bars) under feet with 6px gap; card anchors to feet (not body center) and tracks animation delta.
+- **Fix (`src/ui/battleUI.js`):** Removed CATCH button from command grid; reordered buttons to 2×3 grid (Attack/Defend/Magick top row, IP Skill/Combat Items/Flee bottom row); removed dead `_buildCatchCommandButton()` method; Field-Kit chip stays on title row.
+- **Fix (`styles.css`):** Added F0045 block: `#party-strip{display:none}` in battle; `#app-shell.mode-battle .bottom-dock .cmd-grid` grid-template-areas `"attack defend magic" / "ip item flee"`; grid-area assignments for all 6 buttons; `.cmd-kit-chip font-size: 8px`.
+- **Verified:** `node scripts/smoke-test.js` PASS (v0.8.165-alpha.001); `bump-version.js` ran; README top changelog added; `docs/QUEUE.md` F0045 row → ✅; `tools/progress/dev1-status.js` shipped entry added; `gen-progress` re-run.
+- **Visual check owed:** F5 live battle — confirm 5 hero cards float under feet with zero overlap, 2×3 command bar sits cleanly bottom-center, enemy nameplates don't collide.
+
 **Just finished (2027-01-01):** B0026 lag hotfix — `v0.8.162-alpha.001 "Elcid Clear Skies"`.
 - **Report:** Elcid Village became extremely laggy (screenshot tag v0.8.161-alpha.001, right after B0026).
 - **Root cause:** B0026's outer-grassland scatter used `outerMax = 300` tiles on all 4 sides (~117,600 candidate cells) → ~50,000+ un-instanced prop clones (`gltf.root.clone(true)`), each also casting into the 2048 shadow map AND adding its own blob-shadow mesh; all far beyond the fog edge (fog opaque at 50 u) and unculled.

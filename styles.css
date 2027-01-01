@@ -4838,6 +4838,7 @@ button.gather-pill:hover {
 .cmd-kit-chip {
   display: inline-flex;
   align-items: center;
+  font-size: 8px;
   gap: 5px;
   flex: 0 0 auto;
   padding: 2px 7px 2px 5px;
@@ -4905,6 +4906,34 @@ button.gather-pill:hover {
     min-width: 0;
   }
 }
+
+/* ------------------------------------------------------------------- */
+/* F0045 — per-hero floating unit cards + 2×3 bottom command bar        */
+/* ------------------------------------------------------------------- */
+/* Hide the DOM party-strip in battle; the per‑hero cards are rendered
+   on the 3D canvas beneath each hero's feet. */
+#app-shell.mode-battle #bottom-dock #party-strip { display: none !important; }
+
+/* 2×3 command grid replacing the old 3×2 grid (Attack · Defend · Magick
+   / IP Skill · Combat Items · Flee). */
+#app-shell.mode-battle .bottom-dock .cmd-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "attack defend magic"
+    "ip     item   flee";
+}
+
+/* Grid‑area assignments for the 6‑button grid (later rules win). */
+#app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="attack"]   { grid-area: attack; }
+#app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="defend"]   { grid-area: defend; }
+#app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="magic"]    { grid-area: magic; }
+#app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="ip"]       { grid-area: ip; }
+#app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="item"]     { grid-area: item; }
+#app-shell.mode-battle .bottom-dock .cmd-btn[data-cmd="flee"]     { grid-area: flee; }
+
+/* ------------------------------------------------------------------- */
+/* End F0045                                                             */
+/* ------------------------------------------------------------------- */
 
 /* narrow desktop frames (D146 companion): the wrapper keeps the signed-off
    narrower command width so the bar stays a short strip */

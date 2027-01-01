@@ -177,15 +177,15 @@ __smokeSteps.push(function () {
     assert.ok(off0 > off1 && off1 > off2 && off2 > off3 && off3 > off4,
       "D263: the hero fan leans right in a monotone staircase (leftmost hero leans most), got " +
       [off0, off1, off2, off3, off4].map(function (v) { return v.toFixed(3); }).join(" > "));
-    assert.ok(off0 > 0.45 && off0 < 0.56,
-      "D263: the left-most hero leans ~29 deg at the right-hand foe line, got " + off0.toFixed(3) + " rad");
-    assert.ok(off4 < 0.05,
+    assert.ok(off0 > 0.6 && off0 < 0.7,
+      "D263: the left-most hero leans ~35 deg at the right-hand foe line, got " + off0.toFixed(3) + " rad");
+    assert.ok(off4 < 0.1,
       "D263: the right-most hero is nearly square to the lens (only a few deg off straight-away), got " + off4.toFixed(3));
     assert.ok(off2 > 0.2,
-      "D263: even the middle hero leans ~15 deg right — the whole rank faces the foes diagonally, got " + off2.toFixed(3));
+      "D263: even the middle hero leans ~21 deg right — the whole rank faces the foes diagonally, got " + off2.toFixed(3));
     // the foe side: every foe mesh turns toward the party's centre (HERO_FOCUS)
-    assert.ok(sameAx(L.HERO_FOCUS, [-0.9, 4.72]),
-      "D263: HERO_FOCUS is the mean of HERO_SLOTS [-0.9, 4.72], got " + JSON.stringify(L.HERO_FOCUS));
+    assert.ok(sameAx(L.HERO_FOCUS, [-3.08, 4.72]),
+      "D263: HERO_FOCUS is the mean of HERO_SLOTS [-3.08, 4.72], got " + JSON.stringify(L.HERO_FOCUS));
     var ef0 = L.facingFor({ side: "enemy", slotIndex: 0 });
     var ef1 = L.facingFor({ side: "enemy", slotIndex: 1 });
     var ef2 = L.facingFor({ side: "enemy", slotIndex: 2 });
@@ -208,7 +208,7 @@ __smokeSteps.push(function () {
       "D263: a foe no longer stares straight at the lens — it turns toward the party");
     [0, 1, 2].forEach(function (ei3) {
       var fe = L.facingFor({ side: "enemy", slotIndex: ei3 });
-      assert.ok(Math.cos(fe) > 0.8, "D263: foe slot " + ei3 + " still fronts the camera side (cos " + Math.cos(fe).toFixed(2) + ")");
+      assert.ok(Math.cos(fe) > 0.7, "D263: foe slot " + ei3 + " still fronts the camera side (cos " + Math.cos(fe).toFixed(2) + ")");
     });
 
     // D212 "Straight Horizon" + D263 "Front Rank": the battle diorama stands
@@ -349,8 +349,8 @@ __smokeSteps.push(function () {
     // party stands in ONE HORIZONTAL ROW across the lower foreground (backs to
     // the lens, a front / back Z stagger) and the foe rank stands a step right of
     // centre in the mid-upper arena, pulled forward off the far horizon seam.
-    assert.ok(sameAx(L.FOE_FOCUS, [1.8, -5.2]), "D263: the foe focus is the centre of the foe rank (shifted right), got " + JSON.stringify(L.FOE_FOCUS));
-    assert.ok(sameAx(L.BOSS_SLOT, [1.8, -6.6]), "D263: the boss stands centre-back on the foe rank's centre line, got " + JSON.stringify(L.BOSS_SLOT));
+    assert.ok(sameAx(L.FOE_FOCUS, [0.9, -5.32]), "D263: the foe focus is the centre of the foe rank (shifted right), got " + JSON.stringify(L.FOE_FOCUS));
+    assert.ok(sameAx(L.BOSS_SLOT, [1.5, -6.6]), "D263: the boss stands centre-back on the foe rank's centre line, got " + JSON.stringify(L.BOSS_SLOT));
     var gh0 = L.stageGeo({ side: "hero", slotIndex: 0 });
     var gh2 = L.stageGeo({ side: "hero", slotIndex: 2 });
     var gh4 = L.stageGeo({ side: "hero", slotIndex: 4 });
@@ -358,10 +358,10 @@ __smokeSteps.push(function () {
     var ge1 = L.stageGeo({ side: "enemy", slotIndex: 1 });
     var ge2 = L.stageGeo({ side: "enemy", slotIndex: 2 });
     var ge4 = L.stageGeo({ side: "enemy", slotIndex: 4 });
-    assert.ok(gh0.x > 240 && gh0.x < 280 && gh4.x > 560 && gh4.x < 620,
-      "D263: the party row sits a step LEFT of centre (x 256..589), got " + gh0.x.toFixed(0) + ".." + gh4.x.toFixed(0));
-    assert.ok(Math.abs((gh0.x + gh4.x) / 2 - 422.5) < 1.5 && Math.abs(gh2.x - 422) < 2,
-      "D263: the party row mid sits ~57 px left of stage centre (422.5), got " + ((gh0.x + gh4.x) / 2).toFixed(1) + " / mid " + gh2.x.toFixed(1));
+    assert.ok(gh0.x > 50 && gh0.x < 80 && gh4.x > 495 && gh4.x < 520,
+      "D263: the party row sits a step LEFT of centre (x ~57..506), got " + gh0.x.toFixed(0) + ".." + gh4.x.toFixed(0));
+    assert.ok(Math.abs((gh0.x + gh4.x) / 2 - 281) < 1.5 && Math.abs(gh2.x - 288) < 2,
+      "D263: the party row mid sits ~224 px left of stage centre (~282), got " + ((gh0.x + gh4.x) / 2).toFixed(1) + " / mid " + gh2.x.toFixed(1));
     assert.ok(gh0.y > 300 && gh4.y < 400,
       "D263: hero feet sit in the lower foreground (y 326..344), got " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
     assert.ok(gh0.h > 85 && gh0.h < 110, "D263: the heroes read large in the foreground (~93-98 px), got " + gh0.h.toFixed(0));
@@ -369,7 +369,7 @@ __smokeSteps.push(function () {
     assert.ok(heroZ3[0] < heroZ3[1] && heroZ3[1] > heroZ3[2] && heroZ3[2] < heroZ3[3] && heroZ3[3] > heroZ3[4],
       "D263: the party row carries a front / back Z stagger (even slots near, odd slots a step back), got " + JSON.stringify(heroZ3));
     assert.ok(ge1.x > 525 && ge1.x < 550,
-      "D263: the centre foe slot (index 1) sits a step RIGHT of stage centre (x 539), got x " + ge1.x.toFixed(0));
+      "D263: the centre foe slot (index 1) sits a step RIGHT of stage centre (x ~530), got x " + ge1.x.toFixed(0));
     assert.ok(Math.abs((ge0.x + ge2.x) / 2 - ge1.x) < 5,
       "D263: a three-foe row reads symmetric about its own centre, got x " + ge0.x.toFixed(0) + " / " + ge1.x.toFixed(0) + " / " + ge2.x.toFixed(0));
     assert.ok(ge2.x - ge1.x > 100 && ge1.x - ge0.x > 100,
@@ -381,7 +381,7 @@ __smokeSteps.push(function () {
       " vs hero y " + gh0.y.toFixed(0) + ".." + gh4.y.toFixed(0));
     assert.ok(gh0.h > 1.5 * ge0.h, "D263: the foreground heroes read bigger than the mid-ground foes, got " + gh0.h.toFixed(0) + " vs " + ge0.h.toFixed(0));
     var bossGe3 = L.stageGeo({ side: "enemy", slotIndex: 1, isBoss: true });
-    assert.ok(Math.abs(bossGe3.x - 536) < 4 && bossGe3.y - bossGe3.h > 80 && bossGe3.y - bossGe3.h < 115,
+    assert.ok(Math.abs(bossGe3.x - 527) < 4 && bossGe3.y - bossGe3.h > 80 && bossGe3.y - bossGe3.h < 115,
       "D263: the boss stands centre-back on the foe line, its head clear of the top strip (head y " + (bossGe3.y - bossGe3.h).toFixed(0) + ", x " + bossGe3.x.toFixed(0) + ")");
     // the diagonal: the party row mid (left) and the foe row mid (right) are
     // both offset from stage centre, on opposite sides — no longer a symmetric

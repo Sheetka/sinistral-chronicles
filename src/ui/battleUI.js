@@ -989,7 +989,6 @@
     if (this.menuMode === "root") {
       var hasReadyIp = ipSkills.some(function (entry) { return active.ip >= entry.skill.ipCost; });
       var fleeCheck = engine.canFlee();
-      var catchBtnHtml = this._buildCatchCommandButton(engine);
       // E52 (F-04): the Field-Kit command — the battle-only consumables in the Global Bag.
       var kitEntries = isMonsterTurn ? [] : engine.getFieldKitEntries(active);
       var kitUsable = kitEntries.filter(function (entry) { return entry.usable; }).length;
@@ -1004,13 +1003,13 @@
       this.els.commandTitle.innerHTML =
         '<span class="cmd-title-text">' + escapeHtml(active.name + " — Choose Command" + (isMonsterTurn ? " (Companion)" : "")) + "</span>" + kitChipHtml;
       this.els.commandBody.innerHTML =
-        '<div class="cmd-grid' + (catchBtnHtml ? " has-catch" : "") + '">' +
+        '<div class="cmd-grid">' +
           '<button class="cmd-btn" data-cmd="attack">' + cmdIcon("attack") + '<span class="kbd">1</span><strong>Attack</strong><small>' + (isMonsterTurn ? "Physical strike" : "Physical strike (+8 IP)") + "</small></button>" +
-          '<button class="cmd-btn" data-cmd="magic">' + cmdIcon("magic") + '<span class="kbd">2</span><strong>' + (isMonsterTurn ? "Moves" : "Magic") + '</strong><small>' + magicSkills.length + (isMonsterTurn ? " monster moves (MP)" : " spells (MP)") + "</small></button>" +
-          (isMonsterTurn ? "" : '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip">' + cmdIcon("ip") + '<span class="kbd">3</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>") +
-          '<button class="cmd-btn" data-cmd="defend">' + cmdIcon("defend") + '<span class="kbd">4</span><strong>Defend</strong><small>' + (isMonsterTurn ? "-45% dmg taken" : "-45% dmg taken, +12 IP") + "</small></button>" +
-          catchBtnHtml +
-          '<button class="cmd-btn is-flee-btn" data-cmd="flee"' + (fleeCheck.allowed ? "" : " disabled") + '>' + cmdIcon("flee") + '<span class="kbd">5</span><strong>FLEE</strong><small>' + (fleeCheck.allowed ? "Instantly escape back to map" : escapeHtml(fleeCheck.reason || "Cannot flee")) + "</small></button>" +
+          '<button class="cmd-btn" data-cmd="defend">' + cmdIcon("defend") + '<span class="kbd">2</span><strong>Defend</strong><small>' + (isMonsterTurn ? "-45% dmg taken" : "-45% dmg taken, +12 IP") + "</small></button>" +
+          '<button class="cmd-btn" data-cmd="magic">' + cmdIcon("magic") + '<span class="kbd">3</span><strong>' + (isMonsterTurn ? "Moves" : "Magick") + '</strong><small>' + magicSkills.length + (isMonsterTurn ? " monster moves (MP)" : " spells (MP)") + "</small></button>" +
+          (isMonsterTurn ? "" : '<button class="cmd-btn ' + (hasReadyIp ? "is-ip-ready" : "") + '" data-cmd="ip">' + cmdIcon("ip") + '<span class="kbd">4</span><strong>IP Skill</strong><small>' + ipSkills.length + " gear skills (IP)</small></button>") +
+          (isMonsterTurn ? "" : '<button class="cmd-btn" data-cmd="item">' + cmdIcon("item") + '<span class="kbd">5</span><strong>Combat Items</strong><small>Field-Kit / Catch</small></button>') +
+          '<button class="cmd-btn is-flee-btn" data-cmd="flee"' + (fleeCheck.allowed ? "" : " disabled") + '>' + cmdIcon("flee") + '<span class="kbd">6</span><strong>Flee</strong><small>' + (fleeCheck.allowed ? "Instantly escape back to map" : escapeHtml(fleeCheck.reason || "Cannot flee")) + "</small></button>" +
         "</div>";
 
       this.els.commandBody.querySelectorAll(".cmd-btn").forEach(function (btn) {
@@ -1176,28 +1175,6 @@
     if (targetType === "ally_single") return "1 Ally";
     if (targetType === "self") return "Self";
     return "1 Foe";
-  };
-
-  // Root-panel Catch button: shown whenever a catchable wild monster is on the field.
-  BattleUI.prototype._buildCatchCommandButton = function (engine) {
-    var catchables = engine.getCatchableEnemies ? engine.getCatchableEnemies() : [];
-    if (!catchables || catchables.length === 0) return "";
-    var actor = engine.getActiveUnit();
-    var best = catchables[0];
-    var bestInfo = RPG.Engine.Formulas.calculateCaptureChance(actor, best);
-    catchables.forEach(function (u) {
-      var info = RPG.Engine.Formulas.calculateCaptureChance(actor, u);
-      if (info.chance > bestInfo.chance) {
-        best = u;
-        bestInfo = info;
-      }
-    });
-    return (
-      '<button class="cmd-btn is-catch-btn" data-cmd="catch">' + cmdIcon("catch") +
-        '<span class="kbd">C</span><strong>★ CATCH</strong>' +
-        "<small>Best: " + escapeHtml(best.name) + " (" + bestInfo.percent + "%)</small>" +
-      "</button>"
-    );
   };
 
   BattleUI.prototype._selectRootCommand = function (cmd) {
