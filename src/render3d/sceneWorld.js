@@ -1048,6 +1048,12 @@
           (areaType !== "overworld" ? INSTANCE_BUILDING_SCALE : 1);
         building.rotY = typeof b.rotY === "number" ? b.rotY : 0;
         building.tintVariant = b.tintVariant;
+        // T0200 — vertical stretch so hero_cc0 fits through every arched doorway.
+        // bld_* / cottages stretch ~1.45× vertically; instance buildings already
+        // carry INSTANCE_BUILDING_SCALE separately, so leave their authored Y.
+        if (b.model && (b.model.indexOf("bld_") === 0 || b.model === "prop_cottage")) {
+          building.scaleY = typeof b.scaleY === "number" ? b.scaleY : 1.45;
+        }
       }
       var doorX = worldX((b.doorTx === undefined ? b.tx + (b.w || 1) * 0.5 : b.doorTx) + (b.doorTx === undefined ? 0 : 0.5), cols);
       var doorZ = worldZ((b.doorTy === undefined ? (b.ty | 0) + bh : b.doorTy) + 0.5, rows);
@@ -1129,6 +1135,7 @@
           x: dt.x + (dp.ox || 0), z: dt.z + (dp.oz || 0), y: dt.height,
           model: dp.model,
           meshScale: (typeof dp.meshScale === "number" ? dp.meshScale : 1) * INSTANCE_BUILDING_SCALE,
+          scaleY: typeof dp.scaleY === "number" ? dp.scaleY : (dp.model === "prop_cottage" ? 1.45 : null),
           rotY: typeof dp.rotY === "number" ? dp.rotY : 0,
           color: dp.color || null, tintVariant: dp.tintVariant || null
         });

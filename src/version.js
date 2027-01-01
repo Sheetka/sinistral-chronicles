@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 166,
+    patch: 167,
     stage: "alpha",
     build: "001",
-    codename: "Big Oaks",
-    tag: "v0.8.166-alpha.001",
-    label: "v0.8.166-alpha.001 (Alpha)"
+    codename: "Weathered Elcid",
+    tag: "v0.8.167-alpha.001",
+    label: "v0.8.167-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -1246,8 +1246,21 @@
               }
             });
           }
+          // T0200 — textured buildings / cottages: record the material slot name
+          // *before* applyTint replaces it, then swap to textured materials after
+          // applyTint has cached per-slot materials.
+          var isBld = Mat && Mat.isTexturedBuildingModel && Mat.isTexturedBuildingModel(p.model);
+          if (isBld) {
+            root.traverse(function (o) {
+              if (!o.isMesh) return;
+              var src = Array.isArray(o.material) ? o.material[0] : o.material;
+              o.userData.slotName = src && src.name ? src.name : "";
+              if (o.geometry) Mat.prepBuildingGeometry(o.geometry);
+            });
+          }
           Units.applyTint(root, p.tintVariant ? propTintFor(Pal, p.tintVariant) : propTint,
             { castShadow: !p.far, receiveShadow: true });   // perf hotfix: outer-grassland props skip shadow casters
+          if (isBld) Mat.textureBuildingRoot(root, p.tintVariant ? propTintFor(Pal, p.tintVariant) : propTint);
           // E69 Patch #2 (D237, signed off 2026-12-19): the bridge tune —
           // `bridgeEdges` hides the span's interior trims off its `rails` mask
           // (shipped ON), `trimShadows: false` stops the trims casting (kept ON)
@@ -1269,7 +1282,7 @@
             root.traverse(function (o) { if (o.isMesh) o.userData.fogScale = gFogT39; });
           }
           var s = typeof p.meshScale === "number" ? p.meshScale : 1;
-          root.scale.setScalar(s);
+          root.scale.set(s, s * (typeof p.scaleY === "number" ? p.scaleY : 1), s);
           root.rotation.y = typeof p.rotY === "number" ? p.rotY : 0;
           root.position.set(p.x, p.y || 0, p.z);
           propGroup.add(root);

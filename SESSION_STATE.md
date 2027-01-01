@@ -1,6 +1,11 @@
 ## Handover (Dev 1 @ main)
 
-**Just finished (2027-01-01):** T0201 — instance trees tower over hero at ~1.8–2.4× scale — `v0.8.166-alpha.001 \"Big Oaks\"`.
+**Just finished (2027-01-01):** T0200 — Elcid building textures & AO pass — `v0.8.167-alpha.001 "Weathered Elcid"`.
+- **Report (code-only):** `bld_*` buildings get generated box-projected UVs (1 tile ≈ 1 world unit, dominant-axis faces) + slot-texture fallbacks applied through `Units.applyTint`'s tint pass so roofTerracotta/roofGreen variants still tint; `prop_cottage` mounts textured too. Wall-base contact AO via vertex-colour darkening ramp at `y ∈ [0, baseSpan]` plus a subtle under-roof band (`vertexColors` toon materials). 1.45× vertical stretch for doorway headroom (`p.scaleY` honoured at mount; instance buildings keep authored Y).
+- **Hand-off:** Dev 2 regenerates `assets/surfaces/` PNG masters (`tex_roof_slate`, `tex_wall_stone`, `tex_wood_timber` + flagstone/turf) via `scripts/gen-surface-textures.js`; Dev 1 re-runs `embed-textures.js` → mapping lights up with zero code change.
+- **Verified:** `node scripts/smoke-test.js` PASS; `node scripts/bump-version.js v0.8.167-alpha.001 "Weathered Elcid"`; `docs/QUEUE.md` row 0-9 → ✅; `tools/progress/dev1-status.js` shipped entry added; `README` top changelog added; `gen-progress` to re-run.
+
+**Just finished (2027-01-01):** T0201 — instance trees tower over hero at ~1.8–2.4× scale — `v0.8.166-alpha.001 "Big Oaks"`.
 - **Report:** Enlarged all Elcid (24) + Whispering Woods (3) `tree_oak` oaks from `1.6×` to a `1.8–2.4×` band so they tower over `hero_cc0` (~2.2× hero height). Per-tree deterministic variation via `hash(tx,ty,211)`. Added `oakOpeningNear(tx,ty)` Chebyshev‑2 guard: any oak within 2 tiles of an `H` building glyph, `=` bridge, `E` portal tile, building doorway, or portal rect clamps to band floor `1.8` so canopies never overhang entrances (the oak at Elcid 37,26 against Scalehouse wall now sits at 1.8×). Trunk + notch live on the tile anchor so the chop hitbox (adjacent tile `O`) is untouched.
 - **Outer grassland trees:** `0.7–1.2 → 1.4–2.2` band for visual consistency at fog distance.
 - **Overworld canopy band (T0121, `0.75–1.30`)** untouched.

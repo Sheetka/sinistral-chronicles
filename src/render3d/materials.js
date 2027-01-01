@@ -870,7 +870,140 @@
     return tex;
   }
 
+  // ---------------------------------------------------------------------------
+  // T0200 - building surfaces: box-projection UVs, slot texture table,
+  // contact AO and the building mount tint/texture pass.
+  // ---------------------------------------------------------------------------
+
+  // T0200: models that get the UV + tileable surface treatment.
+  function isTexturedBuildingModel(model) {
+    return typeof model === "string" &&
+      (model.indexOf("bld_") === 0 || model === "prop_cottage");
+  }
+
+  // T0200: deterministic box-projection UVs (no UVs on the bld_* glTFs).
+  // One texture tile spans ~1 world unit; the dominant axis picks the face.
+  function boxProjectUVs(geometry, uvScale) {
+    if (!geometry || !geometry.attributes) return false;
+    if (geometry.userData.boxUV || geometry.attributes.uv) return false;
+    var T = three();
+    var pos = geometry.attributes.position;
+    var nor = geometry.attributes.normal;
+    if (!pos || !nor) return false;
+    var n = pos.count;
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity,
+      minZ = Infinity, maxZ = -Infinity;
+    var i, x, y, z;
+    for (i = 0; i < n; i++) {
+      x = pos.getX(i); y = pos.getY(i); z = pos.getZ(i);
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    var dx = maxX - minX || 1, dy = maxY - minY || 1, dz = maxZ - minZ || 1;
+    var s = typeof uvScale === "number" ? uvScale : 1;
+    var uv = new Float32Array(n * 2);
+    for (i = 0; i < n; i++) {
+      var nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+      x = pos.getX(i); y = pos.getY(i); z = pos.getZ(i);
+      var tx = (x - minX) / dx, ty = (y - minY) / dy, tz = (z - minZ) / dz;
+      if (ny >= nx && ny >= nz) { uv[i * 2] = tx * s; uv[i * 2 + 1] = tz * s; }
+      else if (nx >= nz) { uv[i * 2] = tz * s; uv[i * 2 + 1] = ty * s; }
+      else { uv[i * 2] = tx * s; uv[i * 2 + 1] = ty * s; }
+    }
+    geometry.setAttribute("uv", new T.BufferAttribute(uv, 2));
+    geometry.userData.boxUV = true;
+    return true;
+  }
+
+  // T0200: one-time geometry prep: UVs + a subtle contact-AO vertex colour
+  // ramp (darker at wall bases, slightly shaded under the roof band).
+  function prepBuildingGeometry(geometry) {
+    if (!geometry || !geometry.attributes || !geometry.attributes.position) return false;
+    if (geometry.userData.t0200) return false;
+    var T = three();
+    if (!geometry.attributes.uv) boxProjectUVs(geometry);
+    var pos = geometry.attributes.position;
+    var n = pos.count;
+    var minY = Infinity, maxY = -Infinity;
+    for (var i = 0; i < n; i++) {
+      var y = pos.getY(i);
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    var h = Math.max(0.01, maxY - minY);
+    var baseSpan = Math.min(0.45, Math.max(0.05, h * 0.18));
+    var roofSpan = Math.min(0.22, Math.max(0.04, h * 0.08));
+    var col = new Float32Array(n * 3);
+    for (var k = 0; k < n; k++) {
+      var yv = pos.getY(k);
+      var base = 1 - 0.42 * (1 - Math.min(1, Math.max(0, (yv - minY) / baseSpan)));
+      var top = 1 - 0.16 * (1 - Math.min(1, Math.max(0, (maxY - yv) / roofSpan)));
+      var c = Math.max(0.35, base * top);
+      col[k * 3] = c; col[k * 3 + 1] = c; col[k * 3 + 2] = c;
+    }
+    geometry.setAttribute("color", new T.BufferAttribute(col, 3));
+    geometry.userData.t0200 = true;
+    return true;
+  }
+
+  // T0200: slot -> embedded texture fallbacks (first packed name wins).
+  var BUILDING_SLOT_TEX = {
+    roof_slate: ["tex_roof_slate", "tex_plaza_slab"],
+    stone: ["tex_wall_stone", "tex_quay_wetstone"],
+    stone_dark: ["tex_wall_stone_dark", "tex_quay_wetstone"],
+    wood: ["tex_wood_timber", "tex_quay_wetstone"]
+  };
+  var BUILDING_SLOT_REPEAT = {
+    roof_slate: [2, 1],
+    stone: [1.5, 1.5],
+    stone_dark: [1.5, 1.5],
+    wood: [1, 2]
+  };
+
+  function buildingSlotTexture(slot) {
+    var list = BUILDING_SLOT_TEX[slot];
+    if (!list) return null;
+    var TS = RPG.Render3D && RPG.Render3D.TextureStore;
+    if (!TS || typeof TS.has !== "function") return null;
+    for (var i = 0; i < list.length; i++) {
+      if (TS.has(list[i])) return surfaceTexture(list[i]);
+    }
+    return null;
+  }
+
+  function buildingMaterialFor(slot, hex) {
+    var tex = buildingSlotTexture(slot);
+    if (tex) {
+      var rep = BUILDING_SLOT_REPEAT[slot] || [1.5, 1.5];
+      return makeToonMaterial({ color: hex, map: tex, repeatU: rep[0],
+        repeatV: rep[1], vertexColors: true });
+    }
+    return makeToonMaterial({ color: hex, vertexColors: true });
+  }
+
+  // T0200: swap the tinted slot materials on a mounted building for the
+  // textured versions (slot name recorded on the mesh before applyTint ran).
+  function textureBuildingRoot(root, tint) {
+    var cache = {};
+    root.traverse(function (o) {
+      if (!o.isMesh) return;
+      var slot = o.userData.slotName;
+      if (!slot || !BUILDING_SLOT_TEX[slot]) return;
+      if (!cache[slot]) {
+        cache[slot] = buildingMaterialFor(slot, (tint && tint[slot]) || Pal.COLORS.clay);
+      }
+      var m = cache[slot];
+      var list = Array.isArray(o.material) ? o.material : [o.material];
+      var out = [];
+      for (var i = 0; i < list.length; i++) out.push(m);
+      o.material = Array.isArray(o.material) ? out : out[0];
+    });
+    return root;
+  }
+
   RPG.Render3D.Materials = {
+  isTexturedBuildingModel: isTexturedBuildingModel,
     LIGHT_DIR: LIGHT_DIR,
     RIM_DIR: RIM_DIR,
     EDGE_DEPTH_WORLD: EDGE_DEPTH_WORLD,
