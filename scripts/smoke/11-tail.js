@@ -94,7 +94,10 @@
   var gm132 = GM19.groundMesh(desc19);
   assert.ok(gm132 && gm132.tileCount === 8, "T0132: groundMesh builds the 8 land tiles of the 3x3 pool map");
   assert.ok(gm132.tris > 0 && gm132.verts > 0, "T0132: the embankment geometry is non-empty");
-  var WET_Y132 = -0.44, R132 = 0.26;
+  var WET_Y132 = -0.64, R132 = 0.26;
+  // B0029: the embankment dip moved below water plane (-0.55) to -0.64
+  assert.ok(typeof GM19.WET_Y === "number" && GM19.WET_Y < -0.55,
+    "B0029: GM.WET_Y exported and below -0.55 (got " + GM19.WET_Y + ")");
   function ysAt132(px, pz) {
     var out = [];
     for (var vi132 = 0; vi132 < gm132.positions.length; vi132 += 3) {
@@ -111,7 +114,7 @@
   assert.ok(edgeB132.length >= 2, "T0132: both tiles sharing the wet corner's edge place the arc endpoint (0.24, 0.5)");
   [edgeA132, edgeB132].forEach(function (ys) {
     ys.forEach(function (y) {
-      assert.ok(Math.abs(y - WET_Y132) < 1e-5, "T0132: the shared corner arc endpoints agree on the one wet height -0.44, got " + y);
+      assert.ok(Math.abs(y - WET_Y132) < 1e-5, "T0132: the shared corner arc endpoints agree on the one wet height -0.64, got " + y);
     });
   });
   // the diagonal-only land tile (0,0) joins the ring: its rounded arc mid dips

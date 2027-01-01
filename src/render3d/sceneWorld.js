@@ -71,13 +71,14 @@
   // gradient, no shader).
   var SEA = Object.freeze({
     MARGIN: 6,        // tiles of open water before the first haze step
-    REACH: 400,       // half-size (world units) of the outermost plane — past the far plane
+    REACH: 520,       // half-size (world units) of the outermost plane — past the far plane (B0029)
+    FAR_BAND: 26,     // multiplier for band-2 radius: half + m * FAR_BAND lands ~192 u out (B0029)
     DROP: 0.02,       // the apron sits this far UNDER the water tiles (STEP.WATER) — no z-fight
     STEP_DOWN: 0.01   // each outer band drops a hair so the inner band wins the depth test
   });
   var APRON = Object.freeze({
-    overworld: Object.freeze({ base: "waterDeep", haze: "dim", steps: [0, 0.16, 0.32, 0.46], sky: 0.58 }),
-    instance: Object.freeze({ base: "slate", haze: "night", steps: [0, 0.2, 0.4, 0.6], sky: 0.72 })
+    overworld: Object.freeze({ base: "waterDeep", haze: "dim", steps: [0, 0.16, 0.34, 0.54], sky: 0.58 }),
+    instance: Object.freeze({ base: "slate", haze: "night", steps: [0, 0.2, 0.44, 0.66], sky: 0.72 })
   });
 
   // gate art sizes (sprite px) — LandmarkSprites.SIZES is the source when it is
@@ -373,7 +374,7 @@
     var d = desc || {};
     var half = Math.max(d.cols || 1, d.rows || 1) * 0.5;
     var m = SEA.MARGIN;
-    var reach = [half + m, half + m * 3, half + m * 9, SEA.REACH];
+    var reach = [half + m, half + m * 3, half + m * SEA.FAR_BAND, SEA.REACH];
     var out = [];
     for (var i = 0; i < reach.length; i++) {
       var r = reach[i];
@@ -1418,15 +1419,21 @@
       tx: htx, ty: hty, x: worldX(htx, cols), y: heightAtTile(htx, hty), z: worldZ(hty, rows)
     };
 
-    // B0025 — overworld north mountain rim: place a continuous, varied-height
+    // B0025 / B0029 — overworld north mountain rim: a continuous, varied-height
     // mountain ridge (peak_a / peak_b / peak_c / rock_boulder / bg_ridge) across
     // the ENTIRE north edge, BEHIND the row-0 tiles so the north portals stay fully
     // visible and walkable in front. Presentation-only: the ridge props sit at ty=-1
     // (outside the playable grid), so no glyph / flood-fill counts change (merged-massif
-    // invariant preserved).
+    // invariant preserved). B0029 adds a second bg_ridge backdrop row at ty=-2 so
+    // small primary models never leave gaps — the range reads as one cohesive massif.
     if (areaType === "overworld") {
       var NRM_MODELS = ["peak_a", "peak_b", "peak_c", "rock_boulder", "bg_ridge"];
+      // B0029: broad rolling peaks spaced every ~3-5 tiles (skip ~2/3 of
+      // columns), scaled WIDE (2.0-3.5x) and tinted stoneDark via the new
+      // ridgeSlate variant, so the rim reads as one cohesive dark-slate
+      // massif instead of a thin picket fence of needles.
       for (var nx = 0; nx < cols; nx++) {
+        if (hash(nx, 4247, 1) < 0.66) continue;   // ~1/3 density: peaks every 3-5 tiles
         props.push({
           kind: "north_ridge",
           tx: nx,
@@ -1435,8 +1442,25 @@
           z: worldZ(-1, rows),
           y: 0,
           model: NRM_MODELS[Math.floor(hash(nx, 4242, 1) * NRM_MODELS.length) % NRM_MODELS.length],
-          meshScale: 0.8 + hash(nx, 4243, 1) * 0.7,
-          rotY: hash(nx, 4244, 1) * Math.PI * 2
+          meshScale: Math.max(2.0, 1.2 + hash(nx, 4243, 1) * 2.3),
+          rotY: hash(nx, 4244, 1) * Math.PI * 2,
+          tintVariant: "ridgeSlate"
+        });
+      }
+      // B0029: continuous bg_ridge backdrop behind the overhanging peaks
+      // ensures no visible gaps when primary models are small (e.g., peak_a).
+      for (var bx = 0; bx < cols; bx++) {
+        props.push({
+          kind: "north_ridge_bg",
+          tx: bx,
+          ty: -2,
+          x: worldX(bx, cols),
+          z: worldZ(-2, rows),
+          y: 0,
+          model: "bg_ridge",
+          meshScale: 1.7 + hash(bx, 4245, 1) * 0.4,
+          rotY: hash(bx, 4246, 1) * Math.PI * 2,
+          tintVariant: "ridgeSlate"
         });
       }
     }

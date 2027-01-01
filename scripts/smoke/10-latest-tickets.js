@@ -1780,3 +1780,16 @@ __smokeSteps.push(function () {
     assert.ok(b3B28.indexOf("this._notice = err") !== -1, "B0028: battle3d stores its failure on _notice");
   });
 
+
+__smokeSteps.push(function () {
+    // B0029 — overworld sea cutoff, underwater grid artifacts, spiky north rim
+    var w3B29 = fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8");
+    assert.ok(w3B29.indexOf("REACH: 520") !== -1, "B0029: SEA.REACH extended to 520 u (was 400)");
+    assert.ok(w3B29.indexOf("FAR_BAND: 26") !== -1, "B0029: SEA.FAR_BAND multiplier for band-2 radius ~192 u");
+    assert.ok(w3B29.indexOf("steps: [0, 0.16, 0.34, 0.54]") !== -1, "B0029: overworld apron steps pushed toward sky tone (0.54 < 0.58)");
+    var gmB29 = fs.readFileSync(path.join(rootDir, "src", "render3d", "groundMesh.js"), "utf8");
+    assert.ok(gmB29.indexOf("WET_Y = -0.64") !== -1, "B0029: groundMesh WET_Y dropped to -0.64 (was -0.44)");
+    assert.ok(gmB29.indexOf("GM.WET_Y = WET_Y") !== -1, "B0029: GM.WET_Y exported for smoke test");
+    var w3dB29 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    assert.ok(w3dB29.indexOf("ridgeSlate") !== -1, "B0029: ridgeSlate tint variant added to PROP_TINT_VARIANTS");
+});

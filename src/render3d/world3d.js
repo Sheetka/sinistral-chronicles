@@ -117,6 +117,8 @@
     // the grove greens (a broad oak read), and a darker pine read
     treeGrove: Object.freeze({ leaf: "groveLeaf", leaf_dark: "groveLeafDark", bark: "ochre" }),
     treeDark: Object.freeze({ leaf: "mossDark", leaf_dark: "night", bark: "grip" }),
+    // B0029 — north mountain rim meshes tint dark-slate so rolling peaks blend into horizon fog
+    ridgeSlate: Object.freeze({ wall: "stoneDark" }),
     // T0089 — the Elcid roof pass: the bld_* GLBs carry one roof slot
     // (roof_slate); the inn + scalehouse warm it to terracotta-red, the
     // apothecary cools it to a muted green (worldMaps tintVariant keys).

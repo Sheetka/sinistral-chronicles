@@ -5,7 +5,7 @@
 
   var BASE_Y = -1.2;   // SceneWorld.BASE_Y — columns start here
   var DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];   // N,S,W,E offsets
-  var WET_Y = -0.44;   // T0131: in-tile embankment dip, just below the -0.35 water plane
+  var WET_Y = -0.64;   // B0029: in-tile embankment dip, below the -0.55 water plane (was -0.44)
   var CORNER_R = 0.26; // T0132: rounded wet-corner arc radius (3-point quarter arc)
 
   function cellsOf(desc) {
@@ -735,5 +735,6 @@
   GM.shoreMaskAt = shoreMaskAt;
   GM.cornerWet = cornerWetAt;
   GM.shoreBank = shoreBank;
+  GM.WET_Y = WET_Y;   // B0029: exported for smoke tests (embankment dip height)
 })((window.RPG = window.RPG || {}));
 

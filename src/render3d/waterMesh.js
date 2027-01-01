@@ -184,6 +184,9 @@
 
   // the D210 sea apron merged: 4 nested squares, one quad each, vertex-coloured
   // (an unlit MeshBasicMaterial with vertexColors). Needs SceneWorld.seaBands.
+  // B0029: the outermost band now spans 2x SEA.REACH (1040 u wide), far past
+  // the camera far plane in all directions, so the apron dissolves into the
+  // horizon fog instead of showing a hard rectangular cutoff.
   function apronMesh(desc) {
     var SW = RPG.Render3D.SceneWorld, Pal = RPG.Render3D.Palette;
     var bands = SW && SW.seaBands ? SW.seaBands(desc) : [];
