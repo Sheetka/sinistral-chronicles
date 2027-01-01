@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 170,
+    patch: 171,
     stage: "alpha",
     build: "001",
-    codename: "Jog Gait",
-    tag: "v0.8.170-alpha.001",
-    label: "v0.8.170-alpha.001 (Alpha)"
+    codename: "Elcid NPC Looks",
+    tag: "v0.8.171-alpha.001",
+    label: "v0.8.171-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

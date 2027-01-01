@@ -82,6 +82,29 @@
     npc_scout: "id_hood", npc_ranger: "id_hood",
     npc_smith: "id_hair_long", npc_paracels: "id_hair_long"
   });
+  var NPC_BODY = Object.freeze({
+    npc_selina: "body_b", npc_merchant: "body_a", npc_cassia: "body_b", npc_paracels: "body_b",
+    npc_virgil: "body_a", npc_scout: "body_a", npc_ranger: "body_a", npc_smith: "body_a"
+  });
+  var NPC_OUTFIT = Object.freeze({
+    npc_selina: "outfit_peasant", npc_merchant: "outfit_peasant", npc_cassia: "outfit_peasant", npc_paracels: "outfit_peasant",
+    npc_virgil: "outfit_ranger", npc_scout: "outfit_ranger", npc_ranger: "outfit_ranger", npc_smith: "outfit_ranger"
+  });
+  var NPC_IDLE = Object.freeze({
+    npc_selina: "idle_lantern", npc_cassia: "idle_lantern",
+    npc_merchant: "idle", npc_virgil: "idle", npc_scout: "idle", npc_ranger: "idle",
+    npc_smith: "idle", npc_paracels: "idle"
+  });
+  var NPC_GEAR = Object.freeze({
+    npc_virgil: { weapon: "wp_spear", shield: "shield_round" },
+    npc_scout: { weapon: "wp_spear", shield: "shield_round" },
+    npc_ranger: { weapon: "wp_spear", shield: "shield_round" },
+    npc_selina: { weapon: false, shield: false },
+    npc_merchant: { weapon: false, shield: false },
+    npc_cassia: { weapon: false, shield: false },
+    npc_paracels: { weapon: false, shield: false },
+    npc_smith: { weapon: false, shield: false }
+  });
   // T0077 — which NPCs ride the female body (everyone else char_male).
   var NPC_FEMALE = Object.freeze({
     npc_selina: true, npc_merchant: true, npc_cassia: true, npc_paracels: true
@@ -1212,7 +1235,8 @@
     Units.makeHero(def, {
       model: model,
       identity: (npc.id && NPC_IDENTITY[npc.id]) || "id_hair_short",
-      gear: { weapon: (npc.id && NPC_IDENTITY[npc.id] === "npc_virgil" || npc.id && NPC_IDENTITY[npc.id] === "npc_town_scout" || npc.id && NPC_IDENTITY[npc.id] === "npc_ranger") ? "wp_spear" : false, shield: (npc.id && NPC_IDENTITY[npc.id] === "npc_virgil" || npc.id && NPC_IDENTITY[npc.id] === "npc_town_scout" || npc.id && NPC_IDENTITY[npc.id] === "npc_ranger") ? "shield_round" : false },
+      gear: NPC_GEAR[npc.id] || { weapon: false, shield: false },
+      outfit: NPC_OUTFIT[npc.id] || null,
       castShadow: true
     }).then(function (rig) {
       if (gen !== self._gen || self._actors[rec.key] !== rec || !self._built) return;
@@ -1225,8 +1249,9 @@
       rig.root.scale.setScalar(scale);
       rig.root.rotation.y = facingRot(rec.facing || "down");
       rec.anchor.add(rig.root);
-      rig.play("idle");
-      rec.clip = "idle";
+      var startClip = (npc.id && NPC_IDLE[npc.id]) || "idle";
+      rig.play(startClip);
+      rec.clip = startClip;
       rec.kind = "rig";
     }, fallback);
   };
@@ -1255,6 +1280,9 @@
       if (rec.body) this._turnTo(rec, facingRot(rec.facing));
       // Ticket 44 (restored from c8eb6c4): the gathering clip wins over idle/walk
       var want = gather || (moving ? "walk" : "idle");
+      // T0197: standing NPCs keep their chosen idle clip (idle / idle_lantern)
+      // instead of resetting to a plain idle every frame.
+      var want = gather || (moving ? "walk" : (rec.clip || "idle"));
       // T0193: Shift-held jog swaps the walk clip for the jog clip while moving.
       if (moving && !gather && gait && gait !== "walk") want = gait;
       if (rec.clip !== want) {

@@ -40,13 +40,13 @@
   var GEAR_MESHES = ["weapon_sword", "wp_staff", "wp_greatsword", "wp_dagger", "wp_spear", "wp_bow", "shield_round"];
   // T0193: "jog" rides the Quaternius Jog_Fwd_Loop (shift-held gait); aliased to walk
   // for rigs that ship no jog clip (see CLIP_ALIAS below).
-  var CLIPS = ["idle", "walk", "jog", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry", "skill_woodcut", "skill_mine", "skill_forage", "skill_fish", "skill_craft"];
-  var LOOP_CLIPS = { idle: true, walk: true, jog: true, chop: true, mine: true, fish: true, downed: false, dodge: true, parry: true, skill_woodcut: true, skill_mine: true, skill_forage: true, skill_fish: true, skill_craft: true };
+  var CLIPS = ["idle", "walk", "jog", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry", "skill_woodcut", "skill_mine", "skill_forage", "skill_fish", "skill_craft", "idle_lantern"];
+  var LOOP_CLIPS = { idle: true, walk: true, jog: true, chop: true, mine: true, fish: true, downed: false, dodge: true, parry: true, skill_woodcut: true, skill_mine: true, skill_forage: true, skill_fish: true, skill_craft: true, idle_lantern: true };
   // Missing-clip alias (T0175): body_a_rigged ships parry (no dodge), and the
   // life-skill clips (skill_woodcut / skill_mine / skill_forage / skill_fish /
   // skill_craft) only arrive with their gather counterparts — map them so
   // play() never silently returns null.
-  var CLIP_ALIAS = { dodge: "parry", jog: "walk", skill_woodcut: "chop", skill_mine: "mine", skill_forage: "chop", skill_fish: "fish", skill_craft: "chop" };
+  var CLIP_ALIAS = { dodge: "parry", jog: "walk", skill_woodcut: "chop", skill_mine: "mine", skill_forage: "chop", skill_fish: "fish", skill_craft: "chop", idle_lantern: "idle" };
   // T0077 — the char_male/char_female modular bodies (T0115) ship 6 toggleable
   // eq_* armor slot nodes, each carrying an `eq_slot` glTF extra (head · chest ·
   // legs · boots · hands · cloak). They hide by default; only the equipped
@@ -138,7 +138,7 @@
       var list = Array.isArray(m.material) ? m.material : [m.material];
       var mapped = list.map(function (src) {
         var name = src && src.name ? src.name : "";
-        var hex = tint[name] || Pal.COLORS.clay;
+        var hex = tint[name.replace(/\.\d+$/, "")] || Pal.COLORS.clay;
         if (!cache[name]) cache[name] = make(hex);
         return cache[name];
       });
@@ -327,6 +327,29 @@
       var def = heroDef || {};
       var tint = heroTint(def.palette);
       applyTint(root, tint, o);
+      // T0197: mount the NPC outfit overlay (outfit_peasant / outfit_ranger /
+      // outfit_plate) onto the hero rig's skeleton, fading to bare body if
+      // the outfit fails to load — never reject. The outfit meshes share the
+      // same skeleton names as body_a / body_b, so each skinned mesh is
+      // rebound to the hero's skeleton and follows the same mixer.
+      if (o.outfit) {
+        MR.load(o.outfit).then(function (outfitGltf) {
+          var outfitRoot = outfitGltf.root || outfitGltf.scene || outfitGltf;
+          outfitRoot.traverse(function (om) {
+            if (!om.isSkinnedMesh) return;
+            var cloned = om.clone();
+            var target = null;
+            rig.root.traverse(function (o) {
+              if (o.name === om.name) { target = o; return false; }
+            });
+            if (target && target.isSkinnedMesh) {
+              var SkeletonCtor = target.skeleton.constructor;
+              cloned.bind(new SkeletonCtor(target.skeleton.bones, target.skeleton.boneInverses), cloned.bindMatrix);
+              rig.root.add(cloned);
+            }
+          });
+        }).catch(function () { /* outfit unavailable — bare body */ });
+      }
       pickIdentity(root, o.identity || "id_hair_short");
       setGear(root, o.gear);
       setEquipment(root, o.equipment); // T0077: eq_* hidden unless equipped

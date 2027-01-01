@@ -1396,8 +1396,9 @@ __smokeSteps.push(function () {
     var npc54 = w3r54.indexOf("World3DRenderer.prototype._spawnNpc");
     assert.ok(npc54 !== -1 && w3r54.indexOf("Units.makeHero(def, {", npc54) !== -1 &&
       w3r54.indexOf('NPC_FEMALE[npc.id] ? "body_b" : "body_a"', npc54) !== -1 && w3r54.indexOf("model: model,", npc54) !== -1 &&   // T0185/T0188: NPCs ride body_a/body_b via the `model` local
-      w3r54.indexOf("gear: { weapon: (npc.id && NPC_IDENTITY[npc.id]", npc54) !== -1 &&
-      w3r54.indexOf("rig.play(\"idle\")", npc54) !== -1,
+      w3r54.indexOf("gear: NPC_GEAR[npc.id]", npc54) !== -1 &&
+      w3r54.indexOf('var startClip = (npc.id && NPC_IDLE[npc.id]) || "idle";', npc54) !== -1 &&
+      w3r54.indexOf("rig.play(startClip);", npc54) !== -1,
       "T54: _spawnNpc mounts a 3D rig (Units.makeHero · char pair (T0077) · gear off · idle)");
     assert.ok(w3r54.indexOf("var NPC_IDENTITY = Object.freeze({") !== -1 &&
       w3r54.indexOf("npc_merchant: \"id_circlet\"") !== -1 && w3r54.indexOf("var NPC_SCALE = 1.15;") !== -1,

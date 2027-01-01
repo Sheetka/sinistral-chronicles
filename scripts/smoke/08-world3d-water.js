@@ -271,7 +271,7 @@ __smokeSteps.push(function () {
     var P8 = W8.POLISH;
     assert.ok(P8 && P8.water && P8.apron && P8.bridges, "E69: the POLISH block carries the water · apron · bridges switches");
     assert.strictEqual(P8.ambientColor, "shadowIndigo", "E69/D225: the polish ambient is the cool shadowIndigo tone");
-    assert.strictEqual(P8.ambientIntensity, 0.34, "E69/D225: the cool ambient sits at 0.34");
+    assert.strictEqual(P8.ambientIntensity, 0.20, "D225/T0197: the gloomy rainy pass ambient sits at 0.20");
     assert.strictEqual(P8.grade.amount, 1, "E69/D227: the luma-split grade is on at amount 1");
     assert.strictEqual(P8.grade.shadow.join(","), "0.84,0.9,1.12", "E69/D227: the grade's shadow multiplier pushes toward indigo");
     assert.strictEqual(P8.grade.hi, "parchment", "E69/D227: the top 5 % of luma lifts toward parchment");
