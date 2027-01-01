@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "mode": "parallel",
-  "working": null,
-  "next": [],
+  "working": "T0202: prop_riverboat rebuild (enlarged dark-gothic riverboat)",
+  "next": ["T0203: fantasy_props CC0 swap"],
   "claims": [],
   "titles": {},
   "shipped": [
