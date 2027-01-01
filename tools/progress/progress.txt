@@ -1,16 +1,18 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 21:11
-Current build: v0.8.172-alpha.001 - Plaza Cleanup
+Generated: 2027-01-01 23:27
+Current build: v0.8.172-alpha.002 - Plaza
 
 Dev 1 - main (code/UI/lore)
   Now: B0029 - Overworld north mountain ridge blocky & water grid/edge seams
-  Next up (queue order): B0029, B0030, T0210, T0211, T0212, T0213, T0215, T0216, T0217, T0218, T0219, T0220, T0214, F0047, T0224, T0222, T0221, T0208, T0209, F0046, F0046, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0203
+  Next up (queue order): B0029, B0030, T0214, F0047, T0224, T0222, T0221, T0208, T0209, F0046, F0046, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0223 - (Dev 2) CC0 road & grass texture variety (Elcid, Whispering Woods & Overworld)
   Next up (queue order): T0223, B0016, F0007, F0008, T0203
+  <-> Merge dev2-media -> main recommended - Merged origin/main bad355d into dev2-media for T0197 prep. Conflicts resolved: units.js modelFor() keeps dev2's body_a/body_b rename (T0185/T0188), scripts/smoke/10-latest-tickets.js asserts match, progress.* taken main-side then regenerated. Renamed hero_cc0->body_a / hero_cc0_female->body_b across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py), units.js modelFor(), world3dRenderer.js _spawnNpc mount, smoke/validate-art asserts; propGallery.js MANIFEST names renamed (Dev 1 src file - rename-only edit flagged below). Out-of-lane rename-only edits pending Dev 1 review: docs/QUEUE.md T0197 row wording -> body_a/body_b; src/render3d/propGallery.js MANIFEST hero_cc0->body_a. T0197 remaining scope: Dev 1 per-NPC outfit/tint/idle variety in _spawnNpc, docs/Game-Overview.md update, version bump via bump-version.js, F5 Elcid NPC review. T0203 Dev 2 export half completed: fixed scripts/blender/cc0_fantasy_props.py (removed undefined delete_non_basecolor_images() call; cleanup_textures() already drops non-basecolor textures), re-exported the 36 priority props (Anvil, Anvil_Log, Bag, ... Shelf_Small_Bottles etc.) to 400 KB GLBs (16-139 KB each) and regenerated all .js via convert-3d-model.js --check PASS; smoke-test PASS. Dev 1 mount half remains (sceneWorld.js prop swap + facing/overlap rules).
 
 Recently shipped builds (last 10):
+  0.8.172-alpha.002 (2027-01-01): v0.8.172-alpha.002 "Plaza" (current build)
   0.8.172-alpha.001 (2027-01-01): B0031: Elcid Wellmarket plaza cleanup - removed placeholder props; bla
   0.8.171-alpha.001 (2027-01-01): T0197: Elcid NPC looks - CC0 outfits, idle_lantern, per-NPC gear/ident
   0.8.169-alpha.001 (2027-01-01): B0028 fix 3D world view unavailable regression (T0200): export prepBui
@@ -20,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.167-alpha.002 (2027-01-01): T0197 Elcid Body Rename: v0.8.167-alpha.002, Game-Overview + QUEUE row
   0.8.166-alpha.001 (2027-01-01): T0201: Enlarge instance and Elcid trees to 1.8-2.4x band (v0.8.166-alp
   0.8.165-alpha.001 (2027-01-01): F0045 per-hero floating unit cards + clean bottom 2x3 command bar v0.8
-  0.8.163-alpha.001 (2027-01-01): T0188 wiring: Body B uses hero_cc0_female + creator lock off (v0.8.163
 
 Tooling-only shipped:
   B0032: B0032: Fix stuck walk/jog animation after running - _placeActor uses rec.idleClip, clears _sliding when settled, lower baseStepDuration & align timeScale (2027-01-01)
@@ -31,17 +32,7 @@ Tooling-only shipped:
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-17c. B0029 [dev1] > - Overworld north mountain ridge blocky & water grid/edge seams
-  0-17d. B0030 [dev1] > - Center battle hero row & widen enemy nameplate spacing
-  0-17e. T0210 [dev1] > - Wire Wick-Cleaver 3D weapon & amber wick glow
-  0-17f. T0211 [dev1] > - Wire Gate-Ditch Heater Shield 3D model & icon
-  0-17g. T0212 [dev1] > - Wire Ashbound Ledger-Blade 2H greatsword & icon
-  0-17h. T0213 [dev1] > - Wire Censer Mace 1H mace & icon
-  0-17i. T0215 [dev1] > - Wire Veil Shearer 3D weapon, icon & icy glow
-  0-17j. T0216 [dev1] > - Wire Crowned Spire Staff 3D weapon, icon & crystal glow
-  0-17k. T0217 [dev1] > - Wire Canopy Snare Spear 3D weapon & icon
-  0-17l. T0218 [dev1] > - Wire Rime Reaver Halberd 3D weapon & icon
-  0-17m. T0219 [dev1] > - Wire Blight Yew Recurve 3D weapon & icon
-  0-17n. T0220 [dev1] > - Wire Oath Breaker's Rapier 3D weapon & icon
+  0-17d. B0030 [dev1] > - Center battle hero row & widen enemy nameplate spacing - enemy flank spacing widened in battle3d.js...
   0-17o. T0214 [dev1] > - Darker overcast world tone, hero skin grounding & default starter outfits
   0-17p. F0047 [dev1] > - Limited running stamina & tiny world stamina bar
   0-17q. T0224 [dev1] > - Rainy weather lighting & storm atmosphere pass
@@ -92,4 +83,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-53. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-54. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 42 ready / 11 waiting-paused / 8 blocked
+Counts: 32 ready / 11 waiting-paused / 8 blocked

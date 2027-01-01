@@ -1415,13 +1415,13 @@ __smokeSteps.push(function () {
     var h17b = L17.stageGeo({ side: "hero", slotIndex: 4 }, Pj17.CAMERAS.battleDiorama);
     var e17 = L17.stageGeo({ side: "enemy", slotIndex: 0 }, Pj17.CAMERAS.battleDiorama);
     var e17b = L17.stageGeo({ side: "enemy", slotIndex: 4 }, Pj17.CAMERAS.battleDiorama);
-    assert.ok(H17.x > 50 && H17.x < 80 && h17b.x > 495 && h17b.x < 520 && Math.abs((H17.x + h17b.x) / 2 - 282) < 5,
-      "Front Rank (D263): the hero row sits a step LEFT of centre (x " + H17.x.toFixed(0) + ".." + h17b.x.toFixed(0) + ")");
+    assert.ok(H17.x > 240 && H17.x < 260 && h17b.x > 700 && h17b.x < 720 && Math.abs((H17.x + h17b.x) / 2 - 480) < 5,
+      "Front Rank (D263): the hero row centres around x 480 (symmetric, was left-skewed) (x " + H17.x.toFixed(0) + ".." + h17b.x.toFixed(0) + ")");
     assert.ok(H17.y > 300 && h17b.y < 400, "Front Rank: the hero row stands low in the frame (feet y " + H17.y.toFixed(0) + ".." + h17b.y.toFixed(0) + ")");
     assert.ok(e17.x < 480 && e17b.x > 480, "Front Rank: the foe flankers straddle the centre (x " + e17.x.toFixed(0) + ".." + e17b.x.toFixed(0) + ")");
     assert.ok(e17.y < H17.y && e17b.y < h17b.y, "Front Rank: the foes stand above the heroes (y " + e17.y.toFixed(0) + ".." + e17b.y.toFixed(0) + ")");
-    assert.ok(Math.abs(L17.HERO_SLOTS[2][0] + 3.0) < 1e-9 && Math.abs(L17.ENEMY_SLOTS[1][0] - 1.5) < 1e-9 && L17.BOSS_SLOT[0] === L17.ENEMY_SLOTS[1][0],
-      "Front Rank: the hero centre slot sits at x -3.0 (left), the foe centre slot at x 1.5 (right) and the boss on that line");
+    assert.ok(Math.abs(L17.HERO_SLOTS[2][0]) < 1e-9 && Math.abs(L17.ENEMY_SLOTS[1][0] - 2.8) < 1e-9 && L17.BOSS_SLOT[0] === 1.5,
+      "Front Rank: the hero centre slot sits at x 0 (centred), the foe centre slot at x 2.8 (right) and the boss at x 1.5");
     assert.ok(L17.HERO_SLOTS[0][1] > 0 && L17.ENEMY_SLOTS[0][1] < 0 && L17.BOSS_SLOT[1] < L17.ENEMY_SLOTS[1][1],
       "Front Rank: heroes near, foes far, the boss furthest back");
 

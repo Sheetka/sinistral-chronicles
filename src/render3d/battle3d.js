@@ -83,20 +83,24 @@
   //     formation gives every hero a clean breathing room for its floating
   //     unit card (adjacent slots are >1.8 u apart so the projected cards
   //     never overlap).
-  var HERO_SLOTS = [[-6.6, 4.5], [-4.8, 5.05], [-3.0, 4.5], [-1.4, 5.05], [0.4, 4.5]];
-  //   · foe rank — index 1 is the CENTRE slot ([1.5, -5.0]): the three-enemy
+  var HERO_SLOTS = [[-3.6, 4.5], [-1.8, 5.05], [0, 4.5], [1.8, 5.05], [3.6, 4.5]];
+  //   · foe rank — index 1 is the CENTRE slot ([2.8, -5.0]): the three-enemy
   //     encounters (every ENCOUNTERS row) read L · C · R symmetric about the
-  //     row centre at stage x ~430 / 530 / 630 (100-101 px apart — the compact
+  //     row centre at stage x ~440 / 575 / 710 (134 px apart — the compact
   //     plate is 96 px wide, so nameplates never overlap), and the boss (index
   //     1 of the throne row) steps back to BOSS_SLOT between the two flankers.
-  //     Slots 3 / 4 are the far flankers for a 4-5 foe battle (x ~228 / 732).
+  //     Slots 3 / 4 / 5 are the extra flankers for a 4-6 foe battle: a wide
+  //     even row (~140 px apart; stage x ~299 / 849 / 160).
   //     Feet y 166..174 — pulled forward off the far horizon seam (y 148.68)
   //     with a slight z stagger. Each foe mesh turns toward HERO_FOCUS (the
   //     party's mean slot): the rank leans back at the party.
-  var ENEMY_SLOTS = [[-2.5, -5.0], [1.5, -5.0], [5.5, -5.0], [-8.4, -5.8], [8.4, -5.8]];
+  var ENEMY_SLOTS = [
+  [-1.2, -5.0], [2.8, -5.0], [6.8, -5.0],
+  [-5.6, -5.8], [11.4, -5.8], [-9.9, -5.8]
+];
   // the boss: centre-back between the flankers
   var BOSS_SLOT = [1.5, -6.6];
-  // the point on the enemy line the heroes face (mean of ENEMY_SLOTS) — right
+  // the point on the enemy line the heroes face (mean of front-3 ENEMY_SLOTS) — right
   // of stage centre, so the party leans diagonally at the foes
   // the party's centre (mean of HERO_SLOTS) — the point every foe mesh turns to,
   // so the two ranks face each other diagonally across the arena
@@ -105,8 +109,12 @@
     for (var mi = 0; mi < n; mi++) { sx += slots[mi][0]; sz += slots[mi][1]; }
     return [Number((sx / n).toFixed(2)), Number((sz / n).toFixed(2))];
   }
-  var FOE_FOCUS = meanSlots(ENEMY_SLOTS);
+  var FOE_FOCUS = meanSlots(ENEMY_SLOTS.slice(0, 3)); // front rank only: [2.8, -5.0]
   var HERO_FOCUS = meanSlots(HERO_SLOTS);
+  // Extra turn toward the foes for the left-hand heroes (radians subtracted
+  // from the facing angle in facingFor): the left two lean further at the
+  // enemy rank, while the right end stays square to the lens (the D263 fan).
+  var HERO_TURN_BIAS = [0.19, 0.12, 0, 0, 0];
   // D145: the WebGL canvas + its ink target render at this multiple of the
   // 960 x 460 logical stage (1920 x 920) — a TRUE double-resolution render,
   // not an upscaled blit; the blit maps it onto the logical stage rect.
@@ -322,7 +330,8 @@
 
 
   function slotFor(unit) {
-    var i = Math.max(0, Math.min(4, (unit && unit.slotIndex) | 0));
+    var si = (unit && unit.slotIndex) | 0;
+    var i = Math.max(0, Math.min((unit && unit.side === "enemy") ? ENEMY_SLOTS.length - 1 : 4, si));
     if (unit && unit.side === "enemy") return unit.isBoss ? BOSS_SLOT : ENEMY_SLOTS[i];
     return HERO_SLOTS[i];
   }
@@ -345,7 +354,8 @@
     if (unit.side === "hero") {
       if (unit.isMonster) return 0;                    // the companion cutout faces the lens
       var hs = slotFor(unit);
-      return Math.atan2(FOE_FOCUS[0] - hs[0], FOE_FOCUS[1] - hs[1]);
+      var si = (unit && unit.slotIndex) | 0;
+      return Math.atan2(FOE_FOCUS[0] - hs[0], FOE_FOCUS[1] - hs[1]) - HERO_TURN_BIAS[Math.max(0, Math.min(4, si))];
     }
     if (unit.side === "enemy") {
       var es = slotFor(unit);
@@ -1622,7 +1632,7 @@ Battle3DRenderer.prototype._drawHero = function (ctx, engine, unit, isDebug) {
     // the pure layout, exposed for the smoke test (D88): no THREE, no DOM
     layout: {
       SLAB: SLAB, HERO_SLOTS: HERO_SLOTS, ENEMY_SLOTS: ENEMY_SLOTS, BOSS_SLOT: BOSS_SLOT,
-      FOE_FOCUS: FOE_FOCUS, HERO_FOCUS: HERO_FOCUS, GL_SCALE: GL_SCALE, LIGHT_BASE_YAW: LIGHT_BASE_YAW,
+      FOE_FOCUS: FOE_FOCUS, HERO_FOCUS: HERO_FOCUS, HERO_TURN_BIAS: HERO_TURN_BIAS, GL_SCALE: GL_SCALE, LIGHT_BASE_YAW: LIGHT_BASE_YAW,
       PLATE_BACK: PLATE_BACK,
       BODY: BODY, POSE_CLIP: POSE_CLIP, footScreenFor: footScreenFor,
       slotFor: slotFor, bodyHeight: bodyHeight, facingFor: facingFor,
