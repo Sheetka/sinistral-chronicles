@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-01',
   mode: 'parallel',
-  working: 'Elcid plaza placeholder props removed and NPC gear variety live. The lead hero now returns to idle when movement stops instead of staying stuck mid-stride.',
+  working: 'Elcid plaza placeholder props removed and NPC gear variety live. The lead hero now returns to idle when movement stops instead of staying stuck mid-stride. B0029: sea apron extended past the far plane (SEA.REACH 520 + FAR_BAND), overworld apron tones pushed toward sky, groundMesh wet dip moved below the water plane (-0.64) with GM.WET_Y exported, and the north mountain rim is now sparse, wide and stoneDark-tinted instead of a picket fence.',
   next: [ 'B0031', 'B0032', 'B0029', 'B0030', 'T0210', 'T0211', 'T0212', 'T0213', 'T0215', 'T0216' ],
   titles: {},
   shipped: [
