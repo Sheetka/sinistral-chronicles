@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 21:07
+Generated: 2027-01-01 21:11
 Current build: v0.8.172-alpha.001 - Plaza Cleanup
 
 Dev 1 - main (code/UI/lore)
-  Now: B0031 - Clean up random placeholder props & black square in Elcid Wellmarket plaza
-  Next up (queue order): B0031, B0032, B0029, B0030, T0210, T0211, T0212, T0213, T0215, T0216, T0217, T0218, T0219, T0220, T0214, F0047, T0224, T0222, T0221, T0208, T0209, F0046, F0046, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0203
+  Now: B0029 - Overworld north mountain ridge blocky & water grid/edge seams
+  Next up (queue order): B0029, B0030, T0210, T0211, T0212, T0213, T0215, T0216, T0217, T0218, T0219, T0220, T0214, F0047, T0224, T0222, T0221, T0208, T0209, F0046, F0046, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0223 - (Dev 2) CC0 road & grass texture variety (Elcid, Whispering Woods & Overworld)
@@ -23,15 +23,13 @@ Recently shipped builds (last 10):
   0.8.163-alpha.001 (2027-01-01): T0188 wiring: Body B uses hero_cc0_female + creator lock off (v0.8.163
 
 Tooling-only shipped:
+  B0032: B0032: Fix stuck walk/jog animation after running - _placeActor uses rec.idleClip, clears _sliding when settled, lower baseStepDuration & align timeScale (2027-01-01)
   T0193: T0193 - Shift-to-jog gait wired: units.js CLIPS/LOOP_CLIPS + main.js Shift tracking + worldEngine gait + sfx throttle + world3dRenderer _placeActor gait + README changelog + dev1-status + SESSION_STATE (2027-01-01)
   T0199: T0199 follow-up damped follower wedge slide and walk facing plus B0028 handover notes and progress regen (2027-01-01)
   T0203: T0203: fix export script and re-export 36 priority props, regenerate js, smoke-test PASS (2027-01-01)
   T0202: T0202: update queue row 0-34 [done] + ship T0202 (boat waterline +0.05 flush on F0044 lowered water, scaleGlide 1.60 / scaleMoored 1.55, wake quads offset) (2027-01-01)
-  T0202: T0202: boat waterline offsets +0.02 -> +0.05 to sit flush on lowered canal water (2027-01-01)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-17a. B0031 [dev1] > - Clean up random placeholder props & black square in Elcid Wellmarket plaza
-  0-17b. B0032 [dev1] > - Character stuck in walk/jog animation when standing still after running
   0-17c. B0029 [dev1] > - Overworld north mountain ridge blocky & water grid/edge seams
   0-17d. B0030 [dev1] > - Center battle hero row & widen enemy nameplate spacing
   0-17e. T0210 [dev1] > - Wire Wick-Cleaver 3D weapon & amber wick glow
@@ -94,4 +92,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-53. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-54. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 44 ready / 11 waiting-paused / 8 blocked
+Counts: 42 ready / 11 waiting-paused / 8 blocked
