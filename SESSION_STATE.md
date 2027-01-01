@@ -1,3 +1,4 @@
+## 2027-01-01 — Act (Dev 1, `main`, Solo): nightrun prep — solo switch, T0173 queue fix, fonts vendored, smoke PASS
 ## 2027-01-01 — Act (Dev 1, `main`, Parallel): ticket sync — dev2-media merge + docs/QUEUE.md clean rebuild
 
 - **Merged `origin/dev2-media`** (commits `2e55d18` + `a456147`): brought **T0182 Plate/Heavy outfit complete** (`outfit_plate.{glb,js}`), **T0188 female hero_cc0** and **B0023** (cat preview + 12 armor icon pixel-gate re-renders). Conflicts resolved in generated files only (`tools/progress/progress.html|txt`, kept main side); smoke test PASS; merge commit `d9bdaac`.
