@@ -339,9 +339,10 @@
       // Anchored ABOVE the art: art top is topSc above the anchor, then the gap, then the banner.
       var by = base.y - (l.topSc + WORLD_LABEL_GAP) * sc - bh;
       // F0002: the carved plaque (shared _drawPlaque) replaces the flat rect.
-      this._drawPlaque(ctx, base.x, by, l.label, { scale: sc, tier: 'instance' });
+      this._drawPlaque(ctx, base.x, by, l.label, { scale: sc, tier: 'instance', alpha: this._labelFadeAlpha(l.label, true) });
     }
     ctx.restore();
+    this._pruneLabelFade();
   };
 
   // D54 constants exposed for the smoke test.
@@ -388,7 +389,7 @@ TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, op
   var tier = (opts && opts.tier) || 'instance';
   var alpha = (opts && typeof opts.alpha === "number") ? opts.alpha : 1;
   var isNpc = (tier === 'npc');
-  var textSize = isNpc ? 11.5 * sc : 11 * sc;
+  var textSize = isNpc ? 11.5 : 11; // fixed screen-pixel size (no zoom scaling)
   var fontWeight = isNpc ? 700 : 500;
   var font = fontWeight + " " + Math.max(9, Math.round(textSize)) + "px 'Texturina', 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
   var fillColor = isNpc ? "#f1ece1" : "#d6cfc0";

@@ -903,6 +903,8 @@
   //      the live 3D lens, same as tap-to-walk), or
   //   2) the pointer is within HOVER_RADIUS logical px of the NPC's projected
   //      head/badge point (the same spot the brass dot is pinned to).
+  // T0196: full-model hover hitbox — hovering ANYWHERE on the NPC's projected
+  // model (feet to head) reveals the label, not just its tile or the head dot.
   World3DRenderer.prototype._hoverNpcHit = function (npc, nwx, nwy, ts) {
     var h = this._hoverPoint;
     if (!h) return false;
@@ -913,7 +915,12 @@
     var drawH = (SIZE.npc || 1) * ts * sc;
     var hy = base.y - drawH - 13 * sc;      // where the badge dot is pinned
     var dx = h.x - base.x, dy = h.y - hy;
-    return dx * dx + dy * dy <= 24 * 24;    // HOVER_RADIUS: ~24 px around head/badge
+    if (dx * dx + dy * dy <= 24 * 24) return true;    // HOVER_RADIUS: head/badge
+    // T0196: the full projected body column — a generous box from the feet to
+    // just above the head, so the torso/arms/legs have no dead zones.
+    var halfW = Math.max(10, ts * sc * 0.55);
+    return Math.abs(h.x - base.x) <= halfW &&
+      h.y >= base.y - drawH - 10 * sc && h.y <= base.y + 4 * sc;
   };
 
   // F0002: is the hover pointer resting on this instance label? Two tests:
@@ -1578,6 +1585,7 @@
         this._drawActorTag(ctx, npc.name, nwx, nwy, SIZE.npc, false, this._labelFadeAlpha("npc:" + npc.name, true));
       } else {
         // far and not hovered: the always-on badge only — a small brass dot pinned over the head
+        this._labelFadeAlpha("npc:" + npc.name, false);
         var base = this.camera.project(nwx, nwy, 0);
         var sc = base.scale || 1;
         var drawH = SIZE.npc * ts * sc;
@@ -1624,6 +1632,7 @@
     if (!this.ready || !world || !world.currentMap) {
       return Base.prototype.render.call(this, world, transitionProgress);
     }
+    this._pruneLabelFade();
     this._syncGlScale();
     var key = mapKeyFor(world);
     if (!this.ready || !this._built || this._mapKey !== key) {

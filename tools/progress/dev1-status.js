@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-01',
   mode: 'parallel',
-  working: { ticket: 'T0196 nameplates', title: 'Floating Texturina hover nameplates', note: 'Starting subtle floating nameplates for NPCs, towns, and landmarks using Texturina font.' },
-  next: [ 'T0193', 'T0182', 'F0036', 'T0187', 'T0178', 'T0197', 'T0196', 'F0045' ],
+  working: { ticket: 'T0187 gear', title: 'Equipment DB: Heavy/Medium/Light Armour + Bronze–Steel weapons/shields', note: 'Next up: expand the equipment database (armour classes and bronze–steel weapons/shields).' },
+  next: [ 'T0178', 'T0197', 'F0045' ],
   titles: {},
   shipped: [
+    { ticket: 'T0196', title: 'Floating Texturina hover nameplates', note: 'SHIPPED: _drawPlaque (shared by _drawActorTag/_drawNamePlate) now draws subtle Texturina floating labels — no box, no border, no brass caps; fixed screen-pixel text (NPC 11.5 / place 11 px) so labels stay crisp at every zoom; NPC #f1ece1 vs place #d6cfc0 color hierarchy; soft ink halo + dark drop shadow; full-model hover hitbox (_hoverNpcHit covers feet→head); 180 ms fade-in via _labelFadeAlpha with _pruneLabelFade cleanup; new T0196 smoke block in scripts/smoke/10-latest-tickets.js; smoke PASS; SAVE_SCHEMA stays 4.', since: '2027-01-01' },
     { ticket: 'B0027', title: 'Elcid lantern pole bases to curb + arm flush to pole', note: 'SHIPPED: worldMotion.js lamp base offsets now push bases onto the outer curb/grass edge (walk the lamp offset axis until the lane ends) and the streetlamp arm y is 0.10 + stemH so it connects to the pole top; smoke re-pinned (x -2.1 offset on the first lamp). Visual F5 check owed for lamp positions in Elcid.', since: '2027-01-01' },
     { ticket: 'T0188 wiring', title: 'New female hero body live', note: 'Body B now shows the new female hero model; the "coming soon" lock is gone and new characters can pick it.', since: '2027-01-01' },
     { ticket: 'B0026 hotfix', title: 'Elcid Village lag after outer grasslands expanded', note: 'SHIPPED (v0.8.162-alpha.001 "Elcid Clear Skies"): outer-grassland band now stops just inside the fog (outerMax 300 to 44), thins with distance and is hard-capped, and outer props skip shadow casting + blob shadows; outer props 565 (was ~55,000), total Elcid props 1,538; smoke PASS; SAVE_SCHEMA 4.', since: '2027-01-01' },
