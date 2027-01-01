@@ -130,7 +130,7 @@
     if (groupId === "cloak") return P.cloaks || [];
     if (groupId === "armor") return P.armors || [];
     if (groupId === "accent") return P.accents || [];
-    if (groupId === "bodyModel") return [{ id: "a", label: "Body A" }, { id: "b", label: "Body B — COMING SOON", locked: true }];
+    if (groupId === "bodyModel") return [{ id: "a", label: "Body A" }, { id: "b", label: "Body B", locked: false }];
     return [];
   }
 

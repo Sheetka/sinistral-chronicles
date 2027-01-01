@@ -235,10 +235,10 @@ function buildData() {
   // lane is idle/drained - never fabricate "Now" from the first ready row.
   // The ready-row fallback only applies when the status file is missing entirely.
   function workingOf(status, readyRow) {
-    if (status && status.working) {
+    if (status && status.working && status.working.ticket) {
       return {
-        ticket: status.working.ticket || null,
-        title: status.working.title || (status.working.ticket ? '' : 'No current ticket'),
+        ticket: status.working.ticket,
+        title: status.working.title || '',
         note: status.working.note || ''
       };
     }
@@ -427,20 +427,43 @@ function renderHTML(data) {
   h.push('<div class="p-row"><b>Now:</b> ' + nowLine(data.dev2.working) + '</div>');
   if (data.dev2.working && data.dev2.working.note) h.push('<div class="p-row meta">Note: ' + escapeHtml(String(data.dev2.working.note).slice(0, 160)) + '</div>');
   h.push('<div class="p-row">Next up' + (data.dev2.nextDerived ? ' <span class="nxt">(queue order)</span>' : '') + ': <span class="nxt">' + ((data.dev2.next && data.dev2.next.length) ? escapeHtml(data.dev2.next.join(', ')) : 'lane drained - no ready rows') + '</span></div>');
-  if (data.dev2.mergeRecommended) h.push('<div class="p-row meta">Merge dev2-media → main recommended' + (data.dev2.mergeNote ? ' — ' + escapeHtml(data.dev2.mergeNote) : '') + '</div>');
+  if (data.dev2.mergeRecommended) h.push('<div class="p-row meta">Merge dev2-media → main recommended</div>');
   h.push('</div></div>');
   h.push('<div class="panel" style="flex:1 1 0"><div class="panel-h"><h2>Recently Shipped</h2><span class="meta">last 10 builds</span></div><div class="panel-b"><ol style="margin:0;padding-left:18px">');
   data.shippedBuilds.slice(0, 10).forEach(function (b) {
     h.push('<li><b>' + escapeHtml(b.tag.replace(/^v/, '')) + '</b>' + (b.date ? ' · ' + escapeHtml(b.date) : '') + ': ' + escapeHtml(b.subject || '') + '</li>');
   });
   h.push('</ol></div></div>');
-  if (data.shippedTooling && data.shippedTooling.length) {
-    h.push('<div class="panel" style="flex:0 0 auto;max-height:175px"><div class="panel-h"><h2>Tooling Shipped</h2><span class="meta">last 5</span></div><div class="panel-b"><ol style="margin:0;padding-left:18px">');
-    data.shippedTooling.forEach(function (t) {
-      h.push('<li><b>' + escapeHtml(t.ticket || '') + '</b>: ' + escapeHtml(t.title || '') + ' (' + escapeHtml(t.date || '') + ')</li>');
-    });
-    h.push('</ol></div></div>');
+  // Replace "Tooling Shipped" with "Dev Notifications & Notes" (no blocked rows)
+  function cleanNote(txt) {
+    return String(txt || '')
+      .replace(/\s*\([^)]{25,}\)/g, '') // drop long technical parentheticals
+      .replace(/assets\/models\/[^\s,;]+/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+      .slice(0, 220);
   }
+  var notes = [];
+  if (data.dev2 && data.dev2.mergeNote) {
+    notes.push({ tag: 'DEV 2', text: cleanNote(data.dev2.mergeNote) });
+  }
+  (data.shippedTooling || []).forEach(function (t) {
+    var msg = String(t.title || '');
+    if (/fail|error|kill|owed|missing|need|warn|f5|note|caveat|skip|regress/i.test(msg)) {
+      notes.push({ tag: t.ticket || 'NOTE', text: cleanNote(msg) + (t.date ? ' (' + t.date + ')' : '') });
+    }
+  });
+  h.push('<div class="panel" style="flex:0 0 auto;max-height:195px"><div class="panel-h"><h2>Dev Notifications &amp; Notes</h2><span class="meta">' + notes.length + ' updates</span></div><div class="panel-b">');
+  if (!notes.length) {
+    h.push('<div class="p-row meta">No dev notifications or feedback right now.</div>');
+  } else {
+    h.push('<ul style="margin:0;padding-left:16px">');
+    notes.slice(0, 12).forEach(function (n) {
+      h.push('<li><b>' + escapeHtml(n.tag) + '</b>: ' + escapeHtml(n.text) + '</li>');
+    });
+    h.push('</ul>');
+  }
+  h.push('</div></div>');
   h.push('</div><div class="col"><div class="panel" style="flex:1 1 0"><div class="panel-h"><h2>Queue tickets</h2><div><span class="meta">— ' + cc.ready + ' ready · ' + cc.wait + ' waiting/paused · ' + cc.blocked + ' blocked</span><span class="qfilters"><button class="qbtn active" data-f="all" onclick="filterQ(\'all\',this)">All</button><button class="qbtn dev1" data-f="dev1" onclick="filterQ(\'dev1\',this)">Dev 1</button><button class="qbtn dev2" data-f="dev2" onclick="filterQ(\'dev2\',this)">Dev 2</button></span></div></div><div class="panel-b">');
   h.push('<table class="pq" id="qtbl"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>');
   data.queue.forEach(function (r) {

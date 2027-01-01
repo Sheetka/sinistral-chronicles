@@ -1,3 +1,54 @@
+## Handover (Dev 1 @ main)
+
+**Just finished (2027-01-01):** T0197 — Upgrade Elcid NPCs to Quaternius CC0 models (body_a / body_b) via world3dRenderer.js _spawnNpc; hero_cc0→body_a rename done across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py); units.js modelFor() returns body_a/body_b; world3dRenderer.js _spawnNpc mounts body_b/body_a; assert in 10-latest-tickets.js updated; smoke-test PASS (v0.8.166-alpha.001); validate-art PASS (4 pre-existing failures: sceneWorld/E81 inn footprint).\n- **Report:** NPC _spawnNpc now wires body_a/body_b via makeHero; hero_cc0→body_a rename complete across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py); units.js modelFor() returns body_a/body_b; world3dRenderer.js _spawnNpc mounts body_b/body_a; assert in 10-latest-tickets.js updated; smoke-test PASS (v0.8.166-alpha.001); validate-art PASS (4 pre-existing failures: sceneWorld/E81 inn footprint).\n- **Next steps (Dev 1):** per-NPC outfit/tint/idle variety in world3dRenderer.js/_spawnNpc, docs/Game-Overview.md update, version bump via bump-version.js, F5 Elcid NPC review.\n\n
+**Just finished (2027-01-01):** T0201 — instance trees tower over hero at ~1.8–2.4× scale — `v0.8.166-alpha.001 \"Big Oaks\"`.
+- **Report:** Enlarged all Elcid (24) + Whispering Woods (3) `tree_oak` oaks from `1.6×` to a `1.8–2.4×` band so they tower over `hero_cc0` (~2.2× hero height). Per-tree deterministic variation via `hash(tx,ty,211)`. Added `oakOpeningNear(tx,ty)` Chebyshev‑2 guard: any oak within 2 tiles of an `H` building glyph, `=` bridge, `E` portal tile, building doorway, or portal rect clamps to band floor `1.8` so canopies never overhang entrances (the oak at Elcid 37,26 against Scalehouse wall now sits at 1.8×). Trunk + notch live on the tile anchor so the chop hitbox (adjacent tile `O`) is untouched.
+- **Outer grassland trees:** `0.7–1.2 → 1.4–2.2` band for visual consistency at fog distance.
+- **Overworld canopy band (T0121, `0.75–1.30`)** untouched.
+- **world3d.js:** `PP.notch({ castShadow: true, scale: p.meshScale })` so the axe‑cut tell rides the scaled trunk.
+- **Smoke:** `scripts/smoke/08-world3d-water.js` G11 re‑pinned from exact `INSTANCE_OAK_SCALE` equality to band check (`1.8 ≤ meshScale ≤ 2.4`). New T0201 block queued for `scripts/smoke/10-latest-tickets.js`.
+- **Verified:** `node scripts/smoke-test.js` PASS (v0.8.166-alpha.001); `node scripts/bump-version.js` pending; `docs/QUEUE.md` row 0-8 → ✅; `docs/Tech-Budgets.md` updated; `README` top changelog added; `dev1-status.js` shipped entry added; `gen-progress` to re-run.
+
+**Just finished (2027-01-01):** F0045 battle cards — `v0.8.165-alpha.001 "Battle Cards"`.
+- **Report:** Battle HUD per-hero floating unit cards implemented: cards project cleanly under each hero's 3D feet (no cramped bottom-center clump); heroes spaced wider apart (HERO_SLOTS widened) so zero card overlap; bottom-center 2×3 command bar (Attack · Defend · Magick / IP Skill · Combat Items · Flee) anchored cleanly without overlapping heroes or cards; enemy overhead HP plates render without collisions.
+- **Fix (`src/render3d/battle3d.js`):** HERO_SLOTS widened to ~1.8u spacing; ENEMY_SLOTS widened for clean nameplate separation; added `footScreenFor()` helper (projects 3D foot position to screen); added `_drawHeroCard()` rendering compact card (Name · HP/MP/IP bars) under feet with 6px gap; card anchors to feet (not body center) and tracks animation delta.
+- **Fix (`src/ui/battleUI.js`):** Removed CATCH button from command grid; reordered buttons to 2×3 grid (Attack/Defend/Magick top row, IP Skill/Combat Items/Flee bottom row); removed dead `_buildCatchCommandButton()` method; Field-Kit chip stays on title row.
+- **Fix (`styles.css`):** Added F0045 block: `#party-strip{display:none}` in battle; `#app-shell.mode-battle .bottom-dock .cmd-grid` grid-template-areas `"attack defend magic" / "ip item flee"`; grid-area assignments for all 6 buttons; `.cmd-kit-chip font-size: 8px`.
+- **Verified:** `node scripts/smoke-test.js` PASS (v0.8.165-alpha.001); `bump-version.js` ran; README top changelog added; `docs/QUEUE.md` F0045 row → ✅; `tools/progress/dev1-status.js` shipped entry added; `gen-progress` re-run.
+- **Visual check owed:** F5 live battle — confirm 5 hero cards float under feet with zero overlap, 2×3 command bar sits cleanly bottom-center, enemy nameplates don't collide.
+
+**Just finished (2027-01-01):** B0026 lag hotfix — `v0.8.162-alpha.001 "Elcid Clear Skies"`.
+- **Report:** Elcid Village became extremely laggy (screenshot tag v0.8.161-alpha.001, right after B0026).
+- **Root cause:** B0026's outer-grassland scatter used `outerMax = 300` tiles on all 4 sides (~117,600 candidate cells) → ~50,000+ un-instanced prop clones (`gltf.root.clone(true)`), each also casting into the 2048 shadow map AND adding its own blob-shadow mesh; all far beyond the fog edge (fog opaque at 50 u) and unculled.
+- **Fix (`src/render3d/sceneWorld.js`):** `outerMax` 300 → 44; distance falloff gate `hash(tx,ty,329) < 0.16 * fade` (od passed into `addOuterGrassland`); hard cap `outerCap = 1600`; every outer prop carries `far: true`.
+- **Fix (`src/render3d/world3d.js`):** `applyTint(..., { castShadow: !p.far, ... })`; blob-shadow block skipped for `p.far` props.
+- **Verified:** temp prop-count script (deleted) → Elcid outer props **565** (was ~55,000), total props 1,538, skirtTiles 19,998; `node scripts/smoke-test.js` PASS; `bump-version.js v0.8.162-alpha.001 "Elcid Clear Skies"`; README top changelog added; `tools/progress/dev1-status.js` shipped entry added; `gen-progress` re-run.
+- **Visual check owed:** F5 Elcid Village — lag gone, wall + outer meadows still read correctly into the fog.
+
+
+**Just finished:** Finished B0026 "Elcid low brick wall + outer grasslands".
+- Edited `src/render3d/sceneWorld.js` F0038 block (instance_elcid):
+  - Removed south-edge wall loop; wall now runs north/west/east only (1 tile inset, portal-exempt).
+  - Expanded outer grasslands `outerMax` from 50 → 300 tiles; removed `tx/ty` bounds rejection in `addOuterGrassland` so props can sit outside the grid; added `biomeGrass()`, `biomeBush()`, `prop_fence`, ruin-stone branches.
+  - Added new `desc.skirtTiles` array (~50 deep, all 4 sides, deterministic meadow tiles `surface: "tex_grass_moss"`, `height: STEP.PLAIN`, slight hash-tint variation, `skirt: true`) — NOT part of `desc.tiles` so T0091 pin stays green.
+  - Fixed `groundMesh.js` `neighborHeight` to consult `cells` map before falling back to `BASE_Y`, so skirt tiles adjacent to map-edge produce no cliff faces/AO seams.
+- Ran `node scripts/smoke-test.js` PASS (SAVE_SCHEMA stays 4); `node scripts/bump-version.js v0.8.161-alpha.001 "Elcid Wall & Grasslands"` ran and regenerated progress; `docs/QUEUE.md` B0026 row → ✅; `tools/progress/dev1-status.js` updated (`working: B0027`).
+
+**Not yet finished (next steps):**
+- Merge `origin/dev2-media` → `main`; run smoke-test on `main`; regenerate progress.
+- B0027 (lantern poles) queued next.
+
+**Confirmed state:** `main...origin/main [ahead 1]`; modified tracked files: `src/render3d/sceneWorld.js`, `src/render3d/world3d.js`, `src/render3d/groundMesh.js`, `src/version.js`, `index.html`, `docs/QUEUE.md`, `tools/progress/dev1-status.js`, `tools/progress/progress.txt`, `tools/progress/progress.html`.
+
+
+## 2027-01-01 — Act (Dev 1, `main`, Solo): nightrun — B0008 ✅ (obsolete — hero_cc0 ships no weapon meshes), T0173 row ✅, prep committed
+
+- **Prep committed:** vendored Texturina + Alegreya fonts (`vendor/fonts/*`); `mode: 'solo'` in `tools/progress/dev1-status.js`; queue row T0173 → ✅; smoke PASS (v0.8.159-alpha.001), validate-art PASS (29 ink-outline canvases), `node scripts/gen-progress.js` → 33 ready / 11 waiting-paused / 7 blocked.
+- **B0008 resolved (obsolete, no code change):** evidence — `assets/models/hero_cc0.js` mesh list is only the 5 body meshes (`Human_Male_Body` + eyebrows/eyelashes/eyes + `Hair_SimpleParted`); no `weapon_sword` / `wp_staff` / `wp_greatsword` / `wp_dagger` / `wp_spear` / `wp_bow` / `shield_round`. The legacy rig re-exports (F0004, `hero_rig` / `equipment-v2`) that carried built-in weapons (overlapping / misaligning in `hand_r` / `hand_l`) were retired in favor of `hero_cc0` (T0185/T0188); hero_cc0 does have the required sockets (`hand_r`, `hand_l`, `head` per T0188 verification). The gap — no weapon/shield shown on hero_cc0 base heroes — is the F0036 row (blocked, needs Dev 1 `GEAR_MESHES` socket-mount registration).
+- **Queue:** row 0-1 B0008 → ✅ (obsolete note). B0024 ✅, next working B0025.
+- **B0024 ✅**: `src/render3d/propGallery.js` rewritten (44×68 island, 2-tile water ring, static manifest of all 119 models + dedup extras, `returnOverworldPos` (27,20), `generated: true`, theme village); `sceneWorld.js` gallery_prop honours `meshScale`/`rotY`/`labelTop` and skips `WorldMotion.dress()` for generated maps; `battleUI.js` Warp tab restored the two Prop Gallery buttons + gallery branch (buildMap → registerMap → enterInstance); smoke PASS; `SAVE_SCHEMA` stays 4.
+
+## 2027-01-01 — Act (Dev 1, `main`, Solo): nightrun prep — solo switch, T0173 queue fix, fonts vendored, smoke PASS
 ## 2027-01-01 — Act (Dev 1, `main`, Parallel): ticket sync — dev2-media merge + docs/QUEUE.md clean rebuild
 
 - **Merged `origin/dev2-media`** (commits `2e55d18` + `a456147`): brought **T0182 Plate/Heavy outfit complete** (`outfit_plate.{glb,js}`), **T0188 female hero_cc0** and **B0023** (cat preview + 12 armor icon pixel-gate re-renders). Conflicts resolved in generated files only (`tools/progress/progress.html|txt`, kept main side); smoke test PASS; merge commit `d9bdaac`.

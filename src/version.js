@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 159,
+    patch: 166,
     stage: "alpha",
     build: "001",
-    codename: "Deep Water",
-    tag: "v0.8.159-alpha.001",
-    label: "v0.8.159-alpha.001 (Alpha)"
+    codename: "Big Oaks",
+    tag: "v0.8.166-alpha.001",
+    label: "v0.8.166-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

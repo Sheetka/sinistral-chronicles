@@ -77,37 +77,36 @@
   // right of stage centre) and every foe mesh turns toward HERO_FOCUS (the
   // party's centre, left of stage centre).
   //
-  //   · hero row — 5 slots left -> right, centre x -0.9 u (dx 1.3 u):
-  //     stage x 256..589 (row mid 422.5 — 57 px left of stage centre), feet
-  //     y 326 (even slots) / 344 (odd), ~93-98 px tall. The z stagger (4.5
-  //     front row / 5.05 back row) keeps neighbouring silhouettes apart: the
-  //     melee front row sits nearer the foe, the odd slots stand a step further
-  //     back. facingFor() turns every hero toward FOE_FOCUS [1.8, -5.2]:
-  //     28.7 deg / 21.3 / 15.6 / 7.8 / 0.6 off straight-away (left -> right) —
-  //     the whole rank leans diagonally at the foe line, backs to the camera.
-  //     x 256..589 clears the right command dock (x > ~715) and stays out of
-  //     the left hero-card column on the 1400 px desktop frame (x < ~150).
-  var HERO_SLOTS = [[-3.5, 4.5], [-2.2, 5.05], [-0.9, 4.5], [0.4, 5.05], [1.7, 4.5]];
-  //   · foe rank — index 1 is the CENTRE slot ([1.8, -5.4]): the three-enemy
+  //   · hero row — 5 slots left -> right, centre x -3.08 u (dx 1.8 u):
+  //     stage x ~57..546 (row mid ~301 — left of stage centre), feet
+  //     y 326 (even slots) / 344 (odd), ~93-98 px tall. The F0045 wider
+  //     formation gives every hero a clean breathing room for its floating
+  //     unit card (adjacent slots are >1.8 u apart so the projected cards
+  //     never overlap).
+  var HERO_SLOTS = [[-6.6, 4.5], [-4.8, 5.05], [-3.0, 4.5], [-1.4, 5.05], [0.4, 4.5]];
+  //   · foe rank — index 1 is the CENTRE slot ([1.5, -5.0]): the three-enemy
   //     encounters (every ENCOUNTERS row) read L · C · R symmetric about the
-  //     row centre at stage x 429 / 539 / 654 (111-115 px apart — the compact
+  //     row centre at stage x ~430 / 530 / 630 (100-101 px apart — the compact
   //     plate is 96 px wide, so nameplates never overlap), and the boss (index
   //     1 of the throne row) steps back to BOSS_SLOT between the two flankers.
-  //     Slots 3 / 4 are the far flankers for a 4-5 foe battle (x 323 / 754).
+  //     Slots 3 / 4 are the far flankers for a 4-5 foe battle (x ~228 / 732).
   //     Feet y 166..174 — pulled forward off the far horizon seam (y 148.68)
-  //     with a slight z stagger. Each foe mesh turns toward HERO_FOCUS [-0.9,
-  //     4.72]: 3.6 deg / -14.9 / -32.5 (left -> right) — the rank leans back
-  //     at the party.
-  var ENEMY_SLOTS = [[-1.5, -4.7], [1.8, -5.4], [5.1, -4.7], [-4.8, -5.6], [8.4, -5.6]];
-  // the boss: centre-back between the flankers — stage x 536, feet y 158,
-  // head y 98 (the 1.9 u rig reads 60 px tall; clear of the turn strip above).
-  var BOSS_SLOT = [1.8, -6.6];
+  //     with a slight z stagger. Each foe mesh turns toward HERO_FOCUS (the
+  //     party's mean slot): the rank leans back at the party.
+  var ENEMY_SLOTS = [[-1.9, -5.0], [1.5, -5.0], [4.9, -5.0], [-8.4, -5.8], [8.4, -5.8]];
+  // the boss: centre-back between the flankers
+  var BOSS_SLOT = [1.5, -6.6];
   // the point on the enemy line the heroes face (mean of ENEMY_SLOTS) — right
   // of stage centre, so the party leans diagonally at the foes
-  var FOE_FOCUS = [1.8, -5.2];
   // the party's centre (mean of HERO_SLOTS) — the point every foe mesh turns to,
   // so the two ranks face each other diagonally across the arena
-  var HERO_FOCUS = [-0.9, 4.72];
+  function meanSlots(slots) {
+    var n = slots.length, sx = 0, sz = 0;
+    for (var mi = 0; mi < n; mi++) { sx += slots[mi][0]; sz += slots[mi][1]; }
+    return [Number((sx / n).toFixed(2)), Number((sz / n).toFixed(2))];
+  }
+  var FOE_FOCUS = meanSlots(ENEMY_SLOTS);
+  var HERO_FOCUS = meanSlots(HERO_SLOTS);
   // D145: the WebGL canvas + its ink target render at this multiple of the
   // 960 x 460 logical stage (1920 x 920) — a TRUE double-resolution render,
   // not an upscaled blit; the blit maps it onto the logical stage rect.
@@ -385,6 +384,16 @@
     var head = Pj.project([s[0], h, s[1]], cam, buffer);
     var hpx = Math.max(20, feet.y - head.y);
     return { x: feet.x, y: feet.y, w: hpx * 0.74, h: hpx };
+  }
+
+  // F0045: project a unit's 3D foot position (y = 0) to stage screen coords.
+  // Used by the floating per-hero unit cards so each card anchors to the
+  // hero's own feet (living AND KO'd heroes get a card).
+  function footScreenFor(unit, cam, buffer) {
+    var Pj = RPG.Render3D.Projection;
+    var s = slotFor(unit);
+    var feet = Pj.project([s[0], 0, s[1]], cam, buffer);
+    return { x: feet.x, y: feet.y };
   }
 
   function heroDefOf(heroId) {
@@ -1483,7 +1492,15 @@
 
   // the hero pass keeps ONLY what is not a sprite layer: the guard bubble,
   // the hitbox rect, the debug box, the selection arrow and the status pills
-  Battle3DRenderer.prototype._drawHero = function (ctx, engine, unit, isDebug) {
+  // F0045 helper: project a unit's 3D foot position (y = 0) to stage screen coords.
+Battle3DRenderer.prototype.footScreenFor = function (unit, cam, buffer) {
+  var Pj = RPG.Render3D.Projection;
+  var s = slotFor(unit);
+  var feet = Pj.project([s[0], 0, s[1]], cam, buffer);
+  return { x: feet.x, y: feet.y };
+};
+
+Battle3DRenderer.prototype._drawHero = function (ctx, engine, unit, isDebug) {
     if (!this.ready) return Base.prototype._drawHero.call(this, ctx, engine, unit, isDebug);
     var geo = this._unitGeo(unit);
     var basePos = { x: geo.x, y: geo.y - geo.h * 0.5 };
@@ -1542,6 +1559,57 @@
     }
 
     this._drawStatusPills(ctx, unit, basePos.x, y - drawH / 2 - 10);
+
+    // F0045: draw a compact floating unit card under each hero's feet.
+    this._drawHeroCard(ctx, unit, basePos, basePos.y + geo.h * 0.5, delta, engine);
+  };
+
+  Battle3DRenderer.prototype._drawHeroCard = function (ctx, unit, basePos, feetY, delta, engine) {
+    if (!unit) return;
+    var dead = !unit.alive;
+    var active = engine && engine.activeUnitId === unit.id && engine.phase === "player_input";
+    ctx.save();
+    ctx.globalAlpha = dead ? 0.45 : 1;
+    var cardW = 104, cardH = 56;
+    var cx = basePos.x + (delta && delta.dx ? delta.dx : 0);
+    var topY = feetY + 6 + (delta && delta.dy ? delta.dy : 0);
+    var x = cx - cardW / 2, y = topY;
+    ctx.fillStyle = "rgba(8, 10, 14, 0.92)";
+    ctx.fillRect(x, y, cardW, cardH);
+    ctx.strokeStyle = active ? "#d4af63" : (dead ? "#555" : "rgba(110, 90, 57, 0.55)");
+    ctx.lineWidth = active ? 2 : 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, cardW - 1, cardH - 1);
+    ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillStyle = dead ? "#666" : "#e8dfd0";
+    ctx.fillText(unit.name, x + 8, y + 6);
+    var barX = x + 8, barW = cardW - 16, barH = 6;
+    // HP
+    var barY = y + 19;
+    ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
+    ctx.fillRect(barX, barY, barW, barH);
+    var hpRatio = Math.max(0, (unit.hp || 0) / Math.max(1, (unit.maxHp || 1)));
+    ctx.fillStyle = hpRatio > 0.5 ? "#67b34d" : hpRatio > 0.25 ? "#d9a441" : "#c4433d";
+    ctx.fillRect(barX + 1, barY + 1, Math.round((barW - 2) * hpRatio), barH - 2);
+    ctx.fillStyle = "#b9c6d0"; ctx.font = "800 9px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.fillText(Math.floor(unit.hp || 0) + " / " + Math.floor(unit.maxHp || 1), cx, barY + barH + 7);
+    // MP
+    barY = y + 31;
+    ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
+    ctx.fillRect(barX, barY, barW, barH);
+    var mpRatio = Math.max(0, (unit.mp || 0) / Math.max(1, (unit.maxMp || 1)));
+    ctx.fillStyle = "#6cc2e3";
+    ctx.fillRect(barX + 1, barY + 1, Math.round((barW - 2) * mpRatio), barH - 2);
+    ctx.fillStyle = "#b9c6d0"; ctx.fillText(Math.floor(unit.mp || 0) + " / " + Math.floor(unit.maxMp || 1), cx, barY + barH + 7);
+    // IP
+    barY = y + 43;
+    ctx.fillStyle = "rgba(10, 12, 18, 0.9)";
+    ctx.fillRect(barX, barY, barW, barH);
+    var ipPct = Math.round(unit.ip || 0);
+    ctx.fillStyle = "#e5e5e3";
+    ctx.fillRect(barX + 1, barY + 1, Math.round((barW - 2) * ipPct / 100), barH - 2);
+    ctx.fillStyle = "#b9c6d0"; ctx.fillText(ipPct + "%", cx, barY + barH + 7);
+    ctx.restore();
   };
 
   // ---- registration --------------------------------------------------------
@@ -1553,7 +1621,7 @@
       SLAB: SLAB, HERO_SLOTS: HERO_SLOTS, ENEMY_SLOTS: ENEMY_SLOTS, BOSS_SLOT: BOSS_SLOT,
       FOE_FOCUS: FOE_FOCUS, HERO_FOCUS: HERO_FOCUS, GL_SCALE: GL_SCALE, LIGHT_BASE_YAW: LIGHT_BASE_YAW,
       PLATE_BACK: PLATE_BACK,
-      BODY: BODY, POSE_CLIP: POSE_CLIP,
+      BODY: BODY, POSE_CLIP: POSE_CLIP, footScreenFor: footScreenFor,
       slotFor: slotFor, bodyHeight: bodyHeight, facingFor: facingFor,
       blobOffsetFor: blobOffsetFor,
       HORIZON: HORIZON, horizonSky: horizonSky, horizonBands: horizonBands,

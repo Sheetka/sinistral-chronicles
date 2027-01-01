@@ -41,3 +41,4 @@ First line of every reply: state your identity from workspace path / branch:
 - **Never touch:** `dist/`, `vendor/`, untracked asset folders, or generated base64 `.js` under `assets/textures/` or `assets/models/` (except via `embed-textures.js` / `convert-3d-model.js`).
 - **No browser screenshot captures:** Do **not** launch headless Chrome or try to take in-game screenshots — verify with `node scripts/smoke-test.js` / `validate-art.js` and hand off cleanly for the user to check visually in-game via F5.
 - **Session wrap-up:** Delete temp scripts, commit explicit paths, push own branch (`git push -u origin <branch>`), update `docs/QUEUE.md` + `SESSION_STATE.md`.
+- **Plain-English dashboard notes:** Write `dev1-status.js` / `dev2-status.js` `mergeNote` and `working.note` in plain, non-technical English (1–2 short sentences max; say what changed for the player and what still needs checking — no filepaths, joint counts, or code dumps).

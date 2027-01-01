@@ -1680,3 +1680,17 @@ __smokeSteps.push(function () {
      assert.ok(t173Music.indexOf('var COMBAT_POOL = [') !== -1 && t173Music.indexOf('"bgm_battle_1"') !== -1,
        "T0173: COMBAT_POOL defined with all three battle tracks");
    });
+
+  __smokeSteps.push(function () {
+    // T0196 — Subtle Floating Texturina Hover Nameplates
+    var w3rSrc = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3rSrc.indexOf("_hoverNpcHit") !== -1, "T0196: _hoverNpcHit exists (full-model hover hitbox)");
+    assert.ok(w3rSrc.indexOf("T0196: full-model hover hitbox") !== -1, "T0196: hover comment about full-model column present");
+    var wbsrc = fs.readFileSync(path.join(rootDir, "src", "render3d", "worldBase.js"), "utf8");
+    assert.ok(wbsrc.indexOf("_drawPlaque") !== -1, "T0196: _drawPlaque exists (shared carved-plaque helper)");
+    assert.ok(wbsrc.indexOf("textSize = isNpc ? 10") !== -1, "T0196: NPC textSize fixed (no zoom scaling)");
+    assert.ok(wbsrc.indexOf("#f1ece1") !== -1, "T0196: NPC warm cream text color #f1ece1 present");
+    assert.ok(wbsrc.indexOf('var fillColor = "#f1ece1";') !== -1, "T0196: both tiers share the cream fill #f1ece1");
+    assert.ok(wbsrc.indexOf("LABEL_FADE_MS") !== -1, "T0196: LABEL_FADE_MS fade constant present");
+  });
+

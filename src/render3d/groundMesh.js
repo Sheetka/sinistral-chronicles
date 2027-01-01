@@ -62,11 +62,13 @@
     return [parseInt(m[1], 16) / 255, parseInt(m[2], 16) / 255, parseInt(m[3], 16) / 255];
   }
 
-  // neighbour height (BASE_Y for outside / water)
+  // neighbour height (BASE_Y for outside / water). Out-of-grid tiles first consult
+  // the cells map so skirt tiles (B0026 outer grasslands ring) read their flat meadow
+  // height instead of BASE_Y — no cliff seam between the map edge and the skirt.
   function neighborHeight(cells, cols, rows, tx, ty) {
-    if (!inGrid(tx, ty, cols, rows)) return BASE_Y;
     var t = cells[tx + "," + ty];
-    return !!t && t.kind !== "water" ? t.height : BASE_Y;
+    if (t) return t.kind !== "water" ? t.height : BASE_Y;
+    return BASE_Y;
   }
 
   // AO at a corner (tx,ty): the 4 tiles sharing this corner

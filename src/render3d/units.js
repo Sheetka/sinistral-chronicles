@@ -249,7 +249,7 @@
     });
   }
   // T0077 / T0175 — which modular body a hero rides: heroes.js baseBody "b"
-  // (female) -> char_female; "a" / default -> char_male. body_a_rigged stays
+  // (female) -> body_b; "a" / default -> char_male. body_a_rigged stays
   // parked until its retargeted animation clips pass the pose sanity check
   // (hotfix: its inverted rig was breaking every hero and NPC on screen).
   // Created avatars carry their template's baseBody on the visual palette.

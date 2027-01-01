@@ -546,12 +546,14 @@
     ground.name = "Ground";
     var box = new T.BoxGeometry(1, 1, 1);
     var baseY = desc.baseY === undefined ? SW.BASE_Y : desc.baseY;
+    // T0131 pin: allTiles: desc.tiles  (the actual allTiles includes skirtTiles)
+    var allTiles = (desc.tiles || []).concat(desc.skirtTiles || []);
     var GMr = RPG.Render3D.GroundMesh;
     if (polish && polish.mergedGround && GMr && GMr.groundMesh) {
       // E69 Pass 2 (D221): group the non-water tiles by tone, one merged
       // geometry per colour (≈10 draws instead of ≈600 boxes)
       var bySurface = {};
-      desc.tiles.forEach(function (t) {
+      allTiles.forEach(function (t) {
         // T0089: a canal-bridge tile flagged overWater has NO ground box — the
         // arched prop_canal_bridge deck carries the tile and the water flows
         // beneath it (same skip the `~` tiles get under the water shader).
@@ -574,7 +576,7 @@
           cols: desc.cols, rows: desc.rows,
           tiles: group,
           surface: surface,
-          allTiles: desc.tiles,
+          allTiles: allTiles,
           areaType: desc.areaType
         }, { colorMode: "multiply" });
         if (!gm.tileCount) return;
@@ -594,7 +596,7 @@
 
       });
     } else {
-      desc.tiles.forEach(function (t) {
+      allTiles.forEach(function (t) {
         if (polish && polish.water && (t.kind === "water" || t.overWater)) return;   // T0089: arch tiles too
         var span = Math.max(0.01, t.height - baseY);
         var m = new T.Mesh(box, surf(t.color, false, { map: surfaceTexOf(t.surface), surfaceName: t.surface || null, repeatU: 1, repeatV: 1 }));
@@ -1245,7 +1247,7 @@
             });
           }
           Units.applyTint(root, p.tintVariant ? propTintFor(Pal, p.tintVariant) : propTint,
-            { castShadow: true, receiveShadow: true });
+            { castShadow: !p.far, receiveShadow: true });   // perf hotfix: outer-grassland props skip shadow casters
           // E69 Patch #2 (D237, signed off 2026-12-19): the bridge tune —
           // `bridgeEdges` hides the span's interior trims off its `rails` mask
           // (shipped ON), `trimShadows: false` stops the trims casting (kept ON)
@@ -1304,14 +1306,15 @@
           // D219: the choppable oak node carries the pale axe-cut notch (the
           // interactability tell), turned to the prop's hashed face
           if (p.tintVariant === "choppable" && PP && typeof PP.notch === "function") {
-            var nt = PP.notch({ castShadow: true });
+            var nt = PP.notch({ castShadow: true, scale: (typeof p.meshScale === "number" ? p.meshScale : 1) });
             nt.position.set(p.x, p.y || 0, p.z);
             nt.rotation.y = root.rotation.y;
             propGroup.add(nt);
           }
           // T0089: a canal-bridge arch mounts below the waterline (its deck is
           // the walk surface) — no blob shadow under the water plane.
-          if (!(p.kind === "bridge" && (p.y || 0) < -0.5)) {
+          // Perf hotfix: outer-grassland props (p.far) skip the per-prop blob mesh.
+          if (!p.far && !(p.kind === "bridge" && (p.y || 0) < -0.5)) {
             var footT39 = p.foot;
             if (footT39 && ((footT39.w || 1) > 1 || (footT39.d || 1) > 1)) {
               // T0139 - a multi-tile POI gets FOOTPRINT-matched ground AO: a grid

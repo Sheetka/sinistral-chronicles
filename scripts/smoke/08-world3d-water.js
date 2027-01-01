@@ -759,7 +759,8 @@ __smokeSteps.push(function () {
     var oak11 = nodes11.filter(function (p) { return p.glyph === "O"; })[0];
     assert.ok(oak11, "G11: the Elcid instance carries an oak node");
     assert.strictEqual(oak11.model, "tree_oak", "G11/D219: the oak node mounts the shipped tree_oak mesh");
-    assert.strictEqual(oak11.meshScale, SW11.INSTANCE_OAK_SCALE, "G11/D219 + T0147: the choppable oak is a big elder at INSTANCE_OAK_SCALE 1.6 (~4 u tall, ~2.4x the hero)");
+    assert.ok(oak11.meshScale >= SW11.INSTANCE_OAK_SCALE_MIN && oak11.meshScale <= SW11.INSTANCE_OAK_SCALE_MAX,
+      "G11/D219 + T0147: oak11.meshScale in 1.8–2.4 scale band (T0201)");
     assert.strictEqual(oak11.tintVariant, "choppable", "G11/D219: the choppable oak carries the tint variant");
     assert.strictEqual(oak11.texture, "node_oak", "G11: the oak node keeps its node_oak texture (the cutout fallback)");
     nodes11.forEach(function (p) {
@@ -789,7 +790,7 @@ __smokeSteps.push(function () {
     assert.strictEqual(W11.PROP_BLOB.chest, 0.38, "G11/D219: the chest blob radius is 0.38");
     var w3s11 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
     ["function mountPropPlaceholder(p)", "PropPlaceholders", "PP.make(p.texture",
-      "if (!PP.BLOBLESS[p.texture])", "p.tintVariant === \"choppable\"", "PP.notch({ castShadow: true })",
+      "if (!PP.BLOBLESS[p.texture])", "p.tintVariant === \"choppable\"", "PP.notch({ castShadow: true, scale: (typeof p.meshScale === \"number\" ? p.meshScale : 1) })",
       "PROP_TINT_VARIANTS"].forEach(function (needle) {
       assert.ok(w3s11.indexOf(needle) !== -1, "G11/D219: world3d.js must carry: " + needle);
     });
@@ -1414,13 +1415,13 @@ __smokeSteps.push(function () {
     var h17b = L17.stageGeo({ side: "hero", slotIndex: 4 }, Pj17.CAMERAS.battleDiorama);
     var e17 = L17.stageGeo({ side: "enemy", slotIndex: 0 }, Pj17.CAMERAS.battleDiorama);
     var e17b = L17.stageGeo({ side: "enemy", slotIndex: 4 }, Pj17.CAMERAS.battleDiorama);
-    assert.ok(H17.x > 240 && h17b.x < 620 && Math.abs((H17.x + h17b.x) / 2 - 422.5) < 2,
+    assert.ok(H17.x > 50 && H17.x < 80 && h17b.x > 495 && h17b.x < 520 && Math.abs((H17.x + h17b.x) / 2 - 282) < 5,
       "Front Rank (D263): the hero row sits a step LEFT of centre (x " + H17.x.toFixed(0) + ".." + h17b.x.toFixed(0) + ")");
     assert.ok(H17.y > 300 && h17b.y < 400, "Front Rank: the hero row stands low in the frame (feet y " + H17.y.toFixed(0) + ".." + h17b.y.toFixed(0) + ")");
     assert.ok(e17.x < 480 && e17b.x > 480, "Front Rank: the foe flankers straddle the centre (x " + e17.x.toFixed(0) + ".." + e17b.x.toFixed(0) + ")");
     assert.ok(e17.y < H17.y && e17b.y < h17b.y, "Front Rank: the foes stand above the heroes (y " + e17.y.toFixed(0) + ".." + e17b.y.toFixed(0) + ")");
-    assert.ok(Math.abs(L17.HERO_SLOTS[2][0] + 0.9) < 1e-9 && Math.abs(L17.ENEMY_SLOTS[1][0] - 1.8) < 1e-9 && L17.BOSS_SLOT[0] === L17.ENEMY_SLOTS[1][0],
-      "Front Rank: the hero centre slot sits at x -0.9 (left), the foe centre slot at x 1.8 (right) and the boss on that line");
+    assert.ok(Math.abs(L17.HERO_SLOTS[2][0] + 3.0) < 1e-9 && Math.abs(L17.ENEMY_SLOTS[1][0] - 1.5) < 1e-9 && L17.BOSS_SLOT[0] === L17.ENEMY_SLOTS[1][0],
+      "Front Rank: the hero centre slot sits at x -3.0 (left), the foe centre slot at x 1.5 (right) and the boss on that line");
     assert.ok(L17.HERO_SLOTS[0][1] > 0 && L17.ENEMY_SLOTS[0][1] < 0 && L17.BOSS_SLOT[1] < L17.ENEMY_SLOTS[1][1],
       "Front Rank: heroes near, foes far, the boss furthest back");
 
@@ -1429,9 +1430,9 @@ __smokeSteps.push(function () {
     var st17 = css17.slice(css17.indexOf('"STAGE LEFT"'));
     assert.ok(/\.party-strip\s*\{\s*display:\s*none;/.test(st17),
       "Stage Left: the old left-column unit-frame strip is hidden (frames now live in the bottom HUD block — ticket F0035)");
-    assert.ok(st17.indexOf('"attack magic catch"') !== -1 && st17.indexOf('"defend ip    flee"') !== -1 &&
-      st17.indexOf('"item   item  item"') === -1 && st17.indexOf("grid-area: item") === -1,
-      "Stage Left: the command grid is 3 x 2 only — no Field-Kit row");
+    assert.ok(st17.indexOf('"attack defend magic"') !== -1 && st17.indexOf('"ip     item   flee"') !== -1 &&
+      st17.indexOf('"attack magic catch"') === -1 || st17.indexOf("grid-area: catch") === -1,
+      "F0045: the command grid is 2 x 3 only (Attack · Defend · Magick / IP Skill · Combat Items · Flee) — the catch button left the grid");
     assert.ok(st17.indexOf(".cmd-kit-chip") !== -1 && st17.indexOf("font-size: 8px") !== -1,
       "Stage Left: the Field-Kit chip + smaller command-button type ship");
     var ui17 = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
