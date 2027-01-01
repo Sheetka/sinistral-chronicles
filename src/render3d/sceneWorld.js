@@ -665,6 +665,61 @@
       // T0107 (Colossal Crowns, pass 3): tracks which aligned 2x2 mountain blocks
       // have already emitted their merged peak prop (one massif per block).
       var peakEmitted = {};
+      // B0029 — ONE merged 2x2 mountain block → ONE `peak` prop. Shared by the
+      // map's own `^` tiles and the north-rim land pad so the two read as the
+      // same range: identical geometry, scale, colour tier and spacing.
+      function pushPeakBlock(bx, by, sea, mask, dHeroB, isHero) {
+        var cKey = bx + "," + by;
+        if (peakEmitted[cKey]) return;
+        peakEmitted[cKey] = 1;
+        var pCols = ["mountain", "stoneDark", "highland"];
+        var pCol = pCols[Math.floor(hash(bx, by, 86) * pCols.length) % pCols.length];
+        var pH, flanksN, pSize;
+        if (isHero) {
+          pH = 6.6 + hash(bx, by, 84) * 1.2;
+          flanksN = 2;
+          pSize = 1.70 + hash(bx, by, 83) * 0.25;
+        } else if (sea <= 1) {
+          // T0132: no crag peaks on the shore — a 2x2 mountain block with
+          // water within one tile emits NO peak prop at all (the old
+          // 0.80-1.50 u low-crag branch stood cones on the shoreline).
+          return;
+        } else {
+          // T0122 (Connected Ridges): heights come from the ridged
+          // multifractal field in world block coords, tapered by a
+          // neighbour-connectivity mask — a block fully surrounded by
+          // mountain blocks keeps the full ridge height so ranges run
+          // unbroken; blocks bordering non-mountain ground (grass, water,
+          // road) taper toward the foothills so the massif sinks into the
+          // meadow instead of ending in a wall. The lone block keeps a
+          // modest crag (mask floor 0.35). Shore rule + HERO_PEAKS unchanged.
+          var baseH = 1.25 + 3.55 * Math.pow(ridgeAt(bx, by), 1.25) * mask;
+          pH = baseH + 0.65 * Math.exp(-(dHeroB * dHeroB) / 1.8);
+          if (pH < 1.25) pH = 1.25;
+          if (pH > 5.20) pH = 5.20;
+          flanksN = (pH >= 3.60) ? 1 : 0;
+          pSize = (sea === 2 ? 0.82 : 0.92) + hash(bx, by, 83) * 0.30;
+        }
+        props.push({
+          kind: "peak", tx: bx * 2, ty: by * 2, span: 4,
+          block: [
+            worldX(bx * 2, cols) - 0.5,
+            worldX(bx * 2 + 1, cols) + 0.5,
+            worldZ(by * 2, rows) - 0.5,
+            worldZ(by * 2 + 1, rows) + 0.5
+          ],
+          x: worldX(bx * 2 + 0.5, cols) + (hash(bx, by, 81) - 0.5) * 0.16,
+          z: worldZ(by * 2 + 0.5, rows) + (hash(bx, by, 82) - 0.5) * 0.16,
+          y: STEP.PLAIN,
+          size: pSize,
+          height: pH,
+          flanks: flanksN,
+          tip: false,
+          color: pCol,
+          variant: Math.floor(hash(bx, by, 89) * 4) % 4,
+          rotY: hash(bx, by, 85) * Math.PI * 2
+        });
+      }
       tiles.forEach(function (t) {
         if (t.kind === "woods") {
           // T0121 — seeded per-tree variety + thinned outer forest edges:
@@ -712,8 +767,6 @@
           var bx = Math.floor(t.tx / 2), by = Math.floor(t.ty / 2);
           var cKey = bx + "," + by;
           if (!peakEmitted[cKey]) {
-          var pCols = ["mountain", "stoneDark", "highland"];
-          var pCol = pCols[Math.floor(hash(bx, by, 86) * pCols.length) % pCols.length];
           var sea = Math.min(seaStepOf(map, areaType, theme, bx * 2, by * 2),
                              seaStepOf(map, areaType, theme, bx * 2 + 1, by * 2),
                              seaStepOf(map, areaType, theme, bx * 2, by * 2 + 1),
@@ -731,70 +784,13 @@
             if (hd < dHeroB) dHeroB = hd;
             if (hdx === 0 && hdy === 0) isHero = true;
           }
-          var mDens = 0;
-          for (var dzy = -2; dzy <= 2; dzy++) {
-            for (var dzx = -2; dzx <= 2; dzx++) {
-              if (dzx === 0 && dzy === 0) continue;
-              if (kindOf(gAt(t.tx + dzx, t.ty + dzy), areaType, map.theme) === "mountain") mDens++;
-            }
-          }
-          var bd = Math.max(0, Math.min(1, (mDens - 8) / 15));
-          var region = 0.5 + 0.5 * Math.sin((bx * 2 + 0.5) * 0.31 + (by * 2 + 0.5) * 0.57 + 1.3) *
-                       Math.cos((bx * 2 + 0.5) * 0.47 - (by * 2 + 0.5) * 0.23 + 0.4);
-          var pH, flanksN, pSize;
-          if (isHero) {
-            pH = 6.6 + hash(bx, by, 84) * 1.2;
-            flanksN = 2;
-            pSize = 1.70 + hash(bx, by, 83) * 0.25;
-          } else if (sea <= 1) {
-            // T0132: no crag peaks on the shore — a 2x2 mountain block with
-            // water within one tile emits NO peak prop at all (the old
-            // 0.80-1.50 u low-crag branch stood cones on the shoreline).
-            // Inland peaks, HERO_PEAKS and the peak geometry are unchanged.
-            peakEmitted[cKey] = 1;
-            return;
-          } else {
-            // T0122 (Connected Ridges): heights come from the ridged
-            // multifractal field in world block coords, tapered by a
-            // neighbour-connectivity mask — a block fully surrounded by
-            // mountain blocks keeps the full ridge height so ranges run
-            // unbroken; blocks bordering non-mountain ground (grass, water,
-            // road) taper toward the foothills so the massif sinks into the
-            // meadow instead of ending in a wall. The lone block keeps a
-            // modest crag (mask floor 0.35). Shore rule + HERO_PEAKS unchanged.
-            var nbs = 0;
-            if (kindOf(gAt(t.tx + 2, t.ty), areaType, theme) === "mountain") nbs++;
-            if (kindOf(gAt(t.tx - 1, t.ty), areaType, theme) === "mountain") nbs++;
-            if (kindOf(gAt(t.tx, t.ty + 2), areaType, theme) === "mountain") nbs++;
-            if (kindOf(gAt(t.tx, t.ty - 1), areaType, theme) === "mountain") nbs++;
-            var mask = 0.35 + 0.65 * (nbs / 4);
-            var baseH = 1.25 + 3.55 * Math.pow(ridgeAt(bx, by), 1.25) * mask;
-            pH = baseH + 0.65 * Math.exp(-(dHeroB * dHeroB) / 1.8);
-            if (pH < 1.25) pH = 1.25;
-            if (pH > 5.20) pH = 5.20;
-            flanksN = (pH >= 3.60) ? 1 : 0;
-            pSize = (sea === 2 ? 0.82 : 0.92) + hash(bx, by, 83) * 0.30;
-          }
-          peakEmitted[cKey] = 1;
-          props.push({
-            kind: "peak", tx: bx * 2, ty: by * 2, span: 4,
-            block: [
-              worldX(bx * 2, cols) - 0.5,
-              worldX(bx * 2 + 1, cols) + 0.5,
-              worldZ(by * 2, rows) - 0.5,
-              worldZ(by * 2 + 1, rows) + 0.5
-            ],
-            x: worldX(bx * 2 + 0.5, cols) + (hash(bx, by, 81) - 0.5) * 0.16,
-            z: worldZ(by * 2 + 0.5, rows) + (hash(bx, by, 82) - 0.5) * 0.16,
-            y: STEP.PLAIN,
-            size: pSize,
-            height: pH,
-            flanks: flanksN,
-            tip: false,
-            color: pCol,
-            variant: Math.floor(hash(bx, by, 89) * 4) % 4,
-            rotY: hash(bx, by, 85) * Math.PI * 2
-          });
+          var nbs = 0;
+          if (kindOf(gAt(t.tx + 2, t.ty), areaType, theme) === "mountain") nbs++;
+          if (kindOf(gAt(t.tx - 1, t.ty), areaType, theme) === "mountain") nbs++;
+          if (kindOf(gAt(t.tx, t.ty + 2), areaType, theme) === "mountain") nbs++;
+          if (kindOf(gAt(t.tx, t.ty - 1), areaType, theme) === "mountain") nbs++;
+          var mask = 0.35 + 0.65 * (nbs / 4);
+          pushPeakBlock(bx, by, sea, mask, dHeroB, isHero);
           }
                 } else if (t.kind === "bridge" && o.bridges) {
           // E69 (D226): the bridge span mesh — rails run along the walking axis:
@@ -895,6 +891,46 @@
           });
         }
       });
+      // B0029 — overworld north rim: the presentation-only north_ridge /
+      // north_ridge_bg props are gone. The land-backed north span (cols 8-47)
+      // is extended 4 tile rows north with real ground tiles, and the SAME
+      // merged 2x2 massifs as the rest of the map stand on them (same
+      // geometry, scale, colour tier and spacing), so the north edge reads
+      // as one cohesive range instead of a thin picket fence of needles.
+      // The row-0/1 north POIs (Sinistral Peak gate, the Phenomenon Gate
+      // rift) stay clear: the pad sits at ty<=-1 and peaks at ty<=-2.
+      if (map.id === "overworld_main") {
+        var NRIM = { col0: 8, col1: 47, depth: 4 };
+        var gRim = gridAt(map, areaType);
+        function rimMountAt(rx, ry) {
+          if (rx >= NRIM.col0 && rx <= NRIM.col1 && ry >= -NRIM.depth && ry <= -1) return 1;
+          return kindOf(gRim(rx, ry), areaType, theme) === "mountain" ? 1 : 0;
+        }
+        for (var nrx = NRIM.col0; nrx <= NRIM.col1; nrx++) {
+          for (var nry = -NRIM.depth; nry <= -1; nry++) {
+            skirtTiles.push({
+              tx: nrx, ty: nry,
+              x: worldX(nrx, cols), z: worldZ(nry, rows),
+              glyph: ".", kind: "mountain", skirt: true, northRim: true,
+              height: STEP.PLAIN, surface: "tex_grass_moss",
+              color: P.COLORS.meadow
+            });
+          }
+        }
+        // one merged peak per 2x2 block of the land pad (bx 4..23, by -1/-2)
+        for (var nbx = Math.floor(NRIM.col0 / 2); nbx <= Math.floor(NRIM.col1 / 2); nbx++) {
+          for (var nby = -1; nby >= -2; nby--) {
+            var tx0 = nbx * 2, ty0 = nby * 2;
+            var nbs = 0;
+            if (rimMountAt(tx0 + 2, ty0)) nbs++;
+            if (rimMountAt(tx0 - 1, ty0)) nbs++;
+            if (rimMountAt(tx0, ty0 + 2)) nbs++;
+            if (rimMountAt(tx0, ty0 - 1)) nbs++;
+            var mask = 0.35 + 0.65 * (nbs / 4);
+            pushPeakBlock(nbx, nby, 3, mask, 99, false);
+          }
+        }
+      }
     }
 
     // --- the instances: nodes (PNG cutouts), chests, pillars (buildings: every map, below)
@@ -1419,51 +1455,11 @@
       tx: htx, ty: hty, x: worldX(htx, cols), y: heightAtTile(htx, hty), z: worldZ(hty, rows)
     };
 
-    // B0025 / B0029 — overworld north mountain rim: a continuous, varied-height
-    // mountain ridge (peak_a / peak_b / peak_c / rock_boulder / bg_ridge) across
-    // the ENTIRE north edge, BEHIND the row-0 tiles so the north portals stay fully
-    // visible and walkable in front. Presentation-only: the ridge props sit at ty=-1
-    // (outside the playable grid), so no glyph / flood-fill counts change (merged-massif
-    // invariant preserved). B0029 adds a second bg_ridge backdrop row at ty=-2 so
-    // small primary models never leave gaps — the range reads as one cohesive massif.
-    if (areaType === "overworld") {
-      var NRM_MODELS = ["peak_a", "peak_b", "peak_c", "rock_boulder", "bg_ridge"];
-      // B0029: broad rolling peaks spaced every ~3-5 tiles (skip ~2/3 of
-      // columns), scaled WIDE (2.0-3.5x) and tinted stoneDark via the new
-      // ridgeSlate variant, so the rim reads as one cohesive dark-slate
-      // massif instead of a thin picket fence of needles.
-      for (var nx = 0; nx < cols; nx++) {
-        if (hash(nx, 4247, 1) < 0.66) continue;   // ~1/3 density: peaks every 3-5 tiles
-        props.push({
-          kind: "north_ridge",
-          tx: nx,
-          ty: -1,
-          x: worldX(nx, cols),
-          z: worldZ(-1, rows),
-          y: 0,
-          model: NRM_MODELS[Math.floor(hash(nx, 4242, 1) * NRM_MODELS.length) % NRM_MODELS.length],
-          meshScale: Math.max(2.0, 1.2 + hash(nx, 4243, 1) * 2.3),
-          rotY: hash(nx, 4244, 1) * Math.PI * 2,
-          tintVariant: "ridgeSlate"
-        });
-      }
-      // B0029: continuous bg_ridge backdrop behind the overhanging peaks
-      // ensures no visible gaps when primary models are small (e.g., peak_a).
-      for (var bx = 0; bx < cols; bx++) {
-        props.push({
-          kind: "north_ridge_bg",
-          tx: bx,
-          ty: -2,
-          x: worldX(bx, cols),
-          z: worldZ(-2, rows),
-          y: 0,
-          model: "bg_ridge",
-          meshScale: 1.7 + hash(bx, 4245, 1) * 0.4,
-          rotY: hash(bx, 4246, 1) * Math.PI * 2,
-          tintVariant: "ridgeSlate"
-        });
-      }
-    }
+    // B0029 — overworld north rim: real land-backed massif (see below),
+    // previously presentation-only ridge props (north_ridge / north_ridge_bg)
+    // have been removed — the north span now uses real ground tiles and merged
+    // 2×2 massifs positioned identically to the west/east/south borders so
+    // geometry, colours and spacing are consistent across all edges.
 
     var desc = {
       id: map.id || "", name: map.name || "",

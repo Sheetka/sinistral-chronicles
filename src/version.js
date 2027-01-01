@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 172,
+    patch: 173,
     stage: "alpha",
-    build: "002",
-    codename: "Plaza",
-    tag: "v0.8.172-alpha.002",
-    label: "v0.8.172-alpha.002 (Alpha)"
+    build: "001",
+    codename: "North Rim Reborn",
+    tag: "v0.8.173-alpha.001",
+    label: "v0.8.173-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

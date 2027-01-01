@@ -1,4 +1,6 @@
-# Sinistral Chronicles — Prototype (v0.8.171-alpha.001 "Elcid NPC Looks")
+# Sinistral Chronicles — Prototype (v0.8.173-alpha.001 "North Rim Reborn")
+
+- `v0.8.173-alpha.001` — **North Rim Reborn — B0029**: the presentation-only north mountain ridge (`north_ridge` / `north_ridge_bg` props) is replaced by a real land-backed massif. The overworld's north span (cols 8–47) extends 4 tile rows north with real ground tiles (`tex_grass_moss`) and 40 merged 2×2 peak massifs positioned identically to the west/east/south borders — same geometry, scale, colour tier, spacing and snow line. The ridge reads as one cohesive dark-slate range instead of a picket fence of needles. Row-0/1 north POIs (Sinistral Peak gate, the Phenomenon Gate rift) stay clear. Smoke pins updated (87 peaks total), new B0029 smoke block added; `peakLandAt()` now treats the north-rim land pad as land so rim bases are not ray-clipped. SAVE_SCHEMA stays 4.
 
 - `T0197` — **Elcid NPC Looks**: per-NPC outfit/tint/idle variety live (`outfit_peasant/outfit_ranger`, `idle_lantern`, guard spear+shield, skin-suffix strip in `applyTint`, ambient 0.20 "gloomy rainy pass"); gear compare fixed to `npc.id`; `makeHero(opts.outfit)` loads model/clone/rebind skeletons; `node scripts/smoke-test.js` PASS; version bump via `bump-version.js`.
 

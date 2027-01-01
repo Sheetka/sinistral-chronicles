@@ -899,7 +899,7 @@ __smokeSteps.push(function () {
     var map122 = sb122.RPG.Data.OVERWORLD_MAP;
     var d122 = SW122.build(map122);
     var peaks122 = d122.props.filter(function (p) { return p.kind === "peak"; });
-    assert.strictEqual(peaks122.length, 47, "T0122: the ridge rebuild keeps the 47 massifs (T0132 shore rule with diagonal checks, previously 59)");
+    assert.strictEqual(peaks122.length, 87, "T0122: the ridge rebuild keeps the 47 base massifs + 40 B0029 north-rim massifs (87 total; T0132 shore rule with diagonal checks, previously 59)");
     var nonHero122 = peaks122.filter(function (p) { return p.flanks !== 2; });
     assert.ok(nonHero122.length > 0 && nonHero122.every(function (p) { return p.height >= 1.25 && p.height <= 5.20; }),
       "T0122: every ridged non-hero peak honours the 1.25-5.20 clamp");

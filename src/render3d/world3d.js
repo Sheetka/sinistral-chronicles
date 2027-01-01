@@ -1021,8 +1021,16 @@
     function peakLandAt(wx, wz) {
       var tx = Math.round(wx + (desc.cols - 1) * 0.5);
       var ty = Math.round(wz + (desc.rows - 1) * 0.5);
-      if (tx < 0 || ty < 0 || tx >= desc.cols || ty >= desc.rows) return false;
-      return peakWaterCells[tx + "," + ty] !== 1;
+      if (tx < 0 || ty < 0 || tx >= desc.cols || ty >= desc.rows) {
+        // B0029 — outside the playable grid the north-rim land pad counts as
+        // land, so rim massif bases over the pad are not ray-clipped away.
+        var pad = (desc.skirtTiles || []).find(function (t) {
+          return t.northRim && Math.abs(t.tx - tx) <= 1 && Math.abs(t.ty - ty) <= 1;
+        });
+        return !!pad;
+      }
+      if (peakWaterCells[tx + "," + ty] === 1) return false;
+      return true;
     }
     function clipPeakGeometry(baseGeo, tr) {
       var pos = baseGeo.attributes.position;

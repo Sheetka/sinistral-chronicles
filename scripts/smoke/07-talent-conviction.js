@@ -1459,7 +1459,7 @@ __smokeSteps.push(function () {
     assert.ok(mHeights6.length > 0 && mHeights6.every(function (h) { return Math.abs(h - SW6.STEP.PLAIN) < 1e-9; }),
       "T0107 (Solid Ground): all mountain tiles sit on land at STEP.PLAIN, got " + JSON.stringify(mHeights6.slice(0, 6)));
     var peaks6 = desc6.props.filter(function (p) { return p.kind === "peak"; });
-    assert.strictEqual(peaks6.length, 47, "T0107/T0132 (Colossal Crowns): 47 merged mountain massifs on the overworld (T0132 dropped the 56 shore/sea<=1 blocks — no peaks on shore pieces with diagonal checks, previously 59)");
+    assert.strictEqual(peaks6.length, 87, "T0107/T0132 (Colossal Crowns) + B0029: 87 merged mountain massifs on the overworld (47 base + 40 north-rim blocks)");
     assert.ok(peaks6.every(function (p) { return p.y === SW6.STEP.PLAIN; }),
       "T0107: every peak base sits on the land floor (STEP.PLAIN), got " + JSON.stringify(peaks6.slice(0, 3).map(function (p) { return p.y; })));
     assert.ok(peaks6.some(function (p) { return p.height !== peaks6[0].height; }),
@@ -1471,6 +1471,20 @@ __smokeSteps.push(function () {
     // as the game's own faceted spires standing in the water body.
     assert.ok(peaks6.every(function (p) { return !p.model; }),
       "T0103 (Spires Return): peak props carry no Peak Kit model (the peak_a/b/c cubes are gone)");
+    // B0029 — north rim: the presentation-only north_ridge / north_ridge_bg
+    // props are removed; real ground + merged 2x2 massifs take their place.
+    var nrOld6 = desc6.props.filter(function (p) { return p.kind === "north_ridge" || p.kind === "north_ridge_bg"; });
+    assert.strictEqual(nrOld6.length, 0, "B0029: presentation-only north_ridge / north_ridge_bg props are gone");
+    var scwsrc6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "sceneWorld.js"), "utf8");
+    assert.ok(scwsrc6.indexOf('kind: "north_ridge"') === -1, "B0029: sceneWorld no longer emits north_ridge props");
+    assert.ok(scwsrc6.indexOf('NRM_MODELS') === -1, "B0029: sceneWorld no longer defines NRM_MODELS array");
+    var rimTiles6 = desc6.skirtTiles.filter(function (t) { return t.northRim; });
+    assert.strictEqual(rimTiles6.length, 160, "B0029: 160 north-rim land tiles in skirtTiles (4 rows × 40 cols)");
+    var rimPeaks6 = peaks6.filter(function (p) { return p.ty < 0; });
+    assert.strictEqual(rimPeaks6.length, 40, "B0029: 40 rim peaks (20 bx × 2 by) on the north edge");
+    assert.ok(rimPeaks6.every(function (p) { return p.y === SW6.STEP.PLAIN; }), "B0029: every rim peak base sits on the land floor (STEP.PLAIN)");
+    assert.ok(rimPeaks6.every(function (p) { return p.height >= 1.25 && p.height <= 5.20; }), "B0029: rim peak heights honour the 1.25–5.20 clamp");
+    assert.ok(rimPeaks6.every(function (p) { return p.ty <= -2; }), "B0029: rim peaks stay at ty <= -2 (clear of row-0/1 POIs)");
     var w3src6 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
     assert.ok(w3src6.indexOf("mountPeakDressing") === -1,
       "T0103 (Spires Return): world3d.js no longer mounts mountPeakDressing on peaks");
