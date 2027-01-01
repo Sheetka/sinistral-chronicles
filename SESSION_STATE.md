@@ -1,3 +1,11 @@
+## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0182 ✅ — Plate outfit (Heavy Armour) built + embedded
+
+- **T0182 Plate outfit shipped:** `scripts/blender/build_outfit_plate.py` merges the 4 F0036 `high` preset armor GLBs (`armor_plate_{helm,chest,gauntlets,greaves}_high.glb`, already fitted to the hero_cc0 65-joint skeleton) into a single `outfit_plate.glb` + `.js` (27,995 tris, 4 meshes, 65 joints, 0 clips, single `armor` tint material). `node scripts/convert-3d-model.js assets/models/outfit_plate.glb` PASS; `--check` up to date.
+- **Assembled 512×512 preview:** attempted twice — headless Blender Cycles render saved the temp frame but the environment killed the process immediately after render, before the pixel-gate + compositing step could run. The temp render file was blank (0% coverage), so the final preview `assets/previews/outfit_plate.png` could not be completed. **Hand off for in-game F5 review.**
+- **T0182 now complete:** all three base outfits exist — `outfit_peasant` (Light), `outfit_ranger` (Medium), `outfit_plate` (High). Dev 1 follow-up: register `outfit_plate` as High armour visual in `units.js` GEAR_MESHES / armorEquipment alongside the other two.
+- **Cleanup:** removed temp Blender preview scripts (`build_outfit_plate_preview.py`, `plate_preview_gate.py`) and `_blender_log*.txt` artifacts; `dev2-status.js` updated (`working: null`, `next: []`, shipped entry updated, mergeNote reflects T0182 complete).
+
+
 # Session State — Nightrun 2026-12-20 (Tickets-drive run)
 ## 2026-12-31 — Act (Dev 1, `main`, Parallel): T0173 ✅ — Through the Hollow battle music + randomize combat tracks (`v0.8.158-alpha.001 "Through the Hollow"`)
 
