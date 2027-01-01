@@ -73,7 +73,11 @@ window.F5_STATUS_DEV2 = {
       "since": "2027-01-01"
     }
   ],
+  "claims": [
+    "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
+    "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)"
+  ],
   "mergeRecommended": true,
-  "mergeNote": "Dev 2 shipped T0203 fantasy_props export (assets/models/prop_cc0_*.{glb,js} exported from fantasy_props/; convert-3d-model.js --check PASS). Dev 1 follow-up: mount the new meshes in Elcid (sceneWorld.js) + facing/overlap rules. T0202 riverboat follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.",
+  "mergeNote": "Merged origin/main bad355d into dev2-media for T0197 prep. Conflicts resolved: units.js modelFor() keeps dev2's body_a/body_b rename (T0185/T0188), scripts/smoke/10-latest-tickets.js asserts match, progress.* taken main-side then regenerated. Renamed hero_cc0->body_a / hero_cc0_female->body_b across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py), units.js modelFor(), world3dRenderer.js _spawnNpc mount, smoke/validate-art asserts; propGallery.js MANIFEST names renamed (Dev 1 src file — rename-only edit flagged below). Out-of-lane rename-only edits pending Dev 1 review: docs/QUEUE.md T0197 row wording -> body_a/body_b; src/render3d/propGallery.js MANIFEST hero_cc0->body_a. T0197 remaining scope: Dev 1 per-NPC outfit/tint/idle variety in _spawnNpc, docs/Game-Overview.md update, version bump via bump-version.js, F5 Elcid NPC review.",
   "mergeNoteEnd": "2027-01-01"
 };
