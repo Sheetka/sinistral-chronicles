@@ -1306,7 +1306,7 @@
           // D219: the choppable oak node carries the pale axe-cut notch (the
           // interactability tell), turned to the prop's hashed face
           if (p.tintVariant === "choppable" && PP && typeof PP.notch === "function") {
-            var nt = PP.notch({ castShadow: true });
+            var nt = PP.notch({ castShadow: true, scale: (typeof p.meshScale === "number" ? p.meshScale : 1) });
             nt.position.set(p.x, p.y || 0, p.z);
             nt.rotation.y = root.rotation.y;
             propGroup.add(nt);

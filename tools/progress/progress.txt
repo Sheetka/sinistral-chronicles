@@ -1,11 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 13:17
-Current build: v0.8.165-alpha.001 - Battle Cards
+Generated: 2027-01-01 13:45
+Current build: v0.8.166-alpha.001 - Big Oaks
 
 Dev 1 - main (code/UI/lore)
-  Now: T0201 - Enlarge trees in instances & Elcid to ~1.8-2.4 scale
-  Note: Next up: enlarge instanced/Elcid trees to ~1.8-2.4x scale, keep trunk hitboxes aligned, canopies clear doorways/bridge entrances.
-  Next up (queue order): T0201, T0200, T0199, T0197, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
+  Now: T0200 - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
+  Next up (queue order): T0200, T0199, T0197, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0200 - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
@@ -13,6 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended - Dev 2 shipped T0202 riverboat enlarge (assets/models/prop_riverboat.glb regenerated, 496 tris; convert-3d-model.js --check PASS, smoke-test.js PASS; validate-art failures pre-existing/unrelated). Dev 1 follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.
 
 Recently shipped builds (last 10):
+  0.8.166-alpha.001 (2027-01-01): v0.8.166-alpha.001 "Big Oaks" (current build)
   0.8.165-alpha.001 (2027-01-01): F0045 per-hero floating unit cards + clean bottom 2x3 command bar v0.8
   0.8.163-alpha.001 (2027-01-01): T0188 wiring: Body B uses hero_cc0_female + creator lock off (v0.8.163
   0.8.162-alpha.001 (2027-01-01): B0026 lag hotfix: cap Elcid outer-grassland props (v0.8.162-alpha.001 
@@ -22,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.156-alpha.001 (2026-12-31): B0021: restore battle HUD layout (.bottom-hud wrapper CSS + 5-col unit
   0.8.153-alpha.001 (2026-12-31): F0040 - Redesign enemy nameplate and inspect dismiss (v0.8.153-alpha.0
   0.8.149-alpha.001 (2026-12-31): F0030: Overworld north mountain rim & endless water (v0.8.149-alpha.00
-  0.8.148-alpha.001 (2026-12-31): F0026 Dev Warp Prop Gallery showcase - shipped (v0.8.148-alpha.001 'Pr
 
 Tooling-only shipped:
   T0196: T0196 shipped: Subtle Texturina floating nameplates - no box/border/brass, fixed pixel size, full-model hover hitbox, 180ms fade-in, smoke block, PASS (2027-01-01)
@@ -32,7 +31,6 @@ Tooling-only shipped:
   T0202: T0202: regenerate progress report - dev2-status update + mesh half complete (2027-01-01)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-8. T0201 [dev1] > - Enlarge trees in instances & Elcid to ~1.8-2.4 scale
   0-9. T0200 [dev1+dev2] > - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
   0-10. T0199 [dev1] > - Organic party follow & village cluster formation - loose staggered cluster behind leader when stopped, wider...
   0-11. T0197 [dev1+dev2] > - Upgrade Elcid NPCs to Quaternius CC0 models (hero_cc0 / hero_cc0_female) via world3dRenderer.js _spawnNpc
@@ -78,4 +76,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-52. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-53. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 27 ready / 11 waiting-paused / 7 blocked
+Counts: 26 ready / 11 waiting-paused / 7 blocked

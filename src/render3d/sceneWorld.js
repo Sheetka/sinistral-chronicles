@@ -114,6 +114,10 @@
   // with the choppable tint + notch kept. The overworld canopy band (T0121,
   // 0.75-1.30) is untouched.
   var INSTANCE_OAK_SCALE = 1.6;
+  // T0201 — big elder oaks tower over hero_cc0 at ~1.8–2.4×.
+  // Floor 1.8 keeps canopies clear of doorways/bridges; high end 2.4 for open field.
+  var INSTANCE_OAK_SCALE_MIN = 1.8;
+  var INSTANCE_OAK_SCALE_MAX = 2.4;
   // F0037 - scale up instanced worlds & buildings: buildings, trees and props
   // across instanced maps mount at ~1.5-1.8x so characters stay human-sized
   // beside houses, doorways and bosses. The overworld is untouched.
@@ -490,6 +494,32 @@
     function isBridgeCell(tx, ty) {
       var t = byCell[tx + "," + ty];
       return !!t && t.kind === "bridge";
+    }
+    // T0201 — canopy clearance: true when a doorway / building footprint /
+    // bridge / portal tile sits within Chebyshev distance 2 of (tx, ty), so an
+    // oak there keeps the band floor and its canopy never overhangs an entrance.
+    function oakOpeningNear(tx, ty) {
+      var R = 2;
+      for (var oy = -R; oy <= R; oy++) {
+        for (var ox = -R; ox <= R; ox++) {
+          var ct = byCell[(tx + ox) + "," + (ty + oy)];
+          if (ct && (ct.glyph === "H" || ct.glyph === "=" || ct.glyph === "E")) return true;
+        }
+      }
+      var blds = map.buildings || [];
+      for (var i = 0; i < blds.length; i++) {
+        var b = blds[i];
+        var dtx = (b.doorTx === undefined) ? (b.tx | 0) + Math.floor((b.w || 1) * 0.5) : (b.doorTx | 0);
+        var dty = (b.doorTy === undefined) ? ((b.ty | 0) + (b.h || 1)) : (b.doorTy | 0);
+        if (Math.max(Math.abs(dtx - tx), Math.abs(dty - ty)) <= R) return true;
+      }
+      var prts = map.portals || [];
+      for (var j = 0; j < prts.length; j++) {
+        var p = prts[j];
+        if (tx >= (p.tx | 0) - R && tx <= (p.tx | 0) + (p.w || 1) - 1 + R &&
+            ty >= (p.ty | 0) - R && ty <= (p.ty | 0) + (p.h || 1) - 1 + R) return true;
+      }
+      return false;
     }
     function groundOf(portal) {
       var h = STEP.PLAIN;
@@ -888,7 +918,12 @@
           // placeholder mirrors the same look as the D129 fallback
           if (t.glyph === "O") {
             node.model = "tree_oak";
-            node.meshScale = INSTANCE_OAK_SCALE;
+            // T0201 — deterministic per-tree scale across 1.8–2.4; clamped to band floor
+            // near doorways / bridges so canopies never overhang entrances. Trunk + notch
+            // live on the tile anchor so the chop hitbox (adjacent tile `O`) is untouched.
+            var oakScale = INSTANCE_OAK_SCALE_MIN + hash(t.tx, t.ty, 211) * (INSTANCE_OAK_SCALE_MAX - INSTANCE_OAK_SCALE_MIN);
+            if (oakOpeningNear(t.tx, t.ty)) oakScale = INSTANCE_OAK_SCALE_MIN;
+            node.meshScale = oakScale;
             node.tintVariant = "choppable";
           }
           props.push(node);
@@ -1243,7 +1278,7 @@
           z: gt.z + (hash(tx, ty, 303) - 0.5) * 0.6,
           y: gt.height,
           model: biomeTree(tx, ty),
-          meshScale: 0.7 + hash(tx, ty, 304) * 0.5,
+          meshScale: 1.4 + hash(tx, ty, 304) * 0.8,
           rotY: hash(tx, ty, 305) * Math.PI * 2,
           color: "mossDark"
         });
@@ -1451,6 +1486,8 @@
   SW.GATE_TINT_VARIANT = GATE_TINT_VARIANT;
   SW.POI_APRON = POI_APRON;
   SW.INSTANCE_OAK_SCALE = INSTANCE_OAK_SCALE;
+  SW.INSTANCE_OAK_SCALE_MIN = INSTANCE_OAK_SCALE_MIN;
+  SW.INSTANCE_OAK_SCALE_MAX = INSTANCE_OAK_SCALE_MAX;
   SW.INSTANCE_BUILDING_SCALE = INSTANCE_BUILDING_SCALE;
   SW.APRON = APRON;
   SW.seaBands = seaBands;

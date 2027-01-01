@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 165,
+    patch: 166,
     stage: "alpha",
     build: "001",
-    codename: "Battle Cards",
-    tag: "v0.8.165-alpha.001",
-    label: "v0.8.165-alpha.001 (Alpha)"
+    codename: "Big Oaks",
+    tag: "v0.8.166-alpha.001",
+    label: "v0.8.166-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

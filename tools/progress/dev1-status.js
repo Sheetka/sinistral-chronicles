@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-01',
   mode: 'parallel',
-  working: { ticket: 'T0201', title: 'Enlarge trees in instances & Elcid to ~1.8-2.4 scale', note: 'Next up: enlarge instanced/Elcid trees to ~1.8-2.4x scale, keep trunk hitboxes aligned, canopies clear doorways/bridge entrances.' },
-  next: [ 'T0201', 'T0200', 'T0199' ],
+  working: { ticket: 'T0200', title: 'Elcid building textures & AO pass (shared lane)', note: 'Dev 2 builds the bld_* textures/AO pass on dev2-media; Dev 1 follows up on scale/wake tuning after merge. Not started yet.' },
+  next: [ 'T0200', 'T0199', 'T0197' ],
   titles: {},
   shipped: [
     { ticket: 'F0045', title: 'Battle HUD: per-hero floating unit cards + clean bottom 2×3 command bar', note: 'SHIPPED (v0.8.165-alpha.001 "Battle Cards"): per-hero floating unit cards now draw on the 3D canvas beneath each hero\'s own feet (name + HP/MP/IP bars); wider hero formation (HERO_SLOTS) + wider enemy spacing; bottom-centre 2×3 command grid (Attack · Defend · Magick / IP Skill · Combat Items · Flee), CATCH button removed; DOM party-strip hidden in battle; smoke PASS; SAVE_SCHEMA stays 4. F5 battle review owed.', since: '2027-01-01' },
@@ -132,4 +132,5 @@ window.F5_STATUS_DEV1 = {
     { ticket: 'F0038', title: 'Elcid village brick wall & outer grasslands', note: 'SHIPPED: sceneWorld.js adds low brick wall (prop_fence) around instance_elcid perimeter (1 tile inset, respecting portals) + occasional barricades (prop_hedge) outside + outer grasslands (biome trees, rock_boulder, prop_fallen_log/prop_cairn/prop_ruined_pillar) 8-20 tiles beyond edges. Smoke PASS.', since: '2026-12-31' },
     { ticket: 'F0039', title: 'Battle status tags tooltip & action banner restyle', note: 'SHIPPED (v0.8.152-alpha.001 \"Dark Ink Battle\"): dark-ink gothic .status-tag on unit frames (NEXT · pill + GRD + per-status tags, thin muted hairline + per-status left notch, dark base, crisp text — no neon boxes); hover tooltip via data-tip (gothic inscription, description + turns left); floating hero-head status pills shrunk to small muted badges (24x10, 8px ink text) on both canvas twins; action banner restyled to notched dark-ink plaque (dark wash, muted brass stroke, two 45° corner notches, inner brass hairline). Full smoke PASS; SAVE_SCHEMA stays 4.', since: '2026-12-31' }
   ]
+    { ticket: 'T0201', title: 'Enlarge trees in instances & Elcid to ~1.8-2.4 scale', note: 'SHIPPED (v0.8.165-alpha.001 "Big Oaks"): sceneWorld.js INSTANCE_OAK_SCALE_MIN 1.8 / _MAX 2.4 band with per-tree hash(tx,ty,211) variation for Elcid + Whispering Woods elder oaks; oakOpeningNear() Chebyshev-2 clamp to band floor near H/=/E glyphs, building doorways and portal rects so canopies never overhang entrances; world3d.js PP.notch now rides p.meshScale so the axe-cut tell stays aligned with the scaled trunk; outer grassland trees bumped 0.7-1.2 -> 1.4-2.2; overworld canopy band untouched; smoke 08 G11 re-pinned to band check; full smoke PASS; SAVE_SCHEMA stays 4. F5 owed: Elcid + Whispering Woods oaks tower over hero_cc0, trunks/notches aligned, no canopy over Scalehouse/doorways/bridges.', since: '2027-01-01' },
 };

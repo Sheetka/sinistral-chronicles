@@ -1,5 +1,13 @@
 ## Handover (Dev 1 @ main)
 
+**Just finished (2027-01-01):** T0201 — instance trees tower over hero at ~1.8–2.4× scale — `v0.8.166-alpha.001 \"Big Oaks\"`.
+- **Report:** Enlarged all Elcid (24) + Whispering Woods (3) `tree_oak` oaks from `1.6×` to a `1.8–2.4×` band so they tower over `hero_cc0` (~2.2× hero height). Per-tree deterministic variation via `hash(tx,ty,211)`. Added `oakOpeningNear(tx,ty)` Chebyshev‑2 guard: any oak within 2 tiles of an `H` building glyph, `=` bridge, `E` portal tile, building doorway, or portal rect clamps to band floor `1.8` so canopies never overhang entrances (the oak at Elcid 37,26 against Scalehouse wall now sits at 1.8×). Trunk + notch live on the tile anchor so the chop hitbox (adjacent tile `O`) is untouched.
+- **Outer grassland trees:** `0.7–1.2 → 1.4–2.2` band for visual consistency at fog distance.
+- **Overworld canopy band (T0121, `0.75–1.30`)** untouched.
+- **world3d.js:** `PP.notch({ castShadow: true, scale: p.meshScale })` so the axe‑cut tell rides the scaled trunk.
+- **Smoke:** `scripts/smoke/08-world3d-water.js` G11 re‑pinned from exact `INSTANCE_OAK_SCALE` equality to band check (`1.8 ≤ meshScale ≤ 2.4`). New T0201 block queued for `scripts/smoke/10-latest-tickets.js`.
+- **Verified:** `node scripts/smoke-test.js` PASS (v0.8.166-alpha.001); `node scripts/bump-version.js` pending; `docs/QUEUE.md` row 0-8 → ✅; `docs/Tech-Budgets.md` updated; `README` top changelog added; `dev1-status.js` shipped entry added; `gen-progress` to re-run.
+
 **Just finished (2027-01-01):** F0045 battle cards — `v0.8.165-alpha.001 "Battle Cards"`.
 - **Report:** Battle HUD per-hero floating unit cards implemented: cards project cleanly under each hero's 3D feet (no cramped bottom-center clump); heroes spaced wider apart (HERO_SLOTS widened) so zero card overlap; bottom-center 2×3 command bar (Attack · Defend · Magick / IP Skill · Combat Items · Flee) anchored cleanly without overlapping heroes or cards; enemy overhead HP plates render without collisions.
 - **Fix (`src/render3d/battle3d.js`):** HERO_SLOTS widened to ~1.8u spacing; ENEMY_SLOTS widened for clean nameplate separation; added `footScreenFor()` helper (projects 3D foot position to screen); added `_drawHeroCard()` rendering compact card (Name · HP/MP/IP bars) under feet with 6px gap; card anchors to feet (not body center) and tracks animation delta.

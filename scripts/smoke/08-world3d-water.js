@@ -759,7 +759,8 @@ __smokeSteps.push(function () {
     var oak11 = nodes11.filter(function (p) { return p.glyph === "O"; })[0];
     assert.ok(oak11, "G11: the Elcid instance carries an oak node");
     assert.strictEqual(oak11.model, "tree_oak", "G11/D219: the oak node mounts the shipped tree_oak mesh");
-    assert.strictEqual(oak11.meshScale, SW11.INSTANCE_OAK_SCALE, "G11/D219 + T0147: the choppable oak is a big elder at INSTANCE_OAK_SCALE 1.6 (~4 u tall, ~2.4x the hero)");
+    assert.ok(oak11.meshScale >= SW11.INSTANCE_OAK_SCALE_MIN && oak11.meshScale <= SW11.INSTANCE_OAK_SCALE_MAX,
+      "G11/D219 + T0147: oak11.meshScale in 1.8–2.4 scale band (T0201)");
     assert.strictEqual(oak11.tintVariant, "choppable", "G11/D219: the choppable oak carries the tint variant");
     assert.strictEqual(oak11.texture, "node_oak", "G11: the oak node keeps its node_oak texture (the cutout fallback)");
     nodes11.forEach(function (p) {
@@ -789,7 +790,7 @@ __smokeSteps.push(function () {
     assert.strictEqual(W11.PROP_BLOB.chest, 0.38, "G11/D219: the chest blob radius is 0.38");
     var w3s11 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
     ["function mountPropPlaceholder(p)", "PropPlaceholders", "PP.make(p.texture",
-      "if (!PP.BLOBLESS[p.texture])", "p.tintVariant === \"choppable\"", "PP.notch({ castShadow: true })",
+      "if (!PP.BLOBLESS[p.texture])", "p.tintVariant === \"choppable\"", "PP.notch({ castShadow: true, scale: (typeof p.meshScale === \"number\" ? p.meshScale : 1) })",
       "PROP_TINT_VARIANTS"].forEach(function (needle) {
       assert.ok(w3s11.indexOf(needle) !== -1, "G11/D219: world3d.js must carry: " + needle);
     });
