@@ -1,5 +1,5 @@
 # docs/QUEUE.md — Sinistral Chronicles Nightrun Queue
-*Rebuilt via `sync all tickets` 2027-01-01 from top-level tickets in `G:\My Drive\Tickets\`; merged `dev2-media` d9bdaac (T0182 Plate/Heavy outfit complete, T0188 female hero_cc0, B0023 Somali cat preview + 12 armor icons, T0193 jog clip). Dev 1 on `main` owns `[code]`/`[lore]` rows (sole `bump-version.js` runner) · Dev 2 on `dev2-media` owns `[3d-blender]`/`[asset-creation]` rows (Blender 5.3, ComfyUI; never `src/` edits, never Soundbox unless audio session explicitly requested).
+*Rebuilt via `sync all tickets` 2027-01-01 from top-level tickets in `G:\My Drive\Tickets\`; merged `dev2-media` 05d3525 (T0203 export fix, 36 priority props re-export). Dev 1 on `main` owns `[code]`/`[lore]` rows (sole `bump-version.js` runner) · Dev 2 on `dev2-media` owns `[3d-blender]`/`[asset-creation]` rows (Blender 5.3, ComfyUI; never `src/` edits, never Soundbox unless audio session explicitly requested).
 *Nightrun*: each developer takes their own lane's ready (`▶`) rows top-down, one after another, without stopping. In Parallel mode Dev 1 never touches `media-autopilot/` or Dev 2's lane; Dev 2 never touches `src/` or runs `bump-version.js`. Ask zero questions; take the `Recommended` pick on any minor choice.
 *Rule — never queue archived tickets*: only queue tickets that exist at the top level of `G:\My Drive\Tickets\`; prune queue rows whose ticket is gone (archived tickets are never queued). Bugfixes (`B####`) go first when dependencies allow.
 
@@ -16,11 +16,38 @@
 | 0-9 | **T0201** | [code] | ✅ | — | Enlarge trees in instances & Elcid to ~1.8×–2.4× scale; keep trunk hitboxes aligned; canopies clear doorways/bridge entrances. SHIPPED: sceneWorld.js INSTANCE_OAK_SCALE_MIN 1.8 / _MAX 2.4 band with per-tree hash(tx,ty,211) variation, oakOpeningNear() Chebyshev-2 clamp to floor near H/=/E glyphs + building doorways + portal rects; world3d.js notch rides scale (PP.notch scale: p.meshScale); outer grassland trees 0.7–1.2 → 1.4–2.2; overworld canopy band untouched; smoke 08 G11 re-pinned to band check; full smoke PASS; SAVE_SCHEMA stays 4. |
 | 0-10 | **T0200** | [code] [3d-blender] | ✅ | — | Elcid building textures & AO pass — shingle/slate roofs + weathered stone/brick walls on bld_* buildings via embedded textures |
 | 0-11 | **T0199** | [code] | ✅ | — | Organic party follow & village cluster formation — loose staggered cluster behind leader when stopped, wider spacing + separation while moved; smoke PASS (v0.8.168-alpha.001 Loose Party Follow) |
-| 0-12 | **T0197** | [3d-blender] [code] | ✅ | T0188 ✅, T0182 ✅ | Upgrade Elcid NPCs to Quaternius CC0 models (body_a / body_b) via world3dRenderer.js _spawnNpc; hero_cc0→body_a rename complete, NPC spawning wired to body_a/body_b; per-NPC outfit/tint/idle variety queued; docs/Game-Overview.md updated; version bump via bump-version.js v0.8.167-alpha.002 "Elcid Body Rename" completed; F5 visual review pending |
+| 0-12 | **T0197** | [3d-blender] [code] | ✅ | T0188 ✅, T0182 ✅ | Upgrade Elcid NPCs to Quaternius CC0 models (body_a / body_b) via world3dRenderer.js _spawnNpc; hero_cc0→body_a rename complete, NPC spawning wired to body_a/body_b; per-NPC outfit/tint/idle variety live (outfit_peasant/outfit_ranger, idle_lantern, guard spear+shield, skin-suffix strip, ambient 0.20); docs/Game-Overview.md updated; version bump via bump-version.js v0.8.171-alpha.001 "Elcid NPC Looks" completed; F5 visual review pending |
 | 0-13 | **T0173** | [code] | ✅ | — | Through the Hollow battle music + randomize combat tracks |
 | 0-14 | **T0174** | [code] | ✅ | — | Hide companion follower overworld/instances + DEV toggle — SHIPPED: `src/engine/formulas.js` adds `RPG.DebugFlags.showCompanionFollower` (default false), `worldEngine.js shouldRenderCompanionFollower()` now returns false unless the flag is on (dungeon/tower still skip), so the cosmetic follower no longer follows the party on the overworld / village instances by default; battle untouched (companion still fights normally); Dev panel gains "Show Companion Follower" toggle in the Companion Tuning section (battleUI.js `dev-toggle-companion-follower` + handler). Smoke 02-data-ui re-pinned (default false, flag ON -> overworld/village true, tower false) + full smoke PASS; SAVE_SCHEMA stays 4. |
 | 0-15 | **T0176** | [3d-blender] [code] | ✅ | Severed Husk PBR battle wiring + procedural idle/attack/hit/death — SHIPPED: monsterPlaceholders.js maps blighted_carrion → mon_severed_husk PBR showcase mesh (rig-less, preserves PBR materials, skips palette tint), returns MonsterProcedural.createController() with idle breathing/sway, attack pull-back→lunge, hit knockback, death tip/sink/fade states; smoke assertion updated to expect mon_severed_husk in the six-mesh set. Smoke PASS; SAVE_SCHEMA stays 4. |
 | 0-16 | **T0178** | [code] | ✅ | — | DEV random starter hero gear sets — SHIPPED: `RPG.DebugFlags.devStarterGear` (session-only, undefined-coalesce default false) toggled from Dev Tools (battleUI.js `dev-toggle-random-starter-gear` + handler); when on, each starter hero rolls a random plate tier + matching full plate chest (`plate_t<n>_chest`) + one random weapon, other 5 plate pieces go to inventory; `units.js` adds `armorSetEquipment(gearId)` (lights all six eq_* nodes per tier for plate pieces) wired through world3d.js/battle3d.js `heroEquipment()` only when the flag is on; normal kit unchanged when off; smoke PASS; SAVE_SCHEMA stays 4. |
+| 0-17a | **B0031** | [bug] [code] | ▶ | — | Clean up random placeholder props & black square in Elcid Wellmarket plaza |
+| 0-17b | **B0032** | [bug] [code] | ▶ | — | Character stuck in walk/jog animation when standing still after running |
+| 0-17c | **B0029** | [bug] [code] | ▶ | — | Overworld north mountain ridge blocky & water grid/edge seams |
+| 0-17d | **B0030** | [bug] [code] | ▶ | — | Center battle hero row & widen enemy nameplate spacing |
+| 0-17e | **T0210** | [code] | ▶ | — | Wire Wick-Cleaver 3D weapon & amber wick glow |
+| 0-17f | **T0211** | [code] | ▶ | — | Wire Gate-Ditch Heater Shield 3D model & icon |
+| 0-17g | **T0212** | [code] | ▶ | — | Wire Ashbound Ledger-Blade 2H greatsword & icon |
+| 0-17h | **T0213** | [code] | ▶ | — | Wire Censer Mace 1H mace & icon |
+| 0-17i | **T0215** | [code] | ▶ | — | Wire Veil Shearer 3D weapon, icon & icy glow |
+| 0-17j | **T0216** | [code] | ▶ | — | Wire Crowned Spire Staff 3D weapon, icon & crystal glow |
+| 0-17k | **T0217** | [code] | ▶ | — | Wire Canopy Snare Spear 3D weapon & icon |
+| 0-17l | **T0218** | [code] | ▶ | — | Wire Rime Reaver Halberd 3D weapon & icon |
+| 0-17m | **T0219** | [code] | ▶ | — | Wire Blight Yew Recurve 3D weapon & icon |
+| 0-17n | **T0220** | [code] | ▶ | — | Wire Oath Breaker's Rapier 3D weapon & icon |
+| 0-17o | **T0214** | [code] | ▶ | T0182 ✅ | Darker overcast world tone, hero skin grounding & default starter outfits |
+| 0-17p | **F0047** (Running Stamina) | [code] | ▶ | — | Limited running stamina & tiny world stamina bar; pairs with B0032 |
+| 0-17q | **T0224** | [code] | ▶ | — | Rainy weather lighting & storm atmosphere pass |
+| 0-17r | **T0222** | [code] | ▶ | — | In-game debug logger (ring buffer + Dev console + copy button) |
+| 0-17s | **T0221** | [code] | ▶ | — | Automatic cached 3D hero bust portraits (transparent, slight 3/4 angle) |
+| 0-17t | **T0208** | [code] | ▶ | — | Standalone 2D top-down world & instance map editor |
+| 0-17u | **T0209** | [code] | ▶ | — | Overworld load from SME template & remove floating north ridge |
+| 0-17v | **F0046** (Battle Unit Frames) | [code] | ▶ | B0030 | Frameless minimalistic battle unit frames (heroes & enemies); pair with B0030 |
+| 0-17w | **F0046** (Ranching) | [code] | ▶ | — | Ranching & farming skills (real-time idle timers) |
+| 0-17x | **F0047** (Critters) | [code] | ⛔ | F0046 (Ranching) | Critters category & ranching catch flow — blocked until F0046 (Ranching) lands |
+| 0-17y | **F0048** | [code] | ⛔ | F0046 (Ranching), F0047 (Critters) | West-of-Elcid farm & ranch instance — blocked until dependencies land |
+| 0-17z | **T0223** | [asset-creation] | ▶ | — | (Dev 2) CC0 road & grass texture variety (Elcid, Whispering Woods & Overworld) |
+| 0-17aa | **B0016** (SFX) | [sound-creation] | ▶ | — | (Dev 2, reused ID) Replace weird combat-entry SFX (3 war-drum options); audio lane paused unless requested |
 | 0-17 | **T0181** | [code] | ▶ | — | Repo cleanup — session archive & Obsidian links |
 | 0-18 | **T0186** | [code] | ▶ | — | Swap UI fonts to Texturina + Alegreya (vendored) |
 | 0-19 | **T0189** | [code] | ▶ | — | Progress dashboard --working flag + validate-art rig checks |

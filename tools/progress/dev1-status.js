@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-01',
   mode: 'parallel',
-  working: 'T0193 wiring complete (Shift jog gait + clip + sfx cadence)',
-  next: [ 'T0197', 'T0203', 'T0181', 'T0186' ],
+  working: 'Queue resynced: starting B0031 (Elcid plaza placeholder cleanup)',
+  next: [ 'B0031', 'B0032', 'B0029', 'B0030', 'T0210', 'T0211', 'T0212', 'T0213', 'T0215', 'T0216' ],
   titles: {},
   shipped: [
     { ticket: 'T0193', title: 'Shift-to-jog gait wired (hero jog clip + footstep cadence)', note: 'SHIPPED: hero_cc0 now plays the jog clip when Shift is held (jog step runs 1.6x walk pace); units.js CLIPS/LOOP_CLIPS gains jog aliased to walk (jog->walk) for rigs without it; worldEngine tracks keys.sprint, sets stepDuration per gait and plays a brighter pitch footstep per completed jog step (sfx step throttle 150 -> 70 ms so jog cadence lands). Full smoke PASS against src at HEAD; SAVE_SCHEMA stays 4.', since: '2027-01-01' },
