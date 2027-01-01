@@ -522,9 +522,6 @@
       { model: "prop_herb_rack", tx: 76, ty: 62 },
       { model: "prop_hedge", tx: 78, ty: 58 },
       // Inn & plaza — notice board moved to the south‑west plaza edge
-      { model: "prop_notice_board", tx: 46, ty: 55 },
-      { model: "prop_brazier_stand", tx: 53, ty: 55 },
-      { model: "prop_statue", tx: 50, ty: 47 },
       // Streets & canal curbs
       { model: "prop_bollard", tx: 48, ty: 72 },
       { model: "prop_bollard", tx: 52, ty: 72 },

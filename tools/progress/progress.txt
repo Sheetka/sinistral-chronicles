@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 20:52
-Current build: v0.8.171-alpha.001 - Elcid NPC Looks
+Generated: 2027-01-01 20:58
+Current build: v0.8.172-alpha.001 - Plaza Cleanup
 
 Dev 1 - main (code/UI/lore)
   Now: B0031 - Clean up random placeholder props & black square in Elcid Wellmarket plaza
@@ -11,7 +11,8 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): T0223, B0016, F0007, F0008, T0203
 
 Recently shipped builds (last 10):
-  0.8.171-alpha.001 (2027-01-01): v0.8.171-alpha.001 "Elcid NPC Looks" (current build)
+  0.8.172-alpha.001 (2027-01-01): v0.8.172-alpha.001 "Plaza Cleanup" (current build)
+  0.8.171-alpha.001 (2027-01-01): T0197: Elcid NPC looks - CC0 outfits, idle_lantern, per-NPC gear/ident
   0.8.169-alpha.001 (2027-01-01): B0028 fix 3D world view unavailable regression (T0200): export prepBui
   0.8.168-alpha.004 (2027-01-01): T0178 DEV random starter hero gear sets v0.8.168-alpha.004 Starter Rol
   0.8.168-alpha.003 (2027-01-01): T0176: Severed Husk PBR mesh wired into battle3d.js + procedural idle/
@@ -20,7 +21,6 @@ Recently shipped builds (last 10):
   0.8.166-alpha.001 (2027-01-01): T0201: Enlarge instance and Elcid trees to 1.8-2.4x band (v0.8.166-alp
   0.8.165-alpha.001 (2027-01-01): F0045 per-hero floating unit cards + clean bottom 2x3 command bar v0.8
   0.8.163-alpha.001 (2027-01-01): T0188 wiring: Body B uses hero_cc0_female + creator lock off (v0.8.163
-  0.8.162-alpha.001 (2027-01-01): B0026 lag hotfix: cap Elcid outer-grassland props (v0.8.162-alpha.001 
 
 Tooling-only shipped:
   T0193: T0193 - Shift-to-jog gait wired: units.js CLIPS/LOOP_CLIPS + main.js Shift tracking + worldEngine gait + sfx throttle + world3dRenderer _placeActor gait + README changelog + dev1-status + SESSION_STATE (2027-01-01)

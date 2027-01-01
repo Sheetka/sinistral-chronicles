@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 171,
+    patch: 172,
     stage: "alpha",
     build: "001",
-    codename: "Elcid NPC Looks",
-    tag: "v0.8.171-alpha.001",
-    label: "v0.8.171-alpha.001 (Alpha)"
+    codename: "Plaza Cleanup",
+    tag: "v0.8.172-alpha.001",
+    label: "v0.8.172-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
