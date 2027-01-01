@@ -1,3 +1,17 @@
+## Handover (Dev 2 @ dev2-media)
+
+**Just finished (2027-01-01):** Queue resync — `git fetch origin` + `git merge origin/main` fast-forwarded `dev2-media` `05d3525` → `5cc85c3` (origin/main; it had advanced past `392e1bb`'s queue rebuild before the fetch landed); no conflicts (Dev 2 had zero unique file changes since the merge base).
+- **Pulled in:** Dev 1's rebuilt `docs/QUEUE.md` (all top-level tickets), current `.clinerules/`, `SESSION_STATE.md`, progress dashboard, and the latest `src/` work (Dev 2 never edits `src/`). Dev 2 lane rule: merge only — do **not** rebuild the queue (Dev 1 owns `docs/QUEUE.md`).
+- **Ready Dev 2 rows (3):** T0223 (Dev 2 half: road/grass/bark surfaces — source `C:\Users\patri\Downloads\horrd-cc0-textures\` has 31 files, dev2 `assets/surfaces/` has 4 masters), B0016 SFX (audio lane paused unless requested — CC0-first), T0203 (Dev 2 export already shipped in `05d3525`, merged to main as `308ecba`).
+- **Blocked / paused Dev 2 rows:** F0036 ⛔, T0183 ⏸.
+- **Flag for Dev 1:** `docs/QUEUE.md` row 0-36 (T0203) is still ▶ — the 36-prop export is merged, remaining work is the Dev 1 mount. Dev 2 never edits `docs/QUEUE.md`, so Dev 1 should flip/mount it.
+- **Note:** `media-autopilot/queue.json` and `worker.js --status` no longer exist (main keeps only `media-autopilot/archive/queue.json`); `docs/QUEUE.md` is the queue of record.
+- **Next step (Dev 2):** T0223 — downscale + darken the Poly Haven CC0 textures into `assets/surfaces/`, log credits, hand off to Dev 1 for `embed-textures.js` + tile/zone variety.
+
+**Handover prompt:** I merged Dev 1's latest queue into the Dev 2 repo, so the to-do list is up to date. Nothing is broken; two jobs were skipped (Bronze/Iron gear is blocked, the ComfyUI item pipeline stays paused). Next step: do T0223 — turn the free CC0 road, grass and rock photos into small dark game textures.
+
+## Handover (Dev 1 @ main)
+
 ## Handover (Dev 1 @ main)
 
 **Just finished (2027-01-01):** T0193 — Shift-to-jog gait wired (hero jog clip + footstep cadence) — `v0.8.170-alpha.001 "Jog Gait"`.
