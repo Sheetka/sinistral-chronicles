@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 08:39
+Generated: 2027-01-01 09:02
 Current build: v0.8.159-alpha.001 - Deep Water
 
 Dev 1 - main (code/UI/lore)
@@ -7,8 +7,9 @@ Dev 1 - main (code/UI/lore)
   Next up (queue order): B0008, B0024, B0025, B0026, B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0200 - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
+  Now: No current ticket
   Next up (queue order): T0200, T0197, T0176, F0007, F0008, T0202, T0203
+  <-> Merge dev2-media -> main recommended - Dev 2 shipped: B0023 (cat preview + 12 armor icons re-rendered with pixel gates), T0188 (assets/models/hero_cc0_female.{glb,js}: 65 joints, 13 clips identical to male hero_cc0 minus jog, sockets hand_r/hand_l/head), T0182 complete (assets/models/outfit_peasant.{glb,js} = Light, outfit_ranger.{glb,js} = Medium, outfit_plate.{glb,js} = High; 65-joint skeleton identical to hero_cc0, 0 clips, single 'armor' tint material - mesh-only overlay on the hero armature). Dev 1 follow-ups: (1) baseBody 'b' -> hero_cc0_female in units.js modelFor + validate-art 13-clip pin (note: 'hit' is a 9-key 0.333 s clip, same as male - not frozen); (2) register outfit_peasant / outfit_ranger / outfit_plate as Light/Medium/High armour visuals on hero_cc0 (units.js GEAR_MESHES / armorEquipment) and wire their .js embeds; (3) re-pin cat/armor smoke-test asserts to the re-rendered previews/icons; (4) CC-BY 4.0 credit for the Somali Cat (DreamNoms) in docs/references/Open-Source-Credits.md. Dev 2 lane only, no src/ edits, no bump-version. mergeRecommended now false: Dev 1 already merged dev2-media (4bca089) on 2026-12-31; dev2-media has since synced main (T0173/B0021 pull).
 
 Recently shipped builds (last 10):
   0.8.159-alpha.001 (2026-12-31): F0044: lower Elcid canal water (STEP.WATER -0.35 to -0.55), re-seat bo
@@ -23,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
 
 Tooling-only shipped:
+  T0203: T0203: add fantasy_props CC0 export script (pending Blender export) (2027-01-01)
+  T0202: T0202 riverboat rebuild (2027-01-01)
   T0182: T0182: Plate outfit (Heavy Armour) - outfit_plate.{glb,js} (27,995 tris, 4 meshes, 65 joints, 0 clips, single armor tint slot) built from the 4 armor_plate_*_high.glb pieces; convert-3d-model --check PASS; smoke PASS; preview render environment-killed (F5 owed) (2026-12-31)
   T0198: T0198: restore B0022 session-state heading (2026-12-31)
   T0198: T0198: queue & session state mark shipped (2026-12-31)
-  T0198: T0198: dark-gothic lighting, AA/DPR/PCF shadows, aniso textures, nameplate overlap fix (2026-12-31)
-  B0022: B0022 Elcid plaza props rearrange + taller lantern poles w/ inward arms (v0.8.157 Elcid Props) (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-1. B0008 [dev1] > - Fix F0004 weapon attachment & rig animations - unblocked by T0182 (merged d9bdaac)
