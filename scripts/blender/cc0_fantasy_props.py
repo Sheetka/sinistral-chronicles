@@ -28,7 +28,10 @@ TRI_BUDGET = 1200
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    only = sys.argv[1] if len(sys.argv) > 1 else None
+    # Under Blender the CLI args before `--` belong to Blender (argv[1] is "-b"),
+    # so read user args after `--` when present; direct python runs keep argv[1:].
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    only = argv[0] if argv and not argv[0].startswith("-") else None
     print(f"DEBUG GLTF_DIR={GLTF_DIR} exists={os.path.exists(GLTF_DIR)}")
     files = sorted(os.listdir(GLTF_DIR))
     print(f"DEBUG found {len(files)} files")

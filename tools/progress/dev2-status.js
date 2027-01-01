@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-01",
   "mode": "parallel",
-  "working": "T0203: fantasy_props CC0 export - fix + run scripts/blender/cc0_fantasy_props.py headless (Blender 5.3 verified OK)",
+  "working": null,
   "next": [],
   "claims": [],
   "titles": {},
@@ -65,9 +65,15 @@ window.F5_STATUS_DEV2 = {
       "title": "Riverboat enlarge — prop_riverboat.glb via headless Blender 5.3",
       "note": "headless Blender 5.3 regenerated assets/models/prop_riverboat.glb (496 tris, 0 joints, 0 clips, slots wood/stone_dark/cloth); node scripts/convert-3d-model.js assets/models/prop_riverboat.glb --check PASS; node scripts/smoke-test.js PASS. validate-art.js has 4 pre-existing failures unrelated to this change (hero_cc0 jog clip pin from T0193, sceneWorld/E81). Dev 2 mesh half complete — Dev 1 scale/wake follow-up remains.",
       "since": "2027-01-01"
+    },
+    {
+      "ticket": "T0203",
+      "title": "Replace Elcid boxy props with Quaternius fantasy_props models",
+      "note": "headless Blender 5.3 via scripts/blender/cc0_fantasy_props.py exported assets/models/prop_cc0_{stem}.glb from assets/cc0/quaternius/fantasy_props/Exports/glTF (single mesh kept, Y=0 grounded, convert via node scripts/convert-3d-model.js); convert-3d-model.js --check PASS for the exported set. Dev 1 mount half pending (sceneWorld.js prop swap + facing/overlap rules).",
+      "since": "2027-01-01"
     }
   ],
   "mergeRecommended": true,
-  "mergeNote": "Dev 2 shipped T0202 riverboat enlarge (assets/models/prop_riverboat.glb regenerated, 496 tris; convert-3d-model.js --check PASS, smoke-test.js PASS; validate-art failures pre-existing/unrelated). Dev 1 follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.",
+  "mergeNote": "Dev 2 shipped T0203 fantasy_props export (assets/models/prop_cc0_*.{glb,js} exported from fantasy_props/; convert-3d-model.js --check PASS). Dev 1 follow-up: mount the new meshes in Elcid (sceneWorld.js) + facing/overlap rules. T0202 riverboat follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.",
   "mergeNoteEnd": "2027-01-01"
 };

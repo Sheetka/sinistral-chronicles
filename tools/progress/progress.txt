@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 09:14
+Generated: 2027-01-01 11:15
 Current build: v0.8.159-alpha.001 - Deep Water
 
 Dev 1 - main (code/UI/lore)
@@ -7,9 +7,8 @@ Dev 1 - main (code/UI/lore)
   Next up (queue order): B0008, B0024, B0025, B0026, B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0200 - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
+  Now: No current ticket
   Next up (queue order): T0200, T0197, T0176, F0007, F0008, T0202, T0203
-  <-> Merge dev2-media -> main recommended - Dev 2 shipped T0202 riverboat enlarge (assets/models/prop_riverboat.glb regenerated, 496 tris; convert-3d-model.js --check PASS, smoke-test.js PASS; validate-art failures pre-existing/unrelated). Dev 1 follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.
 
 Recently shipped builds (last 10):
   0.8.159-alpha.001 (2026-12-31): F0044: lower Elcid canal water (STEP.WATER -0.35 to -0.55), re-seat bo
@@ -24,11 +23,11 @@ Recently shipped builds (last 10):
   0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
 
 Tooling-only shipped:
+  T0203: T0203: fix cc0_fantasy_props.py export script (glTF import operator, glTF dir, output dir, Y=0 grounding) - Blender 5.3 verified OK (2027-01-01)
+  T0202: T0202: regenerate progress report - dev2-status update + mesh half complete (2027-01-01)
   T0202: T0202: riverboat enlarge - prop_riverboat.glb regenerated 496 tris via headless Blender 5.3; progress regenerated; temp scripts deleted (2027-01-01)
   T0203: T0203: add fantasy_props CC0 export script (pending Blender export) (2027-01-01)
   T0202: T0202 riverboat rebuild (2027-01-01)
-  T0182: T0182: Plate outfit (Heavy Armour) - outfit_plate.{glb,js} (27,995 tris, 4 meshes, 65 joints, 0 clips, single armor tint slot) built from the 4 armor_plate_*_high.glb pieces; convert-3d-model --check PASS; smoke PASS; preview render environment-killed (F5 owed) (2026-12-31)
-  T0198: T0198: restore B0022 session-state heading (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-1. B0008 [dev1] > - Fix F0004 weapon attachment & rig animations - unblocked by T0182 (merged d9bdaac)
