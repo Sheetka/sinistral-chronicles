@@ -1467,3 +1467,6 @@
 - **T0176 shipped:** `assets/raw/mon_severed_husk.glb` + embedded `.js` (10000 tris, rig intact), `convert-3d-model.js --check` up to date.
 - **T0177 re-export:** `assets/raw/body_a_rigged.glb` (11036 tris, 17 joints, 12 clips, rig preserved); `scripts/blender/refine_body_a.py` updated for MPFB2 flags (`--factory-startup --background`); vertex-group waistband cleanup not viable headlessly; painterly AO/cavity bake and texture downscale remain UI tasks.
 - Merged `origin/dev2-media` → `main` (Dev 1): brought `scripts/blender/refine_body_a.py` + `scripts/blender/mon_severed_husk.py`; conflicts in `SESSION_STATE.md` + `tools/progress/progress.{html,txt}` resolved (main side kept, progress regenerated).
+
+
+## 2027-01-01 — Act (Dev 2, `dev2-media`): T0202 ✅ — Riverboat enlarge (prop_riverboat.glb regenerated 496 tris via headless Blender 5.3; `convert-3d-model.js --check` PASS, `smoke-test.js` PASS; validate-art.js has 4 pre-existing failures unrelated — hero_cc0 jog clip pin from T0193, sceneWorld/E81). Dev 2 mesh half complete; `mergeRecommended: true` → ready for Dev 1 scale/wake follow-up.
