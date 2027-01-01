@@ -61,7 +61,17 @@
     sunlit_spear: "spear",
     alchemist_flask: "censer",
     valkyrie_halberd: "halberd",
-    eclipse_katana: "katana"
+    eclipse_katana: "katana",
+    wick_cleaver: "sword",
+    gate_ditch_heater_shield: "sword",
+    ashbound_ledger_blade: "greatsword",
+    censer_mace: "censer",
+    veil_shearer: "dagger",
+    crowned_spire_staff: "rod",
+    canopy_snare_spear: "spear",
+    rime_reaver_halberd: "halberd",
+    blight_yew_recurve: "bow",
+    oath_breakers_rapier: "sword"
   };
 
   // Family -> acoustic class + pitch/duration scale. cls: "bladed" | "blunt" | "ranged".

@@ -24,17 +24,17 @@
 | 0-17a | **B0031** | [bug] [code] | ✅ | — | Clean up random placeholder props & black square in Elcid Wellmarket plaza — removed prop_notice_board (46,55), prop_brazier_stand (53,55), prop_statue (50,47); stalls face inward; lamps seated on curbs (B0027). SHIPPED v0.8.172-alpha.001 "Plaza Cleanup"; smoke PASS |
 | 0-17b | **B0032** | [bug] [code] | ✅ | — | Character stuck in walk/jog animation when standing still after running — _placeActor now uses rec.idleClip seeded at spawn instead of the stuck rec.clip; _sliding clears once settled (distG <= 0.06); smoke PASS |
 | 0-17c | **B0029** | [bug] [code] | ▶ | — | Overworld north mountain ridge blocky & water grid/edge seams |
-| 0-17d | **B0030** | [bug] [code] | ▶ | — | Center battle hero row & widen enemy nameplate spacing |
-| 0-17e | **T0210** | [code] | ▶ | — | Wire Wick-Cleaver 3D weapon & amber wick glow |
-| 0-17f | **T0211** | [code] | ▶ | — | Wire Gate-Ditch Heater Shield 3D model & icon |
-| 0-17g | **T0212** | [code] | ▶ | — | Wire Ashbound Ledger-Blade 2H greatsword & icon |
-| 0-17h | **T0213** | [code] | ▶ | — | Wire Censer Mace 1H mace & icon |
-| 0-17i | **T0215** | [code] | ▶ | — | Wire Veil Shearer 3D weapon, icon & icy glow |
-| 0-17j | **T0216** | [code] | ▶ | — | Wire Crowned Spire Staff 3D weapon, icon & crystal glow |
-| 0-17k | **T0217** | [code] | ▶ | — | Wire Canopy Snare Spear 3D weapon & icon |
-| 0-17l | **T0218** | [code] | ▶ | — | Wire Rime Reaver Halberd 3D weapon & icon |
-| 0-17m | **T0219** | [code] | ▶ | — | Wire Blight Yew Recurve 3D weapon & icon |
-| 0-17n | **T0220** | [code] | ▶ | — | Wire Oath Breaker's Rapier 3D weapon & icon |
+| 0-17d | **B0030** | [bug] [code] | ▶ | — | Center battle hero row & widen enemy nameplate spacing — enemy flank spacing widened in battle3d.js (ENEMY_SLOTS -1.9/4.9 → -2.5/5.5, smoke PASS); hero row re-centering blocked by the D263 HERO_FOCUS mean-slot assertion in 06-render3d-core.js — needs HERO_FOCUS re-derive + smoke re-pin before the row can move |
+| 0-17e | **T0210** | [code] | ✅ | — | Wire Wick-Cleaver 3D weapon & amber wick glow — SHIPPED: gear.js +wick_cleaver, skills.js +ip_wick_glow, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY entry, units.js GEAR_MESHES registered (wick_cleaver); icon path assets/icons/weapons/wick_cleaver.png; smoke PASS; F5 visual review pending |
+| 0-17f | **T0211** | [code] | ✅ | — | Wire Gate-Ditch Heater Shield 3D model & icon — SHIPPED: gear.js +gate_ditch_heater_shield, skills.js +ip_heater_shield, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY entry, units.js GEAR_MESHES registered; icon assets/icons/weapons/gate_ditch_heater_shield.png; smoke PASS; F5 visual review pending |
+| 0-17g | **T0212** | [code] | ✅ | — | Wire Ashbound Ledger-Blade 2H greatsword & icon — SHIPPED: gear.js +ashbound_ledger_blade, skills.js +ip_ledger_blade, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (greatsword), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
+| 0-17h | **T0213** | [code] | ✅ | — | Wire Censer Mace 1H mace & icon — SHIPPED: gear.js +censer_mace, skills.js +ip_censer_mace, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (censer), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
+| 0-17i | **T0215** | [code] | ✅ | — | Wire Veil Shearer 3D weapon, icon & icy glow — SHIPPED: gear.js +veil_shearer (lore ancient_cave), skills.js +ip_icy_glow, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (dagger), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
+| 0-17j | **T0216** | [code] | ✅ | — | Wire Crowned Spire Staff 3D weapon, icon & crystal glow — SHIPPED: gear.js +crowned_spire_staff, skills.js +ip_crown_staff, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (rod), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
+| 0-17k | **T0217** | [code] | ✅ | — | Wire Canopy Snare Spear 3D weapon & icon — SHIPPED: gear.js +canopy_snare_spear, skills.js +ip_canopy_snare, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (spear), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
+| 0-17l | **T0218** | [code] | ✅ | — | Wire Rime Reaver Halberd 3D weapon & icon — SHIPPED: gear.js +rime_reaver_halberd, skills.js +ip_rime_reever, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (halberd), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
+| 0-17m | **T0219** | [code] | ✅ | — | Wire Blight Yew Recurve 3D weapon & icon — SHIPPED: gear.js +blight_yew_recurve, skills.js +ip_blight_recurve, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (bow), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
+| 0-17n | **T0220** | [code] | ✅ | — | Wire Oath Breaker's Rapier 3D weapon & icon — SHIPPED: gear.js +oath_breakers_rapier, skills.js +ip_oath_breaker, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (sword), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
 | 0-17o | **T0214** | [code] | ▶ | T0182 ✅ | Darker overcast world tone, hero skin grounding & default starter outfits |
 | 0-17p | **F0047** (Running Stamina) | [code] | ▶ | — | Limited running stamina & tiny world stamina bar; pairs with B0032 |
 | 0-17q | **T0224** | [code] | ▶ | — | Rainy weather lighting & storm atmosphere pass |

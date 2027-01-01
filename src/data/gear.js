@@ -478,6 +478,116 @@
       description: "Rare boss relic. Grants Sinistral Breaker.",
       lore: "hollow_sovereign",
       icon: "assets/icons/sinistral_sigil.svg"
+    },
+    wick_cleaver: {
+      id: "wick_cleaver",
+      name: "Wick-Cleaver",
+      price: 380,
+      slot: "weapon",
+      stats: { str: 12, int: 4, crit: 3 },
+      ipSkillId: "ip_wick_glow",
+      description: "1H Axe — Lantern Wardens, v2 solid-forged. Faint warm amber emissive glow from embedded wick strip.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/weapons/wick_cleaver.png"
+    },
+    gate_ditch_heater_shield: {
+      id: "gate_ditch_heater_shield",
+      name: "Gate-Ditch Heater Shield",
+      price: 420,
+      slot: "weapon",
+      stats: { str: 13, armour: 2, parry: 3 },
+      ipSkillId: "ip_heater_shield",
+      description: "Shield — Elcid Standing Guard. Brass lion-face heater shield.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/weapons/gate_ditch_heater_shield.png"
+    },
+    ashbound_ledger_blade: {
+      id: "ashbound_ledger_blade",
+      name: "Ashbound Ledger-Blade",
+      price: 290,
+      slot: "weapon",
+      stats: { str: 11, dex: 5, crit: 2, dodge: 2 },
+      ipSkillId: "ip_ledger_blade",
+      description: "2H Greatsword — Ashbound Foundry. Weathered bronze crossguard.",
+      lore: "whispering_woods",
+      icon: "assets/icons/weapons/ashbound_ledger_blade.png"
+    },
+    censer_mace: {
+      id: "censer_mace",
+      name: "Censer Mace",
+      price: 340,
+      slot: "weapon",
+      stats: { str: 6, int: 8, maxMp: 10, res: 4 },
+      ipSkillId: "ip_censer_mace",
+      description: "1H Mace — Covenant Choir. Woven iron crossguard.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/weapons/censer_mace.png"
+    },
+    veil_shearer: {
+      id: "veil_shearer",
+      name: "Veil-Shearer",
+      price: 320,
+      slot: "weapon",
+      stats: { str: 9, dex: 5, crit: 2, dodge: 2 },
+      ipSkillId: "ip_icy_glow",
+      description: "Dagger — Sheol / The Rift. Pale-blue icy blade edge.",
+      lore: "ancient_cave",
+      icon: "assets/icons/weapons/veil_shearer.png"
+    },
+    crowned_spire_staff: {
+      id: "crowned_spire_staff",
+      name: "Crowned Spire Staff",
+      price: 520,
+      slot: "weapon",
+      stats: { str: 14, maxHp: 15, parry: 4 },
+      ipSkillId: "ip_crown_staff",
+      description: "Staff — Covenant Choir / Sinistral Peak. Crystal shard crown.",
+      lore: "sinistral_peak",
+      icon: "assets/icons/weapons/crowned_spire_staff.png"
+    },
+    canopy_snare_spear: {
+      id: "canopy_snare_spear",
+      name: "Canopy Snare Spear",
+      price: 480,
+      slot: "weapon",
+      stats: { str: 13, dex: 5, crit: 2, dodge: 2 },
+      ipSkillId: "ip_canopy_snare",
+      description: "Spear — Verdant Canopy. Snare polearm.",
+      lore: "elcid_village",
+      icon: "assets/icons/weapons/canopy_snare_spear.png"
+    },
+    rime_reaver_halberd: {
+      id: "rime_reaver_halberd",
+      name: "Rime Reaver Halberd",
+      price: 640,
+      slot: "weapon",
+      stats: { str: 14, int: 7, armour: 3, parry: 3, res: 2 },
+      ipSkillId: "ip_rime_reever",
+      description: "Halberd — Highland Pass. Northern polearm etched in rime.",
+      lore: "highland_pass",
+      icon: "assets/icons/weapons/rime_reaver_halberd.png"
+    },
+    blight_yew_recurve: {
+      id: "blight_yew_recurve",
+      name: "Blight-Yew Recurve Bow",
+      price: 300,
+      slot: "weapon",
+      stats: { str: 7, int: 6, dodge: 3 },
+      ipSkillId: "ip_blight_recurve",
+      description: "Recurve bow — Verdant Canopy. Dark gnarled yew limbs.",
+      lore: "elcid_village",
+      icon: "assets/icons/weapons/blight_yew_recurve.png"
+    },
+    oath_breakers_rapier: {
+      id: "oath_breakers_rapier",
+      name: "Oath Breaker's Rapier",
+      price: 200,
+      slot: "weapon",
+      stats: { str: 5, int: 6, res: 3 },
+      ipSkillId: "ip_oath_breaker",
+      description: "Rapier — Oath Breakers. Basket hilt clears wrist cleanly.",
+      lore: "lantern_wardens",
+      icon: "assets/icons/weapons/oath_breakers_rapier.png"
     }
   };
 })((window.RPG = window.RPG || {}));
