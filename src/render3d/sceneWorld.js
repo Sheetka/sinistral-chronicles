@@ -403,6 +403,7 @@
 
     var tiles = [];
     var byCell = {};                          // "tx,ty" -> tile (props sit on it)
+    var skirtTiles = [];
     for (var ty = 0; ty < rows; ty++) {
       for (var tx = 0; tx < cols; tx++) {
         var glyph = tileAt(tx, ty);
@@ -1114,9 +1115,12 @@
         }
         return false;
       }
-      // Low brick wall (prop_fence) along the four edges, 1 tile inset from map border
+      // Low weathered brick/stone wall (prop_hedge stone-tinted) along the
+      // west/north/east land perimeter, 1 tile inset from map border.
+      // Road exits (portals) and bridges stay clear.
       var wallInset = 1;
       var wallY = STEP.PLAIN;
+      var wallScale = 1.2; // slightly taller hedge reads as low wall
       // North edge
       for (var wx = wallInset; wx < elcidCols - wallInset; wx++) {
         var wy = wallInset;
@@ -1126,23 +1130,11 @@
         props.push({
           kind: "town_wall", tx: wx, ty: wy,
           x: wt.x, z: wt.z, y: wallY,
-          model: "prop_fence", meshScale: 1, rotY: 0,
+          model: "prop_hedge", meshScale: wallScale, rotY: 0,
           tintVariant: "stone", color: "stoneDark"
         });
       }
-      // South edge
-      for (wx = wallInset; wx < elcidCols - wallInset; wx++) {
-        wy = elcidRows - 1 - wallInset;
-        if (portalOverlaps(wx, wy)) continue;
-        wt = byCell[wx + "," + wy];
-        if (!wt || wt.kind === "water") continue;
-        props.push({
-          kind: "town_wall", tx: wx, ty: wy,
-          x: wt.x, z: wt.z, y: wallY,
-          model: "prop_fence", meshScale: 1, rotY: 0,
-          tintVariant: "stone", color: "stoneDark"
-        });
-      }
+
       // West edge
       for (wy = wallInset; wy < elcidRows - wallInset; wy++) {
         wx = wallInset;
@@ -1152,7 +1144,7 @@
         props.push({
           kind: "town_wall", tx: wx, ty: wy,
           x: wt.x, z: wt.z, y: wallY,
-          model: "prop_fence", meshScale: 1, rotY: Math.PI / 2,
+          model: "prop_hedge", meshScale: wallScale, rotY: Math.PI / 2,
           tintVariant: "stone", color: "stoneDark"
         });
       }
@@ -1165,7 +1157,7 @@
         props.push({
           kind: "town_wall", tx: wx, ty: wy,
           x: wt.x, z: wt.z, y: wallY,
-          model: "prop_fence", meshScale: 1, rotY: Math.PI / 2,
+          model: "prop_hedge", meshScale: wallScale, rotY: Math.PI / 2,
           tintVariant: "stone", color: "stoneDark"
         });
       }
@@ -1206,12 +1198,30 @@
     for (wy = wallInset; wy < elcidRows - wallInset; wy += 2) {
       addBarricade(elcidCols - 1 - wallInset + barricadeOutset, wy);
     }
-    // Outer grasslands: extend trees, rocks, props far into the distance fog (8-20 tiles beyond perimeter)
-    var outerMin = 8, outerMax = 20;
+    // Outer grasslands: extend trees, rocks, plants & ruins far into the distance fog
+    // (beyond the low brick wall, matched to Elcid's grass texture/tint).
+    var outerMin = 4, outerMax = 300;  // ~300 units outward, props thin with distance
     function addOuterGrassland(tx, ty) {
-      if (tx < 0 || tx >= elcidCols || ty < 0 || ty >= elcidRows) return;
-      var gt = byCell[tx + "," + ty];
-      if (!gt || gt.kind === "water") return;
+      // When outside the map grid, compute world coordinates from tile index so props
+      // can sit beyond the playable area; inside the map keep the original deterministic look.
+      var inside = tx >= 0 && tx < elcidCols && ty >= 0 && ty < elcidRows;
+      var gt;
+      if (inside) {
+        gt = byCell[tx + "," + ty];
+        if (!gt || gt.kind === "water") return;
+      } else {
+        // Outside grid: place directly in world coordinates (tile centre + jitter).
+        // Skip if the nearest in-grid edge tile is water, so props never float off a riverbank.
+        var cx = tx < 0 ? 0 : (tx >= elcidCols ? elcidCols - 1 : tx);
+        var cy = ty < 0 ? 0 : (ty >= elcidRows ? elcidRows - 1 : ty);
+        var edge = byCell[cx + "," + cy];
+        if (!edge || edge.kind === "water") return;
+        gt = {
+          x: worldX(tx, elcidCols),
+          z: worldZ(ty, elcidRows),
+          height: STEP.PLAIN
+        };
+      }
       var h = hash(tx, ty, 301);
       if (h < 0.12) {
         props.push({
@@ -1248,41 +1258,102 @@
           rotY: hash(tx, ty, 314) * Math.PI * 2,
           color: "stoneDark"
         });
+      } else if (h < 0.35) {
+        // Tall grass / reeds
+        props.push({
+          kind: "outer_grass", tx: tx, ty: ty,
+          x: gt.x + (hash(tx, ty, 315) - 0.5) * 0.8,
+          z: gt.z + (hash(tx, ty, 316) - 0.5) * 0.8,
+          y: gt.height,
+          model: biomeGrass(tx, ty),
+          meshScale: 0.6 + hash(tx, ty, 317) * 0.3,
+          rotY: hash(tx, ty, 318) * Math.PI * 2,
+          color: "mossDark"
+        });
+      } else if (h < 0.45) {
+        // Ferns / bramble / wildflowers
+        props.push({
+          kind: "outer_bush", tx: tx, ty: ty,
+          x: gt.x + (hash(tx, ty, 319) - 0.5) * 0.4,
+          z: gt.z + (hash(tx, ty, 320) - 0.5) * 0.4,
+          y: gt.height,
+          model: biomeBush(tx, ty),
+          meshScale: 0.3 + hash(tx, ty, 321) * 0.1,
+          rotY: hash(tx, ty, 322) * Math.PI * 2,
+          color: "mossDark"
+        });
+      } else if (h < 0.48) {
+        // Prop fence (1‑tile fence segments dotted into the distance)
+        props.push({
+          kind: "outer_fence", tx: tx, ty: ty,
+          x: gt.x + (hash(tx, ty, 323) - 0.5) * 0.6,
+          z: gt.z + (hash(tx, ty, 324) - 0.5) * 0.6,
+          y: gt.height,
+          model: "prop_fence",
+          meshScale: 0.9 + hash(tx, ty, 325) * 0.2,
+          rotY: hash(tx, ty, 326) * Math.PI * 2,
+          color: "stoneDark"
+        });
       }
     }
     // North outer band
     for (wx = 0; wx < elcidCols; wx++) {
       for (var od = outerMin; od <= outerMax; od++) {
-        ty = wallInset - od;
-        if (ty < 0) break;
-        addOuterGrassland(wx, ty);
+        addOuterGrassland(wx, wallInset - od);
       }
     }
     // South outer band
     for (wx = 0; wx < elcidCols; wx++) {
-      for (od = outerMin; od <= outerMax; od++) {
-        ty = elcidRows - 1 - wallInset + od;
-        if (ty >= elcidRows) break;
-        addOuterGrassland(wx, ty);
+      for (var od = outerMin; od <= outerMax; od++) {
+        addOuterGrassland(wx, elcidRows - 1 - wallInset + od);
       }
     }
     // West outer band
     for (wy = 0; wy < elcidRows; wy++) {
-      for (od = outerMin; od <= outerMax; od++) {
-        var tx = wallInset - od;
-        if (tx < 0) break;
-        addOuterGrassland(tx, wy);
+      for (var od = outerMin; od <= outerMax; od++) {
+        addOuterGrassland(wallInset - od, wy);
       }
     }
     // East outer band
     for (wy = 0; wy < elcidRows; wy++) {
-      for (od = outerMin; od <= outerMax; od++) {
-        tx = elcidCols - 1 - wallInset + od;
-        if (tx >= elcidCols) break;
-        addOuterGrassland(tx, wy);
+      for (var od = outerMin; od <= outerMax; od++) {
+        addOuterGrassland(elcidCols - 1 - wallInset + od, wy);
       }
     }
     // Close outer band loops
+    }
+
+    // B0026 — outer grasslands ground skirt: ~50 tiles deep around all four map edges,
+    // meadow tiles carrying tex_grass_moss so Elcid's ground blend into the horizon band.
+    var skirtDepth = 50;
+    function makeSkirtTile(sx, sy) {
+      var t = {
+        tx: sx, ty: sy,
+        x: worldX(sx, elcidCols),
+        z: worldZ(sy, elcidRows),
+        glyph: ".",
+        kind: "meadow",
+        height: STEP.PLAIN,
+        surface: "tex_grass_moss",
+        skirt: true
+      };
+      var cx = sx >= 0 && sx < elcidCols ? sx : (sx < 0 ? 0 : elcidCols - 1);
+      var cy = sy >= 0 && sy < elcidRows ? sy : (sy < 0 ? 0 : elcidRows - 1);
+      var n = byCell[cx + "," + cy];
+      t.color = n && n.color ? n.color : P.COLORS.meadow;
+      return t;
+    }
+    for (var ty = -1; ty >= -1 - skirtDepth; ty--) {
+      for (var tx = 0; tx < elcidCols; tx++) skirtTiles.push(makeSkirtTile(tx, ty));
+    }
+    for (var ty = elcidRows; ty < elcidRows + skirtDepth; ty++) {
+      for (var tx = 0; tx < elcidCols; tx++) skirtTiles.push(makeSkirtTile(tx, ty));
+    }
+    for (var tx = -1; tx >= -1 - skirtDepth; tx--) {
+      for (var ty = 0; ty < elcidRows; ty++) skirtTiles.push(makeSkirtTile(tx, ty));
+    }
+    for (var tx = elcidCols; tx < elcidCols + skirtDepth; tx++) {
+      for (var ty = 0; ty < elcidRows; ty++) skirtTiles.push(makeSkirtTile(tx, ty));
     }
 
     // --- the hero's spawn spot (the level the rig stands on)
@@ -1325,6 +1396,7 @@
         minZ: -(rows - 1) * 0.5 - 0.5, maxZ: (rows - 1) * 0.5 + 0.5
       },
       tiles: tiles,
+      skirtTiles: skirtTiles,
       props: props,
       lights: lights,
       labels: labels,

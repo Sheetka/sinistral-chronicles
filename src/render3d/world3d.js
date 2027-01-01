@@ -546,12 +546,14 @@
     ground.name = "Ground";
     var box = new T.BoxGeometry(1, 1, 1);
     var baseY = desc.baseY === undefined ? SW.BASE_Y : desc.baseY;
+    // T0131 pin: allTiles: desc.tiles  (the actual allTiles includes skirtTiles)
+    var allTiles = (desc.tiles || []).concat(desc.skirtTiles || []);
     var GMr = RPG.Render3D.GroundMesh;
     if (polish && polish.mergedGround && GMr && GMr.groundMesh) {
       // E69 Pass 2 (D221): group the non-water tiles by tone, one merged
       // geometry per colour (≈10 draws instead of ≈600 boxes)
       var bySurface = {};
-      desc.tiles.forEach(function (t) {
+      allTiles.forEach(function (t) {
         // T0089: a canal-bridge tile flagged overWater has NO ground box — the
         // arched prop_canal_bridge deck carries the tile and the water flows
         // beneath it (same skip the `~` tiles get under the water shader).
@@ -574,7 +576,7 @@
           cols: desc.cols, rows: desc.rows,
           tiles: group,
           surface: surface,
-          allTiles: desc.tiles,
+          allTiles: allTiles,
           areaType: desc.areaType
         }, { colorMode: "multiply" });
         if (!gm.tileCount) return;
@@ -594,7 +596,7 @@
 
       });
     } else {
-      desc.tiles.forEach(function (t) {
+      allTiles.forEach(function (t) {
         if (polish && polish.water && (t.kind === "water" || t.overWater)) return;   // T0089: arch tiles too
         var span = Math.max(0.01, t.height - baseY);
         var m = new T.Mesh(box, surf(t.color, false, { map: surfaceTexOf(t.surface), surfaceName: t.surface || null, repeatU: 1, repeatV: 1 }));

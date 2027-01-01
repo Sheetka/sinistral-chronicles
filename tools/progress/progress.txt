@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 09:13
-Current build: v0.8.160-alpha.001 - B0025
+Generated: 2027-01-01 10:13
+Current build: v0.8.161-alpha.001 - Elcid Wall & Grasslands
 
 Dev 1 - main (code/UI/lore)
-  Now: B0026 - Elcid low brick wall + outer grasslands - weathered brick/stone wall along west/north/east perimeter
-  Next up (queue order): B0026, B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
+  Now: B0027 - Lantern pole bases to outer road curb + weld floating arm gap - pole bases on curb, arm connects solidly to...
+  Next up (queue order): B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0200 - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
@@ -12,7 +12,8 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended - Dev 2 shipped T0202 riverboat enlarge (assets/models/prop_riverboat.glb regenerated, 496 tris; convert-3d-model.js --check PASS, smoke-test.js PASS; validate-art failures pre-existing/unrelated). Dev 1 follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.
 
 Recently shipped builds (last 10):
-  0.8.160-alpha.001 (2027-01-01): v0.8.160-alpha.001 "B0025" (current build)
+  0.8.161-alpha.001 (2027-01-01): v0.8.161-alpha.001 "Elcid Wall & Grasslands" (current build)
+  0.8.160-alpha.001 (2027-01-01): B0025: Overworld north mountain rim + endless water horizon - north_ri
   0.8.159-alpha.001 (2026-12-31): F0044: lower Elcid canal water (STEP.WATER -0.35 to -0.55), re-seat bo
   0.8.158-alpha.001 (2026-12-31): chore: Through the Hollow battle music + randomize combat pool (v0.8.1
   0.8.156-alpha.001 (2026-12-31): B0021: restore battle HUD layout (.bottom-hud wrapper CSS + 5-col unit
@@ -21,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.148-alpha.001 (2026-12-31): F0026 Dev Warp Prop Gallery showcase - shipped (v0.8.148-alpha.001 'Pr
   0.8.132-alpha.001 (2026-12-31): dev2-status: remove shipped T0159 from next list (T0159 shipped v0.8.1
   0.8.145-alpha.001 (2026-12-30): B0018: Body A upright fix - retarget math + re-bake body_a_rigged (v0.
-  0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 Character Rig Restored: version bump, progress and 
 
 Tooling-only shipped:
   B0024: B0024: Prop Island / Prop Gallery DEV warp - re-add Warp tab buttons, gallery branch in battleUI.js jump handler, rewrite propGallery.js (44x68 island, static manifest, returnOverworldPos, generated flag), sceneWorld gallery_prop honours meshScale/rotY/labelTop + skips WorldMotion.dress for generated maps (2027-01-01)
@@ -31,7 +31,6 @@ Tooling-only shipped:
   T0198: T0198: dark-gothic lighting, AA/DPR/PCF shadows, aniso textures, nameplate overlap fix (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-4. B0026 [dev1] > - Elcid low brick wall + outer grasslands - weathered brick/stone wall along west/north/east perimeter
   0-5. B0027 [dev1] > - Lantern pole bases to outer road curb + weld floating arm gap - pole bases on curb, arm connects solidly to...
   0-6. T0196 [dev1] > - Floating Texturina hover nameplates - WIP committed 150fbc3 (_drawActorTag label-fade alpha)
   0-7. F0045 [dev1] > - Battle HUD per-hero floating unit cards (3D-projected under each hero's feet), wider hero formation to the...
@@ -81,4 +80,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-52. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-53. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 31 ready / 11 waiting-paused / 7 blocked
+Counts: 30 ready / 11 waiting-paused / 7 blocked

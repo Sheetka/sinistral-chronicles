@@ -1,3 +1,20 @@
+## Handover (Dev 1 @ main)
+
+**Just finished:** Finished B0026 "Elcid low brick wall + outer grasslands".
+- Edited `src/render3d/sceneWorld.js` F0038 block (instance_elcid):
+  - Removed south-edge wall loop; wall now runs north/west/east only (1 tile inset, portal-exempt).
+  - Expanded outer grasslands `outerMax` from 50 → 300 tiles; removed `tx/ty` bounds rejection in `addOuterGrassland` so props can sit outside the grid; added `biomeGrass()`, `biomeBush()`, `prop_fence`, ruin-stone branches.
+  - Added new `desc.skirtTiles` array (~50 deep, all 4 sides, deterministic meadow tiles `surface: "tex_grass_moss"`, `height: STEP.PLAIN`, slight hash-tint variation, `skirt: true`) — NOT part of `desc.tiles` so T0091 pin stays green.
+  - Fixed `groundMesh.js` `neighborHeight` to consult `cells` map before falling back to `BASE_Y`, so skirt tiles adjacent to map-edge produce no cliff faces/AO seams.
+- Ran `node scripts/smoke-test.js` PASS (SAVE_SCHEMA stays 4); `node scripts/bump-version.js v0.8.161-alpha.001 "Elcid Wall & Grasslands"` ran and regenerated progress; `docs/QUEUE.md` B0026 row → ✅; `tools/progress/dev1-status.js` updated (`working: B0027`).
+
+**Not yet finished (next steps):**
+- Merge `origin/dev2-media` → `main`; run smoke-test on `main`; regenerate progress.
+- B0027 (lantern poles) queued next.
+
+**Confirmed state:** `main...origin/main [ahead 1]`; modified tracked files: `src/render3d/sceneWorld.js`, `src/render3d/world3d.js`, `src/render3d/groundMesh.js`, `src/version.js`, `index.html`, `docs/QUEUE.md`, `tools/progress/dev1-status.js`, `tools/progress/progress.txt`, `tools/progress/progress.html`.
+
+
 ## 2027-01-01 — Act (Dev 1, `main`, Solo): nightrun — B0008 ✅ (obsolete — hero_cc0 ships no weapon meshes), T0173 row ✅, prep committed
 
 - **Prep committed:** vendored Texturina + Alegreya fonts (`vendor/fonts/*`); `mode: 'solo'` in `tools/progress/dev1-status.js`; queue row T0173 → ✅; smoke PASS (v0.8.159-alpha.001), validate-art PASS (29 ink-outline canvases), `node scripts/gen-progress.js` → 33 ready / 11 waiting-paused / 7 blocked.

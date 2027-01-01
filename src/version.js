@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 160,
+    patch: 161,
     stage: "alpha",
     build: "001",
-    codename: "B0025",
-    tag: "v0.8.160-alpha.001",
-    label: "v0.8.160-alpha.001 (Alpha)"
+    codename: "Elcid Wall & Grasslands",
+    tag: "v0.8.161-alpha.001",
+    label: "v0.8.161-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
