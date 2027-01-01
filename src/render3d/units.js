@@ -257,7 +257,7 @@
     var body = (def && def.baseBody) || (palette && palette.baseBody);
     if (!body) return "char_male";          // preserve null/undefined default
     if (body === "a") return "hero_cc0"; // Quaternius CC0 male hero (T0185)
-    if (body === "b") return "char_female";
+    if (body === "b") return "hero_cc0_female"; // Quaternius CC0 female hero (T0188)
     return "char_male";
   }
 

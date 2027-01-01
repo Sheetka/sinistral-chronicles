@@ -722,10 +722,10 @@ __smokeSteps.push(function () {
     // modelFor: baseBody a/b -> hero_cc0/char_female (palette for created avatars, T0185)
     assert.strictEqual(Units77.modelFor({ baseBody: "a" }), "hero_cc0",
       "T0185: baseBody \"a\" now maps to hero_cc0 (Quaternius CC0 male hero)");
-    assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "char_female",
-      "T0077: baseBody \"b\" rides char_female");
-    assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "char_female",
-      "T0077: created avatars ride the visual palette's baseBody");
+    assert.strictEqual(Units77.modelFor({ baseBody: "b" }), "hero_cc0_female",
+      "T0188: baseBody \"b\" now maps to hero_cc0_female (Quaternius CC0 female hero)");
+    assert.strictEqual(Units77.modelFor(null, { baseBody: "b" }), "hero_cc0_female",
+      "T0188: created avatars ride the visual palette's baseBody (hero_cc0_female)");
     assert.strictEqual(Units77.modelFor(null), "char_male",
       "T0077: an unknown body defaults to char_male");
     // T0170/T0175: the retargeted body_a clips carry cm-scale hip.position

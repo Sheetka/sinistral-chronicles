@@ -1,9 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 10:34
-Current build: v0.8.162-alpha.001 - Elcid Clear Skies
+Generated: 2027-01-01 10:54
+Current build: v0.8.163-alpha.001 - Second Skin
 
 Dev 1 - main (code/UI/lore)
-  Now: B0027 - Lantern pole bases to outer road curb + weld floating arm gap - pole bases on curb, arm connects solidly to...
+  Now: T0188 wiring - New female hero body live
+  Note: Body B now uses the new female hero model and the "coming soon" lock is gone.
   Next up (queue order): B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
@@ -11,7 +12,8 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): T0200, T0197, T0176, F0007, F0008, T0202, T0203
 
 Recently shipped builds (last 10):
-  0.8.162-alpha.001 (2027-01-01): v0.8.162-alpha.001 "Elcid Clear Skies" (current build)
+  0.8.163-alpha.001 (2027-01-01): v0.8.163-alpha.001 "Second Skin" (current build)
+  0.8.162-alpha.001 (2027-01-01): B0026 lag hotfix: cap Elcid outer-grassland props (v0.8.162-alpha.001 
   0.8.160-alpha.001 (2027-01-01): B0025: Overworld north mountain rim + endless water horizon - north_ri
   0.8.159-alpha.001 (2026-12-31): F0044: lower Elcid canal water (STEP.WATER -0.35 to -0.55), re-seat bo
   0.8.158-alpha.001 (2026-12-31): chore: Through the Hollow battle music + randomize combat pool (v0.8.1
@@ -20,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.149-alpha.001 (2026-12-31): F0030: Overworld north mountain rim & endless water (v0.8.149-alpha.00
   0.8.148-alpha.001 (2026-12-31): F0026 Dev Warp Prop Gallery showcase - shipped (v0.8.148-alpha.001 'Pr
   0.8.132-alpha.001 (2026-12-31): dev2-status: remove shipped T0159 from next list (T0159 shipped v0.8.1
-  0.8.145-alpha.001 (2026-12-30): B0018: Body A upright fix - retarget math + re-bake body_a_rigged (v0.
 
 Tooling-only shipped:
   B0026: B0026: Elcid low stone wall (west/north/east only) + outer grasslands ~300 tiles + ground skirt ring (2027-01-01)

@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 162,
+    patch: 163,
     stage: "alpha",
     build: "001",
-    codename: "Elcid Clear Skies",
-    tag: "v0.8.162-alpha.001",
-    label: "v0.8.162-alpha.001 (Alpha)"
+    codename: "Second Skin",
+    tag: "v0.8.163-alpha.001",
+    label: "v0.8.163-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
