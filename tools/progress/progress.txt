@@ -1,14 +1,14 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 01:23
+Generated: 2027-01-01 01:38
 Current build: v0.8.159-alpha.001 - Deep Water
 
 Dev 1 - main (code/UI/lore)
   Now: No current ticket
-  Next up (queue order): T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016
+  Next up (queue order): B0008, B0024, B0025, B0026, B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0173, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0171 - Dev 1 mount point: armor icons in spriteAssets.js + embed pack
-  Next up (queue order): T0171, F0007, F0008
+  Now: T0200 - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
+  Next up (queue order): T0200, T0197, T0176, F0007, F0008, T0202, T0203
 
 Recently shipped builds (last 10):
   0.8.159-alpha.001 (2026-12-31): F0044: lower Elcid canal water (STEP.WATER -0.35 to -0.55), re-seat bo
@@ -30,44 +30,58 @@ Tooling-only shipped:
   B0022: B0022 Elcid plaza props rearrange + taller lantern poles w/ inward arms (v0.8.157 Elcid Props) (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-3. T0173 [dev1] > - Through the Hollow battle music + randomize combat tracks
-  0-4. T0174 [dev1] > - Hide companion follower overworld/instances + DEV toggle
-  0-5. T0176 [dev1] > - Severed Husk PBR battle wiring
-  0-6. T0178 [dev1] > - DEV random starter hero gear sets
-  0-7. T0181 [dev1] > - Repo cleanup - session archive & Obsidian links
-  0-8. T0186 [dev1] > - Swap UI fonts to Texturina + Alegreya (vendored)
-  0-9. T0189 [dev1] > - Progress dashboard --working flag + validate-art rig checks
-  0-10. T0187 [dev1] > - Equipment DB: Heavy/Medium/Light Armour + Bronze-Steel weapons/shields
-  0-11. T0191 [dev1] > - Lore pillar: Magick as Will & Lantern Wardens illusion + magic->Magick sweep
-  0-12. T0023 [dev1] > - Named NPC Lara the Ember-Wick + swappable brass lantern wicks
-  0-13. T0029 [dev1] > - New anomalies, pacing pool, mundane human encounters
-  0-14. T0030 [dev1] > - Elcid Valley starter fauna (CC0 easy_enemies)
-  0-15. T0035 [dev1] > - Turning sky, day/night & lantern weather (incl.
-  0-17. T0194 [dev1] > - Refresh game SFX from Kenney CC0 packs
-  0-18. T0195 [dev1] > - Wire battle & Elcid Village music + Now Playing popup
-  0-19. T0083 [dev1] > - Armor grafting unblocked (T0081/T0082
-  0-20. T0171 [dev2] > - Dev 1 mount point: armor icons in spriteAssets.js + embed pack
-  0-21. F0007 [dev1+dev2] > - Dev 1 placement: Elcid grass-lawn dressing (prop_hedge
-  0-22. F0008 [dev1+dev2] > - Dev 1 placement: Elcid canal/quay dressing (prop_bollard
-  0-23. F0032 [dev1] > - Expand Labors framework & window
-  0-24. F0042 [dev1] > - Affinities disciplines tab placeholder
-  0-25. F0043 [dev1] > - Crafting workbench UI placeholder
-  0-26. T0016 [dev1] > - Human boss roster & lore update (26 human bosses audited vs battleEngine/formulas)
-  0-27. T0003 [dev1+dev2] || - Tactical combat counterplay, resonance, ballistics (big legacy epic
-  0-28. T0004 [dev1] || - Activity Mode & 12 life skills (big legacy epic)
-  0-29. T0005 [dev1] || - Factions/conviction/world lenses/Loom of Voices (big legacy epic)
-  0-30. T0006 [dev1] || - Sheol descent/tether dial/permadeath/leaderboard (big legacy epic)
-  0-31. T0007 [dev1+dev2] || - Codex/banter/gamepad/humour/Babel's Spine/madness/seeds/ridge/weather/continent (E78/E80 need D89)
-  0-32. T0026 [dev1] || - Elcid orange cat routine
-  0-33. T0028 [dev1] || - Seasonal cosmic audit reset (future-season system)
-  0-34. T0010 [dev1] || - Crossfading music engine + Android wrapper (Android parked per D244)
-  0-35. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
-  0-36. T0037 [dev1+dev2] [waiting] - Faction looks/palettes/architecture kits
-  0-37. T0038 [dev1] X - Yesods blocked until T0004/T0005 land
-  0-38. T0182 [dev1+dev2] X - (Dev 2) Plate/Leather/Cloth base outfits - headless Blender export killed repeatedly (environment blocker
-  0-39. T0188 [dev1+dev2] X - (Dev 2) Swap female hero to Quaternius CC0 Female.glb - headless Blender export killed repeatedly...
-  0-40. F0036 [dev2] X - (Dev 2) Bronze/Iron gear 3D models (blocked until T0182 lands)
-  0-41. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
-  0-42. B0008 [dev1] X - Fix F0004 weapon attachment/rig regression until T0182 ships
+  0-1. B0008 [dev1] > - Fix F0004 weapon attachment & rig animations - unblocked by T0182 (merged d9bdaac)
+  0-2. B0024 [dev1] > - Prop Island / Prop Gallery DEV warp - fix DEV warp buttons so Prop Gallery loads with zero console errors
+  0-3. B0025 [dev1] > - Overworld north mountain rim missing + hard water cutoff - continuous mountain ridge across north edge
+  0-4. B0026 [dev1] > - Elcid low brick wall + outer grasslands - weathered brick/stone wall along west/north/east perimeter
+  0-5. B0027 [dev1] > - Lantern pole bases to outer road curb + weld floating arm gap - pole bases on curb, arm connects solidly to...
+  0-6. T0196 [dev1] > - Floating Texturina hover nameplates - WIP committed 150fbc3 (_drawActorTag label-fade alpha)
+  0-7. F0045 [dev1] > - Battle HUD per-hero floating unit cards (3D-projected under each hero's feet), wider hero formation to the...
+  0-8. T0201 [dev1] > - Enlarge trees in instances & Elcid to ~1.8-2.4 scale
+  0-9. T0200 [dev1+dev2] > - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
+  0-10. T0199 [dev1] > - Organic party follow & village cluster formation - loose staggered cluster behind leader when stopped, wider...
+  0-11. T0197 [dev1+dev2] > - Upgrade Elcid NPCs to Quaternius CC0 models (hero_cc0 / hero_cc0_female) via world3dRenderer.js _spawnNpc
+  0-12. T0173 [dev1] > - Through the Hollow battle music + randomize combat tracks
+  0-13. T0174 [dev1] > - Hide companion follower overworld/instances + DEV toggle
+  0-14. T0176 [dev1+dev2] > - Severed Husk PBR battle wiring + procedural idle/attack/hit/death
+  0-15. T0178 [dev1] > - DEV random starter hero gear sets
+  0-16. T0181 [dev1] > - Repo cleanup - session archive & Obsidian links
+  0-17. T0186 [dev1] > - Swap UI fonts to Texturina + Alegreya (vendored)
+  0-18. T0189 [dev1] > - Progress dashboard --working flag + validate-art rig checks
+  0-19. T0187 [dev1] > - Equipment DB: Heavy/Medium/Light Armour + Bronze-Steel weapons/shields
+  0-20. T0191 [dev1] > - Lore pillar: Magick as Will & Lantern Wardens illusion + magic->Magick sweep
+  0-21. T0023 [dev1] > - Named NPC Lara the Ember-Wick + swappable brass lantern wicks
+  0-22. T0029 [dev1] > - New anomalies, pacing pool, mundane human encounters
+  0-23. T0030 [dev1] > - Elcid Valley starter fauna (CC0 easy_enemies)
+  0-24. T0035 [dev1] > - Turning sky, day/night & lantern weather (incl.
+  0-25. T0194 [dev1] > - Refresh game SFX from Kenney CC0 packs
+  0-26. T0195 [dev1] > - Wire battle & Elcid Village music + Now Playing popup
+  0-27. T0083 [dev1] > - Armor grafting mechanic
+  0-28. F0007 [dev1+dev2] > - Dev 1 placement: Elcid grass-lawn dressing (prop_hedge)
+  0-29. F0008 [dev1+dev2] > - Dev 1 placement: Elcid canal/quay dressing (prop_bollard)
+  0-30. F0032 [dev1] > - Expand Labors framework & window
+  0-31. F0042 [dev1] > - Affinities disciplines tab placeholder
+  0-32. F0043 [dev1] > - Crafting workbench UI placeholder
+  0-33. T0016 [dev1] > - Human boss roster & lore update (26 human bosses audited vs battleEngine/formulas)
+  0-34. T0202 [dev1+dev2] > - (Dev 2 mesh -> Dev 1 scale) Upgrade & enlarge Elcid canal riverboats prop_riverboat.glb (~1.8-2.2)
+  0-35. T0203 [dev1+dev2] > - (Dev 2 export -> Dev 1 mount) Replace blocky Elcid props with Quaternius fantasy_props models
+  0-36. T0038 [dev1] X - Yesods faction activation & golem crafting - blocked until T0004/T0005 land
+  0-37. T0192 [dev1] X - Verdant Canopy sympathetic curse questline - blocked until T0191 lands
+  0-38. T0204 [dev1] X - Elcid v2 layout: palisade walls + residential shells (10296->118108) - blocked until B0026 lands
+  0-39. T0205 [dev1] X - Modular roofs, overhangs & chimneys - blocked until T0200/T0204 land
+  0-40. T0206 [dev1] X - Elcid v2 district prop dressing - blocked until T0203/T0204/T0205 land
+  0-41. T0207 [dev1] X - Elcid v2 lanterns, docks & ground polish - blocked until B0027/T0202/T0204 land
+  0-42. F0036 [dev2] X - (Dev 2) Bronze/Iron gear 3D models - needs Dev 1 units.js GEAR_MESHES registration (T0182
+  0-43. T0037 [dev1+dev2] [waiting] - Faction looks/palettes/architecture kits
+  0-44. T0003 [dev1+dev2] || - Tactical combat counterplay, resonance, ballistics (big legacy epic
+  0-45. T0004 [dev1] || - Activity Mode & 12 life skills (big legacy epic)
+  0-46. T0005 [dev1] || - Factions/conviction/world lenses/Loom of Voices (big legacy epic)
+  0-47. T0006 [dev1] || - Sheol descent/tether dial/permadeath/leaderboard (big legacy epic)
+  0-48. T0007 [dev1+dev2] || - Codex/banter/gamepad/humour/Babel's Spine/madness/seeds/ridge/weather/continent
+  0-49. T0026 [dev1] || - Elcid orange cat routine
+  0-50. T0028 [dev1] || - Seasonal cosmic audit reset (future-season system)
+  0-51. T0010 [dev1] || - Crossfading music engine + Android wrapper (Android parked per D244)
+  0-52. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
+  0-53. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 23 ready / 11 waiting-paused / 5 blocked
+Counts: 35 ready / 11 waiting-paused / 7 blocked
