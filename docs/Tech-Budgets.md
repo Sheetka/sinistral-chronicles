@@ -52,7 +52,7 @@ Generated automatically by `scripts/blender_postprocess.py` (Decimate modifier) 
 - **Front**: +Z (glTF +Y up converted on export)
 - **Hero world scale**: `WORLD_HERO_SCALE = 1.7` overworld, `1.15` in towns/instances
 - **Instance oak scale**: `INSTANCE_OAK_SCALE = 1.6` legacy name retained; T0201 band `INSTANCE_OAK_SCALE_MIN = 1.8` → `INSTANCE_OAK_SCALE_MAX = 2.4` (Elcid oaks + Whispering Woods elder oaks), clamped to floor 1.8 near doorways / bridges
-- **Boat scale**: `BOATS.scale = 0.80` (~1.38 u skiff)
+- **Boat scale**: `BOATS.scaleGlide = 1.60` (~2.2 u glide skiff), `BOATS.scaleMoored = 1.55` (~2.1 u moored skiff)
 
 ---
 

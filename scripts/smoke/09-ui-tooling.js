@@ -708,7 +708,8 @@ __smokeSteps.push(function () {
     var INST25 = sb25.RPG.Data.INSTANCES, MAP25 = sb25.RPG.Data.OVERWORLD_MAP;
     assert.ok(WM25 && typeof WM25.build === "function", "G25: WorldMotion loads headless with build()");
     assert.ok(WM25.BOATS.count === 5 && WM25.BOATS.max === 5, "T0089: the boat count parameter defaults to 5 (2 gliding + 3 moored, max 5)");
-    assert.strictEqual(WM25.BOATS.scale, 0.80, "T0089/T0144: the prop_riverboat skiff rides at 0.80x (~1.38 u hull, lantern clears the T0142 arch crown)");
+    assert.strictEqual(WM25.BOATS.scaleGlide, 1.60, "T0202: the enlarged prop_riverboat scale for glide crafts (scaleGlide 1.60)");
+    assert.strictEqual(WM25.BOATS.scaleMoored, 1.55, "T0202: the enlarged prop_riverboat scale for moored crafts (scaleMoored 1.55)");
     assert.strictEqual(WM25.BOATS.fallbackScale, 4.4, "G25/T0144: the procedural fallback skiff keeps the 4.4x footprint");
     assert.strictEqual(WM25.BEACON.period, 3.6, "G25: the beacon breathes on a slow 3.6 s sine");
     // the pure wave functions

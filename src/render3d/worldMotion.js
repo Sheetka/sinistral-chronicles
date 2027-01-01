@@ -111,7 +111,8 @@
     period: 2.6,
     bob: 0.015,                 // T0089: small — a gliding boat must keep clearing the arch crowns
     rollDeg: 3.5,
-    scale: 0.80,                // T0144: the prop_riverboat scale — ~1.38 u skiff, beam ~0.5 u, lantern top ~0.48 u clears the T0142 >= 0.95 u arch
+    scaleGlide: 1.60,           // T0144: enlarged prop_riverboat scale for glide crafts (~2.0× original 0.80, ~2.2 u skiff)
+    scaleMoored: 1.55,          // T0144: enlarged prop_riverboat scale for moored crafts (~1.9× original 0.80, ~2.1 u skiff)
     fallbackScale: 4.4,         // T0144: the procedural skiff scaled up with the mesh boat when no registry/model
     glide: 0.30,                // u/s drift along the patrol path
     model: "prop_riverboat",    // the T0090 Blender skiff; boatMesh stays the fallback
@@ -1148,7 +1149,7 @@
                 stone_dark: (Pal.COLORS && Pal.COLORS.stoneDark) || "#333b47"
               }, { castShadow: true, receiveShadow: true });
             }
-            hull.scale.setScalar(BOATS.scale || 1);
+            hull.scale.setScalar(b.mode === "glide" ? BOATS.scaleGlide : BOATS.scaleMoored);
             holder.add(hull);
           });
         }, function () { /* registry rejected — the fallback skiffs stay */ });
