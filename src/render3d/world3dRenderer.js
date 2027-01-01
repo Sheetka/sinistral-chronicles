@@ -913,7 +913,7 @@
     var base = this.camera.project(nwx, nwy, 0);
     var sc = base.scale || 1;
     var drawH = (SIZE.npc || 1) * ts * sc;
-    var hy = base.y - drawH - 13 * sc;      // where the badge dot is pinned
+    var hy = base.y - drawH - 28 * sc;      // where the badge dot is pinned
     var dx = h.x - base.x, dy = h.y - hy;
     if (dx * dx + dy * dy <= 24 * 24) return true;    // HOVER_RADIUS: head/badge
     // T0196: the full projected body column — a generous box from the feet to
@@ -1556,8 +1556,8 @@
       return;
     }
     // F0002: the NPC full plate uses the shared carved plaque (compact tier).
-    // by (plate top) matches the old banner placement.
-    var topSc = base.y - drawH - 13 * sc;
+    // plate top sits clear above the head/hood (raised above the old banner placement).
+    var topSc = base.y - drawH - 28 * sc;
     this._drawPlaque(ctx, base.x, topSc, text, { scale: sc, tier: 'npc', alpha: alpha });
   };
 
@@ -1589,7 +1589,7 @@
         var base = this.camera.project(nwx, nwy, 0);
         var sc = base.scale || 1;
         var drawH = SIZE.npc * ts * sc;
-        var by = base.y - drawH - 13 * sc;
+        var by = base.y - drawH - 28 * sc;
         ctx.save();
         ctx.fillStyle = "rgba(163, 131, 74, 0.9)";
         ctx.beginPath();

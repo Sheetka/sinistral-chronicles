@@ -389,10 +389,10 @@ TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, op
   var tier = (opts && opts.tier) || 'instance';
   var alpha = (opts && typeof opts.alpha === "number") ? opts.alpha : 1;
   var isNpc = (tier === 'npc');
-  var textSize = isNpc ? 11.5 : 11; // fixed screen-pixel size (no zoom scaling)
-  var fontWeight = isNpc ? 700 : 500;
+  var textSize = isNpc ? 10 : 11; // fixed screen-pixel size (no zoom scaling)
+  var fontWeight = isNpc ? 600 : 500;
   var font = fontWeight + " " + Math.max(9, Math.round(textSize)) + "px 'Texturina', 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
-  var fillColor = isNpc ? "#f1ece1" : "#d6cfc0";
+  var fillColor = "#f1ece1";
   var letterSpacing = isNpc ? "0.07em" : "0.08em";
   var band = isNpc ? 14 : 16;
   var baseY = topSc + band * 0.6;
