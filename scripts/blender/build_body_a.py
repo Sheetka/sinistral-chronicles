@@ -4,9 +4,9 @@ ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MALE=ROOT+r"\assets\cc0\quaternius\base_characters\Exports\Godot - UE\Male.glb"
 UAL1=ROOT+r"\assets\cc0\quaternius\animations\Universal Animation Library[Standard]\Unreal-Godot\UAL1_Standard.glb"
 UAL2=ROOT+r"\assets\cc0\quaternius\animations_ual2\Universal Animation Library 2[Standard]\Unreal-Godot\UAL2_Standard.glb"
-OUT_GLB=ROOT+r"\assets\models\hero_cc0.glb"
-PREVIEW_PNG=ROOT+r"\assets\previews\hero_cc0.png"
-print("=== T0185/T0193 Phase: Build hero_cc0 (walk + jog) ===")
+OUT_GLB=ROOT+r"\assets\models\body_a.glb"
+PREVIEW_PNG=ROOT+r"\assets\previews\body_a.png"
+print("=== T0185/T0193 Phase: Build body_a (walk + jog) ===")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
 def clean():

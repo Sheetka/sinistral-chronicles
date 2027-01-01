@@ -27,7 +27,7 @@
   //      weapon_sword / shield_round props.
   //  - makeHero(heroDef, { identity, gear, model, equipment, materialFor, castShadow })
   //      Promise<{ id, root, mixer, actions, tint, play(name, { at }),
-  //      update(dt) }> — `model` mounts char_male/char_female (T0077, falling
+  //      update(dt) }> — `model` mounts body_a/body_b (T0185/T0188, falling
   //      back to hero_rig) and `equipment` drives the eq_* armor toggles.
   //      `play` starts one of the 8 smooth clips (idle · walk ·
   //      attack · cast · hit · chop · mine · fish); idle / walk / gathering
@@ -256,8 +256,8 @@
   function modelFor(def, palette) {
     var body = (def && def.baseBody) || (palette && palette.baseBody);
     if (!body) return "char_male";          // preserve null/undefined default
-    if (body === "a") return "hero_cc0"; // Quaternius CC0 male hero (T0185)
-    if (body === "b") return "char_female";
+    if (body === "a") return "body_a";   // Quaternius CC0 male hero (T0185)
+    if (body === "b") return "body_b";   // Quaternius CC0 female hero (T0188)
     return "char_male";
   }
 

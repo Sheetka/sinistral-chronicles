@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 11:15
+Generated: 2027-01-01 13:42
 Current build: v0.8.159-alpha.001 - Deep Water
 
 Dev 1 - main (code/UI/lore)
@@ -9,6 +9,7 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: No current ticket
   Next up (queue order): T0200, T0197, T0176, F0007, F0008, T0202, T0203
+  <-> Merge dev2-media -> main recommended - Dev 2 shipped T0202 riverboat enlarge (assets/models/prop_riverboat.glb regenerated, 496 tris; convert-3d-model.js --check PASS, smoke-test.js PASS; validate-art failures pre-existing/unrelated). Dev 1 follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.
 
 Recently shipped builds (last 10):
   0.8.159-alpha.001 (2026-12-31): F0044: lower Elcid canal water (STEP.WATER -0.35 to -0.55), re-seat bo
@@ -23,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
 
 Tooling-only shipped:
+  T0203: T0203: export fantasy_props CC0 props via headless Blender 5.3 (Y=0 grounded, single mesh, convert-3d-model.js) (2027-01-01)
   T0203: T0203: fix cc0_fantasy_props.py export script (glTF import operator, glTF dir, output dir, Y=0 grounding) - Blender 5.3 verified OK (2027-01-01)
   T0202: T0202: regenerate progress report - dev2-status update + mesh half complete (2027-01-01)
   T0202: T0202: riverboat enlarge - prop_riverboat.glb regenerated 496 tris via headless Blender 5.3; progress regenerated; temp scripts deleted (2027-01-01)
   T0203: T0203: add fantasy_props CC0 export script (pending Blender export) (2027-01-01)
-  T0202: T0202 riverboat rebuild (2027-01-01)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-1. B0008 [dev1] > - Fix F0004 weapon attachment & rig animations - unblocked by T0182 (merged d9bdaac)
