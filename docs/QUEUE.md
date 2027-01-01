@@ -38,7 +38,7 @@
 | 0-31 | **F0042** | [code] | ▶ | — | Affinities disciplines tab placeholder |
 | 0-32 | **F0043** | [code] | ▶ | — | Crafting workbench UI placeholder |
 | 0-33 | **T0016** | [lore] [bosses] [combat] | ▶ | — | Human boss roster & lore update (26 human bosses audited vs battleEngine/formulas) |
-| 0-34 | **T0202** | [3d-blender] [code] | ▶ | T0182 ✅ | (Dev 2 mesh → Dev 1 scale) Upgrade & enlarge Elcid canal riverboats prop_riverboat.glb (~1.8×–2.2×) |
+| 0-34 | **T0202** | [3d-blender] [code] | ✅ | T0182 ✅ | (Dev 2 mesh → Dev 1 scale) Upgrade & enlarge Elcid canal riverboats prop_riverboat.glb (~1.8×–2.2×) — Dev 2 enlarged mesh shipped; Dev 1 split BOATS.scale → scaleGlide 1.60 / scaleMoored 1.55, waterline +0.05, smoke re-pinned; F5 visual review pending |
 | 0-35 | **T0203** | [3d-blender] [code] | ▶ | T0182 ✅ | (Dev 2 export → Dev 1 mount) Replace blocky Elcid props with Quaternius fantasy_props models |
 | 0-36 | **T0038** | [code] [lore] | ⛔ | T0004, T0005 | Yesods faction activation & golem crafting — blocked until T0004/T0005 land |
 | 0-37 | **T0192** | [lore] [code] | ⛔ | T0191 | Verdant Canopy sympathetic curse questline — blocked until T0191 lands |
