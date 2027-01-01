@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-01',
   mode: 'parallel',
-  working: 'Queue resynced: starting B0031 (Elcid plaza placeholder cleanup)',
+  working: 'Elcid plaza placeholder props removed and NPC gear variety live. The lead hero now returns to idle when movement stops instead of staying stuck mid-stride.',
   next: [ 'B0031', 'B0032', 'B0029', 'B0030', 'T0210', 'T0211', 'T0212', 'T0213', 'T0215', 'T0216' ],
   titles: {},
   shipped: [
