@@ -256,10 +256,26 @@
     BEACON.lamps.forEach(function (sp) {
       var t = by[sp.tx + "," + sp.ty];
       if (!t) return;
+      // B0027: push the base outward onto the outer curb/grass edge. Walk along
+      // the lamp's offset axis until the lane ("," glyph) ends and plant the
+      // base flush on the curb boundary, so the whole cobblestone lane stays
+      // open for walking and the arm arches inward cleanly over the road.
+      var sx = typeof sp.ox === "number" ? (sp.ox > 0 ? 1 : -1) : 0;
+      var sz = typeof sp.oz === "number" ? (sp.oz > 0 ? 1 : -1) : 0;
+      var n = 1;
+      while (n <= 4) {
+        var g = by[(sp.tx + sx * n) + "," + (sp.ty + sz * n)];
+        if (!g || g.kind !== "lane") break;
+        n++;
+      }
+      // A big open plaza has no nearby curb — keep the original table offset.
+      var foundCurb = n <= 4;
+      var curbOx = sx ? (foundCurb ? sx * (n - 0.5) : sp.ox) : 0;
+      var curbOz = sz ? (foundCurb ? sz * (n - 0.5) : sp.oz) : 0;
       out.push({
         tx: sp.tx, ty: sp.ty,
-        x: t.x + (sp.ox || 0), y: t.height || 0, z: t.z + (sp.oz || 0), radius: r,
-        ox: sp.ox || 0, oz: sp.oz || 0,
+        x: t.x + curbOx, y: t.height || 0, z: t.z + curbOz, radius: r,
+        ox: curbOx, oz: curbOz,
         color: BEACON.color, intensity: BEACON.intensity,
         period: BEACON.period, amp: BEACON.amp
       });
@@ -887,7 +903,7 @@
             arm.rotation.y = inwardZ > 0 ? Math.PI : 0;
             arm.position.z = inwardZ * (armLen / 2);
           }
-          arm.position.y = head.position.y + 0.15; // just above the lantern head
+          arm.position.y = 0.10 + stemH; // connect to the pole top (stem top)
           arm.castShadow = false;
           arm.receiveShadow = false;
           arm.userData.noInk = true;
