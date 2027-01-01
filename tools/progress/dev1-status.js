@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-01',
   mode: 'solo',
-  working: 'B0008',
-  next: [ 'B0008', 'B0024', 'B0025', 'B0026', 'B0027', 'T0196', 'F0045', 'T0201', 'T0200', 'T0199' ],
+  working: 'B0024',
+  next: [ 'B0024', 'B0025', 'B0026', 'B0027', 'T0196', 'F0045', 'T0201', 'T0200', 'T0199', 'T0197' ],
   titles: {},
   shipped: [
     { ticket: 'F0044', title: 'Lower canal water + arched stone bridges', note: 'SHIPPED (v0.8.159-alpha.001 "Deep Water"): sceneWorld.js STEP.WATER lowered -0.35 -> -0.55 (Elcid canal water now sits 0.55 u below the plains); worldMotion.js boat ay offset raised +0.35 -> +0.55 so glide/moored craft + motes track the new waterline; canal bridge decks re-seated at y = STEP.WATER + 0.40 = -0.15 (crown still +0.40 above water); existing arched prop_canal_bridge spans kept; smoke asserts re-pinned (07-talent-conviction.js water height, 10-latest-tickets.js T0089 deck y -0.15 + boat ay -0.55, validate-art.js water -0.55); full smoke PASS; SAVE_SCHEMA stays 4. Visual Self-Check Gate: live Elcid canal screenshot owed via manual F5 (headless CDP capture unavailable in this session).', since: '2026-12-31' },

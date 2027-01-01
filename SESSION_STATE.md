@@ -1,3 +1,9 @@
+## 2027-01-01 — Act (Dev 1, `main`, Solo): nightrun — B0008 ✅ (obsolete — hero_cc0 ships no weapon meshes), T0173 row ✅, prep committed
+
+- **Prep committed:** vendored Texturina + Alegreya fonts (`vendor/fonts/*`); `mode: 'solo'` in `tools/progress/dev1-status.js`; queue row T0173 → ✅; smoke PASS (v0.8.159-alpha.001), validate-art PASS (29 ink-outline canvases), `node scripts/gen-progress.js` → 33 ready / 11 waiting-paused / 7 blocked.
+- **B0008 resolved (obsolete, no code change):** evidence — `assets/models/hero_cc0.js` mesh list is only the 5 body meshes (`Human_Male_Body` + eyebrows/eyelashes/eyes + `Hair_SimpleParted`); no `weapon_sword` / `wp_staff` / `wp_greatsword` / `wp_dagger` / `wp_spear` / `wp_bow` / `shield_round`. The legacy rig re-exports (F0004, `hero_rig` / `equipment-v2`) that carried built-in weapons (overlapping / misaligning in `hand_r` / `hand_l`) were retired in favor of `hero_cc0` (T0185/T0188); hero_cc0 does have the required sockets (`hand_r`, `hand_l`, `head` per T0188 verification). The gap — no weapon/shield shown on hero_cc0 base heroes — is the F0036 row (blocked, needs Dev 1 `GEAR_MESHES` socket-mount registration).
+- **Queue:** row 0-1 B0008 → ✅ (obsolete note). Next working: B0024.
+
 ## 2027-01-01 — Act (Dev 1, `main`, Solo): nightrun prep — solo switch, T0173 queue fix, fonts vendored, smoke PASS
 ## 2027-01-01 — Act (Dev 1, `main`, Parallel): ticket sync — dev2-media merge + docs/QUEUE.md clean rebuild
 

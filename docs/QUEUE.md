@@ -5,7 +5,7 @@
 
 | Order | Ticket | Tags | State | Depends On | Notes / Locked Decisions |
 |------:|--------|------|-------|------------|--------------------------|
-| 0-1 | **B0008** | [bug] [code] | ▶ | T0182 ✅ | Fix F0004 weapon attachment & rig animations — unblocked by T0182 (merged d9bdaac) |
+| 0-1 | **B0008** | [bug] [code] | ✅ | T0182 ✅ | Fixed: B0008 is obsolete — hero_cc0 has no built-in weapon meshes (only 5 body meshes); legacy weapon overlap/misalign bug was scoped to retired hero_rig/equipment-v2 rig (F0004). Weapon gear mounts deferred to F0036 socket attachment. T0182 confirmed; smoke PASS; SAVE_SCHEMA stays 4.
 | 0-2 | **B0024** | [bug] [code] | ▶ | — | Prop Island / Prop Gallery DEV warp — fix DEV warp buttons so Prop Gallery loads with zero console errors; large flat square island surrounded by water |
 | 0-3 | **B0025** | [bug] [code] | ▶ | — | Overworld north mountain rim missing + hard water cutoff — continuous mountain ridge across north edge; water fades into endless horizon fog |
 | 0-4 | **B0026** | [bug] [code] | ▶ | — | Elcid low brick wall + outer grasslands — weathered brick/stone wall along west/north/east perimeter; road exits & bridges stay open |

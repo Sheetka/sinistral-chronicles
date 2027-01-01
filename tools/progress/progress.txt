@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 02:00
+Generated: 2027-01-01 02:07
 Current build: v0.8.159-alpha.001 - Deep Water
 
 Dev 1 - main (code/UI/lore)
   Now: No current ticket
-  Next up (queue order): B0008, B0024, B0025, B0026, B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
+  Next up (queue order): B0024, B0025, B0026, B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0200 - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
@@ -30,7 +30,6 @@ Tooling-only shipped:
   B0022: B0022 Elcid plaza props rearrange + taller lantern poles w/ inward arms (v0.8.157 Elcid Props) (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-1. B0008 [dev1] > - Fix F0004 weapon attachment & rig animations - unblocked by T0182 (merged d9bdaac)
   0-2. B0024 [dev1] > - Prop Island / Prop Gallery DEV warp - fix DEV warp buttons so Prop Gallery loads with zero console errors
   0-3. B0025 [dev1] > - Overworld north mountain rim missing + hard water cutoff - continuous mountain ridge across north edge
   0-4. B0026 [dev1] > - Elcid low brick wall + outer grasslands - weathered brick/stone wall along west/north/east perimeter
@@ -83,4 +82,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-52. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-53. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 34 ready / 11 waiting-paused / 7 blocked
+Counts: 33 ready / 11 waiting-paused / 7 blocked
