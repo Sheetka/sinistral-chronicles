@@ -1382,7 +1382,7 @@ var wy_i = slot === 0 ? wy : (node.prevTy + (node.ty - node.prevTy) * p_i + 0.5)
         gFace = self._followerFacing(node, chain[slot - 1], chain[0]);
         node.facing = gFace;   // keep the 2D canvas (node.facing) in sync
       }
-      this._placeActor(rec, wx_i, wy_i, moving, gFace, gather);
+      this._placeActor(rec, wx_i, wy_i, moving || (slot > 0 && rec._sliding === true), gFace, gather);
 // Ticket T0199: idle phase offset so followers don't breathe in lockstep
 if (rec.hero && typeof rec._idlePhase !== "number") {
   rec._idlePhase = slot * 0.23; // 0, 0.23, 0.46, 0.69 for 4 heroes
@@ -1390,14 +1390,23 @@ if (rec.hero && typeof rec._idlePhase !== "number") {
 // Ticket T0199: loose cluster when stopped / soft separation while moving
 // All adjustments are render-only (rec.anchor.position), integer tiles unchanged.
 if (slot > 0 && rec.anchor && rec.anchor.position) {
-  // Cluster target per slot relative to leader's tile when stopped
   var leadNode = chain[0];
-  if (!moving && leadNode) {
+  var basePos = this._unitOf(wx_i, wy_i);
+  var goalX = basePos.x, goalY = basePos.y, goalZ = basePos.z;
+  if (moving && leadNode) {
+    // Match stopped wedge side-sign per facing so followers never cross paths
+    var mFace = leadNode.facing || "down";
+    var mSign = (mFace === "up" || mFace === "right") ? 1 : -1;
+    var sideOff = slot === 1 ? 0.55 * mSign : (slot === 2 ? -0.55 * mSign : 0);
+    if (mFace === "down" || mFace === "up") {
+      goalX += sideOff;
+    } else {
+      goalZ += sideOff;
+    }
+  } else if (!moving && leadNode) {
     // leader stopped — ease followers into a loose wedge behind/beside leader
     var lt = leadNode.ty, ln = leadNode.tx;
     var face = leadNode.facing || "down";
-    // wedge offsets in tile units (x, z) for slots 1,2,3
-    // facing "down" = leader looking +Y (south), so behind = -Y
     var wedge = {
       "down":  [[-0.9, -0.9], [0.9, -0.9], [0, -1.8]],
       "up":    [[0.9, 0.9], [-0.9, 0.9], [0, 1.8]],
@@ -1406,41 +1415,72 @@ if (slot > 0 && rec.anchor && rec.anchor.position) {
     }[face] || [[-0.9, -0.9], [0.9, -0.9], [0, -1.8]];
     var idx = slot - 1;
     if (wedge[idx]) {
-      var tx = ln + wedge[idx][0];
-      var ty = lt + wedge[idx][1];
-      // walkability gate: only use wedge if tile is walkable
-      if (world.isTileWalkable && world.isTileWalkable(Math.round(tx), Math.round(ty))) {
-        var targetX = (tx + 0.5) * ts;
-        var targetZ = (ty + 0.5) * ts;
-        // ease toward wedge over ~0.4s using rec._clusterT (0→1)
-        if (typeof rec._clusterT !== "number") rec._clusterT = 0;
-        rec._clusterT = Math.min(1, rec._clusterT + 0.02); // ~0.4s at 60fps
-        rec.anchor.position.x = rec.anchor.position.x + (targetX - rec.anchor.position.x) * rec._clusterT;
-        rec.anchor.position.z = rec.anchor.position.z + (targetZ - rec.anchor.position.z) * rec._clusterT;
-      } else {
-        // blocked tile: reset cluster progress so it re-eases when unblocked
-        rec._clusterT = 0;
+      var wtx = ln + wedge[idx][0];
+      var wty = lt + wedge[idx][1];
+      if (world.isTileWalkable && world.isTileWalkable(Math.round(wtx), Math.round(wty))) {
+        var tu = this._unitOf((wtx + 0.5) * ts, (wty + 0.5) * ts);
+        goalX = tu.x; goalY = tu.y; goalZ = tu.z;
       }
     }
-  } else if (rec._clusterT) {
-    // leader moving again: ease clusterT back to 0 (followers rejoin chain)
-    rec._clusterT = Math.max(0, rec._clusterT - 0.04);
   }
+  // Smoothly damp from last rendered position so starting/stopping never teleports
+  var dtF = Math.max(0.001, Math.min(0.1, this.time - (rec._lastFollowT || this.time)));
+  rec._lastFollowT = this.time;
+  if (typeof rec._fx !== "number") {
+    rec._fx = goalX; rec._fy = goalY; rec._fz = goalZ;
+  }
+  var dxG = goalX - rec._fx, dzG = goalZ - rec._fz;
+  var distG = Math.sqrt(dxG * dxG + dzG * dzG);
+  // Move at a steady, slow walk speed (world units/sec) instead of exponential snap
+  if (distG > 6.0) {
+    rec._fx = goalX; rec._fy = goalY; rec._fz = goalZ;
+    distG = 0;
+  } else if (distG > 0.001) {
+    var baseSlotSpeed = Math.max(3.4, 4.8 - (slot - 1) * 0.5);
+    var catchUpBonus = distG > 1.2 ? Math.min(5.2, (distG - 1.2) * 1.4) : 0;
+    var slotSpeed = moving ? (baseSlotSpeed + catchUpBonus) : 1.4;
+    var maxStep = slotSpeed * dtF;
+    var step = Math.min(distG, maxStep);
+    var t = step / distG;
+    rec._fx += dxG * t;
+    rec._fy += (goalY - rec._fy) * t;
+    rec._fz += dzG * t;
+  }
+  rec.anchor.position.set(rec._fx, rec._fy, rec._fz);
   // Soft separation while moving: nudge followers apart if < 0.55 tile
   if (moving) {
     for (var s2 = 1; s2 < slot; s2++) {
       var other = this._actors["hero:" + s2];
       if (other && other.anchor && other.anchor.position) {
-        var dx = rec.anchor.position.x - other.anchor.position.x;
-        var dz = rec.anchor.position.z - other.anchor.position.z;
-        var dist = Math.sqrt(dx * dx + dz * dz);
-        var minDist = 0.55 * ts;
-        if (dist > 0 && dist < minDist) {
-          var push = (minDist - dist) * 0.5;
-          rec.anchor.position.x += (dx / dist) * push;
-          rec.anchor.position.z += (dz / dist) * push;
+        var dxS = rec.anchor.position.x - other.anchor.position.x;
+        var dzS = rec.anchor.position.z - other.anchor.position.z;
+        var distS = Math.sqrt(dxS * dxS + dzS * dzS);
+        var minDist = 1.15;
+        if (distS > 0 && distS < minDist) {
+          var push = (minDist - distS) * 0.5;
+          rec.anchor.position.x += (dxS / distS) * push;
+          rec.anchor.position.z += (dzS / distS) * push;
+          rec._fx = rec.anchor.position.x;
+          rec._fz = rec.anchor.position.z;
         }
       }
+    }
+  }
+  // Animate "walk" while sliding into the wedge, and face movement direction
+  if (!moving && rec.kind === "rig" && rec.hero) {
+    var isSliding = distG > 0.06;
+    rec._sliding = isSliding;
+    if (isSliding && rec.body) {
+      this._turnTo(rec, Math.atan2(dxG, dzG));
+    }
+    var wantF = isSliding ? "walk" : "idle";
+    if (rec.clip !== wantF) {
+      var fopts = (wantF === "idle") ? {
+        at: (typeof rec._idlePhase === "number") ? rec._idlePhase :
+          (rec._idlePhase = Math.random() * 1.0)
+      } : undefined;
+      rec.hero.play(wantF, fopts);
+      rec.clip = wantF;
     }
   }
 }

@@ -1,10 +1,9 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 18:42
+Generated: 2027-01-01 19:09
 Current build: v0.8.169-alpha.001 - Build Restored
 
 Dev 1 - main (code/UI/lore)
-  Now: T0176 - Severed Husk PBR mesh + procedural animations (idle/attack/hit/death)
-  Note: Dev 1 half: wire the Dev 2-exported Severed Husk PBR monster into battle3d.js with reusable Three.js procedural animations (idle breathing/sway, attack pull-back->lunge, hit knockback, death tip/sink/fade).
+  Now: T0181 - Repo cleanup - session archive & Obsidian links
   Next up (queue order): T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
@@ -12,7 +11,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): F0007, F0008, T0203
 
 Recently shipped builds (last 10):
-  0.8.169-alpha.001 (2027-01-01): v0.8.169-alpha.001 "Build Restored" (current build)
+  0.8.169-alpha.001 (2027-01-01): B0028 fix 3D world view unavailable regression (T0200): export prepBui
   0.8.168-alpha.004 (2027-01-01): T0178 DEV random starter hero gear sets v0.8.168-alpha.004 Starter Rol
   0.8.168-alpha.003 (2027-01-01): T0176: Severed Husk PBR mesh wired into battle3d.js + procedural idle/
   0.8.168-alpha.001 (2027-01-01): T0199: Organic party follow & village cluster formation - loose stagge
