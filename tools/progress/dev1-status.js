@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-01',
   mode: 'parallel',
-  working: { ticket: 'T0200', title: 'Elcid building textures & AO pass (shared lane)', note: 'Box-projected UVs + slot-texture fallbacks wired for bld_* + prop_cottage; 1.45× vertical stretch; wall-base AO via vertex colours; Dev 2 PNG masters to be generated. Ready for Dev 2 handoff.' },
+  working: { ticket: 'T0199', title: 'Organic party follow & village cluster formation', note: 'Loose staggered cluster behind the leader when stopped, wider spacing + soft separation while moving. Render-only, SAVE_SCHEMA stays 4.' },
   next: [ 'T0199', 'T0197', 'T0174' ],
   titles: {},
   shipped: [
