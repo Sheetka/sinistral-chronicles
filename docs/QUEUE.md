@@ -16,7 +16,7 @@
 | 0-9 | **T0200** | [code] [3d-blender] | ▶ | — | Elcid building textures & AO pass — shingle/slate roofs + weathered stone/brick walls on bld_* buildings via embedded textures |
 | 0-10 | **T0199** | [code] | ▶ | — | Organic party follow & village cluster formation — loose staggered cluster behind leader when stopped, wider spacing + separation while moving |
 | 0-11 | **T0197** | [3d-blender] [code] | ▶ | T0188 ✅, T0182 ✅ | Upgrade Elcid NPCs to Quaternius CC0 models (hero_cc0 / hero_cc0_female) via world3dRenderer.js _spawnNpc; grounded at feet, varied idle animations |
-| 0-12 | **T0173** | [code] | ▶ | — | Through the Hollow battle music + randomize combat tracks |
+| 0-12 | **T0173** | [code] | ✅ | — | Through the Hollow battle music + randomize combat tracks |
 | 0-13 | **T0174** | [code] | ▶ | — | Hide companion follower overworld/instances + DEV toggle |
 | 0-14 | **T0176** | [3d-blender] [code] | ▶ | mesh ✅ | Severed Husk PBR battle wiring + procedural idle/attack/hit/death |
 | 0-15 | **T0178** | [code] | ▶ | — | DEV random starter hero gear sets |
