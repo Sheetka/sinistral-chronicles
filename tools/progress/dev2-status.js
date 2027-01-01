@@ -73,10 +73,7 @@ window.F5_STATUS_DEV2 = {
       "since": "2027-01-01"
     }
   ],
-  "claims": [
-    "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
-    "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)"
-  ],
+  "claims": [],
   "mergeRecommended": true,
   "mergeNote": "Merged origin/main bad355d into dev2-media for T0197 prep. Conflicts resolved: units.js modelFor() keeps dev2's body_a/body_b rename (T0185/T0188), scripts/smoke/10-latest-tickets.js asserts match, progress.* taken main-side then regenerated. Renamed hero_cc0->body_a / hero_cc0_female->body_b across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py), units.js modelFor(), world3dRenderer.js _spawnNpc mount, smoke/validate-art asserts; propGallery.js MANIFEST names renamed (Dev 1 src file — rename-only edit flagged below). Out-of-lane rename-only edits pending Dev 1 review: docs/QUEUE.md T0197 row wording -> body_a/body_b; src/render3d/propGallery.js MANIFEST hero_cc0->body_a. T0197 remaining scope: Dev 1 per-NPC outfit/tint/idle variety in _spawnNpc, docs/Game-Overview.md update, version bump via bump-version.js, F5 Elcid NPC review. T0203 Dev 2 export half completed: fixed scripts/blender/cc0_fantasy_props.py (removed undefined delete_non_basecolor_images() call; cleanup_textures() already drops non-basecolor textures), re-exported the 36 priority props (Anvil, Anvil_Log, Bag, ... Shelf_Small_Bottles etc.) to ≤400 KB GLBs (16-139 KB each) and regenerated all .js via convert-3d-model.js --check PASS; smoke-test PASS. Dev 1 mount half remains (sceneWorld.js prop swap + facing/overlap rules).",
   "mergeNoteEnd": "2027-01-01"

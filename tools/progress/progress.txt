@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 00:28
+Generated: 2027-01-01 00:34
 Current build: v0.8.173-alpha.001 - North Rim Reborn
 
 Dev 1 - main (code/UI/lore)
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.165-alpha.001 (2027-01-01): F0045 per-hero floating unit cards + clean bottom 2x3 command bar v0.8
 
 Tooling-only shipped:
+  B0029: B0029: record waiting on in-game F5 sign-off (2027-01-02)
+  B0029: B0029 sign-off handoff: regenerate progress dashboard; north rim awaiting in-game F5 check (2027-01-02)
   B0029: B0029: overworld north rim + sea apron fixes - SEA.REACH 520 + FAR_BAND, apron tones toward sky, WET_Y -0.64, sparse wide ridgeSlate-tinted north rim, smoke pins (2027-01-02)
   B0030: B0030 extend enemy slots 6 & hero turn bias (2027-01-01)
   B0032: B0032: Fix stuck walk/jog animation after running - _placeActor uses rec.idleClip, clears _sliding when settled, lower baseStepDuration & align timeScale (2027-01-01)
-  T0193: T0193 - Shift-to-jog gait wired: units.js CLIPS/LOOP_CLIPS + main.js Shift tracking + worldEngine gait + sfx throttle + world3dRenderer _placeActor gait + README changelog + dev1-status + SESSION_STATE (2027-01-01)
-  T0199: T0199 follow-up damped follower wedge slide and walk facing plus B0028 handover notes and progress regen (2027-01-01)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-17d. B0030 [dev1] > - Center battle hero row & widen enemy nameplate spacing - enemy flank spacing widened in battle3d.js...
