@@ -12,8 +12,6 @@
 
 ## Handover (Dev 1 @ main)
 
-## Handover (Dev 1 @ main)
-
 **Just finished (2027-01-01):** T0193 — Shift-to-jog gait wired (hero jog clip + footstep cadence) — `v0.8.170-alpha.001 "Jog Gait"`.
 - **Report (code-only):** `hero_cc0` now plays the jog clip when Shift is held (jog step runs 1.6× walk pace). `units.js` CLIPS/LOOP_CLIPS gains `jog` (aliased to `walk` for rigs without it). `main.js` tracks `keys.sprint` on Shift keydown/keyup/blur. `worldEngine` reads `inputKeys.sprint` when starting a step, sets `stepDuration = base / 1.6` and `this.jogging = true`; `_onStepComplete` plays a brighter-pitch footstep (`pitch: 1.12`) and clears `jogging`. `world3dRenderer._placeActor` receives the gait and swaps the walk clip for jog while moving. `sfx.js` step throttle lowered from 150 ms to 70 ms so jog cadence (≈94 ms) lands.
 - **Files:** `src/render3d/units.js`, `src/main.js`, `src/engine/worldEngine.js`, `src/render3d/world3dRenderer.js`, `src/engine/sfx.js`, `SESSION_STATE.md`, `tools/progress/dev1-status.js`, `README.md`, `docs/QUEUE.md` (row 0-57 already ✅ from Dev 2 merge).
