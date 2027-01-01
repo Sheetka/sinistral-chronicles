@@ -1,3 +1,13 @@
+## 2027-01-01 — Act (Dev 1, `main`, Parallel): ticket sync — dev2-media merge + docs/QUEUE.md clean rebuild
+
+- **Merged `origin/dev2-media`** (commits `2e55d18` + `a456147`): brought **T0182 Plate/Heavy outfit complete** (`outfit_plate.{glb,js}`), **T0188 female hero_cc0** and **B0023** (cat preview + 12 armor icon pixel-gate re-renders). Conflicts resolved in generated files only (`tools/progress/progress.html|txt`, kept main side); smoke test PASS; merge commit `d9bdaac`.
+- **WIP T0196 secured** as `150fbc3` before the merge (floating Texturina nameplates, `_drawActorTag` label-fade alpha, world3dRenderer/worldBase).
+- **`docs/QUEUE.md` fully rebuilt** (69 rows — one per real top-level ticket): the earlier `rebuild-queue.js` output had hard-coded legacy lists that injected phantom rows (`T0172`, `B0015`, `F0033`–`F0035`, `F0041`) and my first manual pass used a malformed `| | | 0-1 |` cell layout that `gen-progress.js` dropped (needs `c[1]` = ORDER). Rewritten as plain 6-cell rows `| 0-1 | **T0000** | tags | state | deps | notes |`.
+- **States fixed:** T0182 ✅, T0188 ✅, B0008 ▶ unblocked (dep T0182 ✅), T0171 ✅ (mount point live), new ready rows B0024–B0027, F0045, T0199–T0203, T0197, T0196; blocked T0038/T0192/T0204/T0205/T0206/T0207/F0036; paused T0003–T0007/T0026/T0028/T010/T0099/T0183; waiting T0037.
+- **Verified:** `node scripts/gen-progress.js` → 35 ready / 11 waiting-paused / 7 blocked, no phantom IDs; dashboard "Next up" now begins B0008, B0024, B0025, B0026, B0027, T0196, F0045, T0201, T0200, T0199. Pushed `main` `5bda64a`.
+- **Note:** `scripts/rebuild-queue.js` still contains the stale sibling order lists — do not run it until its hard-coded lists are cleared; the folder-driven hand rebuild is the source of truth now.
+
+
 ## 2026-12-31 — Act (Dev 2, `dev2-media`, Parallel): T0182 ✅ — Plate outfit (Heavy Armour) built + embedded
 
 - **T0182 Plate outfit shipped:** `scripts/blender/build_outfit_plate.py` merges the 4 F0036 `high` preset armor GLBs (`armor_plate_{helm,chest,gauntlets,greaves}_high.glb`, already fitted to the hero_cc0 65-joint skeleton) into a single `outfit_plate.glb` + `.js` (27,995 tris, 4 meshes, 65 joints, 0 clips, single `armor` tint material). `node scripts/convert-3d-model.js assets/models/outfit_plate.glb` PASS; `--check` up to date.
