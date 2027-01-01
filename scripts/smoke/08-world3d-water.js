@@ -728,8 +728,8 @@ __smokeSteps.push(function () {
     // T0137 (2026-12-28 dev2 drop): the v2 meshes re-enable wayay and
     // skeletal_revenant — all 6 species now have real mon_* mesh mappings.
     assert.strictEqual(species11.map(function (id) { return MP11.forSpecies(id).model; }).filter(Boolean).sort().join(","),
-      "mon_behemoth,mon_carrion,mon_revenant,mon_sovereign,mon_wayay,mon_wraith",
-      "G11/D216 + T0137: all 6 real mesh names are mon_carrion · mon_wraith · mon_behemoth · mon_sovereign · mon_wayay · mon_revenant");
+      "mon_behemoth,mon_revenant,mon_severed_husk,mon_sovereign,mon_wayay,mon_wraith",
+      "G11/D216 + T0137 + T0176: all 6 real mesh names are mon_severed_husk · mon_wraith · mon_behemoth · mon_sovereign · mon_wayay · mon_revenant");
     assert.strictEqual(MP11.forSpecies("wayay").model, "mon_wayay", "G11/T0137: Wayay -> mon_wayay");
     assert.strictEqual(MP11.forSpecies("skeletal_revenant").model, "mon_revenant", "G11/T0137: Skeletal Revenant -> mon_revenant");
     // the unit lookup: monsterId first, else the spriteKey map (fixtures)

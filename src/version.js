@@ -6,9 +6,9 @@
     minor: 8,
     patch: 168,
     stage: "alpha",
-    build: "001",
-    codename: "Loose Party Follow",
-    tag: "v0.8.168-alpha.001",
-    label: "v0.8.168-alpha.001 (Alpha)"
+    build: "003",
+    codename: "Severed Husk",
+    tag: "v0.8.168-alpha.003",
+    label: "v0.8.168-alpha.003 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

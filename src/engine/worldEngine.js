@@ -134,9 +134,11 @@
     return !!(this.areaType === "instance" && this.currentMap && this.currentMap.kind === "village");
   };
 
-  // Cosmetic companion-monster follower (floating Wayay): shown in the Overworld and Villages only.
-  // Dungeon / Tower interiors skip it so tight corridors stay readable.
+  // Cosmetic companion-monster follower (floating Wayay): shown in the Overworld and Villages only
+  // when the Dev Tools toggle (RPG.DebugFlags.showCompanionFollower) is ON. Default OFF.
+  // Dungeon / Tower interiors always skip it so tight corridors stay readable.
   TileWorldEngine.prototype.shouldRenderCompanionFollower = function () {
+    if (!(RPG.DebugFlags && RPG.DebugFlags.showCompanionFollower)) return false;
     if (this.areaType === "overworld") return true;
     if (this.areaType === "instance" && this.currentMap) {
       return this.currentMap.kind === "village";

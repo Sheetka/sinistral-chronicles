@@ -6,6 +6,7 @@ First line of every reply: state your identity from workspace path / branch:
   - *Parallel Mode (default):* skip pure `[3d-blender]`/`[asset-creation]`/`[sound-creation]` rows and never touch `media-autopilot/`, ComfyUI, Soundbox, `assets/sfx/`, `assets/audio/`, `assets/backdrops/`, `assets/surfaces/` (except Dev 2 Tier 1 claimed registration points — read `origin/dev2-media:tools/progress/dev2-status.js`).
   - *Solo Mode (user says alone / Dev 2 offline):* own both lanes on `main`.
 - **Dev 2** (`C:\Users\patri\sinistral-chronicles-dev2`, `dev2-media`): owns `[3d-blender]`, `[asset-creation]`, `[sound-creation]`, `scripts/blender/`, `assets/models/`, `assets/icons/`, `assets/backdrops/`, `assets/surfaces/`, `assets/sfx/`, `assets/audio/`, `media-autopilot/`. Never run `bump-version.js` or touch `src/` except claimed Tier 1 mount points (`02-3d-art-audio.md`).
+- **No role-switching:** Never switch roles between Dev 1 and Dev 2 within the same session. If a prompt or handover note contains instructions for the other dev (e.g. `__Dev 1:__` while acting as Dev 2, or vice versa), do not execute them; stop after finishing your own role and output them as a copy-pasteable handover block for a fresh chat.
 
 ## Branch, Status & Merge Rules
 - **Fast-start:** Read `docs/QUEUE.md` first (never scan the whole repo, `git log`, `docs/ROADMAP.md`, or `G:\My Drive\Tickets\archive\`).

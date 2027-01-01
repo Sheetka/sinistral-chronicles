@@ -326,11 +326,30 @@ RPG.Engine.Party.setCompanionMonster(party, party.monsterStable[0].uid);
 assert.strictEqual(party.companionMonster.monsterId, "wayay", "Wayay should be able to return to the companion slot");
 
 // 7g. Cosmetic companion follower renders on Overworld + Villages only
-assert.strictEqual(world.shouldRenderCompanionFollower(), true, "Companion follower should render on the Overworld");
+// Default OFF (companion hidden by default); ON only when RPG.DebugFlags.showCompanionFollower is set.
+assert.strictEqual(world.shouldRenderCompanionFollower(), false, "Companion follower should NOT render on the Overworld by default");
 world.enterInstance("instance_elcid");
-assert.strictEqual(world.shouldRenderCompanionFollower(), true, "Companion follower should render in Elcid Village");
+assert.strictEqual(world.shouldRenderCompanionFollower(), false, "Companion follower should NOT render in Elcid Village by default");
 world.enterInstance("instance_tower");
 assert.strictEqual(world.shouldRenderCompanionFollower(), false, "Companion follower should be skipped in dungeons/towers");
+
+    // Default OFF (companion hidden by default); ON only when RPG.DebugFlags.showCompanionFollower is set.
+RPG.DebugFlags.showCompanionFollower = false; // reset after tests
+
+assert.strictEqual(world.shouldRenderCompanionFollower(), false, "Companion follower should NOT render on the Overworld by default");
+world.enterInstance("instance_elcid");
+assert.strictEqual(world.shouldRenderCompanionFollower(), false, "Companion follower should NOT render in Elcid Village by default");
+
+RPG.DebugFlags.showCompanionFollower = true; // enable via Dev Tools toggle
+
+assert.strictEqual(world.shouldRenderCompanionFollower(), true, "Companion follower renders on the Overworld when dev flag ON");
+world.enterInstance("instance_tower");
+assert.strictEqual(world.shouldRenderCompanionFollower(), false, "Companion follower still skipped in dungeons/towers even with dev flag ON");
+RPG.DebugFlags.showCompanionFollower = false; // reset
+
+world.enterOverworld(RPG.Data.OVERWORLD_MAP.spawn);
+assert.strictEqual(world.shouldRenderCompanionFollower(), false, "Companion follower hidden again on Overworld after dev flag OFF");
+
 
 // 7h. Leader model (D15) + avatar model (E10a)
 var leaderParty = RPG.Engine.Party.createInitialPartyState();

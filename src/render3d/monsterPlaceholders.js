@@ -28,7 +28,7 @@
   // =========================================================================
 
   var BY_SPECIES = Object.freeze({
-    blighted_carrion: { shape: "ooze", model: "mon_carrion" },
+    blighted_carrion: { shape: "ooze", model: "mon_severed_husk" },
     skeletal_revenant: { shape: "soldier", model: "mon_revenant" },   // T0137: re-enabled rigged mesh
     blightwing_wraith: { shape: "wraith", model: "mon_wraith" },
     ossuary_behemoth: { shape: "brute", model: "mon_behemoth" },
@@ -236,29 +236,34 @@
     return MR.load(info.model).then(function (gltf) {
       var T = three();
       var root = Units.cloneRig(gltf.root);
-      Units.applyTint(root, meshTint(), o);
-      var mixer = new T.AnimationMixer(root);
-      var actions = {};
-      (gltf.animations || []).forEach(function (clip) { actions[clip.name] = mixer.clipAction(clip); });
-      var active = null;
-      function play(name, playOpts) {
-        var a = actions[name];
-        if (!a) return null;
-        if (active && active !== a) active.stop();
-        a.reset();
-        var loop = Units.LOOP_CLIPS && Units.LOOP_CLIPS[name];
-        a.setLoop(loop ? T.LoopRepeat : T.LoopOnce, Infinity);
-        a.clampWhenFinished = !loop;
-        a.time = playOpts && playOpts.at !== undefined ? playOpts.at : 0;
-        a.play();
-        active = a;
-        mixer.update(0);
-        return a;
-      }
-      return {
-        root: root, mixer: mixer, actions: actions, play: play,
-        update: function (dt) { mixer.update(dt); }
-      };
+    // T0176: rig‑less PBR showcase mesh has no clips → preserve original PBR materials
+    if ((gltf.animations || []).length === 0) {
+      // Skip palette tint; the mesh already carries correct PBR material settings
+      return RPG.Render3D.MonsterProcedural.createController(root, T);
+    }
+    Units.applyTint(root, meshTint(), o);
+    var mixer = new T.AnimationMixer(root);
+    var actions = {};
+    (gltf.animations || []).forEach(function (clip) { actions[clip.name] = mixer.clipAction(clip); });
+    var active = null;
+    function play(name, playOpts) {
+      var a = actions[name];
+      if (!a) return null;
+      if (active && active !== a) active.stop();
+      a.reset();
+      var loop = Units.LOOP_CLIPS && Units.LOOP_CLIPS[name];
+      a.setLoop(loop ? T.LoopRepeat : T.LoopOnce, Infinity);
+      a.clampWhenFinished = !loop;
+      a.time = playOpts && playOpts.at !== undefined ? playOpts.at : 0;
+      a.play();
+      active = a;
+      mixer.update(0);
+      return a;
+    }
+    return {
+      root: root, mixer: mixer, actions: actions, play: play,
+      update: function (dt) { mixer.update(dt); }
+    };
     });
   }
 
@@ -270,5 +275,94 @@
     speciesOf: speciesOf,
     make: make,
     makeMesh: makeMesh
+  };
+
+  // ---- T0176: reusable procedural animations for rig-less PBR showcase meshes
+  // (no skeleton / clips in the GLB → drive transforms in code). States:
+  // idle breathing + sway · attack pull-back → lunge → return · hit knockback +
+  // tilt + flash · death tip + sink + fade. Same contract as the mixer player
+  // ({ root, play, update }) so the renderers drive it unchanged.
+  RPG.Render3D.MonsterProcedural = {
+    createController: function (root, T) {
+      var c = {
+        root: root,
+        time: 0,
+        state: "idle",
+        phases: [],
+        phaseTimer: 0,
+        T: T,
+        play: function (stateName) {
+          this.state = stateName;
+          this.time = 0;
+          this.phaseTimer = 0;
+          switch (stateName) {
+            case "idle":
+              this.root.position.set(0, 0, 0);
+              this.root.rotation.set(0, 0, 0);
+              this.root.scale.set(1, 1, 1);
+              break;
+            case "attack":
+              // one-shot: pull-back → lunge → return over ~0.45 s
+              this.phases = [
+                { name: "pullBack", duration: 0.12, translateX: -0.14 },
+                { name: "lunge",    duration: 0.25, translateX: 0.75 },
+                { name: "return",   duration: 0.10, translateX: 0.14 }
+              ];
+              this.phaseTimer = 0;
+              break;
+            case "hit":
+              // instant knockback + tilt; damp over 0.25 s
+              this.root.position.y += 0.35;
+              this.root.rotation.x -= 0.35;
+              this.time = 0;
+              break;
+            case "death":
+              // tip backward/sideways, sink, gradual fade
+              this.root.rotation.x += 0.6;
+              this.root.rotation.y += 0.3;
+              this.root.position.z -= 0.15;
+              this.root.scale.y *= 0.95;
+              break;
+            default:
+              this.state = "idle";
+          }
+        },
+        update: function (dt) {
+          if (this.state === "idle") {
+            // gentle breathing pulse + subtle sway
+            this.root.scale.y = 1 + 0.025 * Math.sin(this.time * 2.5);
+            this.root.rotation.z = 0.008 * Math.sin(this.time * 3.0);
+            this.time += dt;
+          } else if (this.state === "attack" && this.phases.length > 0) {
+            var phase = this.phases[0];
+            if (!phase) { this.state = "idle"; return; }
+            this.phaseTimer += dt;
+            if (this.phaseTimer >= phase.duration) {
+              this.root.position.x += phase.translateX;
+              this.phases.shift();
+              this.phaseTimer = 0;
+              if (this.phases.length === 0) {
+                this.state = "idle";
+              }
+            }
+          } else if (this.state === "hit") {
+            // slowly damp the knockback over 0.25 s
+            this.root.position.y = Math.max(0, this.root.position.y - dt * 1.4);
+            this.time += dt;
+            if (this.time > 0.25) {
+              this.root.position.set(0, 0, 0);
+              this.root.rotation.set(0, 0, 0);
+              this.root.scale.set(1, 1, 1);
+              this.state = "idle";
+              this.time = 0;
+            }
+          } else if (this.state === "death") {
+            // death already applied; keep final state
+            this.time += dt;
+          }
+        }
+      };
+      return c;
+    }
   };
 })((window.RPG = window.RPG || {}));

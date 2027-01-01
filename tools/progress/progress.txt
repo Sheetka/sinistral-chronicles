@@ -1,17 +1,20 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 15:05
-Current build: v0.8.168-alpha.001 - Loose Party Follow
+Generated: 2027-01-01 17:32
+Current build: v0.8.168-alpha.003 - Severed Husk
 
 Dev 1 - main (code/UI/lore)
-  Now: T0174 - Hide companion follower overworld/instances + DEV toggle
-  Next up (queue order): T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
+  Now: T0176 - Severed Husk PBR mesh + procedural animations (idle/attack/hit/death)
+  Note: Dev 1 half: wire the Dev 2-exported Severed Husk PBR monster into battle3d.js with reusable Three.js procedural animations (idle breathing/sway, attack pull-back->lunge, hit knockback, death tip/sink/fade).
+  Next up (queue order): T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0176 - Severed Husk PBR battle wiring + procedural idle/attack/hit/death
-  Next up (queue order): T0176, F0007, F0008, T0202, T0203
+  Now: F0007 - Dev 1 placement: Elcid grass-lawn dressing (prop_hedge)
+  Next up (queue order): F0007, F0008, T0203
+  <-> Merge dev2-media -> main recommended - Merged origin/main bad355d into dev2-media for T0197 prep. Conflicts resolved: units.js modelFor() keeps dev2's body_a/body_b rename (T0185/T0188), scripts/smoke/10-latest-tickets.js asserts match, progress.* taken main-side then regenerated. Renamed hero_cc0->body_a / hero_cc0_female->body_b across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py), units.js modelFor(), world3dRenderer.js _spawnNpc mount, smoke/validate-art asserts; propGallery.js MANIFEST names renamed (Dev 1 src file - rename-only edit flagged below). Out-of-lane rename-only edits pending Dev 1 review: docs/QUEUE.md T0197 row wording -> body_a/body_b; src/render3d/propGallery.js MANIFEST hero_cc0->body_a. T0197 remaining scope: Dev 1 per-NPC outfit/tint/idle variety in _spawnNpc, docs/Game-Overview.md update, version bump via bump-version.js, F5 Elcid NPC review. T0203 Dev 2 export half completed: fixed scripts/blender/cc0_fantasy_props.py (removed undefined delete_non_basecolor_images() call; cleanup_textures() already drops non-basecolor textures), re-exported the 36 priority props (Anvil, Anvil_Log, Bag, ... Shelf_Small_Bottles etc.) to 400 KB GLBs (16-139 KB each) and regenerated all .js via convert-3d-model.js --check PASS; smoke-test PASS. Dev 1 mount half remains (sceneWorld.js prop swap + facing/overlap rules).
 
 Recently shipped builds (last 10):
-  0.8.168-alpha.001 (2027-01-01): v0.8.168-alpha.001 "Loose Party Follow" (current build)
+  0.8.168-alpha.003 (2027-01-01): v0.8.168-alpha.003 "Severed Husk" (current build)
+  0.8.168-alpha.001 (2027-01-01): T0199: Organic party follow & village cluster formation - loose stagge
   0.8.167-alpha.002 (2027-01-01): T0197 Elcid Body Rename: v0.8.167-alpha.002, Game-Overview + QUEUE row
   0.8.166-alpha.001 (2027-01-01): T0201: Enlarge instance and Elcid trees to 1.8-2.4x band (v0.8.166-alp
   0.8.165-alpha.001 (2027-01-01): F0045 per-hero floating unit cards + clean bottom 2x3 command bar v0.8
@@ -20,18 +23,15 @@ Recently shipped builds (last 10):
   0.8.160-alpha.001 (2027-01-01): B0025: Overworld north mountain rim + endless water horizon - north_ri
   0.8.159-alpha.001 (2026-12-31): F0044: lower Elcid canal water (STEP.WATER -0.35 to -0.55), re-seat bo
   0.8.158-alpha.001 (2026-12-31): chore: Through the Hollow battle music + randomize combat pool (v0.8.1
-  0.8.156-alpha.001 (2026-12-31): B0021: restore battle HUD layout (.bottom-hud wrapper CSS + 5-col unit
 
 Tooling-only shipped:
+  T0202: T0202: update queue row 0-34 [done] + ship T0202 (boat waterline +0.05 flush on F0044 lowered water, scaleGlide 1.60 / scaleMoored 1.55, wake quads offset) (2027-01-01)
+  T0202: T0202: boat waterline offsets +0.02 -> +0.05 to sit flush on lowered canal water (2027-01-01)
+  T0202: T0202: Split boat scales + update wake for enlarged prop_riverboat - scaleGlide 1.60 / scaleMoored 1.55, updated line 1152 to use mode-specific scale, updated Tech-Budgets.md and smoke assert T0089/T0202 (2027-01-01)
   T0200: T0200: Elcid building textures & AO pass (code-only) - box-projected UVs + slot-texture fallbacks + 1.45x stretch + wall-base AO (2027-01-01)
   T0196: T0196 shipped: Subtle Texturina floating nameplates - no box/border/brass, fixed pixel size, full-model hover hitbox, 180ms fade-in, smoke block, PASS (2027-01-01)
-  B0027: B0027: Elcid lantern pole bases to curb + arm flush to pole (smoke PASS); dev1-status: working = T0196 nameplates (2027-01-01)
-  T0203: T0203: export fantasy_props CC0 props via headless Blender 5.3 (Y=0 grounded, single mesh, convert-3d-model.js) (2027-01-01)
-  B0026: B0026: Elcid low stone wall (west/north/east only) + outer grasslands ~300 tiles + ground skirt ring (2027-01-01)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-13. T0174 [dev1] > - Hide companion follower overworld/instances + DEV toggle
-  0-14. T0176 [dev1+dev2] > - Severed Husk PBR battle wiring + procedural idle/attack/hit/death
   0-15. T0178 [dev1] > - DEV random starter hero gear sets
   0-16. T0181 [dev1] > - Repo cleanup - session archive & Obsidian links
   0-17. T0186 [dev1] > - Swap UI fonts to Texturina + Alegreya (vendored)
@@ -51,7 +51,6 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-31. F0042 [dev1] > - Affinities disciplines tab placeholder
   0-32. F0043 [dev1] > - Crafting workbench UI placeholder
   0-33. T0016 [dev1] > - Human boss roster & lore update (26 human bosses audited vs battleEngine/formulas)
-  0-34. T0202 [dev1+dev2] > - (Dev 2 mesh -> Dev 1 scale) Upgrade & enlarge Elcid canal riverboats prop_riverboat.glb (~1.8-2.2)
   0-35. T0203 [dev1+dev2] > - (Dev 2 export -> Dev 1 mount) Replace blocky Elcid props with Quaternius fantasy_props models
   0-36. T0038 [dev1] X - Yesods faction activation & golem crafting - blocked until T0004/T0005 land
   0-37. T0192 [dev1] X - Verdant Canopy sympathetic curse questline - blocked until T0191 lands
@@ -72,4 +71,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-52. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-53. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 23 ready / 11 waiting-paused / 7 blocked
+Counts: 20 ready / 11 waiting-paused / 7 blocked

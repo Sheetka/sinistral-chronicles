@@ -14,6 +14,8 @@
   if (RPG.DebugFlags.noMonsterBattles === undefined) RPG.DebugFlags.noMonsterBattles = false;
   if (RPG.DebugFlags.showFactionBars === undefined) RPG.DebugFlags.showFactionBars = false;
 
+if (RPG.DebugFlags.showCompanionFollower === undefined) RPG.DebugFlags.showCompanionFollower = false;
+
   // E53 (M-03 · D188) — the battle consumers of the three E57 statuses (data in statuses.js).
   // One tuning table, read by calculateDamage / calculateIpGainOnHit / adjustHealingReceived.
   var STATUS_TUNING = {

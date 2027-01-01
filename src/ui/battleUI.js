@@ -2538,6 +2538,8 @@
     var easyCatch = !!(RPG.DebugFlags && RPG.DebugFlags.easyCatch);
     var noWild = !!(RPG.DebugFlags && RPG.DebugFlags.noWildEncounters);
     var noInstFights = !!(RPG.DebugFlags && RPG.DebugFlags.noMonsterBattles);
+    var showComp = !!(RPG.DebugFlags && RPG.DebugFlags.showCompanionFollower);   // T0174 DEV mode flag (set true to re-enable companion follower on overworld/instances)
+
     var showBars = !!(RPG.DebugFlags && RPG.DebugFlags.showFactionBars);   // E64 (D248 · D204 canon)
     var sfxOn = RPG.Engine.Sfx ? RPG.Engine.Sfx.isEnabled() : false;
     var sfxVolPct = RPG.Engine.Sfx ? Math.round(RPG.Engine.Sfx.getVolume() * 100) : 0;
@@ -2668,6 +2670,7 @@
         '<div class="section-label">Companion Tuning (session only)</div>' +
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-easy-catch">Easy Catch: ' + (easyCatch ? "ON — every Catch succeeds" : "OFF — normal tension-first odds") + "</button>" +
+          '<button class="secondary-btn" id="dev-toggle-companion-follower">Show Companion Follower: ' + (showComp ? "ON — companion follows on overworld/instances" : "OFF — companion hidden") + "</button>" +
         "</div>" +
       "</div>" +
       '<div class="dev-section" data-dev-panel="performance">' +
@@ -2883,6 +2886,19 @@
         self.renderAll();
       });
     }
+// Companion Follower (T0174): dev-only toggle to show/hide companion on overworld/instances
+    var companionFollowerBtn = document.getElementById("dev-toggle-companion-follower");
+    if (companionFollowerBtn) {
+      companionFollowerBtn.addEventListener("click", function () {
+        RPG.DebugFlags.showCompanionFollower = !RPG.DebugFlags.showCompanionFollower;
+        self.app.world._addLog(
+          "[Dev] Companion Follower: " + (RPG.DebugFlags.showCompanionFollower ? "ON — companion follows on overworld/instances" : "OFF — companion hidden"), "status"
+        );
+        self._renderDevModal();
+        self.renderAll();
+      });
+    }
+
 
     // Audio / SFX (E1): mute toggle + volume slider, persisted in sinistral.settings.v1
     var sfxCtl = RPG.Engine.Sfx;
