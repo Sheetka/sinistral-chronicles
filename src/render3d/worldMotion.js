@@ -1210,7 +1210,7 @@
       if (b.mode === "glide") {
         var gLen = Math.sqrt((b.bx - b.ax) * (b.bx - b.ax) + (b.bz - b.az) * (b.bz - b.az)) || 1;
         var gPeriod = (gLen / (BOATS.glide || 0.3)) * 2;   // seconds for the round trip
-        var gBaseY = (b.ay || 0) + 0.02;
+        var gBaseY = (b.ay || 0) + 0.05; // T0202: enlarged hull sits higher flush on lowered canal water
         ticks.push(function (t) {
           var trip = frac(num(t) / gPeriod + b.phase);
           var s = trip < 0.5 ? trip * 2 : 2 - trip * 2;          // ping-pong 0 -> 1 -> 0
@@ -1244,7 +1244,7 @@
           holder.rotation.y = Math.atan2(-dz, dx) + sway(t, b.phase * 0.5, BOATS.period * 2.6, 2);
         });
       } else {
-        var mBaseY = (b.y || 0) + 0.02;
+        var mBaseY = (b.y || 0) + 0.05; // T0202: enlarged hull sits higher flush on lowered canal water
         holder.position.set(b.x, mBaseY, b.z);
         holder.rotation.y = b.rotY;
         ticks.push(function (t) {
