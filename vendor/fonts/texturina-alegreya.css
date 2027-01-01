@@ -1,0 +1,6 @@
+﻿/* Texturina (headings) + Alegreya (body) — SIL OFL, vendored locally for offline file:// */
+@font-face { font-family: 'Alegreya'; font-style: italic; font-weight: 400; font-display: swap; src: url('alegreya-400-italic-1.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya'; font-style: normal; font-weight: 400; font-display: swap; src: url('alegreya-400-normal-2.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya'; font-style: normal; font-weight: 600; font-display: swap; src: url('alegreya-600-normal-3.woff2') format('woff2'); }
+@font-face { font-family: 'Texturina'; font-style: normal; font-weight: 500; font-display: swap; src: url('texturina-500-normal-4.woff2') format('woff2'); }
+@font-face { font-family: 'Texturina'; font-style: normal; font-weight: 700; font-display: swap; src: url('texturina-700-normal-5.woff2') format('woff2'); }
