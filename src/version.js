@@ -6,9 +6,9 @@
     minor: 8,
     patch: 168,
     stage: "alpha",
-    build: "003",
-    codename: "Severed Husk",
-    tag: "v0.8.168-alpha.003",
-    label: "v0.8.168-alpha.003 (Alpha)"
+    build: "004",
+    codename: "Starter Rolls",
+    tag: "v0.8.168-alpha.004",
+    label: "v0.8.168-alpha.004 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

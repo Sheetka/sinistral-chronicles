@@ -1,5 +1,11 @@
 ## Handover (Dev 1 @ main)
 
+**Just finished (2027-01-01):** T0178 — DEV random starter hero gear sets — `v0.8.168-alpha.004 "Starter Rolls"`.
+- **Report (code-only):** `RPG.DebugFlags.devStarterGear` (session-only, undefined-coalesce default false) toggled from Dev Tools (battleUI.js `dev-toggle-random-starter-gear` + handler). When on, each of the four starter heroes rolls a random plate tier (t1/t2/t3) + matching full plate chest (`plate_t<n>_chest`) + one random weapon; the other 5 plate pieces go to inventory. `units.js` adds `armorSetEquipment(gearId)` that lights all six `eq_*` nodes per tier for plate pieces; wired through `world3d.js`/`battle3d.js` `heroEquipment()` only when the flag is on. Normal starter kit unchanged when flag OFF.
+- **Files:** `src/engine/party.js`, `src/render3d/units.js`, `src/render3d/world3d.js`, `src/render3d/battle3d.js`, `src/ui/battleUI.js`, `scripts/smoke/10-latest-tickets.js`.
+- **Verified:** `node scripts/smoke-test.js` PASS (v0.8.168-alpha.004); `docs/QUEUE.md` row 0-15 → ✅; `README` top changelog added; `tools/progress/dev1-status.js` shipped entry added; `gen-progress` to re-run.
+
+
 **Just finished (2027-01-01):** T0200 — Elcid building textures & AO pass — `v0.8.167-alpha.001 "Weathered Elcid"`.
 - **Report (code-only):** `bld_*` buildings get generated box-projected UVs (1 tile ≈ 1 world unit, dominant-axis faces) + slot-texture fallbacks applied through `Units.applyTint`'s tint pass so roofTerracotta/roofGreen variants still tint; `prop_cottage` mounts textured too. Wall-base contact AO via vertex-colour darkening ramp at `y ∈ [0, baseSpan]` plus a subtle under-roof band (`vertexColors` toon materials). 1.45× vertical stretch for doorway headroom (`p.scaleY` honoured at mount; instance buildings keep authored Y).
 - **Hand-off:** Dev 2 regenerates `assets/surfaces/` PNG masters (`tex_roof_slate`, `tex_wall_stone`, `tex_wood_timber` + flagstone/turf) via `scripts/gen-surface-textures.js`; Dev 1 re-runs `embed-textures.js` → mapping lights up with zero code change.

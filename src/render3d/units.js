@@ -251,6 +251,22 @@
   // T0077 / T0175 — which modular body a hero rides: heroes.js baseBody "b"
   // (female) -> body_b; "a" / default -> char_male. body_a_rigged stays
   // parked until its retargeted animation clips pass the pose sanity check
+  // T0178 — DEV starter-set expansion: when devStarterGear is on and the
+  // equipped piece is a plate tier (plate_t1/2/3_*), this returns a map that
+  // lights ALL six body nodes (head/chest/legs/boots/hands/cloak) of the tier,
+  // so the DEV random starter gear reads as a complete matching set in 3D.
+  function armorSetEquipment(gearId) {
+    var eq = emptyEquipment();
+    var def = (RPG.Data && RPG.Data.GEAR && RPG.Data.GEAR[gearId]) || null;
+    if (!def || !def.armorClass || !def.tier) return armorEquipment(gearId);
+    var tier = Math.max(1, Math.min(3, Math.floor(Number(def.tier) || 1)));
+    var cls = String(def.armorClass);
+    for (var i = 0; i < EQ_SLOTS.length; i++) {
+      var s = EQ_SLOTS[i];
+      eq[s] = "eq_" + s + "_" + cls + "_t" + tier;
+    }
+    return eq;
+  }
   // (hotfix: its inverted rig was breaking every hero and NPC on screen).
   // Created avatars carry their template's baseBody on the visual palette.
   function modelFor(def, palette) {
@@ -412,6 +428,7 @@
     armorEquipment: armorEquipment,
     setEquipment: setEquipment,
     modelFor: modelFor,
-    makeHero: makeHero
+    makeHero: makeHero,
+    armorSetEquipment: armorSetEquipment
   };
 })((window.RPG = window.RPG || {}));

@@ -423,8 +423,9 @@
       inst = RPG.Engine.Party.findGearInstance(partyState, uid);
     }
     var Units = RPG.Render3D.Units;
+    var useDevSet = RPG.DebugFlags && RPG.DebugFlags.devStarterGear;
     return (Units && typeof Units.armorEquipment === "function")
-      ? Units.armorEquipment(inst && inst.gearId) : {};
+      ? (useDevSet && typeof Units.armorSetEquipment === "function" ? Units.armorSetEquipment(inst && inst.gearId) : Units.armorEquipment(inst && inst.gearId)) : {};
   }
 
   // the soft radial glow a light pool draws with — a code-made CanvasTexture

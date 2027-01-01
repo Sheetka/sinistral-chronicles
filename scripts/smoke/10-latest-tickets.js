@@ -1680,6 +1680,38 @@ __smokeSteps.push(function () {
      assert.ok(t173Music.indexOf('var COMBAT_POOL = [') !== -1 && t173Music.indexOf('"bgm_battle_1"') !== -1,
        "T0173: COMBAT_POOL defined with all three battle tracks");
    });
+  __smokeSteps.push(function () {
+    // T0178 — DEV random starter hero gear sets
+    var src = fs.readFileSync(path.join(rootDir, "src", "engine", "party.js"), "utf8");
+    assert.ok(src.indexOf("devStarterGear !== undefined") !== -1, "T0178: devStarterGear flag uses undefined-coalesce pattern");
+    assert.ok(src.indexOf("RPG.DebugFlags.devStarterGear") !== -1, "T0178: devStarterGear flag referenced in party.js");
+    var party = RPG.Engine.Party.createInitialPartyState();
+    assert.strictEqual(party.activeIds.length, 4, "T0178: 4 active heroes even with flag OFF");
+    if (RPG.DebugFlags.devStarterGear) {
+      party.activeIds.forEach(function (heroId) {
+        var h = party.roster[heroId];
+        assert.ok(h.equipment.weapon, "T0178: hero " + heroId + " has weapon when flag ON");
+        assert.ok(h.equipment.armor, "T0178: hero " + heroId + " has armor when flag ON");
+        var gearInst = RPG.Engine.Party.findGearInstance(party, h.equipment.armor);
+        assert.ok(gearInst, "T0178: findGearInstance resolves armor uid");
+        assert.ok(/^plate_t[123]_chest$/.test(gearInst.gearId), "T0178: armor gearId is plate_t*_chest when flag ON");
+        var plateCount = party.inventory.filter(function (i) { return i.gearId && /^plate_t[123]_[a-z]+$/.test(i.gearId); }).length;
+        assert.ok(plateCount >= 6, "T0178: at least 6 plate pieces in inventory when flag ON");
+        var tiers = new Set();
+        Object.keys(party.roster).forEach(function (hid) {
+          var hi = party.roster[hid];
+          if (hi.equipment.armor) {
+            var ri = RPG.Engine.Party.findGearInstance(party, hi.equipment.armor);
+            if (ri && ri.gearId) tiers.add(ri.gearId.match(/plate_t([123])_/)[1]);
+          }
+        });
+        assert.ok(tiers.size > 0, "T0178: tier variation present when flag ON (found " + [...tiers].join(",") + ")");
+      });
+    }
+    var html = fs.readFileSync(path.join(rootDir, "src", "ui", "battleUI.js"), "utf8");
+    assert.ok(html.indexOf('id="dev-toggle-random-starter-gear"') !== -1, "T0178: dev-toggle-random-starter-gear button exists in battleUI.js");
+    assert.ok(html.indexOf("RPG.DebugFlags.devStarterGear = !RPG.DebugFlags.devStarterGear") !== -1, "T0178: devStarterGear toggle handler exists in battleUI.js");
+  });
 
   __smokeSteps.push(function () {
     // T0196 — Subtle Floating Texturina Hover Nameplates

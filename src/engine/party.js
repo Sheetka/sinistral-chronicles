@@ -2,7 +2,8 @@
   RPG.Engine = RPG.Engine || {};
 
   if (!RPG.DebugFlags) RPG.DebugFlags = {};
-  RPG.DebugFlags.devStarterGear = false; // T0178 DEV mode flag (set true to roll random starter gear)
+  RPG.DebugFlags.devStarterGear =
+    RPG.DebugFlags.devStarterGear !== undefined ? RPG.DebugFlags.devStarterGear : false; // T0178 DEV mode flag (set true to roll random starter gear; Dev Tools toggle owns this)
 
   var gearUidCounter = 1;
   var monsterUidCounter = 1;
@@ -403,6 +404,8 @@
     // Starter companion: Wayay always joins the party alongside the four heroes.
     state.companionMonster = createMonsterInstance("wayay", 1, "starter");
 
+    // T0178: when the DEV flag is on, roll random matching gear (per hero).
+    devStarterGearApply(state);
     restParty(state);
     return state;
   }
@@ -526,20 +529,27 @@
     if (!RPG.Data || !RPG.Data.GEAR) return;
     var tiers = ["plate_t1", "plate_t2", "plate_t3"];
     var tier = tiers[Math.floor(Math.random() * tiers.length)];
-    var armorSlots = ["head", "chest", "legs", "boots", "hands", "cloak"];
+    // Craft exactly one full set: the CHEST piece of the chosen tier (e.g. plate_t1_chest).
+    var chestPieces = [];
+    for (var t = 0; t < tiers.length; t++) {
+      var id = "plate_" + tiers[t] + "_chest";
+      if (RPG.Data.GEAR[id]) chestPieces.push(id);
+    }
+    var chestId = chestPieces[0];
     var weaponIds = Object.keys(RPG.Data.GEAR).filter(function (id) {
       return RPG.Data.GEAR[id] && RPG.Data.GEAR[id].slot === "weapon";
     });
     Object.keys(state.roster).forEach(function (heroId) {
       var hero = state.roster[heroId];
-      armorSlots.forEach(function (slot) {
-        var gearId = tier + "_" + slot;
-        if (RPG.Data.GEAR[gearId]) {
-          var inst = makeGearInstance(gearId, heroId);
-          state.inventory.push(inst);
-          hero.equipment.armor = inst.uid;
-        }
-      });
+      // Equip ONLY the chest piece as armour so the model shows the complete set.
+      if (RPG.Data.GEAR[chestId]) {
+        var inst = makeGearInstance(chestId, heroId);
+        state.inventory.push(inst);
+        hero.equipment.armor = inst.uid;
+      } else {
+        state.inventory.push(makeGearInstance("knights_plate", null));
+      }
+      // One random weapon per hero
       if (weaponIds.length) {
         var wId = weaponIds[Math.floor(Math.random() * weaponIds.length)];
         var wInst = makeGearInstance(wId, heroId);

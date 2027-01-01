@@ -2539,6 +2539,7 @@
     var noWild = !!(RPG.DebugFlags && RPG.DebugFlags.noWildEncounters);
     var noInstFights = !!(RPG.DebugFlags && RPG.DebugFlags.noMonsterBattles);
     var showComp = !!(RPG.DebugFlags && RPG.DebugFlags.showCompanionFollower);   // T0174 DEV mode flag (set true to re-enable companion follower on overworld/instances)
+    var devStarterGear = !!(RPG.DebugFlags && RPG.DebugFlags.devStarterGear);    // T0178 DEV mode flag (set true to roll random starter gear on a new game)
 
     var showBars = !!(RPG.DebugFlags && RPG.DebugFlags.showFactionBars);   // E64 (D248 · D204 canon)
     var sfxOn = RPG.Engine.Sfx ? RPG.Engine.Sfx.isEnabled() : false;
@@ -2671,6 +2672,7 @@
         '<div class="dev-btn-grid">' +
           '<button class="secondary-btn" id="dev-toggle-easy-catch">Easy Catch: ' + (easyCatch ? "ON — every Catch succeeds" : "OFF — normal tension-first odds") + "</button>" +
           '<button class="secondary-btn" id="dev-toggle-companion-follower">Show Companion Follower: ' + (showComp ? "ON — companion follows on overworld/instances" : "OFF — companion hidden") + "</button>" +
+          '<button class="secondary-btn" id="dev-toggle-random-starter-gear">Random Starter Gear (dev): ' + (devStarterGear ? "ON — next new game rolls plate sets" : "OFF — normal starter kit") + "</button>" +
         "</div>" +
       "</div>" +
       '<div class="dev-section" data-dev-panel="performance">' +
@@ -2899,6 +2901,18 @@
       });
     }
 
+// Random Starter Gear (T0178): dev-only toggle — next new game rolls random matching plate sets
+    var devStarterGearBtn = document.getElementById("dev-toggle-random-starter-gear");
+    if (devStarterGearBtn) {
+      devStarterGearBtn.addEventListener("click", function () {
+        RPG.DebugFlags.devStarterGear = !RPG.DebugFlags.devStarterGear;
+        self.app.world._addLog(
+          "[Dev] Random Starter Gear: " + (RPG.DebugFlags.devStarterGear ? "ON — next new game rolls random plate sets + weapons" : "OFF — normal starter kit"), "status"
+        );
+        self._renderDevModal();
+        self.renderAll();
+      });
+    }
 
     // Audio / SFX (E1): mute toggle + volume slider, persisted in sinistral.settings.v1
     var sfxCtl = RPG.Engine.Sfx;
