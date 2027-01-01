@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV1 = {
-  updated: '2027-01-01',
+  updated: '2027-01-02',
   mode: 'parallel',
-  working: 'North Rim Reborn (B0029): 40 merged 2x2 peak massifs on the north edge + 160 land-backed ground tiles (cols 8–47, rows -1 to -4) with tex_grass_moss, smoke PASS; peakLandAt() treats rim as land so bases not ray-clipped. All geometry, colour tiers and spacing identical to west/east/south borders. SAVE_SCHEMA stays 4.',
-  next: [ 'B0031', 'B0032', 'B0030', 'T0210', 'T0211', 'T0212', 'T0213', 'T0215', 'T0216' ],
+  working: 'B0029 North Rim Reborn is built and waiting on your in-game look: the north edge now shows a real land-backed mountain range (40 merged peaks on 160 ground tiles, same look as the other borders) instead of the old flat ridge props. Smoke tests pass; nothing else in progress until you sign off the view in-game.',
+  next: [ 'B0030', 'T0214', 'F0047', 'T0224', 'T0222', 'T0221', 'T0208', 'T0209', 'F0046' ],
   titles: {},
   shipped: [
     { ticket: 'B0029', title: 'North Rim Reborn — B0029: overworld north mountain ridge land-backed massif', note: 'SHIPPED (v0.8.173-alpha.001): the presentation-only north_ridge / north_ridge_bg props are removed and replaced by 160 real ground tiles + 40 merged 2x2 peak massifs (same geometry, scale, colour tier, spacing as the rest of the map). Row-0/1 north POIs stay clear. Smoke PASS; peakLandAt() treats the north-rim land pad as land so rim bases are not ray-clipped. SAVE_SCHEMA stays 4.', since: '2027-01-01' },
