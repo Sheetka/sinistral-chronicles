@@ -1383,6 +1383,21 @@
   // --- T0129: the retired 2D-only layers --------------------------------------
   // A missing WebGL / THREE context no longer falls back to the 2D battle art;
   // the stage shows one quiet notice instead (no console errors, no blank frame).
+  // B0028: the notice says WHY the 3D pass is not drawing - the renderer stores
+  // its failure on `this._notice`; no error stored = the short one-line message.
+  function notice3DLines(err) {
+    var msg = err && err.message ? String(err.message) : (err ? String(err) : "");
+    var detail = msg.replace(/\s+/g, " ").slice(0, 120);
+    var reason = "The 3D scene failed to build.";
+    if (/needs window\.THREE|render3d modules missing/i.test(msg)) {
+      reason = "The 3D engine files did not load (three.js or a render3d module is missing).";
+    } else if (/webgl|context/i.test(msg)) {
+      reason = "WebGL is not available in this browser or graphics driver.";
+    }
+    return { reason: reason, detail: detail };
+  }
+  BattleBaseRenderer.notice3DLines = notice3DLines;
+
   BattleBaseRenderer.prototype._draw3DUnavailableNotice = function (ctx) {
     if (!ctx) return;
     var w = this.width || 960, h = this.height || 460;
@@ -1394,6 +1409,17 @@
       ctx.font = "600 14px Georgia, serif";
       ctx.textAlign = "center";
       ctx.fillText("3D battle view unavailable", w / 2, h / 2);
+      if (this._notice) {
+        var nl = notice3DLines(this._notice);
+        ctx.font = "400 12px Georgia, serif";
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(nl.reason, w / 2, h / 2 + 22);
+        if (nl.detail) {
+          ctx.font = "400 11px monospace";
+          ctx.fillStyle = "#6b7688";
+          ctx.fillText(nl.detail, w / 2, h / 2 + 42);
+        }
+      }
     }
     ctx.restore();
   };

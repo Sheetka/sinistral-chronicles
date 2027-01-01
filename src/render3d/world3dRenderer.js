@@ -394,6 +394,7 @@
     this._3dLive = false;
     this._lastT = 0;
     this._warned = false;
+    this._notice = null;        // B0028: the failure the Base notice explains
     this._partyState = null;
     this._bo = null;            // the lens's blob offset (W3.blobOffsetFor)
     this._glScaleNow = 0;       // D210: the scale the GL pass is built at
@@ -426,6 +427,9 @@
 
   // --- boot: the GL stage, the outline pass, the warn-once failure path -----
   function warnOnce(self, err) {
+    // B0028: always keep the LATEST failure on the renderer so the fallback
+    // notice (worldBase.js `render`) can say WHY the 3D pass is not drawing.
+    self._notice = err || new Error("the 3D world renderer failed to start");
     if (self._warned) return;
     self._warned = true;
     if (typeof console !== "undefined" && console.warn) {

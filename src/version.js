@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 168,
+    patch: 169,
     stage: "alpha",
-    build: "004",
-    codename: "Starter Rolls",
-    tag: "v0.8.168-alpha.004",
-    label: "v0.8.168-alpha.004 (Alpha)"
+    build: "001",
+    codename: "Build Restored",
+    tag: "v0.8.169-alpha.001",
+    label: "v0.8.169-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

@@ -1726,3 +1726,57 @@ __smokeSteps.push(function () {
     assert.ok(wbsrc.indexOf("LABEL_FADE_MS") !== -1, "T0196: LABEL_FADE_MS fade constant present");
   });
 
+  __smokeSteps.push(function () {
+    // B0028 -- T0200 regression: world3d.js called Mat.prepBuildingGeometry /
+    // Mat.textureBuildingRoot but materials.js never exported them -> buildScene
+    // rejected -> the world stuck on the "3D world view unavailable" notice.
+    var RDMatB28 = RPG.Render3D.Materials;
+    var w3B28 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
+    // every Mat.<fn>( call site in world3d.js must be an exported function
+    var reB28 = /Mat\.([A-Za-z_][A-Za-z0-9_]*)\s*\(/g, mB28;
+    var seenB28 = [];
+    while ((mB28 = reB28.exec(w3B28))) {
+      if (seenB28.indexOf(mB28[1]) < 0) seenB28.push(mB28[1]);
+    }
+    assert.ok(seenB28.length > 3, "B0028: the Mat.* call-site scan finds the world3d material calls (" + seenB28.join(", ") + ")");
+    seenB28.forEach(function (fn) {
+      assert.strictEqual(typeof RDMatB28[fn], "function",
+        "B0028: Mat." + fn + " is called from world3d.js and must be exported by materials.js");
+    });
+    assert.strictEqual(typeof RDMatB28.prepBuildingGeometry, "function", "B0028: prepBuildingGeometry exported (T0200)");
+    assert.strictEqual(typeof RDMatB28.textureBuildingRoot, "function", "B0028: textureBuildingRoot exported (T0200)");
+    assert.strictEqual(RDMatB28.isTexturedBuildingModel("bld_house"), true, "B0028: bld_* models get the textured treatment");
+    assert.strictEqual(RDMatB28.isTexturedBuildingModel("prop_cottage"), true, "B0028: prop_cottage gets the textured treatment");
+    assert.strictEqual(RDMatB28.isTexturedBuildingModel("rock_boulder"), false, "B0028: plain props stay untinted");
+    // a single bad prop mount must degrade to the placeholder, never reject buildScene
+    assert.ok(w3B28.indexOf("prop mount failed for") !== -1, "B0028: a throwing prop mount falls back to the placeholder box");
+    // the notice now explains WHY (B0028)
+    var WB28 = RPG.Render.TileWorldBaseRenderer;
+    var wb28 = WB28.notice3DLines(new Error("Mat.prepBuildingGeometry is not a function"));
+    assert.ok(/failed to build/i.test(wb28.reason), "B0028: a build TypeError reads as a scene-build failure");
+    assert.ok(wb28.detail.indexOf("prepBuildingGeometry") !== -1, "B0028: the raw JS message rides the notice detail line");
+    assert.ok(/3D engine files/i.test(WB28.notice3DLines(new Error("world3dRenderer needs window.THREE + the render3d modules")).reason),
+      "B0028: a missing THREE reads as a load failure");
+    assert.ok(/WebGL/i.test(WB28.notice3DLines(new Error("Error creating WebGL context")).reason),
+      "B0028: a WebGL failure reads as a driver/browser problem");
+    // no error stored -> still exactly one fillText (the T0129 contract)
+    var callsB28 = [];
+    var noopB28 = function () {};
+    var ctxB28 = new Proxy({ fillText: function (t) { callsB28.push(String(t)); } }, {
+      get: function (t, k) { if (k in t) return t[k]; return noopB28; },
+      set: function (t, k, v) { t[k] = v; return true; }
+    });
+    WB28.prototype.render.call({ ctx: ctxB28, width: 960, height: 460 }, { currentMap: null }, 0);
+    assert.strictEqual(callsB28.length, 1, "B0028: the plain fallback notice stays a single line");
+    callsB28.length = 0;
+    WB28.prototype.render.call({ ctx: ctxB28, width: 960, height: 460, _notice: new Error("Mat.prepBuildingGeometry is not a function") }, { currentMap: null }, 0);
+    assert.strictEqual(callsB28.length, 3, "B0028: a stored failure adds the reason + detail lines");
+    assert.ok(callsB28[1].indexOf("failed to build") !== -1, "B0028: line 2 is the plain-English reason");
+    assert.ok(callsB28[2].indexOf("prepBuildingGeometry") !== -1, "B0028: line 3 is the raw error message");
+    // both renderers store the failure for the notice
+    var w3rB28 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    var b3B28 = fs.readFileSync(path.join(rootDir, "src", "render3d", "battle3d.js"), "utf8");
+    assert.ok(w3rB28.indexOf("self._notice = err") !== -1, "B0028: world3dRenderer stores its failure on _notice");
+    assert.ok(b3B28.indexOf("this._notice = err") !== -1, "B0028: battle3d stores its failure on _notice");
+  });
+

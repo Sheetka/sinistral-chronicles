@@ -481,6 +481,7 @@
     this._swayX = 0;
     this._swayY = 0;
     this.ready = false;
+    this._notice = null;        // B0028: the failure the Base notice explains
     this._slabGroup = null;
     this._slabTop = null;
     try {
@@ -490,6 +491,7 @@
       // D129 spirit: a missing piece never blanks the screen — the shipped 2D
       // renderer keeps drawing every frame through the Base fallbacks below.
       this.ready = false;
+      this._notice = err || new Error("the 3D battle renderer failed to start");
       if (typeof console !== "undefined" && console.warn) {
         console.warn("[render3d] battle3d unavailable — staying on the 2D battle canvas:", err && err.message);
       }

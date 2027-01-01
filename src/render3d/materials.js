@@ -1003,7 +1003,9 @@
   }
 
   RPG.Render3D.Materials = {
-  isTexturedBuildingModel: isTexturedBuildingModel,
+    isTexturedBuildingModel: isTexturedBuildingModel,
+    prepBuildingGeometry: prepBuildingGeometry,
+    textureBuildingRoot: textureBuildingRoot,
     LIGHT_DIR: LIGHT_DIR,
     RIM_DIR: RIM_DIR,
     EDGE_DEPTH_WORLD: EDGE_DEPTH_WORLD,

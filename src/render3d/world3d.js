@@ -1230,6 +1230,10 @@
         modelProps.forEach(function (p) {
           var gltf = byName[p.model];
           if (!gltf || !gltf.root) { modelPlaceholder(p); return; }
+          // B0028 / D129 spirit: ONE bad prop must never reject buildScene and
+          // park the whole world on the "3D world view unavailable" notice -
+          // a throw inside this mount degrades to the placeholder box instead.
+          try {
           var root = gltf.root.clone(true);
           root.traverse(function (o) {
             if (o.isMesh) o.userData.registry = true;   // geometry belongs to the registry
@@ -1351,6 +1355,13 @@
                 offsetX: bo.offsetX, offsetZ: bo.offsetZ
               }));
             }
+          }
+          } catch (mountErr) {
+            if (typeof console !== "undefined" && console.warn) {
+              console.warn("[world3d] prop mount failed for", p && p.model, "- using the placeholder box:",
+                mountErr && mountErr.message ? mountErr.message : mountErr);
+            }
+            try { modelPlaceholder(p); } catch (phErr) { /* the fallback never throws */ }
           }
         });
       });

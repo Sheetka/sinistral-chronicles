@@ -704,6 +704,21 @@ TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, op
   // world3dRenderer.js paints the 3D frame and calls the overlays above; the old 2D
   // world pass no longer exists. Without WebGL / THREE the stage shows one quiet
   // notice instead (no console errors, no blank frame).
+  // B0028: when the 3D renderer stored a failure (`this._notice`), the notice now
+  // says WHY - a plain reason line plus the raw JS message underneath.
+  function notice3DLines(err) {
+    var msg = err && err.message ? String(err.message) : (err ? String(err) : "");
+    var detail = msg.replace(/\s+/g, " ").slice(0, 120);
+    var reason = "The 3D scene failed to build.";
+    if (/needs window\.THREE|render3d modules missing/i.test(msg)) {
+      reason = "The 3D engine files did not load (three.js or a render3d module is missing).";
+    } else if (/webgl|context/i.test(msg)) {
+      reason = "WebGL is not available in this browser or graphics driver.";
+    }
+    return { reason: reason, detail: detail };
+  }
+  TileWorldBaseRenderer.notice3DLines = notice3DLines;
+
   TileWorldBaseRenderer.prototype.render = function (world, transitionProgress) {
     var ctx = this.ctx;
     if (!ctx) return;
@@ -717,6 +732,17 @@ TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, op
       ctx.font = "600 14px Georgia, serif";
       ctx.textAlign = "center";
       ctx.fillText("3D world view unavailable", w / 2, h / 2);
+      if (this._notice) {
+        var nl = notice3DLines(this._notice);
+        ctx.font = "400 12px Georgia, serif";
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(nl.reason, w / 2, h / 2 + 22);
+        if (nl.detail) {
+          ctx.font = "400 11px monospace";
+          ctx.fillStyle = "#6b7688";
+          ctx.fillText(nl.detail, w / 2, h / 2 + 42);
+        }
+      }
     }
     ctx.restore();
   };
