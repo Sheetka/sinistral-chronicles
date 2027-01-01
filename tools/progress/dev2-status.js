@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "mode": "parallel",
-  "working": null,
+  "working": "T0203: fantasy_props CC0 export - fix + run scripts/blender/cc0_fantasy_props.py headless (Blender 5.3 verified OK)",
   "next": [],
   "claims": [],
   "titles": {},
@@ -59,9 +59,15 @@ window.F5_STATUS_DEV2 = {
       "title": "hero_cc0 Shift-to-jog clips + footstep cadence",
       "note": "Rebuilt hero_cc0.glb via headless Blender 5.3.1 (Jog_Fwd_Loop->jog NLA strips, strip.action_slot fixed). node convert-3d-model.js re-emitted hero_cc0.js (14 clips: idle/battle_idle/walk/jog/attack/cast/hit/downed/chop/mine/fish/parry/skill_forage/idle_lantern). Verified walk=33 keys / jog=23 keys (>10), sockets hand_r/hand_l/head present. Dev 1 follow-up: add jog to CLIPS/LOOP_CLIPS in units.js + Shift handler.",
       "since": "2026-12-31"
+    },
+    {
+      "ticket": "T0202",
+      "title": "Riverboat enlarge — prop_riverboat.glb via headless Blender 5.3",
+      "note": "headless Blender 5.3 regenerated assets/models/prop_riverboat.glb (496 tris, 0 joints, 0 clips, slots wood/stone_dark/cloth); node scripts/convert-3d-model.js assets/models/prop_riverboat.glb --check PASS; node scripts/smoke-test.js PASS. validate-art.js has 4 pre-existing failures unrelated to this change (hero_cc0 jog clip pin from T0193, sceneWorld/E81). Dev 2 mesh half complete — Dev 1 scale/wake follow-up remains.",
+      "since": "2027-01-01"
     }
   ],
-  "mergeRecommended": false,
-  "mergeNote": "Dev 2 shipped: B0023 (cat preview + 12 armor icons re-rendered with pixel gates), T0188 (assets/models/hero_cc0_female.{glb,js}: 65 joints, 13 clips identical to male hero_cc0 minus jog, sockets hand_r/hand_l/head), T0182 complete (assets/models/outfit_peasant.{glb,js} = Light, outfit_ranger.{glb,js} = Medium, outfit_plate.{glb,js} = High; 65-joint skeleton identical to hero_cc0, 0 clips, single 'armor' tint material - mesh-only overlay on the hero armature). Dev 1 follow-ups: (1) baseBody 'b' -> hero_cc0_female in units.js modelFor + validate-art 13-clip pin (note: 'hit' is a 9-key 0.333 s clip, same as male - not frozen); (2) register outfit_peasant / outfit_ranger / outfit_plate as Light/Medium/High armour visuals on hero_cc0 (units.js GEAR_MESHES / armorEquipment) and wire their .js embeds; (3) re-pin cat/armor smoke-test asserts to the re-rendered previews/icons; (4) CC-BY 4.0 credit for the Somali Cat (DreamNoms) in docs/references/Open-Source-Credits.md. Dev 2 lane only, no src/ edits, no bump-version. mergeRecommended now false: Dev 1 already merged dev2-media (4bca089) on 2026-12-31; dev2-media has since synced main (T0173/B0021 pull).",
-  "mergeNoteEnd": "2026-12-31"
+  "mergeRecommended": true,
+  "mergeNote": "Dev 2 shipped T0202 riverboat enlarge (assets/models/prop_riverboat.glb regenerated, 496 tris; convert-3d-model.js --check PASS, smoke-test.js PASS; validate-art failures pre-existing/unrelated). Dev 1 follow-up: scale/wake tuning in worldMotion.js BOATS for the enlarged mesh. No src/ edits, no bump-version.",
+  "mergeNoteEnd": "2027-01-01"
 };
