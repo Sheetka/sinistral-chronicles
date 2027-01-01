@@ -1,16 +1,17 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-01 02:07
-Current build: v0.8.159-alpha.001 - Deep Water
+Generated: 2027-01-01 08:37
+Current build: v0.8.160-alpha.001 - Prop Island
 
 Dev 1 - main (code/UI/lore)
   Now: No current ticket
-  Next up (queue order): B0024, B0025, B0026, B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
+  Next up (queue order): B0025, B0026, B0027, T0196, F0045, T0201, T0200, T0199, T0197, T0174, T0176, T0178, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0202, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0200 - Elcid building textures & AO pass - shingle/slate roofs + weathered stone/brick walls on bld_* buildings via...
   Next up (queue order): T0200, T0197, T0176, F0007, F0008, T0202, T0203
 
 Recently shipped builds (last 10):
+  0.8.160-alpha.001 (2027-01-01): v0.8.160-alpha.001 "Prop Island" (current build)
   0.8.159-alpha.001 (2026-12-31): F0044: lower Elcid canal water (STEP.WATER -0.35 to -0.55), re-seat bo
   0.8.158-alpha.001 (2026-12-31): chore: Through the Hollow battle music + randomize combat pool (v0.8.1
   0.8.156-alpha.001 (2026-12-31): B0021: restore battle HUD layout (.bottom-hud wrapper CSS + 5-col unit
@@ -20,7 +21,6 @@ Recently shipped builds (last 10):
   0.8.132-alpha.001 (2026-12-31): dev2-status: remove shipped T0159 from next list (T0159 shipped v0.8.1
   0.8.145-alpha.001 (2026-12-30): B0018: Body A upright fix - retarget math + re-bake body_a_rigged (v0.
   0.8.144-alpha.001 (2026-12-30): v0.8.144-alpha.001 Character Rig Restored: version bump, progress and 
-  0.8.143-alpha.001 (2026-12-30): T0175/T0170: strip cm-scale root-motion position tracks in makeHero (v
 
 Tooling-only shipped:
   T0182: T0182: Plate outfit (Heavy Armour) - outfit_plate.{glb,js} (27,995 tris, 4 meshes, 65 joints, 0 clips, single armor tint slot) built from the 4 armor_plate_*_high.glb pieces; convert-3d-model --check PASS; smoke PASS; preview render environment-killed (F5 owed) (2026-12-31)
@@ -30,7 +30,6 @@ Tooling-only shipped:
   B0022: B0022 Elcid plaza props rearrange + taller lantern poles w/ inward arms (v0.8.157 Elcid Props) (2026-12-31)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-2. B0024 [dev1] > - Prop Island / Prop Gallery DEV warp - fix DEV warp buttons so Prop Gallery loads with zero console errors
   0-3. B0025 [dev1] > - Overworld north mountain rim missing + hard water cutoff - continuous mountain ridge across north edge
   0-4. B0026 [dev1] > - Elcid low brick wall + outer grasslands - weathered brick/stone wall along west/north/east perimeter
   0-5. B0027 [dev1] > - Lantern pole bases to outer road curb + weld floating arm gap - pole bases on curb, arm connects solidly to...
@@ -82,4 +81,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-52. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-53. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 33 ready / 11 waiting-paused / 7 blocked
+Counts: 32 ready / 11 waiting-paused / 7 blocked

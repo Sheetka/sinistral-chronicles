@@ -1033,10 +1033,11 @@
         x: t.x, z: t.z,
         y: t.height,
         model: obj.model,
-        meshScale: 1,
-        rotY: 0
+        meshScale: (typeof obj.meshScale === "number") ? obj.meshScale : 1,
+        rotY: (typeof obj.rotY === "number") ? obj.rotY : 0
       });
-      labels.push({ text: obj.model, x: t.x, z: t.z, top: t.height + 1.0, kind: "label", glyph: "" });
+      var labelTop = (typeof obj.labelTop === "number") ? obj.labelTop : t.height + 1.0;
+      labels.push({ text: obj.model, x: t.x, z: t.z, top: labelTop, kind: "label", glyph: "" });
     });
 
     // --- T0089 — the Elcid canal bridges + the village dressing (instance maps) ---
@@ -1318,7 +1319,7 @@
     // style sheets and the clean A/B still describe the bare map.
     var WM = RPG.Render3D.WorldMotion;
     if (o.diegetic && areaType === "overworld" && WM && typeof WM.dress === "function") {
-      desc.diegetic = WM.dress(desc, map);
+      if (!map.generated) desc.diegetic = WM.dress(desc, map);
     }
     return desc;
   }

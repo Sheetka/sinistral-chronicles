@@ -2679,6 +2679,8 @@
           '<button class="secondary-btn" data-dev-jump="instance_elcid">Elcid Village</button>' +
           '<button class="secondary-btn" data-dev-jump="instance_woods">Whispering Woods</button>' +
           '<button class="secondary-btn" data-dev-jump="instance_tower">Sinistral Peak (1F)</button>' +
+          '<button class="secondary-btn" data-dev-jump="gallery_overworld">Prop Gallery (Overworld)</button>' +
+          '<button class="secondary-btn" data-dev-jump="gallery_instance">Prop Gallery (Instance)</button>' +
         "</div>" +
       "</div>" +
       '<div class="dev-section" data-dev-panel="stats">' +
@@ -2839,6 +2841,14 @@
         self.closeAllModals();
         if (target === "overworld") {
           self.app.world.enterOverworld(RPG.Data.OVERWORLD_MAP.spawn);
+        } else if (target === "gallery_overworld") {
+          var map = RPG.Render3D.PropGallery.buildMap("overworld");
+          self.app.world.registerMap(map);
+          self.app.world.enterInstance(map.id);
+        } else if (target === "gallery_instance") {
+          var map = RPG.Render3D.PropGallery.buildMap("instance");
+          self.app.world.registerMap(map);
+          self.app.world.enterInstance(map.id);
         } else {
           self.app.world.enterInstance(target);
         }
