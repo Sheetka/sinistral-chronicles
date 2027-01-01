@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-01",
   "mode": "parallel",
-  "working": null,
-  "next": ["T0203: fantasy_props CC0 export script (pending Blender export)"],
+  "working": "T0203: fantasy_props CC0 export - fix + run scripts/blender/cc0_fantasy_props.py headless (Blender 5.3 verified OK)",
+  "next": [],
   "claims": [],
   "titles": {},
   "shipped": [
