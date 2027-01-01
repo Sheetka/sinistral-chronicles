@@ -1,6 +1,6 @@
 # Sinistral Chronicles — Game Overview (Current Truth)
 
-*Updated: 2026-12-31 · Build: `v0.8.154-alpha.001` "Hero CC0 Unfrozen — B0020" (hero_cc0 frozen T-pose/black square) · Vault home: `[[Home]]` · tags: `overview`, `truth`*
+*Updated: 2027-01-01 · Build: `v0.8.167-alpha.002` "Elcid Body Rename" (T0197: `hero_cc0`/`hero_cc0_female` → `body_a`/`body_b`; Elcid NPCs ride the CC0 pair) · Vault home: `[[Home]]` · tags: `overview`, `truth`*
 
 > **Keep this note current:** Whenever a ticket ships a visible feature, asset swap, or structural change, update the affected line here (brief bullet only — details live in `src/`, `docs/QUEUE.md`, and the 5 Bibles).
 
@@ -29,8 +29,8 @@
 
 | Area | Currently Live | Queued / Next |
 |---|---|---|
-| **Male Heroes (`baseBody: "a"`)** | **`hero_cc0`** (Quaternius CC0 `Male.glb` + `UAL1`/`UAL2`, 65 joints, 13 clips, `Male_Ranger` outfit) | Fix flat pale material tint + hide hair under hood (`T0185`), then `T0182` outfits & `F0036` Bronze/Iron gear |
-| **Female Heroes (`baseBody: "b"`)** | `char_female` (legacy 17-bone `CharRig`) | Swap to Quaternius `Female.glb` after `hero_cc0` polish |
+| **Male Heroes & most Elcid NPCs (`baseBody: "a"`)** | **`body_a`** (renamed from `hero_cc0` in `T0197`; Quaternius CC0 `Male.glb` + `UAL1`/`UAL2`, 65 joints, 14 clips incl. `jog`) — `_spawnNpc` mounts `body_a` for every non-`NPC_FEMALE` villager, with per-NPC identity hair + guard spear/shield (`NPC_IDENTITY`) | `T0182` outfit overlays (peasant/ranger/plate) & `F0036` Bronze/Iron gear; further per-NPC outfit/tint/idle variety queued |
+| **Female Heroes & named female NPCs (`baseBody: "b"`)** | **`body_b`** (renamed from `hero_cc0_female` in `T0197`; Quaternius CC0 `Female.glb`, 65 joints, 13 clips) — Elcid NPCs Selina / Sera of the Scales / Sister Cassia / Paracels ride `body_b` via `NPC_FEMALE` | `T0182` outfit overlays & `F0036` gear; further per-NPC outfit/tint/idle variety queued |
 | **Armor & Weapons** | Legacy `eq_*` shells + 7 weapon meshes | 24 CC0 `medieval_weapons/` + 4 standalone CC0 Sketchfab armor GLBs (`assets/cc0/sketchfab_armor/`) + `modular_outfits_fantasy/` |
 | **Monsters** | 6 `mon_*` (`carrion`, `wraith`, `behemoth`, `sovereign`, `wayay`, `revenant`) | Wire `mon_severed_husk` PBR (`T0176`); optional `dungeon_monsters/` & `easy_enemies/` (`T030`) |
 | **Environment & Props** | Procedural/Blender `bld_*`, `prop_*`, `bg_*`, biome trees/plants | CC0-first dressing from `assets/cc0/quaternius/` + dark-gothic lighting (`T0159`) + **bld_* box-projected UVs & tileable surface fallbacks (T0200 code-only; PNG masters from Dev 2 next)** |
