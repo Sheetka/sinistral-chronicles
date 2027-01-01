@@ -1352,6 +1352,17 @@
       var rec = take("hero:" + slot);
       var wx = (node.prevTx + (node.tx - node.prevTx) * p + 0.5) * ts;
       var wy = (node.prevTy + (node.ty - node.prevTy) * p + 0.5) * ts;
+// Ticket T0199: staggered per-slot lag for organic party follow
+// Lag in seconds → step-progress fraction: p_i = clamp((p - lag_i) / (1 - lag_i))
+// Slot 0 (leader) keeps original p; slots > 0 get staggered delay so followers
+// ease out of single-file after the leader, never clip into each other's backs.
+var lag = 0.08 + slot * 0.045; // 0.08, 0.125, 0.17, 0.215 for slots 0→3
+var p_i = (p - lag) / (1 - lag);
+if (p_i < 0) p_i = 0;
+if (p_i > 1) p_i = 1;
+var wx_i = slot === 0 ? wx : (node.prevTx + (node.tx - node.prevTx) * p_i + 0.5) * ts;
+var wy_i = slot === 0 ? wy : (node.prevTy + (node.ty - node.prevTy) * p_i + 0.5) * ts;
+// /Ticket T0199
       // Ticket 44 (restored from c8eb6c4): the lead hero gathers at the node — the
       // matching clip (chop / mine / fish) + facing the node with a smooth turn.
       var gFace = node.facing;
@@ -1367,7 +1378,68 @@
         gFace = self._followerFacing(node, chain[slot - 1], chain[0]);
         node.facing = gFace;   // keep the 2D canvas (node.facing) in sync
       }
-      this._placeActor(rec, wx, wy, moving, gFace, gather);
+      this._placeActor(rec, wx_i, wy_i, moving, gFace, gather);
+// Ticket T0199: idle phase offset so followers don't breathe in lockstep
+if (rec.hero && typeof rec._idlePhase !== "number") {
+  rec._idlePhase = slot * 0.23; // 0, 0.23, 0.46, 0.69 for 4 heroes
+}
+// Ticket T0199: loose cluster when stopped / soft separation while moving
+// All adjustments are render-only (rec.anchor.position), integer tiles unchanged.
+if (slot > 0 && rec.anchor && rec.anchor.position) {
+  // Cluster target per slot relative to leader's tile when stopped
+  var leadNode = chain[0];
+  if (!moving && leadNode) {
+    // leader stopped — ease followers into a loose wedge behind/beside leader
+    var lt = leadNode.ty, ln = leadNode.tx;
+    var face = leadNode.facing || "down";
+    // wedge offsets in tile units (x, z) for slots 1,2,3
+    // facing "down" = leader looking +Y (south), so behind = -Y
+    var wedge = {
+      "down":  [[-0.9, -0.9], [0.9, -0.9], [0, -1.8]],
+      "up":    [[0.9, 0.9], [-0.9, 0.9], [0, 1.8]],
+      "right": [[-0.9, 0.9], [-0.9, -0.9], [-1.8, 0]],
+      "left":  [[0.9, -0.9], [0.9, 0.9], [1.8, 0]]
+    }[face] || [[-0.9, -0.9], [0.9, -0.9], [0, -1.8]];
+    var idx = slot - 1;
+    if (wedge[idx]) {
+      var tx = ln + wedge[idx][0];
+      var ty = lt + wedge[idx][1];
+      // walkability gate: only use wedge if tile is walkable
+      if (world.isTileWalkable && world.isTileWalkable(Math.round(tx), Math.round(ty))) {
+        var targetX = (tx + 0.5) * ts;
+        var targetZ = (ty + 0.5) * ts;
+        // ease toward wedge over ~0.4s using rec._clusterT (0→1)
+        if (typeof rec._clusterT !== "number") rec._clusterT = 0;
+        rec._clusterT = Math.min(1, rec._clusterT + 0.02); // ~0.4s at 60fps
+        rec.anchor.position.x = rec.anchor.position.x + (targetX - rec.anchor.position.x) * rec._clusterT;
+        rec.anchor.position.z = rec.anchor.position.z + (targetZ - rec.anchor.position.z) * rec._clusterT;
+      } else {
+        // blocked tile: reset cluster progress so it re-eases when unblocked
+        rec._clusterT = 0;
+      }
+    }
+  } else if (rec._clusterT) {
+    // leader moving again: ease clusterT back to 0 (followers rejoin chain)
+    rec._clusterT = Math.max(0, rec._clusterT - 0.04);
+  }
+  // Soft separation while moving: nudge followers apart if < 0.55 tile
+  if (moving) {
+    for (var s2 = 1; s2 < slot; s2++) {
+      var other = this._actors["hero:" + s2];
+      if (other && other.anchor && other.anchor.position) {
+        var dx = rec.anchor.position.x - other.anchor.position.x;
+        var dz = rec.anchor.position.z - other.anchor.position.z;
+        var dist = Math.sqrt(dx * dx + dz * dz);
+        var minDist = 0.55 * ts;
+        if (dist > 0 && dist < minDist) {
+          var push = (minDist - dist) * 0.5;
+          rec.anchor.position.x += (dx / dist) * push;
+          rec.anchor.position.z += (dz / dist) * push;
+        }
+      }
+    }
+  }
+}
       this._syncHeroEquipment(rec, hero); // T0077: live eq_* updates on equip change
       if (rec.kind === "none") {
         this._spawnHero(rec, hero);

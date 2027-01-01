@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 167,
+    patch: 168,
     stage: "alpha",
-    build: "002",
-    codename: "Elcid Body Rename",
-    tag: "v0.8.167-alpha.002",
-    label: "v0.8.167-alpha.002 (Alpha)"
+    build: "001",
+    codename: "Loose Party Follow",
+    tag: "v0.8.168-alpha.001",
+    label: "v0.8.168-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
