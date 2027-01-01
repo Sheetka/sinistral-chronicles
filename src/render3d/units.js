@@ -38,6 +38,7 @@
   var SLOTS = ["skin", "hair", "cloak", "armor", "accent", "blade", "grip", "guard", "shield"];
   var IDENTITY_PIECES = ["id_hood", "id_helm", "id_horned", "id_hair_short", "id_hair_long", "id_circlet"];
   var GEAR_MESHES = ["weapon_sword", "wp_staff", "wp_greatsword", "wp_dagger", "wp_spear", "wp_bow", "shield_round"];
+  GEAR_MESHES.push("wick_cleaver", "gate_ditch_heater_shield", "ashbound_ledger_blade", "censer_mace", "veil_shearer", "crowned_spire_staff", "canopy_snare_spear", "rime_reaver_halberd", "blight_yew_recurve", "oath_breakers_rapier");
   // T0193: "jog" rides the Quaternius Jog_Fwd_Loop (shift-held gait); aliased to walk
   // for rigs that ship no jog clip (see CLIP_ALIAS below).
   var CLIPS = ["idle", "walk", "jog", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry", "skill_woodcut", "skill_mine", "skill_forage", "skill_fish", "skill_craft", "idle_lantern"];

@@ -93,7 +93,7 @@
   //     Feet y 166..174 — pulled forward off the far horizon seam (y 148.68)
   //     with a slight z stagger. Each foe mesh turns toward HERO_FOCUS (the
   //     party's mean slot): the rank leans back at the party.
-  var ENEMY_SLOTS = [[-1.9, -5.0], [1.5, -5.0], [4.9, -5.0], [-8.4, -5.8], [8.4, -5.8]];
+  var ENEMY_SLOTS = [[-2.5, -5.0], [1.5, -5.0], [5.5, -5.0], [-8.4, -5.8], [8.4, -5.8]];
   // the boss: centre-back between the flankers
   var BOSS_SLOT = [1.5, -6.6];
   // the point on the enemy line the heroes face (mean of ENEMY_SLOTS) — right

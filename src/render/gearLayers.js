@@ -50,6 +50,19 @@
     valkyrie_halberd: { slot: "weapon", family: "halberd", blade: "#e0f2fe", edge: "#93c5fd", shaft: "#78573a" },
     eclipse_katana: { slot: "weapon", family: "katana", blade: "#4c1d95", edge: "#c4b5fd", grip: "#1e1b4b", guard: "#7c3aed" },
 
+    // T0210–T0220 — the newly data'd gear (lantern wardens / foundry / sheol /
+    // covenant choir / canopy / highland / vow breakers) get one 2D layer each.
+    wick_cleaver: { slot: "weapon", family: "sword", blade: "#fbbf24", edge: "#fde68a", grip: "#78350f", guard: "#f59e0b" },
+    gate_ditch_heater_shield: { slot: "weapon", family: "sword", blade: "#fbbf24", edge: "#fde68a", grip: "#78350f", guard: "#f59e0b" },
+    ashbound_ledger_blade: { slot: "weapon", family: "sword", blade: "#a16207", edge: "#eab308", grip: "#44403c", guard: "#a16207" },
+    censer_mace: { slot: "weapon", family: "censer", orb: "#fbbf24", glow: "#fef3c7", shaft: "#44403c", cage: "#292524" },
+    veil_shearer: { slot: "weapon", family: "dagger", blade: "#a5f3fc", edge: "#ecfeff", grip: "#0e7490", guard: "#67e8f9" },
+    crowned_spire_staff: { slot: "weapon", family: "rod", orb: "#e9d5ff", glow: "#f5f3ff", shaft: "#78350f", cage: "#44403c" },
+    canopy_snare_spear: { slot: "weapon", family: "spear", blade: "#fcd34d", edge: "#fef3c7", shaft: "#78350f" },
+    rime_reaver_halberd: { slot: "weapon", family: "halberd", blade: "#e0f2fe", edge: "#93c5fd", shaft: "#78350f" },
+    blight_yew_recurve: { slot: "weapon", family: "bow", limb: "#6b4a2e", string: "#cbd5e1", arrow: "#bef264" },
+    oath_breakers_rapier: { slot: "weapon", family: "sword", blade: "#9ca3af", edge: "#e2e8f0", grip: "#44403c", guard: "#cbd5e1" },
+
     // --- ARMOR (torso overlay: base / light / dark / trim) ---
     knights_plate: { slot: "armor", family: "plate", base: "#94a3b8", light: "#e2e8f0", dark: "#475569", trim: "#c9a25e" },
     crimson_robe: { slot: "armor", family: "robe", base: "#991b1b", light: "#dc2626", dark: "#450a0a", trim: "#f59e0b" },
