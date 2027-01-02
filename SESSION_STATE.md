@@ -1,5 +1,14 @@
 ## Handover (Dev 2 @ dev2-media)
 
+**Just finished (2027-01-02):** T0223 Dev 2 half SHIPPED — 18 Poly Haven CC0 1.0 surface texture masters (512×512 dark-gothic) copied from `C:\Users\patri\Downloads\horrd-cc0-textures\processed-512` into `assets/surfaces/` (tex_roof_slate, tex_wall_stone, tex_wall_slate, tex_wood_timber, tex_bark_oak, tex_bark_willow, tex_road_cobble_01/02/alt, tex_road_gravel, tex_road_mossy, tex_road_mud, tex_grass_meadow, tex_grass_woods, tex_grass_leaves, tex_grass_mud_leaves, tex_grass_rock, tex_moss_bank). Verified 512×512 + mean luminance 48.8–124.5/255 via temp pixel script (deleted). Created `docs/references/Open-Source-Credits.md` (Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit). Commit `05a752c` on dev2-media.
+- **Dev 1 half owed:** run `embed-textures.js`, wire deterministic per-tile/per-zone road & grass variety, F5 check roof tinting still clean.
+- **Next Dev 2 row:** F0036 Bronze/Iron gear 3D models — blocker (T0182 GEAR_MESHES) cleared, dark-gothic atlases already prepped. B0016 SFX stays paused unless requested; T0203 mount half is Dev 1's; T0183 ComfyUI pipeline stays ⏸.
+
+**Handover prompt:** I shipped the texture half of T0223 — 18 dark CC0 ground/road/roof/wall tiles are now in the repo with credits logged. Dev 1 still has to embed them and spread the variety around Elcid and the overworld. Next up for me: F0036 Bronze/Iron gear.
+
+
+## Handover (Dev 2 @ dev2-media)
+
 **Just finished (2027-01-01):** Queue resync — `git fetch origin` + `git merge origin/main` fast-forwarded `dev2-media` `05d3525` → `5cc85c3` (origin/main; it had advanced past `392e1bb`'s queue rebuild before the fetch landed); no conflicts (Dev 2 had zero unique file changes since the merge base).
 - **Pulled in:** Dev 1's rebuilt `docs/QUEUE.md` (all top-level tickets), current `.clinerules/`, `SESSION_STATE.md`, progress dashboard, and the latest `src/` work (Dev 2 never edits `src/`). Dev 2 lane rule: merge only — do **not** rebuild the queue (Dev 1 owns `docs/QUEUE.md`).
 - **Ready Dev 2 rows (3):** T0223 (Dev 2 half: road/grass/bark surfaces — source `C:\Users\patri\Downloads\horrd-cc0-textures\` has 31 files, dev2 `assets/surfaces/` has 4 masters), B0016 SFX (audio lane paused unless requested — CC0-first), T0203 (Dev 2 export already shipped in `05d3525`, merged to main as `308ecba`).

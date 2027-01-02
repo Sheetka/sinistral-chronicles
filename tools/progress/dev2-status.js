@@ -1,11 +1,17 @@
 window.F5_STATUS_DEV2 = {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "mode": "parallel",
-  "working": "F0007",
-  "next": [],
+  "working": "F0036",
+  "next": ["F0036"],
   "claims": [],
   "titles": {},
   "shipped": [
+    {
+      "ticket": "T0223",
+      "title": "CC0 road & grass texture variety (Dev 2 texture masters)",
+      "note": "Copied 18 Poly Haven CC0 1.0 512x512 dark-gothic processed PNGs from C:\\Users\\patri\\Downloads\\horrd-cc0-textures\\processed-512 into assets/surfaces: tex_roof_slate, tex_wall_stone, tex_wall_slate, tex_wood_timber, tex_bark_oak, tex_bark_willow, tex_road_cobble_01, tex_road_cobble_02, tex_road_cobble_alt, tex_road_gravel, tex_road_mossy, tex_road_mud, tex_grass_meadow, tex_grass_woods, tex_grass_leaves, tex_grass_mud_leaves, tex_grass_rock, tex_moss_bank. Verified 512x512 + mean luminance 48.8-124.5/255. Created docs/references/Open-Source-Credits.md with Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit. Dev 1 half: run embed-textures.js + wire tile/zone variety.",
+      "since": "2027-01-02"
+    },
     {
       "ticket": "B0023",
       "title": "Somali cat preview camera + 12 black armor icons",
@@ -75,6 +81,6 @@ window.F5_STATUS_DEV2 = {
   ],
   "claims": [],
   "mergeRecommended": true,
-  "mergeNote": "Merged origin/main bad355d into dev2-media for T0197 prep. Conflicts resolved: units.js modelFor() keeps dev2's body_a/body_b rename (T0185/T0188), scripts/smoke/10-latest-tickets.js asserts match, progress.* taken main-side then regenerated. Renamed hero_cc0->body_a / hero_cc0_female->body_b across assets (body_a/body_b .glb/.js, scripts/blender/build_body_{a,b}.py), units.js modelFor(), world3dRenderer.js _spawnNpc mount, smoke/validate-art asserts; propGallery.js MANIFEST names renamed (Dev 1 src file — rename-only edit flagged below). Out-of-lane rename-only edits pending Dev 1 review: docs/QUEUE.md T0197 row wording -> body_a/body_b; src/render3d/propGallery.js MANIFEST hero_cc0->body_a. T0197 remaining scope: Dev 1 per-NPC outfit/tint/idle variety in _spawnNpc, docs/Game-Overview.md update, version bump via bump-version.js, F5 Elcid NPC review. T0203 Dev 2 export half completed: fixed scripts/blender/cc0_fantasy_props.py (removed undefined delete_non_basecolor_images() call; cleanup_textures() already drops non-basecolor textures), re-exported the 36 priority props (Anvil, Anvil_Log, Bag, ... Shelf_Small_Bottles etc.) to ≤400 KB GLBs (16-139 KB each) and regenerated all .js via convert-3d-model.js --check PASS; smoke-test PASS. Dev 1 mount half remains (sceneWorld.js prop swap + facing/overlap rules).",
-  "mergeNoteEnd": "2027-01-01"
+  "mergeNote": "T0223 Dev 2 half SHIPPED: copied 18 Poly Haven CC0 1.0 512x512 dark-gothic processed PNGs (tex_roof_slate, tex_wall_stone, tex_wall_slate, tex_wood_timber, tex_bark_oak, tex_bark_willow, tex_road_cobble_01..03, tex_road_gravel, tex_road_mossy, tex_road_mud, tex_grass_meadow, tex_grass_woods, tex_grass_leaves, tex_grass_mud_leaves, tex_grass_rock, tex_moss_bank) from C:\\Users\\patri\\Downloads\\horrd-cc0-textures\\processed-512 into assets/surfaces/, verified 512x512 + mean lum 48.8-124.5/255. Created docs/references/Open-Source-Credits.md (Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit). Dev 1 half: run embed-textures.js + wire tile/zone variety mapping.",
+  "mergeNoteEnd": "2027-01-02"
 };
