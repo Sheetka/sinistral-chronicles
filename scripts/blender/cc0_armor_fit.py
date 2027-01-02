@@ -16,7 +16,7 @@ MALE_GLB = os.path.join(ROOT, 'assets', 'cc0', 'quaternius', 'base_characters', 
 
 PIECES = ['helm', 'chest', 'gauntlets', 'greaves']
 PRESETS = ['lean', 'balanced', 'high']
-TRI_TARGET = {'lean': 1500, 'balanced': 3500, 'high': 7000}
+TRI_TARGET = {'lean': 1200, 'balanced': 3500, 'high': 7000}
 TEX_TARGET = {'lean': 512, 'balanced': 1024, 'high': 1024}
 
 # Bone ranges each piece wraps on the Quaternius Male rig (65 joints).
@@ -243,7 +243,7 @@ def render_preview_grid(preset):
     if not cam:
         cam = bpy.data.objects.new('Camera', bpy.data.cameras.new('Camera'))
         bpy.context.collection.objects.link(cam)
-    cam.location = (0, -3.5, 2.2)
+    cam.location = (0, -5.5, 2.2)
     cam.rotation_euler = (math.radians(60), 0, 0)
     scn.camera = cam
     light = bpy.data.objects.get('Sun')
