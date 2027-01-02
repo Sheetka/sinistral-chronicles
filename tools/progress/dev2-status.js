@@ -1,10 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-02",
   "mode": "parallel",
-  "working": "B0016 — staged 3 Kenney CC0 war-drum takes for combat entry (media-autopilot/out/sfx_b0016/encounter_v1..v3.ogg). Live wiring half = Dev 1: sfx.js CLIP_COUNT.encounter 1→3 + smoke file-count assert 69→71 + copy approved takes into assets/sfx/.",
-  "next": [
-    "T0231"
-  ],
+  "working": null,
+  "next": [],
   "claims": [
     "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
     "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)",
