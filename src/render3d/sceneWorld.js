@@ -71,7 +71,7 @@
   // gradient, no shader).
   var SEA = Object.freeze({
     MARGIN: 6,        // tiles of open water before the first haze step
-    REACH: 520,       // half-size (world units) of the outermost plane â€” past the far plane (B0029)
+    REACH: 1600,      // D161: extends the open-sea apron to cover the full sea mesh extent (~1527 tiles) so it blends seamlessly into fog (B0037)
     FAR_BAND: 26,     // multiplier for band-2 radius: half + m * FAR_BAND lands ~192 u out (B0029)
     DROP: 0.02,       // the apron sits this far UNDER the water tiles (STEP.WATER) â€” no z-fight
     STEP_DOWN: 0.01   // each outer band drops a hair so the inner band wins the depth test
