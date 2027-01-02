@@ -32,11 +32,12 @@ def sock(n,b):
 def ren(src,tgt):
  if src in acts:ac=acts[src];ac.name=tgt;acts[tgt]=ac;print(f"{src}->{tgt}");return ac
  else:print(f"WARN: {src} not found");return None
-ren("Idle_Loop","idle");ren("Walk_Loop","walk");ren("Jog_Fwd_Loop","jog");ren("Sword_Idle","battle_idle")
+ren("Idle_Rail_Loop","idle");ren("Walk_Loop","walk");ren("Jog_Fwd_Loop","jog");ren("Sword_Idle","battle_idle")
 ren("Sword_Attack","attack");ren("Spell_Simple_Shoot","cast");ren("Hit_Chest","hit")
 ren("Death01","downed");ren("Punch_Cross","chop");ren("Punch_Jab","mine");ren("Interact","fish")
 ren("TreeChopping_Loop","chop");ren("Sword_Block","parry")
 ren("Farm_Harvest","skill_forage");ren("Idle_Lantern_Loop","idle_lantern")
+ren("Idle_FoldArms_Loop","idle_fold_arms");ren("Idle_Talking_Loop","idle_talking")
 # Delete non-Male objects (Mannequin etc.)
 for o in list(s.objects):
     if o.name not in male_obj_names:
@@ -51,7 +52,7 @@ def strip(n):
   if 'pose.bones["pelvis"].location'in dp or'pose.bones["root"].location'in dp:
    mx=max((abs(kp.co[1])for kp in fc.keyframe_points),default=0)
    if mx>5:print(f"Strip {n} {dp} max|y|={mx}");act.fcurves.remove(fc)
-for n in["idle","walk","jog","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern"]:strip(n)
+for n in["idle","walk","jog","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern","idle_fold_arms","idle_talking"]:strip(n)
 try:
  my=float('inf')
  for o in s.objects:
@@ -66,7 +67,7 @@ except Exception as e:print("Ground err:",e)
 ad=arm.animation_data
 if ad is None:ad=arm.animation_data_create()
 tr={}
-for t in["idle","walk","jog","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern"]:
+for t in["idle","walk","jog","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern","idle_fold_arms","idle_talking"]:
  ac=acts.get(t)
  if ac:
   trk=ad.nla_tracks.new();trk.name=t;tr[t]=trk
@@ -79,7 +80,7 @@ for o in s.objects:
  if o != arm:
   if o.animation_data:o.animation_data_clear()
 # Purge non-target actions so only the 14 target clips export
-keep=set(["idle","walk","jog","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern"])
+keep=set(["idle","walk","jog","battle_idle","attack","cast","hit","downed","chop","mine","fish","parry","skill_forage","idle_lantern","idle_fold_arms","idle_talking"])
 for ac in list(bpy.data.actions):
  if ac.name not in keep:
   bpy.data.actions.remove(ac)

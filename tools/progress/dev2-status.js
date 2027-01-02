@@ -1,10 +1,8 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-02",
   "mode": "parallel",
-  "working": "T0226: Replace town idle with relaxed non-combat idle on body_a/body_b + Idle_FoldArms/Idle_Talking variety export",
-  "next": [
-    "T0227: Add jog/run clip to body_b (Jog_Fwd_Loop mirrors T0193 body_a) so female heroes + NPCs truly run"
-  ],
+  "working": null,
+  "next": [],
   "claims": [
     "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
     "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)",
@@ -83,6 +81,18 @@ window.F5_STATUS_DEV2 = {
       "title": "Replace Elcid boxy props with Quaternius fantasy_props models",
       "note": "headless Blender 5.3 via scripts/blender/cc0_fantasy_props.py exported 36 priority props (single mesh, Y=0 grounded, dark-gothic pass, 256px BaseColor). Tris per prop: 208–1200 (budget 300–1200). GLB sizes: 16–139 KB (all under 400 KB cap). All 36 .js regenerated via convert-3d-model.js --check PASS. smoke-test.js PASS (v0.8.166-alpha.001). validate-art.js only 2 pre-existing failures (sceneWorld heightAt, E81 inn footprint). Dev 1 mount half pending (sceneWorld.js prop swap + facing/overlap rules).",
       "since": "2027-01-01"
+    },
+    {
+      "ticket": "T0226",
+      "title": "Town idle replacement + Idle_FoldArms/Idle_Talking variety",
+      "note": "scripts/blender/build_body_a.py + build_body_b.py: idle source changed Idle_Loop -> Idle_Rail_Loop (relaxed non-combat stance); added idle_fold_arms (UAL2 Idle_FoldArms_Loop) + idle_talking (UAL1 Idle_Talking_Loop) ren lines + strip/NLA/keep lists (strip.action_slot = act.slots[0] on all). Rebuilt body_a.glb + body_b.glb headless Blender 5.3.1; body_a.js + body_b.js re-emitted via convert-3d-model.js --check PASS, both now 16 clips (idle, idle_fold_arms, idle_talking, jog, walk, battle_idle, attack, cast, hit, downed, chop, mine, fish, parry, skill_forage, idle_lantern). Dev 1 follow-up: staggered random idle timers after 6-12 s standing can now consume idle_fold_arms/idle_talking.",
+      "since": "2027-01-02"
+    },
+    {
+      "ticket": "T0227",
+      "title": "Add jog/run clip to body_b",
+      "note": "Jog_Fwd_Loop -> jog ren + strip/NLA/keep lists already present in scripts/blender/build_body_b.py; the body_b.glb rebuild (T0226 pass) re-exported jog so body_b now carries 16 clips incl. jog (body_a parity). body_b.js re-emitted via convert-3d-model.js --check PASS. Dev 1 follow-up: ensure runtime uses jog for body_b heroes/NPCs (CLIPS/LOOP_CLIPS + Shift handler parity with body_a).",
+      "since": "2027-01-02"
     },
     {
       "ticket": "T0231",
