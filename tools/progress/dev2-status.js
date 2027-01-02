@@ -1,8 +1,10 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-02",
   "mode": "parallel",
-  "working": null,
-  "next": [],
+  "working": "B0016 — staged 3 Kenney CC0 war-drum takes for combat entry (media-autopilot/out/sfx_b0016/encounter_v1..v3.ogg). Live wiring half = Dev 1: sfx.js CLIP_COUNT.encounter 1→3 + smoke file-count assert 69→71 + copy approved takes into assets/sfx/.",
+  "next": [
+    "T0231"
+  ],
   "claims": [
     "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
     "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)",
@@ -99,10 +101,16 @@ window.F5_STATUS_DEV2 = {
       "title": "Normalize outfit_peasant/ranger/plate rest-pose scale & axes to match body_a/body_b",
       "note": "headless Blender 5.3 re-exported all three outfit GLBs with transform_apply(scale=True, rotation=True) on armature + meshes after glTF import so the rest pose lands ~1 m Y-up feet-at-Y=0 matching body_a/body_b (fixes the 100x mount explosion when o.outfit mounts). outfit_peasant.glb 851.5 KB / 8,520 tris / 65 joints / 0 clips, outfit_ranger.glb 3,045 KB / 26,082 tris / 9 meshes / 65 joints / 0 clips, outfit_plate.glb 2,887 KB / 65 joints / 0 clips single armor tint material. All three .js re-emitted via convert-3d-model.js (check up to date). Preview PNGs re-rendered + pixel-gated peasant mean 151.4 cover 18.9 border=False / ranger mean 140.7 cover 17.1 border=False. src/render3d/units.js outfit mount re-enabled (if (o.outfit)).",
       "since": "2027-01-02"
+    },
+    {
+      "ticket": "B0016",
+      "title": "Replace weird combat-entry SFX (3 war-drum options)",
+      "note": "SHIPPED (dev2): 3 Kenney CC0 war-drum takes generated from impact_sounds heavy impacts (impactBell_heavy_000, impactMetal_heavy_000, impactWood_heavy_000) → ffmpeg dark-gothic pass (-12% pitch, 6.5 kHz LPF, -10 LUFS) → media-autopilot/out/sfx_b0016/encounter_v1.ogg / v2.ogg / v3.ogg. Live wiring half = Dev 1: sfx.js CLIP_COUNT.encounter 1→3, smoke file-count assert 69→71, copy approved takes into assets/sfx/. User sign-off pending.",
+      "since": "2027-01-02"
     }
   ],
 
   "mergeRecommended": true,
-  "mergeNote": "T0223 and F0036 Dev 2 halves SHIPPED: T0223 = 18 Poly Haven CC0 PNGs + Open-Source-Credits.md with Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit; F0036 = CC0 atlas dark-gothic prep + armor GLB previews. Dev 1 half: run embed-textures.js + wire tile/zone variety (T0223) + GEAR_MESHES registration + sceneWorld prop swaps (F0036). Audio lane B0016 paused per queue note. Claims: docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b) + src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b). mergeRecommended: true for Dev 1 queue merge.",
+  "mergeNote": "T0223 and F0036 Dev 2 halves SHIPPED: T0223 = 18 Poly Haven CC0 PNGs + Open-Source-Credits.md with Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit; F0036 = CC0 atlas dark-gothic prep + armor GLB previews. Dev 1 half: run embed-textures.js + wire tile/zone variety (T0223) + GEAR_MESHES registration + sceneWorld prop swaps (F0036). B0016 (audio) Dev 2 half SHIPPED: 3 Kenney CC0 war-drum takes staged in media-autopilot/out/sfx_b0016/ (encounter_v1..v3.ogg); Dev 1 half: sfx.js CLIP_COUNT.encounter 1→3, smoke file-count assert 69→71, copy approved takes into assets/sfx/. Claims: docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b) + src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b). mergeRecommended: true for Dev 1 queue merge.",
   "mergeNoteEnd": "2027-01-02"
 };

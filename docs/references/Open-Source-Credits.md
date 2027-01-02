@@ -37,6 +37,8 @@ Extracted under `assets/cc0/kenney_audio/` (3 packs, `282` `.ogg` files):
 - `impact_sounds/` (`130` files)
 - `interface_sounds/` (`100` files)
 
+**Derived takes (B0016 combat-entry war drums):** `media-autopilot/out/sfx_b0016/encounter_v1.ogg` (from `impactBell_heavy_000`), `encounter_v2.ogg` (from `impactMetal_heavy_000`), `encounter_v3.ogg` (from `impactWood_heavy_000`) — ffmpeg dark-gothic pass (−12% pitch, 6.5 kHz LPF, −10 LUFS). License CC0 1.0; credit line: `Kenney Impact Sounds (www.kenney.nl) CC0 1.0`.
+
 ### Sketchfab CC0 Standalone Armor (`https://sketchfab.com`)
 Saved under `assets/cc0/sketchfab_armor/` (4 GLBs):
 - `iron_src_helm.glb`
