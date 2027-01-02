@@ -1,10 +1,10 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-02 14:37
+Generated: 2027-01-02 14:48
 Current build: v0.8.176-alpha.001 - Raised Sights
 
 Dev 1 - main (code/UI/lore)
-  Now: B0036 - HIGH PRIORITY - Overworld north-rim seam
-  Next up (queue order): B0036, B0037, B0038, T0236, T0237, T0238, B0039, T0239, B0040, B0041, B0042, B0043, T0229, T0222, T0221, T0208, T0209, F0049, F0046, T0223, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0204
+  Now: B0037 - HIGH PRIORITY - Infinite sea & horizon fog
+  Next up (queue order): B0037, B0038, T0236, T0237, T0238, B0039, T0239, B0040, B0041, B0042, B0043, T0229, T0222, T0221, T0208, T0209, F0049, F0046, T0223, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0204
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: B0016 - (Dev 2, reused ID) Replace weird combat-entry SFX (3 war-drum options)
@@ -30,7 +30,6 @@ Tooling-only shipped:
   B0030: B0030: center battle hero row & widen enemy nameplate spacing (2027-01-02)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
-  0-17a3. B0036 [dev1] > - HIGH PRIORITY - Overworld north-rim seam
   0-17a4. B0037 [dev1] > - HIGH PRIORITY - Infinite sea & horizon fog
   0-17a5. B0038 [dev1] > - Fix mon_severed_husk.js failing to load in the Network tab (missing/renamed file or bad path in...
   0-17a6. T0236 [dev1] > - Add a subtle soft point light / rim glow attached to the player hero on the overworld only (areaType ===...
@@ -112,4 +111,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-53. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-54. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 44 ready / 19 awaiting signoff / 11 waiting-paused / 7 blocked
+Counts: 43 ready / 19 awaiting signoff / 11 waiting-paused / 7 blocked

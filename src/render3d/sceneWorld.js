@@ -426,7 +426,8 @@
         // T0232: also nudge north rim grass to match and remove visible seam
         if (t.kind === "meadow" || t.kind === "tallgrass" || t.kind === "turf"
             || t.kind === "road" || t.kind === "lane" || t.kind === "bridge"
-            || (t.northRim && t.kind === "mountain")) {
+            || (t.northRim && t.kind === "mountain")
+            || (ty === 0 && tx >= 8 && tx <= 47)) {
           baseColor = P.shade(P.mix(baseColor, P.COLORS.stoneDark, 0.18), -0.10);
         }
         t.color = baseColor;

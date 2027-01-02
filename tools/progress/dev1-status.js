@@ -1,10 +1,11 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-02',
   mode: 'parallel',
-  working: 'Working on T0229: swapping the village\'s leftover boxy props for the new fantasy-prop models and cleaning up a few stale test checks. No new look to review yet — the in-game F5 checks already on your list are still waiting (battle row, north rim, outfits, labels, hero size).',
-  next: [ 'T0229', 'T0223', 'F0047', 'T0224', 'T0222', 'T0221', 'T0208', 'T0209', 'F0046', 'F0049' ],
+  working: 'Finished the north-rim seam fix (B0036): the playable ground row along the north edge now matches the darkened rim land so the hard horizontal line behind the Peak gate is gone. Please check it in-game via F5. Next up: making the sea stretch seamlessly into horizon fog (B0037), then a monster model that fails to load (B0038).',
+  next: [ 'B0037', 'B0038', 'T0236', 'T0237', 'T0238', 'B0039', 'T0239', 'B0040', 'B0041', 'B0042' ],
   titles: {},
   shipped: [
+    { ticket: 'B0036', title: 'Overworld north-rim seam (hard line behind Sinistral Peak gate)', note: 'SHIPPED: the playable ground row along the north edge (cols 8-47) now gets the same darkened colour as the north-rim land pad behind it, removing the razor-sharp horizontal line behind the Sinistral Peak / Paradox gates — the mountains now sit on continuous land. Awaiting your in-game F5 check of the north horizon.', since: '2027-01-02' },
     { ticket: 'B0033', title: 'NPC floating labels lifted clear above heads', note: 'SHIPPED (v0.8.176-alpha.001): NPC name labels and the small brass dot now float clearly above every villager head with at least a 12-pixel gap at every zoom level, instead of sitting on the chest. Awaiting your in-game check in Elcid Village - zoom fully in and out.', since: '2027-01-02' },
     { ticket: 'T0230', title: 'Bigger hero on the overworld map', note: 'SHIPPED (v0.8.176-alpha.001): the player character is 35% bigger on the overworld so they read clearly against roads and buildings; feet stay planted and the selection ring is unchanged. Awaiting your in-game check.', since: '2027-01-02' },
     { ticket: 'B0029', title: 'North Rim Reborn — B0029: overworld north mountain ridge land-backed massif', note: 'SHIPPED (v0.8.173-alpha.001): the presentation-only north_ridge / north_ridge_bg props are removed and replaced by 160 real ground tiles + 40 merged 2x2 peak massifs (same geometry, scale, colour tier, spacing as the rest of the map). Row-0/1 north POIs stay clear. Smoke PASS; peakLandAt() treats the north-rim land pad as land so rim bases are not ray-clipped. SAVE_SCHEMA stays 4.', since: '2027-01-01' },
