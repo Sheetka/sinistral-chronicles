@@ -351,8 +351,8 @@
       // the outfit fails to load — never reject. The outfit meshes share the
       // same skeleton names as body_a / body_b, so each skinned mesh is
       // rebound to the hero's skeleton and follows the same mixer.
-      // Disabled until outfit_*.glb rest-pose scale/axes match body_a/body_b (100x explosion).
-      if (false && o.outfit) {
+      // T0231: outfit_*.glb rest-pose scale/axes now match body_a/body_b.
+      if (o.outfit) {
         MR.load(o.outfit).then(function (outfitGltf) {
           var outfitRoot = outfitGltf.root || outfitGltf.scene || outfitGltf;
           var boneByName = {};

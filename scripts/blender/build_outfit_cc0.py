@@ -91,7 +91,17 @@ def build(outfit):
     bpy.ops.import_scene.gltf(filepath=src)
     scn = bpy.context.scene
 
+    # Normalize rest-pose scale and axes to match body_a/body_b (fixes 100× explosion on mount)
     arm = next((o for o in scn.objects if o.type == "ARMATURE"), None)
+    if arm:
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.transform_apply(scale=True, rotation=True)
+
+    # Ensure all meshes also have transforms applied
+    for o in scn.objects:
+        if o.type == "MESH":
+            bpy.context.view_layer.objects.active = o
+            bpy.ops.object.transform_apply(scale=True, rotation=True)
     if arm is None:
         raise RuntimeError("outfit gltf has no armature: " + src)
     print("  armature %s  bones=%d" % (arm.name, len(arm.data.bones)))

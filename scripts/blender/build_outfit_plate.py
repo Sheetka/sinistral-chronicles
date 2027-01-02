@@ -50,6 +50,16 @@ def build_outfit():
         for i in range(len(o.material_slots)):
             o.material_slots[i].material=mat
     mat.name='armor'
+
+    # Normalize rest-pose scale and axes to match body_a/body_b (fixes 100× explosion on mount)
+    if arm:
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.transform_apply(scale=True, rotation=True)
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            bpy.context.view_layer.objects.active = o
+            bpy.ops.object.transform_apply(scale=True, rotation=True)
+
     out=os.path.join(MODELS,'outfit_plate.glb')
     bpy.ops.export_scene.gltf(
         filepath=out, export_format='GLB', export_apply=True,

@@ -1,11 +1,12 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-02",
   "mode": "parallel",
-  "working": "",
+  "working": "T0231 (normalize outfit rest-pose scale/axes; Blender re-export pending)",
   "next": [],
   "claims": [
     "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
-    "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)"
+    "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)",
+    "src/render3d/units.js outfit mount re-enable (o.outfit) — T0231"
   ],
   "titles": {},
   "shipped": [
@@ -82,7 +83,7 @@ window.F5_STATUS_DEV2 = {
       "since": "2027-01-01"
     }
   ],
-  "claims": [],
+
   "mergeRecommended": true,
   "mergeNote": "T0223 and F0036 Dev 2 halves SHIPPED: T0223 = 18 Poly Haven CC0 PNGs + Open-Source-Credits.md with Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit; F0036 = CC0 atlas dark-gothic prep + armor GLB previews. Dev 1 half: run embed-textures.js + wire tile/zone variety (T0223) + GEAR_MESHES registration + sceneWorld prop swaps (F0036). Audio lane B0016 paused per queue note. Claims: docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b) + src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b). mergeRecommended: true for Dev 1 queue merge.",
   "mergeNoteEnd": "2027-01-02"
