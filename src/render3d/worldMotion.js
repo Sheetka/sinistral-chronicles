@@ -1149,7 +1149,7 @@
                 stone_dark: (Pal.COLORS && Pal.COLORS.stoneDark) || "#333b47"
               }, { castShadow: true, receiveShadow: true });
             }
-            hull.scale.setScalar(b.mode === "glide" ? BOATS.scaleGlide : BOATS.scaleMoored);
+            hull.scale.setScalar((holder.userData && holder.userData.mode) === "glide" ? BOATS.scaleGlide : BOATS.scaleMoored);
             holder.add(hull);
           });
         }, function () { /* registry rejected — the fallback skiffs stay */ });

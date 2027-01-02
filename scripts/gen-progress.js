@@ -427,7 +427,7 @@ function renderHTML(data) {
     return escapeHtml((w && w.title) || 'No current ticket');
   }
   h.push('<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Progress — Sinistral Chronicles</title>');
-  h.push('<style>html,body{height:100%;margin:0;overflow:hidden;background:#0a0a0a;color:#f2ede2;font:13px/1.5 "Inter","Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #383531}h1{margin:0;font:700 24px/1.2 "Cinzel","Palatino Linotype",Georgia,serif;letter-spacing:0.04em;color:#f2ede2}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 "Cinzel","Palatino Linotype",Georgia,serif;font-variant:small-caps;color:#f2ede2;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Inter","Segoe UI",system-ui,sans-serif;color:#c2bbb0;border:1px solid #383531;border-radius:2px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#1b1a19;padding:1px 5px;border-radius:2px;color:#f2ede2;border:1px solid #383531}.p-card{margin:0 0 14px;padding:8px 12px;background:#141414;border:1px solid #383531;border-radius:2px;font-size:12px}.p-head{color:#f2ede2;font-weight:600;margin-bottom:4px}.p-row{color:#f2ede2;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px}table.pq th{text-align:left;color:#c2bbb0;font-weight:600;padding:4px 6px;border-bottom:1px solid #383531;white-space:nowrap;text-transform:uppercase;font-size:10px;letter-spacing:0.08em}table.pq td{padding:4px 6px;border-bottom:1px solid rgba(56,53,49,0.55);vertical-align:top}table.pq td:not(:last-child){white-space:nowrap}a{color:#f2ede2}footer{color:#c2bbb0;font-size:12px;margin-top:24px}.dash{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%;padding:14px 18px;min-height:0}.dash-main{display:grid;grid-template-columns:minmax(280px,0.85fr) minmax(0,1.2fr);gap:10px;min-height:0}.col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}.panel{display:flex;flex-direction:column;min-height:0;background:#141414;border:1px solid #383531;border-top:2px solid #f2ede2;border-radius:2px;overflow:hidden}.panel-h{padding:8px 12px;font-weight:600;color:#f2ede2;background:#1b1a19;border-bottom:1px solid #383531;display:flex;align-items:baseline;justify-content:space-between;gap:8px;letter-spacing:0.04em}.panel-b{overflow:auto;min-height:0;padding:8px 12px;font-size:12px;font-variant-numeric:tabular-nums;color:#f2ede2}.panel-h h2{margin:0;font-family:"Cinzel","Palatino Linotype",Georgia,serif;font-size:12px;font-weight:700;color:#f2ede2;text-transform:uppercase;letter-spacing:0.1em}.p-row{margin:2px 0}.p-row.meta{color:#c2bbb0}.nxt{color:#f2ede2}.meta{color:#c2bbb0;font-size:11px}.state-ready{color:#6ee87a;font-weight:600}.state-signoff{color:#f5a65b;font-weight:600}.state-wait{color:#f5cd61;font-weight:600}.state-blocked{color:#ff6b6b;font-weight:600}.state-paused{color:#c9d1de}.lane-dev1{color:#7acbff;font-weight:600}.lane-dev2{color:#dfa0ff;font-weight:600}.lane-both{color:#f5c96b;font-weight:600}.qfilters{display:inline-flex;gap:4px;margin-left:8px}.qbtn{background:#242220;color:#d6d0c6;border:1px solid #4d4943;border-radius:2px;padding:2px 8px;font-size:10px;cursor:pointer;text-transform:uppercase;letter-spacing:0.08em}.qbtn.active{background:#f5f0e6;color:#0a0a0a;border-color:#f5f0e6;font-weight:700}.qbtn.dev1.active{background:#7acbff;color:#0a0a0a;border-color:#7acbff}.qbtn.dev2.active{background:#dfa0ff;color:#0a0a0a;border-color:#dfa0ff}.qbtn.signoff.active{background:#f5a65b;color:#0a0a0a;border-color:#f5a65b}.footer-strip{display:flex;flex-wrap:wrap;gap:10px 20px;color:#c2bbb0;font-size:11px}.footer-strip b{color:#f2ede2}@media (max-width:1024px),(max-height:640px){html,body{overflow:auto}.dash{height:auto}.panel-b{overflow:visible}}</style></head><body>');
+  h.push('<style>html,body{height:100%;margin:0;overflow:hidden;background:#0a0a0a;color:#f2ede2;font:13px/1.5 "Inter","Segoe UI",system-ui,sans-serif}body *{box-sizing:border-box}header.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:26px 0 18px;padding-bottom:14px;border-bottom:1px solid #383531}h1{margin:0;font:700 24px/1.2 "Cinzel","Palatino Linotype",Georgia,serif;letter-spacing:0.04em;color:#f2ede2}.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.brand-name{font:600 20px/1.2 "Cinzel","Palatino Linotype",Georgia,serif;font-variant:small-caps;color:#f2ede2;letter-spacing:0.14em}.brand-tag{font:600 10px/1 "Inter","Segoe UI",system-ui,sans-serif;color:#c2bbb0;border:1px solid #383531;border-radius:2px;padding:3px 7px;letter-spacing:0.12em;text-transform:uppercase}code{background:#1b1a19;padding:1px 5px;border-radius:2px;color:#f2ede2;border:1px solid #383531}.p-card{margin:0 0 14px;padding:8px 12px;background:#141414;border:1px solid #383531;border-radius:2px;font-size:12px}.p-head{color:#f2ede2;font-weight:600;margin-bottom:4px}.p-row{color:#f2ede2;margin:2px 0}table.pq{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}table.pq th{text-align:left;color:#c2bbb0;font-weight:600;padding:4px 6px;border-bottom:1px solid #383531;white-space:nowrap;text-transform:uppercase;font-size:10px;letter-spacing:0.08em}table.pq td{padding:4px 6px;border-bottom:1px solid rgba(56,53,49,0.55);vertical-align:top;overflow-wrap:anywhere}table.pq td.nw{white-space:nowrap}a{color:#f2ede2}footer{color:#c2bbb0;font-size:12px;margin-top:24px}.dash{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%;padding:14px 18px;min-height:0}.dash-main{display:grid;grid-template-columns:minmax(280px,0.85fr) minmax(0,1.2fr);gap:10px;min-height:0}.col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}.panel{display:flex;flex-direction:column;min-height:0;background:#141414;border:1px solid #383531;border-top:2px solid #f2ede2;border-radius:2px;overflow:hidden}.panel-h{padding:8px 12px;font-weight:600;color:#f2ede2;background:#1b1a19;border-bottom:1px solid #383531;display:flex;align-items:baseline;justify-content:space-between;gap:8px;letter-spacing:0.04em}.panel-b{overflow:auto;min-height:0;padding:8px 12px;font-size:12px;font-variant-numeric:tabular-nums;color:#f2ede2}.panel-h h2{margin:0;font-family:"Cinzel","Palatino Linotype",Georgia,serif;font-size:12px;font-weight:700;color:#f2ede2;text-transform:uppercase;letter-spacing:0.1em}.p-row{margin:2px 0}.p-row.meta{color:#c2bbb0}.nxt{color:#f2ede2}.meta{color:#c2bbb0;font-size:11px}.state-ready,.state-done{color:#6ee87a;font-weight:600}.state-signoff{color:#f5a65b;font-weight:600}.state-wait{color:#f5cd61;font-weight:600}.state-blocked{color:#ff6b6b;font-weight:600}.state-paused{color:#c9d1de}.lane-dev1{color:#7acbff;font-weight:600}.lane-dev2{color:#dfa0ff;font-weight:600}.lane-both{color:#f5c96b;font-weight:600}.qfilters{display:inline-flex;gap:4px;margin-left:8px}.qbtn{background:#242220;color:#d6d0c6;border:1px solid #4d4943;border-radius:2px;padding:2px 8px;font-size:10px;cursor:pointer;text-transform:uppercase;letter-spacing:0.08em}.qbtn.active{background:#f5f0e6;color:#0a0a0a;border-color:#f5f0e6;font-weight:700}.qbtn.dev1.active{background:#7acbff;color:#0a0a0a;border-color:#7acbff}.qbtn.dev2.active{background:#dfa0ff;color:#0a0a0a;border-color:#dfa0ff}.qbtn.signoff.active{background:#f5a65b;color:#0a0a0a;border-color:#f5a65b}.ship-sel{background:#1b1a19;border:1px solid #383531;border-radius:2px;padding:1px 4px;font:600 11px/1.3 "Inter","Segoe UI",system-ui,sans-serif;cursor:pointer}.ship-sel.state-done{color:#6ee87a}.ship-sel.state-signoff{color:#f5a65b}.footer-strip{display:flex;flex-wrap:wrap;gap:10px 20px;color:#c2bbb0;font-size:11px}.footer-strip b{color:#f2ede2}@media (max-width:1024px),(max-height:640px){html,body{overflow:auto}.dash{height:auto}.panel-b{overflow:visible}}</style></head><body>');
   h.push('<div class="dash"><div class="dash-row"><div class="brand"><span class="brand-name">Sinistral Chronicles</span><span class="brand-tag">Progress</span></div><h1>F5 Progress Report</h1><div class="meta">Build <b>' + escapeHtml(data.version.tag) + '</b>' + (data.version.codename ? ' — ' + escapeHtml(data.version.codename) : '') + ' · generated ' + escapeHtml(data.generatedStamp || data.generatedAt) + '</div></div>');
   h.push('<div class="dash-main"><div class="col">');
   h.push('<div class="panel"><div class="panel-h">Dev 1 — main (code/UI/lore) <span class="meta">branch main</span></div><div class="panel-b">');
@@ -450,12 +450,6 @@ function renderHTML(data) {
     }
     h.push('</div></div>');
   }
-  h.push('<div class="panel" style="flex:1 1 0"><div class="panel-h"><h2>Recently Shipped</h2><span class="meta">last 10 builds</span></div><div class="panel-b">');
-  h.push('<table class="pq"><tr><th>Build</th><th>Date</th><th>Summary</th></tr>');
-  data.shippedBuilds.slice(0, 10).forEach(function (b) {
-    h.push('<tr><td><b>' + escapeHtml(b.tag.replace(/^v/, '')) + '</b></td><td class="meta">' + escapeHtml(b.date || '') + '</td><td>' + escapeHtml(b.subject || '') + '</td></tr>');
-  });
-  h.push('</table></div></div>');
   // Replace "Tooling Shipped" with "Dev Notifications & Notes" (no blocked rows)
   function cleanNote(txt) {
     return String(txt || '')
@@ -475,7 +469,7 @@ function renderHTML(data) {
       notes.push({ tag: t.ticket || 'NOTE', text: cleanNote(msg) + (t.date ? ' (' + t.date + ')' : '') });
     }
   });
-  h.push('<div class="panel" style="flex:0 0 auto;max-height:195px"><div class="panel-h"><h2>Dev Notifications &amp; Notes</h2><span class="meta">' + notes.length + ' updates</span></div><div class="panel-b">');
+  h.push('<div class="panel" style="flex:0 0 auto;max-height:170px"><div class="panel-h"><h2>Dev Notifications &amp; Notes</h2><span class="meta">' + notes.length + ' updates</span></div><div class="panel-b">');
   if (!notes.length) {
     h.push('<div class="p-row meta">No dev notifications or feedback right now.</div>');
   } else {
@@ -486,17 +480,68 @@ function renderHTML(data) {
     h.push('</ul>');
   }
   h.push('</div></div>');
+  // Snapshot panel: queue breakdown bar + 7-day build velocity + asset counts
+  var qTot = Math.max(1, cc.ready + cc.signoff + cc.wait + cc.blocked);
+  var pR = (cc.ready / qTot * 100).toFixed(1), pS = (cc.signoff / qTot * 100).toFixed(1), pW = (cc.wait / qTot * 100).toFixed(1), pB = (cc.blocked / qTot * 100).toFixed(1);
+  var d1c = 0, d2c = 0, dbc = 0;
+  data.queue.forEach(function (r) { if (r.lane === 'dev1') d1c++; else if (r.lane === 'dev2') d2c++; else dbc++; });
+  var wpCount = 0;
+  try { wpCount = fs.readdirSync(path.join(ROOT, 'assets', 'models', 'weapons')).filter(function (f) { return /\.glb$/i.test(f); }).length; } catch (e) {}
+  var dayCounts = {};
+  data.shippedBuilds.forEach(function (b) { if (b.date) dayCounts[b.date] = (dayCounts[b.date] || 0) + 1; });
+  var days = [];
+  for (var di = 6; di >= 0; di--) {
+    var dd = new Date(NOW.getTime() - di * 86400000);
+    var dk = dd.toISOString().split('T')[0];
+    days.push({ label: dk.slice(5), n: dayCounts[dk] || 0 });
+  }
+  var maxD = Math.max(1, Math.max.apply(null, days.map(function (x) { return x.n; })));
+  var barsHtml = days.map(function (x) {
+    var pct = Math.max(6, Math.round(x.n / maxD * 100));
+    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px"><div style="font-size:10px;color:#c2bbb0">' + (x.n || '') + '</div><div style="width:100%;height:36px;display:flex;align-items:flex-end"><div style="width:100%;height:' + pct + '%;background:' + (x.n ? '#7acbff' : '#242220') + ';border-radius:1px"></div></div><div style="font-size:9px;color:#8c857b">' + x.label + '</div></div>';
+  }).join('');
+  h.push('<div class="panel" style="flex:1 1 0"><div class="panel-h"><h2>Project Snapshot</h2><span class="meta">live repo metrics</span></div><div class="panel-b" style="overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:8px 12px">');
+  h.push('<div><div class="meta" style="margin-bottom:4px">Queue Status (' + (cc.ready + cc.signoff + cc.wait + cc.blocked) + ' active)</div>');
+  h.push('<div style="display:flex;height:10px;border-radius:2px;overflow:hidden;background:#242220;gap:1px">' +
+    (cc.ready ? '<div style="width:' + pR + '%;background:#6ee87a" title="Ready: ' + cc.ready + '"></div>' : '') +
+    (cc.signoff ? '<div style="width:' + pS + '%;background:#f5a65b" title="Awaiting Signoff: ' + cc.signoff + '"></div>' : '') +
+    (cc.wait ? '<div style="width:' + pW + '%;background:#f5cd61" title="Waiting/Paused: ' + cc.wait + '"></div>' : '') +
+    (cc.blocked ? '<div style="width:' + pB + '%;background:#ff6b6b" title="Blocked: ' + cc.blocked + '"></div>' : '') +
+    '</div>');
+  h.push('<div class="meta" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:10px"><span class="state-ready">● ' + cc.ready + ' ready</span><span class="state-signoff">● ' + cc.signoff + ' signoff</span><span class="state-wait">● ' + cc.wait + ' waiting</span><span class="state-blocked">● ' + cc.blocked + ' blocked</span></div></div>');
+  h.push('<div><div class="meta" style="margin-bottom:4px">Builds Shipped (last 7 days)</div><div style="display:flex;gap:6px;align-items:flex-end">' + barsHtml + '</div></div>');
+  h.push('<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:4px;border-top:1px solid #383531">' +
+    '<div><div class="meta">Unique Weapons</div><div style="font-size:18px;font-weight:700">' + wpCount + '</div></div>' +
+    '<div><div class="meta">Dev 1 / Dev 2</div><div style="font-size:18px;font-weight:700"><span class="lane-dev1">' + d1c + '</span> / <span class="lane-dev2">' + d2c + '</span>' + (dbc ? ' <span class="meta">+' + dbc + '</span>' : '') + '</div></div>' +
+    '<div><div class="meta">Builds Shown</div><div style="font-size:18px;font-weight:700">' + data.shippedBuilds.length + '</div></div>' +
+    '</div>');
+  h.push('</div></div>');
   h.push('</div><div class="col"><div class="panel" style="flex:1 1 0"><div class="panel-h"><h2>Queue tickets</h2><div><span class="meta">— ' + cc.ready + ' ready · ' + cc.signoff + ' awaiting signoff · ' + cc.wait + ' waiting/paused · ' + cc.blocked + ' blocked</span><span class="qfilters"><button class="qbtn active" data-f="all" onclick="filterQ(\'all\',this)">All</button><button class="qbtn dev1" data-f="dev1" onclick="filterQ(\'dev1\',this)">Dev 1</button><button class="qbtn dev2" data-f="dev2" onclick="filterQ(\'dev2\',this)">Dev 2</button><button class="qbtn signoff" data-f="signoff" onclick="filterQ(\'signoff\',this)">Awaiting Signoff</button></span></div></div><div class="panel-b">');
-  h.push('<table class="pq" id="qtbl"><tr><th>Order</th><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th></tr>');
+  h.push('<table class="pq" id="qtbl"><colgroup><col style="width:120px"/><col style="width:76px"/><col style="width:142px"/><col/><col style="width:122px"/></colgroup><tr><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th><th>Build</th></tr>');
   data.queue.forEach(function (r) {
     var stClass = { ready: 'state-ready', signoff: 'state-signoff', waiting: 'state-wait', blocked: 'state-blocked', paused: 'state-paused' }[r.state] || '';
     var stGlyph = { ready: '▶', signoff: '⏳', waiting: '✋', blocked: '⛔', paused: '⏸' }[r.state] || r.state;
     var stLabel = r.state === 'signoff' ? 'awaiting signoff' : (r.state || '');
     var lnClass = r.lane === 'dev1' ? 'lane-dev1' : (r.lane === 'dev2' ? 'lane-dev2' : 'lane-both');
-    h.push('<tr data-lane="' + escapeHtml(r.lane || '') + '" data-state="' + escapeHtml(r.state || '') + '"><td>' + escapeHtml(r.order || '') + '</td><td><b>' + escapeHtml(r.ticket || '') + '</b></td><td class="' + lnClass + '">' + escapeHtml(r.lane || '') + '</td><td class="' + stClass + '">' + stGlyph + ' ' + escapeHtml(stLabel) + '</td><td>' + escapeHtml(r.title || '') + '</td></tr>');
+    h.push('<tr data-lane="' + escapeHtml(r.lane || '') + '" data-state="' + escapeHtml(r.state || '') + '"><td><b>' + escapeHtml(r.ticket || '') + '</b></td><td class="nw ' + lnClass + '">' + escapeHtml(r.lane || '') + '</td><td class="nw ' + stClass + '">' + stGlyph + ' ' + escapeHtml(stLabel) + '</td><td>' + escapeHtml(r.title || '') + '</td><td class="nw meta">—</td></tr>');
   });
   h.push('</table></div></div>');
-  h.push('</div></div><div class="footer-strip">Generated ' + escapeHtml(data.generatedStamp || data.generatedAt) + ' · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></div></div><script>function filterQ(f,b){document.querySelectorAll(".qbtn").forEach(function(x){x.classList.remove("active")});b.classList.add("active");document.querySelectorAll("#qtbl tr[data-lane]").forEach(function(r){var l=r.getAttribute("data-lane"),s=r.getAttribute("data-state");r.style.display=(f==="all"||(f==="signoff"?s==="signoff":(l===f||l==="dev1+dev2")))?"":"none"})}</script></body></html>');
+  h.push('<div class="panel" style="flex:0 1 38%"><div class="panel-h"><h2>Recently Shipped</h2><span class="meta">last 10 builds</span></div><div class="panel-b">');
+  h.push('<table class="pq" id="shiptbl"><colgroup><col style="width:120px"/><col style="width:76px"/><col style="width:142px"/><col/><col style="width:122px"/></colgroup><tr><th>Ticket</th><th>Lane</th><th>State</th><th>Title</th><th>Build</th></tr>');
+  data.shippedBuilds.slice(0, 10).forEach(function (b) {
+    var btag = b.tag.replace(/^v/, '');
+    var subj = b.subject || '';
+    var tm = subj.match(/\b[TBF]\d{3,4}\b/g);
+    var tLabel = tm ? Array.from(new Set(tm)).join(', ') : '—';
+    var lane = /\bdev\s*2\b|dev2-media/i.test(subj) ? 'dev2' : (/\bdev\s*0\b|antigravity/i.test(subj) ? 'dev0' : 'dev1');
+    var lnClass = lane === 'dev2' ? 'lane-dev2' : (lane === 'dev0' ? 'lane-both' : 'lane-dev1');
+    var isSignoff = /sign[- ]?off|awaiting/i.test(subj);
+    var defVal = isSignoff ? 'signoff' : 'done';
+    var selCls = isSignoff ? 'ship-sel state-signoff' : 'ship-sel state-done';
+    h.push('<tr><td><b>' + escapeHtml(tLabel) + '</b></td><td class="nw ' + lnClass + '">' + escapeHtml(lane) + '</td><td class="nw"><select class="' + selCls + '" data-build="' + escapeHtml(btag) + '" onchange="setShipState(this)"><option value="done"' + (defVal === 'done' ? ' selected' : '') + '>✓ done</option><option value="signoff"' + (defVal === 'signoff' ? ' selected' : '') + '>⏳ awaiting signoff</option></select></td><td>' + escapeHtml(subj) + '</td><td class="nw"><b>' + escapeHtml(btag) + '</b></td></tr>');
+  });
+  h.push('</table></div></div>');
+  h.push('</div></div><div class="footer-strip">Generated ' + escapeHtml(data.generatedStamp || data.generatedAt) + ' · regenerate with <code>Progress.bat</code> or <code>node scripts/gen-progress.js</code></div></div><script>function filterQ(f,b){document.querySelectorAll(".qbtn").forEach(function(x){x.classList.remove("active")});b.classList.add("active");document.querySelectorAll("#qtbl tr[data-lane]").forEach(function(r){var l=r.getAttribute("data-lane"),s=r.getAttribute("data-state");r.style.display=(f==="all"||(f==="signoff"?s==="signoff":(l===f||l==="dev1+dev2")))?"":"none"})}function setShipState(el){var v=el.value;el.className="ship-sel "+(v==="signoff"?"state-signoff":"state-done");try{localStorage.setItem("shipState_"+el.getAttribute("data-build"),v)}catch(e){}}(function(){document.querySelectorAll("#shiptbl select[data-build]").forEach(function(el){try{var v=localStorage.getItem("shipState_"+el.getAttribute("data-build"));if(v==="done"||v==="signoff"){el.value=v;el.className="ship-sel "+(v==="signoff"?"state-signoff":"state-done")}}catch(e){}})})();</script></body></html>');
   return h.join('\n');
 }
 

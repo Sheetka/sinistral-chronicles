@@ -50,6 +50,10 @@
     // Strict 4-directional held input keys (+ T0193 sprint: Shift held = jog gait)
     this.keys = { up: false, down: false, left: false, right: false, sprint: false };
 
+    // F0047 — limited running stamina & tiny world stamina bar
+    // stamina depletes when sprinting (Shift held = jog), regenerates when idle
+    this.stamina = { max: 100, current: 100, regenRate: 1.0 / 60.0, lastTick: 0 };
+
     var canvas = document.getElementById("battle-canvas");
     this.canvas = canvas;
     // E35-L3 (D121 / D130): the 3D diorama battle renderer drops in for the 2D one — same
@@ -628,6 +632,45 @@
     });
   };
 
+
+/* F0047 — limited running stamina & tiny world stamina bar */
+  GameApp.prototype._updateStamina = function (dt) {
+    var app = this;
+    var stamina = app.stamina;
+
+    // Determine if player is trying to sprint (Shift held = jog gait from T0193)
+    var isSprinting = app.keys.sprint;
+
+    if (isSprinting && stamina.current > 0) {
+      // Deplete stamina while sprinting (4x faster than regen rate)
+      stamina.current = Math.max(0, stamina.current - dt * stamina.regenRate * 4);
+      stamina.sprintingThisFrame = true;
+    } else {
+      // Regenerate stamina when not sprinting
+      stamina.current = Math.min(stamina.max, stamina.current + dt * stamina.regenRate);
+      stamina.sprintingThisFrame = false;
+    }
+
+    // If stamina is depleted, automatically stop sprinting
+    if (stamina.current <= 0) {
+      stamina.current = 0;
+      app.keys.sprint = false;
+    }
+
+    // Update the tiny world stamina bar UI (if available)
+    if (typeof document !== "undefined") {
+      var staminaEl = document.getElementById("stamina-badge");
+      if (staminaEl) {
+        var pct = Math.round((stamina.current / stamina.max) * 100);
+        staminaEl.textContent = "S: " + pct;
+        // Update visual state
+        staminaEl.classList.remove("low", "medium", "high");
+        if (pct <= 30) staminaEl.classList.add("low");
+        else if (pct <= 70) staminaEl.classList.add("medium");
+        else staminaEl.classList.add("high");
+      }
+    }
+  };
   // E1: browsers only start audio after a real user gesture. Capture-phase listeners on
   // document catch the first tap / key press anywhere (canvas or HUD) without touching the
   // existing per-button handlers. Button presses also get the generic UI tick sound.
@@ -1523,7 +1566,11 @@
             self._autosave("gather");
           }
           self._updateGatherPill();
-          if (worldEvent && worldEvent.type === "gather_yield") self._autosave("gather");
+
+      // F0047 — limited running stamina & tiny world stamina bar
+      self._updateStamina(dt);
+
+      if (worldEvent && worldEvent.type === "gather_yield") self._autosave("gather");
 
           var areaKey = self._areaKey();
           if (areaKey !== self._lastAreaKey) {

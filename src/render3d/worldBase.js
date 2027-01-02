@@ -119,6 +119,81 @@
     return list;
   };
 
+  // T0224 — enhanced rainy weather & storm atmosphere pass
+  // Increases rain density, sharpens lightning, dims ambient light during rain
+  TileWorldBaseRenderer.prototype._updateRain = function (dt) {
+    var world = this.world;
+    var isDungeon = world && world.currentMap && world.currentMap.theme === "dungeon";
+
+    if (!isDungeon) {
+      // Increase rain drop count for denser rainfall (T0224)
+      if (this._rainDrops.length < 80) {
+        // Add a few more rain drops for denser rain
+        var newCount = Math.min(80, this._rainDrops.length + 4);
+        for (var i = this._rainDrops.length; i < newCount; i++) {
+          this._rainDrops.push({
+            x: hash2(i, 1, 11) * this.width,
+            y: hash2(i, 2, 19) * this.height,
+            len: 9 + hash2(i, 3, 23) * 11,
+            speed: 230 + hash2(i, 4, 29) * 120,
+            alpha: 0.08 + hash2(i, 5, 31) * 0.14
+          });
+        }
+        this._rainDrops.length = newCount;
+      }
+
+      // Faster rain fall speed for storm feel
+      for (var i = 0; i < this._rainDrops.length; i++) {
+        var r = this._rainDrops[i];
+        // Slightly increased speed for storm atmosphere
+        r.y += r.speed * dt * 1.3;
+        r.x -= r.speed * 0.22 * dt * 1.1;
+
+        // Reset rain drops when they go off-screen
+        if (r.y > this.height + 50 || r.x < -50) {
+          r.x = hash2(r.x, 0, 7) * this.width;
+          r.y = -hash2(r.y, 0, 7) * 20;
+        }
+      }
+
+      // Storm: more frequent lightning (every 4-7 seconds instead of 8-11)
+      var lt = this.time || 0;
+      var period = 5 + hash2(Math.floor(lt / 6), 41, 19) * 3; // 5-8 s cycle
+      var cycle = Math.floor(lt / period);
+      var phase = lt - cycle * period;
+      var roll = hash2(cycle * 13.7, 5.2);
+
+      if (roll < 0.70 && cycle % 3 === 0 && typeof ctx !== "undefined") {
+        // More frequent ambient flash + sky/fog pulse
+        var start = 2 + hash2(cycle * 7.3, 3.1) * (period - 2);
+        var age = phase - start;
+        if (age >= 0 && age < 0.5) {
+          var a = age < 0.15 ? (0.15 - age) / 0.15 : 0.12 * Math.max(0, 1 - (age - 0.15) / 0.35);
+          // Darker ambient flash for storm feel
+          ctx.fillStyle = "rgba(200, 220, 240, " + (a * 0.08).toFixed(3) + ")";
+          ctx.fillRect(0, 0, this.width, this.height);
+          // Brighter, more jagged bolt
+          var bx = hash2(cycle * 5.9, 8.4) * this.width * 0.5 + this.width * 0.25;
+          var by = 0;
+          var dir = hash2(cycle * 3.4, 6.2) > 0.5 ? 1 : -1;
+          ctx.save();
+          ctx.globalAlpha = a * 0.8;
+          ctx.strokeStyle = "#e0f0ff";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          for (var j = 1; j < 7; j++) {
+            bx += dir * (8 + hash2(cycle * 9 + j, 11 + j) * 10);
+            by += (this.height / 6) * 0.5;
+            ctx.lineTo(bx, by);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+  };
+
   TileWorldBaseRenderer.prototype._initMist = function (count) {
     var list = [];
     for (var i = 0; i < count; i++) {
@@ -188,6 +263,9 @@
     if (dt > 0) {
       this.fps = Math.round(this.fps * 0.9 + (1 / dt) * 0.1);
     }
+
+    // T0224 — enhanced rainy weather & storm atmosphere pass
+    this._updateRain(dt);
 
     for (var i = 0; i < this._rainDrops.length; i++) {
       var r = this._rainDrops[i];
@@ -410,7 +488,7 @@ TileWorldBaseRenderer.prototype._drawPlaque = function (ctx, cx, topSc, text, op
   ctx.shadowColor = "rgba(4, 6, 9, 0.85)";
   ctx.shadowOffsetY = 1.2 * sc;
   ctx.shadowBlur = 5 * sc;
-  ctx.fillStyle = fillColor;
+  ctx.fillStyle = isNpc ? "rgba(232, 220, 192, 0.68)" : fillColor;
   if (typeof ctx.letterSpacing === "string") {
     ctx.letterSpacing = letterSpacing;
     ctx.fillText(text, cx, baseY);

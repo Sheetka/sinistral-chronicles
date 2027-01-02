@@ -398,6 +398,42 @@ html, body {
   flex-wrap: wrap;
 }
 
+/* Stamina badge */
+.stamina-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1e293b;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  text-shadow: none;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.stamina-badge.low {
+  color: #b91c1c;
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.stamina-badge.medium {
+  color: #d97706;
+  background-color: #fef3c7;
+  border-color: #f6e05e;
+}
+
+.stamina-badge.high {
+  color: #052e16;
+  background-color: #d1e7dd;
+  border-color: #9dc885;
+}
+
 .world-status-left {
   display: flex;
   align-items: center;

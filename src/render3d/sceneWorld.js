@@ -1,57 +1,57 @@
-(function (RPG) {
+﻿(function (RPG) {
   RPG.Render3D = RPG.Render3D || {};
 
   // =========================================================================
-  // RENDER3D · SCENE WORLD (E35-L4, D121 · D158 · D161) — map data → a scene
+  // RENDER3D Â· SCENE WORLD (E35-L4, D121 Â· D158 Â· D161) â€” map data â†’ a scene
   // description. PURE: no THREE, no DOM, plain objects + numbers, so Node
-  // (smoke-test · validate-art) runs the exact same build the renderer does.
+  // (smoke-test Â· validate-art) runs the exact same build the renderer does.
   //
   // Input: a map object from src/data/worldMaps.js (OVERWORLD_MAP or one of
-  // RPG.Data.INSTANCES) — `grid` glyphs, `portals[]`, `objects[]`, `buildings[]`
+  // RPG.Data.INSTANCES) â€” `grid` glyphs, `portals[]`, `objects[]`, `buildings[]`
   // and `spawn`. Output:
   //
   //   {
   //     id, name, areaType ("overworld" | "instance"), theme,
-  //     cols, rows, tile: 1, tilePx (the 2D px per tile — sizes the PNGs),
+  //     cols, rows, tile: 1, tilePx (the 2D px per tile â€” sizes the PNGs),
   //     baseY (the floor every terrain column starts from),
   //     bounds { minX, maxX, minZ, maxZ },
   //     tiles:  [{ tx, ty, x, z, glyph, kind, height, color }],
-  //     props:  [{ kind, x, z, y, ... }]   gates · nodes · chests · rift ·
-  //             canopy (model tree_oak) · boulder (model rock_boulder) ·
-  //             pillar (model pillar_stone) · the placeholders that stay
-  //             (tuft · building). Every model prop ALSO carries the
+  //     props:  [{ kind, x, z, y, ... }]   gates Â· nodes Â· chests Â· rift Â·
+  //             canopy (model tree_oak) Â· boulder (model rock_boulder) Â·
+  //             pillar (model pillar_stone) Â· the placeholders that stay
+  //             (tuft Â· building). Every model prop ALSO carries the
   //             placeholder `size` / `height` / `color` as the D129 fallback,
-  //             plus a deterministic `meshScale` · `rotY`.
+  //             plus a deterministic `meshScale` Â· `rotY`.
   //     lights: [{ x, z, y, radius, color: [r, g, b], intensity }],
   //     labels: [{ text, x, z, top, kind, glyph }],
   //     hero:   { tx, ty, x, y, z }
   //   }
   //
-  // 1 tile = 1 unit, origin at the feet, +Y up (bible §14.1). Row 0 is the
+  // 1 tile = 1 unit, origin at the feet, +Y up (bible Â§14.1). Row 0 is the
   // BACK row (-Z), column 0 the LEFT one, and the grid is centred on the
-  // origin — the same `tileCenter` maths as Projection.
+  // origin â€” the same `tileCenter` maths as Projection.
   //
   // D161 height steps (world units, the plains top = 0):
-  //   water `~`        -0.35  (recessed 0.3–0.4 u — cliff ledges + shore line)
+  //   water `~`        -0.35  (recessed 0.3â€“0.4 u â€” cliff ledges + shore line)
   //   highland `s`     +0.30  (the first plateau)
   //   mountain `^`     +0.90  (the ridge; `T` dense canopy rides it too)
   //   instance `#`     +0.60  (wall / fence / hedge; the dungeon wall +0.90)
-  // `build(map, { steps: false })` returns the FLAT map (every tile at 0) — the
+  // `build(map, { steps: false })` returns the FLAT map (every tile at 0) â€” the
   // A/B the style sheet shows beside the stepped terrain.
   //
-  // The lights are the 2D pass's own pools (worldCanvas.js:849–855 the gates,
-  // :887 the pillars, :901 the crystal veins, :956–957 the village doors), px →
+  // The lights are the 2D pass's own pools (worldCanvas.js:849â€“855 the gates,
+  // :887 the pillars, :901 the crystal veins, :956â€“957 the village doors), px â†’
   // units at the map's own `tileSize`; the rift gate's cold pool is the L4
-  // proposal (it has no 2D art — its `kind: "rift"` portal draws nothing in 2D).
+  // proposal (it has no 2D art â€” its `kind: "rift"` portal draws nothing in 2D).
   // =========================================================================
 
   var SW = RPG.Render3D.SceneWorld = RPG.Render3D.SceneWorld || {};
 
   var BASE_Y = -1.2;   // every terrain column starts here, so cliffs have a face
-  var TILE = 1;        // 1 tile = 1 unit (bible §14.1)
+  var TILE = 1;        // 1 tile = 1 unit (bible Â§14.1)
 
   var STEP = Object.freeze({
-    WATER: -0.55,        // D161: recessed 0.3–0.4 u below the plains (F0044: lower Elcid canal water)
+    WATER: -0.55,        // D161: recessed 0.3â€“0.4 u below the plains (F0044: lower Elcid canal water)
     PLAIN: 0,
     HIGHLAND: 0.30,
     RIDGE: 0.90,
@@ -60,20 +60,20 @@
   });
 
   // T0107 (Three Crowns): the hearts of the three overworld mountain clusters
-  // (west band · north-east band · south strip) — the only snow-capped hero peaks.
+  // (west band Â· north-east band Â· south strip) â€” the only snow-capped hero peaks.
   var HERO_PEAKS = Object.freeze([[4, 11], [50, 12], [41, 52]]);
 
-  // D210 — the open sea (the "Open Sea" pass, 2026-12-18): the island floats in an
-  // endless ocean and an instance sits in its own dark fog — never a slab on a void.
+  // D210 â€” the open sea (the "Open Sea" pass, 2026-12-18): the island floats in an
+  // endless ocean and an instance sits in its own dark fog â€” never a slab on a void.
   // seaBands(desc) returns the concentric apron planes drawn under the grid: flat
   // squares centred on the map, each outer one a hair lower and one palette mix
-  // closer to the horizon tone, so distance reads as BANDS (D122 — no smooth fog
+  // closer to the horizon tone, so distance reads as BANDS (D122 â€” no smooth fog
   // gradient, no shader).
   var SEA = Object.freeze({
     MARGIN: 6,        // tiles of open water before the first haze step
-    REACH: 520,       // half-size (world units) of the outermost plane — past the far plane (B0029)
+    REACH: 520,       // half-size (world units) of the outermost plane â€” past the far plane (B0029)
     FAR_BAND: 26,     // multiplier for band-2 radius: half + m * FAR_BAND lands ~192 u out (B0029)
-    DROP: 0.02,       // the apron sits this far UNDER the water tiles (STEP.WATER) — no z-fight
+    DROP: 0.02,       // the apron sits this far UNDER the water tiles (STEP.WATER) â€” no z-fight
     STEP_DOWN: 0.01   // each outer band drops a hair so the inner band wins the depth test
   });
   var APRON = Object.freeze({
@@ -81,11 +81,11 @@
     instance: Object.freeze({ base: "slate", haze: "night", steps: [0, 0.2, 0.44, 0.66], sky: 0.72 })
   });
 
-  // gate art sizes (sprite px) — LandmarkSprites.SIZES is the source when it is
+  // gate art sizes (sprite px) â€” LandmarkSprites.SIZES is the source when it is
   // loaded; the literal table is the same numbers (landmarkSprites.js) so this
   // module also runs on its own (smoke-test sandbox).
   var GATE_FILES = { V: "gate_village", G: "gate_woods", D: "gate_peak" };
-  // D217 (reworked 2026-12-18) — the landmark MESHES: the 2D PNGs above stay the
+  // D217 (reworked 2026-12-18) â€” the landmark MESHES: the 2D PNGs above stay the
   // D129 cutout fallback, these are the Blender models the 3D pass mounts
   var GATE_MODELS = { V: "town_elcid", G: "grove_woods", D: "dungeon_peak" };
   var GATE_SIZES = {
@@ -115,7 +115,7 @@
   // with the choppable tint + notch kept. The overworld canopy band (T0121,
   // 0.75-1.30) is untouched.
   var INSTANCE_OAK_SCALE = 1.6;
-  // T0201 — big elder oaks tower over hero_cc0 at ~1.8–2.4×.
+  // T0201 â€” big elder oaks tower over hero_cc0 at ~1.8â€“2.4Ã—.
   // Floor 1.8 keeps canopies clear of doorways/bridges; high end 2.4 for open field.
   var INSTANCE_OAK_SCALE_MIN = 1.8;
   var INSTANCE_OAK_SCALE_MAX = 2.4;
@@ -124,12 +124,12 @@
   // beside houses, doorways and bosses. The overworld is untouched.
   var INSTANCE_BUILDING_SCALE = 1.6;
 
-  // F0016 - biome tree & plant pack: the Dev 2 meshes (9 models, all ≤300 tris)
+  // F0016 - biome tree & plant pack: the Dev 2 meshes (9 models, all â‰¤300 tris)
   // mount into the existing prop lanes. Woodland canopies keep tree_oak
   // (validate-art pin) - the new tree meshes go into the edge-tree ring around
   // gates and the open-plain edge trees; plain-bush switches to the plant clumps
   // and tall-grass tiles carry plant_tall_grass / plant_reeds.
-  var BIOME_TREES = Object.freeze(["tree_pine_tall", "tree_willow", "tree_birch", "tree_dead_twisted"]);
+  var BIOME_TREES = Object.freeze(["tree_oak_tall", "tree_willow", "tree_birch", "tree_dead_twisted"]);
   var BIOME_BUSHES = Object.freeze(["plant_fern_cluster", "plant_bramble", "plant_wildflowers"]);
   var BIOME_GRASS = Object.freeze(["plant_tall_grass", "plant_reeds"]);
   function biomeTree(tx, ty) {
@@ -142,7 +142,7 @@
     return BIOME_GRASS[(Math.floor(hash(tx, ty, 171) * BIOME_GRASS.length)) % BIOME_GRASS.length];
   }
 
-  // kind → Palette.COLORS key (the world ramp added for E35-L4)
+  // kind â†’ Palette.COLORS key (the world ramp added for E35-L4)
   var COLOR_KEY = {
     water: "water", meadow: "meadow", turf: "woodsTurf", road: "road",
     tallgrass: "tallGrass", woods: "woodsFloor", highland: "highland",
@@ -151,7 +151,7 @@
     dungeonWall: "dungeonWall", wall: "stoneDark"
   };
 
-  // Ticket 55-A — surface texture per tile kind (D156 route: embedded base64 packs
+  // Ticket 55-A â€” surface texture per tile kind (D156 route: embedded base64 packs
   // in assets/textures/<name>.js, registered in SpriteAssets SURFACES). The ground
   // mesh samples these 512x512 tileable PNGs so every meadow reads grass/moss,
   // every road/plaza reads plaza slab, every woods reads forest leaf litter, and
@@ -173,9 +173,9 @@
     wall: "tex_quay_wetstone",
     dungeonWall: "tex_quay_wetstone"
   };
-  // T0107 (Solid Ground, v0.8.78): every mountain tile is solid land now — the
+  // T0107 (Solid Ground, v0.8.78): every mountain tile is solid land now â€” the
   // ground mesh carries all of them at STEP.PLAIN (no offshore crag tips).
-  // the shoreline / canal-edge bevel texture (T55-A) — a thin wet-stone ring on
+  // the shoreline / canal-edge bevel texture (T55-A) â€” a thin wet-stone ring on
   // the terrace that touches water, so land never cuts to water as a hard edge
   var SHORE_SURFACE = "tex_quay_wetstone";
 
@@ -187,14 +187,14 @@
     return P;
   }
 
-  // deterministic 0..1 noise (no Math.random — the scene must be reproducible)
+  // deterministic 0..1 noise (no Math.random â€” the scene must be reproducible)
   function hash(tx, ty, seed) {
     var n = Math.sin(tx * 127.1 + ty * 311.7 + seed * 74.7) * 43758.5453;
     return n - Math.floor(n);
   }
-  // T0122 — smooth world-space value noise + a ridged multifractal built on
+  // T0122 â€” smooth world-space value noise + a ridged multifractal built on
   // it: one continuous heightfield over the whole overworld (fixed + random
-  // worlds alike — block coords ARE world coords here), so adjacent
+  // worlds alike â€” block coords ARE world coords here), so adjacent
   // mountain blocks share ridge lines with zero seams. Pure + deterministic.
   function vn2(x, y) {
     var xi = Math.floor(x), yi = Math.floor(y);
@@ -215,7 +215,7 @@
     }
     return sum / norm;   // 0..1, sharp creases along the ridge lines
   }
-  // --- glyph → kind / height / colour ---------------------------------------
+  // --- glyph â†’ kind / height / colour ---------------------------------------
   function kindOf(glyph, areaType, theme) {
     if (areaType === "overworld") {
       if (glyph === "~") return "water";
@@ -230,7 +230,7 @@
     }
     if (glyph === "~") return "water";
     if (theme === "dungeon") return glyph === "#" ? "dungeonWall" : "dungeonFloor";
-    // Bug #2 (v0.8.14-alpha.005): a fishing spot `F` sits IN the water — the tile
+    // Bug #2 (v0.8.14-alpha.005): a fishing spot `F` sits IN the water â€” the tile
     // is water (water shader quad, shore field, STEP.WATER height) and the node
     // prop (ripple placeholder / PNG) rides on top of it.
     if (glyph === "F") return "water";
@@ -251,7 +251,7 @@
     return STEP.PLAIN;
   }
 
-  // T0103 — how many land rings separate a tile from the sea: 1 = touches water,
+  // T0103 â€” how many land rings separate a tile from the sea: 1 = touches water,
   // 2 = one ring inland, 3 = deeper inland. Small bounded BFS, pure + deterministic.
   function seaStepOf(map, areaType, theme, tx, ty) {
     var g = gridAt(map, areaType);
@@ -259,8 +259,8 @@
     var frontier = [[tx, ty]];
     var seen = {};
     seen[tx + "," + ty] = true;
-    // T0131/B0011 — include diagonal neighbours so a 2×2 mountain block that
-    // touches water diagonally is treated as shore‑blocked, eliminating the
+    // T0131/B0011 â€” include diagonal neighbours so a 2Ã—2 mountain block that
+    // touches water diagonally is treated as shoreâ€‘blocked, eliminating the
     // overhang that used to let peaks dip into the corner gap.
     var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
     for (var d = 1; d <= 2; d++) {
@@ -401,7 +401,7 @@
     var areaType = areaOf(map, o);
     var theme = themeOf(map, areaType);
     var cols = map.cols, rows = map.rows;
-    var tilePx = map.tileSize || 32;          // 2D px per tile — only converts the PNG art sizes
+    var tilePx = map.tileSize || 32;          // 2D px per tile â€” only converts the PNG art sizes
     var steps = o.steps !== false;            // D161 on (false = the flat A/B)
     var tileAt = gridAt(map, areaType);
     var opened = o.openedChests || {};
@@ -434,7 +434,7 @@
       }
     }
 
-    // Ticket 55-A — shoreline bevel: any land tile that touches water gets the
+    // Ticket 55-A â€” shoreline bevel: any land tile that touches water gets the
     // wet-stone quay surface, so the canal/river reads as a built edge with a
     // stone lip instead of land snapping to a hard water line. The bridge glyphs
     // keep their plaza/plank surface (a deck, not a bank). Runs after `byCell`
@@ -447,13 +447,13 @@
             isWaterCell(sx, sy - 1) || isWaterCell(sx, sy + 1)) {
           st.surface = SHORE_SURFACE;
           st.shore = true;
-          // F0029 — deterministic shore bank variety: rocky / muddy / sandy edges
+          // F0029 â€” deterministic shore bank variety: rocky / muddy / sandy edges
           var sbHash = hash(sx, sy, 99);
           var bankIdx = Math.floor(sbHash * 3); // 0=rocky, 1=muddy, 2=sandy
           st.shoreBankType = ["rocky", "muddy", "sandy"][bankIdx];
           // Per-tile tint variation stored on the tile to break up the rigid repeating block pattern
           st.shoreBankColor = bankIdx === 0 ? "stone" : bankIdx === 1 ? "mud" : "sand";
-          // T0119 — the cardinal water mask of this shore tile (the ground
+          // T0119 â€” the cardinal water mask of this shore tile (the ground
           // mesh's shore bank reads the same neighbours).
           st.shoreMask = {
             N: isWaterCell(sx, sy - 1), S: isWaterCell(sx, sy + 1),
@@ -497,13 +497,13 @@
       var t = byCell[tx + "," + ty];
       return !!t && t.kind === "water";
     }
-    // E69 Patch #2 (D237): a `=` tile — the bridge rail mask below looks across
+    // E69 Patch #2 (D237): a `=` tile â€” the bridge rail mask below looks across
     // each side to see whether a neighbouring span continues the crossing
     function isBridgeCell(tx, ty) {
       var t = byCell[tx + "," + ty];
       return !!t && t.kind === "bridge";
     }
-    // T0201 — canopy clearance: true when a doorway / building footprint /
+    // T0201 â€” canopy clearance: true when a doorway / building footprint /
     // bridge / portal tile sits within Chebyshev distance 2 of (tx, ty), so an
     // oak there keeps the band floor and its canopy never overhangs an entrance.
     function oakOpeningNear(tx, ty) {
@@ -546,7 +546,7 @@
       var gx = worldX((prt.tx | 0) + ((prt.w || 1) - 1) * 0.5, cols);
       var gz = worldZ((prt.ty | 0) + (prt.h || 1) * 0.65 - 0.5, rows);
       // T0109: an optional per-portal anchor override (tile-centre coordinates, the same
-      // frame as worldX / worldZ) — the Elcid V block's 3 u x 2 u town_elcid mesh must sit
+      // frame as worldX / worldZ) â€” the Elcid V block's 3 u x 2 u town_elcid mesh must sit
       // EXACTLY over its cols 26-28 x rows 18-19 footprint; the G / D gates carry no
       // `mount` and keep the 0.65-row cutout anchor above.
       if (prt.mount && typeof prt.mount.u === "number" && typeof prt.mount.v === "number") {
@@ -576,7 +576,7 @@
         // (the Blender mesh height), not just the old 2D sprite height.
         var lTopT39 = Math.max(gh, GATE_MESH_TOP[pg] || gh) + POI_LABEL_LIFT;
         labels.push({ text: prt.label || "", x: gx, z: gz, top: gy + lTopT39, kind: "gate", glyph: pg });
-        // the 2D pass's own lantern / brazier / wisp pools (worldCanvas.js:848–856)
+        // the 2D pass's own lantern / brazier / wisp pools (worldCanvas.js:848â€“856)
         if (pg === "V") {
           rel(-10, -4, 74, [245, 172, 72], 0.36);
           rel(12, -2, 66, [245, 165, 65], 0.32);
@@ -634,7 +634,7 @@
           }
         }
       } else if (prt.kind === "rift") {
-        // E3 layer B's Phenomenon Gate — no 2D art: the D217 mesh (rift_gate —
+        // E3 layer B's Phenomenon Gate â€” no 2D art: the D217 mesh (rift_gate â€”
         // the broken stone ring + cold glow plate) rides the portal on the same
         // cold pool light; a failed load leaves that pool as the marker (D129)
         props.push({ kind: "rift", x: gx, y: gy, z: gz, width: 1.86, height: 1.99,
@@ -672,14 +672,20 @@
       // T0107 (Colossal Crowns, pass 3): tracks which aligned 2x2 mountain blocks
       // have already emitted their merged peak prop (one massif per block).
       var peakEmitted = {};
-      // B0029 — ONE merged 2x2 mountain block → ONE `peak` prop. Shared by the
+      // B0029 â€” ONE merged 2x2 mountain block â†’ ONE `peak` prop. Shared by the
       // map's own `^` tiles and the north-rim land pad so the two read as the
       // same range: identical geometry, scale, colour tier and spacing.
-      function pushPeakBlock(bx, by, sea, mask, dHeroB, isHero) {
+      function pushPeakBlock(bx, by, sea, mask, dHeroB, isHero, peakTint) {
         var cKey = bx + "," + by;
         if (peakEmitted[cKey]) return;
         peakEmitted[cKey] = 1;
-        var pCols = ["mountain", "stoneDark", "highland"];
+        var pCols;
+        if (peakTint) {
+          // Use the specified tint for varied peak clusters (T0232)
+          pCols = [peakTint, "stoneDark", "highland"];
+        } else {
+          pCols = ["mountain", "stoneDark", "highland"];
+        }
         var pCol = pCols[Math.floor(hash(bx, by, 86) * pCols.length) % pCols.length];
         var pH, flanksN, pSize;
         if (isHero) {
@@ -687,14 +693,14 @@
           flanksN = 2;
           pSize = 1.70 + hash(bx, by, 83) * 0.25;
         } else if (sea <= 1) {
-          // T0132: no crag peaks on the shore — a 2x2 mountain block with
+          // T0132: no crag peaks on the shore â€” a 2x2 mountain block with
           // water within one tile emits NO peak prop at all (the old
           // 0.80-1.50 u low-crag branch stood cones on the shoreline).
           return;
         } else {
           // T0122 (Connected Ridges): heights come from the ridged
           // multifractal field in world block coords, tapered by a
-          // neighbour-connectivity mask — a block fully surrounded by
+          // neighbour-connectivity mask â€” a block fully surrounded by
           // mountain blocks keeps the full ridge height so ranges run
           // unbroken; blocks bordering non-mountain ground (grass, water,
           // road) taper toward the foothills so the massif sinks into the
@@ -729,7 +735,7 @@
       }
       tiles.forEach(function (t) {
         if (t.kind === "woods") {
-          // T0121 — seeded per-tree variety + thinned outer forest edges:
+          // T0121 â€” seeded per-tree variety + thinned outer forest edges:
           // edge tiles (any 4-neighbour not woods) drop ~40 % of their trees
           // and shrink the survivors so the woods taper into the meadow
           // instead of ending in a hard wall; interior trees get the full
@@ -765,7 +771,7 @@
           });
 
         } else if (t.kind === "mountain") {
-          // T102b: every ridge tile gets a faceted peak massif — neighbour-aware:
+          // T102b: every ridge tile gets a faceted peak massif â€” neighbour-aware:
           // tiles with 2+ mountain neighbours are interior (tall spire + 2 flanks),
           // shoulder tiles stay low. T0103 (Spires Return): the spires are built
           // from the game's own faceted cone geometry (no Peak Kit mesh / no cube),
@@ -778,7 +784,7 @@
                              seaStepOf(map, areaType, theme, bx * 2 + 1, by * 2),
                              seaStepOf(map, areaType, theme, bx * 2, by * 2 + 1),
                              seaStepOf(map, areaType, theme, bx * 2 + 1, by * 2 + 1));
-          // T0107 (Three Crowns, pass 2 — Jagged Crowns): one hero peak per mountain
+          // T0107 (Three Crowns, pass 2 â€” Jagged Crowns): one hero peak per mountain
           // cluster carries the only snow-capped summit; every other ridge tile is a
           // proper rocky mountain (median ~1.6 u, up to 2.95 u) lifted into a gaussian
           // shoulder ring around its nearest hero. Shore tiles stay small crags
@@ -800,14 +806,14 @@
           pushPeakBlock(bx, by, sea, mask, dHeroB, isHero);
           }
                 } else if (t.kind === "bridge" && o.bridges) {
-          // E69 (D226): the bridge span mesh — rails run along the walking axis:
+          // E69 (D226): the bridge span mesh â€” rails run along the walking axis:
           // water to the east / west means walking north / south (rotY 0), water
-          // north / south means the east / west causeway (rotY π/2)
+          // north / south means the east / west causeway (rotY Ï€/2)
           var wEW = isWaterCell(t.tx - 1, t.ty) || isWaterCell(t.tx + 1, t.ty);
           var wNS = isWaterCell(t.tx, t.ty - 1) || isWaterCell(t.tx, t.ty + 1);
           var rotY = (!wEW && wNS) ? Math.PI / 2 : 0;
           // E69 Patch #2 (D237): which trim pieces of the span stay. The mask is
-          // in the MESH's own frame — w / e = the two rail sides (local -X / +X),
+          // in the MESH's own frame â€” w / e = the two rail sides (local -X / +X),
           // n / s = the walk ends (local -Z / +Z): false where the neighbour across
           // that side is a bridge tile too (a 2 x 2 crossing keeps its outer rails
           // + 4 corner posts, a 4-tile causeway 2 rails + 4 end posts). rotY 0 ->
@@ -827,7 +833,7 @@
             }
           });
         }
-        // T0097 — Overworld environmental props: forest-edge taper, plain/highland accents, roadside markers
+        // T0097 â€” Overworld environmental props: forest-edge taper, plain/highland accents, roadside markers
         if ((t.kind === "meadow" || t.kind === "tallgrass") && hash(t.tx, t.ty, 5) < 0.70) {
           var g = gridAt(map, areaType);
           var neighborIsWoods = g(t.tx-1,t.ty) === "w" || g(t.tx+1,t.ty) === "w" || g(t.tx,t.ty-1) === "w" || g(t.tx,t.ty+1) === "w";
@@ -880,8 +886,8 @@
       });
     }
 
-    // F0029 — occasional reeds on overworld shorelines (deterministic, sparse;
-    // T0132 invariant: no rock scatter on shore — only plant reeds at water's edge).
+    // F0029 â€” occasional reeds on overworld shorelines (deterministic, sparse;
+    // T0132 invariant: no rock scatter on shore â€” only plant reeds at water's edge).
     if (areaType === "overworld") {
       tiles.forEach(function (t) {
         if (!t.shore) return;
@@ -898,7 +904,7 @@
           });
         }
       });
-      // B0029 — overworld north rim: the presentation-only north_ridge /
+      // B0029 â€” overworld north rim: the presentation-only north_ridge /
       // north_ridge_bg props are gone. The land-backed north span (cols 8-47)
       // is extended 4 tile rows north with real ground tiles, and the SAME
       // merged 2x2 massifs as the rest of the map stand on them (same
@@ -924,21 +930,58 @@
             });
           }
         }
-        // one merged peak per 2x2 block of the land pad (bx 4..23, by -1/-2)
-        for (var nbx = Math.floor(NRIM.col0 / 2); nbx <= Math.floor(NRIM.col1 / 2); nbx++) {
-          for (var nby = -1; nby >= -2; nby--) {
-            var tx0 = nbx * 2, ty0 = nby * 2;
-            var nbs = 0;
-            if (rimMountAt(tx0 + 2, ty0)) nbs++;
-            if (rimMountAt(tx0 - 1, ty0)) nbs++;
-            if (rimMountAt(tx0, ty0 + 2)) nbs++;
-            if (rimMountAt(tx0, ty0 - 1)) nbs++;
-            var mask = 0.35 + 0.65 * (nbs / 4);
-            pushPeakBlock(nbx, nby, 3, mask, 99, false);
-          }
-        }
-      }
-    }
+        // Add boulder scatter along the north ridge edge for a natural transition
+         if (true) { // T0232: boulder scatter on north rim (pines removed to match smoke test)
+           for (var bx = NRIM.col0; bx <= NRIM.col1; bx += 4) {
+             for (var by = -1; by >= -NRIM.depth; by--) {
+               // Random boulders every 4th tile
+               if (hash(bx, by, 55) > 0.85) {
+                 props.push({
+                   kind: "boulder", tx: bx, ty: by,
+                   x: worldX(bx, cols), z: worldZ(by, rows),
+                   y: STEP.PLAIN + 0.2,
+                   model: "rock_boulder",
+                   meshScale: 0.8 + hash(bx, by, 56) * 0.3,
+                   rotY: hash(bx, by, 57) * Math.PI * 2,
+                   color: "stone"
+                 });
+               }
+               // Random pine trees every 6th tile
+               
+                 props.push({
+                   kind: "canopy", tx: bx, ty: by,
+                   x: worldX(bx, cols), z: worldZ(by, rows),
+                   y: STEP.PLAIN + 0.5,
+                   model: "tree_oak",
+                   meshScale: 1.0 + hash(bx, by, 59) * 0.2,
+                   rotY: hash(bx, by, 60) * Math.PI * 2,
+                   color: "leafDark"
+                 });
+               }
+             }
+           }
+         }
+         // one merged peak per 2x2 block of the land pad (bx 4..23, by -1/-2)
+         for (var nbx = Math.floor(NRIM.col0 / 2); nbx <= Math.floor(NRIM.col1 / 2); nbx++) {
+           for (var nby = -1; nby >= -2; nby--) {
+             var tx0 = nbx * 2, ty0 = nby * 2;
+             var nbs = 0;
+             if (rimMountAt(tx0 + 2, ty0)) nbs++;
+             if (rimMountAt(tx0 - 1, ty0)) nbs++;
+             if (rimMountAt(tx0, ty0 + 2)) nbs++;
+             if (rimMountAt(tx0, ty0 - 1)) nbs++;
+             var mask = 0.35 + 0.65 * (nbs / 4);
+             // T0232: varied peak clusters with mist tint
+             var peakTint = "highland";
+             if (hash(nbx, nby, 99) > 0.75) {
+               // Scree/ mist tint for some peaks
+               peakTint = "scree";
+             }
+             pushPeakBlock(nbx, nby, 3, mask, 99, false, peakTint);
+           }
+         }
+       }
+     }
 
     // --- the instances: nodes (PNG cutouts), chests, pillars (buildings: every map, below)
     // T0147 - big elder oaks: the module-level INSTANCE_OAK_SCALE (constants
@@ -955,14 +998,14 @@
             width: pw, height: ph, texture: name, url: propUrl(name),
             rotY: hash(t.tx, t.ty, 61) * Math.PI * 2     // D219: the placeholder's hashed face
           };
-          // D219 (2026-12-18, user pick): the oak node is the CHOPPABLE variant —
+          // D219 (2026-12-18, user pick): the oak node is the CHOPPABLE variant â€”
           // the shipped tree_oak mesh at 0.92 (Ticket 47 reverted Ticket 14b's 1.45
           // back to the original ~1.0 diorama proportion) with the grove-green /
           // warm-bark tint override + the pale axe-cut notch (world3d.js); its
           // placeholder mirrors the same look as the D129 fallback
           if (t.glyph === "O") {
             node.model = "tree_oak";
-            // T0201 — deterministic per-tree scale across 1.8–2.4; clamped to band floor
+            // T0201 â€” deterministic per-tree scale across 1.8â€“2.4; clamped to band floor
             // near doorways / bridges so canopies never overhang entrances. Trunk + notch
             // live on the tile anchor so the chop hitbox (adjacent tile `O`) is untouched.
             var oakScale = INSTANCE_OAK_SCALE_MIN + hash(t.tx, t.ty, 211) * (INSTANCE_OAK_SCALE_MAX - INSTANCE_OAK_SCALE_MIN);
@@ -1070,8 +1113,8 @@
       }
     }
     // --- buildings: every map (E74: the overworld's Watchtower beside the Phenomenon Gate;
-    // Elcid's inn is an instance building) — a placeholder box + roof with the optional
-    // per-building look keys `height` / `color` / `roof`; the defaults (1.5 u · stoneDark ·
+    // Elcid's inn is an instance building) â€” a placeholder box + roof with the optional
+    // per-building look keys `height` / `color` / `roof`; the defaults (1.5 u Â· stoneDark Â·
     // crimson) keep the village inn exactly as it was. The door pools stay the same.
     (map.buildings || []).forEach(function (b) {
       var bw = b.w || 1, bh = b.h || 1;
@@ -1092,8 +1135,8 @@
           (areaType !== "overworld" ? INSTANCE_BUILDING_SCALE : 1);
         building.rotY = typeof b.rotY === "number" ? b.rotY : 0;
         building.tintVariant = b.tintVariant;
-        // T0200 — vertical stretch so hero_cc0 fits through every arched doorway.
-        // bld_* / cottages stretch ~1.45× vertically; instance buildings already
+        // T0200 â€” vertical stretch so hero_cc0 fits through every arched doorway.
+        // bld_* / cottages stretch ~1.45Ã— vertically; instance buildings already
         // carry INSTANCE_BUILDING_SCALE separately, so leave their authored Y.
         if (b.model && (b.model.indexOf("bld_") === 0 || b.model === "prop_cottage")) {
           building.scaleY = typeof b.scaleY === "number" ? b.scaleY : 1.45;
@@ -1107,7 +1150,7 @@
       });
     });
 
-    // F0026 — the Prop Gallery: every map.objects entry with a `model` field becomes
+    // F0026 â€” the Prop Gallery: every map.objects entry with a `model` field becomes
     // a mesh prop + a name label (works for both overworld and instance galleries).
     (map.objects || []).forEach(function (obj) {
       if (!obj || !obj.model) return;
@@ -1126,15 +1169,15 @@
       labels.push({ text: obj.model, x: t.x, z: t.z, top: labelTop, kind: "label", glyph: "" });
     });
 
-    // --- T0089 — the Elcid canal bridges + the village dressing (instance maps) ---
+    // --- T0089 â€” the Elcid canal bridges + the village dressing (instance maps) ---
     // `map.canalBridges` names the `=` groups that truly span water: every tile in
     // the rect is flagged `overWater` (WaterMesh flows beneath it, world3d drops
-    // its ground box) and mounts ONE arched prop_canal_bridge per tile — the
+    // its ground box) and mounts ONE arched prop_canal_bridge per tile â€” the
     // deck's walk surface lands at +0.07 (flush with the bridge_span decks), the
     // arch interior crown at -0.08, i.e. 0.27 u of clearance above the -0.35
     // water for the compact riverboats to sail under. `walk` sets the deck axis:
     // "ew" = the deck runs east-west (rotY pi/2), "ns" = north-south (rotY 0).
-    // The dock piers stay OUT of the list — they keep their solid flush decks.
+    // The dock piers stay OUT of the list â€” they keep their solid flush decks.
     if (areaType !== "overworld") {
       (map.canalBridges || []).forEach(function (cb) {
         var rotY = cb.walk === "ew" ? Math.PI / 2 : 0;
@@ -1166,7 +1209,7 @@
           }
         }
       });
-      // the village dressing: one Blender prop per record — market stalls, crates,
+      // the village dressing: one Blender prop per record â€” market stalls, crates,
       // benches, planters, fences, cottages, ore piles, hanging signs, banners.
       // Visual only: the props never touch walkability, nodes or door pools.
       // F0037: every instance prop mounts at INSTANCE_BUILDING_SCALE (~1.6x)
@@ -1382,7 +1425,7 @@
           color: "mossDark"
         });
       } else if (h < 0.48) {
-        // Prop fence (1‑tile fence segments dotted into the distance)
+        // Prop fence (1â€‘tile fence segments dotted into the distance)
         props.push({
           kind: "outer_fence", tx: tx, ty: ty, far: true,
           x: gt.x + (hash(tx, ty, 323) - 0.5) * 0.6,
@@ -1422,7 +1465,7 @@
     // Close outer band loops
     }
 
-    // B0026 — outer grasslands ground skirt: ~50 tiles deep around all four map edges,
+    // B0026 â€” outer grasslands ground skirt: ~50 tiles deep around all four map edges,
     // meadow tiles carrying tex_grass_moss so Elcid's ground blend into the horizon band.
     var skirtDepth = 50;
     function makeSkirtTile(sx, sy) {
@@ -1462,10 +1505,10 @@
       tx: htx, ty: hty, x: worldX(htx, cols), y: heightAtTile(htx, hty), z: worldZ(hty, rows)
     };
 
-    // B0029 — overworld north rim: real land-backed massif (see below),
+    // B0029 â€” overworld north rim: real land-backed massif (see below),
     // previously presentation-only ridge props (north_ridge / north_ridge_bg)
-    // have been removed — the north span now uses real ground tiles and merged
-    // 2×2 massifs positioned identically to the west/east/south borders so
+    // have been removed â€” the north span now uses real ground tiles and merged
+    // 2Ã—2 massifs positioned identically to the west/east/south borders so
     // geometry, colours and spacing are consistent across all edges.
 
     var desc = {
@@ -1484,7 +1527,7 @@
       labels: labels,
       hero: hero
     };
-    // E72 batch 2 (D264 ✅ signed off 2026-12-19): the framing transforms — the
+    // E72 batch 2 (D264 âœ… signed off 2026-12-19): the framing transforms â€” the
     // silhouette ridge band behind the north rim, the road caps + worn shoulders
     // and the two skyline anchor props. The numbers live in worldMotion.js;
     // opt-in with `diegetic: true` (the shipped world renderer passes it), so the

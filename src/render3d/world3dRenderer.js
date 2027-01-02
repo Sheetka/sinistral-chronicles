@@ -1708,6 +1708,7 @@ if (slot > 0 && rec.anchor && rec.anchor.position) {
     }
     // F0002 / B0033: anchor NPC plaque above actual scaled model height with a fixed
     // minimum screen-pixel gap so it never drops onto the chest when zoomed out.
+    var Pj = RPG.Render3D.Projection;
     var modelScale = (this._desc && this._desc.areaType === "overworld") ? Pj.WORLD_HERO_SCALE : (Pj.TOWN_HERO_SCALE || 1.7);
     var headTopY = base.y - drawH * modelScale;
     var gap = Math.max(12, 28 * sc);
@@ -1743,6 +1744,7 @@ if (slot > 0 && rec.anchor && rec.anchor.position) {
         var base = this.camera.project(nwx, nwy, 0);
         var sc = base.scale || 1;
         var drawH = SIZE.npc * ts * sc;
+        var Pj = RPG.Render3D.Projection;
         var badgeScale = (this._desc && this._desc.areaType === "overworld") ? Pj.WORLD_HERO_SCALE : (Pj.TOWN_HERO_SCALE || 1.7);
         var by = Math.round(base.y - drawH * badgeScale - Math.max(12, 28 * sc));
         ctx.save();

@@ -44,6 +44,7 @@ First line of every reply: state your identity from workspace path / branch:
 - **Session wrap-up:** Delete temp scripts, commit explicit paths, push own branch (`git push -u origin <branch>`), update `docs/QUEUE.md` + `SESSION_STATE.md`.
 - **Plain-English dashboard notes:** Write `dev1-status.js` / `dev2-status.js` `mergeNote` and `working.note` in plain, non-technical English (1–2 short sentences max; say what changed for the player and what still needs checking — no filepaths, joint counts, or code dumps).
 - **Minimize tool round-trips:** Batch work into as few turns as possible: read all target files in one turn, apply all edits cleanly, and run one combined verification command. Avoid iterative search loops when file paths are given in the ticket.
+- **Queue ownership (Dev 0):** Dev 0 (Antigravity) owns `docs/QUEUE.md` ordering, ticket prep, and lane splits. Dev 1 and Dev 2 only execute their next `▶ ready` ticket top-down — do not pause to ask about lane ownership or reprioritize the queue.
 - **On-demand rules (read only when the ticket needs them):**
   - 3D, art, or audio tickets (Dev 2): `docs/references/clinerules/02-3d-art-audio.md`
   - AFK / release / version-bump runs: `docs/references/clinerules/03-afk-release.md`

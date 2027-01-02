@@ -339,7 +339,7 @@
         tintOpts.materialFor = function (hex) {
           var mat = defaultMake(hex);
           if (hex === skinHex) {
-            mat.color.setHex(groundHex);
+            mat.color.set(groundHex);
             if (typeof mat.roughness === "number") mat.roughness = 0.75;
           }
           return mat;
@@ -351,21 +351,29 @@
       // the outfit fails to load — never reject. The outfit meshes share the
       // same skeleton names as body_a / body_b, so each skinned mesh is
       // rebound to the hero's skeleton and follows the same mixer.
-      if (o.outfit) {
+      // Disabled until outfit_*.glb rest-pose scale/axes match body_a/body_b (100x explosion).
+      if (false && o.outfit) {
         MR.load(o.outfit).then(function (outfitGltf) {
           var outfitRoot = outfitGltf.root || outfitGltf.scene || outfitGltf;
+          var boneByName = {};
+          root.traverse(function (node) {
+            if (node.isBone && node.name) boneByName[node.name] = node;
+          });
           outfitRoot.traverse(function (om) {
-            if (!om.isSkinnedMesh) return;
-            var cloned = om.clone();
-            var target = null;
-            rig.root.traverse(function (o) {
-              if (o.name === om.name) { target = o; return false; }
-            });
-            if (target && target.isSkinnedMesh) {
-              var SkeletonCtor = target.skeleton.constructor;
-              cloned.bind(new SkeletonCtor(target.skeleton.bones, target.skeleton.boneInverses), cloned.bindMatrix);
-              rig.root.add(cloned);
+            if (!om.isSkinnedMesh || !om.skeleton) return;
+            var remapped = [];
+            for (var bi = 0; bi < om.skeleton.bones.length; bi++) {
+              var b = om.skeleton.bones[bi];
+              var match = b && boneByName[b.name];
+              if (!match) return; // skip safely if any bone doesn't match by name
+              remapped.push(match);
             }
+            var cloned = om.clone();
+            var SkeletonCtor = om.skeleton.constructor;
+            cloned.bind(new SkeletonCtor(remapped, om.skeleton.boneInverses), om.bindMatrix);
+            cloned.castShadow = !!o.castShadow;
+            cloned.receiveShadow = !!o.receiveShadow;
+            root.add(cloned);
           });
         }).catch(function () { /* outfit unavailable — bare body */ });
       }

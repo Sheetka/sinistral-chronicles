@@ -187,7 +187,8 @@
     // E69 Patch #2 (D237, signed off 2026-12-19 — "Clear Sight"): the deep
     // haze starts past the world lens. T0159: push bands back slightly and lighten
     // amounts so background buildings/terrain separate cleanly.
-    fog: { color: "hazeDeep", amt: [0.08, 0.16, 0.28, 0.42], edges: [32, 38, 44, 50], dither: 2.5, height: 2 },
+    // T0232 — extend ocean plane endlessly into fog; soften the horizon cutoff
+    fog: { color: "hazeDeep", amt: [0.12, 0.20, 0.35, 0.50], edges: [28, 35, 42, 50], dither: 0, height: 2 },
     grade: { amount: 1, shadow: [0.84, 0.90, 1.12], hi: "parchment" },   // D227: luma-split grade
     ripple: 0.18, foamWidth: 0.09, foamAmt: 0.55, foamDither: 0, glint: 0.08,
     // E69 Patch #2 (D237) — the overworld tune knobs (signed off 2026-12-19):

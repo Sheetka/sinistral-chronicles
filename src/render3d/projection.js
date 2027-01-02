@@ -112,7 +112,7 @@
   // SMALLER scale (was 1.7) and instances/towns the LARGER one (was 1.15) —
   // the per-area camera distances in World3D (WORLD_CAM_DIST / INSTANCE_CAM_DIST)
   // pair with these so the overworld reads wide and the instances read street-close.
-  var WORLD_HERO_SCALE = 1.55; // T0230: scaled up 1.35x from 1.15 for readability in overworld
+  var WORLD_HERO_SCALE = 2.0; // T0230: bumped from 1.55 -> 2.0 for clearer overworld readability
   var TOWN_HERO_SCALE = 1.7;
 
   function rad(deg) { return (deg || 0) * Math.PI / 180; }
