@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-02 15:40
+Generated: 2027-01-02 17:08
 Current build: v0.8.177-alpha.001 - Horizon Seam
 
 Dev 1 - main (code/UI/lore)
@@ -8,8 +8,8 @@ Dev 1 - main (code/UI/lore)
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: B0016 - (Dev 2, reused ID) Replace weird combat-entry SFX (3 war-drum options)
-  Next up (queue order): B0016, T0231, T0226, T0227, T0240, F0007, F0008, F0036
-  <-> Merge dev2-media -> main recommended - T0223 and F0036 Dev 2 halves SHIPPED: T0223 = 18 Poly Haven CC0 PNGs + Open-Source-Credits.md with Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit; F0036 = CC0 atlas dark-gothic prep + armor GLB previews. Dev 1 half: run embed-textures.js + wire tile/zone variety (T0223) + GEAR_MESHES registration + sceneWorld prop swaps (F0036). Audio lane B0016 paused per queue note. Claims: docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b) + src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b). mergeRecommended: true for Dev 1 queue merge.
+  Next up (queue order): B0016, T0231, T0226, T0227, T0240, T0241, F0007, F0008, F0036
+  <-> Merge dev2-media -> main recommended - T0223 and F0036 Dev 2 halves SHIPPED: T0223 = 18 Poly Haven CC0 PNGs + Open-Source-Credits.md with Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit; F0036 = CC0 atlas dark-gothic prep + armor GLB previews. Dev 1 half: run embed-textures.js + wire tile/zone variety (T0223) + GEAR_MESHES registration + sceneWorld prop swaps (F0036). B0016 (audio) Dev 2 half SHIPPED: 3 Kenney CC0 war-drum takes staged in media-autopilot/out/sfx_b0016/ (encounter_v1..v3.ogg); Dev 1 half: sfx.js CLIP_COUNT.encounter 1->3, smoke file-count assert 69->71, copy approved takes into assets/sfx/. Claims: docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b) + src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b). mergeRecommended: true for Dev 1 queue merge.
 
 Recently shipped builds (last 10):
   0.8.177-alpha.001 (2027-01-02): v0.8.177-alpha.001 "Horizon Seam" (current build)
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.167-alpha.002 (2027-01-01): T0197 Elcid Body Rename: v0.8.167-alpha.002, Game-Overview + QUEUE row
 
 Tooling-only shipped:
+  B0038: B0038 prep: fill ipSkillId on remaining 4 restored weapons (viper_dagger ip_oath_breaker, storm_staff ip_crown_staff, hunters_bow ip_blight_recurve, sunlit_spear ip_canopy_snare; glacier_blade ip_rime_reever) (2027-01-02)
+  B0036: B0036/B0037 fixes: north-rim seam & sea corner (2027-01-02)
   B0036: B0036/B0037: remove dead row-0 colour clause; blend outermost sea apron band toward sky (2027-01-02)
   B0036: B0036: fix north-rim seam - darken playable edge tiles (ty=0, cols 8-47) to match northRim skirtTiles colour (2027-01-02)
   T0214: T0214+T0225: ground overcast tone, hero skin grounding, starter outfits; Wraithwing Recurve wiring; signoff queue state; on-demand rules -> docs/references/clinerules (2027-01-02)
-  T0223: T0223: update dev2-status.js + SESSION_STATE.md + regenerate progress dashboard (2027-01-02)
-  T0223: T0223 Dev 2 half: add 18 Poly Haven CC0 surface texture masters (512x512 dark-gothic) + Open-Source-Credits.md (2027-01-02)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-17a5. B0038 [dev1] > - Fix mon_severed_husk.js failing to load in the Network tab (missing/renamed file or bad path in...
@@ -55,6 +55,7 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-17ab. T0226 [dev2] > - (Dev 2) Replace town idle with a relaxed non-combat idle on body_a/body_b + Idle_FoldArms/Idle_Talking...
   0-17ac. T0227 [dev2] > - (Dev 2) Add the jog/run clip to body_b (Jog_Fwd_Loop, mirrors T0193 body_a) so female heroes + NPCs truly run
   0-17ad. T0240 [dev2] > - (Dev 2) Unify all weapon & armor PNG icons into the approved bold dark-gothic ink-and-gouache style (thick...
+  0-17ae. T0241 [dev2] > - (Dev 2) Texture all 3 overworld landmark gate models (currently flat grey/green) to match the T0200 Elcid...
   0-17. T0181 [dev1] > - Repo cleanup - session archive & Obsidian links
   0-18. T0186 [dev1] > - Swap UI fonts to Texturina + Alegreya (vendored)
   0-19. T0189 [dev1] > - Progress dashboard --working flag + validate-art rig checks
@@ -115,4 +116,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-53. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-54. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 44 ready / 21 awaiting signoff / 11 waiting-paused / 7 blocked
+Counts: 45 ready / 21 awaiting signoff / 11 waiting-paused / 7 blocked

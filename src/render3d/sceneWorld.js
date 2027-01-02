@@ -946,7 +946,8 @@
                  props.push({
                    kind: "boulder", tx: bx, ty: by,
                    x: worldX(bx, cols), z: worldZ(by, rows),
-                   y: STEP.PLAIN - 0.05,
+                   y: (byCell[bx + ",0"] && byCell[bx + ",0"].kind !== "water") ? byCell[bx + ",0"].height : STEP.PLAIN,
+                    size: 0.42 + hash(bx, by, 44) * 0.22,
                    model: "rock_boulder",
                    meshScale: 0.8 + hash(bx, by, 56) * 0.3,
                    rotY: hash(bx, by, 57) * Math.PI * 2,
