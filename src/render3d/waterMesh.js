@@ -194,6 +194,7 @@
     var positions = new Float32Array(n * 12);
     var colors = new Float32Array(n * 12);
     var index = new Uint16Array(n * 6);
+    var skyHex = (SW && SW.skyColor) ? SW.skyColor(desc) : null;
     for (var i = 0; i < n; i++) {
       var b = bands[i], h = b.size * 0.5, y = b.y;
       var p = i * 12;
@@ -201,7 +202,12 @@
       positions[p + 3] = h; positions[p + 4] = y; positions[p + 5] = -h;
       positions[p + 6] = h; positions[p + 7] = y; positions[p + 8] = h;
       positions[p + 9] = -h; positions[p + 10] = y; positions[p + 11] = h;
-      var c = Pal.parse(b.color);
+      var cHex = b.color;
+      // blend the outermost band toward the sky tone so it melts into the backdrop
+      if (i === n - 1 && skyHex) {
+        cHex = Pal.mix(cHex, skyHex, 0.5);
+      }
+      var c = Pal.parse(cHex);
       for (var k = 0; k < 4; k++) {
         colors[p + k * 3] = c.r / 255;
         colors[p + k * 3 + 1] = c.g / 255;
