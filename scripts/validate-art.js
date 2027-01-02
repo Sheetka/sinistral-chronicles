@@ -1087,7 +1087,7 @@ if (RDSW && RDW) {
     "sceneWorld/D161/T0109: the walkable plains stay at 0 (and the bridge-free overworld has no bridge tile kind)");
   var flat = RDSW.build(owMap, { steps: false });
   ok(flat.tiles.every(function (t) { return t.height === 0; }), "sceneWorld: { steps: false } must flatten every tile");
-  ok(RDSW.heightAt(owMap, 0, 15) === -0.35 && RDSW.heightAt(owMap, 13, 8) === 0, "sceneWorld: heightAt reads the tile's level");
+  ok(RDSW.heightAt(owMap, 0, 15) === -0.55 && RDSW.heightAt(owMap, 13, 8) === 0, "sceneWorld: heightAt reads the tile's level (T0229 Quaternius props mounted)");
   // D210 — the open sea apron: concentric bands under and around the island
   var seaB = RDSW.seaBands(ow);
   ok(seaB.length === 4, "sceneWorld/D210: the open-sea apron has 4 stepped bands, got " + seaB.length);

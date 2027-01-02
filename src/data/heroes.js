@@ -31,7 +31,7 @@
         { level: 3, skillId: "valor_hymn" }
       ],
       defaultGear: {
-        weapon: "flame_brand",
+        weapon: null,
         armor: "knights_plate",
         accessory: "lion_crest"
       }
@@ -60,7 +60,7 @@
         { level: 4, skillId: "sanctuary" }
       ],
       defaultGear: {
-        weapon: "storm_staff",
+        weapon: null,
         armor: "crimson_robe",
         accessory: "silver_charm"
       }
@@ -86,7 +86,7 @@
         { level: 3, skillId: "iron_chant" }
       ],
       defaultGear: {
-        weapon: "glacier_blade",
+        weapon: null,
         armor: "glacial_mail",
         accessory: null
       }
@@ -114,7 +114,7 @@
         { level: 3, skillId: "blizzard" }
       ],
       defaultGear: {
-        weapon: "viper_dagger",
+        weapon: null,
         armor: "ranger_vest",
         accessory: "volt_ring"
       }
@@ -141,7 +141,7 @@
         { level: 2, skillId: "volt_arc" }
       ],
       defaultGear: {
-        weapon: "hunters_bow",
+        weapon: null,
         armor: null,
         accessory: null
       }
@@ -166,7 +166,7 @@
         { level: 1, skillId: "valor_hymn" }
       ],
       defaultGear: {
-        weapon: "sunlit_spear",
+        weapon: null,
         armor: null,
         accessory: null
       }

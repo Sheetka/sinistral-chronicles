@@ -157,6 +157,28 @@ html, body {
   color: #e5dfd3;
 }
 
+/* --- T0235: dark-gothic loading pill during area transitions --- */
+.location-pill.transitioning {
+  animation: location-pill-fadeIn 250ms linear, location-pill-fadeOut 250ms linear 2500ms forwards;
+  background: linear-gradient(180deg, #2d1b00 0%, #1a0f00 100%);
+  border-color: #a67c50;
+  box-shadow:
+    inset 0 1px 0 rgba(166, 124, 80, 0.3),
+    inset 0 0 12px rgba(0, 0, 0, 0.8),
+    0 0 20px rgba(100, 60, 20, 0.4);
+  color: #f5e9e2;
+}
+
+@keyframes location-pill-fadeIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes location-pill-fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 .game-nav {
   display: flex;
   align-items: center;

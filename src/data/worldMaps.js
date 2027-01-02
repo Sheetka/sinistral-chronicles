@@ -430,7 +430,7 @@
       // the inn is FIRST: the chimney smoke + door pools read the first building prop
       // T0089 — tintVariant keys the world3d PROP_TINT_VARIANTS roof pass: the inn +
       // scalehouse get the warm terracotta-red roofs, the apothecary a muted green.
-      { tx: 54, ty: 27, w: 10, h: 8, doorTx: 58, doorTy: 34, sign: "Walled Lamp Inn", model: "bld_inn", tintVariant: "roofTerracotta" },
+      { tx: 54, ty: 27, w: 10, h: 8, width: 6, depth: 5, doorTx: 58, doorTy: 34, sign: "Walled Lamp Inn", model: "bld_inn", tintVariant: "roofTerracotta" },
       { tx: 37, ty: 27, w: 10, h: 6, doorTx: 40, doorTy: 32, sign: "Scalehouse", model: "bld_scalehouse", tintVariant: "roofTerracotta" },
       { tx: 75, ty: 14, w: 10, h: 13, doorTx: 78, doorTy: 26, sign: "Covenant Chapel", model: "bld_chapel", height: 2.4, color: "stone", roof: "slate" },
       { tx: 5, ty: 10, w: 11, h: 15, doorTx: 10, doorTy: 22, sign: "Foundry Annex", model: "bld_foundry", height: 1.9, color: "stoneDark", roof: "slate" },
@@ -472,61 +472,61 @@
       // B0012: scaled up 1.6× (~1.28 u → ~2.05 u tall) + solid walk-blocked tiles
       // B0019: stalls scaled 1.6x (ty 48 north row / ty 51 south row)
       // B0022: repositioned clear of canal bridge & doorways, rotY faces inward.
-      { model: "prop_market_stall", tx: 37, ty: 45, meshScale: 1.6, blocks: true, rotY: 0 },             // west side, faces east
-      { model: "prop_market_stall", tx: 43, ty: 45, meshScale: 1.6, blocks: true, rotY: 0 },             // west side, faces east
-      { model: "prop_market_stall", tx: 61, ty: 45, meshScale: 1.6, blocks: true, rotY: -Math.PI / 2 },   // east side, faces west
-      { model: "prop_market_stall", tx: 61, ty: 51, meshScale: 1.6, blocks: true, rotY: -Math.PI / 2 },   // south side east, faces west
-      { model: "prop_market_stall", tx: 43, ty: 51, meshScale: 1.6, blocks: true, rotY: Math.PI },         // south side west, faces north
-      { model: "prop_market_stall", tx: 37, ty: 51, meshScale: 1.6, blocks: true, rotY: Math.PI },         // west side south, faces north
+      { model: "quat_market_stall", tx: 37, ty: 45, meshScale: 1.6, blocks: true, rotY: 0 },             // west side, faces east
+      { model: "quat_market_stall", tx: 43, ty: 45, meshScale: 1.6, blocks: true, rotY: 0 },             // west side, faces east
+      { model: "quat_market_stall", tx: 61, ty: 45, meshScale: 1.6, blocks: true, rotY: -Math.PI / 2 },   // east side, faces west
+      { model: "quat_market_stall", tx: 61, ty: 51, meshScale: 1.6, blocks: true, rotY: -Math.PI / 2 },   // south side east, faces west
+      { model: "quat_market_stall", tx: 43, ty: 51, meshScale: 1.6, blocks: true, rotY: Math.PI },         // south side west, faces north
+      { model: "quat_market_stall", tx: 37, ty: 51, meshScale: 1.6, blocks: true, rotY: Math.PI },         // west side south, faces north
       // barrels + crates + sacks: the market corners, the docks walk, the foundry yard
-      { model: "prop_crates", tx: 37, ty: 53 }, { model: "prop_crates", tx: 62, ty: 48 },
-      { model: "prop_crates", tx: 64, ty: 61 }, { model: "prop_crates", tx: 8, ty: 26 },
-      { model: "prop_crates", tx: 14, ty: 26 },
+      { model: "quat_crates", tx: 37, ty: 53 },
+      { model: "quat_crates", tx: 64, ty: 61 }, { model: "quat_crates", tx: 8, ty: 26 },
+      { model: "quat_crates", tx: 14, ty: 26 },
       // benches: the plaza, the chapel close
-      { model: "prop_bench", tx: 38, ty: 50 }, { model: "prop_bench", tx: 59, ty: 46 },
-      { model: "prop_bench", tx: 78, ty: 32 },
+      { model: "quat_bench", tx: 38, ty: 50 }, { model: "quat_bench", tx: 59, ty: 46 },
+      { model: "quat_bench", tx: 78, ty: 32 },
       // planters: the chapel gate path + the apothecary step
-      { model: "prop_planter", tx: 80, ty: 40 }, { model: "prop_planter", tx: 74, ty: 40 },
-      { model: "prop_planter", tx: 85, ty: 69 },
+      { model: "quat_planter", tx: 80, ty: 40 }, { model: "quat_planter", tx: 74, ty: 40 },
+      { model: "quat_planter", tx: 85, ty: 69 },
       // fenced plots: the two croft fields + the herb plot by the apothecary
-      { model: "prop_fence", tx: 5, ty: 72 }, { model: "prop_fence", tx: 6, ty: 72 },
-      { model: "prop_fence", tx: 8, ty: 72 }, { model: "prop_fence", tx: 10, ty: 72 },
-      { model: "prop_fence", tx: 11, ty: 72 },
-      { model: "prop_fence", tx: 19, ty: 75 }, { model: "prop_fence", tx: 21, ty: 75 },
-      { model: "prop_fence", tx: 22, ty: 75 }, { model: "prop_fence", tx: 24, ty: 75 },
-      { model: "prop_fence", tx: 26, ty: 75 }, { model: "prop_fence", tx: 27, ty: 75 },
-      { model: "prop_fence", tx: 82, ty: 70 }, { model: "prop_fence", tx: 83, ty: 70 },
-      { model: "prop_fence", tx: 85, ty: 70 }, { model: "prop_fence", tx: 86, ty: 70 },
-      { model: "prop_fence", tx: 88, ty: 70 },
+      { model: "quat_fence", tx: 5, ty: 72 }, { model: "quat_fence", tx: 6, ty: 72 },
+      { model: "quat_fence", tx: 8, ty: 72 }, { model: "quat_fence", tx: 10, ty: 72 },
+      { model: "quat_fence", tx: 11, ty: 72 },
+      { model: "quat_fence", tx: 19, ty: 75 }, { model: "quat_fence", tx: 21, ty: 75 },
+      { model: "quat_fence", tx: 22, ty: 75 }, { model: "quat_fence", tx: 24, ty: 75 },
+      { model: "quat_fence", tx: 26, ty: 75 }, { model: "quat_fence", tx: 27, ty: 75 },
+      { model: "quat_fence", tx: 82, ty: 70 }, { model: "quat_fence", tx: 83, ty: 70 },
+      { model: "quat_fence", tx: 85, ty: 70 }, { model: "quat_fence", tx: 86, ty: 70 },
+      { model: "quat_fence", tx: 88, ty: 70 },
       // croft cottages in the south-west fields (B0022: scaled to F0037 building scale)
-      { model: "prop_cottage", tx: 14, ty: 78, meshScale: 1.6 },
-      { model: "prop_cottage", tx: 32, ty: 75, meshScale: 1.6 },
-      { model: "prop_cottage", tx: 46, ty: 74, meshScale: 1.6 },
+      { model: "quat_cottage", tx: 14, ty: 78, meshScale: 1.6 },
+      { model: "quat_cottage", tx: 32, ty: 75, meshScale: 1.6 },
+      { model: "quat_cottage", tx: 46, ty: 74, meshScale: 1.6 },
       // ore / coal piles in the Foundry Annex yard (boulder mesh, small + dark)
-      { model: "rock_boulder", tx: 6, ty: 27, meshScale: 0.42, color: "stoneDark" },
-      { model: "rock_boulder", tx: 13, ty: 24, meshScale: 0.38, color: "stoneDark" },
-      { model: "rock_boulder", tx: 8, ty: 38, meshScale: 0.40, color: "stoneDark" },
+      { model: "quat_boulder", tx: 6, ty: 27, meshScale: 0.42, color: "stoneDark" },
+      { model: "quat_boulder", tx: 13, ty: 24, meshScale: 0.38, color: "stoneDark" },
+      { model: "quat_boulder", tx: 8, ty: 38, meshScale: 0.40, color: "stoneDark" },
       // the four hanging guild signs (T0092) at their doors
-      { model: "prop_sign_inn", tx: 54, ty: 35 }, { model: "prop_sign_scales", tx: 38, ty: 34 },
-      { model: "prop_sign_foundry", tx: 8, ty: 24 }, { model: "prop_sign_apothecary", tx: 86, ty: 67 },
+      { model: "quat_sign_inn", tx: 54, ty: 35 }, { model: "quat_sign_scales", tx: 38, ty: 34 },
+      { model: "quat_sign_foundry", tx: 8, ty: 24 }, { model: "quat_sign_apothecary", tx: 86, ty: 67 },
       // banners flanking the avenue at both gates
-      { model: "prop_banner", tx: 46, ty: 85 }, { model: "prop_banner", tx: 53, ty: 85 },
-      { model: "prop_banner", tx: 46, ty: 8 }, { model: "prop_banner", tx: 53, ty: 8 },
+      { model: "quat_banner", tx: 46, ty: 85 }, { model: "quat_banner", tx: 53, ty: 85 },
+      { model: "quat_banner", tx: 46, ty: 8 }, { model: "quat_banner", tx: 53, ty: 8 },
       // B0022 — supporting props per district using existing prop_* meshes.
       // Foundry yard
-      { model: "prop_anvil", tx: 7, ty: 27 },
-      { model: "prop_ingot_stack", tx: 12, ty: 27 },
-      { model: "prop_weapon_rack", tx: 10, ty: 26 },
+      { model: "quat_anvil", tx: 7, ty: 27 },
+      { model: "quat_ingot_stack", tx: 12, ty: 27 },
+      { model: "quat_weapon_rack", tx: 10, ty: 26 },
       // Physic Gardens / Apothecary
-      { model: "prop_glasshouse", tx: 74, ty: 65 },
-      { model: "prop_herb_rack", tx: 76, ty: 62 },
-      { model: "prop_hedge", tx: 78, ty: 58 },
+      { model: "quat_glasshouse", tx: 74, ty: 65 },
+      { model: "quat_herb_rack", tx: 76, ty: 62 },
+      { model: "quat_hedge", tx: 78, ty: 58 },
       // Inn & plaza — notice board moved to the south‑west plaza edge
       // Streets & canal curbs
-      { model: "prop_bollard", tx: 48, ty: 72 },
-      { model: "prop_bollard", tx: 52, ty: 72 },
-      { model: "prop_wheelbarrow", tx: 44, ty: 73 },
-      { model: "prop_hay_bale", tx: 64, ty: 52 }
+      { model: "quat_bollard", tx: 48, ty: 72 },
+      { model: "quat_bollard", tx: 52, ty: 72 },
+      { model: "quat_wheelbarrow", tx: 44, ty: 73 },
+      { model: "quat_hay_bale", tx: 64, ty: 52 }
     ];
     // B0012 — the walk-blocked tiles: every prop carrying `blocks: true` makes
     // its tile non-walkable (the market stalls — solid counters you cannot

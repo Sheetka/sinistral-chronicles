@@ -1085,8 +1085,8 @@
       }
     }
 
-    // T0193: gait — Shift-held jog runs the same tile step 1.6x faster (jog clip).
-    this.jogging = !!jog;
+    // T0193: gait — Shift-held jog runs the same tile step 1.6x faster (jog clip); disabled on overworld.
+    this.jogging = (this.areaType !== "overworld") && !!jog;
     this.stepDuration = this.jogging ? this.baseStepDuration / this.jogSpeedMult : this.baseStepDuration;
     this.stepProgress = 0;
     this.stepCount += 1;

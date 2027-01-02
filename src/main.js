@@ -998,6 +998,14 @@
     if ((worldEvent.type === "enter_instance" || worldEvent.type === "exit_instance") && this.transitionUI) {
       // E28 (D52): an area change starts the veil (no-op when reduced motion is set).
       this.transitionUI.begin({ name: this.world.currentMap.name, region: this.world.currentMap.region });
+      // T0235: show "Entering <area name>..." loading pill during transition to mask shader compile hitch
+      var lp = this.locationPill;
+      if (lp) {
+        lp.textContent = "Entering " + (this.world.currentMap.name || "Elcid Village") + "...";
+        lp.classList.add("transitioning");
+        // Remove transition class after transition completes (fadeOut at 2500ms)
+        setTimeout(function () { if (lp) { lp.classList.remove("transitioning"); lp.textContent = "The " + (lp.getAttribute("data-last") || "Vestibule"); } }, 2950);
+      }
     }
     if (worldEvent.type === "rift_sealed" || worldEvent.type === "rift_gate") {
       // E3 layer B (D16) + E4/E5: the north Phenomenon Gate answers on foot. Sealed, it

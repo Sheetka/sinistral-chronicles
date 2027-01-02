@@ -423,8 +423,10 @@
         var baseColor = P.COLORS[colorKeyOf(t, tileAt)] || P.COLORS.meadow;
         // T0214: nudge grass & cobble slightly darker + desaturated so the world
         // matches the muted dark-fantasy tone of new Blender houses & weapon icons.
+        // T0232: also nudge north rim grass to match and remove visible seam
         if (t.kind === "meadow" || t.kind === "tallgrass" || t.kind === "turf"
-            || t.kind === "road" || t.kind === "lane" || t.kind === "bridge") {
+            || t.kind === "road" || t.kind === "lane" || t.kind === "bridge"
+            || (t.northRim && t.kind === "mountain")) {
           baseColor = P.shade(P.mix(baseColor, P.COLORS.stoneDark, 0.18), -0.10);
         }
         t.color = baseColor;
@@ -921,12 +923,15 @@
         }
         for (var nrx = NRIM.col0; nrx <= NRIM.col1; nrx++) {
           for (var nry = -NRIM.depth; nry <= -1; nry++) {
+            var isRimEdge = (nrx === NRIM.col0 || nrx === NRIM.col1 || nry === -NRIM.depth);
             skirtTiles.push({
               tx: nrx, ty: nry,
               x: worldX(nrx, cols), z: worldZ(nry, rows),
-              glyph: ".", kind: "mountain", skirt: true, northRim: true,
-              height: STEP.PLAIN, surface: "tex_grass_moss",
-              color: P.COLORS.meadow
+              glyph: ".", kind: "meadow", skirt: true, northRim: true,
+              shore: isRimEdge,
+              height: STEP.PLAIN,
+              surface: isRimEdge ? SHORE_SURFACE : "tex_grass_moss",
+              color: P.shade(P.mix(P.COLORS.meadow, P.COLORS.stoneDark, 0.18), -0.10)
             });
           }
         }
@@ -939,29 +944,18 @@
                  props.push({
                    kind: "boulder", tx: bx, ty: by,
                    x: worldX(bx, cols), z: worldZ(by, rows),
-                   y: STEP.PLAIN + 0.2,
+                   y: STEP.PLAIN - 0.05,
                    model: "rock_boulder",
                    meshScale: 0.8 + hash(bx, by, 56) * 0.3,
                    rotY: hash(bx, by, 57) * Math.PI * 2,
                    color: "stone"
                  });
                }
-               // Random pine trees every 6th tile
-               
-                 props.push({
-                   kind: "canopy", tx: bx, ty: by,
-                   x: worldX(bx, cols), z: worldZ(by, rows),
-                   y: STEP.PLAIN + 0.5,
-                   model: "tree_oak",
-                   meshScale: 1.0 + hash(bx, by, 59) * 0.2,
-                   rotY: hash(bx, by, 60) * Math.PI * 2,
-                   color: "leafDark"
-                 });
-               }
              }
            }
          }
          // one merged peak per 2x2 block of the land pad (bx 4..23, by -1/-2)
+         var nrimPeakStart = props.length;
          for (var nbx = Math.floor(NRIM.col0 / 2); nbx <= Math.floor(NRIM.col1 / 2); nbx++) {
            for (var nby = -1; nby >= -2; nby--) {
              var tx0 = nbx * 2, ty0 = nby * 2;
@@ -979,6 +973,10 @@
              }
              pushPeakBlock(nbx, nby, 3, mask, 99, false, peakTint);
            }
+         }
+         // Seat the north-rim peaks slightly into the pad so they don't read as floating
+         for (var npi = nrimPeakStart; npi < props.length; npi++) {
+           if (props[npi].kind === "peak") props[npi].y -= 0.18;
          }
        }
      }
@@ -1118,10 +1116,14 @@
     // crimson) keep the village inn exactly as it was. The door pools stay the same.
     (map.buildings || []).forEach(function (b) {
       var bw = b.w || 1, bh = b.h || 1;
+      // T0229: the record may carry explicit mesh width/depth (e.g. the Walled
+      // Lamp Inn: w/h is the scaled grid footprint, width/depth the 6 x 5 mesh).
+      var propW = (typeof b.width === "number") ? b.width : bw;
+      var propD = (typeof b.depth === "number") ? b.depth : bh;
       var bx = worldX((b.tx | 0) + (bw - 1) * 0.5, cols);
       var bz = worldZ((b.ty | 0) + (bh - 1) * 0.5, rows);
       var building = { kind: "building", tx: b.tx, ty: b.ty, x: bx, z: bz, y: STEP.PLAIN,
-        width: bw, depth: bh,
+        width: propW, depth: propD,
         height: typeof b.height === "number" ? b.height : 1.5,
         color: b.color || "stoneDark",
         roof: b.roof || "crimson",

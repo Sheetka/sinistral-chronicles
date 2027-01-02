@@ -635,7 +635,8 @@
     scatter.name = "GroundScatter";
     if (T.InstancedMesh) {
       var scCells = {};
-      (desc.tiles || []).forEach(function (t) { scCells[t.tx + "," + t.ty] = t; });
+      var scTiles = (desc.tiles || []).concat((desc.skirtTiles || []).filter(function (t) { return t.northRim; }));
+      scTiles.forEach(function (t) { scCells[t.tx + "," + t.ty] = t; });
       function scHash(tx, ty, salt) {
         var n = Math.sin(tx * 127.1 + ty * 311.7 + salt * 74.7) * 43758.5453;
         return n - Math.floor(n);
@@ -645,7 +646,7 @@
         return c ? c.kind : "water";   // off-map = the open sea: never scatters
       }
       var tufts121 = [], pebbles121 = [];
-      (desc.tiles || []).forEach(function (t) {
+      scTiles.forEach(function (t) {
         if (t.kind !== "meadow" && t.kind !== "tallgrass") return;
         var h121 = scHash(t.tx, t.ty, 201);
         if (h121 < 0.42) tufts121.push({ t: t, s: 1 });

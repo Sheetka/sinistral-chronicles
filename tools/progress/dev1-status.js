@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-02',
   mode: 'parallel',
-  working: 'Two quick wins shipped: NPC name labels now float clearly above heads at every zoom, and the hero is 35% bigger on the overworld map. Dev 2 ground textures are merged in, and a helper lane added a walk-pace fix plus the core of the debug logger. Waiting on the user to say who takes the village-props ticket next. Lots of finished looks now wait on your in-game F5 check (battle row, north rim, outfits, labels, hero size).',
+  working: 'Working on T0229: swapping the village\'s leftover boxy props for the new fantasy-prop models and cleaning up a few stale test checks. No new look to review yet — the in-game F5 checks already on your list are still waiting (battle row, north rim, outfits, labels, hero size).',
   next: [ 'T0229', 'T0223', 'F0047', 'T0224', 'T0222', 'T0221', 'T0208', 'T0209', 'F0046', 'F0049' ],
   titles: {},
   shipped: [
