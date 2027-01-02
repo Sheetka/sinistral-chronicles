@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-02 08:55
+Generated: 2027-01-02 08:59
 Current build: v0.8.176-alpha.001 - Raised Sights
 
 Dev 1 - main (code/UI/lore)
@@ -11,7 +11,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   Next up (queue order): B0016, T0226, T0227, F0007, F0008, T0203
 
 Recently shipped builds (last 10):
-  0.8.176-alpha.001 (2027-01-02): v0.8.176-alpha.001 "Raised Sights" (current build)
+  0.8.176-alpha.001 (2027-01-02): B0033+T0230: NPC plaques above scaled heads (min 12px gap, zoom-safe);
   0.8.173-alpha.001 (2027-01-02): B0029: North Rim Reborn - replace presentation-only north_ridge with r
   0.8.172-alpha.001 (2027-01-01): B0031: Elcid Wellmarket plaza cleanup - removed placeholder props; bla
   0.8.171-alpha.001 (2027-01-01): T0197: Elcid NPC looks - CC0 outfits, idle_lantern, per-NPC gear/ident
