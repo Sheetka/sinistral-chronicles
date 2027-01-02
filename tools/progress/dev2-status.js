@@ -1,9 +1,12 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-02",
   "mode": "parallel",
-  "working": "F0036",
-  "next": ["F0036"],
-  "claims": [],
+  "working": "",
+  "next": [],
+  "claims": [
+    "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
+    "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)"
+  ],
   "titles": {},
   "shipped": [
     {
@@ -81,6 +84,6 @@ window.F5_STATUS_DEV2 = {
   ],
   "claims": [],
   "mergeRecommended": true,
-  "mergeNote": "T0223 Dev 2 half SHIPPED: copied 18 Poly Haven CC0 1.0 512x512 dark-gothic processed PNGs (tex_roof_slate, tex_wall_stone, tex_wall_slate, tex_wood_timber, tex_bark_oak, tex_bark_willow, tex_road_cobble_01..03, tex_road_gravel, tex_road_mossy, tex_road_mud, tex_grass_meadow, tex_grass_woods, tex_grass_leaves, tex_grass_mud_leaves, tex_grass_rock, tex_moss_bank) from C:\\Users\\patri\\Downloads\\horrd-cc0-textures\\processed-512 into assets/surfaces/, verified 512x512 + mean lum 48.8-124.5/255. Created docs/references/Open-Source-Credits.md (Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit). Dev 1 half: run embed-textures.js + wire tile/zone variety mapping.",
+  "mergeNote": "T0223 and F0036 Dev 2 halves SHIPPED: T0223 = 18 Poly Haven CC0 PNGs + Open-Source-Credits.md with Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit; F0036 = CC0 atlas dark-gothic prep + armor GLB previews. Dev 1 half: run embed-textures.js + wire tile/zone variety (T0223) + GEAR_MESHES registration + sceneWorld prop swaps (F0036). Audio lane B0016 paused per queue note. Claims: docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b) + src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b). mergeRecommended: true for Dev 1 queue merge.",
   "mergeNoteEnd": "2027-01-02"
 };
