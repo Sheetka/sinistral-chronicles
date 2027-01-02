@@ -46,11 +46,11 @@
 | 0-17s | **T0221** | [code] | ▶ | — | Automatic cached 3D hero bust portraits (transparent, slight 3/4 angle) |
 | 0-17t | **T0208** | [code] | ▶ | — | Standalone 2D top-down world & instance map editor |
 | 0-17u | **T0209** | [code] | ▶ | — | Overworld load from SME template & remove floating north ridge |
-| 0-17v | **F0049** (Battle Unit Frames) | [code] | ▶ | B0030 | Frameless minimalistic battle unit frames (heroes & enemies); pair with B0030 |
+| 0-17v | **F0049** (Battle Unit Frames) | [code] | ▶ | B0030 (pending F5) | Frameless minimalistic battle unit frames (heroes & enemies); pair with B0030 |
 | 0-17w | **F0046** (Ranching) | [code] | ▶ | — | Ranching & farming skills (real-time idle timers) |
 | 0-17x | **F0047** (Critters) | [code] | ⛔ | F0046 (Ranching) | Critters category & ranching catch flow — blocked until F0046 (Ranching) lands |
 | 0-17y | **F0048** | [code] | ⛔ | F0046 (Ranching), F0047 (Critters) | West-of-Elcid farm & ranch instance — blocked until dependencies land |
-| 0-17z | **T0223** | [asset-creation] [code] | ▶ | — | CC0 road & grass texture variety — Dev 2 half SHIPPED & merged (18 Poly Haven 512x512 dark-gothic masters in assets/surfaces/ + docs/references/Open-Source-Credits.md); Dev 1 half remaining: run embed-textures.js pack + wire road/grass/bark tile-zone variety mapping |
+| 0-17z | **T0223** | [asset-creation] [code] | ▶ | — | CC0 road & grass texture variety — Dev 2 half SHIPPED & merged (18 Poly Haven 512x512 masters + Open-Source-Credits.md); **dev0** ran `embed-textures.js` (35 textures packed). Dev 1 half remaining: wire road/grass/bark tile-zone variety mapping |
 | 0-17aa | **B0016** (SFX) | [sound-creation] | ▶ | — | (Dev 2, reused ID) Replace weird combat-entry SFX (3 war-drum options); audio lane paused unless requested |
 | 0-17ab | **T0226** | [3d-blender] | ▶ | — | (Dev 2) Replace town idle with a relaxed non-combat idle on body_a/body_b + Idle_FoldArms/Idle_Talking variety export (Dev 1 follow-up: staggered random idle timers after 6-12 s standing) |
 | 0-17ac | **T0227** | [3d-blender] | ▶ | — | (Dev 2) Add the jog/run clip to body_b (Jog_Fwd_Loop, mirrors T0193 body_a) so female heroes + NPCs truly run |
@@ -64,7 +64,7 @@
 | 0-24 | **T0030** | [code] [lore] | ▶ | — | Elcid Valley starter fauna (CC0 easy_enemies) |
 | 0-25 | **T0035** | [code] | ▶ | — | Turning sky, day/night & lantern weather (incl. snow) |
 | 0-26 | **T0194** | [code] | ▶ | — | Refresh game SFX from Kenney CC0 packs |
-| 0-27 | **T0195** | [code] | ▶ | T0173 | Wire battle & Elcid Village music + Now Playing popup; crossfading |
+| 0-27 | **T0195** | [code] | ▶ | T0173 ✅ | Wire battle & Elcid Village music + Now Playing popup; crossfading |
 | 0-28 | **T0083** | [code] | ▶ | — | Armor grafting mechanic |
 | 0-29 | **F0007** | [3d-blender] [code] | ▶ | mesh ✅ | Dev 1 placement: Elcid grass-lawn dressing (prop_hedge) |
 | 0-30 | **F0008** | [3d-blender] [code] | ▶ | mesh ✅ | Dev 1 placement: Elcid canal/quay dressing (prop_bollard) |
@@ -73,14 +73,14 @@
 | 0-33 | **F0043** | [code] | ▶ | — | Crafting workbench UI placeholder |
 | 0-34 | **T0016** | [lore] [bosses] [combat] | ▶ | — | Human boss roster & lore update (26 human bosses audited vs battleEngine/formulas) |
 | 0-35 | **T0202** | [3d-blender] [code] | ⏳ pending F5 | T0182 ✅ | (Dev 2 mesh → Dev 1 scale) Upgrade & enlarge Elcid canal riverboats prop_riverboat.glb (~1.8×–2.2×) — Dev 2 enlarged mesh shipped; Dev 1 split BOATS.scale → scaleGlide 1.60 / scaleMoored 1.55, waterline +0.05, smoke re-pinned; F5 visual review pending |
-| 0-36 | **T0203** | [3d-blender] [code] | ▶ | T0182 ✅ | (Dev 2 export → Dev 1 mount) Replace blocky Elcid props with Quaternius fantasy_props models — Dev 2 export ✅ merged; the Dev 1 mount half is absorbed into T0229 (row 0-17p2) |
+| 0-36 | **T0203** | [3d-blender] [code] | ✅ | T0182 ✅ | (Dev 2 export → Dev 1 mount) Replace blocky Elcid props with Quaternius fantasy_props models — Dev 2 export ✅ merged; Dev 1 mount half absorbed into **T0229** (`0-17p2`) |
 | 0-37 | **T0038** | [code] [lore] | ⛔ | T0004, T0005 | Yesods faction activation & golem crafting — blocked until T0004/T0005 land |
 | 0-38 | **T0192** | [lore] [code] | ⛔ | T0191 | Verdant Canopy sympathetic curse questline — blocked until T0191 lands |
-| 0-39 | **T0204** | [code] | ⛔ | B0026 | Elcid v2 layout: palisade walls + residential shells (102×96→118×108) — blocked until B0026 lands |
+| 0-39 | **T0204** | [code] | ▶ | B0026 ✅ | Elcid v2 layout: palisade walls + residential shells (102×96→118×108) — unblocked (B0026 shipped) |
 | 0-40 | **T0205** | [code] | ⛔ | T0200, T0204 | Modular roofs, overhangs & chimneys — blocked until T0200/T0204 land |
 | 0-41 | **T0206** | [code] | ⛔ | T0203, T0204, T0205 | Elcid v2 district prop dressing — blocked until T0203/T0204/T0205 land |
 | 0-42 | **T0207** | [code] | ⛔ | B0027, T0202, T0204 | Elcid v2 lanterns, docks & ground polish — blocked until B0027/T0202/T0204 land |
-| 0-43 | **F0036** | [3d-blender] | ⛔ | T0182 ✅ | (Dev 2) Bronze/Iron gear 3D models — needs Dev 1 units.js GEAR_MESHES registration (T0182 shipped) |
+| 0-43 | **F0036** | [3d-blender] | ▶ | T0182 ✅ | (Dev 2 active) Bronze/Iron gear 3D models — unblocked (T0182 shipped) |
 | 0-44 | **T0037** | [code] [3d-blender] | ✋ | — | Faction looks/palettes/architecture kits; Slice A waiting on user |
 | 0-45 | **T0003** | [code] [3d-blender] | ⏸ | — | Tactical combat counterplay, resonance, ballistics (big legacy epic; needs reslicing) |
 | 0-46 | **T0004** | [code] | ⏸ | — | Activity Mode & 12 life skills (big legacy epic) |

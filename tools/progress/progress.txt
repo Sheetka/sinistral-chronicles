@@ -1,14 +1,14 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-02 08:59
+Generated: 2027-01-02 09:13
 Current build: v0.8.176-alpha.001 - Raised Sights
 
 Dev 1 - main (code/UI/lore)
   Now: T0229 - Re-pin smoke/validate-art asserts (save/load lighting pin, sceneWorld heightAt, E81 inn footprint, hero_cc0...
-  Next up (queue order): T0229, F0047, T0224, T0222, T0221, T0208, T0209, F0049, F0046, T0223, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0203
+  Next up (queue order): T0229, F0047, T0224, T0222, T0221, T0208, T0209, F0049, F0046, T0223, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0204
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: B0016 - (Dev 2, reused ID) Replace weird combat-entry SFX (3 war-drum options)
-  Next up (queue order): B0016, T0226, T0227, F0007, F0008, T0203
+  Next up (queue order): B0016, T0226, T0227, F0007, F0008, F0036
 
 Recently shipped builds (last 10):
   0.8.176-alpha.001 (2027-01-02): B0033+T0230: NPC plaques above scaled heads (min 12px gap, zoom-safe);
@@ -39,7 +39,7 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-17u. T0209 [dev1] > - Overworld load from SME template & remove floating north ridge
   0-17v. F0049 [dev1] > - Frameless minimalistic battle unit frames (heroes & enemies)
   0-17w. F0046 [dev1] > - Ranching & farming skills (real-time idle timers)
-  0-17z. T0223 [dev1] > - CC0 road & grass texture variety - Dev 2 half SHIPPED & merged (18 Poly Haven 512x512 dark-gothic masters in...
+  0-17z. T0223 [dev1] > - CC0 road & grass texture variety - Dev 2 half SHIPPED & merged (18 Poly Haven 512x512 masters +...
   0-17aa. B0016 [dev2] > - (Dev 2, reused ID) Replace weird combat-entry SFX (3 war-drum options)
   0-17ab. T0226 [dev2] > - (Dev 2) Replace town idle with a relaxed non-combat idle on body_a/body_b + Idle_FoldArms/Idle_Talking...
   0-17ac. T0227 [dev2] > - (Dev 2) Add the jog/run clip to body_b (Jog_Fwd_Loop, mirrors T0193 body_a) so female heroes + NPCs truly run
@@ -61,7 +61,8 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-32. F0042 [dev1] > - Affinities disciplines tab placeholder
   0-33. F0043 [dev1] > - Crafting workbench UI placeholder
   0-34. T0016 [dev1] > - Human boss roster & lore update (26 human bosses audited vs battleEngine/formulas)
-  0-36. T0203 [dev1+dev2] > - (Dev 2 export -> Dev 1 mount) Replace blocky Elcid props with Quaternius fantasy_props models - Dev 2 export [done]...
+  0-39. T0204 [dev1] > - Elcid v2 layout: palisade walls + residential shells (10296->118108) - unblocked (B0026
+  0-43. F0036 [dev2] > - (Dev 2 active) Bronze/Iron gear 3D models - unblocked (T0182
   0-12. T0197 [dev1+dev2] [signoff] - Upgrade Elcid NPCs to Quaternius CC0 models (body_a / body_b) via world3dRenderer.js _spawnNpc
   0-17c. B0029 [dev1] [signoff] - Overworld north mountain ridge blocky & water grid/edge seams - smoke PASS
   0-17d. B0030 [dev1] [signoff] - Center battle hero row & widen enemy nameplate spacing - HERO_SLOTS centred at x=0 (dx 1.8 u, stage mid...
@@ -83,11 +84,9 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-35. T0202 [dev1+dev2] [signoff] - (Dev 2 mesh -> Dev 1 scale) Upgrade & enlarge Elcid canal riverboats prop_riverboat.glb (~1.8-2.2) - Dev 2...
   0-37. T0038 [dev1] X - Yesods faction activation & golem crafting - blocked until T0004/T0005 land
   0-38. T0192 [dev1] X - Verdant Canopy sympathetic curse questline - blocked until T0191 lands
-  0-39. T0204 [dev1] X - Elcid v2 layout: palisade walls + residential shells (10296->118108) - blocked until B0026 lands
   0-40. T0205 [dev1] X - Modular roofs, overhangs & chimneys - blocked until T0200/T0204 land
   0-41. T0206 [dev1] X - Elcid v2 district prop dressing - blocked until T0203/T0204/T0205 land
   0-42. T0207 [dev1] X - Elcid v2 lanterns, docks & ground polish - blocked until B0027/T0202/T0204 land
-  0-43. F0036 [dev2] X - (Dev 2) Bronze/Iron gear 3D models - needs Dev 1 units.js GEAR_MESHES registration (T0182
   0-44. T0037 [dev1+dev2] [waiting] - Faction looks/palettes/architecture kits
   0-45. T0003 [dev1+dev2] || - Tactical combat counterplay, resonance, ballistics (big legacy epic
   0-46. T0004 [dev1] || - Activity Mode & 12 life skills (big legacy epic)
@@ -100,4 +99,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-53. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-54. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 32 ready / 18 awaiting signoff / 11 waiting-paused / 8 blocked
+Counts: 33 ready / 18 awaiting signoff / 11 waiting-paused / 6 blocked
