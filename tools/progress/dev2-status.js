@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-02",
   "mode": "parallel",
-  "working": "T0231 (normalize outfit rest-pose scale/axes; Blender re-export pending)",
+  "working": null,
   "next": [],
   "claims": [
     "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
@@ -81,6 +81,12 @@ window.F5_STATUS_DEV2 = {
       "title": "Replace Elcid boxy props with Quaternius fantasy_props models",
       "note": "headless Blender 5.3 via scripts/blender/cc0_fantasy_props.py exported 36 priority props (single mesh, Y=0 grounded, dark-gothic pass, 256px BaseColor). Tris per prop: 208–1200 (budget 300–1200). GLB sizes: 16–139 KB (all under 400 KB cap). All 36 .js regenerated via convert-3d-model.js --check PASS. smoke-test.js PASS (v0.8.166-alpha.001). validate-art.js only 2 pre-existing failures (sceneWorld heightAt, E81 inn footprint). Dev 1 mount half pending (sceneWorld.js prop swap + facing/overlap rules).",
       "since": "2027-01-01"
+    },
+    {
+      "ticket": "T0231",
+      "title": "Normalize outfit_peasant/ranger/plate rest-pose scale & axes to match body_a/body_b",
+      "note": "headless Blender 5.3 re-exported all three outfit GLBs with transform_apply(scale=True, rotation=True) on armature + meshes after glTF import so the rest pose lands ~1 m Y-up feet-at-Y=0 matching body_a/body_b (fixes the 100x mount explosion when o.outfit mounts). outfit_peasant.glb 851.5 KB / 8,520 tris / 65 joints / 0 clips, outfit_ranger.glb 3,045 KB / 26,082 tris / 9 meshes / 65 joints / 0 clips, outfit_plate.glb 2,887 KB / 65 joints / 0 clips single armor tint material. All three .js re-emitted via convert-3d-model.js (check up to date). Preview PNGs re-rendered + pixel-gated peasant mean 151.4 cover 18.9 border=False / ranger mean 140.7 cover 17.1 border=False. src/render3d/units.js outfit mount re-enabled (if (o.outfit)).",
+      "since": "2027-01-02"
     }
   ],
 
