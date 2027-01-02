@@ -533,6 +533,66 @@
       description: "Recurve bow — carved pale-edged limbs swept like folded wings.",
       lore: "elcid_village",
       icon: "assets/icons/weapons/wraithwing_recurve.png"
+    },
+    flame_brand: {
+      id: "flame_brand",
+      name: "Flame Brand",
+      price: 380,
+      slot: "weapon",
+      stats: { str: 12, int: 4, crit: 3 },
+      ipSkillId: "ip_wick_glow",
+      lore: "lantern_wardens",
+      icon: "assets/icons/weapons/flame_brand.png"
+    },
+    glacier_blade: {
+      id: "glacier_blade",
+      name: "Glacier Blade",
+      price: 540,
+      slot: "weapon",
+      stats: { str: 13, armour: 2, parry: 3 },
+      ipSkillId: "ip_rime_reever",
+      lore: "highland_pass",
+      icon: "assets/icons/weapons/glacier_blade.png"
+    },
+    viper_dagger: {
+      id: "viper_dagger",
+      name: "Viper Dagger",
+      price: 320,
+      slot: "weapon",
+      stats: { str: 9, dex: 6, dodge: 4 },
+      ipSkillId: "ip_oath_breaker",
+      lore: "lantern_wardens",
+      icon: "assets/icons/weapons/viper_dagger.png"
+    },
+    storm_staff: {
+      id: "storm_staff",
+      name: "Storm Staff",
+      price: 480,
+      slot: "weapon",
+      stats: { str: 5, int: 14, res: 3 },
+      ipSkillId: "ip_crown_staff",
+      lore: "sinistral_peak",
+      icon: "assets/icons/weapons/storm_staff.png"
+    },
+    hunters_bow: {
+      id: "hunters_bow",
+      name: "Hunter's Bow",
+      price: 360,
+      slot: "weapon",
+      stats: { str: 11, dex: 5, crit: 2, dodge: 2 },
+      ipSkillId: "ip_blight_recurve",
+      lore: "elcid_village",
+      icon: "assets/icons/weapons/hunters_bow.png"
+    },
+    sunlit_spear: {
+      id: "sunlit_spear",
+      name: "Sunlit Spear",
+      price: 420,
+      slot: "weapon",
+      stats: { str: 14, maxHp: 15, parry: 4 },
+      ipSkillId: "ip_canopy_snare",
+      lore: "ancient_cave",
+      icon: "assets/icons/weapons/sunlit_spear.png"
     }
   };
 })((window.RPG = window.RPG || {}));

@@ -31,7 +31,7 @@
         { level: 3, skillId: "valor_hymn" }
       ],
       defaultGear: {
-        weapon: null,
+        weapon: "flame_brand",
         armor: "knights_plate",
         accessory: "lion_crest"
       }
