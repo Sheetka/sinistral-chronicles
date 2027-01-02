@@ -1,5 +1,5 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-02 07:07
+Generated: 2027-01-02 07:08
 Current build: v0.8.174-alpha.001 - Center Stage
 
 Dev 1 - main (code/UI/lore)
@@ -24,11 +24,11 @@ Recently shipped builds (last 10):
   0.8.166-alpha.001 (2027-01-01): T0201: Enlarge instance and Elcid trees to 1.8-2.4x band (v0.8.166-alp
 
 Tooling-only shipped:
+  B0030: B0030: center battle hero row & widen enemy nameplate spacing (2027-01-02)
   B0029: B0029: record waiting on in-game F5 sign-off (2027-01-02)
   B0029: B0029 sign-off handoff: regenerate progress dashboard; north rim awaiting in-game F5 check (2027-01-02)
   B0029: B0029: overworld north rim + sea apron fixes - SEA.REACH 520 + FAR_BAND, apron tones toward sky, WET_Y -0.64, sparse wide ridgeSlate-tinted north rim, smoke pins (2027-01-02)
   B0030: B0030 extend enemy slots 6 & hero turn bias (2027-01-01)
-  B0032: B0032: Fix stuck walk/jog animation after running - _placeActor uses rec.idleClip, clears _sliding when settled, lower baseStepDuration & align timeScale (2027-01-01)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-17o. T0214 [dev1] > - Darker overcast world tone, hero skin grounding & default starter outfits
