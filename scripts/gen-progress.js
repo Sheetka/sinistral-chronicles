@@ -214,6 +214,7 @@ function buildData() {
       subject: v.tag + (v.codename ? ' "' + v.codename + '"' : '') + ' (current build)'
     });
   }
+  var d0 = dev0Status();
   var d1 = dev1Status();
   var d2 = dev2Status();
   var dev1Ready = rows.filter(function (r) { return (r.lane === 'dev1' || r.lane === 'dev1+dev2') && r.state === 'ready'; });
@@ -280,6 +281,7 @@ function buildData() {
     generatedAt: TODAY,
     generatedStamp: STAMP,
     version: { tag: v.tag, codename: v.codename, label: v.label },
+    dev0: d0 ? { lane: 'helper (antigravity)', branch: 'main', updated: d0.updated || TODAY, working: d0.working || '', next: d0.next || [], shipped: d0.shipped || [] } : null,
     dev1: { lane: 'code/UI/lore', branch: 'main', mode: 'parallel', updated: (d1 && d1.updated) || TODAY, working: dev1W, next: dev1NextList || [], nextDerived: dev1NextDerived, titles: (d1 && d1.titles) || {}, shipped: (d1 && d1.shipped) || [] },
     dev2: { lane: '3D, Audio & Backdrops', branch: (d2 && d2.branch) || 'dev2-media', mode: (d2 && d2.mode) || 'dev2-media', updated: (d2 && d2.updated) || TODAY, working: dev2W, next: dev2NextList || [], nextDerived: dev2NextDerived, titles: (d2 && d2.titles) || {}, shipped: (d2 && d2.shipped) || [], mergeRecommended: mergeRecommended, mergeNote: (d2 && d2.mergeNote) || '' },
     queue: queueItems,
@@ -288,6 +290,13 @@ function buildData() {
   };
 }
 
+
+function dev0Status() {
+  try {
+    var raw = fs.readFileSync(path.join(ROOT, 'tools/progress/dev0-status.js'), 'utf8');
+    return evalAssign(raw, 'F5_STATUS_DEV0');
+  } catch (e) { return null; }
+}
 
 function dev1Status() {
   // preferred: tools/progress/dev1-status.js; legacy fallback: docs/f5-status.dev1.js
@@ -432,11 +441,21 @@ function renderHTML(data) {
   h.push('<div class="p-row">Next up' + (data.dev2.nextDerived ? ' <span class="nxt">(queue order)</span>' : '') + ': <span class="nxt">' + ((data.dev2.next && data.dev2.next.length) ? escapeHtml(data.dev2.next.join(', ')) : 'lane drained - no ready rows') + '</span></div>');
   if (data.dev2.mergeRecommended) h.push('<div class="p-row meta">Merge dev2-media → main recommended</div>');
   h.push('</div></div>');
-  h.push('<div class="panel" style="flex:1 1 0"><div class="panel-h"><h2>Recently Shipped</h2><span class="meta">last 10 builds</span></div><div class="panel-b"><ol style="margin:0;padding-left:18px">');
+  if (data.dev0) {
+    h.push('<div class="panel"><div class="panel-h">Dev 0 — Antigravity (helper lane) <span class="meta">branch main</span></div><div class="panel-b">');
+    h.push('<div class="p-row"><b>Now:</b> ' + escapeHtml(String(data.dev0.working || '')) + '</div>');
+    if (data.dev0.next && data.dev0.next.length) h.push('<div class="p-row">Next up: <span class="nxt">' + escapeHtml(data.dev0.next.join(', ')) + '</span></div>');
+    if (data.dev0.shipped && data.dev0.shipped.length) {
+      h.push('<div class="p-row meta">Done: ' + escapeHtml(data.dev0.shipped.map(function (s) { return s.ticket; }).join(', ')) + '</div>');
+    }
+    h.push('</div></div>');
+  }
+  h.push('<div class="panel" style="flex:1 1 0"><div class="panel-h"><h2>Recently Shipped</h2><span class="meta">last 10 builds</span></div><div class="panel-b">');
+  h.push('<table class="pq"><tr><th>Build</th><th>Date</th><th>Summary</th></tr>');
   data.shippedBuilds.slice(0, 10).forEach(function (b) {
-    h.push('<li><b>' + escapeHtml(b.tag.replace(/^v/, '')) + '</b>' + (b.date ? ' · ' + escapeHtml(b.date) : '') + ': ' + escapeHtml(b.subject || '') + '</li>');
+    h.push('<tr><td><b>' + escapeHtml(b.tag.replace(/^v/, '')) + '</b></td><td class="meta">' + escapeHtml(b.date || '') + '</td><td>' + escapeHtml(b.subject || '') + '</td></tr>');
   });
-  h.push('</ol></div></div>');
+  h.push('</table></div></div>');
   // Replace "Tooling Shipped" with "Dev Notifications & Notes" (no blocked rows)
   function cleanNote(txt) {
     return String(txt || '')

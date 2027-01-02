@@ -397,7 +397,10 @@
         a.clampWhenFinished = !LOOP_CLIPS[name];
         // Ticket 53 — a bare `walk` ENTRY warms up at the near-rest keyframe instead
         // of the extreme frame-0 pose (no hand/arm flick on a single short step).
-        a.time = (playOpts && playOpts.at !== undefined ? playOpts.at : 0);
+        a.time = (playOpts && playOpts.at !== undefined ? playOpts.at : 0);
+        // B0032: match animation playback pace to grounded walk/jog movement
+        a.setEffectiveTimeScale(name === "walk" ? 0.9 : (name === "jog" ? 1.05 : 1.0));
+        a.setEffectiveWeight(1);
       }
       function play(name, playOpts) {
         var a = actions[name];

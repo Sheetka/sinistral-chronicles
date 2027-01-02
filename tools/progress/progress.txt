@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-02 08:42
-Current build: v0.8.175-alpha.001 - Grounded Overcast
+Generated: 2027-01-02 08:52
+Current build: v0.8.176-alpha.001 - Raised Sights
 
 Dev 1 - main (code/UI/lore)
   Now: F0047 - Limited running stamina & tiny world stamina bar
@@ -9,10 +9,9 @@ Dev 1 - main (code/UI/lore)
 Dev 2 - dev2-media (3D, Audio & Backdrops)
   Now: T0223 - (Dev 2) CC0 road & grass texture variety (Elcid, Whispering Woods & Overworld)
   Next up (queue order): T0223, B0016, F0007, F0008, T0203
-  <-> Merge dev2-media -> main recommended - T0223 Dev 2 half SHIPPED: copied 18 Poly Haven CC0 1.0 512x512 dark-gothic processed PNGs (tex_roof_slate, tex_wall_stone, tex_wall_slate, tex_wood_timber, tex_bark_oak, tex_bark_willow, tex_road_cobble_01..03, tex_road_gravel, tex_road_mossy, tex_road_mud, tex_grass_meadow, tex_grass_woods, tex_grass_leaves, tex_grass_mud_leaves, tex_grass_rock, tex_moss_bank) from C:\Users\patri\Downloads\horrd-cc0-textures\processed-512 into assets/surfaces/, verified 512x512 + mean lum 48.8-124.5/255. Created docs/references/Open-Source-Credits.md (Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit). Dev 1 half: run embed-textures.js + wire tile/zone variety mapping.
 
 Recently shipped builds (last 10):
-  0.8.175-alpha.001 (2027-01-02): v0.8.175-alpha.001 "Grounded Overcast" (current build)
+  0.8.176-alpha.001 (2027-01-02): v0.8.176-alpha.001 "Raised Sights" (current build)
   0.8.173-alpha.001 (2027-01-02): B0029: North Rim Reborn - replace presentation-only north_ridge with r
   0.8.172-alpha.001 (2027-01-01): B0031: Elcid Wellmarket plaza cleanup - removed placeholder props; bla
   0.8.171-alpha.001 (2027-01-01): T0197: Elcid NPC looks - CC0 outfits, idle_lantern, per-NPC gear/ident
@@ -25,10 +24,10 @@ Recently shipped builds (last 10):
 
 Tooling-only shipped:
   T0214: T0214+T0225: ground overcast tone, hero skin grounding, starter outfits; Wraithwing Recurve wiring; signoff queue state; on-demand rules -> docs/references/clinerules (2027-01-02)
+  T0223: T0223: update dev2-status.js + SESSION_STATE.md + regenerate progress dashboard (2027-01-02)
+  T0223: T0223 Dev 2 half: add 18 Poly Haven CC0 surface texture masters (512x512 dark-gothic) + Open-Source-Credits.md (2027-01-02)
   B0030: B0030: update dev1-status note + regenerate progress dashboard (2027-01-02)
   B0030: B0030: center battle hero row & widen enemy nameplate spacing (2027-01-02)
-  B0029: B0029: record waiting on in-game F5 sign-off (2027-01-02)
-  B0029: B0029 sign-off handoff: regenerate progress dashboard; north rim awaiting in-game F5 check (2027-01-02)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-17p. F0047 [dev1] > - Limited running stamina & tiny world stamina bar

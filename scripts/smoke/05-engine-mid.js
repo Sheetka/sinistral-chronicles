@@ -1121,7 +1121,7 @@ __smokeSteps.push(function () {
       htmlG.indexOf("vendor/GLTFLoader.js") < htmlG.indexOf("src/engine/"),
       "three.min.js must come before GLTFLoader.js, both after version.js and before the engine");
     assert.ok(!/<script[^>]+type="module"/.test(htmlG), "index.html must load no ES module — file:// cannot (D123)");
-    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 88,
+    assert.strictEqual((htmlG.match(/<script\s+src="/g) || []).length, 89,
       "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars (factionUI.js): index.html carries 89 <script src> tags (73 game scripts incl. the 15 render3d modules — sceneWorld.js + waterMesh.js + world3d.js + world3dRenderer.js joined at L4 layer B / E69, monsterPlaceholders.js + propPlaceholders.js at D215/D219, worldMotion.js at E72 —, the 3 E36 achievements scripts + the 3 E39 quests scripts, the 2 E13 talentTree scripts, runState.js + mapGen.js + caveTables.js + campfire.js + runUI.js + creatorUI.js + idleSync.js + tipUI.js + encounterScaling.js at E73 + the E56 bestiary.js, the E38 recipes.js + crafting.js + craftUI.js, the E74 worldBlocks.js, the audioUI.js volume control, the E64 factionUI.js bars and the 2 vendored r147 files)");
     assert.strictEqual((htmlG.match(/\?v=/g) || []).length, scriptTagsG + linkTagsG, "E69 + E35-L4 layer B + E35-L3 + E36 + E3-B + E4 + E5 + E13 + E10b + E52 + E68 + E73 + D215/D219 + E56 + E38 + E39 + E72 + E74 + the top-bar volume control + the E64 faction bars: index.html carries 89 <script src> tags + styles.css = 90 ?v= spots (D131 / D156)");
     assert.ok(!/<script\s+src="assets\/models\//.test(htmlG),

@@ -1706,9 +1706,12 @@ if (slot > 0 && rec.anchor && rec.anchor.position) {
       ctx.restore();
       return;
     }
-    // F0002: the NPC full plate uses the shared carved plaque (compact tier).
-    // plate top sits clear above the head/hood (raised above the old banner placement).
-    var topSc = base.y - drawH - 28 * sc;
+    // F0002 / B0033: anchor NPC plaque above actual scaled model height with a fixed
+    // minimum screen-pixel gap so it never drops onto the chest when zoomed out.
+    var modelScale = (this._desc && this._desc.areaType === "overworld") ? Pj.WORLD_HERO_SCALE : (Pj.TOWN_HERO_SCALE || 1.7);
+    var headTopY = base.y - drawH * modelScale;
+    var gap = Math.max(12, 28 * sc);
+    var topSc = Math.round(headTopY - gap);
     this._drawPlaque(ctx, base.x, topSc, text, { scale: sc, tier: 'npc', alpha: alpha });
   };
 
@@ -1740,7 +1743,8 @@ if (slot > 0 && rec.anchor && rec.anchor.position) {
         var base = this.camera.project(nwx, nwy, 0);
         var sc = base.scale || 1;
         var drawH = SIZE.npc * ts * sc;
-        var by = base.y - drawH - 28 * sc;
+        var badgeScale = (this._desc && this._desc.areaType === "overworld") ? Pj.WORLD_HERO_SCALE : (Pj.TOWN_HERO_SCALE || 1.7);
+        var by = Math.round(base.y - drawH * badgeScale - Math.max(12, 28 * sc));
         ctx.save();
         ctx.fillStyle = "rgba(163, 131, 74, 0.9)";
         ctx.beginPath();

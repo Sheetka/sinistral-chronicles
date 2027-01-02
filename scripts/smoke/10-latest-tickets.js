@@ -29,7 +29,7 @@ __smokeSteps.push(function () {
     assert.ok(fs.readFileSync(path.join(rootDir, "src", "engine", "saveManager.js"), "utf8").indexOf("SAVE_SCHEMA = 4") !== -1,
       "T0111: SAVE_SCHEMA stays 4");
     var t11html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-    assert.strictEqual((t11html.match(/\?v=/g) || []).length, 89, "T0111 / T0129: 88 script tags + 1 stylesheet = 89 ?v= cache-busters");
+    assert.strictEqual((t11html.match(/\?v=/g) || []).length, 90, "T0111 / T0129: 89 script tags + 1 stylesheet = 90 ?v= cache-busters");
   });
 
 __smokeSteps.push(function () {
@@ -195,7 +195,7 @@ __smokeSteps.push(function () {
       "G31: the overlays add no fetch / texture loader");
     var html31b = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     // v0.8.25 added no script tag (84); E84 bagUI.js + E85 npcPlaceholders.js brought it 85 -> 87
-    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 89, "T0129 (88 script tags + styles.css): G31: ?v= after bagUI.js (E84) + npcPlaceholders.js (E85) + music.js (T67) on top of the E64 slice (88 <script src> tags + styles.css)");
+    assert.strictEqual((html31b.match(/\?v=/g) || []).length, 90, "T0129 (89 script tags + styles.css): G31: ?v= after bagUI.js (E84) + npcPlaceholders.js (E85) + music.js (T67) + debugLog.js (T0222) on top of the E64 slice (89 <script src> tags + styles.css)");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G31: SAVE_SCHEMA stays 4 (presentation only)");
   });
 
@@ -261,7 +261,7 @@ __smokeSteps.push(function () {
     var h32 = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
     assert.ok(h32.indexOf('src="src/ui/factionUI.js') !== -1 && h32.indexOf("src/ui/factionUI.js") < h32.indexOf("src/main.js"),
       "G32/D248: index.html loads src/ui/factionUI.js before main.js");
-    assert.strictEqual((h32.match(/\?v=/g) || []).length, 89, "T0129: G32: ?v= is 89 (88 <script src> tags + styles.css - factionUI.js is one of them)");
+    assert.strictEqual((h32.match(/\?v=/g) || []).length, 90, "T0129: G32: ?v= is 90 (89 <script src> tags + styles.css - factionUI.js + debugLog.js)");
     assert.strictEqual(RPG.Data.WORLD_NAMES.byFaction.verdant, "Olam", "G32/D265: WORLD_NAMES keys verdant (Olam)");
     assert.strictEqual(RPG.Data.getWorldName("wildgrove"), "Olam", "G32/D265: the legacy world-name key still resolves");
     assert.strictEqual(RPG.Engine.SaveManager.SCHEMA, 4, "G32/D265: SAVE_SCHEMA stays 4 (legacy alias — no wipe)");
@@ -1824,4 +1824,27 @@ __smokeSteps.push(function () {
       'B0030: floating hero cards never overlap horizontally (min gap ' + minGap30.toFixed(0) + 'px)');
     assert.ok(Math.abs(L30.HERO_FOCUS[0]) < 0.01,
       'B0030: HERO_FOCUS x 0 (centered party mean), got ' + JSON.stringify(L30.HERO_FOCUS));
+  });
+
+__smokeSteps.push(function () {
+
+    // B0033 + T0230 - NPC plaque anchored above the scaled model head; overworld hero 1.35x
+    var pjB33 = fs.readFileSync(path.join(rootDir, "src", "render3d", "projection.js"), "utf8");
+    assert.ok(pjB33.indexOf("var WORLD_HERO_SCALE = 1.55;") !== -1,
+      "T0230: WORLD_HERO_SCALE 1.15 -> 1.55 (1.35x overworld hero read)");
+    assert.strictEqual(RPG.Render3D.Projection.WORLD_HERO_SCALE, 1.55,
+      "T0230: Projection.WORLD_HERO_SCALE exports 1.55");
+    assert.strictEqual(RPG.Render3D.Projection.TOWN_HERO_SCALE, 1.7,
+      "B0033: TOWN_HERO_SCALE stays 1.7 (instance NPC anchor)");
+    var w3rB33 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3dRenderer.js"), "utf8");
+    assert.ok(w3rB33.indexOf("var headTopY = base.y - drawH * modelScale;") !== -1,
+      "B0033: NPC plaque anchors above the actual scaled model height");
+    assert.ok(w3rB33.indexOf("var gap = Math.max(12, 28 * sc);") !== -1,
+      "B0033: plaque keeps a minimum 12 px screen gap at every zoom");
+    assert.ok(w3rB33.indexOf("Math.round(headTopY - gap)") !== -1,
+      "B0033: plaque top rounded to clean screen pixels (no clipping)");
+    assert.ok(w3rB33.indexOf("drawH * badgeScale - Math.max(12, 28 * sc)") !== -1,
+      "B0033: the far-NPC brass badge rides the same scaled-head anchor");
+    assert.ok(fs.readFileSync(path.join(rootDir, "src", "engine", "saveManager.js"), "utf8").indexOf("SAVE_SCHEMA = 4") !== -1,
+      "B0033: SAVE_SCHEMA stays 4");
   });

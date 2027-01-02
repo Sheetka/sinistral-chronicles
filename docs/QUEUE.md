@@ -38,7 +38,7 @@
 | 0-17o | **T0214** | [code] | ✅ | T0182 ✅ | Darker overcast world tone, hero skin grounding & default starter outfits — SHIPPED: heroOutfit() default starter outfits (plate→outfit_plate, medium→outfit_ranger, light/none→outfit_peasant) in world3d.js + battle3d.js, CC0 skin albedo darkened + roughness 0.75 (units.js heroOutfit/_spawnHero), materials.js skin grounding, POLISH keyIntensity 0.55/rimIntensity 0.15 darker overcast tone, sceneWorld.js meadow/turf/cobble nudged darker + desaturated; smoke PASS (v0.8.174-alpha.001); F5 visual sign-off pending |
 | 0-17p | **F0047** (Running Stamina) | [code] | ▶ | — | Limited running stamina & tiny world stamina bar; pairs with B0032 |
 | 0-17q | **T0224** | [code] | ▶ | — | Rainy weather lighting & storm atmosphere pass |
-| 0-17r | **T0222** | [code] | ▶ | — | In-game debug logger (ring buffer + Dev console + copy button) |
+| 0-17r | **T0222** | [code] | ▶ | — | In-game debug logger (ring buffer + Dev console + copy button) — **dev0:** core `src/engine/debugLog.js` wired in `index.html` (UI panel left) |
 | 0-17s | **T0221** | [code] | ▶ | — | Automatic cached 3D hero bust portraits (transparent, slight 3/4 angle) |
 | 0-17t | **T0208** | [code] | ▶ | — | Standalone 2D top-down world & instance map editor |
 | 0-17u | **T0209** | [code] | ▶ | — | Overworld load from SME template & remove floating north ridge |

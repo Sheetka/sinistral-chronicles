@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 175,
+    patch: 176,
     stage: "alpha",
     build: "001",
-    codename: "Grounded Overcast",
-    tag: "v0.8.175-alpha.001",
-    label: "v0.8.175-alpha.001 (Alpha)"
+    codename: "Raised Sights",
+    tag: "v0.8.176-alpha.001",
+    label: "v0.8.176-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));
