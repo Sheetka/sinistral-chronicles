@@ -529,9 +529,10 @@
   }
 
   function isWaterAt(cells, cols, rows, tx, ty, openSea) {
-    if (!inGrid(tx, ty, cols, rows)) return !!openSea;
     var t = cells[tx + "," + ty];
-    return !!(t && t.kind === "water");
+    if (t) return t.kind === "water";
+    if (!inGrid(tx, ty, cols, rows)) return !!openSea;
+    return false;
   }
 
   function shoreMaskAt(cells, cols, rows, tx, ty, openSea) {

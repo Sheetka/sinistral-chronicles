@@ -1,4 +1,4 @@
-(function (RPG) {
+﻿(function (RPG) {
   RPG.Render3D = RPG.Render3D || {};
 
   // =========================================================================
@@ -355,7 +355,7 @@
     var res = {
       width: s.width || Pj.STAGE.width,
       height: s.height || Pj.STAGE.height,
-      perspective: true, near: Pj.NEAR, far: s.far || Pj.FAR
+      perspective: true, near: Pj.NEAR, far: s.far || Math.max(Pj.FAR, 400)
     };
     if (s.tilt !== false) {
       res.tiltShift = s.tiltShift || { top: TILT.top, bottom: TILT.bottom, radius: TILT.radius };
@@ -727,6 +727,18 @@
         wmesh.name = "Water";
         wmesh.userData.polish = "water";
         scene.add(wmesh);
+        // B0037: extend animated deep water seamlessly past the playable grid edge into fog
+        if (desc.areaType === "overworld") {
+          var owGeo = new T.PlaneGeometry(800, 800);
+          var owCount = owGeo.attributes.position.count;
+          owGeo.setAttribute("aShore", new T.BufferAttribute(new Float32Array(owCount).fill(1.0), 1));
+          var owMesh = new T.Mesh(owGeo, waterMat);
+          owMesh.rotation.x = -Math.PI / 2;
+          owMesh.position.set(0, SW.STEP.WATER - 0.005, 0);
+          owMesh.name = "OuterWater";
+          owMesh.userData.noInk = true;
+          scene.add(owMesh);
+        }
       }
     }
 

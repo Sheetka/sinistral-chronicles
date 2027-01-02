@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 176,
+    patch: 177,
     stage: "alpha",
     build: "001",
-    codename: "Raised Sights",
-    tag: "v0.8.176-alpha.001",
-    label: "v0.8.176-alpha.001 (Alpha)"
+    codename: "Horizon Seam",
+    tag: "v0.8.177-alpha.001",
+    label: "v0.8.177-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

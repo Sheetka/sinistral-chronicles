@@ -922,16 +922,18 @@
           return kindOf(gRim(rx, ry), areaType, theme) === "mountain" ? 1 : 0;
         }
         for (var nrx = NRIM.col0; nrx <= NRIM.col1; nrx++) {
+          var base0 = byCell[nrx + ",0"];
+          var hasBase0 = !!(base0 && base0.kind !== "water");
           for (var nry = -NRIM.depth; nry <= -1; nry++) {
             var isRimEdge = (nrx === NRIM.col0 || nrx === NRIM.col1 || nry === -NRIM.depth);
             skirtTiles.push({
               tx: nrx, ty: nry,
               x: worldX(nrx, cols), z: worldZ(nry, rows),
-              glyph: ".", kind: "meadow", skirt: true, northRim: true,
+              glyph: ".", kind: hasBase0 ? base0.kind : "meadow", skirt: true, northRim: true,
               shore: isRimEdge,
-              height: STEP.PLAIN,
-              surface: isRimEdge ? SHORE_SURFACE : "tex_grass_moss",
-              color: P.shade(P.mix(P.COLORS.meadow, P.COLORS.stoneDark, 0.18), -0.10)
+              height: hasBase0 ? base0.height : STEP.PLAIN,
+              surface: isRimEdge ? SHORE_SURFACE : (hasBase0 && base0.surface ? base0.surface : "tex_grass_moss"),
+              color: hasBase0 && base0.color ? base0.color : P.shade(P.mix(P.COLORS.meadow, P.COLORS.stoneDark, 0.18), -0.10)
             });
           }
         }

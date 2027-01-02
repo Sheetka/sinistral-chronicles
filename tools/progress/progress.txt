@@ -1,6 +1,6 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-02 15:21
-Current build: v0.8.176-alpha.001 - Raised Sights
+Generated: 2027-01-02 15:40
+Current build: v0.8.177-alpha.001 - Horizon Seam
 
 Dev 1 - main (code/UI/lore)
   Now: B0038 - Fix mon_severed_husk.js failing to load in the Network tab (missing/renamed file or bad path in...
@@ -12,6 +12,7 @@ Dev 2 - dev2-media (3D, Audio & Backdrops)
   <-> Merge dev2-media -> main recommended - T0223 and F0036 Dev 2 halves SHIPPED: T0223 = 18 Poly Haven CC0 PNGs + Open-Source-Credits.md with Poly Haven CC0 entries + Somali cat CC-BY 4.0 credit; F0036 = CC0 atlas dark-gothic prep + armor GLB previews. Dev 1 half: run embed-textures.js + wire tile/zone variety (T0223) + GEAR_MESHES registration + sceneWorld prop swaps (F0036). Audio lane B0016 paused per queue note. Claims: docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b) + src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b). mergeRecommended: true for Dev 1 queue merge.
 
 Recently shipped builds (last 10):
+  0.8.177-alpha.001 (2027-01-02): v0.8.177-alpha.001 "Horizon Seam" (current build)
   0.8.176-alpha.001 (2027-01-02): B0033+T0230: NPC plaques above scaled heads (min 12px gap, zoom-safe);
   0.8.173-alpha.001 (2027-01-02): B0029: North Rim Reborn - replace presentation-only north_ridge with r
   0.8.172-alpha.001 (2027-01-01): B0031: Elcid Wellmarket plaza cleanup - removed placeholder props; bla
@@ -21,7 +22,6 @@ Recently shipped builds (last 10):
   0.8.168-alpha.003 (2027-01-01): T0176: Severed Husk PBR mesh wired into battle3d.js + procedural idle/
   0.8.168-alpha.001 (2027-01-01): T0199: Organic party follow & village cluster formation - loose stagge
   0.8.167-alpha.002 (2027-01-01): T0197 Elcid Body Rename: v0.8.167-alpha.002, Game-Overview + QUEUE row
-  0.8.166-alpha.001 (2027-01-01): T0201: Enlarge instance and Elcid trees to 1.8-2.4x band (v0.8.166-alp
 
 Tooling-only shipped:
   B0036: B0036/B0037: remove dead row-0 colour clause; blend outermost sea apron band toward sky (2027-01-02)
@@ -76,6 +76,8 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-39. T0204 [dev1] > - Elcid v2 layout: palisade walls + residential shells (10296->118108) - unblocked (B0026
   0-43. F0036 [dev2] > - (Dev 2 active) Bronze/Iron gear 3D models - unblocked (T0182
   0-12. T0197 [dev1+dev2] [signoff] - Upgrade Elcid NPCs to Quaternius CC0 models (body_a / body_b) via world3dRenderer.js _spawnNpc
+  0-17a3. B0036 [dev1] [signoff] - FIXED (pending F5 visual sign-off)
+  0-17a4. B0037 [dev1] [signoff] - FIXED (pending F5 visual sign-off)
   0-17c. B0029 [dev1] [signoff] - Overworld north mountain ridge blocky & water grid/edge seams - smoke PASS
   0-17c4. T0234 [dev1] [signoff] - Widen Global Bag modal (more columns, tighter layout), add a second Equipped Gear tab listing every equipped...
   0-17d. B0030 [dev1] [signoff] - Center battle hero row & widen enemy nameplate spacing - HERO_SLOTS centred at x=0 (dx 1.8 u, stage mid...
@@ -113,4 +115,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-53. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-54. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 44 ready / 19 awaiting signoff / 11 waiting-paused / 7 blocked
+Counts: 44 ready / 21 awaiting signoff / 11 waiting-paused / 7 blocked
