@@ -1,8 +1,10 @@
 window.F5_STATUS_DEV2 = {
   "updated": "2027-01-02",
   "mode": "parallel",
-  "working": null,
-  "next": [],
+  "working": "T0226: Replace town idle with relaxed non-combat idle on body_a/body_b + Idle_FoldArms/Idle_Talking variety export",
+  "next": [
+    "T0227: Add jog/run clip to body_b (Jog_Fwd_Loop mirrors T0193 body_a) so female heroes + NPCs truly run"
+  ],
   "claims": [
     "docs/QUEUE.md T0197 row wording (hero_cc0/hero_cc0_female -> body_a/body_b)",
     "src/render3d/propGallery.js MANIFEST names (hero_cc0/hero_cc0_female -> body_a/body_b)",

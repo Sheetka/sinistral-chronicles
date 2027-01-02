@@ -222,6 +222,13 @@
 
 ## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0039 ✅ — Battle status tags tooltip & action banner restyle (`v0.8.152`)
 
+
+## Handover (Dev 2 @ dev2-media)
+
+**Just finished (2027-01-02):** T0231 — Normalize outfit_peasant/ranger/plate rest-pose scale & axes in Blender (headless 5.3.1 export: outfit_peasant.glb 851.5 KB / 8,520 tris, outfit_ranger.glb 3,045 KB / 26,082 tris, outfit_plate.glb 2,887 KB / 27,995 tris; added `transform_apply(scale=True, rotation=True)` on armature + meshes after glTF import so rest pose lands ~1 m Y-up feet-at-Y=0 matching body_a/body_b (fixes 100× mount explosion); all three `.glb` re-exported, `.js` re-emitted via `convert-3d-model.js`, preview PNGs re-rendered + pixel-gated (peasant mean 151.4 cover 18.9 border=False, ranger mean 140.7 cover 17.1 border=False)); `src/render3d/units.js` outfit mount re-enabled (`if o.outfit`). Commit `9219053` on `dev2-media`.
+
+- **Commit:** `9219053` "T0231: re-export outfit_peasant/ranger/plate normalized rest-pose scale/axes; re-emit .js; previews re-rendered"
+- **Push:** remote confirmed at `9219053`.
 - **F0039 shipped:** `src/ui/battleUI.js` + `styles.css` — `.status-tag` restyled to the dark-ink gothic language (dark near-black wash, thin muted hairline, 2px left notch via `--tag-accent`, crisp 9px bold text — the bright neon inline styles are gone); the `NEXT · <action>` companion pill, the `GRD` guard tag and every per-status tag (`ROT`, `FRY`, …) now carry a `data-tip` tooltip (shared gothic inscription — status name, description, and remaining turns). `src/render/battleCanvas.js` + `src/render3d/battleBase.js` `_drawStatusPills` shrunk to small muted dark-ink badges (24x10, 8px ink text, alpha 0.8) so the floating hero-head status badge is much more subtle; both `_drawBanner` twins restyled to a notched dark-ink plaque (dark wash, muted brass stroke, two 45° corner notches, thin inner brass hairline) while keeping the pinned D147/B0002 geometry (11 px Cinzel, ≥264 x 24 box at `this.bannerTop`). `SAVE_SCHEMA` stays 4.
 ## 2026-12-31 — Act (Dev 1, `main`, Parallel): F0037 ✅ — Scale up instanced worlds & buildings (`v0.8.151`)
 
