@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-02',
   mode: 'parallel',
-  working: 'Finished the north-rim seam fix (B0036): the playable ground row along the north edge now matches the darkened rim land so the hard horizontal line behind the Peak gate is gone. Please check it in-game via F5. Next up: making the sea stretch seamlessly into horizon fog (B0037), then a monster model that fails to load (B0038).',
-  next: [ 'B0037', 'B0038', 'T0236', 'T0237', 'T0238', 'B0039', 'T0239', 'B0040', 'B0041', 'B0042' ],
+  working: 'Fixed both B0036 (removed dead row‑0 colour clause) and B0037 (outermost apron band blended toward sky tone); the north‑rim row now matches northRim tiles and the sea apron dissolves into fog. Next up: B0038, T0236, T0237, T0238, B0039, T0239, B0040, B0041.',
+  next: [ 'B0038', 'T0236', 'T0237', 'T0238', 'B0039', 'T0239', 'B0040', 'B0041', 'B0042' ],
   titles: {},
   shipped: [
     { ticket: 'B0036', title: 'Overworld north-rim seam (hard line behind Sinistral Peak gate)', note: 'SHIPPED: the playable ground row along the north edge (cols 8-47) now gets the same darkened colour as the north-rim land pad behind it, removing the razor-sharp horizontal line behind the Sinistral Peak / Paradox gates — the mountains now sit on continuous land. Awaiting your in-game F5 check of the north horizon.', since: '2027-01-02' },
