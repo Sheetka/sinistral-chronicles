@@ -161,9 +161,9 @@ __smokeSteps.push(function () {
     // facingFor — D145 / D146 / D212 / D263 (re-cut v0.8.20-alpha.002): the
     // front-on lens stands behind the party row; the party row sits a step LEFT
     // of centre and the foe rank a step RIGHT, so the two ranks face each other
-    // DIAGONALLY — every hero turns toward FOE_FOCUS [1.8, -5.2] (the foe rank's
+    // DIAGONALLY — every hero turns toward FOE_FOCUS [2.8, -5.0] (the foe rank's
     // centre, right of stage centre) and every foe mesh turns toward HERO_FOCUS
-    // [-0.9, 4.72] (the party's centre, left of stage centre). Backs stay to the
+    // [0, 4.72] (the party's centre — B0030: the row is centred at x = 0). Backs stay to the
     // lens: the hero fan leans further right the further left the slot sits.
     var Pj3 = RPG.Render3D.Projection, cam3 = Pj3.CAMERAS.battleDiorama;
     var bs3 = Pj3.basis(cam3);

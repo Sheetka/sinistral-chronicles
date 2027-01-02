@@ -1,7 +1,7 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-02',
   mode: 'parallel',
-  working: 'B0029 North Rim Reborn is built and waiting on your in-game look: the north edge now shows a real land-backed mountain range (40 merged peaks on 160 ground tiles, same look as the other borders) instead of the old flat ridge props. Smoke tests pass; nothing else in progress until you sign off the view in-game.',
+  working: 'Continuing Act lane: B0030 center hero row & enemy spacing (HERO_SLOTS centered ~x=0, ENEMY_SLOTS widened 6 slots at 4.0u, boss [1.5,-6.6], FOE_FOCUS [2.8,-5.0], HERO_FOCUS [0,4.72]; doc/comment cleanup + card-overlap guard + F5 pending)',
   next: [ 'B0030', 'T0214', 'F0047', 'T0224', 'T0222', 'T0221', 'T0208', 'T0209', 'F0046' ],
   titles: {},
   shipped: [

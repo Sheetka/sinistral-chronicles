@@ -1793,3 +1793,35 @@ __smokeSteps.push(function () {
     var w3dB29 = fs.readFileSync(path.join(rootDir, "src", "render3d", "world3d.js"), "utf8");
     assert.ok(w3dB29.indexOf("ridgeSlate") !== -1, "B0029: ridgeSlate tint variant added to PROP_TINT_VARIANTS");
 });
+
+__smokeSteps.push(function () {
+
+    // B0030 — center battle hero row & widen enemy nameplate spacing
+    var L30 = RPG.Render3D.Battle3D.layout;
+    assert.ok(L30.ENEMY_SLOTS.length === 6, 'B0030: ENEMY_SLOTS widened to 6 entries (4-6 foe battles)');
+    assert.ok(Math.abs(L30.ENEMY_SLOTS[1][0] - 2.8) < 0.01,
+      'B0030: enemy front-rank centre slot x 2.8 (right of stage centre), got ' + L30.ENEMY_SLOTS[1][0]);
+    assert.ok(Math.abs(L30.FOE_FOCUS[0] - 2.8) < 0.01,
+      'B0030: FOE_FOCUS re-derived from the widened front rank [2.8, -5.0], got ' + JSON.stringify(L30.FOE_FOCUS));
+    assert.ok(Math.abs(L30.BOSS_SLOT[0] - 1.5) < 0.01,
+      'B0030: boss stands centre-back between flankers x 1.5, got ' + L30.BOSS_SLOT[0]);
+    var e30 = [];
+    for (var k30 = 0; k30 < 3; k30++) e30.push(L30.stageGeo({ side: 'enemy', slotIndex: k30 }));
+    assert.ok(e30[1].x - e30[0].x > 100 && e30[2].x - e30[1].x > 100,
+      'B0030: enemy nameplates ' + (e30[1].x - e30[0].x).toFixed(0) + '/' +
+      (e30[2].x - e30[1].x).toFixed(0) + 'px apart (96px plates never overlap)');
+    var rects = [];
+    for (var i30 = 0; i30 < 5; i30++) rects.push(L30.stageGeo({ side: 'hero', slotIndex: i30 }));
+    var partyMid30 = (rects[0].x + rects[4].x) / 2;
+    assert.ok(partyMid30 > 470 && partyMid30 < 500,
+      'B0030: hero row centred around stage x ~480, got ' + partyMid30.toFixed(0));
+    var minGap30 = 1e9;
+    for (var j30 = 0; j30 < 4; j30++) {
+      var gap30 = (rects[j30 + 1].x - 52) - (rects[j30].x + 52);
+      minGap30 = Math.min(minGap30, gap30);
+    }
+    assert.ok(minGap30 > 0,
+      'B0030: floating hero cards never overlap horizontally (min gap ' + minGap30.toFixed(0) + 'px)');
+    assert.ok(Math.abs(L30.HERO_FOCUS[0]) < 0.01,
+      'B0030: HERO_FOCUS x 0 (centered party mean), got ' + JSON.stringify(L30.HERO_FOCUS));
+  });

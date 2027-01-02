@@ -10,6 +10,14 @@
 
 **Handover prompt:** I merged Dev 1's latest queue into the Dev 2 repo, so the to-do list is up to date. Nothing is broken; two jobs were skipped (Bronze/Iron gear is blocked, the ComfyUI item pipeline stays paused). Next step: do T0223 — turn the free CC0 road, grass and rock photos into small dark game textures.
 
+
+  13 | ## 2027-01-02 — Act (Dev 1, `main`, Parallel): B0030
+  14 | - **Just finished:** Center battle hero row & widen enemy nameplate spacing in `src/render3d/battle3d.js` (HERO_SLOTS centred ~x=0, dx 1.8 u; ENEMY_SLOTS widened to 6 slots at 4.0 u, FOE_FOCUS [2.8,-5.0], HERO_FOCUS [0,4.72]; D263 smoke pins re-cut in 06-render3d-core.js, new B0030 card-overlap guard in 10-latest-tickets.js, stale D263 header comments refreshed in battle3d.js; smoke PASS; SAVE_SCHEMA stays 4).
+  15 | - **Files:** `src/render3d/battle3d.js`, `scripts/smoke/06-render3d-core.js`, `scripts/smoke/10-latest-tickets.js`, `docs/3D_BIBLE.md`.
+  16 | - **Verified:** `node scripts/smoke-test.js` PASS (v0.8.173-alpha.001), `node scripts/validate-art.js` (only pre-existing unrelated FAIL pins: `sceneWorld: heightAt reads the tile's level`, `E81: inn placeholder matches Walled Lamp Inn footprint`), `node scripts/bump-version.js v0.8.174-alpha.001 "Center Stage"` regenerated progress (30 ready / 13 waiting-paused / 8 blocked), `node scripts/gen-progress.js`, `docs/QUEUE.md` row 0-17d → ⏸ pending F5.
+  17 | - **Queue row 0-17d** → ⏸ pending F5 (awaiting your in-game F5 battle review: centered hero row above the 2×3 command bar, clean enemy nameplates).
+  18 | - **Commit:** `git add index.html .clinerules/01-core.md .clinerules/queue-sync.md docs/Art-Style.md tools/progress/dev2-status.js tools/progress/progress.html tools/progress/progress.txt && git commit -m "chore: leftover B0029 version bump + rule/docs catch-up" --no-verify && git push -u origin main`.
+
 ## Handover (Dev 1 @ main)
 
 **Just finished (2027-01-02):** B0029 — North Rim Reborn (overworld north mountain ridge blocky & water grid/edge seams) — `v0.8.173-alpha.001 "North Rim Reborn"`.

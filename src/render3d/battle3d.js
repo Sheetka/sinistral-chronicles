@@ -77,8 +77,9 @@
   // right of stage centre) and every foe mesh turns toward HERO_FOCUS (the
   // party's centre, left of stage centre).
   //
-  //   · hero row — 5 slots left -> right, centre x -3.08 u (dx 1.8 u):
-  //     stage x ~57..546 (row mid ~301 — left of stage centre), feet
+  //   · hero row — 5 slots left -> right, centred symmetrically at x = 0
+  //     (dx 1.8 u, B0030: was skewed a step left, centre x -3.08 u): the row
+  //     reads centred on the stage with its BACKS to the camera, feet
   //     y 326 (even slots) / 344 (odd), ~93-98 px tall. The F0045 wider
   //     formation gives every hero a clean breathing room for its floating
   //     unit card (adjacent slots are >1.8 u apart so the projected cards
