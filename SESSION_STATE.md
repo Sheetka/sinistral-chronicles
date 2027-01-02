@@ -11,7 +11,15 @@
 **Handover prompt:** I merged Dev 1's latest queue into the Dev 2 repo, so the to-do list is up to date. Nothing is broken; two jobs were skipped (Bronze/Iron gear is blocked, the ComfyUI item pipeline stays paused). Next step: do T0223 — turn the free CC0 road, grass and rock photos into small dark game textures.
 
 
-  13 | ## 2027-01-02 — Act (Dev 1, `main`, Parallel): B0030
+  13 | ## 2027-01-02 — Act (Dev 1, `main`, Parallel): land T0214 + T0225, merge `origin/dev2-media`, queue rebuild
+
+- **Landing uncommitted work (commit 1):** T0214 (darker overcast world tone — POLISH keyIntensity 0.55 / rimIntensity 0.15, sceneWorld meadow/tallgrass/turf/road/lane/bridge nudge darker+desaturated; CC0 hero skin albedo grounded −0.30 shade + roughness 0.75 in `units.js`; `heroOutfit()` default starter outfits plate→outfit_plate / medium→outfit_ranger / else outfit_peasant wired in `world3d.js` + `battle3d.js` + `world3dRenderer.js`) + T0225 (Wraithwing Recurve: `gear.js` + `sfx.js` GEAR_FAMILY + `gearLayers.js` descriptor + `units.js` GEAR_MESHES + icon) — version already at `v0.8.175-alpha.001 "Grounded Overcast"`; smoke PASS; validate-art only the 2 known pre-existing FAIL pins (T0229 scope). Also: `scripts/gen-progress.js` gains the ⏳ `awaiting signoff` queue state + filter; on-demand clinerules moved `.clinerules/02|03|06` → `docs/references/clinerules/` (01-core updated); 11 weapon icons + 11 weapon `.glb`s staged. Stray temp files deleted (`scripts/09-ui-tooling.js` duplicate, `tmp-valout.txt`).
+- **Known gap (flagged, not fixed this pass):** the 11 unique weapons (T0210–T0220 + T0225) are data/icon/glow/SFX only — `setGear()` toggles rig-internal nodes and `body_a`/`body_b` ship no weapon meshes, so no 3D mesh loads from `assets/models/weapons/*.glb` yet. Needs a socket-attach (`hand_r`/`hand_l`) + `convert-3d-model.js` embed pass.
+- **Merge:** `origin/dev2-media` (T0223 Dev 2 half: 18 Poly Haven CC0 surface masters 512×512 dark-gothic + Open-Source-Credits.md) — `mergeRecommended: true`.
+- **Queue rebuild:** add unqueued tickets B0033, T0225, T0226, T0227, T0229, T0230; Dev 1 lane order B0033 → T0230 → T0229 (absorbs row 0-36 T0203 mount) → T0223 Dev 1 half → F0047 → …
+- **Then:** B0033 (NPC nameplate above head, zoom-safe) → T0230 (overworld hero ×1.35) → T0229 → T0223 wiring → F0047 running stamina.
+
+
   14 | - **Just finished:** Center battle hero row & widen enemy nameplate spacing in `src/render3d/battle3d.js` (HERO_SLOTS centred ~x=0, dx 1.8 u; ENEMY_SLOTS widened to 6 slots at 4.0 u, FOE_FOCUS [2.8,-5.0], HERO_FOCUS [0,4.72]; D263 smoke pins re-cut in 06-render3d-core.js, new B0030 card-overlap guard in 10-latest-tickets.js, stale D263 header comments refreshed in battle3d.js; smoke PASS; SAVE_SCHEMA stays 4).
   15 | - **Files:** `src/render3d/battle3d.js`, `scripts/smoke/06-render3d-core.js`, `scripts/smoke/10-latest-tickets.js`, `docs/3D_BIBLE.md`.
   16 | - **Verified:** `node scripts/smoke-test.js` PASS (v0.8.173-alpha.001), `node scripts/validate-art.js` (only pre-existing unrelated FAIL pins: `sceneWorld: heightAt reads the tile's level`, `E81: inn placeholder matches Walled Lamp Inn footprint`), `node scripts/bump-version.js v0.8.174-alpha.001 "Center Stage"` regenerated progress (30 ready / 13 waiting-paused / 8 blocked), `node scripts/gen-progress.js`, `docs/QUEUE.md` row 0-17d → ⏸ pending F5.

@@ -62,6 +62,7 @@
     rime_reaver_halberd: { slot: "weapon", family: "halberd", blade: "#e0f2fe", edge: "#93c5fd", shaft: "#78350f" },
     blight_yew_recurve: { slot: "weapon", family: "bow", limb: "#6b4a2e", string: "#cbd5e1", arrow: "#bef264" },
     oath_breakers_rapier: { slot: "weapon", family: "sword", blade: "#9ca3af", edge: "#e2e8f0", grip: "#44403c", guard: "#cbd5e1" },
+    wraithwing_recurve: { slot: "weapon", family: "bow", limb: "#4b5563", string: "#e2e8f0", arrow: "#93c5fd" },
 
     // --- ARMOR (torso overlay: base / light / dark / trim) ---
     knights_plate: { slot: "armor", family: "plate", base: "#94a3b8", light: "#e2e8f0", dark: "#475569", trim: "#c9a25e" },

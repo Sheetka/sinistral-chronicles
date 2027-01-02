@@ -451,6 +451,14 @@
     return (Units && typeof Units.armorEquipment === "function")
       ? (useDevSet && typeof Units.armorSetEquipment === "function" ? Units.armorSetEquipment(inst && inst.gearId) : Units.armorEquipment(inst && inst.gearId)) : {};
   }
+  // T0214 — default starter outfits for battle heroes (mirrors world3d.js).
+  function heroOutfit(heroId) {
+    var def = heroDefOf(heroId) || {};
+    var armor = def && def.defaultGear ? def.defaultGear.armor : null;
+    if (armor === "knights_plate") return "outfit_plate";
+    if (armor === "glacial_mail" || armor === "ranger_vest") return "outfit_ranger";
+    return "outfit_peasant";
+  }
 
   function three() {
     if (typeof window === "undefined" || !window.THREE) {
@@ -1159,6 +1167,7 @@
         model: heroModel(heroId),
         identity: heroIdentity(heroId),
         gear: heroGear(heroId),
+        outfit: heroOutfit(heroId),
         equipment: heroEquipment(heroInst, ps),
         castShadow: true
       }).then(function (hero) {
@@ -1641,7 +1650,7 @@ Battle3DRenderer.prototype._drawHero = function (ctx, engine, unit, isDebug) {
       HORIZON: HORIZON, horizonSky: horizonSky, horizonBands: horizonBands,
       horizonWall: horizonWall, frameAtZ: frameAtZ,
       cutoutKeys: cutoutKeys, heroIdentity: heroIdentity, heroGear: heroGear,
-  heroModel: heroModel, heroEquipment: heroEquipment,
+  heroModel: heroModel, heroEquipment: heroEquipment, heroOutfit: heroOutfit,
       stageGeo: function (unit, cam) {
         return stageGeo(unit, cam || RPG.Render3D.Projection.CAMERAS.battleDiorama, RPG.Render3D.Projection.STAGE);
       }

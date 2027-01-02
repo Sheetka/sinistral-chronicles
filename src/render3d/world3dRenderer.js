@@ -1107,7 +1107,9 @@
     var scale = (this._desc && this._desc.areaType === "overworld") ? Pj.WORLD_HERO_SCALE : (Pj.TOWN_HERO_SCALE || 1.15);
     Units.makeHero(def, {
       model: W3.heroModel(heroId, palette), // T0077: char_male / char_female
-      identity: W3.heroIdentity(heroId), gear: W3.heroGear(heroId),
+      identity: W3.heroIdentity(heroId),
+      gear: W3.heroGear(heroId),
+      outfit: W3.heroOutfit(heroId),
       equipment: W3.heroEquipment(hero, self._partyState), // T0077: eq_* toggles
       castShadow: true
     }).then(function (rig) {

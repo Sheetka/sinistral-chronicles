@@ -420,7 +420,14 @@
           height: steps ? heightOf(glyph, areaType, theme, tx, ty) : STEP.PLAIN,
           surface: surfaceOf(kind)
         };
-        t.color = P.COLORS[colorKeyOf(t, tileAt)] || P.COLORS.meadow;
+        var baseColor = P.COLORS[colorKeyOf(t, tileAt)] || P.COLORS.meadow;
+        // T0214: nudge grass & cobble slightly darker + desaturated so the world
+        // matches the muted dark-fantasy tone of new Blender houses & weapon icons.
+        if (t.kind === "meadow" || t.kind === "tallgrass" || t.kind === "turf"
+            || t.kind === "road" || t.kind === "lane" || t.kind === "bridge") {
+          baseColor = P.shade(P.mix(baseColor, P.COLORS.stoneDark, 0.18), -0.10);
+        }
+        t.color = baseColor;
         delete t.theme;
         tiles.push(t);
         byCell[tx + "," + ty] = t;

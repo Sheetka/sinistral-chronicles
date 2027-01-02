@@ -30,3 +30,10 @@ docs/WIKI.md
 assets/**/*.png
 assets/**/*.jpg
 assets/Sinistral*
+
+# Extra heavy folders / binaries skipped during searches
+assets/models/**/*.glb
+assets/cc0/
+media-autopilot/
+docs/.obsidian/
+tmp-valout.txt

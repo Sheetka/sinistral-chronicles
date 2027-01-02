@@ -1,4 +1,6 @@
-# Sinistral Chronicles — Prototype (v0.8.173-alpha.001 "North Rim Reborn")
+# Sinistral Chronicles — Prototype (v0.8.175-alpha.001 "Grounded Overcast")
+
+- `v0.8.175-alpha.001` — **Grounded Overcast — T0214**: new heroes get default starter outfits (`heroOutfit()`: knights_plate → outfit_plate, glacial_mail/ranger_vest → outfit_ranger, everything else → outfit_peasant) wired in `world3d.js` + `battle3d.js`; CC0 hero skin (body_a / body_b) albedo darkened + roughness 0.75 (units.js) so it blends with overcast lighting; world tone darker/muted (POLISH keyIntensity 0.55 / rimIntensity 0.15; sceneWorld.js meadow/tallgrass/turf nudged darker + desaturated); smoke PASS; SAVE_SCHEMA stays 4.
 
 - `v0.8.173-alpha.001` — **North Rim Reborn — B0029**: the presentation-only north mountain ridge (`north_ridge` / `north_ridge_bg` props) is replaced by a real land-backed massif. The overworld's north span (cols 8–47) extends 4 tile rows north with real ground tiles (`tex_grass_moss`) and 40 merged 2×2 peak massifs positioned identically to the west/east/south borders — same geometry, scale, colour tier, spacing and snow line. The ridge reads as one cohesive dark-slate range instead of a picket fence of needles. Row-0/1 north POIs (Sinistral Peak gate, the Phenomenon Gate rift) stay clear. Smoke pins updated (87 peaks total), new B0029 smoke block added; `peakLandAt()` now treats the north-rim land pad as land so rim bases are not ray-clipped. SAVE_SCHEMA stays 4.
 

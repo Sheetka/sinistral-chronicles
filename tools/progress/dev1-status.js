@@ -1,8 +1,8 @@
 window.F5_STATUS_DEV1 = {
   updated: '2027-01-02',
   mode: 'parallel',
-  working: 'B0030 done: hero row centred ~x=0 (dx 1.8u), ENEMY_SLOTS widened 6 slots @ 4.0u, FOE_FOCUS [2.8,-5.0], HERO_FOCUS [0,4.72]; card-overlap smoke guard added. Pushed main 46dc85a; awaiting your in-game F5 battle sign-off — next up: T0214 darker overcast world tone + default starter outfits.',
-  next: [ 'B0030', 'T0214', 'F0047', 'T0224', 'T0222', 'T0221', 'T0208', 'T0209', 'F0046' ],
+  working: 'Saving last session\'s finished work to git: the darker, moodier world look with starter outfits for new heroes, plus the new Wraithwing bow. Next I merge Dev 2\'s new ground textures and refresh the to-do list. Several earlier changes still wait on your in-game F5 check (battle row, north rim, outfits, weapons).',
+  next: [ 'B0033', 'T0230', 'T0229', 'T0223', 'F0047', 'T0224', 'T0222', 'T0221', 'T0208', 'T0209' ],
   titles: {},
   shipped: [
     { ticket: 'B0029', title: 'North Rim Reborn — B0029: overworld north mountain ridge land-backed massif', note: 'SHIPPED (v0.8.173-alpha.001): the presentation-only north_ridge / north_ridge_bg props are removed and replaced by 160 real ground tiles + 40 merged 2x2 peak massifs (same geometry, scale, colour tier, spacing as the rest of the map). Row-0/1 north POIs stay clear. Smoke PASS; peakLandAt() treats the north-rim land pad as land so rim bases are not ray-clipped. SAVE_SCHEMA stays 4.', since: '2027-01-01' },

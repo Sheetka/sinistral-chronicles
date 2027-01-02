@@ -588,6 +588,17 @@
       description: "Rapier — Oath Breakers. Basket hilt clears wrist cleanly.",
       lore: "lantern_wardens",
       icon: "assets/icons/weapons/oath_breakers_rapier.png"
+    },
+    wraithwing_recurve: {
+      id: "wraithwing_recurve",
+      name: "Wraithwing Recurve Bow",
+      price: 340,
+      slot: "weapon",
+      stats: { str: 8, int: 6, dodge: 4 },
+      ipSkillId: "ip_blight_recurve",
+      description: "Recurve bow — carved pale-edged limbs swept like folded wings.",
+      lore: "elcid_village",
+      icon: "assets/icons/weapons/wraithwing_recurve.png"
     }
   };
 })((window.RPG = window.RPG || {}));

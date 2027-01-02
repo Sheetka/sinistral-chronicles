@@ -35,14 +35,14 @@
 | 0-17l | **T0218** | [code] | ✅ | — | Wire Rime Reaver Halberd 3D weapon & icon — SHIPPED: gear.js +rime_reaver_halberd, skills.js +ip_rime_reever, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (halberd), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
 | 0-17m | **T0219** | [code] | ✅ | — | Wire Blight Yew Recurve 3D weapon & icon — SHIPPED: gear.js +blight_yew_recurve, skills.js +ip_blight_recurve, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (bow), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
 | 0-17n | **T0220** | [code] | ✅ | — | Wire Oath Breaker's Rapier 3D weapon & icon — SHIPPED: gear.js +oath_breakers_rapier, skills.js +ip_oath_breaker, gearLayers.js +descriptor, sfx.js +GEAR_FAMILY (sword), units.js GEAR_MESHES registered; smoke PASS; F5 visual review pending |
-| 0-17o | **T0214** | [code] | ▶ | T0182 ✅ | Darker overcast world tone, hero skin grounding & default starter outfits |
+| 0-17o | **T0214** | [code] | ✅ | T0182 ✅ | Darker overcast world tone, hero skin grounding & default starter outfits — SHIPPED: heroOutfit() default starter outfits (plate→outfit_plate, medium→outfit_ranger, light/none→outfit_peasant) in world3d.js + battle3d.js, CC0 skin albedo darkened + roughness 0.75 (units.js heroOutfit/_spawnHero), materials.js skin grounding, POLISH keyIntensity 0.55/rimIntensity 0.15 darker overcast tone, sceneWorld.js meadow/turf/cobble nudged darker + desaturated; smoke PASS (v0.8.174-alpha.001); F5 visual sign-off pending |
 | 0-17p | **F0047** (Running Stamina) | [code] | ▶ | — | Limited running stamina & tiny world stamina bar; pairs with B0032 |
 | 0-17q | **T0224** | [code] | ▶ | — | Rainy weather lighting & storm atmosphere pass |
 | 0-17r | **T0222** | [code] | ▶ | — | In-game debug logger (ring buffer + Dev console + copy button) |
 | 0-17s | **T0221** | [code] | ▶ | — | Automatic cached 3D hero bust portraits (transparent, slight 3/4 angle) |
 | 0-17t | **T0208** | [code] | ▶ | — | Standalone 2D top-down world & instance map editor |
 | 0-17u | **T0209** | [code] | ▶ | — | Overworld load from SME template & remove floating north ridge |
-| 0-17v | **F0046** (Battle Unit Frames) | [code] | ▶ | B0030 | Frameless minimalistic battle unit frames (heroes & enemies); pair with B0030 |
+| 0-17v | **F0049** (Battle Unit Frames) | [code] | ▶ | B0030 | Frameless minimalistic battle unit frames (heroes & enemies); pair with B0030 |
 | 0-17w | **F0046** (Ranching) | [code] | ▶ | — | Ranching & farming skills (real-time idle timers) |
 | 0-17x | **F0047** (Critters) | [code] | ⛔ | F0046 (Ranching) | Critters category & ranching catch flow — blocked until F0046 (Ranching) lands |
 | 0-17y | **F0048** | [code] | ⛔ | F0046 (Ranching), F0047 (Critters) | West-of-Elcid farm & ranch instance — blocked until dependencies land |

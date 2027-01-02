@@ -43,3 +43,8 @@ First line of every reply: state your identity from workspace path / branch:
 - **No browser screenshot captures:** Do **not** launch headless Chrome or try to take in-game screenshots — verify with `node scripts/smoke-test.js` / `validate-art.js` and mark **visual** tickets `pending-f5` (not `✅`) in `docs/QUEUE.md` until the user visually signs them off in-game via F5.
 - **Session wrap-up:** Delete temp scripts, commit explicit paths, push own branch (`git push -u origin <branch>`), update `docs/QUEUE.md` + `SESSION_STATE.md`.
 - **Plain-English dashboard notes:** Write `dev1-status.js` / `dev2-status.js` `mergeNote` and `working.note` in plain, non-technical English (1–2 short sentences max; say what changed for the player and what still needs checking — no filepaths, joint counts, or code dumps).
+- **Minimize tool round-trips:** Batch work into as few turns as possible: read all target files in one turn, apply all edits cleanly, and run one combined verification command. Avoid iterative search loops when file paths are given in the ticket.
+- **On-demand rules (read only when the ticket needs them):**
+  - 3D, art, or audio tickets (Dev 2): `docs/references/clinerules/02-3d-art-audio.md`
+  - AFK / release / version-bump runs: `docs/references/clinerules/03-afk-release.md`
+  - Authoring new tickets: `docs/references/clinerules/06-ticket-authoring.md`

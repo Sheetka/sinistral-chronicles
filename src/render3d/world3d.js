@@ -181,9 +181,9 @@
     apron: true,          // D210: the 4 sea bands merged into one vertex-coloured draw
     bridges: true,        // D226: bridge props are Blender spans
     ambientColor: "shadowIndigo", ambientIntensity: 0.20,   // Gloomy rainy pass: darker cool ambient
-    // Gloomy rainy pass: lower key/rim so warm lanterns & windows pop
-    keyIntensity: 0.65,
-    rimIntensity: 0.20,
+    // T0214: lower key/rim further so warm lanterns & windows pop against the gloom
+    keyIntensity: 0.55,
+    rimIntensity: 0.15,
     // E69 Patch #2 (D237, signed off 2026-12-19 — "Clear Sight"): the deep
     // haze starts past the world lens. T0159: push bands back slightly and lighten
     // amounts so background buildings/terrain separate cleanly.
@@ -428,6 +428,16 @@
     var useDevSet = RPG.DebugFlags && RPG.DebugFlags.devStarterGear;
     return (Units && typeof Units.armorEquipment === "function")
       ? (useDevSet && typeof Units.armorSetEquipment === "function" ? Units.armorSetEquipment(inst && inst.gearId) : Units.armorEquipment(inst && inst.gearId)) : {};
+  }
+  // T0214 — default starter outfits per hero armour class so the party never
+  // walks around bare white: Plate (knights_plate) -> outfit_plate, Medium
+  // (glacial_mail / ranger_vest) -> outfit_ranger, Light / unarmoured -> outfit_peasant.
+  function heroOutfit(heroId) {
+    var def = RPG.Data && RPG.Data.HEROES ? RPG.Data.HEROES[heroId] : null;
+    var armor = def && def.defaultGear ? def.defaultGear.armor : null;
+    if (armor === "knights_plate") return "outfit_plate";
+    if (armor === "glacial_mail" || armor === "ranger_vest") return "outfit_ranger";
+    return "outfit_peasant";
   }
 
   // the soft radial glow a light pool draws with — a code-made CanvasTexture
@@ -1453,7 +1463,10 @@
     var heroPromise = heroDef
       ? Units.makeHero(heroDef, {
           model: heroModel(heroId), // T0077: the char_male/char_female pair
-          identity: heroIdentity(heroId), gear: heroGear(heroId), castShadow: true
+          identity: heroIdentity(heroId),
+          gear: heroGear(heroId),
+          outfit: heroOutfit(heroId),
+          castShadow: true
         })
       : Promise.resolve(null);
 
@@ -1552,6 +1565,7 @@
     heroGear: heroGear,
     heroModel: heroModel,
     heroEquipment: heroEquipment,
+    heroOutfit: heroOutfit,
     glowTexture: glowTexture,
     buildScene: buildScene
   };

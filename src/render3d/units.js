@@ -38,7 +38,7 @@
   var SLOTS = ["skin", "hair", "cloak", "armor", "accent", "blade", "grip", "guard", "shield"];
   var IDENTITY_PIECES = ["id_hood", "id_helm", "id_horned", "id_hair_short", "id_hair_long", "id_circlet"];
   var GEAR_MESHES = ["weapon_sword", "wp_staff", "wp_greatsword", "wp_dagger", "wp_spear", "wp_bow", "shield_round"];
-  GEAR_MESHES.push("wick_cleaver", "gate_ditch_heater_shield", "ashbound_ledger_blade", "censer_mace", "veil_shearer", "crowned_spire_staff", "canopy_snare_spear", "rime_reaver_halberd", "blight_yew_recurve", "oath_breakers_rapier");
+  GEAR_MESHES.push("wick_cleaver", "gate_ditch_heater_shield", "ashbound_ledger_blade", "censer_mace", "veil_shearer", "crowned_spire_staff", "canopy_snare_spear", "rime_reaver_halberd", "blight_yew_recurve", "oath_breakers_rapier", "wraithwing_recurve");
   // T0193: "jog" rides the Quaternius Jog_Fwd_Loop (shift-held gait); aliased to walk
   // for rigs that ship no jog clip (see CLIP_ALIAS below).
   var CLIPS = ["idle", "walk", "jog", "attack", "cast", "hit", "chop", "mine", "fish", "downed", "dodge", "parry", "skill_woodcut", "skill_mine", "skill_forage", "skill_fish", "skill_craft", "idle_lantern"];
@@ -325,9 +325,27 @@
     }
     return loadPromise.then(function (gltf) {
       var root = cloneRig(gltf.root);
+      var Mat = RPG.Render3D.Materials;
       var def = heroDef || {};
       var tint = heroTint(def.palette);
-      applyTint(root, tint, o);
+      // T0214: ground the CC0 hero skin tone — darker albedo + roughness 0.75
+      // so the pale Quaternius skin does not blow out against overcast lighting.
+      var isCC0 = (o.model === "body_a" || o.model === "body_b");
+      var skinHex = tint.skin;
+      var groundHex = RPG.Render3D.Palette.shade(skinHex, -0.30);
+      var tintOpts = { castShadow: o.castShadow, receiveShadow: o.receiveShadow };
+      if (!o.materialFor && isCC0) {
+        var defaultMake = function (hex) { return Mat.makeToonMaterial({ color: hex }); };
+        tintOpts.materialFor = function (hex) {
+          var mat = defaultMake(hex);
+          if (hex === skinHex) {
+            mat.color.setHex(groundHex);
+            if (typeof mat.roughness === "number") mat.roughness = 0.75;
+          }
+          return mat;
+        };
+      }
+      applyTint(root, tint, tintOpts);
       // T0197: mount the NPC outfit overlay (outfit_peasant / outfit_ranger /
       // outfit_plate) onto the hero rig's skeleton, fading to bare body if
       // the outfit fails to load — never reject. The outfit meshes share the

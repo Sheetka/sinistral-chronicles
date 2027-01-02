@@ -4,11 +4,11 @@
   RPG.VERSION = {
     major: 0,
     minor: 8,
-    patch: 174,
+    patch: 175,
     stage: "alpha",
     build: "001",
-    codename: "Center Stage",
-    tag: "v0.8.174-alpha.001",
-    label: "v0.8.174-alpha.001 (Alpha)"
+    codename: "Grounded Overcast",
+    tag: "v0.8.175-alpha.001",
+    label: "v0.8.175-alpha.001 (Alpha)"
   };
 })((window.RPG = window.RPG || {}));

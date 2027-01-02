@@ -71,7 +71,8 @@
     canopy_snare_spear: "spear",
     rime_reaver_halberd: "halberd",
     blight_yew_recurve: "bow",
-    oath_breakers_rapier: "sword"
+    oath_breakers_rapier: "sword",
+    wraithwing_recurve: "bow"
   };
 
   // Family -> acoustic class + pitch/duration scale. cls: "bladed" | "blunt" | "ranged".
