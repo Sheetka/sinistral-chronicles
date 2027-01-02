@@ -1,14 +1,14 @@
 === Progress Report - Sinistral Chronicles ===
-Generated: 2027-01-02 08:52
+Generated: 2027-01-02 08:55
 Current build: v0.8.176-alpha.001 - Raised Sights
 
 Dev 1 - main (code/UI/lore)
-  Now: F0047 - Limited running stamina & tiny world stamina bar
-  Next up (queue order): F0047, T0224, T0222, T0221, T0208, T0209, F0049, F0046, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0203
+  Now: T0229 - Re-pin smoke/validate-art asserts (save/load lighting pin, sceneWorld heightAt, E81 inn footprint, hero_cc0...
+  Next up (queue order): T0229, F0047, T0224, T0222, T0221, T0208, T0209, F0049, F0046, T0223, T0181, T0186, T0189, T0187, T0191, T0023, T0029, T0030, T0035, T0194, T0195, T0083, F0007, F0008, F0032, F0042, F0043, T0016, T0203
 
 Dev 2 - dev2-media (3D, Audio & Backdrops)
-  Now: T0223 - (Dev 2) CC0 road & grass texture variety (Elcid, Whispering Woods & Overworld)
-  Next up (queue order): T0223, B0016, F0007, F0008, T0203
+  Now: B0016 - (Dev 2, reused ID) Replace weird combat-entry SFX (3 war-drum options)
+  Next up (queue order): B0016, T0226, T0227, F0007, F0008, T0203
 
 Recently shipped builds (last 10):
   0.8.176-alpha.001 (2027-01-02): v0.8.176-alpha.001 "Raised Sights" (current build)
@@ -30,16 +30,19 @@ Tooling-only shipped:
   B0030: B0030: center battle hero row & widen enemy nameplate spacing (2027-01-02)
 
 Queue tickets (ready rows top-down, then waiting/paused/blocked):
+  0-17p2. T0229 [dev1] > - Re-pin smoke/validate-art asserts (save/load lighting pin, sceneWorld heightAt, E81 inn footprint, hero_cc0...
   0-17p. F0047 [dev1] > - Limited running stamina & tiny world stamina bar
   0-17q. T0224 [dev1] > - Rainy weather lighting & storm atmosphere pass
-  0-17r. T0222 [dev1] > - In-game debug logger (ring buffer + Dev console + copy button)
+  0-17r. T0222 [dev1] > - In-game debug logger (ring buffer + Dev console + copy button) - dev0
   0-17s. T0221 [dev1] > - Automatic cached 3D hero bust portraits (transparent, slight 3/4 angle)
   0-17t. T0208 [dev1] > - Standalone 2D top-down world & instance map editor
   0-17u. T0209 [dev1] > - Overworld load from SME template & remove floating north ridge
   0-17v. F0049 [dev1] > - Frameless minimalistic battle unit frames (heroes & enemies)
   0-17w. F0046 [dev1] > - Ranching & farming skills (real-time idle timers)
-  0-17z. T0223 [dev2] > - (Dev 2) CC0 road & grass texture variety (Elcid, Whispering Woods & Overworld)
+  0-17z. T0223 [dev1] > - CC0 road & grass texture variety - Dev 2 half SHIPPED & merged (18 Poly Haven 512x512 dark-gothic masters in...
   0-17aa. B0016 [dev2] > - (Dev 2, reused ID) Replace weird combat-entry SFX (3 war-drum options)
+  0-17ab. T0226 [dev2] > - (Dev 2) Replace town idle with a relaxed non-combat idle on body_a/body_b + Idle_FoldArms/Idle_Talking...
+  0-17ac. T0227 [dev2] > - (Dev 2) Add the jog/run clip to body_b (Jog_Fwd_Loop, mirrors T0193 body_a) so female heroes + NPCs truly run
   0-17. T0181 [dev1] > - Repo cleanup - session archive & Obsidian links
   0-18. T0186 [dev1] > - Swap UI fonts to Texturina + Alegreya (vendored)
   0-19. T0189 [dev1] > - Progress dashboard --working flag + validate-art rig checks
@@ -58,10 +61,26 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-32. F0042 [dev1] > - Affinities disciplines tab placeholder
   0-33. F0043 [dev1] > - Crafting workbench UI placeholder
   0-34. T0016 [dev1] > - Human boss roster & lore update (26 human bosses audited vs battleEngine/formulas)
-  0-36. T0203 [dev1+dev2] > - (Dev 2 export -> Dev 1 mount) Replace blocky Elcid props with Quaternius fantasy_props models
-  0-17c. B0029 [dev1] || - Overworld north mountain ridge blocky & water grid/edge seams - smoke PASS
-  0-17d. B0030 [dev1] || - Center battle hero row & widen enemy nameplate spacing - HERO_SLOTS centred at x=0 (dx 1.8 u, stage mid...
+  0-36. T0203 [dev1+dev2] > - (Dev 2 export -> Dev 1 mount) Replace blocky Elcid props with Quaternius fantasy_props models - Dev 2 export [done]...
+  0-12. T0197 [dev1+dev2] [signoff] - Upgrade Elcid NPCs to Quaternius CC0 models (body_a / body_b) via world3dRenderer.js _spawnNpc
+  0-17c. B0029 [dev1] [signoff] - Overworld north mountain ridge blocky & water grid/edge seams - smoke PASS
+  0-17d. B0030 [dev1] [signoff] - Center battle hero row & widen enemy nameplate spacing - HERO_SLOTS centred at x=0 (dx 1.8 u, stage mid...
+  0-17e. T0210 [dev1] [signoff] - Wire Wick-Cleaver 3D weapon & amber wick glow - SHIPPED
+  0-17f. T0211 [dev1] [signoff] - Wire Gate-Ditch Heater Shield 3D model & icon - SHIPPED
+  0-17g. T0212 [dev1] [signoff] - Wire Ashbound Ledger-Blade 2H greatsword & icon - SHIPPED
+  0-17h. T0213 [dev1] [signoff] - Wire Censer Mace 1H mace & icon - SHIPPED
+  0-17i. T0215 [dev1] [signoff] - Wire Veil Shearer 3D weapon, icon & icy glow - SHIPPED
+  0-17j. T0216 [dev1] [signoff] - Wire Crowned Spire Staff 3D weapon, icon & crystal glow - SHIPPED
+  0-17k. T0217 [dev1] [signoff] - Wire Canopy Snare Spear 3D weapon & icon - SHIPPED
+  0-17l. T0218 [dev1] [signoff] - Wire Rime Reaver Halberd 3D weapon & icon - SHIPPED
+  0-17m. T0219 [dev1] [signoff] - Wire Blight Yew Recurve 3D weapon & icon - SHIPPED
+  0-17n. T0220 [dev1] [signoff] - Wire Oath Breaker's Rapier 3D weapon & icon - SHIPPED
+  0-17o. T0214 [dev1] [signoff] - Darker overcast world tone, hero skin grounding & default starter outfits - SHIPPED
+  0-17p0. B0033 [dev1] [signoff] - NPC floating nameplate on chest & zoom clipping - SHIPPED (v0.8.176-alpha.001 "Raised Sights")
+  0-17p1. T0230 [dev1] [signoff] - Scale up overworld player character - SHIPPED (v0.8.176-alpha.001)
+  0-17p3. T0225 [dev1] [signoff] - Wire Wraithwing Recurve greatbow - SHIPPED
   0-17y. F0048 [dev1] X - West-of-Elcid farm & ranch instance - blocked until dependencies land
+  0-35. T0202 [dev1+dev2] [signoff] - (Dev 2 mesh -> Dev 1 scale) Upgrade & enlarge Elcid canal riverboats prop_riverboat.glb (~1.8-2.2) - Dev 2...
   0-37. T0038 [dev1] X - Yesods faction activation & golem crafting - blocked until T0004/T0005 land
   0-38. T0192 [dev1] X - Verdant Canopy sympathetic curse questline - blocked until T0191 lands
   0-39. T0204 [dev1] X - Elcid v2 layout: palisade walls + residential shells (10296->118108) - blocked until B0026 lands
@@ -81,4 +100,4 @@ Queue tickets (ready rows top-down, then waiting/paused/blocked):
   0-53. T0099 [dev1] || - Upgrade SVG icons gradients + angles (held for dedicated art pass)
   0-54. T0183 [dev2] || - (Dev 2) ComfyUI multiview item pipeline (paused
 
-Counts: 29 ready / 0 awaiting signoff / 13 waiting-paused / 8 blocked
+Counts: 32 ready / 18 awaiting signoff / 11 waiting-paused / 8 blocked

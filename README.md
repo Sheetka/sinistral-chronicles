@@ -1,4 +1,6 @@
-# Sinistral Chronicles — Prototype (v0.8.175-alpha.001 "Grounded Overcast")
+# Sinistral Chronicles — Prototype (v0.8.176-alpha.001 "Raised Sights")
+
+- `v0.8.176-alpha.001` — **Raised Sights — B0033 + T0230**: NPC floating nameplates (and the far-NPC brass badge) now anchor above the actual scaled model height (`WORLD_HERO_SCALE` / `TOWN_HERO_SCALE`) with a `Math.max(12, 28 * sc)` px minimum screen gap, rounded to clean pixels — no more labels across the chest or clipped text when zoomed out (boss banner untouched); the overworld player character model is scaled x1.35 (`WORLD_HERO_SCALE` 1.15 -> 1.55, visual only — collider + selection ring untouched); new B0033+T0230 smoke block in `10-latest-tickets.js`; smoke PASS; SAVE_SCHEMA stays 4.
 
 - `v0.8.175-alpha.001` — **Grounded Overcast — T0214**: new heroes get default starter outfits (`heroOutfit()`: knights_plate → outfit_plate, glacial_mail/ranger_vest → outfit_ranger, everything else → outfit_peasant) wired in `world3d.js` + `battle3d.js`; CC0 hero skin (body_a / body_b) albedo darkened + roughness 0.75 (units.js) so it blends with overcast lighting; world tone darker/muted (POLISH keyIntensity 0.55 / rimIntensity 0.15; sceneWorld.js meadow/tallgrass/turf nudged darker + desaturated); smoke PASS; SAVE_SCHEMA stays 4.
 
