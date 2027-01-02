@@ -976,10 +976,6 @@
              pushPeakBlock(nbx, nby, 3, mask, 99, false, peakTint);
            }
          }
-         // Seat the north-rim peaks slightly into the pad so they don't read as floating
-         for (var npi = nrimPeakStart; npi < props.length; npi++) {
-           if (props[npi].kind === "peak") props[npi].y -= 0.18;
-         }
        }
      }
 
